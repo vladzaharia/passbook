@@ -28,10 +28,12 @@ const Empty = ({ children }: { children: ReactNode }) => (
 export function AccessCard({
   detail: k,
   now,
+  zone,
   orgName,
 }: {
   detail: ApiKeyDetail;
   now: number;
+  zone: string;
   orgName: string;
 }) {
   const items: KeyValueItem[] = [
@@ -94,7 +96,7 @@ export function AccessCard({
       label: 'Last used',
       value: k.lastUsedAt ? (
         <>
-          <RelTime at={k.lastUsedAt} now={now} />
+          <RelTime at={k.lastUsedAt} now={now} zone={zone} />
           {k.lastIpPrefix ? <span className="text-fg-muted"> from {k.lastIpPrefix}</span> : null}
         </>
       ) : (
@@ -201,12 +203,14 @@ export function ChildrenCard({
 export function ActivityCard({
   data,
   now,
+  zone,
   loading,
   error,
   onRetry,
 }: {
   data: ApiKeyActivity | undefined;
   now: number;
+  zone: string;
   loading: boolean;
   error: unknown;
   onRetry: () => Promise<unknown>;
@@ -250,7 +254,7 @@ export function ActivityCard({
                   {call.code ? <span className="text-fg-muted"> · {call.code}</span> : null}
                 </span>
                 <span className="shrink-0 text-xs text-fg-muted">
-                  <RelTime at={call.at} now={now} />
+                  <RelTime at={call.at} now={now} zone={zone} />
                 </span>
               </li>
             ))}

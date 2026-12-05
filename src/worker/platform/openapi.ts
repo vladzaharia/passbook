@@ -30,6 +30,8 @@ export interface RouteSpec {
   body?: ZodType;
   /** The body may be left out (every field of `body` has a default); documented as not required. */
   bodyOptional?: true;
+  /** With `bodyOptional`: an empty (or blank) body sent as JSON means `{}`, not a 400. Opt in per route. */
+  emptyBodyAsEmpty?: true;
   /** JSON success body. Omit for redirects, HTML and binary responses. */
   response?: ZodType;
   /** Media type of a binary success body (a PDF); documented as a binary string. Not with `response`. */
@@ -154,6 +156,7 @@ export function register<S extends RouteSpec>(
   const middleware = [
     ...(retired ? [deprecationMiddleware(retired)] : []),
     ...(spec.auth ? [requireCaller(spec.auth)] : []),
+    ...(spec.body && spec.bodyOptional && spec.emptyBodyAsEmpty ? [emptyJsonBody] : []),
   ];
   const config = {
     ...(middleware.length ? { middleware } : {}),
@@ -232,6 +235,19 @@ export function register<S extends RouteSpec>(
       : undefined,
   );
 }
+
+/** An optional body sent as JSON but empty means `{}`; Hono's validator would refuse it as malformed. */
+const emptyJsonBody: MiddlewareHandler<AppBindings> = async (c, next) => {
+  const type = c.req.header('content-type') ?? '';
+  // `text()` goes through Hono's cache, so a guard that already read the body is safe.
+  if (/^application\/([a-z-.]+\+)?json\b/i.test(type) && !(await c.req.text()).trim()) {
+    const headers = new Headers(c.req.raw.headers);
+    headers.delete('content-length');
+    c.req.raw = new Request(c.req.raw.url, { method: c.req.raw.method, headers, body: '{}' });
+    c.req.bodyCache = { text: Promise.resolve('{}') } as never; // Hono's cache holds promises
+  }
+  await next();
+};
 
 /** Applies a middleware to every route of a router, and only to its own routes. */
 export function guard(

@@ -1,5 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import type { ComponentProps } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { AppProviders } from '@/web/lib/providers.tsx';
@@ -10,7 +11,11 @@ import { pairingFixture } from './test-fixtures.ts';
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-function renderFace(handlers: Record<string, FetchHandler>, onClose = vi.fn()) {
+function renderFace(
+  handlers: Record<string, FetchHandler>,
+  onClose = vi.fn(),
+  extra: Partial<ComponentProps<typeof PairingFace>> = {},
+) {
   const fetchMock = stubFetch({
     '/api/v1/session': () => json(sessionFixture('admin')),
     ...handlers,
@@ -21,9 +26,10 @@ function renderFace(handlers: Record<string, FetchHandler>, onClose = vi.fn()) {
     <AppProviders queryClient={queryClient}>
       <PairingFace
         scanner={{ id: 's1', name: 'Front door', mode: 'live' }}
-        pairing={pairingFixture({ expiresAt: Date.now() + 582_000 })}
+        pairing={pairingFixture({ code: 'K7QH2M9XTR', expiresAt: Date.now() + 582_000 })}
         onClose={onClose}
         pollMs={20}
+        {...extra}
       />
     </AppProviders>,
   );
@@ -36,23 +42,24 @@ const polls = (m: ReturnType<typeof stubFetch>) =>
 afterEach(() => vi.restoreAllMocks());
 
 describe('pairing face', () => {
-  it('shows the code, the host, the Home Screen line and a countdown outside the live region', async () => {
+  it('shows the code, the steps and the expiry as a clock time', async () => {
     const { container } = renderFace({
       '/api/v1/scanners/s1/pairing': () => json({ state: 'waiting', device: null }),
     });
-    expect(screen.getByText('K7QH2-M9XTR')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Copy code' })).toBeInTheDocument();
-    expect(screen.getByText(new RegExp(`Open ${window.location.host}/scan`))).toBeInTheDocument();
-    expect(screen.getByText('Using the Home Screen app? Pair inside it.')).toBeInTheDocument();
-    const countdown = screen.getByText(/^Expires in \d:\d\d$/);
-    expect(countdown.closest('[role="status"]')).toBeNull();
-    expect(screen.getByText('Waiting for the scanner…').closest('[role="status"]')).not.toBeNull();
+    expect(screen.getByText('K7QH2')).toBeInTheDocument();
+    expect(screen.getByText('M9XTR')).toBeInTheDocument();
+    expect(screen.getByText(/^Expires \d{1,2}:\d\d/)).toBeInTheDocument();
+    expect(screen.queryByText(/Expires in/)).toBeNull();
+    expect(screen.getAllByText('Waiting for the device…')).toHaveLength(2);
+    expect(
+      screen.getByText(/Or open the PassBook Scan app\. Installed to the Home Screen/),
+    ).toBeInTheDocument();
     expect((await axe(container)).violations).toEqual([]);
   });
 
-  it('polls until the scanner pairs, then stops and waves once', async () => {
+  it('polls until the device pairs, then stops and shows the paired view', async () => {
     let n = 0;
-    const { fetchMock, container } = renderFace({
+    const { fetchMock } = renderFace({
       '/api/v1/scanners/s1/pairing': () =>
         json(
           ++n < 3
@@ -60,15 +67,28 @@ describe('pairing face', () => {
             : { state: 'paired', device: { label: 'Safari on iPhone', at: Date.now() } },
         ),
     });
-    expect(await screen.findByText('Safari on iPhone · Paired just now')).toBeInTheDocument();
-    expect(screen.getByText('Front door is paired')).toBeInTheDocument();
-    const buddy = container.querySelector('[data-buddy]');
-    expect(buddy).toHaveAttribute('data-scene', 'wave');
+    expect(
+      await screen.findByRole('heading', { name: 'Front door is paired' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Safari on iPhone · \d{1,2}:\d\d/)).toBeInTheDocument();
     const seen = polls(fetchMock);
     await sleep(150);
     expect(polls(fetchMock)).toBe(seen);
-    expect(container.querySelectorAll('[data-scene="wave"]')).toHaveLength(1);
     expect(screen.queryByRole('button', { name: 'Pair this browser' })).toBeNull();
+  });
+
+  it('tells its host once when a device pairs and keeps its own view when embedded', async () => {
+    const onPaired = vi.fn();
+    renderFace(
+      {
+        '/api/v1/scanners/s1/pairing': () =>
+          json({ state: 'paired', device: { label: 'Pixel', at: 1 } }),
+      },
+      vi.fn(),
+      { embedded: true, onPaired },
+    );
+    await waitFor(() => expect(onPaired).toHaveBeenCalledTimes(1));
+    expect(screen.queryByText('Pixel')).toBeNull();
   });
 
   it('stops polling while the tab is hidden', async () => {
@@ -84,19 +104,18 @@ describe('pairing face', () => {
     expect(polls(fetchMock)).toBe(seen);
   });
 
-  it('droops when the code expires, and New code replaces it', async () => {
-    const { container, fetchMock } = renderFace({
+  it('dims when the code expires, and New code replaces it', async () => {
+    const { fetchMock } = renderFace({
       '/api/v1/scanners/s1/pairing': (_url, init) =>
         init?.method === 'POST'
           ? json(pairingFixture({ code: 'ABCDE12345' }))
           : json({ state: 'expired', device: null }),
     });
-    expect(await screen.findByText('Code expired.')).toBeInTheDocument();
-    expect(container.querySelector('[data-buddy] [data-state="expired"]')).not.toBeNull();
-    expect(container.querySelector('.wl-add-scan')).toHaveAttribute('data-dim');
-    expect(screen.queryByText(/^Expires in/)).toBeNull();
+    expect((await screen.findAllByText('Code expired')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Code')).toBeNull();
+    expect(screen.queryByText(/^Expires/)).toBeNull();
     await userEvent.setup().click(screen.getByRole('button', { name: 'New code' }));
-    expect(await screen.findByText('ABCDE-12345')).toBeInTheDocument();
+    expect(await screen.findByText('ABCDE')).toBeInTheDocument();
     expect(
       fetchMock.mock.calls.some(
         ([u, i]) => String(u).endsWith('/s1/pairing') && i?.method === 'POST',
@@ -118,6 +137,43 @@ describe('pairing face', () => {
     await waitFor(() => expect(posted).toBe(true));
     await waitFor(() =>
       expect(open).toHaveBeenCalledWith(`${window.location.origin}/scan`, '_blank', 'noopener'),
+    );
+  });
+});
+
+describe('pairing face for a kiosk', () => {
+  it('words every step for the tablet and shows the expiry as a clock time', () => {
+    renderFace(
+      { '/api/v1/scanners/s1/pairing': () => json({ state: 'waiting', device: null }) },
+      vi.fn(),
+      { device: 'kiosk' },
+    );
+    expect(screen.getAllByText('Open the kiosk link').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('On the tablet').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Scan this code or type it').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Waiting for the kiosk…').length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Home Screen/)).toBeNull();
+    expect(screen.getByRole('button', { name: 'Open kiosk here' })).toBeInTheDocument();
+    expect(screen.getByText(/^Expires \d{1,2}:\d\d/)).toBeInTheDocument();
+    expect(screen.queryByText('On the device')).toBeNull();
+    expect(screen.queryByText(/Home Screen/)).toBeNull();
+  });
+  it('says Paired with the time once the kiosk takes the code', async () => {
+    renderFace(
+      {
+        '/api/v1/scanners/s1/pairing': () =>
+          json({ state: 'paired', device: { label: 'Tablet', at: Date.now() } }),
+      },
+      vi.fn(),
+      { device: 'kiosk', embedded: true },
+    );
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByRole('status')
+          .map((n) => n.textContent)
+          .join(' '),
+      ).toMatch(/Paired · \d{1,2}:\d\d/),
     );
   });
 });

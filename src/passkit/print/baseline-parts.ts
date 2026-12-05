@@ -20,6 +20,7 @@ import {
   MAX_KEEP,
 } from './blocks/schema.ts';
 import { textProblem } from './blocks/scope.ts';
+import { omittedRegions } from './region-decl.ts';
 import type { Frame, PrintDesign, PrintPart } from './schema.ts';
 import { FORMATS, Id } from './schema-base.ts';
 
@@ -27,6 +28,8 @@ import { FORMATS, Id } from './schema-base.ts';
 export const BaselinePartSchema = z.strictObject({
   id: Id,
   regions: z.partialRecord(BlockRegionName, z.array(Block).min(1).max(8)),
+  /** Default `omitTo` of a frame that declares the region `omit`: where its blocks draw at that size. Without one fit reports them `omitted`. */
+  fallback: z.partialRecord(BlockRegionName, BlockRegionName).optional(),
 });
 export type BaselinePart = z.output<typeof BaselinePartSchema>;
 
@@ -80,7 +83,9 @@ function ownBoxRegions(
 /**
  * The frame with `baselineFrom` replaced by a plain `baseline`. Per region the frame draws in:
  * the part's blocks minus `drop`, each replaced in place by the frame's own block of the same id,
- * then the frame's other blocks. Part regions the frame aliases or leaves out are not carried.
+ * then the frame's other blocks. Part regions the frame aliases or leaves out are not carried. A
+ * region the frame declares `omit` keeps the part's blocks and their overrides; the frame's `omitTo`
+ * (from the part's `fallback`) tells the engine where they go, else fit reports them `omitted`.
  */
 export function expandFrame(
   frame: Frame,
@@ -102,11 +107,22 @@ export function expandFrame(
   const dropped = new Set(from.drop ?? []);
   const drawn = ownBoxRegions(frame, layoutParts);
   const skipped = new Set(from.skip ?? []);
+  const omitted = omittedRegions(frame).filter((r) => !skipped.has(r));
+  const omitTo: Partial<Record<BlockRegion, BlockRegion>> = { ...frame.omitTo };
+  for (const r of omitted) {
+    const to = omitTo[r] ?? part.fallback?.[r];
+    if (!to) continue;
+    if (!drawn.has(to) || skipped.has(to))
+      problems.push(`${at}: ${r} is omitted and its fallback ${to} has no boxes of its own here`);
+    else omitTo[r] = to;
+  }
   const baseline: Partial<Record<BlockRegion, Block[]>> = {};
   for (const r of BLOCK_REGIONS) {
     const own = frame.baseline?.[r] ?? [];
     const ownById = new Map(own.map((b) => [b.id, b]));
-    const base = drawn.has(r) && !skipped.has(r) ? (part.regions[r] ?? []) : [];
+    // An omitted region keeps its blocks and overrides: the engine reports them or moves them to its fallback.
+    const base =
+      (drawn.has(r) && !skipped.has(r)) || omitted.includes(r) ? (part.regions[r] ?? []) : [];
     const used = new Set<string>();
     const list = [
       ...base
@@ -119,7 +135,11 @@ export function expandFrame(
     ];
     if (list.length > 0) baseline[r] = list;
   }
-  return { ...rest, ...(Object.keys(baseline).length > 0 ? { baseline } : {}) };
+  return {
+    ...rest,
+    ...(Object.keys(omitTo).length > 0 ? { omitTo } : {}),
+    ...(Object.keys(baseline).length > 0 ? { baseline } : {}),
+  };
 }
 
 /** The design with every frame's `baselineFrom` resolved; unknown parts and drops go to `problems`. */

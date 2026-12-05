@@ -38,6 +38,8 @@ export const Frame = z.strictObject({
       z.union([BlockRegionName, z.literal('none'), z.literal('omit')]),
     )
     .optional(),
+  /** Where an `omit` region's blocks draw at this size (a region with boxes of its own); unset: fit reports them `omitted`. Saved lists follow it too. */
+  omitTo: z.partialRecord(BlockRegionName, BlockRegionName).optional(),
   /** The design's own block list per region, drawn until the org saves one (03 3.7). */
   baseline: z.partialRecord(BlockRegionName, z.array(Block).max(8)).optional(),
   /**

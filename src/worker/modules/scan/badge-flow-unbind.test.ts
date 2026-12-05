@@ -16,6 +16,8 @@ const sources = import.meta.glob(['./*.ts', '../kiosk/**/*.ts'], {
 
 const COLUMNS = [
   'staff_via',
+  'staff_factor',
+  'staff_pin_kind',
   'staff_badge_id',
   'staff_badge_credential_generation',
   'staff_badge_lifecycle_generation',
@@ -26,8 +28,8 @@ const COLUMNS = [
 
 const unbindSites = (text: string) => text.match(/(?<![\w])staff_id: null/g)?.length ?? 0;
 
-describe('unbind writers clear the seven badge columns', () => {
-  it('names exactly the seven columns', () => {
+describe('unbind writers clear the nine badge columns', () => {
+  it('names exactly the nine columns', () => {
     expect(Object.keys(CLEAR_BADGE_BINDING).sort()).toEqual([...COLUMNS].sort());
   });
 

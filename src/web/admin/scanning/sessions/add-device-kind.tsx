@@ -1,88 +1,118 @@
-import { Check, Smartphone, Store, Tv } from 'lucide-react';
-import { type ComponentType, type KeyboardEvent, useRef } from 'react';
-import { cn } from '@/web/lib/cn.ts';
-import type { DeviceKind } from './add-device-draft.ts';
+import { ChevronRight, Monitor, MonitorCheck, Smartphone, Tablet, UserRound } from 'lucide-react';
+import { ChoiceGroup, type ChoiceOption, LimitMeter } from '@/web/ui/index.ts';
+import { PlanIcon } from '@/web/ui/plan-icon.tsx';
+import { TileFace } from '@/web/ui/tile-face.tsx';
+import { type DeviceTile, TILE_LABEL } from './add-device-draft.ts';
 
-const TILES: {
-  id: DeviceKind;
-  label: string;
-  Icon: ComponentType<{ className?: string; 'aria-hidden'?: boolean }>;
-}[] = [
-  { id: 'staff', label: 'Staff device', Icon: Smartphone },
-  { id: 'screen', label: 'Screen', Icon: Tv },
-];
+export interface DeviceLimit {
+  used: number;
+  limit: number;
+  /** The org's own plan. */
+  plan?: { id: string; name: string } | undefined;
+  /** Only for who manages the plan, and only used up shows it. */
+  upgradeHref?: string | undefined;
+  error?: string | undefined;
+}
 
-const TILE =
-  'flex min-w-0 cursor-pointer items-center gap-3 rounded-lg border p-4 text-left wl-colors sm:flex-col sm:items-start sm:gap-6 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus';
-const IDLE = 'border-border-strong bg-surface-raised hover:bg-state-hover-tint';
+type Gate = NonNullable<ChoiceOption<string>['gate']>;
 
-/** Staff device and Screen are radios; Kiosk is a button that opens its own wizard. */
-export function KindTiles({
+/** Two staff layouts and two screens as tiles, the device count, and Kiosk, which has its own wizard. */
+export function KindStep({
   value,
   onChange,
   onKiosk,
+  limit,
+  gates = {},
+  kioskGate,
+  onCommit,
 }: {
-  value: DeviceKind;
-  onChange: (kind: DeviceKind) => void;
+  value: DeviceTile;
+  onChange: (tile: DeviceTile) => void;
   onKiosk: () => void;
+  limit?: DeviceLimit | undefined;
+  /** A kind the plan lacks: shown with its plan, not pickable. */
+  gates?: Partial<Record<DeviceTile, Gate>>;
+  kioskGate?: Gate | undefined;
+  /** A double click on a tile. */
+  onCommit?: (() => void) | undefined;
 }) {
-  const refs = useRef<(HTMLButtonElement | null)[]>([]);
-  const move = (e: KeyboardEvent, at: number) => {
-    const step =
-      e.key === 'ArrowRight' || e.key === 'ArrowDown'
-        ? 1
-        : e.key === 'ArrowLeft' || e.key === 'ArrowUp'
-          ? -1
-          : 0;
-    if (!step) return;
-    e.preventDefault();
-    const to = (at + step + TILES.length) % TILES.length;
-    const tile = TILES[to];
-    if (!tile) return;
-    onChange(tile.id);
-    refs.current[to]?.focus();
-  };
+  const gate = (tile: DeviceTile) => (gates[tile] ? { gate: gates[tile] } : {});
   return (
-    <div className="grid min-w-0 gap-3 sm:grid-cols-3">
-      <div
-        role="radiogroup"
-        aria-label="Kind"
-        className="grid min-w-0 gap-3 sm:col-span-2 sm:grid-cols-2"
-      >
-        {TILES.map(({ id, label, Icon }, at) => {
-          const selected = id === value;
-          return (
-            // biome-ignore lint/a11y/useSemanticElements: a radio tile with roving focus, as the segmented control
-            <button
-              key={id}
-              ref={(el) => {
-                refs.current[at] = el;
-              }}
-              type="button"
-              role="radio"
-              aria-checked={selected}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => onChange(id)}
-              onKeyDown={(e) => move(e, at)}
-              className={cn(TILE, selected ? 'border-accent bg-accent-subtle' : IDLE)}
-            >
-              <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-surface-sunken">
-                <Icon aria-hidden className="size-5 text-fg-muted" />
-              </span>
-              <span className="flex min-w-0 items-center gap-2 text-sm font-semibold text-fg-strong">
-                {label}
-                {selected ? <Check aria-hidden className="size-4 text-accent-fg" /> : null}
-              </span>
-            </button>
-          );
-        })}
+    <div className="flex min-w-0 flex-col gap-4">
+      {limit ? (
+        <LimitMeter
+          used={limit.used}
+          limit={limit.limit}
+          plan={limit.plan}
+          upgradeHref={limit.upgradeHref}
+          error={limit.error}
+          noun={{ one: 'device', other: 'devices' }}
+        />
+      ) : null}
+      <ChoiceGroup<DeviceTile>
+        label="Kind"
+        hideLabel
+        idPrefix="add-kind"
+        layout="tiles"
+        columns={2}
+        value={value}
+        onChange={onChange}
+        onCommit={onCommit}
+        sections={[
+          {
+            label: 'Staff device',
+            options: [
+              { value: 'phone', label: TILE_LABEL.phone, icon: Smartphone, ...gate('phone') },
+              {
+                value: 'operator',
+                label: TILE_LABEL.operator,
+                icon: MonitorCheck,
+                ...gate('operator'),
+              },
+            ],
+          },
+          {
+            label: 'Screen',
+            options: [
+              {
+                value: 'customer',
+                label: TILE_LABEL.customer,
+                icon: UserRound,
+                ...gate('customer'),
+              },
+              { value: 'monitor', label: TILE_LABEL.monitor, icon: Monitor, ...gate('monitor') },
+            ],
+          },
+        ]}
+      />
+      <div className="flex min-w-0 flex-col gap-2">
+        <span className="text-xs font-medium text-fg-muted">Guest device</span>
+        <button
+          type="button"
+          onClick={onKiosk}
+          className="group relative w-full min-w-0 cursor-pointer rounded-lg text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus"
+        >
+          <TileFace
+            label="Kiosk"
+            icon={Tablet}
+            checked={false}
+            mark={false}
+            extra={
+              kioskGate ? (
+                <span className="mt-1 inline-flex items-center gap-1 text-xs whitespace-nowrap text-fg-muted">
+                  <PlanIcon id={kioskGate.plan.id} className="size-4" />
+                  Included from {kioskGate.plan.name}
+                </span>
+              ) : undefined
+            }
+            className="items-center pr-10"
+          />
+          <ChevronRight
+            aria-hidden
+            className="pointer-events-none absolute top-1/2 right-3 size-5 -translate-y-1/2 text-fg-muted"
+          />
+        </button>
       </div>
-      <button type="button" onClick={onKiosk} className={cn(TILE, IDLE)}>
-        <span className="grid size-11 shrink-0 place-items-center rounded-lg bg-surface-sunken">
-          <Store aria-hidden className="size-5 text-fg-muted" />
-        </span>
-        <span className="text-sm font-semibold text-fg-strong">Kiosk</span>
-      </button>
     </div>
   );
 }

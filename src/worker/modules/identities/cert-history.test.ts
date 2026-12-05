@@ -11,7 +11,7 @@ import {
   findPendingCertificate,
 } from './cert-history.ts';
 import { certPubkeySha256 } from './csr.ts';
-import { clearIdentityKeyCache, loadIdentityKey } from './db-resolver.ts';
+import { clearIdentityKeyCache, openIdentityKeyPem } from './db-resolver.ts';
 import { getIdentityRow, insertIdentity } from './repo.ts';
 import { listCertificateRows } from './repo-certificates.ts';
 
@@ -104,7 +104,7 @@ describe('certificate history', () => {
       await first(ctx.env.DB, 'SELECT 1 AS x FROM credentials WHERE id = ?', [OLD]),
     ).toBeNull();
     clearIdentityKeyCache();
-    expect(await loadIdentityKey(ctx.env, identity)).toContain('BEGIN PRIVATE KEY');
+    expect(await openIdentityKeyPem(ctx.env, identity)).toContain('BEGIN PRIVATE KEY');
   });
 
   it('activating twice with the same certificate is a no-op', async () => {
@@ -273,7 +273,7 @@ describe('certificate history', () => {
     expect(identity.credential_id).toBe(rows.find((r) => r.id === winner.certId)?.credential_id);
     expect(await all(ctx.env.DB, 'SELECT id FROM credentials WHERE id = ?', [OLD])).toHaveLength(0);
     clearIdentityKeyCache();
-    expect(await loadIdentityKey(ctx.env, identity)).toContain('BEGIN PRIVATE KEY');
+    expect(await openIdentityKeyPem(ctx.env, identity)).toContain('BEGIN PRIVATE KEY');
   });
 
   it('refuses a stale snapshot after a completed rotation', async () => {
