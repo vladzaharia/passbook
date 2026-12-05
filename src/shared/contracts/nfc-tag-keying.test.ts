@@ -123,8 +123,8 @@ describe('hold bind, keysets, tags', () => {
     createdAt: 1,
     disabledAt: null,
   };
-  it('marks a page-keying keyset, default false', () => {
-    expect(TagKeysetSchema.parse(keyset).pageKeying).toBe(false);
+  it('marks a page-keying keyset, absent means false', () => {
+    expect(TagKeysetSchema.parse(keyset).pageKeying).toBeUndefined();
     expect(TagKeysetSchema.parse({ ...keyset, pageKeying: true }).pageKeying).toBe(true);
     expect(
       CreateTagKeysetSchema.safeParse({ name: 'k', generate: true, pageKeying: true }).success,
@@ -160,11 +160,13 @@ describe('key transports and keyless reads', () => {
     expect(transportAllows('program', 'bluetooth')).toBe(false);
   });
   it('allows the version and signature reads under read, never 90 71', () => {
-    expect(isApduAllowed('9060000000', 'read', {})).toBe(true);
-    expect(isApduAllowed('903C0000010000', 'read', {})).toBe(true);
-    expect(isApduAllowed('90AF000000', 'read', {})).toBe(false);
-    expect(isApduAllowed('90AF000000', 'read', { versionPending: true })).toBe(true);
-    expect(isApduAllowed('9071000002000000', 'read', {})).toBe(false);
+    expect(isApduAllowed('9060000000', 'read', { passThrough: true })).toBe(true);
+    expect(isApduAllowed('903C0000010000', 'read', { passThrough: true })).toBe(true);
+    expect(isApduAllowed('90AF000000', 'read', { passThrough: true })).toBe(false);
+    expect(isApduAllowed('90AF000000', 'read', { passThrough: true, versionPending: true })).toBe(
+      true,
+    );
+    expect(isApduAllowed('9071000002000000', 'read', { passThrough: true })).toBe(false);
   });
   it('words the keying codes', () => {
     for (const c of [

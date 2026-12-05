@@ -11,8 +11,8 @@ export const TagKeysetSchema = z.object({
   perTag: z.boolean(),
   createdAt: TimestampSchema,
   disabledAt: TimestampSchema.nullable(),
-  /** Reserved for tags keyed through the page (`key` jobs); no station key may use or bind it. Set at create, never changed. */
-  pageKeying: z.boolean().default(false),
+  /** Absent means false. Reserved for tags keyed through the page (`key` jobs); no station key may use or bind it. Set at create, never changed. */
+  pageKeying: z.boolean().optional(),
 });
 export const KeyHexSchema = z.string().regex(/^[0-9a-fA-F]{32}$/, 'A key is 32 hex digits.');
 const keysetName = {
