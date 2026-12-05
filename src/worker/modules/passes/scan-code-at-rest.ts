@@ -35,13 +35,13 @@ export function setAtRestForTests(next?: { column?: boolean; redact?: boolean })
 /** A secret that is stored apart from the pass JSON, and the sentinel that stands for it there. */
 export interface SecretKind {
   readonly sentinel: string;
-  /** The error code when the JSON to store already contains the sentinel. */
-  readonly reservedCode: string;
+  /** The refusal when the JSON to store already contains the sentinel. */
+  readonly reserved: () => ValidationError;
 }
 
 export const SCAN_CODE_KIND: SecretKind = {
   sentinel: '[[pb-scan-code]]',
-  reservedCode: 'SCAN_CODE_RESERVED',
+  reserved: () => new ValidationError('That value is reserved.', [], 'SCAN_CODE_RESERVED'),
 };
 export const SCAN_CODE_SENTINEL = SCAN_CODE_KIND.sentinel;
 
@@ -75,8 +75,7 @@ function containsString(value: unknown, needle: string): boolean {
 
 /** Replaces every case-insensitive occurrence of `secret` in every string with the kind's sentinel. */
 export function redactSecret(kind: SecretKind, json: PassJson, secret: string): StoredPassJson {
-  if (containsString(json, kind.sentinel))
-    throw new ValidationError('That value is reserved.', [], kind.reservedCode);
+  if (containsString(json, kind.sentinel)) throw kind.reserved();
   const pattern = new RegExp(escapeRegExp(secret), 'gi');
   return mapStrings(json, (s) => s.replace(pattern, () => kind.sentinel)) as StoredPassJson;
 }

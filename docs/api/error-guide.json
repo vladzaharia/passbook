@@ -2633,6 +2633,12 @@
     "fix": "Send a JSON body with Content-Type: application/json.",
     "retryable": false
   },
+  "SCAN_CODE_INVALID": {
+    "title": "Not a scan code",
+    "when": "The value is not a 26-character pass code: letters A to Z and digits 2 to 7, with spaces or hyphens allowed between groups.",
+    "fix": "Read the code from the pass again, then send the request again.",
+    "retryable": false
+  },
   "SCAN_CONFIG_CHANGED": {
     "title": "Scan configuration changed",
     "when": "The scanning configuration changed between scan and save.",

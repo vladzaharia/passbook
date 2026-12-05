@@ -7908,6 +7908,24 @@
       ]
     },
     {
+      "code": "SCAN_CODE_RESERVED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "SCAN_CODE_SEAL_MISSING",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "SCAN_CONFIG_CHANGED",
       "statuses": [
         409

@@ -48,9 +48,11 @@ export async function mintScanCode(
 }
 
 const DIGEST_SHAPE = /^[0-9a-f]{64}$/;
-const SEAL_MISSING = 'SCAN_CODE_SEAL_MISSING';
 const sealMissing = () =>
-  new UnavailableError('The pass code is not available. Try again later.', SEAL_MISSING);
+  new UnavailableError(
+    'The pass code is not available. Try again later.',
+    'SCAN_CODE_SEAL_MISSING',
+  );
 
 /**
  * The scan code of a pass, by the shape of its column: a 64-hex digest needs a seal that opens to a code
