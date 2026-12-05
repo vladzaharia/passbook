@@ -83,6 +83,29 @@ export function verdictShape(
   }
 }
 
+/** A tag with any words: the body, the silhouette on the left, the head and the line beside it. Returns the tag height. */
+export function tagBox(
+  page: KitPage,
+  tag: { shape: RuleRow['shape']; tone: RuleTone; head: string; sub: string },
+  x: number,
+  y: number,
+  w: number,
+  size: KitSize,
+): number {
+  const h = tagHeight(size);
+  page.rect({ x, y, w, h }, { fill: WHITE, stroke: VERDICT_COLORS[tag.tone], w: pt(1), r: pt(4) });
+  const s = pt(size === 'large' ? 28 : 24);
+  verdictShape(page, tag.shape, tag.tone, x + (h - s) / 2, y + (h - s) / 2, s);
+  const head = typeStyle('action', size);
+  const sub = typeStyle('caption', size);
+  const tx = x + h + pt(2);
+  const block = page.pen.lineHeight(head) + page.pen.lineHeight(sub);
+  const top = y + (h - block) / 2;
+  page.text(tag.head, tx, top, head);
+  page.para(tag.sub, tx, top + page.pen.lineHeight(head), w - h - pt(6), sub, 1);
+  return h;
+}
+
 /**
  * The verdict tag (§4): a bordered white body, the silhouette on the left, the head and the action
  * line beside it. Returns the height used, the unsure caption below the tag included.
@@ -95,24 +118,18 @@ export function verdictTag(
   w: number,
   size: KitSize,
 ): number {
-  const h = tagHeight(size);
-  const col = VERDICT_COLORS[rule.tone];
   const copy = RULE_COPY[rule.id];
-  page.rect({ x, y, w, h }, { fill: WHITE, stroke: col, w: pt(1), r: pt(4) });
-  const s = pt(size === 'large' ? 28 : 24);
-  verdictShape(page, rule.shape, rule.tone, x + (h - s) / 2, y + (h - s) / 2, s);
-  const head = typeStyle('action', size);
-  const sub = typeStyle('caption', size);
-  const tx = x + h + pt(2);
-  const tw = w - h - pt(6);
-  const block = page.pen.lineHeight(head) + page.pen.lineHeight(sub);
-  const top = y + (h - block) / 2;
-  page.text(copy.heading, tx, top, head);
-  page.para(copy.action, tx, top + page.pen.lineHeight(head), tw, sub, 1);
-  let used = h;
+  let used = tagBox(
+    page,
+    { shape: rule.shape, tone: rule.tone, head: copy.heading, sub: copy.action },
+    x,
+    y,
+    w,
+    size,
+  );
   if (copy.unsure) {
     used += pt(2);
-    used += page.para(copy.unsure, x + pt(2), y + used, w - pt(4), sub, 1);
+    used += page.para(copy.unsure, x + pt(2), y + used, w - pt(4), typeStyle('caption', size), 1);
   }
   return used;
 }

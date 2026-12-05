@@ -11,6 +11,7 @@ import {
   setStrokingColor,
   stroke,
 } from 'pdf-lib';
+import { drawCodeBox } from './pdf-code.ts';
 import { passbookLine } from './pdf-draw-parts.ts';
 import { type Pen, PT } from './pdf-kit.ts';
 import { iconArt } from './staff-kit-icons.ts';
@@ -79,7 +80,8 @@ export function drawItems(pen: Pen, items: readonly KitItem[]): void {
           borderWidth: (it.w * PT) / scale,
           borderLineCap: 1,
         });
-    } else if (it.k === 'credit')
+    } else if (it.k === 'code') drawCodeBox(pen, it.drawing, it.box);
+    else if (it.k === 'credit')
       passbookLine(pen, it.mark, it.right, it.baseline, it.size, it.color);
   }
 }

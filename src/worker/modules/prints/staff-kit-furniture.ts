@@ -145,7 +145,7 @@ export function footer(
   m: KitMeta,
   n: number,
   total: number,
-  reprint = true,
+  reprint: boolean | string = true,
 ): void {
   const st = typeStyle('footer');
   const lh = page.pen.lineHeight(st);
@@ -154,7 +154,7 @@ export function footer(
   page.line(g.x, top - pt(4), g.x + g.w, top - pt(4), COLORS.hair, pt(0.5));
   const leftW = g.w - pt(150);
   const l1 = `${m.sessionName} · ${KIT_PRINT_COPY.printed} ${m.printed}`;
-  const l2 = `${KIT_PRINT_COPY.edition} ${m.edition}${reprint ? ` · ${KIT_PRINT_COPY.reprint}` : ''}`;
+  const l2 = `${KIT_PRINT_COPY.edition} ${m.edition}${reprint ? ` · ${typeof reprint === 'string' ? reprint : KIT_PRINT_COPY.reprint}` : ''}`;
   page.text(page.pen.wrap(l1, leftW, st, 1)[0] ?? '', g.x, top, st);
   page.text(page.pen.wrap(l2, leftW, st, 1)[0] ?? '', g.x, top + lh, st);
   const pageText = fill(fill(KIT_PRINT_COPY.page, n), total, 'm');
