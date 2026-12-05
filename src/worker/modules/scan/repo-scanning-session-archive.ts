@@ -27,3 +27,12 @@ export async function liveHelpCount(db: D1Database, row: SessionKey) {
   );
   return r?.n ?? 0;
 }
+
+/** The archive stamp of the session a scanner's device seat belongs to; null when it has no seat. */
+export const scannerSessionArchive = (db: D1Database, scannerId: string, orgId: string) =>
+  first<{ archived_at: number | null }>(
+    db,
+    `SELECT s.archived_at FROM scanning_devices d JOIN scanning_sessions s ON s.id = d.session_id AND s.org_id = d.org_id
+     WHERE d.scanner_id = ? AND d.org_id = ?`,
+    [scannerId, orgId],
+  );

@@ -1,3 +1,6 @@
+/** The menu item and the step-up prompt for minting a pairing code. */
+export const ADD_SCANNER_LABEL = 'Add scanner';
+
 /** Setup checks and plan errors, shared by the server, the wizard and the session page. `{x}` marks a value. */
 export const SCAN_SETUP_COPY = {
   checks: {

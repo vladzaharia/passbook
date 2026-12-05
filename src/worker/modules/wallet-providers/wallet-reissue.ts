@@ -156,7 +156,8 @@ export async function handleWalletReissue(
     return;
   }
   // The starter rides in the job, so a run with no operation row is still proved; a row that is missing fails closed.
-  let starter: { type: 'user' | 'api_key' | 'system'; id: string | null } | null = job.starter ?? null;
+  let starter: { type: 'user' | 'api_key' | 'system'; id: string | null } | null =
+    job.starter ?? null;
   if (!starter && job.operationId) {
     const row = await rowById(db, job.operationId);
     starter = row ? toDto(row).startedBy : { type: 'user', id: null };

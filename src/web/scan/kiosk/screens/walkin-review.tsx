@@ -2,6 +2,7 @@ import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { fullName } from '../reduce-walkin.ts';
 import type { KioskScreen } from '../types.ts';
 import type { Dispatch } from './kiosk-chrome.tsx';
+import { WalkinCheck } from './walkin-agreement.tsx';
 import type { WalkinSettings } from './walkin-panel.tsx';
 
 type Walkin = Extract<KioskScreen, { s: 'walkin' }>;
@@ -92,15 +93,13 @@ export function WalkinReview({
         ))}
       </ul>
       {news ? (
-        <label className="kwalk-check">
-          <input
-            type="checkbox"
-            checked={d.news === true}
-            data-testid="kiosk-walkin-news"
-            onChange={(e) => dispatch({ type: 'walkInEdit', patch: { news: e.target.checked } })}
-          />
-          <span>{KIOSK_COPY.walkIn.news.replace('{org}', orgName)}</span>
-        </label>
+        <WalkinCheck
+          checked={d.news === true}
+          testId="kiosk-walkin-news"
+          onChange={(on) => dispatch({ type: 'walkInEdit', patch: { news: on } })}
+        >
+          {KIOSK_COPY.walkIn.news.replace('{org}', orgName)}
+        </WalkinCheck>
       ) : null}
     </>
   );

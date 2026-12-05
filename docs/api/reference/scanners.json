@@ -3283,6 +3283,7 @@
     }
   },
   "scanners.postScanningSessionsByIdArchive": {
+    "description": "Ends the session if it is still running, signs its devices out, cancels its open help and makes it read-only. An active session in use within the last day is refused. A repeat changes nothing.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-000000000091",
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
@@ -3351,6 +3352,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -3490,6 +3499,7 @@
     }
   },
   "scanners.postScanningSessionsByIdRestore": {
+    "description": "Makes an archived session editable again. It stays ended and its devices stay signed out. A repeat changes nothing.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-000000000091",
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
@@ -3558,6 +3568,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {

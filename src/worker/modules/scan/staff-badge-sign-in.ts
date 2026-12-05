@@ -8,10 +8,8 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { grant } from '../../platform/authority.ts';
 import { grantedBatchWith } from '../../platform/authority-batch.ts';
-import { bump } from '../../platform/counters.ts';
-import { AppError, ForbiddenError, RateLimitedError } from '../../platform/errors.ts';
+import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditStmt } from '../audit/repo.ts';
 import { badgeSignInEventStmt } from '../events/repo-badge-sign-in.ts';
 import { cancelAdmitOnAct } from '../kiosk/handles.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
@@ -40,26 +38,16 @@ import { getStaff } from './repo-staff.ts';
 import { scanEpochsOf } from './scan-epochs.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
 import { verifyBadgePin } from './staff-badge-pin.ts';
+import {
+  auditBadgeRefusal,
+  badgeRefusal,
+  limitBadgeReads,
+  notAccepted,
+} from './staff-badge-refusals.ts';
 import { requireSignIn, staffSession } from './staff-session.ts';
 import { checkSignInFence } from './staff-sign-in-fence.ts';
 
 export type BadgePinRequired = z.infer<typeof BadgePinRequiredSchema>;
-
-/** The one answer to every refusal of a badge: it says nothing of the person, the pass or the level. */
-export const notAccepted = (): ForbiddenError =>
-  new ForbiddenError("This badge can't sign in here.", 'BADGE_NOT_ACCEPTED');
-
-/** A refused read answers `notAccepted`, except a code whose step was already read: that one asks for the next code. */
-export const badgeRefusal = (refusal: { code: string }): AppError =>
-  refusal.code === 'BADGE_CODE_USED'
-    ? new AppError('BADGE_CODE_USED', 409, 'That code was already used. Scan the next one.')
-    : notAccepted();
-
-/** A kiosk takes no badge step-up or override: the allowlist refuses it, and so does the service. Only its sign-in is open. */
-export const refuseKiosk = (scanner: { deviceRole?: unknown } | null | undefined): void => {
-  if (isKioskRole(scanner?.deviceRole))
-    throw new ForbiddenError('A kiosk cannot do this.', 'KIOSK_NOT_ALLOWED');
-};
 
 const challengeInvalid = (): AppError =>
   new AppError('BADGE_CHALLENGE_INVALID', 400, 'Scan the badge again.');
@@ -67,42 +55,6 @@ const challengeInvalid = (): AppError =>
 export type BadgeSignInResult =
   | { kind: 'session'; session: ScanSession }
   | { kind: 'pin'; body: BadgePinRequired };
-
-/** Badge reads per device per window: every read counts, a refusal included. */
-export async function limitBadgeReads(ctx: ServiceContext, scannerId: string): Promise<void> {
-  const now = ctx.clock.now();
-  const window = BADGE_LIMITS.readsWindowMs;
-  const start = now - (now % window);
-  const used = await bump(ctx.env.DB, `badge-read:${scannerId}`, start);
-  if (used > BADGE_LIMITS.readsPerDevice)
-    throw new RateLimitedError(Math.max(1, Math.ceil((start + window - now) / 1000)));
-}
-
-/** The cause goes to the audit row and the log, never to the client. */
-export async function auditBadgeRefusal(
-  ctx: ServiceContext,
-  actor: ScanActor,
-  action: string,
-  refusal: { code: string; cause: string },
-): Promise<void> {
-  const scannerId = actor.scanner?.id ?? null;
-  await ctx.env.DB.batch([
-    auditStmt(ctx.env.DB, ctx, {
-      orgId: actor.orgId,
-      actorType: 'scanner',
-      actorId: scannerId,
-      action,
-      targetType: 'scanner',
-      targetId: scannerId,
-      detail: { code: refusal.code, cause: refusal.cause },
-    }),
-  ]).catch((error: unknown) => {
-    ctx.log.error('scan.badge_audit_failed', {
-      orgId: actor.orgId,
-      code: error instanceof AppError ? error.code : 'AUDIT_FAILED',
-    });
-  });
-}
 
 /** Binds the badge's person to this device; the session is read back as committed. */
 async function bind(
@@ -230,7 +182,7 @@ async function signInWithBadgeRead(
   const policyRead = await readBadgePolicy(ctx, actor.orgId);
   const resolved = await resolveBadgeRead(
     ctx,
-    { orgId: actor.orgId, mode: actor.mode, actorKey: `scanner:${scanner.id}` },
+    { orgId: actor.orgId, mode: actor.mode, actorKey: `scanner:${scanner.id}`, burnAs: actor },
     read,
     policyRead,
   );

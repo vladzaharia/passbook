@@ -121,7 +121,7 @@ describe('session hours in the console', () => {
     const closed = await hold(s.id, { action: 'close' });
     expect(closed.status).toBe(200);
     const body = ScanningSessionDetailSchema.parse(await closed.json());
-    expect(body.hold).toEqual({ state: 'closed', until: at(8, 8) });
+    expect(body.hold).toEqual({ state: 'closed', until: at(8, 8), source: 'console' });
     expect(body.window).toEqual({ open: false, by: 'hold', opensAt: at(8, 8), closesAt: null });
     // The bookmark wakes at the 22:00 edge too; it changes nothing under the hold.
     expect((await row(s.id))?.hours_next_at).toBe(at(1, 22));
@@ -140,7 +140,7 @@ describe('session hours in the console', () => {
     const res = await hold(s.id, { action: 'open' });
     expect(res.status).toBe(200);
     const body = ScanningSessionDetailSchema.parse(await res.json());
-    expect(body.hold).toEqual({ state: 'open', until: at(1, 22) });
+    expect(body.hold).toEqual({ state: 'open', until: at(1, 22), source: 'console' });
     expect(body.window).toEqual({ open: true, by: 'hold', opensAt: null, closesAt: at(1, 22) });
     const [event] = await audits(s.id, 'scanning.session_opened');
     expect(event?.actor_type).toBe('user');

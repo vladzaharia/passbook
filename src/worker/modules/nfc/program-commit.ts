@@ -210,6 +210,7 @@ async function commit(
       'ciphertext',
       'ctr',
       'ctr_at',
+      'uid_fixed',
     ],
     values: [
       row.keysetId,
@@ -220,6 +221,7 @@ async function commit(
       sun.ciphertext,
       m.ctr,
       now,
+      1, // the UID was proved against the read-back, and programming never enables Random ID
     ],
     returning: ['tag_id'],
   });

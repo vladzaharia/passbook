@@ -98,11 +98,7 @@ describe('scan display preview tenant authorization', () => {
 
   it('denies either missing read capability even to a platform administrator', async () => {
     const { org, own, memberSession, preview, previewAudits } = fixture;
-    for (const role of [
-      'integration_admin',
-      'template_author',
-      'template_reviewer',
-    ] as const) {
+    for (const role of ['integration_admin', 'template_author', 'template_reviewer'] as const) {
       const session = await memberSession([role], org.id, true);
       const response = await preview(own, session.headers);
       await expectProblem(response, 403, 'FORBIDDEN');

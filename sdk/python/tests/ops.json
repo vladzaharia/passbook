@@ -19564,6 +19564,10 @@
      "deviceRole": "scan",
      "surface": "auto",
      "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
      "overrides": {},
      "settings": {
       "flow": "auto",
@@ -20272,6 +20276,10 @@
      "deviceRole": "scan",
      "surface": "auto",
      "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
      "overrides": {},
      "settings": {
       "flow": "auto",

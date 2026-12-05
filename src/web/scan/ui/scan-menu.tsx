@@ -10,6 +10,7 @@ import {
   LayoutDashboard,
   LogOut,
   Nfc,
+  QrCode,
   Sun,
   Timer,
   Unplug,
@@ -113,6 +114,7 @@ export interface ScanMenuProps {
   push?: PushControl | null;
   /** Manager PIN or admin principal: opens the admin scanning pages. */
   onManage?: () => void;
+  onAddScanner?: () => void;
   /** An admin session exists: ends it. */
   onPolarisSignOut?: () => void;
   onShift: () => void;
@@ -240,6 +242,12 @@ export function ScanMenu(p: ScanMenuProps) {
           <Timer aria-hidden />
           {SCAN_COPY.actions.endShift}
         </DropdownMenuItem>
+        {p.onAddScanner ? (
+          <DropdownMenuItem onSelect={p.onAddScanner} data-testid="scan-menu-add-scanner">
+            <QrCode aria-hidden />
+            {UI_COPY.addScanner}
+          </DropdownMenuItem>
+        ) : null}
         {p.onManage ? (
           <DropdownMenuItem onSelect={p.onManage} data-testid="scan-menu-manage">
             <LayoutDashboard aria-hidden />

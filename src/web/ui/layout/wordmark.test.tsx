@@ -32,6 +32,20 @@ describe('every wordmark wears the face', () => {
     expect(spans[1]).toHaveClass('uppercase', 'text-xs', 'text-fg-muted');
   });
 
+  it('in the phone top bar, the rule and the surface name drop below sm; the sidebar keeps them', async () => {
+    await renderApp('/admin', { session: 'admin' });
+    const links = await screen.findAllByRole('link', { name: 'PassBook Console' });
+    const hidden = links.map((link) =>
+      Array.from(link.querySelectorAll(':scope > span[aria-hidden]')).map((span) =>
+        span.classList.contains('max-sm:hidden'),
+      ),
+    );
+    expect(hidden).toEqual([
+      [false, false],
+      [true, true],
+    ]);
+  });
+
   it('in the admin sidebar and the nav sheet, which never says hello', async () => {
     await renderApp('/admin', { session: 'admin' });
     const [sidebar] = await screen.findAllByRole('link', { name: 'PassBook Console' });

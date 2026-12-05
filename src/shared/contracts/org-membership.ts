@@ -17,7 +17,12 @@ export const OrgRoleSchema = z.enum([
 export type OrgRole = z.infer<typeof OrgRoleSchema>;
 
 /** A member holds at most one level, highest first. Admin takes no add-ons. */
-export const ORG_LEVELS = ['org_admin', 'manager', 'pass_operator', 'read_only'] as const satisfies readonly OrgRole[];
+export const ORG_LEVELS = [
+  'org_admin',
+  'manager',
+  'pass_operator',
+  'read_only',
+] as const satisfies readonly OrgRole[];
 /** Add-ons stack on a level (or stand alone); they need `roles.advanced`. */
 export const ORG_ADD_ONS = [
   'template_author',
@@ -26,7 +31,8 @@ export const ORG_ADD_ONS = [
   'billing',
 ] as const satisfies readonly OrgRole[];
 
-export const isOrgLevel = (role: string): boolean => (ORG_LEVELS as readonly string[]).includes(role);
+export const isOrgLevel = (role: string): boolean =>
+  (ORG_LEVELS as readonly string[]).includes(role);
 
 /** Why a role set breaks the level and add-on rules, or null when it holds. */
 export function roleSetProblem(roles: readonly OrgRole[]): string | null {
