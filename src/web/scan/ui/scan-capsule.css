@@ -198,3 +198,57 @@ button.scan-chip::before {
   padding-inline: max(24px, env(safe-area-inset-left, 0px))
     max(24px, env(safe-area-inset-right, 0px));
 }
+
+/* Notice chip: the capsule's width is shared, so the title gives way first. */
+.scan-chip[data-tone="red"] {
+  background: var(--scan-refused);
+  color: var(--scan-refused-on);
+}
+.scan-notice-chip {
+  min-width: 0;
+  max-width: 8.5rem;
+}
+.scan-notice-title {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.scan-notice-head {
+  margin: 0;
+  font: 700 20px / 28px var(--pk-font-sans);
+}
+.scan-notice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  margin: 0;
+  padding: 0 0 16px;
+  list-style: none;
+}
+.scan-notice-row {
+  display: flex;
+  gap: 12px;
+}
+.scan-notice-row > svg {
+  flex: none;
+  margin-block-start: 2px;
+}
+.scan-notice-row[data-impact="outage"] > svg {
+  color: var(--scan-refused);
+}
+.scan-notice-row[data-impact="degraded"] > svg {
+  color: var(--sd-chip-gold-fg);
+}
+.scan-notice-row p {
+  margin: 0;
+}
+.scan-notice-row-title {
+  font-weight: 600;
+}
+.scan-notice-row-meta {
+  color: var(--sd-muted);
+  font-size: 13px;
+}
+.scan-notice-row-body {
+  margin-block-start: 4px;
+}
