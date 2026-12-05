@@ -249,6 +249,24 @@ describe('Test inbox tenant authority at D1 boundaries', () => {
     60_000,
   );
 
+  it('finishes as failed, without sending, when a stored body is not sealed', async () => {
+    const actor = await operator();
+    const capture = await captureInboxPass(kit);
+    await kit.env.DB.prepare('UPDATE captured_emails SET html = ? WHERE id = ?')
+      .bind('<p>plain</p>', capture.id)
+      .run();
+    const spy = vi.spyOn(kit.mailer, 'send');
+    try {
+      const response = await send(capture.id, inboxHeaders(actor.session));
+      expect(response.status).toBe(503);
+      expect(await response.json()).toMatchObject({ code: 'TEST_FORWARD_PREPARATION_FAILED' });
+      expect(await forwards(capture.id)).toEqual([{ state: 'failed' }]);
+      expect(spy).not.toHaveBeenCalled();
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it.each(['membership', 'session'] as const)(
     'does not release detail, frame, or list content when %s is revoked at the final read',
     async (change) => {
