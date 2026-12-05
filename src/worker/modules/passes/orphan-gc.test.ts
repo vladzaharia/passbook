@@ -190,4 +190,33 @@ describe('pass object gc', () => {
       .filter((d) => /\bSCAN\b/.test(d) && !/^SCAN json_each VIRTUAL TABLE/.test(d));
     expect(scans, plan.map((r) => r.detail).join(' | ')).toEqual([]);
   });
+
+  it('names every column that holds a pass object key in the held-keys query', async () => {
+    const kit = await setupKit();
+    // Columns holding keys outside `passes/`, which the sweep never lists.
+    const otherPrefix = new Set([
+      'ai_images.r2_key',
+      'branding_gc_queue.r2_key',
+      'member_photos.r2_key',
+      'org_exports.r2_key',
+      'pass_assets.r2_key',
+      'pass_imports.object_key',
+      'pass_transfer_asset_candidates.r2_key',
+      'pass_transfer_asset_gc.r2_key',
+      'pass_transfer_asset_uploads.r2_key',
+      'template_imports.object_key',
+      'template_version_extras.r2_key',
+    ]);
+    const columns = await all<{ t: string; c: string }>(
+      kit.env.DB,
+      `SELECT m.name AS t, p.name AS c FROM sqlite_master m, pragma_table_info(m.name) p
+       WHERE m.type = 'table' AND (p.name LIKE '%object_key' OR p.name LIKE '%r2_key')`,
+      [],
+    );
+    const missing = columns
+      .filter(({ t, c }) => !otherPrefix.has(`${t}.${c}`))
+      .filter(({ c }) => !new RegExp(`\\.${c} = k\\.key`).test(REFERENCED_KEYS_SQL))
+      .map(({ t, c }) => `${t}.${c}`);
+    expect(missing).toEqual([]);
+  });
 });
