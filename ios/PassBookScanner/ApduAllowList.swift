@@ -14,6 +14,14 @@ enum ApduAllowList {
         var ccSize: Int?
         var lock: TagLock = .none
         var type4: Type4Gate?
+        /// The last answer was `91AF` to `90 60` or `90 AF`: the continuation is allowed (read only).
+        var versionPending = false
+    }
+
+    /// The keyless NTAG 424 reads `read` allows (G-8): GetVersion, its continuation while pending, Read_Sig address 00.
+    static func keylessReadOk(_ hex: String, versionPending: Bool) -> Bool {
+        let h = hex.uppercased()
+        return h == "9060000000" || h == "903C0000010000" || (h == "90AF000000" && versionPending)
     }
 
     /// NTAG 424 native commands the `program` list wraps (`90 xx 00 00`).
@@ -80,6 +88,7 @@ enum ApduAllowList {
             }
             return (ins == 0xA4 || ins == 0xB0) && bodyWellFormed(b)
         }
+        if intent == .read, cla == 0x90 { return keylessReadOk(hex, versionPending: options.versionPending) }
         if intent == .program, cla == 0x90, p1 == 0, p2 == 0 {
             return programNativeIns.contains(ins) && bodyWellFormed(b)
         }
