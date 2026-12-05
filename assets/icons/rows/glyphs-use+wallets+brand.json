@@ -31,6 +31,7 @@
   "no-passbook-footer": "<rect x=\"12\" y=\"15.2\" width=\"14\" height=\"17.6\" rx=\"2.6\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2.4\"/><rect x=\"14.6\" y=\"17.8\" width=\"8.8\" height=\"3.4\" rx=\"1\" fill=\"#16132B\"/><rect x=\"14.6\" y=\"26.2\" width=\"8.8\" height=\"3.4\" rx=\"1\" fill=\"#16132B\"/><path d=\"M9.8 32.8L28.2 23.4\" fill=\"none\" stroke=\"BG\" stroke-width=\"5.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M9.8 32.8L28.2 23.4\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
   "your-own-web-address-for-pass-pages": "<path fill=\"#16132B\" fill-rule=\"evenodd\" d=\"M12 16H26A3 3 0 0 1 29 19V29A3 3 0 0 1 26 32H12A3 3 0 0 1 9 29V19A3 3 0 0 1 12 16ZM12.5 22.4H25.5A1 1 0 0 1 26.5 23.4V29A1 1 0 0 1 25.5 30H12.5A1 1 0 0 1 11.5 29V23.4A1 1 0 0 1 12.5 22.4ZM12.95 18H21.05A0.95 0.95 0 0 1 22 18.95V18.95A0.95 0.95 0 0 1 21.05 19.9H12.95A0.95 0.95 0 0 1 12 18.95V18.95A0.95 0.95 0 0 1 12.95 18Z\"/>",
   "send-email-from-your-own-domain": "<path d=\"M23.6 30.6A8 8 0 1 1 27 24\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2.4\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M19 21.2A2.8 2.8 0 1 1 19 26.8A2.8 2.8 0 1 1 19 21.2Z\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M22.2 21.6V25.6\" fill=\"none\" stroke=\"#16132B\" stroke-width=\"2.3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/>",
+  "live-code": "<path fill=\"#16132B\" fill-rule=\"evenodd\" d=\"M14 14H24A5 5 0 0 1 29 19V29A5 5 0 0 1 24 34H14A5 5 0 0 1 9 29V19A5 5 0 0 1 14 14ZM14 16.4H24A2.6 2.6 0 0 1 26.6 19V29A2.6 2.6 0 0 1 24 31.6H14A2.6 2.6 0 0 1 11.4 29V19A2.6 2.6 0 0 1 14 16.4ZM13.4 18.4h4.4v4.4h-4.4ZM20.2 18.4h4.4v4.4h-4.4ZM13.4 25.2h4.4v4.4h-4.4Z\"/>",
   "$fit": {
     "area-use": {
       "s": 1.557,
@@ -191,6 +192,11 @@
       "s": 1.608,
       "tx": -6.55,
       "ty": -15.71
+    },
+    "live-code": {
+      "s": 1.5,
+      "tx": -4.5,
+      "ty": -13
     }
   }
 }
