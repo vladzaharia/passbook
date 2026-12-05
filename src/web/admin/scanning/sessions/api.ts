@@ -101,13 +101,13 @@ export function useUpdateSessionDevice(sessionId: string, id: string) {
 export function useSetScreenNetwork(sessionId: string, id: string) {
   const refresh = useRefreshSessions();
   return useMutation({
-    mutationFn: (body: { cidrs: string[]; previous?: string[] }) =>
+    mutationFn: (body: { cidrs: string[]; previous?: string[] | null }) =>
       api.put(
         `/api/v1/scanning-sessions/${sessionId}/devices/${id}/network`,
         ScreenNetworkSchema,
         body,
       ),
-    onSuccess: refresh,
+    onSettled: refresh,
   });
 }
 export function useRevokeSessionDevice(id: string) {

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ScreenNetworkSchema } from '@/shared/contracts/scan-screen-network.ts';
 import { SCREEN_NETWORK_UNREADABLE } from '@/shared/copy/scan-device-types.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
@@ -27,6 +27,8 @@ export function DeviceNetwork({
   const stored = (cidrs ?? []).join(', ');
   const [text, setText] = useState(stored);
   const [error, setError] = useState('');
+  // A reload (after a conflict or another admin's save) shows the stored list.
+  useEffect(() => setText(stored), [stored]);
   const save = useSetScreenNetwork(sessionId, deviceId);
   const parsed = ScreenNetworkSchema.safeParse({ cidrs: toList(text) });
   async function submit() {
@@ -36,7 +38,7 @@ export function DeviceNetwork({
     }
     setError('');
     try {
-      await save.mutateAsync({ cidrs: parsed.data.cidrs, previous: cidrs ?? undefined });
+      await save.mutateAsync({ cidrs: parsed.data.cidrs, previous: cidrs });
       toast.success('Networks saved');
     } catch (cause) {
       setError(errorMessage(cause));
