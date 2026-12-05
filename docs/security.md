@@ -175,10 +175,10 @@ Org names and the sender name reject controls, line separators and bidi marks at
 - GitHub: default workflow permissions read-only, Dependabot alerts and security updates on, `main` protected with the `ci` check required.
 - Admin offboarding: remove the user from `wallet_admins` in Polaris ID and revoke their sessions (Admin > Users > Revoke sessions). The role snapshot lasts up to 1 h idle and 12 h absolute.
 - Offboarding also revokes organization memberships: each org's Members list, or `DELETE /api/v1/orgs/{id}/memberships/{membershipId}` (`org_admin`, or a platform admin acting as one). A removed `wallet_admins` group does not remove a membership, and a member keeps tenant access until revoked. Revoke the person's API keys and pending invitations in the same pass.
-- Role changes in Polaris ID reach a live session only when it ends. A Polaris ID session for a non-admin lasts 7 days idle and 30 days absolute, an admin's 1 h and 12 h. Back-channel logout (Polaris ID P6) is the fix; until then revoke sessions by hand.
-- `OIDC_REQUIRE_AMR` ships empty. Set it to `phr` once Polaris ID 2.19.3 or later is confirmed to emit `amr`, and keep emailed login codes off in Polaris ID until then: with them on, mailbox access makes a strong session. See `docs/operations.md`.
+- A Polaris ID session for a non-admin lasts 7 days idle and 30 days absolute, an admin's 1 h and 12 h. After a role change in Polaris ID, revoke the person's sessions to apply it at once.
+- `OIDC_REQUIRE_AMR` ships empty. Set it to `phr` once Polaris ID 2.19.3 or later is confirmed to emit `amr`, and keep emailed login codes off in Polaris ID. See `docs/operations.md`.
 - Platform API keys made before 0142 have no expiry or IP list. They keep working and log `API_KEY_PLATFORM_UNBOUNDED` on each use; the console shows "No expiry". Revoke and reissue them. New platform keys need an IP list and an expiry of 30 days or less (90 with `platform:read` alone).
-- A platform key cannot act in a personal organization, and only its owner exports it. A platform admin may still close or reopen one. Reads of a personal organization's passes by a platform key are not blocked yet.
+- A platform key cannot act in or read a personal organization, and only its owner exports it. A platform admin may still close or reopen one.
 - An org export link lasts 1 hour and works once. Pass and bundle links go to another address only when an org admin sends them.
 - Deploy and apply new D1 migrations yourself. Agents never deploy or use `--remote`.
 

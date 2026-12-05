@@ -9,7 +9,7 @@ export async function seedRolling(
   passId: string,
   intervalS = 600,
 ) {
-  const pass = await first<{ org_id: string; mode: string }>(
+  const pass = await first<{ org_id: string; mode: 'live' | 'test' }>(
     kit.env.DB,
     'SELECT org_id, mode FROM passes WHERE id = ?',
     [passId],
@@ -32,5 +32,5 @@ export async function seedRolling(
       passId,
     ],
   );
-  return { id: passId, orgId: pass?.org_id as string, mode: pass?.mode as string };
+  return { id: passId, orgId: pass?.org_id as string, mode: pass?.mode as 'live' | 'test' };
 }

@@ -1,9 +1,9 @@
+import { SCAN_HELP_ERROR_STATUS } from '../../../shared/contracts/scan-help.ts';
 import {
-  SCAN_HELP_ERROR_STATUS,
   SCAN_REACH_FRESH_ACTIONS,
   type ScanReachFreshAction,
   SHARED_REACH_CONFIRM_MS,
-} from '../../../shared/contracts/scan-help.ts';
+} from '../../../shared/contracts/scan-help-events.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './guard.ts';

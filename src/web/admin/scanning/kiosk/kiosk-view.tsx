@@ -4,6 +4,7 @@ import type {
   ScanningDevice,
   ScanningSessionDetailSchema,
 } from '@/shared/contracts/scanning-sessions.ts';
+import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { PageHeader, TwoPane } from '@/web/ui/index.ts';
 import { useEntitled } from '../plan-gate.ts';
 import { KioskActions } from './kiosk-actions.tsx';
@@ -32,6 +33,7 @@ export function KioskView({
   canManage: boolean;
 }) {
   const entitled = useEntitled(session.orgId, 'scanning.selfCheckIn');
+  const zone = useOrgTimeZone(session.orgId);
   const stopped = session.status === 'ended';
   const reachable = device.paired && !device.revoked && !stopped;
   const status = useKioskStatus(session.id, device.id, entitled && reachable);
@@ -105,7 +107,7 @@ export function KioskView({
       <TwoPane
         aside={
           <div className="grid min-w-0 gap-6">
-            <KioskFacts device={device} status={status.data} stale={stale} now={now} />
+            <KioskFacts device={device} status={status.data} stale={stale} now={now} zone={zone} />
           </div>
         }
       >
