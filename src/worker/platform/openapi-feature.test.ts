@@ -33,6 +33,7 @@ const FEATURE_ROUTES: Record<string, unknown> = {
   'post /api/v1/scanners/{id}/token': 'scanning.devices',
   'post /api/v1/scanning-sessions/{id}/devices': 'scanning.devices',
   'post /api/v1/scanners/{id}/revoke': 'scanning.devices',
+  'post /api/v1/scanning-sessions/{id}/devices/{deviceId}/nfc-reader/forget': 'scanning.devices',
   'post /api/v1/scanning-sessions/{id}/devices/{deviceId}/type': 'scanning.devices',
   'post /api/v1/scanning-sessions/{id}/devices/type': 'scanning.devices',
   'post /api/v1/scanning-sessions/{id}/hold': 'scanning.devices',

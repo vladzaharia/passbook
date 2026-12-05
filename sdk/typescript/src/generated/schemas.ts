@@ -3469,6 +3469,7 @@ export type CreatedScanningDevice = {
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
+  readerEpoch?: number;
   reportedAt: number | null;
   paired: boolean;
   online: boolean;
@@ -18831,6 +18832,7 @@ export type ScanWorkspace = {
     capabilities: ScanDeviceCapabilities;
     nfcReader?: NfcReaderSettings;
     nfcReaderStatus?: NfcReaderStatus;
+    readerEpoch?: number;
     reportedAt: number | null;
     paired: boolean;
     online: boolean;
@@ -19449,6 +19451,7 @@ export type ScanningDevice = {
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
+  readerEpoch?: number;
   reportedAt: number | null;
   paired: boolean;
   online: boolean;
@@ -19893,6 +19896,7 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
     capabilities: ScanDeviceCapabilities;
     nfcReader?: NfcReaderSettings;
     nfcReaderStatus?: NfcReaderStatus;
+    readerEpoch?: number;
     reportedAt: number | null;
     paired: boolean;
     online: boolean;
@@ -19930,6 +19934,7 @@ export type ScanningSessionsDevicesCreateParams = {
   deviceRole?: "scan" | "customer" | "monitor" | "kiosk";
   surface?: "phone" | "operator";
   input?: "auto" | "touch" | "keys";
+  nfcReader?: NfcReaderSettings;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -20209,6 +20214,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
+  readerEpoch?: number;
   reportedAt: number | null;
   paired: boolean;
   online: boolean;
@@ -20238,6 +20244,7 @@ export type ScanningSessionsDevicesUpdateParams = {
   name?: string;
   surface?: "phone" | "operator";
   input?: "auto" | "touch" | "keys";
+  nfcReader?: NfcReaderSettings;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";

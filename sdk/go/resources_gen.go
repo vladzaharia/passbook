@@ -2757,6 +2757,11 @@ func (r *ScanningSessionsDevicesResource) Create(ctx context.Context, id string,
 	return &out, nil
 }
 
+// ForgetNFCReader Make a device forget its NFC reader `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/nfc-reader/forget`
+func (r *ScanningSessionsDevicesResource) ForgetNFCReader(ctx context.Context, id string, deviceId string, opts ...RequestOption) error {
+	return r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/nfc-reader/forget"}, nil, opts)
+}
+
 // KioskStatus A kiosk’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status`
 func (r *ScanningSessionsDevicesResource) KioskStatus(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesKioskStatusResult, error) {
 	var out ScanningSessionsDevicesKioskStatusResult

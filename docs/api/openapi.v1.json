@@ -16934,6 +16934,10 @@
               "nfcReaderStatus": {
                 "$ref": "#/components/schemas/NfcReaderStatus"
               },
+              "readerEpoch": {
+                "type": "integer",
+                "minimum": 0
+              },
               "reportedAt": {
                 "type": [
                   "integer",
@@ -27811,6 +27815,10 @@
           "nfcReaderStatus": {
             "$ref": "#/components/schemas/NfcReaderStatus"
           },
+          "readerEpoch": {
+            "type": "integer",
+            "minimum": 0
+          },
           "reportedAt": {
             "type": [
               "integer",
@@ -28565,6 +28573,10 @@
           },
           "nfcReaderStatus": {
             "$ref": "#/components/schemas/NfcReaderStatus"
+          },
+          "readerEpoch": {
+            "type": "integer",
+            "minimum": 0
           },
           "reportedAt": {
             "type": [
@@ -120615,6 +120627,9 @@
               "keys"
             ]
           },
+          "nfcReader": {
+            "$ref": "#/components/schemas/NfcReaderSettings"
+          },
           "ownership": {
             "type": "string",
             "enum": [
@@ -122245,6 +122260,10 @@
           "nfcReaderStatus": {
             "$ref": "#/components/schemas/NfcReaderStatus"
           },
+          "readerEpoch": {
+            "type": "integer",
+            "minimum": 0
+          },
           "reportedAt": {
             "type": [
               "integer",
@@ -123565,6 +123584,10 @@
                 "nfcReaderStatus": {
                   "$ref": "#/components/schemas/NfcReaderStatus"
                 },
+                "readerEpoch": {
+                  "type": "integer",
+                  "minimum": 0
+                },
                 "reportedAt": {
                   "type": [
                     "integer",
@@ -123789,6 +123812,9 @@
               "touch",
               "keys"
             ]
+          },
+          "nfcReader": {
+            "$ref": "#/components/schemas/NfcReaderSettings"
           },
           "ownership": {
             "type": "string",
@@ -231080,6 +231106,7 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
+          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -231530,6 +231557,7 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
+          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -231983,6 +232011,7 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
+          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -232357,6 +232386,7 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
+          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -233072,6 +233102,7 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
+          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -233453,6 +233484,7 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
+          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -244695,6 +244727,7 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
+          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -245028,6 +245061,7 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
+          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -254912,6 +254946,7 @@
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
+          "KIOSK_FIELDS_UNAVAILABLE",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
@@ -254942,6 +254977,90 @@
           "TEMPLATE_NOT_FOUND",
           "UNAUTHENTICATED",
           "USER_NOT_FOUND",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scanning-sessions/{id}/devices/{deviceId}/nfc-reader/forget": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": "scanning.devices",
+        "summary": "Make a device forget its NFC reader",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "deviceId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdNfcReaderForget",
+        "x-sdk": {
+          "resource": "scanningSessions.devices",
+          "method": "forgetNfcReader"
+        },
+        "description": "Makes a Staff device or kiosk drop its paired NFC reader on its next check-in. Repeating it is safe.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NFC_READER_NOT_SUPPORTED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_DEVICE_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCAN_MODE_LIVE_ONLY",
+          "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
         ]
@@ -255079,6 +255198,7 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
+          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -255394,6 +255514,7 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
+          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -255709,6 +255830,7 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
+          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -260275,6 +260397,7 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
+          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -260571,6 +260694,7 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
+          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -263928,6 +264052,7 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
+          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -264224,6 +264349,7 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
+          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",

@@ -711,6 +711,7 @@
   "scanners.postScanningSessionsByIdArchive",
   "scanners.postScanningSessionsByIdDevices",
   "scanners.postScanningSessionsByIdDevicesByDeviceIdClearPinLock",
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdNfcReaderForget",
   "scanners.postScanningSessionsByIdDevicesByDeviceIdPause",
   "scanners.postScanningSessionsByIdDevicesByDeviceIdReload",
   "scanners.postScanningSessionsByIdDevicesByDeviceIdResume",
