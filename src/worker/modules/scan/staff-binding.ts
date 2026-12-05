@@ -120,6 +120,8 @@ function endReason(
   if (bindingExpired(scanner, now)) return null;
   if (!staff || staff.id !== scanner.staffId || staff.orgId !== scanner.orgId) return 'removed';
   if (staff.disabledAt !== null) return 'disabled';
+  // A link sign-in lives only while the staff row is linked to someone.
+  if (scanner.staffVia === 'link' && staff.userId === null) return 'unlinked';
   // A PIN set after this sign-in began (an admin reset, or the person's own) ends it everywhere else.
   if (staff.pinSetAt > (scanner.staffSince ?? 0)) return 'pin_changed';
   if (staff.authEpoch === undefined || staff.authEpoch !== scanner.staffAuthEpoch)

@@ -2633,6 +2633,9 @@ POST /api/v1/scan/scans/:scanId/undo
 POST /api/v1/scan/scans/:scanId/undo
 POST /api/v1/scan/scans/:scanId/undo
 ALL /api/v1/scan/*
+GET /api/v1/scan/me/access
+GET /api/v1/scan/me/access
+ALL /api/v1/scan/*
 ALL /api/v1/scan/kiosk/hosts
 GET /api/v1/scan/kiosk/hosts
 GET /api/v1/scan/kiosk/hosts
@@ -2722,6 +2725,10 @@ POST /api/v1/scanning-sessions/setup
 POST /api/v1/scanning-sessions/setup
 POST /api/v1/scanning-sessions/setup
 POST /api/v1/scanning-sessions/setup
+POST /api/v1/scanning-sessions/join-staff
+POST /api/v1/scanning-sessions/join-staff
+POST /api/v1/scanning-sessions/join-staff
+POST /api/v1/scanning-sessions/join-staff
 GET /api/v1/scanning-sessions
 GET /api/v1/scanning-sessions
 GET /api/v1/scanning-sessions
@@ -2909,6 +2916,14 @@ GET /api/v1/scan-staff/:id/badges/preview
 GET /api/v1/scan-staff/:id/badges/:badgeId
 GET /api/v1/scan-staff/:id/badges/:badgeId
 GET /api/v1/scan-staff/:id/badges/:badgeId
+PUT /api/v1/scan-staff/:id/link
+PUT /api/v1/scan-staff/:id/link
+PUT /api/v1/scan-staff/:id/link
+PUT /api/v1/scan-staff/:id/link
+PUT /api/v1/scan-staff/:id/link
+DELETE /api/v1/scan-staff/:id/link
+DELETE /api/v1/scan-staff/:id/link
+DELETE /api/v1/scan-staff/:id/link
 POST /api/v1/scan-staff/:id/unlock-pin
 POST /api/v1/scan-staff/:id/unlock-pin
 POST /api/v1/scan-staff/:id/unlock-pin

@@ -3084,6 +3084,7 @@ __all__ = [
     "ScanStaffCreateParams",
     "ScanStaffCreateResponse",
     "ScanStaffCreateResult",
+    "ScanStaffLinkParams",
     "ScanStaffListResponse",
     "ScanStaffListResult",
     "ScanStaffResetPinResponse",
@@ -22864,6 +22865,7 @@ class ScanStaff(_Model):
     badges: int | None = None
     badgePinSet: bool | None = None
     badgeState: _Literal["none", "invited", "claimed", "pin_set", "ready", "code_expired", "review"] | str | None = None
+    link: _Dict[str, _Any] | None = None
 
 class ScanStaffBadgesListResponse(_Model):
     items: _List[ScanStaffBadgesListResponseItemsItem]
@@ -22973,6 +22975,9 @@ class ScanStaffCreateParams(_Model):
 class ScanStaffCreateResponse(_Model):
     staff: ScanStaff
     pin: str | None
+
+class ScanStaffLinkParams(_Model):
+    email: str
 
 class ScanStaffListResponse(_Model):
     items: _List[ScanStaff]

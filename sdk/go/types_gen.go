@@ -23170,6 +23170,7 @@ type ScanStaff struct {
 	Badges           *int64         `json:"badges,omitempty"`
 	BadgePINSet      *bool          `json:"badgePinSet,omitempty"`
 	BadgeState       *string        `json:"badgeState,omitempty"`
+	Link             map[string]any `json:"link,omitempty"`
 }
 
 type ScanStaffBadgesListResponse struct {
@@ -23303,6 +23304,10 @@ type ScanStaffCreateResponse struct {
 }
 
 type ScanStaffCreateResult = ScanStaffCreateResponse
+
+type ScanStaffLinkParams struct {
+	Email string `json:"email"`
+}
 
 type ScanStaffListQuery struct {
 	Q      *string `json:"q,omitempty"`

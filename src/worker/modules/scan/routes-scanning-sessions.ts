@@ -17,6 +17,7 @@ import { registerScanSetup } from './routes-scan-setup.ts';
 import { registerSessionArchive } from './routes-sessions-archive.ts';
 import { registerSessionDevices } from './routes-sessions-devices.ts';
 import { registerSessionReads, registerSessionWrites } from './routes-sessions-key.ts';
+import { registerStaffJoin } from './routes-staff-join.ts';
 import { joinAdminScanningSession } from './scanning-devices.ts';
 import { captureConsoleSessionCountAuthority } from './scanning-session-dto.ts';
 import { assertWritable } from './scanning-session-fence.ts';
@@ -28,6 +29,7 @@ import { sessionAuthority } from './target-authority.ts';
 export const scanningSessionsRoutes = createRouter();
 /** The one-call setup declares its own `auth` (a console session or a `scanning:write` key): it is registered before the session guard, which applies to what follows. */
 registerScanSetup(scanningSessionsRoutes);
+registerStaffJoin(scanningSessionsRoutes);
 registerSessionReads(scanningSessionsRoutes);
 registerSessionWrites(scanningSessionsRoutes);
 registerSessionArchive(scanningSessionsRoutes);

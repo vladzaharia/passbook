@@ -13,6 +13,7 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'DELETE /api/v1/me/sessions/:id',
   'POST /api/v1/me/sessions/revoke-all',
   // What the scanning pages load on start.
+  'GET /api/v1/scan/me/access',
   'GET /api/v1/orgs/memberships/me',
   'GET /api/v1/orgs/:id',
   'GET /api/v1/orgs/:id/workspace',
@@ -212,6 +213,7 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'POST /api/v1/scanning-sessions/:id/hold',
   'GET /api/v1/scanning-sessions/:id/summary',
   'POST /api/v1/scanning-sessions/join',
+  'POST /api/v1/scanning-sessions/join-staff',
   // scans (3)
   'GET /api/v1/scans',
   'GET /api/v1/scans/:id',

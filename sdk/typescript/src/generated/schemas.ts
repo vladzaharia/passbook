@@ -19856,6 +19856,10 @@ export type ScanStaff = {
   badges?: number;
   badgePinSet?: boolean;
   badgeState?: "none" | "invited" | "claimed" | "pin_set" | "ready" | "code_expired" | "review";
+  link?: {
+    userId: string;
+    name: string | null;
+  } | null;
 };
 
 export type ScanStaffBadgesListResponse = {
@@ -19960,6 +19964,10 @@ export type ScanStaffCreateParams = {
 export type ScanStaffCreateResponse = {
   staff: ScanStaff;
   pin: string | null;
+};
+
+export type ScanStaffLinkParams = {
+  email: string;
 };
 
 export type ScanStaffListResponse = {

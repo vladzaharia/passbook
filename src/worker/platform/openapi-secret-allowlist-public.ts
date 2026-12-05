@@ -47,7 +47,7 @@ export const PUBLIC: readonly Allowed[] = [
   // Sessions, receipts, public values and descriptors.
   once(
     'csrfToken',
-    [...SESSION_OPS, 'scan.postScanStaffPin'],
+    [...SESSION_OPS, 'scan.postScanStaffPin', 'scanners.postScanningSessionsJoinStaff'],
     'the caller own session CSRF token, returned by session reads and sign-ins by design',
     {
       at: ['', 'session'],

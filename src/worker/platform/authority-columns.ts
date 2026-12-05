@@ -192,6 +192,8 @@ export const EPOCH_TABLES: EpochTable[] = [
         'disabled_at',
         'org_id',
         'auth_bump',
+        // The staff link (0531): a link set, moved or cleared ends every binding (0545).
+        'user_id',
       ],
     },
     volatile: [
