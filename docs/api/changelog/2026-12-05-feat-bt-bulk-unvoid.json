@@ -39,7 +39,7 @@
       "operationId": "passes.postPassesBulk",
       "op": "POST /api/v1/passes/bulk",
       "change": "body.action: enum value \"unvoid\" added",
-      "note": "Restores voided passes. Passes that are already active count as done; removed ones are skipped as PASS_REMOVED, changed ones as PASS_CHANGED or VOID_REASON_CHANGED. Unvoid is an override: connection sync voids the pass again only when it next reports the record missing."
+      "note": "Restores voided passes; active ones count as done, removed ones skip as PASS_REMOVED. Sync can void them again if it still reports the record missing."
     },
     {
       "key": "POST /api/v1/passes/bulk body.selection|1.filter.voidedBy: optional input field added",
