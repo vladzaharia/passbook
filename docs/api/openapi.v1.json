@@ -249420,6 +249420,7 @@
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
+          "STAFF_REQUIRED",
           "STALE",
           "TAG_SUN_REPLAY",
           "TEMPLATE_CONTENT_CHANGED",
@@ -257656,6 +257657,7 @@
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
+          "STAFF_REQUIRED",
           "STALE",
           "TAG_SUN_REPLAY",
           "TEMPLATE_CONTENT_CHANGED",
@@ -259776,6 +259778,58 @@
                     "suspended": {
                       "type": "boolean"
                     },
+                    "csrfToken": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "brand": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "accent": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "logo": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "sha": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{64}$"
+                            },
+                            "w": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0
+                            },
+                            "h": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0
+                            }
+                          },
+                          "required": [
+                            "sha",
+                            "w",
+                            "h"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "accent",
+                        "logo"
+                      ],
+                      "additionalProperties": false
+                    },
                     "replaces": {
                       "type": "string",
                       "minLength": 1,
@@ -259798,6 +259852,16 @@
                   "type": "scanner",
                   "configEpoch": 3,
                   "suspended": false,
+                  "csrfToken": "csrf_demo_northwind",
+                  "brand": {
+                    "name": "Northwind Kids",
+                    "accent": "#ffc400",
+                    "logo": {
+                      "sha": "54cebc1d4223917aa49e0e3114adeb20b334ea8fc295484147fe001a62f57cfe",
+                      "w": 480,
+                      "h": 150
+                    }
+                  },
                   "replaces": "0193a1b2-7c00-7000-8000-2f69b019196f"
                 }
               }
