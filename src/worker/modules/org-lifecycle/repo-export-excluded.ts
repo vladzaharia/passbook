@@ -175,6 +175,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   scan_staff_badges:
     'makes a pass a staff sign-in badge, like the staff PIN the archive leaves out: link the badge again',
   scan_staff_badge_tags: 'the tags a staff badge link accepted: link the badge again',
+  scan_training_progress: 'practice progress of scanner staff: staff practise again after a restore',
+  scan_training_signoffs: 'practice sign-offs of scanner staff: sign off again after a restore',
   scanner_setups: BOOKKEEPING,
   scanning_devices: BOOKKEEPING,
   settings: 'org settings, some of them secret: set again in the console',
