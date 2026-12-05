@@ -139,6 +139,21 @@ describe('email events', () => {
     expect(ack).toHaveBeenCalledTimes(2);
     expect(retry).not.toHaveBeenCalled();
   });
+  it('acks and logs a write the database refuses', async () => {
+    fresh();
+    const db = {
+      prepare: () => ({
+        bind: () => ({
+          run: async () => {
+            throw new Error('FOREIGN KEY constraint failed');
+          },
+        }),
+      }),
+    };
+    ctx = { ...ctx, env: { ...kit.env, DB: db } as typeof kit.env };
+    await handleEmailEvent(ctx, event('complained', addr()));
+    expect(logs.at(-1)?.data).toMatchObject({ code: 'EMAIL_EVENT_REFUSED' });
+  });
   it('retries when the write fails', async () => {
     const ack = vi.fn();
     const retry = vi.fn();

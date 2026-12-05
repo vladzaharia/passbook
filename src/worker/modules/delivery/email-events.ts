@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { classifyD1Error } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { createJobContext, type ServiceContext } from '../../platform/service-context.ts';
 import { recipientKey } from './recipient-key.ts';
@@ -63,14 +64,26 @@ export async function handleEmailEvent(ctx: ServiceContext, body: unknown): Prom
     }
     reason = 'bounce';
   }
-  await insertSuppression(ctx.env.DB, {
-    id: ctx.ids.id(),
-    scope: 'platform',
-    orgId: null,
-    recipientKey: await recipientKey(ctx.env, payload.recipient),
-    reason,
-    now: ctx.clock.now(),
-  });
+  try {
+    await insertSuppression(ctx.env.DB, {
+      id: ctx.ids.id(),
+      scope: 'platform',
+      orgId: null,
+      recipientKey: await recipientKey(ctx.env, payload.recipient),
+      reason,
+      now: ctx.clock.now(),
+    });
+  } catch (error) {
+    // A write the database refuses will refuse again: log it and ack. Anything else is retried.
+    const refused = classifyD1Error(error);
+    if (!refused) throw error;
+    ctx.log.error('email.event_refused', {
+      code: 'EMAIL_EVENT_REFUSED',
+      kind: refused.kind,
+      eventId: payload.eventId,
+    });
+    return;
+  }
   ctx.log.info('email.suppressed_by_event', {
     code: 'EMAIL_SUPPRESSED_BY_EVENT',
     reason,
