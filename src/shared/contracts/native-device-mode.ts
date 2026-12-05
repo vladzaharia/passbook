@@ -173,7 +173,9 @@ export function nextLockedIdentity(
  * rebinds the lock to `{deviceId: D, orgId: O}` only when `replaces === X` and the read's `orgId`
  * is the locked O. Nothing else rebinds: another mismatch, an `unauthorized` read or no locked
  * identity returns `locked` unchanged (foreign handling, wipe). Once rebound, D matches and the
- * rule no longer applies, so it fires at most once per replacement. The shell persists the new
+ * rule no longer applies, so it fires at most once per replacement. After a rebind the read counts as
+ * the new device's own read: the server's type decides the lock as for an in-place type switch (a
+ * kiosk stays locked; a scanner or operator releases it with no wipe). `replaces === deviceId` never rebinds. The shell persists the new
  * identity atomically, then handles the read as a matching one.
  */
 export function reboundIdentity(

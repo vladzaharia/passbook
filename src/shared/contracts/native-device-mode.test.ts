@@ -204,6 +204,13 @@ describe('device mode contract', () => {
       expect(next).toEqual({ deviceId: 'd', orgId: 'o' });
       expect(releasesLock(read({ type: 'scanner' }), next)).toBe(true);
     });
+    it('a kiosk read after the rebind keeps the lock', () => {
+      expect(releasesLock(read(), reboundIdentity(locked, read()))).toBe(false);
+    });
+    it('never rebinds when replaces equals deviceId', () => {
+      expect(reboundIdentity(locked, read({ deviceId: 'x', replaces: 'x' }))).toEqual(locked);
+      expect(reboundIdentity(locked, read({ deviceId: 'd', replaces: 'd' }))).toEqual(locked);
+    });
     it('keeps the lock for another org', () => {
       expect(reboundIdentity(locked, read({ orgId: 'o2' }))).toEqual(locked);
     });
