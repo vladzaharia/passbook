@@ -1,6 +1,6 @@
 import type { TableScope } from './authority-tables.ts';
 
-/** Collection (0525): credit applications, invoices, payments and the action log are money records a purge keeps. */
+/** Collection (0529): credit applications, invoices, payments and the action log are money records a purge keeps. */
 export const BILLING_COLLECTION_TABLES: Readonly<Record<string, TableScope>> = {
   billing_credit_applications: {
     org: 'org_id',

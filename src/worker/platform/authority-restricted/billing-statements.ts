@@ -26,7 +26,7 @@ const BATCH_WRITERS = [
 ] as const;
 
 /**
- * Periods, statements and lines (0524) are money records: only these purposes write them. A close or purchase
+ * Periods, statements and lines (0528) are money records: only these purposes write them. A close or purchase
  * only inserts a statement and its lines (a close also moves the open period); the step and the retention
  * job are the only ones that change or delete one.
  */
