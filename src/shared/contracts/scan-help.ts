@@ -160,6 +160,9 @@ export const ScanHelpRaiseSchema = z
 export type ScanHelpRaise = z.infer<typeof ScanHelpRaiseSchema>;
 
 /** One help request as devices and the admin API see it. Ids only: no names or personalization. */
+/** The level a decision needs; absent or null when none is set. Shared by the row, the raise response and the detail. */
+export const ScanHelpNeedsLevelSchema = AssuranceLevelSchema.nullable().optional();
+
 export const ScanHelpRequestSchema = z.object({
   id: IdSchema,
   sessionId: IdSchema,
@@ -181,7 +184,7 @@ export const ScanHelpRequestSchema = z.object({
   state: ScanHelpStateSchema,
   level: ScanHelpLevelSchema,
   /** Assurance level the decision needs, stored at raise, and the level it was decided at. */
-  needsLevel: AssuranceLevelSchema.optional(),
+  needsLevel: ScanHelpNeedsLevelSchema,
   decidedLevel: AssuranceLevelSchema.nullable().optional(),
   /** After `come_here`: the responder's first name and last initial, for "{name} is coming". */
   comingName: z.string().nullable().optional(),
@@ -207,19 +210,10 @@ export const ScanHelpRaiseResponseSchema = z.object({
   request: ScanHelpRequestSchema,
   /** Devices that were rung. */
   responders: z.number().int().nonnegative(),
-  /** The level the decision needs, and the online responders who can reach it. `0` shows "Needs a manager here". */
-  needsLevel: AssuranceLevelSchema.optional(),
-  reachable: z.number().int().nonnegative().optional(),
-});
-
-/** Requester doorbell states the server sends: the row's new state, or `coming` after `come_here`. */
-export const SCAN_HELP_DOORBELL_STATES = [...ScanHelpStateSchema.options, 'coming'] as const;
-/** `in_person` is retired (BL17): still parsed for one deploy, never sent. */
-export const ScanHelpDoorbellStateSchema = z.enum([...SCAN_HELP_DOORBELL_STATES, 'in_person']);
-export type ScanHelpDoorbellState = z.infer<typeof ScanHelpDoorbellStateSchema>;
-/** The requester's doorbell `{help: {id, state}}`: a nudge to read the request again. */
-export const ScanHelpDoorbellSchema = z.object({
-  help: z.object({ id: IdSchema, state: ScanHelpDoorbellStateSchema }),
+  /** The level the decision needs. */
+  needsLevel: ScanHelpNeedsLevelSchema,
+  /** Whether at least one online responder device can reach `needsLevel`. `false` shows "Needs a manager here". Raise response only. */
+  reachable: z.boolean().optional(),
 });
 
 /** `GET /scan/help`. */
@@ -246,7 +240,8 @@ export const ScanHelpDetailSchema = z.object({
   /** Responder view: the requester's first name and last initial, and the device's name. */
   requesterName: z.string().nullable().optional(),
   deviceName: z.string().nullable().optional(),
-  needsLevel: AssuranceLevelSchema.nullable().optional(),
+  /** Mirrors `request.needsLevel`. */
+  needsLevel: ScanHelpNeedsLevelSchema,
   /** What is being approved, rendered by the server as for an in-person override. */
   summary: OverrideSummarySchema.nullable().optional(),
 });

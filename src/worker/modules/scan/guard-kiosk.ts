@@ -27,7 +27,12 @@ const WHEN_RUNNING = new Set(
 /** Only these keep the signed-in person's role (K-D4); every other kiosk route answers as the guest device. */
 const STAFF_ROUTE = /^\/scan\/(?:staff|kiosk\/staff)(?:\/|$)/;
 /** Sign-in and sign-out are the staff routes that need nobody signed in. */
-const SIGN_IN_OUT = new Set(['POST /scan/staff', 'DELETE /scan/staff']);
+const SIGN_IN_OUT = new Set([
+  'POST /scan/staff',
+  'DELETE /scan/staff',
+  'POST /scan/staff/badge',
+  'POST /scan/staff/badge/pin',
+]);
 
 export interface KioskGate {
   /** The route answers as the guest device: no signed-in role, and no activity for the binding. */

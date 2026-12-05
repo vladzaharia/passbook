@@ -6,6 +6,7 @@ import {
   IdParamSchema,
   PromoteTemplateSchema,
   PublishTemplateReleaseSchema,
+  RevokeTemplateReleaseSchema,
   RollbackTemplateReleaseSchema,
   TemplateApprovalSchema,
   TemplateCandidateListSchema,
@@ -15,6 +16,7 @@ import {
   TemplateReleaseImpactSchema,
   TemplateReleaseListSchema,
   TemplateReleaseQueryScopeSchema,
+  TemplateReleaseRevocationSchema,
   TemplateReleaseSchema,
   TemplateRolloutQuerySchema,
   TemplateRolloutSchema,
@@ -33,6 +35,7 @@ import {
   rollbackRelease,
 } from './releases.ts';
 import { promoteToLive } from './releases-promote.ts';
+import { revokeRelease } from './releases-revoke.ts';
 import { templateRollout } from './rollout.ts';
 
 type Router = OpenAPIHono<AppBindings>;
@@ -220,6 +223,30 @@ export function registerTemplateReleases(router: Router): void {
     async (c) =>
       c.json(
         await rollbackRelease(
+          serviceContext(c),
+          c.var.auth,
+          c.req.valid('param').id,
+          c.req.valid('json'),
+        ),
+        201,
+      ),
+  );
+
+  register(
+    router,
+    'templates',
+    {
+      method: 'post',
+      path: '/{id}/releases/revoke',
+      summary: 'Withdraw a template release as a rollback target',
+      params: IdParamSchema,
+      body: RevokeTemplateReleaseSchema,
+      response: TemplateReleaseRevocationSchema,
+      status: 201,
+    },
+    async (c) =>
+      c.json(
+        await revokeRelease(
           serviceContext(c),
           c.var.auth,
           c.req.valid('param').id,

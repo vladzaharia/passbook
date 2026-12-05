@@ -6,6 +6,7 @@ import {
   ScanHelpLevelSchema,
   ScanHelpRequesterClassSchema,
   ScanHelpResolvedBySchema,
+  ScanHelpStateSchema,
   ScanHelpTopicSchema,
 } from './scan-help.ts';
 import { DeviceRoleSchema } from './scanners.ts';
@@ -82,3 +83,20 @@ export const SCAN_HELP_WEBHOOK_DATA = {
   'scanner.status_changed': ScannerStatusChangedDataSchema,
   'scanner.type_changed': ScannerTypeChangedDataSchema,
 } as const satisfies Record<ScanHelpWebhookEvent, z.ZodType>;
+
+/** Requester doorbell states the server sends: the row's new state, or `coming` after `come_here`. */
+export const SCAN_HELP_DOORBELL_STATES = [...ScanHelpStateSchema.options, 'coming'] as const;
+/** `in_person` is retired (BL17): still parsed for one deploy, never sent. */
+export const ScanHelpDoorbellStateSchema = z.enum([...SCAN_HELP_DOORBELL_STATES, 'in_person']);
+export type ScanHelpDoorbellState = z.infer<typeof ScanHelpDoorbellStateSchema>;
+/** The requester's doorbell `{help: {id, state}}`: a nudge to read the request again. */
+export const ScanHelpDoorbellSchema = z.object({
+  help: z.object({ id: IdSchema, state: ScanHelpDoorbellStateSchema }),
+});
+
+/** A responder device's ring `{help: {id, expiresAt, level}}`: a nudge to open the request. */
+export const ScanHelpRingSchema = z.object({
+  help: z.object({ id: IdSchema, expiresAt: TimestampSchema, level: ScanHelpLevelSchema }),
+});
+/** The approver's receipt doorbell `{approval: {id}}`: a nudge to read the receipts again. */
+export const ScanApprovalDoorbellSchema = z.object({ approval: z.object({ id: IdSchema }) });

@@ -85,10 +85,15 @@ describe('session device authorization and live configuration', () => {
     });
     const wide = await report(1200);
     expect(await wide.json()).toMatchObject({ device: { effectiveSurface: 'operator' } });
+    const detail = (await (await call('GET', `/scanning-sessions/${session.id}`)).json()) as {
+      devices: { id: string; configRevision: number }[];
+    };
+    const revision = detail.devices.find((d) => d.id === made.id)?.configRevision;
     expect(
       (
-        await call('PATCH', `/scanning-sessions/${session.id}/devices/${made.id}`, {
-          surface: 'operator',
+        await call('POST', `/scanning-sessions/${session.id}/devices/${made.id}/type`, {
+          type: 'operator',
+          revision,
         })
       ).status,
     ).toBe(200);

@@ -11,6 +11,14 @@ import { type UndoResult, undoImport } from './api-run.ts';
 const DAY = 24 * 60 * 60_000;
 const RING = 2 * Math.PI * 14;
 
+/** Whether an undo is on offer: something is live and the 24 hours from the run's end are not up. */
+export function canUndo(imp: PassImportDto, now: number): boolean {
+  const p = imp.progress;
+  const live = (p?.created ?? 0) - (p?.removed ?? 0) + (p?.updated ?? 0) > 0;
+  const finished = imp.finishedAt ?? imp.committedAt ?? now;
+  return live && finished + DAY >= now;
+}
+
 const clock = (ms: number) => {
   const s = Math.max(0, Math.ceil(ms / 1000));
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -57,13 +65,12 @@ export function UndoCard({
   const now = useNow(1000, hold !== null);
   const holding = hold !== null && hold > now && held > 0;
   const finished = imp.finishedAt ?? imp.committedAt ?? now;
-  const live = (p?.created ?? 0) - (p?.removed ?? 0) + (p?.updated ?? 0) > 0;
   // An expiry that passed while the page was open: read the import again for the emails sent.
   useEffect(() => {
     if (hold !== null && hold <= now && held > 0)
       void qc.invalidateQueries({ queryKey: ['admin', 'pass-imports'] });
   }, [hold, now, held, qc]);
-  if (!live || finished + DAY < now) return null;
+  if (!canUndo(imp, now)) return null;
   const share =
     holding && hold ? Math.max(0, Math.min(1, (hold - now) / Math.max(1, hold - finished))) : 0;
 

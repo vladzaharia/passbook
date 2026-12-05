@@ -136,7 +136,7 @@ const changed = () =>
 
 /**
  * `POST /platform/wallet-release/{provider}/{mode}/enable-ready`: the Off enrolments that were never On, whose org
- * has not blocked the channel and whose enable plan passes (plan, source, check, Live round trip, no hold). A dry
+ * has not blocked the channel and whose enable plan passes (plan, source, check, no hold). A dry
  * run lists them. An apply names the orgs the dry run listed and turns exactly those On, each under its own
  * platform grant and audit row, only while the provider is released in the mode; any difference is a 409. Writes
  * go in batches of CHUNK, each atomic; a failure after the first batch leaves the earlier ones On and the next dry run lists the rest.

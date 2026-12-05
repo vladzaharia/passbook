@@ -18,6 +18,7 @@ import { getOrgAccess } from '../orgs/access.ts';
 import { authOf, type C, type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
 import { credentialOnce } from './credential-once.ts';
 import { charged, orgOf } from './key-credentials.ts';
+import { countBadgesEver } from './repo-staff-badges.ts';
 import { STAFF_PAGE_MAX } from './repo-staff-page.ts';
 import {
   committedStaffOf,
@@ -35,6 +36,7 @@ import {
   resetStaffPinByKey,
   updateStaffByKey,
 } from './staff-admin-key.ts';
+import { BADGE_PIN_RESET_COPY } from './staff-admin-writes.ts';
 
 type Router = ReturnType<typeof createRouter>;
 
@@ -272,6 +274,15 @@ export function registerStaffAdmin(router: Router): void {
         k.auth.kind === 'api_key'
           ? await keyStaff(k, orgId, id)
           : (await authorizedStaff(k.ctx, k.auth, orgId, id)).staff;
+      const holdsOrgManage = await tenantAuthorityOf(k.ctx, k.auth, found.orgId, 'org:manage').then(
+        () => true,
+        (e: unknown) => {
+          if (e instanceof ForbiddenError) return false;
+          throw e;
+        },
+      );
+      if (!holdsOrgManage && (await countBadgesEver(k.ctx.env.DB, found.orgId, found.id)) > 0)
+        throw new ForbiddenError(BADGE_PIN_RESET_COPY);
       const authority = await tenantAuthorityOf(k.ctx, k.auth, found.orgId, 'scanning:manage');
       return credentialOnce(c, k.ctx, {
         orgId: found.orgId,
@@ -280,8 +291,22 @@ export function registerStaffAdmin(router: Router): void {
         execute: () =>
           charged(k.ctx, authority, 1, (committed) =>
             authority.kind === 'api_key'
-              ? resetStaffPinByKey(k.ctx, authority, k.actorId, found, k.ip, committed)
-              : resetStaffPin(k.ctx, sessionOf(k.auth), sessionAuthorityOf(authority), found),
+              ? resetStaffPinByKey(
+                  k.ctx,
+                  authority,
+                  k.actorId,
+                  found,
+                  holdsOrgManage,
+                  k.ip,
+                  committed,
+                )
+              : resetStaffPin(
+                  k.ctx,
+                  sessionOf(k.auth),
+                  sessionAuthorityOf(authority),
+                  found,
+                  holdsOrgManage,
+                ),
           ),
         redact: (v) => ({ ...v, pin: null }),
       });

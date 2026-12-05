@@ -556,6 +556,8 @@ Read by `tools/authority-scope.ts`: a file with a fence pattern must be listed h
 
 **WP-BR:** `brands/repo.ts` (brand rows grant nothing; `SET updated_at = ?` stamps only)
 
+**WP-TOUR:** `tours/repo.ts` (a person's own tour progress grants nothing; `SET updated_at = ?` stamps only)
+
 **WP-T:** `templates/{repo-authority,repo-eligible,repo-imports,repo-release-write,repo-releases,repo-source,repo-stale,repo-sync-release,repo-sync,repo-upload}.ts`
 
 **WP2:**

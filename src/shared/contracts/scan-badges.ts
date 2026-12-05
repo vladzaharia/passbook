@@ -78,7 +78,7 @@ export const OverrideStartSchema = z.discriminatedUnion('kind', [
     request: ScanUndoRequestSchema.omit({ approval: true }),
   }),
 ]);
-/** `POST /me/approvals/{id}/not-me`: a Manager disowns a receipt; it opens a review. */
+/** `POST /me/approvals/{id}/not-me`: a Manager disowns a receipt: the badge link ends, the PIN clears and the admins are told. */
 export const ApprovalNotMeSchema = z.strictObject({ note: z.string().max(500).optional() });
 export const OverrideChallengeSchema = z.strictObject({
   challenge: IdSchema,
@@ -234,7 +234,7 @@ export const MyBadgeSchema = z.strictObject({
   onboarding: MyBadgeOnboardingSchema.optional(),
 });
 export const MyBadgesSchema = z.strictObject({ items: z.array(MyBadgeSchema).max(50) });
-/** `GET /me/approvals`: what Managers' own badges approved. "Not me" opens a review. */
+/** `GET /me/approvals`: what Managers' own badges approved. "Not me" ends the badge link, clears the PIN and tells the admins. */
 export const ApprovalReceiptSchema = z.strictObject({
   id: IdSchema,
   summary: z.string(),
@@ -248,17 +248,20 @@ export const ApprovalReceiptsSchema = z.strictObject({
 export const ScanApprovalReceiptSchema = z.strictObject({
   id: IdSchema,
   at: TimestampSchema,
+  /** The pass's label only; the holder appears in `summary`, masked. */
   passLabel: z.string().nullable(),
   deviceName: z.string(),
-  /** `granted` until the requester spends it, then `used`. */
-  outcome: z.enum(['granted', 'used']),
+  /** What was approved, as the help detail shows it. */
+  summary: OverrideSummarySchema,
+  /** `granted` until the requester spends it, then `used`; `expired` when the grant lapsed unused. */
+  outcome: z.enum(['granted', 'used', 'expired']),
   level: AssuranceLevelSchema,
 });
-export const ScanApprovalReceiptListSchema = z.strictObject({
+export const ScanApprovalReceiptsSchema = z.strictObject({
   items: z.array(ScanApprovalReceiptSchema).max(100),
 });
-/** `POST /scan/approvals/{id}/not-me`: the personal PIN; same effect as the portal's Not me. */
-export const DeviceNotMeSchema = z.strictObject({ pin: ScanPinSchema });
+/** `POST /scan/approvals/{id}/not-me`: the personal PIN; ends the badge link, clears the PIN and tells the admins, as the portal's Not me does. */
+export const ScanApprovalNotMeSchema = z.strictObject({ pin: ScanPinSchema });
 /** The org's badge policy, as the session and the settings page show it. */
 export const BadgePolicySchema = z.strictObject({
   enabled: z.boolean(),

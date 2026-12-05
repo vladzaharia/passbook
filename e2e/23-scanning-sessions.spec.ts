@@ -38,8 +38,7 @@ test('shared sessions pair multiple devices, configure live, and keep lookup and
       }
     };
     await nextTo('Set check-in rules');
-    await dialog.getByRole('combobox', { name: 'Check-in type', exact: true }).click();
-    await page.getByRole('option', { name: 'Track in / out', exact: true }).click();
+    await dialog.getByRole('radio', { name: /^In and out/ }).click();
     await nextTo('Set device defaults');
     await dialog.getByRole('combobox', { name: 'Default reader', exact: true }).click();
     await page.getByRole('option', { name: 'Hardware / keyboard scanner', exact: true }).click();

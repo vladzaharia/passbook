@@ -1,16 +1,15 @@
 import { Ban, Layers, Pencil } from 'lucide-react';
-import type { CSSProperties } from 'react';
-import { OptionTile } from '../../../ui/index.ts';
+import { ChoiceGroup, type ChoiceOption } from '../../../ui/index.ts';
 import { CHANGE_COPY as C } from './copy.ts';
 import { FieldRows } from './field-rows.tsx';
 import type { ChangeKind } from './model.ts';
 import type { ChangeWizard } from './use-change-wizard.ts';
 
-const KINDS = [
-  { kind: 'fields', icon: Pencil },
-  { kind: 'design', icon: Layers },
-  { kind: 'void', icon: Ban },
-] as const satisfies readonly { kind: ChangeKind; icon: unknown }[];
+const KINDS: readonly ChoiceOption<ChangeKind>[] = [
+  { value: 'fields', label: C.kinds.fields, line: C.kindLine.fields, icon: Pencil },
+  { value: 'design', label: C.kinds.design, line: C.kindLine.design, icon: Layers },
+  { value: 'void', label: C.kinds.void, line: C.kindLine.void, icon: Ban },
+];
 
 /** C1: what to do to the passes: set fields, move to the latest design, or void. */
 export function ChangeStep({
@@ -25,26 +24,16 @@ export function ChangeStep({
   return (
     <div className="flex flex-col gap-6">
       <p className="text-sm font-medium text-fg-strong">{which}</p>
-      <div
-        role="radiogroup"
-        aria-label="Kind of change"
-        className="wl-deal grid gap-3 @[40rem]:grid-cols-3"
-      >
-        {KINDS.map(({ kind, icon }, i) => (
-          <div key={kind} style={{ '--i': i } as CSSProperties} className="flex">
-            <OptionTile
-              name="change-kind"
-              value={kind}
-              icon={icon}
-              label={C.kinds[kind]}
-              description={C.kindHelp[kind]}
-              checked={w.kind === kind}
-              className="w-full"
-              onSelect={() => w.chooseKind(kind)}
-            />
-          </div>
-        ))}
-      </div>
+      <ChoiceGroup
+        idPrefix="change-kind"
+        label="Kind of change"
+        hideLabel
+        layout="tiles"
+        columns={3}
+        sections={[{ options: KINDS }]}
+        value={w.kind}
+        onChange={w.chooseKind}
+      />
       {w.kind === 'fields' ? (
         <FieldRows
           fields={w.fields}
