@@ -264267,6 +264267,12 @@
     },
     "/api/v1/scan-staff/training": {
       "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Staff training state per person, with the Trained filters",
         "tags": [
           "scan-staff"
@@ -264376,11 +264382,6 @@
           "resource": "scanStaff.training",
           "method": "list"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
         "x-codes": [
           "CONSOLE_ACCESS_REQUIRED",
@@ -264399,6 +264400,12 @@
     },
     "/api/v1/scan-staff/{id}/training": {
       "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "One staff member’s training progress and sign-offs",
         "tags": [
           "scan-staff"
@@ -264496,11 +264503,6 @@
           "resource": "scanStaff.training",
           "method": "retrieve"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
         "x-codes": [
           "CONSOLE_ACCESS_REQUIRED",
@@ -264519,6 +264521,12 @@
     },
     "/api/v1/scan-staff/{id}/training/sign-off": {
       "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Sign a person off on rounds",
         "tags": [
           "scan-staff"
@@ -264631,12 +264639,11 @@
           "resource": "scanStaff.training",
           "method": "signOff"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
@@ -264832,6 +264839,7 @@
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
+          "STEP_UP_REQUIRED",
           "TAG_APPROVAL_REQUIRED",
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_CARD_AMBIGUOUS",
@@ -264874,6 +264882,12 @@
     },
     "/api/v1/scan-staff/{id}/training/undo-sign-off": {
       "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Undo a person’s sign-off on rounds",
         "tags": [
           "scan-staff"
@@ -264986,12 +265000,11 @@
           "resource": "scanStaff.training",
           "method": "undoSignOff"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
@@ -265187,6 +265200,7 @@
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
+          "STEP_UP_REQUIRED",
           "TAG_APPROVAL_REQUIRED",
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_CARD_AMBIGUOUS",
@@ -265229,6 +265243,12 @@
     },
     "/api/v1/scan-staff/{id}/training/reset-practice": {
       "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Reset a person’s practice on rounds",
         "tags": [
           "scan-staff"
@@ -265341,12 +265361,11 @@
           "resource": "scanStaff.training",
           "method": "resetPractice"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
         "x-codes": [
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
@@ -265542,6 +265561,7 @@
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_REQUIRED",
           "STAFF_SIGN_IN_UNAVAILABLE",
+          "STEP_UP_REQUIRED",
           "TAG_APPROVAL_REQUIRED",
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_CARD_AMBIGUOUS",

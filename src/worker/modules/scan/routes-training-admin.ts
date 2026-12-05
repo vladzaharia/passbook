@@ -4,17 +4,18 @@ import {
   PracticeSignOffRequestSchema,
   PracticeUndoSignOffRequestSchema,
 } from '../../../shared/contracts/scan-practice.ts';
-import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
-import { type createRouter, register } from '../../platform/openapi.ts';
-import { serviceContext } from '../../platform/service-context.ts';
-import { authOf, type C } from '../passes/http.ts';
-import { getStaff } from './repo-staff.ts';
-import { membershipFor, OrgQuery, staffAuthority } from './routes-staff-admin.ts';
 import {
   TrainingDetailSchema,
   TrainingListQuerySchema,
   TrainingListSchema,
-} from './training-dto.ts';
+} from '../../../shared/contracts/scan-training-progress.ts';
+import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
+import { type createRouter, register } from '../../platform/openapi.ts';
+import { serviceContext } from '../../platform/service-context.ts';
+import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
+import { authOf, type C } from '../passes/http.ts';
+import { getStaff } from './repo-staff.ts';
+import { membershipFor, OrgQuery, staffAuthority } from './routes-staff-admin.ts';
 import {
   changeTraining,
   listTraining,
@@ -23,6 +24,11 @@ import {
 } from './training-service.ts';
 
 type Router = ReturnType<typeof createRouter>;
+
+/** A person with Staff access to the org they name; the service proves `scanning:read` or `scanning:manage`. */
+const READ = { human: true, requestMode: true } as const;
+/** Sign-off hands out a gate: a recent sign-in, like the other Staff writes. */
+const WRITE = { human: true, requestMode: true, stepUp: { maxAgeSec: STEP_UP_SECONDS } } as const;
 
 /** The person in this org, and the caller's authority: Staff read to look, Staff edit to change. */
 async function target(c: C, orgId: string, id: string, write: boolean) {
@@ -70,6 +76,7 @@ export function registerTrainingAdmin(router: Router): void {
     {
       method: 'get',
       path: '/training',
+      auth: READ,
       summary: 'Staff training state per person, with the Trained filters',
       query: TrainingListQuerySchema,
       response: TrainingListSchema,
@@ -90,6 +97,7 @@ export function registerTrainingAdmin(router: Router): void {
     {
       method: 'get',
       path: '/{id}/training',
+      auth: READ,
       summary: 'One staff member’s training progress and sign-offs',
       params: IdParamSchema,
       query: OrgQuery,
@@ -97,7 +105,7 @@ export function registerTrainingAdmin(router: Router): void {
     },
     async (c) => {
       const t = await target(c, c.req.valid('query').orgId, c.req.valid('param').id, false);
-      return c.json(await trainingDetail(t.ctx, t.staff));
+      return c.json(await trainingDetail(t.ctx, t.staff.orgId, t.staff));
     },
   );
   for (const [path, action, summary, body] of CHANGES) {
@@ -108,6 +116,7 @@ export function registerTrainingAdmin(router: Router): void {
       {
         method: 'post',
         path: `/{id}/training/${path}`,
+        auth: WRITE,
         summary,
         params: IdParamSchema,
         query: OrgQuery,

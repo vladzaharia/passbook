@@ -1,8 +1,14 @@
-import type {
-  PracticeProgress,
-  PracticeProgressUpdate,
-  PracticeRound,
+import {
+  PRACTICE_ROUND_IDS,
+  type PracticeProgress,
+  type PracticeProgressUpdate,
+  type PracticeRound,
 } from '../../../shared/contracts/scan-practice.ts';
+import type {
+  TrainingDetail,
+  TrainingFilter,
+  TrainingStaffRow,
+} from '../../../shared/contracts/scan-training-progress.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
@@ -22,12 +28,9 @@ import {
   trainingStaffPage,
   undoSignOffStatement,
 } from './repo-training.ts';
-import type { TrainingDetail, TrainingFilter, TrainingStaffRow } from './training-dto.ts';
-import { applyUpdate, emptyProgress, neededRounds } from './training-progress.ts';
+import { applyUpdate, emptyProgress, neededRounds, stepBelongsTo } from './training-progress.ts';
 
 type StaffAuthority = Extract<TenantPassWrite, { kind: 'session' }>;
-
-const ROUND_ORDER: readonly PracticeRound[] = ['scanner', 'desk', 'approval', 'kiosk'];
 
 /** The signed-in person on this device writes their own progress; no key, admin or terminal does. */
 export async function recordProgress(
@@ -38,19 +41,23 @@ export async function recordProgress(
   const staff = actor.staff;
   if (!staff || actor.principal !== 'scanner' || actor.apiKeyId || actor.terminal)
     throw new AppError('STAFF_NOT_BOUND', 403, 'Sign in to practise.');
-  const now = ctx.clock.now();
-  const prev =
-    (await getProgress(ctx.env.DB, staff.id, update.round)) ??
-    emptyProgress(staff.id, update.round, now);
-  const next = applyUpdate(prev, update, now);
-  await saveProgress(ctx.env.DB, next);
-  return next;
+  if ('step' in update && !stepBelongsTo(update.round, update.step))
+    throw new AppError('PRACTICE_STEP_NOT_IN_ROUND', 400, 'That step is not part of this round.');
+  // Read, apply, then write only if nobody wrote in between; once more on a clash, then give up.
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const now = ctx.clock.now();
+    const stored = await getProgress(ctx.env.DB, actor.orgId, staff.id, update.round);
+    const prev = stored?.progress ?? emptyProgress(staff.id, update.round, now);
+    const next = applyUpdate(prev, update, now);
+    if (await saveProgress(ctx.env.DB, actor.orgId, next, stored?.version ?? null)) return next;
+  }
+  throw new AppError('TRAINING_PROGRESS_CONFLICT', 409, 'Practice progress changed. Try again.');
 }
 
 export async function ownProgress(ctx: ServiceContext, actor: ScanActor, round?: PracticeRound) {
   if (!actor.staff || actor.principal !== 'scanner' || actor.apiKeyId || actor.terminal)
     throw new AppError('STAFF_NOT_BOUND', 403, 'Sign in to practise.');
-  const items = await listProgress(ctx.env.DB, actor.staff.id);
+  const items = await listProgress(ctx.env.DB, actor.orgId, actor.staff.id);
   return { items: round ? items.filter((p) => p.round === round) : items };
 }
 
@@ -60,7 +67,7 @@ function rowFor(
   signOffs: readonly SignOffRow[],
 ): TrainingStaffRow {
   const needed = neededRounds(staff.role);
-  const rounds = ROUND_ORDER.flatMap((round) => {
+  const rounds = PRACTICE_ROUND_IDS.flatMap((round) => {
     const p = progress.find((x) => x.staffId === staff.id && x.round === round);
     const s = signOffs.find((x) => x.staffId === staff.id && x.round === round);
     const isNeeded = needed.includes(round);
@@ -105,8 +112,8 @@ export async function listTraining(
   const page = found.slice(0, limit);
   const ids = page.map((s) => s.id);
   const [progress, signOffs] = await Promise.all([
-    listProgressFor(ctx.env.DB, ids),
-    listSignOffs(ctx.env.DB, ids),
+    listProgressFor(ctx.env.DB, orgId, ids),
+    listSignOffs(ctx.env.DB, orgId, ids),
   ]);
   const last = page[page.length - 1];
   return {
@@ -126,11 +133,12 @@ export async function listTraining(
 
 export async function trainingDetail(
   ctx: ServiceContext,
+  orgId: string,
   staff: TrainingStaffRaw,
 ): Promise<TrainingDetail> {
   const [progress, signOffs] = await Promise.all([
-    listProgress(ctx.env.DB, staff.id),
-    listSignOffs(ctx.env.DB, [staff.id]),
+    listProgress(ctx.env.DB, orgId, staff.id),
+    listSignOffs(ctx.env.DB, orgId, [staff.id]),
   ]);
   return {
     ...rowFor(staff, progress, signOffs),
@@ -158,11 +166,11 @@ export async function changeTraining(
   const unique = [...new Set(rounds)];
   const writes =
     action === 'signoff'
-      ? signOffStatements(db, staff.id, unique, authority.userId, ctx.clock.now())
+      ? signOffStatements(db, staff.orgId, staff.id, unique, authority.userId, ctx.clock.now())
       : [
           action === 'signoff_undo'
-            ? undoSignOffStatement(db, staff.id, unique)
-            : resetProgressStatement(db, staff.id, unique),
+            ? undoSignOffStatement(db, staff.orgId, staff.id, unique)
+            : resetProgressStatement(db, staff.orgId, staff.id, unique),
         ];
   await db.batch([
     ...writes,
@@ -176,5 +184,5 @@ export async function changeTraining(
       detail: { rounds: unique },
     }),
   ]);
-  return trainingDetail(ctx, staff);
+  return trainingDetail(ctx, staff.orgId, staff);
 }

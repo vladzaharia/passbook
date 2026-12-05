@@ -13,6 +13,7 @@ CREATE TABLE scan_training_progress (
   kit_edition TEXT,
   practised_at INTEGER,
   updated_at INTEGER NOT NULL,
+  version INTEGER NOT NULL DEFAULT 0, -- bumped by every write; a write that read an older one retries
   PRIMARY KEY (staff_id, round)
 ) WITHOUT ROWID;
 

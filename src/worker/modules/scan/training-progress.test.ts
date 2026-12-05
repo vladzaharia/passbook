@@ -28,7 +28,7 @@ describe('practice progress', () => {
     const updates = [
       { kind: 'run_start', round: 'scanner', run: 'round' },
       { kind: 'step_done', round: 'scanner', step: 'scanner.green' },
-      { kind: 'call_answered', round: 'scanner', step: 'scanner.your_call' },
+      { kind: 'call_answered', round: 'scanner', step: 'scanner.your_call', answer: 'let_in' },
       { kind: 'round_complete', round: 'scanner' },
     ] as const;
     let once = emptyProgress('s1', 'scanner', 0);

@@ -1,17 +1,26 @@
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
-import type {
-  PracticeProgress,
-  PracticeProgressUpdate,
-  PracticeRound,
+import {
+  PRACTICE_ROUND_IDS,
+  type PracticeProgress,
+  type PracticeProgressUpdate,
+  type PracticeRound,
 } from '../../../shared/contracts/scan-practice.ts';
+import { STEP_BY_ID } from '../../../shared/staff-training/rounds.ts';
 
-/** Rounds a role's ceiling needs: Door scans, Desk also works the Desk, Manager also approves. */
-const NEEDED: Record<ScanRole, readonly PracticeRound[]> = {
-  door: ['scanner'],
-  desk: ['scanner', 'desk'],
-  manager: ['scanner', 'desk', 'approval'],
+/** The roles whose ceiling needs a round: Door scans, Desk also works the Desk, Manager also approves. Kiosk is never needed. */
+export const NEEDED_BY: Record<PracticeRound, readonly ScanRole[]> = {
+  scanner: ['door', 'desk', 'manager'],
+  desk: ['desk', 'manager'],
+  approval: ['manager'],
+  kiosk: [],
 };
-export const neededRounds = (role: ScanRole): readonly PracticeRound[] => NEEDED[role];
+export const neededRounds = (role: ScanRole): readonly PracticeRound[] =>
+  PRACTICE_ROUND_IDS.filter((r) => NEEDED_BY[r].includes(role));
+
+/** The step must belong to its round: a Scanner row never holds a Desk step. */
+export function stepBelongsTo(round: PracticeRound, step: string): boolean {
+  return step.startsWith(`${round}.`) && step in STEP_BY_ID;
+}
 
 export const emptyProgress = (
   staffId: string,
@@ -25,7 +34,7 @@ export const emptyProgress = (
   currentStep: null,
   chapter: null,
   stepsDone: [],
-  kitEdition: null,
+  kitEdition: null, // Nothing exposes a setup's kit edition until SK2 stores one; set it at run_start then.
   practisedAt: null,
   updatedAt: now,
 });

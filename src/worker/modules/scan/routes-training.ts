@@ -5,11 +5,11 @@ import {
   PracticeProgressUpdateSchema,
   PracticeRoundSchema,
 } from '../../../shared/contracts/scan-practice.ts';
+import { TrainingProgressListSchema } from '../../../shared/contracts/scan-training-progress.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requireScanActor, scanActorOf } from './guard.ts';
-import { TrainingProgressListSchema } from './training-dto.ts';
 import { ownProgress, recordProgress } from './training-service.ts';
 
 /** The scanner client writes the signed-in person's own practice progress. */

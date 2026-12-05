@@ -10092,8 +10092,10 @@
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
   "scan post /practice/progress": [
+    "PRACTICE_STEP_NOT_IN_ROUND",
     "SCANNER_UNAUTHENTICATED",
-    "STAFF_NOT_BOUND"
+    "STAFF_NOT_BOUND",
+    "TRAINING_PROGRESS_CONFLICT"
   ],
   "scan post /resolve": [
     "ACTOR_CHANGED",

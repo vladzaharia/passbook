@@ -1,12 +1,12 @@
 import { z } from 'zod';
-import { IdSchema, TimestampSchema } from '../../../shared/contracts/common.ts';
-import { ScanRoleSchema } from '../../../shared/contracts/scan.ts';
+import { IdSchema, TimestampSchema } from './common.ts';
+import { ScanRoleSchema } from './scan.ts';
 import {
   PracticeProgressSchema,
   PracticeRoundSchema,
   PracticeSignOffSchema,
   PracticeStateSchema,
-} from '../../../shared/contracts/scan-practice.ts';
+} from './scan-practice.ts';
 
 /** One chip of the Trained column: a round, whether the person's role needs it, and where they are. */
 export const TrainingRoundStatusSchema = z.object({

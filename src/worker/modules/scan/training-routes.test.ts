@@ -1,10 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
+import {
+  TrainingDetailSchema,
+  TrainingListSchema,
+} from '../../../shared/contracts/scan-training-progress.ts';
 import { first } from '../../platform/db.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './guard.ts';
+import { getProgress, saveProgress } from './repo-training.ts';
 import { setupStaffAdminTestKit } from './staff-admin-test-fixtures.ts';
-import { TrainingDetailSchema, TrainingListSchema } from './training-dto.ts';
+import { emptyProgress } from './training-progress.ts';
 import { recordProgress } from './training-service.ts';
 
 const kit = setupStaffAdminTestKit();
@@ -13,6 +18,7 @@ const q = () => `orgId=${encodeURIComponent(kit.orgId)}`;
 const actorFor = (id: string) =>
   ({
     principal: 'scanner',
+    orgId: kit.orgId,
     staff: { id, role: 'door' },
     terminal: false,
   }) as unknown as ScanActor;
@@ -43,7 +49,7 @@ describe('training API', () => {
       await (await kit.send('GET', `/training?${q()}&filter=not_practised`)).json(),
     ).items;
     expect(notPractised.map((r) => r.staffId)).toContain(mgr.id);
-    expect(notPractised.map((r) => r.staffId)).toContain(door.id);
+    expect(notPractised.map((r) => r.staffId)).not.toContain(door.id);
 
     const signed = await kit.send('POST', `/${door.id}/training/sign-off?${q()}`, {
       rounds: ['scanner'],
@@ -56,7 +62,7 @@ describe('training API', () => {
     const unsigned = TrainingListSchema.parse(
       await (await kit.send('GET', `/training?${q()}&filter=not_signed_off`)).json(),
     ).items;
-    expect(unsigned.map((r) => r.staffId)).toContain(door.id);
+    expect(unsigned.map((r) => r.staffId)).not.toContain(door.id);
 
     const undo = await kit.send('POST', `/${door.id}/training/undo-sign-off?${q()}`, {
       rounds: ['scanner'],
@@ -105,5 +111,66 @@ describe('training API', () => {
         },
       ),
     ).rejects.toMatchObject({ code: 'STAFF_NOT_BOUND' });
+  });
+
+  it('keeps kiosk out of the needed rounds in the filter and the row alike', async () => {
+    const door = await makeScanStaff(kit.f, { orgId: kit.orgId, name: 'Kim', role: 'door' });
+    const ctx = createServiceContext(kit.env, { clock: kit.clock });
+    await recordProgress(ctx, actorFor(door.id), { kind: 'round_complete', round: 'scanner' });
+    await recordProgress(ctx, actorFor(door.id), {
+      kind: 'run_start',
+      round: 'kiosk',
+      run: 'round',
+    });
+    const res = await kit.send('GET', `/training?${q()}&filter=not_practised`);
+    const items = TrainingListSchema.parse(await res.json()).items;
+    expect(items.map((r) => r.staffId)).not.toContain(door.id);
+  });
+
+  it('rejects a step from another round', async () => {
+    const door = await makeScanStaff(kit.f, { orgId: kit.orgId, name: 'Lee', role: 'door' });
+    const ctx = createServiceContext(kit.env, { clock: kit.clock });
+    await expect(
+      recordProgress(ctx, actorFor(door.id), {
+        kind: 'step_done',
+        round: 'scanner',
+        step: 'desk.find',
+      } as never),
+    ).rejects.toMatchObject({ code: 'PRACTICE_STEP_NOT_IN_ROUND' });
+  });
+
+  it('refuses a stale write and never undoes Practised or a reset', async () => {
+    const door = await makeScanStaff(kit.f, { orgId: kit.orgId, name: 'Max', role: 'door' });
+    const db = kit.env.DB;
+    const ctx = createServiceContext(kit.env, { clock: kit.clock });
+    await recordProgress(ctx, actorFor(door.id), {
+      kind: 'run_start',
+      round: 'scanner',
+      run: 'round',
+    });
+    const read = await getProgress(db, kit.orgId, door.id, 'scanner');
+    if (!read) throw new Error('no row');
+    // The device read the row, then another write finished the round.
+    await recordProgress(ctx, actorFor(door.id), { kind: 'round_complete', round: 'scanner' });
+    const stale = { ...read.progress, state: 'in_progress' as const, practisedAt: null };
+    expect(await saveProgress(db, kit.orgId, stale, read.version)).toBe(false);
+    expect((await getProgress(db, kit.orgId, door.id, 'scanner'))?.progress.state).toBe(
+      'practised',
+    );
+
+    // A console reset lands between that device's read and write: the write must not bring the row back.
+    const again = await getProgress(db, kit.orgId, door.id, 'scanner');
+    if (!again) throw new Error('no row');
+    await kit.send('POST', `/${door.id}/training/reset-practice?${q()}`, { rounds: ['scanner'] });
+    expect(await saveProgress(db, kit.orgId, again.progress, again.version)).toBe(false);
+    expect(await getProgress(db, kit.orgId, door.id, 'scanner')).toBeNull();
+    // A first write that raced another first write does not overwrite it either.
+    const fresh = emptyProgress(door.id, 'desk', 1);
+    expect(await saveProgress(db, kit.orgId, fresh, null)).toBe(true);
+    expect(await saveProgress(db, kit.orgId, fresh, null)).toBe(false);
+    // And another org's id reaches nothing.
+    expect(await saveProgress(db, 'other-org', emptyProgress(door.id, 'approval', 1), null)).toBe(
+      false,
+    );
   });
 });
