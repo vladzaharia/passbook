@@ -1,3 +1,4 @@
+import { Hand } from 'lucide-react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import type { KioskState } from '../types.ts';
 import { type Dispatch, KioskButton } from './kiosk-chrome.tsx';
@@ -17,7 +18,10 @@ export function IdleWarning({ state, dispatch }: { state: KioskState; dispatch: 
         >
           <b>{shown}</b>
         </span>
-        <h2>{KIOSK_COPY.state.still}</h2>
+        <h2>
+          <Hand aria-hidden className="kiosk-idle-hand" />
+          {KIOSK_COPY.state.still}
+        </h2>
         <div className="kiosk-idle-actions">
           <KioskButton full tone="quiet" onClick={() => dispatch({ type: 'done' })}>
             {KIOSK_COPY.state.startOver}
