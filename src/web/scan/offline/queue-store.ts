@@ -78,8 +78,9 @@ export function createQueueStore(kv: KeyValue<StoredRow>, sealer: Sealer | null)
 }
 
 /** A queue that never reaches disk (the kiosk): it owns its map and keeps the code as read. */
-export function createMemoryQueueStore(): QueueStore {
-  const kv = createMemoryKeyValue<StoredRow>();
+export function createMemoryQueueStore(
+  kv: KeyValue<StoredRow> = createMemoryKeyValue<StoredRow>(),
+): QueueStore {
   return {
     async add({ code, ...row }) {
       if (isSetupUrl(code)) return;
