@@ -4,10 +4,7 @@
  */
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import {
-  type ScanDeviceType,
-  ScanDeviceTypeSchema,
-} from '../../../shared/contracts/scan-device-type.ts';
+import type { ScanDeviceType } from '../../../shared/contracts/scan-device-type.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { isApiError } from '../../lib/errors.ts';
 import { ScanApiError } from '../api/errors.ts';
@@ -120,6 +117,10 @@ export function useScanSession(
       } catch (error) {
         // A kiosk may not read the session (its allow-list): it learns its role from the type route, as a paired one does.
         if (isApiError(error) && error.code === 'KIOSK_NOT_ALLOWED') {
+          // Loaded on demand: the schema pulls the entitlement presets, which the first paint does not need.
+          const { ScanDeviceTypeSchema } = await import(
+            '../../../shared/contracts/scan-device-type.ts'
+          );
           const read = await api.request('GET', '/device/type', ScanDeviceTypeSchema);
           if (read.type === 'kiosk') {
             csrf.set(read.csrfToken);
