@@ -127,7 +127,7 @@ export function ScanLoop({
   const tags = useTagUi({ runtime, session, api, state: s, result, open, dispatch });
   const { practice, acc } = useLoopLayers({
     ...{ api, session, s, runtime, workspace },
-    ...{ handheld, phone, result },
+    ...{ handheld, phone, result, verdictKey: l.s === 'verdict' ? l.since : l.s },
   });
   const lastUndo = last?.scanId && last.undoable && (last.outcome.undoUntil ?? 0) > now;
   const menu = (

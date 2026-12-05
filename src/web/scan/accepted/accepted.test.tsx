@@ -43,7 +43,7 @@ function Host(p: {
   phone?: boolean;
   started?: boolean;
   verdict?: boolean;
-  scanId?: string;
+  at?: number;
   current?: { id?: string; name: string } | null;
 }) {
   const acc = useAccepted({
@@ -52,7 +52,8 @@ function Host(p: {
     handheld: p.handheld ?? true,
     phone: p.phone ?? true,
     started: p.started ?? true,
-    result: p.verdict ? { template: p.current ?? null, scanId: p.scanId ?? 's1' } : null,
+    result: p.verdict ? { template: p.current ?? null } : null,
+    verdictKey: p.verdict ? (p.at ?? 1) : null,
   });
   return (
     <>
@@ -116,11 +117,11 @@ describe('Accepted passes', () => {
     expect(screen.getByRole('heading', { name: 'Pass 2' })).toBeTruthy();
   });
 
-  it('closes again when one verdict replaces another with no gap', () => {
-    const { rerender } = shell(<Host verdict scanId="a" />);
+  it('closes on the second of two identical offline verdicts', () => {
+    const { rerender } = shell(<Host verdict at={100} />);
     fireEvent.click(screen.getByTestId('accepted-open'));
     expect(screen.getByTestId('accepted-panel')).toBeTruthy();
-    rerender(<Host verdict scanId="b" />);
+    rerender(<Host verdict at={200} />);
     expect(screen.queryByTestId('accepted-panel')).toBeNull();
   });
 
@@ -132,7 +133,7 @@ describe('Accepted passes', () => {
     await screen.findByRole('heading', { name: 'Pass 2' });
     fireEvent.click(screen.getByTestId('accepted-next'));
     expect(screen.getByRole('heading', { name: 'Pass 1' })).toBeTruthy();
-    rerender(<Host phone={false} verdict scanId="b" current={{ id: 't0', name: 'Pass 1' }} />);
+    rerender(<Host phone={false} verdict at={200} current={{ id: 't0', name: 'Pass 1' }} />);
     expect(screen.getByRole('heading', { name: 'Pass 1' })).toBeTruthy();
     expect(screen.getByText('This pass')).toBeTruthy();
   });

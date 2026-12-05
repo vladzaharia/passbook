@@ -15,8 +15,9 @@ export function useLoopLayers(p: {
   handheld: boolean;
   phone: boolean;
   result: Parameters<typeof useAccepted>[0]['result'];
+  verdictKey: number | string | null;
 }) {
-  const { api, session, s, runtime, workspace, handheld, phone, result } = p;
+  const { api, session, s, runtime, workspace, handheld, phone, result, verdictKey } = p;
   const practice = usePracticeLayer({
     api,
     session,
@@ -25,6 +26,6 @@ export function useLoopLayers(p: {
     store: runtime.rollCallQueue,
     round: workspace ? 'desk' : 'scanner',
   });
-  const acc = useAccepted({ session, handheld, phone, started: s.started, result });
+  const acc = useAccepted({ session, handheld, phone, started: s.started, result, verdictKey });
   return { practice, acc };
 }
