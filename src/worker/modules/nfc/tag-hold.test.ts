@@ -1,9 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import {
   parseTagHold,
+  TAG_HOLD_MAX_WINDOW_MS,
   TAG_HOLD_UID_HEADER,
   verifyTagHold,
 } from '../../../shared/contracts/nfc-tag-writes.ts';
+import { run } from '../../platform/db.ts';
 import { writeKit } from './tag-write-test-fixtures.ts';
 import { WRITE_HOLD_MS } from './tag-writes.ts';
 
@@ -78,6 +80,8 @@ describe('a write hold', () => {
     // A Console session scoped to the hold's org.
     await add(await hold(k.f.kit.admin(), id, uid, `?orgId=${k.f.kit.org.id}&timeZone=UTC`));
     await add(await hold((await k.f.kit.scanner({ mode: 'test' })).headers, id, uid)); // another mode
+    // A bearer terminal has no staff-device hold.
+    await add(await hold((await k.f.kit.scanner({ kind: 'terminal' })).headers, id, uid));
     expect(bodies.size).toBe(1);
   });
 
@@ -97,5 +101,38 @@ describe('a write hold', () => {
     const s = await k.j(await k.start(mgr, p.pass.id, k.ntag(u3)));
     await k.complete(mgr, s.id, k.ntag(u3, { ndef: s.payload }));
     await plain404(await hold(mgr.headers, s.id, u3));
+  });
+});
+
+describe('a write hold, limits', () => {
+  it('is 404 for a Console session acting through its admin setup scanner', async () => {
+    const s = (await k.staffed('manager')) as Awaited<ReturnType<typeof k.staffed>> & {
+      id: string;
+    };
+    await run(
+      k.db(),
+      `INSERT INTO scanner_setups (scanner_id, org_id, mode, admin_session, admin_user_id)
+       VALUES (?, ?, 'live', 1, 'admin-1')`,
+      [s.id, k.f.kit.org.id],
+    );
+    const uid = k.uidOf();
+    const p = await k.f.pass();
+    const res = await k.start(s, p.pass.id, k.ntag(uid));
+    const id = (await k.j(res)).id;
+    expect((await hold(s.headers, id, uid)).status).toBe(200);
+    const q = `?orgId=${k.f.kit.org.id}&setupId=${s.id}&timeZone=UTC`;
+    await plain404(await hold(k.f.kit.admin(), id, uid, q));
+  });
+
+  it('caps expiresAt at the hold window', async () => {
+    const uid = k.uidOf();
+    const id = await startWrite(uid);
+    await run(k.db(), 'DROP TRIGGER nfc_tag_writes_update'); // expires_at is fixed in production; the cap is the route's
+    await run(k.db(), 'UPDATE nfc_tag_writes SET expires_at = ? WHERE id = ?', [
+      k.f.kit.clock.now() + 10 * 60_000,
+      id,
+    ]);
+    const body = parseTagHold(await (await hold(mgr.headers, id, uid)).json());
+    expect(body?.expiresAt).toBe(k.f.kit.clock.now() + TAG_HOLD_MAX_WINDOW_MS);
   });
 });

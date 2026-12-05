@@ -21,11 +21,23 @@ export interface HoldViewer {
   scannerId: string;
 }
 
+/** A hold's stored owner, as the ownership check sees it. */
+export interface HoldOwner {
+  kind: 'write' | 'program';
+  id: string;
+  actorKey: string;
+  jobId?: string;
+}
+
 /**
- * Seam for the Console job binding (CW-S2) and the BK-S1 `purpose`/`bind` fields: CW-S2 turns this into "a live
- * job of this scanner owns the hold" and BK-S1 may add `purpose` to the answer. Until then every hold passes.
+ * The one ownership check: by default the hold's actor is this scanner. CW-S2 extends it for `job:<j>:scanner:<id>`
+ * holds (a live job of this scanner); it runs on every path, so a refusal costs the same whatever failed.
  */
-export const holdJobCheck = (_hold: { kind: 'write' | 'program'; id: string }): boolean => true;
+export const holdOwnedBy = async (
+  _ctx: ServiceContext,
+  row: HoldOwner,
+  viewer: HoldViewer,
+): Promise<boolean> => row.actorKey === `scanner:${viewer.scannerId}`;
 
 /**
  * The server's statement of a live hold of this scanner, for the shell's native check. The tag is named by the
@@ -39,7 +51,6 @@ export async function tagHoldOf(
   uid: string | null,
 ): Promise<TagHold> {
   const { orgId, mode } = viewer;
-  const actorKey = `scanner:${viewer.scannerId}`;
   const now = ctx.clock.now();
   const [write, program, ref] = await Promise.all([
     id ? writeById(ctx.env.DB, orgId, mode, id) : null,
@@ -70,15 +81,12 @@ export async function tagHoldOf(
         }
       : null;
   const same = await safeEqual(ref.ref, row?.tagRef ?? '');
-  const ok =
-    !!id &&
-    !!uid &&
-    !!row &&
-    row.live &&
-    row.actorKey === actorKey &&
-    same &&
-    now < row.expiresAt &&
-    holdJobCheck({ kind: row.kind, id });
+  const owned = await holdOwnedBy(
+    ctx,
+    { kind: row?.kind ?? 'write', id: id ?? '', actorKey: row?.actorKey ?? '' },
+    viewer,
+  );
+  const ok = !!id && !!uid && !!row && row.live && owned && same && now < row.expiresAt;
   if (!ok || !row || !id || !uid) {
     ctx.log.info('nfc.tag_hold.refused', { orgId, code: 'TAG_NOT_FOUND' });
     throw notFound();

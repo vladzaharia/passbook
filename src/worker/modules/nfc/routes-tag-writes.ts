@@ -97,7 +97,7 @@ export function registerScanWriteRoutes(scanRoutes: OpenAPIHono<AppBindings>): v
       const uid = TagUidSchema.safeParse(c.req.header(TAG_HOLD_UID_HEADER));
       // A terminal, a key and a Console session have no scanner: the same 404 as every other refusal.
       const viewer =
-        actor.scanner && !actor.terminal && !actor.apiKeyId
+        actor.principal === 'scanner' && actor.scanner && !actor.terminal && !actor.apiKeyId
           ? { orgId: actor.orgId, mode: actor.mode, scannerId: actor.scanner.id }
           : { orgId: actor.orgId, mode: actor.mode, scannerId: '' };
       return c.json(
