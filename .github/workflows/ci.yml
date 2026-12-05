@@ -40,11 +40,15 @@ jobs:
         env:
           BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          COMMITS: ${{ github.event.pull_request.commits }}
         run: |
           # Commits only (no trees or blobs); git fetches what the range's diffs need on demand.
           git config remote.origin.promisor true
           git config remote.origin.partialclonefilter tree:0
           git fetch --no-tags --filter=tree:0 origin "$HEAD_SHA" "$BASE_SHA"
+          # The job checks out the merge ref; a depth-1 checkout of the head would cut the range short.
+          found=$(git rev-list --count "$HEAD_SHA" --not "$BASE_SHA")
+          if [ "$found" -lt "$COMMITS" ]; then echo "::error::PR range has $found commits, the PR has $COMMITS: the checkout is too shallow to scan."; exit 1; fi
           ./gitleaks git . --no-banner --redact --log-opts="$HEAD_SHA --not $BASE_SHA"
 
   check:
