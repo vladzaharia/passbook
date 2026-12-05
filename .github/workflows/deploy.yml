@@ -25,8 +25,10 @@ jobs:
     timeout-minutes: 30
     environment: production
     permissions:
-      contents: write # moves the deployed/production tag
+      contents: read
       actions: read # reads the ci run's jobs
+    outputs:
+      deployed: ${{ steps.release.outputs.deployed }}
     steps:
       - name: Check Cloudflare secrets
         id: secrets
@@ -47,6 +49,7 @@ jobs:
         with:
           ref: ${{ env.SHA }}
           fetch-depth: 0
+          persist-credentials: false # install scripts run in this job; the tag is moved by mark-deployed
 
       - name: Skip when a newer commit is deployed
         id: order
@@ -212,11 +215,10 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: node tools/deploy-workers.ts tails wallet polaris-binding apple-provisioner
 
-      - name: Mark deployed
+      - name: Release succeeded
+        id: release
         if: steps.deploy.outcome == 'success'
-        run: |
-          git tag -f deployed/production "$SHA"
-          git push --force origin refs/tags/deployed/production
+        run: echo "deployed=true" >> "$GITHUB_OUTPUT"
 
       - name: Smoke checks
         id: smoke
@@ -271,3 +273,20 @@ jobs:
               echo "- Previous version (for \`npx wrangler rollback <id>\`): \`${PREVIOUS_VERSION}\`"
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+
+  # The only job with a write token. Moves the tag once the deploy and the tail check succeeded; later smoke failures do not hold it back.
+  mark-deployed:
+    needs: deploy
+    if: ${{ always() && needs.deploy.outputs.deployed == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # moves the deployed/production tag
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ env.SHA }}
+      - name: Mark deployed
+        run: |
+          git tag -f deployed/production "$SHA"
+          git push --force origin refs/tags/deployed/production
