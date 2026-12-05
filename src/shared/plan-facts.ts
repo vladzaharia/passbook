@@ -6,6 +6,8 @@ export type Cap = number | null;
 /** The smallest PassBook footer a plan allows. */
 export type FooterLevel = 'full' | 'quiet' | 'none';
 export type NfcLevel = 'off' | 'basic' | 'secure';
+/** LiveCode on the plan: none, Foil Run only, or also in the org's colours. */
+export type LiveCodeFact = 'none' | 'foil' | 'brand';
 
 export interface PlanFacts {
   passes: Cap;
@@ -15,6 +17,7 @@ export interface PlanFacts {
   print: boolean;
   nfc: NfcLevel;
   footer: FooterLevel;
+  liveCode: LiveCodeFact;
 }
 
 const cap = (values: EntitlementValues, key: EntitlementKey): Cap => {
@@ -45,5 +48,10 @@ export function planFacts(values: EntitlementValues): PlanFacts {
     print: on(values, 'print'),
     nfc: levelOf<NfcLevel>(values, 'nfc', 'off'),
     footer: levelOf<FooterLevel>(values, 'brand.mark', 'full'),
+    liveCode: !on(values, 'passes.rolling')
+      ? 'none'
+      : on(values, 'brand.liveCode')
+        ? 'brand'
+        : 'foil',
   };
 }
