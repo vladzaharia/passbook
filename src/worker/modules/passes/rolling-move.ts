@@ -30,7 +30,11 @@ export async function rollingSeedForMove(
     [made.orgId],
   );
   if (flag?.value !== entitlementJson(1)) {
-    ctx.log.warn('passes.rolling_move_unentitled', { orgId: made.orgId, passId: made.id });
+    ctx.log.warn('passes.rolling_move_unentitled', {
+      orgId: made.orgId,
+      passId: made.id,
+      code: 'PASS_ROLLING_UNENTITLED',
+    });
     return undefined;
   }
   const { manifest } = await resolveTemplate(
