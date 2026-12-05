@@ -7,7 +7,7 @@ import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
 import { Button } from '@/web/ui/button.tsx';
 import { EntityPicker } from '@/web/ui/entity-picker.tsx';
 import { FormField, Input, SegmentedControl, SkeletonRows } from '@/web/ui/index.ts';
-import { RolePicker } from '@/web/ui/roles/role-picker.tsx';
+import { RolePicker } from '@/web/ui/roles/index.ts';
 import { PlanCompareSheet } from '../../orgs/features/plan-compare-sheet.tsx';
 import { PlanPicker } from '../../orgs/features/plan-picker.tsx';
 import type { OrgSeats } from './org-seats.ts';

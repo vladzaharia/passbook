@@ -1,5 +1,5 @@
 import { QueryClientProvider } from '@tanstack/react-query';
-import { render, screen } from '@testing-library/react';
+import { render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createQueryClient } from '@/web/lib/query-client.ts';
 import { json, stubFetch } from '@/web/lib/test-utils.tsx';
@@ -39,7 +39,22 @@ describe('OrgRolePicker', () => {
         <OrgRolePicker orgId="o1" roles={[]} onChange={() => {}} />
       </QueryClientProvider>,
     );
-    expect(await screen.findByText('Included from Backstage')).toBeInTheDocument();
+    await waitFor(() =>
+      expect(document.getElementById('role-billing-blurb')).toHaveTextContent(
+        'Included from Backstage',
+      ),
+    );
     expect(screen.getByRole('checkbox', { name: 'Billing' })).toBeDisabled();
+  });
+
+  it('shows an error line when the catalogue fails and keeps roles open', async () => {
+    stubFetch({ '/api/v1/orgs/o1/roles': () => json({ error: 'x' }, 500) });
+    render(
+      <QueryClientProvider client={createQueryClient()}>
+        <OrgRolePicker orgId="o1" roles={[]} onChange={() => {}} />
+      </QueryClientProvider>,
+    );
+    expect(await screen.findByText(/Could not load plan limits/)).toBeInTheDocument();
+    expect(screen.getByRole('checkbox', { name: 'Billing' })).toBeEnabled();
   });
 });

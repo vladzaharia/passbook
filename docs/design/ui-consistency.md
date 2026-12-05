@@ -619,6 +619,7 @@ Everything is exported from `src/web/ui/index.ts`; registries and hooks live in 
 | Entity glyph, art, label, plural | `ENTITY[kind]` (`lib/entities.ts`); `connectorIcon(id)`, `DELIVERY_ICON` |
 | Action glyph | `ACTION_ICON.refresh`, `.rotate`, `.void`, `.delete`, `.signOut`… (`lib/action-icons.ts`); `THEME_ICON` |
 | Audit or activity line | `actionOf(code)` → `{ label, icon, tone }`; `actionLabel(code)` |
+| Org roles: picker, chip, summary | `RolePicker`, `OrgRolePicker`, `RoleChip`, `RoleSummary` (`ui/roles/index.ts`, not in `ui/index.ts`) |
 | Status | `StatusPill status icon?`; `StatusIcon` for a state every row repeats (tooltip carries the hint) |
 | Empty | `EmptyState art title action? description? variant? inline? heading? surface?` (`surface="stage"`: the Workbench's dot-grid canvas); `FilteredEmpty entity onClear`; `DetailNotFound entity to back? heading?`; `NoAccessState title description? actions? heading?` (a place not open here: the lock on the stage, never a 403 page) |
 | Error | `ErrorState error? title? onRetry? retryLabel? inline?` (Retry spins `RefreshCw`; a failed retry shakes); `detailError(query, { entity, to, back?, header? })` for detail pages |

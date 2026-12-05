@@ -27,7 +27,9 @@ export function RoleSummary({ roles, maxAddOns = 3, className }: RoleSummaryProp
   const level = levelOf(roles);
   const addOns = addOnsOf(roles);
   const shown = addOns.slice(0, maxAddOns);
-  const more = addOns.length - shown.length;
+  const hidden = addOns.slice(shown.length);
+  const more = hidden.length;
+  const hiddenNames = hidden.map((r) => ROLE_LABELS[r]).join(', ');
   return (
     <span className={cn('inline-flex min-w-0 flex-wrap items-center gap-1.5', className)}>
       {level ? <RoleChip value={level} /> : null}
@@ -40,7 +42,16 @@ export function RoleSummary({ roles, maxAddOns = 3, className }: RoleSummaryProp
           <RoleIcon id={role} size={14} label={ROLE_LABELS[role]} />
         </span>
       ))}
-      {more > 0 ? <span className="text-xs font-medium text-fg-muted">+{more}</span> : null}
+      {more > 0 ? (
+        <span
+          role="img"
+          title={hiddenNames}
+          aria-label={`${more} more: ${hiddenNames}`}
+          className="text-xs font-medium text-fg-muted"
+        >
+          +{more}
+        </span>
+      ) : null}
       {roles.length === 0 ? <span className="text-xs text-fg-muted">None</span> : null}
     </span>
   );

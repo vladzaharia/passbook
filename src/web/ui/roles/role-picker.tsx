@@ -2,9 +2,9 @@ import { Link } from '@tanstack/react-router';
 import type { OrgRole } from '@/shared/contracts/org-membership.ts';
 import { ORG_ADD_ONS, ORG_LEVELS } from '@/shared/contracts/org-membership.ts';
 import type { OrgRoleCatalog, OrgRoleInfo } from '@/shared/contracts/org-roles.ts';
-import { ROLE_NOTES } from '@/shared/copy/org-roles.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { Checkbox } from '../checkbox.tsx';
+import { PlanIcon } from '../plan-icon.tsx';
 import { RoleIcon } from '../role-icon.tsx';
 import { exclusiveOf, fallbackInfo, toggleRole } from './role-set.ts';
 
@@ -15,12 +15,12 @@ export interface RolePickerProps {
   idPrefix?: string;
   /** What the org's plan allows (`useOrgRoleCatalog`); absent, every role is open. */
   catalog?: OrgRoleCatalog | undefined;
-  /** The Plan page, linked as Upgrade from a role the plan lacks. */
+  /** The Plan page, linked as Upgrade from a role the plan lacks. Pass it only with `org:manage`. */
   planHref?: string;
 }
 
 /**
- * Roles as selectable rows: one level, then add-ons. Admin stands alone and the others grey out.
+ * Roles as selectable rows: one level, then add-ons. Admin stands alone: add-ons show checked and disabled under it, and a level replaces it.
  * A role the plan lacks is disabled, with `Included from {Plan}` in place of its line.
  */
 export function RolePicker({
@@ -40,7 +40,7 @@ export function RolePicker({
   function row(info: OrgRoleInfo, isAddOn: boolean) {
     const { role } = info;
     const checked = roles.includes(role);
-    const covered = exclusive !== null && exclusive !== role;
+    const covered = exclusive !== null && exclusive !== role && isAddOn;
     const locked = !info.available && !checked;
     const off = covered || locked;
     const id = `${idPrefix}-${role}`;
@@ -59,7 +59,7 @@ export function RolePicker({
       >
         <Checkbox
           id={id}
-          checked={checked}
+          checked={checked || covered}
           disabled={off}
           aria-labelledby={`${id}-name`}
           aria-describedby={`${id}-blurb`}
@@ -73,15 +73,20 @@ export function RolePicker({
             {info.label}
           </span>
           <span id={`${id}-blurb`} className="text-xs text-fg-muted">
-            {line ??
-              (locked && info.includedFrom
-                ? `Included from ${info.includedFrom.name}`
-                : info.summary)}
+            {line ?? (locked ? null : info.summary)}
+            {!line && locked && info.includedFrom ? (
+              <span className="inline-flex items-center gap-1">
+                Included from <PlanIcon id={info.includedFrom.id} mono className="size-3.5" />
+                {info.includedFrom.name}
+              </span>
+            ) : null}
+            {!line && locked && !info.includedFrom ? 'Not on your plan' : null}
           </span>
         </span>
         {locked && planHref ? (
           <Link
             to={planHref}
+            aria-label={`Upgrade to ${info.includedFrom?.name ?? 'a higher plan'}`}
             className="shrink-0 cursor-pointer self-center text-xs font-medium text-accent-fg underline-offset-2 hover:underline"
           >
             Upgrade
@@ -100,17 +105,21 @@ export function RolePicker({
           error ? 'border-danger' : 'border-border-strong',
         )}
       >
-        <div className="divide-y divide-border">{levels.map((info) => row(info, false))}</div>
-        <div className="divide-y divide-border">
-          <p className="bg-surface px-3 py-1.5 text-xs font-medium text-fg-muted">Add-ons</p>
+        <fieldset className="m-0 min-w-0 divide-y divide-border border-0 p-0">
+          <legend className="sr-only">Level</legend>
+          {levels.map((info) => row(info, false))}
+        </fieldset>
+        <fieldset className="m-0 min-w-0 divide-y divide-border border-0 p-0">
+          <legend className="sr-only">Add-ons</legend>
+          <p
+            aria-hidden="true"
+            className="bg-surface px-3 py-1.5 text-xs font-medium text-fg-muted"
+          >
+            Add-ons
+          </p>
           {addOns.map((info) => row(info, true))}
-        </div>
+        </fieldset>
       </div>
-      {exclusive ? (
-        <p role="status" className="text-xs text-fg-muted">
-          {ROLE_NOTES[exclusive]}
-        </p>
-      ) : null}
       {error ? (
         <p id={errorId} className="text-xs text-danger">
           {error}

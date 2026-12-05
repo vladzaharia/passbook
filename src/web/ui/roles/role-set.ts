@@ -26,9 +26,9 @@ export function toggleRole(roles: readonly OrgRole[], role: OrgRole, on: boolean
   return [...rest, role];
 }
 
-/** The role's level, else null for an add-on. */
+/** The highest level held, else null. */
 export const levelOf = (roles: readonly OrgRole[]): OrgRole | null =>
-  roles.find(isOrgLevel) ?? null;
+  ORG_LEVELS.find((l) => roles.includes(l)) ?? null;
 
 export const addOnsOf = (roles: readonly OrgRole[]): OrgRole[] =>
   roles.filter((r) => !isOrgLevel(r));

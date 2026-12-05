@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { InviteOrgMemberSchema, type OrgRole } from '@/shared/contracts/org-membership.ts';
 import { CheckboxField } from '@/web/ui/index.ts';
-import { RolePicker } from '@/web/ui/roles/role-picker.tsx';
+import { RolePicker } from '@/web/ui/roles/index.ts';
 import { InviteWizard } from '../users/invite/invite-wizard.tsx';
 import { ROLE_LABELS } from './org-roles.ts';
 import type { SendInvite } from './use-org-access.ts';
