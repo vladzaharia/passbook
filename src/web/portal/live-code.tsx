@@ -64,13 +64,16 @@ function useAwake(on: boolean) {
 export function LiveCode({
   passId,
   clock = realClock,
+  intervalS,
   className,
 }: {
   passId: string;
   clock?: TileClock;
+  /** Rotation interval; the countdown never runs longer than this. */
+  intervalS?: number;
   className?: string;
 }) {
-  const { state, retry, ref } = useHolderLive(passId, { clock });
+  const { state, retry, ref } = useHolderLive(passId, { clock, intervalS });
   const live = state.kind === 'live';
   const now = useNow(clock, live);
   useAwake(live);

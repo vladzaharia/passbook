@@ -65,4 +65,27 @@ describe('Account badges card', () => {
     await screen.findByText('Rain City');
     expect(screen.queryByRole('region', { name: 'Live code' })).toBeNull();
   });
+
+  it.each([
+    ['PIN set, wallet step left', true, 'wallet'],
+    ['PIN not set', false, 'pin'],
+  ] as const)('shows Set up or Change PIN, never both: %s', async (_n, pinSet, next) => {
+    const item = {
+      ...badges.items[0],
+      pinSet,
+      onboarding: { next, setupCodeExpiresAt: null, hasTag: false },
+    };
+    await renderApp('/account', {
+      handlers: {
+        '/api/v1/me/badges': () => json({ items: [item] }),
+        '/api/v1/me/approvals': () => json({ items: [] }),
+        [`/api/v1/me/passes/${PASS}`]: () => json(passFixture({ id: PASS })),
+      },
+    });
+    await screen.findByText('Rain City');
+    const setUp = screen.queryByRole('link', { name: 'Set up' });
+    const change = screen.queryByRole('button', { name: 'Change PIN' });
+    expect(Boolean(setUp)).toBe(!pinSet);
+    expect(Boolean(change)).toBe(pinSet);
+  });
 });

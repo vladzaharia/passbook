@@ -98,7 +98,7 @@ export function Detail({
         // Fragments: with no tags and an empty back the details area stays empty, so no gap.
         <>
           {state === 'active' && pass.rolling && pass.channels?.mobile.on !== false ? (
-            <LiveCode passId={pass.id} />
+            <LiveCode passId={pass.id} intervalS={pass.rolling.intervalS} />
           ) : null}
           {state === 'active' && pass.channels?.nfc.on !== false ? (
             <TagsCard tags={pass.tags} orgName={pass.orgName} />

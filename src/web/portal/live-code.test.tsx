@@ -50,7 +50,7 @@ const status = (s: number, headers: Record<string, string> = {}) =>
     headers: { 'content-type': 'application/problem+json', ...headers },
   });
 
-function setup(responses: Array<() => Response>) {
+function setup(responses: Array<() => Response>, intervalS?: number) {
   let n = 0;
   const calls: string[] = [];
   vi.stubGlobal(
@@ -61,7 +61,7 @@ function setup(responses: Array<() => Response>) {
     }),
   );
   const f = fakeClock();
-  const view = render(<LiveCode passId="p1" clock={f.clock} />);
+  const view = render(<LiveCode passId="p1" clock={f.clock} intervalS={intervalS} />);
   return { ...f, calls, view };
 }
 
@@ -71,7 +71,19 @@ describe('LiveCode', () => {
     const img = await screen.findByRole('img', { name: 'Live code' });
     expect(img.getAttribute('src')).toMatch(/^data:image\/svg\+xml/);
     expect(calls).toEqual(['/api/v1/me/passes/p1/code']);
-    expect(screen.getByText('1:40')).toBeVisible();
+    expect(screen.getByText('1:00')).toBeVisible();
+  });
+
+  it('never counts down past the rotation interval, even when the code stays valid longer', async () => {
+    const reply = () =>
+      new Response(JSON.stringify({ svg: SVG, refreshInMs: 61_500, validForMs: 165_000 }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    setup([reply], 60);
+    await screen.findByRole('img', { name: 'Live code' });
+    expect(screen.getByText('1:00')).toBeVisible();
+    expect(screen.queryByText('2:45')).toBeNull();
   });
 
   it('blurs a stale code with Offline and Retry, then recovers on Retry', async () => {
@@ -81,7 +93,7 @@ describe('LiveCode', () => {
     expect(screen.getByText('Offline')).toBeVisible();
     expect(img.className).toContain('blur');
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
-    await screen.findByText('1:40');
+    await screen.findByText('1:00');
     expect(screen.queryByText('Offline')).toBeNull();
   });
 

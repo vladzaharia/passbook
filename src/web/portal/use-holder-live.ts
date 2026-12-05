@@ -16,11 +16,22 @@ export const realClock: TileClock = {
 
 export type TileState =
   | { kind: 'loading' }
-  | { kind: 'live'; svg: string; startedAt: number; validUntil: number; reconnecting: boolean }
+  | {
+      kind: 'live';
+      svg: string;
+      /** When the next code is due: the countdown runs to here, not to the end of the code's validity. */
+      startedAt: number;
+      validUntil: number;
+      reconnecting: boolean;
+    }
   | { kind: 'stale' };
 
 /** `GET /me/passes/{id}/code`, same-origin cookies; the timing module reads status and Retry-After. */
-async function request(passId: string, signal: AbortSignal): Promise<LiveReply> {
+async function request(
+  passId: string,
+  signal: AbortSignal,
+  seen: (refreshInMs: number) => void,
+): Promise<LiveReply> {
   const res = await fetch(`/api/v1/me/passes/${encodeURIComponent(passId)}/code`, {
     cache: 'no-store',
     credentials: 'same-origin',
@@ -31,6 +42,7 @@ async function request(passId: string, signal: AbortSignal): Promise<LiveReply> 
   if (res.status === 200) {
     const parsed = HolderCodeSchema.safeParse(await res.json());
     body = parsed.success ? parsed.data : null;
+    if (parsed.success) seen(parsed.data.refreshInMs);
   }
   return { status: res.status, retryAfter: res.headers.get('retry-after'), body };
 }
@@ -66,9 +78,9 @@ export interface UseHolderLive {
 /** One live code through the shared timing module. Polls only while the tile is on screen and the tab is in front. */
 export function useHolderLive(
   passId: string,
-  opts: { clock?: TileClock; enabled?: boolean } = {},
+  opts: { clock?: TileClock; enabled?: boolean; intervalS?: number } = {},
 ): UseHolderLive {
-  const { clock = realClock, enabled = true } = opts;
+  const { clock = realClock, enabled = true, intervalS } = opts;
   const [state, setState] = useState<TileState>({ kind: 'loading' });
   const [node, setNode] = useState<Element | null>(null);
   const live = useRef<ReturnType<typeof createHolderLive> | null>(null);
@@ -78,8 +90,12 @@ export function useHolderLive(
     let inView = typeof IntersectionObserver === 'undefined';
     const key = goneKey(passId);
     let gone = false;
+    let refreshInMs = 0;
     const l = createHolderLive({
-      request: () => request(passId, abort.signal),
+      request: () =>
+        request(passId, abort.signal, (ms) => {
+          refreshInMs = intervalS ? Math.min(ms, intervalS * 1000) : ms;
+        }),
       now: () => clock.now(),
       wallNow: () => (clock === realClock ? Date.now() : clock.now()),
       random: () => Math.random(),
@@ -92,7 +108,7 @@ export function useHolderLive(
           kind: 'live',
           svg,
           startedAt: at,
-          validUntil: at + validForMs,
+          validUntil: at + Math.min(refreshInMs || validForMs, validForMs),
           reconnecting: false,
         });
       },
@@ -134,7 +150,7 @@ export function useHolderLive(
       removeEventListener('online', changed);
       live.current = null;
     };
-  }, [passId, clock, enabled, node]);
+  }, [passId, clock, enabled, node, intervalS]);
   const retry = useCallback(() => {
     setState({ kind: 'loading' });
     live.current?.start();
