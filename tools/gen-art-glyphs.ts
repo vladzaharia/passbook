@@ -19,7 +19,7 @@ interface Glyph {
   path: { commands: Cmd[] };
 }
 
-function flatten(commands: Cmd[]): number[][] {
+export function flatten(commands: Cmd[]): number[][] {
   const contours: number[][] = [];
   let cur: number[] = [];
   let x = 0;
@@ -59,7 +59,7 @@ function flatten(commands: Cmd[]): number[][] {
 
 /** Drops points that sit within `TOL` units of the line between their kept neighbour and the next point. */
 const TOL = 1.2;
-function simplify(c: number[]): number[] {
+export function simplify(c: number[]): number[] {
   const pts: [number, number][] = [];
   for (let i = 0; i < c.length; i += 2) pts.push([c[i] as number, c[i + 1] as number]);
   const kept: [number, number][] = [];
