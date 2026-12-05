@@ -2846,7 +2846,7 @@ func (r *ScanningSessionsDevicesResource) BulkSetType(ctx context.Context, id st
 	return &out, nil
 }
 
-// ClearPINLock Clear a kiosk’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`
+// ClearPINLock Clear a Lobby’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`
 func (r *ScanningSessionsDevicesResource) ClearPINLock(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesClearPinLockResult, error) {
 	var out ScanningSessionsDevicesClearPinLockResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/clear-pin-lock"}, &out, opts); err != nil {
@@ -2864,7 +2864,7 @@ func (r *ScanningSessionsDevicesResource) Create(ctx context.Context, id string,
 	return &out, nil
 }
 
-// KioskStatus A kiosk’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status`
+// KioskStatus A Lobby’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status`
 func (r *ScanningSessionsDevicesResource) KioskStatus(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesKioskStatusResult, error) {
 	var out ScanningSessionsDevicesKioskStatusResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/kiosk-status"}, &out, opts); err != nil {
@@ -2873,7 +2873,7 @@ func (r *ScanningSessionsDevicesResource) KioskStatus(ctx context.Context, id st
 	return &out, nil
 }
 
-// Pause Pause a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause`
+// Pause Pause a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause`
 func (r *ScanningSessionsDevicesResource) Pause(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesPauseResult, error) {
 	var out ScanningSessionsDevicesPauseResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/pause"}, &out, opts); err != nil {
@@ -2882,7 +2882,7 @@ func (r *ScanningSessionsDevicesResource) Pause(ctx context.Context, id string, 
 	return &out, nil
 }
 
-// Reload Reload a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload`
+// Reload Reload a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload`
 func (r *ScanningSessionsDevicesResource) Reload(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesReloadResult, error) {
 	var out ScanningSessionsDevicesReloadResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/reload"}, &out, opts); err != nil {
@@ -2891,7 +2891,7 @@ func (r *ScanningSessionsDevicesResource) Reload(ctx context.Context, id string,
 	return &out, nil
 }
 
-// Resume Resume a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`
+// Resume Resume a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`
 func (r *ScanningSessionsDevicesResource) Resume(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesResumeResult, error) {
 	var out ScanningSessionsDevicesResumeResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/resume"}, &out, opts); err != nil {
@@ -2948,7 +2948,7 @@ func (r *ScanningSessionsResource) Archive(ctx context.Context, id string, opts 
 	return &out, nil
 }
 
-// KioskPresets Kiosk presets `GET /api/v1/kiosk-presets`
+// KioskPresets Lobby presets `GET /api/v1/kiosk-presets`
 func (r *ScanningSessionsResource) KioskPresets(ctx context.Context, opts ...RequestOption) (*ScanningSessionsKioskPresetsResult, error) {
 	var out ScanningSessionsKioskPresetsResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/kiosk-presets"}, &out, opts); err != nil {
