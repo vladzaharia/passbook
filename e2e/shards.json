@@ -109,6 +109,10 @@
     "e2e/98-operator-compact.spec.ts": 9.5,
     "e2e/98-provision-user.spec.ts": 9.4,
     "e2e/99-console-tour.spec.ts": 10.7,
+    "e2e/99-device-type-switch.spec.ts": 10.7,
+    "e2e/99-kiosk-checkin.spec.ts": 10.7,
+    "e2e/99-kiosk-staff.spec.ts": 10.7,
+    "e2e/99-kiosk-walkin.spec.ts": 10.7,
     "e2e/badge-onboarding-test-mode.spec.ts": 10.7,
     "e2e/badge-onboarding.spec.ts": 10.7,
     "e2e/connections-file.spec.ts": 16.3,
@@ -143,7 +147,8 @@
       "e2e/81-webhook-outbound-setup.spec.ts",
       "e2e/82-design-anon.spec.ts",
       "e2e/91-workbench-keyboard-axe.spec.ts",
-      "e2e/97-scan-audience.spec.ts"
+      "e2e/97-scan-audience.spec.ts",
+      "e2e/99-device-type-switch.spec.ts"
     ],
     [
       "e2e/06-user-magic-link.spec.ts",
@@ -174,7 +179,8 @@
       "e2e/92-workbench-states-visual.spec.ts",
       "e2e/98-downgrade-managed-ids.spec.ts",
       "e2e/98-provision-user.spec.ts",
-      "e2e/badge-onboarding.spec.ts"
+      "e2e/badge-onboarding.spec.ts",
+      "e2e/99-kiosk-walkin.spec.ts"
     ],
     [
       "e2e/02-create-pass.spec.ts",
@@ -204,7 +210,8 @@
       "e2e/90-workbench-test-only.spec.ts",
       "e2e/99-console-tour.spec.ts",
       "e2e/connections-rest-explorer.spec.ts",
-      "e2e/step-up.spec.ts"
+      "e2e/step-up.spec.ts",
+      "e2e/99-kiosk-checkin.spec.ts"
     ],
     [
       "e2e/03-edit-conflict.spec.ts",
@@ -236,7 +243,8 @@
       "e2e/96-assistant-create-shots.spec.ts",
       "e2e/98-operator-compact.spec.ts",
       "e2e/connections-file.spec.ts",
-      "e2e/badge-onboarding-test-mode.spec.ts"
+      "e2e/badge-onboarding-test-mode.spec.ts",
+      "e2e/99-kiosk-staff.spec.ts"
     ]
   ]
 }
