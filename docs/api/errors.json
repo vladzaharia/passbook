@@ -9037,9 +9037,27 @@
       ]
     },
     {
+      "code": "TAG_JOB_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_JOB_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_JOB_REQUIRED",
+      "statuses": [
+        403
       ],
       "modules": [
         "nfc"
