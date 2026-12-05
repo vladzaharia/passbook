@@ -87,6 +87,7 @@
       "createdAt": 1794362400000,
       "endedAt": null,
       "endCause": null,
+      "factor": "rolling",
       "tags": [
         {
           "id": "0193a1b2-7c00-7000-8000-000000000082",
@@ -129,6 +130,7 @@
       "createdAt": 1794362400000,
       "endedAt": null,
       "endCause": null,
+      "factor": "rolling",
       "tags": [
         {
           "id": "0193a1b2-7c00-7000-8000-000000000082",
@@ -212,6 +214,7 @@
           "createdAt": 1794362400000,
           "endedAt": null,
           "endCause": null,
+          "factor": "rolling",
           "tags": [
             {
               "id": "0193a1b2-7c00-7000-8000-000000000082",
@@ -253,6 +256,7 @@
       "createdAt": 1794362400000,
       "endedAt": null,
       "endCause": null,
+      "factor": "rolling",
       "tags": [
         {
           "id": "0193a1b2-7c00-7000-8000-000000000082",

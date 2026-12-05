@@ -13,7 +13,9 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIsActive } from '../orgs/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { pageStaffBadgeStates } from './badge-onboarding.ts';
+import { HOUR_MS } from './override-caps.ts';
 import { adminGrant } from './repo-admin-grant.ts';
+import { approverGrantCountsSince } from './repo-override.ts';
 import { pinOnlyOff } from './repo-pin-only.ts';
 import { getStaff, getStaffBase, type ScanStaffRow, staffSlot } from './repo-staff.ts';
 import { staffLinkOf, staffLinks } from './repo-staff-link.ts';
@@ -104,9 +106,11 @@ async function committedAccount(
   id: string,
 ): Promise<StaffDto> {
   try {
-    const result = await staffViews(ctx, session, authority, { staffId: id, limit: 1 });
+    const result = await staffViews(ctx, session, authority, { staffId: id, limit: 1 }, () =>
+      overridesThisHour(ctx, authority.orgId),
+    );
     const [staff] = result.items;
-    if (staff) return staff;
+    if (staff) return { ...staff, overridesThisHour: result.beside?.get(id) ?? 0 };
   } catch (error) {
     if (!(error instanceof AppError)) throw error;
     ctx.log.warn('scan.staff_activity_unavailable', { orgId: authority.orgId, code: error.code });
@@ -115,6 +119,10 @@ async function committedAccount(
   if (!base) throw new NotFoundError('Staff member not found.', 'SCAN_STAFF_NOT_FOUND');
   return { ...base, pinLockedToday: false, locked: false, today: 0, lastScan: null };
 }
+
+/** Overrides each manager granted in the last hour, the window the hourly budget counts. */
+const overridesThisHour = (ctx: ServiceContext, orgId: string) =>
+  approverGrantCountsSince(ctx.env.DB, orgId, ctx.clock.now() - HOUR_MS);
 
 /** The committed account after a mutation, for the console. */
 export const committedStaffOf = (
@@ -146,20 +154,24 @@ export async function listStaff(
   // Read before the roster: the roster read is pinned to be followed by only a few statements.
   const off = await pinOnlyOff(ctx.env.DB, orgId);
   // Badge states ride the zones' trip: nothing is added after the roster.
-  const result = await staffViews(ctx, session, authority, page, async () => ({
-    states: await pageStaffBadgeStates(ctx.env.DB, orgId, mode, page, ctx.clock.now()),
-    links: await staffLinks(ctx.env.DB, orgId),
-  }));
+  const result = await staffViews(ctx, session, authority, page, async () => {
+    const [states, overrides, links] = await Promise.all([
+      pageStaffBadgeStates(ctx.env.DB, orgId, mode, page, ctx.clock.now()),
+      overridesThisHour(ctx, orgId),
+      staffLinks(ctx.env.DB, orgId),
+    ]);
+    return { states, overrides, links };
+  });
   // `hasMore` and `nextCursor` are present only when there is more.
   const last = result.items.at(-1);
-  const states = result.beside?.states;
-  const links = result.beside?.links;
+  const { states, overrides, links } = result.beside ?? {};
   return result.authorized
     ? {
         items: result.items.map((i) => ({
           ...i,
           badgeState: states?.get(i.id) ?? 'none',
           link: links?.get(i.id) ?? null,
+          overridesThisHour: overrides?.get(i.id) ?? 0,
         })),
         ...(off ? { pinOnlyOff: true } : {}),
         ...(result.hasMore && last ? { hasMore: true, nextCursor: encodeStaffCursor(last) } : {}),
