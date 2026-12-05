@@ -1,18 +1,7 @@
-import { Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
-import type { OrgRole } from '@/shared/contracts/org-membership.ts';
 import { GROUP_COPY, groupName } from '@/shared/copy/idp-platform.ts';
-import { ENTITY } from '@/web/lib/entities.ts';
-import {
-  Button,
-  Callout,
-  FormField,
-  Input,
-  ListRow,
-  ListRows,
-  RowActions,
-} from '@/web/ui/index.ts';
+import { AddRow, FormField, Input, RepeatCard, useRepeatCards } from '@/web/ui/index.ts';
 import { useOrgNames } from '../../orgs/queries.ts';
+import { InfoTip } from './info-tip.tsx';
 import { RoleChips, RuleOrgPicker, rolesText } from './rule-fields.tsx';
 import { type GroupForm, MAX_RULES } from './use-group-form.ts';
 
@@ -39,15 +28,21 @@ export function StepName({
         )}
       </FormField>
       <FormField
-        label="Key"
+        label={
+          <span className="flex items-center justify-between gap-2">
+            <span>
+              Key
+              <InfoTip label="About the key">
+                Apps see it as the group's Polaris ID name. {GROUP_COPY.keyFixed}
+              </InfoTip>
+            </span>
+            <code className="truncate font-mono text-xs font-normal text-fg-muted">
+              {groupName(form.key || 'key')}
+            </code>
+          </span>
+        }
         required
         error={errors.key}
-        help={
-          <>
-            Apps see <code className="font-mono">{groupName(form.key || 'key')}</code>.{' '}
-            {GROUP_COPY.keyFixed}
-          </>
-        }
       >
         {(control) => (
           <Input
@@ -74,73 +69,53 @@ export function StepRules({
   errors: Record<string, string | undefined>;
 }) {
   const orgName = useOrgNames();
-  const [orgId, setOrgId] = useState<string>();
-  const [roles, setRoles] = useState<OrgRole[]>([]);
+  const cards = useRepeatCards(form.rules.map((r) => r.id));
   const full = form.rules.length >= MAX_RULES;
-  const add = () => {
-    if (!orgId) return;
-    form.addRule({ orgId, orgRoles: roles });
-    setOrgId(undefined);
-    setRoles([]);
-  };
   return (
     <>
-      {form.rules.length > 0 ? (
-        <ListRows label="Org rules" className="rounded-lg border border-border px-4">
-          {form.rules.map((rule) => (
-            <ListRow
-              key={rule.orgId}
-              leading={<ENTITY.org.icon aria-hidden className="size-4 text-fg-muted" />}
-              title={orgName(rule.orgId)}
-              meta={rolesText(rule.orgRoles)}
-              trailing={
-                <RowActions
-                  label={`Actions for ${orgName(rule.orgId)}`}
-                  actions={[
-                    {
-                      label: 'Remove',
-                      icon: Trash2,
-                      destructive: true,
-                      onSelect: () => form.removeRule(rule.orgId),
-                    },
-                  ]}
-                />
-              }
-            />
-          ))}
-        </ListRows>
-      ) : null}
-      {full ? (
-        <Callout tone="info">A group takes {MAX_RULES} org rules at most.</Callout>
-      ) : (
-        <div className="flex flex-col gap-4 rounded-lg border border-dashed border-border-strong p-4">
-          <FormField label="Organization" error={errors.rules}>
-            {(control) => (
-              <RuleOrgPicker
-                {...control}
-                value={orgId}
-                onValueChange={setOrgId}
-                taken={form.rules.map((r) => r.orgId)}
-              />
-            )}
-          </FormField>
-          <RoleChips value={roles} onChange={setRoles} />
-          <div>
-            <Button
-              variant="outline"
-              size="sm"
-              disabled={!orgId}
-              iconStart={<Plus aria-hidden />}
-              onClick={add}
-            >
-              Add rule
-            </Button>
-          </div>
-        </div>
-      )}
       {form.rules.length === 0 ? (
-        <p className="text-xs text-fg-muted">{GROUP_COPY.noRules} Add one, or skip.</p>
+        <p className="text-sm text-fg-muted">{GROUP_COPY.noRules}</p>
       ) : null}
+      {form.rules.map((rule, i) => {
+        const unset = !rule.orgId;
+        return (
+          <RepeatCard
+            key={rule.id}
+            n={i + 1}
+            title={unset ? undefined : orgName(rule.orgId)}
+            placeholder={`Rule ${i + 1}`}
+            summary={unset ? [] : [rolesText(rule.orgRoles)]}
+            open={cards.isOpen(rule.id)}
+            onToggle={() => cards.toggle(rule.id)}
+            onRemove={() => {
+              cards.removed(rule.id);
+              form.removeRule(rule.id);
+            }}
+            invalid={unset && Boolean(errors.rules)}
+            autoFocus={cards.isFresh(rule.id)}
+          >
+            <FormField label="Organization" error={unset ? errors.rules : undefined}>
+              {(control) => (
+                <RuleOrgPicker
+                  {...control}
+                  value={rule.orgId || undefined}
+                  onValueChange={(orgId) => form.setRule(rule.id, { orgId })}
+                  taken={form.rules.filter((r) => r.id !== rule.id).map((r) => r.orgId)}
+                />
+              )}
+            </FormField>
+            <RoleChips
+              value={rule.orgRoles}
+              onChange={(orgRoles) => form.setRule(rule.id, { orgRoles })}
+            />
+          </RepeatCard>
+        );
+      })}
+      {full ? (
+        <p className="text-sm text-fg-muted">A group takes {MAX_RULES} org rules at most.</p>
+      ) : (
+        <AddRow label="Add rule" onAdd={() => cards.added(form.addRule())} />
+      )}
     </>
   );
 }

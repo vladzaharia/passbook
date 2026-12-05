@@ -41,6 +41,11 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
         ctx.windowSource("tag", session::windowed);
     }
 
+    TagSession session() { return session; }
+
+    /** The held tag; read on the main thread. */
+    TagSessionIo.Held held() { return held; }
+
     @Override public Set<String> ops() { return Set.of("tagSession", "apdu", "tagSessionEnd"); }
     @Override public List<String> features() { return nfc.supported() ? List.of(FEATURE) : List.of(); }
 
@@ -60,6 +65,7 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
         boolean windowed = !message.optString("intent", "read").equals("read");
         Long expires = message.has("expiresAt") && message.opt("expiresAt") instanceof Number number ? Long.valueOf(number.longValue()) : null;
         String intent = message.optString("intent", "read");
+        if (windowed && !ctx.page.open()) { sendLost(id); return; }
         if (windowed && ctx.windowBusy("tag")) { sendLost(id); return; }
         readNdef = !windowed;
         if (timeout > 60_000 || !nfc.available()) { sendLost(id); return; }

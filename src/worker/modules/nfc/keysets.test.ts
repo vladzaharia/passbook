@@ -86,6 +86,7 @@ describe('create', () => {
     const made = await createKeyset(ctx(), authority, {
       name: 'Supplier',
       diversify: false,
+      confirmShared: true,
       metaKey,
       fileKey,
     });
@@ -306,6 +307,7 @@ describe('rotate, retire and disable', () => {
     const made = await createKeyset(ctx(), authority, {
       name: 'Own keys',
       diversify: false,
+      confirmShared: true,
       metaKey: meta,
       fileKey: file,
     });
@@ -403,6 +405,20 @@ describe('tenant isolation', () => {
 });
 
 describe('entered keys', () => {
+  it('needs confirmShared for a shared (non-diversified) key', async () => {
+    const t = await f.org();
+    const live = await t.admin.authority('live');
+    await refused(
+      createKeyset(ctx(), live, {
+        name: 'Shared',
+        diversify: false,
+        metaKey: 'a1a2a3a4a5a6a7a8a9aaabacadaeaf10',
+        fileKey: 'b1b2b3b4b5b6b7b8b9babbbcbdbebf20',
+      }),
+      'KEYSET_SHARED_CONFIRM',
+    );
+  });
+
   it('may not repeat in any keyset of the org, in either mode', async () => {
     const t = await f.org();
     const live = await t.admin.authority('live');
@@ -411,13 +427,18 @@ describe('entered keys', () => {
       metaKey: '0102030405060708090a0b0c0d0e0f10',
       fileKey: '1112131415161718191a1b1c1d1e1f20',
     };
-    await createKeyset(ctx(), live, { name: 'One', diversify: false, ...keys });
+    await createKeyset(ctx(), live, {
+      name: 'One',
+      diversify: false,
+      confirmShared: true,
+      ...keys,
+    });
     await refused(
-      createKeyset(ctx(), live, { name: 'Two', diversify: false, ...keys }),
+      createKeyset(ctx(), live, { name: 'Two', diversify: false, confirmShared: true, ...keys }),
       'KEYSET_KEY_REUSED',
     );
     await refused(
-      createKeyset(ctx(), test, { name: 'Test', diversify: false, ...keys }),
+      createKeyset(ctx(), test, { name: 'Test', diversify: false, confirmShared: true, ...keys }),
       'KEYSET_KEY_REUSED',
     );
     // One key of the pair is enough to be a repeat.
@@ -425,6 +446,7 @@ describe('entered keys', () => {
       createKeyset(ctx(), test, {
         name: 'Test',
         diversify: false,
+        confirmShared: true,
         ...keys,
         fileKey: '2122232425262728292a2b2c2d2e2f30',
       }),
@@ -433,6 +455,7 @@ describe('entered keys', () => {
     await createKeyset(ctx(), test, {
       name: 'Test',
       diversify: false,
+      confirmShared: true,
       metaKey: '3132333435363738393a3b3c3d3e3f40',
       fileKey: '4142434445464748494a4b4c4d4e4f50',
     });

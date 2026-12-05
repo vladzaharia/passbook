@@ -12,6 +12,12 @@ export function needs(state: MatchState): number {
   }).length;
 }
 
+/** Fields with a column, of the fields the template takes. */
+export function matchedOf(state: MatchState): { n: number; m: number } {
+  const rows = shownRows(state);
+  return { n: rows.filter((r) => r.from.length > 0).length, m: rows.length };
+}
+
 /** Values left to choose, for the line by the button. */
 export const valuesLeft = (state: MatchState): number =>
   shownRows(state).reduce(
@@ -25,6 +31,7 @@ const RING = 2 * Math.PI * 16;
 export function MatchSummary({ state, columns }: { state: MatchState; columns: number }) {
   const used = columns - state.unused.length;
   const share = columns > 0 ? used / columns : 1;
+  const { n, m } = matchedOf(state);
   const open = needs(state);
   return (
     <div className="flex items-center gap-4 px-4 py-4 sm:px-6">
@@ -60,9 +67,9 @@ export function MatchSummary({ state, columns }: { state: MatchState; columns: n
         </span>
       </div>
       <div>
-        <p className="text-sm font-semibold text-fg-strong">{C.match.used(used, columns)}</p>
+        <p className="text-sm font-semibold text-fg-strong">{C.rail.matched(n, m)}</p>
         <p className="text-xs text-fg-muted">
-          {open === 0 ? C.match.allReady : C.match.needValues(open)}
+          {C.match.used(used, columns)} · {open === 0 ? C.match.allReady : C.match.needValues(open)}
         </p>
       </div>
     </div>

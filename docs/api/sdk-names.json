@@ -2929,9 +2929,17 @@
     "resource": "scanningSessions.devices",
     "method": "create"
   },
+  "scanners.postScanningSessionsByIdArchive": {
+    "resource": "scanningSessions",
+    "method": "archive"
+  },
   "scanners.postScanningSessionsByIdHold": {
     "resource": "scanningSessions",
     "method": "overrideHours"
+  },
+  "scanners.postScanningSessionsByIdRestore": {
+    "resource": "scanningSessions",
+    "method": "restore"
   },
   "scanners.postScanningSessionsJoin": {
     "resource": "scanningSessions",
@@ -3954,6 +3962,10 @@
   "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
     "resource": "scanningSessions.devices",
     "method": "setType"
+  },
+  "scanners.postScanningSessionsByIdDevicesType": {
+    "resource": "scanningSessions.devices",
+    "method": "bulkSetType"
   },
   "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite": {
     "resource": "scanStaff.badges",

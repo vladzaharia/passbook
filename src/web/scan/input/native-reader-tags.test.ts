@@ -35,7 +35,15 @@ describe('native scanner adapter, bridge v2 tags', () => {
       version: 2,
       op: 'hello',
       versions: [1, 2],
-      features: ['scanAck', 'scanSettle', 'nativeSignIn', 'shell', 'crashReports', 'lockTask'],
+      features: [
+        'scanAck',
+        'scanSettle',
+        'nativeSignIn',
+        'shell',
+        'crashReports',
+        'lockTask',
+        'deviceMode',
+      ],
     });
     expect(s.sent[1]).toEqual({ version: 1, op: 'stop' });
     s.client?.start();

@@ -61,7 +61,7 @@ export function matchesChoice(choice: Choice, query: string): boolean {
   return choice.name.toLowerCase().includes(q) || slug.toLowerCase().includes(q);
 }
 
-/** "Template author, Pass operator +1": two roles, then a count. */
+/** "Designer, Issuer +1": two roles, then a count. */
 export function rolesLine(roles: readonly OrgRole[]): string {
   const shown = roles.slice(0, 2).map((r) => ROLE_LABELS[r]);
   const more = roles.length - shown.length;

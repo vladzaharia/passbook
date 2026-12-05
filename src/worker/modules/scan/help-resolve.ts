@@ -250,16 +250,18 @@ export async function cancelHelp(
   if (actor.principal !== 'scanner' || actor.scanner?.id !== row.requester_scanner_id)
     throw helpError('HELP_NOT_YOURS', 'This is not your request.');
   if (row.state === 'cancelled') return helpOf(row);
-  assertLive(row);
+  if (row.state !== 'approved' || row.topic !== 'kiosk_admit') assertLive(row);
   const done = await transitionHelp(
     ctx.env.DB,
     {
       orgId: row.org_id,
       mode: row.mode,
       id,
-      from: ['open', 'claimed'],
+      // An approved `kiosk_admit` grant is withdrawn too (K-D18).
+      from: row.topic === 'kiosk_admit' ? ['open', 'claimed', 'approved'] : ['open', 'claimed'],
       version: row.version,
-      now: ctx.clock.now(),
+      // A grant outlives the request's expiry; the version check keeps the withdrawal safe.
+      now: row.state === 'approved' ? null : ctx.clock.now(),
     },
     { state: 'cancelled', decided_at: ctx.clock.now(), resolved_by: 'requester' },
   );

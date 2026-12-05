@@ -93,6 +93,23 @@ Key `com.apple.configuration.managed`:
 
 Anything else is dropped. Only a hash of an applied `pairUrl` is remembered. Launch order: opening link, new `pairUrl`, `startUrl`, `/scan`.
 
+## Device modes: `deviceMode`, `power`
+
+The shell decides the mode; the page only hints. Op `deviceMode` carries `id` and nothing else and triggers a read of `GET /scan/device/type` (app origin, device cookie, no redirects, strict parse, fail closed). Features `deviceMode` and `power` are advertised. Events `deviceMode`, `lockChanged` and `power` go only to the `/scan` main frame of the app origin; `power` at most once a minute.
+
+- Customer screen, Monitor and Kiosk lock (Autonomous Single App Mode where supervised, else Guided Access only when it is really on, else `lock: 'none'`, `lockSupport: 'manual'`), keep the screen awake, hide the bars, turn the external display off and navigate `/scan` only.
+- Locked profiles allow only the contract's `lockedAllowedOps`. Anything else answers `shellResult { ok: false, code: 'NOT_PERMITTED' }` (dropped when there is no id). Negotiation never relaxes the profile.
+- Release only when the read names this device and org with a `leave` type, or answers 401 `unpaired` for them. Release wipes cookies, website data and the push token. A page message, `removed`, another device or org, a failed read or a lapsed plan keep the lock. Teardown never wipes.
+
+## Tag writing (feature `tagWrite`, with `tagWriteRecord`)
+
+Offered when the device reads NFC. Needs a `tagSession` with `intent: 'write'` (hold and `expiresAt` within 5 minutes); after `expiresAt` the app answers the op and sends `tagLost`.
+
+- `tagCommand{id, session, frames}`: raw Type 2 frames through `sendMiFareCommand`, in order. The app reads page 3 itself and takes the chip from its own `GET_VERSION`; each frame must pass `isType2FrameAllowed` (`write` list: reads, `GET_VERSION`, `PWD_AUTH`, `A2` to user and config pages). Page 3 is written only while it reads `00000000`. Permanent-lock frames are refused until the device-credential hold fetch exists. Reply `tagCommand{id, session, responses, refused?:'APDU_REFUSED'}`; a one-byte answer other than `0A` stops the run.
+- `tagWrite{id, session, ndef, lock}` (Types 3, 4, 5): `writeNDEF`, then `writeLock` for `lock:'permanent'` (refused with `UNSUPPORTED` until the hold fetch exists), then a read-back. Reply `tagWritten{id, session, tag}` (`tag` is the read-back) or `tagWriteFailed{id, session, code}`: `TAG_READ_ONLY`, `TAG_TOO_SMALL`, `TAG_LOST` (also ends the session) or `UNSUPPORTED` (Type 2, a read session, a bad record, a record over 1024 bytes). A record over 1024 bytes is refused, never truncated.
+- `B` records are TNF 5 with an empty type; the base64url value is decoded to the payload. `T` records are UTF-8 with language `en`.
+- `frames` and `responses` are never logged.
+
 ## Displays
 
 Wire contract: `src/shared/contracts/scan-displays.ts`. Feature `displays` is in `ready.features`; the page gets events and answers only when its `hello` listed `displays`.
@@ -104,12 +121,29 @@ Wire contract: `src/shared/contracts/scan-displays.ts`. Feature `displays` is in
 | `displayPost` | to the named region's role page as `PassBookCustomerDisplay.onmessage({data})`; dropped when none shows, the page has not finished loading, over 8192 bytes (counted as `JSON.stringify` does, `/` unescaped) or null |
 
 The shell loads `/scan?display-role=customer&region=<id>` in a secondary web view with `PassBookCustomerDisplay` and no `PassBookNative`, main frame limited to the bridge origin. The external scene role is `UIWindowSceneSessionRoleExternalDisplayNonInteractive` in `Info.plist`. The secondary view shares the scanner data store and may load only `/scan` with `display-role`. Legacy `customerStatus` and `customerBranding` reach role pages as `status`/`branding` plus `onmessage`, and a page that loads later gets the current values. A main reload, disconnect, Off or teardown clears the slot and forgets the role; a role page that crashes more than 3 times a minute closes its region. A display size change sends `displays`. the main web view is never touched.
+## Downloads and print
 
-## Tag writing (feature `tagWrite`, with `tagWriteRecord`)
+No contract feature names them, so `ready.features` lists neither. Both work without a page handshake.
 
-Offered when the device reads NFC. Needs a `tagSession` with `intent: 'write'` (hold and `expiresAt` within 5 minutes); after `expiresAt` the app answers the op and sends `tagLost`.
+| Source | Result |
+| --- | --- |
+| https from `passbook.mobile` (or the debug origin) | download |
+| `blob:`, `data:` (≤ 50 MB) from that origin | download |
+| `Content-Disposition: attachment` | download |
+| any other origin | refused |
 
-- `tagCommand{id, session, frames}`: raw Type 2 frames through `sendMiFareCommand`, in order. The app reads page 3 itself and takes the chip from its own `GET_VERSION`; each frame must pass `isType2FrameAllowed` (`write` list: reads, `GET_VERSION`, `PWD_AUTH`, `A2` to user and config pages). Page 3 is written only while it reads `00000000`. Permanent-lock frames are refused until the device-credential hold fetch exists. Reply `tagCommand{id, session, responses, refused?:'APDU_REFUSED'}`; a one-byte answer other than `0A` stops the run.
-- `tagWrite{id, session, ndef, lock}` (Types 3, 4, 5): `writeNDEF`, then `writeLock` for `lock:'permanent'` (refused with `UNSUPPORTED` until the hold fetch exists), then a read-back. Reply `tagWritten{id, session, tag}` (`tag` is the read-back) or `tagWriteFailed{id, session, code}`: `TAG_READ_ONLY`, `TAG_TOO_SMALL`, `TAG_LOST` (also ends the session) or `UNSUPPORTED` (Type 2, a read session, a bad record, a record over 1024 bytes). A record over 1024 bytes is refused, never truncated.
-- `B` records are TNF 5 with an empty type; the base64url value is decoded to the payload. `T` records are UTF-8 with language `en`.
-- `frames` and `responses` are never logged.
+Files go to `tmp/PassBookDownloads/<id>/`, then the share sheet (iPad popover anchored at the view centre). The folder is deleted when the sheet closes; leftovers are purged once per launch. Names are sanitized (path parts dropped, control and odd characters removed, 100 characters) and the size cap is 50 MB.
+
+`window.print()` is routed by a user script to `PrintController.printPage()`, which opens `UIPrintInteractionController` with the web view's print formatter.
+
+Hooks for kiosk mode (I8), no policy of their own: `DownloadHandler.admit(action:source:shouldPerformDownload:)`, `DownloadHandler.admit(response:canShow:source:)`, `PrintController.printPage()`.
+
+Locked profiles (`navigation: scanOnly`): the navigation delegate skips the download paths (action and response) and `PrintController.isPermitted` refuses `window.print()`, so none of downloads, share or print runs.
+
+## Crash reports
+
+Feature `crashReports`, op `crashReportsAck`. MetricKit crash, hang, CPU and disk-write diagnostics, plus web content terminations, are reduced to `{id, kind, at, appVersion, os, detail}`. Detail keeps only the termination namespace and code; no paths, names or PII. Ids are stable (`mx-<hex>`). The queue is a JSON file in Application Support: at most 20 reports, 100 remembered acked ids. The reports go out as `crashReports` events after `ready` when the page lists the feature, and again on each hello until `crashReportsAck` removes them.
+
+## Downloads and dialogs
+
+Download names with an installable or runnable extension (apk, exe, sh, jar and the rest of Android's list) are renamed to `.bin`. JavaScript alert, confirm and prompt dialogs are not shown: the shell has no `WKUIDelegate` handlers for them.

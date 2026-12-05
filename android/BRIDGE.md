@@ -161,6 +161,15 @@ Offered when the device has NFC. Ops `tagSession`, `apdu`, `tagSessionEnd`; even
 - Reader mode belongs to the session while it lasts, and to the resumed activity: pause, a new page or a renderer loss ends it.
 - `frames`, `apdus` and `responses` are never logged or put in crash reports.
 
+## Tag writing (feature `tagWrite`, with `tagWriteRecord`)
+
+Offered when NFC is present and on. Needs a `tagSession` with `intent: 'write'` (hold and `expiresAt` within 5 minutes); after `expiresAt` the app answers the op and sends `tagLost`. One op at a time.
+
+- `tagCommand{id, session, frames}`: raw Type 2 frames through `NfcA.transceive`, in order. The app reads page 3 itself and takes the chip from its own `GET_VERSION`; each frame must pass `isType2FrameAllowed` (`write` list: reads, `GET_VERSION`, `PWD_AUTH`, `A2` to user and config pages). Page 3 is written only while it reads `00000000`. Permanent-lock frames are refused until the device-credential hold fetch exists. Reply `tagCommand{id, session, responses, refused?:'APDU_REFUSED'}`; a one-byte answer other than `0A` stops the run. A tag lost mid-run sends the responses so far (no `refused`), then `tagLost`.
+- `tagWrite{id, session, ndef, lock}` (Types 3, 4, 5; not Type 2): `Ndef.writeNdefMessage` (or `NdefFormatable.format` on a blank tag), then `Ndef.makeReadOnly` for `lock:'permanent'` (refused with `UNSUPPORTED` before anything is written until the hold fetch exists), then a read-back. The earlier `NfcA`/`IsoDep` connection is closed first. Reply `tagWritten{id, session, tag}` (`tag` is the read-back: first Text or URI record only) or `tagWriteFailed{id, session, code}`: `TAG_READ_ONLY`, `TAG_TOO_SMALL`, `TAG_LOST` (also ends the session, `tagLost` follows) or `UNSUPPORTED` (Type 2, a read session, a bad record, a record over 1024 bytes). A record over 1024 bytes is refused, never truncated.
+- `B` records are TNF 5 with an empty type; the base64url value is decoded to the payload. `T` records are UTF-8 with language `en`.
+- `frames`, `responses` and records are never logged.
+
 ## External NFC readers (`nfcReaders`)
 
 Offered when the device has USB host. Contract: `src/shared/contracts/reader-bridge.ts`. Ops `readerDiscover`, `readerPair`, `readerForget`, `readerMode`, `readerArm`, `readerApdu`, `readerCardDone`; events `readers`, `readerCard`, `readerApdu`, `readerCardGone`, `readerError`, `readerModeSet`. ACS readers (USB vendor 0x072F) over CCID; the built-in NFC reader stays a peer on its own ops.
@@ -252,6 +261,22 @@ Features are `nativeSignIn`, `shell`, `insets`, `crashReports`, `lockTask` and `
 | `crashReports` | App to web `{event:'crashReports', reports:[{id, kind:'crash'|'hang'|'webContent'|'anr'|'oom'|'native', at, appVersion, os, detail}]}` after `ready`, at most 20, `detail` at most 200 characters, codes only. Web to app `{op:'crashReportsAck', ids}` once `POST /scan/device/diagnostics` succeeded; the app drops acknowledged reports. |
 | `lockTask` | Web to app `{op:'lockTask', id, on}`; app to web `{event:'lockTask', id, on, ok, code?:'NOT_PERMITTED'|'UNSUPPORTED'}`. |
 
+### Crash reports (`crashReports`, Android)
+
+`DiagnosticsHandler` advertises `crashReports`. On each start it reads `ActivityManager.getHistoricalProcessExitReasons` (API 30+) and the uncaught-exception record, reduces them to the contract's shape and queues them in `files/crash-queue.json` (20 at most, oldest dropped, one id per exit timestamp, the newest queued exit timestamp kept so an acknowledged exit is never read again). After each `ready`, for a page that listed `crashReports`, it sends every pending report; `crashReportsAck` removes the listed ids.
+
+| Source | `kind` | `id` | `detail` |
+|--------|--------|------|----------|
+| Exit reason `CRASH`, `INITIALIZATION_FAILURE` | `crash` | `x<exit ms>` | `exit:crash imp:<n> status:<n>` |
+| `CRASH_NATIVE` | `native` | `x<exit ms>` | same form |
+| `ANR` | `anr` | `x<exit ms>` | same form |
+| `LOW_MEMORY` | `oom` | `x<exit ms>` | same form |
+| Uncaught exception | `crash` | `u<ms>` | exception class, then up to three frames from `im.plrs.passbook.` as `Class.method#line` |
+
+Other exit reasons (user, update, signals) are not reported. No exception message, trace text, URL or page content is read; characters outside the contract's code set become `_`. The handler chains the previous default uncaught handler after writing `files/uncaught.rec`. Below API 30 only uncaught exceptions are reported.
+
+Deduplication differs from iOS: Android keeps an exit-timestamp watermark, iOS remembers the last 100 acknowledged ids. If `crash-queue.json` is lost, Android reads exits again from the start, so up to 20 old reports can arrive once more. The server does not deduplicate (`app-diagnostics.ts` logs and counts each report), so they count again in crash analytics.
+
 ### Shell behaviour
 
 - User agent: the WebView user agent ends with `PassBookStaff/<version> (android)`.
@@ -262,6 +287,18 @@ Features are `nativeSignIn`, `shell`, `insets`, `crashReports`, `lockTask` and `
 - A `hello` or op without `version` is read as version 1 on a `hello` and as the negotiated version otherwise. The contract has no error event, so nothing is sent back.
 - Every `hello` from the main frame of the configured origin gets a `ready`, also a second one on the same page and one that arrives before the page-start callback. Trust is the frame origin the listener is registered for, not the WebView's visible URL, which lags a commit. The page does not need to list `insets` for the shell to answer.
 - `nativeSignIn` is listed only while the configured origin is `https://passbook.mobile` or, in debug builds, the debug dev origin. `wallet.plrs.im` has no App Link or Auth Tab, so it gets no sign-in. A page must list `nativeSignIn` in its `hello` (iOS only checks `ready`; the contract follows Android).
+
+### Admin plumbing (`shell`, and native-only helpers)
+
+Android lists `shell` only while the configured origin is trusted (same rule as `nativeSignIn`). `openSettings` and `openWindow` answer `shellResult`: `UNSUPPORTED` when the asking page is not on the configured trusted origin (or the app is in the background), `NO_TARGET` when no settings screen takes the request, `PATH_REFUSED` for a bad `kind` or `path`, `NO_WINDOW` when the window cannot open. A message without a valid `id` is dropped.
+
+- `openSettings`: `app` and `camera` open this app's system settings, `bluetooth` and `nfc` the system screens, `shell` the native reader settings.
+- `openWindow`: `admin` takes `/admin` or `/admin/...`, `customer` takes `/scan` or `/scan/...`. The path is plain (at most 512 characters, no `//`, backslash, space, `#`, dot segment or `/auth`). The window is `AuxActivity`, launched adjacent where the device allows. It has no bridge and no hardware, shares the WebView cookies, loads only the trusted origin and sends other links to the browser. File chooser, dialogs, downloads and print are refused there with a toast "Open in the main window".
+- File chooser, JS `alert`/`confirm`/`prompt`, downloads and `window.print()` have no feature or op. They run natively for a trusted page in the foreground; any other page is cancelled or refused. Popups are routed by the navigation handler.
+- File chooser: `onShowFileChooser` gets no frame origin (WebView API 36 included), so it is gated on the main page only. Accepted platform limit.
+- File chooser: the page's `accept` types and `multiple` are honoured through the system picker.
+- Downloads: https from the configured origin is fetched in the app by `DownloadFetcher` (no redirects, cookie only for the app origin, refused over 100 MiB), saved to app-private cache under `downloads/<uuid>/` and handed out through the share sheet. `blob:` URLs of the configured origin are read in the page and shared through a chooser, refused over 25 MiB. File names are sanitized (bare name, no control characters, at most 100 characters, risky extensions are renamed to `.bin`).
+- Internal helper (not part of the contract): the second listener `PassBookShell`, restricted to the configured origin, takes `{t:'print'}` and the blob chunks `{t:'blob', id, name, mime, size, seq, last, data}` (standard Base64, in order, at most 800k characters each) and `{id, error:'TOO_LARGE'|'READ'}`. It needs no `hello`. It is installed when the web surface is attached, before the first load, as a document-start script where the WebView supports it.
 
 ### Sign-in (`nativeSignIn`)
 

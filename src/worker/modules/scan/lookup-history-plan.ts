@@ -14,7 +14,7 @@ import {
   type LookupHistoryProof,
   lookupHistoryPageStmt,
 } from './repo-lookup-history.ts';
-import { verifyScanEventProvenance } from './scan-event-proof.ts';
+import { checkScanEventShape } from './scan-event-proof.ts';
 
 export interface HistoryOrgScope {
   orgId: string;
@@ -40,7 +40,7 @@ async function proven(ctx: ServiceContext, raw: HistoryRaw): Promise<LookupHisto
     typeof raw.current_lifecycle_generation !== 'number' ||
     !Number.isSafeInteger(raw.current_lifecycle_generation) ||
     raw.current_lifecycle_generation < 0 ||
-    !(await verifyScanEventProvenance(ctx.env, row.ledger, scan))
+    !(await checkScanEventShape(ctx.env, row.ledger, scan))
   )
     return null;
   return Object.freeze({

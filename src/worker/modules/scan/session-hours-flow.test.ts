@@ -1,6 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import type { ScannerFixture } from '../../../../test/helpers/index.ts';
+import { fakeAuth, type ScannerFixture } from '../../../../test/helpers/index.ts';
+import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { createScannerStore } from './auth-store.ts';
 import { beforeBatch } from './batch-interceptor-test-support.ts';
 import { DEFAULT_SETTINGS } from './dto-console.ts';
 import { RACE_EPOCH_SESSION, RACE_TAG_BIND } from './race-tags.ts';
@@ -412,5 +414,78 @@ describe('Open now at the door', () => {
     expect((await f.kit.post(scanner.headers, '/session/open-now', {})).status).toBe(200);
     const already = await f.kit.post(scanner.headers, '/session/open-now', {});
     expect(already.status).toBe(409);
+  });
+
+  /** A Close now from the console: the route writes the hold, with its source. */
+  async function consoleClose(id: string) {
+    const fake = fakeAuth('https://wallet.test');
+    fake.bindSessions(f.kit.env.DB, f.kit.clock);
+    const app = createApp({
+      stores: { ...fake.stores, scanners: createScannerStore(f.kit.env, f.kit.clock) },
+      clock: f.kit.clock,
+    });
+    return app.request(
+      `https://wallet.test/api/v1/scanning-sessions/${id}/hold`,
+      {
+        method: 'POST',
+        headers: { ...fake.admin(), 'content-type': 'application/json' },
+        body: JSON.stringify({ action: 'close' }),
+      },
+      f.kit.env,
+    );
+  }
+
+  it('writes the console Close now with its source', async () => {
+    const { id } = await closed();
+    f.kit.clock.set(at(3, 9));
+    expect((await consoleClose(id)).status).toBe(200);
+    const stored = await first<{ hold: string }>(
+      f.kit.env.DB,
+      'SELECT hold FROM scanning_sessions WHERE id = ?',
+      [id],
+    );
+    expect(JSON.parse(stored?.hold ?? '{}')).toMatchObject({ state: 'closed', source: 'console' });
+  });
+
+  it('refuses an open at the door over a console close', async () => {
+    const { scanner, id } = await closed();
+    f.kit.clock.set(at(3, 9));
+    const hold = JSON.stringify({ state: 'closed', until: at(3, 22), source: 'console' });
+    await run(f.kit.env.DB, 'UPDATE scanning_sessions SET hold = ? WHERE id = ?', [hold, id]);
+    const res = await f.kit.post(scanner.headers, '/session/open-now', {});
+    expect(res.status).toBe(409);
+    expect(await code(res)).toBe('SESSION_HELD_BY_CONSOLE');
+  });
+
+  it('refuses an open over a close stored before the source was recorded', async () => {
+    const { scanner, id } = await closed();
+    f.kit.clock.set(at(3, 9));
+    const hold = JSON.stringify({ state: 'closed', until: at(3, 22) });
+    await run(f.kit.env.DB, 'UPDATE scanning_sessions SET hold = ? WHERE id = ?', [hold, id]);
+    const res = await f.kit.post(scanner.headers, '/session/open-now', {});
+    expect(await code(res)).toBe('SESSION_HELD_BY_CONSOLE');
+  });
+
+  it('fails the open as stale when the hold changes between the read and the commit', async () => {
+    const { scanner, id } = await closed();
+    const { result, fired } = await beforeBatch(
+      f.kit.env,
+      'UPDATE scanning_sessions',
+      (db) =>
+        run(db, 'UPDATE scanning_sessions SET hold = ?, updated_at = updated_at + 1 WHERE id = ?', [
+          JSON.stringify({ state: 'closed', until: at(10, 8), source: 'console' }),
+          id,
+        ]),
+      () => f.kit.post(scanner.headers, '/session/open-now', {}),
+    );
+    expect(fired).toBe(true);
+    expect(result.status).toBe(409);
+    expect(await code(result)).toBe('SCANNING_SESSION_CHANGED');
+    const stored = await first<{ hold: string }>(
+      f.kit.env.DB,
+      'SELECT hold FROM scanning_sessions WHERE id = ?',
+      [id],
+    );
+    expect(JSON.parse(stored?.hold ?? '{}')).toMatchObject({ state: 'closed', source: 'console' });
   });
 });

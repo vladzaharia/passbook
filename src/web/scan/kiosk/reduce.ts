@@ -20,6 +20,7 @@ export function initialState(config: KioskConfig | null, now: number): KioskStat
     net: { online: true, since: now },
     lock: { misses: 0, until: null },
     rosterQualifies: false,
+    hostSearches: 0,
     lastRefusal: null,
   };
 }
@@ -90,7 +91,7 @@ export function tick(state: KioskState, now: number): Step {
     return toHome(s, now);
   if (s.config && idleApplies(sc)) {
     const idle = now - s.idle.lastInputAt;
-    if (idle >= s.config.idle.resetS * 1000) return toHome(s, now);
+    if (idle >= s.config.idle.resetS * 1000) return toHome({ ...s, hostSearches: 0 }, now);
     if (!s.idle.warning && idle >= s.config.idle.warnS * 1000)
       s = { ...s, idle: { ...s.idle, warning: true } };
   }

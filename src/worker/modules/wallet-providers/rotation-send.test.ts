@@ -55,7 +55,7 @@ async function proofs(t: Kit, epoch: number) {
     refHash: await sha256Hex(t.refId),
     operationVersion: op.version,
   };
-  const metadata = await getProjectionRetirementMetadata(t.kit.env.DB, op.projectionReleaseId);
+  const metadata = await getProjectionRetirementMetadata(t.kit.env.DB, op, op.projectionReleaseId);
   if (!metadata) throw new Error('Missing release metadata');
   const binding = {
     orgId: op.orgId,

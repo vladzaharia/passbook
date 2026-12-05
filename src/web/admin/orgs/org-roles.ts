@@ -1,28 +1,28 @@
-import type { OrgRole } from '@/shared/contracts/org-membership.ts';
+import { isOrgLevel, type OrgRole } from '@/shared/contracts/org-membership.ts';
 
 export const ROLE_LABELS: Record<OrgRole, string> = {
-  org_admin: 'Organization admin',
-  integration_admin: 'Integration admin',
-  template_author: 'Template author',
-  template_reviewer: 'Template reviewer',
-  template_publisher: 'Template publisher',
-  pass_operator: 'Pass operator',
-  read_only: 'Read only',
+  org_admin: 'Admin',
+  manager: 'Manager',
+  pass_operator: 'Issuer',
+  read_only: 'Viewer',
+  template_author: 'Designer',
+  template_reviewer: 'Approver',
+  integration_admin: 'Integrations',
+  billing: 'Billing',
 };
 export const ROLES = Object.keys(ROLE_LABELS) as OrgRole[];
 
-/** These two stand alone: Organization admin covers the rest, Read only conflicts with them. */
-export type ExclusiveRole = 'org_admin' | 'read_only';
+/** Admin stands alone: it covers the rest. */
+export type ExclusiveRole = 'org_admin';
 
 export function exclusiveOf(roles: readonly OrgRole[]): ExclusiveRole | null {
-  if (roles.includes('org_admin')) return 'org_admin';
-  if (roles.includes('read_only')) return 'read_only';
-  return null;
+  return roles.includes('org_admin') ? 'org_admin' : null;
 }
 
-/** Picking an exclusive role replaces the others; any other role is toggled. */
+/** Admin replaces the others; another level replaces the held level; an add-on drops Admin. */
 export function toggleRole(roles: readonly OrgRole[], role: OrgRole, on: boolean): OrgRole[] {
   if (!on) return roles.filter((r) => r !== role);
-  if (role === 'org_admin' || role === 'read_only') return [role];
-  return roles.includes(role) ? [...roles] : [...roles, role];
+  if (role === 'org_admin') return [role];
+  const rest = roles.filter((r) => r !== 'org_admin' && !(isOrgLevel(role) && isOrgLevel(r)));
+  return [...rest, role];
 }

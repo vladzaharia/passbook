@@ -10,16 +10,27 @@ const SessionPage = lazy(() =>
 );
 function SessionRoute() {
   const { sessionId } = Route.useParams();
-  const { addDevice, deviceId } = Route.useSearch();
+  const { addDevice, deviceId, pair } = Route.useSearch();
   return (
     <Suspense fallback={<SkeletonDetail label="Loading session" />}>
-      <SessionPage sessionId={sessionId} deviceId={deviceId} addDevice={addDevice === '1'} />
+      <SessionPage
+        sessionId={sessionId}
+        deviceId={deviceId}
+        addDevice={addDevice === '1'}
+        pair={pair === '1'}
+      />
     </Suspense>
   );
 }
 export const Route = createFileRoute('/admin/o/$orgId/scanning/sessions/$sessionId')({
   validateSearch: z.object({
     addDevice: z
+      .preprocess(
+        (value) => (value === 1 || value === '1' ? '1' : undefined),
+        z.literal('1').optional(),
+      )
+      .catch(undefined),
+    pair: z
       .preprocess(
         (value) => (value === 1 || value === '1' ? '1' : undefined),
         z.literal('1').optional(),

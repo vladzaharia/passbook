@@ -1,3 +1,4 @@
+import { useEffect } from 'react';
 import { TAG_COPY } from '@/shared/copy/tags.ts';
 import { FormField, Input, RadioGroup, SkeletonRows, StateView } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
@@ -49,7 +50,14 @@ export function SparePanel({
 }) {
   const query = useTagList(orgId, 'spare', undefined, { passId, binding });
   const items = query.data?.pages.flatMap((p) => p.items) ?? [];
-  if (query.isPending) return <SkeletonRows rows={3} label="Loading tags" />;
+  // A capped scan can return an empty page with a cursor: keep going before saying there are none.
+  const more = items.length === 0 && query.hasNextPage && !query.isFetchingNextPage;
+  const { fetchNextPage } = query;
+  useEffect(() => {
+    if (more) void fetchNextPage();
+  }, [more, fetchNextPage]);
+  if (query.isPending || more || query.isFetchingNextPage)
+    return <SkeletonRows rows={3} label="Loading tags" />;
   if (query.isError)
     return (
       <QueryFailed error={query.error} subject="Tags" onRetry={() => query.refetch()} compact />

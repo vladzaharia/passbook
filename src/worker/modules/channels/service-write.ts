@@ -158,7 +158,7 @@ async function applyPassChannels(
   );
   tx.committed = true;
   const printing = actions.some((a) => a.kind === 'void_prints')
-    ? await activePrint(ctx.env.DB, pass.id)
+    ? await activePrint(ctx.env.DB, pass.orgId, pass.id)
     : null;
   if (printing && !(await rotateIfClaimed(ctx, pass, { authority, actor }))) {
     await writeVoid(ctx, adminWriter(authority, actor), pass.id, 'channel_off');
