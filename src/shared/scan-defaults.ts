@@ -40,6 +40,23 @@ export function audienceOf(
   return settings?.monitorAudience === 'staff' ? 'staff' : DEFAULT_MONITOR_AUDIENCE;
 }
 
+type ScanIdentifySetting = NonNullable<ScannerSettings['identify']>;
+type ScanCameraSetting = NonNullable<ScannerSettings['camera']>;
+
+/** Identify is off unless the device setting says otherwise. */
+export function identifyOf(
+  settings: Pick<ScannerSettings, 'identify'> | null | undefined,
+): ScanIdentifySetting {
+  return settings?.identify ?? 'off';
+}
+
+/** The device's camera default; absent is `on`. The staff `cameraDefault` and the person's last choice come first. */
+export function cameraOf(
+  settings: Pick<ScannerSettings, 'camera'> | null | undefined,
+): ScanCameraSetting {
+  return settings?.camera ?? 'on';
+}
+
 /** An action with every default applied. Defaults are read-time only and never persisted. */
 export interface ResolvedScanAction extends ScanAction {
   repeat: ScanRepeat;

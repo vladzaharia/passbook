@@ -909,6 +909,8 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
+            "identify": "off",
+            "camera": "on",
             "customer": {
               "welcome": "Welcome to Northwind",
               "refusedLine": "Please see the front desk",
@@ -974,7 +976,9 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -1136,7 +1140,9 @@
           "sound": false,
           "display": {
             "arrangement": "operator-customer"
-          }
+          },
+          "identify": "off",
+          "camera": "on"
         },
         "type": "scanner",
         "view": {
@@ -1194,7 +1200,8 @@
           },
           "stepLevel": "low",
           "stepUntil": 1798790399999
-        }
+        },
+        "cameraDefault": "on"
       },
       "levels": {
         "signIn": "low",
@@ -1240,7 +1247,12 @@
         ],
         "asOf": 1795570500000,
         "configRev": 7
-      }
+      },
+      "identify": {
+        "allowed": true,
+        "start": "check_in"
+      },
+      "noteSuggestions": ["noteSuggestion"]
     }
   },
   "scan.getScanSession": {
@@ -1288,6 +1300,8 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
+            "identify": "off",
+            "camera": "on",
             "customer": {
               "welcome": "Welcome to Northwind",
               "refusedLine": "Please see the front desk",
@@ -1353,7 +1367,9 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -1515,7 +1531,9 @@
           "sound": false,
           "display": {
             "arrangement": "operator-customer"
-          }
+          },
+          "identify": "off",
+          "camera": "on"
         },
         "type": "scanner",
         "view": {
@@ -1573,7 +1591,8 @@
           },
           "stepLevel": "low",
           "stepUntil": 1798790399999
-        }
+        },
+        "cameraDefault": "on"
       },
       "levels": {
         "signIn": "low",
@@ -1619,7 +1638,12 @@
         ],
         "asOf": 1795570500000,
         "configRev": 7
-      }
+      },
+      "identify": {
+        "allowed": true,
+        "start": "check_in"
+      },
+      "noteSuggestions": ["noteSuggestion"]
     }
   },
   "scan.getScanStaff": {
@@ -1688,6 +1712,8 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
+            "identify": "off",
+            "camera": "on",
             "customer": {
               "welcome": "Welcome to Northwind",
               "refusedLine": "Please see the front desk",
@@ -1753,7 +1779,9 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -1915,7 +1943,9 @@
           "sound": false,
           "display": {
             "arrangement": "operator-customer"
-          }
+          },
+          "identify": "off",
+          "camera": "on"
         },
         "type": "scanner",
         "view": {
@@ -1973,7 +2003,8 @@
           },
           "stepLevel": "low",
           "stepUntil": 1798790399999
-        }
+        },
+        "cameraDefault": "on"
       },
       "levels": {
         "signIn": "low",
@@ -2019,7 +2050,12 @@
         ],
         "asOf": 1795570500000,
         "configRev": 7
-      }
+      },
+      "identify": {
+        "allowed": true,
+        "start": "check_in"
+      },
+      "noteSuggestions": ["noteSuggestion"]
     }
   },
   "scan.deleteScanStaff": {
@@ -2067,6 +2103,8 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
+            "identify": "off",
+            "camera": "on",
             "customer": {
               "welcome": "Welcome to Northwind",
               "refusedLine": "Please see the front desk",
@@ -2132,7 +2170,9 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -2294,7 +2334,9 @@
           "sound": false,
           "display": {
             "arrangement": "operator-customer"
-          }
+          },
+          "identify": "off",
+          "camera": "on"
         },
         "type": "scanner",
         "view": {
@@ -2352,7 +2394,8 @@
           },
           "stepLevel": "low",
           "stepUntil": 1798790399999
-        }
+        },
+        "cameraDefault": "on"
       },
       "levels": {
         "signIn": "low",
@@ -2398,7 +2441,12 @@
         ],
         "asOf": 1795570500000,
         "configRev": 7
-      }
+      },
+      "identify": {
+        "allowed": true,
+        "start": "check_in"
+      },
+      "noteSuggestions": ["noteSuggestion"]
     }
   },
   "scan.postScanStaffPin": {
@@ -2448,6 +2496,8 @@
               "appearance": "system",
               "monitorAudience": "public",
               "sound": false,
+              "identify": "off",
+              "camera": "on",
               "customer": {
                 "welcome": "Welcome to Northwind",
                 "refusedLine": "Please see the front desk",
@@ -2513,7 +2563,9 @@
               },
               "appearance": "system",
               "monitorAudience": "public",
-              "sound": false
+              "sound": false,
+              "identify": "off",
+              "camera": "on"
             },
             "capabilities": {
               "width": 320,
@@ -2675,7 +2727,9 @@
             "sound": false,
             "display": {
               "arrangement": "operator-customer"
-            }
+            },
+            "identify": "off",
+            "camera": "on"
           },
           "type": "scanner",
           "view": {
@@ -2733,7 +2787,8 @@
             },
             "stepLevel": "low",
             "stepUntil": 1798790399999
-          }
+          },
+          "cameraDefault": "on"
         },
         "levels": {
           "signIn": "low",
@@ -2779,7 +2834,12 @@
           ],
           "asOf": 1795570500000,
           "configRev": 7
-        }
+        },
+        "identify": {
+          "allowed": true,
+          "start": "check_in"
+        },
+        "noteSuggestions": ["noteSuggestion"]
       }
     }
   },
@@ -4230,6 +4290,8 @@
           "appearance": "system",
           "monitorAudience": "public",
           "sound": false,
+          "identify": "off",
+          "camera": "on",
           "customer": {
             "welcome": "Welcome to Northwind",
             "refusedLine": "Please see the front desk",
@@ -4295,7 +4357,9 @@
           },
           "appearance": "system",
           "monitorAudience": "public",
-          "sound": false
+          "sound": false,
+          "identify": "off",
+          "camera": "on"
         },
         "capabilities": {
           "width": 320,
@@ -4812,7 +4876,8 @@
         "resolvedBy": "responder",
         "grantExpiresAt": 1795570500000,
         "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-        "version": 3
+        "version": 3,
+        "noteCount": 22
       },
       "responders": 20,
       "needsLevel": "low",
@@ -4858,7 +4923,8 @@
           "resolvedBy": "responder",
           "grantExpiresAt": 1795570500000,
           "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-          "version": 3
+          "version": 3,
+          "noteCount": 22
         }
       ],
       "nextCursor": "c1.4812"
@@ -4902,7 +4968,8 @@
         "resolvedBy": "responder",
         "grantExpiresAt": 1795570500000,
         "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-        "version": 3
+        "version": 3,
+        "noteCount": 22
       },
       "card": {
         "holder": "Ada Example",
@@ -4919,7 +4986,17 @@
         "reason": "Already scanned today.",
         "holder": "Ada Example",
         "device": "iPhone 15"
-      }
+      },
+      "notes": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-00b7b06ab721",
+          "at": 1795570500000,
+          "body": "Waiver signed on paper; scan it to the file.",
+          "by": "Sam Rivera",
+          "side": "requester",
+          "inFlight": false
+        }
+      ]
     }
   },
   "scan.postScanHelpByIdClaim": {
@@ -4962,7 +5039,8 @@
       "resolvedBy": "responder",
       "grantExpiresAt": 1795570500000,
       "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-      "version": 3
+      "version": 3,
+      "noteCount": 22
     }
   },
   "scan.postScanHelpByIdRelease": {
@@ -5003,7 +5081,8 @@
       "resolvedBy": "responder",
       "grantExpiresAt": 1795570500000,
       "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-      "version": 3
+      "version": 3,
+      "noteCount": 22
     }
   },
   "scan.postScanHelpByIdResolve": {
@@ -5053,7 +5132,8 @@
       "resolvedBy": "responder",
       "grantExpiresAt": 1795570500000,
       "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-      "version": 3
+      "version": 3,
+      "noteCount": 22
     }
   },
   "scan.postScanHelpByIdCancel": {
@@ -5094,7 +5174,8 @@
       "resolvedBy": "responder",
       "grantExpiresAt": 1795570500000,
       "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-      "version": 3
+      "version": 3,
+      "noteCount": 22
     }
   },
   "scan.postScanStaffExtend": {
@@ -5145,6 +5226,8 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
+            "identify": "off",
+            "camera": "on",
             "customer": {
               "welcome": "Welcome to Northwind",
               "refusedLine": "Please see the front desk",
@@ -5210,7 +5293,9 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -5372,7 +5457,9 @@
           "sound": false,
           "display": {
             "arrangement": "operator-customer"
-          }
+          },
+          "identify": "off",
+          "camera": "on"
         },
         "type": "scanner",
         "view": {
@@ -5430,7 +5517,8 @@
           },
           "stepLevel": "low",
           "stepUntil": 1798790399999
-        }
+        },
+        "cameraDefault": "on"
       },
       "levels": {
         "signIn": "low",
@@ -5476,7 +5564,12 @@
         ],
         "asOf": 1795570500000,
         "configRev": 7
-      }
+      },
+      "identify": {
+        "allowed": true,
+        "start": "check_in"
+      },
+      "noteSuggestions": ["noteSuggestion"]
     }
   },
   "scan.postScanDevicesByIdSignOut": {
@@ -6085,6 +6178,8 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
+            "identify": "off",
+            "camera": "on",
             "customer": {
               "welcome": "Welcome to Northwind",
               "refusedLine": "Please see the front desk",
@@ -6150,7 +6245,9 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -6312,7 +6409,9 @@
           "sound": false,
           "display": {
             "arrangement": "operator-customer"
-          }
+          },
+          "identify": "off",
+          "camera": "on"
         },
         "type": "scanner",
         "view": {
@@ -6370,7 +6469,8 @@
           },
           "stepLevel": "low",
           "stepUntil": 1798790399999
-        }
+        },
+        "cameraDefault": "on"
       },
       "levels": {
         "signIn": "low",
@@ -6416,7 +6516,12 @@
         ],
         "asOf": 1795570500000,
         "configRev": 7
-      }
+      },
+      "identify": {
+        "allowed": true,
+        "start": "check_in"
+      },
+      "noteSuggestions": ["noteSuggestion"]
     }
   },
   "scan.postScanStaffBadgePin": {
@@ -6468,6 +6573,8 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
+            "identify": "off",
+            "camera": "on",
             "customer": {
               "welcome": "Welcome to Northwind",
               "refusedLine": "Please see the front desk",
@@ -6533,7 +6640,9 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -6695,7 +6804,9 @@
           "sound": false,
           "display": {
             "arrangement": "operator-customer"
-          }
+          },
+          "identify": "off",
+          "camera": "on"
         },
         "type": "scanner",
         "view": {
@@ -6753,7 +6864,8 @@
           },
           "stepLevel": "low",
           "stepUntil": 1798790399999
-        }
+        },
+        "cameraDefault": "on"
       },
       "levels": {
         "signIn": "low",
@@ -6799,7 +6911,12 @@
         ],
         "asOf": 1795570500000,
         "configRev": 7
-      }
+      },
+      "identify": {
+        "allowed": true,
+        "start": "check_in"
+      },
+      "noteSuggestions": ["noteSuggestion"]
     }
   },
   "scan.postScanStaffStepUp": {
@@ -6850,6 +6967,8 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
+            "identify": "off",
+            "camera": "on",
             "customer": {
               "welcome": "Welcome to Northwind",
               "refusedLine": "Please see the front desk",
@@ -6915,7 +7034,9 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on"
           },
           "capabilities": {
             "width": 320,
@@ -7077,7 +7198,9 @@
           "sound": false,
           "display": {
             "arrangement": "operator-customer"
-          }
+          },
+          "identify": "off",
+          "camera": "on"
         },
         "type": "scanner",
         "view": {
@@ -7135,7 +7258,8 @@
           },
           "stepLevel": "low",
           "stepUntil": 1798790399999
-        }
+        },
+        "cameraDefault": "on"
       },
       "levels": {
         "signIn": "low",
@@ -7181,7 +7305,12 @@
         ],
         "asOf": 1795570500000,
         "configRev": 7
-      }
+      },
+      "identify": {
+        "allowed": true,
+        "start": "check_in"
+      },
+      "noteSuggestions": ["noteSuggestion"]
     }
   },
   "scan.postScanApprovalsOverride": {

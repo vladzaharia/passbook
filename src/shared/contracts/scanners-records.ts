@@ -49,5 +49,7 @@ export const ScanRecordSchema = z.object({
   undoneAt: TimestampSchema.nullable(),
   undoneBy: z.string().nullable(),
   undoes: IdSchema.nullable(),
+  /** The identify this check-in was made from ("Checked in · from Identify"). */
+  identifyId: IdSchema.nullable().optional(),
 });
 export type ScanRecordDto = z.infer<typeof ScanRecordSchema>;

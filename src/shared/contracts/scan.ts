@@ -7,17 +7,21 @@ import { IdSchema, JsonSchema, ModeSchema, TimestampSchema } from './common.ts';
 import { ScannerTagsSettingsSchema, ScanTagSchema, TagReadSchema } from './nfc-tags.ts';
 import { ScanAccessSchema } from './scan-access.ts';
 import { ScanActionInputSchema } from './scan-action-input.ts';
-import { ScanAdmitSchema, ScanTypeCountSchema } from './scan-admit.ts';
+import { ScanAdmitSchema } from './scan-admit.ts';
 import {
   ScanActionApprovalSchema,
+  ScanActOriginSchema,
   ScanAdminScopeSchema,
+  ScanCameraSettingSchema,
   ScanDirectionSchema,
+  ScanIdentifySettingSchema,
   ScanUndoApprovalSchema,
   UuidV7Schema,
 } from './scan-base.ts';
+import { ScanCountsSchema } from './scan-counts.ts';
 import { ScanDisplayReadSchema } from './scan-display.ts';
 import { ArrangementKeyReadSchema } from './scan-displays.ts';
-import { ScanOccupancySchema, ScanPlaceCountSchema } from './scan-occupancy.ts';
+import { ScanOccupancySchema } from './scan-occupancy.ts';
 import { ScanReasonSchema } from './scan-reasons.ts';
 import { ScanValueSchema } from './scan-value.ts';
 import {
@@ -41,6 +45,7 @@ export { type ScanTarget, ScanTargetSchema } from './scan-target.ts';
 
 import { ScanBundleSchema, ScanGroupMemberSchema } from './scan-group.ts';
 
+export { ScanCountsSchema } from './scan-counts.ts';
 export { type ScanOccupancy, ScanOccupancySchema } from './scan-occupancy.ts';
 export {
   SCAN_HEADS_UP_REASONS,
@@ -102,6 +107,10 @@ export const ScannerSettingsSchema = z.object({
   sound: z.boolean().optional(),
   /** Screens. `arrangement` is the setup default preset; absent is `auto`. Reads keep a newer server's key; writes use `ScannerSettingsWriteSchema`. */
   display: z.object({ arrangement: ArrangementKeyReadSchema.optional() }).optional(),
+  /** Identify mode on this device. Absent is `off` (`identifyOf`). */
+  identify: ScanIdentifySettingSchema.optional(),
+  /** Whether the camera starts on. Absent is `on` (`cameraOf`); a staff `cameraDefault` and the person's own last choice on the device come first. */
+  camera: ScanCameraSettingSchema.optional(),
 });
 export type ScannerSettings = z.infer<typeof ScannerSettingsSchema>;
 /** What a setup or scanner write accepts: the preset key must be in the registry. */
@@ -158,6 +167,8 @@ export const ScanActRequestSchema = z.strictObject({
   expectedVersion: z.number().int().optional(),
   group: z.literal('bundle').optional(),
   approval: ScanActionApprovalSchema.optional(),
+  /** A "Check in now" from an identify record: `input` must be the identified `passId`. */
+  origin: ScanActOriginSchema.optional(),
 });
 /** An admin names the org in `scope`, as on any scan call. A scanner never sends it. */
 export const ScanUndoRequestSchema = z.strictObject({
@@ -247,22 +258,6 @@ export const ScanCardSchema = z.object({
     assetGrant: z.string(),
     assetNames: z.array(z.string()),
   }),
-});
-export const ScanCountsSchema = z.object({
-  today: z.number().int(),
-  event: z
-    .object({
-      arrived: z.number().int(),
-      inside: z.number().int().nullable(),
-      expected: z.number().int(),
-      capacity: z.number().int().nullable(),
-    })
-    .nullable(),
-  /** The scanner's zone, when it has one. Null on every other scanner. */
-  place: ScanPlaceCountSchema.nullable().optional(),
-  byType: z.array(ScanTypeCountSchema).optional(),
-  asOf: TimestampSchema,
-  configRev: z.number().int(),
 });
 export const ScanMilestoneSchema = z.enum(['count', 'all_in', 'reward']);
 export const ScanOutcomeBaseSchema = z.object({

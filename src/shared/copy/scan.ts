@@ -3,6 +3,7 @@ import { BADGE_REASON_COPY } from './scan-badges.ts';
 import { CUSTOMER_COPY } from './scan-customer.ts';
 import { SESSION_ENDED_COPY, TRY_AGAIN_COPY } from './scan-ended.ts';
 import { SCAN_HELP_COPY } from './scan-help.ts';
+import { SCAN_IDENTIFY_COPY } from './scan-identify.ts';
 import { SCAN_READER_COPY } from './scan-readers.ts';
 import { SCAN_TAG_COPY } from './scan-tags.ts';
 
@@ -160,6 +161,7 @@ export const SCAN_COUNTER_COPY: Record<string, ScanLine> = {
 
 export const SCAN_COPY = {
   help: SCAN_HELP_COPY,
+  identify: SCAN_IDENTIFY_COPY,
   reasons: SCAN_REASON_COPY,
   display: SCAN_DISPLAY_COPY,
   tags: SCAN_TAG_COPY,

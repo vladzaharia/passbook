@@ -61,3 +61,11 @@ export const ScanUndoApprovalSchema = z.union([
   ScanApproveAsSchema,
 ]);
 export type ScanUndoApproval = z.infer<typeof ScanUndoApprovalSchema>;
+/** Identify mode on a device: `off`, `allowed` (staff may switch to it), or `default` (it starts in Identify). */
+export const ScanIdentifySettingSchema = z.enum(['off', 'allowed', 'default']);
+export type ScanIdentifySetting = z.infer<typeof ScanIdentifySettingSchema>;
+/** A check-in made from an identify record: the server binds it to that recent identify on this device and pass. */
+/** The camera on a staff device: `on` (default) or `off` (scans come from a reader or the keyboard). */
+export const ScanCameraSettingSchema = z.enum(['on', 'off']);
+export type ScanCameraSetting = z.infer<typeof ScanCameraSettingSchema>;
+export const ScanActOriginSchema = z.strictObject({ identifyId: IdSchema });

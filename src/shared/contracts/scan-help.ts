@@ -4,6 +4,8 @@ import { IdSchema, TimestampSchema } from './common.ts';
 import { ScanActRequestSchema, ScanPinSchema, ScanRoleSchema } from './scan.ts';
 import { StaffStepUpSchema } from './scan-badge-step-up.ts';
 import { OverrideSummarySchema } from './scan-badges.ts';
+import { ScanHelpNotesSchema } from './scan-help-notes.ts';
+import { NoteSchema } from './scan-history.ts';
 
 /** Stable codes for help requests, remote approval and reach. SD1 onwards throws them. */
 export const SCAN_HELP_ERROR_CODES = [
@@ -28,6 +30,8 @@ export const SCAN_HELP_ERROR_CODES = [
   'KIOSK_NOT_ALLOWED',
   'SIGN_IN_ROLE_NOT_ALLOWED',
   'SIGN_IN_NOT_THIS_DEVICE',
+  'HELP_NOTE_DEVICE',
+  'HELP_CLOSED',
 ] as const;
 export const ScanHelpErrorCodeSchema = z.enum(SCAN_HELP_ERROR_CODES);
 export type ScanHelpErrorCode = z.infer<typeof ScanHelpErrorCodeSchema>;
@@ -55,6 +59,8 @@ export const SCAN_HELP_ERROR_STATUS: Record<ScanHelpErrorCode, 401 | 403 | 409 |
   KIOSK_NOT_ALLOWED: 403,
   SIGN_IN_ROLE_NOT_ALLOWED: 403,
   SIGN_IN_NOT_THIS_DEVICE: 403,
+  HELP_NOTE_DEVICE: 403,
+  HELP_CLOSED: 409,
 };
 
 export const ScanHelpKindSchema = z.enum(['approval', 'help']);
@@ -136,6 +142,8 @@ export const ScanHelpRaiseSchema = z
     undo: z.strictObject({ scanId: IdSchema }).optional(),
     scanId: IdSchema.optional(),
     idempotencyKey: IdempotencyKeySchema,
+    /** Written with the raise. A kiosk, customer or monitor token sending it is refused. */
+    note: NoteSchema.optional(),
   })
   .refine((b) => !(b.act && b.undo), { message: 'Send act or undo, not both.', path: ['undo'] })
   .refine((b) => b.kind === 'help' || b.act || b.undo || b.scanId, {
@@ -188,6 +196,8 @@ export const ScanHelpRequestSchema = z.object({
   grantExpiresAt: TimestampSchema.nullable(),
   usedScanId: IdSchema.nullable(),
   version: z.number().int().nonnegative(),
+  /** How many notes the request holds; the bodies come with the detail. */
+  noteCount: z.number().int().nonnegative().optional(),
 });
 export type ScanHelpRequest = z.infer<typeof ScanHelpRequestSchema>;
 
@@ -229,6 +239,8 @@ export const ScanHelpDetailSchema = z.object({
   needsLevel: ScanHelpNeedsLevelSchema,
   /** What is being approved, rendered by the server as for an in-person override. */
   summary: OverrideSummarySchema.nullable().optional(),
+  /** Oldest first. Absent from an older server. */
+  notes: ScanHelpNotesSchema.optional(),
 });
 
 export const ScanHelpClaimSchema = z.strictObject({ version: z.number().int().nonnegative() });

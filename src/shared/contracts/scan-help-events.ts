@@ -94,6 +94,11 @@ export const ScanHelpDoorbellSchema = z.object({
   help: z.object({ id: IdSchema, state: ScanHelpDoorbellStateSchema }),
 });
 
+/** A note on a help request `{help: {id, noteId}}`: ids only, never the body. Sent to the other side. */
+export const ScanHelpNoteDoorbellSchema = z.object({
+  help: z.object({ id: IdSchema, noteId: IdSchema }),
+});
+
 /** A responder device's ring `{help: {id, expiresAt, level}}`: a nudge to open the request. */
 export const ScanHelpRingSchema = z.object({
   help: z.object({ id: IdSchema, expiresAt: TimestampSchema, level: ScanHelpLevelSchema }),

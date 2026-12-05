@@ -16,9 +16,12 @@ import {
   UuidV7Schema,
 } from './scan.ts';
 import { ScanTypeCountSchema } from './scan-admit.ts';
+import { ScanCameraSettingSchema } from './scan-base.ts';
 import { ScanBatchItemSchema } from './scan-batch-item.ts';
 import * as seal from './scan-batch-seal.ts';
 import { DeviceTypeStateSchema } from './scan-device-type.ts';
+import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
+import { ScanIdentifyAccessSchema } from './scan-identify.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
 import { ScanWorkspaceSchema } from './scanning-sessions.ts';
 import { ScanRosterTagShape } from './tag-records.ts';
@@ -38,6 +41,8 @@ const SignedInStaffSchema = SessionStaffSchema.extend({
   pinResetRequired: z.literal(true).optional(),
   /** Level, how they signed in and any step-up: from the server's facts, never the client's. */
   assurance: StaffAssuranceSchema.optional(),
+  /** This person's camera default; null or absent follows the device. Their own last choice on the device wins. */
+  cameraDefault: ScanCameraSettingSchema.nullable().optional(),
 });
 
 /** Before sign-in only a role that can approve is named (manager, desk); anyone else's duties stay hidden. */
@@ -108,6 +113,10 @@ export const ScanSessionSchema = z.object({
   csrfToken: z.string().nullable(),
   undoWindowMinutes: z.number().int(),
   counts: ScanCountsSchema,
+  /** The effective Identify access for this device and the signed-in person. Absent: off. */
+  identify: ScanIdentifyAccessSchema.optional(),
+  /** The org's one-tap note chips (`scan.noteSuggestions`). */
+  noteSuggestions: z.array(NoteSchema).max(NOTE_SUGGESTION_CAP).optional(),
 });
 export type ScanSession = z.infer<typeof ScanSessionSchema>;
 

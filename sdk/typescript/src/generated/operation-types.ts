@@ -2547,6 +2547,7 @@ export type ScansListQuery = {
   to?: number | null;
   createdAfter?: number | null;
   createdBefore?: number | null;
+  kind?: "scan" | "identify" | "all";
 };
 
 /** Response of `scans.list`. */

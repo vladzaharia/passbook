@@ -2978,6 +2978,7 @@ __all__ = [
     "ScanRosterSubjectsItem",
     "ScanRosterSubjectsItemPItem",
     "ScanSession",
+    "ScanSessionIdentify",
     "ScanSessionLevels",
     "ScanSessionOfflineSeal",
     "ScanSessionOrKiosk",
@@ -3620,6 +3621,7 @@ __all__ = [
     "TerminalActParamsInput3",
     "TerminalActParamsInput3Tag",
     "TerminalActParamsInput3TagNdef",
+    "TerminalActParamsOrigin",
     "TerminalActParamsScope",
     "TerminalActResult",
     "TerminalResolveBody",
@@ -7329,6 +7331,8 @@ class CreatedScanningDeviceOverrides(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: CreatedScanningDeviceOverridesDisplay | None = None
     follows: _List[str] | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class CreatedScanningDeviceOverridesDisplay(_Model):
     arrangement: str | None = None
@@ -7354,6 +7358,8 @@ class CreatedScanningDeviceSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class CreatedScanningDeviceSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -21986,6 +21992,7 @@ class ScanHelpListItem(_Model):
     grantExpiresAt: int | None
     usedScanId: str | None
     version: int
+    noteCount: int | None = None
 
 class ScanHelpListResponse(_Model):
     items: _List[ScanHelpListResponseItemsItem]
@@ -22028,6 +22035,7 @@ class ScanHelpListResponseItemsItem(_Model):
     grantExpiresAt: int | None
     usedScanId: str | None
     version: int
+    noteCount: int | None = None
 
 class ScanHelpRetrieveResponse(_Model):
     id: str
@@ -22066,6 +22074,7 @@ class ScanHelpRetrieveResponse(_Model):
     grantExpiresAt: int | None
     usedScanId: str | None
     version: int
+    noteCount: int | None = None
 
 class ScanHostsCreateParams(_Model):
     displayName: str
@@ -22224,6 +22233,7 @@ class ScanRecord(_Model):
     undoneAt: int | None
     undoneBy: str | None
     undoes: str | None
+    identifyId: str | None = None
 
 class ScanRecordActor(_Model):
     type: _Literal["scanner", "user"] | str
@@ -22285,6 +22295,12 @@ class ScanSession(_Model):
     csrfToken: str | None
     undoWindowMinutes: int
     counts: ScanCounts
+    identify: ScanSessionIdentify | None = None
+    noteSuggestions: _List[str] | None = None
+
+class ScanSessionIdentify(_Model):
+    allowed: bool
+    start: _Literal["check_in", "identify"] | str
 
 class ScanSessionLevels(_Model):
     signIn: _Literal["low", "medium", "high", "top"] | str
@@ -22481,6 +22497,8 @@ class ScanSetupAnswer2SessionsItemDevicesItemOverrides(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanSetupAnswer2SessionsItemDevicesItemOverridesDisplay | None = None
     follows: _List[str] | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScanSetupAnswer2SessionsItemDevicesItemOverridesDisplay(_Model):
     arrangement: str | None = None
@@ -22506,6 +22524,8 @@ class ScanSetupAnswer2SessionsItemSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
     customer: ScanSetupAnswer2SessionsItemSettingsCustomer | None = None
 
 class ScanSetupAnswer2SessionsItemSettingsCheckIn(_Model):
@@ -22601,6 +22621,8 @@ class ScanSetupsCreateParamsSettings(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
     display: ScanSetupsCreateParamsSettingsDisplay | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScanSetupsCreateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -22811,6 +22833,8 @@ class ScanSetupsUpdateParamsSettings(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
     display: ScanSetupsUpdateParamsSettingsDisplay | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScanSetupsUpdateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -22887,6 +22911,8 @@ class ScanStaff(_Model):
     badgeState: _Literal["none", "invited", "claimed", "pin_set", "ready", "code_expired", "review"] | str | None = None
     link: _Dict[str, _Any] | None = None
     overridesThisHour: int | None = None
+    identify: bool | None = None
+    cameraDefault: _Literal["on", "off", None] | str = None
 
 class ScanStaffBadgesListResponse(_Model):
     items: _List[ScanStaffBadgesListResponseItemsItem]
@@ -22994,6 +23020,8 @@ class ScanStaffCreateParams(_Model):
     orgId: str
     name: str
     role: _Literal["door", "desk", "manager"] | str
+    identify: bool | None = None
+    cameraDefault: _Literal["on", "off", None] | str = None
 
 class ScanStaffCreateResponse(_Model):
     staff: ScanStaff
@@ -23182,6 +23210,8 @@ class ScanStaffUpdateParams(_Model):
     name: str | None = None
     role: _Literal["door", "desk", "manager"] | str | None = None
     disabled: bool | None = None
+    identify: bool | None = None
+    cameraDefault: _Literal["on", "off", None] | str = None
 
 class ScanSummary(_Model):
     from_: int = _Field(alias="from")
@@ -23558,6 +23588,8 @@ class ScannerSettings(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
     display: ScannerSettingsDisplay | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScannerSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -23686,6 +23718,8 @@ class ScannersCreateParamsSettings(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
     display: ScannersCreateParamsSettingsDisplay | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScannersCreateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -23777,6 +23811,8 @@ class ScannersUpdateParamsSettings(_Model):
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
     display: ScannersUpdateParamsSettingsDisplay | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScannersUpdateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -23854,6 +23890,8 @@ class ScanningDeviceOverrides(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanningDeviceOverridesDisplay | None = None
     follows: _List[str] | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScanningDeviceOverridesDisplay(_Model):
     arrangement: str | None = None
@@ -23879,6 +23917,8 @@ class ScanningDeviceSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScanningDeviceSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -24013,6 +24053,8 @@ class ScanningSessionDetailSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
     customer: ScanningSessionDetailSettingsCustomer | None = None
 
 class ScanningSessionDetailSettingsCheckIn(_Model):
@@ -24067,6 +24109,8 @@ class ScanningSessionSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
     customer: ScanningSessionSettingsCustomer | None = None
 
 class ScanningSessionSettingsCheckIn(_Model):
@@ -24140,6 +24184,8 @@ class ScanningSessionsCreateParamsSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
     customer: ScanningSessionsCreateParamsSettingsCustomer | None = None
 
 class ScanningSessionsCreateParamsSettingsCheckIn(_Model):
@@ -24269,6 +24315,8 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverrides(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverridesDisplay | None = None
     follows: _List[str] | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverridesDisplay(_Model):
     arrangement: str | None = None
@@ -24299,6 +24347,8 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -24392,6 +24442,8 @@ class ScanningSessionsDevicesCreateParamsOverrides(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanningSessionsDevicesCreateParamsOverridesDisplay | None = None
     follows: _List[str] | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScanningSessionsDevicesCreateParamsOverridesDisplay(_Model):
     arrangement: str | None = None
@@ -24545,6 +24597,8 @@ class ScanningSessionsDevicesSetTypeResponseOverrides(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanningSessionsDevicesSetTypeResponseOverridesDisplay | None = None
     follows: _List[str] | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScanningSessionsDevicesSetTypeResponseOverridesDisplay(_Model):
     arrangement: str | None = None
@@ -24575,6 +24629,8 @@ class ScanningSessionsDevicesSetTypeResponseSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScanningSessionsDevicesSetTypeResponseSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -24663,6 +24719,8 @@ class ScanningSessionsDevicesUpdateParamsOverrides(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     display: ScanningSessionsDevicesUpdateParamsOverridesDisplay | None = None
     follows: _List[str] | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
 
 class ScanningSessionsDevicesUpdateParamsOverridesDisplay(_Model):
     arrangement: str | None = None
@@ -24787,6 +24845,8 @@ class ScanningSessionsSetupParamsDoorsItemMore(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
     customer: ScanningSessionsSetupParamsDoorsItemMoreCustomer | None = None
 
 class ScanningSessionsSetupParamsDoorsItemMoreCheckIn(_Model):
@@ -24898,6 +24958,8 @@ class ScanningSessionsUpdateParamsSettings(_Model):
     appearance: _Literal["system", "light", "dark"] | str | None = None
     monitorAudience: _Literal["public", "staff"] | str | None = None
     sound: bool | None = None
+    identify: _Literal["off", "allowed", "default"] | str | None = None
+    camera: _Literal["on", "off"] | str | None = None
     customer: ScanningSessionsUpdateParamsSettingsCustomer | None = None
 
 class ScanningSessionsUpdateParamsSettingsCheckIn(_Model):
@@ -26395,6 +26457,7 @@ class TerminalActParams(_Model):
     expectedVersion: int | None = None
     group: _Literal["bundle"] | str | None = None
     approval: TerminalActParamsApproval1 | TerminalActParamsApproval2 | TerminalActParamsApproval3 | TerminalActParamsApproval4 | None = None
+    origin: TerminalActParamsOrigin | None = None
 
 class TerminalActParamsApproval1(_Model):
     staffId: str | None = None
@@ -26442,6 +26505,9 @@ class TerminalActParamsInput3Tag(_Model):
 class TerminalActParamsInput3TagNdef(_Model):
     type: _Literal["U", "T"] | str
     value: str
+
+class TerminalActParamsOrigin(_Model):
+    identifyId: str
 
 class TerminalActParamsScope(_Model):
     setupId: str | None = None

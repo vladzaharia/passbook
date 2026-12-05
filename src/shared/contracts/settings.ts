@@ -22,6 +22,7 @@ import {
 } from './quotes.ts';
 import { TimeZoneSchema } from './scan-base.ts';
 import { ScanApprovalPinModeSchema } from './scan-help.ts';
+import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
 
 export {
   SettingEntrySchema,
@@ -216,6 +217,8 @@ export const OrgSettingsSchema = z.object({
   'scan.overrideBudgetPerHour': OverrideBudgetSchema.default(OVERRIDE_BUDGET.default),
   /** Whether approving on a scanner asks for a PIN (D29): every time, only on Shared devices (default), or never. */
   'scan.approvalPin': ScanApprovalPinModeSchema.default('shared'),
+  /** One-tap chips on the scanner's note sheet. */
+  'scan.noteSuggestions': z.array(NoteSchema).max(NOTE_SUGGESTION_CAP).default([]),
   /** Holder pages and emails use the pass logo as the web logo. Unset: on while there is no web logo. */
   'branding.webLogoSameAsLogo': z.boolean().optional(),
   /** Opt-in: the buddy sits on the pass email's card, as in the sign-in email. */
