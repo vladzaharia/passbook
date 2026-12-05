@@ -25,6 +25,8 @@ export interface SettingRowProps {
   placeholder?: string;
   /** A platform kill switch is off: the control does nothing. */
   disabled?: boolean;
+  /** Why a plan-gated control is locked: the kit's tooltip and description on each choice. */
+  lockReason?: string;
   /** Org scope: the reset reads "Use default". */
   inherits?: boolean;
   onReset?: () => void;
@@ -51,6 +53,7 @@ function Control({
   invalid,
   placeholder,
   disabled,
+  lockReason,
   onChange,
 }: Omit<SettingRowProps, 'error' | 'flat' | 'inherits'> & {
   id: string;
@@ -78,8 +81,11 @@ function Control({
     );
   }
   if (field.kind === 'choice' && field.options) {
-    const options = field.options.map((o) => ({ ...o, disabled }));
-    const current = options.some((o) => o.value === value) ? String(value) : options[0]?.value;
+    const options = field.options.map((o) =>
+      lockReason ? { ...o, reason: lockReason } : { ...o, disabled },
+    );
+    const current =
+      !disabled && options.some((o) => o.value === value) ? String(value) : options[0]?.value;
     return (
       <SegmentedControl
         label={field.label}
@@ -143,6 +149,7 @@ export function SettingRow({
   meta,
   placeholder,
   disabled,
+  lockReason,
   inherits,
   onReset,
   onChange,
@@ -231,6 +238,7 @@ export function SettingRow({
         invalid={Boolean(error)}
         placeholder={placeholder}
         disabled={disabled}
+        lockReason={lockReason}
         onChange={onChange}
       />
       {error ? (

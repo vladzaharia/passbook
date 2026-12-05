@@ -274,9 +274,13 @@ describe('LiveCode brand row', () => {
       ...live,
       'branding.liveCode': { value: 'brand', source: 'org', blockedByPlan: true },
     });
-    expect(await choice('Foil Run')).toBeDisabled();
-    expect(screen.getByRole('radio', { name: 'Brand colours' })).toBeDisabled();
-    expect(await screen.findByText('Included from Backstage')).toBeInTheDocument();
+    expect(await choice('Foil Run')).toBeChecked();
+    expect(await choice('Foil Run')).toHaveAttribute('aria-disabled', 'true');
+    expect(screen.getByRole('radio', { name: 'Brand colours' })).toHaveAttribute(
+      'aria-disabled',
+      'true',
+    );
+    expect((await screen.findAllByText('Included from Backstage')).length).toBeGreaterThan(0);
     expect(tiles().every((t) => t.dataset.mode === 'foil')).toBe(true);
     expect(screen.queryByRole('button', { name: /Use default for LiveCode/ })).toBeNull();
   });

@@ -1,4 +1,4 @@
-/* The head runs the ring once every 2.4 s; the static pose is the reduced-motion one. */
+/* The head runs the ring once every 4 s; the static pose is the reduced-motion one. */
 @keyframes lc-preview-run {
   from {
     stroke-dashoffset: 0;
@@ -10,7 +10,7 @@
 
 @media (prefers-reduced-motion: no-preference) {
   .lc-preview .lc-head {
-    animation: lc-preview-run 2.4s linear infinite;
+    animation: lc-preview-run 4s linear infinite;
   }
 }
 

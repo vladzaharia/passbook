@@ -137,6 +137,7 @@ export function SettingsFormContent({
                 : field.hint
             }
             disabled={entry?.blockedByPlatform || entry?.blockedByPlan}
+            lockReason={entry?.blockedByPlan ? planNote(field) : undefined}
             onReset={canReset ? () => reset(field) : undefined}
             onChange={(v) => edit(field.key, v)}
           />

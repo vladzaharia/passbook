@@ -154,9 +154,11 @@ describe('liveCodePaint in brand colours', () => {
     for (const accent of [...SAMPLES, ...greys])
       for (const theme of THEMES) {
         const p = brand(accent, theme);
-        if (p.mode !== 'brand' || p.from.ring.includes('foil')) continue;
+        if (p.mode !== 'brand') continue;
         const label = `${theme} ${accent} ${p.ring.join(' ')}`;
-        for (const c of p.ring) expect(holds(c, theme), label).toBe(true);
+        p.ring.forEach((c, i) => {
+          if (p.from.ring[i] !== 'foil') expect(holds(c, theme), label).toBe(true);
+        });
         for (const [i, j] of [
           [0, 1],
           [1, 2],

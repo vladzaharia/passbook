@@ -176,11 +176,15 @@ type Fitted = { c: string; from: LiveCodeSource };
  */
 function spreadStops(stops: Fitted[], theme: LiveCodeTheme): Fitted[] {
   const dir = theme === 'light' ? -1 : 1;
-  const out: Fitted[] = [];
-  for (const stop of stops) {
-    const clear = (c: string) => out.every((o) => distance(c, o.c) >= LIVE_CODE_STOP_GAP);
-    if (stop.from === 'foil' || clear(stop.c)) {
-      out.push(stop);
+  // Foil Run fallback stops stay put; the brand stops spread against them as well.
+  const out: Fitted[] = stops.map((stop) => stop);
+  const fixed = new Set(stops.flatMap((stop, i) => (stop.from === 'foil' ? [i] : [])));
+  const placed: string[] = stops.filter((_, i) => fixed.has(i)).map((stop) => stop.c);
+  for (const [i, stop] of stops.entries()) {
+    if (fixed.has(i)) continue;
+    const clear = (c: string) => placed.every((o) => distance(c, o) >= LIVE_CODE_STOP_GAP);
+    if (clear(stop.c)) {
+      placed.push(stop.c);
       continue;
     }
     const [L, a, b] = toLab(stop.c);
@@ -190,7 +194,8 @@ function spreadStops(stops: Fitted[], theme: LiveCodeTheme): Fitted[] {
         .map((dl) => fromLab([L + dl, a, b]))
         .find((c) => holds(c, theme) && clear(c));
     }
-    out.push(moved ? { c: moved, from: 'shifted' } : stop);
+    out[i] = moved ? { c: moved, from: 'shifted' } : stop;
+    placed.push(out[i]?.c ?? stop.c);
   }
   return out;
 }
