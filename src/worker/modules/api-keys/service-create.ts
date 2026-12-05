@@ -27,6 +27,7 @@ import {
 } from './scope-modes.ts';
 import { type ApiKeyDto, parseRoles, parseScopes, type Resources, toDto } from './service-dto.ts';
 import { type CliMint, newSecret } from './service-secret.ts';
+import { assertStationKeyset } from './service-station.ts';
 
 export { newSecret } from './service-secret.ts';
 
@@ -37,7 +38,7 @@ export const MAX_LIFETIME_MS = 91 * 86_400_000;
 const MAX_CHILDREN = 50;
 const RESTRICTABLE = /^(passes|nfc):|^templates:read$|^holders:write$/;
 
-/** A credential scope (`scanning:admin`, `nfc:keys`) mints PINs, pairing codes and tag keys: only a live key of one organization, and it expires within 90 days. Refused at mint, not at the first call. */
+/** A credential scope (`scanning:admin`, `nfc:keys`, `nfc:program`) mints PINs, pairing codes and tag keys: only a live key of one organization, and it expires within 90 days. Refused at mint, not at the first call. */
 export function assertCredentialKey(
   scopes: readonly string[],
   kind: ApiKeyKind,
@@ -48,12 +49,12 @@ export function assertCredentialKey(
   if (!scopes.some((s) => (CREDENTIAL_SCOPES as readonly string[]).includes(s))) return;
   if (kind === 'platform' || mode !== 'live')
     throw new ValidationError(
-      'Credential scopes (scanning:admin, nfc:keys, members:write, identities:write, connections:credentials) are for live keys of one organization.',
+      'Credential scopes (scanning:admin, nfc:keys, nfc:program, members:write, identities:write, connections:credentials) are for live keys of one organization.',
       [
         {
           path: 'scopes',
           message:
-            'Credential scopes (scanning:admin, nfc:keys, members:write, identities:write, connections:credentials) are for live keys of one organization.',
+            'Credential scopes (scanning:admin, nfc:keys, nfc:program, members:write, identities:write, connections:credentials) are for live keys of one organization.',
         },
       ],
       'API_KEY_CREDENTIAL_LIVE_ORG',
@@ -217,6 +218,7 @@ export async function createApiKey(
   const templateIds = [...new Set(input.templateIds ?? [])];
   const passStyles = [...new Set(input.passStyles ?? [])];
   const restricted = templateIds.length + passStyles.length > 0;
+  const keysetId = await assertStationKeyset(ctx, authority, input, mode);
   if (scans && orgId === null)
     throw new ValidationError('A platform key cannot scan.', [], 'API_KEY_SCAN_ORG_REQUIRED');
   const ipAllow = checkKindRules(kind, input, now);
@@ -303,6 +305,7 @@ export async function createApiKey(
       ...(row.roles === '[]' ? {} : { roles: parseRoles(row.roles) }),
       ...(ipAllow.length ? { ipAllow } : {}),
       ...(terminalIds.length ? { terminalIds } : {}),
+      ...(keysetId ? { keysetId } : {}),
       ...(row.parent_key_id ? { parentKeyId: row.parent_key_id } : {}),
       ...(restricted ? { templateIds, passStyles } : {}),
       ...(cli ? { origin: 'cli' } : {}),
@@ -313,6 +316,7 @@ export async function createApiKey(
     terminalIds,
     templateIds,
     passStyles,
+    ...(keysetId ? { keysetId } : {}),
     before: settle ? [settle(minted)] : [],
   });
   return minted;

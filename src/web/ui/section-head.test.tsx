@@ -32,4 +32,22 @@ describe('SectionHead', () => {
     await userEvent.click(screen.getByRole('switch', { name: 'Alerts on' }));
     expect(onChange).toHaveBeenCalledWith(true);
   });
+
+  it('shows a meta fact at the right, beside the switch, outside the heading', () => {
+    render(
+      <SectionHead
+        icon={Bell}
+        title="Occupancy"
+        id="occ"
+        meta="12 inside now"
+        toggle={{ checked: true, onChange: () => undefined, label: 'Count occupancy' }}
+      >
+        <p>Body</p>
+      </SectionHead>,
+    );
+    const meta = screen.getByText('12 inside now');
+    expect(meta.closest('h4')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Occupancy' })).toBeTruthy();
+    expect(meta.parentElement?.contains(screen.getByRole('switch'))).toBe(true);
+  });
 });

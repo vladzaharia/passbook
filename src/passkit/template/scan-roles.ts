@@ -1,7 +1,17 @@
-import type { TemplateManifest } from '../types.ts';
+import type { Target, TemplateManifest } from '../types.ts';
 import { isRecord, propertiesOf, type Report, typeOf } from './scan-actions.ts';
 
 const ROLES = new Set(['guestCode', 'hostEmail']);
+
+/** Whether a pass field, the barcode, an image or the heading reads the input; an action or pointer binding is not shown. */
+function shown(manifest: TemplateManifest, input: string): boolean {
+  // The name must start a path: `{{pass.code}}` is not the input `code`.
+  const reads = new RegExp(`\\{\\{[^}]*(?<![\\w.])${input.replace(/[^\w]/g, '\\$&')}\\b`);
+  const read = (v: unknown) => v !== undefined && reads.test(JSON.stringify(v));
+  const visible = (to: Target) => !('action' in to) && !('pointer' in to);
+  const places = [manifest.display.title, manifest.display.subtitle, manifest.display.status];
+  return manifest.bindings.some((b) => visible(b.to) && read(b.value)) || places.some(read);
+}
 
 /**
  * `scan.roles` names the input that plays a kiosk role: `guestCode` holds the code a guest types
@@ -34,6 +44,8 @@ export function rolesIssues(manifest: TemplateManifest, roles: unknown, error: R
       );
     if (manifest.scan?.lookup?.input === name)
       error('SCAN_ROLES', 'The guest code input cannot be the lookup input.', path);
+    if (shown(manifest, name))
+      error('SCAN_ROLES', 'The guest code input cannot feed the barcode or a visible field.', path);
     const guest = manifest.scan?.access?.plans.some((p) => p.kind === 'guest');
     if (!guest) error('SCAN_ROLES', 'A guest code needs an access plan of kind guest.', path);
   }

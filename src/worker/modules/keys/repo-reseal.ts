@@ -137,6 +137,8 @@ const CAS: Record<PlaceTable, string> = {
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   nfc_tag_sun: `UPDATE nfc_tag_sun SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE tag_id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING tag_id AS pk`,
+  nfc_tag_writes: `UPDATE nfc_tag_writes SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
+    WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   nfc_tag_programs: `UPDATE nfc_tag_programs SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ?
     WHERE id = ? AND kek_version = ? AND iv = ? AND wrapped_dek = ? AND ciphertext = ? RETURNING id AS pk`,
   // The ciphertext is in R2: the row moves to a new object with its new key data (reseal-signatures.ts).
@@ -258,4 +260,17 @@ export function selectSignatures(
       ORDER BY id LIMIT ?`,
     [after ?? '', limit],
   );
+}
+
+/** The object an acceptance's signature is in now, or null when the row is gone or has none. */
+export async function signatureObjectOf(
+  db: D1Database,
+  orgId: string,
+  id: string,
+): Promise<string | null> {
+  const row = await db
+    .prepare('SELECT signature_object FROM scan_agreement_acceptances WHERE id = ? AND org_id = ?')
+    .bind(id, orgId)
+    .first<{ signature_object: string | null }>();
+  return row?.signature_object ?? null;
 }

@@ -207,6 +207,8 @@ const RULES: Rule[] = [
   [/TagProgramsByIdReauth$/, /(^|\.)apdus\[\d+\]$/, 'd2d2d2d2d2d2d2d2'],
   [/TagProgramsByIdResult$/, /(^|\.)responses\[\d+\]$/, 'e1e1e1e1e1e1e1e1'],
   [/TagProgramsByIdResult$/, /(^|\.)apdus\[\d+\]$/, 'e2e2e2e2e2e2e2e2'],
+  // `prove` is sent only on the repeat that commits a rekey; the plain result leaves it out.
+  [/TagProgramsByIdResult$/, /(^|\.)prove$/, OMIT],
   [/TagProgramsByIdAbort$/, /(^|\.)responses\[\d+\]$/, 'f1f1f1f1f1f1f1f1'],
   [/TagProgramsByIdAbort$/, /(^|\.)apdus\[\d+\]$/, 'f2f2f2f2f2f2f2f2'],
   [/TagPrograms/, /(^|\.)version$/, '04040404040404040404040404040404040404040404040404040404'],
@@ -220,6 +222,12 @@ const RULES: Rule[] = [
   [/TagPrograms/, /(^|\.)idem$/, 'program-0001'],
   [/TagPrograms\w*Result$/, /(^|\.)state$/, 'programmed'],
   [/TagPrograms\w*Result$/, /(^|\.)refusal$/, null],
+  // A Basic tag write (contracts/nfc-tag-writes.ts): the password is dummy hex.
+  [/Tags?Writes/, /(^|\.)password\.pwd$/, '1a2b3c4d'],
+  [/Tags?Writes/, /(^|\.)password\.pack$/, '5e6f'],
+  [/Tags?Writes/, /previousPasswords\[\d+\]\.pwd$/, '1a2b3c4d'],
+  [/Tags?Writes/, /previousPasswords\[\d+\]\.pack$/, '5e6f'],
+  [/Tags?Writes/, /(^|\.)idem$/, 'write-0001'],
   // A retention sweep deletes what is older than the policy (retention/receipt-service.ts).
   [/^retention\./, /\.policyDays$/, 365],
   [/^retention\./, /\.cutoffAt$/, T.recent - 365 * 86_400_000],
@@ -369,6 +377,21 @@ const RULES: Rule[] = [
       data: { version: 1, source: 'api' },
     }),
   ],
+  // A statement: its period key is the month it bills, its hash is the sha256 of the rated inputs (billing/canonical.ts),
+  // a line's meter is a usage meter, an invoice number is the provider's, a payment reference is the payer's, and a
+  // statement's actions and invoice ref use the status words of billing/statement-machine.ts.
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)periodKey$/, '2028-01'],
+  [
+    /^billing\.\w*PlatformBillingStatements/,
+    /(^|\.)ratingInputHash$/,
+    '3f1c9a7be25d84106ac7e9b0d2f45a8c61e0b7d93a5c48f2e1d6b0a97c3e5f21',
+  ],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)lines\[\d+\]\.meter$/, 'emails'],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)invoice\.number$/, 'NWC-2028-0001'],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)payments\[\d+\]\.reference$/, 'Check 1042'],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)actions\[\d+\]\.fromStatus$/, 'rated'],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)actions\[\d+\]\.toStatus$/, 'approved'],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)invoiceRef\.remoteStatus$/, 'open'],
 ];
 
 /** A state change's own time: an archive answers with `archivedAt` set, a void with `voidedAt`. */

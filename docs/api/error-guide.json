@@ -149,6 +149,12 @@
     "fix": "Mint the key in live mode, for that organization, with an expiry within 90 days.",
     "retryable": false
   },
+  "API_KEY_KEYSET_REQUIRED": {
+    "title": "Keyset needed",
+    "when": "A key with nfc:program and no nfc:keys named no keysetId, or another key named one.",
+    "fix": "Send keysetId only for an nfc:program station key, and always for one.",
+    "retryable": false
+  },
   "API_KEY_SCAN_ORG_REQUIRED": {
     "title": "Scan key needs an organization",
     "when": "A platform key was created with scan scopes.",
@@ -5577,6 +5583,150 @@
     "title": "Staff member not found",
     "when": "No staff member with this id exists in the organization.",
     "fix": "Check the staff id with GET /api/v1/scan/staff, then send the request again.",
+    "retryable": false
+  },
+  "BILLING_PROVIDER_CONFLICT": {
+    "title": "Billing provider conflict",
+    "when": "The billing provider holds a different record for this request.",
+    "fix": "Wait for the next reconciliation, or contact support with the request id.",
+    "retryable": false
+  },
+  "BILLING_PROVIDER_NOT_FOUND": {
+    "title": "Billing provider not found",
+    "when": "No billing provider with that name exists.",
+    "fix": "Use a provider name from the billing settings.",
+    "retryable": false
+  },
+  "BILLING_PROVIDER_REJECTED": {
+    "title": "Billing provider rejected",
+    "when": "The billing provider refused the request permanently.",
+    "fix": "Fix the request or the customer's billing record, then send it again.",
+    "retryable": false
+  },
+  "BILLING_PROVIDER_UNAVAILABLE": {
+    "title": "Billing provider unavailable",
+    "when": "The billing provider did not answer.",
+    "fix": "Send the request again in a few minutes.",
+    "retryable": true
+  },
+  "BILLING_WEBHOOK_SIGNATURE": {
+    "title": "Webhook signature invalid",
+    "when": "The billing provider's webhook signature did not verify.",
+    "fix": "Check the webhook signing secret and send the event again.",
+    "retryable": false
+  },
+  "CREDIT_CONFLICT": {
+    "title": "Credit changed",
+    "when": "The credit was changed by another request while you revoked it.",
+    "fix": "Reload the credit and retry if it is still active.",
+    "retryable": true
+  },
+  "CREDIT_NOT_FOUND": {
+    "title": "Credit not found",
+    "when": "No credit with that id exists in the organization.",
+    "fix": "Check the credit id and the organization in the path.",
+    "retryable": false
+  },
+  "CREDIT_REVOKED": {
+    "title": "Credit already revoked",
+    "when": "The credit was revoked earlier and its balance is zero.",
+    "fix": "Nothing to do; issue a new credit if one is needed.",
+    "retryable": false
+  },
+  "INVOICE_NOT_READY": {
+    "title": "Invoice not ready",
+    "when": "The invoice has not been prepared for manual collection yet.",
+    "fix": "Try again in a minute.",
+    "retryable": true
+  },
+  "INVOICE_NUMBER_TAKEN": {
+    "title": "Invoice number taken",
+    "when": "Another statement already uses that invoice number.",
+    "fix": "Send a different number.",
+    "retryable": false
+  },
+  "ONE_OFF_MISMATCH": {
+    "title": "Price changed",
+    "when": "The total you accepted for a one-off charge no longer matches the current price.",
+    "fix": "Review the new total and confirm it again.",
+    "retryable": false
+  },
+  "PAYMENT_AMOUNT_MISMATCH": {
+    "title": "Amount differs from the total",
+    "when": "The payment amount is not the statement total.",
+    "fix": "Send the statement total as the amount.",
+    "retryable": false
+  },
+  "PROVIDER_REMOTE_STATE": {
+    "title": "Collected by the provider",
+    "when": "The payment provider collects this invoice, so it is recorded there.",
+    "fix": "Record the change with the provider.",
+    "retryable": false
+  },
+  "REFUND_EXCEEDS_PAYMENT": {
+    "title": "Refund exceeds the payment",
+    "when": "The refund and earlier refunds are more than the payment.",
+    "fix": "Send an amount up to what is left to refund.",
+    "retryable": false
+  },
+  "STATEMENT_CONFLICT": {
+    "title": "Statement changed",
+    "when": "The statement changed after the revision you sent, or has no billing account to issue to.",
+    "fix": "Retrieve the statement, review it, and send its current revision.",
+    "retryable": true
+  },
+  "STATEMENT_DATE_RANGE": {
+    "title": "Date out of range",
+    "when": "The date is outside what the statement allows.",
+    "fix": "Send a date inside the range in the message.",
+    "retryable": false
+  },
+  "STATEMENT_NOT_FOUND": {
+    "title": "Statement not found",
+    "when": "No statement with that id exists.",
+    "fix": "List statements and use an id from the result.",
+    "retryable": false
+  },
+  "STATEMENT_RERATED": {
+    "title": "Figures changed",
+    "when": "Re-rating on current data changed the total, so the statement was not approved.",
+    "fix": "Retrieve the statement, review the new total, and approve its new revision.",
+    "retryable": true
+  },
+  "PLAN_QUOTED": {
+    "title": "Plan is set by a quote",
+    "when": "The plan is quoted, such as Enterprise, and cannot be set directly.",
+    "fix": "Send the organization a quote and set the plan when it accepts.",
+    "retryable": false
+  },
+  "SUBSCRIPTION_NOT_FOUND": {
+    "title": "No subscription in the period",
+    "when": "The organization had no subscription during the period being closed.",
+    "fix": "Check the period's dates and the organization's plan history, then send the request again.",
+    "retryable": false
+  },
+  "PRESET_MOVE_FAILED": {
+    "title": "Preset move failed",
+    "when": "No organization moved to the new preset.",
+    "fix": "Resume the publish.",
+    "retryable": true
+  },
+  "SCREEN_NETWORK": {
+    "title": "Screen network",
+    "when": "The customer screen's request came from outside the network it is locked to, or its network lock could not be read.",
+    "fix": "Use the screen on its configured network, or correct the lock in its settings.",
+    "retryable": false
+  },
+  "SCREEN_SETTINGS_INVALID": {
+    "title": "Screen settings unreadable",
+    "when": "The device's stored screen network settings could not be read, so it cannot switch to a kiosk.",
+    "fix": "Save the screen's network settings again, then repeat the switch.",
+    "retryable": false
+  },
+  "TAG_MISMATCH": {
+    "title": "Tag doesn't match",
+    "when": "The tag read is not the tag its link names; it may be a copy.",
+    "fix": "Use another tag, or check the link at the desk.",
     "retryable": false
   }
 }

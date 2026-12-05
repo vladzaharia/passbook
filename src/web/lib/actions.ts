@@ -42,6 +42,7 @@ import { IDENTITY_RUN_ACTIONS } from './actions-identity.ts';
 import { IMPORT_UNDO_ACTIONS } from './actions-import.ts';
 import { KIOSK_ACTIONS } from './actions-kiosk.ts';
 import { MEMBER_ACTIONS } from './actions-members.ts';
+import { ORG_ACTIONS } from './actions-org.ts';
 import { TAG_KEY_ACTIONS } from './actions-tag-keys.ts';
 import { TEMPLATE_VERSION_ACTIONS } from './actions-template-version.ts';
 import { USER_PASSES_ACTIONS } from './actions-user-passes.ts';
@@ -111,18 +112,6 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'identity.rotate': a('Identity rotated', I.rotate, 'info'),
   'identity.update': a('Identity updated', I.edit, 'info'),
   'identity.upload': a('Identity uploaded', ENTITY.identity.icon, 'success'),
-  'org.close': a('Organization closed', Pause, 'warning'),
-  'org.create': a('Organization created', ENTITY.org.icon, 'success'),
-  'org.delete': a('Organization deleted', I.delete, 'danger'),
-  'org.entitlements_update': a('Organization features changed', SlidersHorizontal, 'info'),
-  'org.export': a('Organization export started', I.download, 'info'),
-  'org.export_link': a('Organization export link made', I.download, 'info'),
-  'org.pass_setup_update': a('Brand and channels updated', I.edit, 'info'),
-  'org.purge': a('Organization data removed', I.delete, 'danger'),
-  'org.reactivate': a('Organization reactivated', Play, 'success'),
-  'org.reopen': a('Organization reopened', Play, 'success'),
-  'org.suspend': a('Organization suspended', Pause, 'warning'),
-  'org.update': a('Organization updated', I.edit, 'info'),
   'pass.access_visits_reset': a('Visits reset', I.restore, 'info'),
   'pass.asset.delete': a('Pass image removed', ImageMinus, 'neutral'),
   'pass.asset.put': a('Pass image added', ImagePlus, 'success'),
@@ -267,6 +256,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'template.upload': a('Template uploaded', ENTITY.template.icon, 'success'),
   ...AUTH_ACTIONS,
   ...MEMBER_ACTIONS,
+  ...ORG_ACTIONS,
   ...CONNECTION_FILE_ACTIONS,
   ...CONNECTION_LINK_ACTIONS,
   ...KIOSK_ACTIONS,

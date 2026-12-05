@@ -20,8 +20,9 @@ import type { ScopeArg } from '../passes/scope.ts';
 import { getTemplate } from '../templates/repo.ts';
 import { reverseTickets } from './bulk-render.ts';
 import { readBulkStatus, readOwnBulk, writeBulkStatus } from './bulk-status.ts';
+import { currentPrintKeyVersion } from './codes.ts';
 import { bulkMarkerKey, bulkPartKey } from './pdf-store.ts';
-import { manifestOf } from './repo.ts';
+import { activePrint, manifestOf } from './repo.ts';
 import { adminWriter } from './repo-write.ts';
 import { ADMIN_PRINTS_PER_HOUR, mintPrint } from './service.ts';
 
@@ -44,6 +45,7 @@ export async function startBulkPrint(
   scope: ScopeArg,
   ids: string[],
   face: PrintFace = 'all',
+  oldKey = false,
 ): Promise<BulkPrintStarted> {
   const { authority } = caller;
   const unique = [...new Set(ids)];
@@ -61,7 +63,15 @@ export async function startBulkPrint(
       continue;
     }
     try {
-      await mintPrint(ctx, printer, pass, false);
+      if (oldKey) {
+        // Key rotation: only a print under an older version is re-minted; the rest stay as they are.
+        const active = await activePrint(ctx.env.DB, pass.orgId, pass.id);
+        if (!active || active.codeKeyVersion >= currentPrintKeyVersion(ctx.env)) {
+          skipped.push({ id: pass.id, code: 'PRINT_CURRENT' });
+          continue;
+        }
+      }
+      await mintPrint(ctx, printer, pass, oldKey);
       printed.push(pass.id);
     } catch (error) {
       if (!(error instanceof AppError) || error.status >= 500) throw error;

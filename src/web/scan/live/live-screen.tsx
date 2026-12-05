@@ -53,11 +53,18 @@ const SETUP_SHOW_MS = 12_000;
 export function LiveScreen({
   session,
   refetch,
+  heartbeat,
 }: {
   session: ScanSession;
   refetch: () => Promise<void>;
+  /** The screen's 30 s heartbeat; absent in a gallery or a test. */
+  heartbeat?: () => Promise<unknown>;
 }) {
-  const { rows, places, drafts, welcome, connected, now, setNow } = useLiveFeed(session, refetch);
+  const { rows, places, drafts, welcome, connected, now, setNow } = useLiveFeed(
+    session,
+    refetch,
+    heartbeat,
+  );
   const [replay, setReplay] = useState(0);
   const [setup, setSetup] = useState(false);
   const [setupFocused, setSetupFocused] = useState(false);

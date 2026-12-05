@@ -19,7 +19,6 @@ import { hydrateUnsure } from '../offline/unsure-store.ts';
 import { reconcileScope, wipeLocal } from '../offline/wipe.ts';
 import { sound } from '../sound/player.ts';
 import type { Announcement } from '../ui/live-announcer.tsx';
-import { browserClock } from './browser-clock.ts';
 import { cameraDisabledFor } from './camera-disabled.ts';
 import { createCameraMode, driveCamera } from './camera-mode.ts';
 import { chipText } from './chip-text.ts';
@@ -35,6 +34,7 @@ import { createNativeRuntime } from './native-runtime.ts';
 import { connectOffline } from './offline-runtime.ts';
 import { createReaderRuntime } from './reader-runtime.ts';
 import { sessionKey } from './session-key.ts';
+import { systemClock } from './system-clock.ts';
 import { createWakeLock } from './wake-lock.ts';
 
 export async function createRuntime(
@@ -44,7 +44,7 @@ export async function createRuntime(
   announce: (message: Announcement) => void,
   slot?: ClaimsSlot,
 ) {
-  const clock = browserClock();
+  const clock = systemClock;
   const {
     db,
     unsure,
