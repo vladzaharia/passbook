@@ -198,6 +198,7 @@ describe('restricted columns', () => {
       'actor_user_id',
       'epoch_before',
       'contact_before',
+      'reached_at',
     ];
     const answer = ['applied_at', 'applied_ok', 'applied_reason', 'fallback', 'refused_offline'];
     expect(RESTRICTED_COLUMNS).toEqual({

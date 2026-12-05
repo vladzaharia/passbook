@@ -1,4 +1,5 @@
 import type { ScanActor } from './actor.ts';
+import { CONTACT_GRACE_MS } from './repo-device.ts';
 import { type OpenTypeChange, openTypeChanges } from './repo-device-type.ts';
 
 /**
@@ -56,10 +57,16 @@ export async function loadTypeWindow(
 }
 
 /**
- * A screen or kiosk drains the queue it held at the switch, and only while the switch is unanswered and
- * inside the hold the device itself keeps (`HOLD_MAX_MS` in `type-switch/switch.ts`, 24 h): the device flushes
- * before it reports the new type, so an answered switch has no queue left. With no `contact_before` the
- * reads have no lower bound, so none is admitted.
+ * A screen or kiosk drains the queue it held at the switch, and only while the switch is unanswered, inside the
+ * hold the device itself keeps (`HOLD_MAX_MS` in `type-switch/switch.ts`, 24 h) and inside `CONTACT_GRACE_MS` of
+ * the server's first contact after the switch (`reached_at`): a device that never reports still loses the window.
+ * An unstamped change means the first contact is this request (the stamp trails the request by up to one
+ * last-seen throttle). The device flushes before it reports the new type, so an answered switch has no queue
+ * left. With no `contact_before` the reads have no lower bound, so none is admitted.
  */
 export const drainAdmitted = (c: OpenTypeChange | null, now: number): boolean =>
-  c !== null && c.applied_at === null && c.contact_before !== null && now - c.at <= MAX_WINDOW_MS;
+  c !== null &&
+  c.applied_at === null &&
+  c.contact_before !== null &&
+  now - c.at <= MAX_WINDOW_MS &&
+  (c.reached_at === null || now <= c.reached_at + CONTACT_GRACE_MS);

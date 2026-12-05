@@ -7,7 +7,7 @@
       "operationId": "scan.getScanDeviceType",
       "op": "GET /api/v1/scan/device/type",
       "change": "200.brand: field added",
-      "note": ""
+      "note": "A kiosk's type read carries its brand, so a reloaded kiosk shows it."
     },
     {
       "key": "GET /api/v1/scan/device/type 200.csrfToken: field added",
@@ -15,7 +15,7 @@
       "operationId": "scan.getScanDeviceType",
       "op": "GET /api/v1/scan/device/type",
       "change": "200.csrfToken: field added",
-      "note": ""
+      "note": "The type read returns the device cookie's CSRF secret, so a reloaded kiosk can boot from it."
     }
   ]
 }
