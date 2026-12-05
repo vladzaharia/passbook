@@ -40,8 +40,8 @@ export type PracticeCodeSource = (
 ) => Promise<PracticeCodes>;
 
 /**
- * The kit's current passes, read through its server-only export. The kit has one Test pass per persona,
- * so each template's forms page prints the regular's (P1) code.
+ * The kit's current passes, read through its server-only export. A template's code is the scan code of the
+ * kit pass built on that template; a template with no kit pass has no code and prints none.
  */
 export const kitPracticeCodes: PracticeCodeSource = async (ctx, row, templateIds) => {
   const [passes, kit] = await Promise.all([
@@ -50,14 +50,45 @@ export const kitPracticeCodes: PracticeCodeSource = async (ctx, row, templateIds
   ]);
   const byPersona: PracticeCodes['byPersona'] = {};
   for (const p of passes) if (p.personaId) byPersona[p.personaId as PersonaId] = p.scanCode;
-  const regular = byPersona.p1;
-  if (!regular) throw new ConflictError('The practice kit is not ready. Try again in a minute.');
+  if (!byPersona.p1)
+    throw new ConflictError('The practice kit is not ready. Try again in a minute.');
   return {
     byPersona,
-    byTemplate: Object.fromEntries(templateIds.map((id) => [id, regular])),
+    byTemplate: await templateCodes(ctx, row.org_id, passes, templateIds),
     notFound: kit.notFoundCode,
   };
 };
+
+/** The code of the kit pass on each template; the shared forms pass (no persona) wins over a persona pass. */
+export async function templateCodes(
+  ctx: ServiceContext,
+  orgId: string,
+  passes: readonly { passId: string; personaId: string | null; scanCode: string }[],
+  templateIds: readonly string[],
+): Promise<Record<string, string>> {
+  if (passes.length === 0 || templateIds.length === 0) return {};
+  const marks = passes.map(() => '?').join(',');
+  const { results } = await ctx.env.DB.prepare(
+    `SELECT id, template_id FROM passes WHERE org_id = ? AND id IN (${marks})`,
+  )
+    .bind(orgId, ...passes.map((p) => p.passId))
+    .all<{ id: string; template_id: string }>();
+  const wanted = new Set(templateIds);
+  const out: Record<string, string> = {};
+  const rank = (personaId: string | null) => (personaId === null ? 0 : personaId === 'p1' ? 1 : 2);
+  const best: Record<string, number> = {};
+  for (const r of results) {
+    if (!wanted.has(r.template_id)) continue;
+    const p = passes.find((x) => x.passId === r.id);
+    if (!p) continue;
+    const k = rank(p.personaId);
+    if (best[r.template_id] === undefined || k < (best[r.template_id] ?? 9)) {
+      best[r.template_id] = k;
+      out[r.template_id] = p.scanCode;
+    }
+  }
+  return out;
+}
 
 /** Everything the Practice pack prints for a session, resolved from the session, the org and the request. */
 export async function loadPracticeInput(

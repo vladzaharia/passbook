@@ -40,4 +40,21 @@ describe('the Practice pack', () => {
       (await PDFDocument.load(await render('typical', 'tabloid'))).getPageCount(),
     ).toBeGreaterThan(0);
   });
+
+  it('prints no code and no scan line for a template with no kit pass', async () => {
+    const input = practiceInput('min');
+    const withCodes = await pdfText(
+      await renderPracticePack(env.ASSETS, input, { greyscale: false }),
+    );
+    const bare = await pdfText(
+      await renderPracticePack(
+        env.ASSETS,
+        { ...input, codes: { ...input.codes, byTemplate: {} } },
+        { greyscale: false },
+      ),
+    );
+    const lines = (s: string) => s.split('Scan the code on the card').length - 1;
+    expect(lines(withCodes)).toBeGreaterThan(0);
+    expect(lines(bare)).toBeLessThan(lines(withCodes));
+  });
 });

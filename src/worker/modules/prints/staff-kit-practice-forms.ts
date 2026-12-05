@@ -69,9 +69,10 @@ function phone(f: Flow, id: string, x: number, y: number, k: number, code?: stri
   return used + h;
 }
 
-function ask(f: Flow, id: string, x: number, y: number, w: number): number {
+function ask(f: Flow, id: string, x: number, y: number, w: number, code?: string): number {
   const st = typeStyle('caption', f.meta.size);
   const text = id === 'email' || id === 'page' ? PACK_COPY.askThem.page : PACK_COPY.askThem.code;
+  if (text === PACK_COPY.askThem.code && !code) return 0;
   return f.page.para(text, x, y, w, st, 2);
 }
 
@@ -101,7 +102,7 @@ export function formsPage(
   phones.forEach((id, i) => {
     const x = f.g.x + i * (pw + gap);
     const used = phone(f, id, x, f.y, k, code);
-    const a = ask(f, id, x, f.y + used + 1, pw);
+    const a = ask(f, id, x, f.y + used + 1, pw, code);
     f.page.text(
       fillExample(PACK_COPY.shownAt, { n: String(Math.round(k * 100)) }),
       x,
@@ -124,14 +125,15 @@ export function formsPage(
     );
     codeIn(f, code, f.g.x, f.y + used, CARD.w, CARD.h);
     f.page.text(PACK_COPY.actualSize, f.g.x, f.y + used + CARD.h + 1, cap);
-    f.page.para(
-      PACK_COPY.askThem.code,
-      f.g.x,
-      f.y + used + CARD.h + 1 + f.page.pen.lineHeight(cap),
-      CARD.w,
-      cap,
-      2,
-    );
+    if (code)
+      f.page.para(
+        PACK_COPY.askThem.code,
+        f.g.x,
+        f.y + used + CARD.h + 1 + f.page.pen.lineHeight(cap),
+        CARD.w,
+        cap,
+        2,
+      );
   }
   if (wantsPaper) paper(f, t, code, wantsCard ? CARD.w + 6 : 0, tabloid ? 0.5 : 0.3);
 }
