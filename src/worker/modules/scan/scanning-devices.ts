@@ -193,6 +193,12 @@ export async function updateScanningDevice(
     : null;
   // The schema strips the device's own kiosk settings; they stay on every row.
   const kept = settings ? ownDeviceKeys(device.settings, ctx.log) : {};
+  if (kept === null)
+    throw new ValidationError(
+      'This device’s settings are unreadable. Correct its networks first.',
+      [],
+      'SCREEN_SETTINGS_INVALID',
+    );
   const now = ctx.clock.now();
   const g = adminGrant(
     ctx,
