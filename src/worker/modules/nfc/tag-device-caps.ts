@@ -1,12 +1,15 @@
 import type { z } from 'zod';
-import type { TagJobKind, TagWriteSource } from '../../../shared/contracts/nfc-tag-jobs.ts';
-import type { TagDeviceReportSchema } from '../../../shared/contracts/nfc-tag-jobs.ts';
+import type {
+  TagDeviceReportSchema,
+  TagJobKind,
+  TagWriteSource,
+} from '../../../shared/contracts/nfc-tag-jobs.ts';
+import { grant } from '../../platform/authority.ts';
 import { lte } from '../../platform/authority-expr.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from '../scan/authority-checks.ts';
 import type { ScanActor } from '../scan/guard.ts';
-import { grant } from '../../platform/authority.ts';
 
 /** A report older than this is stale: the device may have left (§2.3). */
 export const TAG_CAPS_STALE_MS = 10 * 60_000;

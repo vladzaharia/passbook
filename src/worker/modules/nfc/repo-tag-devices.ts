@@ -2,7 +2,7 @@ import type { z } from 'zod';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { TagWriteCapabilitySchema } from '../../../shared/contracts/nfc-tag-jobs.ts';
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
-import { all, first } from '../../platform/db.ts';
+import { all } from '../../platform/db.ts';
 
 type Db = D1Database;
 type Caps = z.infer<typeof TagWriteCapabilitySchema>;
@@ -111,17 +111,4 @@ export async function jobDevices(
       lastUsedAt: r.last_used,
     };
   });
-}
-
-/** A device's stored report, for the job create's own source check. */
-export async function storedCaps(
-  db: Db,
-  scannerId: string,
-): Promise<{ caps: Caps | null; reportedAt: number } | null> {
-  const r = await first<{ caps_json: string; reported_at: number }>(
-    db,
-    'SELECT caps_json, reported_at FROM nfc_tag_device_caps WHERE scanner_id = ?',
-    [scannerId],
-  );
-  return r ? { caps: parseCaps(r.caps_json), reportedAt: r.reported_at } : null;
 }

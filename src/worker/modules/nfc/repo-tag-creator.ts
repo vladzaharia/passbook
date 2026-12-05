@@ -1,37 +1,8 @@
 import { first } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import type { JobRow } from './repo-tag-jobs.ts';
-
-/** What a job keeps of its creator's authority (`creator_epoch`), for CW-S2 to prove again and for the lapse check. */
-export type CreatorEpoch =
-  | {
-      kind: 'session';
-      membershipId: string;
-      userId: string;
-      roles: string[];
-      orgAccessRevision: number;
-      userAccessRevision: number;
-    }
-  | { kind: 'api_key'; keyId: string; scope: string; orgAccessRevision: number };
-
-export function creatorEpochOf(a: TenantPassWrite): CreatorEpoch {
-  return a.kind === 'session'
-    ? {
-        kind: 'session',
-        membershipId: a.membershipId,
-        userId: a.userId,
-        roles: [...a.roles],
-        orgAccessRevision: a.orgAccessRevision,
-        userAccessRevision: a.userAccessRevision ?? 0,
-      }
-    : { kind: 'api_key', keyId: a.keyId, scope: a.scope, orgAccessRevision: a.orgAccessRevision };
-}
-
-/** The audit actor of a job's creator: the user, or the key by its own id. */
-export const creatorAuditActor = (a: TenantPassWrite) =>
-  a.kind === 'session'
-    ? ({ actorType: 'user', actorId: a.userId } as const)
-    : ({ actorType: 'api_key', actorId: a.keyId } as const);
+import type { CreatorEpoch } from './tag-job-creator.ts';
 
 /** The creator's membership, user, org or key no longer holds what the job was made with. */
 export async function creatorLost(db: D1Database, job: JobRow): Promise<boolean> {
@@ -65,4 +36,16 @@ export async function creatorLost(db: D1Database, job: JobRow): Promise<boolean>
     [job.orgId, epoch.orgAccessRevision, epoch.keyId],
   );
   return row === null;
+}
+
+export async function creatorName(ctx: ServiceContext, a: TenantPassWrite): Promise<string> {
+  const row =
+    a.kind === 'session'
+      ? await first<{ name: string | null }>(ctx.env.DB, 'SELECT name FROM users WHERE id = ?', [
+          a.userId,
+        ])
+      : await first<{ name: string | null }>(ctx.env.DB, 'SELECT name FROM api_keys WHERE id = ?', [
+          a.keyId,
+        ]);
+  return row?.name ?? '';
 }

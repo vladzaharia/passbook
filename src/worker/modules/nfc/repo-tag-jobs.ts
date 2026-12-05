@@ -119,16 +119,6 @@ export async function liveJobOf(
   return r ? toRow(r) : null;
 }
 
-/** Live jobs of devices of one org and mode, for the device list. */
-export async function liveJobScanners(db: Db, orgId: string, mode: Mode): Promise<Set<string>> {
-  const rows = await all<{ scanner_id: string }>(
-    db,
-    "SELECT scanner_id FROM nfc_tag_jobs WHERE org_id = ? AND mode = ? AND state IN ('pending', 'active')",
-    [orgId, mode],
-  );
-  return new Set(rows.map((r) => r.scanner_id));
-}
-
 /** When a live job lapses: 90 s unshown, then 120 s without the device, never past 15 min. */
 export function jobExpiresAt(job: Pick<JobRow, 'createdAt' | 'shownAt' | 'lastDeviceAt'>): number {
   const cap = job.createdAt + TAG_JOB_MAX_MS;

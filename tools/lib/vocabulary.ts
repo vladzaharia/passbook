@@ -6,7 +6,7 @@ export const METHOD_VERBS: ReadonlySet<string> = new Set(
   consume count create decline delete detach diff disable download enable end ensure export extend forget hold import inspect join
   issue list mark match migrate offboard open override pair pause personalize preview probe promote publish reassign rebind receive
   reenroll refresh refund reissue release reload remove renew reopen replace replay report request rerate resend reset resolve restore resume retire
-  retrieve retry reveal revoke rollback rotate save search send set share simulate stage start stop submit sync unassign undo unlock
+  retrieve retry reveal revoke rollback rotate save search send set share simulate stage start stop submit sync take unassign undo unlock
   unpair unvoid update upload upsert verify void withdraw write`.split(/\s+/),
 );
 

@@ -4,8 +4,8 @@ import { type Check, exactlyOne } from '../../platform/authority-checks.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
-import { creatorLost } from './tag-job-authority.ts';
-import { jobExpiresAt, type JobRow, jobRow, lapsedState } from './repo-tag-jobs.ts';
+import { creatorLost } from './repo-tag-creator.ts';
+import { type JobRow, jobExpiresAt, jobRow, lapsedState } from './repo-tag-jobs.ts';
 
 export const JOB_TABLES = ['nfc_tag_jobs'] as const;
 export const JOB_CODES = { lineage: 'TAG_JOB_REVOKED', stale: 'TAG_JOB_ENDED' } as const;

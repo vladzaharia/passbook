@@ -13,7 +13,7 @@ import {
   settleJob,
   tenantJobGrant,
 } from './repo-tag-jobs-write.ts';
-import { creatorAuditActor } from './tag-job-authority.ts';
+import { creatorAuditActor } from './tag-job-creator.ts';
 import { ringTagJob } from './tag-job-ring.ts';
 import { jobIn, jobView } from './tag-jobs-view.ts';
 import { commitTag } from './tags.ts';

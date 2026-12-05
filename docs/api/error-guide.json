@@ -3149,6 +3149,18 @@
     "fix": "Use a different tag.",
     "retryable": false
   },
+  "TAG_DEVICE_BUSY": {
+    "title": "Device busy",
+    "when": "The device already has a live tag job or a tag setup in progress.",
+    "fix": "Wait for it to finish or cancel it with POST /api/v1/nfc/tag-jobs/{id}/cancel, then send the request again.",
+    "retryable": true
+  },
+  "TAG_DEVICE_UNREACHABLE": {
+    "title": "Device offline",
+    "when": "The device is not connected, or has not reported its tag support lately.",
+    "fix": "Open the scanning app on the device, then send the request again.",
+    "retryable": true
+  },
   "TAG_HOLDER_CHANGED": {
     "title": "Tag holder changed",
     "when": "The tag's holder changed while your request ran.",
@@ -3159,6 +3171,18 @@
     "title": "Tag ID not valid",
     "when": "The typed tag ID is not 4, 7 or 10 bytes in the chosen format.",
     "fix": "Check the ID against the reader or the supplier's list.",
+    "retryable": false
+  },
+  "TAG_JOB_ENDED": {
+    "title": "Tag job ended",
+    "when": "The job was finished, canceled, expired or lost its creator's access.",
+    "fix": "Start a new job with POST /api/v1/nfc/tag-jobs.",
+    "retryable": false
+  },
+  "TAG_JOB_NOT_FOUND": {
+    "title": "Tag job not found",
+    "when": "No tag job with that id exists in this organization and mode.",
+    "fix": "Check the id, then send the request again.",
     "retryable": false
   },
   "TAG_KEY_LIMITED": {
@@ -3183,6 +3207,12 @@
     "title": "Tag limit reached",
     "when": "The organization already has the most tags its plan allows.",
     "fix": "Release unused tags, or ask the platform owner to raise the limit.",
+    "retryable": false
+  },
+  "TAG_LOCK_FORBIDDEN": {
+    "title": "Lock not allowed",
+    "when": "Only an organization admin signed in to the Console can lock tags for good, and the tag must support the lock asked for.",
+    "fix": "Ask an admin to lock them, or choose a lock the tag supports.",
     "retryable": false
   },
   "TAG_NOT_ASSIGNED": {
@@ -3225,6 +3255,12 @@
     "title": "Loaner tags unavailable",
     "when": "Loaner tag pools are not available yet.",
     "fix": "Assign the tag to a pass or person instead.",
+    "retryable": false
+  },
+  "TAG_REKEY_LIVE_ONLY": {
+    "title": "Rekey needs live tags",
+    "when": "Changing keys applies to tags already in use, not to spares.",
+    "fix": "Send the request without rekey, or choose tags already in use.",
     "retryable": false
   },
   "TAG_REQUEST_BUSY": {

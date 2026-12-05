@@ -1,7 +1,7 @@
 import type { CreateTagJob, TagJob } from '../../../shared/contracts/nfc-tag-jobs.ts';
 import { TAG_JOB_PENDING_MS } from '../../../shared/contracts/nfc-tag-jobs.ts';
 import { exists } from '../../platform/authority-cond.ts';
-import { classifyD1Error, first } from '../../platform/db.ts';
+import { classifyD1Error } from '../../platform/db.ts';
 import {
   ConflictError,
   ForbiddenError,
@@ -16,12 +16,13 @@ import { assertBindable } from './pass-state.ts';
 import { tagsRefusal } from './policy.ts';
 import { ownerIsActive } from './repo-enrollments.ts';
 import { passFacts } from './repo-tag-bindings.ts';
+import { creatorName } from './repo-tag-creator.ts';
 import { jobRow } from './repo-tag-jobs.ts';
 import { addJobInsert, tenantJobGrant } from './repo-tag-jobs-write.ts';
 import { tagTarget } from './repo-tags.ts';
 import { limitedKeyRefusal } from './route-access.ts';
 import { tagDeviceFor } from './tag-devices.ts';
-import { creatorAuditActor, creatorEpochOf } from './tag-job-authority.ts';
+import { creatorAuditActor, creatorEpochOf } from './tag-job-creator.ts';
 import { ringTagJob } from './tag-job-ring.ts';
 import { jobView } from './tag-jobs-view.ts';
 import { commitTag } from './tags.ts';
@@ -39,18 +40,6 @@ function mayLockForever(a: TenantPassWrite): boolean {
     a.sessionRoles.includes('admin') ||
     a.roles.some((r) => (ROLE_GRANTS[r] ?? []).includes('org:manage'))
   );
-}
-
-async function creatorName(ctx: ServiceContext, a: TenantPassWrite): Promise<string> {
-  const row =
-    a.kind === 'session'
-      ? await first<{ name: string | null }>(ctx.env.DB, 'SELECT name FROM users WHERE id = ?', [
-          a.userId,
-        ])
-      : await first<{ name: string | null }>(ctx.env.DB, 'SELECT name FROM api_keys WHERE id = ?', [
-          a.keyId,
-        ]);
-  return row?.name ?? '';
 }
 
 const passMissing = () => new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');

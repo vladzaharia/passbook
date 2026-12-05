@@ -290862,6 +290862,7 @@
           "resource": "nfc.tagJobs",
           "method": "create"
         },
+        "description": "Asks one device to write tags, change tag keys or lock tags. The job shows on the device and ends when it finishes, is canceled or expires.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -290995,6 +290996,7 @@
           "resource": "nfc.tagJobs",
           "method": "retrieve"
         },
+        "description": "A tag job and its state.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -291112,6 +291114,7 @@
           "resource": "nfc.tagJobs",
           "method": "cancel"
         },
+        "description": "Cancels a live tag job.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -291232,6 +291235,7 @@
           "resource": "nfc.tagJobs",
           "method": "takeOver"
         },
+        "description": "Asks the device to show the job again, ending its current scan.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",

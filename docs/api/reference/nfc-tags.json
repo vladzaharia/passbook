@@ -13,7 +13,9 @@
           "bindingDays": null,
           "confirm": "staff",
           "typed": false,
-          "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+          "templateIds": [
+            "0193a1b2-7c00-7000-8000-0000000000b1"
+          ],
           "version": 1,
           "tagCount": 40,
           "createdAt": 1794362400000,
@@ -42,7 +44,9 @@
       "bindingDays": null,
       "confirm": "staff",
       "typed": false,
-      "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "templateIds": [
+        "0193a1b2-7c00-7000-8000-0000000000b1"
+      ],
       "version": 1,
       "tagCount": 0,
       "createdAt": 1795572000000,
@@ -66,7 +70,9 @@
       "bindingDays": null,
       "confirm": "staff",
       "typed": false,
-      "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "templateIds": [
+        "0193a1b2-7c00-7000-8000-0000000000b1"
+      ],
       "version": 2,
       "tagCount": 40,
       "createdAt": 1794362400000,
@@ -89,7 +95,9 @@
       "bindingDays": null,
       "confirm": "staff",
       "typed": false,
-      "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "templateIds": [
+        "0193a1b2-7c00-7000-8000-0000000000b1"
+      ],
       "version": 1,
       "tagCount": 40,
       "createdAt": 1794362400000,
@@ -768,7 +776,9 @@
               "source": "builtin",
               "transport": "nfc",
               "model": "acr1555u",
-              "tiers": ["basic"],
+              "tiers": [
+                "basic"
+              ],
               "lockable": false,
               "program": false,
               "holdVerified": false
@@ -782,6 +792,7 @@
     }
   },
   "nfc-tags.postNfcTagJobs": {
+    "description": "Asks one device to write tags, change tag keys or lock tags. The job shows on the device and ends when it finishes, is canceled or expires.",
     "request": {
       "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
       "kind": "write",
@@ -803,7 +814,9 @@
       "lock": "password",
       "targetCount": 19,
       "doneCount": 16,
-      "hints": ["C3AA"],
+      "hints": [
+        "C3AA"
+      ],
       "tagHint": "8F2F",
       "createdAt": 1794362400000,
       "expiresAt": 1798790399999,
@@ -823,6 +836,7 @@
     }
   },
   "nfc-tags.getNfcTagJobsById": {
+    "description": "A tag job and its state.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-d0f115c56e23",
       "kind": "write",
@@ -837,7 +851,9 @@
       "lock": "password",
       "targetCount": 19,
       "doneCount": 16,
-      "hints": ["F4CF"],
+      "hints": [
+        "F4CF"
+      ],
       "tagHint": "45C2",
       "createdAt": 1794362400000,
       "expiresAt": 1798790399999,
@@ -857,6 +873,7 @@
     }
   },
   "nfc-tags.postNfcTagJobsByIdCancel": {
+    "description": "Cancels a live tag job.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-b1b1760d251a",
       "kind": "write",
@@ -871,7 +888,9 @@
       "lock": "password",
       "targetCount": 19,
       "doneCount": 16,
-      "hints": ["7454"],
+      "hints": [
+        "7454"
+      ],
       "tagHint": "DAE2",
       "createdAt": 1794362400000,
       "expiresAt": 1798790399999,
@@ -891,6 +910,7 @@
     }
   },
   "nfc-tags.postNfcTagJobsByIdTakeOver": {
+    "description": "Asks the device to show the job again, ending its current scan.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-d49cab2237b9",
       "kind": "write",
@@ -905,7 +925,9 @@
       "lock": "password",
       "targetCount": 19,
       "doneCount": 16,
-      "hints": ["073E"],
+      "hints": [
+        "073E"
+      ],
       "tagHint": "840A",
       "createdAt": 1794362400000,
       "expiresAt": 1798790399999,
