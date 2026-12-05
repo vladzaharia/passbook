@@ -95,7 +95,7 @@ describe('the audit chain', () => {
     let job = await chain({ kind: 'scan.retention_audit', after: 0, runId: 'run-chain' });
     if (!job) throw new Error('no chain');
     expect(job).toMatchObject({ runId: 'run-chain', after: 2 });
-    for (let next = job; next; next = await chain(next)) {
+    for (let next: typeof job | undefined = job; next; next = await chain(next)) {
       expect(await written()).toBe(0);
       job = next;
     }
