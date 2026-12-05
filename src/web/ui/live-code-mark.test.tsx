@@ -1,6 +1,6 @@
-import { render } from '@testing-library/react';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { LIVE_CODE_COPY } from '@/shared/copy/live-code.ts';
 import { liveCodeSvgString } from '@/shared/live-code-mark.ts';
@@ -39,7 +39,7 @@ describe('LiveCodeMark', () => {
     const mono = svgOf(<LiveCodeMark tone="mono" />);
     expect(mono.innerHTML).toMatchSnapshot('mono');
     expect(mono.innerHTML).not.toMatch(/#[0-9A-F]{6}/i);
-    expect(svgOf(<LiveCodeMark tone="brand" />).innerHTML).toContain('var(--lc-brand');
+    expect(svgOf(<LiveCodeMark tone="brand" />).innerHTML).toContain('currentColor');
   });
 
   it('draws offline with --lc-offline only', () => {

@@ -1,8 +1,9 @@
 // The LiveCode mark as plain shape nodes: one source for the kit component, the SSR twin and
 // tools/build-livecode-mark.ts (which writes assets/livecode/*.svg). The outlined wordmark paths
 // come from src/generated/live-code-mark.ts. State colours are the shared tokens, used as given.
-import { LIVE_CODE_COPY } from './copy/live-code.ts';
+
 import { LC_PILL_WORD, LC_WORD, LC_WORD_BOX } from '../generated/live-code-mark.ts';
+import { LIVE_CODE_COPY } from './copy/live-code.ts';
 
 export type LiveCodeTone = 'foil' | 'mono' | 'brand';
 export type LiveCodeState = 'open' | 'closed' | 'verified' | 'offline';
@@ -106,7 +107,7 @@ function ring(paint: Paint, closed: boolean, offline: boolean): LiveCodeNode[] {
     if (offline) return segs;
   } else {
     const f = FOIL[paint.scheme];
-    (closed ? CLOSED_OFFSETS : OPEN_OFFSETS).forEach((off, i) =>
+    (closed ? CLOSED_OFFSETS : OPEN_OFFSETS).forEach((off, i) => {
       segs.push(
         ringPath({
           stroke: (closed ? f.closed : f.open)[i] as string,
@@ -115,11 +116,13 @@ function ring(paint: Paint, closed: boolean, offline: boolean): LiveCodeNode[] {
           strokeDasharray: closed ? '13.1 86.9' : '9.85 90.15',
           strokeDashoffset: off,
         }),
-      ),
-    );
+      );
+    });
   }
   const head = paint.flat ?? FOIL[paint.scheme].head;
-  const lead = closed ? { strokeWidth: 2, strokeOpacity: 0 } : { strokeWidth: 4.4 };
+  const lead: Record<string, number> = closed
+    ? { strokeWidth: 2, strokeOpacity: 0 }
+    : { strokeWidth: 4.4 };
   return [
     { tag: 'g', a: {}, kids: segs },
     ringPath({
@@ -156,13 +159,7 @@ function markNodes(
   scheme: LiveCodeScheme,
 ): LiveCodeNode[] {
   const offline = state === 'offline';
-  const flat = offline
-    ? 'var(--lc-offline)'
-    : tone === 'mono'
-      ? 'currentColor'
-      : tone === 'brand'
-        ? 'var(--lc-brand, currentColor)'
-        : null;
+  const flat = offline ? 'var(--lc-offline)' : tone === 'foil' ? null : 'currentColor';
   const ink = flat ?? FOIL[scheme].ink;
   const closed = state === 'closed' || state === 'verified';
   const nodes = ring({ flat, scheme }, closed, offline);
@@ -200,12 +197,7 @@ export function liveCodeSvg(spec: LiveCodeSpec = {}): LiveCodeSvg {
   const label =
     state === 'verified' ? `${name} verified` : state === 'offline' ? `${name} offline` : name;
   const cls = `lc lc-${shape}${state === 'closed' ? ' lc-closed' : state === 'verified' ? ' lc-ok' : ''}`;
-  const ink =
-    tone === 'foil'
-      ? FOIL[scheme].ink
-      : tone === 'mono'
-        ? 'currentColor'
-        : 'var(--lc-brand, currentColor)';
+  const ink = tone === 'foil' ? FOIL[scheme].ink : 'currentColor';
   if (form === 'mark') {
     return {
       width: size,

@@ -31,6 +31,7 @@ function Svg({
 }: FormProps & { form: 'mark' | 'lockup' | 'pill' }) {
   const s = liveCodeSvg({ ...spec, form });
   return (
+    // biome-ignore lint/a11y/noSvgWithoutTitle: aria-label or aria-hidden is set from props
     <svg
       xmlns="http://www.w3.org/2000/svg"
       className={className ? `${s.className} ${className}` : s.className}

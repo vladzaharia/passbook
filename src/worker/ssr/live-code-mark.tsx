@@ -2,8 +2,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import {
   LiveCodeLockup,
   LiveCodeMark,
-  LiveCodePill,
   type LiveCodeMarkProps,
+  LiveCodePill,
 } from '../../web/ui/live-code-mark.tsx';
 
 // The SPA's components rendered as static markup, from the same outlined path data (no <text>, no font).
