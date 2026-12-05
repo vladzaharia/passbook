@@ -48,6 +48,8 @@ const HANDLER_LEVEL_EXTRA_SCOPE = new Set([
 const PROBE_BODY: Record<string, string> = {
   'post /api/v1/users/{id}/offboard': '{"dryRun":true}',
   'post /api/v1/users/{id}/roles': '{"role":"developer","grant":true}',
+  // A key may write any preset but the personal one (routes-entitlements.ts).
+  'put /api/v1/platform/entitlement-presets': '{"preset":"trial"}',
 };
 
 // The app, document and org are read-only here: build them once, not once per test.
