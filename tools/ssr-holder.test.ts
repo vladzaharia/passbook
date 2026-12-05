@@ -33,6 +33,10 @@ const SHEETS = [
   'src/web/portal/holder-others.css',
   'src/web/portal/save-phone.css',
   'src/web/portal/add/add.css',
+  // ORG_SHELL_CSS: the org footer's rules and the two sheets it inlines.
+  'src/worker/ssr/org-brand-css.ts',
+  'src/web/ui/legal-links.css',
+  'src/web/ui/layout/brand-mark.css',
 ]
   .map(read)
   .join('\n');
