@@ -33,6 +33,8 @@ export const SCAN_REFUSED_REASONS = [
   'code_used',
   'level_too_low',
   'rolling_failed',
+  /** A rolling pass's static scan code: refused, the live code is the credential. */
+  'rolling_static',
 ] as const;
 export const SCAN_HEADS_UP_REASONS = [
   'already_done',

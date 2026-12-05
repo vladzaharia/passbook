@@ -28,6 +28,15 @@ record ManagedConfig(String startUrl, String pairUrl) {
         } catch (RuntimeException unreadable) { return NONE; }
     }
 
+    /** Extra verifier origins an administrator allows Settings to switch to (release builds). */
+    static java.util.List<String> allowedOrigins(Context context) {
+        try {
+            RestrictionsManager manager = (RestrictionsManager) context.getSystemService(Context.RESTRICTIONS_SERVICE);
+            Bundle bundle = manager == null ? null : manager.getApplicationRestrictions();
+            return VerifierOriginPolicy.parse(bundle == null ? null : bundle.getString("allowedOrigins"));
+        } catch (RuntimeException unreadable) { return java.util.List.of(); }
+    }
+
     /** The managed {@code dedicated} restriction: this device is a dedicated kiosk and may take the HOME role. */
     static boolean dedicated(Context context) {
         try {
