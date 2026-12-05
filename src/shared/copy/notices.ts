@@ -170,3 +170,83 @@ export const INCIDENT_PAGE = {
   updated: (time: string) => `Updated ${time}`,
   withdrawnBy: (who: string) => `Withdrawn by ${who}`,
 } as const;
+
+/** The New incident wizard. */
+export const INCIDENT_WIZARD = {
+  title: 'New incident',
+  crumb: 'Incidents',
+  open: 'Open incident',
+  opened: 'Incident opened',
+  blank: 'Start blank',
+  blankLine: 'Empty incident',
+  steps: {
+    start: { title: 'Start from', heading: 'Start from' },
+    incident: { title: 'Incident', heading: 'Incident details' },
+    audience: { title: 'Audience', heading: 'Who sees it' },
+    review: { title: 'Review', heading: 'Review' },
+  },
+  field: {
+    title: 'Title',
+    note: 'First update',
+    component: 'Component',
+    impact: 'Impact',
+    status: 'Status',
+    orgs: 'Organizations',
+    search: 'Search organizations',
+  },
+  audienceTile: {
+    all: 'Public page, all consoles',
+    orgs: (n: number) => `${n} selected`,
+  },
+  error: {
+    title: 'Add a title.',
+    note: 'Add the first update.',
+    orgs: 'Pick an organization.',
+    tooMany: 'At most 50.',
+  },
+  hint: { incident: 'Add a title and update.', audience: 'Pick an organization.' },
+  count: (n: number, max: number) => `${n} / ${max}`,
+  noOrgs: 'No organizations',
+  summary: {
+    incident: (impact: string, component: string) => `${impact} • ${component}`,
+  },
+  review: {
+    incident: 'Incident',
+    update: 'First update',
+    audience: 'Audience',
+    surfaces: 'Where it will show',
+    yes: 'Yes',
+    no: 'No',
+    line: (n: number) =>
+      n === 0
+        ? 'Opens now and shows on no surfaces.'
+        : `Opens now and shows on ${n} surface${n === 1 ? '' : 's'}.`,
+    why: {
+      publicYes: 'Audience is everyone',
+      publicNo: 'Audience is specific organizations',
+      bannerAll: 'Shown to everyone',
+      bannerOrgs: (n: number) => `Shown to ${n === 1 ? '1 organization' : `${n} organizations`}`,
+      dismissible: 'Dismissible',
+      pinned: 'Cannot be dismissed',
+      scannersYes: (component: string) => `Component is ${component}`,
+      scannersNo: 'Needs Scanning, or the whole service or API at Degraded or Outage',
+    },
+  },
+  refused: {
+    update: 'update',
+    title: 'title',
+    names: (where: string, name: string, only: string | null) =>
+      `The ${where} names ${name}${only ? `, but only ${only} can see this incident` : ''}. Change the text or the audience.`,
+    hint: 'Fix the update text',
+  },
+  preview: {
+    label: 'Preview',
+    banner: 'Console banner',
+    page: 'Public status page',
+    scanner: 'Scanner chip',
+    notShown: 'Not shown',
+    scanner_name: 'Scanner',
+    online: 'Online',
+    view: 'View',
+  },
+} as const;
