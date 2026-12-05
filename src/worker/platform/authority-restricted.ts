@@ -51,6 +51,10 @@ function assemble(pick: 'restricted' | 'insertOnly'): Readonly<Record<string, re
  */
 export const RESTRICTED_TABLES = assemble('restricted');
 
+/** purpose -> table -> the only columns that purpose may set. */
+export const ONLY_COLUMNS: Readonly<Record<string, Readonly<Record<string, readonly string[]>>>> =
+  Object.assign({}, ...AREAS.map((a) => a.onlyColumns ?? {}));
+
 /** Restricted purposes that may only insert into a table (no update, delete or upsert). */
 export const INSERT_ONLY_PURPOSES = assemble('insertOnly');
 
@@ -78,6 +82,11 @@ export function restrictedColumnRefusal(
   purpose: string,
   columns: readonly string[],
 ): string | null {
+  const only = ONLY_COLUMNS[purpose]?.[table.toLowerCase()];
+  if (only) {
+    const stray = columns.find((c) => !only.includes(c));
+    if (stray) return `${purpose} sets only ${only.join(', ')} of ${table}, not ${stray}.`;
+  }
   const rules = RESTRICTED_COLUMNS[table.toLowerCase()];
   if (!rules) return null;
   for (const column of columns) {

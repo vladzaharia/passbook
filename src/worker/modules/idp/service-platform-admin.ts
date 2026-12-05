@@ -8,7 +8,7 @@ import { batch } from '../../platform/db.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { AppError, ConflictError, UnavailableError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditStmt, auditStmtWhere } from '../audit/repo.ts';
+import { auditStmt } from '../audit/repo.ts';
 import { recordAudit } from '../audit/service.ts';
 import { configuredNames } from '../auth/service.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
@@ -18,14 +18,14 @@ import { idpClient } from './client.ts';
 import { endSessions } from './effects.ts';
 import { idpCodeOf } from './errors.ts';
 import { needBinding } from './ops-start.ts';
+import { revokeAdmin } from './repo-admin-revoke.ts';
 import {
   adminEmails,
-  dropAdminRole,
   insertAdminGrantStmt,
   liveAdminGrant,
   markGroup,
+  namesAdmin,
   owedGroupRemoval,
-  revokeUnlessLastStmt,
   signedInSubjects,
 } from './repo-platform-admin.ts';
 
@@ -200,42 +200,36 @@ export async function removePlatformAdmin(
   const live = await liveAdminGrant(db, userId);
   const owed = await owedGroupRemoval(db, userId);
   const external = opts.external === true;
-  if (!live && owed.length === 0 && !external)
+  // A repeat after a failed drop: no grant is left, but the sign-in roles still name admin.
+  const residue = !live && (await namesAdmin(db, userId));
+  if (!live && owed.length === 0 && !external && !residue)
     return { userId, platformAdmin: false, group: 'none' };
-  let ended = false;
-  if (live) {
-    await limitRevokes(ctx, actor);
-    const [result] = await batch(db, [
-      revokeUnlessLastStmt(db, {
-        userId,
-        by: await byUserOf(db, actor),
-        now: ctx.clock.now(),
-      }),
-      auditStmtWhere(
-        db,
-        ctx,
-        {
-          ...auditActorOf(actor),
-          action: 'idp.platform_admin_revoke',
-          targetType: 'user',
-          targetId: userId,
-          detail: {},
-        },
-        'changes() > 0',
-        [],
-      ),
-    ]);
-    ended = (result?.meta.changes ?? 0) > 0;
-    if (ended) await dropAdminRole(ctx, actor, userId);
-    if (!ended && (await liveAdminGrant(db, userId))) throw refused(COPY.last, 'IDP_ADMIN_LAST');
-  }
-  if (ended) {
-    await endSessions(
-      ctx,
-      { subject: subjects[0] ?? '', userId: user.id },
-      'admin',
-      'admin_removed',
-    );
+  if (live) await limitRevokes(ctx, actor);
+  // The revoke, its audit row and the role drop are one commit; a retry with no grant left repeats the drop.
+  const { ended } =
+    live || external || residue
+      ? await revokeAdmin(
+          ctx,
+          { who: actor },
+          {
+            userId,
+            by: await byUserOf(db, actor),
+            unlessLast: true,
+            audit: {
+              ...auditActorOf(actor),
+              action: 'idp.platform_admin_revoke',
+              targetType: 'user',
+              targetId: userId,
+              detail: {},
+            },
+          },
+        )
+      : { ended: false };
+  if (live && !ended && (await liveAdminGrant(db, userId)))
+    throw refused(COPY.last, 'IDP_ADMIN_LAST');
+  // Before anything that can throw: the sessions and keys the admin role gave end whatever follows.
+  await endSessions(ctx, { subject: subjects[0] ?? '', userId: user.id }, 'admin', 'admin_removed');
+  if (ended)
     await mailAdmins(
       ctx,
       platformAdminRevokedEmail(
@@ -245,9 +239,6 @@ export async function removePlatformAdmin(
       ),
       user.primary_email.endsWith('.invalid') ? [] : [user.primary_email],
     );
-  }
-  // Group-only admin (no PassBook grant): the sign-in roles still name admin.
-  if (external && !live) await dropAdminRole(ctx, actor, userId);
   const [subject] = subjects;
   // An external removal that cannot finish stays owed on the ended grant, so the drain retries it.
   if (external && live && ended && live.idp_group !== 'added')

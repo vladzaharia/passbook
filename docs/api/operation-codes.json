@@ -7996,6 +7996,7 @@
     "API_KEY_CHANGED",
     "API_KEY_NOT_FOUND",
     "BREAK_GLASS_USER",
+    "CONFLICT",
     "FORBIDDEN",
     "IDEMPOTENCY_KEY_INVALID",
     "IDEMPOTENCY_KEY_REUSED",
@@ -13820,6 +13821,7 @@
   ],
   "users patch /{id}": [
     "BREAK_GLASS_USER",
+    "CONFLICT",
     "FORBIDDEN",
     "IDP_BUDGET",
     "IDP_CLIENT",

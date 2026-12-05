@@ -1,8 +1,4 @@
-import type { Actor } from '../../platform/actor.ts';
-import { grant } from '../../platform/authority.ts';
 import { all, chunk, first, placeholders, run, stmt } from '../../platform/db.ts';
-import { ConflictError } from '../../platform/errors.ts';
-import type { ServiceContext } from '../../platform/service-context.ts';
 
 export type GroupMark = 'added' | 'removed' | null;
 
@@ -130,61 +126,8 @@ export async function signedInSubjects(
   ).map((r) => ({ subject: r.subject, used: r.last_used_at !== null }));
 }
 
-/**
- * The statement that ends the live grant unless it is the last one held by an active user who can sign in with
- * Polaris ID, so two removals cannot both pass the check. Batch it with its audit row.
- */
-export const revokeUnlessLastStmt = (
-  db: D1Database,
-  g: { userId: string; by: string; now: number },
-) =>
-  stmt(
-    db,
-    `UPDATE platform_role_grants SET revoked_at = ?, revoked_by = ?
-     WHERE user_id = ? AND role = 'platform_admin' AND revoked_at IS NULL
-       AND EXISTS (SELECT 1 FROM platform_role_grants o JOIN users u ON u.id = o.user_id AND u.status = 'active'
-         WHERE o.role = 'platform_admin' AND o.revoked_at IS NULL AND o.user_id != ?
-           AND EXISTS (SELECT 1 FROM auth_identities i WHERE i.user_id = o.user_id AND i.provider = 'pocketid'))`,
-    [g.now, g.by, g.userId, g.userId],
-  );
-
-/**
- * Drops `admin` from the last sign-in's roles, which several readers still trust, under the acting admin's grant. The
- * new list is computed from a read and written only while `last_roles` still holds it, so a sign-in in between wins and
- * the read repeats. Call it only after the revoke has ended the grant.
- */
-export async function dropAdminRole(
-  ctx: ServiceContext,
-  actor: Actor,
-  userId: string,
-): Promise<void> {
-  for (let attempt = 0; attempt < 3; attempt++) {
-    const row = await first<{ last_roles: string }>(
-      ctx.env.DB,
-      'SELECT last_roles FROM users WHERE id = ?',
-      [userId],
-    );
-    let roles: unknown;
-    try {
-      roles = JSON.parse(row?.last_roles ?? '[]');
-    } catch {
-      return;
-    }
-    if (!row || !Array.isArray(roles) || !roles.includes('admin')) return;
-    const g = grant(ctx, {
-      purpose: 'platform.user.admin_role_drop',
-      principal: actor.principal,
-      checks: actor.checks,
-      target: userId,
-      tables: ['users'],
-    });
-    g.update('users', {
-      set: { last_roles: JSON.stringify(roles.filter((r) => r !== 'admin')) },
-      where: { id: userId, last_roles: row.last_roles },
-      returning: ['id'],
-    });
-    const [result] = await g.commit();
-    if ((result?.results.length ?? 0) > 0) return;
-  }
-  throw new ConflictError('The roles changed while the admin role was dropped. Try again.');
-}
+/** True while the sign-in roles of a user still name admin. */
+export const namesAdmin = async (db: D1Database, userId: string): Promise<boolean> =>
+  (await first(db, `SELECT 1 FROM users WHERE id = ? AND last_roles LIKE '%"admin"%'`, [
+    userId,
+  ])) !== null;

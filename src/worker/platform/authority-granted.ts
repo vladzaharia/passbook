@@ -15,8 +15,7 @@ import {
 } from './authority-principal.ts';
 import { assertRequesterGrant } from './authority-requester.ts';
 import { assertBudget, type BuiltStatement, PARAM_BUDGET } from './authority-statements.ts';
-import type { DenialOptions, DenyReason } from './errors.ts';
-import { DENY_REASONS } from './errors.ts';
+import { DENY_REASONS, type DenialOptions, type DenyReason } from './errors.ts';
 import { RACE_GRANT_INSERT } from './race-tag.ts';
 import type { ServiceContext } from './service-context.ts';
 
@@ -162,6 +161,7 @@ const PLATFORM_ADMIN_PURPOSES: readonly string[] = [
   'org_mode.wallet.enrolment_hold',
   'org_mode.wallet.enrolment_release',
   'org_mode.wallet.migration_resolve',
+  'platform.user.admin_role_drop',
 ];
 
 /** The purposes a platform admin may run on a suspended org: offboarding ends what the user holds there. */

@@ -227570,6 +227570,7 @@
           "API_KEY_MISSING",
           "API_KEY_NOT_FOUND",
           "BREAK_GLASS_USER",
+          "CONFLICT",
           "FORBIDDEN",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
@@ -228187,6 +228188,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "BREAK_GLASS_USER",
+          "CONFLICT",
           "FORBIDDEN",
           "IDP_BUDGET",
           "IDP_CLIENT",
