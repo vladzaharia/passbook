@@ -187,6 +187,8 @@ describe('bindings', () => {
     for (const pointer of [
       '/serialNumber',
       '/authenticationToken',
+      '/appLaunchURL',
+      '/associatedStoreIdentifiers/0',
       '/generic/primaryFields/0/value',
       '/barcodes/0/message',
       '/__proto__/x',

@@ -25,6 +25,8 @@ const DENIED_ROOTS = new Set([
   'barcode',
   'barcodes',
   'featuredActions',
+  'appLaunchURL',
+  'associatedStoreIdentifiers',
   'generic',
   'posterGeneric',
   'storeCard',
