@@ -3,6 +3,12 @@
 -- rebuilt with the CHECK widened (rows copied to _keep_*, dropped, recreated, restored, triggers recreated word for
 -- word from 0356 after the rows). Neither is referenced by a foreign key. `idp_groups` gets the reserved keys.
 
+-- Refuse to run while an `idp_groups` row already uses a key this migration reserves: the check fails and the
+-- migration rolls back and stays unapplied until the group is dealt with by hand.
+CREATE TABLE idp_staff_beta_guard (n INTEGER NOT NULL CHECK (n = 0));
+INSERT INTO idp_staff_beta_guard (n) SELECT count(*) FROM idp_groups WHERE key IN ('staff', 'beta');
+DROP TABLE idp_staff_beta_guard;
+
 -- rebuild:begin
 PRAGMA defer_foreign_keys = ON;
 CREATE TABLE _keep_idp_target_state AS SELECT * FROM idp_target_state;
