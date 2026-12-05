@@ -20,40 +20,44 @@ final class DeviceModeRead {
     final String deviceId, orgId, type, reason;
     final long configEpoch;
     final boolean suspended;
-    /** Seam for NX0d-R: the read may later carry {@code replaces: <deviceId>}. Always null today. */
+    /** The device this one replaced ({@code replaces} of {@code GET /scan/device/type}), only on a {@link Kind#TYPE} read; else null. */
     final String replaces;
     /** The origin this read was made against; set by {@link DeviceModeReader}. A lock only answers to its own origin. */
     final String origin;
 
     private DeviceModeRead(Kind kind, String deviceId, String orgId, String type, long configEpoch, boolean suspended,
-                           String reason, String origin) {
+                           String reason, String origin, String replaces) {
         this.origin = origin;
         this.kind = kind; this.deviceId = deviceId; this.orgId = orgId; this.type = type; this.configEpoch = configEpoch;
-        this.suspended = suspended; this.reason = reason; this.replaces = null;
+        this.suspended = suspended; this.reason = reason; this.replaces = replaces;
     }
 
-    static final DeviceModeRead FAILED = new DeviceModeRead(Kind.FAILED, null, null, null, 0, false, null, null);
+    static final DeviceModeRead FAILED = new DeviceModeRead(Kind.FAILED, null, null, null, 0, false, null, null, null);
     /** There was no device cookie to send: the credential is gone. */
-    static final DeviceModeRead NO_COOKIE = new DeviceModeRead(Kind.NO_COOKIE, null, null, null, 0, false, null, null);
+    static final DeviceModeRead NO_COOKIE = new DeviceModeRead(Kind.NO_COOKIE, null, null, null, 0, false, null, null, null);
 
     static DeviceModeRead type(String deviceId, String orgId, String type, long epoch, boolean suspended) {
+        return type(deviceId, orgId, type, epoch, suspended, null);
+    }
+
+    static DeviceModeRead type(String deviceId, String orgId, String type, long epoch, boolean suspended, String replaces) {
         return new DeviceModeRead(DeviceModePolicy.known(type) ? Kind.TYPE : Kind.UNKNOWN_TYPE, deviceId, orgId, type, epoch,
-            suspended, null, null);
+            suspended, null, null, replaces);
     }
 
     /** The same read, made against {@code readOrigin}. */
     DeviceModeRead withOrigin(String readOrigin) {
-        return new DeviceModeRead(kind, deviceId, orgId, type, configEpoch, suspended, reason, readOrigin);
+        return new DeviceModeRead(kind, deviceId, orgId, type, configEpoch, suspended, reason, readOrigin, replaces);
     }
 
     static DeviceModeRead unauthorized(String reason, String deviceId, String orgId) {
-        return new DeviceModeRead(Kind.UNAUTHORIZED, deviceId, orgId, null, 0, false, reason, null);
+        return new DeviceModeRead(Kind.UNAUTHORIZED, deviceId, orgId, null, 0, false, reason, null, null);
     }
 
-    private static final Set<String> OK_KEYS = Set.of("deviceId", "orgId", "type", "configEpoch", "suspended");
+    private static final Set<String> OK_KEYS = Set.of("deviceId", "orgId", "type", "configEpoch", "suspended", "replaces");
 
     /**
-     * A 200 must hold exactly {deviceId, orgId, type, configEpoch, suspended}; a 401 must be problem+json with
+     * A 200 must hold exactly {deviceId, orgId, type, configEpoch, suspended} and may add {@code replaces} (an id); a 401 must be problem+json with
      * {@code code: SCANNER_REVOKED}, a {@code reason} and a {@code deviceId}. A redirect, another status or body: failed.
      */
     static DeviceModeRead parse(int status, boolean redirected, String contentType, String body) {
@@ -81,7 +85,10 @@ final class DeviceModeRead {
         Object epoch = json.opt("configEpoch"), suspended = json.opt("suspended");
         if (!id(device) || !id(org) || !(type instanceof String) || !(suspended instanceof Boolean)) return FAILED;
         if (!(epoch instanceof Integer || epoch instanceof Long) || ((Number) epoch).longValue() < 0) return FAILED;
-        return type((String) device, (String) org, (String) type, ((Number) epoch).longValue(), (Boolean) suspended);
+        Object replaces = json.opt("replaces");
+        if (json.has("replaces") && !id(replaces)) return FAILED;
+        return type((String) device, (String) org, (String) type, ((Number) epoch).longValue(), (Boolean) suspended,
+            (String) replaces);
     }
 
     private static DeviceModeRead parseRevoked(JSONObject json) {
@@ -108,6 +115,12 @@ final class DeviceModeRead {
     boolean foreign(Identity locked) {
         if (locked == null || deviceId == null) return false;
         return !deviceId.equals(locked.deviceId()) || (orgId != null && !orgId.equals(locked.orgId()));
+    }
+
+    /** NX0d-R: a type read from a device the server says replaces the locked one, in the locked org. Never an unauthorized read. */
+    boolean replaces(Identity locked) {
+        return locked != null && kind == Kind.TYPE && replaces != null && replaces.equals(locked.deviceId())
+            && orgId != null && orgId.equals(locked.orgId());
     }
 
     /** Whether this read names the device and org that are locked. */

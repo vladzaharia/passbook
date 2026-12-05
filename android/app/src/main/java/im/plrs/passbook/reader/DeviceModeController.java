@@ -51,18 +51,8 @@ final class DeviceModeController {
     }
     static final String RELEASE = "release", LOST = "lost";
 
-    /**
-     * The one seam for a server-attested replacement (package NX0d-R): a read that carries {@code replaces}. Returning
-     * true would rebind the stored identity to the read's device and keep the lock. Not implemented: {@link #NEVER}.
-     */
-    interface Rebind {
-        boolean accepts(DeviceModeRead read, Identity locked);
-    }
-    static final Rebind NEVER = (read, locked) -> false;
-
     private final Host host;
     private final Store store;
-    private final Rebind rebind;
     private Profile active = DeviceModePolicy.of("scanner");
     private boolean credentialLost;
     private boolean busy;
@@ -72,9 +62,7 @@ final class DeviceModeController {
     private long nextWipeAt;
     static final long BACKOFF_MS = 5_000, BACKOFF_MAX_MS = 300_000;
 
-    DeviceModeController(Host host, Store store) { this(host, store, NEVER); }
-
-    DeviceModeController(Host host, Store store, Rebind rebind) { this.host = host; this.store = store; this.rebind = rebind; }
+    DeviceModeController(Host host, Store store) { this.host = host; this.store = store; }
 
     Profile profile() { return active; }
 
@@ -147,7 +135,11 @@ final class DeviceModeController {
         credentialLost = false;
         Profile next = DeviceModePolicy.of(read.type);
         if (locked == null) { adopt(read, next, hint); return; }
-        if (rebind.accepts(read, locked)) { adopt(read, next, hint); return; }
+        if (read.replaces(locked)) {
+            // NX0d-R: the server says this device replaces the locked one. The read now matches; the save below is the
+            // one atomic commit of the whole identity. The lock and the page stay.
+            locked = new Identity(read.deviceId, locked.orgId(), read.type, read.configEpoch, locked.origin());
+        }
         if (!read.matches(locked)) { lostCredential(locked, hint); return; }
         if (read.releases(locked)) { release(next, false, read, hint); return; }
         // Same device, still a locking type (kiosk to customer): the binding stays, the type and epoch follow.
