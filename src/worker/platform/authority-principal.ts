@@ -1,4 +1,5 @@
 import { PERSONAL_ORG_PURPOSE } from './authority-personal.ts';
+import { staffLinkActorSql } from './authority-staff-link.ts';
 import type { SqlValue } from './db.ts';
 import { keyHoldsScope, keyLive, withParams } from './repo-api-key-sql.ts';
 import { consoleSessionSql, STRONG_AMR_SQL } from './repo-session-strength-sql.ts';
@@ -70,6 +71,15 @@ export type Principal =
   | { kind: 'join'; linkId: string; generation: number }
   /** A signed-in person filing or withdrawing their own data request in `orgId` (`authority-requester.ts`). */
   | { kind: 'requester'; userId: string; sessionIdHash: string; orgId: string }
+  /** A person joining one scanning session as their linked staff row (`authority-staff-link.ts`); `mode` is the session's. */
+  | {
+      kind: 'staff_link';
+      userId: string;
+      sessionIdHash: string;
+      orgId: string;
+      staffId: string;
+      mode: Mode;
+    }
   | {
       kind: 'platform';
       userId: string;
@@ -123,6 +133,8 @@ export function principalLabel(p: Principal): string {
       return `join:${p.linkId}`;
     case 'requester':
       return `requester:${p.userId}`;
+    case 'staff_link':
+      return `staff_link:${p.userId}`;
     case 'platform':
       return `platform:${p.userId}`;
     case 'system':
@@ -189,7 +201,8 @@ function holderProof(proof: HolderProof, now: number, b: Binds): string {
  */
 /** `inactiveOk` and a requester are for grants only: a read fence never widens to a suspended org or a session. */
 export function assertNoInactiveOk(p: Principal): void {
-  if (p.kind === 'requester') throw new Error('A requester principal holds grants, not reads.');
+  if (p.kind === 'requester' || p.kind === 'staff_link')
+    throw new Error('A requester or staff link principal holds grants, not reads.');
   if (p.kind === 'platform' && p.inactiveOk)
     throw new Error('inactiveOk is for grants, not reads.');
 }
@@ -256,6 +269,8 @@ export function actorSql(p: Principal, now: number, b: Binds, purpose?: string):
         ${flag(`o.status IN ('active', 'suspended')`)} AS org_ok, NULL AS limit_key
         FROM orgs o WHERE o.id = ${b.bind(p.orgId)}`;
     }
+    case 'staff_link':
+      return staffLinkActorSql(p, now, b);
     case 'join': {
       const live = `jl.enabled = 1 AND jl.generation = ${b.bind(p.generation)} AND ${developerTestOnly('o', 'jl.mode')}`;
       return `SELECT jl.org_id AS org_id, jl.mode AS mode, ${flag(live)} AS actor_ok,
