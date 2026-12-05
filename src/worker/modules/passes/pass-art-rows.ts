@@ -2,6 +2,7 @@ import { type ArtColors, parseColor, type Rgb } from '../../../passkit/art/compo
 import { crc32 } from '../../../passkit/index.ts';
 import { sha1Hex } from '../../../passkit/sign/index.ts';
 import type { PassJson } from '../../../passkit/types.ts';
+import { parseAssetName } from './assets.ts';
 import type { AssetRow } from './repo-history-assets.ts';
 
 export const bytesOf = async (stream: ReadableStream<Uint8Array>) =>
@@ -38,3 +39,15 @@ export async function deleteArtExcept(bucket: R2Bucket, prefix: string, keep: Se
   const stale = objects.map((o) => o.key).filter((k) => !keep.has(k));
   if (stale.length > 0) await bucket.delete(stale);
 }
+
+/** The pass's own images with the art variants on top: a variant of a slot (a badged thumbnail) replaces its image. */
+export function withArt(overrides: readonly AssetRow[], art: readonly AssetRow[]): AssetRow[] {
+  const slots = new Set(art.map((a) => parseAssetName(a.name).slot));
+  return [...overrides.filter((a) => !slots.has(parseAssetName(a.name).slot)), ...art];
+}
+
+/** The pass's own images with the member photo in the thumbnail slot. */
+export const withPhoto = (overrides: AssetRow[], photo: AssetRow | null): AssetRow[] =>
+  photo
+    ? [...overrides.filter((a) => parseAssetName(a.name).slot !== 'thumbnail'), photo]
+    : overrides;

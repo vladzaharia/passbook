@@ -31,6 +31,7 @@ import { buildIssue } from './builder-issues.ts';
 import { backContactsFor } from './contacts.ts';
 import { depsOf } from './deps.ts';
 import { passArt } from './pass-art.ts';
+import { withArt, withPhoto } from './pass-art-rows.ts';
 import type { Removal } from './remove-build.ts';
 import type { PassStatus } from './repo.ts';
 import type { AssetRow } from './repo-history-assets.ts';
@@ -214,32 +215,24 @@ export async function buildArtifact(ctx: ServiceContext, req: BuildRequest): Pro
         ? await deps.identities.byRow(row)
         : await deps.identities.byId(req.identityId);
   const branding = appliedBranding(readBranding(req.branding), resolved.manifest);
-  const [
-    { overrides: originalOverrides, photo, artHashes, rolling: rollingNow },
-    contacts,
-    authToken,
-  ] = await Promise.all([
+  const [inputs, contacts, authToken] = await Promise.all([
     req.prefetched && resolved.id === req.templateId && !req.omitPassAssets
       ? req.prefetched.inputs
       : readBuildInputs(ctx.env.DB, req, resolved.id),
     backContactsFor(ctx, req.orgId, req.branding),
     plainAuthToken(ctx.env, req),
   ]);
-  const passOverrides = photo
-    ? [...originalOverrides.filter((a) => parseAssetName(a.name).slot !== 'thumbnail'), photo]
-    : originalOverrides;
+  const { overrides: originalOverrides, photo, artHashes, rolling: rollingNow } = inputs;
+  const passOverrides = withPhoto(originalOverrides, photo);
   const tenant = tenantOf(req, resolved, branding, contacts);
   const branded = { ...resolved, passJson: tenant.passJson };
-  const rolling = req.rolling ?? rollingNow;
-  const art = await passArt(ctx, { ...req, rolling }, branded, deps.registry, photo, passOverrides);
-  // A variant of a slot (a badged thumbnail) replaces the pass's own image of it.
-  const variantSlots = new Set(art.map((a) => parseAssetName(a.name).slot));
-  const kept = passOverrides.filter((a) => !variantSlots.has(parseAssetName(a.name).slot));
+  const asRolling = { ...req, rolling: req.rolling ?? rollingNow };
+  const art = await passArt(ctx, asRolling, branded, deps.registry, photo, passOverrides);
   const { template, registry } = await withOverrides(
     branded,
     deps.registry,
     ctx.env.BUCKET,
-    await brandedOverrides(ctx.env.BUCKET, req.orgId, [...kept, ...art], branding),
+    await brandedOverrides(ctx.env.BUCKET, req.orgId, withArt(passOverrides, art), branding),
   );
   const now = new Date(ctx.clock.now());
   const timeZone = (await getOrgSettings(ctx, req.orgId))['org.timeZone'];

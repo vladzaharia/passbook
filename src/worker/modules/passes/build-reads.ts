@@ -2,6 +2,7 @@ import { artHashesOf } from './branding.ts';
 import { blueprintAssetsFromResult, sourceBlueprintAssetsStmt } from './repo-blueprint-art.ts';
 import { type AssetRow, assetsFromResult, listAssetsStmt } from './repo-history-assets.ts';
 import { memberPhotoFromResult, memberPhotoStmt, photoAssetOf } from './repo-member-photo.ts';
+import { rollingStmt } from './repo-rolling.ts';
 
 export interface BuildInputs {
   overrides: AssetRow[];
@@ -20,9 +21,7 @@ export function buildInputStmts(db: D1Database, req: BuildInputsReq, templateId:
       ? []
       : [listAssetsStmt(db, req.passId), memberPhotoStmt(db, req.orgId, req.passId)]),
     sourceBlueprintAssetsStmt(db, templateId),
-    db
-      .prepare('SELECT 1 AS n FROM pass_rolling WHERE pass_id = ? AND org_id = ?')
-      .bind(req.passId, req.orgId),
+    rollingStmt(db, req.orgId, req.passId),
   ];
 }
 
