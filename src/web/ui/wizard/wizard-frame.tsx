@@ -7,8 +7,12 @@ import { WizardStage } from '../wizard-stage.tsx';
 import { useFinishBeat } from './use-finish-beat.ts';
 import { WizardActions, type WizardBarAction } from './wizard-actions.tsx';
 import type { ResultSpec } from './wizard-result.tsx';
-import { WizardResultTitle } from './wizard-result.tsx';
-import { WizardReview, type WizardReviewSection } from './wizard-review.tsx';
+import { doneProps, WizardResultTitle } from './wizard-result.tsx';
+import {
+  type ReviewConsequence,
+  WizardReview,
+  type WizardReviewSection,
+} from './wizard-review.tsx';
 import { WizardStep } from './wizard-step.tsx';
 import { WizardStepper } from './wizard-stepper.tsx';
 import type { WizardModel, WizardStaged } from './wizard-types.ts';
@@ -19,7 +23,7 @@ export interface WizardFrameReview<Id extends string> {
   sections: readonly WizardReviewSection<Id>[];
   onEdit: (id: Id) => void;
   preview?: ReactNode;
-  note?: string;
+  consequences?: readonly ReviewConsequence[];
 }
 
 interface WizardPageBase<Id extends string> {
@@ -102,7 +106,7 @@ export function WizardFrame<Id extends string>({
         >
           <WizardResultTitle title={r.title} icon={r.icon} />
         </h1>
-        <DoneView title={r.title} line={r.line} onDone={r.onDone} showTitle={false}>
+        <DoneView {...doneProps(r)} showTitle={false}>
           {r.body}
         </DoneView>
       </div>
@@ -115,7 +119,7 @@ export function WizardFrame<Id extends string>({
         sections={review.sections}
         onEdit={review.onEdit}
         preview={review.preview}
-        note={review.note}
+        consequences={review.consequences}
       />
     ) : (
       children

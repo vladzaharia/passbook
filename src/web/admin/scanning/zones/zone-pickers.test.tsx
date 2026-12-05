@@ -60,9 +60,9 @@ describe('session pickers', () => {
     await user.keyboard('{Escape}');
     expect(within(dialog).getByRole('button', { name: 'Remove Pool' })).toBeInTheDocument();
     expect(within(dialog).getByText(/2 of 8\./)).toBeInTheDocument();
-    expect(within(dialog).getByText(/Counts people in Pool · 25 inside now\./)).toBeInTheDocument();
     await user.click(within(dialog).getByRole('radio', { name: /^Out/ }));
     await reachStep(user, dialog, 'Set the customer screen');
+    await user.click(within(dialog).getByRole('switch', { name: 'Customise the customer screen' }));
     await user.type(within(dialog).getByRole('textbox', { name: 'Welcome' }), 'Tap to enter');
     await user.click(within(dialog).getByRole('switch', { name: 'Greet by first name' }));
     await user.click(await reach(user, dialog, 'Create session'));
@@ -125,9 +125,6 @@ describe('session pickers', () => {
     await user.click(await within(dialog).findByRole('checkbox', { name: /Gala/ }));
     await reachStep(user, dialog, 'Set where it scans');
     expect(within(dialog).getByRole('button', { name: 'Choose zones' })).toBeDisabled();
-    expect(
-      within(dialog).getByText('Events check in once. Zones don’t apply.'),
-    ).toBeInTheDocument();
     expect(writes).toEqual([]);
   });
 

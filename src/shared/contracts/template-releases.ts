@@ -179,6 +179,18 @@ export const RollbackTemplateReleaseSchema = TemplateReleaseScopeSchema.extend({
 });
 export type RollbackTemplateRelease = z.infer<typeof RollbackTemplateReleaseSchema>;
 
+/** A release withdrawn as a rollback target; it stays in the history. */
+export const RevokeTemplateReleaseSchema = TemplateReleaseScopeSchema.extend({
+  releaseId: IdSchema,
+  reason: z.string().trim().min(1).max(500),
+});
+export type RevokeTemplateRelease = z.infer<typeof RevokeTemplateReleaseSchema>;
+export const TemplateReleaseRevocationSchema = z.strictObject({
+  releaseId: IdSchema,
+  revokedAt: z.number().int(),
+});
+export type TemplateReleaseRevocation = z.infer<typeof TemplateReleaseRevocationSchema>;
+
 export const TemplateCandidateParamSchema = z.strictObject({
   id: IdSchema,
   candidateId: IdSchema,

@@ -57,6 +57,8 @@ describe('the kiosk allow-list, classified by hand', () => {
       'POST /scan/kiosk/staff/pause',
       'POST /scan/kiosk/staff/resume',
       'POST /scan/staff',
+      'POST /scan/staff/badge',
+      'POST /scan/staff/badge/pin',
     ]);
   });
 });

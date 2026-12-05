@@ -2684,15 +2684,6 @@ func (r *IdentitiesResource) Create(ctx context.Context, body *IdentitiesCreateB
 	return &out, nil
 }
 
-// Renew Get a new certificate now (managed identities) `POST /api/v1/identities/{id}/renew`
-func (r *IdentitiesResource) Renew(ctx context.Context, id string, opts ...RequestOption) (*IdentitiesRenewResult, error) {
-	var out IdentitiesRenewResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/identities/" + pathEscape(id) + "/renew"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // Retire Retire an identity of the organization for good (Idempotency-Key) `POST /api/v1/identities/{id}/retire`
 func (r *IdentitiesResource) Retire(ctx context.Context, id string, body *IdentitiesRetireBody, opts ...RequestOption) (*IdentitiesRetireResult, error) {
 	var out IdentitiesRetireResult
@@ -2737,6 +2728,15 @@ func newScanningSessionsDevicesResource(c *core) *ScanningSessionsDevicesResourc
 	return &ScanningSessionsDevicesResource{
 		c: c,
 	}
+}
+
+// BulkSetType Switch several devices to another type (Idempotency-Key) `POST /api/v1/scanning-sessions/{id}/devices/type`
+func (r *ScanningSessionsDevicesResource) BulkSetType(ctx context.Context, id string, body *ScanningSessionsDevicesBulkSetTypeBody, opts ...RequestOption) (*ScanningSessionsDevicesBulkSetTypeResult, error) {
+	var out ScanningSessionsDevicesBulkSetTypeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/type", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // ClearPINLock Clear a kiosk’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`

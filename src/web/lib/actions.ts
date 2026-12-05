@@ -258,6 +258,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'template.release': a('Template version released', CircleCheck, 'success'),
   'template.restore': a('Template restored', I.restore, 'success'),
   'template.rollback': a('Template rolled back', I.restore, 'warning'),
+  'template.release_revoke': a('Template release withdrawn', I.restore, 'warning'),
   'template.upload': a('Template uploaded', ENTITY.template.icon, 'success'),
   ...AUTH_ACTIONS,
   ...MEMBER_ACTIONS,

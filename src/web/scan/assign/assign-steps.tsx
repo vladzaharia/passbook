@@ -1,6 +1,7 @@
-import { Check, Ticket, User } from 'lucide-react';
+import { Ticket, User } from 'lucide-react';
 import { useState } from 'react';
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
+import { StepMarker } from '../../ui/step-marker.tsx';
 import type { AssignState } from '../machine/assign-state.ts';
 import { fill } from '../ui/copy.ts';
 
@@ -9,7 +10,7 @@ const STEPS = [
   { key: 'pass', label: SCAN_TAG_COPY.step.pass },
 ] as const;
 
-/** `① Tag ── ② Pass`: a done step shows a check, the current one is accent, the next muted. */
+/** The kit's small step marker per step, joined by a line that turns accent once the step is done. */
 export function StepHeader({ a }: { a: AssignState }) {
   // A known pass skips step 2: the header is just the tag step.
   const known = a.source === 'card' || a.source === 'request';
@@ -26,11 +27,20 @@ export function StepHeader({ a }: { a: AssignState }) {
             data-state={state}
             aria-current={state === 'on' ? 'step' : undefined}
           >
-            <span className="scan-assign-step-n" aria-hidden>
-              {state === 'done' ? <Check size={12} strokeWidth={3} /> : i + 1}
-            </span>
+            <StepMarker
+              size="sm"
+              n={i + 1}
+              state={state === 'done' ? 'done' : state === 'on' ? 'current' : 'todo'}
+              fresh={state === 'done' || undefined}
+            />
             {step.label}
-            {i < steps.length - 1 ? <span aria-hidden className="scan-assign-step-line" /> : null}
+            {i < steps.length - 1 ? (
+              <span
+                aria-hidden
+                className="scan-assign-step-line"
+                data-done={state === 'done' || undefined}
+              />
+            ) : null}
           </li>
         );
       })}

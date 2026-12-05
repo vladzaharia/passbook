@@ -157,10 +157,10 @@ register(
     body: ReportScanDeviceSchema,
     response: ScanWorkspaceOrKioskSchema,
   },
-  async (c) =>
-    c.json(
-      await reportDeviceView(serviceContext(c), scanActorOf(c), c.req.valid('json').capabilities),
-    ),
+  async (c) => {
+    const { capabilities, applied } = c.req.valid('json');
+    return c.json(await reportDeviceView(serviceContext(c), scanActorOf(c), capabilities, applied));
+  },
 );
 
 register(

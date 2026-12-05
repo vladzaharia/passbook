@@ -23,6 +23,7 @@ import { configureOn, revokeOff } from './legacy-on-test-fixtures.ts';
 import { onWalletPassRetired } from './lifecycle.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
 import { queueWalletOperation } from './queue-test-fixtures.ts';
+import { readWalletHealthRows } from './repo-health.ts';
 import { SAMSUNG_UNCONFIRMED_SERVE_MS } from './samsung-limits.ts';
 import { walletJobCtx } from './wallet-job-ctx-test-fixtures.ts';
 
@@ -142,6 +143,18 @@ describe('a served ref nobody confirms', () => {
     expect(
       await completeWalletOperation(jobCtxOf(t.kit), { ...claim, result: { kind: 'not_issued' } }),
     ).toBe('succeeded');
+    // The closure is counted for a day, then drops out of the health tone.
+    const unconfirmed = async () =>
+      (await readWalletHealthRows(db, scope.orgId, scope.mode, t.kit.clock.now())).find(
+        (row) => row.provider === 'samsung',
+      )?.unconfirmedClosed;
+    expect(await unconfirmed()).toBe(1);
+    await run(
+      db,
+      'UPDATE wallet_provider_instance_operations SET last_result_at = ? WHERE instance_id = ? AND version = ?',
+      [t.kit.clock.now() - 86_400_001, retiring.id, retiring.desiredVersion],
+    );
+    expect(await unconfirmed()).toBe(0);
     expect(await persistSamsungTombstone(t.kit.ctx, revoke)).toBe(true);
     expect(await retireWalletInstance(db, { ...claim, now: t.kit.clock.now() })).toBe(true);
     // Later fetches are answered 204 through the tombstone, and erasure is no longer blocked.

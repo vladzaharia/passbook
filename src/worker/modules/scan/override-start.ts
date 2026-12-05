@@ -13,7 +13,7 @@ import { readBadgePolicy } from '../settings/badge-settings.ts';
 import type { ScanActor } from './actor.ts';
 import { deriveHelpFacts, type HelpFacts } from './help-raise-facts.ts';
 import { holderNameOf, insertOverride } from './repo-override.ts';
-import { refuseKiosk } from './staff-badge-sign-in.ts';
+import { refuseKiosk } from './staff-badge-refusals.ts';
 
 export type OverrideSummary = z.infer<typeof OverrideSummarySchema>;
 export type OverrideChallenge = z.infer<typeof OverrideChallengeSchema>;

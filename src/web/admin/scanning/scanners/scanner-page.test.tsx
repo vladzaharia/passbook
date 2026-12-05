@@ -352,7 +352,7 @@ describe('Scanner page', () => {
     await user.click(await screen.findByRole('menuitem', { name: 'Replace token' }));
     const dialog = await screen.findByRole('dialog', { name: /token/ });
     expect(
-      await within(dialog).findByText('Copy the secret now. It is not shown again.'),
+      await within(dialog).findByText('Shown once. Store it before you close this.'),
     ).toBeInTheDocument();
     const done = within(dialog).getByRole('button', { name: 'Done' });
     expect(done).toBeDisabled();
