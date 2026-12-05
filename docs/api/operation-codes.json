@@ -9218,6 +9218,12 @@
     "SCAN_STAFF_CHANGED",
     "UNAUTHENTICATED"
   ],
+  "scan get /approvals/receipts": [
+    "HELP_RESPONDER_DEVICE",
+    "KIOSK_NOT_ALLOWED",
+    "SCANNER_UNAUTHENTICATED",
+    "STAFF_NOT_BOUND"
+  ],
   "scan get /approvers": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
@@ -9747,6 +9753,16 @@
     "TAG_SUN_RATE_LIMITED",
     "TAG_UID_RANDOM",
     "TAG_UNREADABLE"
+  ],
+  "scan post /approvals/{id}/not-me": [
+    "APPROVAL_NOT_FOUND",
+    "BADGE_PIN_NOT_SET",
+    "HELP_RESPONDER_DEVICE",
+    "KIOSK_NOT_ALLOWED",
+    "PIN_INVALID",
+    "PIN_LOCKED",
+    "SCANNER_UNAUTHENTICATED",
+    "STAFF_NOT_BOUND"
   ],
   "scan post /batch": [
     "ACTOR_CHANGED",

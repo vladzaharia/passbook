@@ -1085,6 +1085,15 @@
       ]
     },
     {
+      "code": "BADGE_PIN_NOT_SET",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_READY",
       "statuses": [
         409
@@ -3167,6 +3176,15 @@
       "code": "HELP_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "HELP_RESPONDER_DEVICE",
+      "statuses": [
+        403
       ],
       "modules": [
         "scan"

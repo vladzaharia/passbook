@@ -242091,6 +242091,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -242112,6 +242113,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -242543,6 +242545,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -242564,6 +242567,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -242998,6 +243002,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -243019,6 +243024,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -243374,6 +243380,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -243395,6 +243402,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -244190,6 +244198,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -244211,6 +244220,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -244573,6 +244583,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -244594,6 +244605,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -253120,6 +253132,287 @@
         ]
       }
     },
+    "/api/v1/scan/approvals/receipts": {
+      "get": {
+        "summary": "The approvals my badge gave in the last 24 hours",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "at": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "passLabel": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "deviceName": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "object",
+                            "properties": {
+                              "action": {
+                                "type": "string"
+                              },
+                              "amount": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "max": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holder": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "device": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "action",
+                              "amount",
+                              "max",
+                              "reason",
+                              "holder",
+                              "device"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "outcome": {
+                            "type": "string",
+                            "enum": [
+                              "granted",
+                              "used",
+                              "expired"
+                            ]
+                          },
+                          "level": {
+                            "type": "string",
+                            "enum": [
+                              "low",
+                              "medium",
+                              "high",
+                              "top"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "at",
+                          "passLabel",
+                          "deviceName",
+                          "summary",
+                          "outcome",
+                          "level"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 100
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-dc879886531a",
+                      "at": 1795570500000,
+                      "passLabel": "Day pass",
+                      "deviceName": "Side door phone",
+                      "summary": {
+                        "action": "issue",
+                        "amount": 14,
+                        "max": 2,
+                        "reason": "Already scanned today.",
+                        "holder": "Ada Example",
+                        "device": "iPhone 15"
+                      },
+                      "outcome": "granted",
+                      "level": "low"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanApprovalsReceipts",
+        "x-sdk": {
+          "resource": "terminal.overrides",
+          "method": "listReceipts",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "HELP_RESPONDER_DEVICE",
+          "KIOSK_NOT_ALLOWED",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "STAFF_NOT_BOUND",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/scan/approvals/{id}/not-me": {
+      "post": {
+        "summary": "Say an approval made with my badge was not me",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pin": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  }
+                },
+                "required": [
+                  "pin"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "pin": "699644"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanApprovalsByIdNotMe",
+        "x-sdk": {
+          "resource": "terminal.overrides",
+          "method": "undoApproval",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "APPROVAL_NOT_FOUND",
+          "BADGE_PIN_NOT_SET",
+          "FORBIDDEN",
+          "HELP_RESPONDER_DEVICE",
+          "KIOSK_NOT_ALLOWED",
+          "NOT_FOUND",
+          "PIN_INVALID",
+          "PIN_LOCKED",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "STAFF_NOT_BOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/scan/kiosk/config": {
       "get": {
         "summary": "The kiosk’s own settings, under its plan",
@@ -257424,6 +257717,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -257445,6 +257739,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -257759,6 +258054,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -257780,6 +258076,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -267929,6 +268226,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -267950,6 +268248,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
@@ -268246,6 +268545,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -268267,6 +268567,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
@@ -268563,6 +268864,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -268584,6 +268886,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
@@ -273173,6 +273476,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -273194,6 +273498,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
@@ -273471,6 +273776,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -273492,6 +273798,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
@@ -276831,6 +277138,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -276852,6 +277160,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
@@ -277129,6 +277438,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -277150,6 +277460,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",

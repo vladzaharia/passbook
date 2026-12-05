@@ -179,6 +179,12 @@
     "fix": "Make the key from the Zapier connection.",
     "retryable": false
   },
+  "BADGE_PIN_NOT_SET": {
+    "title": "Badge PIN not set",
+    "when": "The staff member has no badge PIN yet, so a Not me report cannot be confirmed.",
+    "fix": "Set the badge PIN in the portal, then send the request again.",
+    "retryable": false
+  },
   "CONNECTION_KEY_CHANGED": {
     "title": "Zapier key changed",
     "when": "The connection's key was replaced while a new key was being made.",
@@ -903,6 +909,12 @@
     "title": "externalId in use",
     "when": "Another pass of this template has that externalId.",
     "fix": "Send a new externalId, or PATCH the existing pass.",
+    "retryable": false
+  },
+  "HELP_RESPONDER_DEVICE": {
+    "title": "Device cannot approve",
+    "when": "The device is a help responder and does not take approval receipts.",
+    "fix": "Use a signed-in Scanner or Operator device, then send the request again.",
     "retryable": false
   },
   "LINKAGE_ALREADY_DECIDED": {
