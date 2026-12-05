@@ -12,6 +12,8 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { resolveTemplate } from '../passes/builder.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { currentPassJson } from '../passes/repo-read-pass.ts';
+import type { StoredPassJson } from '../passes/scan-code-at-rest.ts';
+import { openStored } from '../passes/stored-pass-json.ts';
 import { timedOrBuilt } from '../passes/timed-source.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { walletArtExists } from './assets.ts';
@@ -90,6 +92,8 @@ export async function compileGooglePass(
     passJson = null;
   }
   if (passJson === null || typeof passJson !== 'object') return 'unreadable';
+  // The object's barcode carries the code: opened from the seal while the stored JSON holds the placeholder.
+  passJson = await openStored(ctx, pass, passJson as StoredPassJson);
   const template = await resolveTemplate(ctx, pass.orgId, pass.templateId, pass.templateVersion);
   // The card shows the event running now, as Apple's timed render does.
   passJson = timedOrBuilt(

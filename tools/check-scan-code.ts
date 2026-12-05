@@ -66,6 +66,9 @@ const PASS_JSON_READERS = new Set([
   'src/worker/modules/passes/repo-write-backfill.ts',
   'src/worker/modules/passes/repo-write-insert-statement.ts',
   'src/worker/modules/passes/repo-write-publish.ts',
+  // These two read template_versions.pass_json (colours, data signals): no code.
+  'src/worker/modules/prints/repo-staff-kit-signals.ts',
+  'src/worker/modules/prints/repo-staff-kit.ts',
   'src/worker/modules/public/repo.ts',
   'src/worker/modules/retention/repo-sweep.ts',
   'src/worker/modules/scan/act-value-result.ts',
