@@ -22,9 +22,11 @@ import './kiosk-home.css';
 import './kiosk-view.css';
 import './kiosk-idle.css';
 
-/** Closed stands dim, so a screen nobody uses does not print into the panel. Paused is not dimmed: dimming belongs to the burn-in rule. */
+/** Closed and lapsed stand dim, so a screen nobody uses does not print into the panel. Paused is not dimmed: dimming belongs to the burn-in rule. */
 export const dimmed = (state: KioskState): boolean =>
-  state.halt === 'closed' || (state.screen.s === 'view' && state.screen.view.screen === 'closed');
+  state.halt === 'closed' ||
+  state.halt === 'suspended' ||
+  (state.screen.s === 'view' && state.screen.view.screen === 'closed');
 
 function makeVideo(): HTMLVideoElement {
   const v = document.createElement('video');
