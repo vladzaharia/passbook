@@ -131,6 +131,8 @@ export function staffLinkBind(
   if (t !== 'scanners') throw override(`A staff link does not write ${table}.`);
   if (set === undefined) {
     only(Object.keys(named), SCANNER_INSERT, 'scanners');
+    if (named.staff_via !== undefined && named.staff_via !== 'link')
+      throw override("A staff link joins with staff_via 'link'.");
     if (named.id !== target || named.staff_id !== p.staffId)
       throw override(
         'A staff link inserts its own scanner: id is the target, staff_id the staff row.',
@@ -142,6 +144,8 @@ export function staffLinkBind(
     return false;
   }
   only([...Object.keys(set), ...inc], SCANNER_REBIND, 'scanners');
+  if (set.staff_via !== undefined && set.staff_via !== 'link')
+    throw override("A staff link joins with staff_via 'link'.");
   if (named.id !== target || (set.staff_id !== undefined && set.staff_id !== p.staffId))
     throw override(
       'A staff link rebinds its own scanner: id is the target, staff_id its staff row.',

@@ -158,6 +158,8 @@ describe('a staff link ending revokes its scanners', () => {
     await run(db, 'UPDATE scan_staff SET disabled_at = 5 WHERE id = ?', [otherStaff.id]);
     expect((await s.state(mine))?.revoked_at).toBeNull();
     expect((await s.state(theirs))?.revoked_at).not.toBeNull();
+    await run(db, "UPDATE users SET status = 'disabled' WHERE id = ?", [otherUser.id]);
+    expect((await s.state(mine))?.revoked_at).toBeNull();
     const pairing = await s.state(s.x.s.scannerId);
     expect(pairing?.revoked_at).toBeNull();
   });
@@ -199,6 +201,12 @@ describe('a staff link ending revokes its scanners', () => {
       expect(() =>
         mk().insertSelect('scanners', ['id', 'staff_id', col], ['tgt', s.staff.id, 'x']),
       ).toThrow(new RegExp(`scanners\\.${col}`));
+    expect(() =>
+      mk().insertSelect('scanners', ['id', 'staff_id', 'staff_via'], ['tgt', s.staff.id, 'pin']),
+    ).toThrow(/staff_via/);
+    expect(() =>
+      mk().update('scanners', { set: { staff_via: 'pin' }, where: { id: 'tgt' } }),
+    ).toThrow(/staff_via/);
     for (const col of ['admin_user_id', 'overrides', 'org_id'])
       expect(() =>
         mk().insertSelect(

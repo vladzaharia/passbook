@@ -61,3 +61,11 @@ BEGIN
   UPDATE scanners SET revoked_at = CAST(unixepoch('subsec') * 1000 AS INTEGER), revoked_reason = 'staff_link_ended'
   WHERE revoked_at IS NULL AND id IN (SELECT scanner_id FROM scanning_devices WHERE staff_user_id = OLD.id);
 END;
+
+-- A deactivated user keeps no link scanner either: the auth_bump above only unbinds the staff row.
+CREATE TRIGGER users_staff_link_deactivated AFTER UPDATE OF status ON users
+WHEN OLD.status = 'active' AND NEW.status IS NOT 'active'
+BEGIN
+  UPDATE scanners SET revoked_at = CAST(unixepoch('subsec') * 1000 AS INTEGER), revoked_reason = 'staff_link_ended'
+  WHERE revoked_at IS NULL AND id IN (SELECT scanner_id FROM scanning_devices WHERE staff_user_id = NEW.id);
+END;
