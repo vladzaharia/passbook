@@ -9359,6 +9359,7 @@ class NfcBindingsDeleteResponse(_Model):
     lastSeenAt: int | None
     keysetId: str | None
     binding: _Dict[str, _Any] | None
+    keyedBy: _Dict[str, _Any] | None = None
 
 class NfcBindingsUpdateParams(_Model):
     binding: _Literal["pass", "user"] | str
@@ -9380,6 +9381,7 @@ class NfcBindingsUpdateResponse(_Model):
     lastSeenAt: int | None
     keysetId: str | None
     binding: _Dict[str, _Any] | None
+    keyedBy: _Dict[str, _Any] | None = None
 
 class NfcEnrollmentsCancelResponse(_Model):
     id: str
@@ -9448,12 +9450,14 @@ class NfcKeysetsCreateParams1(_Model):
     name: str
     diversify: bool | None = None
     confirmShared: _Literal[True] | None = None
+    pageKeying: bool | None = None
     generate: _Literal[True]
 
 class NfcKeysetsCreateParams2(_Model):
     name: str
     diversify: bool | None = None
     confirmShared: _Literal[True] | None = None
+    pageKeying: bool | None = None
     metaKey: str
     fileKey: str
 
@@ -9470,6 +9474,7 @@ class NfcKeysetsCreateResponse(_Model):
     perTag: bool
     createdAt: int
     disabledAt: int | None
+    pageKeying: bool | None = None
     keys: _Dict[str, _Any] | None
     versions: _List[NfcKeysetsCreateResponseVersionsItem]
 
@@ -9489,6 +9494,7 @@ class NfcKeysetsDisableResponse(_Model):
     perTag: bool
     createdAt: int
     disabledAt: int | None
+    pageKeying: bool | None = None
     versions: _List[NfcKeysetsDisableResponseVersionsItem]
 
 class NfcKeysetsDisableResponseVersionsItem(_Model):
@@ -9525,6 +9531,7 @@ class NfcKeysetsListItem(_Model):
     perTag: bool
     createdAt: int
     disabledAt: int | None
+    pageKeying: bool | None = None
     versions: _List[NfcKeysetsListItemVersionsItem]
 
 class NfcKeysetsListItemVersionsItem(_Model):
@@ -9547,6 +9554,7 @@ class NfcKeysetsListResponseItemsItem(_Model):
     perTag: bool
     createdAt: int
     disabledAt: int | None
+    pageKeying: bool | None = None
     versions: _List[NfcKeysetsListResponseItemsItemVersionsItem]
 
 class NfcKeysetsListResponseItemsItemVersionsItem(_Model):
@@ -9573,6 +9581,7 @@ class NfcKeysetsReenrollResponseKeyset(_Model):
     perTag: bool
     createdAt: int
     disabledAt: int | None
+    pageKeying: bool | None = None
     versions: _List[NfcKeysetsReenrollResponseKeysetVersionsItem]
 
 class NfcKeysetsReenrollResponseKeysetVersionsItem(_Model):
@@ -9591,6 +9600,7 @@ class NfcKeysetsRetireKeyResponse(_Model):
     perTag: bool
     createdAt: int
     disabledAt: int | None
+    pageKeying: bool | None = None
     versions: _List[NfcKeysetsRetireKeyResponseVersionsItem]
 
 class NfcKeysetsRetireKeyResponseVersionsItem(_Model):
@@ -9609,6 +9619,7 @@ class NfcKeysetsRevokeKeyResponse(_Model):
     perTag: bool
     createdAt: int
     disabledAt: int | None
+    pageKeying: bool | None = None
     versions: _List[NfcKeysetsRevokeKeyResponseVersionsItem]
 
 class NfcKeysetsRevokeKeyResponseVersionsItem(_Model):
@@ -9637,6 +9648,7 @@ class NfcKeysetsRotateResponse(_Model):
     perTag: bool
     createdAt: int
     disabledAt: int | None
+    pageKeying: bool | None = None
     keys: _Dict[str, _Any] | None
     versions: _List[NfcKeysetsRotateResponseVersionsItem]
 
@@ -9953,6 +9965,7 @@ class NfcTagsAssignResponse(_Model):
     lastSeenAt: int | None
     keysetId: str | None
     binding: _Dict[str, _Any] | None
+    keyedBy: _Dict[str, _Any] | None = None
 
 class NfcTagsListForPassItem(_Model):
     id: str
@@ -9970,6 +9983,7 @@ class NfcTagsListForPassItem(_Model):
     lastSeenAt: int | None
     keysetId: str | None
     binding: _Dict[str, _Any] | None
+    keyedBy: _Dict[str, _Any] | None = None
 
 class NfcTagsListForPassResponse(_Model):
     items: _List[NfcTagsListForPassResponseItemsItem]
@@ -9991,6 +10005,7 @@ class NfcTagsListForPassResponseItemsItem(_Model):
     lastSeenAt: int | None
     keysetId: str | None
     binding: _Dict[str, _Any] | None
+    keyedBy: _Dict[str, _Any] | None = None
 
 class NfcTagsListForUserResponse(_Model):
     items: _List[NfcTagsListForUserResponseItemsItem]
@@ -10012,6 +10027,7 @@ class NfcTagsListForUserResponseItemsItem(_Model):
     lastSeenAt: int | None
     keysetId: str | None
     binding: _Dict[str, _Any] | None
+    keyedBy: _Dict[str, _Any] | None = None
     orgId: str
     orgName: str
 
@@ -10075,6 +10091,7 @@ class NfcTagsListItem(_Model):
     lastSeenAt: int | None
     keysetId: str | None
     binding: _Dict[str, _Any] | None
+    keyedBy: _Dict[str, _Any] | None = None
 
 class NfcTagsListResponse(_Model):
     items: _List[NfcTagsListResponseItemsItem]
@@ -10096,6 +10113,7 @@ class NfcTagsListResponseItemsItem(_Model):
     lastSeenAt: int | None
     keysetId: str | None
     binding: _Dict[str, _Any] | None
+    keyedBy: _Dict[str, _Any] | None = None
 
 class NfcTagsRebindParams(_Model):
     tagId: str
@@ -10117,6 +10135,7 @@ class NfcTagsRebindResponse(_Model):
     lastSeenAt: int | None
     keysetId: str | None
     binding: _Dict[str, _Any] | None
+    keyedBy: _Dict[str, _Any] | None = None
 
 class NfcTagsReportLostResponse(_Model):
     id: str
@@ -10134,6 +10153,7 @@ class NfcTagsReportLostResponse(_Model):
     lastSeenAt: int | None
     keysetId: str | None
     binding: _Dict[str, _Any] | None
+    keyedBy: _Dict[str, _Any] | None = None
 
 class NfcTagsRestoreResponse(_Model):
     id: str
@@ -10151,6 +10171,7 @@ class NfcTagsRestoreResponse(_Model):
     lastSeenAt: int | None
     keysetId: str | None
     binding: _Dict[str, _Any] | None
+    keyedBy: _Dict[str, _Any] | None = None
 
 class NfcTagsRetireResponse(_Model):
     id: str
@@ -10168,6 +10189,7 @@ class NfcTagsRetireResponse(_Model):
     lastSeenAt: int | None
     keysetId: str | None
     binding: _Dict[str, _Any] | None
+    keyedBy: _Dict[str, _Any] | None = None
 
 class NfcTagsRetrieveResponse(_Model):
     id: str
@@ -10185,6 +10207,7 @@ class NfcTagsRetrieveResponse(_Model):
     lastSeenAt: int | None
     keysetId: str | None
     binding: _Dict[str, _Any] | None
+    keyedBy: _Dict[str, _Any] | None = None
 
 class NfcTagsUpdateParams(_Model):
     label: str | None = None
@@ -10206,6 +10229,7 @@ class NfcTagsUpdateResponse(_Model):
     lastSeenAt: int | None
     keysetId: str | None
     binding: _Dict[str, _Any] | None
+    keyedBy: _Dict[str, _Any] | None = None
 
 class OperationsCancelResponse(_Model):
     id: str
@@ -21153,6 +21177,9 @@ class Problem(_Model):
     signInUrl: str | None = None
     operationId: str | None = None
     headVersion: str | None = None
+    required: _Literal["low", "medium", "high", "top"] | str | None = None
+    have: _Literal["low", "medium", "high", "top"] | str | None = None
+    stepUp: bool | None = None
 
 class ProblemIssuesItem(_Model):
     path: str

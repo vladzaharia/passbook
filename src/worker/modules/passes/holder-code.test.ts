@@ -14,7 +14,7 @@ import { AppError } from '../../platform/errors.ts';
 import { presentationCodeSvg } from '../../ssr/presentation-code.tsx';
 import { type RollingParsed, verifyRollingRead } from '../scan/rolling-verify.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
-import { holderLiveCode } from './holder-code.ts';
+import { gateLiveView, holderLiveCode } from './holder-code.ts';
 import type { Pass } from './repo.ts';
 import { mintRolling } from './rolling-emit.ts';
 import { startRolling } from './rolling-test-fixtures.ts';
@@ -289,6 +289,47 @@ describe('GET /b/:token/:passId/code', () => {
     expect(refused.map((r) => r.status)).toEqual([404, 404, 404]);
     expect(new Set(codes)).toEqual(new Set(['HOLDER_CODE_NOT_FOUND']));
     expect(new Set(refused.map(headerSet)).size).toBe(1);
+  });
+
+  const live = async (res: Response) => (await res.text()).includes('data-live-img');
+  const suspend = (status: string) =>
+    run(kit.env.DB, 'UPDATE orgs SET status = ? WHERE id = ?', [status, kit.org.id]);
+
+  it('shows the plain view on /p for a linked badge, the live view otherwise', async () => {
+    const plain = await rollingPass(holderEmail);
+    const badge = await rollingPass(holderEmail);
+    const staff = await kit.staff('desk');
+    await run(
+      kit.env.DB,
+      `INSERT INTO scan_staff_badges (id, org_id, staff_id, pass_id, mode, created_by_user_id, created_at)
+       VALUES (?, ?, ?, ?, 'live', NULL, ?)`,
+      [kit.fx.ids.id(), kit.org.id, staff.id, badge.id, kit.clock.now()],
+    );
+    const page = async (pass: Pass) =>
+      get(`/p/${await linkToken(kit.env, pass)}/barcode`, { accept: 'text/html' });
+    expect(await live(await page(plain))).toBe(true);
+    const res = await page(badge);
+    expect(res.status).toBe(200);
+    expect(await live(res)).toBe(false);
+  });
+
+  it('gates the /me and bundle views through the same access check', async () => {
+    const pass = await rollingPass(holderEmail);
+    const mine = await get(`/api/v1/me/passes/${pass.id}/barcode`, holder);
+    expect(await live(mine)).toBe(true);
+    const token = await bundleOf([pass]);
+    const member = await get(`/b/${token}/${pass.id}/barcode`, { accept: 'text/html' });
+    expect(await live(member)).toBe(true);
+    const model = { rolling: true };
+    const open = await gateLiveView(kit.ctx, pass, model, { withholdLinked: false });
+    expect(open).toEqual({ view: { rolling: true }, rolling: true });
+    await suspend('suspended');
+    try {
+      const denied = await gateLiveView(kit.ctx, pass, model, { withholdLinked: false });
+      expect(denied).toEqual({ view: { rolling: false }, rolling: true });
+    } finally {
+      await suspend('active');
+    }
   });
 });
 
