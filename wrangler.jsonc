@@ -312,7 +312,7 @@
     // Polaris ID operation starts and retries, per actor: Check, dry run and Preview in one sitting.
     { "name": "RL_IDP_OPS", "namespace_id": "1048", "simple": { "limit": 20, "period": 60 } },
     // Live code fetches of a holder page (keys p:, b:, u:; a page asks once a step, 12 covers refetches on focus).
-    { "name": "RL_HOLDER_CODE", "namespace_id": "1049", "simple": { "limit": 12, "period": 60 } }
+    { "name": "RL_HOLDER_CODE", "namespace_id": "1050", "simple": { "limit": 12, "period": 60 } }
   ],
 
   "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "wallet_events" }],
