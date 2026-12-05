@@ -29,7 +29,18 @@ type Upload = z.infer<typeof UploadBrandingImageSchema>;
 export const MAX_BRANDING_BYTES = 200 * 1024;
 const SCALES = [3, 2] as const;
 
-const decode = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+/** Decodes a base64 upload; text that is not base64 is a client error, not a crash. */
+export function decodeBase64(b64: string, path: string): Uint8Array {
+  try {
+    return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
+  } catch {
+    throw new ValidationError(
+      'The image data is not valid base64. Encode the PNG as base64 and upload it again.',
+      [{ path, message: 'Not valid base64.', code: 'BRAND_ASSET_INVALID' }],
+      'BRAND_ASSET_INVALID',
+    );
+  }
+}
 
 /** Checks one PNG against the passkit image rules at its scale; returns its pixel size. */
 export function checkImage(slot: Slot, scale: 2 | 3, bytes: Uint8Array) {
@@ -64,9 +75,9 @@ export async function checkedImagePair(
   slot: Slot,
   upload: { x3: string; x2?: string | undefined },
 ) {
-  const x3 = decode(upload.x3);
+  const x3 = decodeBase64(upload.x3, 'x3');
   const size = checkImage(slot, 3, x3);
-  const x2 = upload.x2 ? decode(upload.x2) : await derive2x(images, x3, size);
+  const x2 = upload.x2 ? decodeBase64(upload.x2, 'x2') : await derive2x(images, x3, size);
   if (x2) {
     const small = checkImage(slot, 2, x2);
     if (Math.abs(small.w - (size.w * 2) / 3) > 1 || Math.abs(small.h - (size.h * 2) / 3) > 1)
