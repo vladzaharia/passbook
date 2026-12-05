@@ -84,6 +84,19 @@ npx wrangler secret delete ROLLING_RESEED
 - **NFC programming sessions.** It skips the session envelopes (`nfc_tag_programs.sess_*`), which expire within minutes.
 - **Copies outside the database.** It does not touch backups, exports or logs taken before it finished.
 
+### Root 1 labels
+
+Every label outside `ROTATABLE_LABELS` in `src/worker/platform/crypto.ts` derives from root 1, whatever `MAC_KEY_VERSION` says. Changing a label's version suffix (`.v1` to `.v2`) derives a new key, so every value MACed under the old label stops verifying and is not recomputed.
+
+| Labels | Bumping the version does |
+| --- | --- |
+| `pass-credential-tombstone-v1`, `retention-receipt.v1`, `retention-receipt-anchor.v1`, `scan-action-reference.v1`, `scan-pass-personalization.v1`, `scan-pass-json.v1`, and the scan retention and event projection purposes | Breaks retained evidence: tombstones, retention proofs and action references fail closed. |
+| `pass-rolling-master.v1`, `join-attach-lookup-v1`, `join.device.v1` | Invalidates rolling codes, attach lookups and join device cookies; passes need a reseed or a new join. |
+| `scan-pin-tag.v1`, `scan-roster.v1`, `scan-live-attachment-binding.v1`, `badge-setup:v1` | Staff PIN tags, rosters, live attachments and badge setup links stop matching; reset the PINs and re-pair. |
+| `apple-push-token.v1`, `device-pass-push-token.v1`, `holder-suppression.v1`, `unsubscribe-link.v1`, `data-request.*.v1` | Stored digests stop matching: push tokens re-register, suppressions and data-request references no longer find their rows, old unsubscribe links fail. |
+| `connection.webhook.*`, `connection-probe-token.v1`, `webhook.cursor.v2`, `kiosk-lookup.v1`, `kiosk-host-notice.v1`, `developer-preview.v1`, `audit.*.v1` | Webhook item references, cursors, kiosk lookups, preview links and audit digests no longer match earlier values. |
+| `counter.*` | Rate-limit buckets reset. Nothing else is lost. |
+
 ## 7. Remove V1
 
 Run steps 3, 4 and 6 of [[KEK Rotation]] (escrow `MAC_ROOT_V1`, check it, dry-run), then [[KEK Retire]]. Do this as soon as step 3 reports failed 0.
