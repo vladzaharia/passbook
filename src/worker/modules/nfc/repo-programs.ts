@@ -30,6 +30,8 @@ export interface ProgramAuthority {
   principal: Principal;
   checks: Check[];
   actor: ProgramActor;
+  /** The one keyset this caller may program on (a station key); null or absent: any programmable keyset of the org. */
+  keysetId?: string;
   /** How the call is relayed; set by the routes, audited with every program event. */
   relay?: ProgramRelay;
   /** May continue another actor's hold, and release keys another actor released: a signed-in Manager. */

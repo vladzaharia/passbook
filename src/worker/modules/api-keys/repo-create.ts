@@ -77,6 +77,7 @@ export async function createKey(
     replaces,
     connectionId,
     before = [],
+    keysetId,
   } = extras;
   const rotating = replaces !== undefined;
   // The grant supplies org_id and mode of a tenant key: the creator's org and request mode.
@@ -201,13 +202,17 @@ export async function createKey(
       ),
       // A restricted key names templates of its own org.
       ...templateIds.map((id) => exactlyOne('templates', { id })),
+      // A station key's keyset is of the grant's org and mode.
+      ...(keysetId ? [exactlyOne('nfc_tag_keysets', { id: keysetId })] : []),
     ],
     codes: {
       lineage: rotating
         ? 'API_KEY_NOT_FOUND'
         : terminalIds.length
           ? 'API_KEY_TERMINAL_UNKNOWN'
-          : 'API_KEY_TEMPLATE_UNKNOWN',
+          : keysetId
+            ? 'API_KEY_KEYSET_UNKNOWN'
+            : 'API_KEY_TEMPLATE_UNKNOWN',
     },
   });
   g.insertSelect('api_keys', ['id', ...columns], [key.id, ...values]);
@@ -216,6 +221,12 @@ export async function createKey(
       parents: { key_id: key.id, scanner_id: scannerId },
       columns: [],
       values: [],
+    });
+  if (keysetId)
+    g.insertJoined('api_key_keysets', {
+      parents: { key_id: key.id, keyset_id: keysetId },
+      columns: ['created_at'],
+      values: [key.created_at],
     });
   // A rotation keeps its connection: the binding is copied with the key, and the endpoints stay.
   if (connectionId !== undefined && rotating)
