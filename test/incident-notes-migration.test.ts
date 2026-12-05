@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 import requestLog from '../migrations/0159_request_log.sql?raw';
 import { all, run } from '../src/worker/platform/db.ts';
 
-const NUMBER = '0520';
+const NUMBER = '0540';
 
 type Migration = { name: string; queries: string[] };
 const migration = (env as unknown as { TEST_MIGRATIONS: Migration[] }).TEST_MIGRATIONS.find((m) =>
