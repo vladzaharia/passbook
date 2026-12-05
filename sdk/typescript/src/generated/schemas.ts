@@ -3475,6 +3475,7 @@ export type CreatedScanningDevice = {
     sound?: boolean;
   };
   kiosk?: Record<string, unknown> | null;
+  screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -5954,6 +5955,7 @@ export type NfcTagProgramsCompleteParams = {
     record?: string;
     source: "native" | "webnfc" | "reader" | "keyboard";
   };
+  prove?: Array<string>;
   bind?: {
     passId: string;
     scope: "pass" | "user";
@@ -5985,6 +5987,17 @@ export type NfcTagProgramsCompleteResponse = {
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
   refusal: "PASS_NOT_FOUND" | "TAG_ASSIGN_FORBIDDEN" | "TAG_NO_ACCOUNT" | "TAG_HOLDER_CHANGED" | "TAG_PASS_REMOVED" | "TAG_PASS_VOIDED" | "TAG_PASS_EXPIRED" | "TAG_ASSURANCE_LOW" | "TAG_TYPE_NOT_FOUND" | "TAG_TYPE_ARCHIVED" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_CHOOSE" | "TAG_TYPE_MISMATCH" | "TAG_USE_MISMATCH" | "TAG_TYPE_SCOPE" | "TAG_TYPE_LIMIT" | "TAG_BIND_REFUSED" | null;
+} | {
+  next: "probe";
+  apdus: Array<string>;
+  stopOn: "9100";
+} | {
+  next: "reauth";
+  apdus: Array<string>;
+} | {
+  next: "script";
+  apdus: Array<string>;
+  stopOn: "9100";
 };
 
 export type NfcTagProgramsConfirmParams = {
@@ -14911,7 +14924,7 @@ export type PlatformUsersAccessRetrieveResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support" | "personal";
+    role: "console" | "developer" | "support" | "personal" | "staff" | "beta";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -15205,14 +15218,14 @@ export type PlatformUsersOffboardResponse = {
         name: string;
       };
     }>;
-    grants: Array<"developer" | "support" | "personal">;
+    grants: Array<"developer" | "support" | "personal" | "beta">;
     personalKeys: number;
     platformKeys: Array<string>;
     sessions: number;
     sandboxOrgId: string | null;
-    removes: Array<"console" | "developer" | "support" | "personal">;
+    removes: Array<"console" | "developer" | "support" | "personal" | "staff" | "beta">;
     usersGroup?: boolean;
-    external: Array<"console" | "developer" | "support" | "personal">;
+    external: Array<"console" | "developer" | "support" | "personal" | "staff" | "beta">;
     blockers: Array<{
       org: {
         id: string;
@@ -15352,7 +15365,7 @@ export type PlatformUsersRolesRemoveExternalResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support" | "personal";
+    role: "console" | "developer" | "support" | "personal" | "staff" | "beta";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -15390,7 +15403,7 @@ export type PlatformUsersRolesSetResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support" | "personal";
+    role: "console" | "developer" | "support" | "personal" | "staff" | "beta";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -17318,6 +17331,7 @@ export type PrintJobsCreateParams = {
   ids: Array<string>;
   orgId: string;
   face?: "front" | "back" | "all";
+  oldKey?: boolean;
 };
 
 export type PrintJobsCreateResponse = {
@@ -20122,6 +20136,7 @@ export type ScanWorkspace = {
       sound?: boolean;
     };
     kiosk?: Record<string, unknown> | null;
+    screenNetwork?: Array<string> | null;
     capabilities: ScanDeviceCapabilities;
     nfcReader?: NfcReaderSettings;
     nfcReaderStatus?: NfcReaderStatus;
@@ -20740,6 +20755,7 @@ export type ScanningDevice = {
     sound?: boolean;
   };
   kiosk?: Record<string, unknown> | null;
+  screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -21184,6 +21200,7 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
       sound?: boolean;
     };
     kiosk?: Record<string, unknown> | null;
+    screenNetwork?: Array<string> | null;
     capabilities: ScanDeviceCapabilities;
     nfcReader?: NfcReaderSettings;
     nfcReaderStatus?: NfcReaderStatus;
@@ -21206,7 +21223,7 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
       detail?: string;
     }>;
     refusal: {
-      code: "DEVICE_TYPE_UNSUPPORTED" | "KIOSK_SETTINGS_REQUIRED" | "KIOSK_SETTINGS_INVALID" | "FEATURE_NOT_INCLUDED" | "SCANNING_DEVICE_CHANGED";
+      code: "DEVICE_TYPE_UNSUPPORTED" | "KIOSK_SETTINGS_REQUIRED" | "KIOSK_SETTINGS_INVALID" | "SCREEN_SETTINGS_INVALID" | "FEATURE_NOT_INCLUDED" | "SCANNING_DEVICE_CHANGED";
       reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
       plan?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
     } | null;
@@ -21345,6 +21362,16 @@ export type ScanningSessionsDevicesResumeResponse = {
   scannerId: string;
   paused: boolean;
   at: number;
+};
+
+export type ScanningSessionsDevicesSetNetworkParams = {
+  cidrs: Array<string>;
+  revision?: number;
+  previous?: Array<string> | null;
+};
+
+export type ScanningSessionsDevicesSetNetworkResponse = {
+  cidrs: Array<string>;
 };
 
 export type ScanningSessionsDevicesSetTypeParams = {
@@ -21500,6 +21527,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     sound?: boolean;
   };
   kiosk?: Record<string, unknown> | null;
+  screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -21522,7 +21550,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     detail?: string;
   }>;
   refusal: {
-    code: "DEVICE_TYPE_UNSUPPORTED" | "KIOSK_SETTINGS_REQUIRED" | "KIOSK_SETTINGS_INVALID" | "FEATURE_NOT_INCLUDED" | "SCANNING_DEVICE_CHANGED";
+    code: "DEVICE_TYPE_UNSUPPORTED" | "KIOSK_SETTINGS_REQUIRED" | "KIOSK_SETTINGS_INVALID" | "SCREEN_SETTINGS_INVALID" | "FEATURE_NOT_INCLUDED" | "SCANNING_DEVICE_CHANGED";
     reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
     plan?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
   } | null;

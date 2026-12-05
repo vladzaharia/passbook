@@ -1,5 +1,5 @@
 {
-  "date": "2026-12-04",
+  "date": "2026-12-05",
   "changes": [
     {
       "key": "POST /api/v1/nfc/tag-programs/{id}/result 200.binding: field removed",
