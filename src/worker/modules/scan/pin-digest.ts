@@ -1,13 +1,22 @@
 import { pinDigestEmail } from '../../email/pin-digest.ts';
 import { claim } from '../../platform/counters.ts';
+import { first } from '../../platform/db.ts';
 import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
+import { notPreviewOnlySql } from '../developer/repo-fence.ts';
 import { readOrgAdminEmails } from '../retention/repo.ts';
-import { orgNameOf } from './repo-pin-only.ts';
 import { digestEvents } from './repo-pin-tag.ts';
 
 const DAY = 24 * 3_600_000;
+
+/** The org's name, for a mail: none for a developer org. */
+const mailableOrgName = (db: D1Database, orgId: string) =>
+  first<{ name: string }>(
+    db,
+    `SELECT name FROM orgs WHERE id = ? AND ${notPreviewOnlySql('orgs.id')}`,
+    [orgId],
+  );
 const MAX_LINES = 20;
 
 const who = (e: { person: string | null; role: string | null }) =>
@@ -38,7 +47,7 @@ export async function dailyPinDigest(ctx: ServiceContext): Promise<void> {
   const byOrg = Map.groupBy(events, (e) => e.org_id);
   for (const [orgId, rows] of byOrg) {
     if (!(await claim(db, `scan:pindigest:${orgId}`, today))) continue;
-    const org = await orgNameOf(db, orgId);
+    const org = await mailableOrgName(db, orgId);
     if (!org) continue;
     // One line per person and kind: a repeat in the day adds nothing.
     const all = [...new Set(rows.map(lineOf))];
