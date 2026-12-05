@@ -130,7 +130,7 @@ test('club keeps its own defaults: anyone as Door, no forced PIN', async ({ brow
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Checks' })).toBeVisible();
     await expect(
-      page.getByRole('main').getByText('Anyone, as Door', { exact: true }).first(),
+      page.getByRole('region', { name: 'Who scans' }).getByText('Anyone, as Door', { exact: true }),
     ).toBeVisible();
     await expect(page.getByTestId('settings-line')).toHaveText('Check-in: in and out');
     const applied = page.waitForResponse(
