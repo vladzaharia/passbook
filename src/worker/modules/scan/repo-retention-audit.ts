@@ -189,11 +189,13 @@ export const checkpointCandidates = (
     [now, ...(from ? [from.prior, from.max_seq, from.at, from.id] : []), limit],
   );
 
-/** The triggers named for a retention table or on one, as SQLite holds them. */
-export const retentionTriggers = (db: D1Database): Promise<{ name: string; sql: string }[]> =>
-  all<{ name: string; sql: string }>(
+/** The tables, indexes and triggers named for a retention table or on one, as SQLite holds them. */
+export const retentionSchema = (
+  db: D1Database,
+): Promise<{ type: string; name: string; sql: string | null }[]> =>
+  all<{ type: string; name: string; sql: string | null }>(
     db,
-    `SELECT name, sql FROM sqlite_master WHERE type = 'trigger'
+    `SELECT type, name, sql FROM sqlite_master WHERE type IN ('table', 'index', 'trigger')
        AND (name LIKE 'scan_retention%' OR tbl_name LIKE 'scan_retention%') ORDER BY name`,
   );
 

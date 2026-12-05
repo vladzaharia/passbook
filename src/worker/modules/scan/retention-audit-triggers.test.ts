@@ -3,7 +3,7 @@ import { first, run } from '../../platform/db.ts';
 import { kit } from './repo-scan-retention-proof-setup-test-fixtures.ts';
 import { startRun } from './retention-audit.ts';
 import { ctx, errors, send, setupAudit } from './retention-audit-test-fixtures.ts';
-import { liveTriggerHashes, RETENTION_TRIGGERS } from './retention-audit-triggers.ts';
+import { liveSchemaHashes, RETENTION_SCHEMA } from './retention-audit-triggers.ts';
 
 beforeAll(setupAudit);
 beforeEach(() => {
@@ -31,8 +31,20 @@ const drift = () =>
 
 describe('the retention trigger check', () => {
   it('matches what the migrations create; a migration that changes a trigger updates the map', async () => {
-    expect(await liveTriggerHashes(kit.env.DB)).toEqual(RETENTION_TRIGGERS);
-    expect(Object.keys(RETENTION_TRIGGERS)).toContain(GUARD);
+    expect(await liveSchemaHashes(kit.env.DB)).toEqual(RETENTION_SCHEMA);
+    expect(Object.keys(RETENTION_SCHEMA)).toContain(GUARD);
+    expect(Object.keys(RETENTION_SCHEMA)).toContain('scan_retention_seals');
+    expect(Object.keys(RETENTION_SCHEMA)).toContain('sqlite_autoindex_scan_retention_seals_1');
+  });
+
+  it('alerts an extra index on a retention table', async () => {
+    await run(kit.env.DB, 'CREATE INDEX audit_extra_ix ON scan_retention_seals (seq)');
+    try {
+      await startRun(ctx());
+    } finally {
+      await run(kit.env.DB, 'DROP INDEX audit_extra_ix');
+    }
+    expect(drift()).toMatchObject({ missing: [], extra: ['audit_extra_ix'], altered: [] });
   });
 
   it('alerts a guard neutered inside a string, where a comment marker hides the change', async () => {
@@ -114,5 +126,16 @@ describe('the retention trigger check', () => {
       await run(kit.env.DB, 'DROP TRIGGER audit_extra');
     }
     expect(drift()).toMatchObject({ missing: [], extra: ['audit_extra'], altered: [] });
+  });
+
+  // Last: dropping the column may not restore the table's SQL byte for byte.
+  it('alerts a retention table whose definition changed', async () => {
+    await run(kit.env.DB, 'ALTER TABLE scan_retention_purges ADD COLUMN audit_extra TEXT');
+    try {
+      await startRun(ctx());
+    } finally {
+      await run(kit.env.DB, 'ALTER TABLE scan_retention_purges DROP COLUMN audit_extra');
+    }
+    expect(drift()).toMatchObject({ missing: [], extra: [], altered: ['scan_retention_purges'] });
   });
 });
