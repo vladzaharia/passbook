@@ -19,8 +19,11 @@ export const pinKindOf = (req: {
 }): Presented['pinKind'] => req.pinKind ?? (req.approval ? 'staff' : null);
 
 /**
- * Classifies a read by what the server saw (D4). A tag is by its assurance; a rolling code is `rolling`
- * only when verified here: read offline it counts as `static`, unverified (D6). Null with no code.
+ * Classifies a read by the factor the server credited (D4). A tag is by its assurance. A rolling code is
+ * `rolling` only when its channel is a credential (`credentialAllowed`); a portal `W` read or one embedded in
+ * other text counts as `static`. A ledger row only exists for a known pass, and a rolling read names a pass only
+ * after the door verified it, so a failed read never gets here. Read offline it counts as `static`, and
+ * `unverified` is set only on such a rolling-shaped read (D6). Null with no code.
  */
 export async function presentedOf(
   ctx: ServiceContext,
@@ -28,18 +31,24 @@ export async function presentedOf(
   input: { code?: string } | object,
   o: { unverified?: boolean | undefined; pinKind?: Presented['pinKind'] } = {},
 ): Promise<Presented | null> {
-  const unverified = o.unverified === true;
   const pinKind = o.pinKind ?? null;
   if (actor.tag)
     return {
       factor: actor.tag.assurance === 'secure' ? 'secure-nfc' : 'basic-nfc',
       pinKind,
-      unverified,
+      unverified: false,
     };
   const code = 'code' in input && typeof input.code === 'string' ? input.code : null;
   if (code === null) return null;
-  if (classifyRollingRead(code).kind === 'rolling')
-    return { factor: unverified ? 'static' : 'rolling', pinKind, unverified };
+  const read = classifyRollingRead(code);
+  if (read.kind === 'rolling') {
+    const offline = o.unverified === true;
+    return {
+      factor: read.credentialAllowed && !offline ? 'rolling' : 'static',
+      pinKind,
+      unverified: offline,
+    };
+  }
   const printed = await printCodeRef(ctx.env, actor.orgId, actor.mode, cleanCode(code));
-  return { factor: printed ? 'printed' : 'static', pinKind, unverified };
+  return { factor: printed ? 'printed' : 'static', pinKind, unverified: false };
 }

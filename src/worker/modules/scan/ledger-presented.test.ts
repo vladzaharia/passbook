@@ -6,6 +6,7 @@ import { toEventDto } from '../events/service.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { printCodeOf, printCodeRef } from '../prints/codes.ts';
 import { act, kit, out, setupActionFixture } from './act-test-fixtures.ts';
+import { presentedOf } from './ledger-presented.ts';
 import { batch, batchOf, item, LIST, ticketTemplate } from './offline-test-fixtures.ts';
 import { seedRolling } from './rolling-test-fixtures.ts';
 import { codeOf } from './test-kit.ts';
@@ -122,15 +123,90 @@ describe('how a scan was presented', () => {
     expect(dto).not.toHaveProperty('unverified');
   });
 
+  it('a portal W read records static, not rolling', async () => {
+    const tpl = await ticketTemplate();
+    const door = await kit.scanner({ templateIds: [tpl] });
+    const pass = await kit.scanPass(tpl);
+    const rolling = await seedRolling(kit, pass, 600);
+    kit.clock.set(NOW);
+    const code = await rolling.code('W', NOW);
+    await act(door.headers, { code, method: 'camera' });
+    expect(await lastData(pass.id)).toMatchObject({ factor: 'static', pinKind: null });
+    expect(await lastData(pass.id)).not.toHaveProperty('unverified');
+  });
+
+  it('a plain offline static read is not marked unverified', async () => {
+    const tpl = await ticketTemplate();
+    const door = await kit.scanner({ templateIds: [tpl], settings: LIST });
+    const pass = await kit.scanPass(tpl);
+    await batchOf(await batch(door.headers, [item(codeOf(pass), { clientTs: NOW })]));
+    expect(await lastData(pass.id)).not.toHaveProperty('unverified');
+  });
+
+  describe('presentedOf', () => {
+    const actorOf = (tag?: { assurance: 'basic' | 'secure' }) =>
+      ({ orgId: kit.org.id, mode: 'live', ...(tag ? { tag } : {}) }) as never;
+    const ctx = () => kit.ctx;
+
+    it('a Basic tag read is basic-nfc', async () => {
+      expect(await presentedOf(ctx(), actorOf({ assurance: 'basic' }), {})).toEqual({
+        factor: 'basic-nfc',
+        pinKind: null,
+        unverified: false,
+      });
+    });
+
+    it('a Secure tag read is secure-nfc', async () => {
+      expect(await presentedOf(ctx(), actorOf({ assurance: 'secure' }), {})).toMatchObject({
+        factor: 'secure-nfc',
+      });
+    });
+
+    it('the personal PIN kind is carried', async () => {
+      expect(
+        await presentedOf(ctx(), actorOf(), { code: 'ZZZZ' }, { pinKind: 'personal' }),
+      ).toMatchObject({ pinKind: 'personal' });
+    });
+
+    it('no code and no tag is null', async () => {
+      expect(await presentedOf(ctx(), actorOf(), {})).toBeNull();
+    });
+  });
+
   it('stores no code, PIN or tag id', async () => {
     const tpl = await ticketTemplate();
     const door = await kit.scanner({ templateIds: [tpl] });
     const pass = await kit.scanPass(tpl);
     const code = await printOf(pass);
     await act(door.headers, { code, method: 'camera' });
-    const raw = (await scanned(pass.id)).map((r) => r.data).join('');
-    expect(raw).not.toContain(code);
-    expect(raw).not.toContain(pass.scanCode ?? 'no-scan-code');
-    expect(Object.keys(JSON.parse(raw))).not.toContainEqual(expect.stringMatching(/credential/i));
+    const rows = await scanned(pass.id);
+    expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      const data = JSON.parse(row.data) as Record<string, unknown>;
+      expect(Object.keys(data).sort()).toEqual(
+        [
+          'scanId',
+          'actionIdRef',
+          'authority',
+          'actionKind',
+          'outcome',
+          'reason',
+          'method',
+          'version',
+          'eventId',
+          'scannerId',
+          'staffId',
+          'approvedBy',
+          'override',
+          'offline',
+          'notified',
+          'factor',
+          'pinKind',
+        ].sort(),
+      );
+      const values = JSON.stringify(Object.values(data));
+      expect(values).not.toContain(code);
+      expect(values).not.toContain(pass.scanCode ?? 'no-scan-code');
+    }
   });
 });
