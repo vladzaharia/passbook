@@ -80,6 +80,12 @@ The feeds no longer list the build:
 gh release list --limit 10 --json tagName,isDraft --jq '.[] | select(.tagName | test("^(android|ios)-v")) | [.tagName, .isDraft] | @tsv'
 ```
 
+Check the replacement IPA's provenance (AltStore cannot):
+
+```sh name=verify-ipa-attestation confirm=no
+: "${IOS_VERSION:?set the fixed iOS version}" && d="$(mktemp -d)" && gh release download "ios-v$IOS_VERSION" --pattern '*.ipa' --dir "$d" && gh attestation verify "$d"/*.ipa --repo vladzaharia/passbook
+```
+
 Then open the install page and confirm the fixed build is the newest entry ([docs/operations.md](../operations.md#app-distribution) lists the URLs), and in App Store Connect and Play Console that the bad build shows expired or halted.
 
 ## Gaps

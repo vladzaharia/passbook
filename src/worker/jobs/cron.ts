@@ -5,6 +5,7 @@ import { sweepStuckRuns } from '../modules/assistant/stuck-sweep.ts';
 import { minuteAudit } from '../modules/audit/jobs.ts';
 import { sweepBreakglassEpoch } from '../modules/auth/breakglass-live.ts';
 import { dailyAuth } from '../modules/auth/jobs.ts';
+import { startDueHolds } from '../modules/billing/catalog-hold-due.ts';
 import { inboundRetention, sweepInbound } from '../modules/billing/jobs-inbound.ts';
 import { sweepOutbox } from '../modules/billing/jobs-outbox.ts';
 import { overageTick } from '../modules/billing/overage.ts';
@@ -52,6 +53,7 @@ import { dailyImports } from '../modules/passes/import-retention.ts';
 import { sweepStuckImports } from '../modules/passes/import-sweep.ts';
 import { dailyPasses } from '../modules/passes/jobs.ts';
 import { sweepPassObjects } from '../modules/passes/orphan-gc.ts';
+import { refreshRollingApple } from '../modules/passes/rolling-refresh.ts';
 import { startRollingReseed } from '../modules/passes/rolling-reseed-job.ts';
 import { reissueStalePasses } from '../modules/passes/stale-reissue.ts';
 import { remacCapabilityTokens } from '../modules/passes/token-remac.ts';
@@ -121,6 +123,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'entitlements.override_expiry', run: expireEntitlementOverrides },
     { name: 'entitlements.journal_sweep', run: sweepEntitlementJournal },
     { name: 'billing.project_due', run: projectDueOrgs },
+    { name: 'billing.catalog_hold_due', run: startDueHolds },
     { name: 'billing.overage', run: overageTick },
     { name: 'billing.outbox_sweep', run: sweepOutbox },
     { name: 'billing.inbound_sweep', run: sweepInbound },
@@ -139,6 +142,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'keys.rewrap', run: rewrapEnvelopes },
     { name: 'keys.reseal', run: resealEnvelopes },
     { name: 'passes.rolling_reseed', run: startRollingReseed },
+    { name: 'passes.rolling_refresh', run: refreshRollingApple },
     { name: 'wallet.sync', run: drainWalletProviderSync },
     { name: 'wallet.enrolment_default', run: sweepDefaultEnrolments },
     { name: 'wallet.google_review', run: syncGoogleClassReviews },

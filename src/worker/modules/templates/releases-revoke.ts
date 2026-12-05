@@ -17,7 +17,7 @@ export async function revokeRelease(
   body: RevokeTemplateRelease,
 ): Promise<TemplateReleaseRevocation> {
   keysApplyOnly(auth, body.provider);
-  const template = await scopedTemplate(ctx, auth, templateId, body);
+  const template = await scopedTemplate(ctx, auth, templateId, body, true);
   writable(template, body, true);
   const authority = await authorizeTemplateWrite(ctx, auth, body.orgId, 'templates:review');
   const target = await getRelease(ctx.env.DB, body.releaseId);

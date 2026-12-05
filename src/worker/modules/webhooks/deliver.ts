@@ -23,11 +23,13 @@ import {
   finishStmt,
   releaseLane,
   rescheduleStmt,
+  verifyOutcomeStmt,
 } from './repo-delivery-state.ts';
 import { type EndpointRow, getEndpoint } from './repo-endpoints.ts';
 import { resolverFor } from './resolver-memo.ts';
 import { CLAIM_HOLD_MS, parseRetryAfter, randomUnit, retryDelay } from './schedule.ts';
 import { requestHeaders } from './sign.ts';
+import { challengeEndpoint, needsVerify, VERIFY_BACKOFF_MS } from './verify.ts';
 
 export const MAX_PER_MESSAGE = 20;
 export const SEND_TIMEOUT_MS = 10_000;
@@ -37,6 +39,8 @@ export const LANE_WALL_MS = 60_000;
 export const COOL_DOWN_MS = 30_000;
 /** Destination-host sends are held back this long when the per-host limit is hit. */
 export const HOST_DEFER_MS = 30_000;
+/** A delivery held for an unverified receiver is looked at again after this. */
+export const UNVERIFIED_DEFER_MS = 300_000;
 
 export interface LaneJob extends LaneKey {
   lane: string;
@@ -55,6 +59,37 @@ export type AttemptOutcome =
 interface Sender {
   send: SafeFetch;
   ring: () => Promise<KekRing>;
+}
+
+/**
+ * The receiver must have proved it holds the secret: a signed challenge now, at most once an hour. Until it
+ * passes, nothing but the challenge reaches the URL, so a domain that changed hands gets no event data.
+ */
+async function receiverVerified(
+  ctx: ServiceContext,
+  sender: Sender,
+  endpoint: EndpointRow,
+): Promise<boolean> {
+  const now = ctx.clock.now();
+  if (endpoint.verifyFailedAt !== null && now - endpoint.verifyFailedAt < VERIFY_BACKOFF_MS)
+    return false;
+  const secrets = await openSecrets(ctx, sender, endpoint, now);
+  // A missing secret is the platform's fault: held, not blamed on the receiver.
+  if (secrets.length === 0) return false;
+  const result = await challengeEndpoint(ctx, sender.send, endpoint, secrets);
+  const lane: LaneKey = { endpointId: endpoint.id, orgId: endpoint.orgId, mode: endpoint.mode };
+  const { meta } = await verifyOutcomeStmt(ctx.env.DB, lane, endpoint.url, result.ok, now).run();
+  // The URL changed during the challenge: the new one has not answered.
+  if (result.ok && meta.changes === 0) return false;
+  if (!result.ok)
+    ctx.log.warn('webhooks.verify_failed', {
+      orgId: endpoint.orgId,
+      endpointId: endpoint.id,
+      host: hostOf(endpoint.url),
+      code: 'WEBHOOK_UNVERIFIED',
+      reason: result.reason,
+    });
+  return result.ok;
 }
 
 /**
@@ -111,6 +146,11 @@ export async function attemptDelivery(
 
   if (!(await sendAllowed(ctx, endpoint, due.sandbox))) {
     await rescheduleStmt(db, k, ctx.clock.now() + HOST_DEFER_MS, null, 'RATE_LIMITED').run();
+    return 'deferred';
+  }
+
+  if (needsVerify(endpoint, ctx.clock.now()) && !(await receiverVerified(ctx, sender, endpoint))) {
+    await rescheduleStmt(db, k, ctx.clock.now() + UNVERIFIED_DEFER_MS, null, 'UNVERIFIED').run();
     return 'deferred';
   }
 

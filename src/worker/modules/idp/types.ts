@@ -20,6 +20,7 @@ export type IdpCode = (typeof IDP_CODES)[number];
 
 export const WRITABLE_ROLES = ['console', 'developer', 'support', 'personal', 'staff', 'beta'] as const;
 export type WritableRole = (typeof WRITABLE_ROLES)[number];
+export type ManagedRole = WritableRole;
 export type Role = WritableRole | 'platform_admin' | 'users';
 
 export type SignupKind = 'member' | 'developer' | 'member_developer' | 'platform';

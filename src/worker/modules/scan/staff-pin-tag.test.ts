@@ -292,7 +292,7 @@ describe('wrong PINs for one named person per day', () => {
     const other = await makeScanStaff(kit.fx, { orgId: kit.org.id, pin: '270914' });
     const now = kit.clock.now();
     await run(kit.env.DB, 'INSERT INTO counters (key, window_start, count) VALUES (?, ?, ?)', [
-      `scan:pinday:${target.id}`,
+      `scan:pinday:live:${target.id}`,
       now - (now % 86_400_000),
       PIN_MISSES_PER_STAFF_DAY - 1,
     ]);

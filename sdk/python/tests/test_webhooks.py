@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from passbook import WebhookSignatureError, verify_webhook
+from passbook import WebhookSignatureError, verify_challenge, verify_webhook
 
 VECTORS = json.loads((Path(__file__).parents[3] / "docs/api/webhook-vectors.json").read_text())["vectors"]
 
@@ -105,3 +105,24 @@ def test_an_empty_previous_secret_is_dropped_not_trusted():
     with pytest.raises(WebhookSignatureError) as caught:
         verify_webhook(v["body"], headers, [v["secrets"][0], ""], now=v["now"])
     assert caught.value.reason == "mismatch"
+
+
+CHALLENGE_BODY = '{"type":"webhook.verify","challenge":"chal123"}'
+CHALLENGE_HEADERS = {"x-passbook-timestamp": "1780000000", "x-passbook-signature": "v1=96b93bbcf95ad84e780aee53af4d043267b9de49378e32432f9c07e95c57667b"}
+CHALLENGE_ANSWER = "v1=743bfe67157b57a6fb3c92302fa36012fda2906144972a37bf85da104e30ef0b"
+
+
+def test_verify_challenge_answers_a_signed_challenge():
+    assert (
+        verify_challenge(CHALLENGE_BODY, CHALLENGE_HEADERS, "whsec_test", now=1780000000) == CHALLENGE_ANSWER
+    )
+
+
+def test_verify_challenge_refuses_a_bad_signature_and_an_event():
+    with pytest.raises(WebhookSignatureError) as caught:
+        verify_challenge(CHALLENGE_BODY, CHALLENGE_HEADERS, "whsec_other", now=1780000000)
+    assert caught.value.reason == "mismatch"
+    v = VECTORS[0]
+    with pytest.raises(WebhookSignatureError) as caught:
+        verify_challenge(v["body"], v["headers"], v["secrets"][0], now=v["now"])
+    assert caught.value.reason == "malformed"

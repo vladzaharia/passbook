@@ -5,7 +5,8 @@ import type { RedeemResult } from './auto-redeem.ts';
 export type AskStage =
   | { s: 'idle' }
   | { s: 'waiting' }
-  | { s: 'claimed' }
+  /** `coming`: the responder chose Go to device; the ring counts to the request's expiry. */
+  | { s: 'claimed'; coming?: { name: string; until: number } }
   | { s: 'redeeming' }
   | { s: 'approved' }
   | { s: 'denied'; reason: ScanHelpRequest['denyReason'] }
@@ -27,7 +28,9 @@ export function stageOf(
     case 'open':
       return { s: 'waiting' };
     case 'claimed':
-      return { s: 'claimed' };
+      return request.comingName
+        ? { s: 'claimed', coming: { name: request.comingName, until: request.expiresAt } }
+        : { s: 'claimed' };
     case 'approved':
       return { s: 'redeeming' };
     case 'used':

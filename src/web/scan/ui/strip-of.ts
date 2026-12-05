@@ -42,6 +42,7 @@ export function stripOf(
     title: who ?? said ?? o.action?.label ?? 'Scan',
     meta: who && said ? `${said} · ${meta}` : meta,
     undoable,
+    ...(o.credential ? { credential: o.credential.factor } : {}),
   };
 }
 

@@ -16,6 +16,7 @@ import type { ImageTools } from './package/images.ts';
 import { commitVersion, staleBase } from './persist.ts';
 import { clearTemplateCache, r2Key } from './registry.ts';
 import { getTemplate, getVersion } from './repo.ts';
+import { assertRollingEntitled } from './rolling-gate.ts';
 import { detail, loadTemplate } from './service.ts';
 import { enforceTemplateBudget } from './upload-budget.ts';
 import { checkVersion, refusedResponse } from './version-check.ts';
@@ -72,6 +73,14 @@ export async function saveVersion(
       template: null,
     };
 
+  await assertRollingEntitled(
+    ctx,
+    auth,
+    row,
+    analysis.manifest,
+    body.parentVersion ?? row.headVersion,
+    row.headVersion,
+  );
   // Cheap early refusal before any file is stored; the insert re-checks atomically.
   if (freshAfter && row.headVersion !== freshAfter) throw staleBase(row.headVersion);
   const { lineage, behindTip } = await editLineage(ctx, id, body.parentVersion);

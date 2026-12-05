@@ -28,5 +28,10 @@
     "role": "holder",
     "path": "/account/approvals/{approvalId}",
     "name": "portal-approval-none"
+  },
+  {
+    "role": "holder",
+    "path": "/account/badges/setup",
+    "name": "portal-badge-setup"
   }
 ]

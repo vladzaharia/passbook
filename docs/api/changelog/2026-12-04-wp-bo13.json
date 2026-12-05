@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "GET /api/v1/me/badges 200.items[].timeZone: field added",
+      "class": "additive",
+      "operationId": "me.getMeBadges",
+      "op": "GET /api/v1/me/badges",
+      "change": "200.items[].timeZone: field added",
+      "note": "Each badge carries its org's time zone."
+    }
+  ]
+}

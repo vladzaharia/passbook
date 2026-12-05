@@ -22,7 +22,7 @@ const stalled = () => new AppError('OPERATION_STALLED', 500, 'The operation stop
 type WorkflowState = 'dead' | 'complete' | 'alive' | 'unknown';
 
 /** Only a definite "not found" means the instance is gone; any other error leaves the row alone until the next sweep. */
-const isNotFound = (error: unknown) =>
+export const isNotFound = (error: unknown) =>
   error instanceof Error && /not[ _.]found/i.test(`${error.name} ${error.message}`);
 
 async function workflowState(ctx: ServiceContext, row: OperationRow): Promise<WorkflowState> {

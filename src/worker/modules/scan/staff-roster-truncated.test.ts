@@ -37,9 +37,10 @@ describe('a cut staff roster', () => {
     const found = await kit.get(scanner.headers, `/staff?q=${encodeURIComponent(last)}`);
     expect(found.status).toBe(200);
     expect(ScanStaffSearchSchema.parse(await found.json()).items).toEqual([
-      { id: `bulk-${String(total).padStart(4, '0')}`, name: last, role: 'door' },
+      { id: `bulk-${String(total).padStart(4, '0')}`, name: last },
     ]);
     expect((await kit.get(scanner.headers, '/staff?q=')).status).toBe(422);
+    expect((await kit.get(scanner.headers, '/staff?q=b')).status).toBe(422);
   });
 
   it('is not flagged when the roster is whole', async () => {

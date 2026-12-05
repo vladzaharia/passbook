@@ -29,6 +29,7 @@
         "previousSecretExpiresAt": null,
         "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
         "disabledReason": "revoked",
+        "verifiedAt": 1795570500000,
         "createdAt": 1795572000000
       },
       "secret": "whsec_demo_northwind_37b294"
@@ -45,6 +46,13 @@
       "durationMs": 240,
       "errorCode": null,
       "captureId": null
+    }
+  },
+  "webhooks.postWebhookEndpointsByIdVerify": {
+    "description": "Sends a signed `webhook.verify` event with a random `challenge`. The receiver proves it holds the signing secret by answering 2xx with the header `x-passbook-challenge-response: v1=<hex HMAC-SHA256 of `challenge.<challenge>` under the secret>`. Until it passes, no event data is delivered; it repeats every 90 days and after a URL change.",
+    "response": {
+      "verified": false,
+      "reason": null
     }
   },
   "webhooks.getWebhookEndpoints": {
@@ -72,6 +80,7 @@
           "previousSecretExpiresAt": null,
           "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
           "disabledReason": "revoked",
+          "verifiedAt": 1795570500000,
           "createdAt": 1794362400000
         }
       ],
@@ -101,6 +110,7 @@
       "previousSecretExpiresAt": null,
       "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
       "disabledReason": "revoked",
+      "verifiedAt": 1795570500000,
       "createdAt": 1794362400000
     }
   },
@@ -130,6 +140,7 @@
       "previousSecretExpiresAt": null,
       "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
       "disabledReason": "revoked",
+      "verifiedAt": 1795570500000,
       "createdAt": 1794362400000
     }
   },
@@ -259,6 +270,7 @@
         "previousSecretExpiresAt": null,
         "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
         "disabledReason": "revoked",
+        "verifiedAt": 1795570500000,
         "createdAt": 1795572000000
       },
       "secret": "whsec_demo_northwind_37b294"

@@ -116,7 +116,7 @@ const mainOf = (r: ResolvedArrangement) =>
   r.main.mode === 'panes'
     ? `panes:${r.main.paneA}/${r.main.paneB}`
     : `${r.main.mode}:${r.main.role}`;
-const regions = (outer: boolean, external: boolean, w = 1300, h = 1200): AvailableRegions => ({
+const regions = (outer: boolean, external: boolean, w = 1000, h = 1200): AvailableRegions => ({
   main: { available: true, width: w, height: h },
   outer: { available: outer },
   external: { available: external },
@@ -159,7 +159,7 @@ describe('resolveArrangement table', () => {
             main: (MAIN[key] as Record<string, string>)[mainKey],
             outer,
             external,
-            // 1300 wide seamless: the pair needs CONSOLE_MIN_WIDTH + 320, so the split fits.
+            // 1000 wide seamless: the pair needs CONSOLE_MIN_WIDTH + 320, so the split fits.
             reasons: reasonsOf(tag),
           });
         });
@@ -168,8 +168,8 @@ describe('resolveArrangement table', () => {
   }
 });
 
-// Phone 400x800 and tablet 1280x768 mains, per preset: [unfolded or unknown, half-folded]. The hinge splits
-// the phone at 400 down and the tablet at 640 across.
+// Phone 400x800 and tablet 1024x768 mains, per preset: [unfolded or unknown, half-folded]. The hinge splits
+// the phone at 400 down and the tablet at 512 across.
 const BY_KIND: Record<'phone' | 'tablet', Record<string, [string, string]>> = {
   phone: {
     auto: ['whole:scanner', 'span:scanner'],
@@ -192,7 +192,7 @@ const BY_KIND: Record<'phone' | 'tablet', Record<string, [string, string]>> = {
 };
 describe('resolveArrangement by device kind', () => {
   for (const kind of ['phone', 'tablet'] as const) {
-    const [w, h] = kind === 'phone' ? [400, 800] : [1280, 768];
+    const [w, h] = kind === 'phone' ? [400, 800] : [1024, 768];
     for (const [key, [whole, half]] of Object.entries(BY_KIND[kind])) {
       it(`${kind} ${key}`, () => {
         const r = regions(true, true, w, h);
@@ -200,7 +200,7 @@ describe('resolveArrangement by device kind', () => {
         expect(mainOf(resolve(key, 'unknown', r, kind))).toBe(whole);
         const division = {
           axis: kind === 'phone' ? 'y' : 'x',
-          at: kind === 'phone' ? 400 : 640,
+          at: kind === 'phone' ? 400 : 512,
         } as const;
         expect(mainOf(resolve(key, 'half-folded', r, kind, BOTH, { division }))).toBe(half);
       });
@@ -225,11 +225,12 @@ describe('resolveArrangement fallbacks', () => {
   it('keeps the Operator floor at CONSOLE_MIN_WIDTH x 480, whole and seamless', () => {
     const at = (w: number, h?: number) =>
       resolve('operator-customer', 'unfolded', regions(true, false, w, h));
-    expect(CONSOLE_MIN_WIDTH).toBe(900);
-    expect(mainOf(at(899, 900))).toBe('whole:scanner');
+    expect(CONSOLE_MIN_WIDTH).toBe(640);
+    expect(mainOf(at(639, 900))).toBe('whole:scanner');
+    expect(mainOf(at(640, 480))).toBe('whole:operator');
+    expect(mainOf(at(640, 479))).toBe('whole:scanner');
+    expect(mainOf(at(899, 900))).toBe('whole:operator');
     expect(mainOf(at(900, 480))).toBe('whole:operator');
-    expect(mainOf(at(900, 479))).toBe('whole:scanner');
-    expect(mainOf(at(1000, 900))).toBe('whole:operator');
     const unknown = resolve('operator-customer', 'unfolded', {
       main: { available: true },
       outer: { available: true },

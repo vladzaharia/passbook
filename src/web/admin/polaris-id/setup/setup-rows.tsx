@@ -16,6 +16,7 @@ import { useChangeCount } from '@/web/lib/change-count.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { humanizeStatus } from '@/web/lib/status.ts';
 import { Button, StatusPill, StepMarker, type StepMarkerState } from '@/web/ui/index.ts';
+import { type InstructionStep, Instructions } from '@/web/ui/instructions/instructions.tsx';
 import { PAGE_COPY, SETUP_COPY, SIGNUP_KEY, signupValue } from '../copy.ts';
 
 const roleName = (role: string): string =>
@@ -135,6 +136,43 @@ function GroupRows({ item }: { item: SetupItem }) {
   );
 }
 
+/** An owner step as instructions: where, what it needs, the link, and a check on the item's state. */
+function OwnerSteps({
+  item,
+  reason,
+  origin,
+  runbook,
+}: {
+  item: SetupItem;
+  reason: string | null;
+  origin: string | null;
+  runbook: string | null;
+}) {
+  const parts: InstructionStep['parts'][number][] = [];
+  if (reason) parts.push({ t: 'text', text: reason });
+  if (origin) parts.push({ t: 'link', label: PAGE_COPY.actions.openIdp, href: origin });
+  if (runbook)
+    parts.push({
+      t: 'link',
+      label: SETUP_COPY.runbookFor.replace('{item}', SETUP_LABEL[item.key]),
+      href: runbook,
+    });
+  const step: InstructionStep = {
+    id: item.key,
+    title: SETUP_COPY.ownerTitle,
+    where: SETUP_COPY.ownerWhere,
+    parts,
+    check: { state: 'idle', label: SETUP_COPY.ownerOpen },
+  };
+  return (
+    <Instructions
+      label={SETUP_COPY.ownerSteps.replace('{item}', SETUP_LABEL[item.key])}
+      steps={[step]}
+      className="mt-2"
+    />
+  );
+}
+
 /** One matrix item: marker, label, state, the reason, its groups and, for an owner step, its runbook. */
 export function SetupRow({
   item,
@@ -151,8 +189,8 @@ export function SetupRow({
   const runbook =
     item.owner || item.key === 'write_mode' ? setupRunbook(item.key, item.reason) : null;
   const live = item.key === 'write_mode' && item.note === 'live';
-  const links =
-    (item.owner && item.status === 'blocked' && origin) || (runbook && !live) ? true : null;
+  const ownerStep = item.owner === true && item.status === 'blocked';
+  const links = runbook && !live && !ownerStep ? true : null;
   return (
     <li
       className="flex min-h-11 flex-wrap items-start gap-x-3 gap-y-1 py-3 first:pt-0 last:pb-0 sm:flex-nowrap"
@@ -171,19 +209,15 @@ export function SetupRow({
           <span className="min-w-0 text-sm text-fg-strong">{SETUP_LABEL[item.key]}</span>
           <span className="flex shrink-0 items-center gap-1.5">{pillOf(item)}</span>
         </div>
-        {reason ? <p className="text-xs text-fg-muted">{reason}</p> : null}
+        {reason && !ownerStep ? <p className="text-xs text-fg-muted">{reason}</p> : null}
         {plan ? <p className="text-xs text-fg-muted">{plan}</p> : null}
         <GroupRows item={item} />
+        {ownerStep ? (
+          <OwnerSteps item={item} reason={reason} origin={origin} runbook={runbook} />
+        ) : null}
       </div>
       {links ? (
         <div className="flex shrink-0 flex-wrap items-center gap-1 max-sm:basis-full max-sm:pl-9">
-          {item.owner && item.status === 'blocked' && origin ? (
-            <Button asChild variant="ghost" size="sm" iconEnd={<ArrowUpRight aria-hidden />}>
-              <a href={origin} target="_blank" rel="noreferrer">
-                {PAGE_COPY.actions.openIdp}
-              </a>
-            </Button>
-          ) : null}
           {runbook && !live ? (
             <Button asChild variant="ghost" size="sm" iconEnd={<ArrowUpRight aria-hidden />}>
               <a

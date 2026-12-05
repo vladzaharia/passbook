@@ -209,6 +209,8 @@ export const GROUP_RESERVED_KEYS = [
   'developer',
   'support',
   'personal',
+  'staff',
+  'beta',
   'platform_admin',
   'users',
 ];

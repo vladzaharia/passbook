@@ -11,6 +11,7 @@ import type { PaperContent } from '../../../passkit/template/paper-content.ts';
 import type { BrandMark } from '../../../shared/contracts/orgs.ts';
 import { passbookCredit } from '../../../shared/copy/passbook-credit.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
+import { isDateOnly } from '../../../shared/time-zone.ts';
 import { drawPaperCode, symbolOnly } from '../../../web/paper/drawing.ts';
 import type { ImageSource } from './pdf-images-types.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
@@ -41,9 +42,12 @@ export function layoutContent(c: PaperContent, zone: string): LayoutInput['conte
   );
   if (blocks.length > 0) roles.back = blocks;
   const times: Record<string, number> = {};
+  const dateOnly: string[] = [];
   for (const role of ['start', 'end', 'doors', 'validFrom', 'validUntil'] as const) {
     const at = Date.parse(c[role] ?? '');
-    if (Number.isFinite(at)) times[role] = at;
+    if (!Number.isFinite(at)) continue;
+    times[role] = at;
+    if (isDateOnly(c[role] ?? '')) dateOnly.push(role);
   }
   return {
     roles,
@@ -51,6 +55,7 @@ export function layoutContent(c: PaperContent, zone: string): LayoutInput['conte
     extras: c.extras,
     brand: c.brand,
     times,
+    ...(dateOnly.length ? { dateOnly } : {}),
     zone,
   };
 }

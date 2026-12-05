@@ -19,6 +19,7 @@ import {
   stepFor,
   totp,
   verifyRollingValue,
+  walletWorksUpToS,
 } from './rolling-code';
 
 const fromHex = (h: string) => Uint8Array.from(h.match(/../g) ?? [], (b) => Number.parseInt(b, 16));
@@ -227,5 +228,14 @@ describe('input validation', () => {
     expect(await deriveTotpKey(master, 'ab', 'c', 'G')).not.toEqual(
       await deriveTotpKey(master, 'a', 'bc', 'G'),
     );
+  });
+});
+
+describe('walletWorksUpToS', () => {
+  it('keeps 3 periods of max(interval, 1800 s)', () => {
+    expect(walletWorksUpToS('A', 60)).toBe(5400);
+    expect(walletWorksUpToS('S', 300)).toBe(5400);
+    expect(walletWorksUpToS('A', 1800)).toBe(5400);
+    expect(walletWorksUpToS('S', 600, { samsungNative: true })).toBe(1800);
   });
 });

@@ -1,4 +1,5 @@
 import { ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
+import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ApiKeyAuthority, actorOf, authorityOrgId } from './access.ts';
 import { assertPlatformMintSession } from './platform-key.ts';
@@ -15,6 +16,8 @@ import { newSecret } from './service-secret.ts';
 
 const HOUR = 3_600_000;
 
+type Rotated = { key: ApiKeyDto & { secret: string }; previous: ApiKeyDto };
+
 /**
  * Replaces a key: the new secret works at once, and the old key retires `overlapHours` later (never after its own
  * expiry), in one batch. The new key has the old one's stored scopes, roles, mode, addresses, expiry, limits and
@@ -27,7 +30,8 @@ export async function rotateApiKey(
   authority: ApiKeyAuthority,
   id: string,
   overlapHours: number,
-): Promise<{ key: ApiKeyDto & { secret: string }; previous: ApiKeyDto }> {
+  settle?: Settle<Rotated>,
+): Promise<Rotated> {
   const self = authority.kind === 'api_key' && id === authority.keyId;
   const old: ApiKeyRow | null = self
     ? await getKey(ctx.env.DB, id, authorityOrgId(authority))
@@ -98,6 +102,10 @@ export async function rotateApiKey(
     created_by_key: authority.kind === 'api_key' ? authority.keyId : null,
     created_amr: authority.kind === 'api_key' ? null : authority.amr,
   };
+  const rotated = {
+    key: { ...toDto(row, resources), secret },
+    previous: { ...toDto(old, resources), retireAt },
+  };
   await createKey(
     ctx,
     row,
@@ -116,10 +124,8 @@ export async function rotateApiKey(
       passStyles: resources.passStyles,
       replaces: { id: old.id, retireAt, parent: old.parent_key_id, self },
       ...(connectionId ? { connectionId } : {}),
+      before: settle ? [settle(rotated)] : [],
     },
   );
-  return {
-    key: { ...toDto(row, resources), secret },
-    previous: { ...toDto(old, resources), retireAt },
-  };
+  return rotated;
 }

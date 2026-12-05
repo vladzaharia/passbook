@@ -160,7 +160,7 @@ describe('tagProgram bridge shapes', () => {
         prompt: 'Hold a blank tag.',
         timeoutMs: 60_000,
         intent: 'program',
-        hold: 'h-1',
+        hold: '0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b',
         expiresAt: 5,
       },
       { op: 'apdu', id: 'a-1', session: 's-1', apdus: ['00a4040c07d2760000850101'] },

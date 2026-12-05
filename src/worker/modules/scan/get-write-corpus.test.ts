@@ -38,6 +38,8 @@ const ALLOWED_INSERTS = new Set<string>([
   ...READ_PATH_WRITE_ALLOWLIST,
   // the credential keyset singleton: `INSERT OR IGNORE`, written once on first use
   'credential_ref_keyset',
+  // a paired door's offline seal key (D13-04): `INSERT OR IGNORE`, made once on its first session read, grants nothing
+  'scan_offline_seal_keys',
   // metrics counters (the export count), which hold no authority
   'counters',
 ]);

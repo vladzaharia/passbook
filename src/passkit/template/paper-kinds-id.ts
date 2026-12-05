@@ -1,5 +1,5 @@
 /** Badge and credential: who the holder is, what they may do and until when. A photo leads both. */
-import { type Kinded, type KindParts, when } from './paper-kinds-base.ts';
+import { type Kinded, type KindParts, when, whenDay } from './paper-kinds-base.ts';
 
 export function idParts(c: Kinded, parts: KindParts): void {
   const { info } = parts;
@@ -12,7 +12,7 @@ export function idParts(c: Kinded, parts: KindParts): void {
     parts.title = name ?? parts.holder;
     set('credential', name);
     set('number', c.field('number', 'licenceNo', 'certificateNo'));
-    set('issued', when(c, undefined, 'issued', 'issuedOn', 'issuedAt'));
+    set('issued', whenDay(c, undefined, 'issued', 'issuedOn', 'issuedAt'));
     return;
   }
   parts.title = parts.holder;

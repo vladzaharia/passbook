@@ -44,6 +44,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('scan_offline_reads'),
   inOrg('scan_session_changes'),
   inOrg('scan_offline_state'),
+  inOrg('scan_offline_seal_keys'),
   inOrg('roll_calls'),
   inOrg('scan_staff'),
   inOrg('scanners'),
@@ -235,6 +236,7 @@ export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
   catalog_rows: 'platform billing catalog, no org',
   catalog_switches: 'platform billing catalog, no org',
   catalog_publish_runs: 'platform billing catalog publish runs, no org',
+  catalog_publish_holds: 'platform billing catalog publish holds, no org',
   device_pass_blocks: 'a platform control on one developer, removed with the user',
   wallet_sa_keys: 'platform service-account key inventory',
   ai_budget_alerts: 'platform assistant budget alerts, no org',
@@ -297,5 +299,6 @@ export const orgPrefixes = (orgId: string): string[] => [
   `uploads/connection-sync/${orgId}/`,
   `exports/${orgId}/`,
   `member-photos/${orgId}/`,
+  `pass-art/${orgId}/`,
   `assistant-images/${orgId}/`,
 ];

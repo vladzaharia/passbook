@@ -35,9 +35,10 @@ describe('password plan', () => {
       expect(r.plan.answers).toEqual({ 2: 'E5F6' });
       expect(bytes(r.plan.frames.at(-1) ?? '').slice(2)).toEqual([0, 0, 0, 4]);
       expect(r.plan.lockFlag).toBe(true);
-      for (const f of r.plan.frames) expect(isType2FrameAllowed(f, { chip }, true)).toBe(true);
+      for (const f of r.plan.frames)
+        expect(isType2FrameAllowed(f, { chip }, 'permanent')).toBe(true);
       // Without a verified hold the config, key and PWD_AUTH frames are refused.
-      expect(r.plan.frames.some((f) => !isType2FrameAllowed(f, { chip }, false))).toBe(true);
+      expect(r.plan.frames.some((f) => !isType2FrameAllowed(f, { chip }, 'none'))).toBe(true);
     }
   });
 
@@ -134,7 +135,8 @@ describe('permanent plan', () => {
       expect(r.plan.pages).toEqual(want.map(([p]) => p));
       expect(r.plan.frames).toEqual(want.map(([p, d]) => `A2${hex([p])}${d}`));
       expect(r.plan.lockFlag).toBe(true);
-      for (const f of r.plan.frames) expect(isType2FrameAllowed(f, { chip }, true)).toBe(true);
+      for (const f of r.plan.frames)
+        expect(isType2FrameAllowed(f, { chip }, 'permanent')).toBe(true);
     }
   });
 
@@ -243,7 +245,7 @@ describe('permanent plan', () => {
   it('is not allowed by the allow-list without the lock flag', () => {
     const r = permanent('ntag213');
     if (!r.ok) throw new Error(r.reason);
-    expect(r.plan.frames.some((f) => !isType2FrameAllowed(f, { chip: 'ntag213' }, false))).toBe(
+    expect(r.plan.frames.some((f) => !isType2FrameAllowed(f, { chip: 'ntag213' }, 'none'))).toBe(
       true,
     );
   });
