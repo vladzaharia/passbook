@@ -16069,6 +16069,31 @@
   }
  },
  {
+  "id": "polaris-groups.getPlatformIdpGroupsPlatformAdminMembers",
+  "call": "platform.admins.list",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/idp/groups/platform_admin/members",
+  "pathParams": [],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": "cursor",
+  "result": {
+   "items": [
+    {
+     "subject": "x",
+     "userId": "x",
+     "source": "passbook",
+     "createdAt": 0,
+     "pending": false
+    }
+   ],
+   "nextCursor": null
+  }
+ },
+ {
   "id": "polaris-groups.patchPlatformIdpGroupsByKey",
   "call": "platform.groups.update",
   "published": false,

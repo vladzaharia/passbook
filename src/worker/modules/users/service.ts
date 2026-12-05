@@ -17,7 +17,7 @@ import { BREAKGLASS_PROVIDER } from '../auth/breakglass-service.ts';
 import { emailsOf } from '../auth/repo.ts';
 import { OIDC_PROVIDER } from '../auth/service.ts';
 import { isLiveAdmin } from '../idp/platform-admin.ts';
-import { revokeGrant } from '../idp/repo-role-grants.ts';
+import { revokeAdmin } from '../idp/repo-admin-revoke.ts';
 import { viewerOrgName } from '../orgs/personal-names.ts';
 import { suspendPersonalOrgOf } from '../orgs/personal-suspend.ts';
 import { personalOrgIdOf } from '../orgs/repo-personal.ts';
@@ -201,12 +201,7 @@ export async function setUserStatus(
     });
     if (status === 'disabled') {
       // A disabled person keeps no admin allowlist entry: enabling again does not bring it back.
-      await revokeGrant(ctx.env.DB, {
-        userId: id,
-        role: 'platform_admin',
-        by: actor.id ?? id,
-        now: ctx.clock.now(),
-      });
+      await revokeAdmin(ctx, { who }, { userId: id, by: actor.id ?? id, unlessLast: false });
       await suspendPersonalOrgOf(ctx, actor, id, who);
     }
   }

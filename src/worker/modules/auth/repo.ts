@@ -244,6 +244,16 @@ export async function updateIdentity(
   );
 }
 
+/** A revoked admin whose group removal is still owed and who holds no live grant: sign-in must not bring admin back. */
+const REMOVAL_OWED = `EXISTS (SELECT 1 FROM platform_role_grants o WHERE o.user_id = ? AND o.role = 'platform_admin'
+    AND o.revoked_at IS NOT NULL AND o.idp_group = 'added')
+  AND NOT EXISTS (SELECT 1 FROM platform_role_grants l WHERE l.user_id = ? AND l.role = 'platform_admin' AND l.revoked_at IS NULL)`;
+
+export async function adminRemovalOwed(db: Db, userId: string): Promise<boolean> {
+  return (await first(db, `SELECT 1 WHERE ${REMOVAL_OWED}`, [userId, userId])) !== null;
+}
+
+/** Records the roles of a sign-in; while an admin removal is owed the stored roles keep no admin, even if one commits mid-sign-in. */
 export async function recordLogin(
   db: Db,
   userId: string,
@@ -253,8 +263,17 @@ export async function recordLogin(
 ): Promise<void> {
   await run(
     db,
-    'UPDATE users SET last_login_at = ?, last_roles = ?, name = COALESCE(name, ?) WHERE id = ?',
-    [now, JSON.stringify(roles), name, userId],
+    `UPDATE users SET last_login_at = ?, name = COALESCE(name, ?),
+       last_roles = CASE WHEN ${REMOVAL_OWED} THEN ? ELSE ? END WHERE id = ?`,
+    [
+      now,
+      name,
+      userId,
+      userId,
+      JSON.stringify(roles.filter((r) => r !== 'admin')),
+      JSON.stringify(roles),
+      userId,
+    ],
   );
 }
 

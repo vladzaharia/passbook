@@ -11749,6 +11749,31 @@ type PassesVersionsRetrieveResult = PassDetail
 
 type PassesVoidResult = PassSummary
 
+type PlatformAdminsListItem struct {
+	Subject   string  `json:"subject"`
+	UserID    *string `json:"userId"`
+	Source    string  `json:"source"`
+	CreatedAt *int64  `json:"createdAt"`
+	Pending   bool    `json:"pending"`
+}
+
+type PlatformAdminsListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+}
+
+type PlatformAdminsListResponse struct {
+	Items      []PlatformAdminsListResponseItemsItem `json:"items"`
+	NextCursor *string                               `json:"nextCursor"`
+}
+
+type PlatformAdminsListResponseItemsItem struct {
+	Subject   string  `json:"subject"`
+	UserID    *string `json:"userId"`
+	Source    string  `json:"source"`
+	CreatedAt *int64  `json:"createdAt"`
+	Pending   bool    `json:"pending"`
+}
+
 type PlatformAlertsSendTestResponse struct {
 	Ok bool `json:"ok"`
 }

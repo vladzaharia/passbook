@@ -1600,6 +1600,10 @@ __all__ = [
     "PassesVersionsDiffResult",
     "PassesVersionsRetrieveResult",
     "PassesVoidResult",
+    "PlatformAdminsListItem",
+    "PlatformAdminsListResponse",
+    "PlatformAdminsListResponseItemsItem",
+    "PlatformAdminsListResult",
     "PlatformAlertsSendTestResponse",
     "PlatformAppleCallsListResponse",
     "PlatformAppleCallsListResponseItemsItem",
@@ -13334,6 +13338,24 @@ class PassesVersionsDiffResponseChangesItem(_Model):
     path: str
     from_: _Any | None = _Field(default=None, alias="from")
     to: _Any | None = None
+
+class PlatformAdminsListItem(_Model):
+    subject: str
+    userId: str | None
+    source: _Literal["passbook", "polaris_id"] | str
+    createdAt: int | None
+    pending: bool
+
+class PlatformAdminsListResponse(_Model):
+    items: _List[PlatformAdminsListResponseItemsItem]
+    nextCursor: str | None
+
+class PlatformAdminsListResponseItemsItem(_Model):
+    subject: str
+    userId: str | None
+    source: _Literal["passbook", "polaris_id"] | str
+    createdAt: int | None
+    pending: bool
 
 class PlatformAlertsSendTestResponse(_Model):
     ok: _Literal[True]
@@ -27895,6 +27917,8 @@ PassesVersionsDiffResult = PassesVersionsDiffResponse
 PassesVersionsRetrieveResult = PassDetail
 
 PassesVoidResult = PassSummary
+
+PlatformAdminsListResult = PlatformAdminsListResponse
 
 PlatformAppleCallsListResult = PlatformAppleCallsListResponse
 

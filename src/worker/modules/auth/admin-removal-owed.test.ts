@@ -1,0 +1,47 @@
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { fixtures, makeUser } from '../../../../test/helpers/index.ts';
+import { first, run } from '../../platform/db.ts';
+import { createServiceContext } from '../../platform/service-context.ts';
+import { startSession } from './service.ts';
+import { grantPlatformAdmin, harness, type TestHarness } from './test-support.ts';
+
+let h: TestHarness;
+beforeEach(async () => {
+  h = await harness();
+});
+afterEach(() => h.restore());
+
+const sign = { ipPrefix: null, userAgent: null, bindingHash: 'b'.repeat(64) };
+
+describe('sign-in racing an admin removal', () => {
+  const rolesAfter = async (owed: boolean) => {
+    const user = await makeUser(fixtures(h.env, h.clock));
+    await grantPlatformAdmin(h.env.DB, user.id);
+    // The sign-in read the grant as live, then the revoke committed before the session was written.
+    await run(
+      h.env.DB,
+      'UPDATE platform_role_grants SET revoked_at = 1, revoked_by = ?, idp_group = ? WHERE user_id = ?',
+      [user.id, owed ? 'added' : null, user.id],
+    );
+    const ctx = createServiceContext(h.env, { clock: h.clock });
+    const result = await startSession(ctx, user.id, ['admin', 'user'], 'oidc', null, sign);
+    const row = await first<{ last_roles: string }>(
+      h.env.DB,
+      'SELECT last_roles FROM users WHERE id = ?',
+      [user.id],
+    );
+    return { session: result.roles, stored: row?.last_roles ?? '' };
+  };
+
+  it('keeps admin out of the session and last_roles while the group removal is owed', async () => {
+    const { session, stored } = await rolesAfter(true);
+    expect(session).not.toContain('admin');
+    expect(stored).not.toContain('admin');
+  });
+
+  it('leaves the roles alone when nothing is owed', async () => {
+    const { session, stored } = await rolesAfter(false);
+    expect(session).toContain('admin');
+    expect(stored).toContain('admin');
+  });
+});
