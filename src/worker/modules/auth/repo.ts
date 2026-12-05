@@ -262,20 +262,20 @@ export async function recordLogin(
   now: number,
   pinned = false,
 ): Promise<void> {
+  const stored = JSON.stringify(roles);
+  if (pinned) {
+    await run(
+      db,
+      'UPDATE users SET last_login_at = ?, name = COALESCE(name, ?), last_roles = ? WHERE id = ?',
+      [now, name, stored, userId],
+    );
+    return;
+  }
   await run(
     db,
     `UPDATE users SET last_login_at = ?, name = COALESCE(name, ?),
-       last_roles = CASE WHEN ? = 0 AND ${REMOVAL_OWED} THEN ? ELSE ? END WHERE id = ?`,
-    [
-      now,
-      name,
-      pinned ? 1 : 0,
-      userId,
-      userId,
-      JSON.stringify(roles.filter((r) => r !== 'admin')),
-      JSON.stringify(roles),
-      userId,
-    ],
+       last_roles = CASE WHEN ${REMOVAL_OWED} THEN ? ELSE ? END WHERE id = ?`,
+    [now, name, userId, userId, JSON.stringify(roles.filter((r) => r !== 'admin')), stored, userId],
   );
 }
 
