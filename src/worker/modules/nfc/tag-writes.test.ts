@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { TagWriteStartSchema } from '../../../shared/contracts/nfc-tag-writes.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { key } from '../scan/test-kit.ts';
 import type { WriteAuthority } from './tag-write-authority.ts';
@@ -246,12 +247,12 @@ describe('the start key', () => {
   it('opens nothing on a replay after the writer lost its device', async () => {
     const s = await k.staffed('manager');
     const p = await k.f.pass();
-    const req = {
+    const req = TagWriteStartSchema.parse({
       tag: k.ntag(k.uidOf()),
-      lock: 'password' as const,
+      lock: 'password',
       idem: k.idem(),
-      bind: { passId: p.pass.id, scope: 'pass' as const },
-    };
+      bind: { passId: p.pass.id, scope: 'pass' },
+    });
     const started = await j(await k.f.kit.post(s.headers, '/tags/writes', req));
     expect(started.password.pwd).toBeTruthy();
     const row = await first<{ org_id: string; mode: WriteAuthority['mode'] }>(
