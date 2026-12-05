@@ -1365,7 +1365,7 @@ export type BroadcastsUpdateParams = {
 export type BulkRun = {
   id: string;
   orgId: string;
-  action: "void" | "send_email" | "remove";
+  action: "void" | "unvoid" | "send_email" | "remove";
   state: "queued" | "running" | "done" | "stopped" | "failed";
   total: number;
   done: number;
@@ -1378,7 +1378,7 @@ export type BulkRun = {
 };
 
 export type BulkRunsStartParams = {
-  action: "void" | "send_email" | "remove";
+  action: "void" | "unvoid" | "send_email" | "remove";
   message?: string;
   orgId?: string;
   selection: {

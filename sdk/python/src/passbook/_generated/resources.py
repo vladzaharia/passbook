@@ -4491,7 +4491,7 @@ class BulkRunsResource:
         body: m.BulkRunsStartBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.BulkRunsStartResult:
-        """Void, email or remove every pass a filter matches, in the background `POST /api/v1/passes/bulk-runs`"""
+        """Void, unvoid, email or remove every pass a filter matches, in the background `POST /api/v1/passes/bulk-runs`"""
         return self._core.request("POST", "/api/v1/passes/bulk-runs", body=body, result=m.BulkRunsStartResult, **opts)
 
     def stop(
