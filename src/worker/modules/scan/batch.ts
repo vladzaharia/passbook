@@ -185,7 +185,7 @@ export async function syncBatch(
     // record, or by its scan when the first run stopped before recording it.
     // Only a finished claim is a replay: an unfinished one is reopened by `act` and keeps the type window.
     const claim =
-      door === 'refused'
+      door === 'refused' || read.scanId !== null
         ? null
         : (landed ?? (await scanByKey(ctx.env.DB, actor.actorKey, item.idempotencyKey)));
     const replayed = door !== 'refused' && (read.scanId !== null || claim?.state === 'done');

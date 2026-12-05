@@ -5,10 +5,16 @@ import { pairScanner } from './helpers/pair.ts';
 import { publishTemplateVersion } from './helpers/releases.ts';
 import { readSeed } from './helpers/seed.ts';
 
-async function paired(browser: Browser, code: string, reader = false) {
+async function paired(
+  browser: Browser,
+  code: string,
+  reader = false,
+  extraHTTPHeaders?: Record<string, string>,
+) {
   const context = await browser.newContext({
     viewport: reader ? { width: 390, height: 844 } : { width: 800, height: 900 },
     reducedMotion: 'reduce',
+    ...(extraHTTPHeaders ? { extraHTTPHeaders } : {}),
   });
   const page = await context.newPage();
   if (reader)
@@ -133,7 +139,11 @@ test('public Screens never name a holder or a reason, a staff Monitor does', asy
     await expect(
       screen.page.getByRole('heading', { name: 'Checked in', exact: true }),
     ).toBeVisible();
-    await expect(staff.page.getByTestId('scan-live')).toContainText(holder);
+    // Unattended and with no network lock (a scan setup has none), the staff wall names the holder
+    // by initials and shows no photo (display-model §11.9).
+    await expect(staff.page.getByTestId('scan-live')).toContainText('A. G.');
+    await expect(staff.page.getByTestId('scan-live')).not.toContainText(holder);
+    await expect(staff.page.getByRole('img', { name: holder, exact: true })).toHaveCount(0);
     await dismiss();
 
     // held: a pass that never came in is read at the exit.
@@ -161,6 +171,99 @@ test('public Screens never name a holder or a reason, a staff Monitor does', asy
     await expect(pub.page.locator('[data-kind="heads_up"], [data-kind="refused"]')).toHaveCount(0);
     for (const text of [holder, 'Not found', 'Already']) await expect(wall).not.toContainText(text);
     await expect(pub.page.getByRole('img', { name: holder, exact: true })).toHaveCount(0);
+  } finally {
+    await Promise.all(contexts.map((context) => context.close()));
+    await api.dispose();
+  }
+});
+
+/** A square PNG as base64, drawn in a blank page: the holder's photo. */
+const photoPng = (page: Page) =>
+  page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 270;
+    canvas.height = 270;
+    const c = canvas.getContext('2d');
+    if (!c) throw new Error('Canvas unavailable');
+    c.fillStyle = '#eadac9';
+    c.fillRect(0, 0, 270, 270);
+    c.fillStyle = '#282c39';
+    c.beginPath();
+    c.arc(135, 100, 55, 0, Math.PI * 2);
+    c.fill();
+    c.fillRect(60, 170, 150, 100);
+    return canvas.toDataURL('image/png').split(',')[1] ?? '';
+  });
+
+const INSIDE = '203.0.113.7';
+const OUTSIDE = '198.51.100.9';
+
+test('a staff Monitor locked to one address shows the name and photo from inside it and "Not allowed on this network" from outside it', async ({
+  browser,
+}) => {
+  const api = await recentAdminApi();
+  const contexts: { close: () => Promise<void> }[] = [];
+  try {
+    const orgId = readSeed().org.id;
+    const template = await cloneMemberBarcode(api, orgId, uid('Northwind Climbing ticket'));
+    const release = await publishTemplateVersion(
+      api,
+      orgId,
+      template.id,
+      template.versions[0].version,
+    );
+    const memberId = uid('LOCKED').toUpperCase();
+    const holder = uid('Northwind Climbing Guest');
+    const pass = await createPass(api, orgId, {
+      templateId: template.id,
+      memberId,
+      holder,
+      release,
+    });
+    const blank = await browser.newPage();
+    contexts.push(blank);
+    await api.send('PUT', `/api/v1/passes/${pass.id}/member-photo`, { png: await photoPng(blank) });
+    const session = await api.send('POST', '/api/v1/scanning-sessions', {
+      orgId,
+      name: uid('Northwind Climbing door'),
+      timeZone: 'UTC',
+      accepts: { templateIds: [template.id] },
+      settings: { reader: 'barcode', direction: 'in' },
+    });
+    const devices = `/api/v1/scanning-sessions/${session.id}/devices`;
+    const door = await api.send('POST', devices, {
+      name: uid('Northwind door'),
+      surface: 'phone',
+      overrides: {},
+    });
+    const monitor = await api.send('POST', devices, {
+      name: uid('Northwind monitor'),
+      deviceRole: 'monitor',
+      overrides: { monitorAudience: 'staff' },
+    });
+    // The lock holds one address; set before pairing, so the monitor never attaches unlocked.
+    await api.send('PUT', `${devices}/${monitor.id}/network`, { cidrs: [`${INSIDE}/32`] });
+    const wall = await paired(browser, monitor.pairing.code, false, {
+      'cf-connecting-ip': INSIDE,
+    });
+    const scanner = await paired(browser, door.pairing.code, true);
+    contexts.push(wall.context, scanner.context);
+    await expect(wall.page.getByTestId('scan-live')).toHaveAttribute('data-view', 'monitor');
+
+    await scanner.page.getByTestId('scan-start').click();
+    await read(scanner.page, memberId);
+    await expect(scanner.page.getByTestId('scan-result')).toHaveAttribute('data-kind', 'ok');
+
+    // Inside the lock: the full name and the photo.
+    await expect(wall.page.getByTestId('scan-live')).toContainText(holder);
+    await expect(wall.page.getByRole('img', { name: holder, exact: true })).toBeVisible();
+
+    // The same paired screen from another address: the lock refuses it, so no row and no name.
+    await wall.context.setExtraHTTPHeaders({ 'cf-connecting-ip': OUTSIDE });
+    await wall.page.reload();
+    await expect(wall.page.getByText('Not allowed on this network', { exact: true })).toBeVisible();
+    await expect(wall.page.getByTestId('scan-live')).toHaveCount(0);
+    await expect(wall.page.locator('body')).not.toContainText(holder);
   } finally {
     await Promise.all(contexts.map((context) => context.close()));
     await api.dispose();

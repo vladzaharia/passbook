@@ -1,9 +1,4 @@
-import { cloneElement, type ReactElement, useEffect } from 'react';
-
-/** Show me: the one control to tap gets a pulsing ring. It never takes the tap (pointer-events none). */
-export function ShowMe({ on, children }: { on: boolean; children: ReactElement }) {
-  return on ? cloneElement(children, { 'data-show-me': 'true' } as object) : children;
-}
+import { useEffect } from 'react';
 
 /** The scanner control a step points at, by its action. */
 export const RING_TARGET: Record<string, string> = {
