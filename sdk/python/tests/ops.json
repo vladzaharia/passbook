@@ -17607,7 +17607,7 @@
   "raw": false,
   "cursor": null,
   "result": {
-   "items": [
+   "scans": [
     {
      "scanId": "x",
      "at": 0,

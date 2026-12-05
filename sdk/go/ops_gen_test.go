@@ -3354,7 +3354,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"scanners.practice.listHistory", "GET", "/api/v1/scan-practice/kits/id1/staff/id2/history", false,
-		"", `{"items":[{"scanId":"x","at":0,"personaId":"x","outcome":"ok","reason":"x","mark":"Practice"}],"resets":0}`,
+		"", `{"scans":[{"scanId":"x","at":0,"personaId":"x","outcome":"ok","reason":"x","mark":"Practice"}],"resets":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Scanners.Practice.ListHistory(ctx, "id1", "id2")
 		},

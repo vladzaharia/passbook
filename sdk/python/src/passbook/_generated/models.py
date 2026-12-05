@@ -3046,7 +3046,7 @@ __all__ = [
     "ScannersPairingRetrieveResponse",
     "ScannersPairingRetrieveResult",
     "ScannersPracticeListHistoryResponse",
-    "ScannersPracticeListHistoryResponseItemsItem",
+    "ScannersPracticeListHistoryResponseScansItem",
     "ScannersPracticeListHistoryResult",
     "ScannersPracticeResetParams",
     "ScannersPracticeResetResponse",
@@ -22170,10 +22170,10 @@ class ScannersPairingRetrieveResponse(_Model):
     device: _Dict[str, _Any] | None
 
 class ScannersPracticeListHistoryResponse(_Model):
-    items: _List[ScannersPracticeListHistoryResponseItemsItem]
+    scans: _List[ScannersPracticeListHistoryResponseScansItem]
     resets: int
 
-class ScannersPracticeListHistoryResponseItemsItem(_Model):
+class ScannersPracticeListHistoryResponseScansItem(_Model):
     scanId: str
     at: int
     personaId: str | None

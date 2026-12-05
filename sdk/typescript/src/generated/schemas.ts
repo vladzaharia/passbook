@@ -19260,7 +19260,7 @@ export type ScannersPairingRetrieveResponse = {
 };
 
 export type ScannersPracticeListHistoryResponse = {
-  items: Array<{
+  scans: Array<{
     scanId: string;
     at: number;
     personaId: string | null;

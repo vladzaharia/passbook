@@ -2,6 +2,22 @@
   "date": "2026-12-04",
   "changes": [
     {
+      "key": "GET /api/v1/me/badges 200.items[].timeZone: field removed",
+      "class": "breaking",
+      "operationId": "me.getMeBadges",
+      "op": "GET /api/v1/me/badges",
+      "change": "200.items[].timeZone: field removed",
+      "note": "Practice kit for a scan session: Test mirror, persona passes, per-staff reset and history."
+    },
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.offered: field removed",
+      "class": "breaking",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.offered: field removed",
+      "note": "Practice kit for a scan session: Test mirror, persona passes, per-staff reset and history."
+    },
+    {
       "key": "GET /api/v1/scan-practice/kits/{sessionId} new operation",
       "class": "additive",
       "operationId": "scanners.getScanPracticeKitsBySessionId",
@@ -15,6 +31,22 @@
       "operationId": "scanners.getScanPracticeKitsBySessionIdStaffByStaffIdHistory",
       "op": "GET /api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/history",
       "change": "new operation",
+      "note": "Practice kit for a scan session: Test mirror, persona passes, per-staff reset and history."
+    },
+    {
+      "key": "POST /api/v1/orgs/{id}/credentials/revoke operation removed",
+      "class": "breaking",
+      "operationId": "orgs.postOrgsByIdCredentialsRevoke",
+      "op": "POST /api/v1/orgs/{id}/credentials/revoke",
+      "change": "operation removed",
+      "note": "Practice kit for a scan session: Test mirror, persona passes, per-staff reset and history."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/rolling operation removed",
+      "class": "breaking",
+      "operationId": "passes.postPassesByIdRolling",
+      "op": "POST /api/v1/passes/{id}/rolling",
+      "change": "operation removed",
       "note": "Practice kit for a scan session: Test mirror, persona passes, per-staff reset and history."
     },
     {

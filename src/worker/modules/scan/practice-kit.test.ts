@@ -129,5 +129,5 @@ it('refuses Live mode and rotates a staff member generation on reset', async () 
     h,
   );
   expect(history.status).toBe(200);
-  expect(await history.json()).toEqual({ items: [], resets: 1 });
+  expect(await history.json()).toEqual({ scans: [], resets: 1 });
 });

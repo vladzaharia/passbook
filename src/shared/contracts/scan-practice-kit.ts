@@ -47,7 +47,7 @@ export const PracticeHistoryItemSchema = z.object({
   mark: z.literal('Practice'),
 });
 export const PracticeHistorySchema = z.object({
-  items: z.array(PracticeHistoryItemSchema),
+  scans: z.array(PracticeHistoryItemSchema),
   /** Retired generations of this person's passes: one per chapter reset. */
   resets: z.number().int().min(0),
 });

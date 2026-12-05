@@ -3794,11 +3794,11 @@
   },
   "scanners.getScanPracticeKitsBySessionIdStaffByStaffIdHistory": {
     "response": {
-      "items": [
+      "scans": [
         {
           "scanId": "0193a1b2-7c00-7000-8000-000000000043",
           "at": 1795570500000,
-          "personaId": "0193a1b2-7c00-7000-8000-aee7f81f7a0e",
+          "personaId": "0193a1b2-7c00-7000-8000-607d093a9e49",
           "outcome": "ok",
           "reason": "Pass was voided at the desk.",
           "mark": "Practice"

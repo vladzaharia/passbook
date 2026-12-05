@@ -22583,11 +22583,11 @@ type ScannersPairingRetrieveResponse struct {
 type ScannersPairingRetrieveResult = ScannersPairingRetrieveResponse
 
 type ScannersPracticeListHistoryResponse struct {
-	Items  []ScannersPracticeListHistoryResponseItemsItem `json:"items"`
+	Scans  []ScannersPracticeListHistoryResponseScansItem `json:"scans"`
 	Resets int64                                          `json:"resets"`
 }
 
-type ScannersPracticeListHistoryResponseItemsItem struct {
+type ScannersPracticeListHistoryResponseScansItem struct {
 	ScanID    string  `json:"scanId"`
 	At        int64   `json:"at"`
 	PersonaID *string `json:"personaId"`

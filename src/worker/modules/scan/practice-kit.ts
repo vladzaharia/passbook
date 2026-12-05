@@ -248,7 +248,7 @@ export async function practiceHistory(
     resetCount(db, live.id, staffId),
   ]);
   return {
-    items: rows.map((r) => ({
+    scans: rows.map((r) => ({
       scanId: r.id,
       at: r.at,
       personaId: r.persona_id,
