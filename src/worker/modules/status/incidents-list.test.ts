@@ -106,6 +106,11 @@ describe('incident list', () => {
     expect(ids(await list('?state=open'))).toEqual(['c-open-new', 'f-open-orgs', 'a-open-old']);
     expect(ids(await list('?state=resolved'))).toEqual(['e-closed-same', 'b-closed']);
     expect(ids(await list('?state=withdrawn'))).toEqual(['d-withdrawn']);
+    expect(ids(await list('?state=closed')).sort()).toEqual([
+      'b-closed',
+      'd-withdrawn',
+      'e-closed-same',
+    ]);
     expect(ids(await list('?impact=outage'))).toEqual(['a-open-old']);
     expect(ids(await list('?component=api'))).toEqual(['a-open-old', 'd-withdrawn']);
     expect(ids(await list('?component=all'))).toEqual([

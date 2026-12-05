@@ -145,9 +145,9 @@ export const EditIncidentSchema = z
 export const EditIncidentUpdateSchema = z.object({ body: BodySchema });
 export const IncidentUpdateParamSchema = z.object({ id: IdSchema, updateId: IdSchema });
 export const IncidentListSchema = pageOf(AdminIncidentSchema);
-/** Every incident ever opened: open first, then newest. `component=all` is the whole service. */
+/** Every incident ever opened: open first, then newest. `component=all` is the whole service; `state=closed` is resolved or withdrawn. */
 export const IncidentListQuerySchema = CursorQuerySchema.extend({
-  state: z.enum(['open', 'resolved', 'withdrawn']).optional(),
+  state: z.enum(['open', 'closed', 'resolved', 'withdrawn']).optional(),
   impact: IncidentImpactSchema.optional(),
   component: z.enum([...IncidentComponentSchema.options, 'all']).optional(),
   audience: z.enum(['all', 'orgs']).optional(),

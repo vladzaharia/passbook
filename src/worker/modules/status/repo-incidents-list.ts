@@ -1,7 +1,7 @@
 import { adminRead, KNOWN } from './repo-incidents.ts';
 
 export interface IncidentFilter {
-  state?: 'open' | 'resolved' | 'withdrawn' | undefined;
+  state?: 'open' | 'closed' | 'resolved' | 'withdrawn' | undefined;
   impact?: string | undefined;
   component?: string | undefined;
   audience?: 'all' | 'orgs' | undefined;
@@ -16,6 +16,7 @@ export interface IncidentCursor {
 const OPEN = '(resolved_at IS NULL AND withdrawn_at IS NULL)';
 const STATE: Record<NonNullable<IncidentFilter['state']>, string> = {
   open: OPEN,
+  closed: `NOT ${OPEN}`,
   resolved: '(resolved_at IS NOT NULL AND withdrawn_at IS NULL)',
   withdrawn: 'withdrawn_at IS NOT NULL',
 };
