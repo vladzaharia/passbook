@@ -24,6 +24,7 @@ import { getRemoval } from '../passes/repo-remove.ts';
 import { holderViewJson, isRollingPass } from '../passes/rolling-holder.ts';
 import { readStoredPassJson } from '../passes/stored-pass-json.ts';
 import { getOrgSettings } from '../settings/service.ts';
+import { composedArt } from './pass-art-view.ts';
 import { canPresent } from './presentation.ts';
 import { currentPublicGeneration, getPassAsset, passJsonAtVersion } from './repo.ts';
 import { assertPassSnapshot, capturePassSnapshot } from './snapshot.ts';
@@ -116,9 +117,10 @@ export async function passImages(ctx: ServiceContext, pass: Pass): Promise<PassI
     pass.orgId,
     appliedBranding(readBranding(org?.branding), template.manifest).images,
   );
-  const own = replacedBy(passOverrides.map((a) => a.name));
+  const art = await composedArt(ctx, pass, template, org, photo, passOverrides);
+  const own = replacedBy([...passOverrides, ...art].map((a) => a.name));
   const orgFiles = branded.filter((f) => !own(f.name));
-  const taken = replacedBy([...passOverrides, ...orgFiles].map((a) => a.name));
+  const taken = replacedBy([...passOverrides, ...art, ...orgFiles].map((a) => a.name));
   const image = (
     a: { name: string; width?: number | null; height?: number | null },
     version: string,
@@ -135,6 +137,7 @@ export async function passImages(ctx: ServiceContext, pass: Pass): Promise<PassI
       .map((a) => image(a, a.sha1 || template.version)),
     ...orgFiles.map((f) => image(f, f.version)),
     ...passOverrides.map((a) => image(a, a.sha1)),
+    ...art.map((a) => image(a, a.sha1)),
   ];
   await assertPassSnapshot(ctx, snapshot);
   return images;
@@ -215,6 +218,27 @@ export async function openPublicAsset(
   }
   const org = await getOrg(ctx.env.DB, pass.orgId);
   const template = await resolveTemplate(ctx, pass.orgId, pass.templateId, pass.templateVersion);
+  if (/^artwork@[23]x\.png$/.test(name) && template.manifest.art) {
+    const [overrides, member] = await Promise.all([
+      listAssets(ctx.env.DB, pass.id),
+      memberPhotoAsset(ctx.env.DB, pass.orgId, pass.id),
+    ]);
+    const composed = (await composedArt(ctx, pass, template, org, member, overrides)).find(
+      (a) => a.name === name,
+    );
+    const object = composed ? await ctx.env.BUCKET.get(composed.r2Key) : null;
+    if (composed && object) {
+      return {
+        body: object.body,
+        etag: `"${composed.sha1}"`,
+        ...(member ? { memberPhoto: true as const } : {}),
+      };
+    }
+    ctx.log.warn('public.composed_art_missing', {
+      orgId: pass.orgId,
+      code: 'COMPOSED_ART_MISSING',
+    });
+  }
   const file = (
     await brandingFiles(
       ctx.env.BUCKET,
