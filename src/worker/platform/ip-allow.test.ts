@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ipAllowed, ipListTooBroad, parseCidr } from './ip-allow.ts';
+import { ipAllowed, ipListHasSharedEgress, ipListTooBroad, parseCidr } from './ip-allow.ts';
 
 describe('ip allowlist', () => {
   it('matches an address, a v4 range and a v6 range', () => {
@@ -63,5 +63,15 @@ describe('too broad a list', () => {
   it('accepts narrow ranges, singles and a mixed list', () => {
     expect(ipListTooBroad(['10.0.0.0/8', '2001:db8::/32', '203.0.113.7'])).toBe(false);
     expect(ipListTooBroad([])).toBe(false);
+  });
+});
+
+describe('shared egress', () => {
+  it('finds a range that overlaps Workers egress, and only that', () => {
+    expect(ipListHasSharedEgress(['2a06:98c0::/29'])).toBe(true);
+    expect(ipListHasSharedEgress(['2a06:98c0:1234::/48'])).toBe(true);
+    expect(ipListHasSharedEgress(['104.16.0.0/12'])).toBe(true);
+    expect(ipListHasSharedEgress(['203.0.113.0/24', '162.159.1.1'])).toBe(true);
+    expect(ipListHasSharedEgress(['203.0.113.0/24', '2001:db8::/32', 'nope'])).toBe(false);
   });
 });

@@ -113,7 +113,8 @@ export interface KioskState {
   config: KioskConfig | null;
   screen: KioskScreen;
   /** Server-driven stops: the screen is the slate until they clear. */
-  halt: 'paused' | 'closed' | null;
+  /** `suspended`: the plan no longer includes Kiosk (FEATURE_NOT_INCLUDED); the slate says to see the desk. */
+  halt: 'paused' | 'closed' | 'suspended' | null;
   /** Bumped on every wipe, so an answer to a request made before it is dropped. */
   epoch: number;
   now: number;
@@ -144,7 +145,7 @@ export type KioskEvent = { now: number } & (
   | { type: 'config'; config: KioskConfig }
   | { type: 'net'; online: boolean }
   | { type: 'roster'; qualifies: boolean }
-  | { type: 'halt'; halt: 'paused' | 'closed' | null }
+  | { type: 'halt'; halt: 'paused' | 'closed' | 'suspended' | null }
   | { type: 'scan'; code: string; method: KioskInputMethod }
   | ({ type: 'open' } & KioskOpen)
   | { type: 'edit'; value: string }

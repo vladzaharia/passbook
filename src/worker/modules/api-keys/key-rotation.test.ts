@@ -82,6 +82,41 @@ describe('rotation with an overlap window', () => {
     expect((await row(key.id))?.retire_at).toBe(previous.retireAt);
   });
 
+  it('refuses a successor whose copied addresses include shared egress', async () => {
+    const { key } = await mint({ ipAllow: [NET] });
+    const ctx = createServiceContext(h.env, { clock: h.clock });
+    const m = await member('org_admin');
+    const auth = await createSessionStore(h.env, h.clock).resolve(m.session.cookieValue);
+    if (!auth) throw new Error('session fixture missing');
+    const authority = await tenantAuthorityOf(ctx, auth, org.id, 'integrations:manage');
+    if (authority.kind !== 'session') throw new Error('expected a member');
+    const old = (await row(key.id)) as unknown as ApiKeyRow;
+    const id = f().ids.id();
+    await createKey(
+      ctx,
+      {
+        ...old,
+        id,
+        prefix: id.slice(-8),
+        key_hash: `h${id}`,
+        ip_allow: JSON.stringify(['104.16.1.0/24']),
+      },
+      authority,
+      {
+        orgId: org.id,
+        actorType: 'user',
+        actorId: m.user.id,
+        action: 'api_key.create',
+        targetType: 'api_key',
+        targetId: id,
+      },
+      {},
+    );
+    const before = await count();
+    await expectProblem(await rotate(m.session.headers, id), 422, 'API_KEY_IP_INVALID');
+    expect(await count()).toBe(before);
+  });
+
   it('retires the old key at once with no overlap, and never after its own expiry', async () => {
     const a = await mint();
     await rotate(a.session.headers, a.key.id, { overlapHours: 0 });

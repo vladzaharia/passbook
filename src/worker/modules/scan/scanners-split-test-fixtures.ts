@@ -99,6 +99,13 @@ export const send = (
     },
     env,
   );
+/** A JSON request whose body text is sent as is (an empty or malformed body). */
+export const sendRawJson = (path: string, headers: Record<string, string>, body: string) =>
+  app.request(
+    `${ORIGIN}${path}`,
+    { method: 'POST', headers: { ...headers, 'content-type': 'application/json' }, body },
+    env,
+  );
 export const admin = (mode?: 'test') =>
   fake.session({ userId, roles: ['admin', 'user'], ...(mode ? { mode } : {}) });
 export const consoleCall = (method: string, path: string, body?: unknown, headers = admin()) =>

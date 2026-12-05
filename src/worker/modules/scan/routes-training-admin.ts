@@ -69,7 +69,7 @@ const CHANGES = [
 ] as const;
 
 /** Staff training, console side: the Trained column, one person's detail, sign-off, undo and reset. Session only. */
-export function registerTrainingAdmin(router: Router): void {
+export function registerTrainingList(router: Router): void {
   register(
     router,
     'scan-staff',
@@ -91,6 +91,9 @@ export function registerTrainingAdmin(router: Router): void {
       return c.json(await listTraining(ctx, orgId, query));
     },
   );
+}
+
+export function registerTrainingAdmin(router: Router): void {
   register(
     router,
     'scan-staff',

@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "note": "verifyTagHold and parseTagHold: the check a shell runs on the hold it fetched itself. now is the clock in ms; want is the requested hold id, the session's intent and the held tag's UID. A case has `hold` (a parsed 200 body) or `body` (a raw 200 body, may be any JSON value, run through parseTagHold first) or `status` (a non-200 answer, such as 404). A null parse, a non-200 status or an offline fetch is HOLD_UNVERIFIED before any other check. expect is the verdict: ok with lock and the capped expiresAt, or the refusal code. Checks run in order: id (HOLD_UNVERIFIED), intent, UID (case-insensitive), a program hold with a lock other than none (HOLD_UNVERIFIED), window. Shells convert the returned expiresAt to a monotonic deadline at verification. The hold's chip is ignored.",
+  "note": "verifyTagHold and parseTagHold: the check a shell runs on the hold it fetched itself. now is the clock in ms; want is the requested hold id, the session's intent and the held tag's UID. A case has `hold` (a parsed 200 body) or `body` (a raw 200 body, may be any JSON value, run through parseTagHold first) or `status` (a non-200 answer, such as 404). A null parse, a non-200 status or an offline fetch is HOLD_UNVERIFIED before any other check. expect is the verdict: ok with lock and the capped expiresAt, or the refusal code. Checks run in order: id (HOLD_UNVERIFIED), intent, UID (case-insensitive), a program hold with a lock other than none (HOLD_UNVERIFIED), window. Shells convert the returned expiresAt to a monotonic deadline at verification. The hold's chip is ignored. Blank keying: a hold may carry purpose (rekey or blank) and a bind (challenge, 16 bytes hex, and part2Sha256, 64 hex characters, both or neither, only with a purpose); a hold that breaks this does not parse (HOLD_UNVERIFIED). The ok verdict also returns purpose (rekey, blank or null) and bind ({challenge, part2Sha256} or null); an ok expect that omits them does not check them (old cases). The bind and its use are in ev2-zero-key-lift.json.",
   "cases": [
     {
       "name": "write, password lock, inside the cap",
@@ -22,7 +22,9 @@
       "expect": {
         "ok": true,
         "lock": "password",
-        "expiresAt": 1120000
+        "expiresAt": 1120000,
+        "purpose": null,
+        "bind": null
       }
     },
     {
@@ -44,7 +46,9 @@
       "expect": {
         "ok": true,
         "lock": "permanent",
-        "expiresAt": 1100000
+        "expiresAt": 1100000,
+        "purpose": null,
+        "bind": null
       }
     },
     {
@@ -66,7 +70,9 @@
       "expect": {
         "ok": true,
         "lock": "none",
-        "expiresAt": 1300000
+        "expiresAt": 1300000,
+        "purpose": null,
+        "bind": null
       }
     },
     {
@@ -89,7 +95,9 @@
       "expect": {
         "ok": true,
         "lock": "none",
-        "expiresAt": 1060000
+        "expiresAt": 1060000,
+        "purpose": "rekey",
+        "bind": null
       }
     },
     {
@@ -511,7 +519,250 @@
       "expect": {
         "ok": true,
         "lock": "password",
-        "expiresAt": 1300000
+        "expiresAt": 1300000,
+        "purpose": null,
+        "bind": null
+      }
+    },
+    {
+      "name": "blank hold carries purpose and bind",
+      "now": 1000000,
+      "want": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580"
+      },
+      "body": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580",
+        "lock": "none",
+        "expiresAt": 1100000,
+        "state": "started",
+        "purpose": "blank",
+        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+      },
+      "expect": {
+        "ok": true,
+        "lock": "none",
+        "expiresAt": 1100000,
+        "purpose": "blank",
+        "bind": {
+          "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+          "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+        }
+      }
+    },
+    {
+      "name": "blank hold without a bind",
+      "now": 1000000,
+      "want": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580"
+      },
+      "body": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580",
+        "lock": "none",
+        "expiresAt": 1100000,
+        "state": "started",
+        "purpose": "blank"
+      },
+      "expect": {
+        "ok": true,
+        "lock": "none",
+        "expiresAt": 1100000,
+        "purpose": "blank",
+        "bind": null
+      }
+    },
+    {
+      "name": "rekey hold carries its purpose",
+      "now": 1000000,
+      "want": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580"
+      },
+      "body": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580",
+        "lock": "none",
+        "expiresAt": 1100000,
+        "state": "started",
+        "purpose": "rekey"
+      },
+      "expect": {
+        "ok": true,
+        "lock": "none",
+        "expiresAt": 1100000,
+        "purpose": "rekey",
+        "bind": null
+      }
+    },
+    {
+      "name": "challenge without a hash",
+      "now": 1000000,
+      "want": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580"
+      },
+      "body": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580",
+        "lock": "none",
+        "expiresAt": 1100000,
+        "state": "started",
+        "purpose": "blank",
+        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282"
+      },
+      "expect": {
+        "ok": false,
+        "code": "HOLD_UNVERIFIED"
+      }
+    },
+    {
+      "name": "hash without a challenge",
+      "now": 1000000,
+      "want": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580"
+      },
+      "body": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580",
+        "lock": "none",
+        "expiresAt": 1100000,
+        "state": "started",
+        "purpose": "blank",
+        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+      },
+      "expect": {
+        "ok": false,
+        "code": "HOLD_UNVERIFIED"
+      }
+    },
+    {
+      "name": "bind without a purpose",
+      "now": 1000000,
+      "want": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580"
+      },
+      "body": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580",
+        "lock": "none",
+        "expiresAt": 1100000,
+        "state": "started",
+        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+      },
+      "expect": {
+        "ok": false,
+        "code": "HOLD_UNVERIFIED"
+      }
+    },
+    {
+      "name": "challenge of 15 bytes",
+      "now": 1000000,
+      "want": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580"
+      },
+      "body": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580",
+        "lock": "none",
+        "expiresAt": 1100000,
+        "state": "started",
+        "purpose": "blank",
+        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a2",
+        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+      },
+      "expect": {
+        "ok": false,
+        "code": "HOLD_UNVERIFIED"
+      }
+    },
+    {
+      "name": "hash of 31 bytes",
+      "now": 1000000,
+      "want": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580"
+      },
+      "body": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580",
+        "lock": "none",
+        "expiresAt": 1100000,
+        "state": "started",
+        "purpose": "blank",
+        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360"
+      },
+      "expect": {
+        "ok": false,
+        "code": "HOLD_UNVERIFIED"
+      }
+    },
+    {
+      "name": "unknown purpose",
+      "now": 1000000,
+      "want": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580"
+      },
+      "body": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580",
+        "lock": "none",
+        "expiresAt": 1100000,
+        "state": "started",
+        "purpose": "other"
+      },
+      "expect": {
+        "ok": false,
+        "code": "HOLD_UNVERIFIED"
+      }
+    },
+    {
+      "name": "blank purpose on a write hold",
+      "now": 1000000,
+      "want": {
+        "id": "h1",
+        "intent": "write",
+        "uid": "04A1B2C3D4E580"
+      },
+      "body": {
+        "id": "h1",
+        "intent": "write",
+        "uid": "04A1B2C3D4E580",
+        "lock": "none",
+        "expiresAt": 1100000,
+        "state": "started",
+        "purpose": "blank"
+      },
+      "expect": {
+        "ok": false,
+        "code": "HOLD_UNVERIFIED"
       }
     }
   ]
