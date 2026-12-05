@@ -18521,6 +18521,7 @@ export type ScanStaff = {
   badges?: number;
   badgePinSet?: boolean;
   badgeState?: "none" | "invited" | "claimed" | "pin_set" | "ready" | "code_expired" | "review";
+  overridesThisHour?: number;
 };
 
 export type ScanStaffBadgesListResponse = {
@@ -18534,6 +18535,7 @@ export type ScanStaffBadgesListResponse = {
     createdAt: number;
     endedAt: number | null;
     endCause: "unlinked" | "holder_changed" | "staff_removed" | "pass_removed" | null;
+    factor?: "rolling" | "static";
     tags?: Array<{
       id: string;
       tier: "secure" | "basic";
@@ -18586,6 +18588,7 @@ export type ScanStaffBadgesRetrieveResponse = {
   createdAt: number;
   endedAt: number | null;
   endCause: "unlinked" | "holder_changed" | "staff_removed" | "pass_removed" | null;
+  factor?: "rolling" | "static";
   tags?: Array<{
     id: string;
     tier: "secure" | "basic";

@@ -7785,6 +7785,15 @@
       ]
     },
     {
+      "code": "SCAN_LEVEL_TOP_REFUSED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "settings"
+      ]
+    },
+    {
       "code": "SCAN_LIVE_ORIGIN",
       "statuses": [
         403

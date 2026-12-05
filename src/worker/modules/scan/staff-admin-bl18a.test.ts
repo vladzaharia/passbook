@@ -35,7 +35,7 @@ const link = (staffId: string, passId: string) =>
     {
       method: 'POST',
       headers: { ...headers(), 'content-type': 'application/json' },
-      body: JSON.stringify({ passId }),
+      body: JSON.stringify({ passId, acceptedTags: [] }),
     },
     b.kit.env,
   );
@@ -74,8 +74,12 @@ describe('overridesThisHour', () => {
       await makeScanStaff(b.kit.fx, { orgId, role: 'manager' }),
       await makeScanStaff(b.kit.fx, { orgId, role: 'door' }),
     ];
-    const badge1 = (await (await link(m1.id, (await b.pass()).id)).json()) as { id: string };
-    const badge2 = (await (await link(m2.id, (await b.pass()).id)).json()) as { id: string };
+    const badge1 = (await (
+      await link(m1.id, (await b.pass({ holderEmail: 'holder@org.test' })).id)
+    ).json()) as { id: string };
+    const badge2 = (await (
+      await link(m2.id, (await b.pass({ holderEmail: 'holder@org.test' })).id)
+    ).json()) as { id: string };
     const scanner = await b.kit.scanner();
     const now = b.kit.clock.now();
     await grantOverride(orgId, m1.id, badge1.id, scanner.id, requester.id, now - 10_000);
@@ -104,8 +108,8 @@ describe('overridesThisHour', () => {
 describe('badge factor', () => {
   it('is rolling for a rolling pass and static for any other', async () => {
     const staff = await makeScanStaff(b.kit.fx, { orgId: b.kit.org.id, role: 'manager' });
-    const plain = await b.pass();
-    const rolling = await b.pass();
+    const plain = await b.pass({ holderEmail: 'holder@org.test' });
+    const rolling = await b.pass({ holderEmail: 'holder@org.test' });
     await seedRolling(b.kit, rolling);
     const a = (await (await link(staff.id, plain.id)).json()) as { id: string; factor: string };
     const r = (await (await link(staff.id, rolling.id)).json()) as { id: string; factor: string };
