@@ -61,7 +61,7 @@ jobs:
           echo "FDROID_KEYSTORE=$RUNNER_TEMP/fdroid-repo.p12" >> "$GITHUB_ENV"
           [[ -n "$FDROID_KEY_ALIAS" ]] || { echo "::error::Set the FDROID_KEY_ALIAS repository variable."; exit 1; }
           [[ -n "$FDROID_REPO_FINGERPRINT" ]] || { echo "::error::Set the FDROID_REPO_FINGERPRINT repository variable."; exit 1; }
-          [[ -n "$ANDROID_READER_CERT_SHA256" ]] || echo "::notice::ANDROID_READER_CERT_SHA256 is not set: APK signatures are verified, the signing certificate is not pinned."
+          [[ -n "$ANDROID_READER_CERT_SHA256" ]] || echo "::warning::ANDROID_READER_CERT_SHA256 is not set: the certificate comparison is skipped."
       - name: Download the releases
         env:
           GH_TOKEN: ${{ github.token }}
@@ -111,7 +111,7 @@ jobs:
               actual="$(sha256sum "$apk" | cut -d' ' -f1)"
               [[ -n "$expected" && "$expected" == "$actual" ]] || { echo "::error::$name does not match SHA256SUMS."; exit 1; }
               apksigner verify --print-certs "$apk" > "$RUNNER_TEMP/certs.txt" || { echo "::error::$name does not verify."; exit 1; }
-              # The certificate pin is optional: without the variable any validly signed APK is accepted.
+              # The certificate comparison runs when the variable is set.
               if [[ -n "$ANDROID_READER_CERT_SHA256" ]]; then
                 cert="$(sed -n 's/^Signer #1 certificate SHA-256 digest: //p' "$RUNNER_TEMP/certs.txt" | head -n1)"
                 want="$(printf '%s' "$ANDROID_READER_CERT_SHA256" | tr -d ':' | tr 'A-F' 'a-f')"
