@@ -21,6 +21,7 @@ import * as seal from './scan-batch-seal.ts';
 import { DeviceTypeStateSchema } from './scan-device-type.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
 import { ScanWorkspaceSchema } from './scanning-sessions.ts';
+import { ScanNoticeSchema } from './status.ts';
 import { ScanRosterTagShape } from './tag-records.ts';
 
 /** The device API's session, pairing, staff, lookup, recent, summary and offline shapes (SA 4.2). */
@@ -108,6 +109,8 @@ export const ScanSessionSchema = z.object({
   csrfToken: z.string().nullable(),
   undoWindowMinutes: z.number().int(),
   counts: ScanCountsSchema,
+  /** Open notes that affect scanning: at most three, most serious first. */
+  notices: z.array(ScanNoticeSchema).max(3).optional(),
 });
 export type ScanSession = z.infer<typeof ScanSessionSchema>;
 

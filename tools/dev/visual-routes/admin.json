@@ -301,6 +301,11 @@
   },
   {
     "role": "platform",
+    "path": "/admin/platform/incidents",
+    "name": "admin-platform-incidents"
+  },
+  {
+    "role": "platform",
     "path": "/admin/platform/polaris-id",
     "name": "admin-polaris-id"
   },

@@ -77,16 +77,3 @@
   margin-inline: 0;
   padding: 0;
 }
-.status-list .incident {
-  display: grid;
-  gap: 4px;
-}
-.status-list .incident .row {
-  width: 100%;
-}
-
-.status-banner .status-face {
-  width: 36px;
-  height: auto;
-  flex: none;
-}

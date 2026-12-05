@@ -94,4 +94,5 @@ export const DEV_GUIDES = [
   },
   { id: 'partner-apps', title: 'Partner apps', line: 'Installations', step: 'connect' },
   { id: 'go-live', title: 'Go live', line: 'The checklist', step: 'launch' },
+  { id: 'status-notices', title: 'Status notices', line: 'Read, dismiss, post', step: 'launch' },
 ] as const satisfies readonly { id: string; title: string; line: string; step: DevGuideStep }[];

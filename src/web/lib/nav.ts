@@ -119,7 +119,12 @@ export const PLATFORM_NAV: readonly (readonly NavSection[])[] = [
       keywords: ['idp', 'sso', 'sign-in', 'groups', 'scim', 'sign-up', 'invitations'],
     },
   ],
-  [page('Status', '/status', 'status', ['health']), audit, retention],
+  [
+    page('Status', '/status', 'status', ['health']),
+    page('Incidents', '/incidents', 'incident', ['outage', 'notice', 'degraded']),
+    audit,
+    retention,
+  ],
   [
     {
       label: 'Plans',

@@ -98,6 +98,14 @@ beforeEach(async () => {
 });
 
 describe('signature reseal', () => {
+  it('a row another run moved after it was read is a lost race, not a failed row', async () => {
+    const ring = await loadKekRing(kit.env);
+    const stale = await selectSignatures(kit.env.DB, null, 10);
+    expect([...(await resealSignatures(ctxOf(), await reseal()))]).toEqual([id]);
+    const steps = await planSignatureReseal(ctxOf(), ring, stale);
+    expect(steps).toEqual([{ pk: id, write: null, moved: true }]);
+  });
+
   it('moves to a new object under a fresh data key; the old object is gone', async () => {
     const before = await row();
     const writes = await reseal();
@@ -183,6 +191,13 @@ describe('signature reseal', () => {
     await expect(
       putSignature(ctxOf(), { orgId: kit.org.id, acceptanceId: id, png: PNG }),
     ).rejects.toThrow('already holds a signature');
+  });
+
+  it('a put under another org never sees or claims another org acceptance row', async () => {
+    const before = await row();
+    const other = await putSignature(ctxOf(), { orgId: 'other-org', acceptanceId: id, png: PNG });
+    expect(other.signatureKey.startsWith('orgs/other-org/')).toBe(true);
+    expect((await row())?.object).toBe(before?.object);
   });
 
   it('the orphan sweep removes a crashed put leftover, once a day old, never the live object', async () => {

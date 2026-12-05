@@ -8,6 +8,7 @@ export type FailCode =
   | 'suspended'
   | 'signed_out'
   | 'forbidden'
+  | 'wrong_network'
   | 'staff_required'
   | 'pin_invalid'
   | 'pin_locked';

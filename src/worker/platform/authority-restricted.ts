@@ -1,6 +1,7 @@
 import { AuthorityError } from './authority-error.ts';
 import { billingAccountsRestricted } from './authority-restricted/billing-accounts.ts';
 import { billingCatalogRestricted } from './authority-restricted/billing-catalog.ts';
+import { billingCollectionRestricted } from './authority-restricted/billing-collection.ts';
 import { billingLinkageRestricted } from './authority-restricted/billing-linkage.ts';
 import { billingOverageRestricted } from './authority-restricted/billing-overage.ts';
 import { billingOverlaysRestricted } from './authority-restricted/billing-overlays.ts';
@@ -8,9 +9,11 @@ import { billingProjectionRestricted } from './authority-restricted/billing-proj
 import { billingProviderRestricted } from './authority-restricted/billing-provider.ts';
 import { billingPurchasesRestricted } from './authority-restricted/billing-purchases.ts';
 import { billingQuotesRestricted } from './authority-restricted/billing-quotes.ts';
+import { billingStatementsRestricted } from './authority-restricted/billing-statements.ts';
 import { entitlementsRestricted } from './authority-restricted/entitlements.ts';
 import { nfcRestricted } from './authority-restricted/nfc.ts';
 import { scanTypeChangesRestricted } from './authority-restricted/scan-type-changes.ts';
+import { statusRestricted } from './authority-restricted/status.ts';
 import type { RestrictedEntries } from './authority-restricted/types.ts';
 import { walletRestricted } from './authority-restricted/wallet.ts';
 
@@ -28,7 +31,10 @@ const AREAS: readonly RestrictedEntries[] = [
   billingLinkageRestricted,
   billingQuotesRestricted,
   billingProviderRestricted,
+  billingStatementsRestricted,
+  billingCollectionRestricted,
   scanTypeChangesRestricted,
+  statusRestricted,
 ];
 
 function assemble(pick: 'restricted' | 'insertOnly'): Readonly<Record<string, readonly string[]>> {

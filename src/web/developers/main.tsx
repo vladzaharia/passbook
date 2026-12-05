@@ -20,6 +20,7 @@ import './styles/dev-reference.css';
 import './styles/dev-changelog.css';
 import './styles/dev-run.css';
 import './styles/dev-ops.css';
+import './styles/dev-notices.css';
 import './styles/dev-guide.css';
 import './styles/dev-responsive.css';
 import '../ui/art/scenes/common.css';

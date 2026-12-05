@@ -19,6 +19,9 @@ export const EXTRA_STATUS_SITES: readonly string[] = [
   'IDP_REFUSED 403 modules/idp/setup-run.ts',
   // A run that is not in a retryable state is 409; a run id the server cannot parse is not found.
   'OPERATION_NOT_RETRYABLE 409 modules/operations/service-act.ts',
+  // A missing org in the path is 404; an unknown org named in an incident's audience is a validation error (422).
+  'ORG_NOT_FOUND 422 modules/status/incidents-edit.ts',
+  'ORG_NOT_FOUND 422 modules/status/incidents.ts',
   'PIN_INVALID 403 modules/me/service-badge-pin.ts',
   // A scanner token that is revoked is 401; pairing a revoked scanner from the console is a conflict.
   'SCANNER_REVOKED 409 modules/scan/pairing-token.ts',
@@ -30,6 +33,8 @@ export const EXTRA_STATUS_SITES: readonly string[] = [
   'SCAN_MODE_MISMATCH 422 modules/scan/scanner-mode.ts',
   // Changing a PIN with no bound staff session is a conflict; the kiosk lookup refusing a device with no signed-in staff is a 403.
   'STAFF_SIGN_IN_REQUIRED 409 modules/scan/staff-self-pin.ts',
+  // A lock the caller may not plan is forbidden (403); a tag found locked beyond the plan at commit is a conflict.
+  'TAG_LOCK_FORBIDDEN 409 modules/nfc/tag-write-commit.ts',
   // An archived template named in a body field is a validation error; changing one is a conflict.
   'TEMPLATE_ARCHIVED 422 modules/scan/events-validation.ts',
   'TEMPLATE_ARCHIVED 422 modules/scan/scanner-validation.ts',

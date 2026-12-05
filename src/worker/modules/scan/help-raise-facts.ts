@@ -9,13 +9,14 @@ import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { kioskSettingsOf } from '../kiosk/lookup-gate.ts';
 import { type ActRequestInput, requestHashOf } from './act-claim.ts';
 import { localDay } from './counts.ts';
 import { policyActor } from './dto.ts';
 import type { ScanActor } from './guard.ts';
 import { helpError } from './help-raise-errors.ts';
 import { isOverridable, undoWindowMinutes } from './outcome.ts';
-import { helpScan } from './repo-help.ts';
+import { helpScan, newerOwnScan } from './repo-help.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import { deskMayApprove, overridePolicyKind, scanPolicy } from './rules.ts';
 
@@ -71,6 +72,12 @@ export function needsOf(kind: string, actor: ScanActor, action: { kind: string }
   if (MANAGER_ONLY.has(kind) || action.kind === 'set' || actor.tag?.confirm === 'manager')
     return 'manager';
   return deskMayApprove(actor.settings, action, overMax) ? 'desk' : 'manager';
+}
+
+/** A kiosk's remote approval is answered by the stricter of the session's rule and the kiosk's own override role. */
+function admitNeeds(kind: string, actor: ScanActor): 'manager' | 'desk' {
+  const own = needsOf(kind, actor, { kind: 'check_in' });
+  return kioskSettingsOf(actor)?.kioskOverrideRole === 'manager' ? 'manager' : own;
 }
 
 type ActBody = z.infer<typeof ScanActRequestSchema>;
@@ -174,6 +181,7 @@ async function scanFacts(
       ? overridePolicyKind(scan.reason, scan.outcome)
       : OVERRIDE_KIND[req.topic as keyof typeof OVERRIDE_KIND];
     if (admit && (!scan.pass_id || scan.outcome === 'ok')) throw notFound();
+    if (admit && (await newerOwnScan(ctx.env.DB, actor, scan))) throw notFound();
     if (admit && !isOverridable(scan.reason as ScanReason | null))
       throw helpError('HELP_NOT_NEEDED', 'This scan cannot be overridden.');
     if (
@@ -186,13 +194,19 @@ async function scanFacts(
     if (admit && !verdict.allow && verdict.why === 'needs_approval' && scan.pass_id) {
       // The hash is the one the confirm's override act computes, so the grant spends on that act only.
       const requestHash = await requestHashOf(admitAct(scan.pass_id, scan.id));
-      return { ...base, requestHash, needs: needsOf(kind, actor, { kind: 'check_in' }) };
+      return { ...base, requestHash, needs: admitNeeds(kind, actor) };
     }
   }
   if (verdict.allow) throw helpError('HELP_NOT_NEEDED', 'This needs no approval.');
   if (verdict.why === 'forbidden')
     throw helpError('HELP_FORBIDDEN', 'Nobody can approve this here.');
-  return { ...base, needs: needsOf(kind, actor, { kind: 'check_in' }) };
+  return {
+    ...base,
+    needs:
+      req.topic === 'kiosk_admit'
+        ? admitNeeds(kind, actor)
+        : needsOf(kind, actor, { kind: 'check_in' }),
+  };
 }
 
 /** Re-derive the facts of an approval from what the device names; a help request carries none. */

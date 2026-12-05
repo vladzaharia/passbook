@@ -25,6 +25,7 @@ import {
   Send,
   Smartphone,
   Ticket,
+  TriangleAlert,
   User,
   UsersRound,
   Workflow,
@@ -66,6 +67,7 @@ export const ENTITY = {
   /** A pass's ledger row. "Event" is the real-world occasion (`event` below). */
   activity: { label: 'Entry', plural: 'entries', icon: Milestone, art: 'activity' },
   status: { label: 'Component', plural: 'components', icon: Activity, art: 'pulse' },
+  incident: { label: 'Incident', plural: 'incidents', icon: TriangleAlert, art: 'pulse' },
   workflowRun: { label: 'Workflow run', plural: 'workflow runs', icon: Workflow, art: 'runs' },
   device: { label: 'Device', plural: 'devices', icon: Smartphone, art: 'phone' },
   broadcast: { label: 'Message', plural: 'messages', icon: Megaphone, art: 'broadcast' },

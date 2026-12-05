@@ -117,8 +117,26 @@
           "note": "Scans answer in 3 to 5 seconds. Investigating.",
           "component": "api",
           "impact": "degraded",
+          "status": "investigating",
           "startedAt": 1795570500000,
-          "resolvedAt": null
+          "updatedAt": 1795570500000,
+          "resolvedAt": null,
+          "titleEditedAt": null,
+          "audience": "all",
+          "orgs": [],
+          "withdrawnAt": null,
+          "updates": [
+            {
+              "id": "0193a1b2-7c00-7000-8000-a3f19c0e5b72",
+              "status": "investigating",
+              "impact": "degraded",
+              "body": "A fix is live. Watching scan times.",
+              "postedAt": 1795570500000,
+              "editedAt": null,
+              "postedBy": null,
+              "postedByLabel": null
+            }
+          ]
         },
         {
           "id": "0193a1b2-7c00-7000-8000-0000000000ac",
@@ -126,8 +144,26 @@
           "note": "Apple push was slow for 20 minutes. Back to normal.",
           "component": "apple_push",
           "impact": "notice",
+          "status": "resolved",
           "startedAt": 1794362400000,
-          "resolvedAt": 1794363600000
+          "updatedAt": 1794363600000,
+          "resolvedAt": 1794363600000,
+          "titleEditedAt": null,
+          "audience": "all",
+          "orgs": [],
+          "withdrawnAt": null,
+          "updates": [
+            {
+              "id": "0193a1b2-7c00-7000-8000-d81e46b09a35",
+              "status": "resolved",
+              "impact": "notice",
+              "body": "A fix is live. Watching scan times.",
+              "postedAt": 1795570500000,
+              "editedAt": null,
+              "postedBy": null,
+              "postedByLabel": null
+            }
+          ]
         }
       ],
       "nextCursor": null
@@ -146,8 +182,26 @@
       "note": "Scans answer in 3 to 5 seconds. Investigating.",
       "component": "api",
       "impact": "degraded",
+      "status": "investigating",
       "startedAt": 1795570500000,
-      "resolvedAt": null
+      "updatedAt": 1795570500000,
+      "resolvedAt": null,
+      "titleEditedAt": null,
+      "audience": "all",
+      "orgs": [],
+      "withdrawnAt": null,
+      "updates": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-a3f19c0e5b72",
+          "status": "investigating",
+          "impact": "degraded",
+          "body": "A fix is live. Watching scan times.",
+          "postedAt": 1795570500000,
+          "editedAt": null,
+          "postedBy": null,
+          "postedByLabel": null
+        }
+      ]
     }
   },
   "status.postStatusIncidentsByIdResolve": {
@@ -157,13 +211,259 @@
       "note": "Fixed a slow query. Scans answer in under a second.",
       "component": "api",
       "impact": "degraded",
+      "status": "resolved",
       "startedAt": 1795570500000,
-      "resolvedAt": 1795572000000
+      "updatedAt": 1795572000000,
+      "resolvedAt": 1795572000000,
+      "titleEditedAt": null,
+      "audience": "all",
+      "orgs": [],
+      "withdrawnAt": null,
+      "updates": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-a3f19c0e5b72",
+          "status": "investigating",
+          "impact": "degraded",
+          "body": "A fix is live. Watching scan times.",
+          "postedAt": 1795570500000,
+          "editedAt": null,
+          "postedBy": null,
+          "postedByLabel": null
+        }
+      ]
+    },
+    "request": {
+      "body": "A fix is live. Watching scan times."
+    }
+  },
+  "status.postStatusIncidentsByIdUpdates": {
+    "description": "Posts an update on an open incident. Platform admins only.",
+    "request": {
+      "status": "investigating",
+      "impact": "notice",
+      "body": "A fix is live. Watching scan times."
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-831afce12526",
+      "title": "Card scans slow at the front desk",
+      "note": "Scans answer in 3 to 5 seconds. Investigating.",
+      "component": "api",
+      "impact": "notice",
+      "status": "investigating",
+      "startedAt": 1794362400000,
+      "updatedAt": 1795399200000,
+      "resolvedAt": 1795570500000,
+      "titleEditedAt": 1795570500000,
+      "updates": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-7c4a74091c21",
+          "status": "investigating",
+          "impact": "notice",
+          "body": "A fix is live. Watching scan times.",
+          "postedAt": 1795570500000,
+          "editedAt": 1795570500000,
+          "postedBy": null,
+          "postedByLabel": null
+        }
+      ],
+      "audience": "all",
+      "orgs": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Northwind Climbing"
+        }
+      ],
+      "withdrawnAt": 1795570500000
+    }
+  },
+  "status.patchStatusIncidentsById": {
+    "description": "Changes an incident's title, or the organizations of an open targeted incident. Platform admins only.",
+    "request": {
+      "title": "Card scans slow at the front desk",
+      "orgIds": ["0193a1b2-7c00-7000-8000-0000000000a1"]
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-ddad9e58f5fa",
+      "title": "Card scans slow at the front desk",
+      "note": "Scans answer in 3 to 5 seconds. Investigating.",
+      "component": "api",
+      "impact": "notice",
+      "status": "investigating",
+      "startedAt": 1794362400000,
+      "updatedAt": 1795399200000,
+      "resolvedAt": 1795570500000,
+      "titleEditedAt": 1795570500000,
+      "updates": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-3b7eb4472a40",
+          "status": "investigating",
+          "impact": "notice",
+          "body": "A fix is live. Watching scan times.",
+          "postedAt": 1795570500000,
+          "editedAt": 1795570500000,
+          "postedBy": null,
+          "postedByLabel": null
+        }
+      ],
+      "audience": "all",
+      "orgs": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Northwind Climbing"
+        }
+      ],
+      "withdrawnAt": 1795570500000
+    }
+  },
+  "status.patchStatusIncidentsByIdUpdatesByUpdateId": {
+    "description": "Edits an update's text within a day of posting. Platform admins only.",
+    "request": {
+      "body": "A fix is live. Watching scan times."
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-4fc552244771",
+      "title": "Card scans slow at the front desk",
+      "note": "Scans answer in 3 to 5 seconds. Investigating.",
+      "component": "api",
+      "impact": "notice",
+      "status": "investigating",
+      "startedAt": 1794362400000,
+      "updatedAt": 1795399200000,
+      "resolvedAt": 1795570500000,
+      "titleEditedAt": 1795570500000,
+      "updates": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-fb2d27fa592d",
+          "status": "investigating",
+          "impact": "notice",
+          "body": "A fix is live. Watching scan times.",
+          "postedAt": 1795570500000,
+          "editedAt": 1795570500000,
+          "postedBy": null,
+          "postedByLabel": null
+        }
+      ],
+      "audience": "all",
+      "orgs": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Northwind Climbing"
+        }
+      ],
+      "withdrawnAt": 1795570500000
+    }
+  },
+  "status.postStatusIncidentsByIdWithdraw": {
+    "description": "Withdraws an incident from every surface. This cannot be undone. Platform admins only.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-27fada595955",
+      "title": "Card scans slow at the front desk",
+      "note": "Scans answer in 3 to 5 seconds. Investigating.",
+      "component": "api",
+      "impact": "notice",
+      "status": "investigating",
+      "startedAt": 1794362400000,
+      "updatedAt": 1795399200000,
+      "resolvedAt": 1795570500000,
+      "titleEditedAt": 1795570500000,
+      "updates": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-836138d56c5b",
+          "status": "investigating",
+          "impact": "notice",
+          "body": "A fix is live. Watching scan times.",
+          "postedAt": 1795570500000,
+          "editedAt": 1795570500000,
+          "postedBy": null,
+          "postedByLabel": null
+        }
+      ],
+      "audience": "all",
+      "orgs": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Northwind Climbing"
+        }
+      ],
+      "withdrawnAt": 1795570500000
+    }
+  },
+  "status.getOrgsByIdNotices": {
+    "description": "Lists the platform notices this organization may read: platform-wide notes and notes aimed at it, newest first, with the signed-in person's dismissals. Never cached. Needs org:read.",
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000ab",
+          "title": "Card scans slow at the front desk",
+          "note": "Scans answer in 3 to 5 seconds. Investigating.",
+          "component": "api",
+          "impact": "degraded",
+          "status": "investigating",
+          "startedAt": 1795570500000,
+          "updatedAt": 1795570500000,
+          "resolvedAt": null,
+          "titleEditedAt": null,
+          "updates": [
+            {
+              "id": "0193a1b2-7c00-7000-8000-a3f19c0e5b72",
+              "status": "investigating",
+              "impact": "degraded",
+              "body": "A fix is live. Watching scan times.",
+              "postedAt": 1795570500000,
+              "editedAt": null,
+              "postedBy": null,
+              "postedByLabel": null
+            }
+          ],
+          "audience": "platform",
+          "dismissible": true,
+          "dismissed": false
+        }
+      ]
+    }
+  },
+  "status.putOrgsByIdNoticesByNoticeIdDismissal": {
+    "request": {
+      "updateId": "0193a1b2-7c00-7000-8000-891908f78e0e"
     }
   },
   "status.postPlatformAlertsTest": {
     "response": {
       "ok": true
+    }
+  },
+  "status.getStatusIncidentsById": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-125c3f3208c4",
+      "title": "Card scans slow at the front desk",
+      "note": "Scans answer in 3 to 5 seconds. Investigating.",
+      "component": "api",
+      "impact": "notice",
+      "status": "investigating",
+      "startedAt": 1794362400000,
+      "updatedAt": 1795399200000,
+      "resolvedAt": 1795570500000,
+      "titleEditedAt": 1795570500000,
+      "updates": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-8c5bc95a9bc4",
+          "status": "investigating",
+          "impact": "notice",
+          "body": "A fix is live. Watching scan times.",
+          "postedAt": 1795570500000,
+          "editedAt": 1795570500000,
+          "postedBy": null,
+          "postedByLabel": null
+        }
+      ],
+      "audience": "all",
+      "orgs": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Northwind Climbing"
+        }
+      ],
+      "withdrawnAt": 1795570500000
     }
   }
 }

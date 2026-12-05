@@ -19,6 +19,7 @@ import { DOOR_CASES, DoorVisual } from './visual-door.tsx';
 import { lookFromUrl, recentRows, TINT, withCard, withGroup, withKind } from './visual-handheld.ts';
 import { KioskVisual } from './visual-kiosk.tsx';
 import { VisualLookup } from './visual-lookup.tsx';
+import { NOTICE_CASES, NoticeVisual, VISUAL_NOTICES } from './visual-notices.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
 import { OPERATOR_CASES, OperatorVisual } from './visual-operator.tsx';
 import { OVERRIDE_CASES, OverrideVisual } from './visual-override.tsx';
@@ -132,11 +133,20 @@ function LiveVisual({ session, status }: { session: ScanSession; status: string 
 }
 
 /** The wall monitor with a busy hall: `count` and `capacity` come from the URL. */
-function MonitorVisual({ count, capacity }: { count: number; capacity: number | null }) {
+function MonitorVisual({
+  count,
+  capacity,
+  notices = false,
+}: {
+  count: number;
+  capacity: number | null;
+  notices?: boolean;
+}) {
   const [session] = useState(() => {
     VisualSocket.instances = [];
     window.WebSocket = VisualSocket as unknown as typeof WebSocket;
-    return sessionFor('monitor');
+    const base = sessionFor('monitor');
+    return notices ? { ...base, notices: VISUAL_NOTICES } : base;
   });
   useEffect(() => {
     const names = ['Sam Rivera', 'Member M-006', 'Ana Costa', 'Lee Park', 'Mo Haddad'];
@@ -267,6 +277,7 @@ export function ScanVisualGallery() {
       <MonitorVisual
         count={Number(params.get('count') ?? 42)}
         capacity={params.get('capacity') === 'none' ? null : Number(params.get('capacity') ?? 120)}
+        notices={params.get('notices') === '1'}
       />
     );
   if (surface === 'duo') return <DuoVisual status={status} />;
@@ -280,6 +291,13 @@ export function ScanVisualGallery() {
     );
   if (surface === 'door')
     return <DoorVisual scenario={DOOR_CASES.find((c) => c === params.get('case')) ?? 'ready'} />;
+  if (surface === 'notices')
+    return (
+      <NoticeVisual
+        scenario={NOTICE_CASES.find((c) => c === params.get('case')) ?? 'outage'}
+        open={params.get('open') === '1'}
+      />
+    );
   if (surface === 'offline')
     return (
       <OfflineVisual

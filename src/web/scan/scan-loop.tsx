@@ -34,6 +34,7 @@ import { setSessionZone } from './ui/session-time.ts';
 import { StepUpPill } from './ui/step-up-pill.tsx';
 import { dockStrip } from './ui/strip-of.ts';
 import { useAccessUi } from './ui/use-access-ui.tsx';
+import { noticesCovered, useNotices } from './ui/use-notices.tsx';
 import { useOfflineSince } from './ui/use-offline-since.ts';
 import './buddy/beats.css';
 
@@ -142,6 +143,12 @@ export function ScanLoop({
     tagCard: tags.card,
     setPass,
   });
+  const notices = useNotices(
+    session,
+    s,
+    noticesCovered(tags.tint ?? view.tint, tags.card),
+    dispatch,
+  );
   const testChip = <TestChip mode={scanner?.mode ?? getMode()} />;
   const chipsNode = (
     <>
@@ -149,6 +156,7 @@ export function ScanLoop({
       {sync ? <SyncChip state={sync} /> : null}
       {access.chips}
       {tags.chip}
+      {notices.chip}
       <StepUpPill staff={session.staff} />
     </>
   );
@@ -274,6 +282,7 @@ export function ScanLoop({
       )}
       {access.layer}
       {tags.layer}
+      {notices.layer}
       <ScanOverlays
         allowPeople={scanner?.settings.lookup ?? true}
         onPass={tags.lookupPass}

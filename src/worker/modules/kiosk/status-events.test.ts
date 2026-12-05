@@ -282,4 +282,25 @@ describe('network_refused', () => {
     expect(c.queued).toHaveLength(1);
     await Promise.all(c.queued);
   });
+
+  it('forgets a claim that failed to write, so the next refusal tries again', async () => {
+    const k = await paired();
+    await seed(k);
+    const c = collector();
+    const error = markNetworkRefusal(new Error('refused'), {
+      scannerId: k.id,
+      orgId: kit.org.id,
+      mode: 'live',
+    });
+    const real = kit.env.DB;
+    const down = { ...jobCtxOf(kit), env: { ...kit.env, DB: undefined as never } };
+    const ctx = { ...down, waitUntil: (p: Promise<unknown>) => void c.queued.push(p) };
+    noteNetworkRefusal(ctx, error);
+    await Promise.all(c.queued);
+    const ok = { ...jobCtxOf(kit), env: { ...kit.env, DB: real }, waitUntil: ctx.waitUntil };
+    noteNetworkRefusal(ok, error);
+    expect(c.queued).toHaveLength(2);
+    await Promise.all(c.queued);
+    expect(await events('network_refused')).toHaveLength(1);
+  });
 });

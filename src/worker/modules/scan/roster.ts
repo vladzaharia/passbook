@@ -7,6 +7,7 @@ import { ValidationError } from '../../platform/errors.ts';
 import { sha256Hex, toBase64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { loadMany } from '../channels/service.ts';
+import { livePrintKeyVersions } from '../prints/codes.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { type AdmitsPass, matchesEvent } from './admits.ts';
 import { localDay } from './counts.ts';
@@ -85,7 +86,12 @@ async function entriesOf(
   return {
     live: [...hashes].map((h) => ({ h, status, state, ...day, ...g })),
     // On a delta the device still holds a print that paper-off took off the list: tell it to drop it.
-    gone: [...ended, ...(opts.delta && row.print_hash && !opts.paper ? [row.print_hash] : [])]
+    gone: [
+      ...ended,
+      ...(opts.delta && row.print_hash && !opts.paper ? [row.print_hash] : []),
+      // A print under a retired key version never verifies online: a device that holds it drops it.
+      ...(opts.delta && row.retired_print_hash ? [row.retired_print_hash] : []),
+    ]
       .filter((h, i, all) => !hashes.has(h) && all.indexOf(h) === i)
       .map((h) => ({ h, status: 'voided', state: null, ...day })),
   };
@@ -125,6 +131,7 @@ export async function rosterFor(
       templateIds: actor.templateIds,
       gateScopes: gateScopes(actor, now),
       since,
+      printKeyVersions: livePrintKeyVersions(ctx.env),
     },
     after,
     PAGE,

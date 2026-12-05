@@ -13,6 +13,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'idempotent_requests',
   'identity_handles',
   'idp_group_rules',
+  // Which organizations a targeted incident names. Platform-written only: no tenant grant may name it.
+  'status_incident_orgs',
   'identity_runs',
   'identity_moves',
   'pass_moves',
@@ -54,6 +56,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_retention_proofs',
   'scan_retention_event_transitions',
   'scan_retention_delete_intents',
+  'scan_retention_seals',
+  'scan_retention_purges',
   'scan_retained_gates',
   'pass_holder_reissue_required',
   'pass_token_seals',
@@ -127,6 +131,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'ai_images',
 ]);
 export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
+  'scan_retention_seals',
+  'scan_retention_purges',
   'broadcasts',
   'idempotent_requests',
   'identity_runs',

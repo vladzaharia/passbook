@@ -1,4 +1,5 @@
 import type { Context } from 'hono';
+import { PATHS } from '../../../shared/developers.ts';
 import type { AppBindings } from '../../platform/context.ts';
 
 /**
@@ -24,4 +25,21 @@ export async function cachedPublic(
     }
   }
   return c.req.method === 'HEAD' ? new Response(null, res) : res;
+}
+
+/**
+ * Drops the public status page and its JSON from this colo's cache, so a withdrawn or edited note leaves it at once
+ * here; other colos follow within the cache's 30 seconds. Best effort: a failure is logged, never raised.
+ */
+export async function purgePublicStatus(c: Context<AppBindings>): Promise<void> {
+  try {
+    const origin = new URL(c.req.url).origin;
+    await Promise.all(
+      [PATHS.status, PATHS.statusJson].map((p) =>
+        caches.default.delete(new Request(`${origin}${p}`, { method: 'GET' })),
+      ),
+    );
+  } catch (error) {
+    c.var.log.warn('status.public_purge_failed', { code: 'STATUS_PURGE_FAILED', error });
+  }
 }

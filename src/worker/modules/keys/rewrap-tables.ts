@@ -2,6 +2,7 @@ import { credentialAad } from '../../platform/crypto.ts';
 import { pushTokenAad } from '../apple/push-token-seal.ts';
 import { tagKeyKind, versionKind } from '../nfc/keyset-seal.ts';
 import { adminKind, programKind } from '../nfc/program-seal.ts';
+import { writeKind } from '../nfc/tag-write-seal.ts';
 import { googleMessageAad } from '../wallet-providers/google-message-aad.ts';
 import { devicePassPushAad } from '../workbench/device-pass-push-seal.ts';
 
@@ -33,6 +34,7 @@ export type PlaceTable =
   | 'nfc_tag_sun'
   | 'nfc_tag_programs'
   | 'nfc_tag_admin_keys'
+  | 'nfc_tag_writes'
   | 'devices'
   | 'registrations'
   | 'connection_file_keys'
@@ -171,6 +173,11 @@ export const PLACES: readonly Place[] = [
     // The intended keys of a tag being programmed (nfc/program-seal.ts): x1 org, x2 mode, x3 keyset; the row id is the AAD id.
     table: 'nfc_tag_programs',
     aad: (r) => credentialAad(r.pk, text(r.x1), programKind(String(r.x2), String(r.x3))),
+  },
+  {
+    // The password of a Basic tag (nfc/tag-write-seal.ts): x1 org, x2 mode; the write row id is the AAD id.
+    table: 'nfc_tag_writes',
+    aad: (r) => credentialAad(r.pk, text(r.x1), writeKind(String(r.x2))),
   },
   {
     // The admin keys of a programmed tag: x1 org, x2 mode, x3 keyset; the tag id is the AAD id.

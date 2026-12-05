@@ -63,6 +63,8 @@ function add(targets: Map<Target, Reason[]>, target: Target, reason: Reason): vo
  * - support: a live platform grant only (a platform invitation's support is granted at its accept, never claimed);
  * - `g:<key>`: a live org rule the user meets (standard orgs only), a live manual or invitation membership, or an
  *   open claim that names the group (a platform invitation's groups, or the org rules of the invited roles).
+ * `staff` and `beta` are valid targets, but nothing produces a staff target yet (R5 links staff to users) and a
+ * `beta` target comes only from a live platform grant.
  * A disabled user and a platform admin want nothing. Open setups add no reason: their subject is unknown until
  * the proof, and the signup token already carried the group. Holds and external presence are applied by the drain.
  * A subject with no PassBook user still gets its group memberships and claims.

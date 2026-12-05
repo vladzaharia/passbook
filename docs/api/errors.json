@@ -390,6 +390,15 @@
       ]
     },
     {
+      "code": "API_KEY_KEYSET_REQUIRED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
       "code": "API_KEY_MISSING",
       "statuses": [
         401
@@ -2159,6 +2168,15 @@
       ]
     },
     {
+      "code": "CREDIT_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "CREDIT_CURRENCY",
       "statuses": [
         409
@@ -2171,6 +2189,24 @@
       "code": "CREDIT_EXPIRY_RANGE",
       "statuses": [
         422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CREDIT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CREDIT_REVOKED",
+      "statuses": [
+        409
       ],
       "modules": [
         "billing"
@@ -4419,9 +4455,72 @@
       ]
     },
     {
+      "code": "INCIDENT_AUDIENCE_FIXED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_EDIT_CLOSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_NAMES_ORG",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
       "code": "INCIDENT_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_RESOLVED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_UPDATES_FULL",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_UPDATE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "INCIDENT_WITHDRAWN",
+      "statuses": [
+        409
       ],
       "modules": [
         "status"
@@ -4487,6 +4586,7 @@
         "operations",
         "retention",
         "scan",
+        "status",
         "templates",
         "webhooks"
       ]
@@ -4590,6 +4690,24 @@
       ],
       "modules": [
         "idp"
+      ]
+    },
+    {
+      "code": "INVOICE_NOT_READY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "INVOICE_NUMBER_TAKEN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -5315,6 +5433,33 @@
       ]
     },
     {
+      "code": "NOTICE_CHANGED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "NOTICE_NOT_DISMISSABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
+      "code": "NOTICE_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "status"
+      ]
+    },
+    {
       "code": "NOT_A_CAPTURE_ENDPOINT",
       "statuses": [
         409
@@ -5460,6 +5605,15 @@
       ],
       "modules": [
         "auth"
+      ]
+    },
+    {
+      "code": "ONE_OFF_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -5631,6 +5785,15 @@
       ]
     },
     {
+      "code": "ORG_EXPORT_AUDIT_FAILED",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "org-lifecycle"
+      ]
+    },
+    {
       "code": "ORG_EXPORT_FAILED",
       "statuses": [
         500
@@ -5702,7 +5865,8 @@
     {
       "code": "ORG_NOT_FOUND",
       "statuses": [
-        404
+        404,
+        422
       ],
       "modules": [
         "api-keys",
@@ -5722,6 +5886,7 @@
         "scan",
         "scan-agreements",
         "settings",
+        "status",
         "templates",
         "usage",
         "wallet-providers",
@@ -6159,6 +6324,15 @@
       ]
     },
     {
+      "code": "PAYMENT_AMOUNT_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "PERSONALIZATION_INCOMPLETE",
       "statuses": [
         400
@@ -6309,6 +6483,15 @@
     },
     {
       "code": "PLAN_ORG_KIND_MISMATCH",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "PLAN_QUOTED",
       "statuses": [
         422
       ],
@@ -6578,6 +6761,15 @@
       ],
       "modules": [
         "prints"
+      ]
+    },
+    {
+      "code": "PROVIDER_REMOTE_STATE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -6851,6 +7043,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "REFUND_EXCEEDS_PAYMENT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -8220,7 +8421,7 @@
       ]
     },
     {
-      "code": "SCREEN_ONLY",
+      "code": "SCREEN_NETWORK",
       "statuses": [
         403
       ],
@@ -8229,9 +8430,28 @@
       ]
     },
     {
+      "code": "SCREEN_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "kiosk",
+        "scan"
+      ]
+    },
+    {
       "code": "SCREEN_REQUIRED",
       "statuses": [
         403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCREEN_SETTINGS_INVALID",
+      "statuses": [
+        422
       ],
       "modules": [
         "scan"
@@ -8623,6 +8843,42 @@
       ]
     },
     {
+      "code": "STATEMENT_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "STATEMENT_DATE_RANGE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "STATEMENT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "STATEMENT_RERATED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "STEP_UP_REQUIRED",
       "statuses": [
         403
@@ -8654,6 +8910,15 @@
       "code": "STUB_TOO_MANY_LIVE",
       "statuses": [
         409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "SUBSCRIPTION_NOT_FOUND",
+      "statuses": [
+        404
       ],
       "modules": [
         "billing"
@@ -8692,6 +8957,7 @@
         403
       ],
       "modules": [
+        "nfc",
         "scan"
       ]
     },
@@ -8789,6 +9055,25 @@
       ]
     },
     {
+      "code": "TAG_LOCK_FORBIDDEN",
+      "statuses": [
+        403,
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_NOT_ASSIGNED",
       "statuses": [
         409
@@ -8865,6 +9150,24 @@
       ]
     },
     {
+      "code": "TAG_READBACK_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_READ_ONLY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_REQUEST_BUSY",
       "statuses": [
         409
@@ -8888,7 +9191,17 @@
         403
       ],
       "modules": [
+        "nfc",
         "scan"
+      ]
+    },
+    {
+      "code": "TAG_SECURE_NEEDS_TAP",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
       ]
     },
     {
@@ -8920,6 +9233,15 @@
     },
     {
       "code": "TAG_SYSTEM_DISABLED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_TOO_SMALL",
       "statuses": [
         409
       ],
@@ -9041,6 +9363,7 @@
         422
       ],
       "modules": [
+        "nfc",
         "scan"
       ]
     },
@@ -9069,11 +9392,39 @@
         422
       ],
       "modules": [
+        "nfc",
         "scan"
       ]
     },
     {
+      "code": "TAG_UNSUPPORTED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_USE_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_WRITE_BUSY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_WRITE_EXPIRED",
       "statuses": [
         409
       ],

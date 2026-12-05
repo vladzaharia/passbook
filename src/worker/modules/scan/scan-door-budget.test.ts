@@ -1,4 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { run } from '../../platform/db.ts';
+import { seedNote } from '../status/incident-test-fixtures.ts';
 import { specStats } from './act-spec-reads.ts';
 import { resetGuardCache } from './guard-cache.ts';
 import {
@@ -27,12 +29,14 @@ const CEILING = {
   // A2-4 dropped the claim batch's second tombstone clear (the candidate plan's answers it).
   // A1 took the act's first read into the claim batch; A2 took the preflight into it too (a
   // speculative read of the pass the credential names): a claim, then the commit.
-  'session check-in miss': { trips: 3, stmts: 46 },
-  'session check-in hit': { trips: 2, stmts: 38 },
+  // #1058 added one retention seal insert per grant variant to the commit batch (session 3, no-session
+  // 2): the seal must commit with its proof, so it stays in the batch, no extra trip.
+  'session check-in miss': { trips: 3, stmts: 49 },
+  'session check-in hit': { trips: 2, stmts: 41 },
   // G1 raised statements 38 to 42: the guard's one batch carries the session reads whether or not
   // the device has a session, for 3 fewer trips.
-  'no-session check-in miss': { trips: 3, stmts: 38 },
-  'no-session check-in hit': { trips: 2, stmts: 30 },
+  'no-session check-in miss': { trips: 3, stmts: 40 },
+  'no-session check-in hit': { trips: 2, stmts: 32 },
   // L1: the lookup is the guard, one read batch (limits, search, candidates, proofs), one final batch
   // with its audit row.
   'session lookup miss': { trips: 3, stmts: 20 },
@@ -140,5 +144,25 @@ describe('scan door budget', () => {
     // The rows above run in order, so these are the check-ins they measured: two cold, two warm and the two after a lookup.
     expect(specStats.miss).toBe(0);
     expect(specStats.hit).toBe(6);
+  });
+
+  it('polls the session in the same trips with and without an open scanner notice', async () => {
+    const poll = () => kit.get(f.freeHeaders, '/session');
+    await run(kit.env.DB, 'DELETE FROM status_incidents');
+    // Warm the guard cache first: the first poll pays its one-off reads, which would count against the cold measure.
+    await poll();
+    const without = await measure(poll);
+    await seedNote(kit.env.DB, {
+      id: 'budget-notice',
+      component: 'scanning',
+      startedAt: kit.clock.now(),
+    });
+    try {
+      const withNotice = await measure(poll);
+      expect(withNotice.trips).toBe(without.trips);
+      expect(withNotice.stmts).toBe(without.stmts);
+    } finally {
+      await run(kit.env.DB, 'DELETE FROM status_incidents');
+    }
   });
 });

@@ -20,8 +20,26 @@ const INCIDENT = {
   note: 'Scans answer in 3 to 5 seconds. Investigating.',
   component: 'api',
   impact: 'degraded',
+  status: 'investigating',
   startedAt: T.recent,
+  updatedAt: T.recent,
   resolvedAt: null,
+  titleEditedAt: null,
+  audience: 'all',
+  orgs: [],
+  withdrawnAt: null,
+  updates: [
+    {
+      id: '0193a1b2-7c00-7000-8000-a3f19c0e5b72',
+      status: 'investigating',
+      impact: 'degraded',
+      body: 'A fix is live. Watching scan times.',
+      postedAt: T.recent,
+      editedAt: null,
+      postedBy: null,
+      postedByLabel: null,
+    },
+  ],
 };
 
 const create = {
@@ -285,6 +303,26 @@ export const HEADLINE: Record<string, unknown> = {
       checkedAt: T.recent,
     })),
   },
+  'status.getOrgsByIdNotices response': {
+    items: [
+      {
+        id: IDS.incident,
+        title: INCIDENT.title,
+        note: INCIDENT.note,
+        component: INCIDENT.component,
+        impact: INCIDENT.impact,
+        status: INCIDENT.status,
+        startedAt: INCIDENT.startedAt,
+        updatedAt: INCIDENT.updatedAt,
+        resolvedAt: null,
+        titleEditedAt: null,
+        updates: INCIDENT.updates,
+        audience: 'platform',
+        dismissible: true,
+        dismissed: false,
+      },
+    ],
+  },
   'status.getStatusIncidents response': {
     items: [
       { ...INCIDENT, id: IDS.incident },
@@ -294,8 +332,22 @@ export const HEADLINE: Record<string, unknown> = {
         note: 'Apple push was slow for 20 minutes. Back to normal.',
         component: 'apple_push',
         impact: 'notice',
+        status: 'resolved',
         startedAt: T.created,
+        updatedAt: T.created + 20 * 60_000,
         resolvedAt: T.created + 20 * 60_000,
+        titleEditedAt: null,
+        audience: 'all',
+        orgs: [],
+        withdrawnAt: null,
+        updates: [
+          {
+            ...INCIDENT.updates[0],
+            id: '0193a1b2-7c00-7000-8000-d81e46b09a35',
+            status: 'resolved',
+            impact: 'notice',
+          },
+        ],
       },
     ],
     nextCursor: null,
@@ -311,6 +363,8 @@ export const HEADLINE: Record<string, unknown> = {
     ...INCIDENT,
     id: IDS.incident,
     note: 'Fixed a slow query. Scans answer in under a second.',
+    status: 'resolved',
+    updatedAt: T.now,
     resolvedAt: T.now,
   },
   'pass-imports.postPassImports request': {

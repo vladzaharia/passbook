@@ -282,6 +282,22 @@ export const deleteHelpBefore = (db: Db, mode: Mode, before: number) =>
     [mode, before],
   );
 
-/** Deletes finished scans of one mode older than the cutoff (`scans_mode_at`), in batches. */
-export const deleteScansBefore = (db: Db, mode: Mode, before: number) =>
-  deleteInBatches(db, 'scans', 'mode = ? AND at < ?', [mode, before]);
+/** The test window's scans older than the cutoff: the retention service deletes them with a signed purge of their seals. */
+export async function testScanIdsBefore(
+  db: D1Database,
+  before: number,
+  limit: number,
+): Promise<string[]> {
+  const rows = await all<{ id: string }>(
+    db,
+    "SELECT id FROM scans WHERE mode = 'test' AND at < ? LIMIT ?",
+    [before, limit],
+  );
+  return rows.map((r) => r.id);
+}
+
+/** Test scans only: a scan that turned live since it was chosen stays with its seal. */
+export const deleteScansByIdStmt = (db: D1Database, ids: readonly string[]): D1PreparedStatement =>
+  stmt(db, "DELETE FROM scans WHERE mode = 'test' AND id IN (SELECT value FROM json_each(?))", [
+    JSON.stringify(ids),
+  ]);

@@ -200,6 +200,7 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
       'Apple push was slow for 20 minutes. Back to normal.',
       'Fixed a slow query. Scans answer in under a second.',
     ],
+    body: ['A fix is live. Watching scan times.', 'A fix is live. Watching scan times closely.'],
     detail: ['Sending as hello@example.com', 'Last run 2 minutes ago.'],
   },
 };

@@ -4,11 +4,13 @@ import type {
   PublicStateSchema,
   PublicStatus,
 } from '../../../shared/contracts/status.ts';
+import { PUBLIC_RESOLVED_DAYS } from '../../../shared/notices.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { latestChecks } from '../wallet-providers/repo-credential-checks.ts';
 import type { State } from './checks.ts';
 import { rowOf } from './checks-wallet.ts';
-import { incidents } from './repo-public.ts';
+import { toPublic } from './incidents-view.ts';
+import { publicIncidents } from './repo-incidents.ts';
 import { getStatus } from './service.ts';
 
 type PublicState = z.infer<typeof PublicStateSchema>;
@@ -56,10 +58,10 @@ export async function publicStatus(ctx: ServiceContext): Promise<PublicStatus> {
   const now = ctx.clock.now();
   const hit = memo.get(ctx.env.DB);
   if (hit && now >= hit.at && now - hit.at < MEMO_MS) return hit.value;
-  const [status, checks, notes] = await Promise.all([
+  const [status, checks, read] = await Promise.all([
     getStatus(ctx),
     latestChecks(ctx.env.DB),
-    incidents(ctx.env.DB, now - 14 * DAY),
+    publicIncidents(ctx.env.DB, now - PUBLIC_RESOLVED_DAYS * DAY),
   ]);
   const byId = new Map(status.components.map((c) => [c.id, PUBLIC_STATE[c.state]]));
   const provider = (name: 'google' | 'samsung') =>
@@ -79,7 +81,8 @@ export async function publicStatus(ctx: ServiceContext): Promise<PublicStatus> {
           : worstOf((CHECKS[id] ?? []).flatMap((c) => byId.get(c) ?? [])),
     }))
     .filter((c) => !(c.state === 'off' && (c.id === 'google' || c.id === 'samsung')));
-  const open = notes.filter((n) => n.resolved_at === null && n.impact !== 'notice');
+  const notes = toPublic(read.notes, read.updates);
+  const open = notes.filter((n) => n.resolvedAt === null && n.impact !== 'notice');
   const overall = worstOf([
     ...components.map((c) => c.state),
     ...open.map((n): PublicState => (n.impact === 'outage' ? 'outage' : 'degraded')),
@@ -88,15 +91,7 @@ export async function publicStatus(ctx: ServiceContext): Promise<PublicStatus> {
   const value: PublicStatus = {
     overall: overall === 'off' ? 'operational' : overall,
     components,
-    incidents: notes.map((n) => ({
-      id: n.id,
-      title: n.title,
-      note: n.note,
-      component: n.component,
-      impact: n.impact,
-      startedAt: n.started_at,
-      resolvedAt: n.resolved_at,
-    })),
+    incidents: notes,
     checkedAt: now,
   };
   memo.set(ctx.env.DB, { at: now, value });

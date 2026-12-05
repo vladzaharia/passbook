@@ -11,6 +11,7 @@ import type { ScreenTone } from '../result/screen-look.ts';
 import { VerdictScreen } from '../result/verdict-card-screen.tsx';
 import './live-screen.css';
 import { MonitorHardware } from '../hardware/hardware-control.tsx';
+import { useNotices } from '../ui/use-notices.tsx';
 import {
   DRAFT_HOLD_MS,
   reviewAmount,
@@ -53,11 +54,18 @@ const SETUP_SHOW_MS = 12_000;
 export function LiveScreen({
   session,
   refetch,
+  heartbeat,
 }: {
   session: ScanSession;
   refetch: () => Promise<void>;
+  /** The screen's 30 s heartbeat; absent in a gallery or a test. */
+  heartbeat?: () => Promise<unknown>;
 }) {
-  const { rows, places, drafts, welcome, connected, now, setNow } = useLiveFeed(session, refetch);
+  const { rows, places, drafts, welcome, connected, now, setNow } = useLiveFeed(
+    session,
+    refetch,
+    heartbeat,
+  );
   const [replay, setReplay] = useState(0);
   const [setup, setSetup] = useState(false);
   const [setupFocused, setSetupFocused] = useState(false);
@@ -68,6 +76,11 @@ export function LiveScreen({
   const beat = useMonitorBeat(rows);
   const wasUp = useRef(false);
   if (connected) wasUp.current = true;
+  const notices = useNotices(
+    session,
+    { online: connected, card: null, block: null, overlay: null },
+    false,
+  );
 
   const branding = session.branding ?? null;
   const logoUrl = scanBrandLogoUrl(branding, session);
@@ -188,6 +201,7 @@ export function LiveScreen({
         <span role="status" className="sr-only">
           {setup ? 'Setup options shown' : ''}
         </span>
+        {notices.chip}
         <MonitorHardware online={connected} />
         <span role="status" className="scan-live-status" data-connected={connected}>
           {connected ? 'Live' : SCAN_COPY.public.offlineLine}
@@ -200,6 +214,7 @@ export function LiveScreen({
         timeZone={session.scanner?.timeZone}
         beat={beat}
       />
+      {notices.layer}
     </main>
   );
 }

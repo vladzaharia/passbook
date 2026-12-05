@@ -12,6 +12,7 @@ import {
 } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanLogoOf } from '../orgs/brand.ts';
+import { scannerNoticesOf, scannerNoticesStmt } from '../status/scanner-notices.ts';
 import { planCounts } from './counts.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
@@ -135,6 +136,11 @@ async function sessionFor(
       : listStaff
         ? staffListStmt(db, actor.orgId)
         : null;
+  // Same batch, no added trip. Guest-facing devices (customer, kiosk, display) never get notices.
+  const wantsNotices =
+    actor.principal === 'admin' ||
+    (actor.scanner?.kind !== 'display' &&
+      (actor.scanner?.deviceRole === 'scan' || actor.scanner?.deviceRole === 'monitor'));
   const sealStmt =
     actor.scanner?.kind === 'device' && actor.principal === 'scanner' && !actor.apiKeyId
       ? sealKeyStmt(db, actor.scanner.id)
@@ -144,6 +150,7 @@ async function sessionFor(
       scanAuthorizedStmt(db, countAuthority.at(now)),
       orgNameStmt(db, actor.orgId),
       orgBrandingStmt(db, actor.orgId),
+      ...(wantsNotices ? [scannerNoticesStmt(db, actor.orgId)] : []),
       ...(sealStmt ? [sealStmt] : []),
       ...(peopleStmt ? [peopleStmt] : []),
       ...(counts?.stmts ?? []),
@@ -160,13 +167,15 @@ async function sessionFor(
     accent: storedBranding.accent ?? null,
     logo: scanLogoOf(storedBranding)?.image ?? null,
   });
-  const sealAt = sealStmt ? 3 : -1;
-  const peopleAt = sealStmt ? 4 : 3;
+  const noticesAt = wantsNotices ? 3 : -1;
+  const sealAt = sealStmt ? 3 + (wantsNotices ? 1 : 0) : -1;
+  const peopleAt = 3 + (wantsNotices ? 1 : 0) + (sealStmt ? 1 : 0);
   const storedSeal = sealStmt
     ? ((results[sealAt]?.results?.[0] as { kid: string; spki: string } | undefined) ?? null)
     : null;
   const peopleRows = peopleStmt ? (results[peopleAt]?.results ?? []) : [];
   const countResults = results.slice(peopleAt + (peopleStmt ? 1 : 0));
+  const notices = wantsNotices ? scannerNoticesOf(results[noticesAt]) : [];
   if (counts) {
     const today = (countResults[0]?.results?.[0] as { n?: unknown } | undefined)?.n;
     const managers = (countResults[1]?.results?.[0] as { has?: unknown } | undefined)?.has;
@@ -275,5 +284,6 @@ async function sessionFor(
     csrfToken: null,
     undoWindowMinutes: undoWindow,
     counts: read.counts,
+    ...(notices.length > 0 ? { notices } : {}),
   };
 }

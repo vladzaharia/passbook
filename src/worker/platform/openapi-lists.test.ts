@@ -77,6 +77,8 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/me/approvals',
   // The holder's own badges: one per staff link, a handful at most, not a page.
   '/api/v1/me/badges',
+  // The platform notices an org sees: open and recent incidents aimed at it, the newest 20, not a page.
+  '/api/v1/orgs/{id}/notices',
 ]);
 /** Streams keep `after`: a position in an ordered log, not a page. */
 const STREAMS = new Set(['/api/v1/events', '/api/v1/scan/live']);

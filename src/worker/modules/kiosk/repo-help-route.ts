@@ -2,7 +2,7 @@ import { first } from '../../platform/db.ts';
 import { ONLINE_MS } from '../scan/dto-console.ts';
 import { liveBindingSql } from '../scan/repo-staff-binding-check.ts';
 
-/** An enabled Connections endpoint is subscribed to `help_request.opened` (K-D20). */
+/** An enabled Connections endpoint is subscribed to `help_request.opened` (K-D20), and the feed would carry it: the `scan_help_opened_feed` trigger's own conditions. */
 export async function helpEndpointOn(
   db: D1Database,
   orgId: string,
@@ -12,6 +12,8 @@ export async function helpEndpointOn(
     db,
     `SELECT 1 FROM webhook_endpoints e
      WHERE e.org_id = ? AND e.mode = ? AND e.status = 'active'
+       AND NOT EXISTS (SELECT 1 FROM settings WHERE scope = 'platform' AND key = 'events.feed' AND value = '"off"')
+       AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = e.org_id AND o.status = 'active' AND NOT (o.kind = 'developer' AND e.mode = 'live'))
        AND EXISTS (SELECT 1 FROM json_each(e.event_types) t WHERE t.value = 'help_request.opened')
      LIMIT 1`,
     [orgId, mode],

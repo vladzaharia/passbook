@@ -119,7 +119,7 @@ export function kioskLookup(ctx: ServiceContext, actor: ScanActor, body: Body): 
     await spendHourly(ctx, actor);
     const reserved = await reserveKioskMiss(ctx, actor);
     if (reserved.refused) return { screen: 'locked' };
-    await reserveSharedMiss(ctx, actor).catch(async (error) => {
+    const sharedAt = await reserveSharedMiss(ctx, actor).catch(async (error) => {
       await refundKioskMiss(ctx, actor, reserved.at);
       throw error;
     });
@@ -146,7 +146,7 @@ export function kioskLookup(ctx: ServiceContext, actor: ScanActor, body: Body): 
       return SEE_DESK;
     }
     await refundKioskMiss(ctx, actor, reserved.at);
-    await refundSharedMiss(ctx, actor, reserved.at);
+    await refundSharedMiss(ctx, actor, sharedAt);
     const handles = await issueHandles(
       ctx,
       actor,

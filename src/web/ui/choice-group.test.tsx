@@ -162,6 +162,40 @@ describe('ChoiceGroup single', () => {
     expect(alpha.querySelector('.rounded-full.bg-accent .wl-choice-pop')).not.toBeNull();
   });
 
+  it('renders pills: icon and word, a check when chosen, disabled stays a disabled radio', async () => {
+    const onChange = vi.fn();
+    render(
+      <ChoiceGroup
+        layout="pills"
+        columns={4}
+        label="Pick"
+        idPrefix="p"
+        sections={[
+          {
+            options: [
+              { value: 'a', label: 'Alpha', icon: Building2 },
+              { value: 'b', label: 'Beta', icon: Lock },
+              { value: 'c', label: 'Gamma', icon: Lock, disabled: true },
+            ],
+          },
+        ]}
+        value="a"
+        onChange={onChange}
+      />,
+    );
+    expect(screen.getByRole('radiogroup', { name: 'Pick' })).toBeInTheDocument();
+    const [alpha, beta, gamma] = screen.getAllByRole('radio');
+    expect(alpha).toHaveAttribute('aria-checked', 'true');
+    expect(alpha?.querySelector('svg.lucide-check')).not.toBeNull();
+    expect(beta?.querySelector('svg.lucide-lock')).not.toBeNull();
+    expect(gamma).toHaveAttribute('aria-disabled', 'true');
+    expect(gamma).toHaveClass('opacity-60');
+    await userEvent.click(gamma as HTMLElement);
+    expect(onChange).not.toHaveBeenCalled();
+    await userEvent.click(beta as HTMLElement);
+    expect(onChange).toHaveBeenCalledWith('b');
+  });
+
   it('ties a section label to its options as a group, and the error line has an alert icon', () => {
     render(
       <ChoiceGroup
@@ -281,5 +315,100 @@ describe('ChoiceGroup multiple', () => {
     expect(onChange).toHaveBeenLastCalledWith(['b']);
     await userEvent.click(screen.getByRole('checkbox', { name: /Alpha/ }));
     expect(onChange).toHaveBeenLastCalledWith([]);
+  });
+});
+
+describe('ChoiceGroup disabled option', () => {
+  const opts: ChoiceSection<'keep' | 'replace'>[] = [
+    {
+      options: [
+        { value: 'keep', label: 'Keep', tag: { text: 'Default' } },
+        {
+          value: 'replace',
+          label: 'Replace',
+          tag: { text: 'Hidden' },
+          disabled: 'Checking the file',
+        },
+      ],
+    },
+  ];
+
+  it('shows its reason in place of the tag, is aria-disabled and cannot be picked', async () => {
+    const onChange = vi.fn();
+    const onCommit = vi.fn();
+    render(
+      <ChoiceGroup
+        label="Existing tags"
+        idPrefix="d"
+        sections={opts}
+        value="keep"
+        onChange={onChange}
+        onCommit={onCommit}
+      />,
+    );
+    const off = screen.getByRole('radio', { name: /Replace/ });
+    expect(off).toHaveAttribute('aria-disabled', 'true');
+    expect(off).toHaveAccessibleDescription('Checking the file');
+    expect(screen.queryByText('Hidden')).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Upgrade' })).toBeNull();
+    await userEvent.click(off);
+    await userEvent.dblClick(off);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(onCommit).not.toHaveBeenCalled();
+    screen.getByRole('radio', { name: /Keep/ }).focus();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('radio', { name: /Keep/ })).toHaveFocus();
+  });
+
+  it('keeps the tab stop on a checked disabled option, and the arrows move to an open one', async () => {
+    const onChange = vi.fn();
+    render(
+      <ChoiceGroup
+        label="Existing tags"
+        idPrefix="t"
+        sections={opts}
+        value="replace"
+        onChange={onChange}
+      />,
+    );
+    const off = screen.getByRole('radio', { name: /Replace/ });
+    expect(off).toHaveAttribute('tabindex', '0');
+    expect(screen.getByRole('radio', { name: /Keep/ })).toHaveAttribute('tabindex', '-1');
+    off.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(onChange).not.toHaveBeenCalled();
+    await userEvent.keyboard('{ArrowDown}');
+    expect(screen.getByRole('radio', { name: /Keep/ })).toHaveFocus();
+    expect(onChange).toHaveBeenCalledWith('keep');
+  });
+
+  it('keeps one tab stop when every option is disabled', () => {
+    const all = [{ options: opts[0]?.options.map((o) => ({ ...o, disabled: 'Busy' })) ?? [] }];
+    render(
+      <ChoiceGroup
+        label="Tags"
+        idPrefix="a"
+        sections={all}
+        value={undefined}
+        onChange={() => {}}
+      />,
+    );
+    expect(screen.getAllByRole('radio').filter((r) => r.tabIndex === 0)).toHaveLength(1);
+  });
+
+  it('cannot be toggled in a multiple group', async () => {
+    const onChange = vi.fn();
+    render(
+      <ChoiceGroup
+        multiple
+        label="Pick"
+        idPrefix="m"
+        sections={opts}
+        value={[]}
+        onChange={onChange}
+      />,
+    );
+    await userEvent.click(screen.getByRole('checkbox', { name: /Replace/ }));
+    expect(onChange).not.toHaveBeenCalled();
   });
 });

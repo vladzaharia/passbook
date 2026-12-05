@@ -23,9 +23,15 @@ export async function keepSession(session: ScanSession): Promise<void> {
   const kv = await meta();
   if (!kv || !session.scanner) return;
   if (offlineModeOf(session.scanner.settings) === 'stop') await kv.remove(KEY);
-  // No staff names are kept: a door that signs staff in has no offline start (`keptSession`).
+  // No notices are kept: a copy read offline would show a stale chip. No staff names are kept: a door that signs staff in has no offline start (`keptSession`).
   else {
-    await kv.set(KEY, { ...session, csrfToken: null, staff: null, staffList: null });
+    await kv.set(KEY, {
+      ...session,
+      csrfToken: null,
+      staff: null,
+      staffList: null,
+      notices: undefined,
+    });
     // Fetch the schema chunk now, online, so the shell worker has it for a cold start offline.
     void import('../../../shared/contracts/scan-session.ts').catch(() => undefined);
   }
