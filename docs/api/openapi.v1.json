@@ -248743,6 +248743,134 @@
         ]
       }
     },
+    "/api/v1/scan/tags/writes/{id}/hold": {
+      "get": {
+        "summary": "Check a tag hold",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "intent": {
+                      "type": "string",
+                      "enum": [
+                        "write",
+                        "program"
+                      ]
+                    },
+                    "uid": {
+                      "type": "string",
+                      "pattern": "^(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{14}|[0-9a-fA-F]{16}|[0-9a-fA-F]{20})$"
+                    },
+                    "chip": {
+                      "type": "string",
+                      "maxLength": 40,
+                      "pattern": "^[\\x20-\\x7E]*$"
+                    },
+                    "lock": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "password",
+                        "permanent"
+                      ]
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "started"
+                      ]
+                    },
+                    "purpose": {
+                      "type": "string",
+                      "enum": [
+                        "rekey"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "intent",
+                    "uid",
+                    "lock",
+                    "expiresAt",
+                    "state"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000043",
+                  "intent": "write",
+                  "uid": "04A3B2C1D5E680",
+                  "chip": "northwind",
+                  "lock": "password",
+                  "expiresAt": 1798790399999,
+                  "state": "started",
+                  "purpose": "rekey"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanTagsWritesByIdHold",
+        "x-sdk": {
+          "resource": "terminal.tags",
+          "method": "retrieveHold",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "TAG_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/scan/session/open-now": {
       "post": {
         "summary": "Open the session early (Manager)",

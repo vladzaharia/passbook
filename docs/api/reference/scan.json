@@ -7461,5 +7461,17 @@
       "practisedAt": 1795570500000,
       "updatedAt": 1795399200000
     }
+  },
+  "scan.getScanTagsWritesByIdHold": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "intent": "write",
+      "uid": "04A3B2C1D5E680",
+      "chip": "northwind",
+      "lock": "password",
+      "expiresAt": 1798790399999,
+      "state": "started",
+      "purpose": "rekey"
+    }
   }
 }
