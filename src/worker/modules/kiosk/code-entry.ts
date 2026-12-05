@@ -55,6 +55,7 @@ export function kioskCode(ctx: ServiceContext, actor: ScanActor, body: Body): Pr
     const reserved = await reserveKioskMiss(ctx, actor);
     if (reserved.refused) return LOCKED;
     let org: OrgCodeReservation | null = null;
+    let sharedAt = reserved.at;
     try {
       org = await reserveOrgCodeMiss(ctx, actor);
       if (org.refused) {
@@ -62,7 +63,7 @@ export function kioskCode(ctx: ServiceContext, actor: ScanActor, body: Body): Pr
         ctx.log.info('kiosk.code.refused', { orgId: actor.orgId, code: 'KIOSK_CODE_ORG_CAP' });
         return LOCKED;
       }
-      await reserveSharedMiss(ctx, actor);
+      sharedAt = await reserveSharedMiss(ctx, actor);
     } catch (error) {
       await refundKioskMiss(ctx, actor, reserved.at);
       if (org && !org.refused) await refundOrgCodeMiss(ctx, actor, org);
@@ -74,9 +75,11 @@ export function kioskCode(ctx: ServiceContext, actor: ScanActor, body: Body): Pr
       ctx.log.info('kiosk.code.miss', { orgId: actor.orgId, code: 'KIOSK_CODE_MISS' });
       return SEE_DESK;
     }
-    await refundKioskMiss(ctx, actor, reserved.at);
-    await refundOrgCodeMiss(ctx, actor, org);
-    await refundSharedMiss(ctx, actor, reserved.at);
+    await Promise.all([
+      refundKioskMiss(ctx, actor, reserved.at),
+      refundOrgCodeMiss(ctx, actor, org),
+      refundSharedMiss(ctx, actor, sharedAt),
+    ]);
     const [handle] = await issueHandles(ctx, actor, [{ passId: pass.id, purpose: 'code' }]);
     return {
       screen: 'choose',

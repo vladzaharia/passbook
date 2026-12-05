@@ -32,10 +32,15 @@ export async function reserveOrgCodeMiss(
   const zone = await readOrgTimeZone(ctx.env.DB, actor.orgId);
   const hourAt = now - (now % HOUR_MS);
   const dayAt = dayRange(localDate(now, zone), zone)[0];
-  const [hour, day] = [
-    await bump(ctx.env.DB, hourKey(actor), hourAt),
-    await bump(ctx.env.DB, dayKey(actor), dayAt),
-  ];
+  const hour = await bump(ctx.env.DB, hourKey(actor), hourAt);
+  let day: number;
+  try {
+    day = await bump(ctx.env.DB, dayKey(actor), dayAt);
+  } catch (error) {
+    // The hour is already counted: give it back so a failed day write costs no guess.
+    await bump(ctx.env.DB, hourKey(actor), hourAt, -1);
+    throw error;
+  }
   if (hour > ORG_CODE_MISSES_PER_HOUR || day > ORG_CODE_MISSES_PER_DAY) {
     await refundOrgCodeMiss(ctx, actor, { hourAt, dayAt });
     return { refused: true, hourAt, dayAt };
@@ -61,6 +66,8 @@ export async function refundOrgCodeMiss(
   actor: ScanActor,
   at: { hourAt: number; dayAt: number },
 ): Promise<void> {
-  await bump(ctx.env.DB, hourKey(actor), at.hourAt, -1);
-  await bump(ctx.env.DB, dayKey(actor), at.dayAt, -1);
+  await Promise.all([
+    bump(ctx.env.DB, hourKey(actor), at.hourAt, -1),
+    bump(ctx.env.DB, dayKey(actor), at.dayAt, -1),
+  ]);
 }
