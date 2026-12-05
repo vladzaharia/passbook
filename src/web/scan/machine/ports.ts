@@ -25,7 +25,13 @@ export interface ScanApiPort {
   stats?(o: { signal: AbortSignal; dayStart?: number }): Promise<ScanCounts>;
   /** Sends a sealed read from a stored unsure row through `/batch` under its own key; the server returns the first answer. */
   resend?(
-    item: { key: string; sealed: Sealed; method: ScanInput['method']; clientTs: number },
+    item: {
+      key: string;
+      sealed: Sealed;
+      method: ScanInput['method'];
+      clientTs: number;
+      direction?: 'in' | 'out';
+    },
     o: { signal: AbortSignal },
   ): Promise<ScanOutcome>;
 }
@@ -35,6 +41,8 @@ export interface UnsureRow {
   entry: Unsure;
   scannerId: string;
   input: Pick<ScanInput, 'code' | 'passId' | 'method'>;
+  /** The direction the read went out with; a resend through `/batch` repeats it. */
+  direction?: 'in' | 'out';
   /** A row read back from disk: the code sealed to the server, which the device cannot reopen. */
   sealed?: Sealed;
 }

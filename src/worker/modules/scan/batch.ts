@@ -183,6 +183,7 @@ const endedOutcome = (at: number): ScanOutcome => ({
  *  - A read dated before the later of the door's last online contact and its list's `asOf` was made
  *    when the door could not have been offline: it is taken at server time and recorded `late`.
  *  - An upload repeated whole or in part returns the first answers.
+ *  - A sealed item with no `door` confirms an online read: the first answer if it landed, else none; never recorded.
  */
 export async function syncBatch(
   ctx: ServiceContext,
@@ -210,6 +211,10 @@ export async function syncBatch(
   const batchKey = `b:${actor.apiKeyId ? `k:${actor.apiKeyId}:` : ''}${actor.actorKey}`;
   const claimed = new Map<string, boolean>();
   for (const { item, index } of order) {
+    // A sealed read with no `door` is an online read confirmed after a reload: answered only if it landed.
+    const resent = item.sealed !== undefined && item.door === undefined;
+    if (resent && (await scanByKey(ctx.env.DB, actor.actorKey, item.idempotencyKey)) === null)
+      continue;
     // Every read not recorded yet is charged to the batch budget, apart from live scans (`RL_SCAN`), so a door
     // draining its queue never 429s the next live read. Past the budget the rest stays queued: what was
     // answered is returned, and only a request that answers nothing is a 429.
@@ -272,6 +277,7 @@ export async function syncBatch(
       // A replay was labelled by its first run, unless that stopped between the scan and its label.
       if (
         scanId &&
+        !resent &&
         (!done.outcome.replay ||
           !(await offlineReadRecorded(ctx.env.DB, actor.actorKey, item.idempotencyKey)))
       )
@@ -288,6 +294,10 @@ export async function syncBatch(
         gapMs: floor - item.clientTs,
       });
     const conflict = door !== 'refused' && outcome.kind !== 'ok';
+    if (resent) {
+      results[index] = { idempotencyKey: item.idempotencyKey, outcome, conflict: false };
+      continue;
+    }
     await recordOfflineRead(ctx.env.DB, {
       id: ctx.ids.id(),
       actorKey: actor.actorKey,

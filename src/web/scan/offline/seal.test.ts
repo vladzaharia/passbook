@@ -157,7 +157,7 @@ describe('the stores hold no plaintext code', () => {
     const unsure: UnsureRow = {
       entry: {
         key: vector.idempotencyKey,
-        sig: 'c:x',
+        sig: `c:${vector.code}`,
         draft: { actionId: 'auto', amount: null },
         at: FIXTURE_NOW,
         state: 'retrying',
@@ -169,6 +169,7 @@ describe('the stores hold no plaintext code', () => {
     const [back] = await store.all();
     expect(back?.input.code).toBeUndefined();
     expect(await serverOpens(back?.sealed as Sealed, vector.aad)).toBe(vector.code);
+    expect(back?.entry.sig).not.toContain(vector.code);
     expect(dump()).not.toContain(vector.code);
   });
 
@@ -178,7 +179,7 @@ describe('the stores hold no plaintext code', () => {
     await store.put({
       entry: {
         key: 'k',
-        sig: 'c:x',
+        sig: `c:${vector.code}`,
         draft: { actionId: 'auto', amount: null },
         at: FIXTURE_NOW,
         state: 'retrying',
@@ -199,7 +200,7 @@ describe('the stores hold no plaintext code', () => {
     await unsure.put({
       entry: {
         key: 'k2',
-        sig: 'c:x',
+        sig: `c:${vector.code}`,
         draft: { actionId: 'auto', amount: null },
         at: FIXTURE_NOW,
         state: 'retrying',

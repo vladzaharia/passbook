@@ -15,8 +15,10 @@ export async function resendSealed(
     body: z.infer<typeof ScanBatchRequestSchema>,
   ) => Promise<z.infer<typeof ScanBatchResultSchema>>,
 ): Promise<ScanOutcome> {
-  const { key, sealed, method, clientTs } = item;
-  const res = await batch({ items: [{ idempotencyKey: key, sealed, method, clientTs }] });
+  const { key, sealed, method, clientTs, direction } = item;
+  const res = await batch({
+    items: [{ idempotencyKey: key, sealed, method, clientTs, ...(direction ? { direction } : {}) }],
+  });
   const hit = res.items.find((i) => i.idempotencyKey === key);
   if (!hit) throw new Error('Batch returned no answer for the key');
   return hit.outcome;

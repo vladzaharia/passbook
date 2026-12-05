@@ -53,7 +53,10 @@ export function createQueueStore(
       if (isSetupUrl(code)) return;
       if (sealer === 'memory') return kv.set(row.key, { ...row, tail: tailOf(code), code });
       if (!sealer) throw new QueueRefusedError();
-      const sealed = await sealer.seal(code, `${row.scannerId}|${row.key}`);
+      // Any seal failure refuses the read the same way: the door says it needs a connection.
+      const sealed = await sealer.seal(code, `${row.scannerId}|${row.key}`).catch(() => {
+        throw new QueueRefusedError();
+      });
       await kv.set(row.key, { ...row, tail: tailOf(code), sealed });
     },
     remove: (key) => kv.remove(key),

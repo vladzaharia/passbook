@@ -9,6 +9,7 @@ import { decide } from './decide.ts';
 import { rosterHash } from './hash.ts';
 import { createQueueStore, pendingOf, type QueueRow, type StoredRow } from './queue-store.ts';
 import { createRosterStore, type RosterEntry, type RosterMeta } from './roster.ts';
+import type { Sealer } from './seal.ts';
 import { syncQueue } from './sync.ts';
 import { createMemoryKeyValue } from './wipe.ts';
 
@@ -260,13 +261,13 @@ function harness(
       })),
     })),
   };
-  const make = (staffId?: () => string | null) =>
+  const make = (staffId?: () => string | null, sealer: Sealer | null | 'memory' = 'memory') =>
     createOfflineController({
       ...(staffId ? { staffId } : {}),
       mode,
       scannerId: 's1',
       api,
-      queue: createQueueStore(queueKv, 'memory'),
+      queue: createQueueStore(queueKv, sealer),
       roster: createRosterStore(rosterKv, metaKv as never),
       meta: metaKv as never,
       clock,
@@ -282,6 +283,8 @@ function harness(
     outcomes,
     queues,
     queueKv,
+    rosterKv,
+    metaKv,
     setOnline: (v: boolean) => (online = v),
     setScope: (v: string) => (scope = v),
     setNow: (v: number) => (clockNow = v),
@@ -292,6 +295,20 @@ const input = (code: string, method = 'camera') =>
   ({ id: 'i', at: NOW, sig: `c:${code}`, method, code }) as never;
 
 describe('controller', () => {
+  it('shows a network outcome and queues nothing when the door has no seal key', async () => {
+    const h = await rosterHash('TICKET-0001');
+    const t = harness('list', [{ h, status: 'active', state: null }]);
+    const c = t.make(undefined, null);
+    t.setOnline(true);
+    await c.start();
+    t.setOnline(false);
+    await c.decide('k1', input('TICKET-0001'), false);
+    expect(t.outcomes.at(-1)?.[1]).toMatchObject({ kind: 'system', reason: 'network' });
+    expect(await createQueueStore(t.queueKv, 'memory').all()).toEqual([]);
+    const roster = createRosterStore(t.rosterKv, t.metaKv as never);
+    expect((await roster.find([h]))?.state).toBeNull();
+  });
+
   it('decides a listed code offline, queues it, and survives a reload', async () => {
     const h = await rosterHash('TICKET-0001');
     const t = harness('list', [{ h, status: 'active', state: null }]);

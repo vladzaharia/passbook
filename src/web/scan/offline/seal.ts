@@ -80,6 +80,8 @@ export async function openSealer(session: {
     };
   } catch {
     // A malformed key or no ECDH support: null makes the device refuse to queue, which fails closed.
+    // biome-ignore lint/suspicious/noConsole: the scanner has no client log; this is the one stable code
+    console.error('scan.offline_seal_unavailable');
     return null;
   }
 }

@@ -34,7 +34,9 @@ export function createIdbUnsureStore(db: IDBDatabase, sealer: Sealer | null): Un
       if (code === undefined) return rows.put({ ...row, key: row.entry.key });
       if (!sealer) return;
       const sealed = await sealer.seal(code, `${row.scannerId}|${row.entry.key}`);
-      await rows.put({ ...row, input, sealed, key: row.entry.key });
+      // `sig` is `c:<code>` for a typed read: a sealed row keeps none of it.
+      const entry = { ...row.entry, sig: `s:${row.entry.key}` };
+      await rows.put({ ...row, entry, input, sealed, key: row.entry.key });
     },
     remove: (key) => rows.remove(key),
     all: async () => (await rows.all()).map(({ key: _key, ...row }) => row),
