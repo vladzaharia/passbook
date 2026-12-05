@@ -36,18 +36,34 @@ describe('Polaris ID group notice on Members', () => {
     expect(within(dialog).queryByText(/Polaris ID group/)).not.toBeInTheDocument();
   });
 
-  it('shows it in the change-roles dialog only for a role with a rule', async () => {
-    await renderMembers({ handlers: handlers(list(['pass_operator'])) });
+  it('shows it in the change-roles dialog for an added role, not for one already held', async () => {
+    await renderMembers({ handlers: handlers(list(['pass_operator', 'billing'])) });
     const user = userEvent.setup();
     await user.click(await screen.findByRole('button', { name: 'Actions for Ada Lovelace' }));
     await user.click(await screen.findByRole('menuitem', { name: 'Change roles' }));
     const dialog = await screen.findByRole('dialog', { name: /Change roles for/ });
+    expect(within(dialog).queryByText(/Polaris ID group/)).not.toBeInTheDocument();
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Billing' }));
     expect(
-      within(dialog).getByText('Issuer also adds them to a Polaris ID group.'),
+      await within(dialog).findByText('Billing also adds them to a Polaris ID group.'),
     ).toBeInTheDocument();
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Issuer' }));
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Billing' }));
     await waitFor(() =>
       expect(within(dialog).queryByText(/Polaris ID group/)).not.toBeInTheDocument(),
     );
+  });
+
+  it('shows nothing when the server sends no idpRoles', async () => {
+    await renderMembers({
+      handlers: handlers({
+        '/api/v1/orgs/o1/memberships': () => json({ items: [member()], nextCursor: null }),
+      }),
+    });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Actions for Ada Lovelace' }));
+    await user.click(await screen.findByRole('menuitem', { name: 'Change roles' }));
+    const dialog = await screen.findByRole('dialog', { name: /Change roles for/ });
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Billing' }));
+    expect(within(dialog).queryByText(/Polaris ID group/)).not.toBeInTheDocument();
   });
 });

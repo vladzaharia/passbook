@@ -25,7 +25,10 @@ export function ChangeRolesDialog({
   // The picker starts from the member's roles each time the dialog opens on someone.
   const roles = member ? (picked?.id === member.id ? picked.roles : member.roles) : [];
   const check = useFormErrors({ roles: roles.length ? undefined : 'Choose at least one role.' });
-  const notice = idpRoleNotice(roles, idpRoles);
+  const notice = idpRoleNotice(
+    roles.filter((role) => !member?.roles.includes(role)),
+    idpRoles,
+  );
   const dirty = member ? roles.join() !== member.roles.join() : false;
 
   function close() {
@@ -64,8 +67,8 @@ export function ChangeRolesDialog({
             error={check.errors.roles}
             idPrefix="member-role"
           />
-          {notice ? (
-            <p role="status" className="mt-2 text-xs text-fg-muted">
+          {idpRoles?.length ? (
+            <p role="status" className="mt-2 min-h-4 text-xs text-fg-muted">
               {notice}
             </p>
           ) : null}
