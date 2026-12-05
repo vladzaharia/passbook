@@ -32,6 +32,8 @@ export interface HistoryRaw {
   staff_id: string | null;
   staff_name: string | null;
   approver_name: string | null;
+  /** The person an approval was made on behalf of; the approver of record is `approver_name`. */
+  approved_for_name?: string | null;
   method: 'camera' | 'wedge' | 'nfc' | 'manual' | 'auto';
   amount: number | null;
   before_value: string | null;
@@ -199,6 +201,13 @@ function ledgerOf(raw: HistoryRaw): EventRow | null {
   };
 }
 
+/** The tapper is the approver of record; an approval made for someone reads "{Tapper} for {Name}, no PIN". */
+export function approvalLabel(approver: string | null, approvedFor: string | null): string | null {
+  return approver !== null && approvedFor !== null
+    ? `${approver} for ${approvedFor}, no PIN`
+    : approver;
+}
+
 export const toHistoryRow = (r: HistoryRaw): HistoryRow => ({
   id: r.id,
   orgId: r.org_id,
@@ -223,7 +232,7 @@ export const toHistoryRow = (r: HistoryRaw): HistoryRow => ({
   staffId: r.staff_id,
   staffName: r.staff_name,
   apiKeyId: r.api_key_id,
-  approvedBy: r.approver_name,
+  approvedBy: approvalLabel(r.approver_name, r.approved_for_name ?? null),
   method: r.method,
   amount: r.amount,
   before: r.before_value,

@@ -23,7 +23,7 @@ export const HISTORY_COLUMNS = `s.id, s.org_id, s.mode, s.at, s.outcome, s.reaso
     s.actor_key, s.state AS scan_state, s.scanner_id AS raw_scanner_id, s.event_id AS raw_event_id,
     s.staff_id AS raw_staff_id, s.api_key_id, s.undone_by AS raw_undone_by, s.presence_scope, s.pass_version,
     e.id AS event_id, e.name AS event_name, sc.id AS scanner_id, sc.name AS scanner_name,
-    st.id AS staff_id, st.name AS staff_name, ap.name AS approver_name, s.method,
+    st.id AS staff_id, st.name AS staff_name, ap.name AS approver_name, apf.name AS approved_for_name, s.method,
     CASE WHEN s.action_kind = 'set' THEN NULL ELSE s.amount END AS amount,
     s.before_value, s.after_value, s.override_of, s.offline, s.pass_state,
     EXISTS (SELECT 1 FROM scan_offline_reads r WHERE r.scan_id = s.id AND r.org_id = s.org_id AND r.late = 1) AS late,
@@ -62,6 +62,7 @@ export const HISTORY_JOINS = `LEFT JOIN scans s ON s.id = page.scan_id
   LEFT JOIN scanners sc ON sc.id = s.scanner_id AND sc.org_id = s.org_id AND sc.mode = s.mode
   LEFT JOIN scan_staff st ON st.id = s.staff_id AND st.org_id = s.org_id
   LEFT JOIN scan_staff ap ON ap.id = s.approved_by AND ap.org_id = s.org_id
+  LEFT JOIN scan_staff apf ON apf.id = s.approved_for AND apf.org_id = s.org_id
   LEFT JOIN scans u ON u.id = s.undone_by AND u.org_id = s.org_id AND u.mode = s.mode
   LEFT JOIN scans undo_target
     ON undo_target.id = s.undoes AND undo_target.org_id = s.org_id AND undo_target.mode = s.mode
