@@ -648,6 +648,24 @@ describe('db identity resolver', () => {
     });
   });
 
+  it('drops a cached key when the identity revision changes', async () => {
+    const f = await acme();
+    const dto = (await (await upload(f)).json()) as Dto;
+    const row = await getIdentityRow(env.DB, dto.id);
+    if (!row) throw new Error('no identity row');
+    clearIdentityKeyCache();
+    const pem = await loadIdentityKey(appEnv, row, () => 1_000);
+    await run(
+      env.DB,
+      'UPDATE credentials SET ciphertext = zeroblob(64) WHERE id = (SELECT credential_id FROM signing_identities WHERE id = ?)',
+      [dto.id],
+    );
+    expect(await loadIdentityKey(appEnv, row, () => 2_000)).toBe(pem);
+    await expect(
+      loadIdentityKey(appEnv, { ...row, revision: row.revision + 1 }, () => 2_000),
+    ).rejects.toMatchObject({ code: 'IDENTITY_KEY_UNREADABLE' });
+  });
+
   it('refuses an org identity upload when the plan lacks identity.own', async () => {
     const f = await acme();
     const org = await makeOrg(fixtures(base), { preset: 'standard' });

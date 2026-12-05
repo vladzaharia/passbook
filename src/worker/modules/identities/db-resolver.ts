@@ -15,9 +15,10 @@ import {
 import { getCredentialBlob, getDefaultRow, getIdentityRow, type IdentityRow } from './repo.ts';
 
 // Decrypted key PEMs per isolate, keyed by credential and certificate fingerprint, kept for ten minutes.
-// signManifest keeps its own non-extractable CryptoKey cache on top of this.
+// An entry is dropped when the identity row's revision differs from the one it was read at.
+// signManifest keeps its own non-extractable CryptoKey cache on top of this; the signer takes the PEM.
 const KEY_TTL_MS = 10 * 60_000;
-const keyCache = new Map<string, { pem: string; until: number }>();
+const keyCache = new Map<string, { pem: string; until: number; revision: number }>();
 
 export function clearIdentityKeyCache(): void {
   keyCache.clear();
@@ -45,7 +46,8 @@ export async function loadIdentityKey(
   const cacheKey = `${row.credential_id}:${row.cert_sha256}`;
   dropExpiredKeys(now());
   const cached = keyCache.get(cacheKey);
-  if (cached !== undefined) return cached.pem;
+  if (cached !== undefined && cached.revision === row.revision) return cached.pem;
+  if (cached !== undefined) keyCache.delete(cacheKey);
   const credentialId = row.credential_id;
   const blob = await getCredentialBlob(env.DB, credentialId);
   if (!blob) throw notFound();
@@ -67,7 +69,7 @@ export async function loadIdentityKey(
   }
   // Settled values only: a promise created in one request cannot be awaited from another.
   dropExpiredKeys(now());
-  keyCache.set(cacheKey, { pem, until: now() + KEY_TTL_MS });
+  keyCache.set(cacheKey, { pem, until: now() + KEY_TTL_MS, revision: row.revision });
   return pem;
 }
 
