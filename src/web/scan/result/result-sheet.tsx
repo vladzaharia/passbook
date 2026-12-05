@@ -1,4 +1,4 @@
-import { type CSSProperties, type ReactNode, useState } from 'react';
+import { type CSSProperties, type ReactNode, useRef, useState } from 'react';
 import { useSheetDetent } from './use-sheet-detent.ts';
 import './result-sheet.css';
 
@@ -12,12 +12,20 @@ type SheetStyle = CSSProperties & { '--sheet-drag'?: string };
 export function ResultSheet({
   children,
   onRetract,
+  resetKey,
 }: {
   children: ReactNode;
+  /** Changes with each scan: a new card swaps in at the compact detent. */
+  resetKey?: string | number | undefined;
   /** Present when the verdict may be dismissed by a swipe down. */
   onRetract?: (() => void) | undefined;
 }) {
   const { detent, drag, handlers, setDetent } = useSheetDetent(Boolean(onRetract), onRetract);
+  const seen = useRef(resetKey);
+  if (seen.current !== resetKey) {
+    seen.current = resetKey;
+    if (detent !== 'compact') setDetent('compact');
+  }
   // After the first slide in, a replacing card swaps in place with a fade instead of sliding again.
   const [settled, setSettled] = useState(false);
   const style: SheetStyle = drag ? { '--sheet-drag': `${drag}px` } : {};
@@ -36,9 +44,16 @@ export function ResultSheet({
       <button
         type="button"
         className="scan-result-grab"
-        aria-label={detent === 'compact' ? 'Expand' : 'Collapse'}
+        aria-label="Result details"
         aria-expanded={detent === 'expanded'}
+        onKeyUp={(e) => {
+          if (e.key === ' ') e.preventDefault();
+        }}
         onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            setDetent(detent === 'compact' ? 'expanded' : 'compact');
+          }
           if (e.key === 'ArrowUp') setDetent('expanded');
           if (e.key === 'ArrowDown') {
             if (detent === 'expanded') setDetent('compact');

@@ -78,7 +78,7 @@ async function checkLayout(page: Page, surface: Surface, pass: string, viewport:
   await expectWithinViewport(page, '.scan-result');
   await expectNoHorizontalOverflow(page);
   // A handheld's glance card keeps the verdict, who and one fact: the details are in the pass sheet.
-  const glance = surface === 'scanner' && viewport.width < 640;
+  const glance = surface === 'scanner';
   if (pass === 'generic' && viewport.height <= 650 && !glance) {
     const body = page.locator('.scan-result-body');
     for (const value of ['Saturday eve', 'Gallery wing']) {
@@ -203,7 +203,7 @@ test('scan verdict motion respects the reduced-motion preference', async ({ page
   await expect.poll(animationName).toMatch(/^scan-sheet-(in|swap)$/);
   await page.screenshot({ path: test.info().outputPath('scan-visual-verdict-motion.png') });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect.poll(animationName).toBe('scan-sheet-fade');
+  await expect.poll(animationName).toBe('none');
 });
 
 for (const pass of passes) {

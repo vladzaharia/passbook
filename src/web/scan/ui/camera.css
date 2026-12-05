@@ -21,7 +21,7 @@
   position: absolute;
   width: var(--reticle-size);
   height: var(--reticle-size);
-  left: calc(50% - 118px);
+  left: calc(50% - var(--reticle-size) / 2);
   top: var(--reticle-top);
 }
 .scan-reticle i {

@@ -24,6 +24,7 @@
   --scan-z-dock: 10;
   --scan-z-card: 11;
   --scan-z-buddy: 12;
+  --scan-z-frame: 13;
   --scan-z-capsule: 20;
 
   --dock-h: 174px;
@@ -106,13 +107,15 @@
 .scan-cam {
   z-index: var(--scan-z-cam);
 }
+/* No stacking context of its own: the washes sit on the camera, the frame above the bar and sheet. */
 .scan-tint {
-  z-index: var(--scan-z-cam);
+  z-index: auto;
 }
 .scan-scrim,
 .scan-wash {
   position: absolute;
   inset: 0;
+  z-index: var(--scan-z-cam);
 }
 .scan-scrim {
   background: var(--scan-scrim);

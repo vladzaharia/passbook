@@ -47,7 +47,7 @@ export function ResultFrame({
     >
       {windowed ? null : <div className="scan-scrim" />}
       {KINDS.map((kind) => (
-        <div key={kind} className="scan-wash" data-kind={kind} />
+        <div key={`${kind}-${pulses.current.n}`} className="scan-wash" data-kind={kind} />
       ))}
       {frame ? (
         <div

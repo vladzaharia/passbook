@@ -116,19 +116,6 @@
     padding-block: 120px calc(var(--dock-h) + 24px);
   }
 }
-@media (min-width: 1024px) {
-  /* Next to the form the card is narrower: the holder gets the room, not the green half. */
-  .scan-shell[data-surface="operator"] .scan-verdict-head,
-  .scan-shell[data-surface="operator"] .scan-verdict-head[data-layout] {
-    width: min(280px, 40%);
-    padding: 28px;
-  }
-  .scan-shell[data-surface="operator"] .scan-verdict-head h1,
-  .scan-shell[data-surface="operator"] .scan-verdict-head[data-layout="custom"] h1 {
-    font-size: min(44px, 17cqi);
-    line-height: 1.1;
-  }
-}
 /* On a phone or portrait tablet the card has the screen: the form waits behind it. */
 @media (max-width: 899px) {
   .scan-shell[data-surface="operator"]:has(.scan-result) .scan-operator {

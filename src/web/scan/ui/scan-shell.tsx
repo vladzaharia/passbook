@@ -94,6 +94,7 @@ export function ScanShell({
   branding,
 }: ScanShellProps) {
   const frameOn = useResultFrameSetting();
+  // The thick frame is for scanner devices (handheld and tablet) only; desk and operator get a light wash.
   const phone = surface === 'phone';
   const style = {
     '--sheet-in': `${SCAN_TIMING.CARD_RISE}ms`,
@@ -116,10 +117,12 @@ export function ScanShell({
       <div className="scan-layer scan-cam" data-testid="scan-camera">
         {camera}
       </div>
-      <ResultFrame tint={tint} windowed={phone} frame={!phone || frameOn} restartKey={tintKey} />
+      <ResultFrame tint={tint} windowed frame={phone && frameOn} restartKey={tintKey} />
       <div className="scan-layer scan-card-layer" data-mode={cardMode}>
         {phone && cardMode === 'result' && sheet && card ? (
-          <ResultSheet onRetract={onRetract}>{card}</ResultSheet>
+          <ResultSheet onRetract={onRetract} resetKey={tintKey}>
+            {card}
+          </ResultSheet>
         ) : (
           card
         )}

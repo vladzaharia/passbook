@@ -8,7 +8,7 @@ import { SHEET_DRAG_PX, SHEET_FLICK, settleSheet } from './use-sheet-detent.ts';
 describe('settleSheet', () => {
   it('retracts on a long or fast pull down from compact, only when dismissible', () => {
     expect(settleSheet('compact', SHEET_DRAG_PX + 1, 400, true)).toBe('retract');
-    expect(settleSheet('compact', 20, 20, true)).toBe('retract');
+    expect(settleSheet('compact', 30, 30, true)).toBe('retract');
     expect(settleSheet('compact', SHEET_DRAG_PX + 1, 400, false)).toBe('compact');
   });
   it('returns to compact from expanded instead of retracting', () => {
@@ -18,6 +18,10 @@ describe('settleSheet', () => {
     expect(settleSheet('compact', -(SHEET_DRAG_PX + 1), 400, true)).toBe('expanded');
     expect(settleSheet('compact', -30, 30 / (SHEET_FLICK + 0.1), true)).toBe('expanded');
   });
+  it('ignores a few pixels at speed', () => {
+    expect(settleSheet('compact', 7, 5, true)).toBe('compact');
+    expect(settleSheet('compact', -7, 5, true)).toBe('compact');
+  });
   it('stays on a short slow drag', () => {
     expect(settleSheet('compact', 10, 400, true)).toBe('compact');
     expect(settleSheet('expanded', -10, 400, true)).toBe('expanded');
@@ -25,7 +29,7 @@ describe('settleSheet', () => {
 });
 
 describe('ResultSheet', () => {
-  const grab = () => screen.getByRole('button', { name: /Expand|Collapse/ });
+  const grab = () => screen.getByRole('button', { name: 'Result details' });
 
   it('shows its card at once, compact, with the grabber', () => {
     render(
@@ -50,6 +54,33 @@ describe('ResultSheet', () => {
     expect(grab()).toHaveAttribute('aria-expanded', 'true');
     fireEvent.keyDown(grab(), { key: 'ArrowDown' });
     expect(screen.getByTestId('scan-sheet')).toHaveAttribute('data-detent', 'compact');
+  });
+
+  it('toggles with Enter and Space, and resets to compact on a new scan', () => {
+    const { rerender } = render(
+      <ResultSheet resetKey="a">
+        <div className="scan-result">Card</div>
+      </ResultSheet>,
+    );
+    const sheet = screen.getByTestId('scan-sheet');
+    fireEvent.keyDown(grab(), { key: 'Enter' });
+    expect(sheet).toHaveAttribute('data-detent', 'expanded');
+    expect(grab()).toHaveAttribute('aria-expanded', 'true');
+    fireEvent.keyDown(grab(), { key: ' ' });
+    expect(sheet).toHaveAttribute('data-detent', 'compact');
+    fireEvent.keyDown(grab(), { key: 'Enter' });
+    rerender(
+      <ResultSheet resetKey="a">
+        <div className="scan-result">Card</div>
+      </ResultSheet>,
+    );
+    expect(sheet).toHaveAttribute('data-detent', 'expanded');
+    rerender(
+      <ResultSheet resetKey="b">
+        <div className="scan-result">Next</div>
+      </ResultSheet>,
+    );
+    expect(sheet).toHaveAttribute('data-detent', 'compact');
   });
 
   it('swipes down to retract', () => {

@@ -37,6 +37,7 @@
 .scan-frame {
   position: absolute;
   inset: 0;
+  z-index: var(--scan-z-frame);
   opacity: 0;
   box-shadow: inset 0 0 0 var(--w-frame) var(--fc);
 }
@@ -48,9 +49,6 @@
 .scan-tint:not([data-tint="none"]) .scan-frame {
   opacity: 1;
 }
-.scan-tint[data-tint="none"] .scan-frame {
-  --fc: transparent;
-}
 @media (prefers-reduced-motion: no-preference) {
   .scan-scrim,
   .scan-wash {
@@ -59,6 +57,15 @@
   .scan-tint:not([data-tint="none"]) .scan-wash,
   .scan-tint:not([data-tint="none"]) .scan-scrim {
     transition-duration: var(--frame-in);
+  }
+  /* The wash holds, then fades while the frame stays up; a new scan remounts it and restarts the hold. */
+  .scan-tint:not([data-tint="none"]) .scan-wash {
+    animation: scan-wash-fade var(--m-wash-out) ease-out var(--m-wash-hold) both;
+  }
+  @keyframes scan-wash-fade {
+    to {
+      opacity: 0;
+    }
   }
   .scan-frame {
     transition: opacity var(--frame-out) ease-out;
@@ -74,6 +81,21 @@
       opacity: 0.55;
     }
   }
+}
+@media (prefers-reduced-motion: reduce) {
+  /* The wash is static for the hold, then cleared at once. */
+  .scan-tint:not([data-tint="none"]) .scan-wash {
+    animation: scan-wash-clear 1ms linear var(--m-wash-hold) both;
+  }
+  @keyframes scan-wash-clear {
+    to {
+      opacity: 0;
+    }
+  }
+}
+/* No frame (desk, operator): a light wash; the colour sits on the result panel. */
+.scan-tint:not([data-frame])[data-windowed] .scan-wash {
+  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--wc) 55%, transparent);
 }
 .scan-tint-dismiss {
   display: none;

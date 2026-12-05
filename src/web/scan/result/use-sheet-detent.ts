@@ -6,6 +6,8 @@ export type SheetSettle = SheetDetent | 'retract';
 /** A drag farther than this (px), or faster than FLICK (px/ms), settles the sheet to another detent. */
 export const SHEET_DRAG_PX = 64;
 export const SHEET_FLICK = 0.5;
+/** A flick must still travel this far (px): a few pixels at speed is a twitch, not a swipe. */
+export const SHEET_FLICK_MIN_PX = 24;
 
 /**
  * Where a released drag ends. Down from compact retracts the verdict (only when it may be dismissed),
@@ -18,11 +20,12 @@ export function settleSheet(
   dismissible: boolean,
 ): SheetSettle {
   const v = ms > 0 ? dy / ms : 0;
-  if (dy > SHEET_DRAG_PX || v > SHEET_FLICK) {
+  const flick = Math.abs(dy) >= SHEET_FLICK_MIN_PX;
+  if (dy > SHEET_DRAG_PX || (flick && v > SHEET_FLICK)) {
     if (detent === 'expanded') return 'compact';
     return dismissible ? 'retract' : 'compact';
   }
-  if (dy < -SHEET_DRAG_PX || v < -SHEET_FLICK) return 'expanded';
+  if (dy < -SHEET_DRAG_PX || (flick && v < -SHEET_FLICK)) return 'expanded';
   return detent;
 }
 
