@@ -49,7 +49,6 @@ const SITES: Record<string, Site> = {
     file: VERSION,
     callers: [...(PROMOTE ?? []), ['modules/passes/repo-create-checks.ts', 'passJsonFeatures(']],
   },
-  'passes.rolling': { file: 'modules/passes/rolling-enable.ts' },
   'passes.issuePaused': { file: 'modules/passes/repo-create-checks.ts' },
   'passes.locations': {
     file: VERSION,
