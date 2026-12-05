@@ -175561,7 +175561,7 @@
           }
         ],
         "x-platform-scope": "platform:orgs",
-        "summary": "Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue)",
+        "summary": "Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue). A change that raises a feature for an organization needs a signed-in platform admin",
         "tags": [
           "entitlements"
         ],
@@ -175638,6 +175638,7 @@
           "MISSING_SCOPE",
           "PRESET_MOVING",
           "PRESET_NOT_FOUND",
+          "PRESET_RAISE_SESSION_ONLY",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",

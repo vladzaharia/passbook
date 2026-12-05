@@ -6391,6 +6391,15 @@
       ]
     },
     {
+      "code": "PRESET_RAISE_SESSION_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "orgs"
+      ]
+    },
+    {
       "code": "PREVIEW_CHANGED",
       "statuses": [
         409

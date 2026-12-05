@@ -394,7 +394,7 @@ export class PlatformEntitlementPresetsResource {
     return this.core.request({ method: 'GET', path: '/api/v1/platform/entitlement-presets' }, options);
   }
 
-  /** Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue) `PUT /api/v1/platform/entitlement-presets` */
+  /** Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue). A change that raises a feature for an organization needs a signed-in platform admin `PUT /api/v1/platform/entitlement-presets` */
   update(body: PlatformEntitlementPresetsUpdateBody, options?: RequestOptions): Promise<PlatformEntitlementPresetsUpdateResult> {
     return this.core.request({ method: 'PUT', path: '/api/v1/platform/entitlement-presets', body }, options);
   }

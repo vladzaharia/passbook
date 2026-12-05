@@ -2063,6 +2063,12 @@
     "fix": "Read the names with GET /api/v1/platform/entitlement-presets.",
     "retryable": false
   },
+  "PRESET_RAISE_SESSION_ONLY": {
+    "title": "Raise needs a console session",
+    "when": "A key tried to raise a feature for organizations on a preset, or to continue a raise a session started.",
+    "fix": "Make the change signed in to the console with a recent sign-in. A key may lower a feature, or change a preset no organization is on.",
+    "retryable": false
+  },
   "PRINTING_OFF": {
     "title": "Printing is off",
     "when": "Printing is turned off for this template or organization.",

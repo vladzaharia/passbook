@@ -149,7 +149,7 @@ register(
     method: 'put',
     path: '/entitlement-presets',
     summary:
-      'Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue)',
+      'Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue). A change that raises a feature for an organization needs a signed-in platform admin',
     body: SetEntitlementPresetSchema,
     response: SetEntitlementPresetResultSchema,
     auth: {
@@ -157,6 +157,7 @@ register(
       key: true,
       stepUp: { maxAgeSec: STEP_UP_SECONDS, when: presetReachesOrgs },
     },
+    codes: ['PRESET_RAISE_SESSION_ONLY'],
   },
   async (c) =>
     c.json(
