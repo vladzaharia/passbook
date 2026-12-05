@@ -36,6 +36,9 @@ describe('usePractice', () => {
     rerender();
     expect(result.current.store).toBe(store);
     act(() => void vi.advanceTimersByTime(5_000));
+    expect(dispatch).not.toHaveBeenCalledWith({ type: 'tick', now: 1_000 });
+    act(() => store.startRun({ round: 'scanner', run: 'round' }));
+    act(() => void vi.advanceTimersByTime(5_000));
     expect(dispatch).toHaveBeenCalledWith({ type: 'tick', now: 1_000 });
   });
 

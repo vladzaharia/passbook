@@ -119,7 +119,7 @@ export const TemplateReleaseListSchema = z.object({
 export type TemplateReleaseList = z.infer<typeof TemplateReleaseListSchema>;
 
 export const CreateTemplateCandidateSchema = TemplateReleaseScopeSchema.extend({
-  version: z.string(),
+  version: z.string().min(1).max(64),
   sourceReleaseId: IdSchema.optional(),
   /** Provider-specific content is strictly parsed by the selected native adapter. */
   projection: z.unknown().optional(),
@@ -148,7 +148,7 @@ export const CreateTemplateCandidateSchema = TemplateReleaseScopeSchema.extend({
 export type CreateTemplateCandidate = z.infer<typeof CreateTemplateCandidateSchema>;
 
 export const ApproveTemplateCandidateSchema = TemplateReleaseScopeSchema.extend({
-  candidateHash: z.string(),
+  candidateHash: z.string().min(1).max(128),
   /** The author confirms approving their own work (sole reviewer, or Test mode). */
   alone: z.boolean().optional(),
 });
@@ -159,22 +159,22 @@ export const PromoteTemplateSchema = z.strictObject({
   orgId: IdSchema,
   mode: z.literal('live'),
   provider: z.literal('apple'),
-  version: z.string(),
+  version: z.string().min(1).max(64),
 });
 export type PromoteTemplate = z.infer<typeof PromoteTemplateSchema>;
 
 export const PublishTemplateReleaseSchema = TemplateReleaseScopeSchema.extend({
   candidateId: IdSchema,
   approvalId: IdSchema,
-  candidateHash: z.string(),
-  expectedGeneration: z.number().int().nonnegative(),
+  candidateHash: z.string().min(1).max(128),
+  expectedGeneration: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
 });
 export type PublishTemplateRelease = z.infer<typeof PublishTemplateReleaseSchema>;
 
 export const RollbackTemplateReleaseSchema = TemplateReleaseScopeSchema.extend({
   releaseId: IdSchema,
-  candidateHash: z.string(),
-  expectedGeneration: z.number().int().nonnegative(),
+  candidateHash: z.string().min(1).max(128),
+  expectedGeneration: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER),
   reason: z.string().trim().min(1).max(500),
 });
 export type RollbackTemplateRelease = z.infer<typeof RollbackTemplateReleaseSchema>;

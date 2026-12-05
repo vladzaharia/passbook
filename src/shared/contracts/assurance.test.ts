@@ -166,6 +166,17 @@ describe('session and credential shapes', () => {
     expect(StaffAssuranceSchema.safeParse({ ...ok, level: 'root' }).success).toBe(false);
   });
 
+  it('a live step-up carries its deadline; one without still parses', () => {
+    const base = { level: 'medium', via: { factor: 'rolling', pin: null } };
+    const stepped = { ...base, stepLevel: 'high', stepUntil: 1_900_000_000_000 };
+    expect(StaffAssuranceSchema.parse(stepped)).toEqual(stepped);
+    expect(StaffAssuranceSchema.parse({ ...base, stepLevel: 'high' })).not.toHaveProperty(
+      'stepUntil',
+    );
+    expect(StaffAssuranceSchema.safeParse({ ...stepped, stepUntil: -1 }).success).toBe(false);
+    expect(StaffAssuranceSchema.safeParse({ ...stepped, stepUntil: 1.5 }).success).toBe(false);
+  });
+
   it('the credential says which PIN, or none', () => {
     const chip = { factor: 'static', level: 'high' };
     expect(ScanCredentialSchema.safeParse({ ...chip, pin: 'personal' }).success).toBe(true);

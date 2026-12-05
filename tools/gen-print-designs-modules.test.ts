@@ -26,9 +26,10 @@ const hashOf = (d: unknown) =>
  * sha256 (first 24 hex) of the key-sorted JSON of each design, computed on origin/land/sweep-28
  * (fe9cd9dae) before the registry was split. A design edit changes its hash: update the line.
  * Sweep 34: eight lines moved with the card back edit (#944); banner, poster and tear-stub are new.
+ * Banner spacing (#1112) moved banner; the omit report (#1147) moved it again; sweep 38 aliased the removed panel slot to code (#1044).
  */
 const PINNED: Record<string, string> = {
-  banner: 'c72688b35404f4398ba4891f',
+  banner: '04edbaa42ffbc43a039b50f7',
   'big-name': 'a54c7b4d404d4feff4716033',
   'crew-stub': '796c9c5d35a144f69e5a251e',
   'data-page': '1bcf25eb4e08be530f0dc8d0',

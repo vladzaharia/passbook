@@ -15,6 +15,7 @@ import {
   StatusPill,
 } from '../../../ui/index.ts';
 import { RelTime, useNow } from '../../../ui/rel-time.tsx';
+import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
 import { usePassDevices } from './sync-api.ts';
 import { SIMULATED_DEVICE } from './sync-labels.ts';
 import { pushReason, shortDevice } from './sync-model.ts';
@@ -34,18 +35,28 @@ function pillOf(d: PassSyncDeviceDto, removing: boolean): string {
   return SYNC_PILL[d.status];
 }
 
-function Meta({ d, now, version }: { d: PassSyncDeviceDto; now: number; version: number }) {
+function Meta({
+  d,
+  now,
+  version,
+  zone,
+}: {
+  d: PassSyncDeviceDto;
+  now: number;
+  version: number;
+  zone: string;
+}) {
   const gone = d.registeredAt === null;
   return (
     <>
       <span className="block">
         {gone && d.unregisteredAt !== null ? (
           <>
-            Stopped updates <RelTime at={d.unregisteredAt} now={now} />
+            Stopped updates <RelTime at={d.unregisteredAt} now={now} zone={zone} />
           </>
         ) : d.registeredAt !== null ? (
           <>
-            Added <RelTime at={d.registeredAt} now={now} />
+            Added <RelTime at={d.registeredAt} now={now} zone={zone} />
           </>
         ) : null}
       </span>
@@ -53,7 +64,7 @@ function Meta({ d, now, version }: { d: PassSyncDeviceDto; now: number; version:
         {d.lastFetch ? (
           <>
             Fetched v{d.lastFetch.version} ({d.lastFetch.httpStatus}){' '}
-            <RelTime at={d.lastFetch.at} now={now} />
+            <RelTime at={d.lastFetch.at} now={now} zone={zone} />
           </>
         ) : d.status === 'current' && d.registeredAt !== null ? (
           `Added with v${version}`
@@ -67,7 +78,7 @@ function Meta({ d, now, version }: { d: PassSyncDeviceDto; now: number; version:
             {d.lastPush.ok ? 'Pushed' : 'Push failed'}
             {d.lastPush.version !== null ? ` v${d.lastPush.version}` : ''}
             {!d.lastPush.ok && d.lastPush.reason ? `: ${pushReason(d.lastPush.reason)}` : ''}{' '}
-            <RelTime at={d.lastPush.at} now={now} />
+            <RelTime at={d.lastPush.at} now={now} zone={zone} />
           </>
         ) : (
           'No push yet'
@@ -107,6 +118,7 @@ export function DevicesTab({
 }) {
   const query = usePassDevices(pass.id, active);
   const now = useNow();
+  const zone = useOrgTimeZone(pass.orgId);
   const data = query.data;
   const fresh = useInsertHighlight(data?.devices.map((d) => d.device) ?? []);
   if (query.isError && !data)
@@ -159,7 +171,9 @@ export function DevicesTab({
                         {shortDevice(d.device)}
                       </span>
                     }
-                    meta={<Meta d={d} now={now} version={data?.version ?? pass.version} />}
+                    meta={
+                      <Meta d={d} now={now} version={data?.version ?? pass.version} zone={zone} />
+                    }
                     trailing={<StatusPill status={pillOf(d, removing)} />}
                   />
                 ))}

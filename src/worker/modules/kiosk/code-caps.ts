@@ -1,14 +1,13 @@
-import { dayRange, localDate } from '../../../shared/zoned.ts';
 import { bump } from '../../platform/counters.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from '../scan/guard.ts';
-import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { orgCodeCapClosed } from './status-events.ts';
 
 /** Guess caps for the whole org, every kiosk together: adding kiosks adds no guesses. */
 export const ORG_CODE_MISSES_PER_HOUR = 200;
 export const ORG_CODE_MISSES_PER_DAY = 1000;
 const HOUR_MS = 3_600_000;
+const DAY_MS = 86_400_000;
 
 export interface OrgCodeReservation {
   /** Over a cap: code entry is closed and the reservation is already given back. */
@@ -21,18 +20,16 @@ const hourKey = (a: ScanActor) => `kiosk:code:h:${a.orgId}:${a.mode}`;
 const dayKey = (a: ScanActor) => `kiosk:code:d:${a.orgId}:${a.mode}`;
 
 /**
- * Takes a guest code miss on the org's hour and day (org time zone) budgets before the lookup, so parallel
- * guesses each count. A hit gives it back (`refundOrgCodeMiss`); a miss keeps it.
+ * Takes a guest code miss on the org's UTC hour and UTC day budgets (a rate limit, not a calendar day: a zone
+ * change cannot reset it) before the lookup, so parallel guesses each count. A hit gives it back (`refundOrgCodeMiss`); a miss keeps it.
  */
 export async function reserveOrgCodeMiss(
   ctx: ServiceContext,
   actor: ScanActor,
-  knownZone?: string,
 ): Promise<OrgCodeReservation> {
   const now = ctx.clock.now();
-  const zone = knownZone ?? (await readOrgTimeZone(ctx.env.DB, actor.orgId));
   const hourAt = now - (now % HOUR_MS);
-  const dayAt = dayRange(localDate(now, zone), zone)[0];
+  const dayAt = now - (now % DAY_MS);
   const hour = await bump(ctx.env.DB, hourKey(actor), hourAt);
   let day: number;
   try {
