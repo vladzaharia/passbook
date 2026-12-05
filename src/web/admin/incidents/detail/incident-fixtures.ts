@@ -1,4 +1,4 @@
-import { json, problem } from '@/web/lib/test-utils.tsx';
+import { json } from '@/web/lib/test-utils.tsx';
 
 export const HOUR = 3_600_000;
 export const NOW = Date.now();
@@ -85,5 +85,3 @@ export function serve(current: unknown, reply?: (call: Call) => Response | undef
     },
   };
 }
-
-export { problem };

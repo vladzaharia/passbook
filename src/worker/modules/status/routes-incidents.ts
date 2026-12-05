@@ -68,6 +68,8 @@ register(
     auth,
     path: '/incidents/{id}',
     summary: 'One incident note, with its updates and target orgs',
+    description:
+      'Returns the incident with its updates, newest first, and the organizations it targets. A withdrawn incident is still readable by id.',
     params: IdParamSchema,
     response: AdminIncidentSchema,
   },
