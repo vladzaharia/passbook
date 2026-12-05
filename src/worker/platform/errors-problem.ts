@@ -129,9 +129,9 @@ export function toProblem(
     ...(operationId ? { operationId } : {}),
     ...(headVersion ? { headVersion } : {}),
     ...(reason && code === 'SCANNER_REVOKED' ? { reason } : {}),
-    ...(required ? { required } : {}),
-    ...(have ? { have } : {}),
-    ...(stepUp === undefined ? {} : { stepUp }),
+    ...(code === 'APPROVAL_LEVEL' && required ? { required } : {}),
+    ...(code === 'APPROVAL_LEVEL' && have ? { have } : {}),
+    ...(code === 'APPROVAL_LEVEL' && stepUp !== undefined ? { stepUp } : {}),
     ...(headers ? { headers } : {}),
   };
 }

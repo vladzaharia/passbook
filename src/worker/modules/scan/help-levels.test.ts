@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { makeUser } from '../../../../test/helpers/index.ts';
 import { first, run } from '../../platform/db.ts';
 import {
   body,
@@ -152,5 +153,52 @@ describe('a spent override closes the networked request', () => {
       [request.id],
     );
     expect(after).toEqual({ state: 'handled', resolved_by: 'requester' });
+  });
+});
+
+describe('a released claim', () => {
+  it('clears who is coming for the requester', async () => {
+    await approveLevel('medium');
+    const c = await setup();
+    const first = await body<Req>(
+      await resolve(c.answerer?.headers ?? {}, c.request.id, 'come_here', c.request.version),
+    );
+    expect(first.comingName).toBeTruthy();
+    const freed = await kit.post(c.answerer?.headers ?? {}, `/help/${c.request.id}/release`, {});
+    expect(freed.status, await freed.clone().text()).toBe(200);
+    const detail = await body<{ request: Req }>(
+      await kit.get(c.s.first.headers, `/help/${c.request.id}`),
+    );
+    expect(detail.request.state).toBe('open');
+    expect(detail.request.comingName ?? null).toBeNull();
+  });
+});
+
+describe('who can answer', () => {
+  it('does not count a staff-bound device an admin joined', async () => {
+    await approveLevel('medium');
+    const t = await kit.scanTemplate('Reach desk', { actions: [SET] });
+    const s = await makeHelpSession({ staffRole: 'door', templateIds: [t] });
+    const answerer = await s.device('scan');
+    await s.bind(answerer, 'manager');
+    const admin = await makeUser(kit.fx, {});
+    await run(kit.env.DB, 'UPDATE scanning_devices SET admin_user_id = ? WHERE scanner_id = ?', [
+      admin.id,
+      answerer.id,
+    ]);
+    const pass = await kit.scanPass(t, { tier: 'Silver' });
+    const res = await raise(s.first.headers, {
+      kind: 'approval',
+      topic: 'act',
+      act: {
+        idempotencyKey: key(),
+        input: codeOf(pass),
+        clientTs: kit.clock.now(),
+        actionId: 'tier',
+        value: 'Gold',
+      },
+    });
+    expect(res.status, await res.clone().text()).toBe(200);
+    expect((await body<{ reachable?: boolean }>(res)).reachable).toBe(false);
   });
 });

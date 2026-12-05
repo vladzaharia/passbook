@@ -291,7 +291,7 @@ export async function helpLoad(
   };
 }
 
-/** The live requests a device raised for one action (its request hash). */
+/** The open, claimed and approved-unused requests a device raised for one action (its request hash). */
 export const openHelpForAction = (
   db: D1Database,
   at: { orgId: string; mode: Mode; scannerId: string; requestHash: string },
@@ -299,6 +299,6 @@ export const openHelpForAction = (
   all<HelpRow>(
     db,
     `${HELP_SELECT} WHERE h.org_id=? AND h.mode=? AND h.requester_scanner_id=? AND h.request_hash=?
-       AND h.state IN ('open','claimed')`,
+       AND h.state IN ('open','claimed','approved')`,
     [at.orgId, at.mode, at.scannerId, at.requestHash],
   );

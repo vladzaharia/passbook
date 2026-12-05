@@ -41,6 +41,7 @@ export async function reachableResponders(
        JOIN scan_staff st ON st.id = s.staff_id AND st.org_id = s.org_id
       WHERE s.org_id = ? AND s.mode = ? AND d.session_id = ? AND s.id <> ?
         AND s.revoked_at IS NULL AND s.token_hash IS NOT NULL AND s.staff_id IS NOT NULL
+        AND d.admin_user_id IS NULL
         AND s.staff_id <> COALESCE(?, '') AND s.device_role = 'scan'
         AND st.role IN (${at.needs === 'manager' ? "'manager'" : "'desk', 'manager'"}) AND ${live.sql}`,
     [at.orgId, at.mode, at.sessionId, at.requesterScannerId, at.requesterStaffId, ...live.params],

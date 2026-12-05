@@ -18,6 +18,10 @@ export async function closeHelpOnDevice(
     const now = ctx.clock.now();
     for (const row of await openHelpForAction(ctx.env.DB, { ...actor, ...spend })) {
       const at = { orgId: row.org_id, mode: row.mode, id: row.id, version: row.version, now };
+      if (row.state === 'approved') {
+        await transitionHelp(ctx.env.DB, { ...at, from: ['approved'] }, { state: 'expired' });
+        continue;
+      }
       const done = await transitionHelp(
         ctx.env.DB,
         { ...at, from: ['open', 'claimed'] },
@@ -34,7 +38,11 @@ export async function closeHelpOnDevice(
         { id: row.id, state: 'handled' },
       );
     }
-  } catch {
-    ctx.log.warn('scan.help.close_failed', { orgId: actor.orgId, code: 'SCAN_HELP_CLOSE_FAILED' });
+  } catch (error) {
+    ctx.log.error('scan.help.close_failed', {
+      orgId: actor.orgId,
+      code: 'SCAN_HELP_CLOSE_FAILED',
+      error,
+    });
   }
 }
