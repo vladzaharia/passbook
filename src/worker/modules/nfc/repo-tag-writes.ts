@@ -247,10 +247,6 @@ export function endWrite(
   return g.update('nfc_tag_writes', { set, where: { id, state: 'started' }, returning: ['id'] });
 }
 
-/** Whether the statement changed a row: `returning` makes the count exact. */
-export const changed = (results: D1Result[], g: Grant, s: GrantedStatement): boolean =>
-  (results[g.indexOf(s)]?.results?.length ?? 0) === 1;
-
 /** The `tag_ref` of the tag whose written link carries this ref hash, in this tenant. */
 export async function tagRefByRefHash(
   db: D1Database,

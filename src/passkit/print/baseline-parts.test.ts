@@ -184,6 +184,63 @@ describe('baselineFrom', () => {
     expect(out.formats['card-landscape']?.front?.baseline?.foot).toBeUndefined();
   });
 
+  describe('a region the frame declares omit', () => {
+    const withFoot = (fallback?: Record<string, string>): BaselinePart => ({
+      ...fixture,
+      regions: { ...fixture.regions, foot: [{ id: 'terms', kind: 'terms' }] },
+      ...(fallback ? { fallback } : {}),
+    });
+    const omitFoot = () => {
+      const d = withFrom({ part: 'baseline-fixture' });
+      const front = d.formats['card-landscape']?.front;
+      if (front) front.regions = { ...front.regions, foot: 'omit' };
+      return d;
+    };
+    const run = (p: BaselinePart) => expand(omitFoot(), new Map([[p.id, p]]));
+
+    it('keeps the part blocks in it so fit reports them omitted', () => {
+      const { design, problems } = run(withFoot());
+      expect(problems).toEqual([]);
+      expect(design.formats['card-landscape']?.front?.baseline?.foot?.map((b) => b.id)).toEqual([
+        'terms',
+      ]);
+    });
+
+    it("sets the frame's omitTo from the part's fallback and keeps the blocks and overrides", () => {
+      const d = omitFoot();
+      const front = d.formats['card-landscape']?.front;
+      if (front) front.baseline = { foot: [{ id: 'terms', kind: 'terms', text: 'Mine' }] };
+      const p = withFoot({ foot: 'lead' });
+      const { design, problems } = expand(d, new Map([[p.id, p]]));
+      const out = design.formats['card-landscape']?.front;
+      expect(problems).toEqual([]);
+      expect(out?.omitTo).toEqual({ foot: 'lead' });
+      expect(out?.baseline?.foot).toEqual([{ id: 'terms', kind: 'terms', text: 'Mine' }]);
+      expect(out?.baseline?.lead?.map((b) => b.id)).toEqual(['leh', 'len']);
+    });
+
+    it('draws the blocks in the fallback region and reports none, saved list or default', () => {
+      const p = withFoot({ foot: 'lead' });
+      const design = expand(omitFoot(), new Map([[p.id, p]])).design;
+      const events = (blocks?: object) =>
+        (layoutScene(inputFor(design, 'cr80', blocks ? { blocks } : {})).fit ?? []).filter(
+          (e) => e.event === 'omitted',
+        );
+      expect(events()).toEqual([]);
+      expect(events({ foot: [{ id: 'mine', kind: 'note', text: 'x' }] })).toEqual([]);
+      const plain = expand(omitFoot(), new Map([[fixture.id, withFoot()]])).design;
+      expect(
+        (layoutScene(inputFor(plain, 'cr80')).fit ?? []).filter((e) => e.event === 'omitted'),
+      ).toEqual([expect.objectContaining({ block: 'terms', region: 'foot' })]);
+    });
+
+    it('reports a fallback region the frame does not draw', () => {
+      expect(run(withFoot({ foot: 'info' })).problems).toEqual([
+        expect.stringContaining('fallback info has no boxes'),
+      ]);
+    });
+  });
+
   it('reports an unknown part and a drop the part does not have', () => {
     expect(expand(withFrom({ part: 'baseline-nope' })).problems).toEqual([
       expect.stringContaining('unknown baseline part baseline-nope'),

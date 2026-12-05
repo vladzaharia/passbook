@@ -242,6 +242,9 @@ const MODULE: { marker: string; design: PrintDesign } = {
             },
             {
               "id": "code",
+              "aliases": [
+                "panel"
+              ],
               "box": {
                 "l": 127.37,
                 "t": 85.08,
@@ -2311,6 +2314,9 @@ const MODULE: { marker: string; design: PrintDesign } = {
             },
             {
               "id": "code",
+              "aliases": [
+                "panel"
+              ],
               "box": {
                 "l": 153.75,
                 "t": 45.97,
@@ -3072,6 +3078,9 @@ const MODULE: { marker: string; design: PrintDesign } = {
             },
             {
               "id": "code",
+              "aliases": [
+                "panel"
+              ],
               "box": {
                 "l": 136.46,
                 "t": 7.18,
@@ -4397,6 +4406,26 @@ const MODULE: { marker: string; design: PrintDesign } = {
                   "id": "fields",
                   "kind": "columns",
                   "source": "fields"
+                }
+              ],
+              "info": [
+                {
+                  "id": "address",
+                  "kind": "note",
+                  "title": "Location",
+                  "text": "{{event.address}}"
+                },
+                {
+                  "id": "bring",
+                  "kind": "list",
+                  "title": "Bring",
+                  "role": "bring"
+                },
+                {
+                  "id": "help",
+                  "kind": "list",
+                  "title": "Help",
+                  "role": "help"
                 }
               ],
               "foot": [

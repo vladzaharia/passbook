@@ -227,6 +227,7 @@ export const PUBLIC: readonly Allowed[] = [
   }),
   meta('nfcKeys', 'key ids and state of the NFC keys, no key material', { types: ['array'] }),
   typed('pin', ['enum'], 'how a staff member signed in (personal, staff or none)'),
+  typed('pinKind', ['enum'], 'which PIN a scan used (staff or personal), never the PIN'),
   typed('apiKeys', ['integer'], 'count'),
   typed('keys', ['integer'], 'count'),
   meta('keys', 'key quota usage', { at: ['quotas'], types: ['object'] }),

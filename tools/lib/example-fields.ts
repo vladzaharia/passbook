@@ -20,6 +20,10 @@ const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const RULES: Rule[] = [
+  // Training progress and sign-off (modules/scan/training-service.ts): the kit edition a person practised on, and the
+  // console user who signed them off.
+  [/^scan(-staff)?\./, /(^|\.)(progress\[\d+\]\.|items\[\d+\]\.)?kitEdition$/, '2026-12'],
+  [/^scan-staff\./, /(^|\.)signOffs\[\d+\]\.signedOffBy$/, IDS.user],
   // The message an org sends when it declines or extends a data request (modules/data-requests/service.ts).
   [/^data-requests\./, /(^|\.)response$/, 'Kept for tax law.'],
   [/^data-requests\./, /(^|\.)receipt\.verified$/, true],
@@ -207,6 +211,8 @@ const RULES: Rule[] = [
   [/TagProgramsByIdReauth$/, /(^|\.)apdus\[\d+\]$/, 'd2d2d2d2d2d2d2d2'],
   [/TagProgramsByIdResult$/, /(^|\.)responses\[\d+\]$/, 'e1e1e1e1e1e1e1e1'],
   [/TagProgramsByIdResult$/, /(^|\.)apdus\[\d+\]$/, 'e2e2e2e2e2e2e2e2'],
+  // `prove` is sent only on the repeat that commits a rekey; the plain result leaves it out.
+  [/TagProgramsByIdResult$/, /(^|\.)prove$/, OMIT],
   [/TagProgramsByIdAbort$/, /(^|\.)responses\[\d+\]$/, 'f1f1f1f1f1f1f1f1'],
   [/TagProgramsByIdAbort$/, /(^|\.)apdus\[\d+\]$/, 'f2f2f2f2f2f2f2f2'],
   [/TagPrograms/, /(^|\.)version$/, '04040404040404040404040404040404040404040404040404040404'],

@@ -5,10 +5,10 @@ import { getVersion } from '../templates/repo.ts';
 import { issueWalletOffer, listWalletOffers } from './offers.ts';
 import {
   eligibleWalletProvider,
-  offerPassSnapshot,
   offerStillCurrent,
   setRuntimeAccountCheckForTest,
 } from './offers-eligibility.ts';
+import { offerPassSnapshot } from './offers-snapshot.ts';
 import { setupWalletOfferKit } from './offers-test-fixtures.ts';
 import { setPauseProbeForTest } from './projection-pause.ts';
 import { computeProjectionPins } from './projection-pins.ts';

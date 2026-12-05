@@ -22,6 +22,10 @@ export function createRescan(unsure: () => readonly Unsure[], clock: { now(): nu
       if (read.code === undefined || (hashed().length === 0 && matched.size === 0)) return null;
       return bus.emitMatching(read, (code) => this.match(code));
     },
+    /** A read for the machine, past the idle checks: stamped when it matches, else as it came. */
+    stamp(read: RawRead, bus: ReturnType<typeof createBus>): ScanInput | Promise<ScanInput> {
+      return this.take(read, bus) ?? bus.emit(read);
+    },
     async match(code: string): Promise<string | null> {
       const sig = `${HASHED}${await rosterHash(code)}`;
       if (!hashed().some((u) => u.sig === sig) && !live(sig)) return null;

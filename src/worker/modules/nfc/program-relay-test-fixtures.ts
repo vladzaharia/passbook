@@ -153,14 +153,27 @@ export async function relayHarness() {
     return last?.type === 'return' ? await last.value.catch(() => undefined) : undefined;
   }
 
-  const key = (scopes = ['nfc:keys'], over: Parameters<typeof makeApiKey>[1] = {}) =>
-    makeApiKey(f.kit.fx, {
+  /** A station key (`nfc:program` without `nfc:keys`) of a live key is bound to `keysetId`, the fixture's keyset by default. */
+  async function key(
+    scopes = ['nfc:keys'],
+    over: Parameters<typeof makeApiKey>[1] = {},
+    keysetId: string | null = f.keyset.id,
+  ) {
+    const made = await makeApiKey(f.kit.fx, {
       orgId: f.kit.org.id,
       scopes,
       mode: 'live',
       expiresAt: f.kit.clock.now() + 30 * 86_400_000,
       ...over,
     });
+    if (keysetId && scopes.includes('nfc:program') && !scopes.includes('nfc:keys') && !over.mode)
+      await run(
+        db(),
+        'INSERT INTO api_key_keysets (key_id, keyset_id, created_at) VALUES (?, ?, ?)',
+        [made.id, keysetId, f.kit.clock.now()],
+      );
+    return made;
+  }
   const call = (headers: Record<string, string>, path: string, body: unknown) =>
     Promise.resolve(
       app.request(

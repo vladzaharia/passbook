@@ -52,6 +52,8 @@ export interface KeyExtras {
   terminalIds: readonly string[];
   templateIds: readonly string[];
   passStyles: readonly string[];
+  /** The keyset a station key programs on; a rotation keeps it. */
+  keysetId: string;
   /** The connection a rotated Zapier key stays bound to (a new one is made by `mintConnectionKey`). */
   connectionId: string;
   /** Statements that commit first in the key's batch, e.g. the settled idempotent answer. */

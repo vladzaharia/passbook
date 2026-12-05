@@ -39,7 +39,7 @@ export class QueueRefusedError extends Error {
 }
 
 /** Only a long code gives up its last four characters: for a short one they are most of it. */
-const tailOf = (code: string) =>
+export const tailOf = (code: string) =>
   code.trim().length >= 12 ? code.trim().slice(-4).toUpperCase() : '';
 
 /** `all` newest-last by read time, as both stores return it. */

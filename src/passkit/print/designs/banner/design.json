@@ -212,7 +212,8 @@
               "w": 73.06,
               "h": 73.06
             },
-            "dots": 24
+            "dots": 24,
+            "aliases": ["panel"]
           },
           {
             "id": "typed",
@@ -1838,7 +1839,8 @@
               "w": 50.3,
               "h": 50.3
             },
-            "dots": 18
+            "dots": 18,
+            "aliases": ["panel"]
           },
           {
             "id": "typed",
@@ -2426,7 +2428,8 @@
               "w": 41.91,
               "h": 41.91
             },
-            "dots": 15
+            "dots": 15,
+            "aliases": ["panel"]
           },
           {
             "id": "typed",
