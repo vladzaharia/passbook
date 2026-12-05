@@ -5,7 +5,7 @@ import { providerDefinition, providerFor } from '../../billing/registry.ts';
 import { AppError } from '../../platform/errors.ts';
 import { createSafeFetch } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { ingestEvents } from './repo-inbound.ts';
+import { ingestEvents } from './repo-inbound-ingest.ts';
 
 /** Unknown, or a provider with no webhooks (manual): the same 404, decided before the body is read. */
 export function requireWebhookProvider(provider: string): void {

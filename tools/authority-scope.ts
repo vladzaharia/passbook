@@ -141,6 +141,22 @@ const TENANT_KEY_ALLOWLIST: Record<string, string> = {
     "a platform-scope job grant claims and finishes one outbox row: it names the org of the row it read and matches by id and lease token; a platform close names the org it closes when it enqueues that org's customer.close rows",
   'src/worker/modules/billing/repo-inbound.ts':
     'a platform-scope job grant applies one provider event under its lease: it names the org of the provider ref it read, which must match the event customer ref org; the event org is set once from that ref',
+  'src/worker/modules/billing/repo-credit-ledger.ts':
+    "a platform money grant reserves one org's credits by CAS on remaining_minor and writes or reverses their applications: it names that org (a platform grant pins no tenant), in the gated batch that moves the statement",
+  'src/worker/modules/billing/repo-periods.ts':
+    'a platform close moves one open period to closed: it names the org the platform billing grant targets (a platform grant pins no tenant), and matches the period start and revision the service read',
+  'src/worker/modules/billing/repo-statement-actions.ts':
+    "a platform money grant approves, re-rates or issues one statement: it names the org of the statement the service read by id (a platform grant pins no tenant), guarded by that statement's status and revision",
+  'src/worker/modules/billing/repo-statement-collect.ts':
+    "a platform money grant, or the platform-scope inbound apply job, records one collection fact on one statement: it names the org of the statement and invoice ref it read (a platform grant pins no tenant), keyed by the statement revision and the fact's own unique key",
+  'src/worker/modules/billing/repo-statement-collect-rows.ts':
+    "a platform money grant, or the platform-scope inbound apply job, writes one collection fact's row (invoice, payment, failure, write-off or refund) beside its action row on one statement: it names the org of the statement it read (a platform grant pins no tenant), in the gated batch that moves the statement",
+  'src/worker/modules/billing/repo-statement-fix.ts':
+    "a platform money grant voids or reissues one statement, with its credit reversals, one net balance change per credit and the replacement statement: it names the org of the statement the service read by id (a platform grant pins no tenant), guarded by that statement's status and revision",
+  'src/worker/modules/billing/repo-statement-invoice.ts':
+    "a platform money grant, or the platform-scope inbound apply job, writes one statement's invoice row once: it names the org of the statement it read (a platform grant pins no tenant), gated on that row not existing and on the caller's action row or event lease",
+  'src/worker/modules/billing/repo-statement-write.ts':
+    "a platform money grant inserts or re-rates one org's statement (period close, one-off purchase, plan set) with its lines, credit reservations, applications and rerate action: it names that org (a platform grant pins no tenant), gated on the statement revision the service read",
   'src/worker/platform/entitlements.ts':
     'the entitlements row of a new org names the org the same batch just inserted; the one helper every org-insert path calls',
 };

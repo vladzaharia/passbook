@@ -133,7 +133,11 @@ test('public Screens never name a holder or a reason, a staff Monitor does', asy
     await expect(
       screen.page.getByRole('heading', { name: 'Checked in', exact: true }),
     ).toBeVisible();
-    await expect(staff.page.getByTestId('scan-live')).toContainText(holder);
+    // Unattended and with no network lock (a scan setup has none), the staff wall names the holder
+    // by initials and shows no photo (display-model §11.9).
+    await expect(staff.page.getByTestId('scan-live')).toContainText('A. G.');
+    await expect(staff.page.getByTestId('scan-live')).not.toContainText(holder);
+    await expect(staff.page.getByRole('img', { name: holder, exact: true })).toHaveCount(0);
     await dismiss();
 
     // held: a pass that never came in is read at the exit.

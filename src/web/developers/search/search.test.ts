@@ -120,8 +120,8 @@ describe('ranking fixtures', () => {
   });
 
   it('answers a word that finds nothing with its hint', () => {
-    expect(isEmpty(search(index, 'refund'))).toBe(true);
-    const hint = hintFor(index, 'refund');
+    expect(isEmpty(search(index, 'chargeback'))).toBe(true);
+    const hint = hintFor(index, 'chargeback');
     expect(hint?.links.map((l) => l.label)).toEqual([
       'Void a pass',
       'Remove a pass',

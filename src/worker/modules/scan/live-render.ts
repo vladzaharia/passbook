@@ -12,7 +12,8 @@ import type { ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
 import { isCustomerRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { LiveRecipient } from './live-auth.ts';
-import { isPublicMonitor, publicMonitorRow } from './live-render-audience.ts';
+import { initialsOf } from './live-initials.ts';
+import { identityOf, isPublicMonitor, publicMonitorRow } from './live-render-audience.ts';
 import { type LiveRingRow, livePhotoUrl, redactedRow } from './live-ring.ts';
 import { liveRowsStmt } from './repo-live-render.ts';
 import { scanReadAuthority } from './repo-read-authority.ts';
@@ -166,8 +167,11 @@ function visibleRow(
   const role = actor.role ?? (staffOk ? entry.sourceRole : null);
   const visible = { ...redactedRow(row, false), ...monitorExtras(row, role), passId: row.passId };
   if (!role) return visible;
-  const holder = entry.holderRoles.includes(role) && row.holder ? row.holder.slice(0, 40) : null;
+  const initials = identityOf(recipient) === 'initials';
+  const named = entry.holderRoles.includes(role) && row.holder ? row.holder.slice(0, 40) : null;
+  const holder = named && initials ? initialsOf(named) || null : named;
   const photo =
+    !initials &&
     imageCurrent &&
     row.passId !== null &&
     actor.settings.showPhoto !== false &&

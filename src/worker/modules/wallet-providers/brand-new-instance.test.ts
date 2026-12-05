@@ -5,11 +5,8 @@ import { all, first, run } from '../../platform/db.ts';
 import { fixture, restore } from './google-runtime-test-fixtures.ts';
 import { claimWalletOperation, getWalletInstance, newWalletClaimHandle } from './instance.ts';
 import { issueWalletOffer, listWalletOffers } from './offers.ts';
-import {
-  eligibleWalletProvider,
-  offerPassSnapshot,
-  offerStillCurrent,
-} from './offers-eligibility.ts';
+import { eligibleWalletProvider, offerStillCurrent } from './offers-eligibility.ts';
+import { offerPassSnapshot } from './offers-snapshot.ts';
 import { newInstanceRoute } from './repo-brand-route.ts';
 import { walletJobCtx } from './wallet-job-ctx-test-fixtures.ts';
 

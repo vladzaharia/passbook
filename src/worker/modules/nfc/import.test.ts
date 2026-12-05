@@ -110,6 +110,25 @@ describe('import', () => {
     expect(await count(t.org.id)).toBe(4);
   });
 
+  it('seals a supplied K0 as the tag admin keys (K3 and K4 unknown); a row without K0 has none', async () => {
+    const { t, authority, made } = await perTag();
+    const csv = `uid,key,k0\n04aa0000000001,${K1},${K3}\n04aa0000000002,${K2},`;
+    const out = await importTags(ctx(), authority, made.id, { csv, dryRun: false });
+    expect(out).toMatchObject({ rows: 2, ok: 2, added: 2, problems: [] });
+    const rows = await all<{ uid: string; admin: number }>(
+      db(),
+      `SELECT t.hint AS uid, (SELECT count(*) FROM nfc_tag_admin_keys a WHERE a.tag_id = t.id) AS admin
+         FROM nfc_tags t WHERE t.org_id = ? ORDER BY t.created_at, t.id`,
+      [t.org.id],
+    );
+    expect(rows.map((r) => r.admin).sort()).toEqual([0, 1]);
+    const bad = await importTags(ctx(), authority, made.id, {
+      csv: `uid,key,k0\n04aa0000000003,${K4},xyz\n04aa0000000004,${K4.replace('1', '2')},${'0'.repeat(32)}`,
+      dryRun: false,
+    });
+    expect(bad.problems.map((p) => p.reason)).toEqual(['bad_key', 'weak_key']);
+  });
+
   it('refuses an import that would pass the nfc.tags cap, and adds none', async () => {
     const { t, authority, made } = await perTag();
     await run(

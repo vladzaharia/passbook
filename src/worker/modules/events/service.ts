@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { ASSURANCE_FACTORS, type AssuranceFactor } from '../../../shared/contracts/assurance.ts';
 import type { Json } from '../../../shared/contracts/common.ts';
 import {
   EVENT_GROUPS,
@@ -36,7 +37,11 @@ export function withoutInternalFields(value: Json): Json {
   return out;
 }
 
+const FACTORS: readonly string[] = ASSURANCE_FACTORS;
+
 export function toEventDto(row: EventRow): EventPage['items'][number] {
+  const data = withoutInternalFields(JSON.parse(row.data) as Json) as Record<string, Json>;
+  const { factor, pinKind, unverified } = data;
   return {
     id: row.id,
     passId: row.pass_id,
@@ -45,7 +50,12 @@ export function toEventDto(row: EventRow): EventPage['items'][number] {
     device: row.device,
     actorType: row.actor_type as EventActorType | null,
     actorId: row.actor_id,
-    data: withoutInternalFields(JSON.parse(row.data) as Json) as Record<string, Json>,
+    data,
+    ...(typeof factor === 'string' && FACTORS.includes(factor)
+      ? { factor: factor as AssuranceFactor }
+      : {}),
+    ...(pinKind === 'staff' || pinKind === 'personal' || pinKind === null ? { pinKind } : {}),
+    ...(typeof unverified === 'boolean' ? { unverified } : {}),
     at: row.at,
   };
 }

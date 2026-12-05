@@ -11,6 +11,7 @@ export const SCAN_REACH_ACTIONS = {
   'scan.help.approved': a('Help request approved', Check, 'success'),
   'scan.help.denied': a('Help request denied', X, 'warning'),
   'scan.help.handled': a('Help request handled', Check, 'success'),
+  'scan.help.withdrawn': a('Help approval withdrawn', X, 'warning'),
   'scan.help.cancelled': a('Help request cancelled', X, 'warning'),
   'scanner.sign_in_owner_refused': a('Sign-in refused: owner', X, 'warning'),
   'scanner.sign_in_role_refused': a('Sign-in refused: role', X, 'warning'),

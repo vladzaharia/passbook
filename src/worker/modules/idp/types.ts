@@ -27,6 +27,7 @@ export const WRITABLE_ROLES = [
   'beta',
 ] as const;
 export type WritableRole = (typeof WRITABLE_ROLES)[number];
+/** From R4b PassBook manages staff and beta too, so the managed roles are the writable ones. */
 export type ManagedRole = WritableRole;
 export type Role = WritableRole | 'platform_admin' | 'users';
 

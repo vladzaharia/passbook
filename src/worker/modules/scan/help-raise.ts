@@ -25,6 +25,8 @@ import {
 const HELP_TOPICS = new Set(['kiosk_help', 'scanner_help']);
 const KIOSK_TOPICS = new Set(['kiosk_help', 'kiosk_admit']);
 export const RAISES_PER_WINDOW = 20;
+/** A kiosk's `kiosk_admit` raises in the 10-minute window: a guest cannot ring staff over and over. */
+export const ADMIT_RAISES_PER_WINDOW = 5;
 export const OPEN_PER_DEVICE = 3;
 export const OPEN_PER_SESSION = 100;
 export const KIOSK_COOLDOWN_MS = 30_000;
@@ -60,6 +62,7 @@ export async function raiseHelp(
   const load = await helpLoad(db, { orgId, mode, sessionId, scannerId: scanner.id, now });
   if (
     load.recent >= RAISES_PER_WINDOW ||
+    (req.topic === 'kiosk_admit' && load.recentAdmit >= ADMIT_RAISES_PER_WINDOW) ||
     load.open >= (kiosk ? 1 : OPEN_PER_DEVICE) ||
     load.sessionOpen >= OPEN_PER_SESSION ||
     (kiosk && load.lastCancelAt !== null && now - load.lastCancelAt < KIOSK_COOLDOWN_MS)

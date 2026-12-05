@@ -9,8 +9,12 @@ import { NotFoundError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { createSession, resolveSession } from '../auth/sessions.ts';
+import { authorizeTemplateWrite } from '../templates/access.ts';
 import { canonicalJson } from '../templates/package/hash.ts';
-import { approveCandidate, createCandidate, publishRelease } from '../templates/releases.ts';
+import { approveCandidateAs, publishReleaseAs } from '../templates/releases.ts';
+import { createCandidateAs } from '../templates/releases-create.ts';
+import { writable } from '../templates/releases-domain.ts';
+import { getTemplate } from '../templates/repo.ts';
 import {
   findAppleReleaseFixtureGeneration,
   findReleaseFixtureMembership,
@@ -151,6 +155,24 @@ async function releasePrincipal(
   return { ...auth, mode };
 }
 
+/**
+ * The template row the real entry points load, without `loadTemplate`'s baked sync: a kit does not serve
+ * the baked assets, so that sync never settles and re-runs in full on every call. The authority and write
+ * checks are the same, and the `...As` service functions below are the entries the real ones call.
+ */
+async function writableTemplate(
+  ctx: ServiceContext,
+  templateId: string,
+  scope: { orgId: string; mode: Mode },
+  allowArchived = false,
+) {
+  const row = await getTemplate(ctx.env.DB, templateId);
+  if (!row || row.status === 'deleted')
+    throw new NotFoundError('Template not found.', 'TEMPLATE_NOT_FOUND');
+  writable(row, { ...scope, provider: 'apple' }, allowArchived);
+  return row;
+}
+
 /** Submit a real candidate with distinct author and reviewer principals, without approval. */
 export async function createAppleReleaseCandidate(
   input: AppleReleaseFixture,
@@ -164,12 +186,13 @@ export async function createAppleReleaseCandidate(
     'template_reviewer',
   ]);
   const reviewerAuth = await releasePrincipal(fixture, orgId, mode, ['template_reviewer']);
-  const candidate = await createCandidate(fixture.ctx, authorAuth, templateId, {
-    orgId,
-    mode,
-    provider: 'apple',
-    version,
-  });
+  await writableTemplate(fixture.ctx, templateId, { orgId, mode });
+  const candidate = await createCandidateAs(
+    fixture.ctx,
+    await authorizeTemplateWrite(fixture.ctx, authorAuth, orgId, 'templates:author'),
+    templateId,
+    { orgId, mode, provider: 'apple', version },
+  );
   return { candidate, authorAuth, reviewerAuth, publisherAuth: authorAuth };
 }
 
@@ -184,26 +207,41 @@ export async function approveAppleRelease(
     fixture,
     options,
   );
-  const approval = await approveCandidate(fixture.ctx, reviewerAuth, templateId, candidate.id, {
-    orgId,
-    mode,
-    provider: 'apple',
-    candidateHash: candidate.candidateHash,
-  });
+  await writableTemplate(fixture.ctx, templateId, { orgId, mode });
+  const approval = await approveCandidateAs(
+    fixture.ctx,
+    await authorizeTemplateWrite(fixture.ctx, reviewerAuth, orgId, 'templates:review'),
+    templateId,
+    candidate.id,
+    { orgId, mode, provider: 'apple', candidateHash: candidate.candidateHash },
+  );
   const current = await findAppleReleaseFixtureGeneration(
     fixture.ctx.env.DB,
     templateId,
     orgId,
     mode,
   );
-  const release = await publishRelease(fixture.ctx, publisherAuth, templateId, {
-    orgId,
-    mode,
-    provider: 'apple',
-    candidateId: candidate.id,
-    approvalId: approval.id,
-    candidateHash: candidate.candidateHash,
-    expectedGeneration: current?.generation ?? 0,
-  });
+  const stored = await getTemplate(fixture.ctx.env.DB, templateId);
+  const template = await writableTemplate(
+    fixture.ctx,
+    templateId,
+    { orgId, mode },
+    mode === 'live' && stored?.orgId === orgId,
+  );
+  const release = await publishReleaseAs(
+    fixture.ctx,
+    await authorizeTemplateWrite(fixture.ctx, publisherAuth, orgId, 'templates:publish'),
+    template.status,
+    templateId,
+    {
+      orgId,
+      mode,
+      provider: 'apple',
+      candidateId: candidate.id,
+      approvalId: approval.id,
+      candidateHash: candidate.candidateHash,
+      expectedGeneration: current?.generation ?? 0,
+    },
+  );
   return { ...release, candidate, approval, authorAuth, reviewerAuth, publisherAuth };
 }

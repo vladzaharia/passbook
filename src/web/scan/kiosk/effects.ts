@@ -104,7 +104,8 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
             handles: fx.handles,
             ...(fx.requestId ? { approval: { requestId: fx.requestId } } : {}),
           },
-          { signal },
+          // Once sent, a confirm is not cancelled: the check-in may already stand, and its answer
+          // is dropped by epoch if the screen moved on.
         ),
       );
     case 'walkIn': {

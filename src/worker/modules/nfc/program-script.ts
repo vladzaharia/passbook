@@ -50,6 +50,8 @@ export interface ScriptPlan {
   old: Uint8Array[];
   /** Authenticated with the intended K0 already: the keys are in, so only the NDEF and its settings are rewritten. */
   keyed: boolean;
+  /** Slots the script leaves alone: a rekey of a tag whose old key there is unknown (a supplier's K3 and K4). */
+  skip?: number[];
 }
 
 /**
@@ -71,7 +73,7 @@ export async function scriptBatch(
   add(await writeData(s, FILE_NDEF, 0, template.file), 'bare');
   add(await changeFileSettings(s, FILE_NDEF, sdmFileSettings(template)), 'mac');
   if (!plan.keyed)
-    for (const n of [1, 2, 3, 4])
+    for (const n of [1, 2, 3, 4].filter((x) => !plan.skip?.includes(x)))
       add(
         await changeKey(s, {
           keyNo: n,

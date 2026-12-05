@@ -694,8 +694,82 @@ final class GuidedAccessLockTests: XCTestCase {
         let l = lock(os)
         _ = await l.request()
         os.on = false
+        l.statusChanged()
         XCTAssertEqual(l.state.lock, .none)
         os.on = true  // staff start Guided Access afterwards: not ours
+        XCTAssertEqual(l.state.lock, .guided)
+    }
+
+    func testAStateReadWhileTheOSLagsKeepsTheFlagAndSettlesOnceItIsOn() async {
+        let os = OS()
+        let key = "mobile.passbook.deviceMode.asamEntered"
+        let l = GuidedAccessLock(defaults: defaults, isOn: { os.on }, session: { _, done in done(true) })
+        _ = await l.request()  // accepted, the OS still reports off
+        XCTAssertEqual(l.state.lock, .none)
+        l.statusChanged()
+        XCTAssertEqual(l.state.lock, .none)
+        XCTAssertTrue(defaults.bool(forKey: key))
+        os.on = true
+        l.statusChanged()
+        XCTAssertEqual(l.state.lock, .asam)
+        XCTAssertEqual(l.state.support, .auto)
+    }
+
+    func testARefusalWhileTheSessionIsOnMakesItOursToEnd() async {
+        let os = OS()
+        os.on = true
+        let key = "mobile.passbook.deviceMode.asamEntered"
+        defaults.set(true, forKey: key)
+        os.on = false
+        let lagged = GuidedAccessLock(defaults: defaults, isOn: { os.on }, session: { enabled, done in
+            os.requests.append(enabled)
+            if enabled { done(false) } else { os.on = false; done(true) }
+        })
+        XCTAssertFalse(defaults.bool(forKey: key))
+        os.on = true
+        let accepted = await lagged.request()
+        XCTAssertFalse(accepted)
+        XCTAssertTrue(defaults.bool(forKey: key))
+        await lagged.end()
+        XCTAssertEqual(os.requests, [true, false])
+        XCTAssertFalse(os.on)
+    }
+
+    func testARefusalWhileTheSessionIsOffLeavesTheFlagFalse() async {
+        let os = OS()
+        os.accepts = false
+        let l = lock(os)
+        _ = await l.request()
+        XCTAssertFalse(defaults.bool(forKey: "mobile.passbook.deviceMode.asamEntered"))
+    }
+
+    func testManualGuidedAccessIsNeverClaimedByARefusal() async {
+        let os = OS()
+        os.on = true
+        os.accepts = false
+        let l = lock(os)
+        for _ in 0..<3 {
+            _ = await l.request()
+            XCTAssertFalse(defaults.bool(forKey: "mobile.passbook.deviceMode.asamEntered"))
+            XCTAssertEqual(l.state.lock, .guided)
+        }
+        await l.end()
+        XCTAssertEqual(os.requests, [true, true, true])
+    }
+
+    func testAStaleFlagDoesNotClaimStaffGuidedAccessAfterASessionOfOurs() async {
+        let os = OS()
+        let key = "mobile.passbook.deviceMode.asamEntered"
+        defaults.set(true, forKey: key)  // ASAM dropped at a reboot; the flag is stale
+        let l = lock(os)
+        XCTAssertFalse(defaults.bool(forKey: key))
+        _ = await l.request()  // accepted: ours, and the stale memory goes
+        await l.end()
+        os.on = true  // staff start Guided Access
+        l.statusChanged()
+        os.accepts = false
+        _ = await l.request()
+        XCTAssertFalse(defaults.bool(forKey: key))
         XCTAssertEqual(l.state.lock, .guided)
     }
 }

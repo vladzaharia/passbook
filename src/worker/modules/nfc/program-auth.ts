@@ -6,6 +6,7 @@ import type {
 import { type KekRing, loadKekRing } from '../../platform/crypto.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { SW, splitResponse } from './ntag424/apdu.ts';
+import { ZERO16 } from './ntag424/bytes.ts';
 import { authFinish, authFirstApdu } from './ntag424/ev2.ts';
 import {
   actorKeyOf,
@@ -18,6 +19,7 @@ import {
 } from './program-hold.ts';
 import { metaKeyOf, newKeys } from './program-keys.ts';
 import { mapNtag, programError } from './program-recover.ts';
+import { loadRekey, type RekeyOld, rekeyByte, rekeyKeys } from './program-rekey.ts';
 import { probeBatch, scriptBatch, sesOf } from './program-script.ts';
 import {
   hex,
@@ -32,6 +34,12 @@ import { type ProgramAuthority, programGrant, programKeyset } from './repo-progr
 import { changed, moveProgram } from './repo-programs-write.ts';
 
 type Step = z.infer<typeof TagProgramStepSchema>;
+
+interface ScriptOld {
+  version: number;
+  old: Uint8Array[];
+  skip: number[];
+}
 
 const _lower = (list: string[]) => list.map((x) => x.toLowerCase());
 const _sameList = (a: string[] | undefined, b: string[]) =>
@@ -74,7 +82,10 @@ export async function authProgram(
   if (response.sw !== SW.ok) return endHold(ctx, a, row, 'TAG_MOVED');
   const ring = await loadKekRing(ctx.env);
   const keys = row.intended ? await openIntended(ring, scopeOf(row), row.id, row.intended) : null;
-  const key = session.candidate === 0 ? new Uint8Array(16) : (keys?.[0] as Uint8Array);
+  // A rekey authenticates under the K0 the tag holds (the stored one), so what the relay sees is ciphertext.
+  const old = row.purpose === 'rekey' ? await loadRekey(ctx, row) : null;
+  if (row.purpose === 'rekey' && !old) return endHold(ctx, a, row, 'TAG_NOT_REKEYABLE');
+  const key = session.candidate === 0 ? (old?.keys[0] ?? ZERO16) : (keys?.[0] as Uint8Array);
   let ses: Awaited<ReturnType<typeof authFinish>>;
   try {
     ses = await authFinish(key, 0, unhex(session.rndA), unhex(session.rndB), response.data);
@@ -83,8 +94,11 @@ export async function authProgram(
   }
   const base: SessionState = { ...session, ses: sesOf(ses), authAnswer: answer };
   if (session.candidate === 1 && keys)
-    return release(ctx, a, ring, hold, ses, base, keys, { keyed: true });
-  if (!keys) return fresh(ctx, a, ring, hold, ses, base);
+    return release(ctx, a, ring, hold, ses, base, keys, {
+      keyed: true,
+      ...(old ? { plan: rekeyPlan(row.keyVersion, old, []) } : {}),
+    });
+  if (!keys) return fresh(ctx, a, ring, hold, ses, base, old);
   const probe = await guarded(ctx, a, row, () => probeBatch(ses));
   const next: Next = { next: 'probe', apdus: probe.apdus, stopOn: '9100' };
   return advance(
@@ -105,7 +119,10 @@ async function refused(
   answer: string,
 ): Promise<Step> {
   const { row, session } = hold;
-  if (!row.intended) return endHold(ctx, a, row, 'TAG_NOT_BLANK', { to: 'failed' });
+  if (!row.intended)
+    return endHold(ctx, a, row, row.purpose === 'rekey' ? 'TAG_PROGRAM_FAILED' : 'TAG_NOT_BLANK', {
+      to: 'failed',
+    });
   if (session.candidate === 1) return endHold(ctx, a, row, 'TAG_PROGRAM_FAILED', { to: 'failed' });
   const next: Next = { next: 'reauth', apdus: [hex(authFirstApdu(0))] };
   const ring = await loadKekRing(ctx.env);
@@ -135,15 +152,24 @@ async function fresh(
   hold: Hold,
   ses: Awaited<ReturnType<typeof authFinish>>,
   base: SessionState,
+  old: RekeyOld | null,
 ): Promise<Step> {
   const { row } = hold;
   const meta = await metaKeyOf(ctx, scopeOf(row), row.keyVersion);
   if (!meta) return endHold(ctx, a, row, 'TAG_PROGRAM_FAILED', { to: 'failed' });
-  const keys = newKeys(meta);
+  const keys = old ? rekeyKeys(meta, old.skip) : newKeys(meta);
   return release(ctx, a, ring, hold, ses, base, keys, {
     keyed: false,
     intended: await sealIntended(ring, scopeOf(row), row.id, keys),
+    ...(old ? { plan: rekeyPlan(row.keyVersion, old, old.keys.slice(1)) } : {}),
   });
+}
+
+/** What a rekey's script is given beyond the keys: the version byte of this round, the keys now in slots 1 to 4, and the slots it leaves. */
+function rekeyPlan(keyVersion: number, old: RekeyOld, slots: Uint8Array[]): ScriptOld {
+  const version = rekeyByte(keyVersion, old.gen);
+  if (version === null) throw programError('TAG_NOT_REKEYABLE');
+  return { version, old: slots, skip: old.skip };
 }
 
 async function release(
@@ -154,7 +180,11 @@ async function release(
   ses: Awaited<ReturnType<typeof authFinish>>,
   base: SessionState,
   keys: Uint8Array[],
-  how: { keyed: boolean; intended?: Awaited<ReturnType<typeof sealIntended>> },
+  how: {
+    keyed: boolean;
+    intended?: Awaited<ReturnType<typeof sealIntended>>;
+    plan?: ScriptOld;
+  },
 ): Promise<Step> {
   const { row } = hold;
   const keyset = await programKeyset(ctx.env.DB, row.orgId, row.mode, row.keysetId);
@@ -162,10 +192,11 @@ async function release(
   const script = await guarded(ctx, a, row, () =>
     scriptBatch(ses, {
       keys,
-      version: row.keyVersion,
+      version: how.plan?.version ?? row.keyVersion,
       host: new URL(ctx.env.PUBLIC_BASE_URL).host,
       slug: keyset.slug,
-      old: [],
+      old: how.plan?.old ?? [],
+      skip: how.plan?.skip,
       keyed: how.keyed,
     }),
   );

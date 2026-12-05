@@ -1744,6 +1744,13 @@ false`, the fail-safe; a recursive scan of every outcome fixture's customer view
 `access` root: every path for 24/7, Off-peak and a 2-visit guest; null on a ticket; `history.visits.month` counts
 visits at a month edge in the zone's time zone.
 
+### 11.9 Unattended monitors (2026-12-04)
+
+A monitor counts as attended when a staff member is signed in on it (`actor.staff !== null`), not when its settings give
+it a role. An unattended monitor shows the holder's full name and photo only while its device has a network lock
+(`settings.network.cidrs` non-empty). Unattended with no lock, or with an unreadable lock, it shows initials and no
+photo, and the photo route refuses. An admin viewing the screen is attended.
+
 ---
 
 ## 12. Occupancy bindings and override states (2026-11-05, later)

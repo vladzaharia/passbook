@@ -105,10 +105,16 @@ export const ScanLiveEnrollSchema = z.union([
   z.object({ id: IdSchema, expiresAt: TimestampSchema }),
   z.object({ id: IdSchema, cancelled: z.literal(true) }),
 ]);
+/** A tag job the Console sent to this device, its take-over, or its cancellation. Sent to the device's socket only. */
+export const ScanLiveTagJobSchema = z.union([
+  z.object({ id: IdSchema, expiresAt: TimestampSchema, takeOver: z.boolean().optional() }),
+  z.object({ id: IdSchema, cancelled: z.literal(true) }),
+]);
 export const ScanLiveMessageSchema = z.union([
   ScanLiveSnapshotSchema,
   z.object({ resolved: ScanLiveResolvedSchema }),
   z.object({ control: z.literal('reset') }),
   z.object({ enroll: ScanLiveEnrollSchema }),
+  z.object({ tagJob: ScanLiveTagJobSchema }),
   z.object({ draft: ScanLiveDraftSchema }),
 ]);

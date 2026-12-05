@@ -65,6 +65,24 @@ describe('photos sweep', () => {
     expect(receipts.every((r) => r.verified)).toBe(true);
   });
 
+  it('also removes the photo of an active pass whose expiry is past the cutoff', async () => {
+    const o = await rk.org();
+    const expired = await photoPass(o.orgId, 60, 'active');
+    const valid = await photoPass(o.orgId, 60, 'active');
+    const expiry = async (passId: string, daysAgo: number) =>
+      run(
+        db(),
+        `INSERT INTO pass_versions (pass_id, version, template_version, personalization, pass_json, cause, created_at)
+         VALUES (?, 99, '1', '{}', json_object('expirationDate', strftime('%Y-%m-%dT%H:%M:%SZ', ? / 1000, 'unixepoch')), 'admin', ?)`,
+        [passId, rk.kit.clock.now() - daysAgo * DAY, rk.kit.clock.now()],
+      );
+    await expiry(expired.id, 45);
+    await expiry(valid.id, -45);
+    await dailyPhotos(ctx());
+    expect(await rowCount(expired.id)).toBe(0);
+    expect(await rowCount(valid.id)).toBe(1);
+  });
+
   it('keeps a held org and a held pass, and sweeps them after release', async () => {
     const heldOrg = await rk.org();
     const orgPhoto = await photoPass(heldOrg.orgId, 60);

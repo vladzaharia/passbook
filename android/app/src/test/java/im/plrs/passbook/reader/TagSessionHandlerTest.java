@@ -90,4 +90,29 @@ public final class TagSessionHandlerTest {
         assertEquals(1, sent.size());
         assertEquals("tagLost", sent.get(0).getString("event"));
     }
+
+    @Test public void pauseSendsTagLostForAnOpenSession() throws Exception {
+        Handler handler = mock(Handler.class);
+        when(handler.post(any())).thenAnswer(call -> { ((Runnable) call.getArgument(0)).run(); return true; });
+        ReaderContext ctx = new ReaderContext(mock(Activity.class), handler, mock(ReaderContext.Ui.class));
+        List<JSONObject> sent = new ArrayList<>();
+        ctx.out = new BridgeEmitter() {
+            @Override public boolean send(JSONObject message) { sent.add(message); return true; }
+            @Override public int version() { return 2; }
+            @Override public boolean feature(String name) { return true; }
+            @Override public boolean isReady() { return true; }
+        };
+        NfcController nfc = mock(NfcController.class);
+        when(nfc.available()).thenReturn(true);
+        TagSessionHandler tags = new TagSessionHandler(ctx, nfc);
+        tags.handle(new JSONObject().put("op", "tagSession").put("id", "t1").put("timeoutMs", 30_000), ctx);
+        assertEquals(0, sent.size());
+        tags.onPause();
+        assertEquals(1, sent.size());
+        assertEquals("tagLost", sent.get(0).getString("event"));
+        assertEquals("t1", sent.get(0).getString("session"));
+        tags.onPause();
+        assertEquals(1, sent.size());
+        tags.onDestroy();
+    }
 }

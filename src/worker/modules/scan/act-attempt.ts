@@ -23,6 +23,7 @@ import { photoGrantPurpose } from './asset-types.ts';
 import type { CredentialTombstoneSnapshot } from './credential-input.ts';
 import { valueRequestIssue } from './effects-value.ts';
 import type { ScanActor } from './guard.ts';
+import { pinKindOf, presentedOf } from './ledger-presented.ts';
 import { knownPhotoUrl, type PreparedPhotoGrant } from './member-photo.ts';
 import { unknownOutcome } from './outcome.ts';
 import { invalidAttemptAuthority } from './repo-act-attempt-authority.ts';
@@ -76,6 +77,8 @@ export async function attempt(
     dayStart: req.dayStart,
     action,
     overrideOf: req.overrideOf ?? null,
+    presented: () =>
+      presentedOf(ctx, actor, req.input, { unverified: req.unverified, pinKind: pinKindOf(req) }),
     onFailureCommitted,
   });
   let override: Override | null = null;

@@ -90,6 +90,8 @@ export function useCreateKey(principal: string) {
   const root = useKeysRoot();
   const hosted = useToolScope() !== null;
   return useMutation({
+    // The result holds the one-time secret: drop it from the cache once the reveal is left.
+    gcTime: 0,
     mutationFn: (body: z.input<typeof CreateApiKeySchema> & { orgId: string | null }) =>
       api.post('/api/v1/api-keys', CreatedApiKeySchema, body, {
         // The server mints the key in the request's mode, so send the one chosen in the dialog.

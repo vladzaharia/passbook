@@ -35,15 +35,7 @@ export function ScopePicker({
       className="flex min-w-0 flex-col gap-2"
       aria-describedby={error ? 'scopes-error' : undefined}
     >
-      <legend className="mb-2 flex w-full items-baseline justify-between gap-2 text-sm font-medium text-fg">
-        <span>
-          Scopes
-          <span aria-hidden className="ml-0.5 text-danger">
-            *
-          </span>
-        </span>
-        <span className="text-xs font-normal text-fg-muted">{value.length} picked</span>
-      </legend>
+      <legend className="sr-only">Scopes</legend>
       <div className="relative">
         <Search
           aria-hidden
@@ -54,11 +46,14 @@ export function ScopePicker({
           aria-label="Filter scopes"
           autoComplete="off"
           placeholder="Filter"
-          className="pl-9"
+          className="pl-9 pr-24"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()}
         />
+        <span className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-xs text-fg-muted">
+          {value.length} picked
+        </span>
       </div>
       {note ? (
         <p role="status" className="text-xs text-fg-muted">

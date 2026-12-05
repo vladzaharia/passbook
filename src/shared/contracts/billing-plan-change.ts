@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import type { RateLineKind } from '../billing/rate/types.ts';
 import { BILLED_METERS } from '../catalog/types.ts';
+import { CloseLineSchema } from './billing-statements.ts';
 import { IdSchema, TimestampSchema } from './common.ts';
 
 const LocalDate = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
@@ -96,6 +97,8 @@ export const PlanChangePreviewSchema = z.object({
   holdEnds: LocalDate.nullable(),
   /** Annual to monthly: the unused prepayment, pro rata by local days. */
   annualCreditMinor: z.number().int(),
+  /** Monthly to annual upgrade: the annual fee the next close bills, and the day it opens the term. */
+  annualFee: z.object({ amountMinor: z.number().int(), on: LocalDate }).optional(),
 });
 export type PlanChangePreviewDto = z.infer<typeof PlanChangePreviewSchema>;
 
@@ -123,7 +126,7 @@ export const CloseBillingResultSchema = z.object({
   closedAt: TimestampSchema,
   /** The final statement as rated: the lines and what is due. */
   finalStatement: z.object({
-    lines: z.array(Line),
+    lines: z.array(CloseLineSchema),
     totalMinor: z.number().int(),
     period: z.string(),
   }),

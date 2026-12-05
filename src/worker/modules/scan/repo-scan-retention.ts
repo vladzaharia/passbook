@@ -165,7 +165,7 @@ export function clearScanRetentionDeleteStmt(
   );
 }
 
-interface Raw {
+export interface Raw {
   proofScanId: string;
   proofOrgId: string;
   proofMode: Mode;
@@ -220,15 +220,7 @@ export async function readVerifiedScanRetentionProofs(
   for (const ids of chunk([...new Set(scanIds)], 88)) {
     const rows = await all<Raw>(
       db,
-      `SELECT
-      r.scan_id AS proofScanId,r.org_id AS proofOrgId,r.mode AS proofMode,r.ledger_event_id AS ledgerEventId,
-      r.pass_ref AS passRef,r.event_digest AS eventDigest,r.scan_digest AS scanDigest,
-      r.gate_snapshot AS gateSnapshot,r.presence_snapshot AS presenceSnapshot,r.mac,r.excluded,r.invalidated,
-      s.id,s.org_id AS orgId,s.mode,s.template_id AS templateId,s.scanner_id AS scannerId,s.event_id AS eventId,
-      s.actor_type AS actorType,s.actor_id AS actorId,s.actor_key AS actorKey,s.staff_id AS staffId,
-      s.approved_by AS approvedBy,s.method,s.state,s.outcome,s.reason,s.action_id AS actionId,
-      s.action_kind AS actionKind,s.direction,s.pass_version AS passVersion,s.presence_scope AS presenceScope,
-      s.at,s.undoes,(s.override_of IS NOT NULL) AS override,s.out_cause AS outCause
+      `SELECT ${PROOF_SCAN_COLUMNS}
       FROM scans s JOIN scan_retention_proofs r ON r.scan_id=s.id
       WHERE s.id IN (${placeholders(ids.length)}) AND s.mode=?
         ${orgId === undefined ? '' : 'AND s.org_id=?'} AND ${scanRetentionCandidateSql('s')}`,
@@ -236,46 +228,7 @@ export async function readVerifiedScanRetentionProofs(
     );
     const verified = await Promise.all(
       rows.map(async (row) => {
-        const proof = {
-          scanId: row.proofScanId,
-          orgId: row.proofOrgId,
-          mode: row.proofMode,
-          ledgerEventId: row.ledgerEventId,
-          passRef: row.passRef,
-          eventDigest: row.eventDigest,
-          scanDigest: row.scanDigest,
-          gateSnapshot: row.gateSnapshot,
-          presenceSnapshot: row.presenceSnapshot,
-          mac: row.mac,
-          excluded: row.excluded,
-          invalidated: row.invalidated,
-        };
-        const scan = {
-          id: row.id,
-          orgId: row.orgId,
-          mode: row.mode,
-          templateId: row.templateId,
-          scannerId: row.scannerId,
-          eventId: row.eventId,
-          actorType: row.actorType,
-          actorId: row.actorId,
-          actorKey: row.actorKey,
-          staffId: row.staffId,
-          approvedBy: row.approvedBy,
-          method: row.method,
-          state: row.state,
-          outcome: row.outcome,
-          reason: row.reason,
-          actionId: row.actionId,
-          actionKind: row.actionKind,
-          direction: row.direction,
-          passVersion: row.passVersion,
-          presenceScope: row.presenceScope,
-          at: row.at,
-          undoes: row.undoes,
-          override: row.override === 1,
-          outCause: retainedOutCause(row.actorType, row.outCause),
-        };
+        const { proof, scan } = proofAndScanOf(row);
         return (await verifyScanRetentionProof(env, proof, scan))
           ? { id: row.id, passRef: row.passRef }
           : null;
@@ -284,4 +237,60 @@ export async function readVerifiedScanRetentionProofs(
     for (const row of verified) if (row) out.set(row.id, { passRef: row.passRef });
   }
   return out;
+}
+
+/** The columns `Raw` reads from `scan_retention_proofs r` joined to `scans s`. */
+export const PROOF_SCAN_COLUMNS = `
+      r.scan_id AS proofScanId,r.org_id AS proofOrgId,r.mode AS proofMode,r.ledger_event_id AS ledgerEventId,
+      r.pass_ref AS passRef,r.event_digest AS eventDigest,r.scan_digest AS scanDigest,
+      r.gate_snapshot AS gateSnapshot,r.presence_snapshot AS presenceSnapshot,r.mac,r.excluded,r.invalidated,
+      s.id,s.org_id AS orgId,s.mode,s.template_id AS templateId,s.scanner_id AS scannerId,s.event_id AS eventId,
+      s.actor_type AS actorType,s.actor_id AS actorId,s.actor_key AS actorKey,s.staff_id AS staffId,
+      s.approved_by AS approvedBy,s.method,s.state,s.outcome,s.reason,s.action_id AS actionId,
+      s.action_kind AS actionKind,s.direction,s.pass_version AS passVersion,s.presence_scope AS presenceScope,
+      s.at,s.undoes,(s.override_of IS NOT NULL) AS override,s.out_cause AS outCause`;
+
+/** A joined row as the proof and the current scan `verifyScanRetentionProof` takes. */
+export function proofAndScanOf(row: Raw) {
+  const proof = {
+    scanId: row.proofScanId,
+    orgId: row.proofOrgId,
+    mode: row.proofMode,
+    ledgerEventId: row.ledgerEventId,
+    passRef: row.passRef,
+    eventDigest: row.eventDigest,
+    scanDigest: row.scanDigest,
+    gateSnapshot: row.gateSnapshot,
+    presenceSnapshot: row.presenceSnapshot,
+    mac: row.mac,
+    excluded: row.excluded,
+    invalidated: row.invalidated,
+  };
+  const scan = {
+    id: row.id,
+    orgId: row.orgId,
+    mode: row.mode,
+    templateId: row.templateId,
+    scannerId: row.scannerId,
+    eventId: row.eventId,
+    actorType: row.actorType,
+    actorId: row.actorId,
+    actorKey: row.actorKey,
+    staffId: row.staffId,
+    approvedBy: row.approvedBy,
+    method: row.method,
+    state: row.state,
+    outcome: row.outcome,
+    reason: row.reason,
+    actionId: row.actionId,
+    actionKind: row.actionKind,
+    direction: row.direction,
+    passVersion: row.passVersion,
+    presenceScope: row.presenceScope,
+    at: row.at,
+    undoes: row.undoes,
+    override: row.override === 1,
+    outCause: retainedOutCause(row.actorType, row.outCause),
+  };
+  return { proof, scan };
 }

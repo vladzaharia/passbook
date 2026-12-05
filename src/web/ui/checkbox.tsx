@@ -25,18 +25,22 @@ export function Tick({ draw, className }: { draw?: boolean; className?: string }
   );
 }
 
+/** `large` is for touch screens (the kiosk): a 32 px box inside a 44 px hit area at any pointer. */
 export function Checkbox({
   className,
+  size = 'default',
   onCheckedChange,
   ...props
-}: ComponentProps<typeof CheckboxPrimitive.Root>) {
+}: ComponentProps<typeof CheckboxPrimitive.Root> & { size?: 'default' | 'large' }) {
+  const large = size === 'large';
   // The tick draws only when the user changes it, never on load or a form reset.
   const [changed, setChanged] = useState(0);
   return (
     <CheckboxPrimitive.Root
       className={cn(
         // The button is the 44 px touch target; the 20 px box is drawn inside it.
-        'group/cb relative inline-flex size-5 shrink-0 items-center justify-center rounded-sm text-state-checked-on pointer-coarse:size-11',
+        'group/cb relative inline-flex shrink-0 items-center justify-center rounded-sm text-state-checked-on',
+        large ? 'size-11' : 'size-5 pointer-coarse:size-11',
         'focus-visible:outline-none disabled:cursor-not-allowed',
         className,
       )}
@@ -49,7 +53,9 @@ export function Checkbox({
       <span
         aria-hidden
         className={cn(
-          'absolute top-1/2 left-1/2 size-5 -translate-1/2 rounded-sm border border-border-strong bg-surface-raised wl-colors',
+          'absolute top-1/2 left-1/2 -translate-1/2 rounded-sm border',
+          large ? 'size-8' : 'size-5',
+          'border border-border-strong bg-surface-raised wl-colors',
           'group-hover/cb:not-group-disabled/cb:border-fg-muted',
           'group-focus-visible/cb:outline-2 group-focus-visible/cb:outline-offset-2 group-focus-visible/cb:outline-focus',
           'group-data-[state=checked]/cb:border-state-checked-edge group-data-[state=checked]/cb:bg-state-checked-fill',
@@ -59,9 +65,9 @@ export function Checkbox({
       />
       <CheckboxPrimitive.Indicator className="relative flex group-disabled/cb:opacity-50">
         {props.checked === 'indeterminate' ? (
-          <Minus aria-hidden className="size-3.5" />
+          <Minus aria-hidden className={large ? 'size-5' : 'size-3.5'} />
         ) : (
-          <Tick key={changed} draw={changed > 0} className="size-3.5" />
+          <Tick key={changed} draw={changed > 0} className={large ? 'size-5' : 'size-3.5'} />
         )}
       </CheckboxPrimitive.Indicator>
     </CheckboxPrimitive.Root>

@@ -1,5 +1,6 @@
 import { expect } from 'vitest';
 import { setLimit } from '../../../../test/helpers/index.ts';
+import type { KioskDeviceSettings } from '../../../shared/contracts/scan-kiosk.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { kit, setupActionFixture } from '../scan/act-test-fixtures.ts';
 import { makeHelpSession, resolve } from '../scan/help-raise-test-fixtures.ts';
@@ -38,9 +39,14 @@ export const admitHandles = (id: string) =>
   );
 
 /** A paired kiosk (outside any session) that joins the session once its guest is held. */
-async function pairedKiosk(sessionOf: { first: { id: string } }) {
+async function pairedKiosk(
+  sessionOf: { first: { id: string } },
+  over: Partial<KioskDeviceSettings> = {},
+  approvals = 'managers',
+) {
   const k = await pairKiosk(kit, tpl, {
     entries: { pass: true, findMe: true, code: true, walkIn: false, leaving: true },
+    ...over,
   });
   const sessionId = async () =>
     (
@@ -54,8 +60,8 @@ async function pairedKiosk(sessionOf: { first: { id: string } }) {
     const sid = await sessionId();
     await run(
       kit.env.DB,
-      "UPDATE scanning_sessions SET settings = json_set(settings, '$.letInAgain', 'manager') WHERE id = ?",
-      [sid],
+      "UPDATE scanning_sessions SET settings = json_set(settings, '$.letInAgain', 'manager', '$.approvals', ?) WHERE id = ?",
+      [approvals, sid],
     );
     await run(
       kit.env.DB,
@@ -68,10 +74,10 @@ async function pairedKiosk(sessionOf: { first: { id: string } }) {
 }
 
 /** A kiosk whose guest was held (a second scan of a pass already in), and a manager's device in its session. */
-export async function held() {
+export async function held(over: Partial<KioskDeviceSettings> = {}, approvals = 'managers') {
   const pass = await kit.scanPass(tpl, { firstName: 'Anna' });
   const s = await makeHelpSession({ staffRole: 'door', templateIds: [tpl] });
-  const { k, join } = await pairedKiosk(s);
+  const { k, join } = await pairedKiosk(s, over, approvals);
   const answerer = await s.device('scan');
   await s.bind(answerer, 'manager');
   await scanAs(k.headers, pass);

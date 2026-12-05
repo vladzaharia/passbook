@@ -24,6 +24,7 @@ const TABLES = [
   'scan_presence',
   'scan_place_revs',
   'scan_retention_proofs',
+  'scan_retention_seals',
 ];
 
 export type OutCause = 'stay' | 'clear' | 'zone';

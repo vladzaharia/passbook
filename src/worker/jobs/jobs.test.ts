@@ -5,6 +5,7 @@ import { makeEnv } from '../../../test/helpers/index.ts';
 import * as holderTransferJobs from '../modules/holders/transfer-jobs.ts';
 import { ensureCredentialRefKeyset } from '../modules/passes/credential-keyset.ts';
 import * as credentialTransfer from '../modules/passes/credential-transfer-resume.ts';
+import { LOCK_PROBE_KEY } from '../modules/retention/receipt-lock-probe.ts';
 import { resetBakedSync, syncBakedTemplates } from '../modules/templates/sync.ts';
 import { loadKekRing } from '../platform/crypto.ts';
 import { first } from '../platform/db.ts';
@@ -323,6 +324,15 @@ describe('cron dispatcher', () => {
     expect(CRON_HOOKS[MINUTE_CRON]?.map((h) => h.name)).toContain('passes.credential_transfers');
     const appEnv = await makeEnv();
     await ensureCredentialRefKeyset(appEnv.DB, appEnv);
+    // Provisioning locks the receipt prefix in R2; local R2 has no lock rules, so refuse the overwrite as R2 would.
+    const put = appEnv.BUCKET.put.bind(appEnv.BUCKET);
+    const locked = vi
+      .spyOn(appEnv.BUCKET, 'put')
+      .mockImplementation(async (key, ...rest) =>
+        key === LOCK_PROBE_KEY && (await appEnv.BUCKET.head(key))
+          ? Promise.reject(new Error('put: Object is protected by a bucket lock rule (10069)'))
+          : put(key, ...rest),
+      );
     const error = vi.spyOn(console, 'error').mockImplementation(() => {});
     try {
       for (const cron of [MINUTE_CRON, DAILY_CRON, 'unknown']) {
@@ -334,6 +344,7 @@ describe('cron dispatcher', () => {
       expect(logged.filter((l) => /cron\.(hook|record)_failed/.test(l))).toEqual([]);
     } finally {
       error.mockRestore();
+      locked.mockRestore();
     }
   });
 

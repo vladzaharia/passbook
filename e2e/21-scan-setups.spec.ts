@@ -188,15 +188,11 @@ test('paired customer and legacy desk views follow real check-ins, exits and rev
       customer.page.getByRole('heading', { name: 'Checked in', exact: true }),
     ).toBeVisible();
     await expect(customer.page.getByTestId('duo-customer-display')).not.toContainText(holder);
-    await expect(desk.page.getByTestId('scan-live')).toContainText(holder);
-    await expect(desk.page.getByRole('img', { name: holder, exact: true })).toBeVisible();
-    await expect
-      .poll(() =>
-        desk.page
-          .getByRole('img', { name: holder, exact: true })
-          .evaluate((el: HTMLImageElement) => el.naturalWidth),
-      )
-      .toBe(270);
+    // Unattended and with no network lock (a scan setup has none), the desk view names the holder
+    // by initials and shows no photo (display-model §11.9).
+    await expect(desk.page.getByTestId('scan-live')).toContainText('M. V.');
+    await expect(desk.page.getByTestId('scan-live')).not.toContainText(holder);
+    await expect(desk.page.getByRole('img', { name: holder, exact: true })).toHaveCount(0);
     await expect(customer.page.getByTestId('duo-customer-display').locator('img')).toHaveCount(0);
     await expect(scanner.page.getByTestId('scan-result').locator('img')).toBeVisible();
     await nativeRead(exitScanner.page, memberId);

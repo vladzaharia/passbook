@@ -16,6 +16,7 @@ import { commitValue } from './act-value.ts';
 import { deepFreeze } from './freeze.ts';
 import { gateRule, gateScope, settledAccessGate } from './gate.ts';
 import type { ScanActor } from './guard.ts';
+import { pinKindOf, presentedOf } from './ledger-presented.ts';
 import type { PreparedPhotoGrant } from './member-photo.ts';
 import type * as gates from './repo-gates.ts';
 import * as snapshots from './repo-scan-effect.ts';
@@ -202,7 +203,12 @@ export async function commitCheckIn(input: CommitInput): Promise<ScanOutcome> {
           ? { rule: 'always' }
           : gateRule(action),
   };
+  const presented = await presentedOf(ctx, actor, req.input, {
+    unverified: req.unverified,
+    pinKind: pinKindOf(req),
+  });
   const facts = {
+    presented,
     pass: found.pass,
     scanId,
     action,

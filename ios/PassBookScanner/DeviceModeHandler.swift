@@ -40,11 +40,12 @@ final class DeviceModeHandler: BridgeHandler, DeviceModePlatform {
     private(set) var controller: DeviceModeController!
 
     init(store: DeviceModeStoring, reader: ModeReading, lock: DeviceLocking, effects: DeviceModeEffects,
-         emitter: BridgeEmitter, clock: @escaping () -> Date = Date.init) {
+         emitter: BridgeEmitter, clock: @escaping () -> Date = Date.init,
+         dedicated: @escaping () -> Bool = { ManagedConfig.current().dedicated }) {
         self.emitter = emitter
         self.effects = effects
         self.clock = clock
-        controller = DeviceModeController(store: store, reader: reader, lock: lock, platform: self)
+        controller = DeviceModeController(store: store, reader: reader, lock: lock, platform: self, dedicated: dedicated)
     }
 
     var profile: DeviceModeProfile { controller.profile }
@@ -64,7 +65,7 @@ final class DeviceModeHandler: BridgeHandler, DeviceModePlatform {
 
     func pageStarted() { controller.pageStarted() }
     func pageLoaded() { Task { await controller.refresh() } }
-    func didBecomeActive() { Task { await controller.refresh() } }
+    func didBecomeActive() { Task { await controller.foreground() } }
 
     /// Cold start, after the persisted profile is applied and the page is loading.
     func start() {

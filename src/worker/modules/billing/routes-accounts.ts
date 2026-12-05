@@ -58,7 +58,13 @@ register(
     params: OrgBillingParamsSchema,
     body: SetBillingPlanSchema,
     response: OrgBillingSchema,
-    codes: ['ORG_NOT_FOUND', 'PLAN_NOT_FOUND', 'CATALOG_NOT_FOUND', 'BILLING_CHANGED'],
+    codes: [
+      'ORG_NOT_FOUND',
+      'PLAN_NOT_FOUND',
+      'PLAN_QUOTED',
+      'CATALOG_NOT_FOUND',
+      'BILLING_CHANGED',
+    ],
     auth: { platform: 'platform:billing', key: true, money: true },
   },
   async (c) => {

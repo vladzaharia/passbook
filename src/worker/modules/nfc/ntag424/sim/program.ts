@@ -31,7 +31,7 @@ export interface RelayPort {
   auth(id: string, req: { responses: string[] }): Promise<unknown>;
   reauth(id: string, req: { responses: string[] }): Promise<unknown>;
   probe(id: string, req: { responses: string[] }): Promise<unknown>;
-  result(id: string, req: { responses: string[]; url: string }): Promise<unknown>;
+  result(id: string, req: { responses: string[]; url: string; prove?: string[] }): Promise<unknown>;
 }
 
 const hex = bytesToHex;
@@ -57,7 +57,11 @@ let holds = 0;
  * start, auth, probe/reauth, script and result. Every message is parsed with the contract schemas. The
  * same call resumes after a tear, because the server keeps the row.
  */
-export async function programTag(send: Send, server: RelayPort): Promise<string> {
+export async function programTag(
+  send: Send,
+  server: RelayPort,
+  purpose: 'blank' | 'rekey' = 'blank',
+): Promise<string> {
   expectSw(splitResponse(await send(selectNdefApp())), 0x9000);
   const hw = expectSw(splitResponse(await send(native(INS.getVersion))), SW.more).data;
   const sw = expectSw(splitResponse(await send(native(INS.additional))), SW.more).data;
@@ -73,7 +77,7 @@ export async function programTag(send: Send, server: RelayPort): Promise<string>
     version: hex(version),
     sig: hex(sig),
     auth1: hex(auth1),
-    purpose: 'blank',
+    purpose,
     idem: `hold-000${++holds}`,
   });
   const started = await server.start(request);
@@ -98,7 +102,17 @@ export async function programTag(send: Send, server: RelayPort): Promise<string>
     responses,
     readback: { tech: 'isodep', source: 'native', ndef: { type: 'U', value: url } },
   });
-  await server.result(started.id, { responses: result.responses, url });
+  const answered = await server.result(started.id, { responses: result.responses, url });
+  const owed = TagProgramStepSchema.safeParse(answered);
+  if (owed.success && owed.data.next === 'reauth') {
+    // A rekey commits on the tag's proof of its new K0: a fresh authentication, then the same result with part 3.
+    const first = TagProgramReauthSchema.parse({
+      responses: await runBatch(send, owed.data.apdus),
+    });
+    const second = TagProgramReauthedSchema.parse(await server.reauth(started.id, first));
+    const proof = await runBatch(send, second.apdus);
+    await server.result(started.id, { responses: result.responses, url, prove: proof });
+  }
   return url;
 }
 

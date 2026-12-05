@@ -30,7 +30,7 @@ export function WalkinCheck({
     <label className="kwalk-check" htmlFor={id}>
       <Checkbox
         id={id}
-        className="pointer-coarse:-mx-3"
+        size="large"
         checked={checked}
         data-testid={testId}
         onCheckedChange={(v) => onChange(v === true)}

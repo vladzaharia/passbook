@@ -6,7 +6,8 @@ import { passChannels } from '../channels/service.ts';
 import { getVersion } from '../templates/repo.ts';
 import { holdEnrolment } from './enrolment-hold.ts';
 import { listWalletOffers } from './offers.ts';
-import { offerPassSnapshot, setRuntimeAccountCheckForTest } from './offers-eligibility.ts';
+import { setRuntimeAccountCheckForTest } from './offers-eligibility.ts';
+import { offerPassSnapshot } from './offers-snapshot.ts';
 import { setupWalletOfferKit } from './offers-test-fixtures.ts';
 import { computeProjectionPins } from './projection-pins.ts';
 import {

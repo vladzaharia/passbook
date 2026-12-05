@@ -7,9 +7,6 @@ import { PanelShell } from './panel-shell.tsx';
 
 type Row = NonNullable<KioskView['rows']>[number];
 
-/** Not in the copy file yet: `group.nOfRoom`. */
-const COUNT = '{n} of {room}';
-
 const serial = (r: Row) => fill(KIOSK_COPY.findMe.serial, { last2: r.serialTail });
 
 function Who({ row }: { row: Row }) {
@@ -76,7 +73,7 @@ export function ChooserPanel({
           })}
         </div>
         <p className="kpanel-count" aria-live="polite">
-          {fill(COUNT, { n: String(picked.length), room: String(room) })}
+          {fill(KIOSK_COPY.group.nOfRoom, { n: String(picked.length), room: String(room) })}
         </p>
         <div className="kpanel-foot" data-solo="">
           <KioskButton

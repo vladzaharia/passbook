@@ -7,7 +7,13 @@ import type { Actor } from '../../platform/actor.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { creditAccount, insertCredit, listCredits } from './repo-credits.ts';
+import {
+  creditAccount,
+  creditState,
+  insertCredit,
+  listCredits,
+  revokeCreditRow,
+} from './repo-credits.ts';
 
 const HOUR_MS = 3_600_000;
 const MIN_EXPIRY_MS = 24 * HOUR_MS;
@@ -104,4 +110,35 @@ export async function listOrgCredits(
     items,
     nextCursor: rows.length > q.limit && last ? `${last.createdAt}_${last.id}` : null,
   };
+}
+
+/** Revokes a credit: what is left of it goes to zero and it can no longer be spent. The note is not kept. */
+export async function revokeCredit(
+  ctx: ServiceContext,
+  admin: Actor,
+  orgId: string,
+  creditId: string,
+): Promise<BillingCreditDto> {
+  const state = await creditState(ctx.env.DB, orgId, creditId);
+  if (!state) throw new NotFoundError('Credit not found.', 'CREDIT_NOT_FOUND');
+  if (state.revoked_at !== null)
+    throw new ConflictError('The credit is already revoked.', 'CREDIT_REVOKED');
+  await revokeCreditRow(
+    ctx,
+    admin,
+    { orgId, id: creditId, remaining: state.remaining_minor, now: ctx.clock.now() },
+    {
+      actorType: admin.actorType,
+      actorId: admin.actorId,
+      orgId,
+      action: 'billing.credit_revoke',
+      targetType: 'billing_credit',
+      targetId: creditId,
+      detail: { revokedMinor: state.remaining_minor },
+    },
+  );
+  ctx.log.info('billing.credit_revoke', { orgId, code: 'revoked' });
+  const credit = (await listCredits(ctx.env.DB, orgId, 500, null)).find((c) => c.id === creditId);
+  if (!credit) throw new NotFoundError('Credit not found.', 'CREDIT_NOT_FOUND');
+  return credit;
 }

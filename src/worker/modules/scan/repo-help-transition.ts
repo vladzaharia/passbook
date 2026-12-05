@@ -137,6 +137,23 @@ export async function decideHelp(
   return (done?.results?.length ?? 0) === 1;
 }
 
+/** A withdrawn grant and its audit row in one batch; the audit writes only if the transition applied. */
+export async function withdrawGrant(
+  db: D1Database,
+  at: HelpAt,
+  audit: (applied: { sql: string; params: SqlValue[] }) => D1PreparedStatement,
+): Promise<boolean> {
+  const applied = {
+    sql: `EXISTS (SELECT 1 FROM scan_help_requests WHERE id=? AND org_id=? AND version=? AND state='cancelled')`,
+    params: [at.id, at.orgId, at.version + 1] as SqlValue[],
+  };
+  const [done] = await batch(db, [
+    transitionStmt(db, at, { state: 'cancelled' }, null),
+    audit(applied),
+  ]);
+  return (done?.results?.length ?? 0) === 1;
+}
+
 /** Approvals one approver (a staff member, or an admin) decided since `since`; a staff member's Approve as counts with them (D16, D29). */
 export async function approvalsSince(
   db: D1Database,

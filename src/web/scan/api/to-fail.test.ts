@@ -24,6 +24,11 @@ describe('toFail (SA 2.8)', () => {
     expect(toFail(err(401, 'WHATEVER'))).toEqual({ error: 'revoked' });
   });
 
+  it('maps a screen refused for its network apart from a plain forbidden', () => {
+    expect(toFail(err(403, 'SCREEN_NETWORK'))).toEqual({ error: 'wrong_network' });
+    expect(toFail(err(403, 'FORBIDDEN'))).toEqual({ error: 'forbidden' });
+  });
+
   it('maps a refused Manager PIN to the lockout count, and a PIN lockout apart from a rate limit', () => {
     const pin = (status: number, code: string, fields: Record<string, string>) =>
       new ScanApiError({ status, code, fields });

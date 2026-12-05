@@ -164,7 +164,7 @@ export const KIOSK_STEPS = [
   { id: 'walkin', title: 'Walk-in', heading: 'New guests' },
   { id: 'screen', title: 'Screen', heading: 'Screen and help' },
   { id: 'staff', title: 'Staff', heading: 'Staff controls' },
-  { id: 'review', title: 'Review', heading: 'Check and create' },
+  { id: 'review', title: 'Review', heading: 'Check and pair' },
 ] as const;
 export type KioskStepId = (typeof KIOSK_STEPS)[number]['id'];
 

@@ -5,7 +5,7 @@ import { type ApiKeyAuthority, actorOf, authorityOrgId } from './access.ts';
 import { assertPlatformMintSession } from './platform-key.ts';
 import { getKey, keyResources } from './repo.ts';
 import { createKey } from './repo-create.ts';
-import { connectionOf, terminalsOf } from './repo-family.ts';
+import { connectionOf, keysetOf, terminalsOf } from './repo-family.ts';
 import type { ApiKeyRow } from './repo-row.ts';
 import { assertSandboxCeiling } from './sandbox-ceiling.ts';
 import { reachable } from './service.ts';
@@ -13,6 +13,7 @@ import { assertCredentialKey, assertOrgBoundScopes, invalid } from './service-cr
 import type { ApiKeyDto } from './service-dto.ts';
 import { parseScopes, type Resources, toDto } from './service-dto.ts';
 import { newSecret } from './service-secret.ts';
+import { isStationKey, stationKeysetRequired } from './service-station.ts';
 
 const HOUR = 3_600_000;
 
@@ -64,11 +65,14 @@ export async function rotateApiKey(
       'id',
     );
   const retireAt = Math.min(now + overlapHours * HOUR, old.expires_at ?? Infinity);
-  const [rows, terminalIds, connectionId] = await Promise.all([
+  const [rows, terminalIds, connectionId, keysetId] = await Promise.all([
     keyResources(ctx.env.DB, [old.id]),
     terminalsOf(ctx.env.DB, old.id),
     connectionOf(ctx.env.DB, old.id),
+    keysetOf(ctx.env.DB, old.id),
   ]);
+  // A station key whose binding is gone is not re-minted unbound: make a new one with a keyset.
+  if (isStationKey(parseScopes(old.scopes)) && !keysetId) throw stationKeysetRequired();
   const resources: Resources = {
     templateIds: rows.filter((r) => r.kind === 'template').map((r) => r.value),
     passStyles: rows
@@ -124,6 +128,7 @@ export async function rotateApiKey(
       passStyles: resources.passStyles,
       replaces: { id: old.id, retireAt, parent: old.parent_key_id, self },
       ...(connectionId ? { connectionId } : {}),
+      ...(keysetId ? { keysetId } : {}),
       before: settle ? [settle(rotated)] : [],
     },
   );

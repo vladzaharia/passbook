@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { all, run } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { withTrace } from './action-approval-budget-fixture.ts';
 import { HISTORY, kioskBody, typeSwitchFixture } from './device-type-switch-test-fixtures.ts';
 
@@ -184,5 +184,54 @@ describe('POST /scanning-sessions/{id}/devices/type', () => {
       type: 'scanner',
     });
     await expectProblem(over, 422, 'VALIDATION');
+  });
+});
+
+describe('the network lock across a bulk device type switch', () => {
+  const LAN = ['203.0.113.0/24'];
+  const setSettings = (id: string, settings: object) =>
+    run(db(), 'UPDATE scanners SET settings = ? WHERE id = ?', [JSON.stringify(settings), id]);
+  const settingsOf = async (id: string) =>
+    JSON.parse(
+      (await first<{ settings: string }>(db(), 'SELECT settings FROM scanners WHERE id = ?', [id]))
+        ?.settings ?? '{}',
+    ) as { network?: { cidrs: string[] }; kiosk?: { network: { cidrs: string[] } } };
+
+  it('refuses a real run and a dry run for a device with an unreadable screen list', async () => {
+    const bad = await deviceAs('monitor', 'bulk-lock-bad');
+    await setSettings(bad, { network: { cidrs: 'nope' } });
+    const res = await bulk({ deviceIds: [bad], type: 'kiosk', kiosk: kioskBody });
+    expect(res.status).toBe(422);
+    const body = (await res.json()) as { code: string; devices: { id: string; code: string }[] };
+    expect(body.code).toBe('SCREEN_SETTINGS_INVALID');
+    expect(body.devices).toEqual([{ id: bad, code: 'SCREEN_SETTINGS_INVALID' }]);
+    expect((await settingsOf(bad)).kiosk).toBeUndefined();
+    const dry = await bulk({ deviceIds: [bad], type: 'kiosk', kiosk: kioskBody, dryRun: true });
+    expect(dry.status).toBe(200);
+    const out = (await dry.json()) as Out;
+    expect(out.devices[0]?.refusal?.code).toBe('SCREEN_SETTINGS_INVALID');
+  });
+
+  it('carries a screen list to a kiosk and a kiosk list to a screen; a dry run writes nothing', async () => {
+    const screen = await deviceAs('monitor', 'bulk-lock-screen');
+    const kiosk = await deviceAs('kiosk', 'bulk-lock-kiosk');
+    await setSettings(screen, {
+      network: { cidrs: LAN },
+      kiosk: { ...kioskBody, network: { cidrs: [] } },
+    });
+    await setSettings(kiosk, { kiosk: { ...kioskBody, network: { cidrs: LAN } } });
+    const dry = await bulk({ deviceIds: [screen], type: 'kiosk', dryRun: true });
+    expect(dry.status).toBe(200);
+    expect(((await dry.json()) as Out).devices[0]?.refusal).toBeNull();
+    expect((await settingsOf(screen)).kiosk?.network).toEqual({ cidrs: [] });
+    const dryBack = await bulk({ deviceIds: [kiosk], type: 'monitor', dryRun: true });
+    expect(dryBack.status).toBe(200);
+    expect((await settingsOf(kiosk)).network).toBeUndefined();
+    const toKiosk = await bulk({ deviceIds: [screen], type: 'kiosk' });
+    expect(toKiosk.status, await toKiosk.clone().text()).toBe(200);
+    expect((await settingsOf(screen)).kiosk?.network).toEqual({ cidrs: LAN });
+    const toScreen = await bulk({ deviceIds: [kiosk], type: 'monitor' });
+    expect(toScreen.status, await toScreen.clone().text()).toBe(200);
+    expect((await settingsOf(kiosk)).network).toEqual({ cidrs: LAN });
   });
 });

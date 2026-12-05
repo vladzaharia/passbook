@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { AssuranceFactorSchema } from './assurance.ts';
 import {
   IdSchema,
   JsonSchema,
@@ -75,6 +76,12 @@ export const PassEventSchema = z.object({
   actorId: z.string().nullable(),
   /** Never holds emails, tokens, push tokens or personalization values. */
   data: z.record(z.string(), JsonSchema),
+  /** Scan events: how the pass was presented. Classifications only, never a code, PIN or tag id. */
+  factor: AssuranceFactorSchema.optional(),
+  /** Which PIN went with the read; absent on older events. */
+  pinKind: z.enum(['staff', 'personal']).nullable().optional(),
+  /** Taken offline with nothing to check it against. */
+  unverified: z.boolean().optional(),
   at: TimestampSchema,
 });
 export type PassEventDto = z.infer<typeof PassEventSchema>;

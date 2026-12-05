@@ -21,9 +21,17 @@ export async function checkKek(ctx: ServiceContext): Promise<Draft> {
     const sealed = await encryptSecret(ring, probe, 'status:kek');
     const opened = await decryptSecret(ring, sealed, 'status:kek');
     if (opened.length !== probe.length) throw new Error('KEK round trip mismatch');
-    const env = ctx.env as { MAC_KEY_VERSION?: string; MAC_KEY_VERSION_PREVIOUS?: string };
+    const env = ctx.env as {
+      MAC_KEY_VERSION?: string;
+      MAC_KEY_VERSION_PREVIOUS?: string;
+      PRINT_CODE_MIN_VERSION?: string;
+    };
     const macProblems = macKeyProblems(
-      { pin: env.MAC_KEY_VERSION, previous: env.MAC_KEY_VERSION_PREVIOUS },
+      {
+        pin: env.MAC_KEY_VERSION,
+        previous: env.MAC_KEY_VERSION_PREVIOUS,
+        printFloor: env.PRINT_CODE_MIN_VERSION,
+      },
       macRootVersions(ctx.env),
     );
     if (macProblems.length > 0) {

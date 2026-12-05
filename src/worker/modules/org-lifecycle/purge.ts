@@ -6,6 +6,7 @@ import { recordAudit } from '../audit/service.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { softDeletePass } from '../passes/repo-pass-trusted.ts';
 import { writeReceipt } from '../retention/receipt-service.ts';
+import { purgeOrgSeals } from '../retention/seal-purge.ts';
 import { purgeOrgWalletArt } from '../wallet-providers/projection-art-purge.ts';
 import { deleteOne, voidOne } from './purge-pass.ts';
 import { failOpenExports, lifecycleRow } from './repo.ts';
@@ -171,7 +172,12 @@ export async function runRows(
 ): Promise<number> {
   const [only] = steps;
   const cutoff = ctx.clock.now() - GRACE_MS;
-  if (steps.length === 1 && only) return deleteStep(ctx.env.DB, only, orgId, cutoff);
+  if (steps.length === 1 && only) {
+    const removed = await deleteStep(ctx.env.DB, only, orgId, cutoff);
+    // The scans' retention seals leave under a signed purge once the scans are gone.
+    if (only.table === 'scans') await purgeOrgSeals(ctx, orgId);
+    return removed;
+  }
   return deleteGroup(ctx.env.DB, steps, orgId, cutoff);
 }
 

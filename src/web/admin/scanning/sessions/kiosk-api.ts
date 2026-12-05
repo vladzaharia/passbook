@@ -8,6 +8,7 @@ import {
 import { CreatedScanningDeviceSchema } from '@/shared/contracts/scanning-sessions.ts';
 import { api } from '@/web/lib/api.ts';
 import { useMode } from '@/web/lib/mode.ts';
+import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import { sessionKeys } from './api.ts';
 
 export function useKioskPresets() {
@@ -19,13 +20,23 @@ export function useKioskPresets() {
 }
 
 /** Current agreements or waivers of this mode, archived ones left out. */
-export function useKioskAgreements(kind: 'agreement' | 'waiver', enabled: boolean) {
+export function useKioskAgreements(orgId: string, kind: 'agreement' | 'waiver') {
   const mode = useMode();
+  const scope = useOrgScope();
+  const allowed = Boolean(
+    !scope.isLoading &&
+      !scope.isError &&
+      orgId === scope.orgId &&
+      scope.membership?.capabilities.includes('scanning:read'),
+  );
   return useQuery({
-    queryKey: ['admin', 'scanning', 'kiosk-agreements', mode, kind],
-    enabled,
+    queryKey: ['admin', 'scanning', 'kiosk-agreements', mode, orgId, kind, allowed],
+    enabled: allowed,
     queryFn: ({ signal }) =>
-      api.get(`/api/v1/scan-agreements?kind=${kind}&limit=100`, AgreementListSchema, { signal }),
+      api.get('/api/v1/scan-agreements', AgreementListSchema, {
+        query: { orgId, kind, limit: 100 },
+        signal,
+      }),
     select: (page) => page.items.filter((a) => a.archivedAt === null),
   });
 }

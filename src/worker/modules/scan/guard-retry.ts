@@ -1,6 +1,7 @@
 import type { Context } from 'hono';
 import type { AppBindings } from '../../platform/context.ts';
 import { AppError } from '../../platform/errors.ts';
+import { noteRefusalOf } from '../kiosk/network-refusal.ts';
 import { CACHE_CAUSED, isFinalRefusal } from './act-fast-denial.ts';
 
 /** Re-runs a request's guard from a fresh read; registered only when the guard was served from the cache. */
@@ -30,7 +31,13 @@ export async function retryOnStaleGuard<T>(
     )
       throw error;
     redos.delete(c);
-    await redo();
+    try {
+      await redo();
+    } catch (refused) {
+      // The fresh guard refuses as a miss would: a kiosk's network refusal still records its event.
+      noteRefusalOf(c, refused);
+      throw refused;
+    }
     return run();
   }
 }

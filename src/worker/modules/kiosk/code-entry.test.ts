@@ -164,7 +164,7 @@ describe('guess caps', () => {
 
   it('is counted by the host picker too: 429 past 60 calls in 10 minutes', async () => {
     let last = 200;
-    for (let i = 0; i <= 60; i++) last = (await kit.get(kiosk, '/kiosk/hosts?q=an')).status;
+    for (let i = 0; i <= 60; i++) last = (await kit.get(kiosk, '/kiosk/hosts?q=ann')).status;
     expect(last).toBe(429);
   });
 });

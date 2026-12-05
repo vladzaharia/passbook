@@ -4,10 +4,10 @@ import type { SdkNames } from './openapi-ratchet.ts';
 export const METHOD_VERBS: ReadonlySet<string> = new Set(
   `accept add apply approve archive assign attach backfill bind cancel check clear clone close commit complete confirm connect
   consume count create decline delete detach diff disable download enable end ensure export extend hold import inspect join
-  list mark match migrate offboard open override pair pause personalize preview probe promote publish reassign rebind receive
-  reenroll refresh release reload remove renew reopen replace replay report request resend reset resolve restore resume retire
+  issue list mark match migrate offboard open override pair pause personalize preview probe promote publish reassign rebind receive
+  reenroll refresh refund reissue release reload remove renew reopen replace replay report request rerate resend reset resolve restore resume retire
   retrieve retry reveal revoke rollback rotate save search send set share simulate stage start stop submit sync unassign undo unlock
-  unpair unvoid update upload upsert verify void withdraw`.split(/\s+/),
+  unpair unvoid update upload upsert verify void withdraw write`.split(/\s+/),
 );
 
 /** Method prefixes that are not verbs, each with the naming rule that allows it (docs/api/sdk-names.json is frozen). */

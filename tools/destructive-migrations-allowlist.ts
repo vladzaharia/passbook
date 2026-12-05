@@ -72,13 +72,13 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     reason: 'Rebuild keeps rows via _keep_ copies: widens the Polaris ID personal-group checks.',
   },
   {
-    file: '0511_idp_staff_beta.sql',
+    file: '0525_idp_staff_beta.sql',
     kind: 'table-rebuild',
     table: 'idp_target_state',
     reason: 'Rebuild keeps rows via _keep_ copies: widens the target check to staff and beta.',
   },
   {
-    file: '0511_idp_staff_beta.sql',
+    file: '0525_idp_staff_beta.sql',
     kind: 'table-rebuild',
     table: 'idp_drift',
     reason: 'Rebuild keeps rows via _keep_ copies: widens the target check to staff and beta.',

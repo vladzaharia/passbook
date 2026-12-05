@@ -22,12 +22,7 @@ export function TerminalRows({
       className="flex min-w-0 flex-col"
       aria-describedby={error ? 'terminals-error' : undefined}
     >
-      <legend className="mb-2 text-sm font-medium text-fg">
-        Terminals
-        <span aria-hidden className="ml-0.5 text-danger">
-          *
-        </span>
-      </legend>
+      <legend className="sr-only">Terminals</legend>
       {terminals.isError ? (
         <p className="text-sm text-danger">Terminals did not load.</p>
       ) : terminals.data?.length === 0 ? (

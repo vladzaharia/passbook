@@ -1,5 +1,6 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { type ScannerSettings, ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
+import { screenNetworkOf } from '../../../shared/contracts/scan-screen-network.ts';
 import {
   ADMITS_TEMPLATE_CAP,
   type AdmitsInput,
@@ -12,7 +13,7 @@ import {
   ScanningSessionSchema,
   SessionCustomerSettingsSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
-import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { isScreenRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { wireSurface } from '../../../shared/scan-surfaces.ts';
 import { readStoredCapabilities } from '../../../shared/stored-capabilities.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
@@ -233,6 +234,9 @@ export const deviceDto = (
     overrides: JSON.parse(row.overrides),
     settings: settings ?? parseSettings(row.settings),
     ...(row.device_role === 'kiosk' ? { kiosk: kioskOf(row) } : {}),
+    ...(isScreenRole(row.device_role)
+      ? { screenNetwork: screenNetworkOf(row.settings)?.cidrs ?? null }
+      : {}),
     capabilities: readStoredCapabilities(row.capabilities),
     reportedAt: row.reported_at,
     paired: !!row.token_hash || !!row.admin_user_id,

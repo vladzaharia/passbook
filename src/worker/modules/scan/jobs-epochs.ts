@@ -20,7 +20,7 @@ import { readSystemValue, writeSystemValue } from '../settings/repo.ts';
 
 export const SCAN_EPOCH_KEY = 'scans.retentionDays';
 const CURSOR = 'retention.cursor:scan_epochs';
-const TABLES: SweepTable[] = ['scans', 'scan_offline', 'pass_notes'];
+const TABLES: SweepTable[] = ['scans', 'scan_offline', 'pass_notes', 'scan_gates', 'scan_presence'];
 
 /** Orgs one minute tick sweeps at most. */
 export const EPOCH_ORGS_PER_TICK = 2;

@@ -11,11 +11,12 @@ import { type CountsPlan, planCommitCounts } from './counts.ts';
 import type { PreloadedDisplayHistory } from './display-history-plan.ts';
 import type { ScanActor } from './guard.ts';
 import { ledgerRow, recordResult } from './ledger.ts';
+import type { Presented } from './ledger-presented.ts';
 import { type PreparedPhotoGrant, photoGrantUrl } from './member-photo.ts';
 import { grantMiss } from './misses.ts';
 import { stopOutcome } from './outcome.ts';
 import { candidateTemplateFenceStmt, templateFenceHolds } from './repo-resolve-outcome-current.ts';
-import { retentionProofPart } from './repo-scan-retention-part.ts';
+import { retentionProofParts } from './repo-scan-retention-part.ts';
 import type { Claim } from './repo-scans.ts';
 import type { Stop } from './resolve.ts';
 import { afterReads } from './scan-capture.ts';
@@ -42,6 +43,8 @@ export interface StopContext {
   dayStart?: number;
   action: ResolvedScanAction | null;
   overrideOf: string | null;
+  /** What the read was, for the ledger row: classifications only. */
+  presented?: (() => Promise<Presented | null>) | undefined;
   onFailureCommitted(): void;
 }
 
@@ -70,6 +73,7 @@ export async function finishStop(
           method: s.method,
           override: s.overrideOf !== null,
           approvedBy: null,
+          presented: (await s.presented?.()) ?? null,
         }),
         pass,
         authority,
@@ -124,7 +128,7 @@ export async function finishStop(
   const miss = s.countMiss ? grantMiss(g, finalized, ctx, authority.actor, ctx.clock.now()) : null;
   if (ledger && retention) {
     ledgerEvent(g, ledger, s.scanId, stop.kind, stop.reason);
-    g.include(retentionProofPart(retention));
+    g.include(...retentionProofParts(retention));
   }
   g.assert('stale', [scanIs(s.scanId, { state: 'done' })]);
   const dayCounts: CountsPlan | null = s.suppressCounts

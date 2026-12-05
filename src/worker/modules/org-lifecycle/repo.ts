@@ -1,5 +1,8 @@
-import { all, first, type SqlValue, stmt } from '../../platform/db.ts';
+import { all, batch, first, type SqlValue, stmt } from '../../platform/db.ts';
 import { STRONG_AMR_SQL } from '../../platform/repo-session-strength-sql.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { auditStmtWhere } from '../audit/repo.ts';
+import type { AuditEntry } from '../audit/types.ts';
 import { platformAdminSessionParams, platformAdminSessionSql } from '../passes/repo-authority.ts';
 
 export interface LifecycleRow {
@@ -131,19 +134,32 @@ export async function setExportLink(db: D1Database, id: string, exp: number): Pr
   ]).run();
 }
 
-/** Spends the link once: true for the first caller holding the newest link's expiry. */
+/**
+ * Spends the link once and writes its audit row in the same batch: true for the first caller holding the newest
+ * link's expiry. The row goes first, while the link is still open; if the batch fails, the link stays unspent.
+ */
 export async function consumeExportLink(
   db: D1Database,
+  ctx: Pick<ServiceContext, 'clock' | 'requestId' | 'via'>,
   id: string,
   exp: number,
-  now: number,
+  audit: AuditEntry,
 ): Promise<boolean> {
-  const r = await stmt(
-    db,
-    'UPDATE org_exports SET link_used_at = ? WHERE id = ? AND link_exp = ? AND link_used_at IS NULL',
-    [now, id, exp],
-  ).run();
-  return (r.meta.changes ?? 0) === 1;
+  const results = await batch(db, [
+    auditStmtWhere(
+      db,
+      ctx,
+      audit,
+      'EXISTS (SELECT 1 FROM org_exports WHERE id = ? AND link_exp = ? AND link_used_at IS NULL)',
+      [id, exp],
+    ),
+    stmt(
+      db,
+      'UPDATE org_exports SET link_used_at = ? WHERE id = ? AND link_exp = ? AND link_used_at IS NULL',
+      [ctx.clock.now(), id, exp],
+    ),
+  ]);
+  return (results[1]?.meta.changes ?? 0) === 1;
 }
 
 /** queued to running; false when another run owns it or it is done (an idempotent re-run). */

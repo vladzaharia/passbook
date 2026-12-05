@@ -103,12 +103,12 @@ enum ModeRead: Equatable {
 enum DeviceModeRules {
     /// A read releases the lock only for the locked device and org: a `leave` type, or `unpaired`. Everything
     /// else (other device or org, nothing locked, `removed`, failed, lapsed plan) keeps it.
-    static func releasesLock(_ read: ModeRead, locked: LockedIdentity?) -> Bool {
+    static func releasesLock(_ read: ModeRead, locked: LockedIdentity?, dedicated: Bool = false) -> Bool {
         guard let locked else { return false }
         switch read {
         case .type(let deviceId, let orgId, let type, _, _):
             return deviceId == locked.deviceId && orgId == locked.orgId
-                && DeviceModeProfile.profile(for: type).lock == .leave
+                && DeviceModeProfile.profile(for: type).lock == .leave && !DedicatedLock.holds(type, dedicated: dedicated)
         case .unauthorized(let reason, let deviceId, let orgId):
             return reason == .unpaired && deviceId == locked.deviceId && (orgId == nil || orgId == locked.orgId)
         case .failed:
@@ -117,10 +117,10 @@ enum DeviceModeRules {
     }
 
     /// An identity once stored is never replaced while locked; only an unlocked shell adopts one.
-    static func nextIdentity(locked: LockedIdentity?, read: ModeRead) -> LockedIdentity? {
+    static func nextIdentity(locked: LockedIdentity?, read: ModeRead, dedicated: Bool = false) -> LockedIdentity? {
         if let locked { return locked }
         guard case .type(let deviceId, let orgId, let type, let epoch, _) = read,
-              DeviceModeProfile.profile(for: type).locks else { return nil }
+              DeviceModeProfile.profile(for: type).locks || DedicatedLock.holds(type, dedicated: dedicated) else { return nil }
         return LockedIdentity(deviceId: deviceId, orgId: orgId, type: type.rawValue, configEpoch: epoch)
     }
 }

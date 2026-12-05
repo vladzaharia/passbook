@@ -10,6 +10,8 @@ import { recordAudit } from '../audit/service.ts';
 import { type ImportProblem, parseImportCsv } from './import-csv.ts';
 import { openVersion, sealTagKey } from './keyset-seal.ts';
 import { commitKeyset, conflict, keysetIn, scopeOf } from './keysets.ts';
+import { ZERO16 } from './ntag424/bytes.ts';
+import { sealAdmin } from './program-seal.ts';
 import {
   existingRefs,
   type ImportedTag,
@@ -33,7 +35,8 @@ const CHUNK = 40;
  * file and the org's tags and reports what would be added; nothing is written. Duplicates (in the file, or
  * a tag the org already has, Basic ones included) and bad rows are listed, never added. The rest go in.
  * With `replace`, rows name tags already on this keyset with keys of their own and swap their sealed key
- * (counters and bindings stay; the tag must be rewritten); anything else is listed as `not_on_keyset`.
+ * (counters and bindings stay; the tag must be rewritten); anything else is listed as `not_on_keyset`, a tag
+ * with admin keys (programmed, rekeyed or supplied with K0) included: its key is the one the tag holds.
  */
 export async function importTags(
   ctx: ServiceContext,
@@ -91,11 +94,16 @@ export async function importTags(
       const tags: ImportedTag[] = [];
       for (const r of fresh.slice(i, i + CHUNK)) {
         const tagId = own?.get(r.ref) ?? ctx.ids.id();
+        // A supplier's K0 makes the tag rekeyable; K3 and K4 are unknown (zeros), so a rekey skips them.
+        const k0 = !replace && r.row.k0 ? (hexToBytes(r.row.k0) as Uint8Array) : null;
         tags.push({
           tagId,
           ref: r.ref,
           hint: r.hint,
           envelope: await sealTagKey(ring, scope, tagId, hexToBytes(r.row.key) as Uint8Array),
+          ...(k0
+            ? { admin: await sealAdmin(ring, scope, tagId, [k0, ZERO16, ZERO16, ZERO16, ZERO16]) }
+            : {}),
         });
       }
       const target = { id: keyset.id, version: active.version };

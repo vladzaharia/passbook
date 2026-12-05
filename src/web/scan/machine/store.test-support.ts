@@ -10,12 +10,27 @@ export interface FakeClock {
   clearTimeout(handle: unknown): void;
   /** Moves time forward, firing timers in order. */
   advance(ms: number): void;
+  /** Like `advance`, but lets pending promise callbacks run before the first timer and after each. */
+  advanceAsync(ms: number): Promise<void>;
 }
 
 export function fakeClock(start = FIXTURE_NOW): FakeClock {
   let now = start;
   let n = 0;
   const timers = new Map<number, { at: number; fn: () => void }>();
+  const settle = async () => {
+    for (let i = 0; i < 20; i++) await Promise.resolve();
+  };
+  const fireNext = (end: number): boolean => {
+    const due = [...timers.entries()]
+      .filter(([, t]) => t.at <= end)
+      .sort((a, b) => a[1].at - b[1].at)[0];
+    if (!due) return false;
+    timers.delete(due[0]);
+    now = Math.max(now, due[1].at);
+    due[1].fn();
+    return true;
+  };
   return {
     now: () => now,
     setTimeout(fn, ms) {
@@ -28,16 +43,15 @@ export function fakeClock(start = FIXTURE_NOW): FakeClock {
     },
     advance(ms) {
       const end = now + ms;
-      for (;;) {
-        const due = [...timers.entries()]
-          .filter(([, t]) => t.at <= end)
-          .sort((a, b) => a[1].at - b[1].at)[0];
-        if (!due) break;
-        timers.delete(due[0]);
-        now = Math.max(now, due[1].at);
-        due[1].fn();
-      }
+      while (fireNext(end));
       now = end;
+    },
+    async advanceAsync(ms) {
+      const end = now + ms;
+      await settle();
+      while (fireNext(end)) await settle();
+      now = end;
+      await settle();
     },
   };
 }

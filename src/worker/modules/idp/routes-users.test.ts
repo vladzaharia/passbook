@@ -155,7 +155,13 @@ describe('grant and revoke a platform role', () => {
     const on = await start(roles(p.id), 'POST', a.headers, { role: 'personal', grant: true });
     expect(on.status).toBe(200);
     const view = AccessViewSchema.parse(await on.json());
-    expect(view.roles.map((r) => r.role)).toEqual(['console', 'developer', 'support', 'personal']);
+    expect(view.roles.map((r) => r.role)).toEqual([
+      'console',
+      'developer',
+      'support',
+      'personal',
+      'beta',
+    ]);
     expect(view.roles.find((r) => r.role === 'personal')).toMatchObject({ wanted: true });
     const off = await start(roles(p.id), 'POST', a.headers, { role: 'personal', grant: false });
     expect(

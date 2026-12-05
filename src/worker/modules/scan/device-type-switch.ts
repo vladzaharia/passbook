@@ -77,10 +77,7 @@ export async function switchDeviceType(
       record: from !== to,
       kind: device.kind,
       unbind: classOf(from) !== classOf(to),
-      settings:
-        !p.kioskGiven || to !== 'kiosk'
-          ? undefined
-          : JSON.stringify({ ...p.storedSettings, kiosk: p.kioskNext }),
+      settings: p.settingsOut,
       overrides: nextOverrides,
       effectiveSurface: columnsOf(to).surface,
       epochBefore: scanner.configEpoch,

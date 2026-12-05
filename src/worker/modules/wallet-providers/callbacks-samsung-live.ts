@@ -4,7 +4,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { canPresent } from '../public/presentation.ts';
 import { filterSamsungCardFields } from './callbacks-fields.ts';
 import type { SamsungCallbackInput, SamsungCallbackResult } from './callbacks-samsung-types.ts';
-import { offerPassSnapshot } from './offers-eligibility.ts';
+import { offerPassSnapshot } from './offers-snapshot.ts';
 import { getApprovedProjection } from './projection-service.ts';
 import { type SamsungFetchSnapshot, samsungFetchSnapshotCurrent } from './repo-callbacks.ts';
 import { claimSamsungFetch, claimSamsungReceipt } from './repo-callbacks-events.ts';

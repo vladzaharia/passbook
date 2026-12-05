@@ -10,10 +10,12 @@ export const CODE_CHARS = '0123456789ABCDEFGHJKMNPQRSTVWXYZ'.split('');
 
 export type KeyLayout = 'letters' | 'email' | 'alnum' | 'digits' | 'code';
 
-const SPACE = 'Space';
-const KEYBOARD = 'Keyboard';
-const NUMBERS = '123';
-const LETTERS = 'ABC';
+const {
+  space: SPACE,
+  keyboard: KEYBOARD,
+  numbers: NUMBERS,
+  letters: LETTERS,
+} = KIOSK_COPY.keyboard;
 
 /** The key sheet, one string per row; a leading `_` is a half-key gap. Values are what they type. */
 const ROWS = {

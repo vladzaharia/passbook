@@ -89,6 +89,16 @@ const raise = (s: KioskState, e: Ev<'open'> & { to: 'help' | 'admit' }): Step =>
 
 function onOpen(s: KioskState, e: Ev<'open'>): Step {
   const en = entriesOf(s);
+  const shown =
+    e.to === 'lookup' ? en.findMe : e.to === 'code' ? en.code : e.to === 'walkin' && en.walkIn;
+  if (shown && !s.net.online)
+    return to(s, {
+      s: 'view',
+      view: { screen: 'see_desk' },
+      since: e.now,
+      picked: [],
+      via: 'offline',
+    });
   switch (e.to) {
     case 'lookup':
       if (!en.findMe || (e.direction === 'out' && !en.leaving)) return { state: s, effects: [] };
@@ -248,7 +258,7 @@ function reduceInput(base: KioskState, e: KioskEvent): Step {
     case 'edit':
       if (sc.s === 'lookup' && !sc.busy) return to(s, { ...sc, value: e.value, missed: false });
       if (sc.s === 'code' && !sc.busy) return to(s, { ...sc, value: e.value, failed: false });
-      return keep;
+      return { state: s, effects: [] };
     case 'lookupGo':
       if (sc.s !== 'lookup' || sc.busy || !sc.value.trim()) return keep;
       return to(s, { ...sc, value: '', busy: true, missed: false }, [

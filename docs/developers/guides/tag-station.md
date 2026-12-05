@@ -19,9 +19,15 @@ passbook station readers
 
 The reader shows in the list with a number.
 
+## Create a keyset for this station
+
+Create a keyset for this station alone in the Console and note its `id`. One keyset per station limits what a compromised station can reach.
+
 ## Create a key
 
-Create an API key with the single scope `nfc:program`. Make it Live, set an IP allow-list for the station's address and an expiry of at most 90 days.
+Create an API key with the single scope `nfc:program` and `keysetId` set to the keyset's `id`. Make it Live, set an IP allow-list for the station's address and an expiry of at most 90 days. The key is bound to that keyset for life.
+
+The Console's API key form has no keyset picker yet: mint a station key through the API (`POST /api/v1/api-keys`) or the SDK.
 
 Store it in the OS keychain; the command asks for the key without echoing it:
 
@@ -34,10 +40,6 @@ To use an environment variable instead, read it without leaving it in shell hist
 ```
 read -rs PASSBOOK_KEY && export PASSBOOK_KEY
 ```
-
-## Create a keyset for this station
-
-Create a keyset for this station alone in the Console and note its `id`. One keyset per station limits what a compromised station can reach.
 
 ## Check the key's scopes
 
@@ -57,7 +59,7 @@ Hold a factory tag on the reader. Each tag prints one line, then asks for the ne
 ok    3F2A  1/50
 ```
 
-`--reader` picks a reader by number or name. `--keyset` is the station's own keyset; without it the organization's active one is used. The station stops after five failures in a row.
+`--reader` picks a reader by number or name. `--keyset` is the station's own keyset. A key minted without a keyset is refused with `API_KEY_KEYSET_REQUIRED`. The station stops after five failures in a row.
 
 ## Recover
 

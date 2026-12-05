@@ -1,3 +1,4 @@
+import { screenNetworkOf } from '../../../shared/contracts/scan-screen-network.ts';
 import type { ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
 import { audienceOf } from '../../../shared/scan-defaults.ts';
 import { isMonitorRole } from '../../../shared/scan-roles.ts';
@@ -23,4 +24,14 @@ export function publicMonitorRow(row: ScanLiveRow): ScanLiveRow | null {
     ...rest
   } = row;
   return { ...rest, holder: null, photoUrl: null, passId: null };
+}
+
+/**
+ * A monitor with nobody signed in reads names and photos only while it holds a screen network lock
+ * (D07-05): a stolen or unplugged screen is outside it. Read from the attachment's settings; a lock change kicks the screen, so a reattach reads the new list.
+ */
+export function identityOf(recipient: LiveRecipient): 'full' | 'initials' {
+  const { actor } = recipient;
+  if (actor.principal !== 'scanner' || actor.staff !== null || !actor.scanner) return 'full';
+  return (screenNetworkOf(actor.scanner.settings)?.cidrs.length ?? 0) > 0 ? 'full' : 'initials';
 }

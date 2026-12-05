@@ -48,6 +48,7 @@ import { e2eReleaseProblems } from './lib/e2e-release.ts';
 import { entitlementsRefusal, orgsWithoutEntitlements } from './lib/entitlements-gate.ts';
 import { readJsonc } from './lib/jsonc.ts';
 import { parseBookmark, predeployProblems } from './lib/predeploy.ts';
+import { receiptLockWarning } from './lib/provision.ts';
 import { unmigratedWalletAccounts, walletMigrationRefusal } from './lib/wallet-migrate-gate.ts';
 import { anyWalletReleased, walletReleaseRefusal } from './lib/wallet-release-deploy.ts';
 
@@ -66,6 +67,7 @@ const config = readJsonc(resolve(root, 'wrangler.jsonc')) as Parameters<
   typeof predeployProblems
 >[0] & {
   secrets?: { required?: string[] };
+  r2_buckets?: { binding: string; bucket_name: string }[];
 };
 const problems = predeployProblems(config, {
   allowNoPush: args.has('--allow-no-push'),
@@ -92,6 +94,10 @@ const checkSecrets = () => {
     console.error(`Not migrating. Set with wrangler secret put: ${missing.join(', ')}`);
     process.exit(1);
   }
+  const bucket = config.r2_buckets?.find((b) => b.binding === 'BUCKET')?.bucket_name;
+  const unlocked =
+    bucket && receiptLockWarning(bucket, () => wrangler('r2', 'bucket', 'lock', 'list', bucket));
+  if (unlocked) console.warn(unlocked);
   const versions = (prefix: string) =>
     secretNames(listed).flatMap((name) => {
       const match = new RegExp(`^${prefix}_V([1-9]\\d*)$`).exec(name);
@@ -102,6 +108,7 @@ const checkSecrets = () => {
     macRoot: versions('MAC_ROOT'),
     pin: config.vars?.MAC_KEY_VERSION,
     previous: config.vars?.MAC_KEY_VERSION_PREVIOUS,
+    printFloor: config.vars?.PRINT_CODE_MIN_VERSION,
   });
   if (macProblems.length > 0) {
     console.error(`Not migrating:\n${macProblems.map((p) => `- ${p}`).join('\n')}`);

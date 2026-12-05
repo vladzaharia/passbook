@@ -82,6 +82,23 @@ export function tick(state: KioskState, now: number): Step {
   if (s.halt && sc.s !== 'staff') return { state: s, effects: [] };
   if (sc.s === 'checking' && !sc.visible && now - sc.since >= T.CHECKING_DELAY)
     return { state: { ...s, screen: { ...sc, visible: true } }, effects: [] };
+  // A hung request: wipe (the epoch moves, so the answer is dropped and the request cancelled) and say see the desk.
+  if (sc.s === 'checking' && now - sc.since >= T.CHECK_TIMEOUT) {
+    const { state: home, effects } = toHome(s, now);
+    return {
+      state: {
+        ...home,
+        screen: {
+          s: 'view',
+          view: { screen: 'see_desk' },
+          since: now,
+          picked: [],
+          via: sc.source,
+        },
+      },
+      effects,
+    };
+  }
   if (sc.s === 'view') {
     const hold = holdOf(sc.view);
     if (hold !== null && now - sc.since >= hold) return toHome(s, now);
@@ -107,6 +124,7 @@ export function nextDeadline(state: KioskState): number | null {
     at.push(state.net.since + T.OFFLINE_AFTER);
   if (!state.halt || sc.s === 'staff') {
     if (sc.s === 'checking' && !sc.visible) at.push(sc.since + T.CHECKING_DELAY);
+    if (sc.s === 'checking') at.push(sc.since + T.CHECK_TIMEOUT);
     if (sc.s === 'view') {
       const hold = holdOf(sc.view);
       if (hold !== null) at.push(sc.since + hold);
@@ -142,7 +160,8 @@ export function entriesOf(state: KioskState): {
       leaving: false,
       hostPicker: false,
     };
-  const on = state.net.online;
+  // A blip shorter than OFFLINE_AFTER keeps the entries; a tap on one says see the desk.
+  const on = !offlineDesk(state);
   const locked = state.lock.until !== null;
   return {
     pass: e.pass,

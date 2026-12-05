@@ -276,8 +276,15 @@ describe('429 on other requests', () => {
 describe('offline gating', () => {
   const offline = () => run(fresh(), [[T0, { type: 'net', online: false }]]).state;
 
-  it('hides find me, code, walk-in, leaving and the host picker', () => {
-    expect(entriesOf(offline())).toEqual({
+  it('keeps the entries for the first 10 s, and a tap on one says see the desk', () => {
+    const s = offline();
+    expect(entriesOf({ ...s, now: T0 + 9_999 })).toMatchObject({ code: true, walkIn: true });
+    const tapped = run(s, [[T0 + 1, { type: 'open', to: 'code' }]]).state.screen;
+    expect(tapped).toMatchObject({ s: 'view', via: 'offline', view: { screen: 'see_desk' } });
+  });
+
+  it('hides find me, code, walk-in, leaving and the host picker after 10 s', () => {
+    expect(entriesOf({ ...offline(), now: T0 + 10_000 })).toEqual({
       pass: true,
       findMe: false,
       code: false,
@@ -285,7 +292,8 @@ describe('offline gating', () => {
       leaving: false,
       hostPicker: false,
     });
-    expect(run(offline(), [[T0 + 1, { type: 'open', to: 'code' }]]).state.screen.s).toBe('home');
+    const late = { ...offline(), now: T0 + 10_000 };
+    expect(run(late, [[T0 + 10_001, { type: 'open', to: 'code' }]]).state.screen.s).toBe('home');
   });
 
   it('says see the desk after 10 s offline', () => {

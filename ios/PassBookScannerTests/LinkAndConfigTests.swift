@@ -96,6 +96,8 @@ final class ManagedConfigTests: XCTestCase {
 
     func testWrongTypesAndMissingConfigGiveDefaults() {
         XCTAssertEqual(parse(nil), ManagedConfig())
+        XCTAssertTrue(parse(["dedicated": true]).dedicated)
+        XCTAssertFalse(parse(["dedicated": "true"]).dedicated)
         XCTAssertEqual(parse(["startUrl": 3, "pairUrl": ["x"]]), ManagedConfig())
         XCTAssertNil(parse(["startUrl": String(repeating: "a", count: 600)]).startURL)
     }

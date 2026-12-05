@@ -12,6 +12,7 @@ import {
   ConflictError,
   ForbiddenError,
   NotFoundError,
+  UnavailableError,
   ValidationError,
 } from '../../platform/errors.ts';
 import { safeEqual } from '../../platform/ids.ts';
@@ -270,6 +271,7 @@ export async function openExport(
   exportId: string,
   exp: number,
   sig: string,
+  ipPrefix: string | null = null,
 ): Promise<{ body: ReadableStream; name: string; size: number }> {
   const gone = new NotFoundError('Export not found.', 'EXPORT_NOT_FOUND');
   const orgId = await exportOrgId(ctx.env.DB, exportId);
@@ -278,9 +280,36 @@ export async function openExport(
   const export_ = await exportRow(ctx.env.DB, orgId, exportId);
   const org = await lifecycleRow(ctx.env.DB, orgId);
   if (export_?.state !== 'ready' || !org || org.purge_started_at !== null) throw gone;
-  if (!(await consumeExportLink(ctx.env.DB, exportId, exp, ctx.clock.now()))) throw gone;
   const object = await ctx.env.BUCKET.get(exportKey(orgId, exportId));
   if (!object) throw gone;
+  let consumed: boolean;
+  try {
+    consumed = await consumeExportLink(ctx.env.DB, ctx, exportId, exp, {
+      actorType: 'system',
+      actorId: null,
+      orgId,
+      action: 'org.export_download',
+      targetType: 'org',
+      targetId: orgId,
+      detail: { exportId },
+      ipPrefix,
+    });
+  } catch (error) {
+    await object.body.cancel();
+    ctx.log.error('org_export.download_audit_failed', {
+      orgId,
+      code: 'ORG_EXPORT_AUDIT_FAILED',
+      error,
+    });
+    throw new UnavailableError(
+      'The download could not be recorded. Try again.',
+      'ORG_EXPORT_AUDIT_FAILED',
+    );
+  }
+  if (!consumed) {
+    await object.body.cancel();
+    throw gone;
+  }
   return {
     body: object.body,
     size: object.size,

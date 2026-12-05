@@ -201,6 +201,7 @@ describe('API key scopes', () => {
       'scan-setup:write',
       'scanning:admin',
       'nfc:keys',
+      'nfc:program',
       'nfc:read',
       'nfc:write',
       'wallet:read',

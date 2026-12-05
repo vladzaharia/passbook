@@ -11,6 +11,8 @@ export const BADGE_PIN_MISSES_PER_DEVICE = 5;
 export const BADGE_PIN_DEVICE_WINDOW_MS = 5 * MINUTE;
 export const BADGE_PIN_MISSES_PER_PERSON = 20;
 export const BADGE_PIN_PERSON_WINDOW_MS = 60 * MINUTE;
+export const BADGE_PIN_MISSES_PER_PERSON_DAY = 60;
+export const BADGE_PIN_PERSON_DAY_MS = 24 * 60 * MINUTE;
 
 const windowOf = (now: number, size: number) => now - (now % size);
 
@@ -27,20 +29,28 @@ export const badgePinDeviceKey = (s: BadgePinSubject) =>
 export const badgePinPersonKey = (s: Pick<BadgePinSubject, 'orgId' | 'staffId'>) =>
   `scan:bpin-person:${s.orgId}:${s.staffId}`;
 
+/** Per person across every device, in a 24-hour window: the slow guess the hourly cap lets through. */
+export const badgePinDayKey = (s: Pick<BadgePinSubject, 'orgId' | 'staffId'>) =>
+  `scan:bpin-day:${s.orgId}:${s.staffId}`;
+
 export interface BadgePinMisses {
   device: number;
   person: number;
+  /** Misses in the person's 24-hour window. */
+  day: number;
   /** Ms until the nearer-ending exhausted window reopens; 0 when neither is exhausted. */
   retryAfterMs: number;
 }
 
-const verdict = (device: number, person: number, now: number): BadgePinMisses => {
+const verdict = (device: number, person: number, day: number, now: number): BadgePinMisses => {
   const waits: number[] = [];
   if (device >= BADGE_PIN_MISSES_PER_DEVICE)
     waits.push(windowOf(now, BADGE_PIN_DEVICE_WINDOW_MS) + BADGE_PIN_DEVICE_WINDOW_MS - now);
   if (person >= BADGE_PIN_MISSES_PER_PERSON)
     waits.push(windowOf(now, BADGE_PIN_PERSON_WINDOW_MS) + BADGE_PIN_PERSON_WINDOW_MS - now);
-  return { device, person, retryAfterMs: waits.length > 0 ? Math.max(...waits) : 0 };
+  if (day >= BADGE_PIN_MISSES_PER_PERSON_DAY)
+    waits.push(windowOf(now, BADGE_PIN_PERSON_DAY_MS) + BADGE_PIN_PERSON_DAY_MS - now);
+  return { device, person, day, retryAfterMs: waits.length > 0 ? Math.max(...waits) : 0 };
 };
 
 /** The current misses, without counting one. */
@@ -49,11 +59,12 @@ export async function badgePinMisses(
   subject: BadgePinSubject,
   now: number,
 ): Promise<BadgePinMisses> {
-  const [device, person] = await Promise.all([
+  const [device, person, day] = await Promise.all([
     read(db, badgePinDeviceKey(subject), windowOf(now, BADGE_PIN_DEVICE_WINDOW_MS)),
     read(db, badgePinPersonKey(subject), windowOf(now, BADGE_PIN_PERSON_WINDOW_MS)),
+    read(db, badgePinDayKey(subject), windowOf(now, BADGE_PIN_PERSON_DAY_MS)),
   ]);
-  return verdict(device, person, now);
+  return verdict(device, person, day, now);
 }
 
 export interface BadgePinReservation extends BadgePinMisses {
@@ -75,29 +86,35 @@ export async function reserveBadgePinAttempt(
   const personKey = badgePinPersonKey(subject);
   const deviceWindow = windowOf(now, BADGE_PIN_DEVICE_WINDOW_MS);
   const personWindow = windowOf(now, BADGE_PIN_PERSON_WINDOW_MS);
+  const dayKey = badgePinDayKey(subject);
+  const dayWindow = windowOf(now, BADGE_PIN_PERSON_DAY_MS);
   const under = (key: string, window: number, cap: number) => ({
     sql: 'COALESCE((SELECT count FROM counters WHERE key = ? AND window_start = ?), 0) < ?',
     params: [key, window, cap],
   });
   const deviceUnder = under(deviceKey, deviceWindow, BADGE_PIN_MISSES_PER_DEVICE);
   const personUnder = under(personKey, personWindow, BADGE_PIN_MISSES_PER_PERSON);
-  const bothUnder = {
-    sql: `${deviceUnder.sql} AND ${personUnder.sql}`,
-    params: [...deviceUnder.params, ...personUnder.params],
+  const dayUnder = under(dayKey, dayWindow, BADGE_PIN_MISSES_PER_PERSON_DAY);
+  const allUnder = {
+    sql: `${deviceUnder.sql} AND ${personUnder.sql} AND ${dayUnder.sql}`,
+    params: [...deviceUnder.params, ...personUnder.params, ...dayUnder.params],
   };
   const personMoves = {
     sql: `${personUnder.sql} AND changes() = 1`,
     params: personUnder.params,
   };
-  // The person counter moves only when the device counter just moved (changes() = 1).
-  const [first, second] = await db.batch<{ count: number }>([
-    bumpIfStmt(db, deviceKey, deviceWindow, bothUnder),
+  const dayMoves = { sql: `${dayUnder.sql} AND changes() = 1`, params: dayUnder.params };
+  // Each later counter moves only when the one before it just moved (changes() = 1).
+  const [first, second, third] = await db.batch<{ count: number }>([
+    bumpIfStmt(db, deviceKey, deviceWindow, allUnder),
     bumpIfStmt(db, personKey, personWindow, personMoves),
+    bumpIfStmt(db, dayKey, dayWindow, dayMoves),
   ]);
   const device = first?.results[0]?.count;
   const person = second?.results[0]?.count;
-  if (device !== undefined && person !== undefined)
-    return { reserved: true, ...verdict(device, person, now) };
+  const day = third?.results[0]?.count;
+  if (device !== undefined && person !== undefined && day !== undefined)
+    return { reserved: true, ...verdict(device, person, day, now) };
   return { reserved: false, ...(await badgePinMisses(db, subject, now)) };
 }
 
@@ -113,6 +130,7 @@ export async function releaseBadgePinAttempt(
   });
   const deviceWindow = windowOf(now, BADGE_PIN_DEVICE_WINDOW_MS);
   const personWindow = windowOf(now, BADGE_PIN_PERSON_WINDOW_MS);
+  const dayWindow = windowOf(now, BADGE_PIN_PERSON_DAY_MS);
   await db.batch([
     bumpIfStmt(
       db,
@@ -126,6 +144,13 @@ export async function releaseBadgePinAttempt(
       badgePinPersonKey(subject),
       personWindow,
       held(badgePinPersonKey(subject), personWindow),
+      -1,
+    ),
+    bumpIfStmt(
+      db,
+      badgePinDayKey(subject),
+      dayWindow,
+      held(badgePinDayKey(subject), dayWindow),
       -1,
     ),
   ]);

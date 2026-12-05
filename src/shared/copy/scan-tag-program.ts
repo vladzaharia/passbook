@@ -11,6 +11,7 @@ export const SCAN_TAG_PROGRAM_COPY = {
   finishOnOriginal: 'Finish on the original scanner.',
   failed: {
     TAG_NOT_BLANK: 'This tag is already set up elsewhere.',
+    TAG_NOT_REKEYABLE: 'This tag cannot be rekeyed here.',
     TAG_NOT_424: "This tag can't be secured. Use an NTAG 424 DNA.",
     TAG_NOT_GENUINE: "This tag can't be checked. Use a genuine NTAG 424 DNA.",
     TAG_KNOWN: 'This tag is already yours.',

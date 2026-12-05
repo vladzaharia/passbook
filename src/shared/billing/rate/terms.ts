@@ -1,7 +1,7 @@
 import { isSelfServe, nextPlan, planOf } from '../../catalog/offers.ts';
 import type { CatalogPlan, MeterId, MeterTerms, PlanId } from '../../catalog/types.ts';
 import { feeMinor, prorate } from './money.ts';
-import type { PlanChange, RateInput, RateLine } from './types.ts';
+import type { AnnualTerm, PlanChange, RateInput, RateLine } from './types.ts';
 
 export const planTerms = (input: RateInput, id: PlanId): CatalogPlan => {
   const p = planOf(input.catalog, id);
@@ -85,12 +85,35 @@ export const upgradeProration = (
     );
   }
   const t = term(input);
+  // A term given up at the period end is paid for the rest of the period only; the credit takes back the rest.
+  const left = t.leaves ? Math.min(t.daysLeft, input.days) : t.daysLeft;
   return feeMinor(
     annualOf(input, to) - annualOf(input, from),
     planPct(input, pct),
-    Math.max(t.daysLeft - day, 0),
+    Math.max(left - day, 0),
     t.days,
   );
+};
+
+/** What is left of an annual term at `daysLeft` of `days`: the fee is paid, so this is what a move to monthly credits. */
+export const unusedTermMinor = (
+  annualMinor: number,
+  t: Pick<AnnualTerm, 'days' | 'daysLeft'>,
+  pct = 0,
+): number => feeMinor(annualMinor, pct, t.daysLeft, t.days);
+
+/** The annual term given up at the period end: its unused days at the plan the term was paid for (S1 R10). */
+export const termCreditLines = (input: RateInput, pct: number): RateLine[] => {
+  const left = input.interval === 'year' ? input.term?.leaves : undefined;
+  if (!left || !input.term) return [];
+  const amountMinor = -unusedTermMinor(
+    annualOf(input, input.plan),
+    { days: input.term.days, daysLeft: left },
+    planPct(input, pct),
+  );
+  return amountMinor
+    ? [{ kind: 'proration', amountMinor, timing: 'arrears', plan: input.plan }]
+    : [];
 };
 
 /** The plan fee billed in advance this period: monthly every month, annual when the term starts. */
@@ -115,8 +138,8 @@ export const followOnLines = (input: RateInput): RateLine[] => {
 };
 
 /**
- * Changes go up the ladder to self-serve plans; an AutoUp move goes one plan up; upgrades fall inside the period,
- * in day order.
+ * An AutoUp move goes one plan up the ladder to a self-serve plan; an `upgrade` is a chosen plan change, which a
+ * platform admin may also make downward or onto a plan never billed. Chosen changes fall inside the period, in day order.
  */
 export const checkChanges = (input: RateInput): void => {
   const changes = changesOf(input);
@@ -125,9 +148,12 @@ export const checkChanges = (input: RateInput): void => {
   let day = 0;
   for (const ch of changes) {
     const to = planTerms(input, ch.to);
-    if (!isSelfServe(to) || (to.rank ?? -1) <= (planTerms(input, from).rank ?? -1)) {
-      throw new RangeError(`no change from ${from} to ${ch.to}`);
-    }
+    // A platform admin sets any plan with a published price, up or down or onto one never billed; an AutoUp goes up.
+    const reachable =
+      ch.kind === 'upgrade'
+        ? !to.quoted && ch.to !== from
+        : isSelfServe(to) && (to.rank ?? -1) > (planTerms(input, from).rank ?? -1);
+    if (!reachable) throw new RangeError(`no change from ${from} to ${ch.to}`);
     if (ch.kind === 'auto_up' && nextPlan(input.catalog, from)?.id !== ch.to)
       throw new RangeError('AutoUp moves one plan');
     if (

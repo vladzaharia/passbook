@@ -38,6 +38,7 @@ export * from './form-grid.tsx';
 export * from './hosted-card.tsx';
 export * from './icon-button.tsx';
 export * from './included-from.tsx';
+export * from './info-tip.tsx';
 export * from './inline-add-field.tsx';
 export * from './input.tsx';
 export * from './instructions/check-row.tsx';

@@ -10,7 +10,14 @@ import { mergePlaces } from './monitor-model.ts';
 /** How long a cancelled ready card is remembered: the ring keeps a row this long. */
 const LIVE_ROW_TTL_MS = 15 * 60_000;
 
-export function useLiveFeed(session: ScanSession, refetch: () => Promise<void>) {
+/** Screens report in every 30 s (six 5 s ticks), so an offline or stolen one shows on the console. */
+const BEAT_EVERY_TICKS = 6;
+
+export function useLiveFeed(
+  session: ScanSession,
+  refetch: () => Promise<void>,
+  beat?: () => Promise<unknown>,
+) {
   const [rows, setRows] = useState<ScanLiveRow[]>([]);
   /** The rows as the socket handler sees them: a late draft is checked against them. */
   const known = useRef<ScanLiveRow[]>([]);
@@ -63,7 +70,7 @@ export function useLiveFeed(session: ScanSession, refetch: () => Promise<void>) 
         setDrafts((previous) => settledDrafts(nextDrafts(previous, message, at), known.current));
         return;
       }
-      if ('resolved' in parsed.data || 'enroll' in parsed.data) return;
+      if ('resolved' in parsed.data || 'enroll' in parsed.data || 'tagJob' in parsed.data) return;
       const snapshot = parsed.data;
       cursor = snapshot.cursor;
       setDrafts((previous) => settledDrafts(previous, snapshot.rows));
@@ -138,9 +145,12 @@ export function useLiveFeed(session: ScanSession, refetch: () => Promise<void>) 
       }
     };
     connect();
+    let tick = 0;
     const interval = setInterval(() => {
       setNow(Date.now());
       void poll();
+      // A missed beat is the signal itself: the next tick tries again and the sweep marks the gap.
+      if (beat && tick++ % BEAT_EVERY_TICKS === 0) beat().catch(() => undefined);
       if (socket?.readyState === WebSocket.OPEN) socket.send('ping');
     }, 5000);
     return () => {
@@ -150,6 +160,6 @@ export function useLiveFeed(session: ScanSession, refetch: () => Promise<void>) 
       clearTimeout(retry);
       socket?.close();
     };
-  }, [refetch, scope]);
+  }, [refetch, scope, beat]);
   return { rows, places, drafts, welcome, connected, now, setNow };
 }

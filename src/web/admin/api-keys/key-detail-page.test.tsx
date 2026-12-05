@@ -7,6 +7,13 @@ import { json, membershipFixture, problem, renderApp } from '@/web/lib/test-util
 afterEach(() => vi.unstubAllGlobals());
 
 const NOW = Date.now();
+const holdsSecret = (client: {
+  getMutationCache: () => { getAll: () => { state: { data: unknown } }[] };
+}) =>
+  client
+    .getMutationCache()
+    .getAll()
+    .some((m) => JSON.stringify(m.state.data ?? null).includes('SECRETVALUE'));
 const base = {
   id: 'k1',
   orgId: 'o1',
@@ -143,10 +150,11 @@ describe('API key page', () => {
   it('rotates with an overlap, then shows the new secret once and when the old key stops', async () => {
     let body: Record<string, unknown> = {};
     let mode = '';
-    await renderApp('/admin/o/o1/api-keys/k1', {
+    const { queryClient } = await renderApp('/admin/o/o1/api-keys/k1', {
       session: 'user',
       memberships: [manager],
       handlers: handlers({
+        '/api/v1/api-keys/k3': () => json({ ...base, id: 'k3', lastUsedAt: NOW }),
         '/api/v1/api-keys/k1/rotate': (_u, init) => {
           body = JSON.parse(String(init?.body));
           mode = new Headers(init?.headers).get('x-passbook-mode') ?? '';
@@ -172,6 +180,14 @@ describe('API key page', () => {
     expect(within(reveal).getByLabelText('API key')).not.toHaveTextContent('SECRETVALUE');
     expect(screen.getAllByRole('dialog')).toHaveLength(1);
     expect(within(reveal).queryByRole('button', { name: 'Close' })).toBeNull();
+    // The Store step holds the name, never a second copy of the secret.
+    expect(within(reveal).getByDisplayValue('PASSBOOK_API_KEY')).toBeInTheDocument();
+    expect(within(reveal).getAllByRole('button', { name: /^Reveal/ })).toHaveLength(1);
+    expect(within(reveal).getByText(/\/api\/v1\/api-keys\/me/)).toBeInTheDocument();
+    // The first call ticks once the key has been used.
+    expect(await within(reveal).findByText('First call')).toBeInTheDocument();
+    await user.click(within(reveal).getByRole('button', { name: 'I saved it' }));
+    await waitFor(() => expect(holdsSecret(queryClient)).toBe(false));
   });
 
   it('keeps the rotate form open and says why when the rotation fails', async () => {

@@ -34,9 +34,9 @@ export type Next =
   | { next: 'probe' | 'script'; apdus: string[]; stopOn: '9100' }
   | { next: 'reauth'; apdus: string[] };
 
-/** What carried a program: the app's platform (or the API) and the reader transport. Audited with every program event. */
+/** What carried a program: a scanner credential (`device`) or the API and the reader transport. Audited with every program event. */
 export interface ProgramRelay {
-  platform: 'ios' | 'android' | 'api';
+  platform: 'device' | 'api';
   transport: string;
 }
 
@@ -63,6 +63,8 @@ export interface SessionState {
   /** The keys now in slots 1 to 4, from the probe (index 0 is key 1). */
   old?: string[];
   expect?: Expect[];
+  /** A rekey's proof of the new K0: a fresh auth the tag answers under it before anything is committed. */
+  prove?: { tries: number; auth1?: string; rndA?: string; rndB?: string; part2?: string };
 }
 
 const aadOf = (id: string, s: KeyScope, kind: string) => credentialAad(id, s.orgId, kind);

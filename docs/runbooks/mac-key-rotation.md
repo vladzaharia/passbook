@@ -45,6 +45,21 @@ npx wrangler d1 execute wallet-platform --remote --command "SELECT count(*) FROM
 
 When `TOKEN_REMAC_DONE` has logged and the PIN count is 0, remove `MAC_KEY_VERSION_PREVIOUS` from `wrangler.jsonc`, commit, then [[Deploy]].
 
+## Retire a root for print codes
+
+Print codes verify under every root still in env, and a new print takes `MAC_KEY_VERSION`. Root 1 also anchors the evidence, so it stays in env; the floor `PRINT_CODE_MIN_VERSION` is what retires it for print codes. Order matters: a code under a version below the floor stops resolving at the door, in claims, badges and the offline list at once.
+
+1. Make the new root current: steps 1 to 4 above (`KEK_V2`, `MAC_KEY_VERSION=2`, `MAC_KEY_VERSION_PREVIOUS=1`). New prints are minted under 2; earlier prints still verify.
+2. Move the live prints to the new root. Bulk print with `"oldKey": true` (`POST /api/v1/passes/bulk-print`, up to 50 passes per call) re-mints exactly the prints under an older version and skips the rest (`PRINT_CURRENT`); the old code of each re-minted print stops resolving. Repeat for the remaining passes. This step is finished when Status, Key rotation, shows `printsOnOldVersion` at 0; the query below gives the same count by version.
+
+```sh name=count-prints-by-version confirm=no
+npx wrangler d1 execute wallet-platform --remote --command "SELECT code_key_version, count(*) AS active FROM pass_prints WHERE status = 'active' GROUP BY code_key_version"
+```
+
+3. When no active print is left under a version below 2, set `PRINT_CODE_MIN_VERSION` to `2` in `wrangler.jsonc` `vars`, commit, then [[Deploy]]. Status then reports `printsRetired` (active prints under a retired version, degraded while above 0) and `deploy:check` refuses a floor that is malformed, above `MAC_KEY_VERSION` or names a root that is not set. Offline devices drop a retired print on their next list update.
+
+To undo, unset the floor and deploy: prints still under the older version verify again while its root is in env.
+
 ## Going back
 
 Swap the two values and deploy; the job moves the rows again.

@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "POST /api/v1/nfc/tag-programs/{id}/result 200: union added",
+      "class": "notable",
+      "operationId": "nfc-programs.postNfcTagProgramsByIdResult",
+      "op": "POST /api/v1/nfc/tag-programs/{id}/result",
+      "change": "200: union added",
+      "note": "A rekey's first result call answers with a reauth step; the call repeated with prove ends the program."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-programs/{id}/result body.prove: optional input field added",
+      "class": "additive",
+      "operationId": "nfc-programs.postNfcTagProgramsByIdResult",
+      "op": "POST /api/v1/nfc/tag-programs/{id}/result",
+      "change": "body.prove: optional input field added",
+      "note": "A rekey sends the tag's auth part 3 as prove to commit."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs/{id}/result 200: union added",
+      "class": "notable",
+      "operationId": "scan.postScanTagProgramsByIdResult",
+      "op": "POST /api/v1/scan/tag-programs/{id}/result",
+      "change": "200: union added",
+      "note": "A rekey's first result call answers with a reauth step; the call repeated with prove ends the program."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs/{id}/result body.prove: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScanTagProgramsByIdResult",
+      "op": "POST /api/v1/scan/tag-programs/{id}/result",
+      "change": "body.prove: optional input field added",
+      "note": "A rekey sends the tag's auth part 3 as prove to commit."
+    }
+  ]
+}

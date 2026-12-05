@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import type { Mode } from '@/shared/contracts/common.ts';
 import type { OrgCapability } from '@/shared/contracts/org-membership.ts';
+import { formatDayIn } from '@/web/lib/format.ts';
 import { useToolMode } from '@/web/lib/tool-api.tsx';
 import { ROLE_LABELS, ROLES } from '../orgs/org-roles.ts';
 import { isIpOrCidr, splitIps } from './cidr.ts';
+import { expiresAt } from './key-expiry.ts';
 import {
   EXPIRY,
   ONE_DAY_EXPIRY,
@@ -37,7 +39,7 @@ export const FIELD_STEP: Record<string, StepId> = {
   name: 'basics',
   orgId: 'basics',
   kind: 'basics',
-  expiresAt: 'basics',
+  expiresAt: 'limits',
   scopes: 'access',
   roles: 'access',
   terminalIds: 'access',
@@ -69,6 +71,8 @@ export function useKeyForm(
   const [terminalIds, setTerminalIds] = useState<string[]>([]);
   const [ips, setIps] = useState<string[]>([]);
   const [draft, setDraft] = useState('');
+  // An org key's allowlist is optional and starts off; a platform key's is required, so always on.
+  const [ipOn, setIpOn] = useState(false);
   const [rate, setRate] = useState('default');
   // An organization key takes the console's mode, shown without a choice. Platform pages ignore
   // mode, so a platform key's mode is chosen here.
@@ -130,6 +134,7 @@ export function useKeyForm(
     setTerminalIds([]);
     setIps([]);
     setDraft('');
+    setIpOn(false);
     setRate('default');
     setKeyMode(toolMode);
   }
@@ -170,6 +175,14 @@ export function useKeyForm(
     setIps,
     draft,
     setDraft,
+    ipOn: orgId === null || ipOn,
+    changeIpOn(on: boolean) {
+      setIpOn(on);
+      if (!on) {
+        setIps([]);
+        setDraft('');
+      }
+    },
     rate,
     setRate,
     ipAllow,
@@ -188,6 +201,7 @@ export function useKeyForm(
       flavour !== 'all' ||
       access !== 'scopes' ||
       ips.length > 0 ||
+      ipOn ||
       rate !== 'default' ||
       draft !== '',
     reset,
@@ -195,16 +209,25 @@ export function useKeyForm(
 }
 export type KeyForm = ReturnType<typeof useKeyForm>;
 
-/** What was chosen, under a done step on the rail. */
-export function keySummaries(form: KeyForm): Record<StepId, string | undefined> {
+/** What was chosen, under a done step on the rail. `access` is the matched preset's name, if any. */
+export function keySummaries(
+  form: KeyForm,
+  zone: string,
+  preset?: string,
+  now = Date.now(),
+): Record<StepId, string | undefined> {
+  const at = expiresAt(form.expiry, form.cap?.maxDays, now);
   return {
     basics: form.name.trim(),
-    access: form.role
-      ? ROLE_LABELS[form.role]
-      : `${form.scopes.length} scope${form.scopes.length === 1 ? '' : 's'}`,
-    limits: form.ipAllow.length
-      ? `${form.ipAllow.length} IP${form.ipAllow.length === 1 ? '' : 's'}`
-      : 'Any IP',
+    access:
+      (form.role ? ROLE_LABELS[form.role] : preset) ??
+      `${form.scopes.length} scope${form.scopes.length === 1 ? '' : 's'}`,
+    limits: [
+      form.ipAllow.length
+        ? `${form.ipAllow.length} IP${form.ipAllow.length === 1 ? '' : 's'}`
+        : 'Any IP',
+      at === null ? 'No expiry' : `Expires ${formatDayIn(at, zone)}`,
+    ].join(' \u00b7 '),
     review: undefined,
   };
 }

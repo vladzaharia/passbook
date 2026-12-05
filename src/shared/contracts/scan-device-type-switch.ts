@@ -79,6 +79,7 @@ export const DeviceTypeRefusalSchema = z.strictObject({
     'DEVICE_TYPE_UNSUPPORTED',
     'KIOSK_SETTINGS_REQUIRED',
     'KIOSK_SETTINGS_INVALID',
+    'SCREEN_SETTINGS_INVALID',
     'FEATURE_NOT_INCLUDED',
     'SCANNING_DEVICE_CHANGED',
   ]),

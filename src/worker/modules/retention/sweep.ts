@@ -26,6 +26,7 @@ import {
   selectChunk,
   selectRollCalls,
 } from './repo-sweep.ts';
+import { sealPurgeStmts, signableScans } from './seal-purge.ts';
 
 export const SWEEP_LIMITS = { platformChunks: 50, orgChunks: 50, orgBudgetMs: 15_000 };
 
@@ -60,7 +61,11 @@ async function sweepChunk(
   cutoffs: Cutoffs,
 ): Promise<number> {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const ids = await selectChunk(ctx.env.DB, t.table, t.scope, cutoffs);
+    const chosen = await selectChunk(ctx.env.DB, t.table, t.scope, cutoffs);
+    // Scans take their seals along: a scan whose seal falls outside the window stays for the audit.
+    const sealWindow = { mode: 'live' as const, cutoff: cutoffs.cutoff };
+    const sealed = t.table === 'scans' ? await signableScans(ctx, chosen, sealWindow) : null;
+    const ids = sealed?.ids ?? chosen;
     if (ids.length === 0) return 0;
     const prepared = await prepareReceipt(
       ctx,
@@ -78,9 +83,14 @@ async function sweepChunk(
     // The artwork carries the photo and has no queue of its own: it goes first, or the rows wait a day.
     if (!(await deletePhotoArt(ctx, await photoArtKeys(ctx, keys)))) return 0;
     const now = ctx.clock.now();
+    // The seals of the scans, purged by signed receipt in the same batch (`scan.retention_audit` reads them).
+    const seals = sealed
+      ? await sealPurgeStmts(ctx, sealed.seals, sealWindow, prepared.receipt.id)
+      : [];
     const [receipt] = await ctx.env.DB.batch([
       prepared.stmt,
       deleteChunkStmt(ctx.env.DB, t.table, t.scope, cutoffs, ids, prepared.receipt.id),
+      ...seals,
       ...(cls === 'photos' ? photoRetireStmts(ctx.env.DB, ids, prepared.receipt.id, now) : []),
     ]);
     if (receipt?.meta.changes === 1) {

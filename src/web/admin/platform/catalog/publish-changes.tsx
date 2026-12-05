@@ -69,6 +69,39 @@ export function linesOf(c: Change): Line[] {
   ];
 }
 
+/** What a version takes away from organizations already on a plan, as the publish job sorts it. */
+export interface Cuts {
+  /** A smaller number: held by a notice. */
+  limits: boolean;
+  /** A flag turned off or a level lowered: held by a notice. */
+  features: boolean;
+  /** Keys that go from no limit to a number: no notice, they apply at once. */
+  caps: EntitlementKey[];
+}
+
+/** Mirrors `reductions` in the billing job: numbers, flags and levels; an unlimited-to-number cut has no notice. */
+export function cutsOf(changes: readonly Change[]): Cuts {
+  const cuts: Cuts = { limits: false, features: false, caps: [] };
+  for (const c of changes) {
+    const key = keyOf(c.path);
+    if (!key) continue;
+    const def = entitlementDef(key);
+    const { before, after } = c;
+    if (before === undefined || after === undefined) continue;
+    if (def.kind === 'limit') {
+      if (typeof after !== 'number') continue;
+      if (before === null) cuts.caps.push(key);
+      else if (typeof before === 'number' && after < before) cuts.limits = true;
+    } else if (def.kind === 'flag') {
+      if (before === 1 && after === 0) cuts.features = true;
+    } else if (def.kind === 'level') {
+      if (def.levels.indexOf(String(before)) > def.levels.indexOf(String(after)))
+        cuts.features = true;
+    }
+  }
+  return cuts;
+}
+
 /** Changes under their plan; what is not about one plan goes last. */
 export function groupChanges(changes: readonly Change[], plans: readonly MatrixPlan[]) {
   return [

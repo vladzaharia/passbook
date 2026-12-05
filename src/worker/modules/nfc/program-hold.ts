@@ -90,15 +90,16 @@ export async function endHold(
 }
 
 /**
- * First keying hands key material to the relay: a device relay (the platform the authority names, anything but
- * `api`) never begins or continues it, whatever the routes checked. Only an API key relays `blank`.
+ * First keying hands key material to the relay: a scanner credential (anything but `api`) never begins or
+ * continues it, whatever the routes checked, its report says or its transport is. Only an API key relays `blank`;
+ * a call that names no relay at all is refused too.
  */
 export function refuseScannerBlank(
   ctx: ServiceContext,
   a: ProgramAuthority,
   purpose: string,
 ): void {
-  if (purpose !== 'blank' || !a.relay || a.relay.platform === 'api') return;
+  if (purpose !== 'blank' || a.relay?.platform === 'api') return;
   ctx.log.warn('nfc.program.relay_refused', {
     orgId: a.orgId,
     code: 'TAG_PROGRAM_RELAY',
@@ -122,10 +123,8 @@ export async function loadHold(
   const session = await openSession(await loadKekRing(ctx.env), scopeOf(row), row.id, row.session);
   if (session.by !== actorKeyOf(a)) throw notFound();
   // The hold audits as it started; a continuation from another platform is not the relay that began it.
-  if (a.relay && session.relay) {
-    if (a.relay.platform !== session.relay.platform) throw programError('TAG_PROGRAM_RELAY');
-    a.relay = session.relay;
-  }
+  if (a.relay?.platform !== session.relay?.platform) throw programError('TAG_PROGRAM_RELAY');
+  if (a.relay && session.relay) a.relay = session.relay;
   if (!options.lenient && ctx.clock.now() > row.expiresAt)
     return endHold(ctx, a, row, 'TAG_PROGRAM_EXPIRED');
   return { row, session };

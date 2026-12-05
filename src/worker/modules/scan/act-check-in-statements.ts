@@ -8,7 +8,7 @@ import type { AdmissionPlan } from './admission-types.ts';
 import { type AccessGateWrite, startedVisit, writeAccessGate } from './repo-access.ts';
 import type * as gates from './repo-gates.ts';
 import { holderPart, presenceHolderPart } from './repo-scan-checks.ts';
-import { retentionProofPart } from './repo-scan-retention-part.ts';
+import { retentionProofParts } from './repo-scan-retention-part.ts';
 import type { PreparedScanRetentionProof } from './scan-retention-proof.ts';
 import { scanIs, wonGate } from './scan-write-grant.ts';
 import {
@@ -121,7 +121,7 @@ export function addCheckInStatements(g: Grant, i: CheckInStatementsInput) {
   ] as const) {
     if (!v) continue;
     ledgerEvent(g, v.row, scanId, outcome, reason);
-    g.include(retentionProofPart(v.retention));
+    g.include(...retentionProofParts(v.retention));
   }
   const [holder] = g.include(holderPart(gate));
   const [presenceHolder] = presence

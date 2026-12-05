@@ -63,7 +63,7 @@ function open(handlers: Record<string, () => Response> = {}) {
 }
 
 describe('KioskWizard', () => {
-  it('offers all nine presets plus Custom and holds Next until one is chosen', async () => {
+  it('offers all nine presets plus Start blank and holds Next until one is chosen', async () => {
     await open();
     const user = userEvent.setup();
     const dialog = await screen.findByRole('dialog', { name: 'New kiosk' });
@@ -102,7 +102,7 @@ describe('KioskWizard', () => {
     await next(); // screen (walk-in skipped)
     await next(); // staff
     await next(); // review
-    expect(within(dialog).getByRole('heading', { name: 'Check and create' })).toBeInTheDocument();
+    expect(within(dialog).getByRole('heading', { name: 'Check and pair' })).toBeInTheDocument();
     await user.click(within(dialog).getByRole('button', { name: 'Create pairing code' }));
     await waitFor(() =>
       expect(body).toMatchObject({

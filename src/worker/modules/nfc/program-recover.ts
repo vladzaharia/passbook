@@ -18,6 +18,7 @@ export const OPEN_PROGRAM_CAP = 3;
 const STATUS: Record<TagProgramErrorCode, number> = {
   TAG_MOVED: 409,
   TAG_NOT_BLANK: 409,
+  TAG_NOT_REKEYABLE: 409,
   TAG_NOT_424: 422,
   TAG_KNOWN: 409,
   TAG_NOT_GENUINE: 422,

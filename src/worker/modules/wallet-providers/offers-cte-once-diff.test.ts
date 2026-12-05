@@ -2,8 +2,8 @@ import { expect, it, vi } from 'vitest';
 import { all, first, run, type SqlValue } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { publishRelease, routeFetchToMock } from './google-runtime-test-fixtures.ts';
-import { offerPassSnapshot } from './offers-eligibility.ts';
 import { legacyWalletOfferSnapshotCurrent } from './offers-legacy-test-fixtures.ts';
+import { offerPassSnapshot } from './offers-snapshot.ts';
 import { setupWalletOfferKit } from './offers-test-fixtures.ts';
 import {
   legacyProjectionReleaseBindingPredicateSql,

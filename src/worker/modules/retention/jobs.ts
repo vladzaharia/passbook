@@ -26,7 +26,7 @@ export async function dailyReceipts(ctx: ServiceContext): Promise<void> {
   if (removed > 0) ctx.log.info('retention.receipts_trimmed', { removed });
 }
 
-/** Daily hook `photos.retention`: photos of voided or removed passes past the photos class days, held ones kept. */
+/** Daily hook `photos.retention`: photos of voided, removed or expired passes past the photos class days, held ones kept. */
 export async function dailyPhotos(ctx: ServiceContext): Promise<void> {
   ctx.log.info('photos.retention', { ...(await sweepClass(ctx, 'photos')) });
 }

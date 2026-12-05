@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linesOf } from './publish-changes.tsx';
+import { cutsOf, linesOf } from './publish-changes.tsx';
 
 const cell = (key: string, before: unknown, after: unknown) =>
   ({ path: `planValues.p1.${key}`, before, after }) as never;
@@ -29,5 +29,41 @@ describe('linesOf', () => {
 
   it('heads the block list Pass styles', () => {
     expect(linesOf(cell('templates.stylesBlocked', [], ['coupon']))[0]?.label).toBe('Coupons');
+  });
+});
+
+describe('cutsOf', () => {
+  it('flags a smaller limit', () => {
+    expect(cutsOf([cell('nfc.tags', 100, 50)])).toEqual({
+      limits: true,
+      features: false,
+      caps: [],
+    });
+  });
+
+  it('names a cap that replaces no limit, with no notice', () => {
+    expect(cutsOf([cell('nfc.tags', null, 50)])).toEqual({
+      limits: false,
+      features: false,
+      caps: ['nfc.tags'],
+    });
+  });
+
+  it('flags a flag turned off and a level lowered', () => {
+    expect(cutsOf([cell('nfc.lending', 1, 0)]).features).toBe(true);
+    expect(cutsOf([cell('nfc', 'secure', 'basic')]).features).toBe(true);
+  });
+
+  it('ignores raises, new values and a limit made unlimited', () => {
+    expect(cutsOf([cell('nfc.tags', 50, 100)])).toEqual({
+      limits: false,
+      features: false,
+      caps: [],
+    });
+    expect(cutsOf([cell('nfc.tags', 50, null)]).limits).toBe(false);
+    expect(cutsOf([cell('nfc.tags', undefined, 50)]).caps).toEqual([]);
+    expect(cutsOf([cell('nfc.lending', 0, 1), cell('nfc', 'basic', 'secure')]).features).toBe(
+      false,
+    );
   });
 });

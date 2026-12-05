@@ -1,3 +1,4 @@
+import type { RateLine } from '../../../shared/billing/rate/types.ts';
 import type {
   PurchaseCreate,
   PurchaseDto,
@@ -27,6 +28,7 @@ import {
   previewBuys,
   resolveBuy,
 } from './service-addons.ts';
+import { purchaseOneOff } from './service-one-off.ts';
 
 const dto = (r: PurchaseRowFull, zone: string): PurchaseDto => ({
   id: r.id,
@@ -79,6 +81,14 @@ export async function createPurchase(
     throw new ConflictError('The price changed. Review the new total.', 'PREVIEW_CHANGED');
   const [main, ...needs] = buys;
   const mainId = ctx.ids.id();
+  const oneOff = await purchaseOneOff(
+    ctx,
+    p,
+    buys,
+    mainId,
+    preview.lines as readonly RateLine[],
+    preview.deltaMinor,
+  );
   const rows = [main, ...needs].map((b, i) => ({
     id: i === 0 ? mainId : ctx.ids.id(),
     catalogVersion: p.sub.catalog_version,
@@ -89,20 +99,27 @@ export async function createPurchase(
     acceptedTotalMinor: preview.totalMinor,
     idempotencyKey: i === 0 ? key : `${key}:${b?.addonId}`,
     createdBy: authority.kind === 'session' ? authority.userId : null,
+    statementLineId: oneOff?.lineIdFor((l) => l.addonId === b?.addonId) ?? null,
   }));
   try {
-    await insertPurchases(ctx, authority, rows, {
-      ...auditActor(actor),
-      orgId,
-      action: 'org.billing_purchase',
-      targetType: 'org',
-      targetId: orgId,
-      detail: {
-        addons: buys.map((b) => ({ id: b.addonId, quantity: b.quantity })),
-        totalMinor: preview.totalMinor,
-        deltaMinor: preview.deltaMinor,
+    await insertPurchases(
+      ctx,
+      authority,
+      rows,
+      {
+        ...auditActor(actor),
+        orgId,
+        action: 'org.billing_purchase',
+        targetType: 'org',
+        targetId: orgId,
+        detail: {
+          addons: buys.map((b) => ({ id: b.addonId, quantity: b.quantity })),
+          totalMinor: preview.totalMinor,
+          deltaMinor: preview.deltaMinor,
+        },
       },
-    });
+      oneOff,
+    );
   } catch (error) {
     if (classifyD1Error(error)?.kind === 'unique') {
       const again = await purchaseRowsByKey(ctx.env.DB, orgId, key);

@@ -58,6 +58,10 @@ const EXEMPT: Record<string, Exempt> = {
     reason: CREDENTIALS,
     via: 'src/worker/modules/wallet-providers/runtime-core-credentials.ts',
   },
+  'src/worker/modules/wallet-providers/runtime-google-object.ts': {
+    reason: CREDENTIALS,
+    via: 'src/worker/modules/wallet-providers/runtime-core-credentials.ts',
+  },
   'src/worker/modules/wallet-providers/sync-operation-samsung.ts': {
     reason: CREDENTIALS,
     via: 'src/worker/modules/wallet-providers/runtime-core-credentials.ts',

@@ -25,6 +25,23 @@ const CREATE = [
   'platform.job.developer_sandbox.create',
 ];
 
+const STATEMENT_BATCH = [
+  'org.billing.close',
+  'platform.billing.close',
+  'org.billing.purchase',
+  'platform.billing.plan_set',
+  'org.billing.event_pass',
+  'platform.billing.event_pass_start',
+];
+
+const ACTORS = [
+  'platform.billing.statement_review',
+  'platform.billing.statement_issue',
+  'platform.billing.statement_collect',
+];
+const APPLY = 'platform.job.billing_inbound_apply';
+const RETENTION = 'org.job.billing_money_retention';
+
 const BILLING_CHANGE = ['org.billing.plan_change', 'org.billing.close', 'platform.billing.close'];
 
 describe('assembled restricted tables', () => {
@@ -82,6 +99,7 @@ describe('assembled restricted tables', () => {
         'platform.billing.plan_set',
         'platform.billing.overlay_accept',
         ...BILLING_CHANGE,
+        'org.job.billing_period',
       ],
       catalog_overlays: ['platform.billing.overlay_accept'],
       billing_quotes: [
@@ -97,17 +115,41 @@ describe('assembled restricted tables', () => {
       billing_overage: ['org.job.billing.overage', 'org.billing.overage_cap'],
       billing_overage_alerts: ['org.job.billing.overage'],
       billing_linkage_findings: ['platform.billing.linkage_decide', 'platform.job.billing_linkage'],
-      billing_credits: ['platform.billing.credit'],
-      billing_provider_refs: ['platform.job.billing_outbox', 'platform.job.billing_inbound_apply'],
+      billing_credits: [
+        'platform.billing.credit',
+        'org.job.billing_money_retention',
+        'org.job.billing_period',
+        'platform.billing.statement_review',
+        'platform.billing.statement_issue',
+        'platform.billing.credit_revoke',
+      ],
+      billing_periods: ['org.job.billing_period', 'org.billing.close', 'platform.billing.close'],
+      billing_statements: [
+        'org.job.billing_period',
+        'org.job.billing_money_retention',
+        ...STATEMENT_BATCH,
+        ...ACTORS,
+        APPLY,
+      ],
+      billing_statement_lines: [
+        'org.job.billing_period',
+        'org.job.billing_money_retention',
+        ...STATEMENT_BATCH,
+        ACTORS[0],
+        ACTORS[1],
+      ],
+      billing_credit_applications: ['org.job.billing_period', ACTORS[0], ACTORS[1], RETENTION],
+      billing_statement_actions: ['org.job.billing_period', ...ACTORS, APPLY, RETENTION],
+      billing_invoices: [ACTORS[2], APPLY, RETENTION],
+      billing_payments: [ACTORS[2], APPLY, RETENTION],
+      billing_provider_refs: ['platform.job.billing_outbox', APPLY, ACTORS[2]],
       billing_outbox: [
         'org.billing.close',
         'platform.billing.close',
         'platform.job.billing_outbox',
+        ACTORS[1],
       ],
-      billing_inbound_events: [
-        'platform.job.billing_inbound_ingest',
-        'platform.job.billing_inbound_apply',
-      ],
+      billing_inbound_events: ['platform.job.billing_inbound_ingest', APPLY, ACTORS[2]],
       event_passes: ['org.billing.event_pass', 'platform.billing.event_pass_start'],
       event_pass_bindings: ['org.billing.event_pass'],
       nfc_tag_keysets: KEYSET,
@@ -117,8 +159,13 @@ describe('assembled restricted tables', () => {
       billing_accounts: CREATE,
       billing_subscriptions: CREATE,
       billing_credits: ['platform.billing.credit'],
-      billing_outbox: ['org.billing.close', 'platform.billing.close'],
-      billing_inbound_events: ['platform.job.billing_inbound_ingest'],
+      billing_statements: STATEMENT_BATCH,
+      billing_statement_lines: STATEMENT_BATCH,
+      billing_outbox: ['org.billing.close', 'platform.billing.close', ACTORS[1]],
+      billing_inbound_events: ['platform.job.billing_inbound_ingest', ACTORS[2]],
+      billing_statement_actions: ['org.job.billing_period', ...ACTORS, APPLY],
+      billing_invoices: [ACTORS[2], APPLY],
+      billing_payments: [ACTORS[2], APPLY],
       org_entitlements: [
         'platform.job.template_sync',
         'platform.job.developer_sandbox.create',

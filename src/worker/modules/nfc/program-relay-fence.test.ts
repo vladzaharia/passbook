@@ -33,44 +33,25 @@ async function withFlag(value: string | undefined, fn: () => Promise<void>) {
 }
 
 describe('first keying never runs on a device', () => {
-  it('with the flag unset, a native Staff device with a Manager and a fresh report is granted, then refused', async () => {
-    await withFlag(undefined, async () => {
-      const d = await h.device({ report: 'ios' });
-      const before = await h.programCount();
-      const r = await h.start(d.scanner.headers, await h.hello(h.sim(), 'usb'));
-      expect(await h.granted()).toMatchObject({ manager: true, relay: { platform: 'ios' } });
-      await h.refuses(r, 'blank');
-      expect(await h.programCount()).toBe(before);
-    });
+  it('with the flag unset, off or on, a Staff device with a Manager is granted, then refused', async () => {
+    for (const flag of [undefined, '0', '1']) {
+      await withFlag(flag, async () => {
+        const d = await h.device({ report: 'ios' });
+        const before = await h.programCount();
+        const r = await h.start(d.scanner.headers, await h.hello(h.sim(), 'usb'));
+        expect(await h.granted()).toMatchObject({ manager: true, relay: { platform: 'device' } });
+        await h.refuses(r, 'blank');
+        expect(await h.programCount()).toBe(before);
+      });
+    }
   });
 
-  it('with the flag off, the device is refused before anything else, native report or not', async () => {
-    await withFlag('0', async () => {
-      for (const report of ['ios', 'android'] as const) {
-        const d = await h.device({ report });
-        await h.refuses(
-          await h.start(d.scanner.headers, await h.hello(h.sim(), 'usb')),
-          'flag_off',
-        );
-        expect(await h.granted()).toBeUndefined();
-      }
-    });
-  });
-});
-
-describe('a report that has gone stale', () => {
-  it('is refused past 15 minutes and accepted inside them', async () => {
+  it('does not read a stale report, or one made in the other mode', async () => {
     const old = await h.device({ reportAgeMs: 16 * MIN });
-    await h.refuses(await h.start(old.scanner.headers, await h.hello(h.sim(), 'usb')), 'report');
-    const fresh = await h.device({ reportAgeMs: 14 * MIN });
-    await h.start(fresh.scanner.headers, await h.hello(h.sim(), 'usb'));
-    expect(await h.granted()).toMatchObject({ relay: { platform: 'android' } });
-  });
-
-  it('is refused when it was made in the other mode', async () => {
+    await h.refuses(await h.start(old.scanner.headers, await h.hello(h.sim(), 'usb')), 'blank');
     const d = await h.device();
     await h.report(d.scanner.id, 'android', 0, 'test');
-    await h.refuses(await h.start(d.scanner.headers, await h.hello(h.sim(), 'usb')), 'report');
+    await h.refuses(await h.start(d.scanner.headers, await h.hello(h.sim(), 'usb')), 'blank');
   });
 });
 
@@ -105,16 +86,16 @@ describe('an admin', () => {
     const r = await h.start(adminHeaders(), await body(d));
     expect(await h.granted()).toMatchObject({
       actor: { type: 'scanner', id: d.scanner.id, userId: 'admin-1' },
-      relay: { platform: 'ios', transport: 'usb' },
+      relay: { platform: 'device', transport: 'usb' },
       manager: false,
     });
     await h.refuses(r, 'blank');
     expect(await h.programCount()).toBe(before);
   });
 
-  it('through a managed setup whose device reported a browser is refused', async () => {
+  it('through a managed setup whose device reported a browser is granted alike and refused first keying', async () => {
     const d = await managed('browser');
-    await h.refuses(await h.start(adminHeaders(), await body(d)), 'report');
+    await h.refuses(await h.start(adminHeaders(), await body(d)), 'blank');
   });
 
   it("through another admin's setup is refused and starts nothing", async () => {

@@ -2,7 +2,7 @@ import { isMonitorRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type LiveAttachment, liveRecipient } from './live-auth.ts';
 import { watches } from './live-render.ts';
-import { isPublicMonitor } from './live-render-audience.ts';
+import { identityOf, isPublicMonitor } from './live-render-audience.ts';
 import type { LiveRingRow } from './live-ring.ts';
 import { livePhotoStmt } from './repo-live-render.ts';
 import { scanReadAuthority } from './repo-read-authority.ts';
@@ -26,6 +26,7 @@ export async function prepareLivePhoto(
     const recipient = await liveRecipient(ctx, attachment);
     if (!isMonitorRole(recipient?.actor.scanner?.deviceRole) || isPublicMonitor(recipient))
       return null;
+    if (identityOf(recipient) === 'initials') return null;
     const { actor } = recipient;
     const role = actor.role ?? entry.sourceRole;
     const now = ctx.clock.now();

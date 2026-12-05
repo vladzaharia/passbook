@@ -134,6 +134,7 @@ describe('the print feature', () => {
           templateVersion: '1',
           paperHash: null,
           globalRef: 'c'.repeat(64),
+          keyVersion: 1,
         },
         false,
       );

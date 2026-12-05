@@ -1,6 +1,7 @@
 import type { BillingCreditDto } from '../../../shared/contracts/billing-credits.ts';
 import type { Actor } from '../../platform/actor.ts';
 import { grant } from '../../platform/authority.ts';
+import { BILLING_CREDIT_REVOKE_PURPOSE } from '../../platform/authority-restricted/billing-collection.ts';
 import { BILLING_CREDIT_PURPOSE } from '../../platform/authority-restricted/billing-provider.ts';
 import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -122,6 +123,44 @@ export async function insertCredit(
       c.now,
     ],
   );
+  grantedAudit(g, ctx, audit);
+  await g.commit();
+}
+
+/** The credit's balance and whether it is revoked; null when the org has no such credit. */
+export const creditState = (db: D1Database, orgId: string, id: string) =>
+  first<{ remaining_minor: number; revoked_at: number | null }>(
+    db,
+    'SELECT remaining_minor, revoked_at FROM billing_credits WHERE org_id = ? AND id = ?',
+    [orgId, id],
+  );
+
+/**
+ * `platform.billing.credit_revoke`: the balance goes to zero, then the credit is marked revoked (the table does not
+ * allow both in one write), with its audit row. A balance that moved since `remaining` was read aborts the batch.
+ */
+export async function revokeCreditRow(
+  ctx: ServiceContext,
+  admin: Actor,
+  r: { orgId: string; id: string; remaining: number; now: number },
+  audit: AuditEntry,
+): Promise<void> {
+  const g = grant(ctx, {
+    purpose: BILLING_CREDIT_REVOKE_PURPOSE,
+    principal: admin.principal,
+    target: r.orgId,
+    codes: { lineage: 'CREDIT_CONFLICT' },
+  });
+  g.update('billing_credits', {
+    set: { remaining_minor: 0, updated_at: r.now },
+    where: { org_id: r.orgId, id: r.id, remaining_minor: r.remaining, revoked_at: null },
+    require: 'one',
+  });
+  g.update('billing_credits', {
+    set: { revoked_at: r.now, revoked_by: admin.actorId, updated_at: r.now },
+    where: { org_id: r.orgId, id: r.id, remaining_minor: 0, revoked_at: null },
+    require: 'one',
+  });
   grantedAudit(g, ctx, audit);
   await g.commit();
 }

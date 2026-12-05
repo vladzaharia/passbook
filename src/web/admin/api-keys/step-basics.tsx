@@ -1,18 +1,13 @@
-import { Server, User } from 'lucide-react';
-import { FormField, Input, OptionTile, Select } from '@/web/ui/index.ts';
+import { Building2, Server, User } from 'lucide-react';
+import { ChoiceGroup, FormField, Input } from '@/web/ui/index.ts';
 import type { KeyForm } from './use-key-form.ts';
 
 const KINDS = [
-  { value: 'service', label: 'Service', description: 'For an integration.', icon: Server },
-  {
-    value: 'personal',
-    label: 'Personal',
-    description: 'Acts as you. 90 days at most.',
-    icon: User,
-  },
+  { value: 'service', label: 'Service', line: 'For an integration.', icon: Server },
+  { value: 'personal', label: 'Personal', line: 'Acts as you. 90 days at most.', icon: User },
 ] as const;
 
-/** Name, type and expiry; the organization is fixed by the page. */
+/** Name and type; the organization is fixed by the page, so it is a fact, not a choice. */
 export function StepBasics({
   form,
   orgId,
@@ -24,6 +19,7 @@ export function StepBasics({
   orgName: string;
   errors: Record<string, string | undefined>;
 }) {
+  const reach = orgId !== null ? orgName : form.onPlatform ? 'Platform' : 'All organizations';
   return (
     <>
       <FormField label="Name" required error={errors.name}>
@@ -39,44 +35,23 @@ export function StepBasics({
         )}
       </FormField>
       {orgId === null || form.cap ? null : (
-        <fieldset className="flex min-w-0 flex-col">
-          <legend className="mb-2 text-sm font-medium text-fg">Type</legend>
-          <div className="grid gap-3 @md:grid-cols-2">
-            {KINDS.map((k) => (
-              <OptionTile
-                key={k.value}
-                name="key-kind"
-                value={k.value}
-                label={k.label}
-                description={k.description}
-                icon={k.icon}
-                checked={form.kind === k.value}
-                onSelect={() => form.changeKind(k.value)}
-              />
-            ))}
-          </div>
-          {errors.kind ? <p className="mt-1 text-xs text-danger">{errors.kind}</p> : null}
-        </fieldset>
+        <ChoiceGroup
+          idPrefix="key-kind"
+          label="Type"
+          error={errors.kind}
+          value={form.kind}
+          onChange={form.changeKind}
+          sections={[{ options: KINDS }]}
+        />
       )}
-      <div className="grid gap-4 @md:grid-cols-2">
-        <FormField label="Expires" error={errors.expiresAt}>
-          {(p) => (
-            <Select
-              {...p}
-              value={form.expiry}
-              onValueChange={form.setExpiry}
-              options={form.expiryOptions}
-            />
-          )}
-        </FormField>
-        <div>
-          <p className="text-sm font-medium text-fg">Organization</p>
-          <p className="mt-2 text-sm text-fg-strong">
-            {orgId !== null ? orgName : form.onPlatform ? 'Platform' : 'All organizations'}
-          </p>
-          {errors.orgId ? <p className="mt-1 text-xs text-danger">{errors.orgId}</p> : null}
-        </div>
+      <div className="flex min-h-11 items-center gap-3 rounded-lg border border-border bg-surface-sunken px-3 py-2">
+        <Building2 aria-hidden className="size-4 shrink-0 text-fg-muted" />
+        <span className="min-w-0 flex-1 text-sm font-medium break-words text-fg-strong">
+          {reach}
+        </span>
+        <span className="text-xs text-fg-muted">Organization</span>
       </div>
+      {errors.orgId ? <p className="text-xs text-danger">{errors.orgId}</p> : null}
     </>
   );
 }

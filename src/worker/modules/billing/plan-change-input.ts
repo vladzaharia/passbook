@@ -51,9 +51,11 @@ export function annualTerm(
   period: Pick<Period, 'startMs'>,
   zone: string,
 ): AnnualTerm {
-  const start = isoDate(sub.starts_at, zone);
   const endMs = sub.term_ends_at ?? startOfDay(holdEnd(sub.starts_at, zone, 12), zone);
   const end = isoDate(endMs, zone);
+  // A term is the 12 months ending at its end: a carried or stubbed row keeps the whole term's length.
+  const start =
+    sub.term_ends_at === null ? isoDate(sub.starts_at, zone) : holdEnd(endMs, zone, -12);
   const days = Math.max(1, dayDiff(start, end));
   const left = Math.min(days, Math.max(0, dayDiff(isoDate(period.startMs, zone), end)));
   return { starts: sub.starts_at >= period.startMs, days, daysLeft: left };

@@ -34,12 +34,14 @@ describe('fake IDP setup', () => {
       developer: 'already',
       support: 'created',
       personal: 'created',
+      staff: 'created',
+      beta: 'created',
       platform_admin: 'already',
       users: 'already',
     });
     expect(await idp.allowClientGroups(ctx)).toEqual({
       result: 'allowed',
-      added: 5,
+      added: 7,
       dryRun: false,
     });
     expect((await idp.allowClientGroups(ctx)).result).toBe('already');
@@ -86,7 +88,7 @@ describe('fake IDP setup', () => {
     const idp = createFakeIdp({ mode: 'dry_run' });
     await idp.placeRoleGroups(ctx);
     expect((await idp.allowClientGroups(ctx)).dryRun).toBe(false);
-    expect(idp.writes).toBe(3);
+    expect(idp.writes).toBe(5);
   });
 
   it('setupStatus hashes the token and never returns it', async () => {

@@ -12,6 +12,22 @@ import { orgAgreementIds, orgTemplateIds } from './repo-refs.ts';
 const refuse = (message: string, path: string, code: string) =>
   new ValidationError(message, [{ path, message }], code);
 
+/** A network list the guard can enforce: valid ranges, none so broad that the lock means nothing. */
+export function validateNetworkList(cidrs: readonly string[], subject: 'kiosk' | 'screen'): void {
+  if (cidrs.some((entry) => parseCidr(entry) === null))
+    throw refuse(
+      'Use ranges like 203.0.113.0/24 with no host bits.',
+      'network.cidrs',
+      'KIOSK_CIDR_INVALID',
+    );
+  if (ipListTooBroad(cidrs))
+    throw refuse(
+      `That list is too broad to restrict the ${subject}. Use narrower ranges.`,
+      'network.cidrs',
+      'KIOSK_CIDR_TOO_BROAD',
+    );
+}
+
 /**
  * The rules a stored kiosk setting must meet beyond its shape: the network list is one the guard can
  * enforce (the lock itself is checked per request, not here) and the walk-in template is one the
@@ -21,19 +37,7 @@ export function validateKioskSettings(
   settings: KioskDeviceSettings,
   scope: ResolvedSessionScope,
 ): void {
-  const { cidrs } = settings.network;
-  if (cidrs.some((entry) => parseCidr(entry) === null))
-    throw refuse(
-      'Use ranges like 203.0.113.0/24 with no host bits.',
-      'network.cidrs',
-      'KIOSK_CIDR_INVALID',
-    );
-  if (ipListTooBroad(cidrs))
-    throw refuse(
-      'That list is too broad to restrict the kiosk. Use narrower ranges.',
-      'network.cidrs',
-      'KIOSK_CIDR_TOO_BROAD',
-    );
+  validateNetworkList(settings.network.cidrs, 'kiosk');
   const walkIn = settings.walkIn;
   if (walkIn && !settings.entries.walkIn)
     throw refuse('Turn walk-in on or clear its settings.', 'walkIn', 'KIOSK_WALK_IN_OFF');

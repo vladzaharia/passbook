@@ -24,7 +24,6 @@ export function PublishImpact({
   const lines = impact.changes;
   return (
     <section aria-label="Impact" className="flex flex-col gap-2">
-      <h3 className="text-sm font-medium text-fg-strong">Impact</h3>
       {lines.length === 0 ? (
         <p className="text-sm text-fg-muted">No gate changes.</p>
       ) : (

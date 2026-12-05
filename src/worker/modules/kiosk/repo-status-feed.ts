@@ -22,14 +22,14 @@ export const claimMark = (
     `UPDATE scan_kiosk_status SET ${mark} = ?
      WHERE org_id = ? AND mode = ?${scope.scannerId ? ' AND scanner_id = ?' : ''} AND (${mark} IS NULL OR ${mark} < ?)
        AND EXISTS (SELECT 1 FROM scanning_devices d WHERE d.scanner_id = scan_kiosk_status.scanner_id)
-       AND EXISTS (SELECT 1 FROM scanners s WHERE s.id = scan_kiosk_status.scanner_id AND s.revoked_at IS NULL)
+       AND EXISTS (SELECT 1 FROM scanners s WHERE s.id = scan_kiosk_status.scanner_id AND s.revoked_at IS NULL${mark === 'locked_at' ? " AND s.device_role = 'kiosk'" : ''})
      RETURNING scanner_id`,
     [at, scope.orgId, scope.mode, ...(scope.scannerId ? [scope.scannerId] : []), since],
   );
 
 export const OFFLINE_BATCH = 500;
 
-/** Marks up to `OFFLINE_BATCH` kiosks whose last heartbeat is older than `cutoff` and not revoked; how many went offline. */
+/** Marks up to `OFFLINE_BATCH` kiosks and screens whose last heartbeat is older than `cutoff` and not revoked; how many went offline. */
 export async function claimOffline(db: D1Database, at: number, cutoff: number): Promise<number> {
   const rows = await all<{ scanner_id: string }>(
     db,
@@ -37,7 +37,7 @@ export async function claimOffline(db: D1Database, at: number, cutoff: number): 
      WHERE rowid IN (
        SELECT rowid FROM scan_kiosk_status
        WHERE at < ? AND offline_at IS NULL
-         AND scanner_id IN (SELECT id FROM scanners WHERE device_role = 'kiosk' AND revoked_at IS NULL)
+         AND scanner_id IN (SELECT id FROM scanners WHERE device_role IN ('kiosk', 'customer', 'monitor') AND revoked_at IS NULL)
        LIMIT ${OFFLINE_BATCH})
      RETURNING scanner_id`,
     [at, cutoff],

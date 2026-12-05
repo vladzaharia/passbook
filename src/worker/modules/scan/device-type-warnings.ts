@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import type { DeviceTypeWarningSchema } from '../../../shared/contracts/scan-device-type-switch.ts';
+import { ScreenNetworkSchema } from '../../../shared/contracts/scan-screen-network.ts';
 import { ipAllowed } from '../../platform/ip-allow.ts';
 import type { Prepared } from './device-type-prepare.ts';
 
@@ -23,7 +24,14 @@ export function switchWarnings(p: Prepared, lastIpPrefix: string | null): Warnin
     reason !== 'no-input'
   )
     out.push({ code: 'no-camera', detail: 'Scans through the reader only.' });
-  const cidrs = p.kioskNext?.network.cidrs ?? [];
+  // A lock carried from a screen lives in the settings to store, not in the kiosk settings read.
+  const carried =
+    p.settingsOut === undefined
+      ? undefined
+      : ScreenNetworkSchema.safeParse(
+          (JSON.parse(p.settingsOut) as { kiosk?: { network?: unknown } }).kiosk?.network,
+        ).data?.cidrs;
+  const cidrs = carried ?? p.kioskNext?.network.cidrs ?? [];
   if (
     to === 'kiosk' &&
     cidrs.length > 0 &&

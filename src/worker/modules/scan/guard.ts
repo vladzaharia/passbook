@@ -1,6 +1,6 @@
 import type { Context, MiddlewareHandler } from 'hono';
 import { createMiddleware } from 'hono/factory';
-import { isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { isKioskRole, isScreenRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { modeFromRequest } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { csrfGuard } from '../../platform/csrf.ts';
@@ -42,6 +42,8 @@ import {
 } from './guard-kiosk.ts';
 import { pinResetExempt, pinResetRequired } from './guard-pin-reset.ts';
 import { registerGuardRedo } from './guard-retry.ts';
+import { rowMatchesAuth } from './guard-row.ts';
+import { screenGate } from './guard-screen.ts';
 import { assertDeviceAdmits } from './guard-session-admits.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
 import { unbindStaff } from './repo-device-staff.ts';
@@ -190,17 +192,9 @@ async function establish(
       );
       assertDeviceRole(c, auth, options);
       const row = resolvedRow ?? (await getScanner(ctx.env.DB, auth.scannerId));
-      if (
-        !row ||
-        row.id !== auth.scannerId ||
-        row.orgId !== auth.orgId ||
-        row.mode !== auth.mode ||
-        row.kind !== auth.scannerKind ||
-        row.deviceRole !== auth.deviceRole ||
-        (auth.transport === 'bearer') !== (row.kind === 'terminal')
-      )
-        throw unauthenticated();
+      if (!row || !rowMatchesAuth(row, auth)) throw unauthenticated();
       if (isKioskRole(auth.deviceRole)) gate = await kioskGate(c, ctx, auth, row, reads?.pausedAt);
+      else if (isScreenRole(auth.deviceRole)) screenGate(c, ctx, auth, row);
       const epochRow = storeRow ?? row;
       scannerEpochs = scannerEpochsOf(epochRow);
       const terminal = auth.transport === 'bearer';

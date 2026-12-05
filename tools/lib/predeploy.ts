@@ -56,7 +56,11 @@ export function predeployProblems(
     ...appLinkProblems(config.vars ?? {}),
     ...domainProblems(config),
     ...macKeyProblems(
-      { pin: config.vars?.MAC_KEY_VERSION, previous: config.vars?.MAC_KEY_VERSION_PREVIOUS },
+      {
+        pin: config.vars?.MAC_KEY_VERSION,
+        previous: config.vars?.MAC_KEY_VERSION_PREVIOUS,
+        printFloor: config.vars?.PRINT_CODE_MIN_VERSION,
+      },
       null,
     ),
   );

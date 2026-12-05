@@ -1,7 +1,12 @@
 import { decryptSecret, encryptSecret, type KekRing } from '../../platform/crypto.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { signatureAad, signatureKey } from '../kiosk/signature-store.ts';
-import { resealSignatureRow, type SignatureMove, type SignatureRaw } from './repo-reseal.ts';
+import {
+  resealSignatureRow,
+  type SignatureMove,
+  type SignatureRaw,
+  signatureObjectOf,
+} from './repo-reseal.ts';
 
 import { type Step, unreadable } from './reseal-plan.ts';
 
@@ -33,7 +38,9 @@ export async function planSignatureReseal(
   for (const row of rows) {
     const object = await ctx.env.BUCKET.get(signatureKey(row.org_id, row.pk, row.signature_object));
     if (!object) {
-      steps.push({ pk: row.pk, write: null });
+      // A run that moved the row meanwhile deleted the object read here: read it again, not a failure.
+      const now = await signatureObjectOf(ctx.env.DB, row.org_id, row.pk);
+      steps.push({ pk: row.pk, write: null, moved: now !== row.signature_object });
       continue;
     }
     const iv = bytes(row.iv);

@@ -102,6 +102,7 @@ export async function programFixture(options: { type?: Parameters<typeof insertT
       principal: tenantPrincipal(authority),
       checks: capabilityChecks(authority),
       actor: { type: 'scanner', id: over.scannerId ?? 'scanner-1', staffId: over.staffId ?? null },
+      relay: { platform: 'api', transport: 'test' },
       manager: over.manager ?? false,
       rights: over.rights ?? { assign: true, assignAll: true },
     };
@@ -136,12 +137,13 @@ export async function programFixture(options: { type?: Parameters<typeof insertT
             source: 'native',
             ndef: { type: 'U', value: tamper.url ? tamper.url(req.url) : req.url },
           },
+          ...(req.prove ? { prove: req.prove } : {}),
           ...(bind ? { bind } : {}),
         });
         out.lastId = id;
         out.lastInput = input;
         const done = await resultProgram(ctx, a, id, input);
-        out.last = done;
+        if ('state' in done) out.last = done;
         return done;
       },
     };
@@ -154,10 +156,18 @@ export async function programFixture(options: { type?: Parameters<typeof insertT
       sim.transceive(apdu);
 
   /** Holds the tag again after each loss until the program finishes; returns how many holds it took. */
-  async function finish(sim: Ntag424Sim, relay: RelayPort, limit = 4) {
+  async function finish(
+    sim: Ntag424Sim,
+    relay: RelayPort,
+    limit = 4,
+    purpose: 'blank' | 'rekey' = 'blank',
+  ) {
     for (let holds = 1; holds <= limit; holds++) {
       try {
-        return { url: await programTag(sendOf(sim), relay), holds };
+        const url = await programTag(sendOf(sim), relay, purpose);
+        // A rekey's proof left the tag authenticated under its new K0: it leaves the field.
+        if (purpose === 'rekey') sim.reattach();
+        return { url, holds };
       } catch (error) {
         if (!(error instanceof TagLostError)) throw error;
         sim.reattach();

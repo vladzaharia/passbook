@@ -188,7 +188,7 @@ describe('a search that finds nothing', () => {
   it('says what to do instead when the index has a hint', async () => {
     stubFetch();
     const { user, box } = await mount();
-    await user.type(box, 'refund');
+    await user.type(box, 'chargeback');
     expect(
       await screen.findByText('Passes are voided or removed, not refunded.'),
     ).toBeInTheDocument();

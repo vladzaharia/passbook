@@ -159,7 +159,7 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
 
     @Override public void onHello() { session.cancel(); }
     @Override public void onReset() { session.cancel(); }
-    @Override public void onPause() { session.cancel(); }
+    @Override public void onPause() { session.cancelAndNotify(); }
     @Override public void onRendererGone(boolean crashed) { session.cancel(); }
     @Override public void onDestroy() { session.cancel(); io.shutdownNow(); }
 }

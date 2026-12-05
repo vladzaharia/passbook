@@ -1,7 +1,7 @@
 import { type ChangePreview, previewChange } from '../../../shared/billing/preview/change.ts';
 import { holdEnd } from '../../../shared/billing/preview/hold.ts';
-import { prorate } from '../../../shared/billing/rate/money.ts';
 import { rateMonth } from '../../../shared/billing/rate/rate-month.ts';
+import { unusedTermMinor } from '../../../shared/billing/rate/terms.ts';
 import { planOf } from '../../../shared/catalog/offers.ts';
 import type { PlanId } from '../../../shared/catalog/types.ts';
 import type {
@@ -20,6 +20,7 @@ import {
 } from './plan-change-addons.ts';
 import { type ChangeContext, dayOf, midnightAfter, nextChangeAt } from './plan-change-input.ts';
 import { limitFacts, refuseOverLimit } from './plan-change-limits.ts';
+import { openingTerm, termEndOf } from './statement-input.ts';
 
 export interface Planned {
   kind: 'upgrade' | 'downgrade' | 'switch';
@@ -71,7 +72,7 @@ export async function planFor(
     });
     const annual = cur.annualMinor ?? 0;
     const term = c.input.term;
-    const credit = !toYear && term ? prorate(annual, term.daysLeft, term.days) : 0;
+    const credit = !toYear && term ? unusedTermMinor(annual, term) : 0;
     void days;
     return {
       ...base,
@@ -116,9 +117,8 @@ export async function planFor(
       keep: [],
       endAddonIds: p.ends.map((e) => e.addonId),
       holdUntil: hold ? midnightAfter(hold, 0, c.zone) : null,
-      termEndsAt:
-        want.interval === 'year' ? midnightAfter(holdEnd(c.now, c.zone, 12), 0, c.zone) : null,
-      preview: dto(c, 'upgrade', want, c.now, p, [], 0),
+      termEndsAt: want.interval === 'year' ? upgradeTermEnd(c) : null,
+      preview: dto(c, 'upgrade', want, c.now, p, [], 0, annualFeeAt(c, to, want.interval)),
     };
   }
 
@@ -152,6 +152,38 @@ export async function planFor(
   };
 }
 
+/** An annual term already paid carries on; otherwise it ends twelve months after this period's end (S1 R11). */
+function upgradeTermEnd(c: ChangeContext): number {
+  const paid = c.sub.interval === 'year' ? termEndOf(c.sub, c.zone) : 0;
+  return paid > c.period.startMs
+    ? paid
+    : midnightAfter(holdEnd(c.period.endMs, c.zone, 12), 0, c.zone);
+}
+
+/** What the next close bills for the annual term a monthly plan upgrades into: the opening's plan line, as the close rates it. */
+function annualFeeAt(
+  c: ChangeContext,
+  to: PlanId,
+  interval: PlanChangeInput['interval'],
+): PlanChangePreviewDto['annualFee'] {
+  if (interval !== 'year' || c.sub.interval !== 'month') return undefined;
+  const p = {
+    start_ms: c.period.startMs,
+    end_ms: c.period.endMs,
+    month: c.period.month,
+    time_zone: c.zone,
+  };
+  const row = { ...c.sub, plan_id: to, interval, term_ends_at: upgradeTermEnd(c) };
+  const fee = rateMonth({
+    ...c.input,
+    plan: to,
+    interval,
+    at: c.period.endMs,
+    term: openingTerm(row, p, true),
+  }).lines.find((l) => l.kind === 'plan' && l.timing === 'advance');
+  return fee ? { amountMinor: fee.amountMinor, on: dayOf(c.period.endMs, c.zone) } : undefined;
+}
+
 function dto(
   c: ChangeContext,
   kind: PlanChangePreviewDto['kind'],
@@ -160,6 +192,7 @@ function dto(
   p: ChangePreview,
   keep: KeepLine[],
   annualCreditMinor: number,
+  annualFee?: PlanChangePreviewDto['annualFee'],
 ): PlanChangePreviewDto {
   return {
     kind,
@@ -177,5 +210,6 @@ function dto(
     allowances: p.allowances,
     holdEnds: p.holdEnds,
     annualCreditMinor,
+    ...(annualFee ? { annualFee } : {}),
   };
 }

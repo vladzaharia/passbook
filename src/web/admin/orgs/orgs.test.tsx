@@ -287,7 +287,7 @@ describe('orgs list', () => {
     });
     const ui = userEvent.setup();
     const dialog = await screen.findByRole('dialog', { name: 'New organization' });
-    await ui.click(within(dialog).getByRole('switch', { name: 'Add me as admin' }));
+    await ui.click(within(dialog).getByRole('checkbox', { name: /Make me an admin/ }));
     await ui.keyboard('{Escape}');
     expect(await screen.findByText('Discard unsaved changes?')).toBeVisible();
   });
@@ -346,7 +346,9 @@ describe('orgs list', () => {
     // Plans load as cards: Season Pass is the default, the developer sandbox is not offered.
     expect(await within(dialog).findByRole('radio', { name: 'Season Pass' })).toBeChecked();
     expect(within(dialog).queryByRole('radio', { name: 'Developer sandbox' })).toBeNull();
-    await ui.click(within(dialog).getByRole('radio', { name: 'All Access' }));
+    await ui.click(within(dialog).getByRole('button', { name: /Compare/ }));
+    await ui.click(await screen.findByRole('button', { name: 'Pick All Access' }));
+    expect(await within(dialog).findByRole('radio', { name: 'All Access' })).toBeChecked();
     await ui.click(within(dialog).getByRole('button', { name: 'Next' }));
     expect(within(dialog).getByRole('heading', { name: 'Check and create' })).toBeInTheDocument();
     await ui.click(within(dialog).getByRole('button', { name: 'Create organization' }));

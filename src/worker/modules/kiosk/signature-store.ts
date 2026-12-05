@@ -62,7 +62,7 @@ export async function putSignature(
   const { orgId, acceptanceId, png } = input;
   if (png.length > MAX_SIGNATURE_BYTES || !hasPngMagic(png))
     throw new RangeError('The signature is not a PNG within 64 KiB.');
-  const state = await signatureRowState(ctx.env.DB, acceptanceId);
+  const state = await signatureRowState(ctx.env.DB, orgId, acceptanceId);
   if (state === 'held') throw new Error('The acceptance already holds a signature.');
   const sealed = await encryptSecret(
     await loadKekRing(ctx.env),
@@ -82,7 +82,7 @@ export async function putSignature(
   if (state === 'open') {
     let won = false;
     try {
-      won = await claimSignatureRow(ctx.env.DB, acceptanceId, columns);
+      won = await claimSignatureRow(ctx.env.DB, orgId, acceptanceId, columns);
     } catch (error) {
       await ctx.env.BUCKET.delete(key);
       throw error;

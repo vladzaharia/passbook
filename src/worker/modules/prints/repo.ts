@@ -13,15 +13,20 @@ interface Row {
   void_cause: string | null;
   claimed_at: number | null;
   created_by: string;
+  code_key_version: number;
 }
 
 const COLUMNS =
-  'id, pass_id, generation, status, pass_version, paper_hash, created_at, voided_at, void_cause, claimed_at, created_by';
+  'id, pass_id, generation, status, pass_version, paper_hash, created_at, voided_at, void_cause, claimed_at, created_by, code_key_version';
 
 /** A print as stored; `createdBy` is the user or key id, or `holder`. Never sent out: see `publicPrint`. */
-export type StoredPrint = PassPrint & { createdBy: string };
+export type StoredPrint = PassPrint & { createdBy: string; codeKeyVersion: number };
 
-export const publicPrint = ({ createdBy: _createdBy, ...print }: StoredPrint): PassPrint => print;
+export const publicPrint = ({
+  createdBy: _createdBy,
+  codeKeyVersion: _codeKeyVersion,
+  ...print
+}: StoredPrint): PassPrint => print;
 
 /** Stale: active, made from a known drawing, and the pass now draws something else. `hash` is the current drawing's. */
 const toPrint = (r: Row, hash: string | null): StoredPrint => ({
@@ -36,6 +41,7 @@ const toPrint = (r: Row, hash: string | null): StoredPrint => ({
   voidCause: r.void_cause,
   claimedAt: r.claimed_at,
   createdBy: r.created_by,
+  codeKeyVersion: r.code_key_version,
 });
 
 /** A pass's prints, newest first. Never carries a code or its hash. */
@@ -54,21 +60,21 @@ export async function listPrints(
 }
 
 /**
- * The pass id a print's code was made for: the print's own pass unless a move re-pointed it to a replacement,
- * which keeps the code on paper valid.
+ * What a print's code was derived from: the pass id it was made for (the print's own pass unless a move re-pointed
+ * it to a replacement, which keeps the code on paper valid) and the key root version.
  */
-export async function codePassIdOf(
+export async function codeFactsOf(
   db: D1Database,
   orgId: string,
   printId: string,
   passId: string,
-): Promise<string> {
-  const row = await first<{ code_pass_id: string | null }>(
+): Promise<{ passId: string; keyVersion: number }> {
+  const row = await first<{ code_pass_id: string | null; code_key_version: number }>(
     db,
-    'SELECT code_pass_id FROM pass_prints WHERE org_id = ? AND id = ?',
+    'SELECT code_pass_id, code_key_version FROM pass_prints WHERE org_id = ? AND id = ?',
     [orgId, printId],
   );
-  return row?.code_pass_id ?? passId;
+  return { passId: row?.code_pass_id ?? passId, keyVersion: row?.code_key_version ?? 1 };
 }
 
 export async function activePrint(

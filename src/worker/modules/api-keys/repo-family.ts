@@ -67,6 +67,16 @@ export const connectionOf = async (db: Db, keyId: string) =>
     )
   )?.connection_id ?? null;
 
+/** The keyset a station key is bound to, or null. */
+export const keysetOf = async (db: Db, keyId: string) =>
+  (
+    await first<{ keyset_id: string }>(
+      db,
+      'SELECT keyset_id FROM api_key_keysets WHERE key_id = ?',
+      [keyId],
+    )
+  )?.keyset_id ?? null;
+
 /** The scanners a terminal key acts as: a rotated key acts as the same ones. */
 export const terminalsOf = async (db: Db, keyId: string) =>
   (

@@ -107,6 +107,12 @@ export const ISSUED: readonly Allowed[] = [
   ),
   once('deviceCode', ['cli.postSessions'], `CLI sign-in poll secret, ${SHOWN_ONCE}`),
   once(
+    'password',
+    ['scan.postScanTagsWrites'],
+    'the per-tag NTAG PWD and PACK the writing device needs, once over TLS; sealed at rest and never returned again',
+    { types: ['object'] },
+  ),
+  once(
     'userCode',
     ['cli.postSessions'],
     'CLI sign-in code the person types; short-lived, not a credential alone',

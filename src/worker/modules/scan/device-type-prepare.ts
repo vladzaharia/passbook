@@ -7,6 +7,7 @@ import {
   type KioskDeviceSettings,
   KioskDeviceSettingsSchema,
 } from '../../../shared/contracts/scan-kiosk.ts';
+import { screenNetworkOf } from '../../../shared/contracts/scan-screen-network.ts';
 import { ScanDeviceOverridesSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import { featureNotIncluded } from '../../../shared/copy/entitlements.ts';
 import { isArrangementKey } from '../../../shared/scan-arrangements.ts';
@@ -25,6 +26,7 @@ import { entitledIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { checkKioskReferences, validateKioskSettings } from '../kiosk/settings.ts';
 import { switchNeeds } from './device-type-needs.ts';
+import { carryNetwork } from './device-type-network.ts';
 import { getConsoleScanner } from './repo-scanners.ts';
 import { type ScanningDeviceRow, scanningDeviceRow } from './repo-scanning-devices.ts';
 import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
@@ -53,6 +55,7 @@ const REFUSALS = [
   'DEVICE_TYPE_UNSUPPORTED',
   'KIOSK_SETTINGS_REQUIRED',
   'KIOSK_SETTINGS_INVALID',
+  'SCREEN_SETTINGS_INVALID',
   'FEATURE_NOT_INCLUDED',
   'SCANNING_DEVICE_CHANGED',
 ] as const;
@@ -87,6 +90,8 @@ export interface Prepared {
   kioskNext: KioskDeviceSettings | undefined;
   /** The body carried kiosk settings to store. */
   kioskGiven: boolean;
+  /** The settings JSON the switch stores (kiosk settings sent, a network lock carried), or undefined. */
+  settingsOut: string | undefined;
   storedKioskOk: boolean;
   needs: ReturnType<typeof switchNeeds>;
   changesNothing: boolean;
@@ -156,6 +161,12 @@ export async function prepareSwitch(
     if (option?.reason === 'no-input')
       throw unsupported('This device reported no camera or reader.', 'no-input');
     if (to !== 'kiosk') return;
+    if (screenNetworkOf(JSON.stringify(storedSettings)) === null)
+      throw new ValidationError(
+        'Correct this screen’s networks first.',
+        [],
+        'SCREEN_SETTINGS_INVALID',
+      );
     if (input.kiosk === undefined && !storedKiosk.success)
       throw storedSettings.kiosk === undefined
         ? new ValidationError('Add kiosk settings first.', [], 'KIOSK_SETTINGS_REQUIRED')
@@ -190,6 +201,11 @@ export async function prepareSwitch(
     refusal = refusalOf(error);
     if (!refusal) throw error;
   }
+  const kioskGiven = input.kiosk !== undefined;
+  const carried = carryNetwork(to, storedSettings, kioskStored, kioskNext, kioskGiven);
+  const settingsOut =
+    carried ??
+    (!kioskGiven || to !== 'kiosk' ? undefined : { ...storedSettings, kiosk: kioskNext });
   return {
     device,
     scanner,
@@ -200,7 +216,8 @@ export async function prepareSwitch(
     wanted,
     storedSettings,
     kioskNext,
-    kioskGiven: input.kiosk !== undefined,
+    kioskGiven,
+    settingsOut: settingsOut === undefined ? undefined : JSON.stringify(settingsOut),
     storedKioskOk: storedKiosk.success,
     needs,
     changesNothing:

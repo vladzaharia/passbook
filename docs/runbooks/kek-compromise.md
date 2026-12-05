@@ -71,7 +71,7 @@ npx wrangler secret delete ROLLING_RESEED
   - the APNs push key and signing certificates
   - Google and Samsung service-account keys
   - connector and webhook secrets
-  - NFC tag keys
+  - NFC tag keys: a rekey swaps K0, K2, K3 and K4 but keeps K1, so it does not rotate K1. Create a new keyset version, then rekey every tag onto it.
 
   Also run credential transfers.
 - **MAC lookups.** The reseal does not re-key token MACs, staff PINs or evidence MACs. Run [[MAC Key Rotation]]:

@@ -1,0 +1,114 @@
+import type { TagWriteStarted } from '../../../shared/contracts/nfc-tag-writes.ts';
+import type { Grant } from '../../platform/authority.ts';
+import { exists } from '../../platform/authority-cond.ts';
+import { inList, isNotNull, ne } from '../../platform/authority-expr.ts';
+import { loadKekRing } from '../../platform/crypto.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
+import { recordedLock, sealedWrites, type WriteRow } from './repo-tag-writes.ts';
+import { type WriteAuthority, writeGrant } from './tag-write-authority.ts';
+import { openTagPassword } from './tag-write-seal.ts';
+
+/**
+ * A seal stays while its password may be on the tag, which is from the moment an attempt reached `start`
+ * (aborted and expired ones too: the source may have written the PWD before it failed). Per tag the seals kept
+ * are the latest completed password write's and those of the attempts started after it, at most this many.
+ * A completion that left no password lock (the tag recorded `none` or `permanent`) may still carry a password the
+ * source wrote, so it counts as an attempt, not as the write that supersedes the older seals.
+ */
+export const MAX_ATTEMPT_SEALS = 3;
+/** The most passwords one start hands back: the completed write's and the attempts'. */
+const MAX_OFFERED = 1 + MAX_ATTEMPT_SEALS;
+const CHUNK = 20;
+
+type Offered = NonNullable<TagWriteStarted['previousPasswords']>;
+
+/** Sealed rows, newest first, as the last completed write and the attempts newer than it. */
+export function splitSeals(rows: WriteRow[]): { last: WriteRow | null; attempts: WriteRow[] } {
+  const i = rows.findIndex((r) => r.state === 'completed' && r.lockApplied === 'password');
+  return i < 0
+    ? { last: null, attempts: rows }
+    : { last: rows[i] ?? null, attempts: rows.slice(0, i) };
+}
+
+/** What a new password attempt makes obsolete: the attempts beyond the cap, counting the new one. */
+export function sealsToClear(rows: WriteRow[]): string[] {
+  return splitSeals(rows)
+    .attempts.slice(MAX_ATTEMPT_SEALS - 1)
+    .map((r) => r.id);
+}
+
+/** Nulls the seals of closed rows. A row still `started` is never touched. */
+export function clearSeals(g: Grant, ids: string[], now: number): void {
+  for (let i = 0; i < ids.length; i += CHUNK)
+    g.update('nfc_tag_writes', {
+      set: { kek_version: null, iv: null, wrapped_dek: null, ciphertext: null, updated_at: now },
+      where: {
+        id: inList(ids.slice(i, i + CHUNK)),
+        state: ne('started'),
+        kek_version: isNotNull(),
+      },
+    });
+}
+
+/** A completed password write supersedes every older seal of its tag. Add it after `endWrite`. */
+export function clearOthers(g: Grant, row: WriteRow, now: number): void {
+  if (row.lock !== 'password') return;
+  g.update('nfc_tag_writes', {
+    set: { kek_version: null, iv: null, wrapped_dek: null, ciphertext: null, updated_at: now },
+    where: {
+      tag_ref: row.tagRef,
+      kek_version: isNotNull(),
+      state: ne('started'),
+      id: ne(row.id),
+    },
+    when: [exists('nfc_tag_writes', { id: row.id, state: 'completed' })],
+  });
+}
+
+/**
+ * The passwords an earlier attempt may have set on this tag, for a hold that is about to rewrite it: the
+ * last completed password write's (while the tag records a password lock, or an attempt was kept after it:
+ * the attempt may have cleared the lock), then the attempts', newest first. Only an
+ * actor who may open them gets any; the audit row carries the count and no value.
+ */
+export async function previousPasswords(
+  ctx: ServiceContext,
+  a: WriteAuthority,
+  hold: WriteRow,
+): Promise<Offered | undefined> {
+  if (!a.mayOpenPasswords) return undefined;
+  const { last, attempts } = splitSeals(
+    (await sealedWrites(ctx.env.DB, hold.orgId, hold.mode, hold.tagRef)).filter(
+      (r) => r.id !== hold.id,
+    ),
+  );
+  const keepLast =
+    last &&
+    (attempts.some((r) => r.state === 'completed') ||
+      (await recordedLock(ctx.env.DB, hold.orgId, hold.mode, hold.tagRef)) === 'password');
+  const rows = [...(keepLast && last ? [last] : []), ...attempts].slice(0, MAX_OFFERED);
+  if (rows.length === 0) return undefined;
+  const ring = await loadKekRing(ctx.env);
+  const out: Offered = [];
+  for (const r of rows)
+    if (r.password)
+      out.push(await openTagPassword(ring, { id: r.id, orgId: r.orgId, mode: r.mode }, r.password));
+  const g = writeGrant(ctx, a);
+  grantedAudit(
+    g,
+    ctx,
+    {
+      orgId: a.orgId,
+      actorType: a.actor.type,
+      actorId: a.actor.id,
+      action: 'tag.password.opened',
+      targetType: 'tag_write',
+      targetId: hold.id,
+      detail: { count: out.length, ...(a.actor.staffId ? { staffId: a.actor.staffId } : {}) },
+    },
+    [exists('nfc_tag_writes', { id: hold.id, state: 'started' })],
+  );
+  await g.commit();
+  return out;
+}

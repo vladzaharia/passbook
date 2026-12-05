@@ -6,7 +6,7 @@ import { type RetentionKit, retentionKit } from '../retention/retention-test-fix
 import { dailyOrgLifecycle } from './jobs.ts';
 import { fakeStep, populateOrg } from './lifecycle-test-fixtures.ts';
 import { purgeDue } from './repo.ts';
-import { PURGE_KEEP } from './repo-plan.ts';
+import { PURGE_KEEP } from './repo-plan-keep.ts';
 import { closeOrg, reopenOrg } from './service.ts';
 
 const DAY = 86_400_000;
@@ -180,6 +180,45 @@ describe('org purge', () => {
         proposal: null,
       },
     ]);
+  });
+
+  it('keeps the statements and their lines and scrubs the statement note', async () => {
+    const org = await populateOrg(rk, 'statements');
+    await run(
+      kit.env.DB,
+      `INSERT INTO billing_statements (id, org_id, kind, period_key, reissue, status, period_start_ms, period_end_ms,
+         time_zone, catalog_version, subtotal_minor, credits_minor, total_minor, rating_input_hash, rater_version,
+         evidence_json, note, rated_at, created_at)
+       VALUES ('purge-stmt', ?, 'period', '2026-10', 0, 'rated', 0, 1, 'UTC', 1, 100, 0, 100, ?, 1, '{}',
+         'refund for ada@example.com', 0, 0)`,
+      [org.orgId, 'a'.repeat(64)],
+    );
+    await run(
+      kit.env.DB,
+      `INSERT INTO billing_statement_lines (id, statement_id, org_id, statement_revision, position, kind, timing,
+         amount_minor, covers_start_ms, covers_end_ms)
+       SELECT 'purge-line', 'purge-stmt', ?, 0, 0, 'plan', 'advance', 100, 0, 1 FROM billing_statements WHERE id = 'purge-stmt'`,
+      [org.orgId],
+    );
+    await run(
+      kit.env.DB,
+      "UPDATE billing_statements SET status = 'issued' WHERE id = 'purge-stmt'",
+    );
+    await close(org.orgId);
+    kit.clock.advance(31 * DAY);
+    expect((await purge(org.orgId)).state).toBe('purged');
+    expect(
+      await all(
+        kit.env.DB,
+        "SELECT id, total_minor, note FROM billing_statements WHERE org_id = ? AND kind = 'period'",
+        [org.orgId],
+      ),
+    ).toEqual([{ id: 'purge-stmt', total_minor: 100, note: null }]);
+    expect(
+      await all(kit.env.DB, 'SELECT amount_minor FROM billing_statement_lines WHERE org_id = ?', [
+        org.orgId,
+      ]),
+    ).toEqual([{ amount_minor: 100 }]);
   });
 
   it('removes the assistant run images, rows and files', async () => {

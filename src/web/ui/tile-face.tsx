@@ -37,9 +37,11 @@ export function ChoiceMark({
 }
 
 /**
- * The look of a tile: icon (or media), label, one-line description, mark and accent ring. The
- * button or label that wraps it owns focus and behaviour; OptionTile and ChoiceGroup's tiles draw
- * through this so a tile is the same wherever it appears.
+ * The look of a tile: icon (or media), label, description, mark and accent ring. The button or
+ * label that wraps it owns focus and behaviour; OptionTile and ChoiceGroup's tiles draw through
+ * this so a tile is the same wherever it appears. `stack` (the default) puts the icon above the
+ * name, as grid tiles do; `row` puts it beside, for a tile on its own line. The face fills its
+ * cell, so tiles in one grid row are one height. A radio mark shows only on the checked tile.
  */
 export function TileFace({
   label,
@@ -52,6 +54,7 @@ export function TileFace({
   invalid,
   extra,
   mark = true,
+  layout = 'stack',
   className,
 }: {
   label: ReactNode;
@@ -63,18 +66,61 @@ export function TileFace({
   kind?: 'radio' | 'check';
   gated?: boolean | undefined;
   invalid?: boolean | undefined;
-  /** Under the text: a tag or a gate reason. */
+  /** Under the text, outside the clamp: a tag, chips or a gate reason. */
   extra?: ReactNode;
   /** False for a tile that acts as a button: no radio or check. */
   mark?: boolean;
+  layout?: 'row' | 'stack';
   /** Merged last, so a consumer's layout wins. */
   className?: string | undefined;
 }) {
+  const stack = layout === 'stack';
+  const lead =
+    media ??
+    (Icon ? (
+      <span
+        aria-hidden
+        className={cn(
+          'inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface-sunken',
+          checked ? 'border-accent/45 text-accent-fg' : 'text-fg-muted',
+        )}
+      >
+        <Icon className="size-5" />
+      </span>
+    ) : null);
+  // A check tile keeps its empty box as the target for a tick; a radio shows its dot once chosen.
+  const markNode =
+    mark && (kind === 'check' || checked) ? (
+      <ChoiceMark
+        checked={checked}
+        kind={kind}
+        className={cn('mt-0.5', checked && kind === 'radio' && 'wl-choice-pop')}
+      />
+    ) : null;
+  const title = (
+    <span className="line-clamp-2 text-sm font-medium text-balance text-fg-strong">{label}</span>
+  );
+  const text = (
+    <span className={cn('flex min-w-0 flex-col gap-0.5', gated && 'opacity-60')}>
+      {stack && !lead ? (
+        <span className="flex items-start justify-between gap-2">
+          {title}
+          {markNode}
+        </span>
+      ) : (
+        title
+      )}
+      {description ? (
+        <span className="line-clamp-3 text-xs text-fg-muted">{description}</span>
+      ) : null}
+      {extra}
+    </span>
+  );
   return (
     <span
       className={cn(
-        'relative flex min-h-16 items-start gap-3 rounded-lg border p-4 pointer-coarse:min-h-11 wl-colors',
-        mark && 'pr-10',
+        'flex h-full min-h-16 gap-3 rounded-lg border p-4 pointer-coarse:min-h-11 wl-colors',
+        stack ? 'flex-col' : 'items-start',
         checked
           ? 'border-accent bg-accent-subtle shadow-[inset_0_0_0_1px_var(--pk-accent)]'
           : invalid
@@ -84,30 +130,25 @@ export function TileFace({
         className,
       )}
     >
-      <span className={cn('flex min-w-0 flex-1 items-start gap-3', gated && 'opacity-60')}>
-        {media ??
-          (Icon ? (
-            <span
-              aria-hidden
-              className={cn(
-                'inline-flex size-9 shrink-0 items-center justify-center rounded-md border border-border bg-surface-sunken',
-                checked ? 'border-accent/45 text-accent-fg' : 'text-fg-muted',
-              )}
-            >
-              <Icon className="size-5" />
+      {stack ? (
+        <>
+          {lead ? (
+            <span className={cn('flex items-start justify-between gap-2', gated && 'opacity-60')}>
+              {lead}
+              {markNode}
             </span>
-          ) : null)}
-        <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="truncate text-sm font-medium text-fg-strong">{label}</span>
-          {description ? (
-            <span className="line-clamp-3 text-xs text-fg-muted">{description}</span>
           ) : null}
-          {extra}
-        </span>
-      </span>
-      {mark ? (
-        <ChoiceMark checked={checked} kind={kind} className="absolute top-2.5 right-2.5" />
-      ) : null}
+          {text}
+        </>
+      ) : (
+        <>
+          <span className="flex min-w-0 flex-1 items-start gap-3">
+            <span className={cn('contents', gated && '[&>*]:opacity-60')}>{lead}</span>
+            {text}
+          </span>
+          {markNode}
+        </>
+      )}
     </span>
   );
 }

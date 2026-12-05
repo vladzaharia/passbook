@@ -1,6 +1,7 @@
 import { all, batch, type SqlValue, stmt } from '../../platform/db.ts';
 import { type CaptureMove, moveCaptures } from './repo-rewrap-captures.ts';
 import { GOOGLE_MESSAGES_SELECT, GOOGLE_MESSAGES_UPDATE } from './repo-rewrap-messages.ts';
+import { NFC_SELECT } from './repo-rewrap-nfc.ts';
 import { SEALS_CAS, SEALS_SELECT } from './repo-rewrap-seals.ts';
 import type { PlaceTable, Raw } from './rewrap-tables.ts';
 
@@ -72,17 +73,7 @@ export const ENVELOPE_SELECT: Record<PlaceTable, string> = {
   wallet_provider_accounts: `SELECT t.id AS pk, t.hmac_kek_version AS kek_version, t.hmac_wrapped_dek AS wrapped_dek,
       t.org_id AS x1, t.mode AS x2, t.provider AS x3, NULL AS x4
     FROM wallet_provider_accounts t WHERE t.id > ? AND t.hmac_kek_version < ? ORDER BY t.id LIMIT ?`,
-  nfc_tag_keys: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, k.org_id AS x1, k.mode AS x2, t.keyset_id AS x3, t.version AS x4
-    FROM nfc_tag_keys t JOIN nfc_tag_keysets k ON k.id = t.keyset_id
-    WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
-  nfc_tag_sun: `SELECT t.tag_id AS pk, t.kek_version, t.wrapped_dek, k.org_id AS x1, k.mode AS x2, t.keyset_id AS x3, NULL AS x4
-    FROM nfc_tag_sun t JOIN nfc_tag_keysets k ON k.id = t.keyset_id
-    WHERE t.tag_id > ? AND t.kek_version < ? ORDER BY t.tag_id LIMIT ?`,
-  nfc_tag_programs: `SELECT t.id AS pk, t.kek_version, t.wrapped_dek, t.org_id AS x1, t.mode AS x2, t.keyset_id AS x3, NULL AS x4
-    FROM nfc_tag_programs t WHERE t.id > ? AND t.kek_version < ? ORDER BY t.id LIMIT ?`,
-  nfc_tag_admin_keys: `SELECT t.tag_id AS pk, t.kek_version, t.wrapped_dek, k.org_id AS x1, k.mode AS x2, t.keyset_id AS x3, NULL AS x4
-    FROM nfc_tag_admin_keys t JOIN nfc_tag_keysets k ON k.id = t.keyset_id
-    WHERE t.tag_id > ? AND t.kek_version < ? ORDER BY t.tag_id LIMIT ?`,
+  ...NFC_SELECT,
   ...SEALS_SELECT,
 };
 
@@ -289,6 +280,13 @@ const CAS: Record<PlaceTable, (db: D1Database, m: Move) => D1PreparedStatement> 
     stmt(
       db,
       `UPDATE nfc_tag_programs SET kek_version = ?, wrapped_dek = ?
+       WHERE id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING id`,
+      params(m),
+    ),
+  nfc_tag_writes: (db, m) =>
+    stmt(
+      db,
+      `UPDATE nfc_tag_writes SET kek_version = ?, wrapped_dek = ?
        WHERE id = ? AND kek_version = ? AND wrapped_dek = ? RETURNING id`,
       params(m),
     ),

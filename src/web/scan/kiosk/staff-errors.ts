@@ -15,6 +15,8 @@ const BY_CODE: Record<string, string> = {
   KIOSK_NO_REFUSAL: S.noRefusal,
   KIOSK_HANDLE_STALE: S.noRefusal,
   PIN_INVALID: S.pinWrong,
+  // Several people share this PIN: the kiosk never asks for a name, so it reads as a wrong PIN.
+  STAFF_NAME_REQUIRED: S.pinWrong,
   no_staff: S.pinWrong,
 };
 

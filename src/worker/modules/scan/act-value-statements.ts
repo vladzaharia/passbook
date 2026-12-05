@@ -12,7 +12,7 @@ import { type LedgerFacts, ledgerRow } from './ledger.ts';
 import type * as gates from './repo-gates.ts';
 import { holderPart } from './repo-scan-checks.ts';
 import * as snapshots from './repo-scan-effect.ts';
-import { retentionProofPart } from './repo-scan-retention-part.ts';
+import { retentionProofParts } from './repo-scan-retention-part.ts';
 import type { Found } from './resolve.ts';
 import { prepareScanRetentionProof } from './scan-retention-proof.ts';
 import type { StopAuthority } from './scan-stop-authority.ts';
@@ -164,7 +164,7 @@ export async function addValueStatements(
     [held, 'heads_up', lost],
   ] as const) {
     ledgerEvent(g, v.row, scanId, outcome, reason);
-    g.include(retentionProofPart(v.retention));
+    g.include(...retentionProofParts(v.retention));
   }
   const [holder] = g.include(holderPart(gate));
   g.assert('stale', [scanIs(scanId, { state: 'done' })]);

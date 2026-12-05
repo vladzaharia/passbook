@@ -1,4 +1,4 @@
-import { type CSSProperties, useRef, useState } from 'react';
+import { type CSSProperties, useId, useRef, useState } from 'react';
 import type { PresetOptionDto } from '@/shared/contracts/entitlement-admin.ts';
 import { PLAN_COPY } from '@/shared/copy/plans.ts';
 import { PlanTile } from './plan-tile.tsx';
@@ -23,6 +23,7 @@ export function PlanPicker({
 }) {
   const [plays, setPlays] = useState<Record<string, number>>({});
   const first = useRef(current);
+  const group = useId();
   return (
     <div className="plan-picker @container">
       <div
@@ -39,6 +40,7 @@ export function PlanPicker({
             popCurrent={current !== first.current}
             checked={picked === p.preset}
             playKey={plays[p.preset] ?? 0}
+            group={group}
             style={{ '--i': i } as CSSProperties}
             onSelect={(id) => {
               setPlays((s) => ({ ...s, [id]: (s[id] ?? 0) + 1 }));

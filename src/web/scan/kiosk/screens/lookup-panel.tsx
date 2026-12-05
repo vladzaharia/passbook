@@ -191,19 +191,20 @@ export function LookupPanel({
             </FormField>
           )}
         </div>
-        {missed ? (
-          <PanelNote>{KIOSK_COPY.findMe.notFound}</PanelNote>
-        ) : (
-          <KioskKeyboard
-            layout={layout}
-            onKey={press}
-            onBack={() => press('back')}
-            onAction={action}
-            action={nextField ? undefined : find}
-            actionLabel={nextField ? KIOSK_COPY.walkIn.next : find}
-            {...(kind === 'member' ? { onLetters: () => setAlpha(!alpha) } : {})}
-          />
-        )}
+        <div className="kpanel-keys" data-held={missed ? '' : undefined}>
+          {missed ? <PanelNote>{KIOSK_COPY.findMe.notFound}</PanelNote> : null}
+          <div className="kpanel-keys-pad" inert={missed}>
+            <KioskKeyboard
+              layout={layout}
+              onKey={press}
+              onBack={() => press('back')}
+              onAction={action}
+              action={nextField ? undefined : find}
+              actionLabel={nextField ? KIOSK_COPY.walkIn.next : find}
+              {...(kind === 'member' ? { onLetters: () => setAlpha(!alpha) } : {})}
+            />
+          </div>
+        </div>
         <div
           className="kpanel-foot"
           data-solo={missed ? undefined : ''}
