@@ -128,9 +128,17 @@ describe('a purge replayed', () => {
       [victim.seq, purge.id, purge.n, '0'.repeat(64)],
     );
     await run(kit.env.DB, 'DELETE FROM scan_retention_seals WHERE seq = ?', [victim.seq]);
+    const signed = must(
+      await first<{ k: number }>(
+        kit.env.DB,
+        'SELECT json_array_length(seqs) AS k FROM scan_retention_purges WHERE id = ?',
+        [purge.id],
+      ),
+    );
     const { tally, ok } = await auditFrom(after);
     expect(ok).toBe(false);
-    expect(tally.gaps).toBe(1);
+    // The purge no longer explains the seals it signed, and nothing explains the victim's.
+    expect(tally.gaps).toBe(signed.k + 1);
     expect(tally.mismatched).toBeGreaterThanOrEqual(1);
   });
 });

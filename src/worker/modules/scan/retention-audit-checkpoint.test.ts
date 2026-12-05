@@ -119,6 +119,8 @@ describe('the sequence', () => {
 describe('the checkpoint lookup and alerts', () => {
   it('finds the real checkpoint past a flood of unsigned rows, reports them once, then clears', async () => {
     const { after } = await fresh(1);
+    // The sequence tests left the counter lowered, so this seal reuses a purged sequence: settle that first.
+    await auditFrom(after);
     expect((await auditFrom(after)).ok).toBe(true);
     const real = await verifiedCheckpoint(ctx());
     if (!real) throw new Error('no checkpoint');
