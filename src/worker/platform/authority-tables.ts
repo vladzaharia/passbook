@@ -1,7 +1,7 @@
 import { EPOCH_TABLES } from './authority-columns.ts';
-import { API_KEY_BINDING_TABLES } from './authority-tables-api-keys.ts';
 import { ENTITLEMENT_EXPIRY_PURPOSE } from './authority-restricted/entitlements.ts';
 import { INSERT_ONLY_PURPOSES, RESTRICTED_TABLES } from './authority-restricted.ts';
+import { API_KEY_BINDING_TABLES } from './authority-tables-api-keys.ts';
 import { BILLING_PROVIDER_TABLES } from './authority-tables-billing-provider.ts';
 import { BILLING_STATEMENT_TABLES } from './authority-tables-billing-statements.ts';
 import { CATALOG_TABLES } from './authority-tables-catalog.ts';

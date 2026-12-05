@@ -34,7 +34,7 @@ export async function getTagJob(
   return jobView(ctx, await settled(ctx, a, id));
 }
 
-function audited(
+function jobAudited(
   ctx: ServiceContext,
   a: TenantPassWrite,
   job: JobRow,
@@ -67,7 +67,7 @@ export async function cancelTagJob(
 ): Promise<TagJob> {
   const job = await settled(ctx, a, id);
   if (!live(job)) return jobView(ctx, job);
-  const g = audited(ctx, a, job, 'org_mode.nfc.tag.job_cancel', 'tag.job.cancelled', {
+  const g = jobAudited(ctx, a, job, 'org_mode.nfc.tag.job_cancel', 'tag.job.cancelled', {
     state: 'cancelled',
   });
   addJobEnd(g, job, { state: 'cancelled', by: 'creator', at: ctx.clock.now() });
@@ -89,7 +89,7 @@ export async function takeOverTagJob(
   const job = await settled(ctx, a, id);
   if (!live(job)) throw new ConflictError('This job has ended.', 'TAG_JOB_ENDED');
   if (!job.takeOver) {
-    const g = audited(ctx, a, job, 'org_mode.nfc.tag.job_take_over', 'tag.job.taken_over', {
+    const g = jobAudited(ctx, a, job, 'org_mode.nfc.tag.job_take_over', 'tag.job.taken_over', {
       take_over: 1,
     });
     addJobTakeOver(g, job);
