@@ -36,7 +36,7 @@ export function sayPages(f: Flow, input: PracticeInput): void {
       r.tone === 'green'
         ? GREEN
         : REASONS.filter((k) => reasonTone(k) === r.tone).map((k) => verdict(k));
-    f.need(36);
+    f.need(28);
     const hs = typeStyle('heading', f.meta.size);
     f.page.text(RULE_COPY[r.id].heading, f.g.x, f.y, hs);
     f.y += f.page.pen.lineHeight(hs) + 1;
@@ -51,7 +51,7 @@ export function sayPages(f: Flow, input: PracticeInput): void {
       .join(' · ');
     f.y += f.page.para(line, f.g.x, f.y, f.g.w, cap, 3) + 2;
     const rest = list;
-    const h = tagHeight(f.meta.size) + 2;
+    const h = tagHeight(f.meta.size) + 1;
     for (let i = 0; i < rest.length; i += 2) {
       f.need(h);
       rest.slice(i, i + 2).forEach((v, j) => {
@@ -60,7 +60,7 @@ export function sayPages(f: Flow, input: PracticeInput): void {
       });
       f.y += h;
     }
-    f.y += 3;
+    f.y += 1;
   }
 }
 

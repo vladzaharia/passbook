@@ -201,12 +201,12 @@ export function compactForms(f: Flow, input: PracticeInput): void {
     const code = input.codes.byTemplate[t.id];
     f.page.text(t.name, f.g.x, top, typeStyle('action', f.meta.size));
     const y = top + 7;
-    const pw = PHONE.w * 0.8;
+    const pw = PHONE.w * (f.g.page.w > 250 ? 1 : 0.8);
     const ph = Math.min(half - 18, PHONE.h * 0.5);
     if (t.forms.includes('wallet')) {
       f.page.rect({ x: f.g.x, y, w: pw, h: ph }, { stroke: COLORS.ink, w: pt(1.25), r: 5 });
       codeIn(f, code, f.g.x, y, pw, ph);
-      f.page.text(fillExample(PACK_COPY.shownAt, { n: '80' }), f.g.x, y + ph + 1, cap);
+      f.page.text(LABEL.wallet?.label ?? '', f.g.x, y + ph + 1, cap);
     }
     if (t.forms.includes('card')) {
       const cx = f.g.x + pw + 12;

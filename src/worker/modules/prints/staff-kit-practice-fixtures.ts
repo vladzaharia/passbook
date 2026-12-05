@@ -21,7 +21,10 @@ export function practiceInput(
   return {
     door: {
       ...door,
-      setup: { ...door.setup, roles: load === 'min' ? ['scanner'] : ['scanner', 'desk', 'kiosk'] },
+      setup: {
+        ...door.setup,
+        roles: load === 'min' ? ['scanner'] : ['scanner', 'desk', 'manager', 'kiosk'],
+      },
     },
     title: load === 'max' ? 'Northwind Staff Rehearsal Guide' : 'Rehearsal Guide',
     preset: 'gym',

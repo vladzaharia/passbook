@@ -1,6 +1,8 @@
 import type { KitPrintRequest } from '../../../shared/contracts/scan-practice.ts';
+import type { PersonaId } from '../../../shared/staff-training/personas.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { getPracticeKit, practicePrintCodes } from '../scan/practice-kit.ts';
 import type { ScanningSessionRow } from '../scan/repo-scanning-sessions.ts';
 import { readScopeRows } from '../settings/repo.ts';
 import { templateNames } from './repo-staff-kit.ts';
@@ -30,18 +32,31 @@ export async function rehearsalTitleOf(ctx: ServiceContext, orgId: string): Prom
   }
 }
 
-/**
- * Where a pack gets its practice codes: the session's practice kit, server side only.
- * Wired to the kit's own export once it lands; until then a pack cannot print.
- */
+/** Where a pack gets its practice codes: the session's practice kit, server side only. */
 export type PracticeCodeSource = (
   ctx: ServiceContext,
   row: ScanningSessionRow,
   templateIds: readonly string[],
 ) => Promise<PracticeCodes>;
 
-export const noPracticeKit: PracticeCodeSource = async () => {
-  throw new ConflictError('The practice kit is not ready. Try again in a minute.');
+/**
+ * The kit's current passes, read through its server-only export. The kit has one Test pass per persona,
+ * so each template's forms page prints the regular's (P1) code.
+ */
+export const kitPracticeCodes: PracticeCodeSource = async (ctx, row, templateIds) => {
+  const [passes, kit] = await Promise.all([
+    practicePrintCodes(ctx, row.org_id, row.id, null),
+    getPracticeKit(ctx, row, null),
+  ]);
+  const byPersona: PracticeCodes['byPersona'] = {};
+  for (const p of passes) if (p.personaId) byPersona[p.personaId as PersonaId] = p.scanCode;
+  const regular = byPersona.p1;
+  if (!regular) throw new ConflictError('The practice kit is not ready. Try again in a minute.');
+  return {
+    byPersona,
+    byTemplate: Object.fromEntries(templateIds.map((id) => [id, regular])),
+    notFound: kit.notFoundCode,
+  };
 };
 
 /** Everything the Practice pack prints for a session, resolved from the session, the org and the request. */
@@ -49,7 +64,7 @@ export async function loadPracticeInput(
   ctx: ServiceContext,
   row: ScanningSessionRow,
   req: KitPrintRequest,
-  codesOf: PracticeCodeSource = noPracticeKit,
+  codesOf: PracticeCodeSource = kitPracticeCodes,
 ): Promise<PracticeInput> {
   const door = await loadDoorInput(ctx, row, req);
   const rows = await formTemplates(ctx.env.DB, row.org_id, null);

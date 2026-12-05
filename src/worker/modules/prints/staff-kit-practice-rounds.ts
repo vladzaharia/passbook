@@ -68,6 +68,11 @@ export function round(f: Flow, input: PracticeInput, id: RoundId): void {
         2,
       ),
     ) + 3;
+  if (id === 'scanner') {
+    f.page.text(PACK_COPY.aim, f.g.x, f.y, body);
+    f.page.text(PACK_COPY.noCode, f.g.x + f.g.w / 2, f.y, body);
+    f.y += 6;
+  }
   const steps = stepsOf(id, input);
   if (steps.some((s) => s.actions.includes('manager_pin'))) {
     f.y +=
@@ -117,10 +122,4 @@ export function round(f: Flow, input: PracticeInput, id: RoundId): void {
       tick: true,
     });
   });
-  if (id === 'scanner') {
-    f.need(12);
-    f.page.text(PACK_COPY.aim, f.g.x, f.y, body);
-    f.page.text(PACK_COPY.noCode, f.g.x + f.g.w / 2, f.y, body);
-    f.y += 8;
-  }
 }
