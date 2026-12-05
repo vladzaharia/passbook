@@ -9,7 +9,14 @@ import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from '../scan/au
 import type { ScanActor } from '../scan/guard.ts';
 import { scannerRefusal } from '../scan/scanner-credential-lost.ts';
 import { tagsEnabled } from './policy.ts';
-import { type JobRow, jobExpiresAt, jobFacts, jobRow, liveJobOf } from './repo-tag-jobs.ts';
+import {
+  type JobRow,
+  jobExpiresAt,
+  jobFacts,
+  jobRow,
+  liveJobOf,
+  scanDeviceLive,
+} from './repo-tag-jobs.ts';
 import {
   addJobEnd,
   addJobShown,
@@ -62,12 +69,12 @@ export async function jobGuarded<T>(
   }
 }
 
-/** The job is this device's, in its org and mode. Any other id answers the same 404. */
+/** The job is this device's, in its org and mode, and the device is still a live scan device. Any other id answers the same 404. */
 async function ownJob(ctx: ServiceContext, actor: ScanActor, id: string): Promise<JobRow> {
   const scannerId = scannerOf(actor);
-  const job = await jobRow(ctx.env.DB, id);
-  if (!job || job.orgId !== actor.orgId || job.mode !== actor.mode || job.scannerId !== scannerId)
-    throw jobNotFound();
+  if (!(await scanDeviceLive(ctx.env.DB, actor.orgId, actor.mode, scannerId))) throw jobNotFound();
+  const job = await jobRow(ctx.env.DB, actor.orgId, actor.mode, id);
+  if (!job || job.scannerId !== scannerId) throw jobNotFound();
   return job;
 }
 
@@ -112,6 +119,8 @@ export function currentTagJob(
   return jobGuarded(ctx, actor, async () => {
     const scannerId = scannerOf(actor);
     if (!(await tagsEnabled(ctx, actor.orgId))) return { job: null };
+    if (!(await scanDeviceLive(ctx.env.DB, actor.orgId, actor.mode, scannerId)))
+      return { job: null };
     const live = await liveJobOf(ctx.env.DB, actor.orgId, actor.mode, scannerId);
     if (!live) return { job: null };
     const job = await settle(ctx, actor, live);
@@ -140,7 +149,7 @@ export function shownTagJob(
       addJobShown(g, id, ctx.clock.now());
       await g.commit();
     }
-    return deviceView(ctx, (await jobRow(ctx.env.DB, id)) ?? job);
+    return deviceView(ctx, (await jobRow(ctx.env.DB, job.orgId, job.mode, id)) ?? job);
   });
 }
 
@@ -177,6 +186,6 @@ export function cancelTagJobOnDevice(
       [exists('nfc_tag_jobs', { id, state: 'cancelled' })],
     );
     await g.commit();
-    return deviceView(ctx, (await jobRow(ctx.env.DB, id)) ?? job);
+    return deviceView(ctx, (await jobRow(ctx.env.DB, job.orgId, job.mode, id)) ?? job);
   });
 }

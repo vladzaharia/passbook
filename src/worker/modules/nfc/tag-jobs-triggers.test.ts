@@ -96,7 +96,7 @@ describe('cancelDeviceTagJobs', () => {
       codes: JOB_CODES,
       tables: [...JOB_TABLES],
     });
-    cancelDeviceTagJobs(g, {
+    await cancelDeviceTagJobs(f.kit.ctx, g, {
       orgId: f.kit.org.id,
       mode: 'live',
       scannerId,
@@ -127,6 +127,13 @@ describe('cancelDeviceTagJobs', () => {
       ended_by: 'system',
       error_code: 'DEVICE_REVOKED',
     });
+    expect(
+      await f.kit.env.DB.prepare(
+        "SELECT actor_type FROM audit_log WHERE action = 'tag.job.cancelled' AND target_id = ?",
+      )
+        .bind(mine.body.id)
+        .first(),
+    ).toEqual({ actor_type: 'system' });
     expect(await f.stateOf(theirs.body.id as string)).toBe('pending');
   });
 
