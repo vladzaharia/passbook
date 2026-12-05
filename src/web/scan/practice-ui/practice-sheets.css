@@ -84,7 +84,9 @@
 .scan-practice-row > span {
   display: grid;
   flex: 1;
+  justify-items: start;
   min-width: 0;
+  text-align: start;
 }
 .scan-practice-code {
   width: 96px;
