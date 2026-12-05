@@ -1,7 +1,8 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   durationsFromReport,
+  NOT_IN_E2E_PROJECT,
   planShards,
   rebuild,
   SHARD_COUNT,
@@ -122,5 +123,28 @@ describe('e2e/shards.json', () => {
       { missing, gone, twice },
       `e2e/shards.json is out of date; run \`${SYNC_COMMAND}\` and commit it`,
     ).toEqual({ missing: [], gone: [], twice: [] });
+  });
+});
+
+describe('e2e project files', () => {
+  it('skips the same specs as the e2e project in playwright.config.ts', () => {
+    const config = readFileSync(new URL('../playwright.config.ts', import.meta.url), 'utf8');
+    const testIgnore = /testIgnore:\s*\/(.+)\/,/.exec(config)?.[1];
+    expect(testIgnore, 'keep NOT_IN_E2E_PROJECT in step with the e2e testIgnore').toBe(
+      `auth\\.setup\\.ts|${NOT_IN_E2E_PROJECT.source}`,
+    );
+  });
+
+  it('keeps every Playwright test file at the top of e2e/ as *.spec.ts', () => {
+    // Playwright's default testMatch: **/*.@(spec|test).?(c|m)[jt]s?(x)
+    const pattern = /\.(spec|test)\.(c|m)?[jt]sx?$/;
+    const dir = new URL('../e2e/', import.meta.url);
+    const misplaced = readdirSync(dir, { recursive: true, encoding: 'utf8' })
+      .filter((path) => pattern.test(path))
+      .filter((path) => path.includes('/') || !path.endsWith('.spec.ts'));
+    expect(
+      misplaced,
+      'e2e specs live directly in e2e/ as NN-name.spec.ts, where tools/e2e-shards.ts finds them',
+    ).toEqual([]);
   });
 });

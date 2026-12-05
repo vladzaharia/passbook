@@ -19,8 +19,8 @@ export interface ShardsFile {
 
 const root = resolve(import.meta.dirname, '..');
 const shardsPath = join(root, 'e2e', 'shards.json');
-// Keep in step with the e2e project's testIgnore in playwright.config.ts.
-const NOT_IN_E2E_PROJECT =
+// The e2e project's testIgnore in playwright.config.ts minus its auth.setup.ts branch; a test compares them.
+export const NOT_IN_E2E_PROJECT =
   /17-scan-camera\.spec|18-scan-native-camera\.spec\.ts|\d+-wallets-[\w-]+\.spec\.ts/;
 
 export function specsOnDisk(dir = join(root, 'e2e')): string[] {
@@ -118,6 +118,7 @@ function main(argv: string[]) {
   const rebuildAt = argv.indexOf('--rebuild');
   if (rebuildAt >= 0) {
     const paths = argv.slice(rebuildAt + 1);
+    if (paths.length === 0) throw new Error('usage: e2e-shards.ts --rebuild <report.json>...');
     const suites = paths.flatMap((p) => JSON.parse(readFileSync(p, 'utf8')).suites as JsonSuite[]);
     write(rebuild({ suites }, specsOnDisk()));
     return;
