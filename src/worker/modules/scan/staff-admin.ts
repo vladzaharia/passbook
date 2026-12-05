@@ -12,7 +12,7 @@ import {
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIsActive } from '../orgs/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
-import { pageStaffBadgeStates } from './badge-onboarding.ts';
+import { pageStaffBadgeStates, staffBadgeStates } from './badge-onboarding.ts';
 import { HOUR_MS } from './override-caps.ts';
 import { adminGrant } from './repo-admin-grant.ts';
 import { approverGrantCountsSince } from './repo-override.ts';
@@ -177,6 +177,36 @@ export async function listStaff(
         ...(result.hasMore && last ? { hasMore: true, nextCursor: encodeStaffCursor(last) } : {}),
       }
     : { items: [] };
+}
+
+/** One person, as the list shows them: the same snapshot, activity and badge state. */
+export async function getStaffMember(
+  ctx: ServiceContext,
+  session: SessionAuth,
+  authority: StaffAuthority,
+  orgId: string,
+  mode: Mode,
+  id: string,
+): Promise<StaffDto> {
+  assertAuthority(authority, session, orgId, mode, 'scanning:read');
+  const result = await staffViews(ctx, session, authority, { staffId: id, limit: 1 }, async () => {
+    const [states, overrides, link] = await Promise.all([
+      staffBadgeStates(ctx.env.DB, orgId, mode, [id], ctx.clock.now()),
+      overridesThisHour(ctx, orgId),
+      staffLinkOf(ctx.env.DB, orgId, id),
+    ]);
+    return { states, overrides, link };
+  });
+  const [staff] = result.authorized ? result.items : [];
+  if (!staff || !result.beside)
+    throw new NotFoundError('Staff member not found.', 'SCAN_STAFF_NOT_FOUND');
+  const { states, overrides, link } = result.beside;
+  return {
+    ...staff,
+    badgeState: states.get(id) ?? 'none',
+    link,
+    overridesThisHour: overrides.get(id) ?? 0,
+  };
 }
 
 export async function createStaff(

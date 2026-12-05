@@ -6846,6 +6846,7 @@ type NfcBindingsDeleteResponse struct {
 	LastSeenAt *int64         `json:"lastSeenAt"`
 	KeysetID   *string        `json:"keysetId"`
 	Binding    map[string]any `json:"binding"`
+	KeyedBy    map[string]any `json:"keyedBy,omitempty"`
 }
 
 type NfcBindingsDeleteResult = NfcBindingsDeleteResponse
@@ -6871,6 +6872,7 @@ type NfcBindingsUpdateResponse struct {
 	LastSeenAt *int64         `json:"lastSeenAt"`
 	KeysetID   *string        `json:"keysetId"`
 	Binding    map[string]any `json:"binding"`
+	KeyedBy    map[string]any `json:"keyedBy,omitempty"`
 }
 
 type NfcEnrollmentsCancelResponse struct {
@@ -6950,6 +6952,7 @@ type NfcKeysetsCreateParams1 struct {
 	Name          string `json:"name"`
 	Diversify     *bool  `json:"diversify,omitempty"`
 	ConfirmShared *bool  `json:"confirmShared,omitempty"`
+	PageKeying    *bool  `json:"pageKeying,omitempty"`
 	Generate      bool   `json:"generate"`
 }
 
@@ -6957,6 +6960,7 @@ type NfcKeysetsCreateParams2 struct {
 	Name          string `json:"name"`
 	Diversify     *bool  `json:"diversify,omitempty"`
 	ConfirmShared *bool  `json:"confirmShared,omitempty"`
+	PageKeying    *bool  `json:"pageKeying,omitempty"`
 	MetaKey       string `json:"metaKey"`
 	FileKey       string `json:"fileKey"`
 }
@@ -6975,6 +6979,7 @@ type NfcKeysetsCreateResponse struct {
 	PerTag     bool                                   `json:"perTag"`
 	CreatedAt  int64                                  `json:"createdAt"`
 	DisabledAt *int64                                 `json:"disabledAt"`
+	PageKeying *bool                                  `json:"pageKeying,omitempty"`
 	Keys       map[string]any                         `json:"keys"`
 	Versions   []NfcKeysetsCreateResponseVersionsItem `json:"versions"`
 }
@@ -6998,6 +7003,7 @@ type NfcKeysetsDisableResponse struct {
 	PerTag     bool                                    `json:"perTag"`
 	CreatedAt  int64                                   `json:"createdAt"`
 	DisabledAt *int64                                  `json:"disabledAt"`
+	PageKeying *bool                                   `json:"pageKeying,omitempty"`
 	Versions   []NfcKeysetsDisableResponseVersionsItem `json:"versions"`
 }
 
@@ -7045,6 +7051,7 @@ type NfcKeysetsListItem struct {
 	PerTag     bool                             `json:"perTag"`
 	CreatedAt  int64                            `json:"createdAt"`
 	DisabledAt *int64                           `json:"disabledAt"`
+	PageKeying *bool                            `json:"pageKeying,omitempty"`
 	Versions   []NfcKeysetsListItemVersionsItem `json:"versions"`
 }
 
@@ -7074,6 +7081,7 @@ type NfcKeysetsListResponseItemsItem struct {
 	PerTag     bool                                          `json:"perTag"`
 	CreatedAt  int64                                         `json:"createdAt"`
 	DisabledAt *int64                                        `json:"disabledAt"`
+	PageKeying *bool                                         `json:"pageKeying,omitempty"`
 	Versions   []NfcKeysetsListResponseItemsItemVersionsItem `json:"versions"`
 }
 
@@ -7106,6 +7114,7 @@ type NfcKeysetsReenrollResponseKeyset struct {
 	PerTag     bool                                           `json:"perTag"`
 	CreatedAt  int64                                          `json:"createdAt"`
 	DisabledAt *int64                                         `json:"disabledAt"`
+	PageKeying *bool                                          `json:"pageKeying,omitempty"`
 	Versions   []NfcKeysetsReenrollResponseKeysetVersionsItem `json:"versions"`
 }
 
@@ -7128,6 +7137,7 @@ type NfcKeysetsRetireKeyResponse struct {
 	PerTag     bool                                      `json:"perTag"`
 	CreatedAt  int64                                     `json:"createdAt"`
 	DisabledAt *int64                                    `json:"disabledAt"`
+	PageKeying *bool                                     `json:"pageKeying,omitempty"`
 	Versions   []NfcKeysetsRetireKeyResponseVersionsItem `json:"versions"`
 }
 
@@ -7150,6 +7160,7 @@ type NfcKeysetsRevokeKeyResponse struct {
 	PerTag     bool                                      `json:"perTag"`
 	CreatedAt  int64                                     `json:"createdAt"`
 	DisabledAt *int64                                    `json:"disabledAt"`
+	PageKeying *bool                                     `json:"pageKeying,omitempty"`
 	Versions   []NfcKeysetsRevokeKeyResponseVersionsItem `json:"versions"`
 }
 
@@ -7189,6 +7200,7 @@ type NfcKeysetsRotateResponse struct {
 	PerTag     bool                                   `json:"perTag"`
 	CreatedAt  int64                                  `json:"createdAt"`
 	DisabledAt *int64                                 `json:"disabledAt"`
+	PageKeying *bool                                  `json:"pageKeying,omitempty"`
 	Keys       map[string]any                         `json:"keys"`
 	Versions   []NfcKeysetsRotateResponseVersionsItem `json:"versions"`
 }
@@ -7602,6 +7614,7 @@ type NfcTagsAssignResponse struct {
 	LastSeenAt *int64         `json:"lastSeenAt"`
 	KeysetID   *string        `json:"keysetId"`
 	Binding    map[string]any `json:"binding"`
+	KeyedBy    map[string]any `json:"keyedBy,omitempty"`
 }
 
 type NfcTagsAssignResult = NfcTagsAssignResponse
@@ -7622,6 +7635,7 @@ type NfcTagsListForPassItem struct {
 	LastSeenAt *int64         `json:"lastSeenAt"`
 	KeysetID   *string        `json:"keysetId"`
 	Binding    map[string]any `json:"binding"`
+	KeyedBy    map[string]any `json:"keyedBy,omitempty"`
 }
 
 type NfcTagsListForPassQuery struct {
@@ -7649,6 +7663,7 @@ type NfcTagsListForPassResponseItemsItem struct {
 	LastSeenAt *int64         `json:"lastSeenAt"`
 	KeysetID   *string        `json:"keysetId"`
 	Binding    map[string]any `json:"binding"`
+	KeyedBy    map[string]any `json:"keyedBy,omitempty"`
 }
 
 type NfcTagsListForUserResponse struct {
@@ -7672,6 +7687,7 @@ type NfcTagsListForUserResponseItemsItem struct {
 	LastSeenAt *int64         `json:"lastSeenAt"`
 	KeysetID   *string        `json:"keysetId"`
 	Binding    map[string]any `json:"binding"`
+	KeyedBy    map[string]any `json:"keyedBy,omitempty"`
 	OrgID      string         `json:"orgId"`
 	OrgName    string         `json:"orgName"`
 }
@@ -7744,6 +7760,7 @@ type NfcTagsListItem struct {
 	LastSeenAt *int64         `json:"lastSeenAt"`
 	KeysetID   *string        `json:"keysetId"`
 	Binding    map[string]any `json:"binding"`
+	KeyedBy    map[string]any `json:"keyedBy,omitempty"`
 }
 
 type NfcTagsListQuery struct {
@@ -7751,6 +7768,7 @@ type NfcTagsListQuery struct {
 	PassID  *string `json:"passId,omitempty"`
 	Binding *string `json:"binding,omitempty"`
 	Q       *string `json:"q,omitempty"`
+	KeyedBy *string `json:"keyedBy,omitempty"`
 	Cursor  *string `json:"cursor,omitempty"`
 	Limit   *int64  `json:"limit,omitempty"`
 }
@@ -7776,6 +7794,7 @@ type NfcTagsListResponseItemsItem struct {
 	LastSeenAt *int64         `json:"lastSeenAt"`
 	KeysetID   *string        `json:"keysetId"`
 	Binding    map[string]any `json:"binding"`
+	KeyedBy    map[string]any `json:"keyedBy,omitempty"`
 }
 
 type NfcTagsRebindParams struct {
@@ -7799,6 +7818,7 @@ type NfcTagsRebindResponse struct {
 	LastSeenAt *int64         `json:"lastSeenAt"`
 	KeysetID   *string        `json:"keysetId"`
 	Binding    map[string]any `json:"binding"`
+	KeyedBy    map[string]any `json:"keyedBy,omitempty"`
 }
 
 type NfcTagsReportLostResponse struct {
@@ -7817,6 +7837,7 @@ type NfcTagsReportLostResponse struct {
 	LastSeenAt *int64         `json:"lastSeenAt"`
 	KeysetID   *string        `json:"keysetId"`
 	Binding    map[string]any `json:"binding"`
+	KeyedBy    map[string]any `json:"keyedBy,omitempty"`
 }
 
 type NfcTagsReportLostResult = NfcTagsReportLostResponse
@@ -7837,6 +7858,7 @@ type NfcTagsRestoreResponse struct {
 	LastSeenAt *int64         `json:"lastSeenAt"`
 	KeysetID   *string        `json:"keysetId"`
 	Binding    map[string]any `json:"binding"`
+	KeyedBy    map[string]any `json:"keyedBy,omitempty"`
 }
 
 type NfcTagsRestoreResult = NfcTagsRestoreResponse
@@ -7857,6 +7879,7 @@ type NfcTagsRetireResponse struct {
 	LastSeenAt *int64         `json:"lastSeenAt"`
 	KeysetID   *string        `json:"keysetId"`
 	Binding    map[string]any `json:"binding"`
+	KeyedBy    map[string]any `json:"keyedBy,omitempty"`
 }
 
 type NfcTagsRetrieveResponse struct {
@@ -7875,6 +7898,7 @@ type NfcTagsRetrieveResponse struct {
 	LastSeenAt *int64         `json:"lastSeenAt"`
 	KeysetID   *string        `json:"keysetId"`
 	Binding    map[string]any `json:"binding"`
+	KeyedBy    map[string]any `json:"keyedBy,omitempty"`
 }
 
 type NfcTagsRetrieveResult = NfcTagsRetrieveResponse
@@ -7900,6 +7924,7 @@ type NfcTagsUpdateResponse struct {
 	LastSeenAt *int64         `json:"lastSeenAt"`
 	KeysetID   *string        `json:"keysetId"`
 	Binding    map[string]any `json:"binding"`
+	KeyedBy    map[string]any `json:"keyedBy,omitempty"`
 }
 
 type OperationsCancelResponse struct {
@@ -21068,6 +21093,9 @@ type Problem struct {
 	SignInURL   *string             `json:"signInUrl,omitempty"`
 	OperationID *string             `json:"operationId,omitempty"`
 	HeadVersion *string             `json:"headVersion,omitempty"`
+	Required    *string             `json:"required,omitempty"`
+	Have        *string             `json:"have,omitempty"`
+	StepUp      *bool               `json:"stepUp,omitempty"`
 }
 
 type ProblemIssuesItem struct {
@@ -23327,6 +23355,8 @@ type ScanStaffResetPinResult = ScanStaffResetPinResponse
 type ScanStaffResetUntaggedResponse struct {
 	Flagged int64 `json:"flagged"`
 }
+
+type ScanStaffRetrieveResult = ScanStaff
 
 type ScanStaffTrainingListResponse struct {
 	Items      []ScanStaffTrainingListResponseItemsItem `json:"items"`

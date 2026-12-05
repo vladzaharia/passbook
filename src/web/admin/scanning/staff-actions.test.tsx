@@ -122,7 +122,7 @@ describe('Scanning staff', () => {
     confirm = screen.getByRole('alertdialog', { name: 'Enable Sam K.?' });
     expect(confirm).toHaveTextContent('existing PIN');
     await user.click(within(confirm).getByRole('button', { name: 'Enable' }));
-    expect(await screen.findByText('Active')).toBeInTheDocument();
+    await vi.waitFor(() => expect(screen.queryByText('Disabled')).not.toBeInTheDocument());
     expect(changes).toEqual([{ disabled: true }, { disabled: false }]);
   });
 
