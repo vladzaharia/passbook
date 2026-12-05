@@ -1,6 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
-import { all, first, run } from '../../platform/db.ts';
+import { all, first, run, type SqlValue } from '../../platform/db.ts';
 import { pairKiosk } from '../kiosk/lookup-test-fixtures.ts';
 import { kit, setupActionFixture } from './act-test-fixtures.ts';
 import { batch, batchOf, item, LIST, ticketTemplate } from './offline-test-fixtures.ts';
@@ -11,7 +11,7 @@ beforeAll(setupActionFixture);
 afterEach(() => kit.clock.set(TEST_NOW));
 
 const MIN = 60_000;
-const count = async (sql: string, params: unknown[] = []) =>
+const count = async (sql: string, params: SqlValue[] = []) =>
   (await first<{ n: number }>(kit.env.DB, sql, params))?.n ?? 0;
 
 describe('a re-sent read the server acted on but never recorded', () => {
