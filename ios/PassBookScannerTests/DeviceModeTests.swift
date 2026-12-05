@@ -694,8 +694,24 @@ final class GuidedAccessLockTests: XCTestCase {
         let l = lock(os)
         _ = await l.request()
         os.on = false
+        l.statusChanged()
         XCTAssertEqual(l.state.lock, .none)
         os.on = true  // staff start Guided Access afterwards: not ours
         XCTAssertEqual(l.state.lock, .guided)
+    }
+
+    func testAStateReadWhileTheOSLagsKeepsTheFlagAndSettlesOnceItIsOn() async {
+        let os = OS()
+        let key = "mobile.passbook.deviceMode.asamEntered"
+        let l = GuidedAccessLock(defaults: defaults, isOn: { os.on }, session: { _, done in done(true) })
+        _ = await l.request()  // accepted, the OS still reports off
+        XCTAssertEqual(l.state.lock, .none)
+        l.statusChanged()
+        XCTAssertEqual(l.state.lock, .none)
+        XCTAssertTrue(defaults.bool(forKey: key))
+        os.on = true
+        l.statusChanged()
+        XCTAssertEqual(l.state.lock, .asam)
+        XCTAssertEqual(l.state.support, .auto)
     }
 }

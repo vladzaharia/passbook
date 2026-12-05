@@ -224,4 +224,23 @@ final class DedicatedControllerTests: XCTestCase {
         XCTAssertNil(store.identity)
         XCTAssertEqual(lock.ends, 1)
     }
+
+    func testLockChangedWhileTheOSLagsKeepsTheFlag() async {
+        final class OS: @unchecked Sendable { var on = false }
+        let os = OS()
+        let suite = "mobile.passbook.tests.\(UUID().uuidString)"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let real = GuidedAccessLock(defaults: defaults, isOn: { os.on }, session: { _, done in done(true) })
+        let store = Store(), reader = Reader(read(.scanner)), platform = Platform()
+        keep = platform
+        let c = DeviceModeController(store: store, reader: reader, lock: real, platform: platform,
+                                     dedicated: { true }, now: { self.clock })
+        await c.refresh()  // accepted; the OS still reports off
+        await c.lockChanged()
+        XCTAssertTrue(defaults.bool(forKey: "mobile.passbook.deviceMode.asamEntered"))
+        os.on = true
+        await c.lockChanged()
+        XCTAssertEqual(c.lockState.lock, .asam)
+    }
 }

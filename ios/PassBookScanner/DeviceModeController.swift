@@ -18,6 +18,12 @@ protocol DeviceLocking: AnyObject {
     /// Asks for Autonomous Single App Mode. True only when the OS accepted it.
     func request() async -> Bool
     func end() async
+    /// The OS reported a Guided Access status change.
+    func statusChanged()
+}
+
+extension DeviceLocking {
+    func statusChanged() {}
 }
 
 /// What the profile touches: UIKit, the web view, handlers and the page.
@@ -121,6 +127,7 @@ final class DeviceModeController {
 
     /// The OS lock changed under us. A locking profile asks for it again; the page hears either way.
     func lockChanged() async {
+        lock.statusChanged()
         await enterLockIfNeeded()
         let state = lock.state
         platform.sendLockChanged(lock: state.lock, support: state.support)
