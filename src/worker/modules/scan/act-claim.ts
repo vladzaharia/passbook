@@ -3,7 +3,7 @@ import type {
   ScanActRequestSchema,
   ScanCodeInput,
   ScanInput,
-} from '../../../shared/contracts/scan.ts';
+} from '../../../shared/contracts/scan-act.ts';
 import type { Grant } from '../../platform/authority.ts';
 import type { GrantCond } from '../../platform/authority-cond.ts';
 import { sha256Hex } from '../../platform/ids.ts';

@@ -3,7 +3,7 @@ import vectors from '../../../test/vectors/tag-record.json';
 import { hexToBytes, recordToBase64Url } from '../tag-record.ts';
 import { TagReadSchema } from './nfc-tag-read.ts';
 import { TagWriteStartedSchema } from './nfc-tag-writes.ts';
-import { ScanInputSchema } from './scan.ts';
+import { ScanInputSchema } from './scan-act.ts';
 import { ScanBatchRequestSchema } from './scan-session.ts';
 import { TagProgramOpSchema } from './tag-program-bridge.ts';
 import {

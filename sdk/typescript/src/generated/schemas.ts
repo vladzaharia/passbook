@@ -3435,6 +3435,8 @@ export type CreatedScanningDevice = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   settings: {
     checkIn?: {
@@ -3473,6 +3475,9 @@ export type CreatedScanningDevice = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   kiosk?: Record<string, unknown> | null;
   screenNetwork?: Array<string> | null;
@@ -18812,6 +18817,7 @@ export type ScanHelpListResponse = {
     grantExpiresAt: number | null;
     usedScanId: string | null;
     version: number;
+    noteCount?: number;
   }>;
   nextCursor: string | null;
 };
@@ -18853,6 +18859,7 @@ export type ScanHelpRetrieveResponse = {
   grantExpiresAt: number | null;
   usedScanId: string | null;
   version: number;
+  noteCount?: number;
 };
 
 export type ScanHostsCreateParams = {
@@ -19286,6 +19293,7 @@ export type ScanRecord = {
   undoneAt: number | null;
   undoneBy: string | null;
   undoes: string | null;
+  identifyId?: string | null;
 };
 
 export type ScanRoster = {
@@ -19390,6 +19398,7 @@ export type ScanSession = {
       stepLevel?: "low" | "medium" | "high" | "top";
       stepUntil?: number;
     };
+    cameraDefault?: "on" | "off" | null;
   } | null;
   levels?: {
     signIn: "low" | "medium" | "high" | "top";
@@ -19411,6 +19420,12 @@ export type ScanSession = {
   csrfToken: string | null;
   undoWindowMinutes: number;
   counts: ScanCounts;
+  identify?: {
+    allowed: boolean;
+    start: "check_in" | "identify";
+  };
+  noteSuggestions?: Array<string>;
+  resultFrame?: boolean;
 };
 
 export type ScanSessionOrKiosk = ScanSession | {
@@ -19592,6 +19607,9 @@ export type ScanSetupAnswer = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
+      resultFrame?: boolean | null;
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -19616,6 +19634,8 @@ export type ScanSetupAnswer = {
           arrangement?: string;
         };
         follows?: Array<string>;
+        identify?: "off" | "allowed" | "default";
+        camera?: "on" | "off";
       };
       role: "scan" | "customer" | "monitor";
     }>;
@@ -19704,6 +19724,9 @@ export type ScanSetupsCreateParams = {
     display?: {
       arrangement?: string;
     };
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   timeZone: string;
   watch?: {
@@ -19913,6 +19936,9 @@ export type ScanSetupsUpdateParams = {
     display?: {
       arrangement?: string;
     };
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   watch?: {
     scannerIds?: Array<string>;
@@ -19993,6 +20019,8 @@ export type ScanStaff = {
     name: string | null;
   } | null;
   overridesThisHour?: number;
+  identify?: boolean;
+  cameraDefault?: "on" | "off" | null;
 };
 
 export type ScanStaffBadgesListResponse = {
@@ -20094,6 +20122,8 @@ export type ScanStaffCreateParams = {
   orgId: string;
   name: string;
   role: "door" | "desk" | "manager";
+  identify?: boolean;
+  cameraDefault?: "on" | "off" | null;
 };
 
 export type ScanStaffCreateResponse = {
@@ -20302,6 +20332,8 @@ export type ScanStaffUpdateParams = {
   name?: string;
   role?: "door" | "desk" | "manager";
   disabled?: boolean;
+  identify?: boolean;
+  cameraDefault?: "on" | "off" | null;
 };
 
 export type ScanSummary = {
@@ -20417,6 +20449,8 @@ export type ScanWorkspace = {
       display?: {
         arrangement?: string;
       };
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
     };
     settings: {
       checkIn?: {
@@ -20455,6 +20489,9 @@ export type ScanWorkspace = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
+      resultFrame?: boolean | null;
     };
     kiosk?: Record<string, unknown> | null;
     screenNetwork?: Array<string> | null;
@@ -20774,6 +20811,9 @@ export type ScannerSettings = {
   display?: {
     arrangement?: string;
   };
+  identify?: "off" | "allowed" | "default";
+  camera?: "on" | "off";
+  resultFrame?: boolean | null;
 };
 
 export type ScannerStatusChangedEvent = {
@@ -20889,6 +20929,9 @@ export type ScannersCreateParams = {
     display?: {
       arrangement?: string;
     };
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   timeZone: string;
 };
@@ -20988,6 +21031,9 @@ export type ScannersUpdateParams = {
     display?: {
       arrangement?: string;
     };
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
 };
 
@@ -21041,6 +21087,8 @@ export type ScanningDevice = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   settings: {
     checkIn?: {
@@ -21079,6 +21127,9 @@ export type ScanningDevice = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   kiosk?: Record<string, unknown> | null;
   screenNetwork?: Array<string> | null;
@@ -21149,6 +21200,9 @@ export type ScanningSession = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -21243,6 +21297,9 @@ export type ScanningSessionDetail = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -21351,6 +21408,9 @@ export type ScanningSessionsCreateParams = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -21487,6 +21547,8 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
         arrangement?: string;
       };
       follows?: Array<string>;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
     };
     settings: {
       checkIn?: {
@@ -21525,6 +21587,9 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
+      resultFrame?: boolean | null;
     };
     kiosk?: Record<string, unknown> | null;
     screenNetwork?: Array<string> | null;
@@ -21587,6 +21652,8 @@ export type ScanningSessionsDevicesCreateParams = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   kiosk?: {
     entries: {
@@ -21816,6 +21883,8 @@ export type ScanningSessionsDevicesSetTypeResponse = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   settings: {
     checkIn?: {
@@ -21854,6 +21923,9 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   kiosk?: Record<string, unknown> | null;
   screenNetwork?: Array<string> | null;
@@ -21908,6 +21980,8 @@ export type ScanningSessionsDevicesUpdateParams = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   revision?: number;
   kiosk?: {
@@ -22149,6 +22223,9 @@ export type ScanningSessionsSetupParams = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
+      resultFrame?: boolean | null;
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -22208,6 +22285,9 @@ export type ScanningSessionsUpdateParams = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -23674,6 +23754,9 @@ export type TerminalActParams = {
     overrideId: string;
   } | {
     approveAs: string;
+  };
+  origin?: {
+    identifyId: string;
   };
 };
 

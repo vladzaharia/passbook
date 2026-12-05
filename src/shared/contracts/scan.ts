@@ -4,28 +4,24 @@ import { ScanCredentialSchema } from './assurance.ts';
 import { ChannelSchema } from './channels.ts';
 import { CheckInPolicySchema, CheckInStateSchema, SetupDirectionSchema } from './check-in.ts';
 import { IdSchema, JsonSchema, ModeSchema, TimestampSchema } from './common.ts';
-import { ScannerTagsSettingsSchema, ScanTagSchema, TagReadSchema } from './nfc-tags.ts';
+import { ScannerTagsSettingsSchema, ScanTagSchema } from './nfc-tags.ts';
 import { ScanAccessSchema } from './scan-access.ts';
 import { ScanActionInputSchema } from './scan-action-input.ts';
-import { ScanAdmitSchema, ScanTypeCountSchema } from './scan-admit.ts';
+import { ScanAdmitSchema } from './scan-admit.ts';
 import {
-  ScanActionApprovalSchema,
   ScanAdminScopeSchema,
-  ScanDirectionSchema,
+  ScanCameraSettingSchema,
+  ScanIdentifySettingSchema,
   ScanUndoApprovalSchema,
   UuidV7Schema,
 } from './scan-base.ts';
+import { ScanCountsSchema } from './scan-counts.ts';
 import { ScanDisplayReadSchema } from './scan-display.ts';
 import { ArrangementKeyReadSchema } from './scan-displays.ts';
-import { ScanOccupancySchema, ScanPlaceCountSchema } from './scan-occupancy.ts';
+import { ScanOccupancySchema } from './scan-occupancy.ts';
 import { ScanReasonSchema } from './scan-reasons.ts';
 import { ScanValueSchema } from './scan-value.ts';
-import {
-  chooseFollowComplete,
-  refineChooseOutcome,
-  ScanChooseFollowShape,
-  ScanChooseSchema,
-} from './tag-records.ts';
+import { refineChooseOutcome, ScanChooseSchema } from './tag-records.ts';
 
 export { type ScanAccess, ScanAccessSchema } from './scan-access.ts';
 export { type ScanActionInput, ScanActionInputSchema } from './scan-action-input.ts';
@@ -41,6 +37,7 @@ export { type ScanTarget, ScanTargetSchema } from './scan-target.ts';
 
 import { ScanBundleSchema, ScanGroupMemberSchema } from './scan-group.ts';
 
+export { ScanCountsSchema } from './scan-counts.ts';
 export { type ScanOccupancy, ScanOccupancySchema } from './scan-occupancy.ts';
 export {
   SCAN_HEADS_UP_REASONS,
@@ -102,6 +99,12 @@ export const ScannerSettingsSchema = z.object({
   sound: z.boolean().optional(),
   /** Screens. `arrangement` is the setup default preset; absent is `auto`. Reads keep a newer server's key; writes use `ScannerSettingsWriteSchema`. */
   display: z.object({ arrangement: ArrangementKeyReadSchema.optional() }).optional(),
+  /** Identify mode on this device. Absent is `off` (`identifyOf`). */
+  identify: ScanIdentifySettingSchema.optional(),
+  /** Whether the camera starts on. Absent is `on` (`cameraOf`); a staff `cameraDefault` and the person's own last choice on the device come first. */
+  camera: ScanCameraSettingSchema.optional(),
+  /** The frame around a scan result. `null` or absent follows the org's `scan.resultFrame` (`resultFrameOf`). */
+  resultFrame: z.boolean().nullable().optional(),
 });
 export type ScannerSettings = z.infer<typeof ScannerSettingsSchema>;
 /** What a setup or scanner write accepts: the preset key must be in the registry. */
@@ -116,49 +119,6 @@ export const ScannerSettingsWriteSchema = ScannerSettingsSchema.extend({
     .optional(),
 });
 
-export const ScanInputSchema = z.union([
-  z.object({ code: z.string().min(1).max(1024), method: ScanMethodSchema }),
-  z.object({ passId: IdSchema, method: z.literal('manual') }),
-  /** `passId` pins the pass a resolve showed; act only. */
-  z
-    .object({
-      tag: TagReadSchema,
-      method: z.literal('nfc'),
-      passId: IdSchema.optional(),
-      /** The follow-up to a `choose` outcome: the first scan's id and the candidate index. */
-      ...ScanChooseFollowShape,
-    })
-    .refine(chooseFollowComplete, 'Send chooseOf and choice together, without passId.'),
-]);
-export type ScanInput = z.infer<typeof ScanInputSchema>;
-/** What the code and pass-id paths take: a tag read arrives as its pass by NFC (worker only). */
-export type ScanCodeInput =
-  | Exclude<ScanInput, { tag: unknown }>
-  | { passId: string; method: 'nfc' };
-
-const request = {
-  idempotencyKey: UuidV7Schema,
-  input: ScanInputSchema,
-  clientTs: TimestampSchema,
-  dayStart: TimestampSchema.optional(),
-  scope: ScanAdminScopeSchema.optional(),
-};
-export const ScanResolveRequestSchema = z.strictObject(request);
-export const ScanActRequestSchema = z.strictObject({
-  ...request,
-  actionId: z.union([z.string().min(1).max(32), z.literal('auto')]),
-  amount: z.number().finite().optional(),
-  value: JsonSchema.optional(),
-  direction: ScanDirectionSchema.optional(),
-  /** The heads-up scan being overridden. */
-  overrideOf: IdSchema.optional(),
-  /** Stop flags acknowledged. */
-  confirmed: z.boolean().optional(),
-  /** For `set`: the card's version. */
-  expectedVersion: z.number().int().optional(),
-  group: z.literal('bundle').optional(),
-  approval: ScanActionApprovalSchema.optional(),
-});
 /** An admin names the org in `scope`, as on any scan call. A scanner never sends it. */
 export const ScanUndoRequestSchema = z.strictObject({
   idempotencyKey: UuidV7Schema,
@@ -247,22 +207,6 @@ export const ScanCardSchema = z.object({
     assetGrant: z.string(),
     assetNames: z.array(z.string()),
   }),
-});
-export const ScanCountsSchema = z.object({
-  today: z.number().int(),
-  event: z
-    .object({
-      arrived: z.number().int(),
-      inside: z.number().int().nullable(),
-      expected: z.number().int(),
-      capacity: z.number().int().nullable(),
-    })
-    .nullable(),
-  /** The scanner's zone, when it has one. Null on every other scanner. */
-  place: ScanPlaceCountSchema.nullable().optional(),
-  byType: z.array(ScanTypeCountSchema).optional(),
-  asOf: TimestampSchema,
-  configRev: z.number().int(),
 });
 export const ScanMilestoneSchema = z.enum(['count', 'all_in', 'reward']);
 export const ScanOutcomeBaseSchema = z.object({

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, PlainLineSchema, TimestampSchema } from './common.ts';
-import { ScanAdminScopeSchema, ScanReasonSchema } from './scan.ts';
+import { ScanAdminScopeSchema, ScanMethodSchema, ScanReasonSchema } from './scan.ts';
 
 /** How far back a person's history reads. */
 export const HISTORY_DAYS = 30;
@@ -9,8 +9,24 @@ export const PASS_NOTE_CAP = 100;
 /** Notes one device may add to one pass in a day. */
 export const NOTE_DEVICE_CAP = 10;
 export const NOTE_MAX = 280;
-/** One plain line, capped: the only text a staff note may carry. */
+/** One plain line, capped: the only text a staff note may carry. Person and help-request notes alike. */
 export const NoteSchema = PlainLineSchema(NOTE_MAX);
+/** One-tap note chips an org may set (`scan.noteSuggestions`). */
+export const NOTE_SUGGESTION_CAP = 8;
+
+export const NOTE_ERROR_CODES = ['NOTE_DEVICE', 'NOTE_TARGET', 'NOTE_HOLDER_CHANGED'] as const;
+export const NoteErrorCodeSchema = z.enum(NOTE_ERROR_CODES);
+export type NoteErrorCode = z.infer<typeof NoteErrorCodeSchema>;
+/**
+ * `NOTE_DEVICE`: a kiosk, customer screen, monitor or terminal. `NOTE_TARGET`: a queued note's code
+ * names no pass here, or is a static code on a rolling pass. `NOTE_HOLDER_CHANGED`: the pass changed
+ * hands after the note was written; it is dropped, never given to the next holder.
+ */
+export const NOTE_ERROR_STATUS: Record<NoteErrorCode, 403 | 409> = {
+  NOTE_DEVICE: 403,
+  NOTE_TARGET: 409,
+  NOTE_HOLDER_CHANGED: 409,
+};
 
 export const HistoryFilterSchema = z.enum(['all', 'visits', 'changes']);
 export type HistoryFilter = z.infer<typeof HistoryFilterSchema>;
@@ -71,6 +87,21 @@ export const PassNoteRequestSchema = z.strictObject({
   idempotencyKey: IdSchema,
 });
 
+/** Who a queued note is for: the pass, or only the code an offline identify read. */
+export const PassNoteTargetSchema = z.union([
+  z.strictObject({ passId: IdSchema }),
+  /** `method` is how the code was read, so the server resolves it as the door would. */
+  z.strictObject({ code: z.string().min(1).max(1024), method: ScanMethodSchema }),
+]);
+/** A note the device queued; sent on reconnect. A `code` target resolves under the door's rules. */
+export const PassNoteSyncItemSchema = z.strictObject({
+  target: PassNoteTargetSchema,
+  body: NoteSchema,
+  idempotencyKey: IdSchema,
+  clientTs: TimestampSchema,
+});
+export type PassNoteSyncItem = z.infer<typeof PassNoteSyncItemSchema>;
+
 /** `PATCH /scan/passes/{id}/notes/{noteId}`. An admin names the org in `scope`; a scanner never sends it. */
 export const PassNoteEditSchema = z.strictObject({
   body: NoteSchema,
@@ -88,6 +119,6 @@ export const PassNoteSchema = z.object({
 });
 export type PassNote = z.infer<typeof PassNoteSchema>;
 
-/** `GET /scan/passes/{id}/notes`: newest first. Desk and above; a Door has none. */
+/** `GET /scan/passes/{id}/notes`: newest first. Desk and above, or staff allowed to identify. */
 export const PassNotesSchema = z.object({ items: z.array(PassNoteSchema).max(PASS_NOTE_CAP) });
 export type PassNotes = z.infer<typeof PassNotesSchema>;

@@ -43,7 +43,8 @@
           },
           "undoneAt": 1795570500000,
           "undoneBy": "Sam Rivera",
-          "undoes": "0193a1b2-7c00-7000-8000-b0347c849d2b"
+          "undoes": "0193a1b2-7c00-7000-8000-b0347c849d2b",
+          "identifyId": "0193a1b2-7c00-7000-8000-9c1ee1eb2135"
         }
       ],
       "nextCursor": "c1.4812"
@@ -90,7 +91,8 @@
       },
       "undoneAt": 1795570500000,
       "undoneBy": "Sam Rivera",
-      "undoes": "0193a1b2-7c00-7000-8000-8bd96d53dc3f"
+      "undoes": "0193a1b2-7c00-7000-8000-8bd96d53dc3f",
+      "identifyId": "0193a1b2-7c00-7000-8000-df0a26df6cd7"
     }
   },
   "scans.postScansByIdUndo": {
