@@ -15,6 +15,8 @@ export const VALUE_PATTERNS: [RegExp, string][] = [
   [/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '[redacted jwt]'],
   [/-----BEGIN [A-Z ]+-----[\s\S]*?-----END [A-Z ]+-----/g, '[redacted pem]'],
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[redacted email]'],
+  [/PBR1[GSAW][A-Z2-7]{26}[0-9]{8}/g, '[redacted code]'],
+  [/\b[A-Z2-7]{26}\b/g, '[redacted code]'],
 ];
 
 const MAX_DEPTH = 6;
