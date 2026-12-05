@@ -651,6 +651,7 @@
   "scan.getScanStats",
   "scan.getScanSummary",
   "scan.getScanTagEnrollmentsPending",
+  "scan.getScanTagsWritesByIdHold",
   "scan.patchScanPassesByPassIdNotesByNoteId",
   "scan.postScan",
   "scan.postScanActions",
