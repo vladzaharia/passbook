@@ -1,6 +1,7 @@
 import { type AuthContext, assertOrgAccess } from '../../platform/auth.ts';
 import { assertWorkbenchOrg } from '../../platform/auth-workbench.ts';
 import { ForbiddenError, NotFoundError, orgTestOnly } from '../../platform/errors.ts';
+import { assertKeyMayReadOrg } from '../../platform/repo-own-personal.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { requireOrgCapability } from '../orgs/access.ts';
 import { tenantAuthorityOf } from './http.ts';
@@ -44,6 +45,7 @@ export async function requireTenantPassRead(
     if (auth.mode === 'live' && membership.testOnly) throw orgTestOnly();
   } else if (auth.kind === 'api_key') {
     assertOrgAccess(auth, orgId);
+    await assertKeyMayReadOrg(ctx.env.DB, auth, orgId);
   } else {
     throw new ForbiddenError();
   }
