@@ -11451,6 +11451,19 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "scan-staff delete /{id}/link": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_MODE_LIVE_ONLY",
+    "SCAN_STAFF_CHANGED",
+    "SCAN_STAFF_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "scan-staff get /": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
@@ -11645,6 +11658,20 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-staff post /{id}/unlock-pin": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_MODE_LIVE_ONLY",
+    "SCAN_STAFF_CHANGED",
+    "SCAN_STAFF_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-staff put /{id}/link": [
+    "CONFLICT",
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",

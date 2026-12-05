@@ -22864,6 +22864,7 @@ class ScanStaff(_Model):
     badges: int | None = None
     badgePinSet: bool | None = None
     badgeState: _Literal["none", "invited", "claimed", "pin_set", "ready", "code_expired", "review"] | str | None = None
+    link: _Dict[str, _Any] | None = None
 
 class ScanStaffBadgesListResponse(_Model):
     items: _List[ScanStaffBadgesListResponseItemsItem]

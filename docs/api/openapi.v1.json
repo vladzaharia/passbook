@@ -28939,6 +28939,29 @@
               "code_expired",
               "review"
             ]
+          },
+          "link": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "userId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "userId",
+              "name"
+            ]
           }
         },
         "required": [
@@ -126866,6 +126889,20 @@
         "required": [
           "passId",
           "tags"
+        ],
+        "additionalProperties": false
+      },
+      "ScanStaffLinkParams": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 254
+          }
+        },
+        "required": [
+          "email"
         ],
         "additionalProperties": false
       },
@@ -264585,6 +264622,210 @@
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "SCAN_STAFF_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-staff/{id}/link": {
+      "put": {
+        "summary": "Link a staff member to the PassBook user with this email",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanStaffLinkParams"
+              },
+              "example": {
+                "email": "ada@example.com"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanStaff"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000022",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "name": "Sam Rivera",
+                  "role": "desk",
+                  "pinSetAt": 1794362400000,
+                  "pinResetRequired": false,
+                  "pinLockedToday": false,
+                  "locked": false,
+                  "disabledAt": null,
+                  "today": 90,
+                  "lastScan": {
+                    "at": 1795570500000,
+                    "scannerName": "Front desk"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.putScanStaffByIdLink",
+        "x-sdk": {
+          "resource": "scanStaff",
+          "method": "link"
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_MODE_LIVE_ONLY",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_STAFF_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "delete": {
+        "summary": "Unlink a staff member from their PassBook user",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanStaff"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000022",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "name": "Sam Rivera",
+                  "role": "desk",
+                  "pinSetAt": 1794362400000,
+                  "pinResetRequired": false,
+                  "pinLockedToday": false,
+                  "locked": false,
+                  "disabledAt": null,
+                  "today": 90,
+                  "lastScan": {
+                    "at": 1795570500000,
+                    "scannerName": "Front desk"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.deleteScanStaffByIdLink",
+        "x-sdk": {
+          "resource": "scanStaff",
+          "method": "unlink"
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_MODE_LIVE_ONLY",
+          "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
