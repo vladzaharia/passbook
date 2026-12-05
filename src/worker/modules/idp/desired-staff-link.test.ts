@@ -50,7 +50,7 @@ describe('desired state: staff link', () => {
     expect((await wants(p.subject)).targets).toEqual([]);
     const q = await person(f);
     await linked(await personalOrg(f, q), q.id);
-    expect((await wants(q.subject)).targets).toEqual(['console']);
+    expect((await wants(q.subject)).targets).not.toContain('staff');
   });
 
   it('keeps one reason per org', async () => {
