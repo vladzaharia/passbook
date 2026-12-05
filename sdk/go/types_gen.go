@@ -21068,6 +21068,9 @@ type Problem struct {
 	SignInURL   *string             `json:"signInUrl,omitempty"`
 	OperationID *string             `json:"operationId,omitempty"`
 	HeadVersion *string             `json:"headVersion,omitempty"`
+	Required    *string             `json:"required,omitempty"`
+	Have        *string             `json:"have,omitempty"`
+	StepUp      *bool               `json:"stepUp,omitempty"`
 }
 
 type ProblemIssuesItem struct {

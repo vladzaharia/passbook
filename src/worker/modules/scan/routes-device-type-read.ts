@@ -16,6 +16,10 @@ export function registerDeviceTypeRead(scanRoutes: OpenAPIHono<AppBindings>): vo
       summary: 'The type this device is stored as',
       response: ScanDeviceTypeSchema,
     },
-    async (c) => c.json(await readDeviceType(serviceContext(c), scanActorOf(c))),
+    async (c) => {
+      const auth = c.var.auth;
+      const csrf = auth?.kind === 'scanner' && auth.transport === 'cookie' ? auth.csrfSecret : null;
+      return c.json(await readDeviceType(serviceContext(c), scanActorOf(c), csrf));
+    },
   );
 }

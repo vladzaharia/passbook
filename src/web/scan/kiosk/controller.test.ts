@@ -67,6 +67,24 @@ describe('start and heartbeat', () => {
     controller.stop();
   });
 
+  it('shows the desk slate when the plan drops Kiosk, and clears it when it is back', async () => {
+    let lapsed = true;
+    const { clock, controller } = setup({
+      'POST /scan/kiosk/heartbeat': () => {
+        if (lapsed)
+          throw new ScanApiError({ status: 403, code: 'FEATURE_NOT_INCLUDED', detail: 'x' });
+        return heartbeat();
+      },
+    });
+    await controller.start();
+    await clock.advance(0);
+    expect(controller.getState().halt).toBe('suspended');
+    lapsed = false;
+    await clock.advance(30_000);
+    expect(controller.getState().halt).toBeNull();
+    controller.stop();
+  });
+
   it('reloads the config when the epoch moves', async () => {
     let epoch = 1;
     const { clock, server, controller } = setup({

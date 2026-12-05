@@ -8,7 +8,7 @@ import { describe, expect, it } from 'vitest';
 const SURFACES = [
   'src/worker/modules/public/routes.ts',
   'src/worker/modules/public/presentation.ts',
-  'src/worker/modules/bundles/public-routes.ts',
+  'src/worker/modules/bundles/public-page.ts',
   'src/worker/modules/join/routes-public.ts',
   'src/worker/modules/prints/routes-holder.ts',
   'src/worker/modules/prints/routes.ts',

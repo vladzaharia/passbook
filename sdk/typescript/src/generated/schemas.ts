@@ -17398,6 +17398,9 @@ export type Problem = {
   signInUrl?: string;
   operationId?: string;
   headVersion?: string;
+  required?: "low" | "medium" | "high" | "top";
+  have?: "low" | "medium" | "high" | "top";
+  stepUp?: boolean;
 };
 
 export type PushFailedEvent = {
