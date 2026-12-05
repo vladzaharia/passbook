@@ -82,3 +82,20 @@ export async function nextOrgInvitationToken(
   }
   throw new Error('no organization invitation email arrived');
 }
+
+/** The text of the first newly delivered message that matches `pattern`. */
+export async function nextMailMatching(
+  before: Set<string>,
+  pattern: RegExp,
+  timeoutMs = 20_000,
+): Promise<string> {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    for (const file of textFiles().filter((f) => !before.has(f))) {
+      const text = readText(file);
+      if (text !== null && pattern.test(text)) return text;
+    }
+    await delay(200);
+  }
+  throw new Error(`no email matching ${pattern} arrived`);
+}

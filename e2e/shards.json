@@ -109,6 +109,8 @@
     "e2e/98-operator-compact.spec.ts": 9.5,
     "e2e/98-provision-user.spec.ts": 9.4,
     "e2e/99-console-tour.spec.ts": 10.7,
+    "e2e/badge-onboarding-test-mode.spec.ts": 10.7,
+    "e2e/badge-onboarding.spec.ts": 10.7,
     "e2e/connections-file.spec.ts": 16.3,
     "e2e/connections-rest-explorer.spec.ts": 9,
     "e2e/step-up.spec.ts": 16.9
@@ -171,7 +173,8 @@
       "e2e/86-cli-login.spec.ts",
       "e2e/92-workbench-states-visual.spec.ts",
       "e2e/98-downgrade-managed-ids.spec.ts",
-      "e2e/98-provision-user.spec.ts"
+      "e2e/98-provision-user.spec.ts",
+      "e2e/badge-onboarding.spec.ts"
     ],
     [
       "e2e/02-create-pass.spec.ts",
@@ -232,7 +235,8 @@
       "e2e/95-admin-claims.spec.ts",
       "e2e/96-assistant-create-shots.spec.ts",
       "e2e/98-operator-compact.spec.ts",
-      "e2e/connections-file.spec.ts"
+      "e2e/connections-file.spec.ts",
+      "e2e/badge-onboarding-test-mode.spec.ts"
     ]
   ]
 }
