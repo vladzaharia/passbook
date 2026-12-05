@@ -13518,6 +13518,13 @@
               null
             ]
           },
+          "verifiedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
           "createdAt": {
             "type": "integer",
             "minimum": 0
@@ -13544,6 +13551,7 @@
           "previousSecretExpiresAt",
           "ownerConnectionId",
           "disabledReason",
+          "verifiedAt",
           "createdAt"
         ]
       },
@@ -13599,6 +13607,30 @@
           "durationMs",
           "errorCode",
           "captureId"
+        ]
+      },
+      "WebhookVerifyResult": {
+        "type": "object",
+        "properties": {
+          "verified": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "UNREACHABLE",
+              "BAD_STATUS",
+              "BAD_RESPONSE",
+              null
+            ]
+          }
+        },
+        "required": [
+          "verified",
+          "reason"
         ]
       },
       "CaptureEndpointCreated": {
@@ -209240,6 +209272,7 @@
                       "previousSecretExpiresAt": null,
                       "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                       "disabledReason": "revoked",
+                      "verifiedAt": 1795570500000,
                       "createdAt": 1794362400000
                     }
                   ],
@@ -209372,6 +209405,7 @@
                     "previousSecretExpiresAt": null,
                     "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                     "disabledReason": "revoked",
+                    "verifiedAt": 1795570500000,
                     "createdAt": 1795572000000
                   },
                   "secret": "whsec_demo_northwind_37b294"
@@ -209631,6 +209665,7 @@
                   "previousSecretExpiresAt": null,
                   "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                   "disabledReason": "revoked",
+                  "verifiedAt": 1795570500000,
                   "createdAt": 1794362400000
                 }
               }
@@ -209756,6 +209791,7 @@
                   "previousSecretExpiresAt": null,
                   "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                   "disabledReason": "revoked",
+                  "verifiedAt": 1795570500000,
                   "createdAt": 1794362400000
                 }
               }
@@ -210152,6 +210188,101 @@
         ]
       }
     },
+    "/api/v1/webhook-endpoints/{id}/verify": {
+      "post": {
+        "summary": "Ask the receiver to prove it holds the signing secret (a signed webhook.verify challenge)",
+        "tags": [
+          "webhooks"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookVerifyResult"
+                },
+                "example": {
+                  "verified": false,
+                  "reason": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "webhooks.postWebhookEndpointsByIdVerify",
+        "x-sdk": {
+          "resource": "webhookEndpoints",
+          "method": "verify"
+        },
+        "description": "Sends a signed `webhook.verify` event with a random `challenge`. The receiver proves it holds the signing secret by answering 2xx with the header `x-passbook-challenge-response: v1=<hex HMAC-SHA256 of the challenge under the secret>`. Until it passes, no event data is delivered; it repeats every 90 days and after a URL change.",
+        "security": [
+          {
+            "apiKey": [
+              "webhooks:manage"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "API_KEY_MISSING",
+          "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_ENDPOINT_LIMIT",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "TEMPLATE_RELEASE_CHANGED",
+          "UNAUTHENTICATED",
+          "UNSAFE_URL",
+          "VALIDATION",
+          "WEBHOOK_ENDPOINT_LIMIT",
+          "WEBHOOK_ENDPOINT_NOT_FOUND",
+          "WEBHOOK_ENDPOINT_OWNED",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/webhook-endpoints/capture": {
       "post": {
         "summary": "Get the sandbox's capture endpoint, making it if it has none (secret shown once)",
@@ -210207,6 +210338,7 @@
                     "previousSecretExpiresAt": null,
                     "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                     "disabledReason": "revoked",
+                    "verifiedAt": 1795570500000,
                     "createdAt": 1795572000000
                   },
                   "secret": "whsec_demo_northwind_37b294"

@@ -5915,6 +5915,15 @@ func (r *WebhookEndpointsResource) Update(ctx context.Context, id string, body *
 	return &out, nil
 }
 
+// Verify Ask the receiver to prove it holds the signing secret (a signed webhook.verify challenge) `POST /api/v1/webhook-endpoints/{id}/verify`
+func (r *WebhookEndpointsResource) Verify(ctx context.Context, id string, opts ...RequestOption) (*WebhookEndpointsVerifyResult, error) {
+	var out WebhookEndpointsVerifyResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/webhook-endpoints/" + pathEscape(id) + "/verify"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type ZapierHooksResource struct {
 	c *core
 }

@@ -22665,6 +22665,7 @@ export type WebhookEndpoint = {
   previousSecretExpiresAt: number | null;
   ownerConnectionId: string | null;
   disabledReason: "revoked" | "plan" | "failures" | null;
+  verifiedAt: number | null;
   createdAt: number;
 };
 
@@ -22854,6 +22855,11 @@ export type WebhookTestResult = {
   durationMs: number;
   errorCode: string | null;
   captureId: string | null;
+};
+
+export type WebhookVerifyResult = {
+  verified: boolean;
+  reason: "UNREACHABLE" | "BAD_STATUS" | "BAD_RESPONSE" | null;
 };
 
 export type ZapierHooksCreateParams = {

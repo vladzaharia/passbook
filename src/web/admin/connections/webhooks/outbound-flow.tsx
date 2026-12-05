@@ -245,7 +245,7 @@ export function OutboundFlow({
                   : undefined,
                 next: tested
                   ? [
-                      { title: 'Events send', line: 'As they happen' },
+                      { title: 'Events send', line: 'Once your server answers the challenge' },
                       { title: 'Failures retry', line: 'For 24 hours; see Deliveries' },
                     ]
                   : undefined,

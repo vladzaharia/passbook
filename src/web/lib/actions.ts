@@ -85,6 +85,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'webhook.capture_secret.reveal': a('Capture secret viewed', I.test, 'info'),
   'webhook.endpoint.create': a('Webhook endpoint created', ENTITY.connection.icon, 'success'),
   'webhook.endpoint.update': a('Webhook endpoint updated', I.edit, 'info'),
+  'webhook.endpoint.verify': a('Webhook receiver verified', ShieldCheck, 'info'),
   'webhook.endpoint.delete': a('Webhook endpoint deleted', I.delete, 'danger'),
   'webhook.endpoint_disabled': a('Webhook endpoint disabled', Pause, 'warning'),
   'webhook.replay': a('Webhook events replayed', I.refresh, 'info'),

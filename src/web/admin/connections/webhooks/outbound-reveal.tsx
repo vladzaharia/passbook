@@ -9,6 +9,7 @@ import {
   VerifyGuide,
 } from '../../../ui/webhook-setup/index.ts';
 import { SendCheck } from '../../../ui/webhook-setup/send-check.tsx';
+import { VerifyReceiver } from './verify-receiver.tsx';
 
 type Guide = z.infer<typeof SetupGuideSchema>;
 type Phase = 'idle' | 'sending' | 'delivered' | 'failed';
@@ -75,19 +76,22 @@ function ServerSteps({
         state: phase === 'delivered' ? 'ok' : phase === 'failed' ? 'failed' : 'waiting',
         label: 'Waiting for the test',
         live: (
-          <SendCheck
-            mode="send"
-            host={host}
-            canSend={canManage}
-            title={false}
-            send={sendTest}
-            onChange={({ phase: next, result }) => {
-              setPhase(next);
-              if (next === 'delivered' && result) {
-                onTested(result);
-              }
-            }}
-          />
+          <div className="flex min-w-0 flex-col gap-4">
+            {canManage ? <VerifyReceiver endpointId={endpointId} /> : null}
+            <SendCheck
+              mode="send"
+              host={host}
+              canSend={canManage}
+              title={false}
+              send={sendTest}
+              onChange={({ phase: next, result }) => {
+                setPhase(next);
+                if (next === 'delivered' && result) {
+                  onTested(result);
+                }
+              }}
+            />
+          </div>
         ),
       },
     },

@@ -5544,6 +5544,14 @@ class WebhookEndpointsResource:
         """Update, pause or resume a webhook endpoint `PATCH /api/v1/webhook-endpoints/{id}`"""
         return self._core.request("PATCH", f"/api/v1/webhook-endpoints/{_p(id)}", body=body, result=m.WebhookEndpointsUpdateResult, **opts)
 
+    def verify(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.WebhookEndpointsVerifyResult:
+        """Ask the receiver to prove it holds the signing secret (a signed webhook.verify challenge) `POST /api/v1/webhook-endpoints/{id}/verify`"""
+        return self._core.request("POST", f"/api/v1/webhook-endpoints/{_p(id)}/verify", result=m.WebhookEndpointsVerifyResult, **opts)
+
 
 class ZapierHooksResource:
     def __init__(self, core: Core) -> None:

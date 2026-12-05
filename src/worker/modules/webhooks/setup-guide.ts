@@ -38,6 +38,25 @@ export const outboundSetup = SetupGuideSchema.parse({
       ],
     },
     {
+      id: 'challenge',
+      side: 'provider',
+      title: 'Answer the challenge',
+      parts: [
+        {
+          t: 'text',
+          text: 'PassBook sends a signed `webhook.verify` event with a `challenge` before it sends data, and every 90 days. Verify it like any request.',
+        },
+        {
+          t: 'text',
+          text: 'Reply 2xx with the header `x-passbook-challenge-response`: `v1=` and the hex HMAC-SHA256 of `challenge.<challenge>` under the secret. The SDKs have `verifyChallenge` for it.',
+        },
+        {
+          t: 'warn',
+          text: 'Answer this event only. It carries no data, and nothing is delivered until it passes.',
+        },
+      ],
+    },
+    {
       id: 'answer',
       side: 'provider',
       title: 'Answer fast',
