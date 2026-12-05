@@ -1,0 +1,115 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
+import { fixtureCard, fixtureState } from '../machine/fixtures.test-support.ts';
+import type { ScanState } from '../machine/types.ts';
+import type { ScanNotice } from './notice-chip.tsx';
+import { noticesCovered, useNotices } from './use-notices.tsx';
+
+// 2026-12-04 20:00 UTC = 12:00 PM in Los Angeles; the notices were posted on the day before.
+const NOW = Date.UTC(2026, 11, 4, 20, 0);
+const POSTED = Date.UTC(2026, 11, 3, 22, 47);
+const n = (id: string, impact: ScanNotice['impact'], title: string): ScanNotice => ({
+  id,
+  title,
+  body: `${title} body`,
+  status: 'investigating',
+  impact,
+  updatedAt: POSTED,
+});
+const NOTICES = [n('a', 'notice', 'Planned work'), n('b', 'outage', 'Scans failing')];
+
+function session(over: { type?: string; deviceRole?: string; notices?: ScanNotice[] } = {}) {
+  return {
+    scanner: {
+      type: over.type ?? 'scanner',
+      deviceRole: over.deviceRole ?? 'staff',
+      timeZone: 'America/Los_Angeles',
+    },
+    notices: over.notices ?? NOTICES,
+  } as unknown as ScanSession;
+}
+
+function Host({
+  s,
+  state,
+  covered = false,
+}: {
+  s: ScanSession;
+  state: ScanState;
+  covered?: boolean;
+}) {
+  const notices = useNotices(s, state, covered);
+  return (
+    <>
+      {notices.chip}
+      {notices.layer}
+    </>
+  );
+}
+
+describe('notice chip', () => {
+  it('shows the most serious note with +N', () => {
+    render(<Host s={session()} state={fixtureState()} />);
+    const chip = screen.getByTestId('notice-chip');
+    expect(chip).toHaveTextContent('Scans failing');
+    expect(chip).toHaveTextContent('+1');
+    expect(chip.dataset.impact).toBe('outage');
+    expect(screen.getAllByTestId('notice-chip')).toHaveLength(1);
+  });
+
+  it('is hidden on a verdict, a card, offline and an open panel', () => {
+    const hidden = [
+      fixtureState({ online: false }),
+      fixtureState({ card: fixtureCard() as never }),
+      fixtureState({ overlay: 'settings' as never }),
+    ];
+    for (const state of hidden) {
+      const { unmount } = render(<Host s={session()} state={state} />);
+      expect(screen.queryByTestId('notice-chip')).toBeNull();
+      unmount();
+    }
+    render(<Host s={session()} state={fixtureState()} covered />);
+    expect(screen.queryByTestId('notice-chip')).toBeNull();
+  });
+
+  it('is hidden while a verdict tint shows', () => {
+    expect(noticesCovered('green', null)).toBe(true);
+    expect(noticesCovered('red', null)).toBe(true);
+    expect(noticesCovered('none', null)).toBe(false);
+    expect(noticesCovered(undefined, null)).toBe(false);
+    expect(noticesCovered('none', { id: 'tag' })).toBe(true);
+  });
+
+  it('is hidden for Kiosk, Customer screen and Monitor devices', () => {
+    for (const type of ['kiosk', 'customer', 'monitor']) {
+      const { unmount } = render(<Host s={session({ type })} state={fixtureState()} />);
+      expect(screen.queryByTestId('notice-chip')).toBeNull();
+      unmount();
+    }
+  });
+
+  it('shows nothing without notices', () => {
+    render(<Host s={session({ notices: [] })} state={fixtureState()} />);
+    expect(screen.queryByTestId('notice-chip')).toBeNull();
+  });
+
+  it('lists every note in the org zone and makes no sound', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    vi.setSystemTime(NOW);
+    const play = vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue();
+    const vibrate = vi.fn();
+    Object.defineProperty(navigator, 'vibrate', { value: vibrate, configurable: true });
+    render(<Host s={session()} state={fixtureState()} />);
+    fireEvent.click(screen.getByTestId('notice-chip'));
+    const rows = screen.getByTestId('notice-sheet');
+    expect(rows).toHaveTextContent('Scans failing');
+    expect(rows).toHaveTextContent('Planned work body');
+    expect(rows).toHaveTextContent('Dec 3, 2026, 2:47 PM');
+    expect(rows.querySelectorAll('li')).toHaveLength(2);
+    expect(play).not.toHaveBeenCalled();
+    expect(vibrate).not.toHaveBeenCalled();
+    vi.useRealTimers();
+    play.mockRestore();
+  });
+});
