@@ -111,6 +111,8 @@ export const ScannerSettingsSchema = z.object({
   identify: ScanIdentifySettingSchema.optional(),
   /** Whether the camera starts on. Absent is `on` (`cameraOf`); a staff `cameraDefault` and the person's own last choice on the device come first. */
   camera: ScanCameraSettingSchema.optional(),
+  /** The frame around a scan result. `null` or absent follows the org's `scan.resultFrame` (`resultFrameOf`). */
+  resultFrame: z.boolean().nullable().optional(),
 });
 export type ScannerSettings = z.infer<typeof ScannerSettingsSchema>;
 /** What a setup or scanner write accepts: the preset key must be in the registry. */

@@ -56,7 +56,7 @@ export const SCAN_IDENTIFY_COPY = {
     off: 'Off',
     allowed: 'Allowed',
     default: 'Starts in Look up',
-    notForKiosks: 'Not for kiosks',
+    notForKiosks: 'Not for Lobby',
     staff: 'Look up',
   },
   errors: {

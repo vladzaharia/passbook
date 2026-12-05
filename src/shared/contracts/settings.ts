@@ -219,6 +219,8 @@ export const OrgSettingsSchema = z.object({
   'scan.approvalPin': ScanApprovalPinModeSchema.default('shared'),
   /** One-tap chips on the scanner's note sheet. */
   'scan.noteSuggestions': z.array(NoteSchema).max(NOTE_SUGGESTION_CAP).default([]),
+  /** The frame around a scan result on scanners; a scanner or setup may override it. */
+  'scan.resultFrame': z.boolean().default(true),
   /** Holder pages and emails use the pass logo as the web logo. Unset: on while there is no web logo. */
   'branding.webLogoSameAsLogo': z.boolean().optional(),
   /** Opt-in: the buddy sits on the pass email's card, as in the sign-in email. */

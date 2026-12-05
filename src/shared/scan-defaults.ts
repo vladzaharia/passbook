@@ -57,6 +57,14 @@ export function cameraOf(
   return settings?.camera ?? 'on';
 }
 
+/** Whether a scan result shows its frame: the scanner's own choice, else the org's `scan.resultFrame` (default on). */
+export function resultFrameOf(
+  settings: Pick<ScannerSettings, 'resultFrame'> | null | undefined,
+  orgDefault: boolean | undefined,
+): boolean {
+  return settings?.resultFrame ?? orgDefault ?? true;
+}
+
 /** An action with every default applied. Defaults are read-time only and never persisted. */
 export interface ResolvedScanAction extends ScanAction {
   repeat: ScanRepeat;

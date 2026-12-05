@@ -34,6 +34,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "DELETE /api/v1/scan/staff 200|0.scanner.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200|0.scanner.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "DELETE /api/v1/scan/staff 200|0.staff.cameraDefault: field added",
       "class": "additive",
       "operationId": "scan.deleteScanStaff",
@@ -74,6 +82,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "DELETE /api/v1/scan/staff 200|0.workspace.device.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200|0.workspace.device.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "DELETE /api/v1/scan/staff 200|0.workspace.session.settings.camera: field added",
       "class": "additive",
       "operationId": "scan.deleteScanStaff",
@@ -88,6 +104,14 @@
       "op": "DELETE /api/v1/scan/staff",
       "change": "200|0.workspace.session.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "DELETE /api/v1/scan/staff 200|0.workspace.session.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200|0.workspace.session.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "GET /api/v1/scan-help 200.items[].noteCount: field added",
@@ -122,6 +146,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "GET /api/v1/scan-setups 200.items[].settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanSetups",
+      "op": "GET /api/v1/scan-setups",
+      "change": "200.items[].settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "GET /api/v1/scan-setups/{id} 200.settings.camera: field added",
       "class": "additive",
       "operationId": "scanners.getScanSetupsById",
@@ -136,6 +168,14 @@
       "op": "GET /api/v1/scan-setups/{id}",
       "change": "200.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "GET /api/v1/scan-setups/{id} 200.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanSetupsById",
+      "op": "GET /api/v1/scan-setups/{id}",
+      "change": "200.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "GET /api/v1/scan-staff 200.items[].cameraDefault: field added",
@@ -210,6 +250,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "GET /api/v1/scan/session 200.scanner.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.scanner.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "GET /api/v1/scan/session 200.staff.cameraDefault: field added",
       "class": "additive",
       "operationId": "scan.getScanSession",
@@ -250,6 +298,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "GET /api/v1/scan/session 200.workspace.device.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.workspace.device.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "GET /api/v1/scan/session 200.workspace.session.settings.camera: field added",
       "class": "additive",
       "operationId": "scan.getScanSession",
@@ -264,6 +320,14 @@
       "op": "GET /api/v1/scan/session",
       "change": "200.workspace.session.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.workspace.session.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.workspace.session.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "GET /api/v1/scanners 200.items[].settings.camera: field added",
@@ -282,6 +346,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "GET /api/v1/scanners 200.items[].settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanners",
+      "op": "GET /api/v1/scanners",
+      "change": "200.items[].settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "GET /api/v1/scanners/{id} 200.settings.camera: field added",
       "class": "additive",
       "operationId": "scanners.getScannersById",
@@ -298,6 +370,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "GET /api/v1/scanners/{id} 200.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.getScannersById",
+      "op": "GET /api/v1/scanners/{id}",
+      "change": "200.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "GET /api/v1/scanning-sessions 200.items[].settings.camera: field added",
       "class": "additive",
       "operationId": "scanners.getScanningSessions",
@@ -312,6 +392,14 @@
       "op": "GET /api/v1/scanning-sessions",
       "change": "200.items[].settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions 200.items[].settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanningSessions",
+      "op": "GET /api/v1/scanning-sessions",
+      "change": "200.items[].settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].overrides.camera: field added",
@@ -346,6 +434,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "GET /api/v1/scanning-sessions/{id} 200.settings.camera: field added",
       "class": "additive",
       "operationId": "scanners.getScanningSessionsById",
@@ -360,6 +456,14 @@
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "GET /api/v1/scans 200|0.items[].identifyId: field added",
@@ -410,6 +514,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "PATCH /api/v1/scan-setups/{id} 200.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanSetupsById",
+      "op": "PATCH /api/v1/scan-setups/{id}",
+      "change": "200.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "PATCH /api/v1/scan-setups/{id} body.settings.camera: optional input field added",
       "class": "additive",
       "operationId": "scanners.patchScanSetupsById",
@@ -424,6 +536,14 @@
       "op": "PATCH /api/v1/scan-setups/{id}",
       "change": "body.settings.identify: optional input field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "PATCH /api/v1/scan-setups/{id} body.settings.resultFrame: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanSetupsById",
+      "op": "PATCH /api/v1/scan-setups/{id}",
+      "change": "body.settings.resultFrame: optional input field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "PATCH /api/v1/scan-staff/{id} 200.cameraDefault: field added",
@@ -474,6 +594,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "PATCH /api/v1/scanners/{id} 200.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScannersById",
+      "op": "PATCH /api/v1/scanners/{id}",
+      "change": "200.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "PATCH /api/v1/scanners/{id} body.settings.camera: optional input field added",
       "class": "additive",
       "operationId": "scanners.patchScannersById",
@@ -488,6 +616,14 @@
       "op": "PATCH /api/v1/scanners/{id}",
       "change": "body.settings.identify: optional input field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "PATCH /api/v1/scanners/{id} body.settings.resultFrame: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScannersById",
+      "op": "PATCH /api/v1/scanners/{id}",
+      "change": "body.settings.resultFrame: optional input field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].overrides.camera: field added",
@@ -522,6 +658,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.devices[].settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.camera: field added",
       "class": "additive",
       "operationId": "scanners.patchScanningSessionsById",
@@ -538,6 +682,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.camera: optional input field added",
       "class": "additive",
       "operationId": "scanners.patchScanningSessionsById",
@@ -552,6 +704,14 @@
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "body.settings.identify: optional input field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} body.settings.resultFrame: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "body.settings.resultFrame: optional input field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.overrides.camera: field added",
@@ -584,6 +744,14 @@
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "200.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
+      "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
+      "change": "200.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} body.overrides.camera: optional input field added",
@@ -626,6 +794,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scan-setups 201.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanSetups",
+      "op": "POST /api/v1/scan-setups",
+      "change": "201.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scan-setups body.settings.camera: optional input field added",
       "class": "additive",
       "operationId": "scanners.postScanSetups",
@@ -640,6 +816,14 @@
       "op": "POST /api/v1/scan-setups",
       "change": "body.settings.identify: optional input field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scan-setups body.settings.resultFrame: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanSetups",
+      "op": "POST /api/v1/scan-setups",
+      "change": "body.settings.resultFrame: optional input field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scan-staff 201.staff.cameraDefault: field added",
@@ -746,6 +930,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scan/device 200|0.device.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "200|0.device.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scan/device 200|0.session.settings.camera: field added",
       "class": "additive",
       "operationId": "scan.postScanDevice",
@@ -760,6 +952,14 @@
       "op": "POST /api/v1/scan/device",
       "change": "200|0.session.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scan/device 200|0.session.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanDevice",
+      "op": "POST /api/v1/scan/device",
+      "change": "200|0.session.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scan/help 200|0.request.noteCount: field added",
@@ -850,6 +1050,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scan/pair 200.scanner.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.scanner.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scan/pair 200.staff.cameraDefault: field added",
       "class": "additive",
       "operationId": "scan.postScanPair",
@@ -890,6 +1098,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scan/pair 200.workspace.device.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.workspace.device.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scan/pair 200.workspace.session.settings.camera: field added",
       "class": "additive",
       "operationId": "scan.postScanPair",
@@ -904,6 +1120,14 @@
       "op": "POST /api/v1/scan/pair",
       "change": "200.workspace.session.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scan/pair 200.workspace.session.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.workspace.session.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scan/staff 200|0.identify: field added",
@@ -936,6 +1160,14 @@
       "op": "POST /api/v1/scan/staff",
       "change": "200|0.scanner.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200|0.scanner.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200|0.scanner.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scan/staff 200|0.staff.cameraDefault: field added",
@@ -978,6 +1210,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scan/staff 200|0.workspace.device.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200|0.workspace.device.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scan/staff 200|0.workspace.session.settings.camera: field added",
       "class": "additive",
       "operationId": "scan.postScanStaff",
@@ -992,6 +1232,14 @@
       "op": "POST /api/v1/scan/staff",
       "change": "200|0.workspace.session.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200|0.workspace.session.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200|0.workspace.session.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200|0.identify: field added",
@@ -1024,6 +1272,14 @@
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200|0.scanner.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200|0.scanner.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200|0.scanner.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scan/staff/badge 200|0.staff.cameraDefault: field added",
@@ -1066,6 +1322,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scan/staff/badge 200|0.workspace.device.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200|0.workspace.device.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scan/staff/badge 200|0.workspace.session.settings.camera: field added",
       "class": "additive",
       "operationId": "scan.postScanStaffBadge",
@@ -1080,6 +1344,14 @@
       "op": "POST /api/v1/scan/staff/badge",
       "change": "200|0.workspace.session.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge 200|0.workspace.session.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200|0.workspace.session.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200|0.identify: field added",
@@ -1112,6 +1384,14 @@
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200|0.scanner.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200|0.scanner.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200|0.scanner.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200|0.staff.cameraDefault: field added",
@@ -1154,6 +1434,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scan/staff/badge/pin 200|0.workspace.device.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200|0.workspace.device.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scan/staff/badge/pin 200|0.workspace.session.settings.camera: field added",
       "class": "additive",
       "operationId": "scan.postScanStaffBadgePin",
@@ -1168,6 +1456,14 @@
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200|0.workspace.session.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200|0.workspace.session.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200|0.workspace.session.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scan/staff/extend 200.identify: field added",
@@ -1200,6 +1496,14 @@
       "op": "POST /api/v1/scan/staff/extend",
       "change": "200.scanner.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.scanner.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.scanner.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scan/staff/extend 200.staff.cameraDefault: field added",
@@ -1242,6 +1546,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scan/staff/extend 200.workspace.device.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.workspace.device.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scan/staff/extend 200.workspace.session.settings.camera: field added",
       "class": "additive",
       "operationId": "scan.postScanStaffExtend",
@@ -1256,6 +1568,14 @@
       "op": "POST /api/v1/scan/staff/extend",
       "change": "200.workspace.session.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/extend 200.workspace.session.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.workspace.session.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.identify: field added",
@@ -1288,6 +1608,14 @@
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.scanner.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.scanner.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.staff.cameraDefault: field added",
@@ -1330,6 +1658,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.workspace.device.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.camera: field added",
       "class": "additive",
       "operationId": "scan.postScanStaffPin",
@@ -1344,6 +1680,14 @@
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.workspace.session.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/pin 200.session.workspace.session.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.workspace.session.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scan/staff/step-up 200.identify: field added",
@@ -1376,6 +1720,14 @@
       "op": "POST /api/v1/scan/staff/step-up",
       "change": "200.scanner.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/step-up 200.scanner.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "200.scanner.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scan/staff/step-up 200.staff.cameraDefault: field added",
@@ -1418,6 +1770,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scan/staff/step-up 200.workspace.device.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "200.workspace.device.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scan/staff/step-up 200.workspace.session.settings.camera: field added",
       "class": "additive",
       "operationId": "scan.postScanStaffStepUp",
@@ -1432,6 +1792,14 @@
       "op": "POST /api/v1/scan/staff/step-up",
       "change": "200.workspace.session.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/step-up 200.workspace.session.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "200.workspace.session.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scanners 201.settings.camera: field added",
@@ -1450,6 +1818,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scanners 201.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanners",
+      "op": "POST /api/v1/scanners",
+      "change": "201.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scanners body.settings.camera: optional input field added",
       "class": "additive",
       "operationId": "scanners.postScanners",
@@ -1464,6 +1840,14 @@
       "op": "POST /api/v1/scanners",
       "change": "body.settings.identify: optional input field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scanners body.settings.resultFrame: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanners",
+      "op": "POST /api/v1/scanners",
+      "change": "body.settings.resultFrame: optional input field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scanners/{id}/mode 200.settings.camera: field added",
@@ -1482,6 +1866,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scanners/{id}/mode 200.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.postScannersByIdMode",
+      "op": "POST /api/v1/scanners/{id}/mode",
+      "change": "200.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.camera: field added",
       "class": "additive",
       "operationId": "scanners.postScannersByIdPairHere",
@@ -1498,6 +1890,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scanners/{id}/pair-here 200.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.postScannersByIdPairHere",
+      "op": "POST /api/v1/scanners/{id}/pair-here",
+      "change": "200.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scanners/{id}/revoke 200.settings.camera: field added",
       "class": "additive",
       "operationId": "scanners.postScannersByIdRevoke",
@@ -1512,6 +1912,14 @@
       "op": "POST /api/v1/scanners/{id}/revoke",
       "change": "200.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/revoke 200.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.postScannersByIdRevoke",
+      "op": "POST /api/v1/scanners/{id}/revoke",
+      "change": "200.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scanning-sessions 201.devices[].overrides.camera: field added",
@@ -1546,6 +1954,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scanning-sessions 201.devices[].settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.devices[].settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scanning-sessions 201.settings.camera: field added",
       "class": "additive",
       "operationId": "scanners.postScanningSessions",
@@ -1562,6 +1978,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scanning-sessions 201.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scanning-sessions body.settings.camera: optional input field added",
       "class": "additive",
       "operationId": "scanners.postScanningSessions",
@@ -1576,6 +2000,14 @@
       "op": "POST /api/v1/scanning-sessions",
       "change": "body.settings.identify: optional input field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions body.settings.resultFrame: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "body.settings.resultFrame: optional input field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/archive 200.devices[].overrides.camera: field added",
@@ -1610,6 +2042,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scanning-sessions/{id}/archive 200.devices[].settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdArchive",
+      "op": "POST /api/v1/scanning-sessions/{id}/archive",
+      "change": "200.devices[].settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scanning-sessions/{id}/archive 200.settings.camera: field added",
       "class": "additive",
       "operationId": "scanners.postScanningSessionsByIdArchive",
@@ -1624,6 +2064,14 @@
       "op": "POST /api/v1/scanning-sessions/{id}/archive",
       "change": "200.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/archive 200.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdArchive",
+      "op": "POST /api/v1/scanning-sessions/{id}/archive",
+      "change": "200.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices 201.overrides.camera: field added",
@@ -1656,6 +2104,14 @@
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "201.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices 201.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevices",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices",
+      "change": "201.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices body.overrides.camera: optional input field added",
@@ -1706,6 +2162,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type 200.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdType",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type",
+      "change": "200.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scanning-sessions/{id}/devices/type 200.devices[].overrides.camera: field added",
       "class": "additive",
       "operationId": "scanners.postScanningSessionsByIdDevicesType",
@@ -1736,6 +2200,14 @@
       "op": "POST /api/v1/scanning-sessions/{id}/devices/type",
       "change": "200.devices[].settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/type 200.devices[].settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevicesType",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/type",
+      "change": "200.devices[].settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].overrides.camera: field added",
@@ -1770,6 +2242,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.devices[].settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.camera: field added",
       "class": "additive",
       "operationId": "scanners.postScanningSessionsByIdHold",
@@ -1784,6 +2264,14 @@
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/restore 200.devices[].overrides.camera: field added",
@@ -1818,6 +2306,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scanning-sessions/{id}/restore 200.devices[].settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdRestore",
+      "op": "POST /api/v1/scanning-sessions/{id}/restore",
+      "change": "200.devices[].settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scanning-sessions/{id}/restore 200.settings.camera: field added",
       "class": "additive",
       "operationId": "scanners.postScanningSessionsByIdRestore",
@@ -1832,6 +2328,14 @@
       "op": "POST /api/v1/scanning-sessions/{id}/restore",
       "change": "200.settings.identify: field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/restore 200.settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdRestore",
+      "op": "POST /api/v1/scanning-sessions/{id}/restore",
+      "change": "200.settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     },
     {
       "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].devices[].overrides.camera: field added",
@@ -1866,6 +2370,14 @@
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default; absent reads as off."
     },
     {
+      "key": "POST /api/v1/scanning-sessions/setup 200|1.sessions[].settings.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "200|1.sessions[].settings.resultFrame: field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
+    },
+    {
       "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.camera: optional input field added",
       "class": "additive",
       "operationId": "scanners.postScanningSessionsSetup",
@@ -1880,6 +2392,14 @@
       "op": "POST /api/v1/scanning-sessions/setup",
       "change": "body.doors[].more.identify: optional input field added",
       "note": "Scanner setting for Look up mode (`identify`): off, allowed or default."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/setup body.doors[].more.resultFrame: optional input field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsSetup",
+      "op": "POST /api/v1/scanning-sessions/setup",
+      "change": "body.doors[].more.resultFrame: optional input field added",
+      "note": "Frame around a scan result on this scanner; null or absent follows the org."
     }
   ]
 }

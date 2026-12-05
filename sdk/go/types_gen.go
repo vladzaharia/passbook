@@ -4422,6 +4422,7 @@ type CreatedScanningDeviceSettings struct {
 	Sound              *bool                                 `json:"sound,omitempty"`
 	Identify           *string                               `json:"identify,omitempty"`
 	Camera             *string                               `json:"camera,omitempty"`
+	ResultFrame        *bool                                 `json:"resultFrame,omitempty"`
 }
 
 type CreatedScanningDeviceSettingsCheckIn struct {
@@ -22748,6 +22749,7 @@ type ScanSetupAnswer2SessionsItemSettings struct {
 	Sound              *bool                                         `json:"sound,omitempty"`
 	Identify           *string                                       `json:"identify,omitempty"`
 	Camera             *string                                       `json:"camera,omitempty"`
+	ResultFrame        *bool                                         `json:"resultFrame,omitempty"`
 	Customer           *ScanSetupAnswer2SessionsItemSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -22858,6 +22860,7 @@ type ScanSetupsCreateParamsSettings struct {
 	Display            *ScanSetupsCreateParamsSettingsDisplay `json:"display,omitempty"`
 	Identify           *string                                `json:"identify,omitempty"`
 	Camera             *string                                `json:"camera,omitempty"`
+	ResultFrame        *bool                                  `json:"resultFrame,omitempty"`
 }
 
 type ScanSetupsCreateParamsSettingsCheckIn struct {
@@ -23104,6 +23107,7 @@ type ScanSetupsUpdateParamsSettings struct {
 	Display            *ScanSetupsUpdateParamsSettingsDisplay `json:"display,omitempty"`
 	Identify           *string                                `json:"identify,omitempty"`
 	Camera             *string                                `json:"camera,omitempty"`
+	ResultFrame        *bool                                  `json:"resultFrame,omitempty"`
 }
 
 type ScanSetupsUpdateParamsSettingsCheckIn struct {
@@ -23996,6 +24000,7 @@ type ScannerSettings struct {
 	Display            *ScannerSettingsDisplay `json:"display,omitempty"`
 	Identify           *string                 `json:"identify,omitempty"`
 	Camera             *string                 `json:"camera,omitempty"`
+	ResultFrame        *bool                   `json:"resultFrame,omitempty"`
 }
 
 type ScannerSettingsCheckIn struct {
@@ -24145,6 +24150,7 @@ type ScannersCreateParamsSettings struct {
 	Display            *ScannersCreateParamsSettingsDisplay `json:"display,omitempty"`
 	Identify           *string                              `json:"identify,omitempty"`
 	Camera             *string                              `json:"camera,omitempty"`
+	ResultFrame        *bool                                `json:"resultFrame,omitempty"`
 }
 
 type ScannersCreateParamsSettingsCheckIn struct {
@@ -24280,6 +24286,7 @@ type ScannersUpdateParamsSettings struct {
 	Display            *ScannersUpdateParamsSettingsDisplay `json:"display,omitempty"`
 	Identify           *string                              `json:"identify,omitempty"`
 	Camera             *string                              `json:"camera,omitempty"`
+	ResultFrame        *bool                                `json:"resultFrame,omitempty"`
 }
 
 type ScannersUpdateParamsSettingsCheckIn struct {
@@ -24396,6 +24403,7 @@ type ScanningDeviceSettings struct {
 	Sound              *bool                          `json:"sound,omitempty"`
 	Identify           *string                        `json:"identify,omitempty"`
 	Camera             *string                        `json:"camera,omitempty"`
+	ResultFrame        *bool                          `json:"resultFrame,omitempty"`
 }
 
 type ScanningDeviceSettingsCheckIn struct {
@@ -24546,6 +24554,7 @@ type ScanningSessionDetailSettings struct {
 	Sound              *bool                                  `json:"sound,omitempty"`
 	Identify           *string                                `json:"identify,omitempty"`
 	Camera             *string                                `json:"camera,omitempty"`
+	ResultFrame        *bool                                  `json:"resultFrame,omitempty"`
 	Customer           *ScanningSessionDetailSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -24607,6 +24616,7 @@ type ScanningSessionSettings struct {
 	Sound              *bool                            `json:"sound,omitempty"`
 	Identify           *string                          `json:"identify,omitempty"`
 	Camera             *string                          `json:"camera,omitempty"`
+	ResultFrame        *bool                            `json:"resultFrame,omitempty"`
 	Customer           *ScanningSessionSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -24693,6 +24703,7 @@ type ScanningSessionsCreateParamsSettings struct {
 	Sound              *bool                                         `json:"sound,omitempty"`
 	Identify           *string                                       `json:"identify,omitempty"`
 	Camera             *string                                       `json:"camera,omitempty"`
+	ResultFrame        *bool                                         `json:"resultFrame,omitempty"`
 	Customer           *ScanningSessionsCreateParamsSettingsCustomer `json:"customer,omitempty"`
 }
 
@@ -24874,6 +24885,7 @@ type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettings struct {
 	Sound              *bool                                                                 `json:"sound,omitempty"`
 	Identify           *string                                                               `json:"identify,omitempty"`
 	Camera             *string                                                               `json:"camera,omitempty"`
+	ResultFrame        *bool                                                                 `json:"resultFrame,omitempty"`
 }
 
 type ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsCheckIn struct {
@@ -25213,6 +25225,7 @@ type ScanningSessionsDevicesSetTypeResponseSettings struct {
 	Sound              *bool                                                  `json:"sound,omitempty"`
 	Identify           *string                                                `json:"identify,omitempty"`
 	Camera             *string                                                `json:"camera,omitempty"`
+	ResultFrame        *bool                                                  `json:"resultFrame,omitempty"`
 }
 
 type ScanningSessionsDevicesSetTypeResponseSettingsCheckIn struct {
@@ -25487,6 +25500,7 @@ type ScanningSessionsSetupParamsDoorsItemMore struct {
 	Sound              *bool                                             `json:"sound,omitempty"`
 	Identify           *string                                           `json:"identify,omitempty"`
 	Camera             *string                                           `json:"camera,omitempty"`
+	ResultFrame        *bool                                             `json:"resultFrame,omitempty"`
 	Customer           *ScanningSessionsSetupParamsDoorsItemMoreCustomer `json:"customer,omitempty"`
 }
 
@@ -25624,6 +25638,7 @@ type ScanningSessionsUpdateParamsSettings struct {
 	Sound              *bool                                         `json:"sound,omitempty"`
 	Identify           *string                                       `json:"identify,omitempty"`
 	Camera             *string                                       `json:"camera,omitempty"`
+	ResultFrame        *bool                                         `json:"resultFrame,omitempty"`
 	Customer           *ScanningSessionsUpdateParamsSettingsCustomer `json:"customer,omitempty"`
 }
 

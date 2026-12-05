@@ -3477,6 +3477,7 @@ export type CreatedScanningDevice = {
     sound?: boolean;
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   kiosk?: Record<string, unknown> | null;
   screenNetwork?: Array<string> | null;
@@ -19486,6 +19487,7 @@ export type ScanSetupAnswer = {
       sound?: boolean;
       identify?: "off" | "allowed" | "default";
       camera?: "on" | "off";
+      resultFrame?: boolean | null;
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -19602,6 +19604,7 @@ export type ScanSetupsCreateParams = {
     };
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   timeZone: string;
   watch?: {
@@ -19813,6 +19816,7 @@ export type ScanSetupsUpdateParams = {
     };
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   watch?: {
     scannerIds?: Array<string>;
@@ -20365,6 +20369,7 @@ export type ScanWorkspace = {
       sound?: boolean;
       identify?: "off" | "allowed" | "default";
       camera?: "on" | "off";
+      resultFrame?: boolean | null;
     };
     kiosk?: Record<string, unknown> | null;
     screenNetwork?: Array<string> | null;
@@ -20686,6 +20691,7 @@ export type ScannerSettings = {
   };
   identify?: "off" | "allowed" | "default";
   camera?: "on" | "off";
+  resultFrame?: boolean | null;
 };
 
 export type ScannerStatusChangedEvent = {
@@ -20803,6 +20809,7 @@ export type ScannersCreateParams = {
     };
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   timeZone: string;
 };
@@ -20904,6 +20911,7 @@ export type ScannersUpdateParams = {
     };
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
 };
 
@@ -20999,6 +21007,7 @@ export type ScanningDevice = {
     sound?: boolean;
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   kiosk?: Record<string, unknown> | null;
   screenNetwork?: Array<string> | null;
@@ -21071,6 +21080,7 @@ export type ScanningSession = {
     sound?: boolean;
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -21167,6 +21177,7 @@ export type ScanningSessionDetail = {
     sound?: boolean;
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -21277,6 +21288,7 @@ export type ScanningSessionsCreateParams = {
     sound?: boolean;
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -21455,6 +21467,7 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
       sound?: boolean;
       identify?: "off" | "allowed" | "default";
       camera?: "on" | "off";
+      resultFrame?: boolean | null;
     };
     kiosk?: Record<string, unknown> | null;
     screenNetwork?: Array<string> | null;
@@ -21790,6 +21803,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     sound?: boolean;
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   kiosk?: Record<string, unknown> | null;
   screenNetwork?: Array<string> | null;
@@ -22089,6 +22103,7 @@ export type ScanningSessionsSetupParams = {
       sound?: boolean;
       identify?: "off" | "allowed" | "default";
       camera?: "on" | "off";
+      resultFrame?: boolean | null;
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -22150,6 +22165,7 @@ export type ScanningSessionsUpdateParams = {
     sound?: boolean;
     identify?: "off" | "allowed" | "default";
     camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;

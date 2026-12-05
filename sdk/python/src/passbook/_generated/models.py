@@ -7360,6 +7360,7 @@ class CreatedScanningDeviceSettings(_Model):
     sound: bool | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class CreatedScanningDeviceSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -22526,6 +22527,7 @@ class ScanSetupAnswer2SessionsItemSettings(_Model):
     sound: bool | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
     customer: ScanSetupAnswer2SessionsItemSettingsCustomer | None = None
 
 class ScanSetupAnswer2SessionsItemSettingsCheckIn(_Model):
@@ -22623,6 +22625,7 @@ class ScanSetupsCreateParamsSettings(_Model):
     display: ScanSetupsCreateParamsSettingsDisplay | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class ScanSetupsCreateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -22835,6 +22838,7 @@ class ScanSetupsUpdateParamsSettings(_Model):
     display: ScanSetupsUpdateParamsSettingsDisplay | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class ScanSetupsUpdateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -23590,6 +23594,7 @@ class ScannerSettings(_Model):
     display: ScannerSettingsDisplay | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class ScannerSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -23720,6 +23725,7 @@ class ScannersCreateParamsSettings(_Model):
     display: ScannersCreateParamsSettingsDisplay | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class ScannersCreateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -23813,6 +23819,7 @@ class ScannersUpdateParamsSettings(_Model):
     display: ScannersUpdateParamsSettingsDisplay | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class ScannersUpdateParamsSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -23919,6 +23926,7 @@ class ScanningDeviceSettings(_Model):
     sound: bool | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class ScanningDeviceSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -24055,6 +24063,7 @@ class ScanningSessionDetailSettings(_Model):
     sound: bool | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
     customer: ScanningSessionDetailSettingsCustomer | None = None
 
 class ScanningSessionDetailSettingsCheckIn(_Model):
@@ -24111,6 +24120,7 @@ class ScanningSessionSettings(_Model):
     sound: bool | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
     customer: ScanningSessionSettingsCustomer | None = None
 
 class ScanningSessionSettingsCheckIn(_Model):
@@ -24186,6 +24196,7 @@ class ScanningSessionsCreateParamsSettings(_Model):
     sound: bool | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
     customer: ScanningSessionsCreateParamsSettingsCustomer | None = None
 
 class ScanningSessionsCreateParamsSettingsCheckIn(_Model):
@@ -24349,6 +24360,7 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettings(_Model):
     sound: bool | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -24631,6 +24643,7 @@ class ScanningSessionsDevicesSetTypeResponseSettings(_Model):
     sound: bool | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
 
 class ScanningSessionsDevicesSetTypeResponseSettingsCheckIn(_Model):
     mode: _Literal["single", "daily", "unlimited", "in_out"] | str | None = None
@@ -24847,6 +24860,7 @@ class ScanningSessionsSetupParamsDoorsItemMore(_Model):
     sound: bool | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
     customer: ScanningSessionsSetupParamsDoorsItemMoreCustomer | None = None
 
 class ScanningSessionsSetupParamsDoorsItemMoreCheckIn(_Model):
@@ -24960,6 +24974,7 @@ class ScanningSessionsUpdateParamsSettings(_Model):
     sound: bool | None = None
     identify: _Literal["off", "allowed", "default"] | str | None = None
     camera: _Literal["on", "off"] | str | None = None
+    resultFrame: bool | None = None
     customer: ScanningSessionsUpdateParamsSettingsCustomer | None = None
 
 class ScanningSessionsUpdateParamsSettingsCheckIn(_Model):

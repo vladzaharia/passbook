@@ -17127,6 +17127,12 @@
                       "on",
                       "off"
                     ]
+                  },
+                  "resultFrame": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
@@ -17641,6 +17647,12 @@
                 "enum": [
                   "on",
                   "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
                 ]
               },
               "customer": {
@@ -18995,6 +19007,12 @@
             "enum": [
               "on",
               "off"
+            ]
+          },
+          "resultFrame": {
+            "type": [
+              "boolean",
+              "null"
             ]
           }
         },
@@ -26220,6 +26238,12 @@
                             "off"
                           ]
                         },
+                        "resultFrame": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
                         "customer": {
                           "type": "object",
                           "properties": {
@@ -27012,6 +27036,12 @@
                 "enum": [
                   "on",
                   "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
                 ]
               },
               "customer": {
@@ -28133,6 +28163,12 @@
                   "on",
                   "off"
                 ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             },
             "required": [
@@ -28930,6 +28966,12 @@
                 "enum": [
                   "on",
                   "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
                 ]
               }
             },
@@ -124110,6 +124152,12 @@
                   "on",
                   "off"
                 ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             }
           }
@@ -124494,6 +124542,12 @@
                 "enum": [
                   "on",
                   "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
                 ]
               }
             }
@@ -125372,6 +125426,12 @@
                 "enum": [
                   "on",
                   "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
                 ]
               }
             }
@@ -126421,6 +126481,12 @@
                 "enum": [
                   "on",
                   "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
                 ]
               }
             }
@@ -127547,6 +127613,12 @@
                         "off"
                       ]
                     },
+                    "resultFrame": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
                     "customer": {
                       "type": "object",
                       "properties": {
@@ -127992,6 +128064,12 @@
                 "enum": [
                   "on",
                   "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
                 ]
               },
               "customer": {
@@ -128495,6 +128573,12 @@
                 "enum": [
                   "on",
                   "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
                 ]
               },
               "customer": {
@@ -130373,6 +130457,12 @@
                   "on",
                   "off"
                 ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             },
             "required": [
@@ -131788,6 +131878,12 @@
                       "enum": [
                         "on",
                         "off"
+                      ]
+                    },
+                    "resultFrame": {
+                      "type": [
+                        "boolean",
+                        "null"
                       ]
                     }
                   },
@@ -235520,13 +235616,7 @@
                         "sound": false,
                         "identify": "off",
                         "camera": "on",
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -235591,7 +235681,8 @@
                         "monitorAudience": "public",
                         "sound": false,
                         "identify": "off",
-                        "camera": "on"
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -236060,13 +236151,7 @@
                         "sound": false,
                         "identify": "off",
                         "camera": "on",
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -236131,7 +236216,8 @@
                         "monitorAudience": "public",
                         "sound": false,
                         "identify": "off",
-                        "camera": "on"
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -236689,13 +236775,7 @@
                         "sound": false,
                         "identify": "off",
                         "camera": "on",
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -236760,7 +236840,8 @@
                         "monitorAudience": "public",
                         "sound": false,
                         "identify": "off",
-                        "camera": "on"
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -237207,13 +237288,7 @@
                         "sound": false,
                         "identify": "off",
                         "camera": "on",
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -237278,7 +237353,8 @@
                         "monitorAudience": "public",
                         "sound": false,
                         "identify": "off",
-                        "camera": "on"
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -237887,13 +237963,7 @@
                         "sound": false,
                         "identify": "off",
                         "camera": "on",
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -237958,7 +238028,8 @@
                         "monitorAudience": "public",
                         "sound": false,
                         "identify": "off",
-                        "camera": "on"
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -238531,13 +238602,7 @@
                         "sound": false,
                         "identify": "off",
                         "camera": "on",
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -238602,7 +238667,8 @@
                         "monitorAudience": "public",
                         "sound": false,
                         "identify": "off",
-                        "camera": "on"
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -239012,13 +239078,7 @@
                         "sound": false,
                         "identify": "off",
                         "camera": "on",
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -239083,7 +239143,8 @@
                         "monitorAudience": "public",
                         "sound": false,
                         "identify": "off",
-                        "camera": "on"
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -239502,13 +239563,7 @@
                           "sound": false,
                           "identify": "off",
                           "camera": "on",
-                          "customer": {
-                            "welcome": "Welcome to Northwind",
-                            "refusedLine": "Please see the front desk",
-                            "greet": false,
-                            "showReady": false,
-                            "showDraft": false
-                          }
+                          "resultFrame": false
                         },
                         "zoneIds": [
                           "0193a1b2-7c00-7000-8000-000000000081"
@@ -239573,7 +239628,8 @@
                           "monitorAudience": "public",
                           "sound": false,
                           "identify": "off",
-                          "camera": "on"
+                          "camera": "on",
+                          "resultFrame": false
                         },
                         "capabilities": {
                           "width": 320,
@@ -240005,13 +240061,7 @@
                         "sound": false,
                         "identify": "off",
                         "camera": "on",
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -240076,7 +240126,8 @@
                         "monitorAudience": "public",
                         "sound": false,
                         "identify": "off",
-                        "camera": "on"
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -263564,13 +263615,7 @@
                       "sound": false,
                       "identify": "off",
                       "camera": "on",
-                      "customer": {
-                        "welcome": "Welcome to Northwind",
-                        "refusedLine": "Please see the front desk",
-                        "greet": false,
-                        "showReady": false,
-                        "showDraft": false
-                      }
+                      "resultFrame": false
                     },
                     "zoneIds": [
                       "0193a1b2-7c00-7000-8000-000000000081"
@@ -263635,7 +263680,8 @@
                       "monitorAudience": "public",
                       "sound": false,
                       "identify": "off",
-                      "camera": "on"
+                      "camera": "on",
+                      "resultFrame": false
                     },
                     "capabilities": {
                       "width": 320,
@@ -268931,13 +268977,7 @@
                         "sound": false,
                         "identify": "off",
                         "camera": "on",
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -269095,13 +269135,7 @@
                     "sound": false,
                     "identify": "off",
                     "camera": "on",
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -269166,7 +269200,8 @@
                         "monitorAudience": "public",
                         "sound": false,
                         "identify": "off",
-                        "camera": "on"
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -269429,13 +269464,7 @@
                     "sound": false,
                     "identify": "off",
                     "camera": "on",
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -269500,7 +269529,8 @@
                         "monitorAudience": "public",
                         "sound": false,
                         "identify": "off",
-                        "camera": "on"
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -269751,13 +269781,7 @@
                     "sound": false,
                     "identify": "off",
                     "camera": "on",
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -269822,7 +269846,8 @@
                         "monitorAudience": "public",
                         "sound": false,
                         "identify": "off",
-                        "camera": "on"
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -270096,13 +270121,7 @@
                     "sound": false,
                     "identify": "off",
                     "camera": "on",
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -270170,7 +270189,8 @@
                         "monitorAudience": "public",
                         "sound": false,
                         "identify": "off",
-                        "camera": "on"
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -270441,7 +270461,8 @@
                     "monitorAudience": "public",
                     "sound": false,
                     "identify": "off",
-                    "camera": "on"
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "capabilities": {
                     "width": 320,
@@ -270738,7 +270759,8 @@
                     "monitorAudience": "public",
                     "sound": false,
                     "identify": "off",
-                    "camera": "on"
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "capabilities": {
                     "width": 320,
@@ -271113,13 +271135,7 @@
                     "sound": false,
                     "identify": "off",
                     "camera": "on",
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -271184,7 +271200,8 @@
                         "monitorAudience": "public",
                         "sound": false,
                         "identify": "off",
-                        "camera": "on"
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -271425,13 +271442,7 @@
                     "sound": false,
                     "identify": "off",
                     "camera": "on",
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -271496,7 +271507,8 @@
                         "monitorAudience": "public",
                         "sound": false,
                         "identify": "off",
-                        "camera": "on"
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -271873,7 +271885,8 @@
                     "monitorAudience": "public",
                     "sound": false,
                     "identify": "off",
-                    "camera": "on"
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "capabilities": {
                     "width": 320,

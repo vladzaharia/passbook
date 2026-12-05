@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { SCAN_IDENTIFY_COPY } from '../copy/scan-identify.ts';
-import { cameraOf, identifyOf } from '../scan-defaults.ts';
+import { cameraOf, identifyOf, resultFrameOf } from '../scan-defaults.ts';
 import { ScanActRequestSchema, ScannerSettingsSchema, ScannerSettingsWriteSchema } from './scan.ts';
 import { ScanBatchItemSchema } from './scan-batch-item.ts';
 import { ScanHelpRaiseSchema } from './scan-help.ts';
@@ -79,6 +79,29 @@ describe('scanner settings: identify and camera', () => {
       });
       expect(schema.safeParse({ camera: 'auto' }).success).toBe(false);
     }
+  });
+});
+
+describe('result frame', () => {
+  it('org setting defaults on; old JSON parses to on', () => {
+    expect(OrgSettingsSchema.parse({})['scan.resultFrame']).toBe(true);
+    expect(OrgSettingsSchema.parse({ 'scan.resultFrame': false })['scan.resultFrame']).toBe(false);
+    expect(OrgSettingsSchema.safeParse({ 'scan.resultFrame': 'on' }).success).toBe(false);
+  });
+
+  it('a scanner may override it; null or absent follows the org', () => {
+    const old = ScannerSettingsSchema.parse(OLD_SETTINGS);
+    expect(old.resultFrame).toBeUndefined();
+    expect(resultFrameOf(old, false)).toBe(false);
+    expect(resultFrameOf(old, undefined)).toBe(true);
+    const off = ScannerSettingsSchema.parse({ ...OLD_SETTINGS, resultFrame: false });
+    expect(resultFrameOf(off, true)).toBe(false);
+    const follow = ScannerSettingsSchema.parse({ ...OLD_SETTINGS, resultFrame: null });
+    expect(resultFrameOf(follow, false)).toBe(false);
+    expect(ScannerSettingsSchema.safeParse({ ...OLD_SETTINGS, resultFrame: 'on' }).success).toBe(
+      false,
+    );
+    expect(ScannerSettingsWriteSchema.partial().parse({ lookup: true })).toEqual({ lookup: true });
   });
 });
 
