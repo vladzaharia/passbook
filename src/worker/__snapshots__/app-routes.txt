@@ -2207,6 +2207,9 @@ ALL /api/v1/status/incidents/:id/resolve
 GET /api/v1/status/incidents
 GET /api/v1/status/incidents
 GET /api/v1/status/incidents
+GET /api/v1/status/incidents/:id
+GET /api/v1/status/incidents/:id
+GET /api/v1/status/incidents/:id
 POST /api/v1/status/incidents
 POST /api/v1/status/incidents
 POST /api/v1/status/incidents

@@ -3009,6 +3009,10 @@
     "resource": "platform.status",
     "method": "listIncidents"
   },
+  "status.getStatusIncidentsById": {
+    "resource": "platform.status",
+    "method": "retrieveIncident"
+  },
   "status.getStatusWorkflows": {
     "resource": "platform.status",
     "method": "listWorkflowRuns"

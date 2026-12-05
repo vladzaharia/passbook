@@ -171,7 +171,7 @@ describe('incident notes', () => {
     await seedNote(env.DB, { id: 'old-open', startedAt: now - 10_000_000 });
     for (let i = 0; i < 30; i++)
       await seedNote(env.DB, { id: `r${i}`, startedAt: now - i * 1000, resolvedAt: now + 1 });
-    const listed = (await (await send('')).json()) as { items: { id: string }[] };
+    const listed = (await (await send('?limit=50')).json()) as { items: { id: string }[] };
     expect(listed.items[0]?.id).toBe('old-open');
     expect(listed.items).toHaveLength(31);
   });

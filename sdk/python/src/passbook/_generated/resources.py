@@ -1236,10 +1236,16 @@ class PlatformStatusResource:
         self,
         *,
         cursor: str | None = None,
+        state: _Literal["open", "resolved", "withdrawn"] | None = None,
+        impact: _Literal["notice", "degraded", "outage"] | None = None,
+        component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", "all"] | None = None,
+        audience: _Literal["all", "orgs"] | None = None,
+        q: str | None = None,
+        limit: int | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.PlatformStatusListIncidentsItem]:
-        """Incident notes, with their updates and target orgs `GET /api/v1/status/incidents`"""
-        return self._core.paginate("GET", "/api/v1/status/incidents", query={"cursor": cursor}, result=m.PlatformStatusListIncidentsResult, cursor_param="cursor", **opts)
+        """Every incident note, filtered and paged, with updates and target orgs `GET /api/v1/status/incidents`"""
+        return self._core.paginate("GET", "/api/v1/status/incidents", query={"cursor": cursor, "state": state, "impact": impact, "component": component, "audience": audience, "q": q, "limit": limit}, result=m.PlatformStatusListIncidentsResult, cursor_param="cursor", **opts)
 
     def list_workflow_runs(
         self,
@@ -1275,6 +1281,14 @@ class PlatformStatusResource:
     ) -> m.PlatformStatusRetrieveResult:
         """Component health `GET /api/v1/status`"""
         return self._core.request("GET", "/api/v1/status", query={"fresh": fresh}, result=m.PlatformStatusRetrieveResult, **opts)
+
+    def retrieve_incident(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformStatusRetrieveIncidentResult:
+        """One incident note, with its updates and target orgs `GET /api/v1/status/incidents/{id}`"""
+        return self._core.request("GET", f"/api/v1/status/incidents/{_p(id)}", result=m.PlatformStatusRetrieveIncidentResult, **opts)
 
     def update_incident(
         self,

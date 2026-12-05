@@ -4523,6 +4523,7 @@
         "operations",
         "retention",
         "scan",
+        "status",
         "templates",
         "webhooks"
       ]

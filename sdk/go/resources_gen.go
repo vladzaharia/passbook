@@ -1366,7 +1366,7 @@ func (r *PlatformStatusResource) AddIncidentUpdate(ctx context.Context, id strin
 	return &out, nil
 }
 
-// ListIncidents Incident notes, with their updates and target orgs `GET /api/v1/status/incidents`
+// ListIncidents Every incident note, filtered and paged, with updates and target orgs `GET /api/v1/status/incidents`
 func (r *PlatformStatusResource) ListIncidents(ctx context.Context, query *PlatformStatusListIncidentsQuery, opts ...RequestOption) *Pager[PlatformStatusListIncidentsItem] {
 	return newPager[PlatformStatusListIncidentsItem](r.c, call{method: "GET", path: "/api/v1/status/incidents", query: queryValues(query)}, "cursor", opts)
 }
@@ -1398,6 +1398,15 @@ func (r *PlatformStatusResource) ResolveIncident(ctx context.Context, id string,
 func (r *PlatformStatusResource) Retrieve(ctx context.Context, query *PlatformStatusRetrieveQuery, opts ...RequestOption) (*PlatformStatusRetrieveResult, error) {
 	var out PlatformStatusRetrieveResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/status", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveIncident One incident note, with its updates and target orgs `GET /api/v1/status/incidents/{id}`
+func (r *PlatformStatusResource) RetrieveIncident(ctx context.Context, id string, opts ...RequestOption) (*PlatformStatusRetrieveIncidentResult, error) {
+	var out PlatformStatusRetrieveIncidentResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/status/incidents/" + pathEscape(id)}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

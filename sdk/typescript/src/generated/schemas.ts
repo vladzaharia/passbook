@@ -13563,6 +13563,7 @@ export type PlatformStatusAddIncidentUpdateResponse = {
     postedAt: number;
     editedAt: number | null;
     postedBy: string | null;
+    postedByLabel: string | null;
   }>;
   audience: "all" | "orgs";
   orgs: Array<{
@@ -13592,6 +13593,7 @@ export type PlatformStatusListIncidentsResponse = {
       postedAt: number;
       editedAt: number | null;
       postedBy: string | null;
+      postedByLabel: string | null;
     }>;
     audience: "all" | "orgs";
     orgs: Array<{
@@ -13650,6 +13652,7 @@ export type PlatformStatusOpenIncidentResponse = {
     postedAt: number;
     editedAt: number | null;
     postedBy: string | null;
+    postedByLabel: string | null;
   }>;
   audience: "all" | "orgs";
   orgs: Array<{
@@ -13682,6 +13685,36 @@ export type PlatformStatusResolveIncidentResponse = {
     postedAt: number;
     editedAt: number | null;
     postedBy: string | null;
+    postedByLabel: string | null;
+  }>;
+  audience: "all" | "orgs";
+  orgs: Array<{
+    id: string;
+    name: string;
+  }>;
+  withdrawnAt: number | null;
+};
+
+export type PlatformStatusRetrieveIncidentResponse = {
+  id: string;
+  title: string;
+  note: string;
+  component: "api" | "apple_push" | "email" | "webhooks" | "google" | "samsung" | "scanning" | null;
+  impact: "notice" | "degraded" | "outage";
+  status: "investigating" | "identified" | "monitoring" | "resolved";
+  startedAt: number;
+  updatedAt: number;
+  resolvedAt: number | null;
+  titleEditedAt: number | null;
+  updates: Array<{
+    id: string;
+    status: "investigating" | "identified" | "monitoring" | "resolved";
+    impact: "notice" | "degraded" | "outage";
+    body: string;
+    postedAt: number;
+    editedAt: number | null;
+    postedBy: string | null;
+    postedByLabel: string | null;
   }>;
   audience: "all" | "orgs";
   orgs: Array<{
@@ -13733,6 +13766,7 @@ export type PlatformStatusUpdateIncidentResponse = {
     postedAt: number;
     editedAt: number | null;
     postedBy: string | null;
+    postedByLabel: string | null;
   }>;
   audience: "all" | "orgs";
   orgs: Array<{
@@ -13765,6 +13799,7 @@ export type PlatformStatusUpdateIncidentUpdateResponse = {
     postedAt: number;
     editedAt: number | null;
     postedBy: string | null;
+    postedByLabel: string | null;
   }>;
   audience: "all" | "orgs";
   orgs: Array<{
@@ -13793,6 +13828,7 @@ export type PlatformStatusWithdrawIncidentResponse = {
     postedAt: number;
     editedAt: number | null;
     postedBy: string | null;
+    postedByLabel: string | null;
   }>;
   audience: "all" | "orgs";
   orgs: Array<{

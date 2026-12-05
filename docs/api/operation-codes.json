@@ -12023,7 +12023,12 @@
   "status get /": [
     "IDENTITY_NOT_CONFIGURED"
   ],
-  "status get /incidents": [],
+  "status get /incidents": [
+    "INVALID_CURSOR"
+  ],
+  "status get /incidents/{id}": [
+    "INCIDENT_NOT_FOUND"
+  ],
   "status get /workflows": [],
   "status get /{id}/notices": [
     "CONSOLE_ACCESS_REQUIRED",

@@ -732,6 +732,7 @@
   "status.getOrgsByIdNotices",
   "status.getStatus",
   "status.getStatusIncidents",
+  "status.getStatusIncidentsById",
   "status.getStatusWorkflows",
   "status.patchStatusIncidentsById",
   "status.patchStatusIncidentsByIdUpdatesByUpdateId",

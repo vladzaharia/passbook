@@ -20162,7 +20162,8 @@
        "body": "x",
        "postedAt": 0,
        "editedAt": 0,
-       "postedBy": "x"
+       "postedBy": "x",
+       "postedByLabel": "x"
       }
      ],
      "audience": "all",
@@ -20214,7 +20215,59 @@
      "body": "x",
      "postedAt": 0,
      "editedAt": 0,
-     "postedBy": "x"
+     "postedBy": "x",
+     "postedByLabel": "x"
+    }
+   ],
+   "audience": "all",
+   "orgs": [
+    {
+     "id": "x",
+     "name": "x"
+    }
+   ],
+   "withdrawnAt": 0
+  }
+ },
+ {
+  "id": "status.getStatusIncidentsById",
+  "call": "platform.status.retrieve_incident",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/status/incidents/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "title": "x",
+   "note": "x",
+   "component": "api",
+   "impact": "notice",
+   "status": "investigating",
+   "startedAt": 0,
+   "updatedAt": 0,
+   "resolvedAt": 0,
+   "titleEditedAt": 0,
+   "updates": [
+    {
+     "id": "x",
+     "status": "investigating",
+     "impact": "notice",
+     "body": "x",
+     "postedAt": 0,
+     "editedAt": 0,
+     "postedBy": "x",
+     "postedByLabel": "x"
     }
    ],
    "audience": "all",
@@ -20265,7 +20318,8 @@
      "body": "x",
      "postedAt": 0,
      "editedAt": 0,
-     "postedBy": "x"
+     "postedBy": "x",
+     "postedByLabel": "x"
     }
    ],
    "audience": "all",
@@ -20316,7 +20370,8 @@
      "body": "x",
      "postedAt": 0,
      "editedAt": 0,
-     "postedBy": "x"
+     "postedBy": "x",
+     "postedByLabel": "x"
     }
    ],
    "audience": "all",
@@ -20370,7 +20425,8 @@
      "body": "x",
      "postedAt": 0,
      "editedAt": 0,
-     "postedBy": "x"
+     "postedBy": "x",
+     "postedByLabel": "x"
     }
    ],
    "audience": "all",
@@ -20428,7 +20484,8 @@
      "body": "x",
      "postedAt": 0,
      "editedAt": 0,
-     "postedBy": "x"
+     "postedBy": "x",
+     "postedByLabel": "x"
     }
    ],
    "audience": "all",
@@ -20478,7 +20535,8 @@
      "body": "x",
      "postedAt": 0,
      "editedAt": 0,
-     "postedBy": "x"
+     "postedBy": "x",
+     "postedByLabel": "x"
     }
    ],
    "audience": "all",

@@ -16447,13 +16447,14 @@ type PlatformStatusAddIncidentUpdateResponseOrgsItem struct {
 }
 
 type PlatformStatusAddIncidentUpdateResponseUpdatesItem struct {
-	ID       string  `json:"id"`
-	Status   string  `json:"status"`
-	Impact   string  `json:"impact"`
-	Body     string  `json:"body"`
-	PostedAt int64   `json:"postedAt"`
-	EditedAt *int64  `json:"editedAt"`
-	PostedBy *string `json:"postedBy"`
+	ID            string  `json:"id"`
+	Status        string  `json:"status"`
+	Impact        string  `json:"impact"`
+	Body          string  `json:"body"`
+	PostedAt      int64   `json:"postedAt"`
+	EditedAt      *int64  `json:"editedAt"`
+	PostedBy      *string `json:"postedBy"`
+	PostedByLabel *string `json:"postedByLabel"`
 }
 
 type PlatformStatusAddIncidentUpdateResult = PlatformStatusAddIncidentUpdateResponse
@@ -16481,17 +16482,24 @@ type PlatformStatusListIncidentsItemOrgsItem struct {
 }
 
 type PlatformStatusListIncidentsItemUpdatesItem struct {
-	ID       string  `json:"id"`
-	Status   string  `json:"status"`
-	Impact   string  `json:"impact"`
-	Body     string  `json:"body"`
-	PostedAt int64   `json:"postedAt"`
-	EditedAt *int64  `json:"editedAt"`
-	PostedBy *string `json:"postedBy"`
+	ID            string  `json:"id"`
+	Status        string  `json:"status"`
+	Impact        string  `json:"impact"`
+	Body          string  `json:"body"`
+	PostedAt      int64   `json:"postedAt"`
+	EditedAt      *int64  `json:"editedAt"`
+	PostedBy      *string `json:"postedBy"`
+	PostedByLabel *string `json:"postedByLabel"`
 }
 
 type PlatformStatusListIncidentsQuery struct {
-	Cursor *string `json:"cursor,omitempty"`
+	Cursor    *string `json:"cursor,omitempty"`
+	State     *string `json:"state,omitempty"`
+	Impact    *string `json:"impact,omitempty"`
+	Component *string `json:"component,omitempty"`
+	Audience  *string `json:"audience,omitempty"`
+	Q         *string `json:"q,omitempty"`
+	Limit     *int64  `json:"limit,omitempty"`
 }
 
 type PlatformStatusListIncidentsResponse struct {
@@ -16522,13 +16530,14 @@ type PlatformStatusListIncidentsResponseItemsItemOrgsItem struct {
 }
 
 type PlatformStatusListIncidentsResponseItemsItemUpdatesItem struct {
-	ID       string  `json:"id"`
-	Status   string  `json:"status"`
-	Impact   string  `json:"impact"`
-	Body     string  `json:"body"`
-	PostedAt int64   `json:"postedAt"`
-	EditedAt *int64  `json:"editedAt"`
-	PostedBy *string `json:"postedBy"`
+	ID            string  `json:"id"`
+	Status        string  `json:"status"`
+	Impact        string  `json:"impact"`
+	Body          string  `json:"body"`
+	PostedAt      int64   `json:"postedAt"`
+	EditedAt      *int64  `json:"editedAt"`
+	PostedBy      *string `json:"postedBy"`
+	PostedByLabel *string `json:"postedByLabel"`
 }
 
 type PlatformStatusListWorkflowRunsItem struct {
@@ -16605,13 +16614,14 @@ type PlatformStatusOpenIncidentResponseOrgsItem struct {
 }
 
 type PlatformStatusOpenIncidentResponseUpdatesItem struct {
-	ID       string  `json:"id"`
-	Status   string  `json:"status"`
-	Impact   string  `json:"impact"`
-	Body     string  `json:"body"`
-	PostedAt int64   `json:"postedAt"`
-	EditedAt *int64  `json:"editedAt"`
-	PostedBy *string `json:"postedBy"`
+	ID            string  `json:"id"`
+	Status        string  `json:"status"`
+	Impact        string  `json:"impact"`
+	Body          string  `json:"body"`
+	PostedAt      int64   `json:"postedAt"`
+	EditedAt      *int64  `json:"editedAt"`
+	PostedBy      *string `json:"postedBy"`
+	PostedByLabel *string `json:"postedByLabel"`
 }
 
 type PlatformStatusOpenIncidentResult = PlatformStatusOpenIncidentResponse
@@ -16645,16 +16655,52 @@ type PlatformStatusResolveIncidentResponseOrgsItem struct {
 }
 
 type PlatformStatusResolveIncidentResponseUpdatesItem struct {
-	ID       string  `json:"id"`
-	Status   string  `json:"status"`
-	Impact   string  `json:"impact"`
-	Body     string  `json:"body"`
-	PostedAt int64   `json:"postedAt"`
-	EditedAt *int64  `json:"editedAt"`
-	PostedBy *string `json:"postedBy"`
+	ID            string  `json:"id"`
+	Status        string  `json:"status"`
+	Impact        string  `json:"impact"`
+	Body          string  `json:"body"`
+	PostedAt      int64   `json:"postedAt"`
+	EditedAt      *int64  `json:"editedAt"`
+	PostedBy      *string `json:"postedBy"`
+	PostedByLabel *string `json:"postedByLabel"`
 }
 
 type PlatformStatusResolveIncidentResult = PlatformStatusResolveIncidentResponse
+
+type PlatformStatusRetrieveIncidentResponse struct {
+	ID            string                                              `json:"id"`
+	Title         string                                              `json:"title"`
+	Note          string                                              `json:"note"`
+	Component     *string                                             `json:"component"`
+	Impact        string                                              `json:"impact"`
+	Status        string                                              `json:"status"`
+	StartedAt     int64                                               `json:"startedAt"`
+	UpdatedAt     int64                                               `json:"updatedAt"`
+	ResolvedAt    *int64                                              `json:"resolvedAt"`
+	TitleEditedAt *int64                                              `json:"titleEditedAt"`
+	Updates       []PlatformStatusRetrieveIncidentResponseUpdatesItem `json:"updates"`
+	Audience      string                                              `json:"audience"`
+	Orgs          []PlatformStatusRetrieveIncidentResponseOrgsItem    `json:"orgs"`
+	WithdrawnAt   *int64                                              `json:"withdrawnAt"`
+}
+
+type PlatformStatusRetrieveIncidentResponseOrgsItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+}
+
+type PlatformStatusRetrieveIncidentResponseUpdatesItem struct {
+	ID            string  `json:"id"`
+	Status        string  `json:"status"`
+	Impact        string  `json:"impact"`
+	Body          string  `json:"body"`
+	PostedAt      int64   `json:"postedAt"`
+	EditedAt      *int64  `json:"editedAt"`
+	PostedBy      *string `json:"postedBy"`
+	PostedByLabel *string `json:"postedByLabel"`
+}
+
+type PlatformStatusRetrieveIncidentResult = PlatformStatusRetrieveIncidentResponse
 
 type PlatformStatusRetrieveQuery struct {
 	Fresh *string `json:"fresh,omitempty"`
@@ -16714,13 +16760,14 @@ type PlatformStatusUpdateIncidentResponseOrgsItem struct {
 }
 
 type PlatformStatusUpdateIncidentResponseUpdatesItem struct {
-	ID       string  `json:"id"`
-	Status   string  `json:"status"`
-	Impact   string  `json:"impact"`
-	Body     string  `json:"body"`
-	PostedAt int64   `json:"postedAt"`
-	EditedAt *int64  `json:"editedAt"`
-	PostedBy *string `json:"postedBy"`
+	ID            string  `json:"id"`
+	Status        string  `json:"status"`
+	Impact        string  `json:"impact"`
+	Body          string  `json:"body"`
+	PostedAt      int64   `json:"postedAt"`
+	EditedAt      *int64  `json:"editedAt"`
+	PostedBy      *string `json:"postedBy"`
+	PostedByLabel *string `json:"postedByLabel"`
 }
 
 type PlatformStatusUpdateIncidentResult = PlatformStatusUpdateIncidentResponse
@@ -16754,13 +16801,14 @@ type PlatformStatusUpdateIncidentUpdateResponseOrgsItem struct {
 }
 
 type PlatformStatusUpdateIncidentUpdateResponseUpdatesItem struct {
-	ID       string  `json:"id"`
-	Status   string  `json:"status"`
-	Impact   string  `json:"impact"`
-	Body     string  `json:"body"`
-	PostedAt int64   `json:"postedAt"`
-	EditedAt *int64  `json:"editedAt"`
-	PostedBy *string `json:"postedBy"`
+	ID            string  `json:"id"`
+	Status        string  `json:"status"`
+	Impact        string  `json:"impact"`
+	Body          string  `json:"body"`
+	PostedAt      int64   `json:"postedAt"`
+	EditedAt      *int64  `json:"editedAt"`
+	PostedBy      *string `json:"postedBy"`
+	PostedByLabel *string `json:"postedByLabel"`
 }
 
 type PlatformStatusUpdateIncidentUpdateResult = PlatformStatusUpdateIncidentUpdateResponse
@@ -16788,13 +16836,14 @@ type PlatformStatusWithdrawIncidentResponseOrgsItem struct {
 }
 
 type PlatformStatusWithdrawIncidentResponseUpdatesItem struct {
-	ID       string  `json:"id"`
-	Status   string  `json:"status"`
-	Impact   string  `json:"impact"`
-	Body     string  `json:"body"`
-	PostedAt int64   `json:"postedAt"`
-	EditedAt *int64  `json:"editedAt"`
-	PostedBy *string `json:"postedBy"`
+	ID            string  `json:"id"`
+	Status        string  `json:"status"`
+	Impact        string  `json:"impact"`
+	Body          string  `json:"body"`
+	PostedAt      int64   `json:"postedAt"`
+	EditedAt      *int64  `json:"editedAt"`
+	PostedBy      *string `json:"postedBy"`
+	PostedByLabel *string `json:"postedByLabel"`
 }
 
 type PlatformStatusWithdrawIncidentResult = PlatformStatusWithdrawIncidentResponse
