@@ -14,7 +14,8 @@ interface Call {
   body: Record<string, unknown> | undefined;
 }
 
-function server(over: Partial<ScanningDevice>, pairing?: () => Response) {
+function server(over: Partial<ScanningDevice>, pairing?: () => Response, taken = 0) {
+  let takenLeft = taken;
   const session = structuredClone(managedSession);
   const device = session.devices[0] as ScanningDevice;
   Object.assign(device, { signIn: 'paired', name: 'Front door', ...over });
@@ -39,6 +40,10 @@ function server(over: Partial<ScanningDevice>, pairing?: () => Response) {
     '/api/v1/scanning-sessions/session-1': () => json(session),
     '/api/v1/scanning-sessions/session-1/devices': (url: URL, init?: RequestInit) => {
       note(url, init);
+      if (takenLeft > 0) {
+        takenLeft -= 1;
+        return problem(409, 'SCANNER_NAME_TAKEN', 'Name taken');
+      }
       return json({ ...device, id: 'n1', name: 'Front door (new)', paired: false, pairing: null });
     },
     '/api/v1/scanning-sessions/session-1/devices/n1': (url: URL, init?: RequestInit) => {
@@ -94,7 +99,7 @@ describe('device sheet Replace and Restore', () => {
   });
 
   it('copies the device into its session and mints a code that replaces it', async () => {
-    const srv = server({ surface: 'phone' });
+    const srv = server({ surface: 'phone', ownership: 'shared', alerts: 'badge' });
     const sheet = await open(srv);
     const user = userEvent.setup();
     await user.click(sheet.getByRole('button', { name: 'Replace device' }));
@@ -111,8 +116,26 @@ describe('device sheet Replace and Restore', () => {
       surface: 'phone',
     });
     expect(create?.body).not.toHaveProperty('id');
+    expect(create?.body).not.toHaveProperty('ownership');
+    expect(create?.body).not.toHaveProperty('alerts');
+    const staff = srv.calls.find((c) => c.method === 'PATCH' && c.body?.ownership);
+    expect(staff?.path).toBe('/api/v1/scanning-sessions/session-1/devices/n1');
+    expect(staff?.body).toMatchObject({ ownership: 'shared', alerts: 'badge' });
     const mint = srv.calls.find((c) => c.path === '/api/v1/scanners/n1/pairing');
     expect(mint?.body).toEqual({ replaces: 'device-1' });
+  });
+
+  it('retries the copy under a numbered name when the name is taken', async () => {
+    const srv = server({}, undefined, 1);
+    const sheet = await open(srv);
+    const user = userEvent.setup();
+    await user.click(sheet.getByRole('button', { name: 'Replace device' }));
+    await user.click(await screen.findByRole('button', { name: 'Replace' }));
+    expect(await screen.findByText('K7QH2')).toBeInTheDocument();
+    const names = srv.calls
+      .filter((c) => c.path.endsWith('/session-1/devices'))
+      .map((c) => c.body?.name);
+    expect(names).toEqual(['Front door (new)', 'Front door (new) 2']);
   });
 
   it('sends one request on a double click', async () => {

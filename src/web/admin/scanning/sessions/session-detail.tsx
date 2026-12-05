@@ -274,14 +274,8 @@ export function SessionDetail({
             setSelected(undefined);
             setRevoking(device);
           }}
-          onReplace={() => {
-            setSelected(undefined);
-            move.start('replace', device);
-          }}
-          onRestore={() => {
-            setSelected(undefined);
-            move.start('restore', device);
-          }}
+          onReplace={() => move.start('replace', device, () => setSelected(undefined))}
+          onRestore={() => move.start('restore', device, () => setSelected(undefined))}
         />
       ) : null}
       {canManage && dialog === 'type' && selection.selected.length ? (

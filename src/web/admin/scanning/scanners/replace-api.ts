@@ -29,6 +29,21 @@ const SUFFIX = ' (new)';
 export const replacementName = (name: string) =>
   `${name.slice(0, NAME_MAX - SUFFIX.length)}${SUFFIX}`;
 
+/** Tries the name, then numbered variants, while another live device holds it. */
+export async function createNamed<T>(
+  tempName: string,
+  make: (name: string) => Promise<T>,
+): Promise<T> {
+  for (let n = 1; ; n += 1) {
+    const name = n === 1 ? tempName : `${tempName.slice(0, NAME_MAX - 3)} ${n}`;
+    try {
+      return await make(name);
+    } catch (cause) {
+      if (n >= 5 || !isApiError(cause) || cause.code !== 'SCANNER_NAME_TAKEN') throw cause;
+    }
+  }
+}
+
 const CREATABLE_ROLES = ['scan', 'customer', 'monitor'] as const;
 
 /** The create body for a copy of a standalone scanner or screen: only what the create API takes. */
@@ -56,21 +71,15 @@ export function copyOf(s: ScannerSetup, name: string): z.input<typeof CreateScan
 /** A standalone scanner or screen: the setups API makes the copy and names it. */
 export function setupOps(old: ScannerSetup): ReplaceOps {
   return {
-    create: async (tempName) => {
-      for (let n = 1; ; n += 1) {
-        const name = n === 1 ? tempName : `${tempName.slice(0, NAME_MAX - 3)} ${n}`;
-        try {
-          const made = await api.post(
-            '/api/v1/scan-setups',
-            CreatedScannerSetupSchema,
-            copyOf(old, name),
-          );
-          return { id: made.id, name: made.name, mode: made.mode };
-        } catch (cause) {
-          if (n >= 5 || !isApiError(cause) || cause.code !== 'SCANNER_NAME_TAKEN') throw cause;
-        }
-      }
-    },
+    create: (tempName) =>
+      createNamed(tempName, async (name) => {
+        const made = await api.post(
+          '/api/v1/scan-setups',
+          CreatedScannerSetupSchema,
+          copyOf(old, name),
+        );
+        return { id: made.id, name: made.name, mode: made.mode };
+      }),
     rename: (id, name) =>
       api.action('PATCH', `/api/v1/scan-setups/${encodeURIComponent(id)}`, { name }),
   };

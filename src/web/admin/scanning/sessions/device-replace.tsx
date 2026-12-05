@@ -10,7 +10,7 @@ import {
 import { SCAN_REPLACE_COPY as COPY } from '@/shared/copy/scan-replace.ts';
 import { api } from '@/web/lib/api.ts';
 import { Button } from '@/web/ui/index.ts';
-import type { ReplaceOps } from '../scanners/replace-api.ts';
+import { createNamed, type ReplaceOps } from '../scanners/replace-api.ts';
 import { ReplaceDialog, RestoreDialog } from '../scanners/replace-dialogs.tsx';
 
 const CREATABLE = ['scan', 'customer', 'monitor'] as const;
@@ -35,6 +35,13 @@ export function copyOfDevice(d: ScanningDevice, name: string) {
     ...(d.surface && d.surface !== 'auto' ? { surface: d.surface } : {}),
     ...(d.input ? { input: d.input } : {}),
     ...(d.nfcReader ? { nfcReader: d.nfcReader } : {}),
+  };
+}
+
+/** Add device refuses these; the copy takes them in an edit right after. */
+function staffFieldsOf(d: ScanningDevice) {
+  if (d.deviceRole !== 'scan') return {};
+  return {
     ...(d.ownership ? { ownership: d.ownership } : {}),
     ...(d.personalStaffId ? { personalStaffId: d.personalStaffId } : {}),
     ...(d.signInCeiling ? { signInCeiling: d.signInCeiling } : {}),
@@ -45,14 +52,22 @@ export function copyOfDevice(d: ScanningDevice, name: string) {
 
 function sessionOps(session: ScanningSession, device: ScanningDevice): ReplaceOps {
   return {
-    create: async (tempName) => {
-      const made = await api.post(
-        `/api/v1/scanning-sessions/${encodeURIComponent(session.id)}/devices`,
-        CreatedScanningDeviceSchema,
-        copyOfDevice(device, tempName),
-      );
-      return { id: made.id, name: made.name, mode: session.mode };
-    },
+    create: (tempName) =>
+      createNamed(tempName, async (name) => {
+        const made = await api.post(
+          `/api/v1/scanning-sessions/${encodeURIComponent(session.id)}/devices`,
+          CreatedScanningDeviceSchema,
+          copyOfDevice(device, name),
+        );
+        const staff = staffFieldsOf(device);
+        if (Object.keys(staff).length)
+          await api.action(
+            'PATCH',
+            `/api/v1/scanning-sessions/${encodeURIComponent(session.id)}/devices/${encodeURIComponent(made.id)}`,
+            staff,
+          );
+        return { id: made.id, name: made.name, mode: session.mode };
+      }),
     rename: (id, name) =>
       api.action(
         'PATCH',
@@ -78,7 +93,11 @@ export function useDeviceMove(session: ScanningSession) {
       )
     ) : null;
   return {
-    start: (kind: Move['kind'], device: ScanningDevice) => setMove({ kind, device }),
+    /** Opens the dialog; `then` closes whatever launched it. */
+    start: (kind: Move['kind'], device: ScanningDevice, then?: () => void) => {
+      then?.();
+      setMove({ kind, device });
+    },
     dialog,
   };
 }
