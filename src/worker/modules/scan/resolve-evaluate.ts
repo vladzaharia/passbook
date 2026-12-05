@@ -183,9 +183,8 @@ async function evaluateObserved(
       orgId: actor.orgId,
       code: 'ROLLING_STATIC_REFUSED',
     });
-    return candidateWallet(one)
-      ? stop('refused', 'rolling_static', { ...candidateAudit(one), at: null })
-      : stop('refused', 'not_found', { stale: true });
+    // No audit pass: the scan row holds no pass id, so help, history and the feed cannot hand it to a device.
+    return stop('refused', 'rolling_static', { at: null });
   }
   const printed = printRefusal(one);
   if (printed)

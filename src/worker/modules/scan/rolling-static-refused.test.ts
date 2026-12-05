@@ -64,7 +64,7 @@ describe('the door with rolling codes on', () => {
       await first(kit.env.DB, 'SELECT pass_id, outcome, reason FROM scans WHERE id = ?', [
         o.scanId,
       ]),
-    ).toEqual({ pass_id: pass.id, outcome: 'refused', reason: 'rolling_static' });
+    ).toEqual({ pass_id: null, outcome: 'refused', reason: 'rolling_static' });
   });
 
   it('shows a void ahead of the old code', async () => {
