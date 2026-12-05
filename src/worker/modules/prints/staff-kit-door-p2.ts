@@ -21,7 +21,7 @@ import {
   GUIDE_SITUATION_IDS,
 } from '../../../shared/staff-training/situations.ts';
 import { COLORS, type TextStyle } from './pdf-kit.ts';
-import { KIT_PRINT_COPY } from './staff-kit-copy.ts';
+import { fill, KIT_PRINT_COPY } from './staff-kit-copy.ts';
 import type { DoorInput } from './staff-kit-door-p1.ts';
 import { contentBottom, footer, pageTitle, section } from './staff-kit-furniture.ts';
 import type { KitPage } from './staff-kit-model.ts';
@@ -36,22 +36,34 @@ interface Situation {
   icon: string;
 }
 
-/** Module rows first, then the core ones; one row per title, at most 12 (10 at the large size). */
-export function situationRows(
-  modules: readonly TrainingModuleId[],
-  size: DoorInput['meta']['size'],
-): Situation[] {
-  const rows: Situation[] = [];
+interface Ranked extends Situation {
+  core: boolean;
+}
+
+/** Every situation once by title: the core rows, then the modules'. Printed modules first; a cut drops module rows before core ones. */
+export function situationRows(modules: readonly TrainingModuleId[]): Ranked[] {
+  const rows: Ranked[] = [];
+  for (const id of GUIDE_SITUATION_IDS)
+    rows.push({ ...GUIDE_SITUATION_COPY[id], icon: GUIDE_SITUATION_ICONS[id], core: true });
   for (const m of modules) {
     const guide = MODULE_COPY[m].guide;
     const icon = MODULE_BY_ID[m].guideIcon;
-    if (guide && icon) rows.push({ ...guide, icon });
+    if (guide && icon) rows.push({ ...guide, icon, core: false });
   }
-  for (const id of GUIDE_SITUATION_IDS)
-    rows.push({ ...GUIDE_SITUATION_COPY[id], icon: GUIDE_SITUATION_ICONS[id] });
   const seen = new Set<string>();
-  const unique = rows.filter((r) => !seen.has(r.title) && seen.add(r.title));
-  return unique.slice(0, size === 'large' ? 10 : 12);
+  return rows.filter((r) => !seen.has(r.title) && seen.add(r.title));
+}
+
+/** The first `n` by rank (core first), in print order (modules first), and the titles left out. */
+export function pickSituations(all: Ranked[], n: number): { rows: Ranked[]; dropped: string[] } {
+  const kept = new Set(all.slice(0, n));
+  return {
+    rows: [
+      ...all.filter((r) => !r.core && kept.has(r)),
+      ...all.filter((r) => r.core && kept.has(r)),
+    ],
+    dropped: all.filter((r) => !kept.has(r)).map((r) => r.title),
+  };
 }
 
 function situationBlock(
@@ -130,8 +142,31 @@ function bullets(page: KitPage, g: Grid, d: DoorInput, y0: number): number {
   return y + pt(8);
 }
 
+/** Contacts in two columns when each fits one line of a half column; otherwise one per row, up to two lines. */
+function contacts(page: KitPage, g: Grid, d: DoorInput, y0: number): number {
+  const size = d.meta.size;
+  const body = typeStyle('body', size);
+  const lh = page.pen.lineHeight(body);
+  let y = section(page, g, y0, KIT_COPY.contacts, size);
+  const two = d.setup.contacts.every((c) => page.pen.measure(c, body) <= g.span(6));
+  if (two) {
+    d.setup.contacts.forEach((c, i) => {
+      page.text(c, g.colX((i % 2) * 6), y + Math.floor(i / 2) * lh, body);
+    });
+    return y + Math.ceil(d.setup.contacts.length / 2) * lh;
+  }
+  for (const c of d.setup.contacts) y += page.para(c, g.x, y, g.w, body, 2);
+  return y;
+}
+
 /** Door guide page 2: situations, who decides, what to say, house rules and contacts. */
-export function doorPage2(page: KitPage, g: Grid, d: DoorInput, total: number): number {
+export function doorPage2(
+  page: KitPage,
+  g: Grid,
+  d: DoorInput,
+  total: number,
+  scratchPage: () => KitPage,
+): number {
   const size = d.meta.size;
   const body = typeStyle('body', size);
   let y = pageTitle(page, g, d.meta, g.y, KIT_COPY.eyebrow);
@@ -150,29 +185,42 @@ export function doorPage2(page: KitPage, g: Grid, d: DoorInput, total: number): 
   const right = { ...g, x: g.colX(6), w: g.span(6) };
 
   // Measure everything below the situations on a scratch page so the rows get what is left.
-  const scratch = new (page.constructor as typeof KitPage)(page.pen, page.size);
-  const lowStart = 0;
-  let low = section(scratch, half, lowStart, KIT_PRINT_COPY.whoDecides, size);
+  const scratch = scratchPage();
+  let low = section(scratch, half, 0, KIT_PRINT_COPY.whoDecides, size);
   const lowL = shapeList(scratch, g.x, g.span(6), low, deciders, size);
   const lowR = shapeList(scratch, g.colX(6), g.span(6), low, says, size);
   low = Math.max(lowL, lowR) + pt(10);
   if (d.setup.houseRules.length > 0) low = bullets(scratch, g, d, low);
-  const contactsH =
-    d.setup.contacts.length > 0
-      ? pt(22) + Math.ceil(d.setup.contacts.length / 2) * page.pen.lineHeight(body)
-      : 0;
-  low += contactsH;
+  if (d.setup.contacts.length > 0) low = contacts(scratch, g, d, low);
 
   const sectionH = page.pen.lineHeight(typeStyle('eyebrow', size)) + pt(9);
-  let rows = situationRows(d.modules, size);
-  const avail = contentBottom(g) - y - sectionH - low - pt(12);
+  const cap = typeStyle('caption', size);
+  const all = situationRows(d.modules);
+  const capN = Math.min(all.length, size === 'large' ? 10 : 12);
   const minRow = page.pen.lineHeight(body) * 3 + pt(4);
   const maxRow = Math.max(pt(34), minRow);
-  while (rows.length > 6 && Math.ceil(rows.length / 2) * minRow > avail) rows = rows.slice(0, -1);
-  const rowH = Math.min(maxRow, Math.max(minRow, avail / Math.ceil(rows.length / 2)));
+  const avail = (more: boolean) =>
+    contentBottom(g) - y - sectionH - low - pt(12) - (more ? page.pen.lineHeight(cap) * 2 : 0);
+  let n = capN;
+  while (n > 0 && Math.ceil(n / 2) * minRow > avail(n < all.length)) n--;
+  const { rows, dropped } = pickSituations(all, n);
+  const room = avail(dropped.length > 0);
+  const rowH = rows.length
+    ? Math.min(maxRow, Math.max(minRow, room / Math.ceil(rows.length / 2)))
+    : 0;
 
   y = section(page, g, y, KIT_COPY.situations, size);
-  y = situationBlock(page, g, rows, size, y, rowH) + pt(12);
+  y = situationBlock(page, g, rows, size, y, rowH);
+  if (dropped.length > 0)
+    y += page.para(
+      `${fill(KIT_PRINT_COPY.more, dropped.length)}: ${dropped.join(', ')}`,
+      g.x,
+      y,
+      g.w,
+      cap,
+      2,
+    );
+  y += pt(12);
 
   const top = y;
   const sy = section(page, half, top, KIT_PRINT_COPY.whoDecides, size);
@@ -181,14 +229,7 @@ export function doorPage2(page: KitPage, g: Grid, d: DoorInput, total: number): 
   const yr = shapeList(page, g.colX(6), g.span(6), sy, says, size);
   y = Math.max(yl, yr) + pt(10);
   if (d.setup.houseRules.length > 0) y = bullets(page, g, d, y);
-  if (d.setup.contacts.length > 0) {
-    y = section(page, g, y, KIT_COPY.contacts, size);
-    const lh = page.pen.lineHeight(body);
-    d.setup.contacts.forEach((c, i) => {
-      page.para(c, g.colX((i % 2) * 6), y + Math.floor(i / 2) * lh, g.span(6), body, 1);
-    });
-    y += Math.ceil(d.setup.contacts.length / 2) * lh;
-  }
+  if (d.setup.contacts.length > 0) y = contacts(page, g, d, y);
   footer(page, g, d.meta, 2, total);
   return y;
 }

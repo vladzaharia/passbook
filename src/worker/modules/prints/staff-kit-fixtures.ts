@@ -10,7 +10,14 @@ const SETTINGS = {
   approvals: 'desk',
 } as const;
 
-/** A Door guide input for tests: `load` 'max' fills every list to its cap. */
+/** A string of `n` characters built from real words, so it wraps like a name or a sentence would. */
+export const worst = (seed: string, n: number) =>
+  `${seed} ${'Westbrook Harbourside Community '.repeat(Math.ceil(n / 32))}`
+    .slice(0, n)
+    .trimEnd()
+    .padEnd(n, 'x');
+
+/** A Door guide input for tests: `load` 'max' fills every list to its cap with strings at each field's limit. */
 export function doorInput(
   load: 'typical' | 'max' = 'typical',
   size: 'standard' | 'large' = 'standard',
@@ -18,7 +25,7 @@ export function doorInput(
   const max = load === 'max';
   return {
     meta: {
-      orgName: 'Northwind Fitness',
+      orgName: max ? worst('Northwind', 44) : 'Northwind Fitness',
       accent: '#0f766e',
       mark: 'full',
       sessionName: 'Front door',
@@ -43,11 +50,13 @@ export function doorInput(
       { name: 'Class pack', bg: '#be185d', fg: '#ffffff' },
       { name: 'Annual', bg: '#365314', fg: '#ecfccb' },
       { name: 'Family', bg: '#7c2d12', fg: '#ffedd5' },
-    ].slice(0, max ? 8 : 3),
+    ]
+      .slice(0, max ? 8 : 3)
+      .map((t, i) => (max ? { ...t, name: worst(`${t.name} ${i}`, 40) } : t)),
     anyPass: false,
     doorRows: doorRows(SETTINGS, 15),
     approvers: Array.from({ length: max ? 6 : 2 }, (_, i) => ({
-      name: `Manager ${String.fromCharCode(65 + i)}`,
+      name: max ? worst(`Manager ${i}`, 80) : `Manager ${String.fromCharCode(65 + i)}`,
       role: i < 4 ? ('manager' as const) : ('desk' as const),
     })),
     modules: max
@@ -69,24 +78,10 @@ export function doorInput(
     setup: {
       roles: ['scanner', 'desk', 'kiosk'],
       houseRules: max
-        ? [
-            'Match the face to the photo on every green.',
-            'Never say a PIN. Never ask for one.',
-            'A mistake? Undo it, on your device.',
-            'Staff badge on, always.',
-            'Bags to the desk.',
-            'Doors close at ten.',
-          ]
+        ? Array.from({ length: 6 }, (_, i) => worst(`Rule ${i + 1}.`, 80))
         : ['Match the face to the photo on every green.'],
       contacts: max
-        ? [
-            'Front desk 555-0100',
-            'Security 555-0101',
-            'Owner 555-0102',
-            'Facilities 555-0103',
-            'IT 555-0104',
-            'Nurse 555-0105',
-          ]
+        ? Array.from({ length: 6 }, (_, i) => worst(`Contact ${i + 1}`, 80))
         : ['Front desk 555-0100'],
     },
   };

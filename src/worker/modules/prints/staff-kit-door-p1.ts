@@ -46,34 +46,66 @@ const PER_ROW = 4;
 
 const semi = (st: TextStyle): TextStyle => ({ ...st, font: 'semibold' });
 
-function mini(page: KitPage, x: number, y: number, org: string, t: KitTemplateChip): void {
+const FLOOR = pt(7.5);
+const NAME_LINES = 4;
+
+interface OrgFit {
+  st: TextStyle;
+  lines: string[];
+}
+
+/** The org name on a card: one line, then two, shrinking to the 7.5 pt floor; three lines at the floor; the ellipsis only past that. */
+export function orgFit(pen: KitPage['pen'], org: string, w: number): OrgFit {
+  const base = semi(typeStyle('caption'));
+  for (const max of [1, 2]) {
+    for (let size = base.size; size >= FLOOR - 0.001; size -= pt(0.5)) {
+      const st = { ...base, size: Math.max(size, FLOOR) };
+      const lines = pen.wrap(org, w, st, max);
+      if (!lines.some((l) => l.endsWith('…'))) return { st, lines };
+    }
+  }
+  const st = { ...base, size: FLOOR };
+  return { st, lines: pen.wrap(org, w, st, 3) };
+}
+
+const nameStyle = (): TextStyle => ({ ...semi(typeStyle('body')), size: pt(9.5), lh: 1.15 });
+/** The org name runs the card's width; the pass name sits beside the code box below it. */
+const ORG_W = MINI.w - 6;
+const TEXT_W = MINI.w - 6 - CODE_BOX_MM - 2;
+const GAP = pt(2);
+
+/** The card height every card in the row shares: the standard card, grown when a name needs it. */
+function miniHeight(page: KitPage, org: OrgFit, names: KitTemplateChip[]): number {
+  const n = nameStyle();
+  const lines = Math.max(...names.map((t) => page.pen.wrap(t.name, TEXT_W, n, NAME_LINES).length));
+  const code = CODE_BOX_MM + pt(1.5) + page.pen.lineHeight(typeStyle('footer'));
+  const orgH = org.lines.length * page.pen.lineHeight(org.st);
+  return Math.max(MINI.h, 6 + orgH + GAP + Math.max(code, lines * page.pen.lineHeight(n)));
+}
+
+function mini(
+  page: KitPage,
+  x: number,
+  y: number,
+  h: number,
+  org: OrgFit,
+  t: KitTemplateChip,
+): void {
   const ink = t.fg ?? COLORS.ink;
   page.rect(
-    { x, y, w: MINI.w, h: MINI.h },
+    { x, y, w: MINI.w, h },
     t.bg ? { fill: t.bg, r: 2 } : { fill: COLORS.wash, stroke: COLORS.ink, w: pt(0.75), r: 2 },
   );
-  const tw = MINI.w - 6 - CODE_BOX_MM - 2;
-  let o = { ...semi(typeStyle('caption')), color: ink };
-  let orgLines = page.pen.wrap(org, tw, o, 2);
-  while (orgLines.some((l) => l.endsWith('…')) && o.size > pt(6)) {
-    o = { ...o, size: o.size - pt(0.5) };
-    orgLines = page.pen.wrap(org, tw, o, 2);
-  }
+  const o = { ...org.st, color: ink };
   const ol = page.pen.lineHeight(o);
-  for (const [i, l] of orgLines.entries()) page.text(l, x + 3, y + 3 + i * ol, o);
-  const n = { ...semi(typeStyle('body')), size: pt(9.5), lh: 1.15, color: ink };
+  for (const [i, l] of org.lines.entries()) page.text(l, x + 3, y + 3 + i * ol, o);
+  const top = y + 3 + org.lines.length * ol + GAP;
+  const n = { ...nameStyle(), color: ink };
   const lh = page.pen.lineHeight(n);
-  const room = Math.max(1, Math.floor((MINI.h - 6 - orgLines.length * ol) / lh));
-  const lines = page.pen.wrap(t.name, tw, n, Math.min(3, room));
-  for (const [i, l] of lines.entries())
-    page.text(l, x + 3, y + MINI.h - 3 - (lines.length - i) * lh, n);
-  codeBox(
-    page,
-    x + MINI.w - 3 - CODE_BOX_MM,
-    y + (MINI.h - CODE_BOX_MM - pt(10)) / 2,
-    CODE_BOX_MM,
-    ink,
-  );
+  const room = Math.max(1, Math.floor((y + h - 3 - top) / lh));
+  const lines = page.pen.wrap(t.name, TEXT_W, n, Math.min(NAME_LINES, room));
+  for (const [i, l] of lines.entries()) page.text(l, x + 3, y + h - 3 - (lines.length - i) * lh, n);
+  codeBox(page, x + MINI.w - 3 - CODE_BOX_MM, top, CODE_BOX_MM, ink);
 }
 
 function pill(
@@ -112,12 +144,14 @@ function accept(page: KitPage, g: Grid, d: DoorInput, y0: number): number {
       ? [{ name: fill(KIT_PRINT_COPY.anyPassFrom, d.meta.orgName, 'org') }]
       : d.templates.slice(0, MINI_MAX);
   const gap = (g.w - PER_ROW * MINI.w) / (PER_ROW - 1);
+  const org = orgFit(page.pen, d.meta.orgName, ORG_W);
+  const h = miniHeight(page, org, names);
   names.forEach((n, i) => {
     const x = g.x + (i % PER_ROW) * (MINI.w + gap);
-    const ry = y + Math.floor(i / PER_ROW) * (MINI.h + pt(8));
-    mini(page, x, ry, d.meta.orgName, n);
+    const ry = y + Math.floor(i / PER_ROW) * (h + pt(8));
+    mini(page, x, ry, h, org, n);
   });
-  y += Math.ceil(names.length / PER_ROW) * (MINI.h + pt(8));
+  y += Math.ceil(names.length / PER_ROW) * (h + pt(8));
   const more = d.templates.length - names.length;
   const body = typeStyle('body', size);
   if (!d.anyPass && more > 0) {
@@ -210,54 +244,71 @@ function calls(page: KitPage, g: Grid, size: KitMeta['size'], y0: number, lines:
   return y + pt(12);
 }
 
-function ask(page: KitPage, g: Grid, d: DoorInput, y0: number): number {
+/** Who to ask, with the first `k` approvers named and the rest counted. Names sit two to a row when each fits one line beside its role; otherwise one to a row, up to `nameLines` lines. */
+function ask(page: KitPage, g: Grid, d: DoorInput, y0: number, k: number, nameLines = 2): number {
   const size = d.meta.size;
   let y = section(page, g, y0, KIT_COPY.whoToAsk, size);
   const body = typeStyle('body', size);
-  const shown = d.approvers.slice(0, 4);
-  const rh = pt(15);
-  shown.forEach((a, i) => {
-    const x = g.colX((i % 2) * 6);
-    const ry = y + Math.floor(i / 2) * rh;
-    page.text(a.name, x, ry, semi(body));
-    page.text(ROLE_NAME[a.role === 'desk' ? 'desk' : 'manager'], x, ry, body, 'right', g.span(6));
+  const name = semi(body);
+  const shown = d.approvers.slice(0, k).map((a) => {
+    const role = ROLE_NAME[a.role === 'desk' ? 'desk' : 'manager'];
+    return { name: a.name, role, rw: page.pen.measure(role, body) + pt(6) };
   });
-  y += Math.ceil(shown.length / 2) * rh;
+  const two = shown.every((a) => page.pen.measure(a.name, name) <= g.span(6) - a.rw);
+  const per = two ? 2 : 1;
+  const w = two ? g.span(6) : g.w;
+  for (let r = 0; r < shown.length; r += per) {
+    let used = 0;
+    for (const [c, a] of shown.slice(r, r + per).entries()) {
+      const x = g.colX(c * 6);
+      page.text(a.role, x, y, body, 'right', w);
+      used = Math.max(used, page.para(a.name, x, y, w - a.rw, name, nameLines));
+    }
+    y += used + pt(3);
+  }
   if (d.approvers.length > shown.length) {
-    page.text(
-      fill(KIT_PRINT_COPY.more, d.approvers.length - shown.length),
-      g.x,
-      y,
-      typeStyle('caption', size),
-    );
-    y += page.pen.lineHeight(typeStyle('caption', size));
+    const cap = typeStyle('caption', size);
+    page.text(fill(KIT_PRINT_COPY.more, d.approvers.length - shown.length), g.x, y, cap);
+    y += page.pen.lineHeight(cap);
   }
   y += pt(6);
-  const w = g.span(4);
+  const bw = g.span(4);
   // Names are printed when they are known; write-in lines only stand in for them when they are not.
   if (!d.approvers.some((a) => a.role === 'manager')) {
-    blank(page, g.colX(0), y, KIT_COPY.managerTonight, w, size);
-    blank(page, g.colX(4), y, KIT_COPY.secondManager, w, size);
-    blank(page, g.colX(8), y, KIT_COPY.reachBy, w, size);
-  } else blank(page, g.colX(0), y, KIT_COPY.reachBy, w, size);
+    blank(page, g.colX(0), y, KIT_COPY.managerTonight, bw, size);
+    blank(page, g.colX(4), y, KIT_COPY.secondManager, bw, size);
+    blank(page, g.colX(8), y, KIT_COPY.reachBy, bw, size);
+  } else blank(page, g.colX(0), y, KIT_COPY.reachBy, bw, size);
   return y + page.pen.lineHeight(body) + pt(6);
 }
 
 /** Door guide page 1: who the door lets in, the rule, this door's settings and who to ask. Returns the y it ends at. */
-export function doorPage1(page: KitPage, g: Grid, d: DoorInput, total: number): number {
+export function doorPage1(
+  page: KitPage,
+  g: Grid,
+  d: DoorInput,
+  total: number,
+  scratchPage: () => KitPage,
+): number {
   let y = runningHead(page, g, d.meta);
   y = cover(page, g, d.meta, y);
   y = accept(page, g, d, y);
   y = rule(page, g, d.meta.size, y);
   y = door(page, g, d, y);
-  // The call lines take what the "who to ask" block leaves: three at most; none when the page is full.
-  const scratch = new (page.constructor as typeof KitPage)(page.pen, page.size);
-  const askH = ask(scratch, g, d, 0);
+  // "Who to ask" names as many approvers as the page holds (four at most) and counts the rest;
+  // the call lines take what it leaves: three at most, none when the page is full.
+  const room = contentBottom(g) - y;
+  const fits = (k: number, lines: number) => ask(scratchPage(), g, d, 0, k, lines) <= room;
+  const tries = [4, 3, 2, 1].map((k) => [k, 2] as const).concat([[1, 1]]);
+  const [k, nameLines] = tries.find(
+    ([n, l]) => n <= Math.max(1, d.approvers.length) && fits(n, l),
+  ) ?? [0, 1];
+  const askH = ask(scratchPage(), g, d, 0, k, nameLines);
   const h = pt(d.meta.size === 'large' ? 24 : 20);
-  const head = calls(scratch, g, d.meta.size, 0, 0);
-  const lines = Math.max(0, Math.min(3, Math.floor((contentBottom(g) - y - head - askH) / h)));
+  const head = calls(scratchPage(), g, d.meta.size, 0, 0);
+  const lines = Math.max(0, Math.min(3, Math.floor((room - head - askH) / h)));
   if (lines > 0) y = calls(page, g, d.meta.size, y, lines);
-  y = ask(page, g, d, y);
+  y = ask(page, g, d, y, k, nameLines);
   footer(page, g, d.meta, 1, total);
   return y;
 }

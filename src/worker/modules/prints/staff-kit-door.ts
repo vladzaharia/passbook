@@ -20,10 +20,11 @@ export function layoutDoorGuide(
   input: DoorInput,
 ): { pages: KitPage[]; ends: number[] } {
   const g = gridOf(paper);
-  const p1 = new KitPage(pen, KIT_PAPER_MM[paper]);
-  const e1 = doorPage1(p1, g, input, 2);
-  const p2 = new KitPage(pen, KIT_PAPER_MM[paper]);
-  const e2 = doorPage2(p2, g, input, 2);
+  const blank = () => new KitPage(pen, KIT_PAPER_MM[paper]);
+  const p1 = blank();
+  const e1 = doorPage1(p1, g, input, 2, blank);
+  const p2 = blank();
+  const e2 = doorPage2(p2, g, input, 2, blank);
   return { pages: [p1, p2], ends: [e1, e2] };
 }
 
