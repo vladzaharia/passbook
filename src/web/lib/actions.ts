@@ -209,6 +209,8 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'scan.export': a('Scans exported', ENTITY.activity.icon, 'info'),
   'scan.lookup': a('Passes looked up', ENTITY.scanner.icon, 'neutral'),
   'scan.undo': a('Scan undone', I.rotate, 'info'),
+  'scan.practice_sync': a('Practice kit synced', ENTITY.scanner.icon, 'info'),
+  'scan.practice_reset': a('Practice reset', I.rotate, 'info'),
   'scan.note.add': a('Note added', StickyNote, 'info'),
   'scan.note.edit': a('Note changed', StickyNote, 'info'),
   'scan.note.delete': a('Note deleted', StickyNote, 'warning'),
