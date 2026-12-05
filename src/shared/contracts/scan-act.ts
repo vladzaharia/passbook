@@ -41,6 +41,7 @@ const request = {
   scope: ScanAdminScopeSchema.optional(),
 };
 export const ScanResolveRequestSchema = z.strictObject(request);
+export type ScanResolveRequest = z.infer<typeof ScanResolveRequestSchema>;
 export const ScanActRequestBaseSchema = z.strictObject({
   ...request,
   actionId: z.union([z.string().min(1).max(32), z.literal('auto')]),
@@ -62,3 +63,4 @@ export const ScanActRequestSchema = ScanActRequestBaseSchema.refine(
   actOriginNamesPass,
   'origin needs input.passId',
 );
+export type ScanActRequest = z.infer<typeof ScanActRequestSchema>;
