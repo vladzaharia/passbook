@@ -270608,6 +270608,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "ACTOR_CHANGED",
+          "ADMITS_TOO_MANY",
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
@@ -270618,6 +270619,7 @@
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
           "EMAIL_RATE_LIMITED",
+          "EVENT_NOT_FOUND",
           "EXTERNAL_ID_TAKEN",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
@@ -270655,11 +270657,16 @@
           "SANDBOX_TEST_ONLY",
           "SCANNER_NOT_FOUND",
           "SCANNER_REPAIR",
+          "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_NOT_FOUND",
+          "SCANNING_SESSION_REMOVE_DEVICES",
+          "SCANNING_SESSION_SETTINGS_INVALID",
           "SCAN_CONFIG_CHANGED",
+          "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
           "SERIAL_TAKEN",
           "STALE",
+          "TEMPLATE_ARCHIVED",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_IS_BLUEPRINT",
           "TEMPLATE_NOT_FOUND",
@@ -270673,7 +270680,10 @@
           "VALIDATION",
           "VERSION_CONFLICT",
           "WALLET_PROJECTION_UNSUPPORTED",
-          "WORKBENCH_TEST_ONLY"
+          "WORKBENCH_TEST_ONLY",
+          "ZONE_ARCHIVED",
+          "ZONE_EVENT_SESSION",
+          "ZONE_NOT_FOUND"
         ]
       }
     },
@@ -270886,6 +270896,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "ACTOR_CHANGED",
+          "ADMITS_TOO_MANY",
           "ASSET_NOT_FOUND",
           "ASSET_SLOT",
           "AUTHORITY_DENIED",
@@ -270896,6 +270907,7 @@
           "EMAIL_INVALID",
           "EMAIL_OUTCOME_UNKNOWN",
           "EMAIL_RATE_LIMITED",
+          "EVENT_NOT_FOUND",
           "EXTERNAL_ID_TAKEN",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
@@ -270934,12 +270946,17 @@
           "SANDBOX_TEST_ONLY",
           "SCANNER_NOT_FOUND",
           "SCANNER_REPAIR",
+          "SCANNING_SESSION_CHANGED",
           "SCANNING_SESSION_NOT_FOUND",
+          "SCANNING_SESSION_REMOVE_DEVICES",
+          "SCANNING_SESSION_SETTINGS_INVALID",
           "SCAN_CONFIG_CHANGED",
+          "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
           "SERIAL_TAKEN",
           "STAFF_NOT_FOUND",
           "STALE",
+          "TEMPLATE_ARCHIVED",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_IS_BLUEPRINT",
           "TEMPLATE_NOT_FOUND",
@@ -270953,7 +270970,10 @@
           "VALIDATION",
           "VERSION_CONFLICT",
           "WALLET_PROJECTION_UNSUPPORTED",
-          "WORKBENCH_TEST_ONLY"
+          "WORKBENCH_TEST_ONLY",
+          "ZONE_ARCHIVED",
+          "ZONE_EVENT_SESSION",
+          "ZONE_NOT_FOUND"
         ]
       }
     },
