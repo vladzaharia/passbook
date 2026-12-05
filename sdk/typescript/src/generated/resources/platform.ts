@@ -511,7 +511,7 @@ export class PlatformGroupsMembersResource {
     this.core = core;
   }
 
-  /** List a group's manual members `GET /api/v1/platform/idp/groups/{key}/members` */
+  /** List a group's members `GET /api/v1/platform/idp/groups/{key}/members` */
   list(key: string, query?: PlatformGroupsMembersListQuery, options?: RequestOptions): PagePromise<PlatformGroupsMembersListResult> {
     return this.core.paginate({ method: 'GET', path: `/api/v1/platform/idp/groups/${encodeURIComponent(key)}/members`, query }, 'cursor', options);
   }

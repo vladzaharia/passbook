@@ -57,6 +57,19 @@ export const membershipSources = (db: D1Database, userId: string) =>
     [userId],
   );
 
+/** Orgs where a live staff row links the user: not revoked, in an active or suspended org that is not personal. */
+export const staffLinkOrgs = async (db: D1Database, userId: string): Promise<string[]> =>
+  (
+    await all<{ org_id: string }>(
+      db,
+      `SELECT s.org_id FROM scan_staff s JOIN orgs o ON o.id = s.org_id
+       WHERE s.user_id = ? AND s.disabled_at IS NULL
+         AND o.status IN ('active', 'suspended') AND o.personal_user_id IS NULL
+       ORDER BY s.org_id`,
+      [userId],
+    )
+  ).map((r) => r.org_id);
+
 /**
  * Orgs where the user has a live sponsorship as a developer. Only an active standard org sponsors: a suspended,
  * closed or deleted one no longer vouches, and a personal org never does.

@@ -199,6 +199,8 @@ export const EPOCH_TABLES: EpochTable[] = [
       'updated_at',
       'pin_mac_version',
       'badge_pin_mac_version',
+      // The staff link (0513): a scan sign-in reads it live, so it needs no epoch of its own.
+      'user_id',
       // Stamped by trigger when badge_pin_hash changes (0485); it moves only with that bump column and gates setup codes, so it is no authority of its own. The setup columns of scan_staff_badges (not an epoch table) are likewise no authority: a code is a one-time proof for a first PIN set, never a grant.
       'badge_pin_changed_at',
       'pin_tag',

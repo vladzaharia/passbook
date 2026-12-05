@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "GET /api/v1/platform/idp/groups/{key}/members 200.items[].source: enum value \"derived\" added",
+      "class": "notable",
+      "operationId": "polaris-groups.getPlatformIdpGroupsByKeyMembers",
+      "op": "GET /api/v1/platform/idp/groups/{key}/members",
+      "change": "200.items[].source: enum value \"derived\" added",
+      "note": "`source` can be `derived`: users the access rules add to the users group."
+    },
+    {
+      "key": "POST /api/v1/platform/idp/groups/{key}/members 201.source: enum value \"derived\" added",
+      "class": "notable",
+      "operationId": "polaris-groups.postPlatformIdpGroupsByKeyMembers",
+      "op": "POST /api/v1/platform/idp/groups/{key}/members",
+      "change": "201.source: enum value \"derived\" added",
+      "note": "`source` can be `derived`: users the access rules add to the users group."
+    },
+    {
+      "key": "POST /api/v1/users/{id}/offboard 202.plan.usersGroup: field added",
+      "class": "additive",
+      "operationId": "polaris-access.postUsersByIdOffboard",
+      "op": "POST /api/v1/users/{id}/offboard",
+      "change": "202.plan.usersGroup: field added",
+      "note": "`usersGroup` says whether PassBook added the user to the users group."
+    }
+  ]
+}

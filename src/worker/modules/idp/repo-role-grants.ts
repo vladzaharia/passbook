@@ -1,6 +1,6 @@
 import { all, first, run, stmt } from '../../platform/db.ts';
 
-export type PlatformRole = 'developer' | 'support' | 'personal';
+export type PlatformRole = 'developer' | 'support' | 'personal' | 'beta';
 /** Roles the table holds: `platform_admin` is the sign-in allowlist, not a Polaris ID role, so the lists below leave it out. */
 export type GrantRole = PlatformRole | 'platform_admin';
 

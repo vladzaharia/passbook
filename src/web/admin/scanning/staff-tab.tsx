@@ -14,6 +14,7 @@ import { StaffBanner } from './staff-banner.tsx';
 import { type StaffDialog, useStaffColumns } from './staff-columns.tsx';
 import { StaffPinDialog, StaffResetDialog, StaffStatusDialog } from './staff-dialogs.tsx';
 import { StaffFormDialog } from './staff-form-dialog.tsx';
+import { StaffLinkDialog, StaffUnlinkDialog } from './staff-link-dialogs.tsx';
 import { StaffPairPhone } from './staff-pair-phone.tsx';
 import { StaffPinToolDialog } from './staff-pin-cells.tsx';
 import { StaffPinOnlyNotice } from './staff-pin-only-notice.tsx';
@@ -168,6 +169,29 @@ function OrganizationStaff({
           onClose={() => setDialog((current) => (current?.type === 'status' ? undefined : current))}
           onSaved={refresh}
         />
+      ) : null}
+      {canManage && (dialog?.type === 'link' || dialog?.type === 'unlink') ? (
+        dialog.type === 'link' ? (
+          <StaffLinkDialog
+            orgId={orgId}
+            staff={dialog.staff}
+            onClose={() => setDialog(undefined)}
+            onSaved={() => {
+              setDialog(undefined);
+              refresh();
+            }}
+          />
+        ) : (
+          <StaffUnlinkDialog
+            orgId={orgId}
+            staff={dialog.staff}
+            onClose={() => setDialog(undefined)}
+            onSaved={() => {
+              setDialog(undefined);
+              refresh();
+            }}
+          />
+        )
       ) : null}
       {canManage && dialog?.type === 'reset' ? (
         <StaffResetDialog
