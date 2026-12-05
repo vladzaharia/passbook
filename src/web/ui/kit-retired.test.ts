@@ -19,6 +19,12 @@ interface Retired {
 
 const RETIRED: readonly Retired[] = [
   {
+    path: 'ui/level-meter',
+    symbols: ['LevelMeter'],
+    replacement: 'LevelGlyph (ui/level-glyph.tsx)',
+    pending: [],
+  },
+  {
     path: 'ui/failed-view',
     symbols: ['FailedView'],
     replacement: 'QueryFailed (ui/query-failed.tsx)',
@@ -63,7 +69,6 @@ const RETIRED: readonly Retired[] = [
       'admin/scanning/scans-tab.tsx',
       'admin/scanning/sessions/session-detail.tsx',
       'admin/scanning/setup/setup-wizard.tsx',
-      'admin/scanning/staff-tab.tsx',
       'admin/scanning/tags/keysets/keysets-view.tsx',
       'admin/scanning/zones/inside-sheet.tsx',
       'admin/scanning/zones/zones-tab.tsx',
@@ -157,12 +162,7 @@ const RETIRED: readonly Retired[] = [
     path: 'ui/wizard',
     symbols: ['Wizard', 'WizardBar'],
     replacement: 'WizardFrame (ui/wizard/wizard-frame.tsx) or WizardDialog',
-    pending: [
-      'admin/connections/webhooks/outbound-flow.tsx',
-      'admin/scanning/setup/setup-wizard.tsx',
-      'ui/index.ts',
-      'ui/webhook-setup/story.tsx',
-    ],
+    pending: ['ui/index.ts', 'ui/webhook-setup/story.tsx'],
   },
   {
     path: 'developers/ui/sdk-badge',

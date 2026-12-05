@@ -74,7 +74,7 @@ enum TagRecordParser {
         } else { return nil }
         guard let text = String(data: value, encoding: .utf8), !text.isEmpty,
               text.utf8.count <= maxBytes,
-              !text.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) else { return nil }
+              !text.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) || $0.value == 0x2028 || $0.value == 0x2029 }) else { return nil }
         return Record(type: kind, value: text)
     }
 }

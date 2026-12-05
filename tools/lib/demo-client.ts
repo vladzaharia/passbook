@@ -28,6 +28,22 @@ export class ApiError extends Error {
 // biome-ignore lint/suspicious/noExplicitAny: loosely typed seed payloads
 type Json = any;
 
+/** A bearer key travels alone: the Worker refuses one that arrives with browser signals. */
+export function sessionHeaders(
+  base: string,
+  cookies: Map<string, string>,
+  csrf: string,
+  headers: Record<string, string>,
+): Record<string, string> {
+  if (Object.keys(headers).some((k) => k.toLowerCase() === 'authorization')) return { ...headers };
+  return {
+    origin: base,
+    cookie: [...cookies].map(([k, v]) => `${k}=${v}`).join('; '),
+    ...(csrf ? { 'x-csrf-token': csrf } : {}),
+    ...headers,
+  };
+}
+
 export class Session {
   private cookies = new Map<string, string>();
   private csrf = '';
@@ -51,12 +67,7 @@ export class Session {
     const res = await fetchRetrying(`${this.base}${path}`, {
       method,
       redirect: 'manual',
-      headers: {
-        origin: this.base,
-        cookie: [...this.cookies].map(([k, v]) => `${k}=${v}`).join('; '),
-        ...(this.csrf ? { 'x-csrf-token': this.csrf } : {}),
-        ...headers,
-      },
+      headers: sessionHeaders(this.base, this.cookies, this.csrf, headers),
       ...(body === undefined ? {} : { body }),
     });
     this.keep(res);

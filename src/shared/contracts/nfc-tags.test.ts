@@ -18,10 +18,10 @@ import {
 import {
   SCAN_HEADS_UP_REASONS,
   SCAN_REFUSED_REASONS,
-  ScanInputSchema,
   ScannerSettingsSchema,
   ScanOutcomeSchema,
 } from './scan.ts';
+import { ScanInputSchema } from './scan-act.ts';
 import { ScanLiveMessageSchema } from './scan-setups.ts';
 import {
   NativeScannerCapabilitiesSchema,

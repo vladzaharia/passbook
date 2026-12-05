@@ -12,6 +12,7 @@ export function DeviceCard({
   stopped = false,
   canManage,
   ownerName,
+  zone,
   onConfigure,
 }: {
   device: ScanningDevice;
@@ -20,6 +21,8 @@ export function DeviceCard({
   canManage: boolean;
   /** Who a Personal device belongs to. */
   ownerName?: string;
+  /** Times read in this org's zone. */
+  zone?: string;
   onConfigure: () => void;
 }) {
   const Icon =
@@ -104,7 +107,7 @@ export function DeviceCard({
             ) : null}
             {device.lastSeenAt ? (
               <p>
-                Last seen <RelTime at={device.lastSeenAt} now={now} />
+                Last seen <RelTime at={device.lastSeenAt} now={now} zone={zone} />
               </p>
             ) : null}
             {overrides ? (
@@ -115,7 +118,7 @@ export function DeviceCard({
             ) : null}
           </div>
         ) : null}
-        <DeviceTypeStatus device={device} />
+        <DeviceTypeStatus device={device} zone={zone} />
         <Button
           variant="outline"
           size="sm"

@@ -31,15 +31,27 @@ export async function kioskHeartbeat(
   const scanner = actor.scanner;
   if (!scanner) throw new AppError('KIOSK_ONLY', 403, 'This is for a kiosk.');
   const now = ctx.clock.now();
-  await upsertKioskStatus(ctx.env.DB, scanner, {
-    screen: body.screen,
-    batteryPct: body.battery?.pct ?? null,
-    charging: body.battery?.charging ?? null,
-    camera: body.camera,
-    nfcReader: body.nfcReader ? JSON.stringify({ ...body.nfcReader, reportedAt: now }) : null,
-    ipPrefix: ipRatePrefix(ip),
-    at: now,
-  });
+  await upsertKioskStatus(
+    ctx.env.DB,
+    scanner,
+    {
+      screen: body.screen,
+      batteryPct: body.battery?.pct ?? null,
+      charging: body.battery?.charging ?? null,
+      camera: body.camera,
+      nfcReader: body.nfcReader ? JSON.stringify({ ...body.nfcReader, reportedAt: now }) : null,
+      ipPrefix: ipRatePrefix(ip),
+      at: now,
+    },
+    body.nfcReader?.label
+      ? {
+          ctx,
+          label: body.nfcReader.label,
+          model: body.nfcReader.model,
+          transport: body.nfcReader.transport,
+        }
+      : undefined,
+  );
   await kioskBeat(ctx, { scannerId: scanner.id, orgId: scanner.orgId, mode: scanner.mode });
   // The beat answers while paused or ended, where the grant refuses: the answer is then simply not stored.
   if (body.applied)

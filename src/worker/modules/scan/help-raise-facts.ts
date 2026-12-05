@@ -1,9 +1,6 @@
 import type { z } from 'zod';
-import type {
-  ScanActRequestSchema,
-  ScanCodeInput,
-  ScanReason,
-} from '../../../shared/contracts/scan.ts';
+import type { ScanReason } from '../../../shared/contracts/scan.ts';
+import type { ScanActRequestSchema, ScanCodeInput } from '../../../shared/contracts/scan-act.ts';
 import type { ScanHelpRaise } from '../../../shared/contracts/scan-help.ts';
 import { isKioskRole } from '../../../shared/scan-roles.ts';
 import { ValidationError } from '../../platform/errors.ts';
@@ -142,8 +139,9 @@ async function scanFacts(
   if (!scan) throw notFound();
   const base = {
     ...NONE,
-    passId: scan.pass_id,
-    templateId: scan.template_id,
+    // A refused static code of a rolling pass names no pass (BL12b).
+    passId: scan.reason === 'rolling_static' ? null : scan.pass_id,
+    templateId: scan.reason === 'rolling_static' ? null : scan.template_id,
     scanId: scan.id,
     reasonCode: scan.reason,
     requestHash: await sha256Hex(JSON.stringify([scan.id, req.topic])),

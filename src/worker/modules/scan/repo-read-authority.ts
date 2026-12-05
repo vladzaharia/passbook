@@ -5,6 +5,7 @@ import { assertActorOnce } from '../../platform/authority-read-once.ts';
 import { assertBudget, PARAM_BUDGET } from '../../platform/authority-statements.ts';
 import { exactStmt, type SqlValue } from '../../platform/db.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
+import { NOT_PERSONAL_ORG_SQL } from '../../platform/repo-own-personal.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import type { ScanActor } from './actor.ts';
@@ -166,7 +167,7 @@ export const SESSION_READ = {
 /**
  * The fence of an API key's scan feed: the key is live and lists `scans:read` now. An org-bound key
  * reads its own org, which must be active. A platform key reads the org it names (suspended or not:
- * history outlives the org's access) or, naming none, every org of its mode. That allowance, and the
+ * history outlives the org's access) or, naming none, every org of its mode; never a personal org. That allowance, and the
  * named org not being checked to exist, make it a read fence only: it is `Relaxed`, so
  * `scanReadFence` refuses it as a write guard. A platform key's tenant asserts in SQL that the stored
  * key really has no org.
@@ -200,7 +201,8 @@ export function apiKeyReadAuthority(
       tenantOnce: (alias: string, table: string) =>
         bound
           ? predicate.tenant(alias, table, 'org_mode')
-          : `${predicate.platform} AND ${named ? `${alias}.org_id = nm.org_id AND ` : ''}${alias}.mode = ao.mode`,
+          : `${predicate.platform} AND ${named ? `${alias}.org_id = nm.org_id AND ` : ''}${alias}.mode = ao.mode
+            AND ${alias}.${NOT_PERSONAL_ORG_SQL}`,
     }),
     relaxed: true,
   };

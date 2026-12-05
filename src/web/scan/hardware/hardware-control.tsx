@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { savedCount } from '../machine/derive.ts';
 import type { ScanState } from '../machine/types.ts';
 import type { ScanRuntime } from '../platform/runtime.ts';
+import { useDeskSignal } from '../practice-ui/desk-signal.tsx';
 import { LiveAnnouncer } from '../ui/live-announcer.tsx';
 import type { CameraChoice } from '../ui/scan-menu.tsx';
 import { panelRows } from './guide.ts';
@@ -45,6 +46,7 @@ function HardwareSurface({
   /** A read the test took from a source other than the keyboard (a serial scanner). */
   testRead?: TestRead | null;
 }) {
+  const signal = useDeskSignal();
   const [open, setOpen] = useState(false);
   const [testing, setTesting] = useState<string | null>(null);
   const tell = useRef(onTesting);
@@ -57,7 +59,14 @@ function HardwareSurface({
   const said = useMemo(() => (change ? { ...change, polite: true } : null), [change]);
   return (
     <>
-      <HardwarePill icons={view.icons} reads={view.reads} onOpen={() => setOpen(true)} />
+      <HardwarePill
+        icons={view.icons}
+        reads={view.reads}
+        onOpen={() => {
+          setOpen(true);
+          signal.emit('reader_open');
+        }}
+      />
       <LiveAnnouncer message={said} />
       {open ? (
         <HardwarePanel
