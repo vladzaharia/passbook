@@ -90,6 +90,18 @@ describe('rolling canary (F7): the static code and key material never leave', ()
     }
   });
 
+  // BL19-S2: the live code routes hand out a drawing and two durations, never the static code or a key.
+  it('keeps the static code and keys out of the live code routes, body and headers', async () => {
+    for (const path of [
+      `/p/${await linkToken(kit.env, pass)}/code`,
+      `/api/v1/me/passes/${pass.id}/code`,
+    ]) {
+      const res = await get(path, path.includes('/me/') ? holder : {});
+      expect(res.status, path).toBe(200);
+      expectClean(path, [...res.headers].join('\n') + (await res.text()));
+    }
+  });
+
   it('stays out of every .pkpass path', async () => {
     const wallet = await get(`/wallet/v1/passes/${TYPE}/${pass.serial}`, {
       authorization: `ApplePass ${deviceToken(pass)}`,

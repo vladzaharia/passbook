@@ -2,7 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { type ReactNode, useState } from 'react';
 import { BADGE_SETUP_COPY } from '@/shared/copy/scan-badges.ts';
 import { isApiError } from '@/web/lib/errors.ts';
-import { isStepUp } from '@/web/lib/step-up.ts';
+import { isStepUp, requestStepUp } from '@/web/lib/step-up.ts';
 import { ConfirmDialog, toast } from '@/web/ui/index.ts';
 import {
   dismissReview,
@@ -111,6 +111,10 @@ export function useBadgeActions(t: BadgeActionsTarget) {
             // The global step-up dialog takes over; the confirm closes rather than repeat it inline.
             if (!isStepUp(cause)) throw cause;
             setOpen(undefined);
+            requestStepUp({
+              label: C.resetPin,
+              retry: { label: C.resetPin, run: () => setOpen({ type: 'reset', badge }) },
+            });
           } finally {
             changed();
           }
@@ -182,6 +186,8 @@ export function useBadgeActions(t: BadgeActionsTarget) {
     link: () => setOpen({ type: 'link' }),
     newCode,
     invite,
+    /** Reset the personal PIN; the reset issues a new code and needs a step-up. */
+    resetPin: (badge: StaffBadge) => setOpen({ type: 'reset', badge }),
     dismiss: (badge: StaffBadge) => setOpen({ type: 'dismiss', badge }),
     unlink: (badge: StaffBadge) => setOpen({ type: 'unlink', badge }),
   };
