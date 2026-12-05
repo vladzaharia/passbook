@@ -58,8 +58,12 @@ final class PageGate implements Consumer<String> {
         return source == null || scanPage(source.get());
     }
 
-    /** The current document may use the privileged ops and is of the configured origin: where events may go. */
-    boolean openFor(String configOrigin) { return scan && configOrigin != null && !configOrigin.isEmpty() && configOrigin.equals(origin); }
+    /** {@link #open()} and the recorded origin, and the live URL's, are the configured one: where events may go. */
+    boolean openFor(String o) {
+        if (!open() || o == null || o.isEmpty() || !o.equals(origin)) return false;
+        Supplier<String> source = live;
+        return source == null || o.equals(ReaderConfig.originOf(source.get()));
+    }
 
     /** The current document is on a trusted PassBook origin, on any path (admin plumbing: chooser, dialogs, downloads, print, shell). */
     boolean trustedPage() { return !trustedOrigin.isEmpty(); }
