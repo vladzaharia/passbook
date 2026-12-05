@@ -2542,14 +2542,6 @@ class IdentitiesResource:
         """Upload an Apple identity `POST /api/v1/identities`"""
         return self._core.request("POST", "/api/v1/identities", body=body, result=m.IdentitiesCreateResult, **opts)
 
-    def renew(
-        self,
-        id: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.IdentitiesRenewResult:
-        """Get a new certificate now (managed identities) `POST /api/v1/identities/{id}/renew`"""
-        return self._core.request("POST", f"/api/v1/identities/{_p(id)}/renew", result=m.IdentitiesRenewResult, **opts)
-
     def retire(
         self,
         id: str,
@@ -2589,6 +2581,15 @@ class IdentitiesResource:
 class ScanningSessionsDevicesResource:
     def __init__(self, core: Core) -> None:
         self._core = core
+
+    def bulk_set_type(
+        self,
+        id: str,
+        body: m.ScanningSessionsDevicesBulkSetTypeBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesBulkSetTypeResult:
+        """Switch several devices to another type (Idempotency-Key) `POST /api/v1/scanning-sessions/{id}/devices/type`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/type", body=body, result=m.ScanningSessionsDevicesBulkSetTypeResult, **opts)
 
     def clear_pin_lock(
         self,

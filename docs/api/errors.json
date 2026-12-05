@@ -2169,6 +2169,15 @@
       ]
     },
     {
+      "code": "CREDIT_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "CREDIT_CURRENCY",
       "statuses": [
         409
@@ -2181,6 +2190,24 @@
       "code": "CREDIT_EXPIRY_RANGE",
       "statuses": [
         422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CREDIT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CREDIT_REVOKED",
+      "statuses": [
+        409
       ],
       "modules": [
         "billing"
@@ -4603,6 +4630,24 @@
       ]
     },
     {
+      "code": "INVOICE_NOT_READY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "INVOICE_NUMBER_TAKEN",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "JOIN_LINK_CHANGED",
       "statuses": [
         409
@@ -5473,6 +5518,15 @@
       ]
     },
     {
+      "code": "ONE_OFF_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "OPERATION_KIND_UNKNOWN",
       "statuses": [
         500
@@ -6169,6 +6223,15 @@
       ]
     },
     {
+      "code": "PAYMENT_AMOUNT_MISMATCH",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "PERSONALIZATION_INCOMPLETE",
       "statuses": [
         400
@@ -6319,6 +6382,15 @@
     },
     {
       "code": "PLAN_ORG_KIND_MISMATCH",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "PLAN_QUOTED",
       "statuses": [
         422
       ],
@@ -6579,6 +6651,15 @@
       ],
       "modules": [
         "prints"
+      ]
+    },
+    {
+      "code": "PROVIDER_REMOTE_STATE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -6852,6 +6933,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "REFUND_EXCEEDS_PAYMENT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
       ]
     },
     {
@@ -7609,10 +7699,6 @@
     {
       "code": "SCANNING_SESSION_CLOSED",
       "statuses": [
-        403,
-        409
-      ],
-      "primary": [
         403,
         409
       ],
@@ -8628,6 +8714,42 @@
       ]
     },
     {
+      "code": "STATEMENT_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "STATEMENT_DATE_RANGE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "STATEMENT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "STATEMENT_RERATED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "STEP_UP_REQUIRED",
       "statuses": [
         403
@@ -8659,6 +8781,15 @@
       "code": "STUB_TOO_MANY_LIVE",
       "statuses": [
         409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "SUBSCRIPTION_NOT_FOUND",
+      "statuses": [
+        404
       ],
       "modules": [
         "billing"
