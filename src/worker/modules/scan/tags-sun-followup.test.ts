@@ -254,6 +254,35 @@ describe('SUN failures', () => {
     expect(JSON.stringify(logs)).not.toMatch(/[0-9a-f]{16}/);
   });
 
+  it('log a relayed read at warn and write an event, without counting it', async () => {
+    const logs: { event: string; data: Record<string, unknown> }[] = [];
+    const log = {
+      warn: (event: string, data: Record<string, unknown>) => logs.push({ event, data }),
+      info: () => undefined,
+    };
+    const points: { blobs: string[] }[] = [];
+    const env = {
+      ...f.kit.ctx.env,
+      EVENTS: { writeDataPoint: (p: { blobs: string[] }) => points.push(p) },
+    };
+    const ctx = { ...f.kit.ctx, env, log } as never;
+    const who = {
+      orgId: f.kit.org.id,
+      mode: 'live' as const,
+      actorKey: `k-${key()}`,
+      scanner: null,
+    };
+    await noteSunFailure(ctx, who, 'TAG_SUN_UID_MISMATCH');
+    expect(logs).toHaveLength(1);
+    expect(logs[0]).toMatchObject({
+      event: 'scan.tag_sun_failed',
+      data: { code: 'TAG_SUN_FAILED', reason: 'TAG_SUN_UID_MISMATCH', orgId: f.kit.org.id },
+    });
+    expect(logs[0]?.data).not.toHaveProperty('count');
+    expect(points.map((p) => p.blobs[0])).toEqual(['tag.sun_failed']);
+    expect(points[0]?.blobs[4]).toBe('TAG_SUN_UID_MISMATCH');
+  });
+
   it('are counted when a door refuses a bad tap', async () => {
     const door = await f.door();
     const before = await f.count(
