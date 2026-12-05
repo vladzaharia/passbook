@@ -2,6 +2,7 @@ import { vi } from 'vitest';
 import type { ScanDeviceCapabilities } from '../../../shared/contracts/scanning-sessions.ts';
 import { createScanApi } from '../api/scan-api.ts';
 import { createMemoryQueueStore, type QueueStore } from '../offline/queue-store.ts';
+import { createMemoryKeyValue } from '../offline/wipe.ts';
 import { requestTypeCheck, watch } from './state.ts';
 import { createTypeSwitch } from './switch.ts';
 
