@@ -85,8 +85,7 @@ export async function handleClaimedRotate(
   ctx: ServiceContext,
 ): Promise<void> {
   const pass = await getPass(ctx.env.DB, job.passId);
-  // A job queued before `orgId` was part of it carries none: the pass's own org stands in.
-  if (!pass || pass.removedAt !== null || (job.orgId && pass.orgId !== job.orgId)) return;
+  if (!pass || pass.removedAt !== null || pass.orgId !== job.orgId) return;
   if (!(await claims.printDelivered(ctx.env.DB, pass.orgId, job.printId, job.passId))) return;
   const actorId = `claimed_rotate:${job.printId}`;
   // A redelivered job must not rotate again: that would void whatever print the pass has by now.

@@ -192,7 +192,11 @@ export function addStaffUpdate(
   const set: Record<string, SetValue> = { updated_at: maxNow(now) };
   if (input.name !== undefined) set.name = input.name;
   if (input.role !== undefined) set.role = input.role;
-  if (input.disabled === true) set.disabled_at = coalesceTo(now);
+  if (input.disabled === true) {
+    set.disabled_at = coalesceTo(now);
+    // A revoked person holds no link: re-enabling must not collide with a link made since.
+    set.user_id = null;
+  }
   if (input.disabled === false) set.disabled_at = null;
   return g.update('scan_staff', { set, where: { id }, require: 'one' });
 }

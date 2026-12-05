@@ -1,6 +1,8 @@
 /** The badge half of a staff binding, cleared wherever the binding is (see `0472`). */
 export const CLEAR_BADGE_BINDING = {
   staff_via: null,
+  staff_factor: null,
+  staff_pin_kind: null,
   staff_badge_id: null,
   staff_badge_credential_generation: null,
   staff_badge_lifecycle_generation: null,

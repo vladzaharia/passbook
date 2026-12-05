@@ -10,30 +10,31 @@ import { emailPlatformAdmins } from '../identities/alerts.ts';
 import { scanIdTime } from '../retention/seal-purge.ts';
 import { type AuditRow, oldestSealScanId, runMarks, sealChunk } from './repo-retention-audit.ts';
 import { proofAndScanOf } from './repo-scan-retention.ts';
+import { checkAnchor, firstStart } from './retention-audit-anchor.ts';
 import {
   type AuditRun,
   EMPTY_TALLY,
   finishAudit,
   verifiedCheckpoint,
 } from './retention-audit-finish.ts';
-import { type AuditTally, FOUND_CAP } from './retention-audit-job.ts';
-import { addDigest, sealHash, ZERO_DIGEST } from './retention-seal.ts';
+import { type AuditTally, CHECKPOINT_STALE_MS, FOUND_CAP } from './retention-audit-job.ts';
+import { checkRetentionTriggers } from './retention-audit-triggers.ts';
+import { addDigest, hiddenMark, sealHash, ZERO_DIGEST } from './retention-seal.ts';
 import { verifyScanRetentionProof } from './scan-retention-proof.ts';
 
 export const AUDIT_CHUNK = 500;
 
-export const CHECKPOINT_STALE_MS = 2 * 86_400_000;
-
 /**
  * Daily hook, first of the daily hooks so the query budget never skips it: alerts when the newest checkpoint
  * whose signature holds is over two days old, or when there is none and the oldest seal is (a chain that
- * stopped, or a run that never came), then starts the chain. Without the audit's key nothing can be checked,
+ * stopped, or a run that never came), then starts the chain. With no checkpoint row and no head kept outside D1
+ * the audit has never finished: its first start warns and mails nothing, and staleness runs from that start. Without the audit's key nothing can be checked,
  * and that is alerted in its place.
  */
 export async function dailyRetentionAudit(ctx: ServiceContext): Promise<void> {
   const now = ctx.clock.now();
   try {
-    await sealHash(ctx.env, 0, '', ZERO_DIGEST);
+    await sealHash(ctx.env, { seq: 0, scanId: '', proofMac: ZERO_DIGEST, orgId: '', mode: '' });
   } catch (error) {
     if (!(error instanceof AppError && error.code === 'MAC_ROOT_UNAVAILABLE')) throw error;
     ctx.log.error('scan.retention_audit_key_missing', { code: 'SCAN_RETENTION_KEY_MISSING' });
@@ -47,8 +48,14 @@ export async function dailyRetentionAudit(ctx: ServiceContext): Promise<void> {
   const prev = await verifiedCheckpoint(ctx);
   let since = prev?.row.at;
   if (!prev) {
-    const oldest = await oldestSealScanId(ctx.env.DB);
-    since = oldest === null ? undefined : (scanIdTime(oldest) ?? 0);
+    const start = await firstStart(ctx, now);
+    if (start === 'bootstrap')
+      ctx.log.warn('scan.retention_audit_bootstrap', { code: 'SCAN_RETENTION_BOOTSTRAP' });
+    else if (start !== null) since = start;
+    else {
+      const oldest = await oldestSealScanId(ctx.env.DB);
+      since = oldest === null ? undefined : (scanIdTime(oldest) ?? 0);
+    }
   }
   if (since !== undefined && now - since > CHECKPOINT_STALE_MS) {
     ctx.log.error('scan.retention_audit_stale', {
@@ -106,7 +113,15 @@ async function checkRow(ctx: ServiceContext, row: AuditRow, t: AuditTally): Prom
     (latched && row.quarantined === 0 && row.moved === 0);
   if (hidden) {
     t.hidden++;
-    kinds.push('hidden');
+    // The key carries the row's keyed hash, so a later rewrite of a scan already flagged is reported again.
+    const latches = [
+      row.quarantined,
+      row.moved,
+      row.retained,
+      row.badQuarantine,
+      row.occupancyInvalidated,
+    ];
+    kinds.push(`hidden:${await hiddenMark(ctx.env, [proof, scan, latches])}`);
   }
   return kinds;
 }
@@ -137,7 +152,8 @@ export async function auditChunk(
     run.base?.purgeN ?? 0,
   );
   for (const row of rows) {
-    add(row.seq, await sealHash(ctx.env, row.seq, row.sealScanId, row.sealMac));
+    const seal = { seq: row.seq, scanId: row.sealScanId, proofMac: row.sealMac };
+    add(row.seq, await sealHash(ctx.env, { ...seal, orgId: row.sealOrgId, mode: row.sealMode }));
     for (const kind of await checkRow(ctx, row, t)) {
       t.rows++;
       if (t.found.length < FOUND_CAP) t.found.push(`${row.seq}:${kind}`);
@@ -151,9 +167,14 @@ export async function auditChunk(
   return { next: end >= run.upTo ? null : end, tally: t };
 }
 
-/** The base checkpoint and the marks a run starts from; the walk covers every sequence up to the base's too. */
+/**
+ * The base checkpoint and the marks a run starts from; the walk covers every sequence up to the base's too. The
+ * triggers are checked first, and the base against the head kept outside D1.
+ */
 export async function startRun(ctx: ServiceContext): Promise<Omit<AuditRun, 'runId'>> {
+  await checkRetentionTriggers(ctx);
   const prev = await verifiedCheckpoint(ctx);
+  await checkAnchor(ctx, prev?.row ?? null);
   const marks = await runMarks(ctx.env.DB);
   const base = prev
     ? { id: prev.row.id, maxSeq: prev.row.max_seq, purgeN: prev.row.purge_n }
