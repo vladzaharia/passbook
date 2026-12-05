@@ -3,6 +3,8 @@ import { maxNow } from '../../platform/authority-expr.ts';
 import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
+import { staffPageSql } from './repo-staff-activity.ts';
+import type { StaffPage } from './repo-staff-page.ts';
 
 type Db = D1Database;
 
@@ -54,13 +56,19 @@ export async function staffLinkOf(db: Db, orgId: string, staffId: string) {
   return row?.user_id ? { userId: row.user_id, name: row.name } : null;
 }
 
-/** The live links of an org's staff, by staff id. A revoked row shows none. */
-export async function staffLinks(db: Db, orgId: string): Promise<Map<string, LinkedUser>> {
+/** The live links of the staff list page's people, by staff id, from the roster's own page fragment. A revoked row shows none. */
+export async function staffLinks(
+  db: Db,
+  orgId: string,
+  page: StaffPage,
+): Promise<Map<string, LinkedUser>> {
+  const pg = staffPageSql(page);
   const rows = await all<{ id: string; user_id: string; name: string | null }>(
     db,
-    `SELECT s.id, s.user_id, u.name FROM scan_staff s JOIN users u ON u.id = s.user_id
-     WHERE s.org_id = ? AND s.disabled_at IS NULL`,
-    [orgId],
+    `WITH pg AS (SELECT st.id FROM scan_staff st WHERE st.org_id = ?${pg.sql})
+     SELECT s.id, s.user_id, u.name FROM scan_staff s JOIN users u ON u.id = s.user_id
+     WHERE s.org_id = ? AND s.disabled_at IS NULL AND s.id IN (SELECT id FROM pg)`,
+    [orgId, ...pg.params, orgId],
   );
   return new Map(rows.map((r) => [r.id, { userId: r.user_id, name: r.name }]));
 }

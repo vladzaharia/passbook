@@ -148,7 +148,7 @@ export async function listStaff(
   // Badge states ride the zones' trip: nothing is added after the roster.
   const result = await staffViews(ctx, session, authority, page, async () => ({
     states: await pageStaffBadgeStates(ctx.env.DB, orgId, mode, page, ctx.clock.now()),
-    links: await staffLinks(ctx.env.DB, orgId),
+    links: await staffLinks(ctx.env.DB, orgId, page),
   }));
   // `hasMore` and `nextCursor` are present only when there is more.
   const last = result.items.at(-1);
