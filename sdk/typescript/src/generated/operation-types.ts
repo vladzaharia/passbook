@@ -900,6 +900,7 @@ export type NfcTagsListQuery = {
   passId?: string;
   binding?: "pass" | "user";
   q?: string;
+  keyedBy?: string;
   cursor?: string;
   limit?: number;
 };

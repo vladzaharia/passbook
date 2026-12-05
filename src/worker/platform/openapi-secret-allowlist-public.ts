@@ -2,6 +2,7 @@ import { type Allowed, meta, once, typed } from './openapi-secret-allowlist.ts';
 
 const SESSION_OPS = [
   'scan.deleteScanStaff',
+  'scan.getScanDeviceType',
   'scan.getScanSession',
   'scan.postScanPair',
   'scan.postScanStaff',

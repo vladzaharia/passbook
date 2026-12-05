@@ -1,5 +1,6 @@
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { gateLiveView } from '../passes/holder-code.ts';
 import type { Pass } from '../passes/repo.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { presentationForPass } from '../public/presentation.ts';
@@ -31,7 +32,12 @@ export async function presentationForOwner(ctx: ServiceContext, userId: string, 
   }
   await assertOwnerPass(ctx, userId, pass);
   const snapshot = await capturePassSnapshot(ctx, pass);
-  const model = await presentationForPass(ctx, pass);
+  const { view: model, rolling } = await gateLiveView(
+    ctx,
+    pass,
+    await presentationForPass(ctx, pass),
+    { withholdLinked: false },
+  );
   await assertOwnerPass(ctx, userId, pass);
-  return { model, snapshot };
+  return { model, rolling, snapshot };
 }

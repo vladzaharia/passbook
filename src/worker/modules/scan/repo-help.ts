@@ -1,3 +1,4 @@
+import type { AssuranceLevel } from '../../../shared/contracts/assurance.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type {
@@ -48,6 +49,11 @@ export interface HelpRow {
   used_scan_id: string | null;
   used_at: number | null;
   idempotency_key: string;
+  needs_level: AssuranceLevel | null;
+  decided_level: AssuranceLevel | null;
+  coming_staff_id: string | null;
+  coming_name: string | null;
+  extended_at: number | null;
   version: number;
 }
 
@@ -86,6 +92,10 @@ export const helpOf = (r: HelpRow): ScanHelpRequest => ({
   resolvedBy: r.resolved_by,
   grantExpiresAt: r.grant_expires_at,
   usedScanId: r.used_scan_id,
+  ...(r.needs_level ? { needsLevel: r.needs_level } : {}),
+  decidedLevel: r.decided_level,
+  comingName: r.coming_name,
+  extendedAt: r.extended_at,
   version: r.version,
 });
 
@@ -113,6 +123,7 @@ export interface NewHelp {
   raisedAt: number;
   expiresAt: number;
   idempotencyKey: string;
+  needsLevel?: AssuranceLevel;
 }
 
 export async function insertHelp(db: D1Database, h: NewHelp): Promise<void> {
@@ -120,8 +131,8 @@ export async function insertHelp(db: D1Database, h: NewHelp): Promise<void> {
     db,
     `INSERT INTO scan_help_requests (id, org_id, mode, session_id, zone_id, requester_scanner_id,
       requester_staff_id, requester_role, kind, topic, needs, request_hash, pass_id, template_id, scan_id,
-      reason_code, action_id, action_kind, amount, max, raised_at, expires_at, idempotency_key)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      reason_code, action_id, action_kind, amount, max, raised_at, expires_at, idempotency_key, needs_level)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [
       h.id,
       h.orgId,
@@ -146,6 +157,7 @@ export async function insertHelp(db: D1Database, h: NewHelp): Promise<void> {
       h.raisedAt,
       h.expiresAt,
       h.idempotencyKey,
+      h.needsLevel ?? null,
     ],
   );
 }
@@ -259,48 +271,24 @@ export async function remoteApprovalsOn(
 
 /** The approver's current epoch, and whether they are still enabled. */
 export function helpStaff(db: D1Database, orgId: string, staffId: string) {
-  return first<{ auth_epoch: number; role: ScanRole }>(
+  return first<{ auth_epoch: number; role: ScanRole; name: string }>(
     db,
-    'SELECT auth_epoch, role FROM scan_staff WHERE id=? AND org_id=? AND disabled_at IS NULL',
+    'SELECT auth_epoch, role, name FROM scan_staff WHERE id=? AND org_id=? AND disabled_at IS NULL',
     [staffId, orgId],
   );
 }
 
-/** Reads for the raise limits (D17) and the approver cap (D16). */
-export async function helpLoad(
+/** The open, claimed and approved-unused requests a device raised for one action (its request hash). */
+export const openHelpForAction = (
   db: D1Database,
-  at: { orgId: string; mode: Mode; sessionId: string; scannerId: string; now: number },
-): Promise<{
-  recent: number;
-  recentAdmit: number;
-  open: number;
-  sessionOpen: number;
-  lastCancelAt: number | null;
-}> {
-  const row = await first<{
-    recent: number;
-    recent_admit: number;
-    open: number;
-    session_open: number;
-    last_cancel: number | null;
-  }>(
+  at: { orgId: string; mode: Mode; scannerId: string; requestHash: string },
+): Promise<HelpRow[]> =>
+  all<HelpRow>(
     db,
-    `SELECT
-       (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND requester_scanner_id=?4 AND raised_at>?5) AS recent,
-       (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND requester_scanner_id=?4 AND topic='kiosk_admit' AND raised_at>?5) AS recent_admit,
-       (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND requester_scanner_id=?4 AND state IN ('open','claimed')) AS open,
-       (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND session_id=?3 AND state IN ('open','claimed')) AS session_open,
-       (SELECT MAX(MAX(COALESCE(decided_at,0), COALESCE(withdrawn_at,0))) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND requester_scanner_id=?4 AND state='cancelled') AS last_cancel`,
-    [at.orgId, at.mode, at.sessionId, at.scannerId, at.now - 10 * 60_000],
+    `${HELP_SELECT} WHERE h.org_id=? AND h.mode=? AND h.requester_scanner_id=? AND h.request_hash=?
+       AND h.state IN ('open','claimed','approved')`,
+    [at.orgId, at.mode, at.scannerId, at.requestHash],
   );
-  return {
-    recent: row?.recent ?? 0,
-    recentAdmit: row?.recent_admit ?? 0,
-    open: row?.open ?? 0,
-    sessionOpen: row?.session_open ?? 0,
-    lastCancelAt: row?.last_cancel ?? null,
-  };
-}
 
 /** The name of the device that raised the request, within its org and mode. */
 export async function requesterDeviceName(

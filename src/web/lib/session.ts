@@ -231,12 +231,25 @@ export async function endSession(
   return target;
 }
 
+/** The portal's per-user pending addresses (portal/pending-emails.ts); none outlives the sign-in. */
+function clearPendingEmails(): void {
+  try {
+    for (let i = sessionStorage.length - 1; i >= 0; i--) {
+      const key = sessionStorage.key(i);
+      if (key?.startsWith('wallet-pending-emails:')) sessionStorage.removeItem(key);
+    }
+  } catch {
+    // Storage blocked: nothing was kept.
+  }
+}
+
 /** Leaves for `target`, marking the tab so the sign-in page waves and keeps `next`. */
 export function leaveSignedOut(target: string, next?: string): void {
   clearPreviewBatches();
   resetOperationCache();
   announceSessionEnd();
   clearLocalDrafts();
+  clearPendingEmails();
   try {
     sessionStorage.setItem(BYE, String(Date.now()));
     const safe = safeNextPath(next);
