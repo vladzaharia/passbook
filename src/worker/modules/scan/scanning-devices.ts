@@ -195,7 +195,7 @@ export async function updateScanningDevice(
   const kept = settings ? ownDeviceKeys(device, ctx.log) : {};
   if (kept === null)
     throw new ValidationError(
-      'This device’s settings are unreadable. Correct its networks first.',
+      'This device’s settings are unreadable. Set a screen’s networks, or pair the device again.',
       [],
       'SCREEN_SETTINGS_INVALID',
     );

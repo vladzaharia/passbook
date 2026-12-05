@@ -18,19 +18,27 @@ describe('ownDeviceKeys', () => {
     expect(errors).toEqual([]);
   });
 
-  it.each(['null', '"text"', '[1]', '7', '{bad'])(
-    'logs %s as an error with its ids and answers null',
+  const logged = [
+    {
+      event: 'scan.device_settings_unreadable',
+      fields: { ...ref, code: 'SCAN_DEVICE_SETTINGS_UNREADABLE' },
+    },
+  ];
+
+  it.each(['null', '"text"', '[1]', '7'])(
+    'logs %s as an error with its ids and keeps nothing',
     (raw) => {
       const { log, errors } = logger();
-      expect(ownDeviceKeys(row(raw), log)).toBeNull();
-      expect(errors).toEqual([
-        {
-          event: 'scan.device_settings_unreadable',
-          fields: { ...ref, code: 'SCAN_DEVICE_SETTINGS_UNREADABLE' },
-        },
-      ]);
+      expect(ownDeviceKeys(row(raw), log)).toEqual({});
+      expect(errors).toEqual(logged);
     },
   );
+
+  it('answers null for text that does not parse, and logs it', () => {
+    const { log, errors } = logger();
+    expect(ownDeviceKeys(row('{bad'), log)).toBeNull();
+    expect(errors).toEqual(logged);
+  });
 
   it('keeps the network lock', () => {
     const { log } = logger();
