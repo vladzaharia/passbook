@@ -25,7 +25,7 @@ describe('a Manager on the phone app', () => {
     const r = await h.start(d.scanner.headers, await h.hello(h.sim(), 'builtin'));
     expect(await h.granted()).toMatchObject({
       actor: { type: 'scanner', id: d.scanner.id, staffId: d.staff?.id },
-      relay: { platform: 'ios', transport: 'builtin' },
+      relay: { platform: 'device', transport: 'builtin' },
       manager: true,
     });
     await h.refuses(r, 'blank');
@@ -49,18 +49,22 @@ describe('a Manager on the phone app', () => {
     );
   });
 
-  it('may not continue it with the device relay off either', async () => {
+  it('may not continue it with the device relay off or unset either', async () => {
     const id = await h.started();
     const d = await h.device();
-    h.f.kit.env.DEVICE_PROGRAM_RELAY_ENABLED = '0';
+    const env = h.f.kit.env as { DEVICE_PROGRAM_RELAY_ENABLED?: string };
     try {
-      const step = { responses: ['00'.repeat(16)] };
-      await h.refuses(
-        await h.f.kit.post(d.scanner.headers, `/tag-programs/${id}/auth`, step),
-        'flag_off',
-      );
+      for (const flag of ['0', undefined]) {
+        if (flag === undefined) delete env.DEVICE_PROGRAM_RELAY_ENABLED;
+        else env.DEVICE_PROGRAM_RELAY_ENABLED = flag;
+        const step = { responses: ['00'.repeat(16)] };
+        await h.refuses(
+          await h.f.kit.post(d.scanner.headers, `/tag-programs/${id}/auth`, step),
+          'blank',
+        );
+      }
     } finally {
-      h.f.kit.env.DEVICE_PROGRAM_RELAY_ENABLED = '1';
+      env.DEVICE_PROGRAM_RELAY_ENABLED = '1';
     }
   });
 });
@@ -69,7 +73,7 @@ describe('the service itself', () => {
   it('refuses a device relay first keying, starting or continuing, with no route in front', async () => {
     const a = {
       ...(await h.f.authority({ scannerId: 'svc-scanner' })),
-      relay: { platform: 'ios' as const, transport: 'usb' },
+      relay: { platform: 'device' as const, transport: 'usb' },
     };
     const before = await h.programCount();
     await expect(startProgram(h.f.kit.ctx, a, await h.hello(h.sim(), 'usb'))).rejects.toMatchObject(
@@ -86,23 +90,18 @@ describe('the service itself', () => {
 });
 
 describe('the relay is refused', () => {
-  it('on a browser report and with no report', async () => {
-    for (const report of ['browser', null] as const) {
+  it('for first keying whatever the report: the report is not read', async () => {
+    for (const report of ['ios', 'android', 'browser', null] as const) {
       const d = await h.device({ report });
-      await h.refuses(
-        await h.start(d.scanner.headers, await h.hello(h.sim(), 'builtin')),
-        'report',
-      );
+      await h.refuses(await h.start(d.scanner.headers, await h.hello(h.sim(), 'builtin')), 'blank');
+      expect(await h.granted()).toMatchObject({ relay: { platform: 'device' } });
     }
   });
 
-  it('over a transport that may not program, or none', async () => {
+  it('for first keying over any transport, or none', async () => {
     const d = await h.device();
-    for (const transport of ['web-bluetooth', 'keyboard', 'bluetooth', undefined])
-      await h.refuses(
-        await h.start(d.scanner.headers, await h.hello(h.sim(), transport)),
-        'transport',
-      );
+    for (const transport of ['web-bluetooth', 'keyboard', 'bluetooth', 'usb', 'builtin', undefined])
+      await h.refuses(await h.start(d.scanner.headers, await h.hello(h.sim(), transport)), 'blank');
   });
 
   it('for a staff member who is not a Manager, and for a device with nobody signed in', async () => {
@@ -136,7 +135,7 @@ describe('the relay is refused', () => {
     const before = await h.programCount();
     const d = await h.device({ report: 'browser' });
     const body = await h.hello(h.sim(), 'builtin');
-    await h.refuses(await h.start(d.scanner.headers, body), 'report');
+    await h.refuses(await h.start(d.scanner.headers, body), 'blank');
     expect(await h.programCount()).toBe(before);
     expect(h.reasons()).toHaveLength(seen + 1);
     const line = h.refusalLines().at(-1) ?? '';

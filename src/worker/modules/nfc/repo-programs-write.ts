@@ -10,6 +10,8 @@ export interface NewProgram {
   keyVersion: number;
   tagRef: string;
   hint: string;
+  /** A rekey is for a tag the org already has; a blank row is for one it does not. Default `blank`. */
+  purpose?: 'blank' | 'rekey';
   actor: ProgramActor;
   idem: string;
   session: Envelope;
@@ -40,7 +42,7 @@ export function insertProgram(g: Grant, p: NewProgram): GrantedStatement {
     tag_ref: p.tagRef,
     hint: p.hint,
     ...actor,
-    purpose: 'blank',
+    purpose: p.purpose ?? 'blank',
     state: 'started',
     step: 'auth',
     attempts: 1,

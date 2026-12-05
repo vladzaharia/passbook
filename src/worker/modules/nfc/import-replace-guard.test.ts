@@ -53,6 +53,31 @@ const swap = (tagId: string, kek: number) =>
     [kek, tagId],
   );
 
+describe('0521 trigger: a tag with admin keys', () => {
+  it('refuses a replace under the grant, which only an import uses', async () => {
+    const t = await f.org();
+    const authority = await t.admin.authority();
+    const made = await createKeyset(f.kit.ctx, authority, {
+      name: 'S',
+      perTag: true,
+      metaKey: META,
+    });
+    await importTags(f.kit.ctx, authority, made.id, {
+      csv: `uid,key,k0\n${UID},${K1},${K2}`,
+      dryRun: false,
+    });
+    const { ref } = await tagRef(f.kit.env, t.org.id, 'live', UID);
+    const row = await first<{ tag_id: string; kek_version: number }>(
+      db(),
+      'SELECT s.tag_id, s.kek_version FROM nfc_tag_sun s JOIN nfc_tags t ON t.id = s.tag_id WHERE t.org_id = ? AND t.tag_ref = ?',
+      [t.org.id, ref],
+    );
+    await underRekeyGrant(t.org.id, async () => {
+      await expect(swap(row?.tag_id ?? '', row?.kek_version ?? 0)).rejects.toThrow('tag_sun_fixed');
+    });
+  });
+});
+
 describe('0196 trigger: replacing a tag key', () => {
   it('refuses a replace with no rekey grant', async () => {
     const { tagId, kek } = await ownKeyTag();

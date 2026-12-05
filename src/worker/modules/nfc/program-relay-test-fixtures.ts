@@ -60,7 +60,7 @@ export async function relayHarness() {
       random: countingRandom(),
     });
 
-  async function hello(tag: Ntag424Sim, transport?: string) {
+  async function hello(tag: Ntag424Sim, transport?: string, purpose: 'blank' | 'rekey' = 'blank') {
     const send = f.sendOf(tag);
     await send(selectNdefApp());
     const hw = splitResponse(await send(native(INS.getVersion))).data;
@@ -73,7 +73,7 @@ export async function relayHarness() {
       version: bytesToHex(new Uint8Array([...hw, ...sw, ...prod])),
       sig: bytesToHex(sig),
       auth1: bytesToHex(auth1),
-      purpose: 'blank',
+      purpose,
       ...(transport ? { transport } : {}),
       idem: `relay-${++seq}-${Math.random().toString(36).slice(2)}`,
     });
