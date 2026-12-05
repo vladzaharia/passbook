@@ -4,6 +4,7 @@ import {
   HoldIdSchema,
   parseTagHold,
   TAG_HOLD_FEATURE,
+  TAG_HOLD_UID_HEADER,
   TAG_HOLD_MAX_WINDOW_MS,
   TagHoldSchema,
   tagHoldPath,
@@ -47,6 +48,7 @@ describe('TagHoldSchema', () => {
   });
   it('names the hold path and caps the window at five minutes', () => {
     expect(tagHoldPath('abc')).toBe('/scan/tags/writes/abc/hold');
+    expect(TAG_HOLD_UID_HEADER).toBe('x-tag-uid');
     expect(tagHoldPath('a/b')).toBe('/scan/tags/writes/a%2Fb/hold');
     expect(TAG_HOLD_MAX_WINDOW_MS).toBe(300_000);
   });
