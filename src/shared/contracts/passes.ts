@@ -9,6 +9,7 @@ import { PassListStatusSchema } from './pass-list-status.ts';
 import { PassStampsSchema } from './pass-stamps.ts';
 import { PassTermSchema } from './pass-term.ts';
 import { CREATE_PASS_DOCS } from './passes-docs.ts';
+import { BulkReissueResponseSchema, BulkReissueSchema } from './passes-reissue.ts';
 import { RollingWalletStateSchema } from './rolling-wallets.ts';
 import { ScanTargetSchema } from './scan.ts';
 import { PUSH_BUDGET_DEFAULT } from './settings.ts';
@@ -16,7 +17,7 @@ import { ValidationIssueSchema } from './templates.ts';
 
 export const PassStatusSchema = z.enum(['active', 'voided']);
 /** List filter: the two statuses, plus passes removed from Wallet (which also read as voided). */
-export { PassListStatusSchema };
+export { BulkReissueResponseSchema, BulkReissueSchema, PassListStatusSchema };
 export const FieldSourceSchema = z.enum(['manual', 'connection', 'import']);
 /** Why a version was published, beside its cause. Free text in the database, closed here. */
 export const PassSourceSchema = z.enum([
@@ -308,25 +309,4 @@ export const BulkPassActionResponseSchema = z.object({
   done: z.number().int(),
   /** Passes skipped, with the reason code (NO_RECIPIENT for send_email without a holder). */
   skipped: z.array(z.object({ id: IdSchema, code: z.string() })),
-});
-
-export const BulkReissueSchema = z
-  .object({
-    /** Required for an upgrade; a re-sign may omit it to cover every template of the identity. */
-    templateId: IdSchema.optional(),
-    version: z.string().optional(),
-    orgId: IdSchema.optional(),
-    /** `resign` rebuilds under each pass's current template version, without pushes. */
-    cause: z.enum(['template_upgrade', 'resign']).default('template_upgrade'),
-    /** Limits the run to passes signed by one identity. */
-    identityId: IdSchema.optional(),
-  })
-  .refine((b) => b.templateId || (b.cause === 'resign' && b.identityId), {
-    message: 'templateId is required unless re-signing an identity.',
-    path: ['templateId'],
-  });
-export const BulkReissueResponseSchema = z.object({
-  workflowInstanceId: z.string(),
-  /** The operation that shows the run; null for a run with no operation (a platform-wide rebuild). */
-  operationId: z.string().nullable(),
 });
