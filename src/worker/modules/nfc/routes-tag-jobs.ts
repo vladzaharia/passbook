@@ -17,7 +17,7 @@ import { getOrgAccess } from '../orgs/access.ts';
 import { type C, tenantAuthorityOf } from '../passes/http.ts';
 import { orgOf } from '../scan/key-credentials.ts';
 import { passFacts } from './repo-tag-bindings.ts';
-import { jobRow } from './repo-tag-jobs.ts';
+import { jobScopeOf } from './repo-tag-jobs.ts';
 import { CONSOLE, keyReachesPass, orgNotFound, passNotFound } from './route-access.ts';
 import { listTagDevices } from './tag-devices.ts';
 import { createTagJob } from './tag-jobs.ts';
@@ -146,11 +146,25 @@ export function registerTagJobRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void 
     },
   );
 
-  /** A job of the caller's org: another tenant's reads as none. */
+  /**
+   * A job of the caller's org: another tenant's reads as none. A key limited to templates reaches only jobs whose
+   * pass lies within them; spares and rekey jobs have no pass and are refused to it, as a missing job.
+   */
   async function onJob(c: C, id: string) {
-    const job = await jobRow(serviceContext(c).env.DB, id);
-    if (!job) throw jobNotFound();
-    return acting(c, job.orgId, job.kind === 'rekey' ? 'rekey' : 'other', jobNotFound);
+    const scope = await jobScopeOf(serviceContext(c).env.DB, id);
+    if (!scope) throw jobNotFound();
+    const acted = await acting(
+      c,
+      scope.orgId,
+      scope.kind === 'rekey' ? 'rekey' : 'other',
+      jobNotFound,
+    );
+    if (
+      acted.limited &&
+      (!scope.passId || !(await keyReachesPass(c, acted.authority, scope.passId)))
+    )
+      throw jobNotFound();
+    return acted;
   }
 
   register(
