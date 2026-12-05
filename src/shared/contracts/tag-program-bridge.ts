@@ -146,7 +146,7 @@ export const TagProgramEventSchema = z.discriminatedUnion('event', [
     lock: TagLockSchema,
     expiresAt: TimestampSchema,
   }),
-  /** The hold was refused (`HOLD_UNVERIFIED` for another id, purpose or bind change). A tagProgram session ends: `tagLost` follows. */
+  /** The hold was refused (`HOLD_UNVERIFIED` for another id, purpose or bind change). The session ends, `read` or `program`: `tagLost` follows. */
   z.object({
     event: z.literal('tagHoldFailed'),
     id: Id,
