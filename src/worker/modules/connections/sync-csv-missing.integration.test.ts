@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { connectors } from '../../connectors/registry.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { ConflictError } from '../../platform/errors.ts';
 import * as actions from './actions.ts';
-import { resetDeps, setDeps } from './deps.ts';
+import { getDeps, resetDeps, setDeps } from './deps.ts';
 import { getConnection } from './repo.ts';
 import { prepare } from './runtime.ts';
 import { inlineStep, seedConnectionWorkflow } from './runtime-fixtures.ts';
@@ -34,6 +35,7 @@ async function connect(
   onMissing: 'keep' | 'flag' | 'void',
   live: string[],
   voidWhen: { from: string; op: 'in'; values: string[] }[] = [],
+  extra: Record<string, unknown> = {},
 ) {
   const dto = await service.create(kit.sctx, kit.actor, {
     orgId: kit.org.id,
@@ -43,6 +45,7 @@ async function connect(
     mode: 'poll',
     onMissing,
     voidWhen,
+    ...extra,
     mapping: { memberName: { from: '/Name' } },
   } as never);
   const passes = new Map<string, string>();
@@ -317,6 +320,58 @@ describe('csv-url removals through the sync engine', () => {
     expect(warn).toHaveBeenCalledWith(
       'connection.void_hold_cursor_not_moved',
       expect.objectContaining({ code: 'STALE_GENERATION' }),
+    );
+  });
+
+  it('keeps the no-match verdict when auto-create halts part-way through the first rows page (R1)', async () => {
+    const { id, passes } = await connect('flag', ids(3), [], {
+      autoCreate: true,
+      defaultTemplateId: kit.templateId,
+    });
+    const real = getDeps().createPassFromConnection;
+    let calls = 0;
+    setDeps({
+      createPassFromConnection: async (ctx, input) => {
+        if (++calls > 1) throw new ConflictError('Blocked.', 'TEMPLATE_RELEASE_REQUIRED');
+        return real(ctx, input);
+      },
+    });
+    body = () => csv(['Q0', 'Q1', 'Q2', 'Q3']);
+    await sync(id);
+    expect(kit.seams.created.length).toBeGreaterThan(0);
+    // what the pass service would have created before the halt
+    for (const c of kit.seams.created) await linkedPass(kit, id, c.externalRef);
+    setDeps({ createPassFromConnection: real });
+    reset();
+    await sync(id);
+    expect(kit.seams.missing).toEqual([]);
+    const live = await all<{ id: string }>(
+      kit.env.DB,
+      "SELECT id FROM passes WHERE connection_id = ? AND status = 'active'",
+      [id],
+    );
+    expect(live.map((r) => r.id)).toEqual(expect.arrayContaining([...passes.values()]));
+  });
+
+  it('stays paused on a second version of a wrong sheet until the ID column is edited (N2)', async () => {
+    const { id, passes } = await connect('flag', ids(5));
+    body = () => csv(['Q0', 'Q1']);
+    await sync(id);
+    body = () => csv(['Q0', 'Q1', 'Q2']);
+    await sync(id);
+    expect(kit.seams.missing).toEqual([]);
+    body = () =>
+      new Response(
+        `Key,Name\n${ids(3)
+          .map((r) => `${r},n`)
+          .join('\n')}`,
+      );
+    await service.update(kit.sctx, kit.actor, id, {
+      config: { url: URL_, idColumn: 'Key' },
+    } as never);
+    await sync(id);
+    expect(kit.seams.missing.map((m) => m.passId).sort()).toEqual(
+      [passes.get('r-3'), passes.get('r-4')].sort(),
     );
   });
 });

@@ -10,7 +10,7 @@ export interface Cursor {
   /** Gone phase: the last ref emitted; the next page starts after it. Empty at the start. */
   after: string;
   /**
-   * Overlap of the sheet's ids with the linked refs, decided on the first rows page before any pass can be
+   * Overlap of the sheet's ids with the linked refs, decided on a page of its own before any pass can be
    * created: `go` removals may run, `skip` the sheet shares no id with them (kept across sheet versions until
    * a connection edit resets the cursor), `empty` the sheet has no rows (this version only), `unknown` not decided.
    */
@@ -47,7 +47,7 @@ export function decode(cursor: string | null, hash: string): Cursor {
   if (tag !== 'c1' || extra !== undefined || at === undefined) return START;
   if (mark !== undefined && mark !== 'g' && mark !== 's' && mark !== 'e') return START;
   // A no-match verdict outlives the sheet version: the passes it created must not count as overlap next time.
-  if (mark === 's' && seen !== hash && seen !== undefined) return { ...START, check: 'skip' };
+  if (mark === 's' && seen !== hash) return { ...START, check: 'skip' };
   if (seen !== hash) return START;
   const check: Check =
     mark === 'g' ? 'go' : mark === 's' ? 'skip' : mark === 'e' ? 'empty' : 'unknown';
