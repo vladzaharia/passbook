@@ -6,6 +6,7 @@ import { actorFor, authOf, passScopeOf, svc } from './http.ts';
 import { newPassCode } from './new-code.ts';
 import { tenantPassForWrite } from './pass-access.ts';
 import { resendEmail } from './pass-service-delivery.ts';
+import { enableRolling } from './rolling-enable.ts';
 import { linkedPassStepUp, steppedUpNow } from './routes-bulk-step-up.ts';
 
 /** Holder email actions. */
@@ -26,6 +27,25 @@ export function registerActionRoutes(passesRoutes: ReturnType<typeof createRoute
       const id = c.req.valid('param').id;
       const { scope, authority } = await tenantPassForWrite(ctx, authOf(c), id, passScopeOf(c));
       await newPassCode(ctx, actorFor(c), id, scope, authority);
+      return c.json({ ok: true as const });
+    },
+  );
+
+  register(
+    passesRoutes,
+    'passes',
+    {
+      method: 'post',
+      path: '/{id}/rolling',
+      summary: 'Start rolling wallet codes on a pass whose template rolls',
+      params: IdParamSchema,
+      response: OkSchema,
+    },
+    async (c) => {
+      const ctx = svc(c);
+      const id = c.req.valid('param').id;
+      const { scope, authority } = await tenantPassForWrite(ctx, authOf(c), id, passScopeOf(c));
+      await enableRolling(ctx, actorFor(c), id, scope, authority);
       return c.json({ ok: true as const });
     },
   );

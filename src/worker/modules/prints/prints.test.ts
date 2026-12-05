@@ -253,6 +253,7 @@ describe('prints: holder', () => {
       rosterHash: String(n).repeat(32),
       generation: n,
       passVersion: 1,
+      templateVersion: '1',
       paperHash: null,
     });
     const w = linkWriter(pass as never);

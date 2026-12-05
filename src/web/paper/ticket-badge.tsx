@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { PAPER_SPECS } from '../../passkit/template/paper.ts';
 import type { Box } from '../../passkit/template/paper-geometry.ts';
-import { PAPER_COPY } from '../../shared/copy/print.ts';
+import { backText } from './badge-back.ts';
 import { badgeFront, badgeLayout } from './badge-layout.ts';
 import {
   CodeMark,
@@ -71,9 +71,12 @@ export function BadgeFront({ p }: { p: TicketProps }) {
 export function BadgeBack({ p }: { p: TicketProps }) {
   const { content: c } = p;
   const L = layoutOf(p);
-  const [, line] = PAPER_COPY.oneTicket(c.noun, c.once);
+  const t = backText(c, footMeta(c, p.issued), p.mark, L);
   return (
-    <article {...sheetProps(p, 'pp-card pp-bd-back')} data-face="back">
+    <article
+      {...sheetProps(p, `pp-card pp-bd-back${L.portrait ? '' : ' pp-bd-land'}`)}
+      data-face="back"
+    >
       <div
         className="pp-bd-code"
         style={{ ...at(L.code), height: `calc(var(--mm) * ${L.code.h})` }}
@@ -82,15 +85,11 @@ export function BadgeBack({ p }: { p: TicketProps }) {
       </div>
       <div className="pp-bd-note" style={at(L.note, { height: `calc(var(--mm) * ${L.note.h})` })}>
         <Typed p={p} />
-        <p>{line}</p>
-        {c.help.length ? (
-          <p className="pp-bd-help" style={clamp(L.helpLines)}>
-            {c.help.slice(0, 2).join(' · ')}
-          </p>
-        ) : null}
+        <p className="pp-bd-lines">{t.sentence.join('\n')}</p>
+        {t.help.length ? <p className="pp-bd-lines">{t.help.join('\n')}</p> : null}
         <div className="pp-bd-meta">
-          <span>{footMeta(c, p.issued)}</span>
-          <Credit mark={p.mark} />
+          <span>{t.meta}</span>
+          <Credit mark={t.mark} />
         </div>
       </div>
     </article>

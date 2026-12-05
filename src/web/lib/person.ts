@@ -1,5 +1,5 @@
 /**
- * Whose browser storage the shell reads: the single-key switch and the seen marks are kept per
+ * Whose browser storage a space reads: switches, seen marks and tour progress are kept per
  * person, so two people on one browser never share them. The layout names the person before its
  * children render (the space remounts for each person).
  */

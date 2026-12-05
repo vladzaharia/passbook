@@ -50,14 +50,14 @@ export function Menubar({
       >
         <div
           className={cn(
-            'mx-auto flex h-[calc(3.5rem-1px)] w-full items-center gap-2 px-safe',
+            'group/bar mx-auto flex h-[calc(3.5rem-1px)] w-full items-center gap-1 px-safe has-[[data-bar-extra],[data-operation-tray]]:max-[26rem]:gap-0 sm:gap-2',
             WIDTH[width],
           )}
         >
           {start}
           {brand}
           {nav}
-          <div className="ml-auto flex min-w-0 items-center gap-2">
+          <div className="ml-auto flex min-w-0 items-center gap-1 group-has-[[data-bar-extra],[data-operation-tray]]/bar:max-[26rem]:gap-0 sm:gap-2">
             {search}
             {controls}
             {account}
@@ -157,7 +157,7 @@ export function MenubarSearch({
       {/* Named by its visible text, shortcut included. */}
       <button
         type="button"
-        className={cn(SEARCH_BUTTON, 'max-sm:hidden sm:w-64 sm:justify-start')}
+        className={cn(SEARCH_BUTTON, 'max-sm:hidden sm:w-64 sm:min-w-0 sm:shrink sm:justify-start')}
         {...props}
       >
         <Search aria-hidden className="size-4 shrink-0" />

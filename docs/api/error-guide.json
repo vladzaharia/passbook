@@ -2213,6 +2213,24 @@
     "fix": "Wait a few seconds and send the request again.",
     "retryable": false
   },
+  "ROLLING_INVALID": {
+    "title": "Rolling setting invalid",
+    "when": "The template's scan.rolling setting is not valid, so the pass cannot roll its code.",
+    "fix": "Set scan.rolling.interval to 60, 300, 600 or 1800 seconds in the template, then send the request again.",
+    "retryable": false
+  },
+  "ROLLING_NEEDS_SCAN_CODE": {
+    "title": "Barcode is not the scan code",
+    "when": "The template rolls its code, but its barcode message is not the scan code.",
+    "fix": "Make {{pass.scanCode}} the template's barcode message, then send the request again.",
+    "retryable": false
+  },
+  "ROLLING_NOT_CONFIGURED": {
+    "title": "Template does not roll",
+    "when": "The pass's template does not declare scan.rolling.",
+    "fix": "Use a pass whose template declares scan.rolling.",
+    "retryable": false
+  },
   "ROLL_CALL_ENDED": {
     "title": "Roll call ended",
     "when": "The roll call is closed and takes no more marks.",

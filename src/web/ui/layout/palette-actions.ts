@@ -1,5 +1,6 @@
-import { ArrowLeftRight, Plus, RefreshCw, Upload } from 'lucide-react';
+import { ArrowLeftRight, Compass, Plus, RefreshCw, Upload } from 'lucide-react';
 import type { OrgMembership } from '@/shared/contracts/org-membership.ts';
+import { TOUR_INDEX } from '../../../generated/tour-index.ts';
 import { THEME_ICON } from '../../lib/action-icons.ts';
 import { ENTITY } from '../../lib/entities.ts';
 import { canAccessAdminPath } from '../../lib/guards.ts';
@@ -17,6 +18,8 @@ type PaletteActionOptions = {
   onSwitchOrg: () => void;
   onRetry: () => void;
   setPref: (pref: ThemePref) => void;
+  /** Starts a tour; absent outside the console's tour host. */
+  startTour?: (tourId: string, at: number) => void;
 };
 
 /** Actions available in the current platform and organization scope. */
@@ -30,6 +33,7 @@ export function paletteActions({
   onSwitchOrg,
   onRetry,
   setPref,
+  startTour,
 }: PaletteActionOptions): CommandItem[] {
   // Organization actions act in the organization the page is in.
   const org = (rest: string) => (membership ? orgPath(membership.orgId, rest) : undefined);
@@ -94,6 +98,13 @@ export function paletteActions({
       onSelect: onRetry,
       allowed: scopeError,
     },
+    ...TOUR_INDEX.filter((t) => t.scope === 'org').map((t) => ({
+      id: `tour:${t.id}`,
+      label: `Tour: ${t.title}`,
+      icon: Compass,
+      onSelect: () => startTour?.(t.id, 0),
+      allowed: Boolean(startTour && membership),
+    })),
     ...THEME_OPTIONS.map((t) => ({
       id: `theme:${t.value}`,
       label: `Theme: ${t.label}`,

@@ -4,6 +4,7 @@ import type { BrandMark } from '../../../shared/contracts/orgs.ts';
 import { type PassbookCredit, passbookCredit } from '../../../shared/copy/passbook-credit.ts';
 import { PRINT_COPY, printCodeRows } from '../../../shared/copy/print.ts';
 import { codePerRowIn, MONO_ADVANCE, PRINT_CODE_GAP } from '../../../shared/print-code-layout.ts';
+import { CREDIT_GAP } from '../../../web/paper/badge-back.ts';
 import { codeLabel } from '../../../web/paper/ticket-parts.tsx';
 import { footMeta } from '../../../web/paper/ticket-text.ts';
 import { initialsOf } from '../../../web/paper/ticket-text-base.ts';
@@ -129,8 +130,7 @@ export function codeMark(
   return centre;
 }
 
-/** Space between the words and the mark, as a multiple of the credit text's size. */
-const GAP = 0.45;
+const GAP = CREDIT_GAP;
 
 /** Width of the credit at `size`: "Powered by", the mark and the name, or the mark alone. */
 export function creditWidth(

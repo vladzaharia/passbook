@@ -10,6 +10,10 @@ function bytes(value: unknown): Uint8Array {
   return Uint8Array.from(value as number[]);
 }
 
+/** A pinned version when the caller read one; else the pass must exist and be active (a move carries the seed through any publish). */
+export const passFence = (id: string, version?: number) =>
+  version === undefined ? { id, status: 'active' } : { id, version };
+
 /**
  * Starts rolling on a pass: the row lands only while the pass is still at `expectedVersion`. The grant
  * supplies org and mode. For the link, create and settings grants to call (BL10, BL14).
@@ -18,7 +22,7 @@ function bytes(value: unknown): Uint8Array {
 export function insertRolling(
   g: Grant,
   p: RollingSeedPlan,
-  s: { intervalS: number; expectedVersion: number; now: number },
+  s: { intervalS: number; expectedVersion?: number; now: number },
 ): GrantedStatement {
   return g.insertSelect(
     'pass_rolling',
@@ -44,7 +48,7 @@ export function insertRolling(
       s.intervalS,
       s.now,
     ],
-    { when: [exists('passes', { id: p.passId, version: s.expectedVersion })] },
+    { when: [exists('passes', passFence(p.passId, s.expectedVersion))] },
   );
 }
 
