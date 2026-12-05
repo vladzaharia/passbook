@@ -17,10 +17,7 @@ export function LiveCodePreview({ scope, draft }: { scope: string; draft: Draft 
   const setting = draft['branding.liveCode'] === 'brand' ? 'brand' : 'foil';
   const accent = String(draft['branding.accent'] ?? '');
   return (
-    <fieldset
-      aria-label="Preview"
-      className="m-0 grid min-w-0 grid-cols-3 gap-3 border-0 p-0"
-    >
+    <fieldset aria-label="Preview" className="m-0 grid min-w-0 grid-cols-3 gap-3 border-0 p-0">
       {TILES.map((tile) => {
         const paint = liveCodePaint({
           setting,
