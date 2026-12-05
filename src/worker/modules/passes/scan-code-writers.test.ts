@@ -189,11 +189,12 @@ describe('a seal lands only with its pass update', () => {
 });
 
 describe('a seal row keeps its pass and org', () => {
-  it('refuses to move to another pass or org', async () => {
+  it('refuses to move to another pass, org or mode', async () => {
     const made = await make();
     for (const [column, value] of [
       ['pass_id', 'other-pass'],
       ['org_id', 'other-org'],
+      ['mode', 'test'],
     ] as const) {
       await expect(
         run(kit.env.DB, `UPDATE pass_scan_code_seals SET ${column} = ? WHERE pass_id = ?`, [
