@@ -17373,28 +17373,6 @@
   }
  },
  {
-  "id": "orgs.getPlatformPersonalOrgLabels",
-  "call": "platform.orgs.personal_labels.list",
-  "published": false,
-  "http": "GET",
-  "path": "/api/v1/platform/personal-org-labels",
-  "pathParams": [],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": "cursor",
-  "result": {
-   "items": [
-    {
-     "orgId": "x",
-     "label": "x"
-    }
-   ],
-   "nextCursor": null
-  }
- },
- {
   "id": "retention.getPlatformRetentionReceipts",
   "call": "platform.retention_receipts.list",
   "published": false,

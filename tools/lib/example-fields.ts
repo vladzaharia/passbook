@@ -20,6 +20,10 @@ const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const RULES: Rule[] = [
+  // Training progress and sign-off (modules/scan/training-service.ts): the kit edition a person practised on, and the
+  // console user who signed them off.
+  [/^scan(-staff)?\./, /(^|\.)(progress\[\d+\]\.|items\[\d+\]\.)?kitEdition$/, '2026-12'],
+  [/^scan-staff\./, /(^|\.)signOffs\[\d+\]\.signedOffBy$/, IDS.user],
   // The message an org sends when it declines or extends a data request (modules/data-requests/service.ts).
   [/^data-requests\./, /(^|\.)response$/, 'Kept for tax law.'],
   [/^data-requests\./, /(^|\.)receipt\.verified$/, true],

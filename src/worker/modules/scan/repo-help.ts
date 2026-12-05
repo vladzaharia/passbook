@@ -301,3 +301,16 @@ export async function helpLoad(
     lastCancelAt: row?.last_cancel ?? null,
   };
 }
+
+/** The name of the device that raised the request, within its org and mode. */
+export async function requesterDeviceName(
+  db: D1Database,
+  row: Pick<HelpRow, 'requester_scanner_id' | 'org_id' | 'mode'>,
+): Promise<string | null> {
+  const found = await first<{ name: string }>(
+    db,
+    'SELECT name FROM scanners WHERE id = ? AND org_id = ? AND mode = ?',
+    [row.requester_scanner_id, row.org_id, row.mode],
+  );
+  return found?.name ?? null;
+}

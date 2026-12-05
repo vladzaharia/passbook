@@ -73,7 +73,9 @@ export async function listPassesAcross(
     orgCount: orgIds?.length ?? null,
     code: 'PASSES_LIST_ACROSS',
   });
-  const list = listFilterOf(ctx, { orgId: null, mode: scope.mode }, scope.filter);
+  const listed = listFilterOf(ctx, { orgId: null, mode: scope.mode }, scope.filter);
+  // A platform key reads no personal organization, even when it names one.
+  const list = listed && auth.kind === 'api_key' ? { ...listed, excludePersonal: true } : listed;
   if (!list || orgIds?.length === 0)
     return { items: [], nextCursor: null, ...(page.count ? { count: 0 } : {}) };
   const read = { ...list, ...(page.cursor ? { cursor: page.cursor } : {}), limit: page.limit };

@@ -508,21 +508,6 @@ func (r *PlatformOrgsRetentionReceiptsResource) List(ctx context.Context, orgId 
 	return newPager[PlatformOrgsRetentionReceiptsListItem](r.c, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(orgId) + "/retention/receipts", query: queryValues(query)}, "cursor", opts)
 }
 
-type PlatformOrgsPersonalLabelsResource struct {
-	c *core
-}
-
-func newPlatformOrgsPersonalLabelsResource(c *core) *PlatformOrgsPersonalLabelsResource {
-	return &PlatformOrgsPersonalLabelsResource{
-		c: c,
-	}
-}
-
-// List Names of the personal organizations, which are not listed, for views that show an org by id `GET /api/v1/platform/personal-org-labels`
-func (r *PlatformOrgsPersonalLabelsResource) List(ctx context.Context, query *PlatformOrgsPersonalLabelsListQuery, opts ...RequestOption) *Pager[PlatformOrgsPersonalLabelsListItem] {
-	return newPager[PlatformOrgsPersonalLabelsListItem](r.c, call{method: "GET", path: "/api/v1/platform/personal-org-labels", query: queryValues(query)}, "cursor", opts)
-}
-
 type PlatformOrgsResource struct {
 	c                 *core
 	Credits           *PlatformOrgsCreditsResource
@@ -532,7 +517,6 @@ type PlatformOrgsResource struct {
 	Usage             *PlatformOrgsUsageResource
 	LegalHolds        *PlatformOrgsLegalHoldsResource
 	RetentionReceipts *PlatformOrgsRetentionReceiptsResource
-	PersonalLabels    *PlatformOrgsPersonalLabelsResource
 }
 
 func newPlatformOrgsResource(c *core) *PlatformOrgsResource {
@@ -545,7 +529,6 @@ func newPlatformOrgsResource(c *core) *PlatformOrgsResource {
 		Usage:             newPlatformOrgsUsageResource(c),
 		LegalHolds:        newPlatformOrgsLegalHoldsResource(c),
 		RetentionReceipts: newPlatformOrgsRetentionReceiptsResource(c),
-		PersonalLabels:    newPlatformOrgsPersonalLabelsResource(c),
 	}
 }
 
