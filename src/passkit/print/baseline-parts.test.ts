@@ -184,6 +184,43 @@ describe('baselineFrom', () => {
     expect(out.formats['card-landscape']?.front?.baseline?.foot).toBeUndefined();
   });
 
+  describe('a region the frame declares omit', () => {
+    const withFoot = (fallback?: Record<string, string>): BaselinePart => ({
+      ...fixture,
+      regions: { ...fixture.regions, foot: [{ id: 'terms', kind: 'terms' }] },
+      ...(fallback ? { fallback } : {}),
+    });
+    const omitFoot = () => {
+      const d = withFrom({ part: 'baseline-fixture' });
+      const front = d.formats['card-landscape']?.front;
+      if (front) front.regions = { ...front.regions, foot: 'omit' };
+      return d;
+    };
+    const run = (p: BaselinePart) => expand(omitFoot(), new Map([[p.id, p]]));
+
+    it('keeps the part blocks in it so fit reports them omitted', () => {
+      const { design, problems } = run(withFoot());
+      expect(problems).toEqual([]);
+      expect(design.formats['card-landscape']?.front?.baseline?.foot?.map((b) => b.id)).toEqual([
+        'terms',
+      ]);
+    });
+
+    it("moves them to the part's fallback region", () => {
+      const { design, problems } = run(withFoot({ foot: 'lead' }));
+      const base = design.formats['card-landscape']?.front?.baseline;
+      expect(problems).toEqual([]);
+      expect(base?.foot).toBeUndefined();
+      expect(base?.lead?.map((b) => b.id)).toEqual(['leh', 'len', 'terms']);
+    });
+
+    it('reports a fallback region the frame does not draw', () => {
+      expect(run(withFoot({ foot: 'info' })).problems).toEqual([
+        expect.stringContaining('fallback info is not drawn'),
+      ]);
+    });
+  });
+
   it('reports an unknown part and a drop the part does not have', () => {
     expect(expand(withFrom({ part: 'baseline-nope' })).problems).toEqual([
       expect.stringContaining('unknown baseline part baseline-nope'),

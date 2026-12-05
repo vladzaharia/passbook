@@ -3831,7 +3831,8 @@
           },
           "baselineFrom": {
             "part": "baseline-journeys",
-            "drop": ["holder"]
+            "drop": ["holder"],
+            "skip": ["info"]
           }
         }
       }
