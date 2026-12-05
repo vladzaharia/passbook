@@ -1,5 +1,5 @@
 // Default wallet enrolment: every eligible org gets an org-level enrolment on the platform's checked credential, Off
-// until it may turn On. Test turns On at once; Live turns On after that org's own Test save (no waiver). The job
+// until it may turn On. Test turns On at once; Live is created Off and stays Off: an admin turns it On. The job
 // touches only a row whose whole history is its own source event (the migration's trigger enforces the same rule).
 import { jobGrant } from '../../platform/authority.ts';
 import { entitled } from '../../platform/authority-entitled.ts';
@@ -109,7 +109,7 @@ async function createDefault(
     },
   });
   ctx.log.info('wallet.enrolment_default_created', { orgId, provider, mode });
-  // Live has no Test save for a new row yet; the next ticks turn it On once the org's own Test save lands.
+  // Live stays Off by design: the job never enables it.
   if (mode === 'test') {
     try {
       await enableDefault(ctx, orgId, provider, mode, 1);
@@ -158,7 +158,9 @@ async function sweepPair(ctx: ServiceContext, provider: WalletProvider, mode: Mo
     if (attempts >= DEFAULT_ENROLMENT_COMMIT_LIMIT) return;
     await attempt(c.org_id, () => createDefault(ctx, c.org_id, provider, mode, source));
   }
-  // Each phase has its own budget, so orgs that keep failing to create never starve the rows waiting to turn On.
+  // Live rows are never enabled by the job. Each phase has its own budget, so orgs that keep failing to create never
+  // starve the rows waiting to turn On.
+  if (mode === 'live') return;
   attempts = 0;
   const waiting = await defaultEnableCandidates(
     db,

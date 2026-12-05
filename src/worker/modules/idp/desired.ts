@@ -19,7 +19,7 @@ export type Reason =
   | { kind: 'platform_grant' }
   | { kind: 'org_rule'; ruleId: string; orgId: string }
   | { kind: 'group_member'; memberId: string; source: 'manual' | 'invitation' }
-  | { kind: 'claim'; claimId: string; invitation: ClaimSource['invitation'] };
+  | { kind: 'claim'; claimId: string; invitation: ClaimSource['invitation']; via?: 'org_rule' };
 
 export interface Desired {
   subject: string;
@@ -100,7 +100,7 @@ export async function desiredState(db: D1Database, subject: string, now: number)
     if (c.invitation === 'developer' && c.org_id) add(targets, 'console', reason);
     if (c.org_id && c.org_roles)
       for (const r of await ruleSourcesForRoles(db, c.org_id, c.org_roles))
-        add(targets, asGroup(r.group_key), reason);
+        add(targets, asGroup(r.group_key), { ...reason, via: 'org_rule' });
     if (c.groups) {
       const keys: string[] = JSON.parse(c.groups);
       for (const key of await liveGroupKeys(db, keys)) add(targets, asGroup(key), reason);

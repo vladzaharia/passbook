@@ -925,7 +925,8 @@
           "updatedAt": 1795399200000,
           "deviceCount": 1,
           "onlineCount": 1,
-          "today": 142
+          "today": 142,
+          "archivedAt": null
         },
         "device": {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -934,6 +935,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -1290,7 +1299,8 @@
           "updatedAt": 1795399200000,
           "deviceCount": 1,
           "onlineCount": 1,
-          "today": 142
+          "today": 142,
+          "archivedAt": null
         },
         "device": {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -1299,6 +1309,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -1676,7 +1694,8 @@
           "updatedAt": 1795399200000,
           "deviceCount": 1,
           "onlineCount": 1,
-          "today": 142
+          "today": 142,
+          "archivedAt": null
         },
         "device": {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -1685,6 +1704,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -2041,7 +2068,8 @@
           "updatedAt": 1795399200000,
           "deviceCount": 1,
           "onlineCount": 1,
-          "today": 142
+          "today": 142,
+          "archivedAt": null
         },
         "device": {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -2050,6 +2078,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -2408,7 +2444,8 @@
             "updatedAt": 1795399200000,
             "deviceCount": 1,
             "onlineCount": 1,
-            "today": 142
+            "today": 142,
+            "archivedAt": null
           },
           "device": {
             "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -2417,6 +2454,14 @@
             "deviceRole": "scan",
             "surface": "auto",
             "effectiveSurface": "phone",
+            "type": "scanner",
+            "view": {
+              "type": "scanner",
+              "suspended": {
+                "key": "scanning.desk",
+                "includedFrom": "standard"
+              }
+            },
             "overrides": {},
             "settings": {
               "checkIn": {
@@ -4175,7 +4220,8 @@
         "updatedAt": 1795399200000,
         "deviceCount": 1,
         "onlineCount": 1,
-        "today": 142
+        "today": 142,
+        "archivedAt": null
       },
       "device": {
         "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -4184,6 +4230,14 @@
         "deviceRole": "scan",
         "surface": "auto",
         "effectiveSurface": "phone",
+        "type": "scanner",
+        "view": {
+          "type": "scanner",
+          "suspended": {
+            "key": "scanning.desk",
+            "includedFrom": "standard"
+          }
+        },
         "overrides": {},
         "settings": {
           "checkIn": {
@@ -5068,7 +5122,8 @@
           "updatedAt": 1795399200000,
           "deviceCount": 1,
           "onlineCount": 1,
-          "today": 142
+          "today": 142,
+          "archivedAt": null
         },
         "device": {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -5077,6 +5132,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -5994,7 +6057,8 @@
           "updatedAt": 1795399200000,
           "deviceCount": 1,
           "onlineCount": 1,
-          "today": 142
+          "today": 142,
+          "archivedAt": null
         },
         "device": {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -6003,6 +6067,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -6363,7 +6435,8 @@
           "updatedAt": 1795399200000,
           "deviceCount": 1,
           "onlineCount": 1,
-          "today": 142
+          "today": 142,
+          "archivedAt": null
         },
         "device": {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -6372,6 +6445,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -6731,7 +6812,8 @@
           "updatedAt": 1795399200000,
           "deviceCount": 1,
           "onlineCount": 1,
-          "today": 142
+          "today": 142,
+          "archivedAt": null
         },
         "device": {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -6740,6 +6822,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -7093,6 +7183,8 @@
   },
   "scan.getScanDeviceType": {
     "response": {
+      "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
       "type": "scanner",
       "configEpoch": 3,
       "suspended": false

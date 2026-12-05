@@ -20,7 +20,6 @@ export interface ToolKit {
       | 'read_only'
       | 'template_author'
       | 'template_reviewer'
-      | 'template_publisher'
       | 'pass_operator'
     )[];
     draft?: StoredDraft;

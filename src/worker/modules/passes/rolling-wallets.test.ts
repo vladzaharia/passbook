@@ -2,7 +2,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { RollingWalletStateSchema } from '../../../shared/contracts/rolling-wallets.ts';
 import { kit, setupActionFixture, tpl } from '../scan/act-test-fixtures.ts';
-import { seedRolling } from '../wallet-providers/rolling-google-fixtures.ts';
+import { seedRolling } from '../wallet-providers/rolling-google-test-fixtures.ts';
 import { googleRollingKey } from './rolling-emit.ts';
 import { rollingWalletState } from './rolling-wallets.ts';
 

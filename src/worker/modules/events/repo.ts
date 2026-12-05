@@ -2,6 +2,13 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import type { EventKind } from '../../../shared/contracts/events.ts';
 import { all, first, run, type SqlValue, stmt } from '../../platform/db.ts';
 
+/**
+ * Internal kinds: stored on the ledger but not in `EVENT_KINDS`. The events API filters them out, and the
+ * `pass_events_feed` trigger lists the public kinds, so the feed and webhooks never see them.
+ */
+export const INTERNAL_EVENT_KINDS = ['badge_sign_in'] as const;
+export type InternalEventKind = (typeof INTERNAL_EVENT_KINDS)[number];
+
 export interface EventRow {
   id: string;
   org_id: string;
@@ -22,7 +29,7 @@ export interface EventRow {
  */
 export function insertEventStmt(
   db: D1Database,
-  row: EventRow,
+  row: Omit<EventRow, 'kind'> & { kind: EventKind | InternalEventKind },
   /** An extra condition on the insert, e.g. that the receipt it reports was stored. */
   guard?: { sql: string; params: SqlValue[] },
 ): D1PreparedStatement {
@@ -76,8 +83,16 @@ export interface EventFilter {
 
 /** Newest first. The (pass_id, at) index serves the order; id breaks ties. */
 export function listEvents(db: D1Database, f: EventFilter): Promise<EventRow[]> {
-  const where = ['pass_id = ?', passReadFenceSql(f.fence)];
-  const params: (string | number | null)[] = [f.passId, ...passReadFenceParams(f.passId, f.fence)];
+  const where = [
+    'pass_id = ?',
+    passReadFenceSql(f.fence),
+    `kind NOT IN (${INTERNAL_EVENT_KINDS.map(() => '?').join(', ')})`,
+  ];
+  const params: (string | number | null)[] = [
+    f.passId,
+    ...passReadFenceParams(f.passId, f.fence),
+    ...INTERNAL_EVENT_KINDS,
+  ];
   if (f.kinds?.length) {
     where.push(`kind IN (${f.kinds.map(() => '?').join(', ')})`);
     params.push(...f.kinds);

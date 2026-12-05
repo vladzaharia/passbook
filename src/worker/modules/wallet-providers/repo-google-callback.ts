@@ -225,12 +225,15 @@ function googleReceiptProof(binding: GoogleCallbackBinding, input: GoogleCallbac
   return { join, guard, params };
 }
 
+/** What a stored receipt did: `held` when this save held a linked badge. */
+export type ReceiptOutcome = 'stored' | 'held';
+
 /** Commit the replay reservation and encrypted receipt in one D1 transaction; `held` when this save held a linked badge. */
 export async function putGoogleCallbackReceipt(
   db: D1Database,
   binding: GoogleCallbackBinding,
   input: GoogleCallbackReceiptInput,
-): Promise<'stored' | 'held' | null> {
+): Promise<ReceiptOutcome | null> {
   const { envelope } = input;
   const { join, guard, params } = googleReceiptProof(binding, input);
   const column = input.eventType === 'save' ? 'saved_at' : 'holder_removed_at';

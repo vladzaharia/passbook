@@ -25,7 +25,7 @@ export PLAY_INTERNAL_URL="${PLAY_INTERNAL_URL:-}"
 ## 1. Console and forms (UI)
 
 1. Create the Play Console developer account and the app `im.plrs.passbook.reader`.
-2. Fill the content forms: privacy policy, data safety, app access, ads, content rating, target audience.
+2. Fill the content forms: privacy policy (https://passbook.mobile/privacy), data safety, app access, ads, content rating, target audience.
 
 ## 2. Play App Signing (UI plus one local command)
 

@@ -1,9 +1,9 @@
 import type { z } from 'zod';
 import type { RollingWalletStateSchema } from '../../../shared/contracts/rolling-wallets.ts';
 import { periodFor } from '../../../shared/rolling-code.ts';
-import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { unacknowledgedBadgeMove } from '../apple/repo-takeover.ts';
+import { appleDeviceCount, googleWalletRead, rollingIntervalOf } from './repo-rolling-wallets.ts';
 
 type WalletState = z.infer<typeof RollingWalletStateSchema>;
 type Interval = WalletState['intervalS'];
@@ -17,43 +17,26 @@ export async function rollingWalletState(
   pass: { id: string; orgId: string },
 ): Promise<WalletState | null> {
   const db = ctx.env.DB;
-  const roll = await first<{ interval_s: number }>(
-    db,
-    'SELECT interval_s FROM pass_rolling WHERE pass_id = ? AND org_id = ?',
-    [pass.id, pass.orgId],
-  );
-  if (!roll) return null;
-  const google = await first<{ saved: number; held: number }>(
-    db,
-    `SELECT COALESCE(MAX(i.saved_at IS NOT NULL
-        AND (i.holder_removed_at IS NULL OR i.holder_removed_at < i.saved_at)), 0) AS saved,
-      COALESCE(MAX(h.held_at IS NOT NULL), 0) AS held
-    FROM wallet_provider_instances i
-    LEFT JOIN wallet_google_badge_saves h ON h.instance_id = i.id
-    WHERE i.pass_id = ? AND i.org_id = ? AND i.provider = 'google' AND i.retirement_requested_at IS NULL`,
-    [pass.id, pass.orgId],
-  );
-  // Apple refreshes every registered device on the schedule BL14 keeps in `pass_rolling_state`.
-  const apple = await first<{ devices: number }>(
-    db,
-    'SELECT COUNT(*) AS devices FROM registrations WHERE pass_id = ?',
-    [pass.id],
-  );
+  const intervalS = await rollingIntervalOf(db, pass);
+  if (intervalS === null) return null;
+  const google = await googleWalletRead(db, pass);
+  // `registrations` is the truth for "saved" on Apple: BL14's `pass_rolling_state` only schedules the refresh.
+  const devices = await appleDeviceCount(db, pass);
   const moved = (await unacknowledgedBadgeMove(db, pass.orgId, pass.id)) !== null;
-  const held = google?.held === 1;
-  const refreshing = (apple?.devices ?? 0) > 0;
+  const held = google.held;
+  const refreshing = devices > 0;
   return {
-    intervalS: roll.interval_s as Interval,
+    intervalS: intervalS as Interval,
     wallets: [
       {
         wallet: 'google',
-        cadenceS: periodFor('G', roll.interval_s),
-        state: held ? 'held' : google?.saved === 1 ? 'rotating' : 'not_saved',
+        cadenceS: periodFor('G', intervalS),
+        state: held ? 'held' : google.saved ? 'rotating' : 'not_saved',
         binding: held ? 'second_save' : null,
       },
       {
         wallet: 'apple',
-        cadenceS: periodFor('A', roll.interval_s),
+        cadenceS: periodFor('A', intervalS),
         state: refreshing ? 'refreshing' : 'not_saved',
         binding: moved ? 'moved' : null,
       },

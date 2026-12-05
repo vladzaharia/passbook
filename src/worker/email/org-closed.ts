@@ -16,14 +16,15 @@ export function notice(
   org?: string,
   title = subject,
   action?: { href: string; label: string },
+  footer?: string,
 ): Rendered {
   const link = action && safeUrl(action.href) !== null ? action : undefined;
   const html = `${titleHtml(escapeHtml(title), '0 0 16px')}
-<p style="margin:0;${type('sm')};color:${c.text}" class="e-text">${escapeHtml(body)}</p>${link ? `\n${buttonHtml(link.href, link.label, true)}` : ''}`;
+<p style="margin:0;${type('sm')};color:${c.text}" class="e-text">${escapeHtml(body)}</p>${link ? `\n${buttonHtml(link.href, link.label, true)}` : ''}${footer ? `\n<p class="e-muted" style="margin:16px 0 0;${type('xs')};color:${c.muted}">${escapeHtml(footer)}</p>` : ''}`;
   const images = safeUrl(base) !== null;
   return {
     subject,
-    text: `${title}\n\n${body}${link ? `\n\n${link.label}: ${link.href}` : ''}`,
+    text: `${title}\n\n${body}${link ? `\n\n${link.label}: ${link.href}` : ''}${footer ? `\n\n${footer}` : ''}`,
     html: emailShell({
       lang: 'en',
       title: subject,

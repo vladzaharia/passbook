@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ROSTER_MAX_ENTRIES } from '../scan-offline.ts';
 import { IdSchema, PlainLineSchema, TimestampSchema } from './common.ts';
 import { UuidV7Schema } from './scan.ts';
+import { BadgePinSchema, BadgeSignInSchema } from './scan-badge-step-up.ts';
 import { ScanHelpStateSchema } from './scan-help.ts';
 import { KioskHostResultSchema } from './scan-hosts.ts';
 import {
@@ -141,6 +142,9 @@ export const KIOSK_ALLOWED_ENDPOINTS: readonly KioskEndpoint[] = [
   ep('GET', '/scan/kiosk/live', 'answer', null, KioskLiveSnapshotSchema),
   ep('POST', '/scan/staff', 'answer', null, KioskStaffSessionSchema),
   ep('DELETE', '/scan/staff', 'answer', null, KioskStaffSessionSchema),
+  // Badge sign-in is the kiosk's second way into the staff menu (K2g); step-up and override stay off.
+  ep('POST', '/scan/staff/badge', 'answer', BadgeSignInSchema, KioskStaffSessionSchema),
+  ep('POST', '/scan/staff/badge/pin', 'answer', BadgePinSchema, KioskStaffSessionSchema),
   ep('GET', '/scan/device/type', 'answer', null, null),
   ep('POST', '/scan/device', 'answer', null, KioskStaffSessionSchema),
   ep(

@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import {
-  CreateScanningSessionSchema,
-  UpdateScanningDeviceSchema,
-  UpdateScanningSessionSchema,
-} from './scanning-sessions.ts';
+import { CreateScanningSessionSchema, UpdateScanningDeviceSchema } from './scanning-sessions.ts';
+import { UpdateScanningSessionSchema } from './scanning-sessions-lifecycle.ts';
 
 describe('scanning update schemas have no defaults', () => {
   it('a name-only device edit names nothing else', () => {

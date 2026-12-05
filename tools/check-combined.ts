@@ -11,6 +11,10 @@ const root = resolve(import.meta.dirname, '..');
 /** Each group is a one-line reason and the test files or globs behind it. */
 export const GROUPS: { reason: string; paths: string[] }[] = [
   {
+    reason: 'The iOS generated contract-ops list must match the native contracts',
+    paths: ['src/shared/contracts/native-contract-ops.test.ts'],
+  },
+  {
     reason: 'Route table, OpenAPI snapshot, operation lists and guard inventories list every route',
     paths: [
       'src/worker/app-routes.test.ts',
@@ -27,6 +31,7 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
       'src/worker/modules/feature-limits-coverage.test.ts',
       'src/worker/modules/workbench/inventory.test.ts',
       'src/worker/modules/scan/routes-key-parity.test.ts',
+      'src/worker/modules/scan/scanning-session-archive-fence.test.ts',
       'test/polaris-binding/route-table.test.ts',
     ],
   },

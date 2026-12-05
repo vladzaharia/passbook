@@ -83,6 +83,7 @@ describe('registry', () => {
         'lookup',
         'proveSignup',
         'setDisabled',
+        'setProtectedMember',
         'snapshot',
       ].sort(),
     );

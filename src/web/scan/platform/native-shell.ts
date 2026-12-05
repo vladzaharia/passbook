@@ -1,5 +1,6 @@
 import {
   type CrashReport,
+  type NativeShellEvent,
   NativeShellEventSchema,
   type NativeShellFeature,
   NativeShellOpSchema,
@@ -17,6 +18,7 @@ export const PAGE_SHELL_FEATURES: readonly NativeShellFeature[] = [
   'shell',
   'crashReports',
   'lockTask',
+  'deviceMode',
 ];
 
 export type ShellCode =
@@ -40,6 +42,9 @@ const EVENT_FEATURE: Record<string, NativeShellFeature> = {
   insets: 'insets',
   crashReports: 'crashReports',
   lockTask: 'lockTask',
+  deviceMode: 'deviceMode',
+  lockChanged: 'deviceMode',
+  power: 'power',
 };
 const OP_TIMEOUT_MS = 15_000;
 const SIGN_IN_TIMEOUT_MS = 10 * 60_000;
@@ -47,6 +52,10 @@ const UNSUPPORTED: ShellResult = { ok: false, code: 'UNSUPPORTED' };
 
 export interface NativeShellHooks {
   crashReports?(reports: CrashReport[]): void;
+  /** Device-mode, lock and power events (NX0d); the shell decides, the page only shows them. */
+  deviceMode?(
+    event: Extract<NativeShellEvent, { event: 'deviceMode' | 'lockChanged' | 'power' }>,
+  ): void;
   insets?(insets: NativeInsets): void;
   setTimeout?: (fn: () => void, ms: number) => unknown;
 }
@@ -138,6 +147,12 @@ export function createNativeShell(send: (message: object) => void, hooks: Native
     openWindow: (kind: 'admin' | 'customer', path: string) =>
       run('shell', { op: 'openWindow', kind, path }),
     lockTask: (on: boolean) => run('lockTask', { op: 'lockTask', on }),
+    /** Asks the shell to re-read its device type now; it answers with a `deviceMode` event echoing the id. False when not advertised. */
+    deviceModeHint(): boolean {
+      if (!features.has('deviceMode')) return false;
+      send({ op: 'deviceMode', id: `shell-${++seq}` });
+      return true;
+    },
     crashReportsAck(ids: string[]) {
       if (!features.has('crashReports') || ids.length === 0) return;
       send({ op: 'crashReportsAck', ids: ids.slice(0, 20) });
@@ -158,6 +173,12 @@ export function createNativeShell(send: (message: object) => void, hooks: Native
       const event = parsed.data;
       if (event.event === 'insets') (hooks.insets ?? applyNativeInsets)(event);
       else if (event.event === 'crashReports') hooks.crashReports?.(event.reports);
+      else if (
+        event.event === 'deviceMode' ||
+        event.event === 'lockChanged' ||
+        event.event === 'power'
+      )
+        hooks.deviceMode?.(event);
       // An id answers only with its own kind of event.
       else if ((event.event === 'signInEnded') === event.id.startsWith('signin-')) {
         const finish = pending.get(event.id);

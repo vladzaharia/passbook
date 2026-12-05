@@ -306,3 +306,13 @@ export async function outboxAvailableAt(db: D1Database, id: string): Promise<num
   );
   return row?.available_at ?? 0;
 }
+
+/** When an enqueued outbox row becomes due; null for a row in any other state. */
+export async function enqueuedDueAt(db: D1Database, id: string): Promise<number | null> {
+  const row = await first<{ available_at: number }>(
+    db,
+    "SELECT available_at FROM outbox WHERE id = ? AND state = 'enqueued'",
+    [id],
+  );
+  return row?.available_at ?? null;
+}

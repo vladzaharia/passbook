@@ -29,7 +29,6 @@ const STARTERS = [
   ['event-ticket', ['eventTicket']],
   ['store-card', ['storeCard']],
   ['boarding-pass', ['boardingPass']],
-  ['poster-generic', ['generic', 'posterGeneric']],
   ['credential', ['generic', 'posterGeneric']],
   ['permit', ['generic', 'posterGeneric']],
   ['monthly-pass', ['generic', 'posterGeneric']],

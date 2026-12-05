@@ -57,11 +57,9 @@ describe('org chooser', () => {
       '/admin/o/o1/passes',
     ]);
     expect(screen.getByRole('link', { name: 'Harbor' })).toHaveAccessibleDescription(
-      'Template author, Pass operator +1 Last used',
+      'Designer, Issuer +1 Last used',
     );
-    expect(screen.getByRole('link', { name: 'Northwind' })).toHaveAccessibleDescription(
-      'Organization admin',
-    );
+    expect(screen.getByRole('link', { name: 'Northwind' })).toHaveAccessibleDescription('Admin');
     expect(screen.queryByRole('link', { name: 'Ada sandbox' })).toBeNull();
     expect(screen.queryByRole('searchbox')).toBeNull();
   });

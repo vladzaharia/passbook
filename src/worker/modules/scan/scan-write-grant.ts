@@ -15,6 +15,13 @@ import { onlyApproverCheck } from './repo-staff.ts';
 import { tagBindingCheck } from './repo-tags-resolve.ts';
 import { type ScanPassFacts, scanPassChecks } from './scan-pass-checks.ts';
 
+/** Who an audit row names: the scanner, or the signed-in admin. A key acting as the till is named by `detail.viaKeyId`, as `mark-out.ts` does. */
+export const scanAuditActor = (actor: ScanActor) =>
+  ({
+    actorType: actor.actor.type === 'scanner' ? 'scanner' : 'user',
+    actorId: actor.actor.id,
+  }) as const;
+
 /** A manager whose PIN was verified. `sole`: they approved their own request as the only approver (re-counted at commit). */
 export interface ScanApprover {
   id: string;
@@ -47,7 +54,7 @@ export interface ApprovalDecision {
 }
 
 export interface ScanWriteInput {
-  purpose: `org_mode.scan.${'claim' | 'check_in' | 'value' | 'held' | 'stop' | 'undo' | 'tag.bind' | 'tag.unbind' | 'tag.enroll' | 'tag.sun_burn' | 'hold' | 'roll_call' | 'note'}`;
+  purpose: `org_mode.scan.${'claim' | 'check_in' | 'value' | 'held' | 'stop' | 'undo' | 'tag.bind' | 'tag.unbind' | 'tag.enroll' | 'tag.sun_burn' | 'hold' | 'roll_call' | 'note' | 'rolling_mark'}`;
   now: number;
   /** The operation's event when it is not the actor's. */
   event?: ScanEventRow | null;
@@ -159,8 +166,7 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
     g.add(
       grantedAudit(g, ctx, {
         orgId: actor.orgId,
-        actorType: actor.scanner ? 'scanner' : 'system',
-        actorId: actor.scanner?.id ?? null,
+        ...scanAuditActor(actor),
         action: 'scan.approved_alone',
         targetType: 'scan',
         targetId: i.approver.sole.scanId,
@@ -175,8 +181,7 @@ export function scanWriteGrant(ctx: ServiceContext, actor: ScanActor, i: ScanWri
     g.add(
       grantedAudit(g, ctx, {
         orgId: actor.orgId,
-        actorType: actor.scanner ? 'scanner' : 'system',
-        actorId: actor.scanner?.id ?? null,
+        ...scanAuditActor(actor),
         action: 'scan.approval.decided',
         targetType: 'scan',
         targetId: i.approver.decided.scanId,

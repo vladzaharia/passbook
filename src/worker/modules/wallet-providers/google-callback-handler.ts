@@ -157,6 +157,8 @@ export async function handleGoogleCallback(
       }
       throw rejected();
     }
+    // The save is stored and counted: the hold runs even if the receipt has since stopped being current.
+    if (stored === 'held') await holdGoogleBadge(ctx, binding);
     if (
       !(await isGoogleCallbackReceiptCurrent(ctx.env.DB, binding, {
         ...receipt,
@@ -166,7 +168,6 @@ export async function handleGoogleCallback(
       await findGoogleCallbackBinding(ctx.env.DB, scope, classIdHash, objectIdHash);
       throw rejected();
     }
-    if (stored === 'held') await holdGoogleBadge(ctx, binding);
   } catch (error) {
     if (error instanceof PayloadTooLargeError) throw error;
     if (error instanceof GoogleCallbackInvalid || error instanceof UnauthenticatedError)

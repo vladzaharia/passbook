@@ -131,6 +131,8 @@ export const MySessionSchema = z.object({
   lastSeenAt: TimestampSchema,
   userAgent: z.string().nullable(),
   current: z.boolean(),
+  /** False when the caller's sign-in cannot end it: email link against a Polaris ID session. */
+  revocable: z.boolean(),
 });
 export const MySessionListSchema = pageOf(MySessionSchema);
 

@@ -46,6 +46,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'wallet_provider_instances',
   'wallet_samsung_callback_receipts',
   'wallet_google_callback_receipts',
+  // Second-save counts (0514): written only in the signed Google callback batch, like its receipts.
+  'wallet_google_badge_saves',
   'wallet_google_issuers',
   'wallet_org_cards',
   'wallet_samsung_tombstones',
@@ -116,6 +118,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_kiosk_status',
   'pass_guest_codes',
   'scan_hosts',
+  // Kiosk walk-in checks (0506): per org and mode, written by the kiosk module only.
+  'kiosk_walk_in_checks',
   // Pass assistant (0310): written by the run reservation and the workflow, never by a grant.
   'ai_threads',
   'ai_runs',
@@ -141,6 +145,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'wallet_provider_releases',
   'wallet_samsung_callback_receipts',
   'wallet_google_callback_receipts',
+  'wallet_google_badge_saves',
   'wallet_org_cards',
   'wallet_samsung_tombstones',
   'wallet_provider_projection_evidence',
@@ -170,9 +175,11 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_kiosk_status',
   'pass_guest_codes',
   'scan_hosts',
+  'kiosk_walk_in_checks',
 ]);
 
 export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
+  'wallet_google_badge_saves',
   'connection_conflicts',
   'connection_field_locks',
   // Usage spans (0250) follow a pass by id with no foreign key.
@@ -214,4 +221,6 @@ export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_kiosk_handles',
   // Guest codes follow their pass by id with no foreign key.
   'pass_guest_codes',
+  // A walk-in check names the pass it issued; the pass going clears the link.
+  'kiosk_walk_in_checks',
 ]);

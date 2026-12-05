@@ -164,12 +164,12 @@ describe.each(['v2', 'admin'] as const)('custom groups (%s layout)', (layout) =>
   });
 
   it('refuses to delete an adopted or role group', async () => {
-    const { api, pocket } = setup(layout, { ADOPT_GROUPS: JSON.stringify({ staff: 'g-other' }) });
+    const { api, pocket } = setup(layout, { ADOPT_GROUPS: JSON.stringify({ crew_x: 'g-other' }) });
     await api.health();
     expect(await rows('idp_groups')).toMatchObject([
-      { key: 'staff', kind: 'adopted', state: 'live', name: 'staff', created_by_binding: 0 },
+      { key: 'crew_x', kind: 'adopted', state: 'live', name: 'staff', created_by_binding: 0 },
     ]);
-    await expect(api.deleteGroup('staff', ctx())).rejects.toThrow(/^IDP_REFUSED/);
+    await expect(api.deleteGroup('crew_x', ctx())).rejects.toThrow(/^IDP_REFUSED/);
     expect(pocket.writes()).toHaveLength(0);
   });
 
@@ -261,6 +261,44 @@ describe('role groups', () => {
   });
 });
 
+const STAFF_BETA = JSON.stringify({
+  console: { id: 'g-console', name: 'passbook_console' },
+  developer: { id: 'g-dev', name: 'passbook_developers' },
+  staff: { name: 'passbook_staff', friendlyName: 'PassBook staff' },
+  beta: { name: 'passbook_beta', friendlyName: 'PassBook beta access' },
+  platform_admin: { id: 'g-admins', name: 'passbook_platform_admins', protected: true },
+  users: { id: 'g-users', name: 'passbook_users', protected: true },
+});
+
+describe.each([
+  ['staff', 'passbook_staff', 'PassBook staff'],
+  ['beta', 'passbook_beta', 'PassBook beta access'],
+] as const)('%s role group', (role, name, friendlyName) => {
+  it('creates the group, then applies add and remove', async () => {
+    const { api, pocket } = setup('v2', { GROUPS: STAFF_BETA });
+    await expect(api.ensureRoleGroup(role, ctx())).resolves.toEqual({ key: role });
+    const post = pocket.writes().find((w) => w.method === 'POST');
+    expect(post?.body).toMatchObject({ name, friendlyName });
+    expect(await rows('idp_groups')).toMatchObject([{ key: role, kind: 'role', state: 'live' }]);
+    pocket.addUser('u1');
+    await expect(api.apply('u1', { add: [role] }, ctx({ ref: 'r2' }))).resolves.toMatchObject({
+      added: [role],
+    });
+    await env.DB.prepare('UPDATE idp_grants SET confirmed_at = ? WHERE subject = ?')
+      .bind(NOW, 'u1')
+      .run();
+    await expect(api.apply('u1', { remove: [role] }, ctx({ ref: 'r3' }))).resolves.toMatchObject({
+      removed: [role],
+    });
+  });
+
+  it('is refused when the registry does not list it', async () => {
+    const { api, pocket } = setup();
+    pocket.addUser('u1');
+    await expect(api.apply('u1', { add: [role] }, ctx())).rejects.toThrow(/not mapped/);
+  });
+});
+
 describe('personal role group', () => {
   it('creates the group with its friendly name, then applies add and remove', async () => {
     const { api, pocket } = setup('v2', { GROUPS: PERSONAL });
@@ -336,38 +374,38 @@ describe('personal role group', () => {
 
 describe('adopted groups', () => {
   it('records the name at first sight and blocks writes when the owner renames it', async () => {
-    const s = setup('v2', { ADOPT_GROUPS: JSON.stringify({ staff: 'g-other' }) });
+    const s = setup('v2', { ADOPT_GROUPS: JSON.stringify({ crew_x: 'g-other' }) });
     s.pocket.addUser('u1', { groups: [] });
-    await s.api.apply('u1', { add: ['g:staff'] }, ctx());
+    await s.api.apply('u1', { add: ['g:crew_x'] }, ctx());
     expect(s.pocket.s.users.get('u1')?.groups).toEqual(['g-other']);
     s.pocket.s.groupNames['g-other'] = 'owner_renamed';
     s.clock.now += 11 * 60_000;
-    await expect(s.api.apply('u1', { remove: ['g:staff'] }, ctx({ ref: 'r2' }))).rejects.toThrow(
+    await expect(s.api.apply('u1', { remove: ['g:crew_x'] }, ctx({ ref: 'r2' }))).rejects.toThrow(
       /^IDP_REFUSED/,
     );
   });
 
   it('lists an adopted group as delegable only with delegable: true', async () => {
     const s = setup('v2', {
-      ADOPT_GROUPS: JSON.stringify({ staff: 'g-other', crew: { id: 'g-extra', delegable: true } }),
+      ADOPT_GROUPS: JSON.stringify({ crew_x: 'g-other', crew: { id: 'g-extra', delegable: true } }),
     });
     s.pocket.addUser('u1', { groups: [] });
-    await s.api.apply('u1', { add: ['g:staff', 'g:crew'] }, ctx());
+    await s.api.apply('u1', { add: ['g:crew_x', 'g:crew'] }, ctx());
     const list = await s.api.groups();
-    expect(list.find((g) => g.key === 'staff')?.delegable).toBe(false);
+    expect(list.find((g) => g.key === 'crew_x')?.delegable).toBe(false);
     expect(list.find((g) => g.key === 'crew')?.delegable).toBe(true);
   });
 
   it('refuses a malformed adopt entry', async () => {
     const { api } = setup('v2', {
-      ADOPT_GROUPS: JSON.stringify({ staff: { id: 'g-other', delegable: 'yes' } }),
+      ADOPT_GROUPS: JSON.stringify({ crew_x: { id: 'g-other', delegable: 'yes' } }),
     });
     expect((await api.health()).unsafe).toContain('env_adopt');
   });
 
   it.each([
-    ['a protected id', JSON.stringify({ staff: 'g-admins' })],
-    ['a registry id', JSON.stringify({ staff: 'g-dev' })],
+    ['a protected id', JSON.stringify({ crew_x: 'g-admins' })],
+    ['a registry id', JSON.stringify({ crew_x: 'g-dev' })],
     ['a role key', JSON.stringify({ console: 'g-other' })],
     ['bad json', '{'],
   ])('refuses %s in ADOPT_GROUPS', async (_n, adopt) => {

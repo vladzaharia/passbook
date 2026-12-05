@@ -7,6 +7,8 @@ CREATE TABLE wallet_google_badge_saves (
   pass_id TEXT NOT NULL REFERENCES passes (id) ON DELETE CASCADE,
   saves INTEGER NOT NULL DEFAULT 0 CHECK (saves >= 0),
   dels INTEGER NOT NULL DEFAULT 0 CHECK (dels >= 0),
-  held_at INTEGER
+  held_at INTEGER,
+  -- Hold steps still to run (rotate, audit, notice), comma-separated; set with held_at, emptied as each step lands.
+  hold_pending TEXT
 );
 CREATE INDEX wallet_google_badge_saves_pass ON wallet_google_badge_saves (pass_id);

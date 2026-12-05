@@ -57,7 +57,7 @@ export function enrolmentOf(
     platformAvailable: false,
     state: 'absent',
     enrolmentRevision: 0,
-    prerequisites: { check: false, roundTrip: false },
+    prerequisites: { check: false },
     hold: null,
     issuance: { state: 'disabled', reason: 'not_released' },
     ...over,

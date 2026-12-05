@@ -6,7 +6,7 @@ import { rollingKeyMaterial } from '../passes/rolling-keys.ts';
 import type { GoogleGenericProjection } from './google-projection.ts';
 import { googleInstanceHeld } from './repo-google-badge-saves.ts';
 import { getRollingEmitted, rollingFingerprint, setRollingEmitted } from './repo-rolling-google.ts';
-import { heldGoogleOverlay } from './rolling-google-hold.ts';
+import { heldGoogleOverlay, runHoldSteps } from './rolling-google-hold.ts';
 
 export const ROLLING_WALLET_UNAVAILABLE = 'ROLLING_WALLET_UNAVAILABLE' as const;
 
@@ -50,8 +50,10 @@ export async function googleRollingWrite(
   projection: GoogleGenericProjection,
 ): Promise<GoogleRollingWrite> {
   // A held badge (second Google save) stays INACTIVE with no code, whatever the seed is now.
-  if (await googleInstanceHeld(ctx.env.DB, op.instanceId))
+  if (await googleInstanceHeld(ctx.env.DB, op.instanceId)) {
+    await runHoldSteps(ctx, op.instanceId);
     return { projection: heldGoogleOverlay(projection), replaceCodes: true, rolling: false };
+  }
   const m = await googleMaterial(ctx, { id: op.passId, orgId: op.orgId, mode: op.mode });
   if (!m) {
     const was = await getRollingEmitted(ctx.env.DB, op);
@@ -88,9 +90,10 @@ export async function googleRollingFingerprint(
   db: D1Database,
   p: { orgId: string; passId: string; instanceId: string },
 ): Promise<string | null> {
-  const f = await rollingFingerprint(db, p);
-  if (f) return f;
-  return (await getRollingEmitted(db, p)) ? 'r:off' : null;
+  const base =
+    (await rollingFingerprint(db, p)) ?? ((await getRollingEmitted(db, p)) ? 'r:off' : null);
+  // A held instance moves the request key, so the INACTIVE overlay is queued whether or not the seed moved.
+  return (await googleInstanceHeld(db, p.instanceId)) ? `${base ?? 'r'}:held` : base;
 }
 
 /** True, with a logged refusal, when the pass rolls: Samsung has no code for it. */

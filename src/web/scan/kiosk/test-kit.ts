@@ -81,18 +81,17 @@ export function fakeKioskServer(handlers: Record<string, Handler>) {
       throw new Error(`Client schema is not the endpoint's: ${method} ${url}`);
     return ep.response ? ep.response.parse(data) : undefined;
   }) as ScanRequest;
+  const session = () => ({ staff: { name: 'Dana', role: 'desk' }, expiresAt: 5_120_000 });
   const staff = {
-    staffSignIn: vi.fn(
-      async (_body: unknown): Promise<unknown> => ({
-        staff: { name: 'Dana', role: 'desk' },
-        expiresAt: 5_120_000,
-      }),
-    ),
+    staffSignIn: vi.fn(async (_body: unknown): Promise<unknown> => session()),
     staffSignOut: vi.fn(async (): Promise<unknown> => ({ staff: null, expiresAt: null })),
+    staffBadge: vi.fn(async (_body: unknown): Promise<unknown> => session()),
   };
   handlers = {
     'POST /scan/staff': (body) => staff.staffSignIn(body),
     'DELETE /scan/staff': () => staff.staffSignOut(),
+    'POST /scan/staff/badge': (body) => staff.staffBadge(body),
+    'POST /scan/staff/badge/pin': (body) => staff.staffBadge(body),
     ...handlers,
   };
   const api = createKioskApi({ request } as never);

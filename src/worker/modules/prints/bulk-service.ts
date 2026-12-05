@@ -129,7 +129,7 @@ export async function startBulkPrint(
   return { jobId, count: printed.length, skipped, operationId: op?.id ?? null };
 }
 
-type Who = { orgId: string; userId: string; mode: Mode };
+type Who = { orgId: string; userId: string; mode: Mode; seeAll?: boolean };
 
 /** The job's state for the user who started it, in its org and mode; anyone else gets "not found". */
 export async function bulkPrintStatus(

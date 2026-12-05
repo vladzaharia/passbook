@@ -9,10 +9,12 @@ import {
   ScanningDeviceSchema,
   ScanningSessionDetailSchema,
   ScanningSessionListSchema,
-  ScanningSessionQuerySchema,
   SessionHoldRequestSchema,
-  UpdateScanningSessionSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
+import {
+  ScanningSessionQuerySchema,
+  UpdateScanningSessionSchema,
+} from '../../../shared/contracts/scanning-sessions-lifecycle.ts';
 import { currentUserId, modeOf } from '../../platform/auth.ts';
 import { ForbiddenError, NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
@@ -25,6 +27,7 @@ import {
   captureConsoleSessionCountAuthority,
   keySessionCountAuthority,
 } from './scanning-session-dto.ts';
+import { assertWritable } from './scanning-session-fence.ts';
 import { listScanningSessions } from './scanning-session-list.ts';
 import {
   loadScanningSession,
@@ -136,7 +139,7 @@ const WRITE = {
  * The caller of a write on one session: a console session by membership, or an org-bound
  * `scanning:write` key under its own principal. A key of another org finds no such session.
  */
-async function writer(c: C, id: string) {
+export async function writer(c: C, id: string, fence = true) {
   const ctx = serviceContext(c);
   const auth = authOf(c);
   if (auth.kind !== 'session' && auth.kind !== 'api_key') throw new UnauthenticatedError();
@@ -145,6 +148,7 @@ async function writer(c: C, id: string) {
     if (auth.orgId !== row.org_id)
       throw new NotFoundError('Scanning session not found.', 'SCANNING_SESSION_NOT_FOUND');
     const authority = await tenantAuthorityOf(ctx, auth, row.org_id, 'scanning:manage');
+    if (fence) assertWritable(row);
     return {
       ctx,
       row,
@@ -156,6 +160,7 @@ async function writer(c: C, id: string) {
   }
   const authority = await sessionAuthority(ctx, auth, row.org_id, 'scanning:manage');
   const read = await sessionAuthority(ctx, auth, row.org_id, 'scanning:read');
+  if (fence) assertWritable(row);
   return {
     ctx,
     row,
