@@ -201,6 +201,8 @@ export const HOLDER_LIVE_SOURCE = `(() => {
     onGone: () => location.reload(),
   });
   document.addEventListener('visibilitychange', live.visibilityChanged);
+  addEventListener('pageshow', live.visibilityChanged);
+  addEventListener('online', live.visibilityChanged);
   live.start();
 })();
 `;

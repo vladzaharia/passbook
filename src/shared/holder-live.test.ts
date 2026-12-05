@@ -273,6 +273,7 @@ describe('the /p/live.js script', () => {
       'setTimeout',
       'clearTimeout',
       'btoa',
+      'addEventListener',
       HOLDER_LIVE_SOURCE,
     )(
       {
@@ -286,6 +287,7 @@ describe('the /p/live.js script', () => {
       () => 0,
       () => {},
       btoa,
+      () => {},
     );
     for (let i = 0; i < 10; i++) await Promise.resolve();
     expect(urls).toEqual(['/b/tok/id/code']);
