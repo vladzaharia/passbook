@@ -21,6 +21,10 @@ const Envelope = z.object({
   }),
 });
 
+/** An Email Sending event body, as the dead-letter consumer sees it. */
+export const isEmailEventBody = (body: unknown): boolean =>
+  Envelope.safeParse(body).success && /^cf\.email\.sending\./.test((body as { type: string }).type);
+
 const senderDomain = (env: Pick<AppEnv, 'EMAIL_FROM'>) =>
   env.EMAIL_FROM.slice(env.EMAIL_FROM.lastIndexOf('@') + 1).toLowerCase();
 

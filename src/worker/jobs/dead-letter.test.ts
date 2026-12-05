@@ -148,4 +148,23 @@ describe('hook health', () => {
     const queue = withHooks({ state: 'verified', detail: null }, await loadHooks(kit.ctx), 'queue');
     expect(queue.state).toBe('degraded');
   });
+
+  it('logs a dead Email Sending event under its own code and acks it', async () => {
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    try {
+      const m = dead({
+        type: 'cf.email.sending.message.bounced',
+        source: { domain: 'example.test' },
+        payload: { recipient: 'someone@example.test', bounce: { type: 'hard' } },
+      });
+      await drain(m);
+      expect(m.acked).toBe(true);
+      const lines = spy.mock.calls.map((c) => String(c[0])).join('\n');
+      expect(lines).toContain('EMAIL_EVENT_DEAD_LETTER');
+      expect(lines).not.toContain('INVALID_MESSAGE');
+      expect(lines).not.toContain('someone@example.test');
+    } finally {
+      spy.mockRestore();
+    }
+  });
 });

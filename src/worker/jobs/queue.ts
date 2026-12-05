@@ -2,6 +2,7 @@ import {
   retainDeadLetterWebhook,
   retainLegacyQueuedWebhook,
 } from '../modules/connections/webhook-retention.ts';
+import { isEmailEventBody } from '../modules/delivery/email-events.ts';
 import { handleDeadLetter } from '../modules/delivery/jobs.ts';
 import {
   failureCode,
@@ -79,6 +80,11 @@ export async function handleQueue(
               code: safeCode(settleError, 'DLQ_SETTLE_FAILED'),
             });
           }
+        } else if (isEmailEventBody(message.body)) {
+          base.log.error('queue.email_event_dropped', {
+            id: message.id,
+            code: 'EMAIL_EVENT_DEAD_LETTER',
+          });
         } else if (!(await retainLegacyJob(base, message))) {
           base.log.error('queue.invalid_message', { id: message.id, code: 'INVALID_MESSAGE' });
           await settleDroppedJob(base, null, message.id, 'INVALID_MESSAGE');
