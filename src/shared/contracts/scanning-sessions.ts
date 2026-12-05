@@ -11,6 +11,7 @@ import {
   TimeZoneSchema,
 } from './scan.ts';
 import { HoursSpanSchema, SESSION_DEVICE_CAP, ZoneIdsSchema } from './scan-access.ts';
+import { ScanCameraSettingSchema, ScanIdentifySettingSchema } from './scan-base.ts';
 import {
   CreatableDeviceRoleSchema,
   ReportedScanDeviceCapabilitiesSchema,
@@ -52,7 +53,11 @@ export const ScanDeviceOverridesSchema = ScannerSettingsSchema.pick({
   appearance: true,
   display: true,
 })
-  .extend({ follows: z.array(IdSchema).min(1).max(SESSION_DEVICE_CAP).optional() }) // absent: all
+  .extend({
+    follows: z.array(IdSchema).min(1).max(SESSION_DEVICE_CAP).optional(), // absent: all
+    identify: ScanIdentifySettingSchema.optional(), // absent: the session's
+    camera: ScanCameraSettingSchema.optional(), // absent: the session's
+  })
   .partial()
   .strict();
 export type ScanDeviceOverrides = z.infer<typeof ScanDeviceOverridesSchema>;
