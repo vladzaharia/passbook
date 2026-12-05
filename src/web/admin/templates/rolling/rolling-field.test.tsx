@@ -71,7 +71,7 @@ function setup(start: DesignDoc, readOnly = false) {
   return { edit, user: userEvent.setup(), doc: () => current };
 }
 
-const toggle = () => screen.getByRole('switch', { name: 'Rolling' });
+const toggle = () => screen.getByRole('switch', { name: 'LiveCode' });
 
 it('turns rolling on at 5 min with a scan-code barcode', async () => {
   const { edit, user } = setup(scanCodeDoc());
@@ -95,7 +95,7 @@ it('shows Google and Apple with their window, no Samsung, and changes the interv
   expect(edit).toHaveBeenLastCalledWith({ op: 'scan-rolling', interval: null });
 });
 
-it('turning Rolling off takes away the scanning it turned on', async () => {
+it('turning LiveCode off takes away the scanning it turned on', async () => {
   const start = withManifest(scanCodeDoc(), undefined);
   const { edit, user, doc } = setup(start);
   await user.click(toggle());
@@ -105,7 +105,7 @@ it('turning Rolling off takes away the scanning it turned on', async () => {
   expect(doc().manifest).toEqual(start.manifest);
 });
 
-it('leaves scanning on when Rolling did not turn it on', async () => {
+it('leaves scanning on when LiveCode did not turn it on', async () => {
   const start = withManifest(scanCodeDoc(), { actions: [] });
   const { user, doc } = setup(start);
   await user.click(toggle());
@@ -138,7 +138,7 @@ it('names the first plan and links to plans when the org is not entitled', () =>
   expect(screen.queryByRole('alert')).toBeNull();
 });
 
-it('keeps the plan badge after a downgrade, and Rolling can still turn off', async () => {
+it('keeps the plan badge after a downgrade, and LiveCode can still turn off', async () => {
   gate.entitled = false;
   const { edit, user } = setup(applyOp(scanCodeDoc(), { op: 'scan-rolling', interval: 600 }));
   expect(screen.getByText(/^Included from /)).toBeTruthy();

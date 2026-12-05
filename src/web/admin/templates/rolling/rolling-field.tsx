@@ -18,6 +18,7 @@ import {
   SegmentedControl,
   SwitchRow,
 } from '@/web/ui/index.ts';
+import { ThemedLiveCodePill } from '@/web/ui/live-code-pill-themed.tsx';
 import { useDesigner } from '../designer/context.tsx';
 import { cadenceFor, formatInterval, type RollingWallet } from './rolling-cadence.ts';
 import { RollingTimeline } from './rolling-timeline.tsx';
@@ -49,7 +50,7 @@ export function RollingField() {
         : ROLLING_COPY.needsScanCode;
   return (
     <Card data-field="rolling">
-      <CardHeader as="h3" title={ROLLING_COPY.title} />
+      <CardHeader as="h3" title={<ThemedLiveCodePill />} />
       <CardBody className="grid gap-3">
         <SwitchRow
           label={ROLLING_COPY.toggle}

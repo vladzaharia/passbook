@@ -158,3 +158,8 @@ export function useTheme(): ThemeContextValue {
   if (!ctx) throw new Error('useTheme needs ThemeProvider');
   return ctx;
 }
+
+/** The theme on screen; the system's where no provider wraps (tests, SSR islands). */
+export function useResolvedTheme(): 'light' | 'dark' {
+  return useContext(ThemeContext)?.resolved ?? systemTheme();
+}

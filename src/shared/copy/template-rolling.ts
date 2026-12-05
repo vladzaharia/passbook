@@ -1,10 +1,10 @@
 /** The template designer's Rolling code field (badge-login D10, BL18b). */
 export const ROLLING_COPY = {
-  title: 'Rolling code',
-  toggle: 'Rolling',
+  title: 'LiveCode',
+  toggle: 'LiveCode',
   every: 'Every',
   needsScanCode: 'Needs a scan-code barcode.',
-  badInterval: 'This interval is not allowed. Pick one or turn Rolling off.',
+  badInterval: 'This interval is not allowed. Pick one or turn LiveCode off.',
   includedFrom: (plan: string) => `Included from ${plan}`,
   seePlans: 'See plans',
   cadence: (period: string, window: string) => `every ${period} · works up to ${window}`,

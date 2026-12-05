@@ -7,6 +7,7 @@ import { printLabel } from '@/shared/copy/print-stock.ts';
 import { periodFor, rollingWorksUpToS, walletWorksUpToS } from '@/shared/rolling-code.ts';
 import { CredentialChip } from '../../../ui/credential-chip.tsx';
 import { Card, CardBody, CardHeader, KeyValue } from '../../../ui/index.ts';
+import { ThemedLiveCodePill } from '../../../ui/live-code-pill-themed.tsx';
 import { usePassPrints } from '../print-api.ts';
 
 /** "5 min", "1 h", "90 min": whole hours read as hours, anything else in minutes. */
@@ -70,7 +71,7 @@ function RollingCode({ pass, interval }: { pass: PassDetailDto; interval: number
               label,
               value: (
                 <Chips>
-                  <CredentialChip kind="rolling" compact />
+                  <ThemedLiveCodePill size={24} />
                   <span className="tabular-nums">
                     {cadenceLine(walletCadence(wallet, interval))}
                   </span>
