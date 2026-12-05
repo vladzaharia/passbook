@@ -142,6 +142,10 @@
   color: var(--pk-text-strong);
   font-variant-numeric: tabular-nums;
 }
+.wl-c-today b[data-zero] {
+  color: var(--pk-text-muted);
+  font-weight: 500;
+}
 .wl-c-today span {
   font-size: 12px;
   line-height: 16px;

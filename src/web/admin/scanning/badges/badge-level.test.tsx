@@ -44,7 +44,7 @@ describe('staff level', () => {
       screen.getByRole('img', { name: 'Signs in at High. Approve needs High.' }),
     ).toBeInTheDocument();
     expect(screen.getByRole('list', { name: C.setupSteps }).children).toHaveLength(5);
-    expect(screen.getByRole('img', { name: /Sign-in level/ })).toHaveAttribute(
+    expect(screen.getAllByRole('img', { name: 'Sign-in level: High' })[0]).toHaveAttribute(
       'data-level',
       'high',
     );

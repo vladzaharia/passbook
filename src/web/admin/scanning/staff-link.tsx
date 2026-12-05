@@ -1,3 +1,4 @@
+import './staff-link.css';
 import { Link2 } from 'lucide-react';
 import { BADGE_ADMIN_COPY as C } from './badges/badge-copy.ts';
 import type { ScanStaff } from './staff-dialogs.tsx';

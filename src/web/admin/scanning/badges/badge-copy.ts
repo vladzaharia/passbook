@@ -30,7 +30,6 @@ export const BADGE_ADMIN_COPY = {
   ladderLabel: (at: string, approve: string) => `Signs in at ${at}. Approve needs ${approve}.`,
   scans: 'Scans',
   never: 'Never',
-  reviewOpen: 'Not me reported',
   invited: 'Invited',
   pinSet: 'PIN set',
   inWallet: 'In Wallet',

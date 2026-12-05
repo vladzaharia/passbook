@@ -323,9 +323,3 @@
   width: 16px;
   height: 16px;
 }
-.wl-si-link {
-  flex: none;
-  width: 14px;
-  height: 14px;
-  color: var(--pk-text-muted);
-}
