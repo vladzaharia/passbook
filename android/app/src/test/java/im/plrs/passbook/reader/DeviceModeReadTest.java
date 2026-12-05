@@ -73,6 +73,9 @@ public class DeviceModeReadTest {
         assertEquals("d0", read.withOrigin("https://x.example").replaces);
         assertTrue(read.replaces(new Identity("d0", "o1", "kiosk", 3, "https://x.example")));
         assertFalse(read.replaces(new Identity("d0", "o2", "kiosk", 3, "https://x.example")));
+        assertFalse(read.replaces(new Identity("d1", "o1", "kiosk", 3, "https://x.example")));
+        DeviceModeRead own = DeviceModeRead.parse(200, false, JSON, ok("kiosk").replace("}", ",\"replaces\":\"d1\"}"));
+        assertFalse(own.replaces(KIOSK));
         for (String bad : new String[] { "1", "\"\"", "null", "[]" }) {
             assertEquals(Kind.FAILED, DeviceModeRead.parse(200, false, JSON, ok("kiosk").replace("}", ",\"replaces\":" + bad + "}")).kind);
         }

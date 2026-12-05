@@ -85,6 +85,12 @@ public final class DeviceModeLockTaskWiringTest {
         verify(activity, never()).stopLockTask();
     }
 
+    @Test public void aReadFinishingAfterDestroyDoesNothing() {
+        handler.onDestroy();
+        handler.done(ORIGIN, DeviceModeRead.unauthorized("revoked", "d1", "o1"), List.of(), 0);
+        verify(activity, never()).stopLockTask();
+    }
+
     @Test public void aMatchingReadIsApplied() {
         assertTrue(handler.readDone(ORIGIN, DeviceModeRead.FAILED, null));
     }

@@ -47,6 +47,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     final LockTaskHandler lockTask;
     private final ExecutorService reads = Executors.newSingleThreadExecutor();
     private boolean reading;
+    private boolean destroyed;
     private boolean again;
     private final List<String> againHints = new ArrayList<>();
     /** Hint ids that coalesced into one read: answered with the first id's event (review-a10 L3). */
@@ -146,6 +147,7 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     }
 
     @Override public void onDestroy() {
+        destroyed = true;
         ctx.handler.removeCallbacks(poll);
         reads.shutdownNow();
     }
@@ -172,7 +174,8 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         } catch (java.util.concurrent.RejectedExecutionException closed) { reading = false; }
     }
 
-    private void done(String origin, DeviceModeRead read, List<String> hints, int generation) {
+    void done(String origin, DeviceModeRead read, List<String> hints, int generation) {
+        if (destroyed) return;
         reading = false;
         String first = hints.isEmpty() ? null : hints.get(0);
         if (hints.size() > 1) extraHints.put(first, new ArrayList<>(hints.subList(1, hints.size())));

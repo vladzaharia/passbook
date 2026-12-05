@@ -315,10 +315,11 @@ public class DeviceModeControllerTest {
 
     @Test public void replacesNamingTheReadsOwnDeviceNeverRebinds() {
         Fake fake = locked();
-        new DeviceModeController(fake, fake).onRead(replacing("kiosk", "d1", "o1", "d1"), null);
+        DeviceModeController controller = new DeviceModeController(fake, fake);
+        controller.onRead(replacing("kiosk", "d1", "o1", "d1"), null);
         assertEquals(0, count(fake, "wipe"));
         assertEquals("d1", fake.identity.deviceId());
-        assertEquals(0, new DeviceModeController(fake, fake).generation());
+        assertEquals(0, controller.generation());
     }
 
     @Test public void aLateReadForTheOldDeviceAfterARebindNeverWipesTheNewCredential() {
