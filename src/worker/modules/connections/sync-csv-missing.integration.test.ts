@@ -303,11 +303,15 @@ describe('csv-url removals through the sync engine', () => {
     expect(holds?.n).toBe(0);
   });
 
-  it('logs a discard whose cursor did not move because the generation changed', async () => {
+  it('logs a discard whose cursor did not move because the update did not apply', async () => {
     const { id } = await connect('void', ids(100));
     body = () => csv(ids(40));
     await sync(id);
-    await run(kit.env.DB, 'UPDATE connections SET generation = generation + 1 WHERE id = ?', [id]);
+    await run(
+      kit.env.DB,
+      `CREATE TRIGGER skip_cursor_move BEFORE UPDATE OF cursor ON connections
+       WHEN NEW.cursor LIKE 'c1:done::%' BEGIN SELECT RAISE(IGNORE); END`,
+    );
     const warn = vi.spyOn(kit.sctx.log, 'warn');
     await resolveHeldVoids(kit.sctx, kit.actor, id, 'discard');
     expect(warn).toHaveBeenCalledWith(
