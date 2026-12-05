@@ -69,6 +69,20 @@ describe('scan.roles', () => {
     expect(issues(base)).toEqual([]);
   });
 
+  it('allows the guest code in a binding that is not shown, and reads only the bare input', () => {
+    const base = manifest({ access: ACCESS, roles: { guestCode: 'code' } });
+    const issues = (m: TemplateManifest) =>
+      scanIssues(m)
+        .filter((i) => i.severity === 'error')
+        .map((i) => i.code);
+    const hidden = { to: { pointer: '/internal' }, value: '{{code}}' };
+    expect(issues({ ...base, bindings: [...base.bindings, hidden] })).toEqual([]);
+    const other = { to: { field: 'note' }, value: '{{pass.code}}' };
+    expect(issues({ ...base, bindings: [...base.bindings, other] })).toEqual([]);
+    const field = { to: { field: 'note' }, value: '{{code}}' };
+    expect(issues({ ...base, bindings: [...base.bindings, field] })).toEqual(['SCAN_ROLES']);
+  });
+
   it('needs an access plan of kind guest for a guest code', () => {
     expect(codes({ roles: { guestCode: 'code' } })).toEqual(['SCAN_ROLES']);
     const noGuest = { ...ACCESS, plans: [ACCESS.plans[1]] };

@@ -3,6 +3,7 @@ import type { Logger } from '../../platform/log.ts';
 import { ownDeviceKeys } from './own-device-keys.ts';
 
 const ref = { orgId: 'o1', scannerId: 's1' };
+const row = (settings: string) => ({ settings, org_id: 'o1', scanner_id: 's1' });
 const logger = () => {
   const errors: { event: string; fields: unknown }[] = [];
   const log = { error: (event: string, fields: unknown) => void errors.push({ event, fields }) };
@@ -12,7 +13,7 @@ const logger = () => {
 describe('ownDeviceKeys', () => {
   it('keeps only the device own keys', () => {
     const { log, errors } = logger();
-    const kept = ownDeviceKeys('{"kiosk":{"a":1},"reloadedAt":5,"other":true}', log, ref);
+    const kept = ownDeviceKeys(row('{"kiosk":{"a":1},"reloadedAt":5,"other":true}'), log);
     expect(kept).toEqual({ kiosk: { a: 1 }, reloadedAt: 5 });
     expect(errors).toEqual([]);
   });
@@ -21,7 +22,7 @@ describe('ownDeviceKeys', () => {
     'logs %s as an error with its ids and keeps nothing',
     (raw) => {
       const { log, errors } = logger();
-      expect(ownDeviceKeys(raw, log, ref)).toEqual({});
+      expect(ownDeviceKeys(row(raw), log)).toEqual({});
       expect(errors).toEqual([
         {
           event: 'scan.device_settings_unreadable',

@@ -7,7 +7,6 @@ import type { SqlValue } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmtWhere } from '../audit/repo.ts';
-import { recordAudit } from '../audit/service.ts';
 import { type PinDecision, requireDecisionPin } from './approval-pin.ts';
 import { refuseCapped } from './approver-cap.ts';
 import type { ScanActor } from './guard.ts';
@@ -24,7 +23,12 @@ import { levelRefusal, requireNetworkedLevel } from './help-level.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
 import { APPROVAL_HOUR_MS, APPROVALS_PER_HOUR } from './repo-approvers.ts';
 import { type HelpRow, helpById, helpOf, helpStaff, remoteApprovalsOn } from './repo-help.ts';
-import { approvalsSince, decideHelp, transitionHelp } from './repo-help-transition.ts';
+import {
+  approvalsSince,
+  decideHelp,
+  transitionHelp,
+  withdrawGrant,
+} from './repo-help-transition.ts';
 import { ROLE_RANK } from './rules.ts';
 import { scanEpochsOf } from './scan-epochs.ts';
 
@@ -252,37 +256,45 @@ export async function cancelHelp(
     throw helpError('HELP_NOT_YOURS', 'This is not your request.');
   if (row.state === 'cancelled') return helpOf(row);
   if (row.state !== 'approved' || row.topic !== 'kiosk_admit') assertLive(row);
-  const done = await transitionHelp(
-    ctx.env.DB,
-    {
-      orgId: row.org_id,
-      mode: row.mode,
-      id,
-      // An approved `kiosk_admit` grant is withdrawn too (K-D18).
-      from: row.topic === 'kiosk_admit' ? ['open', 'claimed', 'approved'] : ['open', 'claimed'],
-      version: row.version,
-      // A grant outlives the request's expiry; the version check keeps the withdrawal safe.
-      now: row.state === 'approved' ? null : ctx.clock.now(),
-    },
-    // Withdrawing an approved grant keeps who approved it and when.
+  const at = {
+    orgId: row.org_id,
+    mode: row.mode,
+    id,
+    // An approved `kiosk_admit` grant is withdrawn too (K-D18).
+    from: row.topic === 'kiosk_admit' ? ['open', 'claimed', 'approved'] : ['open', 'claimed'],
+    version: row.version,
+    // A grant outlives the request's expiry; the version check keeps the withdrawal safe.
+    now: row.state === 'approved' ? null : ctx.clock.now(),
+  };
+  // Withdrawing an approved grant keeps who approved it and when; its audit row commits with it.
+  const done =
     row.state === 'approved'
-      ? { state: 'cancelled' }
-      : { state: 'cancelled', decided_at: ctx.clock.now(), resolved_by: 'requester' },
-  );
+      ? await withdrawGrant(ctx.env.DB, at, (applied) =>
+          auditStmtWhere(
+            ctx.env.DB,
+            ctx,
+            {
+              orgId: row.org_id,
+              actorType: actor.actor.type,
+              actorId: actor.actor.id,
+              action: 'scan.help.withdrawn',
+              targetType: 'scan_help_request',
+              targetId: id,
+              detail: { topic: row.topic, requesterScannerId: row.requester_scanner_id },
+            },
+            applied.sql,
+            applied.params,
+          ),
+        )
+      : await transitionHelp(ctx.env.DB, at, {
+          state: 'cancelled',
+          decided_at: ctx.clock.now(),
+          resolved_by: 'requester',
+        });
   if (!done) throw stale();
   const after = await helpById(ctx.env.DB, row.org_id, row.mode, id);
   if (!after) throw stale();
   ctx.log.info('scan.help.cancelled', { orgId: row.org_id, code: row.topic });
-  if (row.state === 'approved')
-    await recordAudit(ctx, {
-      orgId: row.org_id,
-      actorType: actor.actor.type,
-      actorId: actor.actor.id,
-      action: 'scan.help.withdrawn',
-      targetType: 'scan_help_request',
-      targetId: id,
-      detail: { topic: row.topic, requesterScannerId: row.requester_scanner_id },
-    });
   await ringHelp(
     ctx,
     actor,

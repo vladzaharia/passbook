@@ -1,15 +1,16 @@
-import type { TemplateManifest } from '../types.ts';
+import type { Target, TemplateManifest } from '../types.ts';
 import { isRecord, propertiesOf, type Report, typeOf } from './scan-actions.ts';
 
 const ROLES = new Set(['guestCode', 'hostEmail']);
 
-/** Whether an expression of the pass, its barcode or its heading reads the input. */
+/** Whether a pass field, the barcode, an image or the heading reads the input; an action or pointer binding is not shown. */
 function shown(manifest: TemplateManifest, input: string): boolean {
-  const reads = new RegExp(`\\{\\{[^}]*\\b${input.replace(/[^\w]/g, '\\$&')}\\b`);
+  // The name must start a path: `{{pass.code}}` is not the input `code`.
+  const reads = new RegExp(`\\{\\{[^}]*(?<![\\w.])${input.replace(/[^\w]/g, '\\$&')}\\b`);
+  const read = (v: unknown) => v !== undefined && reads.test(JSON.stringify(v));
+  const visible = (to: Target) => !('action' in to) && !('pointer' in to);
   const places = [manifest.display.title, manifest.display.subtitle, manifest.display.status];
-  return [...manifest.bindings.map((b) => b.value), ...places].some(
-    (v) => v !== undefined && reads.test(JSON.stringify(v)),
-  );
+  return manifest.bindings.some((b) => visible(b.to) && read(b.value)) || places.some(read);
 }
 
 /**

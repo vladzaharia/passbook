@@ -70,10 +70,7 @@ export function addSessionPropagation(
       // A device's own kiosk settings are not session policy: keep them on every row, so a later switch to Kiosk finds them.
       set.settings = JSON.stringify({
         ...merged,
-        ...ownDeviceKeys(device.settings, log, {
-          orgId: session.org_id,
-          scannerId: device.scanner_id,
-        }),
+        ...ownDeviceKeys({ ...device, org_id: session.org_id }, log),
       });
     }
     if (patch.timeZone) set.time_zone = session.time_zone;

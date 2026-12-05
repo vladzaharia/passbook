@@ -4,19 +4,19 @@ const OWN_KEYS = ['kiosk', 'reloadedAt'] as const;
 
 /** A device's own settings, which the session schema strips; they stay on every row so a later switch to Kiosk finds them. A corrupt row keeps none. */
 export function ownDeviceKeys(
-  raw: string,
+  device: { settings: string; org_id: string; scanner_id: string },
   log: Logger,
-  ref: { orgId: string; scannerId: string },
 ): Record<string, unknown> {
   let own: unknown;
   try {
-    own = JSON.parse(raw);
+    own = JSON.parse(device.settings);
   } catch {
     own = undefined;
   }
   if (typeof own !== 'object' || own === null || Array.isArray(own)) {
     log.error('scan.device_settings_unreadable', {
-      ...ref,
+      orgId: device.org_id,
+      scannerId: device.scanner_id,
       code: 'SCAN_DEVICE_SETTINGS_UNREADABLE',
     });
     return {};

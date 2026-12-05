@@ -27,9 +27,10 @@ const dayKey = (a: ScanActor) => `kiosk:code:d:${a.orgId}:${a.mode}`;
 export async function reserveOrgCodeMiss(
   ctx: ServiceContext,
   actor: ScanActor,
+  knownZone?: string,
 ): Promise<OrgCodeReservation> {
   const now = ctx.clock.now();
-  const zone = await readOrgTimeZone(ctx.env.DB, actor.orgId);
+  const zone = knownZone ?? (await readOrgTimeZone(ctx.env.DB, actor.orgId));
   const hourAt = now - (now % HOUR_MS);
   const dayAt = dayRange(localDate(now, zone), zone)[0];
   const hour = await bump(ctx.env.DB, hourKey(actor), hourAt);

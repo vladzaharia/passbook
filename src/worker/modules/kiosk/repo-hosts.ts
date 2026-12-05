@@ -87,7 +87,7 @@ export async function listHostRows(
   return rows.map(toHost);
 }
 
-/** What a kiosk may see of the hosts: active ones of its own org and mode, by the start of a word in the name, never the email. */
+/** What a kiosk may see of the hosts: active ones of its own org and mode, by the start of a word in the name (after a space, hyphen or apostrophe), never the email. */
 export const pickerRows = (
   db: D1Database,
   q: { orgId: string; mode: Mode; q: string },
@@ -95,9 +95,16 @@ export const pickerRows = (
   all<{ id: string; display_name: string }>(
     db,
     `SELECT id, display_name FROM scan_hosts
-     WHERE org_id = ? AND mode = ? AND active = 1 AND (display_name LIKE ? ESCAPE '\\' OR display_name LIKE ? ESCAPE '\\')
+     WHERE org_id = ? AND mode = ? AND active = 1 AND (display_name LIKE ? ESCAPE '\\' OR display_name LIKE ? ESCAPE '\\' OR display_name LIKE ? ESCAPE '\\' OR display_name LIKE ? ESCAPE '\\')
      ORDER BY display_name, id LIMIT 5`,
-    [q.orgId, q.mode, `${escapeLike(q.q)}%`, `% ${escapeLike(q.q)}%`],
+    [
+      q.orgId,
+      q.mode,
+      `${escapeLike(q.q)}%`,
+      `% ${escapeLike(q.q)}%`,
+      `%-${escapeLike(q.q)}%`,
+      `%'${escapeLike(q.q)}%`,
+    ],
   ).then((rows) => rows.map((r) => ({ id: r.id, displayName: r.display_name })));
 
 export const insertHost = (db: D1Database, h: HostRow) =>
