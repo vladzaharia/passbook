@@ -188,7 +188,7 @@ final class DeviceModeController {
 
     func handle(_ read: ModeRead, id: String?) async -> DeviceModeEvent {
         switch read {
-        case .type(let deviceId, let orgId, let type, let epoch, let suspended):
+        case .type(let deviceId, let orgId, let type, let epoch, let suspended, _):
             return await handleType(read, deviceId: deviceId, orgId: orgId, type: type, epoch: epoch, suspended: suspended, id: id)
         case .unauthorized(_, let deviceId, let orgId):
             if DeviceModeRules.releasesLock(read, locked: store.identity, dedicated: dedicated()) {
@@ -220,7 +220,12 @@ final class DeviceModeController {
     private func handleType(_ read: ModeRead, deviceId: String, orgId: String, type: DeviceType,
                             epoch: Int, suspended: Bool, id: String?) async -> DeviceModeEvent {
         let target = DeviceModeProfile.profile(for: type)
-        if let locked = store.identity {
+        if var locked = store.identity {
+            if let rebound = DeviceModeRules.rebound(locked: locked, read: read) {
+                // The server says this device replaces the locked one: one write moves the identity, nothing is wiped.
+                store.identity = rebound
+                locked = rebound
+            }
             if DeviceModeRules.releasesLock(read, locked: locked, dedicated: dedicated()) {
                 // Switched in place by an admin: the credential stays, so no wipe and no re-pair.
                 await release(wipe: false)
