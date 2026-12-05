@@ -83,7 +83,7 @@ export const ClaimsResultSchema = z.object({
 });
 export type ClaimsResult = z.infer<typeof ClaimsResultSchema>;
 
-/** A role (`console`, `developer`, `support`, `personal`) or a custom or adopted group key. */
+/** A writable role (`console`, `developer`, `support`, `personal`; `staff` and `beta` are never written through the API) or a custom or adopted group key. */
 export const GroupKeyParamSchema = z.object({ key: z.string().regex(/^[a-z0-9_]{1,64}$/) });
 
 const OrgRefSchema = z.object({ id: IdSchema, name: z.string() });
@@ -100,7 +100,7 @@ export const RoleAccessSchema = z.object({
   held: z.boolean(),
   memberships: z.array(AccessOrgSchema),
   sponsorships: z.array(AccessOrgSchema),
-  /** The live platform grant (developer, support, personal), if any. */
+  /** The live platform grant (developer, support, personal, beta), if any. */
   grantedAt: TimestampSchema.nullable(),
   /** The last apply failed with this code. */
   error: z.string().nullable(),
@@ -146,7 +146,7 @@ export const OffboardPlanSchema = z.object({
   /** Memberships left in place because their org is not active: nothing of theirs works while the user is disabled. */
   kept: z.array(PlanOrgSchema),
   sponsorships: z.array(PlanOrgSchema),
-  grants: z.array(z.enum(['developer', 'support', 'personal'])),
+  grants: z.array(z.enum(['developer', 'support', 'personal', 'beta'])),
   /** Personal keys of the revoked memberships stop with them; platform keys the user made are revoked. */
   personalKeys: z.number().int().min(0),
   platformKeys: z.array(IdSchema),
@@ -220,6 +220,7 @@ export const GroupNewKeySchema = z
   )
   .refine((key) => !GROUP_RESERVED_KEYS.includes(key), 'This key is reserved.');
 export const GroupFriendlyNameSchema = z.string().trim().min(2).max(50);
+/** Four roles on purpose: no API grants `staff` or `beta`. */
 export const WritableRoleSchema = z.enum(['console', 'developer', 'support', 'personal']);
 
 export const GroupKindSchema = z.enum(['role', 'custom', 'adopted']);

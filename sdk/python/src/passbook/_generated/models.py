@@ -17361,7 +17361,7 @@ class PlatformUsersOffboardResponsePlan(_Model):
     memberships: _List[PlatformUsersOffboardResponsePlanMembershipsItem]
     kept: _List[PlatformUsersOffboardResponsePlanKeptItem]
     sponsorships: _List[PlatformUsersOffboardResponsePlanSponsorshipsItem]
-    grants: _List[_Literal["developer", "support", "personal"] | str]
+    grants: _List[_Literal["developer", "support", "personal", "beta"] | str]
     personalKeys: int
     platformKeys: _List[str]
     sessions: int
