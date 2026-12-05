@@ -8,6 +8,18 @@ export const SENSITIVE_KEY =
 export const PIN_KEY =
   /(?:^|[^a-zA-Z])[pP]in(?:[-_]?[hH]ash|[-_]?[cC]ode|s)?$|[a-z]Pin(?:Hash|Code|s)?$|(?:^|_)PINS?(?:_HASH)?$|[a-z]PINS?$|[a-z](?:Seed|Handle)(?:Ref)?$/;
 
+/** Group sizes a typed or printed code is spaced in; the separators are the ones `codeKeyOf` strips. */
+const SEPARATED_GROUPS = [2, 3, 4, 5, 6, 8, 13] as const;
+function separatedCode(group: number): RegExp {
+  const full = Math.floor(26 / group);
+  const rest = 26 - full * group;
+  const tail = rest ? `[\\s-][A-Z2-7]{${rest}}` : '';
+  return new RegExp(
+    `\\b[A-Z2-7]{${group}}(?:[\\s-][A-Z2-7]{${group}}){${full - 1}}${tail}\\b`,
+    'gi',
+  );
+}
+
 /** Capability URLs and tokens (`CAPABILITY_SHAPES`), ApplePass/Bearer headers, webhook secrets, JWTs, PEM blocks and emails. Shared with the developer request log. */
 export const VALUE_PATTERNS: [RegExp, string][] = [
   ...CAPABILITY_SHAPES,
@@ -16,7 +28,8 @@ export const VALUE_PATTERNS: [RegExp, string][] = [
   [/-----BEGIN [A-Z ]+-----[\s\S]*?-----END [A-Z ]+-----/g, '[redacted pem]'],
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[redacted email]'],
   [/PBR1[GSAW][A-Z2-7]{26}[0-9]{8}/g, '[redacted code]'],
-  [/\b[A-Z2-7]{26}\b/g, '[redacted code]'],
+  [/\b[A-Z2-7]{26}\b/gi, '[redacted code]'],
+  ...SEPARATED_GROUPS.map((g): [RegExp, string] => [separatedCode(g), '[redacted code]']),
 ];
 
 const MAX_DEPTH = 6;
