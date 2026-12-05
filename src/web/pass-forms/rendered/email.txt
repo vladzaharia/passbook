@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" xmlns:o="urn:schemas-microsoft-com:office:office">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta name="supported-color-schemes" content="light dark">
+<title>Your Northwind Climbing pass</title>
+<!--[if mso]><xml><o:OfficeDocumentSettings><o:AllowPNG/><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml><style>table,td{mso-table-lspace:0pt;mso-table-rspace:0pt}body,table,td,p,a{font-family:'Segoe UI',Arial,sans-serif!important}</style><![endif]-->
+<style>:root{color-scheme:light dark;supported-color-schemes:light dark}
+@media (prefers-color-scheme:dark){
+.e-page{background:#060912!important}
+.e-card{background:#0d111b!important;border-color:#212633!important}
+.e-seam{background-color:#0d111b!important;background-image:linear-gradient(115deg,#2dd4bf,#9a5cff 55%,#ffc24d)!important}
+.e-text{color:#dbe4ff!important}
+.e-strong{color:#ffffff!important}
+.e-muted,.e-muted a{color:#8f98ad!important}
+.e-btn{background:#2dd4bf!important;border-color:#2dd4bf!important;color:#04201c!important}
+.e-block{border-color:#61697b!important;color:#dbe4ff!important}
+.e-chip{background:#020408!important;color:#ffffff!important}
+.e-line{border-color:#212633!important}
+.e-link{color:#2dd4bf!important}
+.e-test{background:#020408!important;border-color:#ffc24d!important;color:#ffc24d!important}
+}</style>
+</head>
+<body class="e-page" style="margin:0;padding:0;background:#f6f8ff;color:#262d40;font-family:'Rubik', 'Rubik Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;-webkit-text-size-adjust:100%;text-size-adjust:100%">
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#f6f8ff" class="e-page" style="background:#f6f8ff">
+<tr><td align="center" style="padding:24px 16px">
+<!--[if mso]><table role="presentation" width="480" align="center" cellspacing="0" cellpadding="0"><tr><td><![endif]-->
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="width:100%;max-width:480px">
+<tr><td><table role="presentation" width="100%" cellspacing="0" cellpadding="0"><tr><td class="e-strong" style="padding:14px 0 14px 25px;font-size:20px;line-height:28px;mso-line-height-rule:exactly;font-weight:600;letter-spacing:-0.015em;color:#060912">Northwind Climbing</td></tr></table></td></tr>
+<tr><td>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" bgcolor="#ffffff" class="e-card" style="width:100%;background:#ffffff;border:1px solid #dadee9;border-top:0;border-radius:18px;border-collapse:separate;overflow:hidden">
+<tr><td class="e-seam" height="2" style="height:2px;background-color:#0f766e;background-image:linear-gradient(115deg,#0f766e,#7a2fff 55%,#d07a00);background-size:100% 2px;background-repeat:no-repeat;border-radius:18px 18px 0 0;font-size:0;line-height:2px;mso-line-height-rule:exactly">&nbsp;</td></tr>
+<tr><td class="e-text" style="padding:22px 24px 24px;color:#262d40;font-family:'Rubik', 'Rubik Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;border-radius:0 0 18px 18px">
+<h1 class="e-strong" style="margin:0 0 16px;font-size:24px;font-size:1.5rem;line-height:1.33;font-weight:600;letter-spacing:-0.015em;color:#060912">Your pass is ready</h1>
+
+<p class="e-test" style="margin:0 0 16px;padding:6px 12px;background:#ebeef8;border:1px solid #d07a00;border-radius:6px;color:#060912;font-size:12px;font-size:0.75rem;line-height:1.33;font-weight:500;text-align:center">Test pass. It is not real and will be deleted.</p>
+<table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="margin:0 0 20px;border-collapse:separate"><tr><td class="e-line" style="background:rgb(3, 82, 142);border:1px solid rgb(3, 82, 142);border-radius:10px;padding:15px 17px"><p style="margin:0 0 12px;font-size:17px;font-size:1.0625rem;line-height:1.29;font-weight:600;color:rgb(255, 255, 255)">Day pass</p><table role="presentation" cellspacing="0" cellpadding="0" style="border-collapse:collapse"><tr><td style="padding:4px 12px 4px 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:rgb(191, 228, 251);white-space:nowrap;vertical-align:top">Name</td><td style="padding:4px 0;font-size:14px;font-size:0.875rem;line-height:1.29;font-weight:500;color:rgb(255, 255, 255);vertical-align:top">Robin Practice</td></tr><tr><td style="padding:4px 12px 4px 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:rgb(191, 228, 251);white-space:nowrap;vertical-align:top">Pass ID</td><td style="padding:4px 0;font-size:14px;font-size:0.875rem;line-height:1.29;font-weight:500;color:rgb(255, 255, 255);vertical-align:top">DAY-0001</td></tr></table></td></tr></table>
+<table role="presentation" cellspacing="0" cellpadding="0" style="margin:0 0 24px;border-collapse:collapse"><tr><td style="padding:0"><table role="presentation" width="143" cellspacing="0" cellpadding="0" style="width:143px;border-collapse:separate"><tr><td class="e-block" align="center" height="42" style="height:42px;padding:0;border:1px solid #7e8699;border-radius:10px"><a class="e-block" href="https://forms.example/p/preview" style="display:block;color:#262d40;font-family:'Rubik', 'Rubik Fallback', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;font-size:14px;line-height:42px;mso-line-height-rule:exactly;font-weight:500;text-align:center;text-decoration:none;border-radius:10px">Open your pass</a></td></tr></table></td></tr></table>
+
+
+<p class="e-muted" style="margin:0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b">Keep this email private. Its links open your pass.</p>
+
+
+</td></tr>
+</table>
+</td></tr>
+
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
+</table>
+<!--[if mso]></td></tr></table><![endif]-->
+</td></tr>
+</table>
+</body>
+</html>

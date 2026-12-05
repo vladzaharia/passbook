@@ -8,7 +8,7 @@ import { TYPE_FAILURE } from './device-type-copy.ts';
 const TONE = { pending: 'warning', applied: 'success', failed: 'danger' } as const;
 
 /** Pending (saved at), Applied (confirmed at) or Failed (reason); and Suspended under a lapsed plan. */
-export function DeviceTypeStatus({ device }: { device: ScanningDevice }) {
+export function DeviceTypeStatus({ device, zone }: { device: ScanningDevice; zone?: string }) {
   const now = useNow();
   const status = device.typeStatus;
   const suspended = device.view?.suspended;
@@ -21,12 +21,12 @@ export function DeviceTypeStatus({ device }: { device: ScanningDevice }) {
           <Badge tone={TONE[status.state]}>{DEVICE_TYPE_COPY.status[status.state]}</Badge>
           {status.state === 'pending' ? (
             <span>
-              Saved <RelTime at={status.requestedAt} now={now} />
+              Saved <RelTime at={status.requestedAt} now={now} zone={zone} />
             </span>
           ) : null}
           {status.state === 'applied' && status.appliedAt ? (
             <span>
-              Confirmed <RelTime at={status.appliedAt} now={now} />
+              Confirmed <RelTime at={status.appliedAt} now={now} zone={zone} />
             </span>
           ) : null}
           {status.state === 'failed' && status.reason ? (
