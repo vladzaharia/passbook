@@ -1,9 +1,9 @@
 import { lookupIsPublic } from '../../../passkit/template/paper.ts';
 import type { PassJson } from '../../../passkit/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { readStoredPassJson } from '../passes/detail.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { lookupValueOf } from '../passes/scan-code.ts';
+import { readStoredPassJson } from '../passes/stored-pass-json.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
 import type { DoorSecrets } from './pdf-spec-input.ts';
 import * as repo from './repo.ts';

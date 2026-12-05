@@ -1,9 +1,9 @@
 import type { PassJson } from '../../../passkit/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { openStored } from './detail.ts';
 import { rollingPassIds } from './repo-rolling-reads.ts';
 import { scanCodeBarcodeIndexes } from './rolling-emit.ts';
 import { SCAN_CODE_SENTINEL, type StoredPassJson } from './scan-code-at-rest.ts';
+import { openStored } from './stored-pass-json.ts';
 
 type Db = D1Database;
 

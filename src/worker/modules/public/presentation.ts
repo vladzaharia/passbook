@@ -6,10 +6,10 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { channelGate } from '../channels/gate.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { holderOrgName } from '../passes/brand-layer.ts';
-import { readStoredPassJson, scanCodeOf } from '../passes/detail.ts';
 import type { Pass } from '../passes/repo.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
 import { holderViewJson, isRollingPass } from '../passes/rolling-holder.ts';
+import { readStoredPassJson, scanCodeOf } from '../passes/stored-pass-json.ts';
 import { passJsonAtVersion } from './repo.ts';
 import { assertPassSnapshot, capturePassSnapshot } from './snapshot.ts';
 

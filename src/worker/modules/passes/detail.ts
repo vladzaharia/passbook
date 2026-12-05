@@ -1,5 +1,4 @@
 import { stampedView } from '../../../passkit/build-assets.ts';
-import type { PassJson } from '../../../passkit/types.ts';
 import type { PassSource } from '../../../shared/contracts/passes.ts';
 import { AppError, ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -24,13 +23,14 @@ import {
   isPersonalized,
   listBlockedUsers,
 } from './repo-read-pass.ts';
-import { readScanCodeSeal } from './repo-scan-code-seal.ts';
 import { rollingWalletState } from './rolling-wallets.ts';
-import { atRest, openPassJson, type StoredPassJson, stripScanCode } from './scan-code-at-rest.ts';
-import { revealScanCode } from './scan-code-seal.ts';
 import type { ScopeArg } from './scope.ts';
 import { stampsOf } from './stamps-view.ts';
+import { openStoredPassJson, stripStoredPassJson } from './stored-pass-json.ts';
 import { termOf } from './term-view.ts';
+
+// Readers outside this module still import the older name from here.
+export { parseStoredPassJson } from './stored-pass-json.ts';
 
 export function holderStateOf(pass: Pass): 'unassigned' | 'waiting' | 'owned' {
   if (pass.ownerUserId) return 'owned';
@@ -98,54 +98,6 @@ export async function assetNamesOf(
   }
   for (const a of overrides) names.add(a.name);
   return [...names];
-}
-
-/** The stored pass.json carries the device auth token; it never leaves the server. */
-export function readStoredPassJson(raw: string | null): StoredPassJson {
-  const json = (raw ? JSON.parse(raw) : {}) as PassJson;
-  delete json.authenticationToken;
-  return json as StoredPassJson;
-}
-
-/** `readStoredPassJson` under its older name, for readers outside this module. */
-export const parseStoredPassJson = readStoredPassJson;
-
-/**
- * A stored pass.json with the scan code in place, for a surface that shows it. While the stored JSON holds
- * the code itself it is returned as read, with no further read. A pass whose code cannot be opened answers
- * the classified `SCAN_CODE_SEAL_MISSING`.
- */
-export async function openStoredPassJson(
-  ctx: Pick<ServiceContext, 'env'>,
-  pass: { id: string; orgId: string; scanCode: string | null },
-  raw: string | null,
-): Promise<PassJson> {
-  return openStored(ctx, pass, readStoredPassJson(raw));
-}
-
-/** `openStoredPassJson` for JSON that is already read. */
-export async function openStored(
-  ctx: Pick<ServiceContext, 'env'>,
-  pass: { id: string; orgId: string; scanCode: string | null },
-  stored: StoredPassJson,
-): Promise<PassJson> {
-  if (!atRest.redact) return stored;
-  const code = await scanCodeOf(ctx, pass);
-  return code === null ? stored : openPassJson(stored, code);
-}
-
-/** The pass's scan code for a surface that shows it: the column while it holds the code, else opened from the seal. */
-export async function scanCodeOf(
-  ctx: Pick<ServiceContext, 'env'>,
-  pass: { id: string; orgId: string; scanCode: string | null },
-): Promise<string | null> {
-  if (!atRest.column && !atRest.redact) return pass.scanCode;
-  return revealScanCode(ctx.env, pass, await readScanCodeSeal(ctx.env.DB, pass.orgId, pass.id));
-}
-
-/** A stored pass.json with the code's place left empty, for a surface that never shows it. */
-export function stripStoredPassJson(raw: string | null): PassJson {
-  return stripScanCode(readStoredPassJson(raw));
 }
 
 function versionSummary(v: {

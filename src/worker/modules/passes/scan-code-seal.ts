@@ -48,7 +48,7 @@ export async function mintScanCode(
 }
 
 const DIGEST_SHAPE = /^[0-9a-f]{64}$/;
-const sealMissing = () =>
+export const sealMissing = () =>
   new UnavailableError(
     'The pass code is not available. Try again later.',
     'SCAN_CODE_SEAL_MISSING',
