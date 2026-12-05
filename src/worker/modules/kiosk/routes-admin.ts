@@ -10,6 +10,7 @@ import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { authOf, type C, tenantAuthorityOf } from '../passes/http.ts';
+import { assertWritable } from '../scan/scanning-session-fence.ts';
 import { loadScanningSession } from '../scan/scanning-sessions.ts';
 import { sessionAuthority } from '../scan/target-authority.ts';
 import { kioskOf, reloadKiosk, setKioskPaused } from './control.ts';
@@ -33,9 +34,11 @@ async function caller(c: C, id: string, capability: 'scanning:read' | 'scanning:
     if (auth.orgId !== row.org_id)
       throw new NotFoundError('Scanning session not found.', 'SCANNING_SESSION_NOT_FOUND');
     const authority = await tenantAuthorityOf(ctx, auth, row.org_id, capability);
+    if (capability === 'scanning:manage') assertWritable(row);
     return { ctx, row, actorId: auth.keyId, authority };
   }
   const authority = await sessionAuthority(ctx, auth, row.org_id, capability);
+  if (capability === 'scanning:manage') assertWritable(row);
   return { ctx, row, actorId: currentUserId(c), authority };
 }
 

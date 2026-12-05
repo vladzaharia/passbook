@@ -42,7 +42,7 @@ final class BridgeBehaviorTests: XCTestCase {
         hello()
         XCTAssertEqual(names(), ["ready"])
         let ready = try XCTUnwrap(emitter.events.first)
-        XCTAssertEqual(ready["features"] as? [String], ["scanAck", "scanSettle", "nativeSignIn"])
+        XCTAssertEqual(ready["features"] as? [String], ["scanAck", "scanSettle", "nativeSignIn", "crashReports", "displays"])
         XCTAssertEqual(ready["ecp"] as? Bool, false)
         XCTAssertEqual(ready["diagnostics"] as? Bool, false)
         XCTAssertNotNil(ready["nfc"] as? Bool)

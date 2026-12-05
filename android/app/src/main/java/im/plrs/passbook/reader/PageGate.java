@@ -17,6 +17,7 @@ import java.util.function.Supplier;
 final class PageGate implements Consumer<String> {
     private final String devOrigin;
     private volatile boolean scan;
+    private volatile String trustedOrigin = "";
     private volatile Supplier<String> live;
 
     PageGate(String devOrigin) { this.devOrigin = devOrigin; }
@@ -34,12 +35,16 @@ final class PageGate implements Consumer<String> {
     }
 
     /** A main-frame document began loading. */
-    void pageStarted(String url) { scan = scanPage(url); }
+    void pageStarted(String url) {
+        scan = scanPage(url);
+        String origin = url == null ? "" : ReaderConfig.originOf(url);
+        trustedOrigin = TrustedOrigin.isTrusted(origin, devOrigin) ? origin : "";
+    }
 
     @Override public void accept(String url) { pageStarted(url); }
 
     /** The page is gone: nothing is allowed until the next document starts. */
-    void reset() { scan = false; }
+    void reset() { scan = false; trustedOrigin = ""; }
 
     /** Where the live main-frame URL comes from (the WebView, on the UI thread); unset in tests that have none. */
     void live(Supplier<String> url) { live = url; }
@@ -50,4 +55,10 @@ final class PageGate implements Consumer<String> {
         Supplier<String> source = live;
         return source == null || scanPage(source.get());
     }
+
+    /** The current document is on a trusted PassBook origin, on any path (admin plumbing: chooser, dialogs, downloads, print, shell). */
+    boolean trustedPage() { return !trustedOrigin.isEmpty(); }
+
+    /** {@link #trustedPage()} and the origin is the configured one. */
+    boolean trustedPage(String configuredOrigin) { return configuredOrigin != null && trustedPage() && trustedOrigin.equals(configuredOrigin); }
 }

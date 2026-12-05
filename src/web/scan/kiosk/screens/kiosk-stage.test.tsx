@@ -75,7 +75,7 @@ describe('kiosk screens', () => {
 
   it('a refusal offers Get help only when the help panel exists', () => {
     for (const name of ['see-desk', 'locked']) {
-      const none = show(KIOSK_CASES[name]?.() as KioskState);
+      const none = show(KIOSK_CASES[name]?.() as KioskState, { ...ALL, help: false });
       expect(none.container.querySelector('[data-testid="kiosk-help"]'), name).toBeNull();
       expect(none.container.querySelector('[data-testid="kiosk-done"]'), name).not.toBeNull();
       none.unmount();

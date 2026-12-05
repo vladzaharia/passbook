@@ -1,20 +1,20 @@
+import { Ban, Bell, Clock, Layers, Moon, Pencil, RefreshCw, Undo2 } from 'lucide-react';
 import type { CSSProperties } from 'react';
 import type { z } from 'zod';
 import type { ChangeRunPreviewSchema } from '@/shared/contracts/broadcasts-change.ts';
 import { formatCount, formatDateTime } from '../../../lib/format.ts';
 import {
-  Buddy,
   Callout,
   CountUp,
   LoadingRail,
+  type ReviewConsequence,
   Skeleton,
   useDelayed,
-  WizardReview,
   type WizardReviewSection,
 } from '../../../ui/index.ts';
 import { CHANGE_COPY as C } from './copy.ts';
-import { Estimate } from './estimate.tsx';
 import { refusalText } from './refusal.ts';
+import { rowLine } from './row-text.ts';
 import { SampleDiffs } from './sample-diffs.tsx';
 import type { ChangeStepId } from './steps.ts';
 import type { ChangeWizard } from './use-change-wizard.ts';
@@ -46,17 +46,68 @@ function Tile({ label, value, i }: { label: string; value: number; i: number }) 
   );
 }
 
-/** C3: the server's dry run: counts, sample diffs, and a summary with a link back to each choice. */
-export function ReviewStep({
+/** Whether the finished run offers an undo: something updated, and not a move to the latest design. */
+export const undoable = (w: ChangeWizard, p: Preview) => w.kind !== 'design' && willChange(p) > 0;
+
+/** The bands of Review: the passes, the change, and (not for a void, which tells nobody) the holders. */
+export function reviewSections(
+  w: ChangeWizard,
+  which: string,
+): WizardReviewSection<ChangeStepId>[] {
+  const tells = w.notify && w.tellable;
+  const startAt = w.startMs !== null ? formatDateTime(w.startMs) : null;
+  const changeRows =
+    w.kind === 'fields'
+      ? w.rows.map((r) => {
+          const field = w.fields.find((f) => f.key === r.key);
+          return {
+            icon: Pencil,
+            title: field?.label ?? r.key,
+            line: rowLine(r, field, w.timeZone),
+          };
+        })
+      : [
+          w.kind === 'void'
+            ? { icon: Ban, title: C.kinds.void, line: C.kindLine.void }
+            : { icon: Layers, title: C.kinds.design, line: C.kindLine.design },
+        ];
+  return [
+    { id: 'review', title: C.review.which, edit: false, rows: [{ icon: RefreshCw, title: which }] },
+    { id: 'change', title: C.review.change, rows: changeRows },
+    ...(w.kind === 'void'
+      ? []
+      : [
+          {
+            id: 'holders' as const,
+            title: C.review.holders,
+            rows: [
+              tells
+                ? { icon: Bell, title: C.holders.tell, line: C.review.notifyLine }
+                : { icon: Moon, title: C.holders.quiet, line: C.review.silentLine },
+              { icon: Clock, title: C.review.start, line: startAt ?? C.review.startNow },
+            ],
+          },
+        ]),
+  ];
+}
+
+/** What running does, each line true for the kind: the update, who is told, when, the undo. */
+export function reviewConsequences(w: ChangeWizard, p: Preview): ReviewConsequence[] {
+  const will = willChange(p);
+  const tells = w.notify && w.tellable;
+  return [
+    { icon: RefreshCw, text: C.review.updates(w.kind, will) },
+    ...(tells ? [{ icon: Bell, text: C.holders.estimate(p.notified, p.silent) }] : []),
+    ...(undoable(w, p) ? [{ icon: Undo2, text: C.review.undoLine }] : []),
+  ];
+}
+
+/** C3: the server's dry run above the bands: counts, what can't change and sample diffs. */
+export function ReviewPreview({
   w,
-  which,
   picked,
-  onEdit,
 }: {
   w: ChangeWizard;
-  /** A section's Edit: back to that step. */
-  onEdit: (id: ChangeStepId) => void;
-  which: string;
   /** For Select all matching: the count the person selected. */
   picked: number | undefined;
 }) {
@@ -75,40 +126,8 @@ export function ReviewStep({
   const will = willChange(p);
   const tells = w.notify && w.tellable;
   const estimated = p.estimated === true && p.targeted > SAMPLED_PASSES;
-  const void_ = w.kind === 'void';
-  const startAt = w.startMs !== null ? formatDateTime(w.startMs) : null;
-  const sections: WizardReviewSection<ChangeStepId>[] = [
-    {
-      id: 'change',
-      title: C.review.change,
-      items: [
-        { label: C.review.which, value: which },
-        {
-          label: C.review.change,
-          value: w.kind === 'fields' ? `${C.kinds.fields}: ${w.rows.length}` : C.kinds[w.kind],
-        },
-        {
-          label: C.review.undo,
-          value: w.kind === 'design' ? C.run.notUndoable : C.review.undoLine,
-        },
-      ],
-    },
-    // A void has no holders step: nobody is told and it starts now.
-    ...(void_
-      ? []
-      : [
-          {
-            id: 'holders' as const,
-            title: C.review.holders,
-            items: [
-              { label: C.review.holders, value: tells ? C.review.notifyLine : C.review.silentLine },
-              { label: C.review.start, value: startAt ?? C.review.startNow },
-            ],
-          },
-        ]),
-  ];
   return (
-    <div className="relative flex flex-col gap-6" aria-busy={w.preview.isFetching}>
+    <div className="relative flex flex-col gap-4" aria-busy={w.preview.isFetching}>
       <LoadingRail show={refreshing} />
       <dl className="wl-stagger grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Tile i={0} label={C.review.willChange} value={will} />
@@ -120,11 +139,7 @@ export function ReviewStep({
         />
         <Tile i={3} label={C.review.cantChange} value={blockedTotal(p)} />
       </dl>
-      {tells ? (
-        <Estimate preview={p} />
-      ) : estimated ? (
-        <p className="text-sm text-fg-muted">{C.review.estimated}</p>
-      ) : null}
+      {estimated ? <p className="text-sm text-fg-muted">{C.review.estimated}</p> : null}
       {picked !== undefined && p.targeted < picked ? (
         <Callout tone="info">{C.review.ofSelected(p.targeted, picked)}</Callout>
       ) : null}
@@ -143,10 +158,6 @@ export function ReviewStep({
         <h3 className="text-sm font-semibold text-fg-strong">{C.review.samples}</h3>
         <SampleDiffs samples={p.samples.slice(0, 5)} />
       </section>
-      <div data-art-host="" className="wl-buddy-room relative">
-        <Buddy scene="peek" size="sm" at="end" />
-        <WizardReview sections={sections} onEdit={onEdit} level={3} />
-      </div>
     </div>
   );
 }

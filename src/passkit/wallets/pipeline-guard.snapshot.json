@@ -13,17 +13,16 @@
     "starter-credential": "2ecffa68862e71e4",
     "starter-day-pass": "9eea6aa54ecfbb51",
     "starter-event-ticket": "15d58fb11a62c568",
-    "starter-generic": "d0da706a9cebfaac",
+    "starter-generic": "8d50fb2abca7fda7",
     "starter-guest-pass": "1cb37fa8ad5780e6",
     "starter-hotel-stay": "24767e1e66f98b54",
-    "starter-id-card": "bd1b89aa50de5750",
+    "starter-id-card": "22ecd8346ef16498",
     "starter-monthly-pass": "343d897fe82f82b0",
     "starter-multi-day-pass": "3da34b28d73e6db0",
     "starter-pack": "57cec2225caf740f",
     "starter-permit": "1999df9ba0fb9697",
     "starter-pickup": "69016951a17b6314",
-    "starter-poster-generic": "c077d4216f270414",
-    "starter-staff-badge": "9460210cd9eacf41",
+    "starter-staff-badge": "988b04aaf764be43",
     "starter-stamp-card": "5413bb143d21b7a5",
     "starter-store-card": "d9ecf0831e2b1201",
     "starter-timed-ticket": "efc7bf33bbd49f76",
@@ -102,10 +101,6 @@
     "starter-pickup": {
       "google": "4adb7b9b9aca458ac9581b99beee5275c6a93ee52bf32490cffe2acfb432062b",
       "samsung": "e397c66234734f22e87d2017df6b0704dcede1918da2c699c1426004cf0bca7e"
-    },
-    "starter-poster-generic": {
-      "google": "cf28949e5ae1cde2c2c80d9cafcc243d6902c2b2268d9890e410353261ae8aa9",
-      "samsung": "a52a91828edbda3e906c5e6eb36f984a9c024d8c0e4c71db2ef931f9c674e74a"
     },
     "starter-staff-badge": {
       "google": "252de9377795180e121a64cf4a1bc2e1f67101e389ffd28631330c9edbc44c30",

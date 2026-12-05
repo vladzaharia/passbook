@@ -9,7 +9,7 @@ import { setupWalletOfferKit } from './offers-test-fixtures.ts';
 import { computeProjectionPins } from './projection-pins.ts';
 import { createProjectionCandidate } from './projection-service.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
-import { getProjectionCandidate } from './repo-projection-store.ts';
+import { systemProjectionCandidate } from './repo-projection-store.ts';
 import { putSamsungCardState, samsungCardStateFresh } from './repo-samsung-card-state.ts';
 import { runtimeGoogleLegacyFixture } from './runtime-integration-fixtures.ts';
 import { decryptCard } from './samsung-card-test-fixtures.ts';
@@ -79,7 +79,7 @@ describe('a compiled type with no card of its own', () => {
 describe('the card-state row is mode-aware', () => {
   it('a card still in testing mode is fresh in Test and never in Live', async () => {
     const t = await setupWalletOfferKit({ google: 'absent' });
-    const candidate = await getProjectionCandidate(
+    const candidate = await systemProjectionCandidate(
       t.kit.env.DB,
       t.samsungRelease?.candidateId ?? '',
     );

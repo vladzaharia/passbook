@@ -1,4 +1,5 @@
 // Insert, or change the existing row at the table's fixed conflict target. Contract: builder-ext design 1.C.
+import { assertDistinctColumns } from './authority-checks.ts';
 import { AuthorityError } from './authority-error.ts';
 import {
   identifier,
@@ -84,6 +85,7 @@ export function buildUpsert(
   pin?: string,
   keyed = false,
 ): BuiltStatement {
+  assertDistinctColumns(columns);
   // Rows copied from a tenant source can only be skipped on conflict, never merged into the existing row.
   if (o.from && !o.doNothing) throw bad('upsert takes its values from the caller.');
   const t = tableScope(table);

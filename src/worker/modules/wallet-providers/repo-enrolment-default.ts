@@ -25,24 +25,6 @@ const ELIGIBLE_ORG = `o.status = 'active' AND o.kind != 'developer'
   AND NOT EXISTS (SELECT 1 FROM settings s, json_each(s.value) j
     WHERE s.scope = 'org:' || o.id AND s.key = 'channels.blocked' AND j.value = ?)`;
 
-/** The org's Test row is On on a platform source (not held, revoked or its own), with the Test callback received after the org's Test enrolment last named a source (testRoundTrip in repo-enrolments.ts). */
-const ROUND_TRIP: Record<WalletProvider, string> = {
-  google: `EXISTS (SELECT 1 FROM wallet_google_callback_receipts r JOIN wallet_provider_accounts t ON t.id = r.account_id
-      JOIN wallet_credentials tc ON tc.id = t.credential_source_id AND tc.scope = 'platform'
-      WHERE t.org_id = a.org_id AND t.mode = 'test' AND t.provider = 'google' AND t.brand_id IS NULL
-        AND t.enabled_at IS NOT NULL AND t.platform_hold_at IS NULL AND t.revoked_at IS NULL
-        AND r.org_id = t.org_id AND r.mode = 'test' AND r.event_type = 'save'
-        AND r.received_at > COALESCE((SELECT MAX(s.created_at) FROM wallet_enrolment_events s
-          WHERE s.account_id = t.id AND s.kind = 'source'), 0))`,
-  samsung: `EXISTS (SELECT 1 FROM wallet_samsung_callback_receipts r JOIN wallet_provider_accounts t ON t.id = r.account_id
-      JOIN wallet_credentials tc ON tc.id = t.credential_source_id AND tc.scope = 'platform'
-      WHERE t.org_id = a.org_id AND t.mode = 'test' AND t.provider = 'samsung' AND t.brand_id IS NULL
-        AND t.enabled_at IS NOT NULL AND t.platform_hold_at IS NULL AND t.revoked_at IS NULL
-        AND r.org_id = t.org_id AND r.mode = 'test' AND r.event = 'ADDED'
-        AND r.received_at > COALESCE((SELECT MAX(s.created_at) FROM wallet_enrolment_events s
-          WHERE s.account_id = t.id AND s.kind = 'source'), 0))`,
-};
-
 /** Eligible orgs with no org-level row at all for the provider and mode: no legacy, revoked, held or org-sourced row. */
 export function defaultCreateCandidates(
   db: D1Database,
@@ -64,7 +46,7 @@ export function defaultCreateCandidates(
 
 /**
  * Org rows still Off whose whole history is the job's own source event, on the platform credential `credentialId`
- * with a passing check of its current version since `since`; in Live, with this org's own Test save.
+ * with a passing check of its current version since `since`.
  */
 export function defaultEnableCandidates(
   db: D1Database,
@@ -88,7 +70,6 @@ export function defaultEnableCandidates(
        AND ${ELIGIBLE_ORG}
        AND EXISTS (SELECT 1 FROM wallet_credential_checks k WHERE k.credential_id = c.id
          AND k.version_id = c.current_version_id AND k.ok = 1 AND k.checked_at >= ?)
-       ${mode === 'live' ? `AND ${ROUND_TRIP[provider]}` : ''}
      ORDER BY ${ROTATED('a.org_id')} LIMIT ?`,
     [credentialId, mode, provider, provider, provider, since, pivot, limit],
   );

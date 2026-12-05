@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { personKey } from '../shell/person.ts';
+import { personKey } from '../../lib/person.ts';
 
 export const MILESTONES = ['firstCall', 'onPhone', 'quickstart', 'webhook'] as const;
 export type Milestone = (typeof MILESTONES)[number];

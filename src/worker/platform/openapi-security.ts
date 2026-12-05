@@ -271,5 +271,27 @@ export function keyCallableOnly(doc: Doc): Doc {
     });
     if (kept.length) paths[path] = Object.fromEntries(kept);
   }
-  return { ...doc, paths };
+  return {
+    ...doc,
+    paths,
+    components: reachableComponents(doc.components, { paths, webhooks: doc.webhooks }),
+  };
+}
+
+const SCHEMA_REF = /"#\/components\/schemas\/([^"]+)"/g;
+
+/** The components of the kept paths: every schema they reference, directly or through another, and the other kinds whole. */
+function reachableComponents(components: Doc['components'], seeds: unknown): Doc['components'] {
+  const schemas = components?.schemas as Record<string, unknown> | undefined;
+  if (!components || !schemas) return components;
+  const keep: Record<string, unknown> = {};
+  const queue = [JSON.stringify(seeds)];
+  for (let text = queue.pop(); text !== undefined; text = queue.pop()) {
+    for (const [, name] of text.matchAll(SCHEMA_REF)) {
+      if (!name || keep[name] !== undefined || schemas[name] === undefined) continue;
+      keep[name] = schemas[name];
+      queue.push(JSON.stringify(schemas[name]));
+    }
+  }
+  return { ...components, schemas: keep };
 }

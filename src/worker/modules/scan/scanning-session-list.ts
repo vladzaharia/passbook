@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { Mode } from '../../../shared/contracts/common.ts';
-import type { ScanningSessionQuerySchema } from '../../../shared/contracts/scanning-sessions.ts';
+import type { ScanningSessionQuerySchema } from '../../../shared/contracts/scanning-sessions-lifecycle.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';

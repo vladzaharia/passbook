@@ -43,6 +43,7 @@ const sessions = () => ({
       lastSeenAt: 2,
       userAgent: 'Mozilla/5.0 (Macintosh; Mac OS X) Safari/605',
       current: true,
+      revocable: true,
     },
     {
       id: 's2',
@@ -50,6 +51,7 @@ const sessions = () => ({
       lastSeenAt: 2,
       userAgent: 'Mozilla/5.0 (iPhone) Safari/604',
       current: false,
+      revocable: true,
     },
   ],
   nextCursor: null,

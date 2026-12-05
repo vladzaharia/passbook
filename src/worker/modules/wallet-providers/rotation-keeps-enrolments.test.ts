@@ -12,7 +12,7 @@ import {
   googleSecret,
   realCredential,
 } from './account-credential-test-fixtures.ts';
-import { db, refused, seedOrg } from './repo-wallet-credentials-test-fixtures.ts';
+import { db, refused, revokeCredential, seedOrg } from './repo-wallet-credentials-test-fixtures.ts';
 import { enrolment, setSource } from './repo-wallet-enrolments-test-fixtures.ts';
 
 const ctx = () => createServiceContext(env);
@@ -85,5 +85,25 @@ describe('rotation', () => {
       ),
       /unavailable/i,
     );
+  });
+
+  it('refuses a revoked source for a refresh (activeOnly) but still reads it for a pinned version', async () => {
+    const { org } = await seedOrg();
+    const a = await enrolment(org.id);
+    const own = await googleSecret('4000000000000001');
+    const c = await realCredential(env, { orgId: org.id }, own);
+    await setSource(a, c);
+    await revokeCredential(c.id);
+    const owner = { id: a.id, orgId: a.orgId, mode: a.mode, provider: a.provider };
+    await refused(
+      applyEnrolmentSource(ctx(), owner, await legacy(), { current: true, activeOnly: true }),
+      /unavailable/i,
+    );
+    expect(
+      await applyEnrolmentSource(ctx(), owner, await legacy(), {
+        current: true,
+        activeOnly: false,
+      }),
+    ).toMatchObject({ credentials: own.credentials });
   });
 });

@@ -94,9 +94,21 @@ export function useTagUi({
   const scanner = session.scanner;
   const [web, setWeb] = useState(runtime.webNfc.status());
   const [readerNote, setReaderNote] = useState<AssignCardContext['readerNote']>(null);
+  const [external, setExternal] = useState(runtime.externalReady());
+  useEffect(() => {
+    const sync = () => setExternal(runtime.externalReady());
+    sync();
+    return runtime.onReadersChange(sync);
+  }, [runtime]);
   const reader = useMemo(
-    () => tagReaderOf(native, { supported: runtime.webNfc.supported, status: web }, s.reader.kind),
-    [native, runtime, web, s.reader.kind],
+    () =>
+      tagReaderOf(
+        native,
+        { supported: runtime.webNfc.supported, status: web },
+        s.reader.kind,
+        external,
+      ),
+    [native, runtime, web, s.reader.kind, external],
   );
   const role = roleOf(session);
   const setting = scanner?.settings.tags?.assign ?? 'desk';

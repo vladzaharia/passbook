@@ -49,8 +49,8 @@ const retire = (...sets: SunKeyset[]) =>
       run(f.kit.env.DB, 'UPDATE nfc_tag_keysets SET disabled_at = 1 WHERE id = ?', [k.id]),
     ),
   );
-const uid7 = () =>
-  `04${(Math.random() * 2 ** 48).toString(16).replace('.', '').padEnd(12, '0').slice(0, 12)}`;
+let uidSeq = 0;
+const uid7 = () => `04d2${(++uidSeq).toString(16).padStart(10, '0')}`;
 
 /** A pass with a Secure tag enrolled at counter `ctr`, and a door. */
 async function setup(keyset: SunKeyset = ks, ctr = 5) {
@@ -83,15 +83,29 @@ describe('the SUN plugin, NXP AN12196 vectors', () => {
         slug: an.slug,
         keyVersion: 1,
         ctr: 61,
+        uidFixed: true,
         active: true,
       },
     });
-    // The URL names the keyset; the reader's own UID is ignored.
+    // A reader UID that is not the decrypted one is a relayed read.
     const other = await verifySunTap(f.kit.ctx, f.kit.org.id, 'live', {
       ...read,
       uid: '04aaaaaaaaaaaa',
     });
-    expect(other).toEqual(res);
+    expect(other).toMatchObject({ ok: false, code: 'TAG_SUN_UID_MISMATCH', reason: 'tag_invalid' });
+    // The same UID in another case, or a random-ID tag, is not.
+    const upper = await verifySunTap(f.kit.ctx, f.kit.org.id, 'live', {
+      ...read,
+      uid: '04DE5F1EACC040',
+    });
+    expect(upper).toEqual(res);
+    const random = await verifySunTap(f.kit.ctx, f.kit.org.id, 'live', {
+      ...read,
+      uid: '08aaaaaa',
+      uidRandom: true,
+    });
+    if (!res.ok) throw new Error('The vector read did not verify.');
+    expect(random).toEqual({ ...res, proof: { ...res.proof, uidFixed: false } });
     await retire(an);
   });
 
@@ -234,14 +248,17 @@ describe('a SUN read at the door', () => {
     expect(await sunCounter(f.kit, t.tagId)).toBe(5);
   });
 
-  it('refuses a tap of a UID the tag does not have: the UID comes from the decrypted read', async () => {
+  it('refuses a tap whose reader UID is not the decrypted one, and uses up that read so it cannot be retried', async () => {
     const t = await setup();
     const mine = await setup();
-    // A read of `mine` carrying `t`'s UID in the reader field is still `mine`'s tag.
     const tap = { ...(await sunTap(ks, mine.uid, 50)), uid: t.uid };
-    expect(await act(t.door, tap)).toMatchObject({ kind: 'ok' });
+    expect(await act(t.door, tap)).toMatchObject({ kind: 'refused' });
     expect(await sunCounter(f.kit, mine.tagId)).toBe(50);
     expect(await sunCounter(f.kit, t.tagId)).toBe(5);
+    // The skimmed URL presented by the right tag is now a replay.
+    const retry = { ...tap, uid: mine.uid };
+    expect(await act(mine.door, retry)).toMatchObject({ kind: 'refused', reason: 'tag_invalid' });
+    expect(await sunCounter(f.kit, mine.tagId)).toBe(50);
   });
 });
 

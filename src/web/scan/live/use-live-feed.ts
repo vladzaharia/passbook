@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import type { ScanPlaceRev } from '../../../shared/contracts/scan-occupancy.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { ScanLiveMessageSchema, type ScanLiveRow } from '../../../shared/contracts/scan-setups.ts';
+import { requestTypeCheck, watch } from '../type-switch/state.ts';
 import { type Drafts, nextDrafts, settledDrafts } from './customer-draft.ts';
 import { mergePlaces } from './monitor-model.ts';
 
@@ -119,12 +120,18 @@ export function useLiveFeed(session: ScanSession, refetch: () => Promise<void>) 
       try {
         const response = await fetch(
           `/api/v1/scan/live?${scope}${cursor ? `&after=${encodeURIComponent(cursor)}` : ''}`,
-          { credentials: 'same-origin', cache: 'no-store', signal: controller.signal },
+          {
+            credentials: 'same-origin',
+            cache: 'no-store',
+            headers: watch.headers,
+            signal: controller.signal,
+          },
         );
         if (response.status === 401 || response.status === 403) {
           reset();
           await refetch();
-        } else if (response.ok) take(await response.json());
+        } else if (response.status === 409) requestTypeCheck(response);
+        else if (response.ok) take(await response.json());
       } catch (error) {
         if (!controller.signal.aborted) setConnected(false);
         if (error instanceof SyntaxError) socket?.close(1002, 'Invalid message');

@@ -198,10 +198,25 @@ const SENSITIVE: [string, string, unknown?][] = [
   ['POST', '/api/v1/connections/c1/webhook-secret'],
   ['PUT', '/api/v1/settings', { scope: 'platform', values: { 'auth.consoleEmailUntil': null } }],
   ['PUT', '/api/v1/settings', { scope: 'platform', values: { 'oidc.trustEmail': true } }],
+  ['PUT', '/api/v1/settings', { scope: 'platform', values: { 'retention.auditDays': 400 } }],
+  ['PUT', '/api/v1/settings', { scope: 'platform', values: { 'scan.pinOnly': false } }],
+  ['PUT', '/api/v1/settings', { scope: 'org:o1', values: { 'scan.pinOnly': false } }],
+  ['PUT', '/api/v1/settings', { scope: 'platform', values: { 'support.email': 'a@example.test' } }],
   ['POST', '/api/v1/platform/wallet-credentials/w1/rotate-key'],
   ['POST', '/api/v1/nfc/keysets/k1/rotate', {}],
   ['POST', '/api/v1/nfc/keysets/k1/import', { csv: 'x', replace: true, dryRun: false }],
   ['POST', '/api/v1/users/u1/emails', { email: 'x@example.test' }],
+  // Scanner credentials: a pairing code, a till token, a PIN, a Manager role.
+  ['POST', '/api/v1/scanners', { orgId: 'o1', name: 'Door', kind: 'device' }],
+  ['POST', '/api/v1/scanners/s1/pairing'],
+  ['POST', '/api/v1/scanners/s1/token'],
+  ['POST', '/api/v1/scanners/s1/pair-here'],
+  ['POST', '/api/v1/scan-staff', { orgId: 'o1', name: 'Jo', role: 'door' }],
+  ['POST', '/api/v1/scan-staff/s1/reset-pin'],
+  ['PATCH', '/api/v1/scan-staff/s1', { role: 'manager' }],
+  ['POST', '/api/v1/scanning-sessions/s1/devices', {}],
+  ['POST', '/api/v1/scanning-sessions/setup', {}],
+  ['POST', '/api/v1/scan-setups', {}],
 ];
 
 // Calls that must not be asked: the same routes without the sensitive part.
@@ -227,6 +242,9 @@ const NOT_ASKED: [string, string, unknown][] = [
   ['PUT', '/api/v1/settings', { scope: 'platform', values: { 'email.senderName': 'X' } }],
   ['POST', '/api/v1/nfc/keysets/k1/import', { csv: 'x', replace: true, dryRun: true }],
   ['POST', '/api/v1/nfc/keysets/k1/import', { csv: 'x', dryRun: false }],
+  ['POST', '/api/v1/scanners', { orgId: 'o1', name: 'Till', kind: 'terminal' }],
+  ['PATCH', '/api/v1/scan-staff/s1', { role: 'door' }],
+  ['POST', '/api/v1/scanning-sessions/setup?dryRun=true', {}],
   // Asked only when an organization is on the preset (presets.test.ts holds that side).
   [
     'PUT',
@@ -235,13 +253,23 @@ const NOT_ASKED: [string, string, unknown][] = [
   ],
 ];
 
+// One app per fake: building the app (every route) costs more than the request.
+const routeFake = fakeAuth(ORIGIN);
+const apps = new WeakMap<object, ReturnType<typeof createApp>>();
+const appFor = (fake: ReturnType<typeof fakeAuth>) => {
+  const known = apps.get(fake);
+  if (known) return known;
+  const app = createApp({ stores: fake.stores });
+  apps.set(fake, app);
+  return app;
+};
+
 async function codeOf(
   fake: ReturnType<typeof fakeAuth>,
   headers: Record<string, string>,
   [method, path, body]: [string, string, unknown?],
 ) {
-  const app = createApp({ stores: fake.stores });
-  const res = await app.request(
+  const res = await appFor(fake).request(
     `${ORIGIN}${path}`,
     {
       method,
@@ -256,9 +284,11 @@ async function codeOf(
   return { status: res.status, code: ((await res.json()) as { code?: string }).code };
 }
 
+type StepUpDoc = { paths: Record<string, Record<string, { 'x-step-up'?: unknown }>> };
+
 describe('step-up route inventory', () => {
   it.each(SENSITIVE)('%s %s asks for a fresh sign-in', async (method, path, body) => {
-    const fake = fakeAuth(ORIGIN);
+    const fake = routeFake;
     const got = await codeOf(fake, fake.session({ roles: ['admin', 'user'], authTime: STALE }), [
       method,
       path,
@@ -268,7 +298,7 @@ describe('step-up route inventory', () => {
   });
 
   it.each(NOT_ASKED)('%s %s with no sensitive field is not asked', async (method, path, body) => {
-    const fake = fakeAuth(ORIGIN);
+    const fake = routeFake;
     const got = await codeOf(fake, fake.session({ roles: ['admin', 'user'], authTime: STALE }), [
       method,
       path,
@@ -278,7 +308,7 @@ describe('step-up route inventory', () => {
   });
 
   it.each(SENSITIVE)('%s %s never asks an API key', async (method, path, body) => {
-    const fake = fakeAuth(ORIGIN);
+    const fake = routeFake;
     const got = await codeOf(
       fake,
       fake.apiKey({
@@ -291,7 +321,7 @@ describe('step-up route inventory', () => {
   });
 
   // The one list of routes that ask, read from the guards themselves. A new one shows here in review.
-  const app = createApp({ stores: fakeAuth(ORIGIN).stores });
+  const app = appFor(routeFake);
   const declared = app.routes
     .filter((r) => stepUpOf(r.handler))
     .map((r) => `${r.method} ${r.path}`)
@@ -323,9 +353,11 @@ describe('step-up route inventory', () => {
         "PATCH /api/v1/broadcasts/:id",
         "PATCH /api/v1/connections/:id",
         "PATCH /api/v1/orgs/:id/memberships/:membershipId",
+        "PATCH /api/v1/orgs/:orgId/brands/:brandId",
         "PATCH /api/v1/platform/billing/quotes/:id",
         "PATCH /api/v1/platform/idp/groups/:key",
         "PATCH /api/v1/platform/idp/groups/:key/claims",
+        "PATCH /api/v1/scan-staff/:id",
         "PATCH /api/v1/users/:id/claims",
         "PATCH /api/v1/webhook-endpoints/:id",
         "POST /api/v1/api-keys",
@@ -340,6 +372,9 @@ describe('step-up route inventory', () => {
         "POST /api/v1/connections/:id/void-hold",
         "POST /api/v1/connections/:id/webhook-secret",
         "POST /api/v1/connections/:id/zapier-key",
+        "POST /api/v1/data-requests",
+        "POST /api/v1/data-requests/:id/approve",
+        "POST /api/v1/data-requests/:id/decline",
         "POST /api/v1/developer/device-passes",
         "POST /api/v1/developer/device-passes/:id/again",
         "POST /api/v1/developer/device-passes/:id/code",
@@ -347,6 +382,7 @@ describe('step-up route inventory', () => {
         "POST /api/v1/developer/sandbox/reopen",
         "POST /api/v1/developer/sandbox/reset",
         "POST /api/v1/identities",
+        "POST /api/v1/identities/:id/renew",
         "POST /api/v1/identities/:id/retire",
         "POST /api/v1/identities/:id/revoke-certificate",
         "POST /api/v1/identities/:id/rotate",
@@ -363,6 +399,7 @@ describe('step-up route inventory', () => {
         "POST /api/v1/orgs/:id/billing/plan-change/undo",
         "POST /api/v1/orgs/:id/billing/purchases",
         "POST /api/v1/orgs/:id/billing/purchases/preview",
+        "POST /api/v1/orgs/:id/credentials/revoke",
         "POST /api/v1/orgs/:id/developer-invitations",
         "POST /api/v1/orgs/:id/invitations",
         "POST /api/v1/orgs/:id/invitations/:invitationId/resend",
@@ -416,10 +453,20 @@ describe('step-up route inventory', () => {
         "POST /api/v1/platform/orgs/:id/security-notice",
         "POST /api/v1/platform/wallet-credentials/:id/rotate-key",
         "POST /api/v1/platform/wallet-release/:provider/:mode/enable-ready",
+        "POST /api/v1/scan-setups",
+        "POST /api/v1/scan-staff",
         "POST /api/v1/scan-staff/:id/badge-pin/reset",
         "POST /api/v1/scan-staff/:id/badges",
         "POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code",
+        "POST /api/v1/scan-staff/:id/reset-pin",
+        "POST /api/v1/scanners",
+        "POST /api/v1/scanners/:id/pair-here",
+        "POST /api/v1/scanners/:id/pairing",
+        "POST /api/v1/scanners/:id/token",
+        "POST /api/v1/scanning-sessions/:id/devices",
         "POST /api/v1/scanning-sessions/:id/devices/:deviceId/type",
+        "POST /api/v1/scanning-sessions/:id/devices/type",
+        "POST /api/v1/scanning-sessions/setup",
         "POST /api/v1/users/:id/emails",
         "POST /api/v1/users/:id/emails/:email/primary",
         "POST /api/v1/users/:id/offboard",
@@ -440,10 +487,11 @@ describe('step-up route inventory', () => {
     `);
   });
 
+  let docCache: StepUpDoc | undefined;
+  const openApiDoc = () => (docCache ??= buildOpenApiDocument(app) as unknown as StepUpDoc);
+
   it('marks them in the OpenAPI document', () => {
-    const doc = buildOpenApiDocument(app) as unknown as {
-      paths: Record<string, Record<string, { 'x-step-up'?: unknown }>>;
-    };
+    const doc = openApiDoc();
     expect(doc.paths['/api/v1/api-keys']?.post?.['x-step-up']).toEqual({
       maxAgeSec: 600,
       conditional: false,
@@ -463,9 +511,7 @@ describe('step-up route inventory', () => {
     'POST /api/v1/join-links/{templateId}/rotate': 'join link',
   };
   it('leaves no secret-minting route without it', () => {
-    const doc = buildOpenApiDocument(app) as unknown as {
-      paths: Record<string, Record<string, { 'x-step-up'?: unknown }>>;
-    };
+    const doc = openApiDoc();
     const missing: string[] = [];
     for (const [path, item] of Object.entries(doc.paths))
       for (const [method, op] of Object.entries(item)) {

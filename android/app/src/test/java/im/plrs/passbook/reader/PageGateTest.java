@@ -46,6 +46,25 @@ public final class PageGateTest {
         assertFalse(gate.open());
     }
 
+    @Test public void trustedPageIsAnyPathOnTheConfiguredTrustedOrigin() {
+        PageGate gate = new PageGate("");
+        assertFalse(gate.trustedPage());
+        gate.pageStarted("https://passbook.mobile/admin/x");
+        assertTrue(gate.trustedPage());
+        assertTrue(gate.trustedPage("https://passbook.mobile"));
+        assertFalse(gate.trustedPage("https://wallet.plrs.im"));
+        assertFalse(gate.trustedPage(null));
+        gate.pageStarted("https://evil.example/admin");
+        assertFalse(gate.trustedPage());
+        gate.pageStarted("https://passbook.mobile/admin");
+        gate.reset();
+        assertFalse(gate.trustedPage());
+        assertFalse(new PageGate("").scanPage("https://10.0.2.2:8443/scan"));
+        PageGate dev = new PageGate(DEV);
+        dev.pageStarted(DEV + "/admin");
+        assertTrue(dev.trustedPage(DEV));
+    }
+
     @Test public void liveUrlMustAlsoBeTheScanner() {
         PageGate gate = new PageGate(DEV);
         String[] url = {"https://passbook.mobile/admin"};

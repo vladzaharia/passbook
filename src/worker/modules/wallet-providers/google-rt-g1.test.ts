@@ -59,7 +59,7 @@ async function review(f: Fx, passId = f.pass.id) {
     provider: 'google',
     passId,
   });
-  const bound = await getGoogleBindingClass(f.kit.env.DB, instance?.id ?? '');
+  const bound = await getGoogleBindingClass(f.kit.env.DB, f.pass, instance?.id ?? '');
   await refreshGoogleClassReview(f.kit.ctx, issued.scope, {
     releaseId: instance?.identityProjectionReleaseId ?? '',
     type: bound?.classType ?? 'generic',

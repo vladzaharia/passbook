@@ -150,8 +150,8 @@ describe('Allowed on a wallet channel', () => {
     expect((await enrolment(org.id))?.enabled_at).toBeNull();
     expect(done.view.channels.google).toMatchObject({ allowed: true, on: false });
     expect(done.view.channels.google.levels.find((l) => l.level === 'org')).toMatchObject({
-      state: 'needs',
-      reason: 'not_enrolled',
+      state: 'off',
+      reason: 'off',
     });
     expect(done.view.checks.map((c) => c.code)).toContain('WALLET_ACCOUNT');
   });

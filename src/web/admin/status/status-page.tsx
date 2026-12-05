@@ -1,6 +1,7 @@
 import { useState } from 'react';
+import { STEP_UP_ACTIONS } from '@/shared/copy/step-up-actions.ts';
 import { useSession } from '@/web/lib/session.ts';
-import { isStepUp } from '@/web/lib/step-up.ts';
+import { isStepUp, requestStepUp } from '@/web/lib/step-up.ts';
 import { Card, CardHeader, PageHeader, SkeletonRows, StateView, toast } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { useOrgList } from '../orgs/queries.ts';
@@ -31,7 +32,11 @@ export function StatusPage() {
     testAlert.mutate(undefined, {
       onSuccess: () => toast.success('Test alert sent'),
       onError: (cause) => {
-        if (!isStepUp(cause)) toast.error(cause, 'Could not send test alert');
+        if (!isStepUp(cause)) return toast.error(cause, 'Could not send test alert');
+        requestStepUp({
+          label: STEP_UP_ACTIONS.testAlert.label,
+          retry: { label: STEP_UP_ACTIONS.testAlert.retry, run: onTestAlert },
+        });
       },
     });
   return (

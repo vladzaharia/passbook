@@ -1,6 +1,7 @@
 import { z } from 'zod';
-import { TagTechSchema, TagUidSchema } from '../../../shared/contracts/nfc-tag-read.ts';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
+import { NFC_READERS_FEATURE } from '../../../shared/contracts/reader-bridge.ts';
+import { flushDeviceModeHint } from '../platform/device-mode-hint.ts';
 import {
   createNativeShell,
   type NativeShellHooks,
@@ -8,6 +9,8 @@ import {
 } from '../platform/native-shell.ts';
 import { retryHello } from '../platform/native-shell-hello.ts';
 import { logNativeCode } from '../platform/native-shell-log.ts';
+import { CustomerBranding, CustomerDisplay, Scan } from './native-reader-schemas.ts';
+import { createNativeReaders, type NativeReadersDeps } from './native-readers.ts';
 import {
   createNativeSettle,
   type DropReason,
@@ -26,31 +29,6 @@ interface Bridge {
   postMessage(message: string): void;
   onmessage: ((event: { data: string }) => void) | null;
 }
-const NativeTag = z.object({
-  uid: TagUidSchema.optional(),
-  uidRandom: z.boolean().optional(),
-  tech: TagTechSchema,
-  ndef: z.object({ type: z.enum(['U', 'T']), value: z.string().min(1).max(1024) }).optional(),
-});
-const Scan = z.discriminatedUnion('source', [
-  z.object({
-    source: z.literal('barcode'),
-    id: z.string().min(1).max(100),
-    value: z.string().min(1).max(2048),
-    method: z.enum(['wedge', 'nfc']).optional(),
-  }),
-  z.object({
-    source: z.literal('nfc-tag'),
-    id: z.string().min(1).max(100),
-    tag: NativeTag,
-  }),
-  z.object({
-    source: z.literal('apple-vas'),
-    id: z.string().min(1).max(100),
-    cryptogram: z.string().max(4096),
-  }),
-]);
-
 type CustomerDisplayStatus =
   | 'ready'
   | 'checking'
@@ -58,19 +36,6 @@ type CustomerDisplayStatus =
   | 'checkedOut'
   | 'rejected'
   | 'failed';
-const CustomerDisplay = z.object({ supported: z.boolean(), available: z.boolean() });
-const CustomerBranding = z.strictObject({
-  name: z.string().trim().min(1).max(120),
-  accent: z
-    .string()
-    .regex(/^#[0-9a-fA-F]{6}$/)
-    .nullable(),
-  logoSha: z
-    .string()
-    .regex(/^[0-9a-f]{64}$/)
-    .nullable(),
-});
-
 /** Receipt is acknowledged at once (`scanAck`); acceptance only after this exact read receives a server verdict. */
 export function connectNativeReader(
   options: {
@@ -85,6 +50,10 @@ export function connectNativeReader(
     /** A one-shot `tagRead` ended without a tag (sheet cancelled or timed out). */
     tagEnded?(why: 'cancelled' | 'timeout'): void;
     shell?: NativeShellHooks;
+    /** External NFC readers (`nfcReaders`): listed in `hello` only when given. */
+    readers?: Omit<NativeReadersDeps, 'send' | 'now'>;
+    /** Whether this device may use a reader; asked at each hello. Default yes. */
+    advertiseReaders?(): boolean;
   },
   bridge = (globalThis as { PassBookNative?: Bridge }).PassBookNative,
 ) {
@@ -103,6 +72,9 @@ export function connectNativeReader(
   const send = (message: object) => bridge.postMessage(JSON.stringify({ version, ...message }));
   const haptic = (pattern: number[]) => send({ op: 'haptic', pattern });
   const shell = createNativeShell(send, options.shell);
+  const readers = options.readers
+    ? createNativeReaders({ ...options.readers, send, now: Date.now })
+    : null;
   let customerDisplayAvailable = false;
   let lastCustomerStatus: {
     status: CustomerDisplayStatus;
@@ -151,9 +123,15 @@ export function connectNativeReader(
     if (message.event === 'ready' || message.event === 'capabilities') {
       // A `ready` answering a retried hello is the same session: it must not end work begun since the first.
       const newSession = message.event === 'ready' && (readies++ === 0 || readies > hellos);
-      if (newSession) shell.clear();
-      if (message.event === 'ready' || Array.isArray(message.features))
+      if (newSession) {
+        shell.clear();
+        readers?.reset();
+      }
+      if (message.event === 'ready' || Array.isArray(message.features)) {
         shell.setFeatures(version >= 2 ? message.features : []);
+        readers?.setFeatures(version >= 2 ? message.features : []);
+        flushDeviceModeHint();
+      }
       if (Array.isArray(message.features)) {
         appAcks = message.features.includes('scanAck');
         appSettles = message.features.includes('scanSettle');
@@ -185,7 +163,7 @@ export function connectNativeReader(
       }
       return;
     }
-    if (shell.handle(message)) return;
+    if (readers?.handle(message) || shell.handle(message)) return;
     if (message.event !== 'scan') {
       logNativeCode('scan.native_shell_unknown_event');
       return;
@@ -222,12 +200,16 @@ export function connectNativeReader(
   bridge.onmessage = onMessage;
   const hello = () => {
     hellos++;
+    readers?.reset();
     bridge.postMessage(
       JSON.stringify({
         version: 2,
         op: 'hello',
         versions: [...BRIDGE_VERSIONS],
-        features: [...BRIDGE_FEATURES],
+        features: [
+          ...BRIDGE_FEATURES,
+          ...(readers && (options.advertiseReaders?.() ?? true) ? [NFC_READERS_FEATURE] : []),
+        ],
       }),
     );
   };
@@ -242,6 +224,10 @@ export function connectNativeReader(
   return {
     /** Sign-in, settings, windows, lock task and crash-report acks; no-ops the app did not advertise. */
     shell,
+    /** External readers, when the page wired them. */
+    readers,
+    /** Sends a new hello, so a changed `advertiseReaders` answer reaches the app. */
+    rehello: hello,
     /** The app speaks v2: tags can be read. */
     tags: () => version >= 2,
     /** Continuous tag reading with `start`/`stop` (Android). Takes effect on the next `start`. */
@@ -301,6 +287,7 @@ export function connectNativeReader(
     readNfc: () => send({ op: 'nfcRead' }),
     stop: () => {
       cancel();
+      readers?.stop();
       tagPending = null;
       send({ op: 'stop', ...formats() });
       lastCustomerStatus = { status: 'ready', inputId: null };
@@ -309,6 +296,8 @@ export function connectNativeReader(
       if (bridge.onmessage !== onMessage) return;
       shell.clear();
       cancel();
+      readers?.stop();
+      readers?.reset();
       send({ op: 'stop', ...formats() });
       readies = Number.POSITIVE_INFINITY; // ends the hello retry
       bridge.onmessage = null;

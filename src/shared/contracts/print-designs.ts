@@ -127,6 +127,8 @@ export const PrintDesignDetailSchema = PrintDesignSummarySchema.extend({
   defaultFor: z.array(z.object({ kind: z.enum(PAPER_KINDS), format: z.string() })),
   /** With `size`: what each face draws there, parts expanded. These are the ids `paper-slot` edits. */
   slots: z.array(PrintDesignSlotSchema),
+  /** Every slot the design draws at any size, parts expanded: what a design switch keeps edits for. Without `size` too. */
+  offered: z.array(z.object({ id: z.string(), type: z.string() })),
   /** With `size`: the design's own block list for each region it draws there (03 3.7). */
   baseline: z.partialRecord(BlockRegionName, z.array(Block)),
   /** With `size`: the face each drawn region sits on as the template prints it; a block moves only within a face. */
@@ -208,13 +210,18 @@ const FitEventSchema = z.object({
   block: z.string().describe('The block id.'),
   event: z
     .string()
-    .describe('shrunk, cut, moved, dropped, ellipsized, overflow, unmapped or demoted.'),
+    .describe('shrunk, cut, moved, dropped, ellipsized, overflow, unmapped, demoted or omitted.'),
   face: z.string(),
   size: z.string(),
   pt: z.number().optional().describe('The final size of a shrunk block.'),
   rows: z.number().optional().describe('For cut: entries or lines still shown.'),
   to: z.string().optional().describe('For moved: the region slot the block went to.'),
-  region: z.string().optional().describe('For unmapped: the stored region no slot maps.'),
+  region: z
+    .string()
+    .optional()
+    .describe(
+      'For unmapped: the stored region no slot maps. For omitted: the region this size leaves out.',
+    ),
 });
 
 export const PrintDesignFitResponseSchema = z.object({

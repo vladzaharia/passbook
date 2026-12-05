@@ -28,7 +28,7 @@ export async function platformAccess(
 ): Promise<PlatformAccess> {
   const credential = await activePlatformGoogle(ctx.env.DB, mode);
   if (!credential) throw missing();
-  const { credentials } = await readGoogleSecret(ctx, credential.id);
+  const { credentials } = await readGoogleSecret(ctx, credential);
   const { accessToken } = await getGoogleAccessToken(await validateGoogleAccount(credentials), {
     issuedAt: Math.floor(ctx.clock.now() / 1000),
     fetcher: managedDeps().fetcher(),

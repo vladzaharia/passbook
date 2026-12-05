@@ -1,4 +1,5 @@
 import {
+  FileLock2,
   Gauge,
   Hourglass,
   Inbox,
@@ -12,6 +13,7 @@ import {
 import type { OrgMembership } from '@/shared/contracts/org-membership.ts';
 import { ENTITY, type EntityKind } from './entities.ts';
 import { canAccessAdminPath, isAdminPath } from './guards.ts';
+import { isNativeApp } from './native-app.ts';
 import { type AdminScope, parseAdminPath, scopePath, sectionOf } from './scope.ts';
 
 export interface NavSection {
@@ -55,6 +57,12 @@ const retention: NavSection = {
   icon: Hourglass,
   keywords: ['holds', 'legal hold', 'receipts', 'deletion', 'privacy'],
 };
+const dataRequests: NavSection = {
+  label: 'Data requests',
+  section: '/privacy',
+  icon: FileLock2,
+  keywords: ['erasure', 'delete data', 'export', 'gdpr', 'ccpa', 'privacy'],
+};
 const plan: NavSection = {
   label: 'Plan',
   section: '/plan',
@@ -88,6 +96,7 @@ export const ORG_NAV: readonly (readonly NavSection[])[] = [
     apiKeys,
     audit,
     retention,
+    dataRequests,
     plan,
     { ...settings, keywords: ['organization', 'branding'] },
   ],
@@ -157,10 +166,12 @@ export function adminNavGroups(
   memberships: readonly OrgMembership[] = [],
 ): NavItem[][] {
   if (!scope) return [];
+  const native = isNativeApp();
   return navFor(scope)
     .map((group) =>
       group
         .map((item): NavItem => ({ ...item, to: scopePath(scope, item.section) }))
+        .filter((item) => !native || item.section === '/scanning')
         .filter((item) => item.requires !== 'polaris' || features.polaris === true)
         .filter((item) => canAccessAdminPath(item.to, platformAdmin, membership, memberships))
         .map((item) =>

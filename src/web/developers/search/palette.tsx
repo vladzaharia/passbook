@@ -162,7 +162,8 @@ export function SearchPalette({
 
   useEffect(() => {
     if (!open) setQuery('');
-    else if (seed) setQuery(seed);
+    // Keys typed into the palette's input before the carried-over text arrived come after it, not instead of it.
+    else if (seed) setQuery((q) => (q.startsWith(seed) ? q : seed + q));
     if (!open || !seed) return;
     // The dialog's autofocus selects the input's text: put the caret after the seed so the next key adds to it.
     const timer = setTimeout(() => {

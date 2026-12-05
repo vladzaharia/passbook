@@ -59,8 +59,18 @@ test.describe('admin', () => {
 
 test('the public site draws under its own policy', async ({ page }) => {
   await arm(page);
+  await stubTurnstile(page);
   const violations = watch(page);
-  for (const path of ['/', '/door', '/blueprints', '/build', '/access', '/access/sent']) {
+  for (const path of [
+    '/',
+    '/door',
+    '/blueprints',
+    '/build',
+    '/access',
+    '/access/sent',
+    '/terms',
+    '/privacy',
+  ]) {
     await page.goto(path);
     await expect(page.getByRole('main')).toBeVisible();
     await page.waitForLoadState('networkidle');

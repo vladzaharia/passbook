@@ -33,6 +33,7 @@ export function canAccessOrgSection(rest: string, membership: OrgMembership | un
   if (path === '') return canSeeOrgOverview(membership);
   if (path === '/settings') return hasCapability(membership, 'org:read');
   if (path === '/retention' || path === '/plan') return hasCapability(membership, 'org:read');
+  if (within(path, '/privacy')) return hasCapability(membership, 'org:read');
   if (within(path, '/members')) return hasCapability(membership, 'members:manage');
   if (within(path, '/wallet-accounts') || within(path, '/brand'))
     return hasCapability(membership, 'org:read');
@@ -111,7 +112,8 @@ export function isKnownPortalPath(pathname: string): boolean {
     path === '/' ||
     path === '/account' ||
     /^\/passes\/[^/]+$/.test(path) ||
-    /^\/account\/approvals\/[^/]+$/.test(path)
+    /^\/account\/approvals\/[^/]+$/.test(path) ||
+    path === '/account/badges/setup'
   );
 }
 
@@ -131,7 +133,8 @@ export async function requireSession(
             next: target,
             ...(/^\/passes\/[^/?#]+/.test(target) ? { reason: 'pass' as const } : {}),
           };
-    throw redirect({ to: '/login', search });
+    // A full document load: the admin CSP has no Turnstile origin, and the sign-in page needs it.
+    throw redirect({ to: '/login', search, reloadDocument: true });
   }
   return session;
 }

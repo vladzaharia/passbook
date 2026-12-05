@@ -75,6 +75,19 @@ describe('left out list', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Show Note, One' }));
     expect(onPick).toHaveBeenCalledWith('a');
   });
+  it('lists an omitted block with the not-on-this-size words', () => {
+    render(
+      <PrintLeftOut
+        events={[ev('a', 'omitted')]}
+        names={names}
+        selected={null}
+        onPick={() => {}}
+      />,
+    );
+    expect(screen.getByRole('button', { name: 'Show Note, One' }).textContent).toContain(
+      'Not on this size',
+    );
+  });
   it('lists the blocks of a region the design does not map', () => {
     const e = { ...ev('', 'unmapped'), region: 'info' } as FitEvent;
     render(

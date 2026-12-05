@@ -178,18 +178,6 @@ function railOf({
 }
 
 /**
- * Progress above a page that is not a step (an import's check and results): the compact line and
- * bar. Capped under the rail's 43.5rem so it never turns into a rail.
- */
-export function Stepper(props: Pick<WizardProps, 'steps' | 'current' | 'onStep' | 'skipped'>) {
-  return (
-    <div className="@container max-w-[40rem]">
-      <WizardStepper wizard={railOf(props)} />
-    </div>
-  );
-}
-
-/**
  * The page wizard: the rail beside the step from 43.5rem of frame width (one compact line above
  * it below that), the aside as a stage at 1024 and up, and the WizardBar. A step change scrolls
  * to the top and focuses the step heading; the new step slides 16 px in from the direction of

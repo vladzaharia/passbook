@@ -29,7 +29,6 @@ const DERIVED = [
   ['starter-credential', 'credential'],
   ['starter-multi-day-pass', 'admission'],
   ['starter-generic', 'membership'],
-  ['starter-poster-generic', 'membership'],
   ['starter-pack', 'coupon'],
 ] as const;
 
@@ -121,7 +120,7 @@ describe('what each class prints', () => {
   it('a credential prints the number only when its lookup is public', async () => {
     const { c } = await content('starter-credential');
     expect(c.title).toBe('CPR / AED Provider');
-    expect(c.info.issued).toBe('2026-03-15T00:00:00Z');
+    expect(c.info.issued).toBe('2026-03-15');
     expect(c.info.number).toBeUndefined();
   });
 
@@ -205,3 +204,35 @@ async function content2(slug: string, over: Record<string, string>) {
   });
   return { c };
 }
+
+describe('validity dates', () => {
+  const permit = async (edit: (pass: Record<string, unknown>) => void) => {
+    const { passJson, manifest, personalization } = await blueprintPass('starter-permit');
+    const pass = structuredClone(passJson) as unknown as Record<string, unknown>;
+    edit(pass);
+    return paperContent({
+      passJson: pass as never,
+      manifest,
+      personalization,
+      design: resolvePaper(manifest.paper),
+      orgTimeZone: 'America/Los_Angeles',
+    });
+  };
+  const fields = (pass: Record<string, unknown>) =>
+    Object.values(pass)
+      .flatMap((v) => (v && typeof v === 'object' ? Object.values(v) : []))
+      .flat() as Record<string, unknown>[];
+
+  it('is a calendar date when the pass declares the field date-only', async () => {
+    const c = await permit(() => undefined);
+    expect(c.validUntil).toBe('2030-12-31');
+  });
+
+  it('stays an instant at 00:00Z when nothing says it is a calendar date', async () => {
+    const c = await permit((pass) => {
+      for (const f of fields(pass))
+        if (f && typeof f === 'object' && 'timeStyle' in f) f.timeStyle = 'PKDateStyleShort';
+    });
+    expect(c.validUntil).toBe('2030-12-31T00:00:00Z');
+  });
+});

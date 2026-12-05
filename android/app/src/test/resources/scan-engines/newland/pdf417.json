@@ -1,0 +1,14 @@
+{
+  "vendor": "newland",
+  "verified": false,
+  "sender": "com.nlscan.android.scan",
+  "action": "nlscan.action.SCANNER_RESULT",
+  "extras": {
+    "SCAN_BARCODE1": "PBPDF417|20261204|ADMIT1",
+    "SCAN_STATE": "ok"
+  },
+  "expect": {
+    "value": "PBPDF417|20261204|ADMIT1",
+    "symbology": null
+  }
+}

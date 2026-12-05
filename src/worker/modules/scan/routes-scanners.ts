@@ -10,8 +10,11 @@ import { ScanDeviceSignOutSchema } from '../../../shared/contracts/scan-session.
 import { currentUserId, modeOf } from '../../platform/auth.ts';
 import { limitBody } from '../../platform/body-limit.ts';
 import { appSessionScope } from '../../platform/errors-denial.ts';
+import { ipPrefix } from '../../platform/ip.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
+import { clientIp } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { authOf, requireTenantSession } from '../passes/http.ts';
 import { signOutScanner } from './device-sign-out.ts';
 import { pairHere } from './pairing-token.ts';
@@ -82,6 +85,7 @@ register(
     method: 'post',
     path: '/{id}/pair-here',
     summary: 'Make this browser the scanner',
+    auth: { human: true, requestMode: true, stepUp: { maxAgeSec: STEP_UP_SECONDS } },
     params: IdParamSchema,
     query: RestoreQuerySchema,
     response: ScannerSchema,
@@ -99,6 +103,7 @@ register(
       c.req.header('user-agent'),
       authority,
       restoreOf(c.req.valid('query')),
+      ipPrefix(clientIp(c)),
     );
     const view = scopedScanningView(await scannerView(ctx, row.id), row.orgId);
     setScannerCookie(c, issued.token);

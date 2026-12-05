@@ -76,7 +76,7 @@ async function reviewerAndPublisher() {
   const user = await makeUser(f);
   const invitationId = f.ids.id();
   const now = clock.now();
-  const roles = JSON.stringify(['template_reviewer', 'template_publisher']);
+  const roles = JSON.stringify(['template_reviewer']);
   await run(
     env.DB,
     `INSERT INTO org_invitations

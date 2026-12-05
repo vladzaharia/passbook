@@ -43,13 +43,11 @@ export async function brandWorld() {
   stub.issuers.set(issuer, 'PassBook');
   const platform = await platformSource(f, 'live', issuer);
   const org = await enrol(f, orgId, 'live', platform, false);
-  await withoutTrigger(env.DB, 'wallet_enrolments_enable_round_trip', () =>
-    withoutTrigger(env.DB, 'wallet_enrolments_enable_check', () =>
-      withoutTrigger(env.DB, 'wallet_enrolments_step', () =>
-        run(env.DB, 'UPDATE wallet_provider_accounts SET enabled_at = 1 WHERE id = ?', [
-          org.accountId,
-        ]),
-      ),
+  await withoutTrigger(env.DB, 'wallet_enrolments_enable_check', () =>
+    withoutTrigger(env.DB, 'wallet_enrolments_step', () =>
+      run(env.DB, 'UPDATE wallet_provider_accounts SET enabled_at = 1 WHERE id = ?', [
+        org.accountId,
+      ]),
     ),
   );
   const { env: queued } = withQueue(f.kit.env);
@@ -74,9 +72,7 @@ export async function brandWorld() {
       [orgId, brandId],
     );
     await verify({ id: bc?.id ?? '', versionId: bc?.v ?? '' } as Cred);
-    await withoutTrigger(env.DB, 'wallet_enrolments_enable_round_trip', () =>
-      followOrgEnrolment(jobCtx, orgId),
-    );
+    await followOrgEnrolment(jobCtx, orgId);
     return accountOf(orgId, brandId);
   }
 

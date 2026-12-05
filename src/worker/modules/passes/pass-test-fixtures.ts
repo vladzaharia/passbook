@@ -198,7 +198,7 @@ export async function setupKit(
       await Promise.all(background.splice(0));
     },
     async device(pass, deviceId, token) {
-      await addRegistration(env.DB, {
+      await addRegistration(ctx, {
         deviceId,
         pass,
         pushToken: await sealRegistrationTokens(env, deviceId, pass.identityId, pass.id, token),

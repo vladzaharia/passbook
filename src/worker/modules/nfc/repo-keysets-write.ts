@@ -12,11 +12,11 @@ import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 type Session = Extract<TenantPassWrite, { kind: 'session' }>;
 type Key = Extract<TenantPassWrite, { kind: 'api_key' }>;
 /**
- * A keyset change is a console session holding scanning:manage, or a live key of this org holding
+ * A keyset change is a console session holding org:manage, or a live key of this org holding
  * `nfc:keys`. `ip` is the caller's network prefix, for the audit row.
  */
 export type KeysetAuthority = (
-  | (Session & { capability: 'scanning:manage' })
+  | (Session & { capability: 'org:manage' })
   | (Key & { scope: 'nfc:keys' })
 ) & {
   ip?: string | null;

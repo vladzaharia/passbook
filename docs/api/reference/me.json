@@ -8,6 +8,7 @@
           "subtitle": "Ada Example",
           "templateName": "Quickstart ticket",
           "orgName": "Northwind Climbing",
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
           "status": "active",
           "mode": "live",
           "modifiedAt": 1795399200000,
@@ -94,6 +95,7 @@
       "subtitle": "Ada Example",
       "templateName": "Quickstart ticket",
       "orgName": "Northwind Climbing",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
       "status": "active",
       "mode": "live",
       "modifiedAt": 1795399200000,
@@ -242,7 +244,8 @@
           "createdAt": 1794362400000,
           "lastSeenAt": 1795570500000,
           "userAgent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X)",
-          "current": true
+          "current": true,
+          "revocable": false
         }
       ],
       "nextCursor": "c1.4812"
@@ -333,7 +336,8 @@
             "next": "done",
             "setupCodeExpiresAt": 1795570500000,
             "hasTag": true
-          }
+          },
+          "timeZone": "America/Los_Angeles"
         }
       ]
     }
@@ -345,7 +349,107 @@
       "pin": "303548"
     },
     "response": {
+      "ok": true,
+      "dryRun": true
+    }
+  },
+  "me.postMeBadgesByStaffIdNotMe": {
+    "request": {
+      "badgeId": "0193a1b2-7c00-7000-8000-2c635534441b"
+    },
+    "response": {
       "ok": true
+    }
+  },
+  "me.getMeDataRequests": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0707032b78bb",
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "orgName": "Northwind Climbing",
+          "kind": "export",
+          "state": "done",
+          "createdAt": 1794362400000,
+          "dueAt": 1795570500000,
+          "closedAt": null,
+          "exportReady": false,
+          "startsAt": 1795570500000,
+          "timeZone": "America/Los_Angeles"
+        }
+      ]
+    }
+  },
+  "me.postMeDataRequests": {
+    "request": {
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "kind": "export",
+      "note": "I no longer use this venue."
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-cfe4b564f20c",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "orgName": "Northwind Climbing",
+      "kind": "export",
+      "state": "done",
+      "createdAt": 1794362400000,
+      "dueAt": 1795570500000,
+      "closedAt": null,
+      "exportReady": false,
+      "startsAt": 1795570500000,
+      "timeZone": "America/Los_Angeles"
+    }
+  },
+  "me.getMeDataRequestsOrgs": {
+    "response": {
+      "items": [
+        {
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "name": "Lena Fischer"
+        }
+      ]
+    }
+  },
+  "me.postMeDataRequestsByIdWithdraw": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-24965bf67a14",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "orgName": "Northwind Climbing",
+      "kind": "export",
+      "state": "done",
+      "createdAt": 1794362400000,
+      "dueAt": 1795570500000,
+      "closedAt": null,
+      "exportReady": false,
+      "startsAt": 1795570500000,
+      "timeZone": "America/Los_Angeles"
+    }
+  },
+  "me.getMeTours": {
+    "response": {
+      "items": [
+        {
+          "tourId": "northwind",
+          "status": "done",
+          "step": 39,
+          "version": 3,
+          "updatedAt": 1795399200000
+        }
+      ]
+    }
+  },
+  "me.putMeToursByTourId": {
+    "request": {
+      "status": "done",
+      "step": 39,
+      "version": 3
+    },
+    "response": {
+      "tourId": "northwind",
+      "status": "done",
+      "step": 39,
+      "version": 3,
+      "updatedAt": 1795399200000
     }
   }
 }

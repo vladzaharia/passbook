@@ -197,6 +197,8 @@ describe('durable bundle email intent', () => {
     expect(authorizedBeforeRotation).not.toBeNull();
     await rotateBundleLink(job(), actor, original.id, null, { kind: 'system' });
     const before = kit.mailer.sent.length;
+    // The failed attempt set a 30 s backoff (retryDelaySeconds(1)); the claim now waits it out.
+    kit.clock.advance(31_000);
     for (const row of [first, retry]) {
       await handleEmailSend({ kind: 'email.send', outboxId: row.outboxId }, job());
       expect(await getOutbox(kit.env.DB, row.outboxId)).toMatchObject({
