@@ -30,13 +30,13 @@ describe('addDeviceBody', () => {
       ceiling: 'door' as const,
       alerts: 'off' as const,
       coverage: ['z1'],
-      input: 'camera' as const,
+      input: 'keys' as const,
     };
     expect(addDeviceBody(d, 'Mia')).toEqual({
       name: 'Mia',
       deviceRole: 'scan',
       surface: 'phone',
-      input: 'camera',
+      input: 'keys',
     });
   });
 });
