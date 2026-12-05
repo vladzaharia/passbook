@@ -14,8 +14,23 @@ export const SCAN_CODE_AT_REST = false;
 /** JSON half: the stored pass JSON holds the sentinel. Off, it holds the code itself. */
 export const SCAN_CODE_AT_REST_REDACT = false;
 
-/** The switches in force. Tests that exercise the switched-on behaviour set them and restore them. */
-export const atRest = { column: SCAN_CODE_AT_REST, redact: SCAN_CODE_AT_REST_REDACT };
+const state = { column: SCAN_CODE_AT_REST, redact: SCAN_CODE_AT_REST_REDACT };
+
+/** The switches in force, read-only. */
+export const atRest: Readonly<{ column: boolean; redact: boolean }> = Object.freeze({
+  get column() {
+    return state.column;
+  },
+  get redact() {
+    return state.redact;
+  },
+});
+
+/** Tests only (the rule tool refuses any other caller): sets the switches; no argument restores the build values. */
+export function setAtRestForTests(next?: { column?: boolean; redact?: boolean }): void {
+  state.column = next?.column ?? SCAN_CODE_AT_REST;
+  state.redact = next?.redact ?? SCAN_CODE_AT_REST_REDACT;
+}
 
 /** A secret that is stored apart from the pass JSON, and the sentinel that stands for it there. */
 export interface SecretKind {

@@ -1,72 +1,29 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { persistTemplate } from '../../../../test/helpers/index.ts';
-import type { PassJson } from '../../../passkit/types.ts';
+import { setAtRest } from '../../../../test/helpers/at-rest.ts';
 import { first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
-import type { TemplateRelease } from '../templates/releases.ts';
-import { approveAppleRelease } from './apple-release-test-fixtures.ts';
-import { createPassRow } from './create.ts';
+import type { createPassRow } from './create.ts';
 import { finishCredentialTransfer, startCredentialTransfer } from './credential-transfer.ts';
-import { ICON_PNG, type Kit, setupKit } from './pass-test-fixtures.ts';
+import type { Kit } from './pass-test-fixtures.ts';
 import { publishPass } from './publish.ts';
 import { getPass } from './repo-read-pass.ts';
 import { readScanCodeSeal } from './repo-scan-code-seal.ts';
-import { atRest, SCAN_CODE_SENTINEL } from './scan-code-at-rest.ts';
+import { SCAN_CODE_SENTINEL } from './scan-code-at-rest.ts';
 import { revealScanCode } from './scan-code-seal.ts';
+import { setupCodeKit } from './scan-code-test-kit.ts';
 
 let kit: Kit;
-let release: TemplateRelease;
+let make: (input?: Record<string, unknown>) => ReturnType<typeof createPassRow>;
 const actor = { type: 'user', id: 'u1' } as const;
 const system = { type: 'system', id: null } as const;
 
 beforeAll(async () => {
-  kit = await setupKit();
-  const base = kit.template;
-  const resolved = kit.registry.add({
-    id: 'tpl-code',
-    orgId: kit.org.id,
-    manifest: {
-      ...base.manifest,
-      name: 'Code template',
-      bindings: [
-        ...base.manifest.bindings,
-        { to: { barcode: 0, prop: 'message' }, value: '{{pass.scanCode}}' },
-      ],
-    },
-    passJson: {
-      ...base.passJson,
-      barcodes: [{ format: 'PKBarcodeFormatQR', message: 'x', messageEncoding: 'iso-8859-1' }],
-    } as PassJson,
-    assets: { 'icon.png': ICON_PNG },
-  });
-  await persistTemplate(kit.fx, resolved, { registry: kit.registry });
-  release = await approveAppleRelease(kit, {
-    orgId: kit.org.id,
-    mode: 'live',
-    templateId: resolved.id,
-    version: resolved.version,
-  });
+  ({ kit, make } = await setupCodeKit());
 });
 
-const make = (input: Record<string, unknown> = {}) =>
-  createPassRow(jobCtxOf(kit), {
-    orgId: kit.org.id,
-    templateId: release.templateId,
-    templateVersion: release.version,
-    releaseId: release.id,
-    releaseGeneration: release.generation,
-    input: { memberName: 'Alex Morgan', ...input } as never,
-    holderEmail: null,
-    source: 'manual',
-    mode: 'live',
-    execution: { kind: 'system' },
-    actor: system,
-  });
-
 afterEach(() => {
-  atRest.column = false;
-  atRest.redact = false;
+  setAtRest();
 });
 
 const codeOf = async (id: string) => {
@@ -86,8 +43,7 @@ const storedJson = async (id: string) =>
   )?.pass_json ?? '';
 
 const on = () => {
-  atRest.column = true;
-  atRest.redact = true;
+  setAtRest({ column: true, redact: true });
 };
 
 describe('scan code writers', () => {

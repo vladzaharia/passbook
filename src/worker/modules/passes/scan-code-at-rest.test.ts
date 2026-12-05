@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest';
+import { setAtRest } from '../../../../test/helpers/at-rest.ts';
 import type { PassJson } from '../../../passkit/types.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import {
-  atRest,
   canonicalScanCode,
   openPassJson,
   rosterHashOfColumn,
@@ -20,8 +20,7 @@ const json = {
 } as unknown as PassJson;
 
 afterEach(() => {
-  atRest.column = false;
-  atRest.redact = false;
+  setAtRest();
 });
 
 describe('scan code at rest, switches off', () => {
@@ -41,7 +40,7 @@ describe('scan code at rest, switches off', () => {
 
 describe('scan code at rest, switches on', () => {
   it('digests the canonical code', async () => {
-    atRest.column = true;
+    setAtRest({ column: true });
     const digest = await sha256Hex(CODE);
     expect(await scanCodeDigest(CODE)).toBe(digest);
     expect(await scanCodeDigest(CODE.toLowerCase())).toBe(digest);
@@ -49,7 +48,7 @@ describe('scan code at rest, switches on', () => {
   });
 
   it('replaces the code everywhere, case-insensitively, and opens back', () => {
-    atRest.redact = true;
+    setAtRest({ redact: true });
     const stored = toStoredPassJson(json, CODE);
     const text = JSON.stringify(stored);
     expect(text).not.toMatch(new RegExp(CODE, 'i'));
@@ -60,7 +59,7 @@ describe('scan code at rest, switches on', () => {
   });
 
   it('refuses JSON that already holds the sentinel', () => {
-    atRest.redact = true;
+    setAtRest({ redact: true });
     const planted = { ...json, description: SCAN_CODE_SENTINEL } as unknown as PassJson;
     expect(() => toStoredPassJson(planted, CODE)).toThrowError(
       expect.objectContaining({ code: 'SCAN_CODE_RESERVED' }),

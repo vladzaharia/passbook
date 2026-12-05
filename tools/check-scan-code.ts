@@ -31,7 +31,7 @@ const SEAM_CALLERS = new Set([
 ]);
 
 const SEAM_CALL =
-  /\b(?:revealScanCode|openPassJson|mintScanCode|freshScanCode|newScanCode|sealScanCode|readScanCodeSeal)\b/;
+  /\b(?:revealScanCode|openPassJson|mintScanCode|freshScanCode|newScanCode|sealScanCode|readScanCodeSeal|setAtRestForTests)\b/;
 const SENTINEL = /\[\[pb-scan-code\]\]/;
 const CODE_BYTES = /toBase32\(\s*fromBase64Url\(/;
 const SCANNER = 'src/worker/modules/scan/';
