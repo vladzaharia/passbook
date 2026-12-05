@@ -18771,6 +18771,184 @@ export type ScanStaffResetUntaggedResponse = {
   flagged: number;
 };
 
+export type ScanStaffTrainingListResponse = {
+  items: Array<{
+    staffId: string;
+    name: string;
+    role: "door" | "desk" | "manager";
+    disabledAt: number | null;
+    rounds: Array<{
+      round: "scanner" | "desk" | "approval" | "kiosk";
+      needed: boolean;
+      state: "not_started" | "in_progress" | "practised";
+      practisedAt: number | null;
+      signedOff: {
+        by: string;
+        byName: string | null;
+        at: number;
+      } | null;
+    }>;
+  }>;
+  hasMore?: boolean;
+  nextCursor?: string;
+};
+
+export type ScanStaffTrainingResetPracticeParams = {
+  rounds: Array<"scanner" | "desk" | "approval" | "kiosk">;
+};
+
+export type ScanStaffTrainingResetPracticeResponse = {
+  staffId: string;
+  name: string;
+  role: "door" | "desk" | "manager";
+  disabledAt: number | null;
+  rounds: Array<{
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    needed: boolean;
+    state: "not_started" | "in_progress" | "practised";
+    practisedAt: number | null;
+    signedOff: {
+      by: string;
+      byName: string | null;
+      at: number;
+    } | null;
+  }>;
+  progress: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    state: "not_started" | "in_progress" | "practised";
+    run: "round" | "chapter" | "rusty" | "one_more" | null;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    kitEdition: string | null;
+    practisedAt: number | null;
+    updatedAt: number;
+  }>;
+  signOffs: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    signedOffBy: string;
+    signedOffAt: number;
+  }>;
+};
+
+export type ScanStaffTrainingRetrieveResponse = {
+  staffId: string;
+  name: string;
+  role: "door" | "desk" | "manager";
+  disabledAt: number | null;
+  rounds: Array<{
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    needed: boolean;
+    state: "not_started" | "in_progress" | "practised";
+    practisedAt: number | null;
+    signedOff: {
+      by: string;
+      byName: string | null;
+      at: number;
+    } | null;
+  }>;
+  progress: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    state: "not_started" | "in_progress" | "practised";
+    run: "round" | "chapter" | "rusty" | "one_more" | null;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    kitEdition: string | null;
+    practisedAt: number | null;
+    updatedAt: number;
+  }>;
+  signOffs: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    signedOffBy: string;
+    signedOffAt: number;
+  }>;
+};
+
+export type ScanStaffTrainingSignOffParams = {
+  rounds: Array<"scanner" | "desk" | "approval" | "kiosk">;
+};
+
+export type ScanStaffTrainingSignOffResponse = {
+  staffId: string;
+  name: string;
+  role: "door" | "desk" | "manager";
+  disabledAt: number | null;
+  rounds: Array<{
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    needed: boolean;
+    state: "not_started" | "in_progress" | "practised";
+    practisedAt: number | null;
+    signedOff: {
+      by: string;
+      byName: string | null;
+      at: number;
+    } | null;
+  }>;
+  progress: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    state: "not_started" | "in_progress" | "practised";
+    run: "round" | "chapter" | "rusty" | "one_more" | null;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    kitEdition: string | null;
+    practisedAt: number | null;
+    updatedAt: number;
+  }>;
+  signOffs: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    signedOffBy: string;
+    signedOffAt: number;
+  }>;
+};
+
+export type ScanStaffTrainingUndoSignOffParams = {
+  rounds: Array<"scanner" | "desk" | "approval" | "kiosk">;
+};
+
+export type ScanStaffTrainingUndoSignOffResponse = {
+  staffId: string;
+  name: string;
+  role: "door" | "desk" | "manager";
+  disabledAt: number | null;
+  rounds: Array<{
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    needed: boolean;
+    state: "not_started" | "in_progress" | "practised";
+    practisedAt: number | null;
+    signedOff: {
+      by: string;
+      byName: string | null;
+      at: number;
+    } | null;
+  }>;
+  progress: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    state: "not_started" | "in_progress" | "practised";
+    run: "round" | "chapter" | "rusty" | "one_more" | null;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    kitEdition: string | null;
+    practisedAt: number | null;
+    updatedAt: number;
+  }>;
+  signOffs: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    signedOffBy: string;
+    signedOffAt: number;
+  }>;
+};
+
 export type ScanStaffUpdateParams = {
   name?: string;
   role?: "door" | "desk" | "manager";

@@ -6452,6 +6452,15 @@
       ]
     },
     {
+      "code": "PRACTICE_STEP_NOT_IN_ROUND",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "PRESET_MOVE_FAILED",
       "statuses": [
         500
@@ -9844,6 +9853,15 @@
       ],
       "modules": [
         "tours"
+      ]
+    },
+    {
+      "code": "TRAINING_PROGRESS_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {

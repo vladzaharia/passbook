@@ -20,6 +20,8 @@ export const PART_EDGES: Readonly<Record<string, Edge[]>> = {
   wallet_sa_keys: to('credential_id', 'wallet_credentials'),
   device_pass_devices: to('device_pass_id', 'device_passes'),
   scan_quarantine_exclusions: to('scan_id', 'scans'),
+  scan_training_progress: to('staff_id', 'scan_staff'),
+  scan_training_signoffs: to('staff_id', 'scan_staff'),
   wallet_provider_instance_operations: to('instance_id', 'wallet_provider_instances'),
   wallet_provider_offer_refs: to('instance_id', 'wallet_provider_instances'),
   wallet_provider_callback_events: to('instance_id', 'wallet_provider_instances'),
