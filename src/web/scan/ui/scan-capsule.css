@@ -214,6 +214,7 @@ button.scan-chip::before {
   text-overflow: ellipsis;
 }
 .scan-notice-head {
+  flex: 1;
   margin: 0;
   font: 700 20px / 28px var(--pk-font-sans);
 }

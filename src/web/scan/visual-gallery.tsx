@@ -19,6 +19,7 @@ import { DOOR_CASES, DoorVisual } from './visual-door.tsx';
 import { lookFromUrl, recentRows, TINT, withCard, withGroup, withKind } from './visual-handheld.ts';
 import { KioskVisual } from './visual-kiosk.tsx';
 import { VisualLookup } from './visual-lookup.tsx';
+import { NOTICE_CASES, NoticeVisual } from './visual-notices.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
 import { OPERATOR_CASES, OperatorVisual } from './visual-operator.tsx';
 import { PinResetVisual, StaffVisual } from './visual-staff.tsx';
@@ -277,6 +278,13 @@ export function ScanVisualGallery() {
     );
   if (surface === 'door')
     return <DoorVisual scenario={DOOR_CASES.find((c) => c === params.get('case')) ?? 'ready'} />;
+  if (surface === 'notices')
+    return (
+      <NoticeVisual
+        scenario={NOTICE_CASES.find((c) => c === params.get('case')) ?? 'outage'}
+        open={params.get('open') === '1'}
+      />
+    );
   if (surface === 'offline')
     return (
       <OfflineVisual
