@@ -158,3 +158,11 @@ export function useTheme(): ThemeContextValue {
   if (!ctx) throw new Error('useTheme needs ThemeProvider');
   return ctx;
 }
+
+/** The theme on screen; the system's where no provider wraps (tests, SSR islands), reading <html data-theme> first. */
+export function useResolvedTheme(): 'light' | 'dark' {
+  const ctx = useContext(ThemeContext);
+  if (ctx) return ctx.resolved;
+  const set = document.documentElement.dataset.theme;
+  return set === 'dark' || set === 'light' ? set : systemTheme();
+}

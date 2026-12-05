@@ -10,15 +10,19 @@ export const FIXTURE_KIT: PracticeKit = {
   pages: { p1: 5, p2: 6, p3: 7 },
 };
 
-/** A running scanner round at 1-based step `n`, from the real store. */
-export function snapshotAt(n: number, mode: 'test' | 'live' = 'test'): PracticeSnapshot {
+/** A running round (the scanner's unless `round` says otherwise) at 1-based step `n`, from the real store. */
+export function snapshotAt(
+  n: number,
+  mode: 'test' | 'live' = 'test',
+  round: 'scanner' | 'approval' = 'scanner',
+): PracticeSnapshot {
   const store = createPracticeStore({
     sync: { send: async () => undefined },
     now: () => 1_000,
     mode,
     inKit: () => true,
   });
-  store.startRun({ round: 'scanner', run: 'round' });
+  store.startRun({ round, run: 'round' });
   for (let i = 1; i < n; i++) store.dispatch({ type: 'skip', now: 1_000 });
   return store.getSnapshot();
 }
