@@ -262,8 +262,8 @@ describe("a personal org is not a key's to touch", () => {
         preset: 'trial',
         overrides: {},
       }),
-      403,
-      'ORG_PERSONAL',
+      404,
+      'ORG_NOT_FOUND',
     );
     await expectProblem(
       await send('POST', `${P}/orgs/${id}/retention/holds`, key.headers, { reason: 'inquiry' }),

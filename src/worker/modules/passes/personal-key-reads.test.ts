@@ -115,6 +115,16 @@ describe('a platform key and a personal organization', () => {
     expect((await get(`/holders?orgId=${kit.org.id}`, platformKey)).status).toBe(200);
   });
 
+  it.each(['/print', '/print/pdf', '/print/drawn'])(
+    'answers GET /passes/{id}%s as for an unknown pass',
+    async (suffix) => {
+      const personal = await get(`/passes/${personalPassId}${suffix}`, platformKey);
+      const unknown = await get(`/passes/no-such-pass${suffix}`, platformKey);
+      expect(personal.status).toBe(unknown.status);
+      expect(personal.status).toBeGreaterThanOrEqual(400);
+    },
+  );
+
   it('refuses the export of a personal organization to a key', async () => {
     const res = await get(`/orgs/${personalId}/exports`, platformKey);
     expect([401, 403]).toContain(res.status);

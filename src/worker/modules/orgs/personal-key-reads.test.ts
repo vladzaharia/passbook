@@ -101,3 +101,22 @@ describe('M3: identity moves of a personal org', () => {
     await sameRefusal(k, q(id), q('no-such-org'));
   });
 });
+
+describe('write by a key', () => {
+  it('answers a features write on a personal org as on an unknown org', async () => {
+    const k = await key(['platform:orgs']);
+    const put = (org: string) =>
+      h.call(`${P}/orgs/${org}/entitlements`, {
+        method: 'PUT',
+        headers: k,
+        json: { expectedRevision: 1, preset: 'trial', overrides: {} },
+      });
+    const a = await put(await personalOrg());
+    const b = await put('no-such-org');
+    await expectProblem(a, 404, 'ORG_NOT_FOUND');
+    expect(b.status).toBe(a.status);
+    expect(strip((await a.json()) as Record<string, unknown>)).toEqual(
+      strip((await b.json()) as Record<string, unknown>),
+    );
+  });
+});

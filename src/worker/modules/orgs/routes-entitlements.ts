@@ -109,6 +109,12 @@ register(
     auth: { platform: 'platform:orgs', key: true },
   },
   async (c) => {
+    await assertKeyMayReadOrg(
+      serviceContext(c),
+      c.var.auth,
+      c.req.valid('param').id,
+      keyOrgNotFound,
+    );
     await requireNotPersonal(c.env.DB, c.req.valid('param').id);
     return c.json(
       await setOrgEntitlements(
