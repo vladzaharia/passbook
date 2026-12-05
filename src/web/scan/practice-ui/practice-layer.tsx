@@ -11,7 +11,7 @@ import { stepsFor } from '../practice/steps.ts';
 import { createProgressSync, type QueuedUpdate } from '../practice/sync.ts';
 import { createSeenNotes, type SeenNote } from '../practice/triggers.ts';
 import { usePractice } from '../practice/use-practice.ts';
-import { canApprove } from './approval.ts';
+import { approvalHeld, canApprove } from './approval.ts';
 import { usePracticeBridge } from './bridge.ts';
 import { Coach } from './coach.tsx';
 import type { CoachMenuAction } from './coach-menu.tsx';
@@ -19,6 +19,7 @@ import { useShowMe } from './coach-ring.tsx';
 import { COACH_EXTRA_COPY } from './copy.ts';
 import { Finish } from './finish.tsx';
 import { FirstRealNote } from './first-real-note.tsx';
+import { HeldCoach } from './held-coach.tsx';
 import { Intro } from './intro.tsx';
 import { kitHas, type PracticeKit, presetOf } from './kit.ts';
 import { NoPrintout } from './no-printout.tsx';
@@ -79,11 +80,12 @@ export function usePracticeLayer({
         setPractised(all.some((r) => r.round === 'approval' && r.state === 'practised'));
         return all;
       },
-      round: 'scanner' as const,
     }),
     [calls],
   );
   const inKit = useCallback((code: string) => kitHas(kit, code), [kit]);
+  const casey = kit?.codes.p6;
+  const isCasey = useCallback((code: string) => Boolean(casey) && code === casey, [casey]);
   const { snapshot: snap, store } = usePractice({
     sync,
     now,
@@ -104,11 +106,20 @@ export function usePracticeLayer({
   const onCall = useCallback((offered: boolean) => {
     letInOffered.current = offered;
   }, []);
-  usePracticeBridge(store, s, now, session.staff?.id, mode === 'test', onCall);
+  usePracticeBridge(store, s, now, session.staff?.id, mode === 'test', onCall, isCasey);
   const status = snap.run.status;
+  const doneRound = snap.run.round;
   useEffect(() => {
-    if (status === 'finished') setFinished(true);
-  }, [status]);
+    if (status !== 'finished') return;
+    setFinished(true);
+    // The server row is practised now: Continue must not point at it, and the offer becomes a replay.
+    rows.current = rows.current.map((r) =>
+      r.round === doneRound
+        ? { ...r, state: 'practised', run: null, currentStep: null, chapter: null }
+        : r,
+    );
+    if (doneRound === 'approval') setPractised(true);
+  }, [status, doneRound]);
   const stepId = snap.step?.id ?? null;
   const answer = snap.run.lastAnswer;
   const [before, setBefore] = useState<StepBefore | null>(null);
@@ -141,28 +152,37 @@ export function usePracticeLayer({
     store.startRun({ round, run: 'round', resume });
   };
   const approval = canApprove(session) && kit && snap.available;
+  const held = snap.run.round === 'approval' && approvalHeld(s);
   useShowMe(view?.beats.find((b) => !b.done)?.action ?? null);
   const paused = status === 'paused' && Boolean(kit);
+  const coachCard = view ? (
+    <Coach
+      view={view}
+      kit={kit}
+      compact={busy}
+      onNext={() => store.dispatch({ type: 'exit', exit: 'next', now: now() })}
+      onMenu={menu}
+    />
+  ) : null;
   return {
-    coach: view ? (
-      <Coach
-        view={view}
-        kit={kit}
-        compact={busy}
-        onNext={() => store.dispatch({ type: 'exit', exit: 'next', now: now() })}
-        onMenu={menu}
-      />
-    ) : paused ? (
-      <button
-        type="button"
-        className="scan-coach scan-coach-btn"
-        onClick={() => store.dispatch({ type: 'resume', now: now() })}
-      >
-        {COACH_EXTRA_COPY.resumed}
-      </button>
-    ) : snap.firstRealNote && !busy ? (
-      <FirstRealNote reason={snap.firstRealNote} onDismiss={store.dismissNote} />
-    ) : null,
+    coach:
+      view && coachCard ? (
+        held ? (
+          <HeldCoach view={view}>{coachCard}</HeldCoach>
+        ) : (
+          coachCard
+        )
+      ) : paused ? (
+        <button
+          type="button"
+          className="scan-coach scan-coach-btn"
+          onClick={() => store.dispatch({ type: 'resume', now: now() })}
+        >
+          {COACH_EXTRA_COPY.resumed}
+        </button>
+      ) : snap.firstRealNote && !busy ? (
+        <FirstRealNote reason={snap.firstRealNote} onDismiss={store.dismissNote} />
+      ) : null,
     layer: (
       <>
         {sheet === 'intro' ? (
@@ -198,13 +218,21 @@ export function usePracticeLayer({
         ) : null}
       </>
     ),
+    /** The scanner menu's Practice entries: a replay of each round on a Test session with the kit. */
+    menu:
+      kit && snap.available
+        ? {
+            scanner: () => setSheet('intro'),
+            ...(approval ? { approval: () => setSheet('approval') } : {}),
+          }
+        : null,
     startExtra: (
       <StartExtra
         snap={snap}
         ready={Boolean(kit)}
         onOffer={() => setSheet('intro')}
         onContinue={() => start(true, snap.continueAt?.round ?? 'scanner')}
-        approval={approval ? { practised, onOffer: () => setSheet('approval') } : undefined}
+        approval={approval && !practised ? { onOffer: () => setSheet('approval') } : undefined}
       />
     ),
     chip:

@@ -12,6 +12,7 @@ import { COACH_EXTRA_COPY } from './practice-ui/copy.ts';
 import { Finish } from './practice-ui/finish.tsx';
 import { FirstRealNote } from './practice-ui/first-real-note.tsx';
 import { FIXTURE_KIT, snapshotAt } from './practice-ui/fixtures.test-support.ts';
+import { HeldCoach } from './practice-ui/held-coach.tsx';
 import { Intro } from './practice-ui/intro.tsx';
 import { NoPrintout } from './practice-ui/no-printout.tsx';
 import { StartExtra } from './practice-ui/start-extra.tsx';
@@ -86,6 +87,10 @@ export function PracticeVisual({ scenario }: { scenario: PracticeCase }) {
   const started = scenario !== 'resume' && scenario !== 'live' && scenario !== 'approval-start';
   useShowMe(view?.beats.find((b) => !b.done)?.action ?? null);
   const noteReason = 'not_found';
+  const coach = (compact: boolean) =>
+    view ? (
+      <Coach view={view} kit={FIXTURE_KIT} compact={compact} onNext={noop} onMenu={noop} />
+    ) : null;
   return (
     <ScanStoreContext.Provider value={store}>
       <ScanAppView
@@ -110,7 +115,7 @@ export function PracticeVisual({ scenario }: { scenario: PracticeCase }) {
                     }
                     onOffer={noop}
                     onContinue={noop}
-                    approval={{ practised: false, onOffer: noop }}
+                    approval={{ onOffer: noop }}
                   />
                 ),
               }
@@ -136,13 +141,11 @@ export function PracticeVisual({ scenario }: { scenario: PracticeCase }) {
         dockRow={
           <>
             {view ? (
-              <Coach
-                view={view}
-                kit={FIXTURE_KIT}
-                compact={scenario === 'verdict' || scenario === 'approval-pin'}
-                onNext={noop}
-                onMenu={noop}
-              />
+              scenario === 'approval-pin' ? (
+                <HeldCoach view={view}>{coach(true)}</HeldCoach>
+              ) : (
+                coach(scenario === 'verdict')
+              )
             ) : scenario === 'note' ? (
               <FirstRealNote reason={noteReason} onDismiss={noop} />
             ) : null}

@@ -133,11 +133,29 @@
   cursor: pointer;
 }
 
-/* Approval practice: the tray and the Desk PIN dialog cover the dock, so the held coach sits at the top, one line above them. */
-.scan-coach[data-compact="true"][data-step^="approval."] {
+/* Approval practice: the PIN tray and Desk dialog (z 50) cover the dock, so the held coach is one line just above the tray, one layer over it. It only reads. */
+.scan-coach-held {
   position: fixed;
-  inset-block: calc(env(safe-area-inset-top, 0px) + 100px) auto;
+  z-index: 51;
+  inset-inline: 0;
+  display: flex;
+  justify-content: center;
+  padding-inline: 16px;
+  pointer-events: none;
 }
-.scan-coach[data-compact="true"][data-step^="approval."] .scan-coach-line {
-  display: none;
+.scan-coach-held-line {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 358px;
+  min-height: 36px;
+  margin: 0;
+  padding: 6px 14px;
+  border-radius: 18px;
+  background: var(--coach-bg);
+  color: var(--coach-ink);
+  box-shadow:
+    0 0 0 1px var(--coach-line),
+    0 8px 24px rgb(0 0 0 / 0.28);
+  font: 600 14px / 20px var(--pk-font-sans, inherit);
 }

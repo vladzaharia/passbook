@@ -1,6 +1,7 @@
 /* Staff practice (SK9): the coach above the dock, the offer cards, the Show-me ring. */
 .scan-shell,
-.scan-practice-card {
+.scan-practice-card,
+.scan-coach-held {
   --coach-bg: #ffffff;
   --coach-ink: #0b1220;
   --coach-muted: #4b5568;
@@ -11,7 +12,8 @@
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .scan-shell,
-  :root:not([data-theme="light"]) .scan-practice-card {
+  :root:not([data-theme="light"]) .scan-practice-card,
+  :root:not([data-theme="light"]) .scan-coach-held {
     --coach-bg: #0f1a2e;
     --coach-ink: #f1f5fb;
     --coach-muted: #a9b1c4;
@@ -22,7 +24,8 @@
   }
 }
 :root[data-theme="dark"] .scan-shell,
-:root[data-theme="dark"] .scan-practice-card {
+:root[data-theme="dark"] .scan-practice-card,
+:root[data-theme="dark"] .scan-coach-held {
   --coach-bg: #0f1a2e;
   --coach-ink: #f1f5fb;
   --coach-muted: #a9b1c4;
