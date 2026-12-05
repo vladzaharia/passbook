@@ -53,17 +53,21 @@ export function credentialChips(
 export function CredentialChip({
   kind,
   compact = false,
+  struck = false,
   className,
 }: {
   kind: CredentialChipKind;
   compact?: boolean;
+  /** Does not qualify: a muted chip with its label struck through. */
+  struck?: boolean;
   className?: string;
 }) {
   const { tone, icon: Icon } = CREDENTIAL_CHIP[kind];
   return (
     <span
       className={cn('wl-cred', className)}
-      data-tone={tone}
+      data-tone={struck ? 'neutral' : tone}
+      data-struck={struck || undefined}
       data-compact={compact || undefined}
       data-testid={`cred-${kind}`}
     >

@@ -5290,6 +5290,15 @@ func (r *ScanStaffResource) ResetPIN(ctx context.Context, id string, opts ...Req
 	return &out, nil
 }
 
+// Retrieve Get one staff member `GET /api/v1/scan-staff/{id}`
+func (r *ScanStaffResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ScanStaffRetrieveResult, error) {
+	var out ScanStaffRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scan-staff/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Update Update or disable a staff member `PATCH /api/v1/scan-staff/{id}`
 func (r *ScanStaffResource) Update(ctx context.Context, id string, body *ScanStaffUpdateBody, opts ...RequestOption) (*ScanStaffUpdateResult, error) {
 	var out ScanStaffUpdateResult

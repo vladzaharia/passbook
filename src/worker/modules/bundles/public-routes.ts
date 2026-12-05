@@ -33,6 +33,7 @@ import { presentationForPass } from '../public/presentation.ts';
 import { EMAILED, langOf, PAGE_HEADERS } from '../public/routes.ts';
 import { isTokenShape, openPublicAsset, supportContacts } from '../public/service.ts';
 import { bundleBrandId } from './brand.ts';
+import { registerBundleCode } from './public-code.ts';
 import { recordAppleDelivery } from './public-copy.ts';
 import { bundleItems } from './public-items.ts';
 import { registerMemberPage } from './public-member.ts';
@@ -324,5 +325,6 @@ register(
   },
 );
 
+registerBundleCode(bundlePublicRoutes);
 registerMemberPage(bundlePublicRoutes);
 registerBundleGoogleRoute(bundlePublicRoutes);

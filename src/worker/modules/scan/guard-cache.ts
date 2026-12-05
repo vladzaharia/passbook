@@ -83,7 +83,16 @@ export const DISPLAY_LABELS: Record<string, readonly string[]> = {
     'online_since',
   ],
   scanning_sessions: ['name', 'hours_next_at', 'setup_template_id'],
-  scanning_devices: ['capabilities', 'reported_at', 'created_at', 'updated_at'],
+  scanning_devices: [
+    'capabilities',
+    'reported_at',
+    'created_at',
+    'updated_at',
+    // A kiosk's reported reader status (joined from scan_kiosk_status): shown, never a decision.
+    'kiosk_reader',
+    // Set once at the link device's insert; ending the link revokes the scanner (0544), which bumps its credential epoch.
+    'staff_user_id',
+  ],
   scan_events: ['name', 'note', 'updated_at', 'expected', 'expected_at', 'setup_key'],
   orgs: ['name'],
   users: ['name'],

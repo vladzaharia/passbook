@@ -4,9 +4,9 @@ import type { SdkNames } from './openapi-ratchet.ts';
 export const METHOD_VERBS: ReadonlySet<string> = new Set(
   `accept add apply approve archive assign attach backfill bind cancel check clear clone close commit complete confirm connect
   consume count create decline delete detach diff disable download enable end ensure export extend forget hold import inspect join
-  issue list mark match migrate offboard open override pair pause personalize preview probe promote publish reassign rebind receive
+  issue link list mark match migrate offboard open override pair pause personalize preview probe promote publish reassign rebind receive record
   reenroll refresh refund reissue release reload remove renew reopen replace replay report request rerate resend reset resolve restore resume retire
-  retrieve retry reveal revoke rollback rotate save search send set share simulate stage start stop submit sync take unassign undo unlock
+  retrieve retry reveal revoke rollback rotate save search send set share simulate stage start stop submit sync take unassign undo unlink unlock
   unpair unvoid update upload upsert verify void withdraw write`.split(/\s+/),
 );
 

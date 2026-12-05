@@ -242,6 +242,9 @@ const MODULE: { marker: string; design: PrintDesign } = {
             },
             {
               "id": "code",
+              "aliases": [
+                "panel"
+              ],
               "box": {
                 "l": 127.37,
                 "t": 85.08,
@@ -2311,6 +2314,9 @@ const MODULE: { marker: string; design: PrintDesign } = {
             },
             {
               "id": "code",
+              "aliases": [
+                "panel"
+              ],
               "box": {
                 "l": 153.75,
                 "t": 45.97,
@@ -3072,6 +3078,9 @@ const MODULE: { marker: string; design: PrintDesign } = {
             },
             {
               "id": "code",
+              "aliases": [
+                "panel"
+              ],
               "box": {
                 "l": 136.46,
                 "t": 7.18,
