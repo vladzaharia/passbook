@@ -45,7 +45,8 @@ export async function undoOnScanner(
     if (row.clearedLostAt !== null)
       g.update('nfc_tags', {
         set: { lost_at: row.clearedLostAt, lost_by: row.clearedLostBy ?? 'unknown' },
-        where: { id: row.tagId },
+        where: { id: row.tagId, lost_at: null },
+        require: 'one',
       });
     grantedAudit(g, ctx, {
       orgId: actor.orgId,

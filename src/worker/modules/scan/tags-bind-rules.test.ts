@@ -206,6 +206,45 @@ describe('undo', () => {
     expect(JSON.parse(row?.detail ?? '{}')).toMatchObject({ cause: 'undo', scannerId: s.id });
   });
 
+  it('keeps a newer lost report when it undoes a takeover of a lost tag', async () => {
+    const mgr = await f.kit.staff('manager');
+    const s = await f.desk();
+    const a = await f.pass();
+    const b = await f.pass();
+    const tag = f.read();
+    const bound = await json(await f.bind(s, { card: a.card, tag }));
+    const db = f.kit.env.DB;
+    const tagOf = '(SELECT tag_id FROM tag_bindings WHERE id = ?)';
+    await run(
+      db,
+      "UPDATE tag_bindings SET ended_at = ?, end_cause = 'lost', ended_by_type = 'user', ended_by = 'x' WHERE id = ?",
+      [f.kit.clock.now(), String(bound.bindingId)],
+    );
+    await run(db, `UPDATE nfc_tags SET lost_at = ?, lost_by = 'x' WHERE id = ${tagOf}`, [
+      f.kit.clock.now(),
+      String(bound.bindingId),
+    ]);
+    const moved = await json(
+      await f.bind(s, {
+        card: b.card,
+        tag,
+        move: true,
+        approval: { staffId: mgr.id, pin: mgr.pin },
+      }),
+    );
+    const newer = f.kit.clock.now() + 1000;
+    await run(db, `UPDATE nfc_tags SET lost_at = ?, lost_by = 'y' WHERE id = ${tagOf}`, [
+      newer,
+      String(bound.bindingId),
+    ]);
+    expect((await f.undo(s, String(moved.bindingId))).status).toBeGreaterThanOrEqual(400);
+    expect(
+      await first(db, `SELECT lost_at, lost_by FROM nfc_tags WHERE id = ${tagOf}`, [
+        String(bound.bindingId),
+      ]),
+    ).toEqual({ lost_at: newer, lost_by: 'y' });
+  });
+
   it('is refused after the window', async () => {
     const s = await f.desk();
     const { card } = await f.pass();
