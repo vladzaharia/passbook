@@ -1,4 +1,5 @@
 import { ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
+import { ipListHasSharedEgress } from '../../platform/ip-allow.ts';
 import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ApiKeyAuthority, actorOf, authorityOrgId } from './access.ts';
@@ -63,6 +64,12 @@ export async function rotateApiKey(
       'This key has no expiry or allowed addresses: make a new key.',
       'API_KEY_ROTATE_LEGACY',
       'id',
+    );
+  if (old.ip_allow && ipListHasSharedEgress(JSON.parse(old.ip_allow) as string[]))
+    throw invalid(
+      'That range is shared Cloudflare egress, which other tenants also use. Send requests through a proxy with a fixed address and allow that.',
+      'API_KEY_IP_INVALID',
+      'ipAllow',
     );
   const retireAt = Math.min(now + overlapHours * HOUR, old.expires_at ?? Infinity);
   const [rows, terminalIds, connectionId, keysetId] = await Promise.all([
