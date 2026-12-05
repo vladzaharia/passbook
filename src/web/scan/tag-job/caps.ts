@@ -17,7 +17,7 @@ export interface BridgeView {
   /** The shell's `features` list. */
   features(): readonly string[];
   native(): NativeScannerCapabilities | undefined;
-  /** Readers in a state that can take a tag (ready or card). */
+  /** The bridge's readers; only `ready` ones count (a reader showing a card is busy). */
   readers(): readonly ReaderState[];
   /** A browser that writes with `NDEFReader`, with no shell. */
   webNfc(): boolean;
@@ -38,14 +38,14 @@ export function buildCaps(view: BridgeView): { tagWrite: { sources: TagWriteSour
   const has = (f: string) => features.includes(f);
   const sources: TagWriteSource[] = [];
   if (native?.nfc.available && native.nfc.formats.includes('tag-write')) {
-    const program = has(TAG_PROGRAM_FEATURE);
     const verified = has(TAG_HOLD_FEATURE);
+    const program = has(TAG_PROGRAM_FEATURE) && verified;
     sources.push({
       source: 'builtin',
       transport: 'nfc',
       tiers: program ? ['basic', 'link', 'secure'] : ['basic', 'link'],
       lockable: verified,
-      program: program && verified,
+      program,
       holdVerified: verified,
     });
   } else if (!native && view.webNfc()) {
@@ -61,8 +61,7 @@ export function buildCaps(view: BridgeView): { tagWrite: { sources: TagWriteSour
   const verified = has(READER_HOLD_FEATURE);
   for (const r of view.readers()) {
     const transport = TRANSPORT[r.transport];
-    if (!transport || (r.state !== 'ready' && r.state !== 'card') || r.mode === 'keyboard')
-      continue;
+    if (!transport || r.state !== 'ready' || r.mode === 'keyboard') continue;
     if (!transportAllows('write', transport)) continue;
     const program = verified && has(TAG_PROGRAM_FEATURE) && transportAllows('program', transport);
     sources.push({
@@ -70,7 +69,7 @@ export function buildCaps(view: BridgeView): { tagWrite: { sources: TagWriteSour
       transport,
       model: r.model,
       tiers: program ? ['basic', 'link', 'secure'] : ['basic', 'link'],
-      lockable: verified,
+      lockable: verified && r.passThrough,
       program,
       holdVerified: verified,
     });

@@ -67,11 +67,13 @@ describe('buildCaps', () => {
       mode,
       state,
       model: 'acr1552u',
+      passThrough: true,
     });
     const b = fakeBridge({
       native: native(),
       features: ['readerHold', 'tagProgram'],
       readers: [
+        r('usb', 'app', 'card'),
         r('usb'),
         r('bluetooth'),
         r('web-bluetooth'),
@@ -84,6 +86,32 @@ describe('buildCaps', () => {
       ['usb', true],
       ['bluetooth', false],
     ]);
+  });
+  it('external readers are lockable only with firmware pass-through', () => {
+    const rd = (passThrough: boolean) => ({
+      transport: 'usb',
+      mode: 'app',
+      state: 'ready',
+      model: 'x',
+      passThrough,
+    });
+    const b = fakeBridge({ features: ['readerHold'], readers: [rd(false), rd(true)] });
+    expect(buildCaps(b.view).tagWrite.sources.map((x) => x.lockable)).toEqual([false, true]);
+  });
+  it('built-in secure needs program and hold checks together', () => {
+    const b = fakeBridge({ native: native(), features: ['tagProgram'] });
+    expect(buildCaps(b.view).tagWrite.sources[0]).toMatchObject({
+      tiers: ['basic', 'link'],
+      program: false,
+    });
+  });
+  it('a web bluetooth reader is never listed, even with a native shell', () => {
+    const b = fakeBridge({
+      native: native(),
+      features: ['readerHold'],
+      readers: [{ transport: 'web-bluetooth', mode: 'app', state: 'ready', passThrough: true }],
+    });
+    expect(buildCaps(b.view).tagWrite.sources.every((x) => x.source === 'builtin')).toBe(true);
   });
   it('web NFC only without a shell, and nothing with no NFC', () => {
     expect(buildCaps(fakeBridge({ webNfc: true }).view).tagWrite.sources[0]).toMatchObject({
@@ -111,6 +139,16 @@ describe('startCapsReporter', () => {
     b.change();
     expect(put).toHaveBeenCalledTimes(2);
     stop();
+  });
+  it('reports again after the bridge changes back to a different report', () => {
+    const b = fakeBridge();
+    const put = vi.fn(async () => undefined);
+    startCapsReporter({ view: b.view, put, setInterval: () => 1, clearInterval: () => undefined });
+    b.s.webNfc = true;
+    b.change();
+    b.s.webNfc = false;
+    b.change();
+    expect(put).toHaveBeenCalledTimes(3);
   });
   it('reports on the interval', () => {
     const b = fakeBridge();

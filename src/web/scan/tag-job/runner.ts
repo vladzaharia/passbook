@@ -1,88 +1,28 @@
-import type { z } from 'zod';
+import { type ScanTagJob, TAG_JOB_IDLE_MS } from '../../../shared/contracts/nfc-tag-jobs.ts';
+import type { AbortReason, ItemSession } from './api.ts';
 import {
-  type ScanTagJob,
-  TAG_JOB_STARTS_PER_TAG,
-  type TagJobAnyErrorCodeSchema,
-} from '../../../shared/contracts/nfc-tag-jobs.ts';
-import { TagWriteErrorCodeSchema } from '../../../shared/contracts/nfc-tag-writes.ts';
-import type { FailInfo } from '../machine/ports.ts';
-import type { TagJobApi } from './api.ts';
+  abortExtras,
+  abortReason,
+  FINISHED,
+  failure,
+  isLive,
+  LIVE,
+  log,
+} from './runner-support.ts';
+import {
+  COUNT_MISMATCH,
+  EXPIRY_GRACE_MS,
+  INITIAL,
+  notAvailable,
+  type PerformResult,
+  POLL_MS,
+  type RunnerDeps,
+  type RunnerState,
+  type TagJobNudge,
+  WAIT_IDLE_MS,
+} from './runner-types.ts';
 
-type ErrorCode = z.infer<typeof TagJobAnyErrorCodeSchema>;
-
-export type Phase =
-  | 'idle'
-  | 'fetching'
-  /** The job is known and the scan loop is busy: waiting for idle or a take-over. */
-  | 'ringing'
-  | 'waitingTag'
-  | 'holding'
-  | 'done'
-  | 'failed'
-  | 'cancelled';
-
-export interface RunnerState {
-  phase: Phase;
-  job: ScanTagJob | null;
-  /** The loop stayed busy for `WAIT_IDLE_MS`: the Console now offers "Take over now". */
-  waitedLong: boolean;
-  /** Why `failed`: a job code, or `moved` for a tag that left the field. */
-  code: ErrorCode | null;
-  reason: 'moved' | 'failed' | null;
-  /** Try again is allowed (fewer than 3 starts on this tag). */
-  canRetry: boolean;
-  /** Who ended it, once `cancelled`. */
-  endedBy: 'console' | 'device' | 'system' | null;
-  /** The last read of `current` that failed, for the machine's own mapping. */
-  fail: FailInfo | null;
-}
-
-/** What `perform` reports for one tag attempt. `tag` is an opaque key of the tag, for the 3-starts cap. */
-export type PerformResult =
-  | { type: 'written'; tag?: string }
-  | { type: 'tagLost'; tag?: string; writeId?: string }
-  | { type: 'failed'; code: ErrorCode; tag?: string; writeId?: string }
-  | { type: 'unavailable' };
-
-export interface PerformContext {
-  signal: AbortSignal;
-  api: TagJobApi;
-  /** A fresh idempotency key for one start. */
-  id(): string;
-  /** The tag is held and the write has begun. */
-  onHolding(): void;
-}
-/** The seam NX10c' fills: wait for a tag, start, write, verify, complete. Never throws for an expected refusal. */
-export type Perform = (job: ScanTagJob, ctx: PerformContext) => Promise<PerformResult>;
-export const notAvailable: Perform = async () => ({ type: 'unavailable' });
-
-export const WAIT_IDLE_MS = 60_000;
-export const POLL_MS = 5000;
-
-export interface RunnerDeps {
-  api: TagJobApi;
-  perform?: Perform;
-  toFail(error: unknown): FailInfo;
-  setTimer(fn: () => void, ms: number): unknown;
-  clearTimer(handle: unknown): void;
-  id(): string;
-}
-
-export type TagJobNudge =
-  | { kind: 'tagJob'; id: string; takeOver: boolean }
-  | { kind: 'tagJobCancelled'; id: string };
-
-const INITIAL: RunnerState = {
-  phase: 'idle',
-  job: null,
-  waitedLong: false,
-  code: null,
-  reason: null,
-  canRetry: false,
-  endedBy: null,
-  fail: null,
-};
-const LIVE: readonly Phase[] = ['ringing', 'waitingTag', 'holding'];
+export * from './runner-types.ts';
 
 export function createTagJobRunner(deps: RunnerDeps) {
   const perform = deps.perform ?? notAvailable;
@@ -96,85 +36,158 @@ export function createTagJobRunner(deps: RunnerDeps) {
   let run: AbortController | null = null;
   let waitTimer: unknown = null;
   let pollTimer: unknown = null;
+  let idleTimer: unknown = null;
+  let expiryTimer: unknown = null;
+  let armedFor = -1;
+  /** What to become once the tag in hand is finished: a cancel or an end that arrived mid-write. */
+  let pendingEnd: Partial<RunnerState> | null = null;
   let disposed = false;
   const starts = new Map<string, number>();
+  const dismissed = new Set<string>();
 
   const set = (patch: Partial<RunnerState>) => {
     state = { ...state, ...patch };
     for (const fn of subs) fn(state);
   };
-  const clearWait = () => {
-    if (waitTimer !== null) deps.clearTimer(waitTimer);
-    waitTimer = null;
+  const stop = (h: unknown) => {
+    if (h !== null) deps.clearTimer(h);
+    return null;
   };
   const stopRun = () => {
     run?.abort();
     run = null;
   };
-  const end = (patch: Partial<RunnerState>) => {
-    clearWait();
-    stopRun();
-    set(patch);
+  const stopTimers = () => {
+    waitTimer = stop(waitTimer);
+    idleTimer = stop(idleTimer);
+    expiryTimer = stop(expiryTimer);
+    armedFor = -1;
   };
+  const end = (patch: Partial<RunnerState>) => {
+    stopTimers();
+    stopRun();
+    pendingEnd = null;
+    takeOver = false;
+    set({ canNext: false, ending: false, ...patch });
+  };
+  /** A cancel or an end: at once while waiting for a tag, after this tag while one is held. */
+  const finish = (patch: Partial<RunnerState>) => {
+    if (state.phase !== 'holding') return end(patch);
+    pendingEnd = patch;
+    set({ ending: true });
+  };
+  const abortItem = (session: ItemSession, reason: AbortReason, result: PerformResult) =>
+    deps.api
+      .abortItem(session, reason, abortExtras(result))
+      .catch(() => log('scan.tag_job.abort_failed'));
+  const cancelOnServer = (id: string) =>
+    deps.api.cancelTagJob(id).catch(() => log('scan.tag_job.cancel_failed'));
+
+  function armIdle() {
+    idleTimer = stop(idleTimer);
+    idleTimer = deps.setTimer(() => {
+      idleTimer = null;
+      const job = state.job;
+      if (state.phase !== 'waitingTag' || !job) return;
+      end({ phase: 'cancelled', endedBy: 'timeout' });
+      void cancelOnServer(job.id);
+    }, TAG_JOB_IDLE_MS);
+  }
+  function armExpiry(job: ScanTagJob) {
+    if (armedFor === job.expiresAt) return;
+    expiryTimer = stop(expiryTimer);
+    armedFor = job.expiresAt;
+    expiryTimer = deps.setTimer(
+      () => {
+        expiryTimer = null;
+        void refresh();
+      },
+      Math.max(0, job.expiresAt - deps.now()) + EXPIRY_GRACE_MS,
+    );
+  }
+
+  /** The server counts the tag just written before the device goes on: re-read once if it does not yet. */
+  async function afterWritten(started: number) {
+    set({ phase: 'waitingTag' });
+    let lastError: unknown = null;
+    for (let i = 0; i < 2; i++) {
+      let job: ScanTagJob | null;
+      try {
+        job = (await deps.api.currentTagJob()).job;
+        lastError = null;
+      } catch (error) {
+        lastError = error;
+        continue;
+      }
+      if (disposed || state.phase !== 'waitingTag') return;
+      read?.abort();
+      seq++;
+      if (!job) return end({ phase: 'cancelled', endedBy: 'system' });
+      apply(job);
+      if (state.phase !== 'waitingTag' || !state.job) return;
+      if (state.job.doneCount > started) return void attempt(state.job);
+    }
+    if (disposed || state.phase !== 'waitingTag') return;
+    log('scan.tag_job.count_mismatch');
+    set({
+      phase: 'failed',
+      code: lastError ? null : COUNT_MISMATCH,
+      reason: 'failed',
+      canRetry: false,
+      fail: lastError ? deps.toFail(lastError) : state.fail,
+    });
+  }
 
   async function attempt(job: ScanTagJob) {
     stopRun();
     const own = new AbortController();
     run = own;
-    set({ phase: 'waitingTag', job, code: null, reason: null, canRetry: false });
+    const started = job.doneCount;
+    set({ phase: 'waitingTag', job, code: null, reason: null, canRetry: false, canNext: false });
+    armIdle();
     let result: PerformResult;
+    let threw = false;
     try {
       result = await perform(job, {
         signal: own.signal,
         api: deps.api,
         id: deps.id,
         onHolding: () => {
-          if (run === own && state.phase === 'waitingTag') set({ phase: 'holding' });
+          if (run !== own || state.phase !== 'waitingTag') return;
+          idleTimer = stop(idleTimer);
+          set({ phase: 'holding' });
         },
       });
     } catch {
-      result = { type: 'failed', code: 'TAG_WRITE_BUSY' };
+      log('scan.tag_job.perform_threw');
+      threw = true;
+      result = { type: 'failed', code: 'TAG_PROGRAM_RELAY' };
     }
-    if (run !== own || own.signal.aborted || disposed) return;
+    const session = 'session' in result ? result.session : undefined;
+    if (run !== own || disposed) {
+      // The wait ended first; a session that still came back is never left open.
+      return void (session && abortItem(session, 'failed', result));
+    }
     run = null;
-    if (result.type === 'written') {
-      const before = job.doneCount;
-      await refresh();
-      // More tags wanted and the server counts the one just written: the next tag. A count that did not
-      // move means the server disagrees with the device, so stop rather than loop.
-      if (state.phase !== 'waitingTag' || !state.job) return;
-      if (state.job.doneCount > before) void attempt(state.job);
-      else set({ phase: 'failed', code: null, reason: 'failed', canRetry: false });
-      return;
+    const ending = pendingEnd;
+    if (result.type === 'written') return ending ? end(ending) : afterWritten(started);
+    if (session) abortItem(session, abortReason(result), result);
+    if (result.type === 'cancelled') {
+      end({ phase: 'cancelled', endedBy: 'device' });
+      return void cancelOnServer(job.id);
     }
-    if (result.type === 'unavailable') {
-      set({ phase: 'failed', code: 'TAG_UNSUPPORTED', reason: 'failed', canRetry: false });
-      return;
+    const patch = failure(job, result, threw, starts);
+    if (ending) return end(ending);
+    if (patch.phase === 'cancelled') {
+      end(patch);
+      return void refresh();
     }
-    const count = result.tag ? (starts.get(result.tag) ?? 0) + 1 : 1;
-    if (result.tag) starts.set(result.tag, count);
-    const moved = result.type === 'tagLost';
-    const writeCode = TagWriteErrorCodeSchema.safeParse(
-      result.type === 'failed' ? result.code : null,
-    );
-    if (result.writeId)
-      deps.api
-        .abortTagWrite(result.writeId, {
-          reason: moved ? 'moved' : 'failed',
-          ...(writeCode.success ? { code: writeCode.data } : {}),
-        })
-        .catch(() => undefined);
-    set({
-      phase: 'failed',
-      code: result.type === 'failed' ? result.code : null,
-      reason: moved ? 'moved' : 'failed',
-      canRetry: count < TAG_JOB_STARTS_PER_TAG,
-    });
+    set(patch);
   }
 
   function advance(job: ScanTagJob) {
     if (!busy || takeOver || job.takeOver) {
-      clearWait();
+      waitTimer = stop(waitTimer);
       deps.api.shownTagJob(job.id).catch(() => void refresh());
       void attempt(job);
       return;
@@ -185,6 +198,30 @@ export function createTagJobRunner(deps: RunnerDeps) {
         waitTimer = null;
         if (state.phase === 'ringing') set({ waitedLong: true });
       }, WAIT_IDLE_MS);
+  }
+
+  function apply(job: ScanTagJob) {
+    if (dismissed.has(job.id))
+      return void (state.phase === 'fetching' && set({ phase: 'idle', job: null }));
+    if (FINISHED.includes(state.phase)) {
+      if (state.job?.id === job.id) return void set({ job });
+      // A new job replaces a finished card.
+      if (!isLive(job)) return;
+      set({ ...INITIAL });
+    }
+    if (job.state === 'done') return finish({ phase: 'done', job });
+    if (job.state === 'failed')
+      return finish({
+        phase: 'failed',
+        job,
+        canRetry: false,
+        reason: 'failed',
+        code: null,
+      });
+    if (!isLive(job)) return finish({ phase: 'cancelled', job, endedBy: 'system' });
+    armExpiry(job);
+    if (state.phase === 'waitingTag' || state.phase === 'holding') return void set({ job });
+    advance(job);
   }
 
   async function refresh(): Promise<void> {
@@ -199,7 +236,6 @@ export function createTagJobRunner(deps: RunnerDeps) {
       job = (await deps.api.currentTagJob({ signal: own.signal })).job;
     } catch (error) {
       if (mine !== seq || own.signal.aborted) return;
-      // A failed read is not a verdict: the next nudge, poll or reconnect reads again.
       set({ phase: state.phase === 'fetching' ? 'idle' : state.phase, fail: deps.toFail(error) });
       return;
     }
@@ -207,22 +243,17 @@ export function createTagJobRunner(deps: RunnerDeps) {
     if (state.fail) set({ fail: null });
     if (!job) {
       if (state.phase === 'fetching') set({ phase: 'idle', job: null });
-      else if (LIVE.includes(state.phase)) end({ phase: 'cancelled', endedBy: 'system' });
+      else if (LIVE.includes(state.phase)) finish({ phase: 'cancelled', endedBy: 'system' });
       return;
     }
-    if (job.state === 'done') return end({ phase: 'done', job });
-    if (job.state === 'failed')
-      return end({ phase: 'failed', job, canRetry: false, reason: 'failed' });
-    if (job.state === 'cancelled' || job.state === 'expired')
-      return end({ phase: 'cancelled', job, endedBy: 'system' });
-    if (state.phase === 'waitingTag' || state.phase === 'holding') return set({ job });
-    if (state.phase === 'done' || state.phase === 'failed' || state.phase === 'cancelled') return;
-    advance(job);
+    apply(job);
   }
 
+  const again = (allowed: 'canRetry' | 'canNext') => {
+    if (state.phase === 'failed' && state[allowed] && state.job) void attempt(state.job);
+  };
   const syncPoll = () => {
-    if (pollTimer !== null) deps.clearTimer(pollTimer);
-    pollTimer = null;
+    pollTimer = stop(pollTimer);
     if (socketUp || disposed) return;
     pollTimer = deps.setTimer(() => {
       pollTimer = null;
@@ -239,51 +270,48 @@ export function createTagJobRunner(deps: RunnerDeps) {
     nudge(n: TagJobNudge) {
       if (n.kind === 'tagJobCancelled') {
         if (state.job?.id === n.id && LIVE.includes(state.phase))
-          end({ phase: 'cancelled', endedBy: 'console' });
+          finish({ phase: 'cancelled', endedBy: 'console' });
         return;
       }
       // Only the Console's nudge may take a busy scan over; the device never takes itself.
       if (n.takeOver) takeOver = true;
       void refresh();
     },
-    /** The scan loop is busy (a result card, an overlay) or idle. */
     setBusy(next: boolean) {
       busy = next;
       if (!busy && state.phase === 'ringing' && state.job) advance(state.job);
     },
-    /** The hub socket opened or closed. A close starts the poll; an open reads once. */
     setSocket(up: boolean) {
       socketUp = up;
       syncPoll();
       if (up) void refresh();
     },
-    /** The page is visible again or back online. */
-    restore() {
-      void refresh();
-    },
-    tryAgain() {
-      if (state.phase === 'failed' && state.canRetry && state.job) void attempt(state.job);
-    },
+    restore: () => void refresh(),
+    tryAgain: () => again('canRetry'),
+    /** Spares: go on with another tag after a failed one. */
+    nextTag: () => again('canNext'),
+    /** From the device. While a tag is held this means "after this tag". */
     cancel() {
       const job = state.job;
       if (!job || !(LIVE.includes(state.phase) || state.phase === 'failed')) return;
-      end({ phase: 'cancelled', endedBy: 'device' });
-      deps.api.cancelTagJob(job.id).catch(() => undefined);
+      finish({ phase: 'cancelled', endedBy: 'device' });
+      void cancelOnServer(job.id);
     },
-    /** Closes a finished card and returns to idle. */
+    /** Closes a finished card, then reads again for a job that came meanwhile. */
     dismiss() {
-      if (state.phase === 'done' || state.phase === 'failed' || state.phase === 'cancelled') {
-        takeOver = false;
-        starts.clear();
-        set({ ...INITIAL });
-      }
+      if (!FINISHED.includes(state.phase)) return;
+      if (state.job) dismissed.add(state.job.id);
+      takeOver = false;
+      starts.clear();
+      set({ ...INITIAL });
+      void refresh();
     },
     dispose() {
       disposed = true;
       read?.abort();
       stopRun();
-      clearWait();
-      if (pollTimer !== null) deps.clearTimer(pollTimer);
+      stopTimers();
+      pollTimer = stop(pollTimer);
       subs.clear();
     },
   };

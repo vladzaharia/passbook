@@ -129,8 +129,10 @@ export function connectDeviceSocket(deps: DeviceSocketDeps): { close(): void } {
           return;
         }
         const m = job.data.tagJob;
+        // The first union arm is not strict and drops `cancelled`: read it from the raw message.
+        const raw = (json as { tagJob: { cancelled?: unknown } }).tagJob;
         deps.onNudge(
-          'cancelled' in m
+          raw.cancelled === true || !('expiresAt' in m)
             ? { kind: 'tagJobCancelled', id: m.id }
             : { kind: 'tagJob', id: m.id, expiresAt: m.expiresAt, takeOver: m.takeOver === true },
         );

@@ -166,10 +166,14 @@ describe('device socket', () => {
     s?.onmessage?.({ data: JSON.stringify({ tagJob: { id, expiresAt: 9 } }) });
     s?.onmessage?.({ data: JSON.stringify({ tagJob: { id, expiresAt: 9, takeOver: true } }) });
     s?.onmessage?.({ data: JSON.stringify({ tagJob: { id, cancelled: true } }) });
+    s?.onmessage?.({
+      data: JSON.stringify({ tagJob: { id, expiresAt: 9, cancelled: true } }),
+    });
     s?.onmessage?.({ data: JSON.stringify({ tagJob: { id: 5 } }) });
     expect(onNudge.mock.calls).toEqual([
       [{ kind: 'tagJob', id, expiresAt: 9, takeOver: false }],
       [{ kind: 'tagJob', id, expiresAt: 9, takeOver: true }],
+      [{ kind: 'tagJobCancelled', id }],
       [{ kind: 'tagJobCancelled', id }],
     ]);
     expect(info).toHaveBeenCalledWith('scan.tag_job.message_ignored');
