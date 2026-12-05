@@ -57,9 +57,11 @@ export const TAG_HOLD_MAX_WINDOW_MS = 5 * 60_000;
 export const HoldIdSchema = z
   .string()
   .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/);
+/** Request header of the hold fetch: the UID of the tag the shell holds, hex as `TagUidSchema`; never in the URL. */
+export const TAG_HOLD_UID_HEADER = 'x-tag-uid';
 /** The `features` entry of a shell that does the native hold check (`tagSessionHold`, `readerArm` with `session`). The page sends those only when the shell lists it. */
 export const TAG_HOLD_FEATURE = 'tagHold';
-/** `GET /scan/tags/writes/{id}/hold`, scanner session only; also answers program holds (`modules/nfc/program-hold.ts`). */
+/** `GET /scan/tags/writes/{id}/hold`, scanner session only; also answers program holds (`modules/nfc/program-hold.ts`). The shell sends the UID of the tag it holds in `TAG_HOLD_UID_HEADER` (the server stores no UID) and the server answers 404 unless it matches the hold's tag. */
 export const tagHoldPath = (id: string): string =>
   `/scan/tags/writes/${encodeURIComponent(id)}/hold`;
 

@@ -9594,6 +9594,10 @@
     "TAG_ASSIGN_FORBIDDEN",
     "TAG_SCANNER_ONLY"
   ],
+  "scan get /tags/writes/{id}/hold": [
+    "SCANNER_UNAUTHENTICATED",
+    "TAG_NOT_FOUND"
+  ],
   "scan patch /passes/{passId}/notes/{noteId}": [
     "NOTE_HELD",
     "NOTE_NOT_FOUND",

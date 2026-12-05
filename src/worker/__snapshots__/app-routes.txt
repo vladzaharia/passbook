@@ -2450,6 +2450,8 @@ POST /api/v1/scan/tags/writes/:id/abort
 POST /api/v1/scan/tags/writes/:id/abort
 POST /api/v1/scan/tags/writes/:id/abort
 POST /api/v1/scan/tags/writes/:id/abort
+GET /api/v1/scan/tags/writes/:id/hold
+GET /api/v1/scan/tags/writes/:id/hold
 POST /api/v1/scan/session/open-now
 POST /api/v1/scan/session/open-now
 POST /api/v1/scan/session/open-now
