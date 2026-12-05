@@ -8,6 +8,7 @@ import {
   type DeviceType,
   isCustomerRole,
   isMonitorRole,
+  isStaffDeviceRole,
 } from '../../../shared/scan-roles.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { rawCheck } from '../../platform/authority-checks.ts';
@@ -81,7 +82,7 @@ function switchStatements(
         effective_surface: w.effectiveSurface,
         overrides: JSON.stringify(w.overrides),
         // A device that stops being a plain scan device is no longer a person's staff-link device (the cap trigger and sign-out revocation key on it).
-        ...(cols.deviceRole === 'scan' && kind === 'device' ? {} : { staff_user_id: null }),
+        ...(isStaffDeviceRole(cols.deviceRole) && kind === 'device' ? {} : { staff_user_id: null }),
       },
       where: { scanner_id: w.scannerId },
       ...one,
