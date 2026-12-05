@@ -156960,6 +156960,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "BRAND_ASSET_INVALID",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -157872,6 +157873,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "BRAND_ASSET_INVALID",
           "BRAND_CHANGED",
           "BRAND_NOT_FOUND",
           "CONSOLE_ACCESS_REQUIRED",
@@ -160401,6 +160403,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "BRAND_ASSET_INVALID",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -161078,6 +161081,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "BRAND_ASSET_INVALID",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",

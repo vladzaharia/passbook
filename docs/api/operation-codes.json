@@ -1083,6 +1083,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "brand put /web-logo": [
+    "BRAND_ASSET_INVALID",
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MODE_LIVE_REQUIRED",
