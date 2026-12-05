@@ -117,7 +117,7 @@ export function ScanShell({
       <div className="scan-layer scan-cam" data-testid="scan-camera">
         {camera}
       </div>
-      <ResultFrame tint={tint} windowed frame={phone && frameOn} restartKey={tintKey} />
+      <ResultFrame tint={tint} windowed={phone} frame={phone && frameOn} restartKey={tintKey} />
       <div className="scan-layer scan-card-layer" data-mode={cardMode}>
         {phone && cardMode === 'result' && sheet && card ? (
           <ResultSheet onRetract={onRetract} resetKey={tintKey}>

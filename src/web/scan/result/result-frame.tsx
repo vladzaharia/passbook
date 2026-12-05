@@ -45,7 +45,6 @@ export function ResultFrame({
       data-windowed={windowed ? '' : undefined}
       data-frame={frame ? '' : undefined}
     >
-      {windowed ? null : <div className="scan-scrim" />}
       {KINDS.map((kind) => (
         <div key={`${kind}-${pulses.current.n}`} className="scan-wash" data-kind={kind} />
       ))}

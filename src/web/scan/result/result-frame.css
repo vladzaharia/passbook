@@ -93,9 +93,9 @@
     }
   }
 }
-/* No frame (desk, operator): a light wash; the colour sits on the result panel. */
-.scan-tint:not([data-frame])[data-windowed] .scan-wash {
-  box-shadow: 0 0 0 100vmax color-mix(in srgb, var(--wc) 55%, transparent);
+/* Desk, operator, duo: no camera window and no frame, a light full wash; the colour sits on the result panel. */
+.scan-tint:not([data-windowed]) .scan-wash {
+  background: color-mix(in srgb, var(--wc) 55%, transparent);
 }
 .scan-tint-dismiss {
   display: none;

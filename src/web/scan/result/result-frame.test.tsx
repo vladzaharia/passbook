@@ -40,7 +40,7 @@ describe('ResultFrame', () => {
     const off = render(<ResultFrame tint="green" frame={false} />);
     expect(frame(off.container)).toBeNull();
     const full = render(<ResultFrame tint="green" windowed={false} />);
-    expect(full.container.querySelector('.scan-scrim')).not.toBeNull();
+    expect(full.container.querySelector('.scan-scrim')).toBeNull();
     expect(full.container.firstElementChild).not.toHaveAttribute('data-windowed');
   });
 });

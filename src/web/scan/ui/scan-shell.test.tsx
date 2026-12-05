@@ -13,11 +13,11 @@ describe('ScanShell result frame by device', () => {
     expect(container.querySelector('.scan-scrim')).toBeNull();
   });
 
-  it.each(['operator', 'duo'] as const)('draws no frame and no full scrim on %s', (surface) => {
+  it.each(['operator', 'duo'] as const)('draws no frame and no camera window on %s', (surface) => {
     const { container } = render(<ScanShell surface={surface} tint="red" />);
     expect(container.querySelector('.scan-frame')).toBeNull();
     expect(tint(container)).not.toHaveAttribute('data-frame');
-    expect(tint(container)).toHaveAttribute('data-windowed');
+    expect(tint(container)).not.toHaveAttribute('data-windowed');
     expect(container.querySelector('.scan-scrim')).toBeNull();
     expect(container.querySelector('.scan-wash[data-kind="red"]')).not.toBeNull();
   });
