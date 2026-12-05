@@ -217,7 +217,12 @@ function ScopedScanningPage({
           </Suspense>
         </TabsContent>
         <TabsContent value="staff">
-          <StaffTab />
+          <StaffTab
+            badgeFor={search.staffId ?? undefined}
+            onBadge={(staffId) =>
+              void navigate({ to: '.', search: (prev) => ({ ...prev, staffId }), replace: true })
+            }
+          />
         </TabsContent>
         <TabsContent value="agreements">
           <Suspense fallback={<SkeletonRows label="Loading agreements" />}>

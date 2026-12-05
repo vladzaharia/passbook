@@ -9911,6 +9911,10 @@ export type PassesStampsApplyParams = {
   action: "redeem";
 };
 
+export type PassesStartRollingResponse = {
+  ok: true;
+};
+
 export type PassesUpdateParams = {
   input?: Record<string, unknown>;
   templateVersion?: string;
@@ -13320,6 +13324,25 @@ export type PlatformOrgsRetrieveResponse = {
   } | null;
 };
 
+export type PlatformOrgsRevokeCredentialsParams = {
+  since: number;
+};
+
+export type PlatformOrgsRevokeCredentialsResponse = {
+  keys: number;
+  scanners: number;
+  invitations: number;
+  developerInvitations: number;
+  memberships: number;
+  staff: number;
+  sessions: number;
+  endpoints: number;
+  connections: Array<{
+    id: string;
+    name: string;
+  }>;
+};
+
 export type PlatformOrgsSecurityNoticeCreateParams = {
   subject: string;
   body: string;
@@ -15272,6 +15295,10 @@ export type PrintDesignsRetrieveResponse = {
     hideable: boolean;
     editable: boolean;
   }>;
+  offered: Array<{
+    id: string;
+    type: string;
+  }>;
   baseline: {
     lead?: Array<{
       id: string;
@@ -17056,7 +17083,7 @@ export type ScanCardAction = {
   kind: "check_in" | "add" | "take" | "set" | "use_up";
   available: boolean;
   lock: "role" | "approval" | "max" | null;
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   amount: {
     fixed: number;
   } | {
@@ -17304,7 +17331,7 @@ export type ScanFeedRow = {
   actionId: string | null;
   kind: "check_in" | "add" | "take" | "set" | "use_up" | "undo" | null;
   outcome: "ok" | "heads_up" | "refused";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   amount: number | null;
   before?: unknown;
   after?: unknown;
@@ -17466,7 +17493,7 @@ export type ScanOutcome = {
   };
   scanId: string | null;
   kind: "ok" | "heads_up" | "refused" | "ready";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   replay: boolean;
   action: {
     id: string;
@@ -17767,7 +17794,7 @@ export type ScanRecent = {
     scanId: string;
     at: number;
     outcome: "ok" | "heads_up" | "refused";
-    reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     actionLabel: string;
     title: string | null;
     value: {
@@ -17791,7 +17818,7 @@ export type ScanRecord = {
   id: string;
   at: number;
   outcome: "ok" | "heads_up" | "refused";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   kind: "check_in" | "add" | "take" | "set" | "use_up" | "undo" | null;
   actionId: string | null;
   actionLabel: string | null;
@@ -19630,7 +19657,7 @@ export type ScanningSessionDetail = {
     outcome: "ok" | "heads_up" | "refused" | "undone";
     direction: "in" | "out" | null;
     scanId?: string | null;
-    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     staff?: string | null;
     method?: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
     undoable?: boolean;
@@ -20576,7 +20603,7 @@ export type SessionActivity = {
     outcome: "ok" | "heads_up" | "refused" | "undone";
     direction: "in" | "out" | null;
     scanId?: string | null;
-    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     staff?: string | null;
     method?: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
     undoable?: boolean;

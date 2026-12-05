@@ -1578,6 +1578,8 @@ __all__ = [
     "PassesStampsApplyParams1",
     "PassesStampsApplyParams2",
     "PassesStampsApplyResult",
+    "PassesStartRollingResponse",
+    "PassesStartRollingResult",
     "PassesUnvoidResult",
     "PassesUpdateBody",
     "PassesUpdateParams",
@@ -2239,6 +2241,9 @@ __all__ = [
     "PlatformOrgsRetrieveResponse",
     "PlatformOrgsRetrieveResponseCounts",
     "PlatformOrgsRetrieveResult",
+    "PlatformOrgsRevokeCredentialsParams",
+    "PlatformOrgsRevokeCredentialsResponse",
+    "PlatformOrgsRevokeCredentialsResponseConnectionsItem",
     "PlatformOrgsSecurityNoticeCreateParams",
     "PlatformOrgsSecurityNoticeCreateResponse",
     "PlatformOrgsSetStatusBody",
@@ -2662,6 +2667,7 @@ __all__ = [
     "PrintDesignsRetrieveResponseBaselineStubItem8PairsItem",
     "PrintDesignsRetrieveResponseBaselineStubItem9",
     "PrintDesignsRetrieveResponseDefaultForItem",
+    "PrintDesignsRetrieveResponseOfferedItem",
     "PrintDesignsRetrieveResponseOptionsItem",
     "PrintDesignsRetrieveResponseRegionFaces",
     "PrintDesignsRetrieveResponseRegionRules",
@@ -13122,6 +13128,9 @@ class PassesStampsApplyParams1(_Model):
 class PassesStampsApplyParams2(_Model):
     action: _Literal["redeem"] | str
 
+class PassesStartRollingResponse(_Model):
+    ok: _Literal[True]
+
 class PassesUpdateParams(_Model):
     input: _Dict[str, _Any] | None = None
     templateVersion: str | None = None
@@ -16768,6 +16777,24 @@ class PlatformOrgsRetrieveResponseCounts(_Model):
     apiKeys: int
     members: int | None = None
 
+class PlatformOrgsRevokeCredentialsParams(_Model):
+    since: int
+
+class PlatformOrgsRevokeCredentialsResponse(_Model):
+    keys: int
+    scanners: int
+    invitations: int
+    developerInvitations: int
+    memberships: int
+    staff: int
+    sessions: int
+    endpoints: int
+    connections: _List[PlatformOrgsRevokeCredentialsResponseConnectionsItem]
+
+class PlatformOrgsRevokeCredentialsResponseConnectionsItem(_Model):
+    id: str
+    name: str
+
 class PlatformOrgsSecurityNoticeCreateParams(_Model):
     subject: str
     body: str
@@ -18867,6 +18894,7 @@ class PrintDesignsRetrieveResponse(_Model):
     rank: int
     defaultFor: _List[PrintDesignsRetrieveResponseDefaultForItem]
     slots: _List[PrintDesignsRetrieveResponseSlotsItem]
+    offered: _List[PrintDesignsRetrieveResponseOfferedItem]
     baseline: PrintDesignsRetrieveResponseBaseline
     regionFaces: PrintDesignsRetrieveResponseRegionFaces
     regionRules: PrintDesignsRetrieveResponseRegionRules
@@ -19651,6 +19679,10 @@ class PrintDesignsRetrieveResponseDefaultForItem(_Model):
     kind: _Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | str
     format: str
 
+class PrintDesignsRetrieveResponseOfferedItem(_Model):
+    id: str
+    type: str
+
 class PrintDesignsRetrieveResponseOptionsItem(_Model):
     id: str
     values: _List[str]
@@ -20413,7 +20445,7 @@ class ScanCardAction(_Model):
     kind: _Literal["check_in", "add", "take", "set", "use_up"] | str
     available: bool
     lock: _Literal["role", "approval", "max", None] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     amount: ScanCardActionAmount1 | ScanCardActionAmount2 | None
     confirm: bool
     confirmAbove: float | None
@@ -20550,7 +20582,7 @@ class ScanFeedRow(_Model):
     actionId: str | None
     kind: _Literal["check_in", "add", "take", "set", "use_up", "undo", None] | str
     outcome: _Literal["ok", "heads_up", "refused"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     amount: float | None
     before: _Any | None = None
     after: _Any | None = None
@@ -20744,7 +20776,7 @@ class ScanOutcome(_Model):
     checkIn: ScanOutcomeCheckIn | None = None
     scanId: str | None
     kind: _Literal["ok", "heads_up", "refused", "ready"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     replay: bool
     action: _Dict[str, _Any] | None
     card: ScanCard
@@ -20790,7 +20822,7 @@ class ScanRecentItemsItem(_Model):
     scanId: str
     at: int
     outcome: _Literal["ok", "heads_up", "refused"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     actionLabel: str
     title: str | None
     value: _Dict[str, _Any] | None
@@ -20802,7 +20834,7 @@ class ScanRecord(_Model):
     id: str
     at: int
     outcome: _Literal["ok", "heads_up", "refused"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     kind: _Literal["check_in", "add", "take", "set", "use_up", "undo", None] | str
     actionId: str | None
     actionLabel: str | None
@@ -22413,7 +22445,7 @@ class ScanningSessionDetailActivityItem(_Model):
     outcome: _Literal["ok", "heads_up", "refused", "undone"] | str
     direction: _Literal["in", "out", None] | str
     scanId: str | None = None
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str = None
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str = None
     staff: str | None = None
     method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str = None
     undoable: bool | None = None
@@ -23362,7 +23394,7 @@ class SessionActivityItemsItem(_Model):
     outcome: _Literal["ok", "heads_up", "refused", "undone"] | str
     direction: _Literal["in", "out", None] | str
     scanId: str | None = None
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str = None
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str = None
     staff: str | None = None
     method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str = None
     undoable: bool | None = None
@@ -26485,6 +26517,8 @@ PassesStampsApplyParams = PassesStampsApplyParams1 | PassesStampsApplyParams2
 PassesStampsApplyBody = PassesStampsApplyParams
 
 PassesStampsApplyResult = PassDetail
+
+PassesStartRollingResult = PassesStartRollingResponse
 
 PassesUnvoidResult = PassSummary
 

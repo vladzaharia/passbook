@@ -2,6 +2,7 @@ import { createFileRoute, Outlet, useRouterState } from '@tanstack/react-router'
 import { lazy, type ReactNode, Suspense, useEffect } from 'react';
 import { wbOrgOf, wbToolOf } from '@/shared/workbench.ts';
 import { ApiError } from '../../lib/errors.ts';
+import { setPerson } from '../../lib/person.ts';
 import { useSession } from '../../lib/session.ts';
 import { StandaloneError } from '../../ui/layout/lazy-error-pages.tsx';
 import { SkeletonRows } from '../../ui/skeleton.tsx';
@@ -10,7 +11,6 @@ import { useFreshSpace } from '../../workbench/host/fresh-space.ts';
 import { markSessionGone, resetSessionGone } from '../../workbench/host/session-gone.ts';
 import { ToolHostProvider } from '../../workbench/host/tool-host.tsx';
 import { PUBLIC_AREAS } from '../../workbench/shell/nav-model.ts';
-import { setPerson } from '../../workbench/shell/person.ts';
 import { WorkbenchShell } from '../../workbench/shell/workbench-shell.tsx';
 
 // The states only some visits reach load with them (WB_SHELL_BUDGET).

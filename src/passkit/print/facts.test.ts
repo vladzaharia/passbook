@@ -32,6 +32,13 @@ describe('facts', () => {
     expect(textsOf(r.items)).toEqual(['DOORS', '7 pm', 'GATE', 'North']);
   });
 
+  it('fills max with entries the guard let through', () => {
+    const r = run(slot({ max: 2 }), {
+      roles: { facts: [`Ref\n${SECRETS[1]}`, 'Doors\n7 pm', 'Gate\nNorth'] },
+    });
+    expect(textsOf(r.items)).toEqual(['DOORS', '7 pm', 'GATE', 'North']);
+  });
+
   it('draws a bare entry as a value alone', () => {
     expect(textsOf(run(slot(), { roles: { facts: ['Free parking'] } }).items)).toEqual([
       'Free parking',
