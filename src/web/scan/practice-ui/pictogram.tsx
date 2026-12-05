@@ -51,16 +51,31 @@ const SHAPES: Record<string, { d: string; mark: string }> = {
 };
 
 /** One adapter for the training pictograms (spec §5): custom shapes for the verdicts, lucide for the rest. */
-export function Pictogram({ name, size = 20 }: { name: string; size?: number }) {
+/** `outline` draws a verdict shape as a line icon: a filled shape means a verdict only (§5.1), so step instructions use it. */
+export function Pictogram({
+  name,
+  size = 20,
+  outline = false,
+}: {
+  name: string;
+  size?: number;
+  outline?: boolean;
+}) {
   const shape = SHAPES[name];
   if (shape)
     return (
       <svg aria-hidden viewBox="0 0 24 24" width={size} height={size} data-pictogram={name}>
-        <path d={shape.d} fill="currentColor" strokeLinejoin="round" />
+        <path
+          d={shape.d}
+          fill={outline ? 'none' : 'currentColor'}
+          stroke={outline ? 'currentColor' : undefined}
+          strokeWidth={outline ? 2 : undefined}
+          strokeLinejoin="round"
+        />
         <path
           d={shape.mark}
           fill="none"
-          stroke="var(--scan-coach-on, #0b1220)"
+          stroke={outline ? 'currentColor' : 'var(--scan-coach-on, #0b1220)'}
           strokeWidth="2.2"
           strokeLinecap="round"
           strokeLinejoin="round"

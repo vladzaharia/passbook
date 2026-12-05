@@ -357,3 +357,8 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* The coach sits on the dock's top edge where the buddy stands: the buddy leaves while a coach shows. */
+.scan-shell:has(.scan-coach) > .scan-buddy-seat {
+  opacity: 0;
+}

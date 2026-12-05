@@ -65,3 +65,11 @@ describe('Show me ring targets resolve in the real scanner DOM', () => {
     expect(resolves('undo', document.createElement('div'))).toBe(false);
   });
 });
+
+describe('coach layout', () => {
+  it('hides the buddy seat while a coach shows, so it cannot overlap the step card', async () => {
+    const { readFileSync } = await import('node:fs');
+    const css = readFileSync('src/web/scan/practice-ui/practice.css', 'utf8');
+    expect(css).toMatch(/\.scan-shell:has\(\.scan-coach\) > \.scan-buddy-seat\s*\{\s*opacity: 0;/);
+  });
+});

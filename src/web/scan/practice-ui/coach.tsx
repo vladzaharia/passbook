@@ -52,7 +52,7 @@ export function Coach({ view, kit, compact, onNext, onMenu }: CoachProps) {
         <CoachMenu onPick={onMenu} />
       </div>
       <p className="scan-coach-line">
-        <Pictogram name={view.icon} size={22} />
+        <Pictogram name={view.icon} size={22} outline />
         <span>{view.instruction}</span>
       </p>
       {pass ? <GuideRef id={pass.id} name={pass.name} kit={kit} /> : null}

@@ -1,5 +1,6 @@
 import { Camera } from 'lucide-react';
 import { COACH_COPY, ROUND_COPY, SCANNER_STEP_COPY } from '../../../shared/copy/scan-practice.ts';
+import { PHONE, useMediaQuery } from '../../lib/media.ts';
 import { Button } from '../../ui/button.tsx';
 import { fill } from '../ui/copy.ts';
 import { SheetFrame } from '../ui/sheet-frame.tsx';
@@ -16,11 +17,12 @@ export interface IntroProps {
 export function Intro({ stepIds, onStart, onClose, onNoPrintout }: IntroProps) {
   const words = SCANNER_STEP_COPY as Record<string, { title: string }>;
   const r = ROUND_COPY.scanner;
+  const phone = useMediaQuery(PHONE);
   return (
     <SheetFrame
       label={COACH_COPY.round}
       onClose={onClose}
-      header={<h2 className="scan-practice-title">{COACH_COPY.round}</h2>}
+      header={phone ? <h2 className="scan-practice-title">{COACH_COPY.round}</h2> : null}
       footer={
         <div className="scan-practice-foot">
           <Button size="lg" className="w-full" data-testid="practice-start" onClick={onStart}>
