@@ -383,6 +383,12 @@
     "fix": "Create a template from the blueprint with POST /api/v1/templates/{id}/use, then set up scanning on it.",
     "retryable": false
   },
+  "BRAND_ASSET_INVALID": {
+    "title": "Upload is not valid base64",
+    "when": "The brand-asset upload carries image data that is not valid base64.",
+    "fix": "Encode the PNG as standard base64 and send it again.",
+    "retryable": false
+  },
   "BRAND_ASSET_NOT_FOUND": {
     "title": "Upload not staged",
     "when": "The pass-setup save names an image sha that was never staged for that slot, or that expired after 24 hours.",

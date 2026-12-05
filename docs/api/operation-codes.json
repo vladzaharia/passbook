@@ -1257,6 +1257,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "brand put /web-logo": [
+    "BRAND_ASSET_INVALID",
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "MODE_LIVE_REQUIRED",
@@ -1360,6 +1361,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "brands put /{orgId}/brands/{brandId}/branding/{slot}": [
+    "BRAND_ASSET_INVALID",
     "BRAND_CHANGED",
     "BRAND_NOT_FOUND",
     "CONSOLE_ACCESS_REQUIRED",
@@ -5605,6 +5607,7 @@
     "UNAUTHENTICATED"
   ],
   "orgs put /{id}/branding/{slot}": [
+    "BRAND_ASSET_INVALID",
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IMAGE_BYTES",
@@ -5667,6 +5670,7 @@
     "WORKBENCH_TEST_ONLY"
   ],
   "pass setup post /{orgId}/brand-assets": [
+    "BRAND_ASSET_INVALID",
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IMAGE_BYTES",
