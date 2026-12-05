@@ -119,7 +119,7 @@ final class DeviceModeRead {
 
     /** NX0d-R: a type read from a device the server says replaces the locked one, in the locked org. Never an unauthorized read. */
     boolean replaces(Identity locked) {
-        return locked != null && kind == Kind.TYPE && replaces != null && replaces.equals(locked.deviceId())
+        return locked != null && kind == Kind.TYPE && replaces != null && replaces.equals(locked.deviceId()) && !deviceId.equals(locked.deviceId())
             && orgId != null && orgId.equals(locked.orgId());
     }
 

@@ -294,6 +294,55 @@ public class DeviceModeControllerTest {
         assertTrue(fake.marker);
     }
 
+    @Test public void aReplacementIntoAKioskKeepsTheLock() {
+        Fake fake = locked();
+        new DeviceModeController(fake, fake).onRead(replacing("kiosk", "d2", "o1", "d1"), null);
+        assertTrue(fake.held);
+        assertEquals(0, count(fake, "endLock"));
+        assertEquals(0, count(fake, "wipe"));
+    }
+
+    @Test public void aReplacementIntoScannerOrOperatorReleasesTheLockWithoutAWipe() {
+        for (String type : new String[] { "scanner", "operator" }) {
+            Fake fake = locked();
+            new DeviceModeController(fake, fake).onRead(replacing(type, "d2", "o1", "d1"), null);
+            assertNull(fake.identity);
+            assertFalse(fake.held);
+            assertEquals(0, count(fake, "wipe"));
+            assertEquals(1, count(fake, "endLock"));
+        }
+    }
+
+    @Test public void replacesNamingTheReadsOwnDeviceNeverRebinds() {
+        Fake fake = locked();
+        new DeviceModeController(fake, fake).onRead(replacing("kiosk", "d1", "o1", "d1"), null);
+        assertEquals(0, count(fake, "wipe"));
+        assertEquals("d1", fake.identity.deviceId());
+        assertEquals(0, new DeviceModeController(fake, fake).generation());
+    }
+
+    @Test public void aLateReadForTheOldDeviceAfterARebindNeverWipesTheNewCredential() {
+        Fake fake = locked();
+        DeviceModeController controller = new DeviceModeController(fake, fake);
+        int before = controller.generation();
+        controller.onRead(replacing("kiosk", "d2", "o1", "d1"), null);
+        assertEquals(before + 1, controller.generation());
+        controller.onRead(revoked("removed", "d1"), null, before);
+        controller.onRead(type("kiosk", "d1", "o1"), null, before);
+        controller.onRead(type("kiosk", "d9", "o9"), null, before);
+        assertEquals(0, count(fake, "wipe"));
+        assertEquals("d2", fake.identity.deviceId());
+        controller.onRead(type("kiosk", "d2", "o1"), null, controller.generation());
+        assertEquals(0, count(fake, "wipe"));
+    }
+
+    @Test public void aCrossOriginReadCarryingReplacesDoesNotRebind() {
+        Fake fake = locked();
+        new DeviceModeController(fake, fake).onRead(replacing("kiosk", "d2", "o1", "d1").withOrigin("https://evil.example"), null);
+        assertEquals("d1", fake.identity.deviceId());
+        assertEquals(0, count(fake, "save:kiosk"));
+    }
+
     private static long count(Fake fake, String entry) { return fake.log.stream().filter(entry::equals).count(); }
 
     @Test public void aForgedUnpairedOrScannerReadFromAnotherOriginKeepsTheLock() {

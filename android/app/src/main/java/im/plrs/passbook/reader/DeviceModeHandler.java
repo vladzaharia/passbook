@@ -163,26 +163,30 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         }
         if (reading) { again = true; againHints.addAll(hints); return; }
         reading = true;
+        int generation = controller.generation();
         try {
             reads.execute(() -> {
                 DeviceModeRead read = DeviceModeReader.read(origin);
-                ctx.handler.post(() -> done(origin, read, hints));
+                ctx.handler.post(() -> done(origin, read, hints, generation));
             });
         } catch (java.util.concurrent.RejectedExecutionException closed) { reading = false; }
     }
 
-    private void done(String origin, DeviceModeRead read, List<String> hints) {
+    private void done(String origin, DeviceModeRead read, List<String> hints, int generation) {
         reading = false;
         String first = hints.isEmpty() ? null : hints.get(0);
         if (hints.size() > 1) extraHints.put(first, new ArrayList<>(hints.subList(1, hints.size())));
-        if (!readDone(origin, read, first) && first != null) { extraHints.remove(first); }
+        if (!readDone(origin, read, first, generation) && first != null) { extraHints.remove(first); }
         if (again) { again = false; List<String> next = new ArrayList<>(againHints); againHints.clear(); request(next); }
     }
 
     /** Applies a finished read when its origin is still the current one; false when it was about another server. */
-    boolean readDone(String origin, DeviceModeRead read, String first) {
+    boolean readDone(String origin, DeviceModeRead read, String first) { return readDone(origin, read, first, controller.generation()); }
+
+    boolean readDone(String origin, DeviceModeRead read, String first, int generation) {
         if (ctx.config == null || !origin.equals(ctx.config.origin())) return false;
         // No credential any more (unpaired or removed): a staff lock ends with it.
+        if (generation != controller.generation()) { controller.onRead(read, first, generation); return true; }
         if (read.kind == DeviceModeRead.Kind.UNAUTHORIZED || read.kind == DeviceModeRead.Kind.NO_COOKIE) lockTask.policy().release();
         controller.onRead(read, first);
         if (read.kind == DeviceModeRead.Kind.TYPE) lockTask.typeConfirmed();

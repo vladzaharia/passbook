@@ -106,6 +106,17 @@ final class DeviceModeController {
     /** Every main-frame load: the page's state is gone, so is anything it armed. Never wipes. */
     void pageLoading() { host.teardown(); }
 
+    private int generation;
+
+    /** Counts rebinds. A read made before one belongs to the old identity and is dropped ({@link #onRead(DeviceModeRead, String, int)}). */
+    int generation() { return generation; }
+
+    /** A read requested at {@code madeAt} generation; one from before a rebind never acts: it could wipe the new credential. */
+    void onRead(DeviceModeRead read, String hint, int madeAt) {
+        if (madeAt != generation) { host.emit(hint, null, null, null, false, "READ_FAILED"); return; }
+        onRead(read, hint);
+    }
+
     void onRead(DeviceModeRead read, String hint) {
         if (owed != null) { retryOwed(hint, false); return; }
         Identity locked = store.identity();
@@ -138,6 +149,7 @@ final class DeviceModeController {
         if (read.replaces(locked)) {
             // NX0d-R: the server says this device replaces the locked one. The read now matches; the save below is the
             // one atomic commit of the whole identity. The lock and the page stay.
+            generation++;
             locked = new Identity(read.deviceId, locked.orgId(), read.type, read.configEpoch, locked.origin());
         }
         if (!read.matches(locked)) { lostCredential(locked, hint); return; }
