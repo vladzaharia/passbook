@@ -2222,10 +2222,8 @@ __all__ = [
     "PlatformOrgsListResponseItemsItem",
     "PlatformOrgsListResponseItemsItemCounts",
     "PlatformOrgsListResult",
-    "PlatformOrgsPersonalLabelsListItem",
     "PlatformOrgsPersonalLabelsListResponse",
     "PlatformOrgsPersonalLabelsListResponseItemsItem",
-    "PlatformOrgsPersonalLabelsListResult",
     "PlatformOrgsPlanRetrieveResponse",
     "PlatformOrgsPlanRetrieveResponseFeaturesItem",
     "PlatformOrgsPlanRetrieveResponseLimitsItem",
@@ -16672,10 +16670,6 @@ class PlatformOrgsListResponseItemsItemCounts(_Model):
     apiKeys: int
     members: int | None = None
 
-class PlatformOrgsPersonalLabelsListItem(_Model):
-    orgId: str
-    label: str
-
 class PlatformOrgsPersonalLabelsListResponse(_Model):
     items: _List[PlatformOrgsPersonalLabelsListResponseItemsItem]
     nextCursor: str | None
@@ -26697,8 +26691,6 @@ PlatformOrgsLegalHoldsListResult = PlatformOrgsLegalHoldsListResponse
 PlatformOrgsListClosedResult = PlatformOrgsListClosedResponse
 
 PlatformOrgsListResult = PlatformOrgsListResponse
-
-PlatformOrgsPersonalLabelsListResult = PlatformOrgsPersonalLabelsListResponse
 
 PlatformOrgsPlanRetrieveResult = PlatformOrgsPlanRetrieveResponse
 
