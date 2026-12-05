@@ -31,6 +31,30 @@ describe('a developer org key holds only the sandbox scopes', () => {
       ).rejects.toThrow(ceiling);
   });
 
+  it('refuses scopes that are not an array of text, on insert and on update', async () => {
+    for (const scopes of ['[null]', '[{"a":1}]', '[1]', '{"passes:read":1}', '"passes:read"'])
+      await expect(
+        run(
+          env.DB,
+          `INSERT INTO api_keys (id, org_id, name, prefix, key_hash, scopes, mode, created_at, kind, roles)
+           VALUES (?, ?, 'k', ?, ?, ?, 'test', 1, 'service', '[]')`,
+          [
+            `bad-${scopes.length}${scopes[1]}`,
+            developerOrg,
+            `p${scopes.length}${scopes[1]}`,
+            `h${scopes.length}${scopes[1]}`,
+            scopes,
+          ],
+        ),
+      ).rejects.toThrow(ceiling);
+    const key = await makeApiKey(f, { orgId: developerOrg, scopes: ['passes:read'], mode: 'test' });
+    await run(env.DB, 'DROP TRIGGER api_keys_identity_immutable');
+    for (const scopes of ['[null]', '[{"a":1}]', '[1]', '{"passes:read":1}'])
+      await expect(
+        run(env.DB, 'UPDATE api_keys SET scopes = ? WHERE id = ?', [scopes, key.id]),
+      ).rejects.toThrow(ceiling);
+  });
+
   it('refuses a change of scopes, and a move into a developer org', async () => {
     const key = await makeApiKey(f, { orgId: developerOrg, scopes: ['passes:read'], mode: 'test' });
     // The identity trigger forbids a scopes change by itself; the ceiling twin is the second line.
