@@ -139731,6 +139731,55 @@
                     "endedAt",
                     "endCause"
                   ]
+                },
+                "keyedBy": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "via": {
+                      "type": "string",
+                      "enum": [
+                        "device",
+                        "station",
+                        "supplier"
+                      ]
+                    },
+                    "scannerId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "scannerName": {
+                      "type": "string"
+                    },
+                    "transport": {
+                      "type": "string",
+                      "enum": [
+                        "builtin",
+                        "usb"
+                      ]
+                    },
+                    "jobId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "creatorId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "at": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "via",
+                    "at"
+                  ]
                 }
               },
               "required": [
@@ -140029,6 +140078,55 @@
               "endedAt",
               "endCause"
             ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
+            ]
           }
         },
         "required": [
@@ -140291,6 +140389,55 @@
               "scannerName",
               "endedAt",
               "endCause"
+            ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
             ]
           }
         },
@@ -140576,6 +140723,55 @@
               "endedAt",
               "endCause"
             ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
+            ]
           }
         },
         "required": [
@@ -140843,6 +141039,55 @@
                     "scannerName",
                     "endedAt",
                     "endCause"
+                  ]
+                },
+                "keyedBy": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "via": {
+                      "type": "string",
+                      "enum": [
+                        "device",
+                        "station",
+                        "supplier"
+                      ]
+                    },
+                    "scannerId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "scannerName": {
+                      "type": "string"
+                    },
+                    "transport": {
+                      "type": "string",
+                      "enum": [
+                        "builtin",
+                        "usb"
+                      ]
+                    },
+                    "jobId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "creatorId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "at": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "via",
+                    "at"
                   ]
                 }
               },
@@ -141119,6 +141364,55 @@
               "scannerName",
               "endedAt",
               "endCause"
+            ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
             ]
           }
         },
@@ -141400,6 +141694,55 @@
               "endedAt",
               "endCause"
             ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
+            ]
           }
         },
         "required": [
@@ -141662,6 +142005,55 @@
               "scannerName",
               "endedAt",
               "endCause"
+            ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
             ]
           }
         },
@@ -141926,6 +142318,55 @@
               "endedAt",
               "endCause"
             ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
+            ]
           }
         },
         "required": [
@@ -142188,6 +142629,55 @@
               "scannerName",
               "endedAt",
               "endCause"
+            ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
             ]
           }
         },
@@ -143387,6 +143877,55 @@
               "endedAt",
               "endCause"
             ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
+            ]
           }
         },
         "required": [
@@ -143834,6 +144373,55 @@
                     "scannerName",
                     "endedAt",
                     "endCause"
+                  ]
+                },
+                "keyedBy": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "via": {
+                      "type": "string",
+                      "enum": [
+                        "device",
+                        "station",
+                        "supplier"
+                      ]
+                    },
+                    "scannerId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "scannerName": {
+                      "type": "string"
+                    },
+                    "transport": {
+                      "type": "string",
+                      "enum": [
+                        "builtin",
+                        "usb"
+                      ]
+                    },
+                    "jobId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "creatorId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "at": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "via",
+                    "at"
                   ]
                 },
                 "orgId": {
@@ -144537,6 +145125,9 @@
                   ],
                   "minimum": 0
                 },
+                "pageKeying": {
+                  "type": "boolean"
+                },
                 "versions": {
                   "type": "array",
                   "items": {
@@ -144633,6 +145224,9 @@
                   true
                 ]
               },
+              "pageKeying": {
+                "type": "boolean"
+              },
               "generate": {
                 "type": "boolean",
                 "enum": [
@@ -144663,6 +145257,9 @@
                 "enum": [
                   true
                 ]
+              },
+              "pageKeying": {
+                "type": "boolean"
               },
               "metaKey": {
                 "type": "string",
@@ -144739,6 +145336,9 @@
               "null"
             ],
             "minimum": 0
+          },
+          "pageKeying": {
+            "type": "boolean"
           },
           "keys": {
             "type": [
@@ -144906,6 +145506,9 @@
             ],
             "minimum": 0
           },
+          "pageKeying": {
+            "type": "boolean"
+          },
           "keys": {
             "type": [
               "object",
@@ -145022,6 +145625,9 @@
             ],
             "minimum": 0
           },
+          "pageKeying": {
+            "type": "boolean"
+          },
           "versions": {
             "type": "array",
             "items": {
@@ -145116,6 +145722,9 @@
               "null"
             ],
             "minimum": 0
+          },
+          "pageKeying": {
+            "type": "boolean"
           },
           "versions": {
             "type": "array",
@@ -145236,6 +145845,9 @@
                   "null"
                 ],
                 "minimum": 0
+              },
+              "pageKeying": {
+                "type": "boolean"
               },
               "versions": {
                 "type": "array",
@@ -145429,6 +146041,9 @@
               "null"
             ],
             "minimum": 0
+          },
+          "pageKeying": {
+            "type": "boolean"
           },
           "versions": {
             "type": "array",
@@ -286549,6 +287164,15 @@
                         "expiresAt": 1798790399999,
                         "endedAt": null,
                         "endCause": null
+                      },
+                      "keyedBy": {
+                        "via": "device",
+                        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                        "scannerName": "Front desk",
+                        "transport": "builtin",
+                        "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                        "creatorId": "0193a1b2-7c00-7000-8000-42d46875b7a3",
+                        "at": 1795570500000
                       }
                     }
                   ],
@@ -286675,6 +287299,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-e5c4be85a419",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -286802,6 +287435,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-d1d34c10059f",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -286929,6 +287571,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-74ae319fc7e2",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -287061,6 +287712,16 @@
           {
             "schema": {
               "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "keyedBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
               "maxLength": 200
             },
             "required": false,
@@ -287123,6 +287784,15 @@
                         "expiresAt": 1798790399999,
                         "endedAt": null,
                         "endCause": null
+                      },
+                      "keyedBy": {
+                        "via": "device",
+                        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                        "scannerName": "Front desk",
+                        "transport": "builtin",
+                        "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                        "creatorId": "0193a1b2-7c00-7000-8000-f95c52e12f5e",
+                        "at": 1795570500000
                       }
                     }
                   ],
@@ -287240,6 +287910,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-72b6bbbe4072",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -287359,6 +288038,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-edd2ad023e18",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -287467,6 +288155,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-44865018f9b4",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -287578,6 +288275,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-27cdc56a435b",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -287706,6 +288412,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-30229d82cb0e",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -288291,6 +289006,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-39d15967262f",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -288552,6 +289276,15 @@
                         "expiresAt": 1798790399999,
                         "endedAt": null,
                         "endCause": null
+                      },
+                      "keyedBy": {
+                        "via": "device",
+                        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                        "scannerName": "Side door",
+                        "transport": "builtin",
+                        "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                        "creatorId": "0193a1b2-7c00-7000-8000-f0bf63051614",
+                        "at": 1795570500000
                       },
                       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                       "orgName": "Northwind Climbing"

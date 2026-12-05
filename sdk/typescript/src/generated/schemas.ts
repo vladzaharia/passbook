@@ -5541,6 +5541,15 @@ export type NfcBindingsDeleteResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
+  } | null;
 };
 
 export type NfcBindingsUpdateParams = {
@@ -5583,6 +5592,15 @@ export type NfcBindingsUpdateResponse = {
     expiresAt?: number | null;
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+  } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
   } | null;
 };
 
@@ -5705,11 +5723,13 @@ export type NfcKeysetsCreateParams = {
   name: string;
   diversify?: boolean;
   confirmShared?: true;
+  pageKeying?: boolean;
   generate: true;
 } | {
   name: string;
   diversify?: boolean;
   confirmShared?: true;
+  pageKeying?: boolean;
   metaKey: string;
   fileKey: string;
 } | {
@@ -5726,6 +5746,7 @@ export type NfcKeysetsCreateResponse = {
   perTag: boolean;
   createdAt: number;
   disabledAt: number | null;
+  pageKeying?: boolean;
   keys: {
     metaKey: string;
     fileKey: string;
@@ -5748,6 +5769,7 @@ export type NfcKeysetsDisableResponse = {
   perTag: boolean;
   createdAt: number;
   disabledAt: number | null;
+  pageKeying?: boolean;
   versions: Array<{
     version: number;
     state: "active" | "retiring" | "retired";
@@ -5786,6 +5808,7 @@ export type NfcKeysetsListResponse = {
     perTag: boolean;
     createdAt: number;
     disabledAt: number | null;
+    pageKeying?: boolean;
     versions: Array<{
       version: number;
       state: "active" | "retiring" | "retired";
@@ -5813,6 +5836,7 @@ export type NfcKeysetsReenrollResponse = {
     perTag: boolean;
     createdAt: number;
     disabledAt: number | null;
+    pageKeying?: boolean;
     versions: Array<{
       version: number;
       state: "active" | "retiring" | "retired";
@@ -5832,6 +5856,7 @@ export type NfcKeysetsRetireKeyResponse = {
   perTag: boolean;
   createdAt: number;
   disabledAt: number | null;
+  pageKeying?: boolean;
   versions: Array<{
     version: number;
     state: "active" | "retiring" | "retired";
@@ -5850,6 +5875,7 @@ export type NfcKeysetsRevokeKeyResponse = {
   perTag: boolean;
   createdAt: number;
   disabledAt: number | null;
+  pageKeying?: boolean;
   versions: Array<{
     version: number;
     state: "active" | "retiring" | "retired";
@@ -5877,6 +5903,7 @@ export type NfcKeysetsRotateResponse = {
   perTag: boolean;
   createdAt: number;
   disabledAt: number | null;
+  pageKeying?: boolean;
   keys: {
     metaKey: string;
     fileKey: string;
@@ -6238,6 +6265,15 @@ export type NfcTagsAssignResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
+  } | null;
 };
 
 export type NfcTagsListForPassResponse = {
@@ -6276,6 +6312,15 @@ export type NfcTagsListForPassResponse = {
       expiresAt?: number | null;
       endedAt: number | null;
       endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+    } | null;
+    keyedBy?: {
+      via: "device" | "station" | "supplier";
+      scannerId?: string;
+      scannerName?: string;
+      transport?: "builtin" | "usb";
+      jobId?: string;
+      creatorId?: string;
+      at: number;
     } | null;
   }>;
   nextCursor: string | null;
@@ -6317,6 +6362,15 @@ export type NfcTagsListForUserResponse = {
       expiresAt?: number | null;
       endedAt: number | null;
       endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+    } | null;
+    keyedBy?: {
+      via: "device" | "station" | "supplier";
+      scannerId?: string;
+      scannerName?: string;
+      transport?: "builtin" | "usb";
+      jobId?: string;
+      creatorId?: string;
+      at: number;
     } | null;
     orgId: string;
     orgName: string;
@@ -6387,6 +6441,15 @@ export type NfcTagsListResponse = {
       endedAt: number | null;
       endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
     } | null;
+    keyedBy?: {
+      via: "device" | "station" | "supplier";
+      scannerId?: string;
+      scannerName?: string;
+      transport?: "builtin" | "usb";
+      jobId?: string;
+      creatorId?: string;
+      at: number;
+    } | null;
   }>;
   nextCursor: string | null;
 };
@@ -6432,6 +6495,15 @@ export type NfcTagsRebindResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
+  } | null;
 };
 
 export type NfcTagsReportLostResponse = {
@@ -6469,6 +6541,15 @@ export type NfcTagsReportLostResponse = {
     expiresAt?: number | null;
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+  } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
   } | null;
 };
 
@@ -6508,6 +6589,15 @@ export type NfcTagsRestoreResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
+  } | null;
 };
 
 export type NfcTagsRetireResponse = {
@@ -6546,6 +6636,15 @@ export type NfcTagsRetireResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
+  } | null;
 };
 
 export type NfcTagsRetrieveResponse = {
@@ -6583,6 +6682,15 @@ export type NfcTagsRetrieveResponse = {
     expiresAt?: number | null;
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+  } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
   } | null;
 };
 
@@ -6626,6 +6734,15 @@ export type NfcTagsUpdateResponse = {
     expiresAt?: number | null;
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+  } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
   } | null;
 };
 

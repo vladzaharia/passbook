@@ -143,7 +143,7 @@ export const TagKeyedBySchema = z.object({
   via: z.enum(['device', 'station', 'supplier']),
   scannerId: IdSchema.optional(),
   scannerName: z.string().optional(),
-  transport: z.string().max(32).optional(),
+  transport: z.enum(['builtin', 'usb']).optional(),
   jobId: IdSchema.optional(),
   creatorId: IdSchema.optional(),
   at: TimestampSchema,
