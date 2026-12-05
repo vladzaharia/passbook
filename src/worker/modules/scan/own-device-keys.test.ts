@@ -19,10 +19,10 @@ describe('ownDeviceKeys', () => {
   });
 
   it.each(['null', '"text"', '[1]', '7', '{bad'])(
-    'logs %s as an error with its ids and keeps nothing',
+    'logs %s as an error with its ids and answers null',
     (raw) => {
       const { log, errors } = logger();
-      expect(ownDeviceKeys(row(raw), log)).toEqual({});
+      expect(ownDeviceKeys(row(raw), log)).toBeNull();
       expect(errors).toEqual([
         {
           event: 'scan.device_settings_unreadable',
@@ -31,4 +31,13 @@ describe('ownDeviceKeys', () => {
       ]);
     },
   );
+
+  it('keeps the network lock', () => {
+    const { log } = logger();
+    const raw = JSON.stringify({ network: { cidrs: ['203.0.113.0/24'] }, kiosk: {}, other: 1 });
+    expect(ownDeviceKeys(row(raw), log)).toEqual({
+      network: { cidrs: ['203.0.113.0/24'] },
+      kiosk: {},
+    });
+  });
 });
