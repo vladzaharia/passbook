@@ -3637,6 +3637,15 @@
       ]
     },
     {
+      "code": "IDP_ADMIN_REVOKE_LIMIT",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "IDP_APPLY_FAILED",
       "statuses": [
         502
@@ -9660,6 +9669,7 @@
         422
       ],
       "modules": [
+        "idp",
         "passes",
         "platform",
         "templates"

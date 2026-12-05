@@ -3,6 +3,7 @@ import {
   AddPlatformAdminSchema,
   PlatformAdminMemberListSchema,
   PlatformAdminResultSchema,
+  RemovePlatformAdminQuerySchema,
 } from '../../../shared/contracts/idp-access.ts';
 import { IdParamSchema } from '../../../shared/contracts/index.ts';
 import { platformActorOf } from '../../platform/actor.ts';
@@ -12,11 +13,8 @@ import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { reportKeyAdminRefusal } from './actor.ts';
 import { idpIdempotent } from './idempotent.ts';
-import {
-  grantPlatformAdmin,
-  listPlatformAdmins,
-  removePlatformAdmin,
-} from './service-platform-admin.ts';
+import { grantPlatformAdmin, removePlatformAdmin } from './service-platform-admin.ts';
+import { listPlatformAdmins } from './service-platform-admin-list.ts';
 
 const TAG = 'polaris access';
 /** A platform admin person signed in with Polaris ID recently: never a key, a Workbench token or a break-glass session. */
@@ -66,16 +64,18 @@ register(
     method: 'delete',
     path: '/{id}/platform-admin',
     summary:
-      "End a platform admin's access and sign them out at once; the Polaris ID group removal follows (`group` is `queued` while it waits). 409 `IDP_ADMIN_SELF`, `IDP_ADMIN_LAST`, `IDP_ADMIN_PINNED`.",
+      "End a platform admin's access and sign them out at once; the Polaris ID group removal follows (`group` is `queued` while it waits). 409 `IDP_ADMIN_SELF`, `IDP_ADMIN_LAST`, `IDP_ADMIN_PINNED`; 429 `IDP_ADMIN_REVOKE_LIMIT` past 3 removals an hour. `group=remove_external` also takes an account that PassBook did not add out of the Polaris ID group. Emails every platform admin.",
     operationId: 'polaris-access.deleteUsersByIdPlatformAdmin',
     params: IdParamSchema,
+    query: RemovePlatformAdminQuerySchema,
     response: PlatformAdminResultSchema,
     auth: USER_WRITE,
   },
   (c) => {
     const { id } = c.req.valid('param');
+    const external = c.req.valid('query').group === 'remove_external';
     return idpIdempotent(c, null, 200, (ctx) =>
-      removePlatformAdmin(ctx, platformActorOf(c, { scope: 'platform:users' }), id),
+      removePlatformAdmin(ctx, platformActorOf(c, { scope: 'platform:users' }), id, { external }),
     );
   },
 );
@@ -100,7 +100,7 @@ register(
   },
   async (c) => {
     const actor = platformActorOf(c);
-    return c.json({ items: await listPlatformAdmins(serviceContext(c), actor), nextCursor: null });
+    return c.json(await listPlatformAdmins(serviceContext(c), actor, c.req.valid('query').cursor));
   },
 );
 
@@ -111,7 +111,7 @@ register(
     method: 'post',
     path: '/idp/groups/platform_admin/members',
     summary:
-      'Add a platform admin, or confirm one an owner added in Polaris ID (writes PassBook only). Same rules as `POST /users/{id}/platform-admin`.',
+      'Add a platform admin, or confirm one an owner added in Polaris ID (writes PassBook only). Same rules as `POST /users/{id}/platform-admin`. 409 `IDP_ADMIN_PENDING_REMOVAL` while a removal is still owed; 503 when the group cannot be read.',
     operationId: 'polaris-groups.postPlatformIdpGroupsPlatformAdminMembers',
     body: AddPlatformAdminSchema,
     response: PlatformAdminResultSchema,
@@ -137,16 +137,18 @@ register(
     method: 'delete',
     path: '/idp/groups/platform_admin/members/{id}',
     summary:
-      'Remove a platform admin by user id. Same rules as `DELETE /users/{id}/platform-admin`.',
+      'Remove a platform admin by user id. Same rules, and `group=remove_external`, as `DELETE /users/{id}/platform-admin`.',
     operationId: 'polaris-groups.deletePlatformIdpGroupsPlatformAdminMembersById',
     params: IdParamSchema,
+    query: RemovePlatformAdminQuerySchema,
     response: PlatformAdminResultSchema,
     auth: GROUP_WRITE,
   },
   (c) => {
     const { id } = c.req.valid('param');
+    const external = c.req.valid('query').group === 'remove_external';
     return idpIdempotent(c, null, 200, (ctx) =>
-      removePlatformAdmin(ctx, platformActorOf(c, { scope: 'platform:groups' }), id),
+      removePlatformAdmin(ctx, platformActorOf(c, { scope: 'platform:groups' }), id, { external }),
     );
   },
 );

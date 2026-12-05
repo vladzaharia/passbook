@@ -170141,7 +170141,7 @@
         ],
         "x-human-only": true,
         "x-platform-scope": "platform:groups",
-        "summary": "Add a platform admin, or confirm one an owner added in Polaris ID (writes PassBook only). Same rules as `POST /users/{id}/platform-admin`.",
+        "summary": "Add a platform admin, or confirm one an owner added in Polaris ID (writes PassBook only). Same rules as `POST /users/{id}/platform-admin`. 409 `IDP_ADMIN_PENDING_REMOVAL` while a removal is still owed; 503 when the group cannot be read.",
         "operationId": "polaris-groups.postPlatformIdpGroupsPlatformAdminMembers",
         "tags": [
           "polaris-access"
@@ -170265,7 +170265,7 @@
         ],
         "x-human-only": true,
         "x-platform-scope": "platform:groups",
-        "summary": "Remove a platform admin by user id. Same rules as `DELETE /users/{id}/platform-admin`.",
+        "summary": "Remove a platform admin by user id. Same rules, and `group=remove_external`, as `DELETE /users/{id}/platform-admin`.",
         "operationId": "polaris-groups.deletePlatformIdpGroupsPlatformAdminMembersById",
         "tags": [
           "polaris-access"
@@ -170280,6 +170280,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "remove_external"
+              ]
+            },
+            "required": false,
+            "name": "group",
+            "in": "query"
           }
         ],
         "responses": {
@@ -170350,6 +170361,7 @@
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDP_ADMIN_REVOKE_LIMIT",
           "IDP_BUDGET",
           "IDP_CLIENT",
           "IDP_CONFLICT",
@@ -216703,7 +216715,7 @@
         ],
         "x-human-only": true,
         "x-platform-scope": "platform:users",
-        "summary": "End a platform admin's access and sign them out at once; the Polaris ID group removal follows (`group` is `queued` while it waits). 409 `IDP_ADMIN_SELF`, `IDP_ADMIN_LAST`, `IDP_ADMIN_PINNED`.",
+        "summary": "End a platform admin's access and sign them out at once; the Polaris ID group removal follows (`group` is `queued` while it waits). 409 `IDP_ADMIN_SELF`, `IDP_ADMIN_LAST`, `IDP_ADMIN_PINNED`; 429 `IDP_ADMIN_REVOKE_LIMIT` past 3 removals an hour. `group=remove_external` also takes an account that PassBook did not add out of the Polaris ID group. Emails every platform admin.",
         "operationId": "polaris-access.deleteUsersByIdPlatformAdmin",
         "tags": [
           "polaris-access"
@@ -216718,6 +216730,17 @@
             "required": true,
             "name": "id",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "remove_external"
+              ]
+            },
+            "required": false,
+            "name": "group",
+            "in": "query"
           }
         ],
         "responses": {
@@ -216788,6 +216811,7 @@
           "IDEMPOTENCY_IN_PROGRESS",
           "IDEMPOTENCY_KEY_INVALID",
           "IDEMPOTENCY_KEY_REUSED",
+          "IDP_ADMIN_REVOKE_LIMIT",
           "IDP_BUDGET",
           "IDP_CLIENT",
           "IDP_CONFLICT",

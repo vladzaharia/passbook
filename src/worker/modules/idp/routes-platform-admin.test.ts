@@ -2,7 +2,9 @@ import { describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { makeApiKey, makeSession } from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { createJobContext } from '../../platform/service-context.ts';
 import { person } from './access-test-fixtures.ts';
+import { drainIdp } from './jobs.ts';
 import { admin, f, installOpsRig, rig, start } from './ops-test-fixtures.ts';
 import { liveAdminGrant } from './repo-platform-admin.ts';
 
@@ -41,10 +43,10 @@ async function candidate(signedIn = true) {
 }
 
 const mailed = () => {
-  const sent: { to: string; subject: string }[] = [];
+  const sent: { to: string; subject: string; text?: string }[] = [];
   (rig.h.env as { EMAIL: unknown }).EMAIL = {
-    send: async (m: { to: string; subject: string }) => {
-      sent.push({ to: m.to, subject: m.subject });
+    send: async (m: { to: string; subject: string; text?: string }) => {
+      sent.push({ to: m.to, subject: m.subject, text: m.text });
       return { messageId: 'm' };
     },
   };
@@ -263,5 +265,226 @@ describe('remove', () => {
     const res = await start(`${membersUrl}/${t.id}`, 'DELETE', c.headers);
     expect(await res.json()).toEqual({ userId: t.id, platformAdmin: false, group: 'external' });
     expect(inGroup(t.subject)).toBe(true);
+  });
+});
+
+describe('owed removal', () => {
+  const drain = () => drainIdp(createJobContext(rig.h.env, 'idp.test', { clock: rig.h.clock }));
+
+  async function revokedWhileFrozen() {
+    // The file's D1 lasts across tests: removals owed by earlier ones would take the drain's one try.
+    await run(
+      rig.h.env.DB,
+      "UPDATE platform_role_grants SET idp_group = 'removed' WHERE revoked_at IS NOT NULL AND idp_group = 'added'",
+    );
+    const c = await caller();
+    const t = await candidate();
+    await start(grantUrl(t.id), 'POST', c.headers);
+    rig.idp.frozen = true;
+    await start(grantUrl(t.id), 'DELETE', c.headers);
+    return { c, t };
+  }
+
+  it('is retried by the drain until the group is clear', async () => {
+    const { t } = await revokedWhileFrozen();
+    await drain();
+    expect(inGroup(t.subject)).toBe(true);
+    rig.idp.frozen = false;
+    rig.h.clock.advance(11 * 60_000);
+    await drain();
+    expect(inGroup(t.subject)).toBe(false);
+    expect(
+      await first(
+        rig.h.env.DB,
+        "SELECT id FROM platform_role_grants WHERE user_id = ? AND idp_group = 'removed'",
+        [t.id],
+      ),
+    ).not.toBeNull();
+  });
+
+  it('shows pending in the members and refuses Confirm', async () => {
+    const { c, t } = await revokedWhileFrozen();
+    rig.idp.frozen = false;
+    const list = (await (await rig.h.call(membersUrl, { headers: c.headers })).json()) as {
+      items: { subject: string; pending: boolean }[];
+    };
+    expect(list.items).toContainEqual(
+      expect.objectContaining({ subject: t.subject, pending: true }),
+    );
+    await expectProblem(
+      await start(membersUrl, 'POST', c.headers, { userId: t.id }),
+      409,
+      'IDP_ADMIN_PENDING_REMOVAL',
+    );
+    expect(await liveAdminGrant(rig.h.env.DB, t.id)).toBeNull();
+  });
+});
+
+describe('seeded admin override', () => {
+  async function seeded() {
+    const c = await caller();
+    const t = await candidate();
+    await run(
+      rig.h.env.DB,
+      "INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at) VALUES (?, ?, 'platform_admin', ?, 0)",
+      [f().ids.id(), t.id, c.user.id],
+    );
+    rig.idp.accounts.get(t.subject)?.roles.add('platform_admin');
+    return { c, t };
+  }
+
+  it('is removed from the group only with group=remove_external, and audited', async () => {
+    const { c, t } = await seeded();
+    const res = await start(`${grantUrl(t.id)}?group=remove_external`, 'DELETE', c.headers);
+    expect(await res.json()).toEqual({ userId: t.id, platformAdmin: false, group: 'none' });
+    expect(inGroup(t.subject)).toBe(false);
+    expect(await liveAdminGrant(rig.h.env.DB, t.id)).toBeNull();
+    expect(
+      await first(
+        rig.h.env.DB,
+        "SELECT id FROM audit_log WHERE action = 'idp.remove_external' AND target_id = ?",
+        [t.id],
+      ),
+    ).not.toBeNull();
+  });
+
+  it('leaves the group without the option', async () => {
+    const { c, t } = await seeded();
+    await start(grantUrl(t.id), 'DELETE', c.headers);
+    expect(inGroup(t.subject)).toBe(true);
+  });
+
+  it('keeps the last-admin refusal and the person-only gate', async () => {
+    const { c, t } = await seeded();
+    const key = await makeApiKey(f());
+    await expectProblem(
+      await rig.h.call(`${grantUrl(t.id)}?group=remove_external`, {
+        method: 'DELETE',
+        headers: key.headers,
+      }),
+      403,
+      'PERSON_REQUIRED',
+    );
+    await run(
+      rig.h.env.DB,
+      "UPDATE platform_role_grants SET revoked_at = 1, revoked_by = user_id WHERE role = 'platform_admin' AND revoked_at IS NULL AND user_id != ?",
+      [t.id],
+    );
+    await expectProblem(
+      await start(`${grantUrl(t.id)}?group=remove_external`, 'DELETE', c.headers),
+      409,
+      'IDP_ADMIN_LAST',
+    );
+    expect(inGroup(t.subject)).toBe(true);
+  });
+});
+
+describe('revoke safeguards', () => {
+  it('emails every admin and the removed one, naming both', async () => {
+    const c = await caller();
+    const t = await candidate();
+    const other = await caller();
+    await start(grantUrl(t.id), 'POST', c.headers);
+    const sent = mailed();
+    await start(grantUrl(t.id), 'DELETE', c.headers);
+    const to = sent.map((m) => m.to);
+    expect(to).toEqual(
+      expect.arrayContaining([c.user.primaryEmail, other.user.primaryEmail, t.email]),
+    );
+    expect(sent[0]?.text).toContain(c.user.primaryEmail);
+    expect(sent[0]?.text).toContain(t.email);
+  });
+
+  it('refuses the fourth revoke in an hour', async () => {
+    const c = await caller();
+    const targets = [];
+    for (let i = 0; i < 4; i++) {
+      const t = await candidate();
+      await start(grantUrl(t.id), 'POST', c.headers);
+      targets.push(t);
+    }
+    for (const t of targets.slice(0, 3))
+      expect((await start(grantUrl(t.id), 'DELETE', c.headers)).status).toBe(200);
+    await expectProblem(
+      await start(grantUrl(targets[3]?.id ?? ''), 'DELETE', c.headers),
+      429,
+      'IDP_ADMIN_REVOKE_LIMIT',
+    );
+    expect(await liveAdminGrant(rig.h.env.DB, targets[3]?.id ?? '')).not.toBeNull();
+  });
+
+  it('counts only admins who can sign in as the other admin', async () => {
+    const c = await caller();
+    const t = await candidate();
+    await start(grantUrl(t.id), 'POST', c.headers);
+    await run(
+      rig.h.env.DB,
+      "UPDATE platform_role_grants SET revoked_at = 1, revoked_by = user_id WHERE role = 'platform_admin' AND revoked_at IS NULL AND user_id NOT IN (?, ?)",
+      [t.id, c.user.id],
+    );
+    await run(rig.h.env.DB, 'DELETE FROM auth_identities WHERE user_id = ?', [c.user.id]);
+    await expectProblem(await start(grantUrl(t.id), 'DELETE', c.headers), 409, 'IDP_ADMIN_LAST');
+  });
+});
+
+describe('grant details', () => {
+  it('names the granter in the email', async () => {
+    const c = await caller();
+    const t = await candidate();
+    const sent = mailed();
+    await start(grantUrl(t.id), 'POST', c.headers);
+    expect(sent.some((m) => m.text?.includes(c.user.primaryEmail))).toBe(true);
+  });
+
+  it('marks nothing on a dry run', async () => {
+    const c = await caller();
+    const t = await candidate();
+    rig.idp.mode = 'dry_run';
+    const res = await start(grantUrl(t.id), 'POST', c.headers);
+    expect(await res.json()).toMatchObject({ platformAdmin: true, group: 'queued' });
+    expect(await liveAdminGrant(rig.h.env.DB, t.id)).toMatchObject({ idp_group: null });
+  });
+
+  it('answers 503 and audits no grant when the group cannot be read', async () => {
+    const c = await caller();
+    const t = await candidate();
+    rig.idp.frozen = true;
+    expect((await start(membersUrl, 'POST', c.headers, { userId: t.id })).status).toBe(503);
+    expect(
+      await first(
+        rig.h.env.DB,
+        "SELECT id FROM audit_log WHERE action LIKE 'idp.platform_admin_%' AND target_id = ?",
+        [t.id],
+      ),
+    ).toBeNull();
+  });
+
+  it('pages the members by cursor', async () => {
+    const c = await caller();
+    for (let i = 0; i < 101; i++) {
+      const u = await candidate();
+      await run(
+        rig.h.env.DB,
+        "INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at) VALUES (?, ?, 'platform_admin', ?, 1)",
+        [f().ids.id(), u.id, c.user.id],
+      );
+    }
+    const page = async (q = '') =>
+      (await (await rig.h.call(`${membersUrl}${q}`, { headers: c.headers })).json()) as {
+        items: unknown[];
+        nextCursor: string | null;
+      };
+    const total = (
+      await all(
+        rig.h.env.DB,
+        "SELECT id FROM platform_role_grants WHERE role = 'platform_admin' AND revoked_at IS NULL",
+      )
+    ).length;
+    const one = await page();
+    expect(one.items).toHaveLength(100);
+    expect(one.nextCursor).toBe('100');
+    const two = await page('?cursor=100');
+    expect(two.items.length).toBeGreaterThanOrEqual(total - 100);
+    expect(two.nextCursor).toBeNull();
   });
 });

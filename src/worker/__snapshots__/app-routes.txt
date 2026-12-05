@@ -856,6 +856,7 @@ POST /api/v1/platform/idp/groups/platform_admin/members
 DELETE /api/v1/platform/idp/groups/platform_admin/members/:id
 DELETE /api/v1/platform/idp/groups/platform_admin/members/:id
 DELETE /api/v1/platform/idp/groups/platform_admin/members/:id
+DELETE /api/v1/platform/idp/groups/platform_admin/members/:id
 ALL /api/v1/platform/*
 GET /api/v1/platform/idp/groups
 GET /api/v1/platform/idp/groups
@@ -2109,6 +2110,7 @@ ALL /api/v1/users/*
 POST /api/v1/users/:id/platform-admin
 POST /api/v1/users/:id/platform-admin
 POST /api/v1/users/:id/platform-admin
+DELETE /api/v1/users/:id/platform-admin
 DELETE /api/v1/users/:id/platform-admin
 DELETE /api/v1/users/:id/platform-admin
 DELETE /api/v1/users/:id/platform-admin

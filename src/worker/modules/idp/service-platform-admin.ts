@@ -1,40 +1,37 @@
-import type {
-  PlatformAdminMember,
-  PlatformAdminResult,
-} from '../../../shared/contracts/idp-access.ts';
+import type { PlatformAdminResult } from '../../../shared/contracts/idp-access.ts';
 import { PLATFORM_ADMIN_COPY as COPY } from '../../../shared/copy/platform-admin.ts';
 import { platformAdminGrantedEmail } from '../../email/platform-admin-granted.ts';
+import { platformAdminRevokedEmail } from '../../email/platform-admin-revoked.ts';
 import type { Actor } from '../../platform/actor.ts';
+import { bump } from '../../platform/counters.ts';
 import { batch } from '../../platform/db.ts';
 import { baseUrl } from '../../platform/env.ts';
-import { ConflictError, UnavailableError } from '../../platform/errors.ts';
+import { AppError, ConflictError, UnavailableError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditStmt } from '../audit/repo.ts';
+import { auditStmt, auditStmtWhere } from '../audit/repo.ts';
 import { recordAudit } from '../audit/service.ts';
 import { configuredNames } from '../auth/service.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
 import { requireUser } from '../users/service.ts';
 import { auditActorOf, bindingActorOf, byUserOf } from './actor.ts';
-import { idpClient, idpConfigured } from './client.ts';
+import { idpClient } from './client.ts';
 import { endSessions } from './effects.ts';
 import { idpCodeOf } from './errors.ts';
 import { needBinding } from './ops-start.ts';
 import {
   adminEmails,
-  adminMembers,
   insertAdminGrantStmt,
   liveAdminGrant,
   markGroup,
   owedGroupRemoval,
-  revokeUnlessLast,
+  revokeUnlessLastStmt,
   signedInSubjects,
 } from './repo-platform-admin.ts';
-import { identityOfSubject } from './repo-sources.ts';
 
 const ROLE = 'platform_admin';
 const refused = (message: string, code: string) => new ConflictError(message, code);
 
-const writeCtx = (ctx: ServiceContext, actor: Actor, reason: string) => ({
+export const writeCtx = (ctx: ServiceContext, actor: Actor, reason: string) => ({
   ref: `${reason}-${ctx.requestId ?? ctx.ids.id()}`,
   reason,
   actor: bindingActorOf(actor),
@@ -50,11 +47,15 @@ async function targetSubject(ctx: ServiceContext, userId: string) {
   return { user, subject: only.subject };
 }
 
-async function mailAdmins(ctx: ServiceContext, who: string): Promise<void> {
-  const mail = platformAdminGrantedEmail(baseUrl(ctx.env), who);
+/** Everyone who must hear of a change: every live admin, and `also` (the one just removed). */
+async function mailAdmins(
+  ctx: ServiceContext,
+  mail: ReturnType<typeof platformAdminGrantedEmail>,
+  also: string[] = [],
+): Promise<void> {
   const mailer = createEmailBindingMailer(ctx.env);
   let failed = 0;
-  for (const to of await adminEmails(ctx.env.DB)) {
+  for (const to of new Set([...(await adminEmails(ctx.env.DB)), ...also])) {
     try {
       await mailer.send({ to, ...mail });
     } catch {
@@ -64,6 +65,25 @@ async function mailAdmins(ctx: ServiceContext, who: string): Promise<void> {
   }
   if (failed)
     ctx.log.error('idp.platform_admin_mail', { code: 'PLATFORM_ADMIN_MAIL_FAILED', failed });
+}
+
+/** The email of the person acting, for the notices. */
+async function emailOfActor(ctx: ServiceContext, actor: Actor): Promise<string> {
+  return (await requireUser(ctx, await byUserOf(ctx.env.DB, actor))).primary_email;
+}
+
+const REVOKES_PER_HOUR = 3;
+const HOUR = 3_600_000;
+
+/** At most 3 removals an hour per caller, so one hijacked session cannot strip every admin. */
+async function limitRevokes(ctx: ServiceContext, actor: Actor): Promise<void> {
+  const now = ctx.clock.now();
+  const window = Math.floor(now / HOUR) * HOUR;
+  const used = await bump(ctx.env.DB, `idp.admin_revoke:${actor.actorId}`, window);
+  if (used <= REVOKES_PER_HOUR) return;
+  throw new AppError('IDP_ADMIN_REVOKE_LIMIT', 429, COPY.revokeLimit, {
+    headers: { 'retry-after': String(Math.max(Math.ceil((window + HOUR - now) / 1000), 1)) },
+  });
 }
 
 /** Whether Polaris ID already lists the subject in the admin group. Null when it cannot be read. */
@@ -101,8 +121,19 @@ export async function grantPlatformAdmin(
     throw new UnavailableError('Polaris ID cannot change admins yet.', 'IDP_UNAVAILABLE');
   const db = ctx.env.DB;
   const { user, subject } = await targetSubject(ctx, userId);
-  const confirm = mode === 'auto' && (await inGroup(ctx, actor, subject)) === true;
   const live = await liveAdminGrant(db, userId);
+  let confirm = false;
+  if (mode === 'auto') {
+    if (!live && (await owedGroupRemoval(db, userId)).length > 0)
+      throw refused(COPY.pendingRemoval, 'IDP_ADMIN_PENDING_REMOVAL');
+    const listed = await inGroup(ctx, actor, subject);
+    if (listed === null)
+      throw new UnavailableError(
+        'Polaris ID cannot be read. Try again shortly.',
+        'IDP_UNAVAILABLE',
+      );
+    confirm = listed;
+  }
   const grantId = ctx.ids.id();
   if (!live) {
     await batch(db, [
@@ -120,7 +151,14 @@ export async function grantPlatformAdmin(
         detail: {},
       }),
     ]);
-    await mailAdmins(ctx, user.primary_email);
+    await mailAdmins(
+      ctx,
+      platformAdminGrantedEmail(
+        baseUrl(ctx.env),
+        user.primary_email,
+        await emailOfActor(ctx, actor),
+      ),
+    );
   }
   if (confirm) return { userId, platformAdmin: true, group: 'external' };
   // A retry after a failed write finds a grant with no mark and adds the membership; `already` leaves it unmarked.
@@ -132,6 +170,8 @@ export async function grantPlatformAdmin(
     true,
     writeCtx(ctx, actor, 'platform_admin_grant'),
   );
+  // A dry run changed nothing: no mark, and the group is still owed.
+  if (result.dryRun) return { userId, platformAdmin: true, group: 'queued' };
   if (result.result === 'added' && row) {
     await markGroup(db, row.id, 'added');
     return { userId, platformAdmin: true, group: 'in' };
@@ -141,13 +181,14 @@ export async function grantPlatformAdmin(
 
 /**
  * Ends a platform admin. The grant and the person's admin sessions end first, whatever Polaris ID answers; the
- * group removal follows, and a failed one stays owed (`queued`) until the next removal call. A membership PassBook
- * did not add is left alone.
+ * group removal follows, and a failed one stays owed (`queued`) for the drain to retry. A membership PassBook did
+ * not add is left alone, unless `external` (design 5's override: an admin seeded at launch, or added in Polaris ID).
  */
 export async function removePlatformAdmin(
   ctx: ServiceContext,
   actor: Actor,
   userId: string,
+  opts: { external?: boolean } = {},
 ): Promise<PlatformAdminResult> {
   const db = ctx.env.DB;
   if (actor.userId === userId) throw refused(COPY.self, 'IDP_ADMIN_SELF');
@@ -157,42 +198,75 @@ export async function removePlatformAdmin(
   if (subjects.some((s) => pinned.includes(s))) throw refused(COPY.pinned, 'IDP_ADMIN_PINNED');
   const live = await liveAdminGrant(db, userId);
   const owed = await owedGroupRemoval(db, userId);
-  if (!live && owed.length === 0) return { userId, platformAdmin: false, group: 'none' };
-  const ended = live
-    ? await revokeUnlessLast(db, {
+  const external = opts.external === true;
+  if (!live && owed.length === 0 && !external)
+    return { userId, platformAdmin: false, group: 'none' };
+  let ended = false;
+  if (live) {
+    await limitRevokes(ctx, actor);
+    const [result] = await batch(db, [
+      revokeUnlessLastStmt(db, {
         userId,
         by: await byUserOf(db, actor),
         now: ctx.clock.now(),
-      })
-    : false;
-  if (live && !ended && (await liveAdminGrant(db, userId)))
-    throw refused(COPY.last, 'IDP_ADMIN_LAST');
+      }),
+      auditStmtWhere(
+        db,
+        ctx,
+        {
+          ...auditActorOf(actor),
+          action: 'idp.platform_admin_revoke',
+          targetType: 'user',
+          targetId: userId,
+          detail: {},
+        },
+        'changes() > 0',
+        [],
+      ),
+    ]);
+    ended = (result?.meta.changes ?? 0) > 0;
+    if (!ended && (await liveAdminGrant(db, userId))) throw refused(COPY.last, 'IDP_ADMIN_LAST');
+  }
   if (ended) {
-    await recordAudit(ctx, {
-      ...auditActorOf(actor),
-      action: 'idp.platform_admin_revoke',
-      targetType: 'user',
-      targetId: userId,
-      detail: {},
-    });
     await endSessions(
       ctx,
       { subject: subjects[0] ?? '', userId: user.id },
       'admin',
       'admin_removed',
     );
+    await mailAdmins(
+      ctx,
+      platformAdminRevokedEmail(
+        baseUrl(ctx.env),
+        user.primary_email,
+        await emailOfActor(ctx, actor),
+      ),
+      user.primary_email.endsWith('.invalid') ? [] : [user.primary_email],
+    );
   }
-  const marks = [live, ...owed].filter((r) => r?.idp_group === 'added');
   const [subject] = subjects;
-  if (marks.length === 0 || !subject)
+  // An external removal that cannot finish stays owed on the ended grant, so the drain retries it.
+  if (external && live && ended && live.idp_group !== 'added')
+    await markGroup(db, live.id, 'added');
+  const marks = [live, ...owed].filter((r) => r && (external || r.idp_group === 'added'));
+  if (!subject || (!external && marks.length === 0))
     return { userId, platformAdmin: false, group: live ? 'external' : 'none' };
   try {
-    await idpClient(ctx.env, ctx.log).setProtectedMember(
+    const result = await idpClient(ctx.env, ctx.log).setProtectedMember(
       subject,
       ROLE,
       false,
-      writeCtx(ctx, actor, 'platform_admin_remove'),
+      writeCtx(ctx, actor, external ? 'remove_external' : 'platform_admin_remove'),
     );
+    if (result.dryRun) return { userId, platformAdmin: false, group: 'queued' };
+    if (external && result.result === 'removed')
+      await recordAudit(ctx, {
+        ...auditActorOf(actor),
+        action: 'idp.remove_external',
+        targetType: 'user',
+        targetId: userId,
+        detail: { role: ROLE },
+      });
   } catch (error) {
     ctx.log.warn('idp.platform_admin_group_queued', {
       code: idpCodeOf(error) ?? 'IDP_UNAVAILABLE',
@@ -200,42 +274,8 @@ export async function removePlatformAdmin(
     });
     return { userId, platformAdmin: false, group: 'queued' };
   }
-  for (const row of marks) if (row) await markGroup(db, row.id, 'removed');
+  for (const row of marks)
+    if (row && row.idp_group !== null) await markGroup(db, row.id, 'removed');
+  if (live && external && !live.idp_group) await markGroup(db, live.id, 'removed');
   return { userId, platformAdmin: false, group: 'none' };
-}
-
-/** Live admins, plus accounts Polaris ID lists in the group that PassBook has no grant for (read-only dry run). */
-export async function listPlatformAdmins(
-  ctx: ServiceContext,
-  actor: Actor,
-): Promise<PlatformAdminMember[]> {
-  const db = ctx.env.DB;
-  const mine = await adminMembers(db);
-  const items: PlatformAdminMember[] = mine.map((m) => ({
-    subject: m.subject,
-    userId: m.user_id,
-    source: 'passbook',
-    createdAt: m.created_at,
-    pending: false,
-  }));
-  if (!idpConfigured(ctx.env)) return items;
-  try {
-    const snap = await idpClient(ctx.env, ctx.log).snapshot({
-      ...writeCtx(ctx, actor, 'platform_admin_read'),
-      dryRun: true,
-    });
-    const known = new Set(mine.map((m) => m.subject));
-    for (const m of snap.roles[ROLE]?.members ?? [])
-      if (!known.has(m.subject))
-        items.push({
-          subject: m.subject,
-          userId: (await identityOfSubject(db, m.subject))?.user_id ?? null,
-          source: 'polaris_id',
-          createdAt: null,
-          pending: false,
-        });
-  } catch (error) {
-    ctx.log.warn('idp.platform_admin_snapshot', { code: idpCodeOf(error) ?? 'IDP_UNAVAILABLE' });
-  }
-  return items;
 }

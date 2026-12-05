@@ -315,6 +315,14 @@ export const PlatformAdminMemberSchema = z.object({
 export type PlatformAdminMember = z.infer<typeof PlatformAdminMemberSchema>;
 export const PlatformAdminMemberListSchema = pageOf(PlatformAdminMemberSchema);
 
+/**
+ * `group=remove_external` also takes the account out of the Polaris ID admin group when PassBook did not add it
+ * (an admin seeded at launch, or one added in Polaris ID). Audited as `idp.remove_external`.
+ */
+export const RemovePlatformAdminQuerySchema = z.object({
+  group: z.enum(['remove_external']).optional(),
+});
+
 /** A user to make a platform admin, or confirm when they are already in the group in Polaris ID. */
 export const AddPlatformAdminSchema = z.strictObject({ userId: IdSchema });
 
