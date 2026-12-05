@@ -10,7 +10,7 @@ type Update = AdminIncident['updates'][number];
 export const isOpen = (i: AdminIncident) => i.resolvedAt === null && i.withdrawnAt === null;
 export const isWithdrawn = (i: AdminIncident) => i.withdrawnAt !== null;
 
-export const canEditUpdate = (i: AdminIncident, u: Update, now: number) =>
+export const canEditUpdate = (i: AdminIncident, u: Pick<Update, 'postedAt'>, now: number) =>
   !isWithdrawn(i) && now - u.postedAt < EDIT_WINDOW_MS;
 
 export const canEditTitle = (i: AdminIncident, now: number) =>
