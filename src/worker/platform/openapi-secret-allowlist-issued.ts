@@ -186,6 +186,7 @@ export const ISSUED: readonly Allowed[] = [
       types: ['object'],
     },
   ),
+  // Not one-time: practice kit codes are Test-only print material, returned on every read and sync.
   once(
     'scanCode',
     PRACTICE_KIT_OPS,

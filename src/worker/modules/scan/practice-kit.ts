@@ -38,11 +38,18 @@ function requireTestAuthority(authority: TenantPassWrite, orgId: string) {
   if (authority.mode !== 'test' || authority.orgId !== orgId) throw testOnly();
 }
 
+export interface KitExtras {
+  unmirrored: string[];
+  dropped: boolean;
+  /** A reset found no spares and kept the person's passes: a console sync refills them. */
+  held?: boolean;
+}
+
 /** What a kit shows: its template's shared passes, and the person's own when a staff id is given. */
 export async function kitView(
   ctx: ServiceContext,
   kit: PracticeKitRow,
-  extra: { unmirrored: string[]; dropped: boolean },
+  extra: KitExtras,
   staffId: string | null,
 ): Promise<PracticeKit> {
   const rows = kit.template_id
@@ -66,7 +73,11 @@ export async function kitView(
     unmirroredTemplateIds: extra.unmirrored,
     droppedEvents: extra.dropped,
     notFoundCode: kit.not_found_code,
-    refill: staffId !== null && PER_STAFF.some((p) => !own.has(p)),
+    // Without a template a sync cannot help: the session accepts no pass type with a Test release.
+    refill:
+      kit.template_id !== null &&
+      staffId !== null &&
+      (extra.held === true || PER_STAFF.some((p) => !own.has(p))),
   };
 }
 
@@ -150,15 +161,19 @@ async function liveKit(ctx: ServiceContext, live: ScanningSessionRow) {
   return kit;
 }
 
+/** What a kit read without a sync reports: accepted templates with no Test release, dropped events. */
+export async function kitExtras(ctx: ServiceContext, live: ScanningSessionRow): Promise<KitExtras> {
+  const admits = admitsOf(live);
+  const { unmirrored } = await releasedSplit(ctx, live.org_id, admits);
+  return { unmirrored, dropped: (admits?.eventIds.length ?? 0) > 0 };
+}
+
 export async function getPracticeKit(
   ctx: ServiceContext,
   live: ScanningSessionRow,
   staffId: string | null,
 ): Promise<PracticeKit> {
-  const kit = await liveKit(ctx, live);
-  const admits = admitsOf(live);
-  const { unmirrored } = await releasedSplit(ctx, live.org_id, admits);
-  return kitView(ctx, kit, { unmirrored, dropped: (admits?.eventIds.length ?? 0) > 0 }, staffId);
+  return kitView(ctx, await liveKit(ctx, live), await kitExtras(ctx, live), staffId);
 }
 
 export async function practiceHistory(

@@ -66,6 +66,20 @@ export const updateKit = (db: D1Database, k: Omit<PracticeKitRow, 'not_found_cod
     [k.test_session_id, k.template_id, k.edition, k.synced_at, k.live_session_id, k.org_id],
   );
 
+/** Points the kit at a remade mirror unless a concurrent sync already did. */
+export const swapMirror = async (
+  db: D1Database,
+  k: { orgId: string; liveSessionId: string; from: string; to: string },
+) =>
+  (
+    await run(
+      db,
+      `UPDATE scan_practice_kits SET test_session_id=?
+       WHERE live_session_id=? AND org_id=? AND test_session_id=?`,
+      [k.to, k.liveSessionId, k.orgId, k.from],
+    )
+  ).changes > 0;
+
 /** The kit's shared passes and, with a staff id, that person's own; never a spare or another template's. */
 export const currentPasses = (
   db: D1Database,
@@ -79,7 +93,7 @@ export const currentPasses = (
     `SELECT pp.pass_id,pp.persona_id,pp.template_id,pp.staff_id,pp.generation,p.scan_code,p.status
      FROM scan_practice_passes pp JOIN passes p ON p.id=pp.pass_id AND p.org_id=pp.org_id
      WHERE pp.org_id=? AND pp.live_session_id=? AND pp.template_id=? AND pp.archived_at IS NULL
-       AND pp.slot=0 AND (pp.staff_id IS NULL OR pp.staff_id=?)
+       AND p.mode='test' AND pp.slot=0 AND (pp.staff_id IS NULL OR pp.staff_id=?)
      ORDER BY pp.persona_id,pp.generation`,
     [orgId, liveSessionId, templateId, staffId],
   );
@@ -132,29 +146,6 @@ export const registerPass = (
       p.now,
     ],
   );
-
-/** Gives the lowest spare of a persona to one person. False when none is left. */
-export const claimSpare = async (
-  db: D1Database,
-  c: {
-    orgId: string;
-    liveSessionId: string;
-    templateId: string;
-    personaId: string;
-    staffId: string;
-    generation: number;
-  },
-) =>
-  (
-    await run(
-      db,
-      `UPDATE scan_practice_passes SET staff_id=?,slot=0,generation=?
-       WHERE pass_id=(SELECT pass_id FROM scan_practice_passes WHERE org_id=? AND live_session_id=?
-         AND template_id=? AND persona_id=? AND staff_id IS NULL AND slot>0 AND archived_at IS NULL
-         ORDER BY slot LIMIT 1)`,
-      [c.staffId, c.generation, c.orgId, c.liveSessionId, c.templateId, c.personaId],
-    )
-  ).changes > 0;
 
 /** Retires one person's current passes, in one kit or in every kit of the org. */
 export const archiveStaffStmt = (
@@ -221,22 +212,6 @@ export const markVoided = (db: D1Database, orgId: string, passId: string, now: n
     orgId,
     passId,
   ]);
-
-/** The person's highest generation in a kit, current or retired; 0 before the first claim. */
-export const lastGeneration = async (
-  db: D1Database,
-  orgId: string,
-  liveSessionId: string,
-  staffId: string,
-) =>
-  (
-    await first<{ g: number | null }>(
-      db,
-      `SELECT MAX(generation) AS g FROM scan_practice_passes
-       WHERE org_id=? AND live_session_id=? AND staff_id=?`,
-      [orgId, liveSessionId, staffId],
-    )
-  )?.g ?? 0;
 
 export const resetCount = async (
   db: D1Database,

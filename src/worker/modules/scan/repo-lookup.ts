@@ -179,6 +179,8 @@ const JOINS = `JOIN credential_ref_keyset credential_keyset ON credential_keyset
     AND snapshot_active.version=COALESCE(ar.version,legacy.version)`;
 
 const ELIGIBLE = `p.deleted_at IS NULL AND p.test_data_quarantined = 0
+    AND (p.mode = 'live' OR NOT EXISTS(SELECT 1 FROM scan_practice_passes spp
+      WHERE spp.pass_id = p.id AND spp.archived_at IS NOT NULL))
     AND EXISTS(SELECT 1 FROM templates ot WHERE ot.id=p.template_id
       AND (ot.org_id IS NULL OR ot.org_id=p.org_id) AND ot.status!='deleted')
     AND (p.release_id IS NULL OR (${issuedReleasePredicateSql(

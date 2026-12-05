@@ -1,7 +1,7 @@
 import type { Personalization } from '../../../passkit/types.ts';
 import type { CheckInPolicy } from '../../../shared/contracts/check-in.ts';
 import { PERSONAS, type PersonaId } from '../../../shared/staff-training/personas.ts';
-import { classifyD1Error } from '../../platform/db.ts';
+import { batch, classifyD1Error } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { resolveTemplate } from '../passes/builder.ts';
 import { getPassCheckIn, putPassCheckIn } from '../passes/check-in.ts';
@@ -10,15 +10,20 @@ import type { TenantPassWrite } from '../passes/http.ts';
 import { voidPass } from '../passes/service.ts';
 import type { activeRelease } from '../templates/releases.ts';
 import {
-  claimSpare,
   currentPasses,
-  lastGeneration,
   markVoided,
   type PracticePassRow,
   registerPass,
   retiredUnvoided,
   spareSlots,
 } from './repo-practice.ts';
+import {
+  activeStaffCount,
+  archiveIfSparesStmt,
+  type ClaimPlace,
+  claimSpareStmt,
+  slotHeld,
+} from './repo-practice-claims.ts';
 
 type Release = NonNullable<Awaited<ReturnType<typeof activeRelease>>>;
 const HOUR = 3_600_000;
@@ -47,8 +52,15 @@ export const PRACTICE_PASS_PERSONAS: ReadonlyArray<{
 ];
 export const PER_STAFF = PRACTICE_PASS_PERSONAS.filter((p) => p.perStaff).map((p) => p.id);
 
-/** Spares of each per-person persona a console sync keeps ready for scanners to claim. */
-export const SPARES = 3;
+/**
+ * Spares of each per-person persona a console sync keeps ready for scanners to claim: a round start
+ * and three chapter resets per staff member before the next sync (a print syncs too), within bounds.
+ */
+export const SPARES_PER_STAFF = 4;
+const SPARES_MIN = 3;
+const SPARES_MAX = 40;
+export const spareTarget = (staff: number) =>
+  Math.min(SPARES_MAX, Math.max(SPARES_MIN, SPARES_PER_STAFF * staff));
 /** Retired passes voided per console sync. */
 const VOID_BATCH = 50;
 
@@ -113,8 +125,8 @@ async function applyState(
 }
 
 /**
- * Signs one persona pass, then registers it. A concurrent sync that registered the same slot first
- * wins; this pass is voided and null returned.
+ * Signs one persona pass, then registers it. A slot a concurrent sync already filled is skipped before
+ * signing; one it fills meanwhile wins, and this pass is voided. Null in both cases.
  */
 async function issue(
   ctx: ServiceContext,
@@ -124,6 +136,7 @@ async function issue(
   personaId: PersonaId,
   slot: number,
 ) {
+  if (await slotHeld(ctx.env.DB, { ...place, personaId, slot })) return null;
   const manifest = (await resolveTemplate(ctx, place.orgId, place.templateId, release.version))
     .manifest;
   const passId = ctx.ids.id();
@@ -171,12 +184,13 @@ export async function stockPasses(
 ) {
   const db = ctx.env.DB;
   const have = await currentPasses(db, place.orgId, place.liveSessionId, place.templateId, null);
+  const spares = spareTarget(await activeStaffCount(db, place.orgId));
   for (const persona of PRACTICE_PASS_PERSONAS) {
     if (persona.perStaff) {
       const slots = new Set(
         await spareSlots(db, place.orgId, place.liveSessionId, place.templateId, persona.id),
       );
-      for (let slot = 1; slot <= SPARES; slot++)
+      for (let slot = 1; slot <= spares; slot++)
         if (!slots.has(slot)) await issue(ctx, w, place, release, persona.id, slot);
       continue;
     }
@@ -210,29 +224,32 @@ async function keepState(
   if (drifted) await applyState(ctx, w, orgId, passId, state);
 }
 
+const claims = (db: D1Database, c: ClaimPlace) =>
+  PER_STAFF.map((personaId) => claimSpareStmt(db, { ...c, personaId }));
+
+/** Gives a person their own passes from the spares, one per persona; a missing spare is left for a sync. */
+export async function claimOwnPasses(ctx: ServiceContext, place: KitPlace, staffId: string) {
+  await batch(ctx.env.DB, claims(ctx.env.DB, { ...place, staffId }));
+}
+
 /**
- * Gives a person their own passes from the spares, once per generation. Returns false when a spare
- * was missing. Two claims for one person at once: the second hits the unique slot and keeps none.
+ * A chapter start: retires the person's passes and claims the next generation in one transaction, but
+ * only while a spare of every per-person persona is left. `after` runs right after the retire, in the
+ * same transaction. True when the passes were swapped.
  */
-export async function claimOwnPasses(
+export async function swapOwnPasses(
   ctx: ServiceContext,
   place: KitPlace,
   staffId: string,
-): Promise<boolean> {
+  now: number,
+  after: D1PreparedStatement[],
+) {
   const db = ctx.env.DB;
-  const own = (
-    await currentPasses(db, place.orgId, place.liveSessionId, place.templateId, staffId)
-  ).filter((p) => p.staff_id === staffId);
-  const generation =
-    own[0]?.generation ?? (await lastGeneration(db, place.orgId, place.liveSessionId, staffId)) + 1;
-  let complete = true;
-  for (const personaId of PER_STAFF) {
-    if (own.some((p) => p.persona_id === personaId)) continue;
-    try {
-      if (!(await claimSpare(db, { ...place, personaId, staffId, generation }))) complete = false;
-    } catch (e) {
-      if (classifyD1Error(e)?.kind !== 'unique') throw e;
-    }
-  }
-  return complete;
+  const c = { ...place, staffId };
+  const [archived] = await batch(db, [
+    archiveIfSparesStmt(db, c, PER_STAFF, now),
+    ...after,
+    ...claims(db, c),
+  ]);
+  return (archived?.meta.changes ?? 0) > 0;
 }

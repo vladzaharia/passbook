@@ -4,7 +4,7 @@ import {
   SessionHoursSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
 import { classifyD1Error } from '../../platform/db.ts';
-import { ValidationError } from '../../platform/errors.ts';
+import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
@@ -12,7 +12,7 @@ import { newScanCode } from '../passes/scan-code.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { admitsJson } from './admits.ts';
 import { undoWindowMinutes } from './outcome.ts';
-import { insertKit, kitRow, type PracticeKitRow, zoneIdsOf } from './repo-practice.ts';
+import { insertKit, kitRow, type PracticeKitRow, swapMirror, zoneIdsOf } from './repo-practice.ts';
 import { type ScanningSessionRow, scanningSessionRow } from './repo-scanning-sessions.ts';
 import { insertScanningSession } from './scanning-session-insert.ts';
 import { applyScanningSessionUpdate } from './scanning-sessions.ts';
@@ -122,6 +122,9 @@ async function createMirror(
   return id;
 }
 
+const endMirror = (ctx: ServiceContext, w: MirrorWriter, id: string) =>
+  applyScanningSessionUpdate(ctx, w.userId, id, { status: 'ended' }, w.setupAuthority);
+
 /**
  * The kit row with a live mirror. A first sync creates both; when two race, the loser ends its own
  * mirror and takes the winner's kit. A mirror deleted from the console is made again.
@@ -147,11 +150,18 @@ export async function ensureMirror(
       );
       return { kit: existing, created: false };
     }
-    ctx.log.info('scan.practice_mirror_recreated', { orgId: live.org_id });
-    return {
-      kit: { ...existing, test_session_id: await createMirror(ctx, live, w, input) },
-      created: false,
-    };
+    const remade = await createMirror(ctx, live, w, input);
+    const to = { orgId: live.org_id, liveSessionId: live.id, to: remade };
+    if (await swapMirror(db, { ...to, from: existing.test_session_id })) {
+      ctx.log.info('scan.practice_mirror_recreated', { orgId: live.org_id });
+      return { kit: { ...existing, test_session_id: remade }, created: false };
+    }
+    // A concurrent sync remade it first: end this one and take theirs.
+    ctx.log.info('scan.practice_kit_raced', { orgId: live.org_id, code: 'mirror' });
+    await endMirror(ctx, w, remade);
+    const winner = await kitRow(db, live.org_id, live.id);
+    if (!winner) throw new NotFoundError('No practice kit yet.', 'PRACTICE_KIT_NOT_FOUND');
+    return { kit: winner, created: false };
   }
   const testSessionId = await createMirror(ctx, live, w, input);
   const now = ctx.clock.now();
@@ -170,13 +180,7 @@ export async function ensureMirror(
   } catch (e) {
     if (classifyD1Error(e)?.kind !== 'unique') throw e;
     ctx.log.info('scan.practice_kit_raced', { orgId: live.org_id, code: 'unique' });
-    await applyScanningSessionUpdate(
-      ctx,
-      w.userId,
-      testSessionId,
-      { status: 'ended' },
-      w.setupAuthority,
-    );
+    await endMirror(ctx, w, testSessionId);
     const winner = await kitRow(db, live.org_id, live.id);
     if (!winner) throw e;
     return { kit: winner, created: false };

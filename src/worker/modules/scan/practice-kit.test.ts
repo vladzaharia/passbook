@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/factories.ts';
 import { all, first, run, type SqlValue } from '../../platform/db.ts';
-import { PRACTICE_PASS_PERSONAS, SPARES } from './practice-passes.ts';
+import { PRACTICE_PASS_PERSONAS, spareTarget } from './practice-passes.ts';
 import { headers, liveSession, NOW, staffMember, sync } from './practice-test-fixtures.ts';
 import {
   kit,
@@ -9,6 +9,7 @@ import {
   setupPairingAuthorityFixture,
   templateId,
 } from './repo-pairing-authority-split-test-fixtures.ts';
+import { activeStaffCount } from './repo-practice-claims.ts';
 
 setupPairingAuthorityFixture();
 
@@ -48,7 +49,9 @@ it('creates a labelled Test mirror with every scanned persona and leaves Live un
     [sessionId],
   );
   // Shared, plus a full set of spares for each per-staff persona (one of each now claimed).
-  expect(rows).toHaveLength(SHARED.length + 2 * SPARES);
+  expect(rows).toHaveLength(
+    SHARED.length + 2 * spareTarget(await activeStaffCount(kit.env.DB, kit.org.id)),
+  );
   expect(rows.every((r) => r.mode === 'test')).toBe(true);
   const jordan = body.passes.find((p) => p.personaId === 'p2');
   expect(rows.find((r) => r.id === jordan?.passId)?.status).toBe('voided');
@@ -100,7 +103,14 @@ it('recreates a deleted mirror and repairs a reactivated Jordan', async () => {
 
 it('runs two first syncs at once into one kit and one pass per shared persona', async () => {
   const h = await headers();
-  const sessionId = await liveSession();
+  const sessionId = await liveSession(undefined, undefined, 'Race door');
+  const unregistered = (status: string) =>
+    count(
+      `SELECT COUNT(*) AS n FROM passes WHERE org_id=? AND mode='test' AND status=?
+       AND template_id=? AND id NOT IN (SELECT pass_id FROM scan_practice_passes)`,
+      [kit.org.id, status, templateId],
+    );
+  const voidedBefore = await unregistered('voided');
   const [a, b] = await Promise.all([sync(h, sessionId), sync(h, sessionId)]);
   expect([a.status, b.status]).toEqual([200, 200]);
   expect(
@@ -116,14 +126,17 @@ it('runs two first syncs at once into one kit and one pass per shared persona', 
   );
   expect(active).toHaveLength(SHARED.length);
   expect(active.every((r) => r.n === 1)).toBe(true);
-  // A losing sync voids its own pass; none is left active and unregistered.
+  // Both made a mirror, so they overlapped: the loser ended its own.
   expect(
     await count(
-      `SELECT COUNT(*) AS n FROM passes WHERE org_id=? AND mode='test' AND status='active'
-       AND template_id=? AND id NOT IN (SELECT pass_id FROM scan_practice_passes)`,
-      [kit.org.id, templateId],
+      `SELECT COUNT(*) AS n FROM scanning_sessions WHERE org_id=? AND mode='test' AND status='ended'
+       AND name='Race door (Practice)'`,
+      [kit.org.id],
     ),
-  ).toBe(0);
+  ).toBe(1);
+  // A losing sync voids the passes it signed; none is left active and unregistered.
+  expect(await unregistered('voided')).toBeGreaterThan(voidedBefore);
+  expect(await unregistered('active')).toBe(0);
 });
 
 it('refuses Live mode with its code, a member without rights, and other orgs', async () => {
