@@ -262,6 +262,28 @@ describe('linked refs the sheet lost', () => {
     expect(logs.filter((l) => l.event === 'csv_no_linked_match')).toHaveLength(1);
   });
 
+  it('keeps the no-match verdict across sheet versions, and an empty sheet only for its version (M2)', async () => {
+    const live = ['A0', 'A1'];
+    let body = 'Id,Name\nQ1,x';
+    const { ctx } = harness(() => body, { linked: live });
+    const first = await connector.listChanges?.(ctx, null);
+    expect(first?.note).toBe(
+      'CSV_NO_LINKED_MATCH: Removals stay paused until the connection is edited.',
+    );
+    live.push('Q1'); // created by the wrong sheet
+    body = 'Id,Name\nQ1,x\nQ2,y';
+    const next = await connector.listChanges?.(ctx, first?.cursor ?? null);
+    expect(next?.changes.map((c) => c.ref)).toEqual(['Q1', 'Q2']);
+    expect(next?.cursor).toMatch(/^c1:done::[0-9a-f]+:s$/);
+    expect(next?.note).toMatch(/^CSV_NO_LINKED_MATCH/);
+    expect(gone(await drain(ctx, next?.cursor ?? null))).toEqual([]);
+    const empty = harness('Id,Name', { linked: ['A0', 'A1'] });
+    const e = await connector.listChanges?.(empty.ctx, null);
+    expect(e?.note).toMatch(/^CSV_EMPTY_SHEET/);
+    const fixed = harness(sheet(1), { linked: ['A0', 'A1'] });
+    expect(gone(await drain(fixed.ctx, e?.cursor ?? null))).toEqual(['A1']);
+  });
+
   it('reads a cursor of three fields as undecided and checks at the end (M2)', async () => {
     const live = ['A0', 'A1'];
     const { ctx } = harness('Id,Name\nQ1,x', { linked: live });

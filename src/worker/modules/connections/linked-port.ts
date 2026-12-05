@@ -9,6 +9,13 @@ export function linkedPort(
 ): ConnectionLinkedPort {
   return {
     refs: (after, limit) =>
-      listLinkedRefsAfter(ctx.env.DB, binding.orgId, binding.connectionId, after, limit, binding.includeFlagged),
+      listLinkedRefsAfter(
+        ctx.env.DB,
+        binding.orgId,
+        binding.connectionId,
+        after,
+        limit,
+        binding.includeFlagged,
+      ),
   };
 }

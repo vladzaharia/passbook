@@ -90,5 +90,9 @@ export async function applyVoidHold(
     )
     .map((c) => c.ref);
   const live = refs.length ? await listPassesByRefs(sctx.env.DB, conn.orgId, conn.id, refs) : null;
-  return voidHoldFailure(sctx, conn, Math.max(live ? live.size : 0, missingTotal ?? 0));
+  return voidHoldFailure(
+    sctx,
+    conn,
+    Math.max(live ? live.size : 0, conn.onMissing === 'void' ? (missingTotal ?? 0) : 0),
+  );
 }

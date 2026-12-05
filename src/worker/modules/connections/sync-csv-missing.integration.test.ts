@@ -30,7 +30,11 @@ const csv = (ids: string[], tag = '') =>
   new Response(`Id,Name\n${ids.map((id) => `${id},Name ${id}${tag}`).join('\n')}`);
 const ids = (n: number, from = 0) => Array.from({ length: n }, (_, i) => `r-${from + i}`);
 
-async function connect(onMissing: 'keep' | 'flag' | 'void', live: string[]) {
+async function connect(
+  onMissing: 'keep' | 'flag' | 'void',
+  live: string[],
+  voidWhen: { from: string; op: 'in'; values: string[] }[] = [],
+) {
   const dto = await service.create(kit.sctx, kit.actor, {
     orgId: kit.org.id,
     connectorType: 'csv-url',
@@ -38,6 +42,7 @@ async function connect(onMissing: 'keep' | 'flag' | 'void', live: string[]) {
     config: { url: URL_, idColumn: 'Id' },
     mode: 'poll',
     onMissing,
+    voidWhen,
     mapping: { memberName: { from: '/Name' } },
   } as never);
   const passes = new Map<string, string>();
@@ -280,5 +285,34 @@ describe('csv-url removals through the sync engine', () => {
       if (!row) throw new Error('no connection');
       expect(Boolean((await prepare(kit.sctx, row)).cc.linked)).toBe(linked);
     }
+  });
+
+  it('flags a large removal under flag without a void hold, even with a void rule (flag + voidWhen)', async () => {
+    const { id } = await connect('flag', ids(100), [
+      { from: '/Status', op: 'in', values: ['canceled'] },
+    ]);
+    body = () => csv(ids(40));
+    await sync(id);
+    expect(kit.seams.missing).toHaveLength(60);
+    expect(kit.seams.missing.every((m) => m.mode === 'flag')).toBe(true);
+    const holds = await first<{ n: number }>(
+      kit.env.DB,
+      'SELECT COUNT(*) AS n FROM connection_void_holds WHERE connection_id = ?',
+      [id],
+    );
+    expect(holds?.n).toBe(0);
+  });
+
+  it('logs a discard whose cursor did not move because the generation changed', async () => {
+    const { id } = await connect('void', ids(100));
+    body = () => csv(ids(40));
+    await sync(id);
+    await run(kit.env.DB, 'UPDATE connections SET generation = generation + 1 WHERE id = ?', [id]);
+    const warn = vi.spyOn(kit.sctx.log, 'warn');
+    await resolveHeldVoids(kit.sctx, kit.actor, id, 'discard');
+    expect(warn).toHaveBeenCalledWith(
+      'connection.void_hold_cursor_not_moved',
+      expect.objectContaining({ code: 'STALE_GENERATION' }),
+    );
   });
 });
