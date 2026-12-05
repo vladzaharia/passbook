@@ -6,8 +6,7 @@ import { approveAppleRelease } from './apple-release-test-fixtures.ts';
 import { createPassRow } from './create.ts';
 import { ICON_PNG, type Kit, setupKit } from './pass-test-fixtures.ts';
 import { getPass } from './repo-read-pass.ts';
-import { readScanCodeSeal } from './repo-scan-code-seal.ts';
-import { revealScanCode } from './scan-code-seal.ts';
+import { scanCodeOf } from './stored-pass-json.ts';
 
 /**
  * A kit whose template puts the pass's scan code in its barcode, with an approved release. With `inField`
@@ -100,11 +99,7 @@ export function codeToolsOf(kit: Kit) {
       )?.pass_json ?? '',
     realCode: async (id: string) => {
       const pass = await passOf(id);
-      const code = await revealScanCode(
-        kit.env,
-        pass,
-        await readScanCodeSeal(kit.env.DB, pass.orgId, id),
-      );
+      const code = await scanCodeOf(kit, pass);
       if (!code) throw new Error('No code');
       return code;
     },
