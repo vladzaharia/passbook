@@ -8,14 +8,14 @@ import './practice-sheets.css';
 
 const GAP = 8;
 
-/** Where the PIN tray or Desk PIN dialog starts, from the bottom of the screen; null while none is up. */
+/** Where the PIN tray starts, from the bottom of the screen; null while none is up. Found by its hook wherever it mounts. */
 function useTrayTop(): number | null {
   const [bottom, setBottom] = useState<number | null>(null);
   useLayoutEffect(() => {
     let tray: HTMLElement | null = null;
     const sizes = new ResizeObserver(() => place());
     function place() {
-      const found = document.querySelector<HTMLElement>('.scan-tray');
+      const found = document.querySelector<HTMLElement>('[data-scan-tray]');
       if (found !== tray) {
         if (tray) sizes.unobserve(tray);
         tray = found;
@@ -28,7 +28,7 @@ function useTrayTop(): number | null {
     }
     place();
     const mounts = new MutationObserver(place);
-    mounts.observe(document.body, { childList: true });
+    mounts.observe(document.body, { childList: true, subtree: true });
     return () => {
       mounts.disconnect();
       sizes.disconnect();
@@ -38,7 +38,7 @@ function useTrayTop(): number | null {
 }
 
 /**
- * The coach while Casey's approval is held (spec 3.6). With the PIN tray or Desk dialog up, one line
+ * The coach while Casey's approval is held (spec 3.6). With the PIN tray up, one line
  * sits just above it, portalled one layer over the tray (z 51 against 50); it only reads, so a tap
  * never leaves the PIN dialog. Before the tray opens, the usual compact coach.
  */
