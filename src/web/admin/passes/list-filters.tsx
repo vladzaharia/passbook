@@ -1,5 +1,7 @@
+import { formatDateTimeIn } from '../../lib/format.ts';
 import { FilterBar, type FilterDef } from '../../ui/index.ts';
 import { useConnections } from '../connections/api.ts';
+import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
 import type { PassFilters } from './api.ts';
 
 export interface ListSearch extends Omit<PassFilters, 'orgId' | 'orgIds' | 'match'> {
@@ -41,6 +43,7 @@ export function PassListFilters({
   onChange: (patch: Partial<ListSearch>) => void;
 }) {
   const connections = useConnections({ orgId });
+  const zone = useOrgTimeZone(orgId);
   const defs: FilterDef[] = [
     {
       id: 'status',
@@ -101,7 +104,12 @@ export function PassListFilters({
         { value: ANY, label: 'Any' },
         ...(connections.data?.items ?? []).map((c) => ({ value: c.id, label: c.name })),
       ],
-      onChange: (v) => onChange({ connectionId: pick(v) }),
+      // What a connection voided means nothing without the connection.
+      onChange: (v) =>
+        onChange({
+          connectionId: pick(v),
+          ...(v === ANY ? { voidedBy: undefined, voidedSince: undefined } : {}),
+        }),
     },
     ...(search.importId
       ? [
@@ -115,6 +123,25 @@ export function PassListFilters({
               { value: search.importId, label: 'From this import' },
             ],
             onChange: (v: string) => onChange({ importId: pick(v) }),
+          },
+        ]
+      : []),
+    ...(search.voidedSince !== undefined
+      ? [
+          {
+            id: 'voidedSince',
+            label: 'Voided since',
+            value: String(search.voidedSince),
+            defaultValue: ANY,
+            options: [
+              { value: ANY, label: 'Any time' },
+              {
+                value: String(search.voidedSince),
+                label: formatDateTimeIn(search.voidedSince, zone),
+              },
+            ],
+            onChange: (v: string) =>
+              onChange({ voidedSince: v === ANY ? undefined : search.voidedSince }),
           },
         ]
       : []),
@@ -136,7 +163,7 @@ export function PassListFilters({
       : []),
   ];
   // Connections, imports and what a connection voided belong to one organization.
-  const SINGLE_ORG = ['connection', 'import', 'voidedBy'];
+  const SINGLE_ORG = ['connection', 'import', 'voidedBy', 'voidedSince'];
   const filters = all ? defs.filter((f) => !SINGLE_ORG.includes(f.id)) : defs;
   return <FilterBar maxInline={5} filters={filters} onClear={() => onChange(CLEARED)} />;
 }
