@@ -198,7 +198,7 @@ describe('device NFC reader', () => {
   it('a reader report is stamped with the server clock and audits the pairing once', async () => {
     const made = await fx.device(t.sessionId, 'r-report');
     const headers = await fx.pair(made.pairing?.code ?? '');
-    const report = (label: string) =>
+    const report = (label: string | null) =>
       fx.call(
         'POST',
         '/scan/device',
@@ -213,9 +213,9 @@ describe('device NFC reader', () => {
             surfaces: ['phone'],
             preferred: 'phone',
             nfcReader: {
-              state: 'ready',
-              model: 'acr1552u',
-              transport: 'usb',
+              state: label ? 'ready' : 'none',
+              model: label ? 'acr1552u' : null,
+              transport: label ? 'usb' : null,
               pinned: true,
               pinnedBy: 'staffMenu',
               label,
@@ -228,6 +228,11 @@ describe('device NFC reader', () => {
         headers,
       );
     expect((await report('ACR1552U 1')).status).toBe(200);
+    resetGuardCache();
+    expect((await report('ACR1552U 1')).status).toBe(200);
+    // Unplugged, then plugged back in: the same reader is not paired again.
+    resetGuardCache();
+    expect((await report(null)).status).toBe(200);
     resetGuardCache();
     expect((await report('ACR1552U 1')).status).toBe(200);
     const status = (await view(made.id))?.nfcReaderStatus as { reportedAt: number; label: string };

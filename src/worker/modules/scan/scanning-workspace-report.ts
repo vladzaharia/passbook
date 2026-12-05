@@ -1,7 +1,6 @@
 import type { ScanDeviceCapabilities } from '../../../shared/contracts/scanning-sessions.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { storedSurfaceFor } from '../../../shared/scan-surfaces.ts';
-import { readStoredCapabilities } from '../../../shared/stored-capabilities.ts';
 import { grant } from '../../platform/authority.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -16,6 +15,7 @@ import {
 } from './authority-checks.ts';
 import { audited } from './repo-admin-grant.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
+import { readerChanged } from './repo-reader-audit.ts';
 import {
   addLinkedDeviceRole,
   addScanningDeviceUpdate,
@@ -87,7 +87,7 @@ export async function commitReportedDevice(
   if (
     isStaffDeviceRole(device.device_role) &&
     reader?.label &&
-    reader.label !== readStoredCapabilities(device.capabilities)?.nfcReader?.label
+    (await readerChanged(ctx.env.DB, device.scanner_id, reader.label))
   )
     g.add(
       audited(g, ctx, {
@@ -97,7 +97,7 @@ export async function commitReportedDevice(
         action: 'scanner.reader_paired',
         targetType: 'scanner',
         targetId: device.scanner_id,
-        detail: { model: reader.model, transport: reader.transport },
+        detail: { model: reader.model, transport: reader.transport, label: reader.label },
       }),
     );
   if (surfaceChanged) {
