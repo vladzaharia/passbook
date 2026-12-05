@@ -46,6 +46,11 @@ export interface AnnualTerm {
   daysLeft: number;
   /** The plan the term was paid for, when AutoUp has moved it since (follow-on `auto_up` lines). */
   paidPlan?: PlanId;
+  /**
+   * The org leaves annual billing at this period's end (a platform set to monthly): the local days of the term still
+   * unused then. The period's moves are prorated to its end only and the unused days are credited (S1 R10).
+   */
+  leaves?: number;
 }
 
 export interface RateInput {

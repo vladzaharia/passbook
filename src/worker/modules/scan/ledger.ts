@@ -7,6 +7,7 @@ import { sanitizeEventData } from '../events/record.ts';
 import type { EventRow } from '../events/repo.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import type { ScanActor } from './guard.ts';
+import type { Presented } from './ledger-presented.ts';
 import { okEventKind } from './scan-event-kind.ts';
 
 export interface LedgerFacts {
@@ -26,6 +27,8 @@ export interface LedgerFacts {
   /** The kiosk path that wrote the scan, and the host a walk-in chose. */
   via?: string | undefined;
   hostId?: string | undefined;
+  /** How the pass was presented: classifications only (`presentedOf`). */
+  presented?: Presented | null | undefined;
 }
 
 const KIND: Record<LedgerFacts['outcome'], EventKind> = {
@@ -57,6 +60,13 @@ export function ledgerRow(ctx: ServiceContext, actor: ScanActor, f: LedgerFacts)
     ...(actor.apiKeyId ? { apiKeyId: actor.apiKeyId } : {}),
     ...(f.via ? { via: f.via } : {}),
     ...(f.hostId ? { hostId: f.hostId } : {}),
+    ...(f.presented
+      ? {
+          factor: f.presented.factor,
+          pinKind: f.presented.pinKind,
+          ...(f.presented.unverified ? { unverified: true } : {}),
+        }
+      : {}),
   };
   return {
     id: ctx.ids.ordered(at),

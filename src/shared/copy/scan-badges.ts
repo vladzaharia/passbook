@@ -28,6 +28,23 @@ export const SCAN_BADGE_COPY = {
     'Google: every {google}, works up to {window}. Apple: every 30 min, works up to 90 min.',
   linkedNotice: 'Your pass {name} can now sign in to scanning at {org}.',
   stepUp: 'Confirm with Polaris ID',
+  showBadge: 'Show your badge',
+  askingManager: 'Asking a manager',
+  goToNamed: 'Go to {device}',
+  needsScanCode: 'Needs a scan-code barcode.',
+  thisHour: 'This hour',
+  badgesOff: 'Badge sign-in is off',
+  needsConnection: 'Needs a connection',
+  signedIn: 'Signed in',
+  wrongPin: 'Wrong PIN.',
+  pinLocked: 'Too many tries. Ask a manager.',
+  notBadge: 'Not a staff badge.',
+  badgeRead: 'Badge read',
+  pinAction: 'Enter PIN',
+  amountOf: '{amount} of {max}',
+  isWaiting: '{name} is waiting',
+  approved: 'Approved',
+  summary: { amount: 'Amount', reason: 'Reason', holder: 'Holder', device: 'Device' },
 } as const;
 
 /** Verdict lines for the refused reasons badge sign-in adds; `copy/scan.ts` spreads them. */
@@ -36,6 +53,7 @@ export const BADGE_REASON_COPY = {
   code_used: { headline: 'Code used', sub: 'Use a tag or PIN.' },
   level_too_low: { headline: 'Needs more', sub: 'Ask a manager.' },
   rolling_failed: { headline: 'Code not valid', sub: 'Refresh the pass.' },
+  rolling_static: { headline: 'Old code', sub: 'Show the live code.' },
 } as const;
 
 /** Level names as people read them; `top` is Polaris ID. */
@@ -127,4 +145,5 @@ export const CREDENTIAL_CHIP_LABEL = {
   'staff-pin': 'Staff PIN',
   polaris: 'Polaris ID',
   pin: '+ PIN',
+  notVerified: 'Not verified',
 } as const;

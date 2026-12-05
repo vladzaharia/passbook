@@ -80,6 +80,7 @@ export function projectScanRecord(
     passState: row.passState,
     unverified: row.unverified,
     late: row.late,
+    claimedStaffName: verified ? row.claimedStaffName : null,
     actor: { type: row.actorType === 'user' ? 'user' : 'scanner', id: row.actorId },
     undoneAt: row.undoneAt,
     undoneBy: verified ? row.undoneBy : null,

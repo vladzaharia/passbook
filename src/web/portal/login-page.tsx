@@ -8,6 +8,7 @@ import { clearSignedOut, signedOutJustNow, signedOutNext, useSession } from '../
 import { UnpluggedArt } from '../ui/art/unplugged.tsx';
 import { Button, Callout } from '../ui/index.ts';
 import { Wordmark } from '../ui/layout/wordmark.tsx';
+import { LegalLinks } from '../ui/legal-links.tsx';
 import { goTo } from './goto.ts';
 import { LoginCard } from './login-card.tsx';
 import { LoginScene, useLoginScene } from './login-scene.tsx';
@@ -128,6 +129,7 @@ export function LoginPage({
           scene={sceneActions}
         />
       </div>
+      <LegalLinks className="mt-4" />
     </div>
   );
 }

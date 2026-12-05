@@ -88,7 +88,10 @@ export async function screen(
     deviceRole: role,
     templateIds: access.templateIds ?? [],
     ...(access.eventId ? { eventId: access.eventId } : {}),
-    settings: role === 'monitor' ? { monitorAudience: 'staff', ...settings } : settings,
+    settings:
+      role === 'monitor'
+        ? { monitorAudience: 'staff', network: { cidrs: ['203.0.113.0/24'] }, ...settings }
+        : settings,
   });
   await setSetupWatchStmt(kit.env.DB, kit.org.id, device.id, { scannerIds: ids, allOrg }).run();
   const row = await getScanner(kit.env.DB, device.id);
@@ -99,7 +102,9 @@ export async function screen(
   await bindScanningSession(kit.ctx, actor);
   withRole(actor, actor.settings.staffSignIn ? await boundStaff(kit.ctx, row, scope.staff) : null);
   const attachment = liveAttachment(kit.ctx, await proofedScanActor(kit.ctx, actor));
-  return { ...device, attachment };
+  // The default monitor holds a network lock and calls from inside it, so it reads names and photos.
+  const headers: Record<string, string> = { ...device.headers, 'cf-connecting-ip': '203.0.113.7' };
+  return { ...device, headers, attachment };
 }
 export const hub = () => clockedHub(kit.ctx, kit.clock, kit.org.id, 'live');
 export const row = (id: string, more: Partial<ScanLiveRow> = {}): ScanLiveRow => ({

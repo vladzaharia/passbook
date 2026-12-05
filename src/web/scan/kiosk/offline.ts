@@ -1,12 +1,14 @@
 import type { KioskConfig, KioskView } from '../../../shared/contracts/scan-kiosk.ts';
+import { isSetupUrl } from '../input/setup-url.ts';
 import { localOutcome } from '../machine/outcome.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { ScanOutcome } from '../machine/types.ts';
 import { createOfflineController, type OfflineController } from '../offline/controller.ts';
-import { createQueueStore, type QueueRow } from '../offline/queue-store.ts';
-import { createRosterStore, type RosterEntry, type RosterMeta } from '../offline/roster.ts';
-import { createMemoryKeyValue } from '../offline/wipe.ts';
+import { type QueueRow, type QueueStore, tailOf } from '../offline/queue-store.ts';
+import { createRosterStore } from '../offline/roster.ts';
+import type { KeyValue } from '../offline/wipe.ts';
 import type { KioskApi } from './api.ts';
+import { createMemoryKioskStores, type KioskOfflineStores } from './offline-store.ts';
 import type { KioskInputMethod } from './types.ts';
 
 /** A pass scan with no connection works from the list only when the kiosk checks people in and takes passes. */
@@ -30,69 +32,119 @@ const METHOD: Record<QueueRow['method'], KioskInputMethod> = {
   manual: 'camera',
 };
 
+const SCOPE = 'scanner';
+
+/** The kiosk's queue over its persistent store, whose `sealQueue` seals the code at rest. */
+const kioskQueue = (kv: KeyValue<QueueRow>): QueueStore => ({
+  async add({ code, ...row }) {
+    if (isSetupUrl(code)) return;
+    await kv.set(row.key, { ...row, code });
+  },
+  remove: (key) => kv.remove(key),
+  all: async () =>
+    (await kv.all())
+      .sort((a, b) => a.clientTs - b.clientTs)
+      .map((r) => ({ ...r, tail: tailOf(r.code) })),
+});
+
+export type KioskOfflineController = OfflineController & {
+  /** Clears the queue, the list and their state: staff exit, unpair, revoke. */
+  wipe(): Promise<void>;
+  /** Wipes what another scanner left; call before `start`. */
+  reconcile(): Promise<void>;
+};
+
 /**
- * The staff offline controller on the kiosk's endpoints. The list and the queue live in memory only
- * (hashes, state and codes: never a name), so nothing of the kiosk reaches IndexedDB.
+ * The staff offline controller on the kiosk's endpoints. The list and the queue hold hashes, state and
+ * codes (never a name); `stores` keeps them across a reload, and defaults to memory.
  */
 export function createKioskOffline(d: {
   api: KioskApi;
   clock: ClockPort;
   scannerId: string;
+  stores?: KioskOfflineStores;
   online(): boolean;
   config(): KioskConfig | null;
   onView(key: string, view: KioskView): void;
   /** Whether a fresh list is on the device. */
   onList(fresh: boolean): void;
-}): OfflineController {
+}): KioskOfflineController {
   const cfg = () => d.config();
-  return createOfflineController({
+  const stores = d.stores ?? createMemoryKioskStores();
+  const base = createOfflineController({
     mode: 'list',
     scannerId: d.scannerId,
     api: {
       roster: (cursor, since) => d.api.roster(cursor, since),
       async batch(body) {
-        // A refused row never goes up: the server only takes check-ins.
-        const keep = body.items.filter((i) => i.door !== 'refused');
-        const refused = body.items.filter((i) => i.door === 'refused');
-        const answered = refused.map((i) => ({
+        type Plain = (typeof body.items)[number] & { code: string };
+        const wire = (i: Plain) => ({
           idempotencyKey: i.idempotencyKey,
-          outcome: localOutcome('refused', 'not_listed', null),
-        }));
-        // The controller takes the client-only kinds `queued` and `refused` here, as the staff batch does.
-        if (keep.length === 0) return { items: answered } as never;
-        const res = await d.api.batch({
-          items: keep.map((i) => ({
-            idempotencyKey: i.idempotencyKey,
-            code: i.code,
-            method: METHOD[i.method],
-            clientTs: i.clientTs,
-          })),
-          ...(body.roster ? { roster: body.roster } : {}),
+          code: i.code,
+          method: METHOD[i.method],
+          clientTs: i.clientTs,
         });
-        const sent = res.items
-          .filter((i) => i.synced)
-          .map((i) => ({
-            idempotencyKey: i.idempotencyKey,
-            outcome: localOutcome('queued', 'saved_offline', null),
-          }));
-        return { items: [...answered, ...sent] } as never;
+        // Only a read that matched the list carries the list's stamp; the server takes check-ins and nothing else.
+        // A kiosk never seals a read, and its endpoint takes plain codes only.
+        const plain = body.items.filter((i): i is Plain => i.code !== undefined);
+        const keep = plain.filter((i) => i.door === 'listed');
+        const rest = plain.filter((i) => i.door !== 'listed');
+        const items: { idempotencyKey: string; outcome: ReturnType<typeof localOutcome> }[] = [];
+        // A read staff answered by hand still goes up, with no stamp: the server records it refused.
+        // The scanner's own endpoint is not open to a kiosk, so this is the only way it is kept.
+        if (rest.length > 0) {
+          const res = await d.api.batch({ items: rest.map(wire) });
+          for (const i of res.items.filter((r) => r.synced))
+            items.push({
+              idempotencyKey: i.idempotencyKey,
+              outcome: localOutcome('refused', 'not_listed', null),
+            });
+        }
+        if (keep.length > 0) {
+          const res = await d.api.batch({
+            items: keep.map(wire),
+            ...(body.roster ? { roster: body.roster } : {}),
+          });
+          for (const i of res.items.filter((r) => r.synced))
+            items.push({
+              idempotencyKey: i.idempotencyKey,
+              outcome: localOutcome('queued', 'saved_offline', null),
+            });
+        }
+        // The controller takes the client-only kinds `queued` and `refused` here, as the staff batch does.
+        return { items } as never;
       },
     },
-    queue: createQueueStore(createMemoryKeyValue<QueueRow>()),
-    roster: createRosterStore(
-      createMemoryKeyValue<RosterEntry>(),
-      createMemoryKeyValue<RosterMeta>(),
-    ),
-    meta: createMemoryKeyValue<number>(),
+    queue: kioskQueue(stores.queue),
+    roster: createRosterStore(stores.roster, stores.meta),
+    meta: stores.counter,
     clock: d.clock,
     online: d.online,
-    scope: () => `kiosk:${cfg()?.configEpoch ?? 0}`,
+    scope: () => `kiosk:${d.scannerId}:${cfg()?.configEpoch ?? 0}`,
     timeZone: () => cfg()?.timeZone ?? 'America/Los_Angeles',
     counts: () => null,
     emit: {
       outcome: (key, outcome) => d.onView(key, viewOfOutcome(outcome)),
       queue: () => undefined,
       status: (st) => d.onList(st.listAt !== null),
+    },
+  });
+  const wipe = async () => {
+    await Promise.all([
+      stores.queue.clear(),
+      stores.roster.clear(),
+      stores.meta.clear(),
+      stores.counter.clear(),
+      stores.scope.clear(),
+    ]);
+  };
+  return Object.assign(base, {
+    wipe,
+    /** Before the first sync: what another scanner left on this device goes. */
+    async reconcile() {
+      const was = await stores.scope.get(SCOPE);
+      if (was !== undefined && was !== d.scannerId) await wipe();
+      await stores.scope.set(SCOPE, d.scannerId);
     },
   });
 }

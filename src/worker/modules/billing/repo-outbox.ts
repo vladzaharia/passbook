@@ -5,79 +5,11 @@ import { exists, notExists } from '../../platform/authority-cond.ts';
 import { lt, lte } from '../../platform/authority-expr.ts';
 import type { Grant } from '../../platform/authority-grant.ts';
 import { BILLING_OUTBOX_PURPOSE } from '../../platform/authority-restricted/billing-provider.ts';
-import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import type { OutboxRow } from './repo-outbox-load.ts';
 
 export const OUTBOX_LEASE_MS = 60_000;
 export const OUTBOX_MAX_ATTEMPTS = 12;
-
-export type OutboxOp =
-  | 'customer.sync'
-  | 'customer.close'
-  | 'statement.submit'
-  | 'invoice.finalize'
-  | 'invoice.void';
-
-export interface OutboxRow {
-  id: string;
-  org_id: string;
-  provider: string;
-  op: OutboxOp;
-  subject_id: string;
-  subject_revision: number;
-  idempotency_key: string;
-  state: 'pending' | 'leased';
-  attempts: number;
-  next_at: number;
-  lease_until: number | null;
-  lease_token: string | null;
-  created_at: number;
-}
-
-/**
- * The first claimable row of the org: due, pending or with an expired lease, and with no earlier row of the
- * same subject still open or dead, so one subject runs in order and a dead row blocks only its own subject.
- */
-export function nextCandidate(db: D1Database, orgId: string, now: number) {
-  return first<OutboxRow>(
-    db,
-    `SELECT o.id, o.org_id, o.provider, o.op, o.subject_id, o.subject_revision, o.idempotency_key, o.state,
-       o.attempts, o.next_at, o.lease_until, o.lease_token, o.created_at FROM billing_outbox o
-     WHERE o.org_id = ? AND o.next_at <= ?
-       AND (o.state = 'pending' OR (o.state = 'leased' AND o.lease_until <= ?))
-       AND NOT EXISTS (SELECT 1 FROM billing_outbox p
-         WHERE p.org_id = o.org_id AND p.subject_id = o.subject_id
-           AND (p.created_at < o.created_at OR (p.created_at = o.created_at AND p.id < o.id))
-           AND p.state IN ('pending','leased','dead'))
-     ORDER BY o.created_at, o.id LIMIT 1`,
-    [orgId, now, now],
-  );
-}
-
-/** A newer open `customer.sync` for the subject: this one has nothing to add. */
-export async function hasNewerPending(db: D1Database, row: OutboxRow): Promise<boolean> {
-  const found = await first<{ n: number }>(
-    db,
-    `SELECT 1 AS n FROM billing_outbox WHERE org_id = ? AND subject_id = ? AND op = ?
-       AND (created_at > ? OR (created_at = ? AND id > ?))
-       AND state IN ('pending','leased') LIMIT 1`,
-    [row.org_id, row.subject_id, row.op, row.created_at, row.created_at, row.id],
-  );
-  return found !== null;
-}
-
-export interface CustomerRef {
-  remote_id: string;
-  synced_revision: number;
-}
-
-export const customerRef = (db: D1Database, provider: string, orgId: string) =>
-  first<CustomerRef>(
-    db,
-    `SELECT remote_id, synced_revision FROM billing_provider_refs
-     WHERE provider = ? AND entity = 'customer' AND local_id = ?`,
-    [provider, orgId],
-  );
 
 function outboxGrant(ctx: ServiceContext) {
   return jobGrant(ctx, {
@@ -124,7 +56,10 @@ const RELEASED = { lease_token: null, lease_until: null } as const;
 
 export interface RefWrite {
   id: string;
-  entity: 'customer';
+  entity: 'customer' | 'invoice';
+  /** Invoice only: the mirror's status and rank (D14: the outbox never writes a rank above 5, except void at 30). */
+  status?: string;
+  rank?: number;
   localId: string;
   remoteId: string;
   revision: number;
@@ -138,11 +73,11 @@ export async function finishDone(
   row: OutboxRow,
   token: string,
   remoteId: string | null,
-  ref: RefWrite | null,
+  refs: RefWrite | readonly RefWrite[] | null,
   now: number,
 ): Promise<boolean> {
   const g = outboxGrant(ctx);
-  if (ref) {
+  for (const ref of refs === null ? [] : Array.isArray(refs) ? refs : [refs as RefWrite]) {
     const fence = exists('billing_outbox', held(row, token));
     if (ref.closed)
       g.update('billing_provider_refs', {
@@ -155,6 +90,45 @@ export async function finishDone(
         },
         when: [fence],
       });
+    else if (ref.entity === 'invoice')
+      g.upsert(
+        'billing_provider_refs',
+        [
+          'id',
+          'org_id',
+          'provider',
+          'entity',
+          'local_id',
+          'remote_id',
+          'remote_status',
+          'status_rank',
+          'synced_revision',
+          'created_at',
+          'updated_at',
+        ],
+        [
+          ref.id,
+          row.org_id,
+          row.provider,
+          ref.entity,
+          ref.localId,
+          ref.remoteId,
+          ref.status ?? 'draft',
+          ref.rank ?? 0,
+          ref.revision,
+          ref.now,
+          ref.now,
+        ],
+        {
+          update: ['remote_status', 'status_rank', 'synced_revision', 'updated_at'],
+          // Forward only: a higher rank moves the mirror; at rank 0 the status may change in place (draft to awaiting_admin).
+          where: {
+            status_rank: (ref.rank ?? 0) > 0 ? lt(ref.rank ?? 0) : lte(0),
+            synced_revision: lte(ref.revision),
+          },
+          when: [fence],
+        },
+      );
     else
       g.upsert(
         'billing_provider_refs',

@@ -160,6 +160,8 @@ export const StaffBadgeSchema = z.strictObject({
   createdAt: TimestampSchema,
   endedAt: TimestampSchema.nullable(),
   endCause: z.enum(BADGE_END_CAUSES).nullable(),
+  /** The pass's credential: `rolling` when it has a rolling code. */
+  factor: z.enum(['rolling', 'static']).optional(),
   tags: z.array(StaffBadgeTagSchema).max(50).optional(),
   onboarding: BadgeOnboardingSchema.optional(),
 });

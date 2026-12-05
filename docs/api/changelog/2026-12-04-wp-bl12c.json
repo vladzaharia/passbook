@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "GET /api/v1/passes/{id}/events 200.items[].factor: field added",
+      "class": "additive",
+      "operationId": "passes.getPassesByIdEvents",
+      "op": "GET /api/v1/passes/{id}/events",
+      "change": "200.items[].factor: field added",
+      "note": "How the pass was presented: static, printed, rolling, basic-nfc, secure-nfc, staff-pin or polaris."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/events 200.items[].pinKind: field added",
+      "class": "additive",
+      "operationId": "passes.getPassesByIdEvents",
+      "op": "GET /api/v1/passes/{id}/events",
+      "change": "200.items[].pinKind: field added",
+      "note": "Which PIN was used, staff or personal; null when none."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/events 200.items[].unverified: field added",
+      "class": "additive",
+      "operationId": "passes.getPassesByIdEvents",
+      "op": "GET /api/v1/passes/{id}/events",
+      "change": "200.items[].unverified: field added",
+      "note": "True when an offline read was not checked against the server."
+    }
+  ]
+}

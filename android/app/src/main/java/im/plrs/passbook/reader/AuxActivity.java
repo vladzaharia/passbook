@@ -33,6 +33,7 @@ public final class AuxActivity extends Activity {
 
     @Override protected void onCreate(Bundle state) {
         super.onCreate(state);
+        SecureWindow.protect(this);
         String url = getIntent().getStringExtra(ShellHandler.EXTRA_URL);
         if (!ShellPolicy.validWindowUrl(url, BuildConfig.DEV_ORIGIN)) { finish(); return; }
         String origin = ReaderConfig.originOf(url);

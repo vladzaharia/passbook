@@ -18,7 +18,7 @@ beforeEach(() => {
 
 const counter = (staffId: string) =>
   first<{ count: number }>(env.DB, 'SELECT count FROM counters WHERE key = ?', [
-    namedDayKey(staffId),
+    namedDayKey(staffId, 'live'),
   ]);
 const resetAudits = async () =>
   (
@@ -32,7 +32,7 @@ describe('a PIN reset grant', () => {
   it('clears the day counter when it commits', async () => {
     const person = await makeScanStaff(f, { orgId, role: 'door', pin: '482913' });
     await run(env.DB, 'INSERT INTO counters (key, window_start, count) VALUES (?, 0, 2)', [
-      namedDayKey(person.id),
+      namedDayKey(person.id, 'live'),
     ]);
     expect((await kit.send('POST', kit.resetPath(person.id))).status).toBe(200);
     expect(await counter(person.id)).toBeNull();
@@ -42,7 +42,7 @@ describe('a PIN reset grant', () => {
   it('keeps the day counter and writes no audit when a stale epoch refuses it', async () => {
     const person = await makeScanStaff(f, { orgId, role: 'door', pin: '482913' });
     await run(env.DB, 'INSERT INTO counters (key, window_start, count) VALUES (?, 0, 2)', [
-      namedDayKey(person.id),
+      namedDayKey(person.id, 'live'),
     ]);
     const stale = await getStaff(env.DB, orgId, person.id);
     if (!stale) throw new Error('Missing staff fixture.');

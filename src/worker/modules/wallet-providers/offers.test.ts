@@ -15,7 +15,8 @@ import type { Pass } from '../passes/repo.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { revokeOff } from './legacy-on-test-fixtures.ts';
 import { issueWalletOffer, listWalletOffers, redeemSamsungOffer } from './offers.ts';
-import { eligibleWalletProvider, offerPassSnapshot } from './offers-eligibility.ts';
+import { eligibleWalletProvider } from './offers-eligibility.ts';
+import { offerPassSnapshot } from './offers-snapshot.ts';
 import {
   type OfferFixtureState,
   setupWalletOfferKit as setupOfferFixture,

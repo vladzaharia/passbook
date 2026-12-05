@@ -287,6 +287,23 @@ describe('rotation safety', () => {
     expect(m.stub.keys).toContain(old?.key_name);
   });
 
+  it('a holder that lost the lease writes no audit row and no success log', async () => {
+    const runId = await toCooldown();
+    m.stub.onToken = async () => {
+      await sql(db(), 'UPDATE identity_runs SET attempt = attempt + 1 WHERE id = ?', [runId]);
+    };
+    await afterCooldown(runId);
+    expect(m.stub.onToken).toBeNull();
+    expect(await runRow(runId)).not.toMatchObject({ state: 'succeeded' });
+    expect(
+      await first(
+        db(),
+        "SELECT id FROM audit_log WHERE action = 'wallet.google_key_rotated' AND detail LIKE ?",
+        [`%${runId}%`],
+      ),
+    ).toBeNull();
+  });
+
   it('waits while an issuer run is working, then deletes the old key', async () => {
     const runId = await toCooldown();
     const org = await m.org('Busy');

@@ -1,5 +1,5 @@
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
-import { ProviderConflict, ProviderUnavailable } from '../../billing/errors.ts';
+import { ProviderConflict, ProviderRejected, ProviderUnavailable } from '../../billing/errors.ts';
 import { first } from '../../platform/db.ts';
 import {
   type HooksKit,
@@ -9,7 +9,8 @@ import {
   stateOf,
 } from './billing-hooks-test-fixtures.ts';
 import { handleBillingOutbox, sweepOutbox } from './jobs-outbox.ts';
-import { claimRow, finishDone, nextCandidate, OUTBOX_LEASE_MS } from './repo-outbox.ts';
+import { claimRow, finishDone, OUTBOX_LEASE_MS } from './repo-outbox.ts';
+import { nextCandidate } from './repo-outbox-load.ts';
 
 let k: HooksKit;
 beforeAll(async () => {
@@ -136,16 +137,12 @@ describe('outbox send', () => {
 
   it('ends a rejected row at once and blocks only its own subject', async () => {
     const orgId = await k.org();
-    const bad = await seedOutbox(k, {
-      orgId,
-      key: `r1-${orgId}`,
-      subject: 'subj-a',
-      op: 'statement.submit',
-    });
+    const bad = await seedOutbox(k, { orgId, key: `r1-${orgId}`, subject: 'subj-a' });
     const behind = await seedOutbox(k, {
       orgId,
       key: `r2-${orgId}`,
       subject: 'subj-a',
+      op: 'customer.close',
       revision: 2,
     });
     const other = await seedOutbox(k, {
@@ -154,6 +151,10 @@ describe('outbox send', () => {
       subject: 'subj-b',
       revision: 1,
     });
+    k.script.syncCustomer = async (c) => {
+      if (c.idempotencyKey === `r1-${orgId}`) throw new ProviderRejected('INVALID');
+      return { remoteCustomerId: `cus_${orgId}` };
+    };
     await run1(orgId);
     expect((await stateOf(k, bad)).state).toBe('dead');
     expect((await stateOf(k, bad)).last_error_code).toBe('BILLING_PROVIDER_REJECTED:INVALID');

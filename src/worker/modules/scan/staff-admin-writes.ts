@@ -106,10 +106,10 @@ export async function commitPinReset(
     id,
     PIN_RESET_TABLES,
   );
+  // The person starts the day clean: an admin reset also lifts the daily lock, in the same batch.
+  g.include(clearNamedDayPart(id));
   addStaffPinRotate(g, id, pinHash, await pinTag(ctx.env, orgId, pin), macKeyVersion(ctx.env), now);
   addUnbindStaffEverywhere(g, id, now);
-  // The person starts the day clean: an admin reset also lifts the daily lock.
-  g.include(clearNamedDayPart(id));
   g.add(
     audited(g, ctx, {
       orgId,

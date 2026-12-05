@@ -6,6 +6,7 @@ import {
 import { platformActorOf } from '../../platform/actor.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { assertKeyMayReadOrg, keyOrgNotFound } from '../../platform/repo-own-personal.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requestActor } from '../audit/http.ts';
 import { requireNotPersonal } from '../orgs/personal-guard.ts';
@@ -58,11 +59,18 @@ register(
     params: OrgBillingParamsSchema,
     body: SetBillingPlanSchema,
     response: OrgBillingSchema,
-    codes: ['ORG_NOT_FOUND', 'PLAN_NOT_FOUND', 'CATALOG_NOT_FOUND', 'BILLING_CHANGED'],
+    codes: [
+      'ORG_NOT_FOUND',
+      'PLAN_NOT_FOUND',
+      'PLAN_QUOTED',
+      'CATALOG_NOT_FOUND',
+      'BILLING_CHANGED',
+    ],
     auth: { platform: 'platform:billing', key: true, money: true },
   },
   async (c) => {
     const { id } = c.req.valid('param');
+    await assertKeyMayReadOrg(serviceContext(c), c.var.auth, id, keyOrgNotFound);
     await requireNotPersonal(c.env.DB, id);
     return c.json(
       await setOrgPlan(

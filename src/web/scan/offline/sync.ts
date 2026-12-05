@@ -39,10 +39,11 @@ export async function syncQueue(
     const result = await api.batch({
       items: chunk.map((r) => ({
         idempotencyKey: r.key,
-        code: r.code,
+        ...(r.sealed ? { sealed: r.sealed } : { code: r.code as string }),
         method: r.method,
         clientTs: r.clientTs,
         door: r.door,
+        ...(r.staffId ? { staffId: r.staffId } : {}),
       })),
       ...(roster
         ? { roster: { asOf: roster.asOf, validUntil: roster.validUntil, sig: roster.sig } }

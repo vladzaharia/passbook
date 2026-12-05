@@ -26,7 +26,7 @@ describe('shared allow-list vectors', () => {
           !v.allowed &&
           v.intent === 'write' &&
           v.chip === chip &&
-          !v.lock &&
+          (!v.lock || v.lock === 'none') &&
           v.apdu.includes(`A2${page}${data}`),
       );
     expect(refused('E4', '40000000', 'ntag216')).toBe(true); // CFGLCK
@@ -52,12 +52,32 @@ describe('arming and transports', () => {
   const ok = (op: unknown) => ReaderOpSchema.safeParse(op).success;
   it('arms write only with a hold and an expiry, and takes a lock flag', () => {
     expect(ok({ op: 'readerArm', reader: 'r', intent: 'write' })).toBe(false);
-    expect(ok({ op: 'readerArm', reader: 'r', intent: 'write', hold: 'h' })).toBe(false);
-    expect(ok({ op: 'readerArm', reader: 'r', intent: 'write', hold: 'h', expiresAt: 5 })).toBe(
-      true,
-    );
     expect(
-      ok({ op: 'readerArm', reader: 'r', intent: 'write', hold: 'h', expiresAt: 5, lock: true }),
+      ok({
+        op: 'readerArm',
+        reader: 'r',
+        intent: 'write',
+        hold: '0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b',
+      }),
+    ).toBe(false);
+    expect(
+      ok({
+        op: 'readerArm',
+        reader: 'r',
+        intent: 'write',
+        hold: '0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b',
+        expiresAt: 5,
+      }),
+    ).toBe(true);
+    expect(
+      ok({
+        op: 'readerArm',
+        reader: 'r',
+        intent: 'write',
+        hold: '0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b',
+        expiresAt: 5,
+        lock: true,
+      }),
     ).toBe(true);
   });
 

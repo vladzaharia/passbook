@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "GET /api/v1/orgs/{id}/roles new operation",
+      "class": "additive",
+      "operationId": "orgs.getOrgsByIdRoles",
+      "op": "GET /api/v1/orgs/{id}/roles",
+      "change": "new operation",
+      "note": "Lists org levels and add-ons with capabilities and plan availability, for role pickers."
+    }
+  ]
+}

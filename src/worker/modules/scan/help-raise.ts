@@ -1,3 +1,4 @@
+import type { AssuranceLevel } from '../../../shared/contracts/assurance.ts';
 import {
   SCAN_HELP_LIFETIME_MS,
   type ScanHelpRaise,
@@ -7,24 +8,24 @@ import { isKioskRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { readBadgePolicy } from '../settings/badge-settings.ts';
 import { scopeSessionId } from './actor.ts';
+import { minimumFor } from './badge-level.ts';
 import type { ScanActor } from './guard.ts';
 import { requireApprovalsReach } from './help-gate.ts';
+import { sessionMinimum } from './help-level.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
 import { deriveHelpFacts } from './help-raise-facts.ts';
+import { reachableResponders } from './help-reach.ts';
 import { pushHelp } from './push.ts';
-import {
-  helpById,
-  helpByKey,
-  helpLoad,
-  helpOf,
-  insertHelp,
-  remoteApprovalsOn,
-} from './repo-help.ts';
+import { helpById, helpByKey, helpOf, insertHelp, remoteApprovalsOn } from './repo-help.ts';
+import { helpLoad } from './repo-help-load.ts';
 
 const HELP_TOPICS = new Set(['kiosk_help', 'scanner_help']);
 const KIOSK_TOPICS = new Set(['kiosk_help', 'kiosk_admit']);
 export const RAISES_PER_WINDOW = 20;
+/** A kiosk's `kiosk_admit` raises in the 10-minute window: a guest cannot ring staff over and over. */
+export const ADMIT_RAISES_PER_WINDOW = 5;
 export const OPEN_PER_DEVICE = 3;
 export const OPEN_PER_SESSION = 100;
 export const KIOSK_COOLDOWN_MS = 30_000;
@@ -37,7 +38,12 @@ export async function raiseHelp(
   ctx: ServiceContext,
   actor: ScanActor,
   req: ScanHelpRaise,
-): Promise<{ request: ScanHelpRequest; responders: number }> {
+): Promise<{
+  request: ScanHelpRequest;
+  responders: number;
+  needsLevel?: AssuranceLevel;
+  reachable?: boolean;
+}> {
   const scanner = actor.scanner;
   const role = scanner?.deviceRole;
   if (actor.principal !== 'scanner' || !scanner || (!isStaffDeviceRole(role) && !isKioskRole(role)))
@@ -60,6 +66,7 @@ export async function raiseHelp(
   const load = await helpLoad(db, { orgId, mode, sessionId, scannerId: scanner.id, now });
   if (
     load.recent >= RAISES_PER_WINDOW ||
+    (req.topic === 'kiosk_admit' && load.recentAdmit >= ADMIT_RAISES_PER_WINDOW) ||
     load.open >= (kiosk ? 1 : OPEN_PER_DEVICE) ||
     load.sessionOpen >= OPEN_PER_SESSION ||
     (kiosk && load.lastCancelAt !== null && now - load.lastCancelAt < KIOSK_COOLDOWN_MS)
@@ -68,6 +75,8 @@ export async function raiseHelp(
     throw helpError('HELP_LIMIT', 'Too many requests. Wait a moment.');
   }
   const facts = await deriveHelpFacts(ctx, actor, req);
+  const { policy } = await readBadgePolicy(ctx, orgId);
+  const needsLevel = minimumFor('networkedApprove', policy, sessionMinimum(actor));
   const id = ctx.ids.id();
   try {
     await insertHelp(db, {
@@ -85,6 +94,7 @@ export async function raiseHelp(
       raisedAt: now,
       expiresAt: now + SCAN_HELP_LIFETIME_MS[req.kind],
       idempotencyKey: req.idempotencyKey,
+      needsLevel,
     });
   } catch (error) {
     if (classifyD1Error(error)?.kind !== 'unique') throw error;
@@ -107,5 +117,14 @@ export async function raiseHelp(
   );
   // Never awaited: a slow push service must not hold the raise.
   ctx.waitUntil(pushHelp(ctx, { orgId, mode, sessionId, scannerId: scanner.id }, id));
-  return { request: helpOf(row), responders };
+  const reachable = await reachableResponders(ctx, {
+    orgId,
+    mode,
+    sessionId,
+    requesterScannerId: scanner.id,
+    requesterStaffId: actor.staff?.id ?? null,
+    needs: row.needs,
+    needsLevel,
+  });
+  return { request: helpOf(row), responders, needsLevel, reachable: reachable > 0 };
 }

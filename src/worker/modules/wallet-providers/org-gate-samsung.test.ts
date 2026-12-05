@@ -20,6 +20,7 @@ import { createSamsungRefId } from './samsung.ts';
 import {
   dropInsertGuards,
   enrol,
+  type OfferKit,
   platformSource,
   seedInstance,
   sessionFor,
@@ -54,6 +55,46 @@ describe('Samsung promoted refresh', () => {
       [f.kit.clock.now(), proof.orgId, proof.mode],
     );
     expect(await readSamsungPromotedRefreshCredentials(f.kit.ctx, proof)).toBeNull();
+  });
+});
+
+describe('Samsung promoted refresh and a revoked source', () => {
+  it('reads under the active source and fails once that source is revoked', async () => {
+    const f = await runtimeSamsungLegacyFixture('refresh');
+    const proof = {
+      orgId: f.scope.orgId,
+      mode: f.scope.mode,
+      accountId: f.scope.accountId,
+      accountRevision: f.scope.accountRevision,
+      projectionReleaseId: f.scope.providerReleaseId,
+      instanceId: f.instanceId,
+      refHash: f.refHash,
+      operationVersion: f.version,
+    };
+    f.kit.clock.set(Date.now());
+    const source = await platformSource(f as unknown as OfferKit, proof.mode, 'card993', 'samsung');
+    for (const { name } of await all<{ name: string }>(
+      env.DB,
+      "SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'wallet_provider_accounts'",
+    ))
+      await run(env.DB, `DROP TRIGGER ${name}`);
+    await run(
+      env.DB,
+      `UPDATE wallet_provider_accounts SET credential_source_id = ?,
+        identity_hash = (SELECT identity_hash FROM wallet_credentials WHERE id = ?) WHERE id = ?`,
+      [source.id, source.id, proof.accountId],
+    );
+    expect(await readSamsungPromotedRefreshCredentials(f.kit.ctx, proof)).not.toBeNull();
+    for (const { name } of await all<{ name: string }>(
+      env.DB,
+      "SELECT name FROM sqlite_master WHERE type = 'trigger' AND tbl_name = 'wallet_credentials'",
+    ))
+      await run(env.DB, `DROP TRIGGER ${name}`);
+    await run(env.DB, 'UPDATE wallet_credentials SET revoked_at = ? WHERE id = ?', [
+      f.kit.clock.now(),
+      source.id,
+    ]);
+    await expect(readSamsungPromotedRefreshCredentials(f.kit.ctx, proof)).rejects.toThrow();
   });
 });
 

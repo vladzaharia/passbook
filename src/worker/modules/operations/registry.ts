@@ -8,6 +8,7 @@ import { kinds } from './kinds.ts';
 /** The Workflow a runner started, for the stall sweep to ask about. */
 export interface WorkflowHandle {
   status(): Promise<{ status: string }>;
+  terminate?(): Promise<void>;
 }
 
 /** The hooks a module gives one kind. All are idempotent: "complete what is missing". */

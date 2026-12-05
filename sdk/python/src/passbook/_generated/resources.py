@@ -330,6 +330,16 @@ class PlatformOrgsCreditsResource:
         """List an organization's credits, newest first `GET /api/v1/platform/orgs/{id}/billing/credits`"""
         return self._core.paginate("GET", f"/api/v1/platform/orgs/{_p(id)}/billing/credits", query={"cursor": cursor, "limit": limit}, result=m.PlatformOrgsCreditsListResult, cursor_param="cursor", **opts)
 
+    def revoke(
+        self,
+        id: str,
+        credit_id: str,
+        body: m.PlatformOrgsCreditsRevokeBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformOrgsCreditsRevokeResult:
+        """Revoke a credit: its remaining balance goes to zero (Idempotency-Key) `POST /api/v1/platform/orgs/{id}/billing/credits/{creditId}/revoke`"""
+        return self._core.request("POST", f"/api/v1/platform/orgs/{_p(id)}/billing/credits/{_p(credit_id)}/revoke", body=body, result=m.PlatformOrgsCreditsRevokeResult, **opts)
+
 
 class PlatformOrgsBillingResource:
     def __init__(self, core: Core) -> None:
@@ -481,20 +491,6 @@ class PlatformOrgsRetentionReceiptsResource:
         return self._core.paginate("GET", f"/api/v1/platform/orgs/{_p(org_id)}/retention/receipts", query={"cursor": cursor, "limit": limit}, result=m.PlatformOrgsRetentionReceiptsListResult, cursor_param="cursor", **opts)
 
 
-class PlatformOrgsPersonalLabelsResource:
-    def __init__(self, core: Core) -> None:
-        self._core = core
-
-    def list(
-        self,
-        *,
-        cursor: str | None = None,
-        **opts: _Unpack[RequestOptions],
-    ) -> Page[m.PlatformOrgsPersonalLabelsListItem]:
-        """Names of the personal organizations, which are not listed, for views that show an org by id `GET /api/v1/platform/personal-org-labels`"""
-        return self._core.paginate("GET", "/api/v1/platform/personal-org-labels", query={"cursor": cursor}, result=m.PlatformOrgsPersonalLabelsListResult, cursor_param="cursor", **opts)
-
-
 class PlatformOrgsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -505,7 +501,6 @@ class PlatformOrgsResource:
         self.usage = PlatformOrgsUsageResource(core)
         self.legal_holds = PlatformOrgsLegalHoldsResource(core)
         self.retention_receipts = PlatformOrgsRetentionReceiptsResource(core)
-        self.personal_labels = PlatformOrgsPersonalLabelsResource(core)
 
     def create(
         self,
@@ -720,11 +715,127 @@ class PlatformBillingQuotesResource:
         return self._core.request("PATCH", f"/api/v1/platform/billing/quotes/{_p(id)}", body=body, result=m.PlatformBillingQuotesUpdateResult, **opts)
 
 
+class PlatformBillingStatementsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def approve(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsApproveBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsApproveResult:
+        """Approve a rated statement (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/approve`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/approve", body=body, result=m.PlatformBillingStatementsApproveResult, **opts)
+
+    def issue(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsIssueBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsIssueResult:
+        """Issue an approved statement (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/issue`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/issue", body=body, result=m.PlatformBillingStatementsIssueResult, **opts)
+
+    def list(
+        self,
+        *,
+        cursor: str | None = None,
+        limit: int | None = None,
+        status: _Literal["rated", "approved", "issued", "paid", "void", "uncollectible"] | None = None,
+        kind: _Literal["period", "final", "one_off", "credit_note"] | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.PlatformBillingStatementsListItem]:
+        """List statements across organizations, newest first `GET /api/v1/platform/billing/statements`"""
+        return self._core.paginate("GET", "/api/v1/platform/billing/statements", query={"cursor": cursor, "limit": limit, "status": status, "kind": kind}, result=m.PlatformBillingStatementsListResult, cursor_param="cursor", **opts)
+
+    def mark_failed(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsMarkFailedBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsMarkFailedResult:
+        """Record a failed collection attempt (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/mark-failed`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/mark-failed", body=body, result=m.PlatformBillingStatementsMarkFailedResult, **opts)
+
+    def mark_invoiced(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsMarkInvoicedBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsMarkInvoicedResult:
+        """Record that the invoice was issued, with its number and due date (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/mark-invoiced`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/mark-invoiced", body=body, result=m.PlatformBillingStatementsMarkInvoicedResult, **opts)
+
+    def mark_paid(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsMarkPaidBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsMarkPaidResult:
+        """Record the payment of an issued statement (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/mark-paid`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/mark-paid", body=body, result=m.PlatformBillingStatementsMarkPaidResult, **opts)
+
+    def refund(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsRefundBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsRefundResult:
+        """Refund all or part of a payment (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/refund`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/refund", body=body, result=m.PlatformBillingStatementsRefundResult, **opts)
+
+    def reissue(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsReissueBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsReissueResult:
+        """Replace a statement that is not paid with a new rated one (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/reissue`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/reissue", body=body, result=m.PlatformBillingStatementsReissueResult, **opts)
+
+    def rerate(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsRerateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsRerateResult:
+        """Re-rate a rated period statement on current data (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/rerate`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/rerate", body=body, result=m.PlatformBillingStatementsRerateResult, **opts)
+
+    def retrieve(
+        self,
+        sid: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsRetrieveResult:
+        """Retrieve a statement with its lines, invoice, payments and allowed actions `GET /api/v1/platform/billing/statements/{sid}`"""
+        return self._core.request("GET", f"/api/v1/platform/billing/statements/{_p(sid)}", result=m.PlatformBillingStatementsRetrieveResult, **opts)
+
+    def void(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsVoidBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsVoidResult:
+        """Void a statement that is not paid (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/void`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/void", body=body, result=m.PlatformBillingStatementsVoidResult, **opts)
+
+    def write_off(
+        self,
+        sid: str,
+        body: m.PlatformBillingStatementsWriteOffBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformBillingStatementsWriteOffResult:
+        """Write off an issued statement as uncollectible (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/write-off`"""
+        return self._core.request("POST", f"/api/v1/platform/billing/statements/{_p(sid)}/write-off", body=body, result=m.PlatformBillingStatementsWriteOffResult, **opts)
+
+
 class PlatformBillingResource:
     def __init__(self, core: Core) -> None:
         self._core = core
         self.linkage = PlatformBillingLinkageResource(core)
         self.quotes = PlatformBillingQuotesResource(core)
+        self.statements = PlatformBillingStatementsResource(core)
 
 
 class PlatformCatalogResource:
@@ -773,23 +884,6 @@ class PlatformCatalogResource:
         """Progress of the latest publish or retire of a version `GET /api/v1/platform/catalog/versions/{id}/publish-status`"""
         return self._core.request("GET", f"/api/v1/platform/catalog/versions/{_p(id)}/publish-status", result=m.PlatformCatalogPublishStatusResult, **opts)
 
-    def publish_version(
-        self,
-        id: int,
-        body: m.PlatformCatalogPublishVersionBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformCatalogPublishVersionResult:
-        """Publish a draft and move the plans; send it again to resume a failed run `POST /api/v1/platform/catalog/versions/{id}/publish`"""
-        return self._core.request("POST", f"/api/v1/platform/catalog/versions/{_p(id)}/publish", body=body, result=m.PlatformCatalogPublishVersionResult, **opts)
-
-    def retire_version(
-        self,
-        id: int,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformCatalogRetireVersionResult:
-        """Retire an older published version `POST /api/v1/platform/catalog/versions/{id}/retire`"""
-        return self._core.request("POST", f"/api/v1/platform/catalog/versions/{_p(id)}/retire", result=m.PlatformCatalogRetireVersionResult, **opts)
-
     def retrieve_version(
         self,
         id: int,
@@ -824,7 +918,7 @@ class PlatformEntitlementPresetsResource:
         body: m.PlatformEntitlementPresetsUpdateBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.PlatformEntitlementPresetsUpdateResult:
-        """Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue) `PUT /api/v1/platform/entitlement-presets`"""
+        """Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue). A change that raises a feature for an organization needs a signed-in platform admin `PUT /api/v1/platform/entitlement-presets`"""
         return self._core.request("PUT", "/api/v1/platform/entitlement-presets", body=body, result=m.PlatformEntitlementPresetsUpdateResult, **opts)
 
 
@@ -945,7 +1039,7 @@ class PlatformGroupsMembersResource:
         cursor: str | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.PlatformGroupsMembersListItem]:
-        """List a group's manual members `GET /api/v1/platform/idp/groups/{key}/members`"""
+        """List a group's members `GET /api/v1/platform/idp/groups/{key}/members`"""
         return self._core.paginate("GET", f"/api/v1/platform/idp/groups/{_p(key)}/members", query={"cursor": cursor}, result=m.PlatformGroupsMembersListResult, cursor_param="cursor", **opts)
 
 
@@ -2500,6 +2594,15 @@ class ScanningSessionsDevicesResource:
         """Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices", body=body, result=m.ScanningSessionsDevicesCreateResult, **opts)
 
+    def forget_nfc_reader(
+        self,
+        id: str,
+        device_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> None:
+        """Make a device forget its NFC reader `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/nfc-reader/forget`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/nfc-reader/forget", **opts)
+
     def kiosk_status(
         self,
         id: str,
@@ -2535,6 +2638,16 @@ class ScanningSessionsDevicesResource:
     ) -> m.ScanningSessionsDevicesResumeResult:
         """Resume a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/resume", result=m.ScanningSessionsDevicesResumeResult, **opts)
+
+    def set_network(
+        self,
+        id: str,
+        device_id: str,
+        body: m.ScanningSessionsDevicesSetNetworkBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsDevicesSetNetworkResult:
+        """Set the networks a customer or monitor screen may attach from `PUT /api/v1/scanning-sessions/{id}/devices/{deviceId}/network`"""
+        return self._core.request("PUT", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/network", body=body, result=m.ScanningSessionsDevicesSetNetworkResult, **opts)
 
     def set_type(
         self,
@@ -3278,11 +3391,25 @@ class OrgsPlanResource:
         return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/plan", result=m.OrgsPlanRetrieveResult, **opts)
 
 
+class OrgsRolesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsRolesListResult:
+        """List the organization roles: levels and add-ons, with what the plan allows `GET /api/v1/orgs/{id}/roles`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/roles", result=m.OrgsRolesListResult, **opts)
+
+
 class OrgsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
         self.entitlements = OrgsEntitlementsResource(core)
         self.plan = OrgsPlanResource(core)
+        self.roles = OrgsRolesResource(core)
 
     def retrieve_pass_setup(
         self,
@@ -4871,12 +4998,13 @@ class ScannersPairingResource:
     def create(
         self,
         id: str,
+        body: m.ScannersPairingCreateBody | _Dict[str, _Any] | None = None,
         *,
         restore: _Literal["true"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.ScannersPairingCreateResult:
         """A new pairing code (replaces any live one) `POST /api/v1/scanners/{id}/pairing`"""
-        return self._core.request("POST", f"/api/v1/scanners/{_p(id)}/pairing", query={"restore": restore}, result=m.ScannersPairingCreateResult, **opts)
+        return self._core.request("POST", f"/api/v1/scanners/{_p(id)}/pairing", body=body, query={"restore": restore}, result=m.ScannersPairingCreateResult, **opts)
 
     def retrieve(
         self,
@@ -4953,7 +5081,7 @@ class ScansResource:
         template_id: str | None = None,
         pass_id: str | None = None,
         outcome: _Literal["ok", "heads_up", "refused", "undone"] | None = None,
-        reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | None = None,
+        reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | None = None,
         from_: int | None | None = None,
         to: int | None | None = None,
         created_after: int | None | None = None,
@@ -5551,6 +5679,14 @@ class WebhookEndpointsResource:
     ) -> m.WebhookEndpointsUpdateResult:
         """Update, pause or resume a webhook endpoint `PATCH /api/v1/webhook-endpoints/{id}`"""
         return self._core.request("PATCH", f"/api/v1/webhook-endpoints/{_p(id)}", body=body, result=m.WebhookEndpointsUpdateResult, **opts)
+
+    def verify(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.WebhookEndpointsVerifyResult:
+        """Ask the receiver to prove it holds the signing secret (a signed webhook.verify challenge) `POST /api/v1/webhook-endpoints/{id}/verify`"""
+        return self._core.request("POST", f"/api/v1/webhook-endpoints/{_p(id)}/verify", result=m.WebhookEndpointsVerifyResult, **opts)
 
 
 class ZapierHooksResource:

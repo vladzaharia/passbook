@@ -51,13 +51,13 @@ export function registerConnectionKeyRoute(router: OpenAPIHono<AppBindings>): vo
       );
       await enforceRateLimit(c.env, 'RL_REFRESH', `RL_REFRESH:zapier-key:${connection.id}`);
       c.header('cache-control', 'no-store');
-      return idempotentSecret(
+      return idempotentSecret<Awaited<ReturnType<typeof mintConnectionKey>>>(
         c,
         ctx,
         connection.orgId,
         { id: connection.id },
         201,
-        () => mintConnectionKey(ctx, authority, connection),
+        (settle) => mintConnectionKey(ctx, authority, connection, settle),
         ({ secret: _secret, ...stored }) => stored,
       );
     },
