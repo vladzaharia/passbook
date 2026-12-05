@@ -42,7 +42,7 @@ Completion requires retirement of older provider incarnations and rotates the Ap
 credentials. Keyed, organization- and mode-scoped tombstones prevent retired scanner identifiers
 from being accepted again. Rotating only the public link does not create a credential generation.
 
-Bulk rebuilds and actions allow one active run per organization, mode and target, for sessions and keys alike; a stuck run frees the target after an hour.
+Bulk rebuilds and actions allow one active run per organization, mode and target, when started by a key or a session (scheduled upgrades are not limited); a stuck run frees the target after an hour.
 
 ## Scanner security
 

@@ -129,9 +129,10 @@ export async function startBulkReissue(
   }
 
   const targetId = templateId ?? body.identityId ?? orgId ?? '';
-  // Rebuilds do not stack, for keys and sessions alike: one active run per org, mode and target. A stuck run frees the target after an hour.
+  // Rebuilds started by keys and sessions do not stack: one active run per org, mode and target. A stuck run frees the target after an hour. Scheduled upgrades are not guarded.
+  const guarded = Boolean(options?.authority || options?.platformSession);
   const runGuard =
-    orgId !== null && options?.mode ? `${orgId}|${options.mode}|${targetId}` : undefined;
+    guarded && orgId !== null && options?.mode ? `${orgId}|${options.mode}|${targetId}` : undefined;
   if (runGuard !== undefined && orgId !== null && options?.mode) {
     await releaseStaleRunGuard(ctx.env.DB, runGuard, ctx.clock.now() - ACTIVE_RUN_WINDOW_MS);
     const running = await activeBulkRun(ctx.env.DB, {

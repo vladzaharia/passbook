@@ -2,6 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { run } from '../../platform/db.ts';
+import { startBulkReissue } from './bulk.ts';
 import { type Kit, setupKit } from './pass-test-fixtures.ts';
 import { makeTenantTestApiKey } from './repo-tenant-test-fixtures.ts';
 import { setupTenantTestAuth } from './tenant-test-fixtures.ts';
@@ -113,6 +114,19 @@ describe('POST /passes/bulk-reissue takes a passes:write key in its own org', ()
     expect(kit.workflow.created).toHaveLength(0);
     await settle();
     expect((await reissue(['passes:write'])).status).toBe(202);
+  });
+
+  it('starts a scheduled rebuild while a key-started run of the target is active', async () => {
+    await settle();
+    expect((await reissue(['passes:write'])).status).toBe(202);
+    const id = await startBulkReissue(
+      kit.ctx,
+      { type: 'system', id: null },
+      { orgId: kit.org.id, templateId: kit.template.id, cause: 'template_upgrade' },
+      { mode: 'live' },
+    );
+    expect(id).toBeTruthy();
+    await settle();
   });
 
   it('refuses a second session start of the same target', async () => {
