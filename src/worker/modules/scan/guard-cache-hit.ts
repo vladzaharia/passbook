@@ -18,6 +18,8 @@ interface Moving {
   staff_confirmed_at: number | null;
   staff_until: number | null;
   staff_via: string | null;
+  staff_factor: string | null;
+  staff_pin_kind: string | null;
   staff_badge_id: string | null;
   staff_badge_credential_generation: number | null;
   staff_badge_lifecycle_generation: number | null;
@@ -132,6 +134,8 @@ export async function revalidateHit(
       staffConfirmedAt: moving.staff_confirmed_at,
       staffUntil: moving.staff_until,
       staffVia: moving.staff_via,
+      staffFactor: moving.staff_factor,
+      staffPinKind: moving.staff_pin_kind,
       staffBadgeId: moving.staff_badge_id,
       staffBadgeCredentialGeneration: moving.staff_badge_credential_generation,
       staffBadgeLifecycleGeneration: moving.staff_badge_lifecycle_generation,

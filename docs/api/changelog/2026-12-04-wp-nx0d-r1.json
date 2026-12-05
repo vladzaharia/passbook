@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/device/type 200.replaces: field added",
+      "class": "additive",
+      "operationId": "scan.getScanDeviceType",
+      "op": "GET /api/v1/scan/device/type",
+      "change": "200.replaces: field added",
+      "note": "Names the device this one replaced, once it is revoked; POST /scanners/{id}/pairing takes an optional replaces body field."
+    }
+  ]
+}

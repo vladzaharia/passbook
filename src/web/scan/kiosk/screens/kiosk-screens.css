@@ -130,7 +130,8 @@
   animation: kiosk-drain var(--kiosk-hold, 4000ms) linear forwards;
 }
 .kbtn[data-tone="quiet"] .kbtn-ring {
-  background: color-mix(in oklab, var(--signal) 18%, transparent);
+  background: color-mix(in oklab, var(--signal) 34%, transparent);
+  border-right: 3px solid color-mix(in oklab, var(--signal) 70%, transparent);
 }
 @keyframes kiosk-drain {
   to {

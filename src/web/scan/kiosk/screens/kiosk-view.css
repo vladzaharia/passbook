@@ -194,6 +194,15 @@
   width: 52%;
   height: 52%;
 }
+.kview-badge .kpicto {
+  display: grid;
+  width: 62%;
+  height: 62%;
+}
+.kview-badge .kpicto svg {
+  width: 100%;
+  height: 100%;
+}
 
 /* Refusal: the badge rides the buddy's top-right corner, so the buddy stays centred. Closed, paused, offline: the buddy alone, then the title. */
 .kview-carry {
