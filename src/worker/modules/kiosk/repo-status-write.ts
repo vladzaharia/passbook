@@ -1,5 +1,8 @@
 import { writePart } from '../../platform/authority-include.ts';
-import { all, run } from '../../platform/db.ts';
+import { all, batch, stmt } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { auditStmtWhere } from '../audit/repo.ts';
+import { readerChangedSql } from '../scan/repo-reader-audit.ts';
 
 export interface KioskStatusWrite {
   screen: string;
@@ -13,12 +16,48 @@ export interface KioskStatusWrite {
 }
 
 /** What the kiosk reports now: one row per kiosk, replaced on every heartbeat. */
-export const upsertKioskStatus = (
+export const upsertKioskStatus = async (
+  db: D1Database,
+  scanner: { id: string; orgId: string; mode: string },
+  w: KioskStatusWrite,
+  pairing?: {
+    ctx: Pick<ServiceContext, 'clock' | 'requestId' | 'via'>;
+    label: string;
+    model: string | null;
+    transport: string | null;
+  },
+) => {
+  // The pairing audit commits with the status write, ahead of it so it compares with the row it replaces.
+  const changed = pairing && readerChangedSql(scanner.id, pairing.label);
+  const audit =
+    pairing && changed
+      ? [
+          auditStmtWhere(
+            db,
+            pairing.ctx,
+            {
+              orgId: scanner.orgId,
+              actorType: 'scanner',
+              actorId: scanner.id,
+              action: 'scanner.reader_paired',
+              targetType: 'scanner',
+              targetId: scanner.id,
+              detail: { model: pairing.model, transport: pairing.transport, label: pairing.label },
+            },
+            changed.sql,
+            changed.params,
+          ),
+        ]
+      : [];
+  await batch(db, [...audit, upsertStmt(db, scanner, w)]);
+};
+
+const upsertStmt = (
   db: D1Database,
   scanner: { id: string; orgId: string; mode: string },
   w: KioskStatusWrite,
 ) =>
-  run(
+  stmt(
     db,
     `INSERT INTO scan_kiosk_status (scanner_id, org_id, mode, screen, battery_pct, charging, camera, nfc_reader, ip_prefix, at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)

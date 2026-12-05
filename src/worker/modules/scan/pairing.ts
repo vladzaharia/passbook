@@ -11,6 +11,8 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { deviceLabel } from './dto-console.ts';
+import { kickScreen } from './live.ts';
+import { addReplacement, replaceable, replacementChecks } from './pairing-replace.ts';
 import {
   addRestoreAudit,
   assertRestorable,
@@ -74,6 +76,7 @@ const REDEEM_CODES = {
   lineage: 'PAIRING_INVALID',
 } as const;
 const invalid = () => new AppError('PAIRING_INVALID', 400, 'Code not valid. Ask for a new one.');
+
 export interface Pairing {
   code: string;
   url: string;
@@ -89,10 +92,12 @@ export async function createPairing(
   authority: TenantPassWrite,
   restore = false,
   ip: string | null = null,
+  replaces: string | null = null,
   settle?: Settle<Pairing>,
   committed: () => void = () => undefined,
 ): Promise<Pairing> {
   requireCredentialAuthority(authority, userId, scanner.orgId);
+  const replaced = replaces ? await replaceable(ctx, scanner, replaces) : null;
   if (
     scanner.kind === 'terminal' ||
     (await setupMeta(ctx.env.DB, scanner.orgId, scanner.id))?.admin_session
@@ -112,6 +117,9 @@ export async function createPairing(
     scanner.orgId,
     [
       epochIs('scanners', scanner.id, 'credential_epoch', scanner.credentialEpoch),
+      ...(replaced
+        ? [epochIs('scanners', replaced.id, 'credential_epoch', replaced.credentialEpoch)]
+        : []),
       // Bringing a revoked scanner back takes a slot like a new one.
       ...(restored ? [scannerSlot()] : []),
     ],
@@ -120,7 +128,17 @@ export async function createPairing(
   );
   const restart =
     scanner.revokedAt !== null || (scanner.expiresAt !== null && scanner.expiresAt <= now);
-  addPairCode(g, scanner.id, hash, expiresAt, createdByOf(authority, userId), now, restart);
+  addPairCode(
+    g,
+    scanner.id,
+    hash,
+    expiresAt,
+    createdByOf(authority, userId),
+    now,
+    restart,
+    replaced?.id ?? null,
+    replaced?.credentialEpoch ?? null,
+  );
   g.add(
     audited(g, ctx, {
       orgId: scanner.orgId,
@@ -128,7 +146,7 @@ export async function createPairing(
       action: 'scanner.pairing_create',
       targetType: 'scanner',
       targetId: scanner.id,
-      detail: { expiresAt },
+      detail: { expiresAt, ...(replaced ? { replaces: replaced.id } : {}) },
     }),
   );
   if (restored) addRestoreAudit(g, ctx, userId, scanner, authority, ip);
@@ -221,10 +239,13 @@ export async function completePairing(
       principal: { kind: 'scanner', scannerId: hit.id, credentialEpoch: hit.credentialEpoch },
       target: hit.id,
       codes: REDEEM_CODES,
-      tables: ['scanners', 'counters'],
+      tables: ['scanners', 'scanning_devices', 'counters'],
+      // Org and mode come from the scope; the epoch moves on a mode change, a re-pair and a restore.
+      checks: replacementChecks(hit),
     });
     addCodeCredential(g, hit.id, hash, c);
     g.include(clearDeviceDayPart(hit.id));
+    addReplacement(g, ctx, hit, ip);
     g.add(
       audited(g, ctx, {
         orgId: hit.orgId,
@@ -250,6 +271,15 @@ export async function completePairing(
     await recordMiss(ctx, ip);
     throw invalid();
   }
+  // The old device's credential is already gone: a failed kick must not cost the new device its token.
+  if (hit.replacesId)
+    await kickScreen(ctx, hit.orgId, hit.mode, hit.replacesId).catch(() =>
+      ctx.log.error('scan.replace_kick_failed', {
+        orgId: hit.orgId,
+        scannerId: hit.replacesId,
+        code: 'SCAN_REPLACE_KICK_FAILED',
+      }),
+    );
   return {
     scannerId: hit.id,
     token: done.token,
