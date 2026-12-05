@@ -26,13 +26,16 @@ const next = (user: ReturnType<typeof userEvent.setup>, name = 'Next') =>
 
 describe('Set up scanning', () => {
   it('asks which setup first when the URL names none', async () => {
-    await renderApp('/admin/o/o1/scanning/setup', { ...appOptions, handlers: factHandlers });
-    expect(await screen.findByRole('link', { name: /Front desk/ })).toHaveAttribute(
-      'href',
-      expect.stringContaining('preset=front_desk'),
-    );
-    expect(screen.getByRole('link', { name: /Event night/ })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Several areas/ })).toBeInTheDocument();
+    await renderApp('/admin/o/o1/scanning/setup', {
+      ...appOptions,
+      handlers: { ...factHandlers, '/api/v1/scanning-sessions/setup': setupRoute() },
+    });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('radio', { name: /Front desk/ }));
+    expect(screen.getByRole('radio', { name: /Event night/ })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: /Several areas/ })).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Start' }));
+    expect(await screen.findByRole('textbox', { name: /Door name/ })).toBeInTheDocument();
   });
 
   it('Front desk pre-fills the door and walks the steps, filling the summary in', async () => {
@@ -111,7 +114,7 @@ describe('Set up scanning', () => {
     await user.click(await screen.findByRole('button', { name: 'Add person' }));
     await user.type(screen.getByRole('textbox', { name: 'Name' }), 'Sam Ortiz');
     await next(user);
-    await next(user, 'Review');
+    await next(user);
     // No exit would be a warning; the planner derives In and out, so the warning is the Manager.
     const fix = await screen.findByRole('button', { name: 'Make Sam Ortiz a Manager' });
     expect(
@@ -171,11 +174,11 @@ describe('Set up scanning', () => {
     });
     await screen.findByRole('textbox', { name: /Door name/ });
     await next(user);
-    await user.click(await screen.findByRole('switch', { name: 'Any pass type' }));
+    await user.click(await screen.findByRole('radio', { name: 'Any pass type' }));
     await next(user);
     await next(user);
     await next(user, 'Next');
-    await next(user, 'Review');
+    await next(user);
     expect(
       await screen.findByText(
         'Saturday gala has no passes yet. Issue passes before the doors open.',
@@ -183,21 +186,21 @@ describe('Set up scanning', () => {
     ).toBeInTheDocument();
   });
 
-  it('shows the error state, not a crash, when apply fails with a 404', async () => {
+  it('keeps the wizard and shows the error when apply fails with a 404', async () => {
     const user = userEvent.setup();
     await start('event_night', {
       '/api/v1/scanning-sessions/setup': setupRoute(() => problem(404, 'not_found', 'Not found.')),
     });
     await screen.findByRole('textbox', { name: /Door name/ });
     await next(user);
-    await user.click(await screen.findByRole('switch', { name: 'Any pass type' }));
+    await user.click(await screen.findByRole('radio', { name: 'Any pass type' }));
     await next(user);
     await next(user);
     await next(user);
-    await next(user, 'Review');
+    await next(user);
     await user.click(await screen.findByRole('button', { name: 'Set up' }));
-    expect(await screen.findByText(/Could not set up scanning/)).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: 'Try again' })).toBeInTheDocument();
+    expect(await screen.findByText(/not found/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Set up' })).toBeInTheDocument();
   });
 
   it('applies with an idempotency key and opens Done', async () => {
@@ -214,11 +217,11 @@ describe('Set up scanning', () => {
     });
     await screen.findByRole('textbox', { name: /Door name/ });
     await next(user);
-    await user.click(await screen.findByRole('switch', { name: 'Any pass type' }));
+    await user.click(await screen.findByRole('radio', { name: 'Any pass type' }));
     await next(user);
     await next(user);
     await next(user);
-    await next(user, 'Review');
+    await next(user);
     await user.click(await screen.findByRole('button', { name: 'Set up' }));
     expect(await screen.findByRole('heading', { name: 'Front desk is ready' })).toBeInTheDocument();
     expect(seen).toHaveLength(1);
