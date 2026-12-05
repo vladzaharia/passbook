@@ -42,6 +42,7 @@ describe('a purge', () => {
       mode: seal.mode as 'live',
       cutoff: kit.clock.now() + 1,
       seqs: [seal.seq],
+      hashes: ['0'.repeat(64)],
       scanIds: ids,
       receiptId: 'test-window:forged',
       mac: '0'.repeat(64),
@@ -98,6 +99,7 @@ describe('a purge', () => {
         seal?.org_id as string,
         seal?.mode as string,
         await signPurge(kit.env, {
+          id: 'p-other',
           orgId: seal?.org_id as string,
           mode: 'live',
           cutoff: 0,

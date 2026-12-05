@@ -7,8 +7,9 @@ import {
   scenario,
   setupRetentionProof,
 } from './repo-scan-retention-proof-setup-test-fixtures.ts';
-import { auditChunk } from './retention-audit.ts';
-import { type AuditTally, EMPTY_TALLY, finishAudit } from './retention-audit-finish.ts';
+import { auditChunk, startRun } from './retention-audit.ts';
+import { EMPTY_TALLY, finishAudit } from './retention-audit-finish.ts';
+import type { AuditTally } from './retention-audit-job.ts';
 
 export const send = vi.fn(async () => undefined);
 export const sentJobs: unknown[] = [];
@@ -41,12 +42,23 @@ export async function fresh(n: number, mode: 'live' | 'test' = 'live') {
   return { after, made, ids: made.map((m) => m.scanId) };
 }
 
+/**
+ * A full run whose findings count only from `after`: the sums need every seal, so (0, after] is walked for them
+ * alone, then (after, upTo] for findings, in one chunk.
+ */
 export async function auditFrom(after: number): Promise<{ tally: AuditTally; ok: boolean }> {
   const c = ctx();
-  const upTo = await sealSequenceMax(kit.env.DB);
-  const { next, tally } = await auditChunk(c, after, upTo, EMPTY_TALLY);
+  const run = await startRun(c);
+  let sums = EMPTY_TALLY;
+  for (let from: number | null = 0; from !== null && from < Math.min(after, run.upTo); ) {
+    const r = await auditChunk(c, from, { ...run, upTo: Math.min(after, run.upTo) }, sums);
+    sums = r.tally;
+    from = r.next;
+  }
+  const start = { ...EMPTY_TALLY, below: sums.below, above: sums.above, taken: sums.taken };
+  const { next, tally } = await auditChunk(c, Math.min(after, run.upTo), run, start);
   if (next !== null) throw new Error('one chunk expected');
-  return finishAudit(c, tally);
+  return finishAudit(c, tally, { ...run, runId: c.ids.id() });
 }
 
 /** Runs `sql` with a trigger dropped, then restores it: the test plays a writer that bypasses the app. */

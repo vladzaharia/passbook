@@ -79,29 +79,33 @@ describe('the audit chain', () => {
   });
 
   it('chains past the chunk size, then writes one checkpoint however often the last message arrives', async () => {
-    const { after } = await fresh(3);
-    await handleScanRetentionAudit(
-      { kind: 'scan.retention_audit', after, runId: 'run-chain' },
-      ctx(),
-      2,
-    );
-    expect(sentJobs).toHaveLength(1);
-    const next = sentJobs[0] as { after: number; upTo: number; runId: string };
-    expect(next).toMatchObject({ runId: 'run-chain' });
-    expect(next.after).toBe(after + 2);
-    const before = await first<{ n: number }>(
-      kit.env.DB,
-      "SELECT count(*) AS n FROM scan_retention_checkpoints WHERE id = 'run-chain'",
-    );
-    expect(before?.n).toBe(0);
-    await handleScanRetentionAudit(next as never, ctx(), 2);
-    await handleScanRetentionAudit(next as never, ctx(), 2);
+    await fresh(3);
+    const chain = async (job: unknown) => {
+      sentJobs.length = 0;
+      await handleScanRetentionAudit(job as never, ctx(), 2);
+      return sentJobs[0] as { after: number; upTo: number; runId: string } | undefined;
+    };
+    const written = async () =>
+      (
+        await first<{ n: number }>(
+          kit.env.DB,
+          "SELECT count(*) AS n FROM scan_retention_checkpoints WHERE id = 'run-chain'",
+        )
+      )?.n;
+    let job = await chain({ kind: 'scan.retention_audit', after: 0, runId: 'run-chain' });
+    if (!job) throw new Error('no chain');
+    expect(job).toMatchObject({ runId: 'run-chain', after: 2 });
+    for (let next = job; next; next = await chain(next)) {
+      expect(await written()).toBe(0);
+      job = next;
+    }
+    await chain(job);
     const cp = await all<{ max_seq: number }>(
       kit.env.DB,
       "SELECT max_seq FROM scan_retention_checkpoints WHERE id = 'run-chain'",
     );
-    expect(cp).toEqual([{ max_seq: next.upTo }]);
-    expect(sentJobs).toHaveLength(1);
+    expect(cp).toEqual([{ max_seq: job.upTo }]);
+    expect(sentJobs).toHaveLength(0);
     expect(errors).not.toHaveBeenCalled();
   });
 
