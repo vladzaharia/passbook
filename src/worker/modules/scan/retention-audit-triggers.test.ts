@@ -3,11 +3,7 @@ import { first, run } from '../../platform/db.ts';
 import { kit } from './repo-scan-retention-proof-setup-test-fixtures.ts';
 import { startRun } from './retention-audit.ts';
 import { ctx, errors, send, setupAudit } from './retention-audit-test-fixtures.ts';
-import {
-  liveTriggerHashes,
-  normaliseTriggerSql,
-  RETENTION_TRIGGERS,
-} from './retention-audit-triggers.ts';
+import { liveTriggerHashes, RETENTION_TRIGGERS } from './retention-audit-triggers.ts';
 
 beforeAll(setupAudit);
 beforeEach(() => {
@@ -39,10 +35,36 @@ describe('the retention trigger check', () => {
     expect(Object.keys(RETENTION_TRIGGERS)).toContain(GUARD);
   });
 
-  it('ignores comments and spacing', () => {
-    expect(normaliseTriggerSql('CREATE  TRIGGER t -- note\n BEFORE /* x */ DELETE')).toBe(
-      'CREATE TRIGGER t BEFORE DELETE',
+  it('alerts a guard neutered inside a string, where a comment marker hides the change', async () => {
+    const sql = await sqlOf(NO_DELETE);
+    const neutered = sql.replace(
+      "'scan retention checkpoint is append only'",
+      "'scan/*') WHERE 0; SELECT ('*/retention checkpoint is append only'",
     );
+    expect(neutered).not.toBe(sql);
+    await run(kit.env.DB, `DROP TRIGGER ${NO_DELETE}`);
+    await run(kit.env.DB, neutered);
+    try {
+      await startRun(ctx());
+    } finally {
+      await run(kit.env.DB, `DROP TRIGGER ${NO_DELETE}`);
+      await run(kit.env.DB, sql);
+    }
+    expect(drift()).toMatchObject({ missing: [], extra: [], altered: [NO_DELETE] });
+    expect(send).toHaveBeenCalled();
+  });
+
+  it('alerts a trigger that differs only by a comment', async () => {
+    const sql = await sqlOf(NO_DELETE);
+    await run(kit.env.DB, `DROP TRIGGER ${NO_DELETE}`);
+    await run(kit.env.DB, sql.replace(/BEGIN/i, 'BEGIN /* note */'));
+    try {
+      await startRun(ctx());
+    } finally {
+      await run(kit.env.DB, `DROP TRIGGER ${NO_DELETE}`);
+      await run(kit.env.DB, sql);
+    }
+    expect(drift()).toMatchObject({ altered: [NO_DELETE] });
   });
 
   it('passes a run whose triggers are the migrations’', async () => {

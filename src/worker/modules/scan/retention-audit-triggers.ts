@@ -1,85 +1,77 @@
 // The retention tables' guards are triggers, and a writer with DDL can drop one, act, and put it back. Each run
-// first compares the triggers SQLite holds with the ones the migrations create, by name and normalised SQL.
+// first compares the triggers SQLite holds with the ones the migrations create, by name and exact SQL text.
 import { SCAN_RETENTION_AUDIT_COPY } from '../../../shared/copy/scan-retention-audit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { emailPlatformAdmins } from '../identities/alerts.ts';
 import { retentionTriggers } from './repo-retention-audit.ts';
 
 /**
- * SHA-256 of each trigger's normalised SQL, as the migrations leave it. `retention-audit-triggers.test.ts` reads
+ * SHA-256 of each trigger's SQL exactly as SQLite stores it, as the migrations leave it. `retention-audit-triggers.test.ts` reads
  * the migrated test database and fails when a migration changes one of them, with the map to paste here.
  */
 export const RETENTION_TRIGGERS: Readonly<Record<string, string>> = {
   scan_retention_capture_exit_gates:
-    '029b427f75d5de2fbe59fb8d4f45712008b83ec45d1bdbac61091ecdd42d3495',
-  scan_retention_capture_gates: 'c346bfb58ae03098d435795cb574f4b7c57c1542bcafef76fec5e6dfbfbf1165',
+    '3eb4d4b39210c97cb2af08c4a50373e4fc46117c37d08ff02b78dbf5e8a4db32',
+  scan_retention_capture_gates: 'a22856deb70541d8a5be9a233fd34e94aba4a058d59c61b97987c1310be30dfb',
   scan_retention_checkpoints_append_only:
-    'bb69a8768df8e464a2998c7c67dc8624d38396bb8d10db8ca21c72ff68e16405',
+    '3e31c8006bb93a0fc9674d8426700a1675a37cb3a6bb40d83d2dffec1ea1c18a',
   scan_retention_checkpoints_insert_guard:
-    '7811b1285e42a2c14f249d707954fefa33667057f27fc1d59b3e77ee27d70cda',
+    '47013f01f1a5542b88a71e83e26f08a2e3a22b3a9b2bd15dec734ae78dc2b245',
   scan_retention_checkpoints_no_delete:
-    'dec911d1fb10b029ebc36d41c5af5bbd2bd5fde17418f2d4bdb46b40326176c4',
+    '5abadfdd435e5f251376b44f74c000b503715459a0838ab7f20696d7d6ea0166',
   scan_retention_delete_intents_developer_no_live:
-    '168d6101469d08c6458370fcef329d2403fb178469115e79655e4242f235cf57',
-  scan_retention_event_changed: 'e8351633106c3de867dfee6a90b1ab0e57f4eefa608e2dc495cebe4aecddf93b',
+    '22b2367dcf73c152b397970c8aa23bd0e6a575286fd0b5cad05a68dffefbadc8',
+  scan_retention_event_changed: '5df8f10cb38f1457545b940f5d2918a56ce77f3f02197f30524d190a2ed4b8e6',
   scan_retention_event_duplicate:
-    '4cb43114adb13ace1f7ca02ee4ed5c0665097a6fc269fdbf7f1dedf3a5fce63d',
+    'b92b09a5e685174399866e805c6a7335f3752b00465edb550c04ce737fc0641e',
   scan_retention_event_transitions_developer_no_live:
-    '749bcdc9705fa8235e223c4b60b82aacb65e1c2383cfdd640d2e0d60ad287525',
-  scan_retention_immutable: '2100360aad92e3fec70f0e1811010a56bb826f55bbf1b7ffd44c83a3bf503ce7',
-  scan_retention_insert_guard: 'f96631f0a942fccffd8d820b1cb5722b9db57f4ed998cebe51c8d7ee6190d458',
+    '217242c8bb70ea87515cc3c09de6082d228c6ac6dc67bcc6972ee27e84d37b5d',
+  scan_retention_immutable: '3e022101760a221d1353664e685a7958b6ff67557149e18b81ae922f73f687a2',
+  scan_retention_insert_guard: '78605fa057ebc46824e13052529708ccdefad9052362d5d7c48068041a3d5d6b',
   scan_retention_no_direct_delete:
-    '469d9909dab2a56f076290b91e4113edf85ab4179969018946ebb1902d1cf8e2',
-  scan_retention_pass_delete: '54bb04d3655da9ebfd482649c30072e3a7e2a463c3e1476dbbc59159ee53fe70',
+    '776b5588a20a85166f2a2f4431e01bab7549803fbbc5f5353e7ca5a040e29234',
+  scan_retention_pass_delete: '709f52438a9227bc5a5b678c45965caf67a84e491104ac412e3e7a4f5f1cea3f',
   scan_retention_pass_scope_changed:
-    '00f6317b1260b199c6f7b85091eef8fd128dcb0b6fd2743577268bfa810f0c23',
+    '652f9c5f2edcc35fc9fdc8d20af439e9d21fa73e277e2620cb593fcf5a9ebbaa',
   scan_retention_proofs_developer_no_live:
-    'a20ab3b905c7de36fdf6128fbde0eba37dc476fcf5e57d660655f885aee1b4b2',
+    'ded7c395470c94e849acb039bb3982d4b6f40572bc0dbd5dcee484be5db3afac',
   scan_retention_purged_append_only:
-    '1296c8c52d44fc6067d48bdfefd279db1ae80b0c8d8eda4831ab8131518218d3',
+    '4c363274336f2c21968946c778efaaba55256b4676211bfacd11c02a60a1e105',
   scan_retention_purged_insert_guard:
-    '3afc394a2d15b677b2d47ed3986b379ac519849507a7af07d5c8207693ce5c1c',
+    '2312c3a55eb596e6e30d54e59de323e4e60dc2706a97f6ff2b1812447e0b0186',
   scan_retention_purged_no_delete:
-    'ecf1a9077bd28b20d6381d6448051989144c1d744187ae2f809a82636176d22c',
+    'c1387f43f6e68a80ba97bcff184983b87eedfea460fb8fafdd25219c4fe041de',
   scan_retention_purges_append_only:
-    '9b65967a9c2a7b6ec3ebdc59a63a840c71b79c150e20d0c30f126d69ab547d88',
+    '04272f4df954770d9ca65c643493911ec1d991bbbb46773dc1d1600e9468d580',
   scan_retention_purges_insert_guard:
-    '15e1383c9df7b15d421f71097f00e3bc83de052a049e6a5e2aa5a4ab2f6c8462',
+    '815c86787efab3fdc78fe30d295ee6d078d4fa5d312ad33fd4f93c69833983a1',
   scan_retention_purges_no_delete:
-    'adb9a99614d9d4ad7973b5f0b55f654baf45cf6cb5949e806ee312967a143a84',
-  scan_retention_quarantine: 'b04670f4c0081972198314825fb015282328654af51d936fba59e9ef3097a191',
-  scan_retention_scan_changed: '00fcefd61caa264e36e6f03e8b21ea48b20690a4c4dfd783fd5b78e75992c22c',
+    'e5bdb7a6873205ff3195930439512a22527c1098832dfff96ea59bfb6105b0c3',
+  scan_retention_quarantine: '408862bb546326f4a0a7a17d89ac6bb604c316389ca66624558f7ec6b3258463',
+  scan_retention_scan_changed: 'a0d0c16fc2b3bac78da8b351ab55200718d809d8ce2c5c4234a75ccb1de403ee',
   scan_retention_seals_append_only:
-    '1160a5259f6a94dd1ae0b4aabcd41312327ba6bd72b5d17eb1ccdc74ca9912ee',
+    'bb14facb57ccfd34e031bd6c5b0aa86ea6e080316685285060374c88a6ceea29',
   scan_retention_seals_insert_guard:
-    'ecf7326408010e06b9fd5a99cb4e35cebbf71003c46497643568cce62066baf4',
+    '66f358e921870084ef7a8df232e6128acf79a9574d084249173a832a9dc01c60',
   scan_retention_seals_purge_only:
-    '7cb93fd3beed8a4303aa43401c13a40e8305b6b882ed3d603a08640846665c78',
+    '2f4ce114597e46b66cb9c667715f3cb7d9a36bf716a468dba9aff48eff66df40',
   scan_retention_transition_bind:
-    '5bb9ab21caec440052a26d09cbe1969a9f104fb95cc48e12d1833e172522300c',
+    '7548cb0ed846c175f175d0f83d850210c374ba0672afbe3edf56d135795a8cf8',
   scan_retention_transition_finalize:
-    '337e833d37e2820b1d6de6fd44f7f14e76172df8fcc2b98b86699fe84ef1f2dc',
+    'dd0b2f8c737c24eb1a28d4338479a84821c3e707d995696f02be2dc27fdaafc0',
   scan_retention_transition_immutable:
-    '918d800386f086cf90f92d30856c92086349ae8ed504bfc01a84804274b54ad7',
+    '3cb3f53198a3dbafb9311c02438033471556ab0129e44bb21a9cc653f24fd923',
   scan_retention_transition_insert:
-    'e74038c4b5007897bc6e9e11a1c4c89195f691901613df13786b5c6e4890bd26',
+    '481119e5ab76a7a17561964f25057a7e71e02e84f3dc8886d8592de2f7466028',
   scan_retention_transition_insert_guard:
-    'd389ad4c455c5c44c208e1908f97a19272ae915c0c1b2db57238da9864090038',
+    '16d4c8d57fded06c02e0d248f3e871e727b99f011c9494266721e520b3fd26f6',
   scan_retention_transition_no_direct_delete:
-    'a1828933aa7177503551db5c42c8d421cfd61668ff813ead6c3749c149f4b11f',
+    'c0cbc384d04166a7b5e608451004cd9627c0e7c5bef8a93c121398d64b9584f8',
   scan_retention_transition_removed:
-    'c2a53d8f71b444d9c1eed600b3781a7bd16537e4e69bbe7f1518d7497427a6ea',
+    '73e56d1d2e3c5df30b2ac1247b43a0e17863455658b7465000f755a3a11963ec',
   scan_retention_unsigned_transition_changed:
-    '4ab58afe47c6c48861edb39670d861fb3c225f1bb66c062c9adc3033b447019f',
+    'f5506207808692a1b193dbf3b3d287272cf11f0f692e12141df9b484a2421c86',
 };
-
-/** The SQL without comments, with each run of whitespace one space. */
-export const normaliseTriggerSql = (sql: string): string =>
-  sql
-    .replace(/\/\*[\s\S]*?\*\//g, ' ')
-    .replace(/--[^\n]*/g, ' ')
-    .replace(/\s+/g, ' ')
-    .trim();
 
 const sha256 = async (text: string): Promise<string> =>
   [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))]
@@ -89,8 +81,7 @@ const sha256 = async (text: string): Promise<string> =>
 /** The retention triggers in the database, by name, hashed as `RETENTION_TRIGGERS` holds them. */
 export async function liveTriggerHashes(db: D1Database): Promise<Record<string, string>> {
   const out: Record<string, string> = {};
-  for (const t of await retentionTriggers(db))
-    out[t.name] = await sha256(normaliseTriggerSql(t.sql));
+  for (const t of await retentionTriggers(db)) out[t.name] = await sha256(t.sql);
   return out;
 }
 
