@@ -6829,7 +6829,7 @@
         409
       ],
       "modules": [
-        "wallet-providers"
+        "passes"
       ]
     },
     {
