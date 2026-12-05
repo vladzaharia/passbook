@@ -1,9 +1,7 @@
-import { connectors } from '../../connectors/registry.ts';
 import type { ListWindow } from '../../connectors/types.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { emptyTotals, type ReleaseBlockCode } from './records.ts';
-import { getConnection } from './repo.ts';
 import { type Failure, paceMs } from './runtime.ts';
 import {
   advanceCursor,
@@ -21,7 +19,7 @@ import {
   MAX_HANDOFFS,
   noteCapped,
   noteListing,
-  onMissingNote,
+  runLimits,
   type SyncChain,
   spent,
   stopBackfill,
@@ -132,15 +130,7 @@ async function runSync(sctx: ServiceContext, step: StepLike, p: SyncRunParams): 
     }
   } else {
     await report.began();
-    const limits = await step.do('limits', async () => {
-      const row = await getConnection(sctx.env.DB, p.connectionId);
-      const def = row ? connectors.get(row.connectorType) : undefined;
-      return {
-        rpm: row?.requestsPerMinute ?? def?.defaults.requestsPerMinute ?? 60,
-        concurrency: row?.maxConcurrency ?? def?.defaults.maxConcurrency ?? 1,
-        note: row && onMissingNote(row),
-      };
-    });
+    const limits = await step.do('limits', () => runLimits(sctx.env.DB, p.connectionId));
     if (limits.note && !p.chain) noteListing(samples, limits.note);
     const take = (r: StepResult): boolean => {
       if (!validStep(r)) {

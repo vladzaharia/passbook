@@ -45,6 +45,15 @@ describe('create with a removal policy the list cannot honour', () => {
     expect(hooked.onMissing).toBe('flag');
   });
 
+  it('accepts void in hybrid mode', async () => {
+    const hybrid = await service.create(
+      kit.sctx,
+      kit.actor,
+      input({ mode: 'hybrid', onMissing: 'void' }),
+    );
+    expect(hybrid.onMissing).toBe('void');
+  });
+
   it('stores keep when onMissing is omitted, and flag where removals are visible', async () => {
     expect((await service.create(kit.sctx, kit.actor, input({}))).onMissing).toBe('keep');
     expect((await service.create(kit.sctx, kit.actor, input({ config: withFlag }))).onMissing).toBe(
@@ -67,6 +76,22 @@ describe('update with a removal policy the list cannot honour', () => {
       service.update(kit.sctx, kit.actor, k.id, patch as never).catch((e) => e);
     expect(await toK({ onMissing: 'flag' })).toMatchObject({ code: 'ON_MISSING_UNSUPPORTED' });
     expect(await toK({ onMissing: 'void', mode: 'webhook' })).toMatchObject({ onMissing: 'void' });
+  });
+
+  it('accepts a patch to hybrid and refuses a switch from webhook or hybrid to poll', async () => {
+    const hooked = await made({ config: list, mode: 'webhook', name: 'Hooked' });
+    const hybrid = await made({ config: list, mode: 'hybrid', name: 'Hybrid' });
+    const to = (id: string, patch: Record<string, unknown>) =>
+      service.update(kit.sctx, kit.actor, id, patch as never).catch((e) => e);
+    expect(await to(hooked.id, { mode: 'hybrid' })).toMatchObject({ onMissing: 'void' });
+    expect(await to(hooked.id, { mode: 'poll' })).toMatchObject({
+      code: 'ON_MISSING_UNSUPPORTED',
+      status: 422,
+    });
+    expect(await to(hybrid.id, { mode: 'poll' })).toMatchObject({
+      code: 'ON_MISSING_UNSUPPORTED',
+      status: 422,
+    });
   });
 
   it('lets an unrelated edit of an old row save', async () => {

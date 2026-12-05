@@ -354,11 +354,23 @@ describe('csv-url removals through the sync engine', () => {
   });
 
   it('stays paused on a second version of a wrong sheet until the ID column is edited (N2)', async () => {
-    const { id, passes } = await connect('flag', ids(5));
+    const { id, passes } = await connect('flag', ids(5), [], {
+      autoCreate: true,
+      defaultTemplateId: kit.templateId,
+    });
+    const made = new Map<string, string>();
+    const adopt = async () => {
+      for (const c of kit.seams.created)
+        made.set(c.externalRef, (await linkedPass(kit, id, c.externalRef)).id);
+      reset();
+    };
     body = () => csv(['Q0', 'Q1']);
     await sync(id);
+    await adopt();
     body = () => csv(['Q0', 'Q1', 'Q2']);
     await sync(id);
+    await adopt();
+    expect([...made.keys()].sort()).toEqual(['Q0', 'Q1', 'Q2']);
     expect(kit.seams.missing).toEqual([]);
     body = () =>
       new Response(
@@ -371,7 +383,17 @@ describe('csv-url removals through the sync engine', () => {
     } as never);
     await sync(id);
     expect(kit.seams.missing.map((m) => m.passId).sort()).toEqual(
-      [passes.get('r-3'), passes.get('r-4')].sort(),
+      [passes.get('r-3'), passes.get('r-4'), ...made.values()].sort(),
     );
+  });
+
+  it('returns a sample from Test on a saved connection under flag and void', async () => {
+    for (const policy of ['void', 'flag'] as const) {
+      const { id } = await connect(policy, ids(3));
+      body = () => csv(ids(3));
+      const result = await actions.test(kit.sctx, kit.actor, id);
+      expect(result.ok).toBe(true);
+      expect(result.sample?.length ?? 0).toBeGreaterThan(0);
+    }
   });
 });

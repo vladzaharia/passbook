@@ -1,10 +1,11 @@
+import { connectors } from '../../connectors/registry.ts';
 import type { ListWindow } from '../../connectors/types.ts';
 import { UnavailableError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { setWorkflowInstance } from '../operations/repo-write.ts';
-import { effectiveOnMissing } from './on-missing-policy.ts';
+import { onMissingNote } from './on-missing-policy.ts';
 import type { Totals } from './records.ts';
-import type { ConnectionRow } from './repo.ts';
+import { type ConnectionRow, getConnection } from './repo.ts';
 import { syncRunCurrent } from './repo-runs.ts';
 import { workflowSyncTracking } from './repo-sync.ts';
 import { setChainTip } from './repo-sync-open.ts';
@@ -56,15 +57,6 @@ export function stopBackfill(samples: string[]): Failure {
 export function noteListing(samples: string[], note: string): void {
   samples.length = Math.min(samples.length, 4);
   samples.push(note);
-}
-
-/** The run note for a policy the source cannot honour; the connection acts as if it kept passes. */
-export function onMissingNote(
-  conn: Pick<ConnectionRow, 'connectorType' | 'config' | 'mode' | 'onMissing'>,
-): string | undefined {
-  return effectiveOnMissing(conn) === conn.onMissing
-    ? undefined
-    : 'ON_MISSING_UNSUPPORTED: Removals are not checked for this list.';
 }
 
 /** A window is whole ms with `since` before `until`. */
@@ -171,4 +163,15 @@ export async function handOff(
   await setChainTip(sctx.env.DB, tip);
   sctx.log.info('connection.sync_handoff', { connectionId: p.connectionId, seq: chain.seq });
   return { started: true };
+}
+
+/** Pacing from the connection's own settings or the connector's defaults, and the run note for an unsupported policy. */
+export async function runLimits(db: ServiceContext['env']['DB'], connectionId: string) {
+  const row = await getConnection(db, connectionId);
+  const def = row ? connectors.get(row.connectorType) : undefined;
+  return {
+    rpm: row?.requestsPerMinute ?? def?.defaults.requestsPerMinute ?? 60,
+    concurrency: row?.maxConcurrency ?? def?.defaults.maxConcurrency ?? 1,
+    note: row && onMissingNote(row),
+  };
 }
