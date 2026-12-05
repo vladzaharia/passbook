@@ -1,11 +1,11 @@
-import { type PaperSize, resolvePaper } from '../../../passkit/template/paper.ts';
-import { blueprintPass, SCAN_CODE } from '../../../passkit/template/paper-blueprint-fixtures.ts';
-import { paperContent } from '../../../passkit/template/paper-content-static.ts';
-import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
-import { normalize } from '../../../shared/pass-view/index.ts';
-import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
-import { drawPaperCode } from '../../paper/drawing.ts';
-import type { TicketProps } from '../../paper/ticket.tsx';
+import { type PaperSize, resolvePaper } from '../../passkit/template/paper.ts';
+import { blueprintPass, SCAN_CODE } from '../../passkit/template/paper-blueprint-fixtures.ts';
+import { paperContent } from '../../passkit/template/paper-content-static.ts';
+import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
+import { normalize } from '../../shared/pass-view/index.ts';
+import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
+import { drawPaperCode } from '../paper/drawing.ts';
+import type { TicketProps } from '../paper/ticket.tsx';
 import type { FormsData } from './types.ts';
 
 const ORG = { name: 'Northwind Climbing', color: '#b5400a' };

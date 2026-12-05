@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { PassCard } from '../PassCard.tsx';
+import { PassCard } from '../pass-card/PassCard.tsx';
 import { FORMS_COPY } from './copy.ts';
 import { CodeMarker } from './markers.tsx';
 import { Phone } from './phone.tsx';

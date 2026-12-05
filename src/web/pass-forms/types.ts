@@ -1,6 +1,6 @@
-import type { PassJson } from '../../../passkit/types.ts';
-import type { PassView } from '../../../shared/pass-view/index.ts';
-import type { TicketProps } from '../../paper/ticket.tsx';
+import type { PassJson } from '../../passkit/types.ts';
+import type { PassView } from '../../shared/pass-view/index.ts';
+import type { TicketProps } from '../paper/ticket.tsx';
 
 export const FORM_KINDS = ['wallet', 'email', 'page', 'card', 'paper'] as const;
 export type FormKind = (typeof FORM_KINDS)[number];

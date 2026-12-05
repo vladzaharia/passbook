@@ -32,12 +32,23 @@ export function placeChip(
   opts: PlaceOptions = {},
 ): { x: number; y: number } {
   const { w, h } = chip;
-  const keep = opts.keep ?? {
+  const ring = {
     x: box.x - BRACKET,
     y: box.y - BRACKET,
     w: box.w + 2 * BRACKET,
     h: box.h + 2 * BRACKET,
   };
+  const k = opts.keep;
+  const x0 = k ? Math.min(k.x, ring.x) : ring.x;
+  const y0 = k ? Math.min(k.y, ring.y) : ring.y;
+  const keep = k
+    ? {
+        x: x0,
+        y: y0,
+        w: Math.max(k.x + k.w, ring.x + ring.w) - x0,
+        h: Math.max(k.y + k.h, ring.y + ring.h) - y0,
+      }
+    : ring;
   const top = keep.y - h - GAP / 2;
   const bottom = keep.y + keep.h + GAP / 2;
   const spots = [

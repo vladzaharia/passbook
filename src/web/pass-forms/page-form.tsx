@@ -8,7 +8,7 @@ import { DEFAULT_SCALE, type FormProps } from './types.ts';
 /** The real holder pass page in a phone browser. */
 export function PageForm({ data, scale = DEFAULT_SCALE.page, theme }: FormProps) {
   const stage = useRef<HTMLDivElement>(null);
-  const html = useHtml(useCallback(() => pageHtml(data, theme), [data, theme]));
+  const html = useHtml(useCallback(() => pageHtml(theme), [theme]));
   return (
     <Phone
       scale={scale}

@@ -8,7 +8,7 @@ import { DEFAULT_SCALE, type FormProps } from './types.ts';
 /** The real delivery email in a phone. It carries a picture of the pass and no code, so the holder taps Open your pass. */
 export function EmailForm({ data, scale = DEFAULT_SCALE.email }: FormProps) {
   const stage = useRef<HTMLDivElement>(null);
-  const html = useHtml(useCallback(() => emailHtml(data), [data]));
+  const html = useHtml(useCallback(() => emailHtml(), []));
   return (
     <Phone
       scale={scale}

@@ -1,8 +1,8 @@
 import { useLayoutEffect, useRef } from 'react';
-import { PAPER_SPECS } from '../../../passkit/template/paper.ts';
-import { PAPER_CSS } from '../../paper/css.ts';
-import { PaperTicket } from '../../paper/ticket.tsx';
-import { usePaperCss } from '../../paper/use-paper-css.ts';
+import { PAPER_SPECS } from '../../passkit/template/paper.ts';
+import { PAPER_CSS } from '../paper/css.ts';
+import { PaperTicket } from '../paper/ticket.tsx';
+import { usePaperCss } from '../paper/use-paper-css.ts';
 import { CodeMarker } from './markers.tsx';
 import { DEFAULT_SCALE, type FormProps } from './types.ts';
 

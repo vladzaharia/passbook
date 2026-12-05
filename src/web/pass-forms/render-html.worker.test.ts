@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
-import { renderPassEmail } from '../../../worker/email/pass.ts';
-import { passSummary } from '../../../worker/email/pass-summary.ts';
-import { renderPassPage } from '../../../worker/ssr/pass-page.tsx';
+import { renderPassEmail } from '../../worker/email/pass.ts';
+import { passSummary } from '../../worker/email/pass-summary.ts';
+import { renderPassPage } from '../../worker/ssr/pass-page.tsx';
 import { formsFixture } from './fixtures.ts';
 import type { FormsData } from './types.ts';
 
