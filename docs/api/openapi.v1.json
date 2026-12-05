@@ -243600,7 +243600,7 @@
         "operationId": "scan.getScanKioskRoster",
         "x-sdk": {
           "resource": "terminal.kiosk",
-          "method": "roster",
+          "method": "retrieveRoster",
           "sdk": false,
           "reason": "Scanner device protocol; needs a paired scanner session."
         },
