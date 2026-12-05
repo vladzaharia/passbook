@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { KIOSK_COPY } from '../copy/scan-kiosk.ts';
 import { GuestCodeInputSchema, normalizeGuestCode } from './guest-codes.ts';
-import { ScanActRequestSchema } from './scan.ts';
+import { ScanActRequestSchema } from './scan-act.ts';
 import { AgreementAcceptanceInputSchema } from './scan-agreements.ts';
 import {
   ScanHelpRaiseResponseSchema,

@@ -6,12 +6,8 @@ import {
   OverrideFactorSchema,
 } from './assurance.ts';
 import { IdSchema, ModeSchema, TimestampSchema } from './common.ts';
-import {
-  ScanActRequestBaseSchema,
-  ScanPinSchema,
-  ScanRoleSchema,
-  ScanUndoRequestSchema,
-} from './scan.ts';
+import { ScanPinSchema, ScanRoleSchema, ScanUndoRequestSchema } from './scan.ts';
+import { ScanActRequestBaseSchema } from './scan-act.ts';
 import {
   BADGE_ONBOARDING_ERROR_CODES,
   BadgeOnboardingSchema,

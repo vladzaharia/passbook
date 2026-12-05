@@ -1,4 +1,4 @@
-import type { ScanCodeInput } from '../../../shared/contracts/scan.ts';
+import type { ScanCodeInput } from '../../../shared/contracts/scan-act.ts';
 import { TYPED_NUMBER_FLAG } from '../../../shared/copy/scan.ts';
 import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';

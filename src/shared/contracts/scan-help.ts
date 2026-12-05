@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { AssuranceLevelSchema } from './assurance.ts';
 import { IdSchema, TimestampSchema } from './common.ts';
-import { ScanActRequestSchema, ScanPinSchema, ScanRoleSchema } from './scan.ts';
+import { ScanPinSchema, ScanRoleSchema } from './scan.ts';
+import { ScanActRequestSchema } from './scan-act.ts';
 import { StaffStepUpSchema } from './scan-badge-step-up.ts';
 import { OverrideSummarySchema } from './scan-badges.ts';
 import { ScanHelpNotesSchema } from './scan-help-notes.ts';

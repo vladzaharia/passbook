@@ -1,11 +1,11 @@
 /** What the command runner needs from outside the reducer. Each port has a fake in tests. */
 
 import type { z } from 'zod';
+import type { ScanCounts } from '../../../shared/contracts/scan.ts';
 import type {
   ScanActRequestSchema,
-  ScanCounts,
   ScanResolveRequestSchema,
-} from '../../../shared/contracts/scan.ts';
+} from '../../../shared/contracts/scan-act.ts';
 import type { TagsPort } from '../assign/types.ts';
 import type { Sealed } from '../offline/seal.ts';
 import type { FailCode, ScanInput, ScanOutcome, Tone, Unsure } from './types.ts';

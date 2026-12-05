@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import type { ScanCodeInput } from '../../../shared/contracts/scan.ts';
+import type { ScanCodeInput } from '../../../shared/contracts/scan-act.ts';
 import { createLogger } from '../../platform/log.ts';
 import { scannerActor, withRole } from './actor.ts';
 import { credentialTombstoneRefsForInput } from './credential-input.ts';

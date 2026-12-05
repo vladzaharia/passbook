@@ -3,7 +3,6 @@ import { NfcStatusSchema, VasKeySchema } from './nfc.ts';
 import {
   SCAN_HEADS_UP_REASONS,
   ScanActionInputSchema,
-  ScanActRequestSchema,
   ScanAdminScopeSchema,
   ScanCardSchema,
   ScannerSettingsSchema,
@@ -14,6 +13,7 @@ import {
   TimeZoneSchema,
   UuidV7Schema,
 } from './scan.ts';
+import { ScanActRequestSchema } from './scan-act.ts';
 import { ScanDisplaySchema } from './scan-display.ts';
 import { ScanSessionSchema } from './scan-session.ts';
 import {

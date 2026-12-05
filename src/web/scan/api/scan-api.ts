@@ -20,12 +20,14 @@ import {
   ScanTagInspectResponseSchema,
 } from '../../../shared/contracts/nfc-tags.ts';
 import {
-  type ScanActRequestSchema,
   ScanCountsSchema,
   ScanOutcomeSchema,
-  type ScanResolveRequestSchema,
   type ScanUndoRequestSchema,
 } from '../../../shared/contracts/scan.ts';
+import type {
+  ScanActRequestSchema,
+  ScanResolveRequestSchema,
+} from '../../../shared/contracts/scan-act.ts';
 import type { ScanOverrideRequestSchema } from '../../../shared/contracts/scan-occupancy.ts';
 import {
   RollCallCurrentSchema,

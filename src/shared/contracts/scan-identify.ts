@@ -1,11 +1,7 @@
 import { z } from 'zod';
 import { IdSchema, pageOf, TimestampSchema } from './common.ts';
-import {
-  ScanOutcomeKindSchema,
-  ScanReasonSchema,
-  ScanRecordMethodSchema,
-  ScanResolveRequestSchema,
-} from './scan.ts';
+import { ScanOutcomeKindSchema, ScanReasonSchema, ScanRecordMethodSchema } from './scan.ts';
+import { ScanResolveRequestSchema } from './scan-act.ts';
 import { ScanDisplayReadSchema } from './scan-display.ts';
 import { PassNoteSchema } from './scan-history.ts';
 import { ScanFeedRowSchema } from './scanners.ts';

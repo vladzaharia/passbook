@@ -1,4 +1,4 @@
-import type { ScanCodeInput } from '../../../shared/contracts/scan.ts';
+import type { ScanCodeInput } from '../../../shared/contracts/scan-act.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { printCodeRefs } from '../prints/codes.ts';
 import { type CredentialTombstoneSnapshot, scanCredentialKeys } from './credential-input.ts';

@@ -4,17 +4,13 @@ import { ScanCredentialSchema } from './assurance.ts';
 import { ChannelSchema } from './channels.ts';
 import { CheckInPolicySchema, CheckInStateSchema, SetupDirectionSchema } from './check-in.ts';
 import { IdSchema, JsonSchema, ModeSchema, TimestampSchema } from './common.ts';
-import { ScannerTagsSettingsSchema, ScanTagSchema, TagReadSchema } from './nfc-tags.ts';
+import { ScannerTagsSettingsSchema, ScanTagSchema } from './nfc-tags.ts';
 import { ScanAccessSchema } from './scan-access.ts';
 import { ScanActionInputSchema } from './scan-action-input.ts';
 import { ScanAdmitSchema } from './scan-admit.ts';
 import {
-  actOriginNamesPass,
-  ScanActionApprovalSchema,
-  ScanActOriginSchema,
   ScanAdminScopeSchema,
   ScanCameraSettingSchema,
-  ScanDirectionSchema,
   ScanIdentifySettingSchema,
   ScanUndoApprovalSchema,
   UuidV7Schema,
@@ -25,12 +21,7 @@ import { ArrangementKeyReadSchema } from './scan-displays.ts';
 import { ScanOccupancySchema } from './scan-occupancy.ts';
 import { ScanReasonSchema } from './scan-reasons.ts';
 import { ScanValueSchema } from './scan-value.ts';
-import {
-  chooseFollowComplete,
-  refineChooseOutcome,
-  ScanChooseFollowShape,
-  ScanChooseSchema,
-} from './tag-records.ts';
+import { refineChooseOutcome, ScanChooseSchema } from './tag-records.ts';
 
 export { type ScanAccess, ScanAccessSchema } from './scan-access.ts';
 export { type ScanActionInput, ScanActionInputSchema } from './scan-action-input.ts';
@@ -128,55 +119,6 @@ export const ScannerSettingsWriteSchema = ScannerSettingsSchema.extend({
     .optional(),
 });
 
-export const ScanInputSchema = z.union([
-  z.object({ code: z.string().min(1).max(1024), method: ScanMethodSchema }),
-  z.object({ passId: IdSchema, method: z.literal('manual') }),
-  /** `passId` pins the pass a resolve showed; act only. */
-  z
-    .object({
-      tag: TagReadSchema,
-      method: z.literal('nfc'),
-      passId: IdSchema.optional(),
-      /** The follow-up to a `choose` outcome: the first scan's id and the candidate index. */
-      ...ScanChooseFollowShape,
-    })
-    .refine(chooseFollowComplete, 'Send chooseOf and choice together, without passId.'),
-]);
-export type ScanInput = z.infer<typeof ScanInputSchema>;
-/** What the code and pass-id paths take: a tag read arrives as its pass by NFC (worker only). */
-export type ScanCodeInput =
-  | Exclude<ScanInput, { tag: unknown }>
-  | { passId: string; method: 'nfc' };
-
-const request = {
-  idempotencyKey: UuidV7Schema,
-  input: ScanInputSchema,
-  clientTs: TimestampSchema,
-  dayStart: TimestampSchema.optional(),
-  scope: ScanAdminScopeSchema.optional(),
-};
-export const ScanResolveRequestSchema = z.strictObject(request);
-export const ScanActRequestBaseSchema = z.strictObject({
-  ...request,
-  actionId: z.union([z.string().min(1).max(32), z.literal('auto')]),
-  amount: z.number().finite().optional(),
-  value: JsonSchema.optional(),
-  direction: ScanDirectionSchema.optional(),
-  /** The heads-up scan being overridden. */
-  overrideOf: IdSchema.optional(),
-  /** Stop flags acknowledged. */
-  confirmed: z.boolean().optional(),
-  /** For `set`: the card's version. */
-  expectedVersion: z.number().int().optional(),
-  group: z.literal('bundle').optional(),
-  approval: ScanActionApprovalSchema.optional(),
-  /** A "Check in now" from an identify record: `input` must be the identified `passId`. */
-  origin: ScanActOriginSchema.optional(),
-});
-export const ScanActRequestSchema = ScanActRequestBaseSchema.refine(
-  actOriginNamesPass,
-  'origin needs input.passId',
-);
 /** An admin names the org in `scope`, as on any scan call. A scanner never sends it. */
 export const ScanUndoRequestSchema = z.strictObject({
   idempotencyKey: UuidV7Schema,

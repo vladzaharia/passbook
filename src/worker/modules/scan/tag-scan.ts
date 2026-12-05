@@ -1,5 +1,6 @@
 import type { ScanTag } from '../../../shared/contracts/nfc-tags.ts';
-import type { ScanCodeInput, ScanOutcome, ScanReason } from '../../../shared/contracts/scan.ts';
+import type { ScanOutcome, ScanReason } from '../../../shared/contracts/scan.ts';
+import type { ScanCodeInput } from '../../../shared/contracts/scan-act.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { SunSeen } from '../nfc/repo-sun.ts';
 import { tagRef } from '../nfc/tag-ref.ts';

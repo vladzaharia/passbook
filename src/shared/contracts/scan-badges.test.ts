@@ -94,7 +94,7 @@ describe('badge requests refuse client-stated facts', () => {
 });
 
 describe('override', () => {
-  it('starts from an act or an undo and answers with a summary', () => {
+  it('starts from an act or an undo', () => {
     const act = {
       idempotencyKey: '0192f3a0-0000-7000-8000-000000000002',
       input: { code: 'abc', method: 'camera' },
@@ -111,6 +111,22 @@ describe('override', () => {
     expect(
       OverrideStartSchema.safeParse({ kind: 'act', request: act, level: 'high' }).success,
     ).toBe(false);
+  });
+
+  it('refuses an origin with a code input and keeps it with a passId input', () => {
+    const act = {
+      idempotencyKey: '0192f3a0-0000-7000-8000-000000000002',
+      input: { code: 'abc', method: 'camera' },
+      clientTs: 1,
+      actionId: 'auto',
+      origin: { identifyId: id },
+    };
+    expect(OverrideStartSchema.safeParse({ kind: 'act', request: act }).success).toBe(false);
+    const byPass = { ...act, input: { passId: id, method: 'manual' } };
+    expect(OverrideStartSchema.safeParse({ kind: 'act', request: byPass }).success).toBe(true);
+  });
+
+  it('answers with a summary', () => {
     const summary = {
       action: 'Add 5',
       amount: 5,

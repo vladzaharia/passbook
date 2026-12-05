@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { SCAN_IDENTIFY_COPY } from '../copy/scan-identify.ts';
 import { cameraOf, identifyOf, resultFrameOf } from '../scan-defaults.ts';
-import { ScanActRequestSchema, ScannerSettingsSchema, ScannerSettingsWriteSchema } from './scan.ts';
+import { ScannerSettingsSchema, ScannerSettingsWriteSchema } from './scan.ts';
+import { ScanActRequestSchema } from './scan-act.ts';
 import { ScanBatchItemSchema } from './scan-batch-item.ts';
 import { ScanHelpRaiseSchema } from './scan-help.ts';
 import { ScanHelpNoteDoorbellSchema } from './scan-help-events.ts';

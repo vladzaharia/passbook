@@ -1,4 +1,4 @@
-import type { ScanCodeInput, ScanInput } from '../../../shared/contracts/scan.ts';
+import type { ScanCodeInput, ScanInput } from '../../../shared/contracts/scan-act.ts';
 import { isKeyEnvName } from '../../platform/crypto.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { UnavailableError } from '../../platform/errors.ts';

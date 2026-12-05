@@ -1,5 +1,6 @@
 import type { z } from 'zod';
-import type { ScanReason, ScanResolveRequestSchema } from '../../../shared/contracts/scan.ts';
+import type { ScanReason } from '../../../shared/contracts/scan.ts';
+import type { ScanResolveRequestSchema } from '../../../shared/contracts/scan-act.ts';
 import { entitledIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { assertLinkMatches } from '../nfc/tag-write-match.ts';

@@ -52,6 +52,7 @@ export * from './public.ts';
 export * from './retention.ts';
 export * from './sandbox.ts';
 export * from './scan.ts';
+export * from './scan-act.ts';
 export * from './scan-display.ts';
 export * from './scan-display-preview.ts';
 export * from './scan-session.ts';
