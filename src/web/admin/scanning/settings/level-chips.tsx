@@ -28,6 +28,8 @@ export function levelChips(
   { badgesEnabled, staffPin }: { badgesEnabled: boolean; staffPin: boolean },
 ): LevelChipSet {
   if (level === 'top') return { qualify: [['polaris']], struck: [] };
+  // Badges off: sign-in and approval take the staff PIN alone.
+  if (staffPin && !badgesEnabled) return { qualify: [['staff-pin']], struck: [] };
   const qualify: CredentialChipKind[][] = [];
   const struck: CredentialChipKind[] = [];
   const alone = (factor: BadgeFactor) =>

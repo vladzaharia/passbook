@@ -19,6 +19,11 @@ describe('levelChips', () => {
     expect(levelChips('high', sign(false)).qualify).toEqual([['staff-pin']]);
   });
 
+  it('lists only the staff PIN at every level while badges are off', () => {
+    for (const level of ['low', 'medium', 'high'] as const)
+      expect(levelChips(level, sign(false))).toEqual({ qualify: [['staff-pin']], struck: [] });
+  });
+
   it('agrees with levelOf for every badge, alone and with a personal PIN', () => {
     for (const level of ['low', 'medium', 'high'] as const) {
       const { qualify } = levelChips(level, sign(true));
