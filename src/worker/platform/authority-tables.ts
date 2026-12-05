@@ -97,7 +97,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
     org: null,
     edges: [edge('key_id', 'api_keys'), edge('connection_id', 'connections')],
   },
-  // The one keyset a station key programs on, written once with the key (migration 0514 refuses any later change).
+  // The one keyset a station key programs on, written once with the key (migration 0534 refuses any later change).
   api_key_keysets: {
     org: null,
     edges: [edge('key_id', 'api_keys'), edge('keyset_id', 'nfc_tag_keysets')],
