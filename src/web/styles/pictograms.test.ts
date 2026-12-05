@@ -206,3 +206,18 @@ describe('colour independence', () => {
     expect(outline('verdict-no')).toBe('path');
   });
 });
+
+describe('distinct drawings', () => {
+  it('shares no identical drawing body between two pictograms', () => {
+    const seen = new Map<string, string>();
+    for (const [name, svg] of Object.entries(PICTOGRAMS)) {
+      const body = svg.slice(svg.indexOf('>') + 1);
+      expect(seen.get(body), `${name} duplicates ${seen.get(body)}`).toBeUndefined();
+      seen.set(body, name);
+    }
+  });
+
+  it('keeps the kiosk portrait, unlike the landscape monitor it must not read as', () => {
+    expect(PICTOGRAMS.kiosk).toContain('<rect x="6" y="2" width="12" height="14"');
+  });
+});
