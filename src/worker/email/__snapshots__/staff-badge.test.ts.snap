@@ -43,6 +43,7 @@ exports[`staff badge mail > renders the device_moved admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -99,6 +100,7 @@ exports[`staff badge mail > renders the device_moved holder mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -155,6 +157,7 @@ exports[`staff badge mail > renders the google_second_save admin mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
@@ -211,6 +214,7 @@ exports[`staff badge mail > renders the google_second_save holder mail 1`] = `
 </table>
 </td></tr>
 
+<tr><td class="e-muted" align="center" style="padding:16px 0 0;font-size:12px;font-size:0.75rem;line-height:1.33;color:#48536b"><a href="https://passbook.mobile/terms" class="e-text" style="color:#262d40;text-decoration:underline">Terms</a> | <a href="https://passbook.mobile/privacy" class="e-text" style="color:#262d40;text-decoration:underline">Privacy</a></td></tr>
 </table>
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>
