@@ -57,20 +57,6 @@ export function StepIncident({
           )}
         </FormField>
       </div>
-      <div className="relative">
-        <Count n={draft.note.trim().length} max={NOTE_MAX} />
-        <FormField label={W.field.note} required error={errors.note}>
-          {(p) => (
-            <Textarea
-              {...p}
-              rows={5}
-              maxLength={NOTE_MAX}
-              value={draft.note}
-              onChange={(e) => patch({ note: e.target.value })}
-            />
-          )}
-        </FormField>
-      </div>
       <FormField label={W.field.component}>
         {(p) => (
           <Select
@@ -99,6 +85,20 @@ export function StepIncident({
         value={draft.status}
         onChange={(status) => patch({ status })}
       />
+      <div className="relative">
+        <Count n={draft.note.trim().length} max={NOTE_MAX} />
+        <FormField label={W.field.note} required error={errors.note}>
+          {(p) => (
+            <Textarea
+              {...p}
+              rows={5}
+              maxLength={NOTE_MAX}
+              value={draft.note}
+              onChange={(e) => patch({ note: e.target.value })}
+            />
+          )}
+        </FormField>
+      </div>
     </>
   );
 }

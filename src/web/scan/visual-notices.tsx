@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { fixtureOutcome } from './machine/fixtures.test-support.ts';
 import { ScanPreviewScreen } from './preview-screen.tsx';
 import { MenuTrigger } from './ui/capsule.tsx';
@@ -56,7 +57,7 @@ export function NoticeVisual({
       {shown ? (
         <NoticeSheet
           notices={notices}
-          timeZone="America/Los_Angeles"
+          timeZone={DEFAULT_TIME_ZONE}
           now={POSTED + 60_000}
           onClose={() => setShown(false)}
         />

@@ -72,7 +72,7 @@ export function BannerPreview({
         tone={resolved ? 'incident-resolved' : `incident-${impact}`}
         role="presentation"
         // One row at the preview's width whatever the viewport: the real bar wraps and centres.
-        className="flex-nowrap justify-start gap-3 rounded-lg border px-3 py-2 [&>span:nth-of-type(1)]:min-w-0 [&>span:nth-of-type(1)]:flex-1"
+        className="flex-nowrap items-start justify-start gap-3 rounded-lg border px-3 py-2 [&>span:nth-of-type(1)]:min-w-0 [&>span:nth-of-type(1)]:flex-1"
         action={
           <span className="flex shrink-0 items-center gap-1.5">
             <Button variant="outline" size="sm" tabIndex={-1}>
@@ -89,8 +89,8 @@ export function BannerPreview({
           </span>
         }
       >
-        <b className="block truncate text-sm font-semibold">{title}</b>
-        <span className="block truncate font-normal">
+        <b className="line-clamp-2 block text-sm font-semibold break-words">{title}</b>
+        <span className="block font-normal break-words">
           {NOTICE_STATUS[status]} · {INCIDENT_DETAIL.preview.updatedWord} {updated}
         </span>
       </Banner>

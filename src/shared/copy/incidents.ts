@@ -62,6 +62,8 @@ export const INCIDENT_DETAIL = {
   resolve: 'Resolve',
   editTitle: 'Edit title',
   updatesTitle: 'Updates',
+  showAll: (n: number) => `Show all ${n} updates`,
+  showFewer: 'Show fewer',
   surfacesTitle: 'Where it shows',
   factsTitle: 'Facts',
   yes: 'Yes',

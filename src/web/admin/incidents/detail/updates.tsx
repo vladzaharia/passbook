@@ -8,6 +8,8 @@ import type { AdminIncident } from '../queries.ts';
 import { UpdateDialog } from './dialogs.tsx';
 import { type Closures, canEditUpdate, type OnRefused } from './rules.ts';
 
+const RECENT = 5;
+
 /** Newest first: status, impact, text, time and author. Edit shows while an update is under 24 h old. */
 export function UpdatesCard({
   incident,
@@ -21,6 +23,9 @@ export function UpdatesCard({
   onRefused: OnRefused;
 }) {
   const [editing, setEditing] = useState<{ id: string; body: string } | null>(null);
+  const [all, setAll] = useState(false);
+  const total = incident.updates.length;
+  const shown = all || total <= RECENT ? incident.updates : incident.updates.slice(0, RECENT);
   return (
     <Card>
       <CardHeader
@@ -29,7 +34,7 @@ export function UpdatesCard({
       />
       <CardBody>
         <NoticeTimeline
-          updates={incident.updates}
+          updates={shown}
           timeZone={DEFAULT_TIME_ZONE}
           now={now}
           action={(u) =>
@@ -44,6 +49,17 @@ export function UpdatesCard({
             ) : null
           }
         />
+        {total > RECENT ? (
+          <Button
+            variant="outline"
+            size="sm"
+            className="mt-3"
+            aria-expanded={all}
+            onClick={() => setAll(!all)}
+          >
+            {all ? INCIDENT_DETAIL.showFewer : INCIDENT_DETAIL.showAll(total)}
+          </Button>
+        ) : null}
       </CardBody>
       <UpdateDialog
         open={editing !== null}
