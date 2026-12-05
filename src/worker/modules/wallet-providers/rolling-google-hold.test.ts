@@ -3,6 +3,9 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vite
 import { installKeysetTestEnv } from '../../../../test/helpers/credential-keyset.ts';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
+import { getHolderPass } from '../holders/repo.ts';
+import { startCredentialTransfer } from '../passes/credential-transfer.ts';
 import { googleRollingKey } from '../passes/rolling-emit.ts';
 import { rollingWalletState } from '../passes/rolling-wallets.ts';
 import { clearGoogleCallbackKeyCache } from './google-callback-crypto.ts';
@@ -212,10 +215,15 @@ describe('google second save of a linked badge', () => {
     await s.send('g2');
     expect(await googleOfferBlocked(s.db, s.pass)).toBe(true);
     expect((await rollingWalletState(s.f.f.kit.ctx, s.pass))?.wallets[0]?.state).toBe('held');
-    await run(
-      s.db,
-      'UPDATE passes SET credential_generation = credential_generation + 1 WHERE id = ?',
-      [s.pass.id],
+    const holder = await getHolderPass(s.db, s.pass.id, null);
+    if (!holder) throw new Error('Missing holder fixture');
+    await startCredentialTransfer(
+      jobCtxOf(s.f.f.kit),
+      { type: 'system', id: null },
+      s.pass.id,
+      { holderEmail: 'second@example.test', ownerUserId: null },
+      null,
+      { kind: 'tenant-holder', expected: holder },
     );
     expect(await googleOfferBlocked(s.db, s.pass)).toBe(false);
     expect((await rollingWalletState(s.f.f.kit.ctx, s.pass))?.wallets[0]?.state).not.toBe('held');
