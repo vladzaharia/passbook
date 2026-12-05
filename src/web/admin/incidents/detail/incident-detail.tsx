@@ -1,6 +1,6 @@
 import { CircleCheck, Pencil } from 'lucide-react';
 import { useState } from 'react';
-import { INCIDENT_DETAIL, INCIDENT_PAGE } from '@/shared/copy/notices.ts';
+import { INCIDENT_DETAIL, INCIDENT_PAGE } from '@/shared/copy/incidents.ts';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { formatDateTimeIn } from '@/web/lib/format.ts';
 import { platformPath } from '@/web/lib/scope.ts';

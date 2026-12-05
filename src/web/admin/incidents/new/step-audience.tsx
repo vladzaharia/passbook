@@ -1,5 +1,5 @@
 import { Globe, UsersRound } from 'lucide-react';
-import { INCIDENT_AUDIENCE, INCIDENT_WIZARD as W } from '@/shared/copy/notices.ts';
+import { INCIDENT_AUDIENCE, INCIDENT_WIZARD as W } from '@/shared/copy/incidents.ts';
 import { OptionTile } from '@/web/ui/index.ts';
 import { OrgPicker } from './org-picker.tsx';
 import type { IncidentForm } from './use-incident-form.ts';

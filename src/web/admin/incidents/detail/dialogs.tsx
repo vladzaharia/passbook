@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { INCIDENT_DETAIL } from '@/shared/copy/notices.ts';
+import { INCIDENT_DETAIL } from '@/shared/copy/incidents.ts';
 import { Callout, FormDialog, FormField, Input, Textarea, toast } from '@/web/ui/index.ts';
 import { type AdminIncident, useEditIncident, useEditIncidentUpdate } from '../queries.ts';
 import { BODY_MAX } from './rules.ts';

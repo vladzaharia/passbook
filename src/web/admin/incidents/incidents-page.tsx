@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
 import { useMemo } from 'react';
-import { INCIDENT_PAGE } from '@/shared/copy/notices.ts';
+import { INCIDENT_PAGE } from '@/shared/copy/incidents.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { formatDateTime } from '@/web/lib/format.ts';

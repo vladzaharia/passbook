@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
-import { NOTICE_IMPACT, INCIDENT_WIZARD as W } from '@/shared/copy/notices.ts';
+import { INCIDENT_WIZARD as W } from '@/shared/copy/incidents.ts';
+import { NOTICE_IMPACT } from '@/shared/copy/notices.ts';
 import { isApiError } from '@/web/lib/errors.ts';
 import {
   Breadcrumbs,

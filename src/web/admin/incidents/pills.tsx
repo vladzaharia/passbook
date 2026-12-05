@@ -19,13 +19,8 @@ import type {
   IncidentImpactSchema,
   IncidentStatusSchema,
 } from '@/shared/contracts/status.ts';
-import {
-  INCIDENT_AUDIENCE,
-  INCIDENT_STATE,
-  INCIDENT_SURFACE,
-  NOTICE_IMPACT,
-  NOTICE_STATUS,
-} from '@/shared/copy/notices.ts';
+import { INCIDENT_AUDIENCE, INCIDENT_STATE, INCIDENT_SURFACE } from '@/shared/copy/incidents.ts';
+import { NOTICE_IMPACT, NOTICE_STATUS } from '@/shared/copy/notices.ts';
 import type { IncidentSurfaces } from '@/shared/notices.ts';
 import { Badge } from '@/web/ui/index.ts';
 import { componentLabel, impactTone } from './labels.ts';

@@ -6,7 +6,8 @@ import type {
   IncidentStatusSchema,
   OpenIncidentSchema,
 } from '@/shared/contracts/status.ts';
-import { INCIDENT_PRESETS, INCIDENT_WIZARD as W } from '@/shared/copy/notices.ts';
+import { INCIDENT_PRESETS } from '@/shared/copy/incident-presets.ts';
+import { INCIDENT_WIZARD as W } from '@/shared/copy/incidents.ts';
 
 type Impact = z.infer<typeof IncidentImpactSchema>;
 type Component = z.infer<typeof IncidentComponentSchema>;

@@ -1,6 +1,6 @@
 import { Ban, Building2, Pencil } from 'lucide-react';
 import { useState } from 'react';
-import { INCIDENT_AUDIENCE, INCIDENT_DETAIL } from '@/shared/copy/notices.ts';
+import { INCIDENT_AUDIENCE, INCIDENT_DETAIL } from '@/shared/copy/incidents.ts';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { formatDateTimeIn, formatStay } from '@/web/lib/format.ts';
 import {

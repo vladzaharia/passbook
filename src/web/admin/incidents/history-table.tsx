@@ -5,9 +5,8 @@ import {
   INCIDENT_COMPONENT_ALL,
   INCIDENT_PAGE,
   INCIDENT_STATE,
-  NOTICE_COMPONENT,
-  NOTICE_IMPACT,
-} from '@/shared/copy/notices.ts';
+} from '@/shared/copy/incidents.ts';
+import { NOTICE_COMPONENT, NOTICE_IMPACT } from '@/shared/copy/notices.ts';
 import { incidentSurfaces } from '@/shared/notices.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
 import { errorMessage } from '@/web/lib/errors.ts';

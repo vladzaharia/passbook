@@ -1,7 +1,8 @@
 import { Minus, X } from 'lucide-react';
 import type { z } from 'zod';
 import type { IncidentImpactSchema, IncidentStatusSchema } from '@/shared/contracts/status.ts';
-import { INCIDENT_DETAIL, NOTICE_COPY, NOTICE_STATUS } from '@/shared/copy/notices.ts';
+import { INCIDENT_DETAIL } from '@/shared/copy/incidents.ts';
+import { NOTICE_COPY, NOTICE_STATUS } from '@/shared/copy/notices.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { Banner, Button, IconButton } from '@/web/ui/index.ts';
 import { IMPACT_ICON } from '@/web/ui/notice-timeline.tsx';

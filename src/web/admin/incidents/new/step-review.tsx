@@ -2,10 +2,9 @@ import { Check, Eye, Globe, Minus, PanelTop, ScanLine, UsersRound } from 'lucide
 import {
   INCIDENT_AUDIENCE,
   INCIDENT_SURFACE,
-  NOTICE_IMPACT,
-  NOTICE_STATUS,
   INCIDENT_WIZARD as W,
-} from '@/shared/copy/notices.ts';
+} from '@/shared/copy/incidents.ts';
+import { NOTICE_IMPACT, NOTICE_STATUS } from '@/shared/copy/notices.ts';
 import { incidentSurfaces } from '@/shared/notices.ts';
 import { Badge, Callout, type ReviewRow, WizardReview } from '@/web/ui/index.ts';
 import { componentLabel } from '../labels.ts';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { INCIDENT_WIZARD as W } from '@/shared/copy/notices.ts';
+import { INCIDENT_WIZARD as W } from '@/shared/copy/incidents.ts';
 import { usePlatformOrgOptions } from '@/web/lib/search.ts';
 import { CheckboxField, Input } from '@/web/ui/index.ts';
 import { ORGS_MAX, type PickedOrg } from './use-incident-form.ts';

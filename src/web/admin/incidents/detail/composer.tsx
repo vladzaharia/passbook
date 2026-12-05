@@ -2,7 +2,8 @@ import { Check, CircleDot, CircleX, Info, Search, TriangleAlert } from 'lucide-r
 import { useState } from 'react';
 import type { z } from 'zod';
 import type { IncidentImpactSchema, IncidentStatusSchema } from '@/shared/contracts/status.ts';
-import { INCIDENT_DETAIL, NOTICE_IMPACT, NOTICE_STATUS } from '@/shared/copy/notices.ts';
+import { INCIDENT_DETAIL } from '@/shared/copy/incidents.ts';
+import { NOTICE_IMPACT, NOTICE_STATUS } from '@/shared/copy/notices.ts';
 import { errorMessage, isApiError } from '@/web/lib/errors.ts';
 import { ErrorLine } from '@/web/ui/error-line.tsx';
 import {

@@ -1,5 +1,7 @@
 import { CircleX, Info, Plus, TriangleAlert } from 'lucide-react';
-import { INCIDENT_PRESETS, NOTICE_IMPACT, INCIDENT_WIZARD as W } from '@/shared/copy/notices.ts';
+import { INCIDENT_PRESETS } from '@/shared/copy/incident-presets.ts';
+import { INCIDENT_WIZARD as W } from '@/shared/copy/incidents.ts';
+import { NOTICE_IMPACT } from '@/shared/copy/notices.ts';
 import { OptionTile } from '@/web/ui/index.ts';
 import { componentLabel } from '../labels.ts';
 import { BLANK, type IncidentForm } from './use-incident-form.ts';

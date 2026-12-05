@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import type { IncidentComponentSchema, IncidentImpactSchema } from '@/shared/contracts/status.ts';
-import { INCIDENT_COMPONENT_ALL, NOTICE_COMPONENT } from '@/shared/copy/notices.ts';
+import { INCIDENT_COMPONENT_ALL } from '@/shared/copy/incidents.ts';
+import { NOTICE_COMPONENT } from '@/shared/copy/notices.ts';
 import { formatStay } from '@/web/lib/format.ts';
 
 type Component = z.infer<typeof IncidentComponentSchema> | null;

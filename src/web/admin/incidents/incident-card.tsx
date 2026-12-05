@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router';
-import { INCIDENT_PAGE } from '@/shared/copy/notices.ts';
+import { INCIDENT_PAGE } from '@/shared/copy/incidents.ts';
 import { incidentSurfaces } from '@/shared/notices.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { formatTime } from '@/web/lib/format.ts';

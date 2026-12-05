@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowUpRight, TriangleAlert } from 'lucide-react';
-import { INCIDENT_PAGE } from '@/shared/copy/notices.ts';
+import { INCIDENT_PAGE } from '@/shared/copy/incidents.ts';
 import { useIncidentPages } from '../incidents/queries.ts';
 
 const OPEN = { state: 'open' } as const;

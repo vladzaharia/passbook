@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { INCIDENT_DETAIL, INCIDENT_PAGE } from '@/shared/copy/notices.ts';
+import { INCIDENT_DETAIL, INCIDENT_PAGE } from '@/shared/copy/incidents.ts';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { Button, Card, CardBody, CardHeader } from '@/web/ui/index.ts';
 import { NoticeTimeline } from '@/web/ui/notice-timeline.tsx';

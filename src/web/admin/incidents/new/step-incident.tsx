@@ -1,11 +1,6 @@
 import { CircleX, Info, TriangleAlert } from 'lucide-react';
-import {
-  INCIDENT_COMPONENT_ALL,
-  NOTICE_COMPONENT,
-  NOTICE_IMPACT,
-  NOTICE_STATUS,
-  INCIDENT_WIZARD as W,
-} from '@/shared/copy/notices.ts';
+import { INCIDENT_COMPONENT_ALL, INCIDENT_WIZARD as W } from '@/shared/copy/incidents.ts';
+import { NOTICE_COMPONENT, NOTICE_IMPACT, NOTICE_STATUS } from '@/shared/copy/notices.ts';
 import { ChoiceGroup, FormField, Input, Select, Textarea } from '@/web/ui/index.ts';
 import {
   type IncidentDraft,

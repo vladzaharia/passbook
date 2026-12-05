@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { INCIDENT_DETAIL } from '@/shared/copy/notices.ts';
+import { INCIDENT_DETAIL } from '@/shared/copy/incidents.ts';
 import { useOrgList } from '@/web/admin/orgs/queries.ts';
 import {
   CheckboxField,

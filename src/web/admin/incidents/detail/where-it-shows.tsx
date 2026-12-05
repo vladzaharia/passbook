@@ -1,5 +1,6 @@
 import { Check, Globe, type LucideIcon, Minus, PanelTop, ScanLine } from 'lucide-react';
-import { INCIDENT_DETAIL, INCIDENT_SURFACE, NOTICE_IMPACT } from '@/shared/copy/notices.ts';
+import { INCIDENT_DETAIL, INCIDENT_SURFACE } from '@/shared/copy/incidents.ts';
+import { NOTICE_IMPACT } from '@/shared/copy/notices.ts';
 import { type IncidentSurfaces, incidentSurfaces } from '@/shared/notices.ts';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { Badge, Card, CardBody, CardHeader } from '@/web/ui/index.ts';
