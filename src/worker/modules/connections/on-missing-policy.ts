@@ -22,7 +22,16 @@ export function assertOnMissing(
   if (onMissing === 'keep' || onMissingWorks(def.type, config, mode)) return;
   throw new ValidationError(
     'This list cannot tell when a record is removed. Set a Deleted flag or keep passes.',
-    [{ path: 'onMissing', message: 'Needs a Deleted flag on the list.' }],
+    [{ path: 'onMissing', message: 'Needs a Deleted flag on this list.' }],
     'ON_MISSING_UNSUPPORTED',
   );
+}
+
+/** The run note for a policy the source cannot honour; the connection acts as if it kept passes. */
+export function onMissingNote(
+  conn: Pick<ConnectionRow, 'connectorType' | 'config' | 'mode' | 'onMissing'>,
+): string | undefined {
+  return effectiveOnMissing(conn) === conn.onMissing
+    ? undefined
+    : 'ON_MISSING_UNSUPPORTED: Removals are not checked for this list.';
 }

@@ -97,4 +97,35 @@ describe('an old row whose removal policy cannot work', () => {
     );
     expect(run_?.error_detail?.split(NOTE)).toHaveLength(2);
   });
+
+  it('syncs a hybrid row with its stored policy and no note', async () => {
+    const dto = await service.create(kit.sctx, kit.actor, {
+      orgId: kit.org.id,
+      connectorType: 'http-json',
+      name: 'Hybrid',
+      config: { ...base, list: { path: '/members' } },
+      mode: 'hybrid',
+      onMissing: 'void',
+      mapping: { memberName: { from: '/name' } },
+    } as never);
+    const conn = await getConnection(kit.env.DB, dto.id);
+    expect(conn?.onMissing).toBe('void');
+    const params = {
+      connectionId: dto.id,
+      orgId: kit.org.id,
+      generation: conn?.generation ?? 1,
+      credentialKeysetCommitment: kit.credentialKeysetCommitment,
+      trigger: 'admin' as const,
+      runId: 'hybrid-run',
+      instanceId: 'hybrid-run',
+    };
+    await seedConnectionWorkflow(kit.sctx, params);
+    await executeSync(kit.sctx, inlineStep(), params);
+    const run_ = await first<{ error_detail: string | null }>(
+      kit.env.DB,
+      'SELECT error_detail FROM connection_runs WHERE id = ?',
+      ['hybrid-run'],
+    );
+    expect(run_?.error_detail ?? '').not.toContain('ON_MISSING_UNSUPPORTED');
+  });
 });

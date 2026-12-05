@@ -38,11 +38,17 @@ export async function resolveHeldVoids(
     gone &&
     connectors.get(conn.connectorType)?.capabilities.read?.missingFromSnapshot
   ) {
-    await patchConnection(
+    const moved = await patchConnection(
       ctx,
       conn.id,
       { cursor: `c1:done::${gone[1]}${gone[2] ?? ''}` },
       { actor: { orgId: conn.orgId }, generation: conn.generation },
     );
+    if (moved === 0)
+      ctx.log.warn('connection.void_hold_cursor_not_moved', {
+        connectionId: conn.id,
+        orgId: conn.orgId,
+        code: 'STALE_GENERATION',
+      });
   }
 }

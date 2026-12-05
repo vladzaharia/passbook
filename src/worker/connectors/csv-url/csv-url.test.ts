@@ -193,6 +193,11 @@ async function drain(
     if (!r.hasMore) return { changes, cursor: at };
   }
 }
+/** The first rows page of a new sheet version: the verdict page comes before it. */
+async function afterVerdict(ctx: ConnectorContext<Cfg, unknown>, cursor: string | null = null) {
+  const verdict = await connector.listChanges?.(ctx, cursor);
+  return connector.listChanges?.(ctx, verdict?.cursor ?? null);
+}
 const gone = (r: { changes: { ref: string; missing?: boolean }[] }) =>
   r.changes.filter((c) => c.missing).map((c) => c.ref);
 
@@ -229,13 +234,13 @@ describe('linked refs the sheet lost', () => {
     const many = Array.from({ length: 450 }, (_, i) => `G${String(i).padStart(3, '0')}`);
     let body = sheet(2);
     const { ctx } = harness(() => body, { linked: ['A0', ...many] });
-    const rows = await connector.listChanges?.(ctx, null);
+    const rows = await afterVerdict(ctx);
     expect(rows?.cursor).toMatch(/^c1:gone::/);
     const first = await connector.listChanges?.(ctx, rows?.cursor ?? null);
     expect(first?.changes).toHaveLength(200);
     expect(first?.cursor).toMatch(/^c1:gone:[\w-]+:/);
     body = sheet(2, '\nA9,New,n@x.co');
-    const after = await connector.listChanges?.(ctx, first?.cursor ?? null);
+    const after = await afterVerdict(ctx, first?.cursor ?? null);
     expect(after?.changes.map((c) => c.ref)).toEqual(['A0', 'A1', 'A9']);
     expect(gone(after ?? { changes: [] })).toEqual([]);
   });
@@ -254,12 +259,51 @@ describe('linked refs the sheet lost', () => {
   it('decides the overlap before the rows create passes, and keeps the verdict in the cursor (M2)', async () => {
     const live = ['A0', 'A1'];
     const { ctx, logs } = harness('Id,Name\nQ1,x\nQ2,y', { linked: live });
-    const rows = await connector.listChanges?.(ctx, null);
+    const rows = await afterVerdict(ctx);
     expect(rows?.cursor).toMatch(/^c1:done::[0-9a-f]+:s$/);
     expect(rows?.note).toMatch(/^CSV_NO_LINKED_MATCH/);
     live.push('Q1', 'Q2'); // what auto-create adds while the rows are applied
     expect(gone(await drain(ctx, rows?.cursor ?? null))).toEqual([]);
     expect(logs.filter((l) => l.event === 'csv_no_linked_match')).toHaveLength(1);
+  });
+
+  it('keeps the no-match verdict across sheet versions, and an empty sheet only for its version (M2)', async () => {
+    const live = ['A0', 'A1'];
+    let body = 'Id,Name\nQ1,x';
+    const { ctx } = harness(() => body, { linked: live });
+    const first = await afterVerdict(ctx);
+    expect(first?.note).toBe(
+      "CSV_NO_LINKED_MATCH: Removals stay paused until the connection's source settings or mapping change.",
+    );
+    live.push('Q1'); // created by the wrong sheet
+    body = 'Id,Name\nQ1,x\nQ2,y';
+    const next = await connector.listChanges?.(ctx, first?.cursor ?? null);
+    expect(next?.changes.map((c) => c.ref)).toEqual(['Q1', 'Q2']);
+    expect(next?.cursor).toMatch(/^c1:done::[0-9a-f]+:s$/);
+    expect(next?.note).toMatch(/^CSV_NO_LINKED_MATCH/);
+    expect(gone(await drain(ctx, next?.cursor ?? null))).toEqual([]);
+    const empty = harness('Id,Name', { linked: ['A0', 'A1'] });
+    const e = await afterVerdict(empty.ctx);
+    expect(e?.note).toMatch(/^CSV_EMPTY_SHEET/);
+    const fixed = harness(sheet(1), { linked: ['A0', 'A1'] });
+    expect(gone(await drain(fixed.ctx, e?.cursor ?? null))).toEqual(['A1']);
+  });
+
+  it('stores the verdict on a page of its own before any row is listed (R1)', async () => {
+    const wrong = harness('Id,Name\nQ1,x\nQ2,y', { linked: ['A0', 'A1'] });
+    const verdict = await connector.listChanges?.(wrong.ctx, null);
+    expect(verdict).toMatchObject({ changes: [], hasMore: true });
+    expect(verdict?.cursor).toMatch(/^c1:rows:0:[0-9a-f]+:s$/);
+    const ok = harness(sheet(2), { linked: ['A0', 'A1'] });
+    const go = await connector.listChanges?.(ok.ctx, null);
+    expect(go).toMatchObject({ changes: [], hasMore: true });
+    expect(go?.cursor).toMatch(/^c1:rows:0:[0-9a-f]+:g$/);
+    const empty = harness('Id,Name', { linked: ['A0'] });
+    expect((await connector.listChanges?.(empty.ctx, null))?.cursor).toMatch(/:e$/);
+    // the rows then start from the stored verdict, and a rerun from it decides nothing again
+    const rows = await connector.listChanges?.(wrong.ctx, verdict?.cursor ?? null);
+    expect(rows?.changes.map((c) => c.ref)).toEqual(['Q1', 'Q2']);
+    expect(wrong.logs.filter((l) => l.event === 'csv_no_linked_match')).toHaveLength(1);
   });
 
   it('reads a cursor of three fields as undecided and checks at the end (M2)', async () => {
@@ -290,7 +334,7 @@ describe('linked refs the sheet lost', () => {
   it('reports how many removals remain with each page (L3)', async () => {
     const many = Array.from({ length: 450 }, (_, i) => `G${String(i).padStart(3, '0')}`);
     const { ctx } = harness(sheet(2), { linked: ['A0', ...many] });
-    const rows = await connector.listChanges?.(ctx, null);
+    const rows = await afterVerdict(ctx);
     const first = await connector.listChanges?.(ctx, rows?.cursor ?? null);
     expect(first?.missingTotal).toBe(450);
     const second = await connector.listChanges?.(ctx, first?.cursor ?? null);

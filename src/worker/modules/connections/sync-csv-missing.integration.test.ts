@@ -1,8 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { connectors } from '../../connectors/registry.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { ConflictError } from '../../platform/errors.ts';
 import * as actions from './actions.ts';
-import { resetDeps, setDeps } from './deps.ts';
+import { getDeps, resetDeps, setDeps } from './deps.ts';
 import { getConnection } from './repo.ts';
 import { prepare } from './runtime.ts';
 import { inlineStep, seedConnectionWorkflow } from './runtime-fixtures.ts';
@@ -30,7 +31,12 @@ const csv = (ids: string[], tag = '') =>
   new Response(`Id,Name\n${ids.map((id) => `${id},Name ${id}${tag}`).join('\n')}`);
 const ids = (n: number, from = 0) => Array.from({ length: n }, (_, i) => `r-${from + i}`);
 
-async function connect(onMissing: 'keep' | 'flag' | 'void', live: string[]) {
+async function connect(
+  onMissing: 'keep' | 'flag' | 'void',
+  live: string[],
+  voidWhen: { from: string; op: 'in'; values: string[] }[] = [],
+  extra: Record<string, unknown> = {},
+) {
   const dto = await service.create(kit.sctx, kit.actor, {
     orgId: kit.org.id,
     connectorType: 'csv-url',
@@ -38,6 +44,8 @@ async function connect(onMissing: 'keep' | 'flag' | 'void', live: string[]) {
     config: { url: URL_, idColumn: 'Id' },
     mode: 'poll',
     onMissing,
+    voidWhen,
+    ...extra,
     mapping: { memberName: { from: '/Name' } },
   } as never);
   const passes = new Map<string, string>();
@@ -279,6 +287,113 @@ describe('csv-url removals through the sync engine', () => {
       const row = await getConnection(kit.env.DB, id);
       if (!row) throw new Error('no connection');
       expect(Boolean((await prepare(kit.sctx, row)).cc.linked)).toBe(linked);
+    }
+  });
+
+  it('flags a large removal under flag without a void hold, even with a void rule (flag + voidWhen)', async () => {
+    const { id } = await connect('flag', ids(100), [
+      { from: '/Status', op: 'in', values: ['canceled'] },
+    ]);
+    body = () => csv(ids(40));
+    await sync(id);
+    expect(kit.seams.missing).toHaveLength(60);
+    expect(kit.seams.missing.every((m) => m.mode === 'flag')).toBe(true);
+    const holds = await first<{ n: number }>(
+      kit.env.DB,
+      'SELECT COUNT(*) AS n FROM connection_void_holds WHERE connection_id = ?',
+      [id],
+    );
+    expect(holds?.n).toBe(0);
+  });
+
+  it('logs a discard whose cursor did not move because the update did not apply', async () => {
+    const { id } = await connect('void', ids(100));
+    body = () => csv(ids(40));
+    await sync(id);
+    await run(
+      kit.env.DB,
+      `CREATE TRIGGER skip_cursor_move BEFORE UPDATE OF cursor ON connections
+       WHEN NEW.cursor LIKE 'c1:done::%' BEGIN SELECT RAISE(IGNORE); END`,
+    );
+    const warn = vi.spyOn(kit.sctx.log, 'warn');
+    await resolveHeldVoids(kit.sctx, kit.actor, id, 'discard');
+    expect(warn).toHaveBeenCalledWith(
+      'connection.void_hold_cursor_not_moved',
+      expect.objectContaining({ code: 'STALE_GENERATION' }),
+    );
+  });
+
+  it('keeps the no-match verdict when auto-create halts part-way through the first rows page (R1)', async () => {
+    const { id, passes } = await connect('flag', ids(3), [], {
+      autoCreate: true,
+      defaultTemplateId: kit.templateId,
+    });
+    const real = getDeps().createPassFromConnection;
+    let calls = 0;
+    setDeps({
+      createPassFromConnection: async (ctx, input) => {
+        if (++calls > 1) throw new ConflictError('Blocked.', 'TEMPLATE_RELEASE_REQUIRED');
+        return real(ctx, input);
+      },
+    });
+    body = () => csv(['Q0', 'Q1', 'Q2', 'Q3']);
+    await sync(id);
+    expect(kit.seams.created.length).toBeGreaterThan(0);
+    // what the pass service would have created before the halt
+    for (const c of kit.seams.created) await linkedPass(kit, id, c.externalRef);
+    setDeps({ createPassFromConnection: real });
+    reset();
+    await sync(id);
+    expect(kit.seams.missing).toEqual([]);
+    const live = await all<{ id: string }>(
+      kit.env.DB,
+      "SELECT id FROM passes WHERE connection_id = ? AND status = 'active'",
+      [id],
+    );
+    expect(live.map((r) => r.id)).toEqual(expect.arrayContaining([...passes.values()]));
+  });
+
+  it('stays paused on a second version of a wrong sheet until the ID column is edited (N2)', async () => {
+    const { id, passes } = await connect('flag', ids(5), [], {
+      autoCreate: true,
+      defaultTemplateId: kit.templateId,
+    });
+    const made = new Map<string, string>();
+    const adopt = async () => {
+      for (const c of kit.seams.created)
+        made.set(c.externalRef, (await linkedPass(kit, id, c.externalRef)).id);
+      reset();
+    };
+    body = () => csv(['Q0', 'Q1']);
+    await sync(id);
+    await adopt();
+    body = () => csv(['Q0', 'Q1', 'Q2']);
+    await sync(id);
+    await adopt();
+    expect([...made.keys()].sort()).toEqual(['Q0', 'Q1', 'Q2']);
+    expect(kit.seams.missing).toEqual([]);
+    body = () =>
+      new Response(
+        `Key,Name\n${ids(3)
+          .map((r) => `${r},n`)
+          .join('\n')}`,
+      );
+    await service.update(kit.sctx, kit.actor, id, {
+      config: { url: URL_, idColumn: 'Key' },
+    } as never);
+    await sync(id);
+    expect(kit.seams.missing.map((m) => m.passId).sort()).toEqual(
+      [passes.get('r-3'), passes.get('r-4'), ...made.values()].sort(),
+    );
+  });
+
+  it('returns a sample from Test on a saved connection under flag and void', async () => {
+    for (const policy of ['void', 'flag'] as const) {
+      const { id } = await connect(policy, ids(3));
+      body = () => csv(ids(3));
+      const result = await actions.test(kit.sctx, kit.actor, id);
+      expect(result.ok).toBe(true);
+      expect(result.sample?.length ?? 0).toBeGreaterThan(0);
     }
   });
 });
