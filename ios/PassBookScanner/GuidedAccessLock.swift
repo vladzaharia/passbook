@@ -24,12 +24,15 @@ final class GuidedAccessLock: DeviceLocking {
         self.isOn = isOn
         self.session = session
         // A flag left from a run whose session ended while the app was gone is stale; the OS is the truth at launch.
+        enteredBeforeLaunch = asamEntered
         if !isOn() { asamEntered = false }
         wasOn = isOn()
     }
 
     /// Whether the OS last reported Guided Access on. Only a real on-to-off change may clear `asamEntered`.
     private var wasOn = false
+    /// In memory only: the persisted flag was set before the launch clear, so a refusal while the session is on is ours.
+    private var enteredBeforeLaunch = false
 
     /// The system's Guided Access status changed. The only place the flag clears from the OS, and only on a
     /// transition from on to off: an OS that lags right after our request must not erase it.
@@ -48,8 +51,8 @@ final class GuidedAccessLock: DeviceLocking {
     func request() async -> Bool {
         if isOn(), asamEntered { return true }
         let accepted = await withCheckedContinuation { continuation in session(true) { continuation.resume(returning: $0) } }
-        // A refusal while the session is on (the OS lagged at launch) leaves it ours to end; off, nothing is ours.
-        asamEntered = accepted || isOn()
+        // A refusal while the session is on claims it only when the launch clear erased our own flag (the OS lagged).
+        if accepted { asamEntered = true } else if isOn(), enteredBeforeLaunch { asamEntered = true; enteredBeforeLaunch = false } else { asamEntered = false }
         wasOn = isOn()
         return accepted
     }

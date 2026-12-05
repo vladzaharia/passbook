@@ -720,9 +720,7 @@ final class GuidedAccessLockTests: XCTestCase {
         os.on = true
         let key = "mobile.passbook.deviceMode.asamEntered"
         defaults.set(true, forKey: key)
-        let l = lock(os)  // the OS lagged at launch in real life; init cleared the flag here
         os.on = false
-        _ = l
         let lagged = GuidedAccessLock(defaults: defaults, isOn: { os.on }, session: { enabled, done in
             os.requests.append(enabled)
             if enabled { done(false) } else { os.on = false; done(true) }
@@ -743,5 +741,19 @@ final class GuidedAccessLockTests: XCTestCase {
         let l = lock(os)
         _ = await l.request()
         XCTAssertFalse(defaults.bool(forKey: "mobile.passbook.deviceMode.asamEntered"))
+    }
+
+    func testManualGuidedAccessIsNeverClaimedByARefusal() async {
+        let os = OS()
+        os.on = true
+        os.accepts = false
+        let l = lock(os)
+        for _ in 0..<3 {
+            _ = await l.request()
+            XCTAssertFalse(defaults.bool(forKey: "mobile.passbook.deviceMode.asamEntered"))
+            XCTAssertEqual(l.state.lock, .guided)
+        }
+        await l.end()
+        XCTAssertEqual(os.requests, [true, true, true])
     }
 }
