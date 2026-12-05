@@ -257,13 +257,13 @@ jobs:
     permissions:
       contents: write # moves the deployed/production tag
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          ref: ${{ env.SHA }}
       - name: Mark deployed
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
-          git tag -f deployed/production "$SHA"
-          git push --force origin refs/tags/deployed/production
+          ref="repos/$GITHUB_REPOSITORY/git/refs"
+          gh api -X PATCH "$ref/tags/deployed/production" -f sha="$SHA" -F force=true \
+            || gh api -X POST "$ref" -f ref=refs/tags/deployed/production -f sha="$SHA"
 
   smoke:
     needs: [deploy, mark-deployed]
