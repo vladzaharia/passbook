@@ -351,7 +351,9 @@ const HOLDER_ROUTES = [
  * own-only, so every handler here must show it only what that person started (`isOwnOnly`).
  */
 const OWN_ONLY_ROUTES = ['GET /api/v1/operations', 'GET /api/v1/operations/:id'];
-const SIGN_IN_ANY = [...HOLDER_ROUTES, ...OWN_ONLY_ROUTES].sort();
+/** Staff scanner sign-in: the handler answers a non-Polaris session with STAFF_SIGN_IN_OIDC. */
+const STAFF_ROUTES = ['GET /api/v1/scan/me/access', 'POST /api/v1/scanning-sessions/join-staff'];
+const SIGN_IN_ANY = [...HOLDER_ROUTES, ...OWN_ONLY_ROUTES, ...STAFF_ROUTES].sort();
 
 it("has a decision for every route, and only today's undecided ones are listed", () => {
   const listed = new Set([...PUBLIC, ...SCANNER, ...OWN_GUARD]);
