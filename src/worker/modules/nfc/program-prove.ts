@@ -49,7 +49,8 @@ export async function askProve(
   hold: Hold,
 ): Promise<Step> {
   const { row, session } = hold;
-  const tries = session.prove?.tries ?? 0;
+  // A repeat of the bare result while a proof is owed counts as a try, so it cannot re-ask without limit.
+  const tries = session.prove ? session.prove.tries + 1 : 0;
   if (tries >= PROVE_TRIES) return endHold(ctx, a, row, 'TAG_PROGRAM_FAILED');
   await save(ctx, a, hold, { ...session, prove: { tries } });
   return { next: 'reauth', apdus: [hex(authFirstApdu(0))] };
