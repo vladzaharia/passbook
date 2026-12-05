@@ -19,6 +19,7 @@ export async function jobView(ctx: ServiceContext, job: JobRow): Promise<TagJob>
     passId: job.passId,
     passTitle: facts.passTitle,
     tagId: job.tagId,
+    keysetId: null,
     binding: job.binding,
     lock: job.lock,
     targetCount: job.targetCount,
