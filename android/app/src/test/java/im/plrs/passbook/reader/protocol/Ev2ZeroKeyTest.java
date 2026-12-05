@@ -113,14 +113,14 @@ public final class Ev2ZeroKeyTest {
         assertTrue(rig.card.open());
     }
 
-    @Test public void partTwoWithoutAChallengeIsNotJudged() throws Exception {
+    @Test public void partTwoWithoutAChallengeIsRefused() throws Exception {
         byte[] rndB = seq(0), rndA = seq(0x40);
         Rig rig = new Rig(true);
         rig.arm(Intent.PROGRAM);
         rig.card.poll(true);
         rig.send("a1", "90AF000020" + hex(encrypt(ZERO, concat(rndA, rotl(rndB)))) + "00");
-        assertFalse(rig.out.lastRefused);
-        assertEquals(1, rig.slot.sent.size());
+        assertTrue(rig.out.lastRefused);
+        assertEquals(0, rig.slot.sent.size());
     }
 
     /** Steps grouped into apdu ops: a step with batch true joins the op before it. */
@@ -157,6 +157,7 @@ public final class Ev2ZeroKeyTest {
             }, () -> 5_000L, () -> "m1");
             assertTrue(name, session.start("s1", "program", "hold", 61_000L, false, 20_000, 1_000L));
             assertTrue(name, session.found(new NdefReader.Tag("04aabbcc", false, "a", null), apdu -> {
+                if (ApduAllowList.hex(apdu).equals("9060000000")) return new byte[] {0x6D, 0};
                 sent.add(ApduAllowList.hex(apdu));
                 return unhex(answers.remove(0));
             }, "ntag213", 18));

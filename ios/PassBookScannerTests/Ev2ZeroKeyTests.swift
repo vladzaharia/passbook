@@ -48,7 +48,8 @@ final class Ev2ZeroKeyTests: XCTestCase {
         let frame = [0x90, 0xAF, 0x00, 0x00, 0x20] + [UInt8](repeating: 0x44, count: 32)
         XCTAssertTrue(Ev2ZeroKey.isZeroKeyReply(pending: .unjudgeable, frame: frame))
         XCTAssertFalse(Ev2ZeroKey.isZeroKeyReply(pending: .unjudgeable, frame: [0x90, 0x60, 0, 0, 0]))
-        XCTAssertFalse(Ev2ZeroKey.isZeroKeyReply(pending: nil, frame: frame))
+        XCTAssertTrue(Ev2ZeroKey.isZeroKeyReply(pending: nil, frame: frame))
+        XCTAssertFalse(Ev2ZeroKey.isZeroKeyReply(pending: nil, frame: [0x90, 0xAF, 0x01, 0x00, 0x20] + [UInt8](repeating: 0x44, count: 32)))
     }
 
     private func session(_ part2Case: Bool, _ body: (TagSessionMachine, FakeTag, RecordingEmitter) async -> Void) async throws {

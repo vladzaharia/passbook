@@ -31,10 +31,11 @@ public final class Ev2ZeroKey {
 
     /**
      * True when {@code v} is AuthenticateEV2First part two (90 AF 00 00 20, 32 bytes, optional Le) answering the stored
-     * {@code challenge}: a first keying under the zero key. Fails closed on {@link #UNJUDGED}.
+     * {@code challenge}: a first keying under the zero key. Fails closed on {@link #UNJUDGED} and on a part two (P1 P2 00) with no challenge stored in this session.
      */
     public static boolean isZeroKeyReply(byte[] challenge, int[] v) {
-        if (challenge == null || v == null || (v.length != 37 && v.length != 38) || v[0] != 0x90 || v[1] != 0xAF || v[4] != 0x20) return false;
+        if (v == null || (v.length != 37 && v.length != 38) || v[0] != 0x90 || v[1] != 0xAF || v[4] != 0x20) return false;
+        if (challenge == null) return v[2] == 0x00 && v[3] == 0x00;
         if (challenge == UNJUDGED) return true;
         byte[] part2 = new byte[32];
         for (int i = 0; i < 32; i++) part2[i] = (byte) v[5 + i];
