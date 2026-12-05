@@ -56,6 +56,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   // Before the keys and the org invitations they point at. A claim points at both kinds of invitation, and a
   // rule ends with its org.
   inOrg('idp_group_rules'),
+  // A purged org is no longer an incident's target. The org row stays as a stub, so no cascade does this.
+  inOrg('status_incident_orgs'),
   {
     table: 'idp_invite_claims',
     where:
@@ -272,7 +274,9 @@ export const PURGE_NOT_TENANT: Readonly<Record<string, string>> = {
   retired_session_ids: 'retired ids, never reused',
   sessions: 'user sessions, not org data',
   signing_identity_revision_sequence: 'platform sequence',
+  status_incident_updates: 'platform incident note updates, no org',
   status_incidents: 'platform incident notes for the public status page',
+  status_notice_dismissals: 'per-person notice dismissals, no org; removed with the user',
   template_version_tombstones: 'retired ids, never reused',
   user_emails: 'user accounts',
   user_tours: 'per-person console tour progress, no org; removed with the user',
