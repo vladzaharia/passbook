@@ -1,0 +1,260 @@
+/* Staff practice (SK9): the coach above the dock, the offer cards, the Show-me ring. */
+.scan-shell,
+.scan-practice-card {
+  --coach-bg: #ffffff;
+  --coach-ink: #0b1220;
+  --coach-muted: #4b5568;
+  --coach-line: rgb(11 18 32 / 0.14);
+  --coach-teal: #0f766e;
+  --coach-ring: #0d9488;
+  --scan-coach-on: #ffffff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .scan-shell,
+  :root:not([data-theme="light"]) .scan-practice-card {
+    --coach-bg: #0f1a2e;
+    --coach-ink: #f1f5fb;
+    --coach-muted: #a9b1c4;
+    --coach-line: rgb(185 212 255 / 0.14);
+    --coach-teal: #2dd4bf;
+    --coach-ring: #5eead4;
+    --scan-coach-on: #0b1220;
+  }
+}
+:root[data-theme="dark"] .scan-shell,
+:root[data-theme="dark"] .scan-practice-card {
+  --coach-bg: #0f1a2e;
+  --coach-ink: #f1f5fb;
+  --coach-muted: #a9b1c4;
+  --coach-line: rgb(185 212 255 / 0.14);
+  --coach-teal: #2dd4bf;
+  --coach-ring: #5eead4;
+  --scan-coach-on: #0b1220;
+}
+
+.scan-coach {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(100% + 8px);
+  z-index: 1;
+  box-sizing: border-box;
+  width: min(358px, calc(100% - 32px));
+  margin-inline: auto;
+  display: grid;
+  gap: 6px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--coach-bg);
+  color: var(--coach-ink);
+  box-shadow:
+    0 0 0 1px var(--coach-line),
+    0 8px 24px rgb(0 0 0 / 0.28);
+  font: 500 14px / 20px var(--pk-font-sans, inherit);
+  transition: min-height 160ms ease;
+}
+.scan-coach-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 28px;
+}
+.scan-coach-count {
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--coach-muted);
+  white-space: nowrap;
+}
+.scan-coach-title {
+  font-weight: 700;
+  color: var(--coach-teal);
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scan-coach-pips {
+  display: inline-flex;
+  gap: 4px;
+  margin-inline-start: auto;
+}
+.scan-coach-pip {
+  width: 12px;
+  height: 12px;
+  box-sizing: border-box;
+  border-radius: 50%;
+  border: 2px solid var(--coach-teal);
+}
+.scan-coach-pip[data-done="true"] {
+  background: var(--coach-teal);
+}
+.scan-coach-menu {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  margin-block: -8px;
+  margin-inline-end: -8px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--coach-muted);
+  cursor: pointer;
+}
+.scan-coach-menu:focus-visible,
+.scan-coach-link:focus-visible,
+.scan-coach-btn:focus-visible {
+  outline: 2px solid var(--coach-ring);
+  outline-offset: 2px;
+}
+.scan-coach-line {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 17px;
+  line-height: 22px;
+  font-weight: 700;
+}
+.scan-coach-line > svg {
+  flex: none;
+  color: var(--coach-teal);
+}
+.scan-coach[data-compact="true"] .scan-coach-guide,
+.scan-coach[data-compact="true"] .scan-coach-btn {
+  display: none;
+}
+.scan-coach-guide {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+}
+.scan-coach-tile {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #fff;
+}
+.scan-coach-who {
+  display: grid;
+  min-width: 0;
+  flex: 1;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--coach-muted);
+}
+.scan-coach-who b {
+  color: var(--coach-ink);
+  font-weight: 600;
+}
+.scan-coach-link {
+  min-height: 44px;
+  padding-inline: 4px;
+  border: 0;
+  background: transparent;
+  color: var(--coach-teal);
+  font: 600 13px / 18px var(--pk-font-sans, inherit);
+  cursor: pointer;
+}
+.scan-coach-btn {
+  justify-self: end;
+  min-height: 44px;
+  padding-inline: 18px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--coach-teal);
+  color: var(--scan-coach-on);
+  font: 700 15px / 20px var(--pk-font-sans, inherit);
+  cursor: pointer;
+}
+.scan-coach-menu-list {
+  position: absolute;
+  inset-inline-end: 8px;
+  inset-block-end: calc(100% + 6px);
+  z-index: 2;
+  display: grid;
+  min-width: 190px;
+  padding: 6px;
+  border-radius: 14px;
+  background: var(--coach-bg);
+  box-shadow:
+    0 0 0 1px var(--coach-line),
+    0 8px 24px rgb(0 0 0 / 0.28);
+}
+.scan-coach-menu-list button {
+  min-height: 44px;
+  padding-inline: 12px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--coach-ink);
+  font: 600 15px / 20px var(--pk-font-sans, inherit);
+  text-align: start;
+  cursor: pointer;
+}
+.scan-coach-menu-list button:hover {
+  background: var(--coach-line);
+}
+
+/* Show me: a pulsing ring on the one control to tap. It never takes the tap. */
+[data-show-me="true"] {
+  position: relative;
+  box-shadow: 0 0 0 2px var(--coach-ring);
+}
+[data-show-me="true"]::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  border: 2px solid var(--coach-ring);
+  pointer-events: none;
+  animation: scan-coach-ring 1.2s ease-out 3;
+}
+@keyframes scan-coach-ring {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.12);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-show-me="true"]::after {
+    animation: none;
+  }
+  .scan-coach {
+    transition: none;
+  }
+}
+
+.sr-only-live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* The coach sits on the dock's top edge where the buddy stands: the buddy leaves while a coach shows. */
+.scan-shell:has(.scan-coach) > .scan-buddy-seat {
+  opacity: 0;
+}
+
+.scan-coach-happened {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  margin: 0;
+  color: var(--coach-muted);
+  font-size: 13px;
+}
+.scan-coach-happened svg {
+  flex: none;
+  color: var(--coach-teal);
+}

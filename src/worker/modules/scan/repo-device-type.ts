@@ -177,6 +177,14 @@ export const stillLatest = (scannerId: string, c: LatestChange) =>
     [scannerId, c.at, c.at, c.id],
   );
 
+/** Holds only while the scanner's `config_epoch` has reached the epoch a device claims to have applied. */
+export const epochReached = (scannerId: string, claimed: number) =>
+  rawCheck(
+    'lineage',
+    'NOT EXISTS (SELECT 1 FROM scanners s WHERE s.id = ? AND s.config_epoch < ?)',
+    [scannerId, claimed],
+  );
+
 /**
  * The device's answer to its newest change: it counts only for that row, only for the type it moved to, and
  * only from an epoch past the one before the switch (a stale report from before it is ignored). The first
@@ -263,4 +271,15 @@ export async function lastIpPrefixes(
     [orgId, JSON.stringify(scannerIds)],
   );
   return new Map(rows.map((r) => [r.id, r.p]));
+}
+
+/** The device this one replaced, only once that device is revoked as removed: a code minted but not yet redeemed names nobody. */
+export async function replacedBy(db: D1Database, id: string): Promise<string | null> {
+  const row = await first<{ id: string }>(
+    db,
+    `SELECT o.id FROM scanners s JOIN scanners o ON o.id = s.replaces_id
+     WHERE s.id = ? AND o.revoked_at IS NOT NULL AND o.revoked_reason = 'removed'`,
+    [id],
+  );
+  return row?.id ?? null;
 }

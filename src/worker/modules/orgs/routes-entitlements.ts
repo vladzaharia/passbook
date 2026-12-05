@@ -16,6 +16,7 @@ import { modeOf } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { assertKeyMayReadOrg, keyOrgNotFound } from '../../platform/repo-own-personal.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { peekBody, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { requestActor } from '../audit/http.ts';
@@ -67,7 +68,8 @@ register(
   },
   async (c) => {
     const { id } = c.req.valid('param');
-    // A key is nobody's owner: a personal org's features are its owner's.
+    // A key is nobody's owner: a personal org's features are its owner's, and it answers as an unknown org.
+    await assertKeyMayReadOrg(serviceContext(c), c.var.auth, id, keyOrgNotFound);
     await requireNotPersonalFor(c.env.DB, id, platformActorOf(c).userId ?? '');
     return c.json(await readOrgEntitlements(serviceContext(c), id));
   },
@@ -88,6 +90,7 @@ register(
     const { id } = c.req.valid('param');
     if (!(await orgExists(c.env.DB, id)))
       throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
+    await assertKeyMayReadOrg(serviceContext(c), c.var.auth, id, keyOrgNotFound);
     await requireNotPersonalFor(c.env.DB, id, platformActorOf(c).userId ?? '');
     return c.json(await readOrgPlan(serviceContext(c), id, 'live'));
   },
@@ -116,6 +119,12 @@ register(
     auth: { platform: 'platform:orgs', key: true, money: { when: setsEntitlements } },
   },
   async (c) => {
+    await assertKeyMayReadOrg(
+      serviceContext(c),
+      c.var.auth,
+      c.req.valid('param').id,
+      keyOrgNotFound,
+    );
     await requireNotPersonal(c.env.DB, c.req.valid('param').id);
     return c.json(
       await setOrgEntitlements(

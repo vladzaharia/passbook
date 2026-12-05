@@ -1,8 +1,8 @@
 import {
   type ScanApprovalPinMode,
   ScanApprovalPinModeSchema,
-  type ScanReachFreshAction,
 } from '../../../shared/contracts/scan-help.ts';
+import type { ScanReachFreshAction } from '../../../shared/contracts/scan-help-events.ts';
 import { isRecentSignIn } from '../../../shared/sign-in.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS, stepUpRequired } from '../../platform/sign-in-guard.ts';

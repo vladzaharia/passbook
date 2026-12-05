@@ -270,7 +270,7 @@ export async function cancelHelp(
   // Withdrawing an approved grant keeps who approved it and when; its audit row commits with it.
   const done =
     row.state === 'approved'
-      ? await withdrawGrant(ctx.env.DB, at, (applied) =>
+      ? await withdrawGrant(ctx.env.DB, at, ctx.clock.now(), (applied) =>
           auditStmtWhere(
             ctx.env.DB,
             ctx,

@@ -39,7 +39,7 @@ for (const [preset, at] of PRESETS) {
         await page.getByRole('spinbutton', { name: 'Max inside' }).fill('40');
       await page.getByRole('button', { name: 'Next', exact: true }).click();
       // Who gets in: any pass type keeps the run short.
-      await page.getByRole('switch', { name: 'Any pass type' }).click();
+      await page.getByRole('radio', { name: 'Any pass type' }).click();
       await page.getByRole('button', { name: 'Next', exact: true }).click();
       // Hours from a preset would refuse the scan outside them.
       if (await page.getByRole('radio', { name: 'Always open' }).isVisible()) {
@@ -52,7 +52,7 @@ for (const [preset, at] of PRESETS) {
         await page.getByRole('button', { name: 'Add person', exact: true }).click();
       await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill('Maya Chen');
       await page.getByRole('button', { name: 'Next', exact: true }).click();
-      await page.getByRole('button', { name: 'Review', exact: true }).click();
+      await page.getByRole('button', { name: 'Next', exact: true }).click();
       await expect(page.getByRole('region', { name: 'Checks' })).toBeVisible();
       const applied = page.waitForResponse(
         (r) =>
@@ -68,7 +68,9 @@ for (const [preset, at] of PRESETS) {
       const key = request.headers()['idempotency-key'];
       expect(key).toBeTruthy();
       await expect(page.getByRole('heading', { name: `${door} is ready` })).toBeVisible();
-      await expect(page.getByRole('region', { name: 'PINs' })).toContainText('Maya Chen');
+      await expect(
+        page.getByRole('main').getByText('Maya Chen (Door)', { exact: true }),
+      ).toBeVisible();
 
       const pin = made.staff[0].pin as string;
       expect(pin).toMatch(/^\d{6}$/);
@@ -120,14 +122,14 @@ test('club keeps its own defaults: anyone as Door, no forced PIN', async ({ brow
     await page.goto(`/admin/o/${orgId}/scanning/setup?preset=club`);
     await page.getByRole('textbox', { name: /Door name/ }).fill(uid('Club'));
     await page.getByRole('button', { name: 'Next', exact: true }).click();
-    await page.getByRole('switch', { name: 'Any pass type' }).click();
+    await page.getByRole('radio', { name: 'Any pass type' }).click();
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await page.getByRole('button', { name: 'Next', exact: true }).click();
-    await page.getByRole('button', { name: 'Review', exact: true }).click();
+    await page.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Checks' })).toBeVisible();
     await expect(
-      page.getByRole('region', { name: 'Door summary' }).getByText('Anyone, as Door'),
+      page.getByRole('main').getByText('Anyone, as Door', { exact: true }),
     ).toBeVisible();
     await expect(page.getByTestId('settings-line')).toHaveText('Check-in: in and out');
     const applied = page.waitForResponse(

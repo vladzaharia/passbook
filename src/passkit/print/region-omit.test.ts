@@ -115,4 +115,11 @@ describe('region omit (6E5)', () => {
     const out = findings({ size: 'stub', events: scene.fit ?? [] }, keepIds([keep]));
     expect(out.map((f) => f.code)).toEqual(['PAPER_BLOCK_KEEP']);
   });
+
+  it('banner at the stub size reports its default info blocks omitted, not dropped silently', () => {
+    const banner = PRINT_DESIGNS.find((d) => d.id === 'banner') as PrintDesign;
+    const scene = layoutScene(inputFor(banner, 'stub', { faces: 'front' }));
+    const ev = (scene.fit ?? []).filter((e) => e.event === 'omitted' && e.region === 'info');
+    expect(ev.map((e) => e.block)).toEqual(['address', 'bring', 'help']);
+  });
 });

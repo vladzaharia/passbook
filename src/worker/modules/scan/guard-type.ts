@@ -7,7 +7,7 @@ import type { ScanActor } from './actor.ts';
 import { observedScanningSession } from './scanning-workspace-observation.ts';
 
 /** The type read, the offline batches (their own window, T4b) and the capability report never answer the fence. */
-const UNFENCED = /\/(?:device(?:\/type)?|batch)$/;
+const UNFENCED = /(?:^|\/)scan\/(?:device(?:\/type)?|batch)\/?$/;
 
 /**
  * A device names the type it runs as; a header that differs from the stored type refuses, so a device
@@ -17,7 +17,13 @@ const UNFENCED = /\/(?:device(?:\/type)?|batch)$/;
  */
 export function assertTypeFence(c: Context<AppBindings>, actor: ScanActor): void {
   const claimed = c.req.header(SCAN_TYPE_HEADER);
-  if (claimed === undefined || !actor.scanner || UNFENCED.test(c.req.path)) return;
+  if (
+    claimed === undefined ||
+    actor.principal !== 'scanner' ||
+    !actor.scanner ||
+    UNFENCED.test(c.req.path)
+  )
+    return;
   const stored = typeOf(actor.scanner.deviceRole, observedScanningSession(actor)?.device.surface);
   if (claimed !== stored)
     throw new ConflictError(
