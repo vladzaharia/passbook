@@ -1,7 +1,9 @@
 import { sha1Hex } from '../sign/index.ts';
-import { decodePng, encodePalettePng, type Rgba } from '../stamps/png.ts';
+import { decodePng, encodePalettePng, encodePng, type Rgba } from '../stamps/png.ts';
+import type { Rgb } from './color.ts';
 import { ART_COMPOSITOR_VERSION, type ArtColors, composeArtwork } from './compose.ts';
 import { initialsOf } from './glyphs.ts';
+import { drawLiveCodeBadge, drawLiveCodeLockup, type LiveCodeArt } from './mark.ts';
 import { quantize } from './quantize.ts';
 import type { ArtManifest, Focus } from './schema.ts';
 
@@ -21,6 +23,8 @@ export interface ArtRender {
   photo: Uint8Array | null;
   /** The holder's head in the photo, normalised; absent crops by the layer's anchor. */
   focus?: Focus | null;
+  /** The LiveCode lockup drawn over the composed art; absent or null draws none. */
+  liveCode?: LiveCodeArt | null;
 }
 
 /** Content key of one render: changes with the compositor, the layer spec, the base art and the values drawn. */
@@ -38,6 +42,7 @@ export async function artKey(req: ArtRender): Promise<string> {
         req.photo ? await sha1Hex(req.photo) : letters,
         layer?.fallback.kind,
         req.photo ? (req.focus ?? null) : null,
+        req.liveCode ?? null,
       ]),
     ),
   );
@@ -82,16 +87,57 @@ export const decodeArtPhoto = (req: ArtRender): Rgba | null =>
 export function renderArt(req: ArtRender, scale: 2 | 3, photo: Rgba | null): Uint8Array {
   const layer = req.art.layers[0];
   if (!layer) throw new Error('The art block has no layer.');
-  return encodeArt(
-    composeArtwork({
-      base: decodePng(req.base[scale], ART_BASE_MAX_PIXELS),
-      photo,
-      focus: req.focus ?? null,
-      layer,
-      scrim: req.art.scrim !== 'none',
-      colors: req.colors,
-      initials: initialsOf(req.name),
-    }),
-    artByteLimit(req),
+  const img = composeArtwork({
+    base: decodePng(req.base[scale], ART_BASE_MAX_PIXELS),
+    photo,
+    focus: req.focus ?? null,
+    layer,
+    scrim: req.art.scrim !== 'none',
+    colors: req.colors,
+    initials: initialsOf(req.name),
+  });
+  if (req.liveCode) drawLiveCodeLockup(img, req.liveCode);
+  return encodeArt(img, artByteLimit(req));
+}
+
+/** Poster artwork without an art block (the template's own `artwork` images) under the lockup. */
+export interface LiveCodeArtwork {
+  /** PNG bytes of the template's `artwork@2x.png` and `artwork@3x.png`. */
+  base: { 2: Uint8Array; 3: Uint8Array };
+  mark: LiveCodeArt;
+}
+
+/** Content key of a lockup-only artwork: shared by every pass of a template with the same paint. */
+export async function liveCodeArtworkKey(req: LiveCodeArtwork): Promise<string> {
+  return sha1Hex(
+    new TextEncoder().encode(
+      JSON.stringify([
+        ART_COMPOSITOR_VERSION,
+        'live-code',
+        await sha1Hex(req.base[2]),
+        await sha1Hex(req.base[3]),
+        req.mark,
+      ]),
+    ),
   );
+}
+
+/** One scale of a template's own poster artwork with the lockup drawn on it, as PNG within budget. */
+export function renderLiveCodeArtwork(req: LiveCodeArtwork, scale: 2 | 3): Uint8Array {
+  const img = decodePng(req.base[scale], ART_BASE_MAX_PIXELS);
+  drawLiveCodeLockup(img, req.mark);
+  return encodeArt(img, ART_MAX_BYTES);
+}
+
+/** A legacy front's thumbnail is at most 90x90 pt: 270 px at @3x. */
+export const THUMBNAIL_MAX_PIXELS = 270 * 270;
+
+/**
+ * One scale of a legacy thumbnail with the LiveCode badge in its bottom-right corner, in the pass's
+ * ink. `scale` is the image's @ scale (1, 2 or 3). Full colour: a thumbnail is often a photo.
+ */
+export function renderLiveCodeThumbnail(png: Uint8Array, scale: 1 | 2 | 3, ink: Rgb): Uint8Array {
+  const img = decodePng(png, THUMBNAIL_MAX_PIXELS);
+  drawLiveCodeBadge(img, scale, ink);
+  return encodePng(img);
 }

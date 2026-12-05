@@ -19,6 +19,7 @@ import { channelsManifestIssues } from './channels.ts';
 import { countersIssues, derivedPassScope } from './counters.ts';
 import { emailManifestIssues } from './email.ts';
 import { checkExpr, conditionInputs, evaluate, exprReferences, isEmpty } from './expr.ts';
+import { liveCodeIssues } from './live-code.ts';
 import { isRecord, scanSchema } from './manifest-schema.ts';
 import { messagingIssues } from './messaging.ts';
 import { paperManifestIssues } from './paper-static.ts';
@@ -216,6 +217,7 @@ export function validateManifest(
   issues.push(...emailManifestIssues(manifest));
   issues.push(...scanManifestIssues(manifest, options));
   issues.push(...artIssues(manifest, options.passJson));
+  issues.push(...liveCodeIssues(manifest));
   issues.push(...stampsIssues(manifest, options.passJson, options.assetNames));
   issues.push(...countersIssues(manifest, options.passJson, options.assetNames));
   issues.push(...walletsManifestIssues(manifest, options));
