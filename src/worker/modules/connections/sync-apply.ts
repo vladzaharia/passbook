@@ -1,11 +1,8 @@
 import type { UpstreamRecord } from '../../connectors/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getDeps } from './deps.ts';
-import { applyInboundDelete } from './ops-inbound.ts';
 import { noteUnboundRecord } from './record-gates.ts';
-import type { Incoming } from './record-helpers.ts';
 import {
-  applyIncoming,
   type ConnectionReleaseSnapshot,
   emptyTotals,
   type ReleaseBlockCode,
@@ -16,14 +13,13 @@ import type { ConnectionRow } from './repo.ts';
 import { sameSyncPass } from './repo-pass-snapshot.ts';
 import { listPassesByRefs } from './repo-passes.ts';
 import { type Failure, type Prepared, paceMs } from './runtime.ts';
+import { applyOne } from './sync-apply-one.ts';
 import { type StaleCode, syncKeysetCurrent } from './sync-context.ts';
 import {
   type ApplyExtra,
   type ChangeItemResult,
-  fetchAndApply,
   markStale,
   prefetchPasses,
-  recordOutcome,
   stalePassCode,
 } from './sync-fetch.ts';
 import { finishObservedChange } from './sync-observed.ts';
@@ -214,35 +210,17 @@ export async function applyChanges(
       };
       let result: ChangeItemResult;
       try {
-        if (change.deleted) {
-          result = await applyInboundDelete(sctx, workConn, change.ref, itemOptions);
-          recordOutcome(totals, extra, result);
-        } else if (change.missing) {
-          result = await applyIncoming(
-            sctx,
-            workConn,
-            change.ref,
-            { kind: 'missing' },
-            itemOptions,
-          );
-          recordOutcome(totals, extra, result);
-        } else if (change.record) {
-          const incoming: Incoming = { kind: 'record', record: change.record };
-          result = await applyIncoming(sctx, workConn, change.ref, incoming, itemOptions);
-          recordOutcome(totals, extra, result);
-        } else {
-          result = await fetchAndApply(
-            sctx,
-            workConn,
-            prep,
-            change.ref,
-            'connection',
-            totals,
-            failures,
-            extra,
-            retained,
-          );
-        }
+        result = await applyOne(
+          sctx,
+          workConn,
+          prep,
+          change,
+          itemOptions,
+          retained,
+          totals,
+          failures,
+          extra,
+        );
       } catch (error) {
         if (observer && token !== null) {
           if (error instanceof ReleaseContentRetryError) {
