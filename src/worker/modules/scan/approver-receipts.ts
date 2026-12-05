@@ -1,4 +1,4 @@
-import type { z } from 'zod';
+import { z } from 'zod';
 import type {
   OverrideSummarySchema,
   ScanApprovalReceiptsSchema,
@@ -33,8 +33,23 @@ function boundStaffOf(actor: ScanActor): { staffId: string; scannerId: string } 
   return { staffId: actor.staff.id, scannerId: device.id };
 }
 
-/** The approval line from the Manager's stored text (`action [amount] on device`); the holder is never stored. */
-function summaryOf(receipt: string, device: string): z.infer<typeof OverrideSummarySchema> {
+const SummaryJson = z.strictObject({
+  action: z.string(),
+  amount: z.number().nullable(),
+  max: z.number().nullable(),
+  reason: z.string().nullable(),
+  holder: z.string().nullable(),
+  device: z.string(),
+});
+
+/** What the approver was shown, as stored at grant time; older grants fall back to the stored line. */
+function summaryOf(r: { summary: string | null; receipt: string; deviceName: string }) {
+  if (r.summary) return SummaryJson.parse(JSON.parse(r.summary));
+  return legacySummaryOf(r.receipt, r.deviceName);
+}
+
+/** For a grant made before the summary was kept: the approval line from the stored text (`action [amount] on device`); the holder is never stored. */
+function legacySummaryOf(receipt: string, device: string): z.infer<typeof OverrideSummarySchema> {
   const head = receipt.slice(
     0,
     receipt.lastIndexOf(' on ') >= 0 ? receipt.lastIndexOf(' on ') : undefined,
@@ -70,7 +85,7 @@ export async function listApproverReceipts(
       at: r.at,
       passLabel: null,
       deviceName: r.deviceName,
-      summary: summaryOf(r.receipt, r.deviceName),
+      summary: summaryOf(r),
       outcome: r.used
         ? ('used' as const)
         : r.expiresAt <= now

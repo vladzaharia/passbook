@@ -137,6 +137,7 @@ export async function startOverride(
       amount: input.kind === 'act' ? facts.amount : null,
     }),
     receipt: receiptOf(summary),
+    summary: JSON.stringify(summary),
     needs: facts.needs,
     now,
     ttlMs: BADGE_LIMITS.overrideChallengeMs,

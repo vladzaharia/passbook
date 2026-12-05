@@ -116,6 +116,8 @@ export interface NewOverride {
   summaryHash: string;
   bindingHash: string;
   receipt: string;
+  /** The rendered summary as JSON: what the approver was shown. */
+  summary: string;
   needs: 'manager' | 'desk';
   now: number;
   ttlMs: number;
@@ -127,8 +129,8 @@ export async function insertOverride(db: D1Database, o: NewOverride): Promise<vo
     db,
     `INSERT INTO scan_overrides
        (id, org_id, mode, scanner_id, requester_staff_id, requester_auth_epoch, kind, request_hash, summary_hash,
-        binding_hash, receipt, needs, state, created_at, expires_at)
-     SELECT ?, ?, ?, ?, s.id, s.auth_epoch, ?, ?, ?, ?, ?, ?, 'open', ?, ?
+        binding_hash, receipt, summary, needs, state, created_at, expires_at)
+     SELECT ?, ?, ?, ?, s.id, s.auth_epoch, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?
      FROM scan_staff s WHERE s.id = ? AND s.org_id = ? AND s.disabled_at IS NULL`,
     [
       o.id,
@@ -140,6 +142,7 @@ export async function insertOverride(db: D1Database, o: NewOverride): Promise<vo
       o.summaryHash,
       o.bindingHash,
       o.receipt,
+      o.summary,
       o.needs,
       o.now,
       o.now + o.ttlMs,

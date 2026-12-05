@@ -160,6 +160,31 @@ describe('device Not me', () => {
   });
 });
 
+describe('receipt summary', () => {
+  it('shows what the approver saw, holder masked, and falls back for an older grant', async () => {
+    const f = await fixture();
+    const mine = await approverDevice(f);
+    const id = await granted(f);
+    const stored = await first<{ summary: string | null }>(
+      bk.db,
+      'SELECT summary FROM scan_overrides WHERE id = ?',
+      [id],
+    );
+    const shown = JSON.parse(stored?.summary ?? 'null');
+    expect(shown).toMatchObject({ device: expect.any(String), action: expect.any(String) });
+    const read = async () =>
+      ScanApprovalReceiptsSchema.parse(
+        await (await bk.kit.get(mine.headers, '/approvals/receipts')).json(),
+      ).items[0];
+    expect((await read())?.summary).toEqual(shown);
+    expect(JSON.stringify(await read())).not.toContain(f.holderEmail);
+    await run(bk.db, 'UPDATE scan_overrides SET summary = NULL WHERE id = ?', [id]);
+    const old = await read();
+    expect(old?.summary).toMatchObject({ holder: null, max: null, reason: null });
+    expect(old?.summary.action).toBe(shown.action);
+  });
+});
+
 describe('refusals', () => {
   it('refuses a kiosk and an admin console, each with its own code', async () => {
     const f = await fixture();

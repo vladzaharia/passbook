@@ -96,6 +96,8 @@ export interface StaffReceiptRow {
   expiresAt: number;
   /** The Manager's own stored line: `action [amount] on device`. */
   receipt: string;
+  /** The stored summary JSON; null for a grant made before it was kept. */
+  summary: string | null;
   level: AssuranceLevel;
 }
 
@@ -111,10 +113,11 @@ export async function receiptsOfStaff(
     used_at: number | null;
     grant_expires_at: number;
     receipt: string;
+    summary: string | null;
     decided_level: AssuranceLevel;
   }>(
     db,
-    `SELECT o.id, o.granted_at, sc.name AS device, o.used_at, o.grant_expires_at, o.receipt, o.decided_level
+    `SELECT o.id, o.granted_at, sc.name AS device, o.used_at, o.grant_expires_at, o.receipt, o.summary, o.decided_level
      FROM scan_overrides o JOIN scanners sc ON sc.id = o.scanner_id
      WHERE o.org_id = ? AND o.mode = ? AND o.approver_staff_id = ? AND o.granted_at >= ?
      ORDER BY o.granted_at DESC, o.id LIMIT ?`,
@@ -127,6 +130,7 @@ export async function receiptsOfStaff(
     used: r.used_at !== null,
     expiresAt: r.grant_expires_at,
     receipt: r.receipt,
+    summary: r.summary,
     level: r.decided_level,
   }));
 }
