@@ -1,10 +1,12 @@
-import { WizardReview, type WizardReviewSection } from '../../../ui/wizard/wizard-review.tsx';
+import { FileText, Globe, Layers, Send } from 'lucide-react';
+import { pluralize } from '../../../lib/format.ts';
+import { LimitMeter, type WizardReviewSection } from '../../../ui/index.ts';
 import { UrlField } from './endpoint-fields.tsx';
-import { EventFields, type TemplateChoices } from './event-fields.tsx';
-import type { FormErrors, FormState } from './form-state.ts';
+import type { FormState } from './form-state.ts';
 import { endpointHost } from './health.ts';
+import type { OutboundStepId } from './outbound-rail.ts';
 
-/** The destination: your server's URL, checked on blur. */
+/** The destination: your server's URL, checked on blur, under the sandbox's endpoint count. */
 export function OutboundStepWhere({
   quota,
   form,
@@ -20,15 +22,15 @@ export function OutboundStepWhere({
   checking: boolean;
   onUrlBlur: () => void;
 }) {
-  const full = quota !== null && quota.limit !== null && quota.used >= quota.limit;
   return (
-    <>
+    <div className="flex max-w-xl min-w-0 flex-col gap-4">
       {quota && quota.limit !== null ? (
-        <p role="status" className={full ? 'text-sm text-danger' : 'text-sm text-fg-muted'}>
-          {full
-            ? `${quota.used} of ${quota.limit} endpoints. Delete one to add another.`
-            : `${quota.used} of ${quota.limit} endpoints`}
-        </p>
+        <LimitMeter
+          used={quota.used}
+          limit={quota.limit}
+          noun={{ one: 'endpoint', other: 'endpoints' }}
+          error="Delete one to add another."
+        />
       ) : null}
       <UrlField
         autoFocus
@@ -38,59 +40,37 @@ export function OutboundStepWhere({
         checking={checking}
         onUrlBlur={onUrlBlur}
       />
-    </>
+    </div>
   );
 }
 
-/** The events and templates the endpoint receives: the shared fields without the URL. */
-export function OutboundStepEvents({
-  form,
-  onChange,
-  errors,
-  templates,
-}: {
-  form: FormState;
-  onChange: (patch: Partial<FormState>) => void;
-  errors: FormErrors;
-  templates: TemplateChoices;
-}) {
-  return <EventFields value={form} onChange={onChange} errors={errors} templates={templates} />;
-}
-
-/** Everything the endpoint will have, by step, each with a way back. */
-export function OutboundReview({
-  form,
-  onEdit,
-}: {
-  form: FormState;
-  onEdit: (step: 'where' | 'events') => void;
-}) {
-  const sections: WizardReviewSection<'where' | 'events'>[] = [
+/** What the endpoint will have, by step, each with a way back. */
+export function outboundSections(form: FormState): WizardReviewSection<OutboundStepId>[] {
+  const description = form.description.trim();
+  return [
     {
       id: 'where',
       title: 'Endpoint',
-      items: [
+      rows: [
         {
-          label: 'URL',
-          value: endpointHost({ url: form.url.trim(), urlMasked: form.url.trim() }),
+          icon: Globe,
+          title: endpointHost({ url: form.url.trim(), urlMasked: form.url.trim() }),
+          mono: true,
         },
-        ...(form.description.trim()
-          ? [{ label: 'Description', value: form.description.trim() }]
-          : []),
+        ...(description ? [{ icon: FileText, title: description }] : []),
       ],
     },
     {
       id: 'events',
       title: 'Events',
-      items: [
-        { label: 'Events', value: String(form.eventTypes.length) },
+      rows: [
+        { icon: Send, title: pluralize(form.eventTypes.length, 'event') },
         {
-          label: 'Templates',
-          value:
+          icon: Layers,
+          title:
             form.templateMode === 'all' ? 'All templates' : `${form.templateIds.length} selected`,
         },
       ],
     },
   ];
-  return <WizardReview level={3} sections={sections} onEdit={onEdit} />;
 }

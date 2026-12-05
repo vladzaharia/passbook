@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import type { ScanLiveRow } from '../../shared/contracts/scan-setups.ts';
-import { PHONE, useMediaQuery } from '../lib/media.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import { sessionFixture } from './boot/session.test-support.ts';
 import { CustomerDisplayPage } from './customer-display.tsx';
@@ -22,6 +21,7 @@ import { VisualLookup } from './visual-lookup.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
 import { OPERATOR_CASES, OperatorVisual } from './visual-operator.tsx';
 import { OVERRIDE_CASES, OverrideVisual } from './visual-override.tsx';
+import { PRACTICE_CASES, PracticeVisual } from './visual-practice.tsx';
 import { PinResetVisual, StaffVisual } from './visual-staff.tsx';
 import { STAGE_KINDS, StageVisual } from './visual-stage.tsx';
 import { TAG_SCENARIOS, TagVisual } from './visual-tags.tsx';
@@ -194,7 +194,8 @@ function ScanResultVisual({
 }) {
   const params = new URLSearchParams(location.search);
   const sheet = params.get('sheet');
-  const handheld = useMediaQuery(PHONE) && surface !== 'operator';
+  // Everything but the operator pane is the handheld at any width, as in the live loop.
+  const handheld = surface !== 'operator';
   const [inspection, setInspection] = useState<PassInspection | null>(
     sheet === 'pass' || sheet === 'recent'
       ? { ...withCard(withKind(selected, params)), live: true, tab: sheet }
@@ -274,6 +275,10 @@ export function ScanVisualGallery() {
     return <OverrideVisual name={OVERRIDE_CASES.find((c) => c === params.get('case')) ?? 'dock'} />;
   if (surface === 'tray')
     return <TrayVisual tray={TRAY_CASES.find((c) => c === params.get('case')) ?? 'enter'} />;
+  if (surface === 'practice')
+    return (
+      <PracticeVisual scenario={PRACTICE_CASES.find((c) => c === params.get('case')) ?? 'start'} />
+    );
   if (surface === 'access')
     return (
       <AccessVisual scenario={ACCESS_SCENARIOS.find((c) => c === params.get('case')) ?? 'grant'} />

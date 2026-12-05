@@ -1,0 +1,80 @@
+/* The result frame and wash. Opacity and transform only; no filter or backdrop-filter while a verdict shows. */
+.scan-tint {
+  --fc: transparent;
+  --wc: transparent;
+}
+.scan-tint [data-kind="green"] {
+  --fc: var(--w-ok-frame);
+  --wc: var(--w-ok-wash);
+}
+.scan-tint [data-kind="amber"] {
+  --fc: var(--w-warn-frame);
+  --wc: var(--w-warn-wash);
+}
+.scan-tint [data-kind="red"] {
+  --fc: var(--w-bad-frame);
+  --wc: var(--w-bad-wash);
+}
+.scan-tint [data-kind="slate"] {
+  --fc: var(--w-neu-frame);
+  --wc: var(--w-neu-wash);
+}
+.scan-wash {
+  background: var(--wc);
+  opacity: 0;
+}
+/* A scanner device: the wash surrounds the reticle window, which stays clear. */
+.scan-tint[data-windowed] .scan-wash {
+  inset: auto;
+  inset-inline-start: calc(50% - var(--reticle-size) / 2 - 12px);
+  inset-block-start: calc(var(--reticle-top) - 12px);
+  width: calc(var(--reticle-size) + 24px);
+  height: calc(var(--reticle-size) + 24px);
+  border-radius: 28px;
+  background: none;
+  box-shadow: 0 0 0 100vmax var(--wc);
+}
+.scan-frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  box-shadow: inset 0 0 0 var(--w-frame) var(--fc);
+}
+.scan-tint[data-tint="green"] .scan-wash[data-kind="green"],
+.scan-tint[data-tint="amber"] .scan-wash[data-kind="amber"],
+.scan-tint[data-tint="red"] .scan-wash[data-kind="red"],
+.scan-tint[data-tint="slate"] .scan-wash[data-kind="slate"],
+.scan-tint:not([data-tint="none"]) .scan-scrim,
+.scan-tint:not([data-tint="none"]) .scan-frame {
+  opacity: 1;
+}
+.scan-tint[data-tint="none"] .scan-frame {
+  --fc: transparent;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scan-scrim,
+  .scan-wash {
+    transition: opacity var(--m-wash-out) ease-out;
+  }
+  .scan-tint:not([data-tint="none"]) .scan-wash,
+  .scan-tint:not([data-tint="none"]) .scan-scrim {
+    transition-duration: var(--frame-in);
+  }
+  .scan-frame {
+    transition: opacity var(--frame-out) ease-out;
+  }
+  .scan-tint:not([data-tint="none"]) .scan-frame {
+    transition-duration: var(--frame-in);
+  }
+  .scan-frame[data-restart] {
+    animation: scan-frame-swap var(--frame-swap) ease-out both;
+  }
+  @keyframes scan-frame-swap {
+    from {
+      opacity: 0.55;
+    }
+  }
+}
+.scan-tint-dismiss {
+  display: none;
+}

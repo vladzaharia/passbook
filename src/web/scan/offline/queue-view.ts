@@ -1,5 +1,5 @@
 /** What the shift sheet may show of the queue: when, how and the door's call, never a name or the code. */
-import type { QueueRow } from './queue-store.ts';
+import type { QueueRow, StoredRow } from './queue-store.ts';
 
 export interface QueueView {
   key: string;
@@ -11,11 +11,11 @@ export interface QueueView {
 }
 
 /** Oldest first, as stored. */
-export const queueView = (rows: readonly QueueRow[]): QueueView[] =>
+export const queueView = (rows: readonly StoredRow[]): QueueView[] =>
   rows.map((r) => ({
     key: r.key,
     at: r.clientTs,
     method: r.method,
     door: r.door,
-    tail: r.code.trim().slice(-4).toUpperCase(),
+    tail: r.tail,
   }));

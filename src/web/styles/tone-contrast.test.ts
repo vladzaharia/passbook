@@ -112,17 +112,63 @@ describe('scanner verdict glyph marks', () => {
     if (kind !== 'system')
       it(`maps the hero ${kind} to the ${tone} tokens`, () => {
         const r = rule(hero, `.scan-result[data-kind="${kind}"]`);
-        expect(r).toContain(`--v: var(--scan-${tone});`);
-        expect(r).toContain(`--v-on: var(--scan-${tone}-on);`);
+        const w = { ok: 'ok', heads_up: 'warn', refused: 'bad' }[kind as 'ok'];
+        expect(r).toContain(`--v: var(--w-${w}-frame);`);
+        expect(r).toContain(`--v-sheet: var(--w-${w}-sheet);`);
       });
   }
   it('draws checking and choose in the system tokens', () => {
-    for (const r of [rule(disc, '.scan-vglyph'), rule(hero, '.scan-result')]) {
-      expect(r).toContain('var(--scan-system)');
-      expect(r).toContain('var(--scan-system-on)');
-    }
+    const r = rule(disc, '.scan-vglyph');
+    expect(r).toContain('var(--scan-system)');
+    expect(r).toContain('var(--scan-system-on)');
+    expect(rule(hero, '.scan-result')).toContain('--v: var(--w-neu-frame);');
   });
   it('keeps the scanner tokens out of the theme blocks', () => {
     expect(css.match(/--scan-(ok|heads|refused|system)(-on)?:/g)?.length).toBe(8);
   });
+});
+
+describe('scanner state tokens', () => {
+  const STATES = [
+    ['ok', 'ok'],
+    ['warn', 'caution'],
+    ['bad', 'error'],
+    ['neu', 'neutral'],
+    ['dec', 'decide'],
+    ['off', 'offline'],
+  ] as const;
+  type Env = Parameters<typeof resolveTheme>[1];
+  const scope = (cls: string) => {
+    const raw = new Map<string, string>();
+    for (const r of rules)
+      if (r.selector.split(',').some((s) => s.trim() === `.${cls}`))
+        for (const [k, v] of r.decls) raw.set(k, v);
+    const resolve = (v: string): string =>
+      v.replace(/var\((--[a-z0-9-]+)\)/g, (_, n: string) => resolve(raw.get(n) ?? ''));
+    return new Map([...raw].map(([k, v]) => [k, resolve(v)]));
+  };
+  const cases: [string, () => Map<string, string>][] = [
+    ...THEMES.map(([n, env]): [string, () => Map<string, string>] => [
+      n,
+      () => resolveTheme(rules, env as Env),
+    ]),
+    ['.lc-on-dark', () => scope('lc-on-dark')],
+    ['.lc-on-light', () => scope('lc-on-light')],
+  ];
+  for (const [name, load] of cases) {
+    const tokens = load();
+    for (const [w, lc] of STATES) {
+      it(`reads text-on at 4.5:1 and frame at 3:1 on the ${w} sheet, and aliases --lc-${lc} (${name})`, () => {
+        const get = (token: string) => {
+          const v = tokens.get(token);
+          if (!v) throw new Error(`${token} is not defined in ${name}`);
+          return v;
+        };
+        const sheet = hex(get(`--w-${w}-sheet`));
+        expect(ratio(hex(get(`--w-${w}-on`)), sheet)).toBeGreaterThanOrEqual(4.5);
+        expect(ratio(hex(get(`--w-${w}-frame`)), sheet)).toBeGreaterThanOrEqual(3);
+        expect(get(`--lc-${lc}`)).toBe(get(`--w-${w}-frame`));
+      });
+    }
+  }
 });

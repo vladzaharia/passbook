@@ -40,12 +40,10 @@ const audit = (action: string) =>
   );
 
 describe('listAll', () => {
-  it('allows trusted service callers to list across organizations or filter by org', async () => {
+  it('lists only the requested organization', async () => {
     const other = await makeOrg(kit);
     const own = await createDemo(kit);
-    const foreign = await createDemo(kit, { orgId: other.id });
-    const allConnections = await service.listAll(kit.sctx, { limit: 20 });
-    expect(allConnections.items.map((item) => item.id).sort()).toEqual([own.id, foreign.id].sort());
+    await createDemo(kit, { orgId: other.id });
     const scoped = await service.listAll(kit.sctx, { orgId: kit.org.id, limit: 20 });
     expect(scoped.items.map((item) => item.id)).toEqual([own.id]);
   });
@@ -463,10 +461,8 @@ describe('delete and isolation', () => {
     const theirs = await createDemo(kit, { orgId: other.id, name: 'Theirs' });
     const mine = await service.listAll(kit.sctx, { orgId: kit.org.id, limit: 50 });
     expect(mine.items.map((c) => c.orgId)).toEqual([kit.org.id]);
-    const everyone = await service.listAll(kit.sctx, { limit: 200 });
-    expect(everyone.items.map((c) => c.orgId)).toEqual(
-      expect.arrayContaining([kit.org.id, other.id]),
-    );
+    const theirList = await service.listAll(kit.sctx, { orgId: other.id, limit: 200 });
+    expect(theirList.items.map((c) => c.orgId)).toEqual([other.id]);
     expect(JSON.stringify(mine)).not.toContain(theirs.id);
     await expect(service.getDetail(kit.sctx, 'missing')).rejects.toMatchObject({
       code: 'CONNECTION_NOT_FOUND',

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeAuth, makeScanStaff } from '../../../../test/helpers/index.ts';
 import { localDate, startOfDay } from '../../../shared/zoned.ts';
 import { createApp } from '../../app.ts';
@@ -137,9 +137,25 @@ describe('kiosk daily PIN budget', () => {
       },
       kit.env,
     );
-    // The PIN is accepted: what follows is the fixture's missing scanning session, not the budget.
-    expect(ok.status).not.toBe(429);
-    expect(((await ok.json()) as { code?: string }).code).not.toBe('PIN_INVALID');
+    // The second kiosk's own budget is untouched: the PIN signs in.
+    expect(ok.status).toBe(200);
+    expect(((await ok.json()) as { code?: string }).code).toBeUndefined();
+  });
+
+  it('logs a day lock once, however many hours it lasts', async () => {
+    await kit.staff('desk');
+    const k = await pairKiosk(kit, templateId, {}, { settings: { staffSignIn: true } });
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    await seed(`scan:pinonly:d:kiosk:${k.id}`, orgDay(), kioskDailyCap(1));
+    const locks = () =>
+      warn.mock.calls.filter(([line]) => String(line).includes('KIOSK_PIN_LOCKED')).length;
+    for (let hour = 0; hour < 3; hour++) {
+      expect((await miss(k.headers)).code).toBe('KIOSK_PIN_LOCKED');
+      await settle();
+      kit.clock.advance(3_600_000);
+    }
+    expect(locks()).toBe(1);
+    warn.mockRestore();
   });
 
   it('audits a window once even when a refund brings the count back to cap-1', async () => {

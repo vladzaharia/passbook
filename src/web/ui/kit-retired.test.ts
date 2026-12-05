@@ -27,7 +27,7 @@ const RETIRED: readonly Retired[] = [
   {
     path: 'scan/ui/verdict-tint',
     symbols: [],
-    replacement: 'VerdictWash and VerdictRing (scan/result/verdict-ring.tsx)',
+    replacement: 'ResultFrame (scan/result/result-frame.tsx)',
     pending: [],
   },
   {
@@ -157,12 +157,7 @@ const RETIRED: readonly Retired[] = [
     path: 'ui/wizard',
     symbols: ['Wizard', 'WizardBar'],
     replacement: 'WizardFrame (ui/wizard/wizard-frame.tsx) or WizardDialog',
-    pending: [
-      'admin/connections/webhooks/outbound-flow.tsx',
-      'admin/scanning/setup/setup-wizard.tsx',
-      'ui/index.ts',
-      'ui/webhook-setup/story.tsx',
-    ],
+    pending: ['ui/index.ts', 'ui/webhook-setup/story.tsx'],
   },
   {
     path: 'developers/ui/sdk-badge',

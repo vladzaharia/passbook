@@ -5,9 +5,9 @@ import {
   UnauthenticatedError,
   ValidationError,
 } from '../../platform/errors.ts';
+import { assertKeyMayReadOrg } from '../../platform/repo-own-personal.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getOrgAccess } from '../orgs/access.ts';
-import { requireNotPersonal } from '../orgs/personal-guard.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { getTemplate, type TemplateRow } from './repo.ts';
 import { templateVisibleToOrg } from './repo-list.ts';
@@ -28,13 +28,7 @@ async function refusePersonalForPlatformKey(
   orgId: string,
   notFound?: () => NotFoundError,
 ): Promise<void> {
-  if (auth.orgId !== null) return;
-  try {
-    await requireNotPersonal(ctx.env.DB, orgId);
-  } catch (error) {
-    if (notFound && error instanceof ForbiddenError) throw notFound();
-    throw error;
-  }
+  await assertKeyMayReadOrg(ctx, auth, orgId, notFound);
 }
 
 /** The stored org is authoritative; absent membership may be hidden for by-ID reads. */
