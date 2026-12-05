@@ -1,5 +1,10 @@
 import type { PracticeStepId } from '../../../shared/contracts/scan-practice.ts';
-import { COACH_COPY, PERSONA_COPY, SCANNER_STEP_COPY } from '../../../shared/copy/scan-practice.ts';
+import {
+  COACH_COPY,
+  OTHER_STEP_COPY,
+  PERSONA_COPY,
+  SCANNER_STEP_COPY,
+} from '../../../shared/copy/scan-practice.ts';
 import type { PersonaId } from '../../../shared/staff-training/personas.ts';
 import type { PracticeSnapshot } from '../practice/store.ts';
 import { fill } from '../ui/copy.ts';
@@ -28,9 +33,12 @@ export function coachView(
 ): CoachView | null {
   const step = snap.step;
   if (!step || snap.run.status !== 'running') return null;
-  const words = (SCANNER_STEP_COPY as Record<string, { title: string; instruction: string }>)[
-    step.id
-  ];
+  const words = (
+    { ...OTHER_STEP_COPY, ...SCANNER_STEP_COPY } as Record<
+      string,
+      { title: string; instruction: string }
+    >
+  )[step.id];
   if (!words) return null;
   const turn = snap.turnLeft;
   return {

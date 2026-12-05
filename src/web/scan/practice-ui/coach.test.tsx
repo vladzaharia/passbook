@@ -4,11 +4,15 @@ import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { COACH_COPY } from '../../../shared/copy/scan-practice.ts';
 import '../../lib/test-utils.tsx';
+import { createMemoryKeyValue } from '../offline/wipe.ts';
 import { Coach } from './coach.tsx';
 import { Finish } from './finish.tsx';
+import { FirstRealNote } from './first-real-note.tsx';
 import { FIXTURE_KIT, snapshotAt } from './fixtures.test-support.ts';
 import { Intro } from './intro.tsx';
+import { presetOf } from './kit.ts';
 import { NoPrintout } from './no-printout.tsx';
+import { namespacedKeyValue } from './persist.ts';
 import { StartExtra } from './start-extra.tsx';
 import { coachView } from './view.ts';
 
@@ -95,6 +99,34 @@ describe('start row', () => {
   });
 });
 
+describe('One more, notes, preset and storage', () => {
+  it('finish offers One more', async () => {
+    const more = vi.fn();
+    render(<Finish onDone={noop} onOneMore={more} />);
+    await userEvent.click(await screen.findByTestId('practice-one-more'));
+    expect(more).toHaveBeenCalled();
+  });
+  it('a first-real note names its reason', () => {
+    render(<FirstRealNote reason="voided" onDismiss={noop} />);
+    expect(screen.getByTestId('first-real-note')).toHaveTextContent(/Voided/);
+  });
+  it('the preset is generic until the kit names one', () => {
+    expect(presetOf(null)).toBe('custom');
+    expect(presetOf({ codes: {}, preset: 'gym' })).toBe('gym');
+  });
+  it('practice rows persist in the shared store and stay out of its other rows', async () => {
+    const base = createMemoryKeyValue();
+    await base.set('roll', { x: 1 });
+    const a = namespacedKeyValue<{ seq: number }>(base, 'progress');
+    await a.set('1', { seq: 1 });
+    expect(await namespacedKeyValue<{ seq: number }>(base, 'progress').all()).toEqual([{ seq: 1 }]);
+    expect(await namespacedKeyValue(base, 'seen').all()).toEqual([]);
+    await a.clear();
+    expect(await a.all()).toEqual([]);
+    expect(await base.get('roll')).toEqual({ x: 1 });
+  });
+});
+
 describe('sheets', () => {
   it('intro starts, closes and links to No printout', async () => {
     const [start, close, np] = [vi.fn(), vi.fn(), vi.fn()];
@@ -104,7 +136,7 @@ describe('sheets', () => {
   });
   it('finish ends with Start scanning', async () => {
     const done = vi.fn();
-    render(<Finish onDone={done} />);
+    render(<Finish onDone={done} onOneMore={vi.fn()} />);
     await userEvent.click(await screen.findByTestId('practice-finish'));
     expect(done).toHaveBeenCalled();
   });

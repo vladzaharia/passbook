@@ -3,11 +3,12 @@ import { COACH_COPY, RULE_COPY } from '../../../shared/copy/scan-practice.ts';
 import { Buddy } from '../../ui/art/buddy.tsx';
 import { Button } from '../../ui/button.tsx';
 import { SheetFrame } from '../ui/sheet-frame.tsx';
+import { COACH_EXTRA_COPY } from './copy.ts';
 
 const RULES = ['in', 'decide', 'no', 'hold'] as const;
 
 /** The end of the round: the rule once more, then Start scanning. */
-export function Finish({ onDone }: { onDone: () => void }) {
+export function Finish({ onDone, onOneMore }: { onDone: () => void; onOneMore: () => void }) {
   return (
     <SheetFrame
       label={COACH_COPY.done}
@@ -32,6 +33,15 @@ export function Finish({ onDone }: { onDone: () => void }) {
             </li>
           ))}
         </ul>
+        <button
+          type="button"
+          className="scan-practice-row"
+          data-testid="practice-one-more"
+          onClick={onOneMore}
+        >
+          {COACH_EXTRA_COPY.oneMore}: {COACH_EXTRA_COPY.oneMoreTopic} ·{' '}
+          {COACH_EXTRA_COPY.oneMoreTime}
+        </button>
       </div>
     </SheetFrame>
   );

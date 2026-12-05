@@ -1,3 +1,4 @@
+import type { TrainingPresetId } from '../../../shared/contracts/scan-practice-ids.ts';
 import type { PersonaId } from '../../../shared/staff-training/personas.ts';
 
 /**
@@ -7,7 +8,11 @@ import type { PersonaId } from '../../../shared/staff-training/personas.ts';
 export interface PracticeKit {
   codes: Partial<Record<PersonaId, string>>;
   pages?: Partial<Record<PersonaId, number>>;
+  preset?: TrainingPresetId;
 }
+
+/** The org's training preset when the kit knows it; the generic one until then. */
+export const presetOf = (kit: PracticeKit | null): TrainingPresetId => kit?.preset ?? 'custom';
 
 export const kitHas = (kit: PracticeKit | null, code: string): boolean =>
   Boolean(kit) && Object.values(kit?.codes ?? {}).includes(code);

@@ -4,7 +4,7 @@ import { PRESET_COPY } from '../../../shared/copy/scan-practice.ts';
 import { getMode } from '../../lib/mode.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import type { ScanState } from '../machine/types.ts';
-import { createMemoryKeyValue } from '../offline/wipe.ts';
+import type { KeyValue } from '../offline/wipe.ts';
 import { practiceCalls } from '../practice/api.ts';
 import { stepsFor } from '../practice/steps.ts';
 import { createProgressSync, type QueuedUpdate } from '../practice/sync.ts';
@@ -13,20 +13,19 @@ import { usePractice } from '../practice/use-practice.ts';
 import { usePracticeBridge } from './bridge.ts';
 import { Coach } from './coach.tsx';
 import type { CoachMenuAction } from './coach-menu.tsx';
-import { ringAction } from './coach-ring.tsx';
+import { ringAction, useShowMe } from './coach-ring.tsx';
 import { COACH_EXTRA_COPY } from './copy.ts';
 import { Finish } from './finish.tsx';
 import { FirstRealNote } from './first-real-note.tsx';
 import { Intro } from './intro.tsx';
-import { kitHas, type PracticeKit } from './kit.ts';
+import { kitHas, type PracticeKit, presetOf } from './kit.ts';
 import { NoPrintout } from './no-printout.tsx';
+import { namespacedKeyValue } from './persist.ts';
 import { StartExtra } from './start-extra.tsx';
 import { coachView } from './view.ts';
 
 type Sheet = 'intro' | 'noprintout' | null;
 const UNDO_MINUTES = 5;
-// The org's training preset is not on the scan session yet; the first preset's scenario stands in.
-const PRESET = 'gym';
 // SK2 serves the kit's codes and page numbers; until then no code is in the kit and none is shown.
 const useKit = (): PracticeKit | null => null;
 
@@ -36,11 +35,14 @@ export function usePracticeLayer({
   session,
   s,
   now,
+  store: persistent,
 }: {
   api: ScanApi;
   session: ScanSession;
   s: ScanState;
   now: () => number;
+  /** The scanner's persistent key-value store (`runtime.rollCallQueue`, the `meta` store). */
+  store: KeyValue;
 }) {
   const mode = session.scanner?.mode ?? getMode();
   const kit = useKit();
@@ -49,14 +51,14 @@ export function usePracticeLayer({
     const calls = practiceCalls(api.request);
     const sync = createProgressSync({
       api: calls,
-      kv: createMemoryKeyValue<QueuedUpdate>(),
+      kv: namespacedKeyValue<QueuedUpdate>(persistent, 'progress'),
       now,
       staffId: () => session.staff?.id,
     });
-    const seen = createSeenNotes(createMemoryKeyValue<SeenNote>(), staffId);
+    const seen = createSeenNotes(namespacedKeyValue<SeenNote>(persistent, 'seen'), staffId);
     const progress = { load: () => calls.getProgress('scanner'), round: 'scanner' as const };
     return { sync, seen, progress };
-  }, [api, now, staffId, session.staff?.id]);
+  }, [api, now, persistent, staffId, session.staff?.id]);
   const { snapshot: snap, store } = usePractice({
     sync: deps.sync,
     now,
@@ -72,7 +74,7 @@ export function usePracticeLayer({
   useEffect(() => {
     if (status === 'finished') setFinished(true);
   }, [status]);
-  const view = coachView(snap, PRESET_COPY[PRESET].scanner, UNDO_MINUTES);
+  const view = coachView(snap, PRESET_COPY[presetOf(kit)].scanner, UNDO_MINUTES);
   const beat = snap.beats.find((b) => !b.done)?.action ?? null;
   useEffect(() => (view ? ringAction(beat) : undefined), [view, beat]);
   const busy = s.loop.s === 'verdict' || s.loop.s === 'checking' || Boolean(s.overlay || s.block);
@@ -86,6 +88,7 @@ export function usePracticeLayer({
     setSheet(null);
     store.startRun({ round: 'scanner', run: 'round', resume });
   };
+  useShowMe(view?.beats.find((b) => !b.done)?.action ?? null);
   const paused = status === 'paused';
   return {
     coach: view ? (
@@ -118,7 +121,15 @@ export function usePracticeLayer({
           />
         ) : null}
         {sheet === 'noprintout' ? <NoPrintout kit={kit} onClose={() => setSheet('intro')} /> : null}
-        {finished ? <Finish onDone={() => setFinished(false)} /> : null}
+        {finished ? (
+          <Finish
+            onDone={() => setFinished(false)}
+            onOneMore={() => {
+              setFinished(false);
+              store.startRun({ round: 'scanner', run: 'one_more' });
+            }}
+          />
+        ) : null}
       </>
     ),
     startExtra: (

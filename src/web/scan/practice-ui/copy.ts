@@ -20,5 +20,22 @@ export const COACH_EXTRA_COPY = {
   resumed: 'Practice resumed',
   paused: 'Practice paused',
   oneMore: 'One more',
+  oneMoreTopic: 'Accepted passes',
+  oneMoreTime: '30 s',
   packReady: 'Have the practice pack ready.',
 } as const;
+
+/** First real verdict notes by reason (spec section 3.2): the situation pictogram and one line. Other reasons use the rule of their colour. */
+export const REASON_NOTES: Record<string, { icon: string; line: string }> = {
+  already_done: { icon: 'verdict-decide', line: 'Already in. Check ID. Done changes nothing.' },
+  not_yet_valid: {
+    icon: 'calendar-x',
+    line: "Not open yet. Follow tonight's rule or ask your manager.",
+  },
+  outside_hours: { icon: 'calendar-x', line: 'Outside hours. Ask your manager.' },
+  voided: { icon: 'voided', line: 'Voided. No entry, not even a manager.' },
+  removed: { icon: 'voided', line: 'Removed. No entry, not even a manager.' },
+  expired: { icon: 'voided', line: 'Expired. No entry.' },
+  not_found: { icon: 'signpost', line: 'Not a pass here. Use Look up by name.' },
+  offline: { icon: 'cloud-off', line: 'Not checked. Hold them and scan again.' },
+};

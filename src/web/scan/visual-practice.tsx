@@ -7,6 +7,7 @@ import { ScanStoreContext } from './machine/use-scan-machine.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { stepsFor } from './practice/steps.ts';
 import { Coach } from './practice-ui/coach.tsx';
+import { useShowMe } from './practice-ui/coach-ring.tsx';
 import { Finish } from './practice-ui/finish.tsx';
 import { FirstRealNote } from './practice-ui/first-real-note.tsx';
 import { FIXTURE_KIT, snapshotAt } from './practice-ui/fixtures.test-support.ts';
@@ -57,6 +58,7 @@ export function PracticeVisual({ scenario }: { scenario: PracticeCase }) {
   const snap = snapshotAt(n ?? 1, scenario === 'live' ? 'live' : 'test');
   const view = n ? coachView(snap, PRESET_COPY.gym.scanner, 5) : null;
   const started = scenario !== 'resume' && scenario !== 'live';
+  useShowMe(view?.beats.find((b) => !b.done)?.action ?? null);
   const noteReason = 'not_found';
   return (
     <ScanStoreContext.Provider value={store}>
@@ -128,7 +130,7 @@ export function PracticeVisual({ scenario }: { scenario: PracticeCase }) {
           onNoPrintout={noop}
         />
       ) : null}
-      {scenario === 'finish' ? <Finish onDone={noop} /> : null}
+      {scenario === 'finish' ? <Finish onDone={noop} onOneMore={noop} /> : null}
       {scenario === 'no-printout' ? <NoPrintout kit={FIXTURE_KIT} onClose={noop} /> : null}
     </ScanStoreContext.Provider>
   );

@@ -1,6 +1,9 @@
 import {
+  Ban,
+  CalendarX,
   Camera,
   CircleHelp,
+  CloudOff,
   Hash,
   IdCard,
   LogIn,
@@ -29,6 +32,9 @@ const LUCIDE: Record<string, Glyph> = {
   'users-round': UsersRound,
   'group-one-pass': UsersRound,
   signpost: Signpost,
+  'calendar-x': CalendarX,
+  'cloud-off': CloudOff,
+  voided: Ban,
   'id-card-lanyard': IdCard,
   card: Camera,
 };

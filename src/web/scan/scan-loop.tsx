@@ -114,7 +114,13 @@ export function ScanLoop({
     hosts: !workspace,
   });
   const tags = useTagUi({ runtime, session, api, state: s, result, open, dispatch });
-  const practice = usePracticeLayer({ api, session, s, now: Date.now });
+  const practice = usePracticeLayer({
+    api,
+    session,
+    s,
+    now: Date.now,
+    store: runtime.rollCallQueue,
+  });
   const lastUndo = last?.scanId && last.undoable && (last.outcome.undoUntil ?? 0) > now;
   const menu = (
     <LoopMenu
