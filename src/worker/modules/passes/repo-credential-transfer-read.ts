@@ -9,6 +9,8 @@ import { providerRetirementCompleteSql } from '../wallet-providers/repo-sync-ret
 import type { TenantPassWrite } from './http.ts';
 import type { ConnectionPassContext } from './repo.ts';
 import { type FieldSources, mapPass, type Pass, type PassDbRow } from './repo-map.ts';
+import { readScanCodeSeal } from './repo-scan-code-seal.ts';
+import type { ScanCodeSeal } from './scan-code-seal.ts';
 
 export type CredentialTransferSource = Pick<
   HolderPass,
@@ -110,6 +112,8 @@ export interface TransferPass {
   /** Made from a public join link: its address was typed into a form nobody verified. */
   joined: boolean;
   priorPassJson: string | null;
+  /** The pre-transfer code's sealed copy: opens the prior version's barcode and gives the retired refs. */
+  scanCodeSeal: ScanCodeSeal | null;
   rawPersonalization: string;
   rawFieldSources: string;
   identityRevision: number;
@@ -154,6 +158,7 @@ export async function readTransferPass(
     lookupInput: row.lookup_input,
     joined: row.joined === 1,
     priorPassJson: row.prior_pass_json,
+    scanCodeSeal: await readScanCodeSeal(db, row.org_id, row.id),
     rawPersonalization: row.personalization,
     rawFieldSources: row.field_sources,
     identityRevision: row.identity_revision,

@@ -6,6 +6,7 @@ import type { JoinKeys, PassIssuanceExecution } from './create-types.ts';
 import type { FieldSources } from './repo-map.ts';
 import type { PassReleaseSnapshot } from './repo-release.ts';
 import type { RetainedIssuanceClaim } from './repo-write-retained.ts';
+import type { ScanCodeSeal } from './scan-code-seal.ts';
 
 export interface NewPassRow {
   id: string;
@@ -49,6 +50,7 @@ export interface NewPassRow {
   contentHash: string;
   now: number;
   createdBy: string | null;
+  /** The stored form (`StoredPassJson`), serialized. */
   passJson: string;
   actorType: string | null;
   actorId: string | null;
@@ -58,7 +60,10 @@ export interface NewPassRow {
   mode: Mode;
   /** Not counted as an issue: skips the monthly cap and the issue pause. */
   replacement?: boolean;
+  /** The `passes.scan_code` value: the code's digest. */
   scanCode: string;
+  /** The sealed copy of the code, written with the row. Every minting path supplies it. */
+  scanCodeSeal?: ScanCodeSeal | undefined;
   barcodeHash: string | null;
   lookupHash: string | null;
   execution: PassIssuanceExecution;

@@ -24,7 +24,9 @@ import type {
 } from './repo-credential-transfer-read.ts';
 import type { PassReleaseSnapshot } from './repo-release.ts';
 import { rotateRollingSeed } from './repo-rolling.ts';
+import { upsertScanCodeSeal } from './repo-scan-code-seal.ts';
 import { rollingRotationPlan } from './rolling-plan.ts';
+import type { ScanCodeSeal } from './scan-code-seal.ts';
 
 export interface FinishTransferInput {
   transfer: TransferRow;
@@ -35,7 +37,9 @@ export interface FinishTransferInput {
   serial: string;
   /** The new device token as built into pass.json; the row takes its MAC and a sealed copy. */
   authToken: string;
-  scanCode: string;
+  /** The column value for the new code (its digest), and its sealed copy. */
+  scanCodeDigest: string;
+  scanCodeSeal: ScanCodeSeal;
   barcodeHash: string | null;
   lookupHash: string | null;
   targetRefs: string[];
@@ -155,7 +159,7 @@ export async function finishTransferBatch(
     set: {
       serial: i.serial,
       auth_token: auth.mac,
-      scan_code: i.scanCode,
+      scan_code: i.scanCodeDigest,
       barcode_hash: i.barcodeHash,
       lookup_hash: i.lookupHash,
       holder_email: target.holderEmail,
@@ -185,6 +189,8 @@ export async function finishTransferBatch(
     require: 'one',
     returning: ['id'],
   });
+  // After the pass update: the first statement's result decides whether the transfer wrote.
+  upsertScanCodeSeal(g, p.id, p.version + 1, i.scanCodeSeal);
   g.include(...sealPart('apple-auth', p.id, auth.mac, auth.seal, { holder: g.pinned }));
   g.update('pass_credential_transfers', {
     set: { state: 'completed', completed_at: now },

@@ -21,7 +21,9 @@ import type { Pass } from './repo-map.ts';
 import type { PublishReads } from './repo-read-publish-bundle.ts';
 import type { PublishRemovalSnapshot } from './repo-write-publish-snapshot.ts';
 import { rollingRotationPlan } from './rolling-plan.ts';
-import { newScanCode, primaryBarcodeMessage } from './scan-code.ts';
+import { primaryBarcodeMessage } from './scan-code.ts';
+import { openPassJson, rosterHashOfColumn } from './scan-code-at-rest.ts';
+import { mintScanCode, revealScanCode } from './scan-code-seal.ts';
 import { sameAsRender } from './timed-variant.ts';
 
 export interface PublishReleaseState {
@@ -108,20 +110,28 @@ export async function preparePublishAttempt(
   const previousJson = reads.previousJson;
   const previous = options.notify === undefined ? null : previousJson;
   // Older passes get their scan code on the first publish after it was introduced.
-  const scanCode = options.rotateScanCode
-    ? newScanCode(ctx)
-    : (current.scanCode ?? newScanCode(ctx));
+  const existingCode =
+    current.scanCodeDigest === null
+      ? null
+      : await revealScanCode(ctx.env, current, reads.scanCodeSeal);
+  if (current.scanCodeDigest !== null && existingCode === null)
+    throw new Error('The pass has a scan code but no sealed copy of it.');
+  const minted =
+    options.rotateScanCode || existingCode === null
+      ? await mintScanCode(ctx, { passId: current.id, orgId: current.orgId })
+      : null;
+  const scanCode = minted?.code ?? (existingCode as string);
   const rotation =
-    options.rotateScanCode && current.scanCode
+    options.rotateScanCode && existingCode !== null && current.scanCodeDigest !== null
       ? {
           oldCodeHash: await credentialTombstoneRef(
             credentialEnv,
             current.orgId,
             current.mode,
-            await sha256Hex(current.scanCode),
+            await sha256Hex(existingCode),
           ),
           // What an offline door's list holds for the code: its delta takes this off.
-          oldRosterHash: (await sha256Hex(current.scanCode)).slice(0, 32),
+          oldRosterHash: await rosterHashOfColumn(current.scanCodeDigest),
           // A rolling pass gets a new seed with its new scan code, in the same batch.
           rolling: await rollingRotationPlan(ctx, current.orgId, current.id),
         }
@@ -137,7 +147,9 @@ export async function preparePublishAttempt(
       ? {}
       : {
           changeMessages: {
-            previous: previous ? (JSON.parse(previous) as PassJson) : null,
+            previous: previous
+              ? openPassJson(JSON.parse(previous) as PassJson, existingCode ?? '')
+              : null,
             notify: options.notify,
             ...(options.changeText === undefined
               ? {}
@@ -205,8 +217,10 @@ export async function preparePublishAttempt(
       scanCode,
     ),
   };
-  const previousParsed = previousJson ? (JSON.parse(previousJson) as PassJson) : null;
-  const passJson = JSON.stringify(artifact.passJson);
+  const previousParsed = previousJson
+    ? openPassJson(JSON.parse(previousJson) as PassJson, existingCode ?? '')
+    : null;
+  const passJson = JSON.stringify(artifact.storedPassJson);
   // A template upgrade that leaves pass.json and every asset unchanged is not a new pass:
   // devices must not be pushed (catalog 22). Legacy rows without a hash compare pass.json.
   const sameContent =
@@ -225,6 +239,8 @@ export async function preparePublishAttempt(
     release,
     requireNoReleaseHistory,
     scanCode,
+    scanCodeDigest: minted?.digest ?? (current.scanCodeDigest as string),
+    newScanCodeSeal: minted?.seal ?? null,
     credentialKeysetCommitment,
     buildCtx,
     buildRequest,

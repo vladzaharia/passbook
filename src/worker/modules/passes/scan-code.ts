@@ -1,12 +1,8 @@
 import type { PassJson } from '../../../passkit/types.ts';
 import { normalizeLookup } from '../../../shared/scan-lookup.ts';
-import { fromBase64Url, sha256Hex, toBase32 } from '../../platform/ids.ts';
-import type { ServiceContext } from '../../platform/service-context.ts';
+import { sha256Hex } from '../../platform/ids.ts';
 
-/** 128 random bits as 26 base32 characters (A-Z, 2-7): QR-alphanumeric friendly. */
-export function newScanCode(ctx: ServiceContext): string {
-  return toBase32(fromBase64Url(ctx.ids.token(16)));
-}
+export { freshScanCode as newScanCode } from './scan-code-seal.ts';
 
 /** The message of the primary barcode: `barcodes[0]`, else the legacy `barcode`. */
 export function primaryBarcodeMessage(pass: PassJson): string | null {

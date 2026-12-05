@@ -7,6 +7,7 @@ import { redactDetail } from '../audit/redact.ts';
 import { grantIssuanceInsert } from '../delivery/repo-issuance.ts';
 import { sanitizeEventData } from '../events/record.ts';
 import { insertedPassRevisionPart } from './repo-create-read.ts';
+import { insertScanCodeSeal } from './repo-scan-code-seal.ts';
 import { grantPassInsert } from './repo-write-insert-statement.ts';
 import type { NewPassRow } from './repo-write-types.ts';
 
@@ -29,6 +30,7 @@ export async function addCreateStatements(
 ): Promise<CreateStatements> {
   const insert = grantPassInsert(g, row, ownerUserId);
   g.assert('stale', [exists('passes', { id: row.id })]);
+  if (row.scanCodeSeal) insertScanCodeSeal(g, row.id, row.scanCode, row.scanCodeSeal);
   g.include(...sealPart('pass', row.id, row.downloadToken, row.tokenSeal, { holder: g.pinned }));
   g.include(...sealPart('apple-auth', row.id, row.authToken, row.authSeal, { holder: g.pinned }));
   if (row.sendEmail && row.holderEmail) {

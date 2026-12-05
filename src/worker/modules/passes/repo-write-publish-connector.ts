@@ -19,8 +19,10 @@ import type { TenantPassWrite } from './http.ts';
 import { capabilityChecks, tenantPrincipal } from './repo-authority.ts';
 import type { ConnectionPassContext } from './repo-connection-context.ts';
 import type { PassReleaseSnapshot } from './repo-release.ts';
+import { upsertScanCodeSeal } from './repo-scan-code-seal.ts';
 import { addRotationMark, type ScanCodeRotation } from './repo-write-publish-rotation.ts';
 import type { PublishPassSnapshot } from './repo-write-publish-snapshot.ts';
+import type { ScanCodeSeal } from './scan-code-seal.ts';
 
 export interface ConnectorWrite {
   id: string;
@@ -42,6 +44,8 @@ export interface ConnectorWrite {
   extraChecks?: readonly Check[] | undefined;
   /** A new scan code: its mark is written before the update, in the same batch. */
   rotation?: ScanCodeRotation | undefined;
+  /** The sealed copy of a newly minted code, written before the update. */
+  scanCodeSeal?: ScanCodeSeal | null | undefined;
 }
 
 /** What the connector's captured context pins on the pass row, beyond the publish snapshot. */
@@ -123,9 +127,12 @@ export async function casConnector(ctx: ServiceContext, w: ConnectorWrite): Prom
     target: w.id,
     checks,
     codes: CREATE_CODES,
-    tables: w.rotation
-      ? ['passes', 'scan_code_rotations', ...(w.rotation.rolling ? ['pass_rolling'] : [])]
-      : ['passes'],
+    tables: [
+      'passes',
+      ...(w.rotation ? ['scan_code_rotations'] : []),
+      ...(w.rotation?.rolling ? ['pass_rolling'] : []),
+      ...(w.scanCodeSeal ? ['pass_scan_code_seals'] : []),
+    ],
   };
   const g = w.holder
     ? grant(ctx, { ...common, purpose: 'org_mode.pass.personalize', principal: w.holder })
@@ -148,6 +155,7 @@ export async function casConnector(ctx: ServiceContext, w: ConnectorWrite): Prom
           ...(w.closedOk ? { closedOk: true as const } : {}),
         });
   if (w.rotation) addRotationMark(g, ctx.requestId ?? null, w.id, w.expectedVersion, w.rotation);
+  if (w.scanCodeSeal) upsertScanCodeSeal(g, w.id, w.expectedVersion, w.scanCodeSeal);
   const update = g.update('passes', {
     set: w.set,
     ...(w.bumpVersion ? { inc: ['version'] } : {}),

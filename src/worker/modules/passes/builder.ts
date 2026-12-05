@@ -34,6 +34,7 @@ import { passArt } from './pass-art.ts';
 import type { Removal } from './remove-build.ts';
 import type { PassStatus } from './repo.ts';
 import type { AssetRow } from './repo-history-assets.ts';
+import type { StoredPassJson } from './scan-code-at-rest.ts';
 import { resolveTemplate } from './template-resolve.ts';
 
 export { displayOf } from './builder-finish.ts';
@@ -88,7 +89,10 @@ export interface Artifact {
   /** A developer org's pass: built and stored as a preview, never signed. */
   previewOnly: boolean;
   sha256: string;
+  /** The plaintext pass JSON (no device token): for in-request checks and signing, never written to the database. */
   passJson: PassJson;
+  /** The form that is written to the database (the scan code replaced by its sentinel when redaction is on). */
+  storedPassJson: StoredPassJson;
   template: ResolvedTemplate;
   title: string | null;
   subtitle: string | null;

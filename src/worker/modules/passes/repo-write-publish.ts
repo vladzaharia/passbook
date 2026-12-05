@@ -14,6 +14,7 @@ import { casConnector } from './repo-write-publish-connector.ts';
 import { casGranted, type PublishCommit } from './repo-write-publish-granted.ts';
 import { type PublishPassSnapshot, permitsPublishRelease } from './repo-write-publish-snapshot.ts';
 import type { RollingSeedPlan } from './rolling-keys.ts';
+import type { ScanCodeSeal } from './scan-code-seal.ts';
 
 export interface PublishWrite {
   id: string;
@@ -47,6 +48,8 @@ export interface PublishWrite {
   lookupHash: string | null;
   /** Written only while the pass has none (lazy backfill). */
   scanCode: string;
+  /** The sealed copy of a newly minted code, written with the pass update. */
+  scanCodeSeal?: ScanCodeSeal | null | undefined;
   /** Replaces the stored scan code instead of filling it once (a new code), with its mark. */
   rotation?:
     | {
@@ -164,6 +167,7 @@ export async function casPublish(ctx: ServiceContext, w: PublishWrite): Promise<
             actorId: w.actorId,
           }
         : undefined,
+      scanCodeSeal: w.scanCodeSeal ?? null,
       extraChecks: w.extraChecks,
     };
     // A tenant publish is one grant. A connector (or legacy no-principal) publish is a connection job grant.
@@ -199,6 +203,7 @@ export async function casMeta(
     barcodeHash: string | null;
     lookupHash: string | null;
     scanCode: string;
+    scanCodeSeal?: ScanCodeSeal | null | undefined;
     /** The object key the pass keeps (a metadata write adds no object). */
     objectKey: string;
     expectedPass: PublishPassSnapshot;
@@ -249,6 +254,7 @@ export async function casMeta(
       ...(set.writeRef ? { write_ref: set.writeRef } : {}),
       ...(set.connectionState ? { sync_error_code: set.connectionState.syncErrorCode } : {}),
     },
+    scanCodeSeal: set.scanCodeSeal ?? null,
     extraChecks: set.extraChecks,
   };
   if (set.commit && !set.connectionContext)

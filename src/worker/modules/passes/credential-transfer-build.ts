@@ -23,7 +23,9 @@ import {
 } from './repo-credential-transfer-read.ts';
 import { getOrg } from './repo-read-issuance.ts';
 import type { PassReleaseSnapshot } from './repo-release.ts';
-import { lookupValueOf, newScanCode, primaryBarcodeMessage } from './scan-code.ts';
+import { lookupValueOf, primaryBarcodeMessage } from './scan-code.ts';
+import { openPassJson } from './scan-code-at-rest.ts';
+import { mintScanCode, revealScanCode, type ScanCodeSeal } from './scan-code-seal.ts';
 import { stampMovePlan } from './stamps-keep.ts';
 
 export const conflict = () =>
@@ -156,7 +158,11 @@ export async function transferContent(
 interface NewCredentials {
   serial: string;
   authToken: string;
+  /** The new code, for the credential references and the build only. */
   scanCode: string;
+  /** What the column stores for it. */
+  scanCodeDigest: string;
+  scanCodeSeal: ScanCodeSeal;
 }
 interface TransferBuild {
   credentials: NewCredentials;
@@ -189,15 +195,18 @@ export async function buildTransfer(
   const base = await getOrg(ctx.env.DB, p.orgId);
   if (base?.status !== 'active') throw conflict();
   const org = await brandedOrg(ctx.env.DB, base, p.brandId, ctx.log);
+  const minted = await mintScanCode(ctx, { passId: p.id, orgId: p.orgId });
   const credentials = {
     serial: ctx.ids.id(),
     authToken: ctx.ids.token(),
-    scanCode: newScanCode(ctx),
+    scanCode: minted.code,
+    scanCodeDigest: minted.digest,
+    scanCodeSeal: minted.seal,
   };
   if (
     credentials.serial === p.serial ||
     (await tokenMac(ctx.env, 'apple-auth', credentials.authToken)) === p.authToken ||
-    credentials.scanCode === p.scanCode
+    credentials.scanCodeDigest === p.scanCodeDigest
   )
     throw conflict();
   // The previous holder's personalization marker is retired at START and must not affect this build.
@@ -225,25 +234,36 @@ export async function buildTransfer(
     throw conflict();
   return { credentials, artifact, content };
 }
-function priorBarcode(source: TransferPass): string | null {
+/** The pre-transfer scan code: the opened seal, or the column while it still holds the code itself. */
+function priorScanCode(ctx: ServiceContext, source: TransferPass): Promise<string | null> {
+  const p = source.pass;
+  return revealScanCode(
+    ctx.env,
+    { id: p.id, orgId: p.orgId, scanCode: p.scanCodeDigest },
+    source.scanCodeSeal,
+  );
+}
+function priorBarcode(source: TransferPass, code: string | null): string | null {
   if (!source.priorPassJson) return null;
   try {
-    return primaryBarcodeMessage(JSON.parse(source.priorPassJson) as PassJson);
+    const prior = JSON.parse(source.priorPassJson) as PassJson;
+    return primaryBarcodeMessage(code === null ? prior : openPassJson(prior, code));
   } catch {
     throw conflict();
   }
 }
-export function retiredCredentials(
+export async function retiredCredentials(
   ctx: ServiceContext,
   source: TransferPass,
 ): Promise<CredentialReference[]> {
+  const code = await priorScanCode(ctx, source);
   const lookupValue = source.lookupInput
     ? lookupValueOf(source.pass.personalization, source.lookupInput)
     : null;
   return credentialReferences(ctx.env, source.pass.orgId, source.pass.mode, {
-    scanCode: source.pass.scanCode,
+    scanCode: code,
     serial: source.pass.serial,
-    barcodeMessage: priorBarcode(source),
+    barcodeMessage: priorBarcode(source, code),
     barcodeHash: source.pass.barcodeHash,
     lookupValue,
     lookupHash: source.lookupHash,

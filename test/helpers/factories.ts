@@ -8,6 +8,8 @@ import {
 import { lifetimeFor } from '../../src/worker/modules/auth/sessions.ts';
 import { ensurePlatformIdentity } from '../../src/worker/modules/identities/repo.ts';
 import { PLATFORM_IDENTITY_ID } from '../../src/worker/modules/identities/resolver.ts';
+import { scanCodeDigest } from '../../src/worker/modules/passes/scan-code-at-rest.ts';
+import { sealScanCode } from '../../src/worker/modules/passes/scan-code-seal.ts';
 import { hashPin } from '../../src/worker/modules/scan/staff-pin.ts';
 import { putVersionAsset } from '../../src/worker/modules/templates/asset-storage.ts';
 import { canonicalJson, crc32, sha1Hex } from '../../src/worker/modules/templates/package/hash.ts';
@@ -333,6 +335,16 @@ export interface PassRow {
   objectKey: string;
 }
 
+const canonicalOf = async (code: string) => {
+  try {
+    await scanCodeDigest(code);
+    return true;
+  } catch {
+    return false;
+  }
+};
+const columnOf = async (code: string) => ((await canonicalOf(code)) ? scanCodeDigest(code) : code);
+
 /** Inserts a pass through SQL (the passes repo replaces this once it exists). */
 export async function makePass(
   f: Fixtures,
@@ -345,6 +357,10 @@ export async function makePass(
     identityId?: string;
     serial?: string;
     authToken?: string;
+    /**
+     * A canonical scan code: the row stores its column value and a sealed copy is written beside it. Any
+     * other string is stored as given with no seal, the shape of a row from before codes were sealed.
+     */
     scanCode?: string | null;
     holderEmail?: string | null;
     personalization?: object;
@@ -392,7 +408,7 @@ export async function makePass(
       options.holderEmail ?? null,
       options.ownerUserId ?? null,
       options.mode ?? 'live',
-      options.scanCode ?? null,
+      options.scanCode ? await columnOf(options.scanCode) : null,
       row.objectKey,
       now,
       now,
@@ -400,6 +416,23 @@ export async function makePass(
   );
   await link.seal();
   await auth.seal();
+  if (options.scanCode && (await canonicalOf(options.scanCode))) {
+    const { envelope } = await sealScanCode(f.env, options.scanCode, id, options.orgId);
+    await run(
+      f.env.DB,
+      `INSERT INTO pass_scan_code_seals (pass_id, org_id, mode, kek_version, iv, wrapped_dek, ciphertext)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [
+        id,
+        options.orgId,
+        options.mode ?? 'live',
+        envelope.kekVersion,
+        envelope.iv,
+        envelope.wrappedDek,
+        envelope.ciphertext,
+      ],
+    );
+  }
   return row;
 }
 

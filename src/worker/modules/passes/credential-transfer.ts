@@ -299,7 +299,7 @@ export async function finishCredentialTransfer(
       content: build.content,
       lookupReplaced: replaced,
       credentialKeysetCommitment,
-      passJson: JSON.stringify(build.artifact.passJson),
+      passJson: JSON.stringify(build.artifact.storedPassJson),
       title: build.artifact.title,
       subtitle: build.artifact.subtitle,
       now,

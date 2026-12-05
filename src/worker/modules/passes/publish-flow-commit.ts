@@ -14,8 +14,7 @@ export async function commitPublishArtifact(
   prepared: PreparedPublishAttempt,
   attempt: number,
 ): Promise<number | null> {
-  const { current, next, artifact, expectedPass, release, requireNoReleaseHistory, scanCode } =
-    prepared;
+  const { current, next, artifact, expectedPass, release, requireNoReleaseHistory } = prepared;
   const now = ctx.clock.now();
   const file = objectFileOf(artifact);
   const objectKey = `passes/${current.id}/v${current.version + 1}-${ctx.ids.token(6)}${file.ext}`;
@@ -63,7 +62,8 @@ export async function commitPublishArtifact(
       passJson: prepared.passJson,
       barcodeHash: artifact.barcodeHash,
       lookupHash: artifact.lookupHash,
-      scanCode,
+      scanCode: prepared.scanCodeDigest,
+      scanCodeSeal: prepared.newScanCodeSeal,
       rotation: prepared.rotation,
       expectedPass,
       publishedRemovalGeneration,
