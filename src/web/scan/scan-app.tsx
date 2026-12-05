@@ -7,6 +7,7 @@ import { isStaffDeviceRole } from '../../shared/scan-roles.ts';
 import { errorMessage } from '../lib/errors.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
 import { createLazyScanApi } from './api/lazy-api.ts';
+import { blockedCopy } from './boot/blocked-copy.ts';
 import { isKioskDevice } from './boot/kiosk-select.ts';
 import { needsPinReset } from './boot/pin-reset-state.ts';
 import { useDeviceReport } from './boot/use-device-report.ts';
@@ -298,14 +299,7 @@ function ScanBoot() {
   ) : session.phase === 'blocked' ? (
     <Stage
       kind="blocked"
-      title={
-        session.block === 'wrong_network' ? 'Not allowed on this network' : 'Scanner unavailable'
-      }
-      line={
-        session.block === 'wrong_network'
-          ? 'Use the network this screen was set up for.'
-          : 'Check the connection and try again.'
-      }
+      {...blockedCopy(session.block)}
       action={
         <button className={buttonVariants()} type="button" onClick={() => void session.refetch()}>
           {TRY_AGAIN_COPY}

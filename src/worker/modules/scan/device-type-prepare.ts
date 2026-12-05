@@ -204,7 +204,8 @@ export async function prepareSwitch(
   const kioskGiven = input.kiosk !== undefined;
   const carried = carryNetwork(to, storedSettings, kioskStored, kioskNext, kioskGiven);
   const settingsOut =
-    carried ?? (!kioskGiven || to !== 'kiosk' ? undefined : { ...storedSettings, kiosk: kioskNext });
+    carried ??
+    (!kioskGiven || to !== 'kiosk' ? undefined : { ...storedSettings, kiosk: kioskNext });
   return {
     device,
     scanner,
