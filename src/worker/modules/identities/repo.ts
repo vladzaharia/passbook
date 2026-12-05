@@ -1,4 +1,5 @@
 import { all, batch, first, run, stmt } from '../../platform/db.ts';
+import { NOT_PERSONAL_ORG_SQL } from '../../platform/repo-own-personal.ts';
 
 export interface IdentityRow {
   id: string;
@@ -54,6 +55,7 @@ export function pageIdentityRows(
   orgId?: string,
   kind?: IdentityRow['provenance'],
   purpose?: IdentityRow['purpose'],
+  notPersonal = false,
 ): Promise<IdentityRow[]> {
   const where = [
     ...(after
@@ -62,6 +64,7 @@ export function pageIdentityRows(
     ...(orgId ? ['org_id = ?'] : []),
     ...(kind ? ['provenance = ?'] : []),
     ...(purpose ? ['purpose = ?'] : []),
+    ...(notPersonal ? [`(org_id IS NULL OR ${NOT_PERSONAL_ORG_SQL})`] : []),
   ];
   return all<IdentityRow>(
     db,

@@ -78,4 +78,38 @@ describe('other platform routes by a key', () => {
       strip((await b.json()) as Record<string, unknown>),
     );
   });
+
+  it('hides the identities of a personal org from a key', async () => {
+    const k = await key(['platform:identities']);
+    const personal = await personalOrg();
+    await run(
+      h.env.DB,
+      `INSERT INTO signing_identities (id, org_id, label, pass_type_identifier, team_identifier, source, env_prefix, created_at)
+       VALUES ('id-p', ?, 'P', 'pass.example.p', 'TEAMP00001', 'env', 'IDP', 1)`,
+      [personal],
+    );
+    const get = (url: string, headers: Record<string, string>) =>
+      h.call(`/api/v1/identities${url}`, { method: 'GET', headers });
+    const a = await get('/id-p', k);
+    const b = await get('/no-such-id', k);
+    expect(a.status).toBe(404);
+    expect(strip((await a.json()) as Record<string, unknown>)).toEqual(
+      strip((await b.json()) as Record<string, unknown>),
+    );
+    const ids = async (headers: Record<string, string>) =>
+      ((await (await get('?limit=100', headers)).json()) as { items: { id: string }[] }).items.map(
+        (i) => i.id,
+      );
+    expect(await ids(k)).not.toContain('id-p');
+    const admin = (
+      await makeSession(f(), { userId: (await makeUser(f())).id, roles: ['admin', 'user'] })
+    ).headers;
+    expect(await ids(admin)).toContain('id-p');
+    const post = await h.call('/api/v1/identities', {
+      method: 'POST',
+      headers: k,
+      json: { orgId: personal, label: 'x', certificatePem: 'x', privateKeyPem: 'x' },
+    });
+    expect(post.status).toBe(404);
+  });
 });

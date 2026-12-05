@@ -1,3 +1,4 @@
+import type { Context } from 'hono';
 import { createMiddleware } from 'hono/factory';
 import {
   ApnsProbeResultSchema,
@@ -14,14 +15,16 @@ import {
 } from '../../../shared/contracts/index.ts';
 import { bearerOf, requireAdmin, requireCaller } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
-import { ForbiddenError, UnauthenticatedError } from '../../platform/errors.ts';
+import { ForbiddenError, NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
+import { assertKeyMayReadOrg, keyOrgNotFound } from '../../platform/repo-own-personal.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { requestActor } from '../audit/http.ts';
 import { requireTenantSession, tenantAuthorityOf } from '../passes/http.ts';
 import { probeApns } from './apns-probe.ts';
+import { identityOrgOf, listKeyIdentities } from './key-scope.ts';
 import { removePushKey, setPushKey } from './push-key-service.ts';
 import { registerManagedRoutes } from './routes-managed.ts';
 import {
@@ -38,6 +41,15 @@ export const identitiesRoutes = createRouter();
 
 const isOrgList = (c: Parameters<typeof requireAdmin>[0]) => !!c.req.query('orgId');
 const platformKeyList = requireCaller({ platform: 'platform:identities', key: true });
+const unknownIdentity = () =>
+  new NotFoundError('Signing identity not found.', 'IDENTITY_NOT_FOUND');
+/** A platform key acts on no identity of a personal org: it gets the unknown id's answer. */
+async function keyMayUse(c: Context<AppBindings>, id: string): Promise<void> {
+  if (c.var.auth?.kind !== 'api_key') return;
+  const ctx = serviceContext(c);
+  const orgId = await identityOrgOf(ctx, id);
+  if (orgId) await assertKeyMayReadOrg(ctx, c.var.auth, orgId, unknownIdentity);
+}
 
 /**
  * Two reads serve a member of the organization as well as a platform admin, so they keep a dispatching guard:
@@ -81,6 +93,7 @@ register(
       if (authority.kind !== 'session') throw new ForbiddenError();
       return c.json(await listOrgIdentities(ctx, { ...query, orgId: query.orgId }));
     }
+    if (auth?.kind === 'api_key') return c.json(await listKeyIdentities(ctx, query));
     return c.json(await listIdentities(ctx, query));
   },
 );
@@ -96,8 +109,12 @@ register(
     status: 201,
     response: IdentitySchema,
   },
-  async (c) =>
-    c.json(await uploadIdentity(serviceContext(c), requestActor(c), c.req.valid('json')), 201),
+  async (c) => {
+    const body = c.req.valid('json');
+    if (body.orgId)
+      await assertKeyMayReadOrg(serviceContext(c), c.var.auth, body.orgId, keyOrgNotFound);
+    return c.json(await uploadIdentity(serviceContext(c), requestActor(c), body), 201);
+  },
 );
 register(
   identitiesRoutes,
@@ -110,7 +127,10 @@ register(
     params: IdParamSchema,
     response: IdentitySchema,
   },
-  async (c) => c.json(await getIdentity(serviceContext(c), c.req.valid('param').id)),
+  async (c) => {
+    await keyMayUse(c, c.req.valid('param').id);
+    return c.json(await getIdentity(serviceContext(c), c.req.valid('param').id));
+  },
 );
 register(
   identitiesRoutes,
@@ -128,15 +148,17 @@ register(
     body: UpdateIdentitySchema,
     response: IdentitySchema,
   },
-  async (c) =>
-    c.json(
+  async (c) => {
+    await keyMayUse(c, c.req.valid('param').id);
+    return c.json(
       await updateIdentity(
         serviceContext(c),
         requestActor(c),
         c.req.valid('param').id,
         c.req.valid('json'),
       ),
-    ),
+    );
+  },
 );
 register(
   identitiesRoutes,
@@ -166,15 +188,17 @@ register(
     body: RotateIdentitySchema,
     response: IdentitySchema,
   },
-  async (c) =>
-    c.json(
+  async (c) => {
+    await keyMayUse(c, c.req.valid('param').id);
+    return c.json(
       await rotateIdentity(
         serviceContext(c),
         requestActor(c),
         c.req.valid('param').id,
         c.req.valid('json'),
       ),
-    ),
+    );
+  },
 );
 register(
   identitiesRoutes,
@@ -189,6 +213,7 @@ register(
   },
   async (c) => {
     await enforceRateLimit(c.env, 'RL_REFRESH', `apns-check:${c.req.valid('param').id}`);
+    await keyMayUse(c, c.req.valid('param').id);
     return c.json(await probeApns(serviceContext(c), requestActor(c), c.req.valid('param').id));
   },
 );
@@ -204,15 +229,17 @@ register(
     body: PushKeyInputSchema,
     response: IdentitySchema,
   },
-  async (c) =>
-    c.json(
+  async (c) => {
+    await keyMayUse(c, c.req.valid('param').id);
+    return c.json(
       await setPushKey(
         serviceContext(c),
         requestActor(c),
         c.req.valid('param').id,
         c.req.valid('json'),
       ),
-    ),
+    );
+  },
 );
 register(
   identitiesRoutes,
@@ -225,8 +252,10 @@ register(
     params: IdParamSchema,
     response: IdentitySchema,
   },
-  async (c) =>
-    c.json(await removePushKey(serviceContext(c), requestActor(c), c.req.valid('param').id)),
+  async (c) => {
+    await keyMayUse(c, c.req.valid('param').id);
+    return c.json(await removePushKey(serviceContext(c), requestActor(c), c.req.valid('param').id));
+  },
 );
 
 registerManagedRoutes(identitiesRoutes);
