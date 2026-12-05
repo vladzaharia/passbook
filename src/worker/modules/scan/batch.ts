@@ -262,10 +262,12 @@ export async function syncBatch(
     // The count is best effort: a paused or ended session refuses the grant, and the upload still answers.
     if (crossed && !unreadable && inserted > 0)
       await recordRefused(ctx, actor, crossed.id).catch((error) =>
-        ctx.log.warn('scan.batch.refused_not_counted', {
-          orgId: actor.orgId,
-          code: error instanceof AppError ? error.code : 'REFUSED_COUNT_FAILED',
-        }),
+        error instanceof AppError
+          ? ctx.log.warn('scan.batch.refused_not_counted', { orgId: actor.orgId, code: error.code })
+          : ctx.log.error('scan.batch.refused_not_counted', {
+              orgId: actor.orgId,
+              code: 'REFUSED_COUNT_FAILED',
+            }),
       );
     results[index] = {
       idempotencyKey: item.idempotencyKey,
