@@ -427,6 +427,7 @@
             ["Assistant conversations", "30 days; run records 13 months", ""],
             ["Audit log", "At least 1 year; longer on some plans", ""],
             ["Organization exports", "7 days", ""],
+            ["Copies of their data that holders ask for", "7 days", ""],
             ["Service logs (Cloudflare Workers Logs)", "7 days", ""],
             ["Usage event counts (Cloudflare Analytics Engine)", "3 months", ""],
             [

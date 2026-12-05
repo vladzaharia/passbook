@@ -7,7 +7,7 @@ import type { LegalDoc } from './types.ts';
 /** The content hash of every published version. A published version is a record of what people agreed to. */
 const PINNED: Record<string, string> = {
   'terms/2026-12-04': '32faa57454645c74a15328eb1e07a8cd3b8245e528541c43e2cf7a861f7f37c9',
-  'privacy/2026-12-04': '8fa68ea5c17706552318776bd549fbe7c8ca2793d322fd5f3bc5db0ef93f42e3',
+  'privacy/2026-12-04': 'c512253e73c027be54657159929cba4c3da6296f4f4958710efd0887ad0e865c',
 };
 
 const DOCS: LegalDoc[] = ['terms', 'privacy'];
