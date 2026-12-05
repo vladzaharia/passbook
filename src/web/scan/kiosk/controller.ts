@@ -164,12 +164,10 @@ export function createKioskController(deps: KioskDeps) {
       return null;
     }
   }
-
-  /** The plan no longer includes Kiosk: the screen is the closed slate until a call succeeds again. */
-  function lapsed(error: unknown): void {
+  const lapsed = (error: unknown) => {
     if (error instanceof ScanApiError && error.code === 'FEATURE_NOT_INCLUDED')
       dispatch({ type: 'halt', halt: 'suspended' });
-  }
+  };
 
   /** Doubles the wait per failure, up to `cap`. */
   const backoff = (base: number, fails: number, cap: number) => Math.min(base * 2 ** fails, cap);
@@ -292,7 +290,6 @@ export function createKioskController(deps: KioskDeps) {
         // The menu may have timed out and a guest started a flow during the call: leave that alone.
         if (state.epoch === epoch) dispatch({ type: 'done' });
       },
-      /** How many check-ins are still not sent after one more try: what an exit would drop. */
       async unsent() {
         await offline.syncNow();
         return (await offline.queueRows()).length;
@@ -303,9 +300,8 @@ export function createKioskController(deps: KioskDeps) {
         await staffCall(() => api.staffExit({ pin }));
         if (ended) return;
         ended = true;
-        // Staff confirmed the unsent check-ins go (see `unsent`); the count is the only thing logged.
         const left = (await offline.queueRows()).length;
-        if (left > 0) deps.report?.('kiosk.exit_unsent_dropped', { count: left });
+        if (left) deps.report?.('kiosk.exit_unsent_dropped', { count: left });
         await offline.wipe();
         deps.onExit?.();
       },
