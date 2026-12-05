@@ -64,6 +64,12 @@ export interface ConnectionFilesPort {
   find(fileId: string, ref: string): Promise<UpstreamRecord | null>;
 }
 
+/** The refs this connection's live, active, unflagged passes are linked to; connectors never see D1. */
+export interface ConnectionLinkedPort {
+  /** Up to `limit` linked refs sorted after `after` ('' for the first page). */
+  refs(after: string, limit: number): Promise<string[]>;
+}
+
 export interface ConnectorContext<C, S> {
   connection: { id: string; orgId: string; generation: number; config: C };
   /** Decrypted per run; never the Worker env. */
@@ -82,6 +88,8 @@ export interface ConnectorContext<C, S> {
   accessToken?(rejected?: string): Promise<string>;
   /** Set only for a connector with the `upload` capability. */
   files?: ConnectionFilesPort;
+  /** Set only for a connector that declares `read.missingFromSnapshot`. */
+  linked?: ConnectionLinkedPort;
   signal: AbortSignal;
   /** Redacted; goes to connection_runs and Analytics Engine. */
   log(event: string, data?: Record<string, string | number>): void;
@@ -205,7 +213,13 @@ export interface ConnectorDefinition<C = unknown, S = unknown>
     /** Only given to a connector that declares `read.window`: list records dated in `[since, until)`. */
     window?: ListWindow,
   ): Promise<{
-    changes: { ref: string; record?: UpstreamRecord; deleted?: boolean }[];
+    changes: {
+      ref: string;
+      record?: UpstreamRecord;
+      deleted?: boolean;
+      /** The source no longer lists this linked ref: onMissing applies, the link stays. */
+      missing?: boolean;
+    }[];
     cursor: string;
     hasMore: boolean;
     /** One line for the run's detail: the listing stopped short of the end and the next run continues. */

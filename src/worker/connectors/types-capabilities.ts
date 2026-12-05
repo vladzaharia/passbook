@@ -13,6 +13,11 @@ export interface ReadCapabilities {
   objects?: readonly string[];
   /** `list` can be limited to a time range (`ListWindow`); only such a connector is given one. */
   window?: true;
+  /**
+   * `list` covers the whole source, so a linked ref it no longer shows is gone. Needs `ctx.linked`, and
+   * the connector then reports each as a change with `missing: true`.
+   */
+  missingFromSnapshot?: true;
 }
 
 export type WriteOpKind = 'create' | 'update' | 'delete';
