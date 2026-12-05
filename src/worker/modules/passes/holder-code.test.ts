@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeRateLimiter } from '../../../../test/helpers/fakes.ts';
 import {
   linkToken,
@@ -19,6 +19,27 @@ import type { Pass } from './repo.ts';
 import { mintRolling } from './rolling-emit.ts';
 import { startRolling } from './rolling-test-fixtures.ts';
 import { setupTenantTestAuth } from './tenant-test-fixtures.ts';
+
+const stale = vi.hoisted(() => ({ armed: false, calls: 0 }));
+vi.mock('../public/repo.ts', async (importOriginal) => {
+  const real = await importOriginal<typeof import('../public/repo.ts')>();
+  return {
+    ...real,
+    currentPublicGeneration: (...args: Parameters<typeof real.currentPublicGeneration>) => {
+      if (stale.armed && ++stale.calls > 1) return Promise.resolve(null);
+      return real.currentPublicGeneration(...args);
+    },
+  };
+});
+
+/** A response's headers without the values that differ per request (length, date, id, CSP nonce). */
+const headerSet = (res: Response) =>
+  JSON.stringify(
+    [...res.headers]
+      .filter(([k]) => !['content-length', 'date', 'x-request-id'].includes(k))
+      .map(([k, v]) => [k, v.replace(/'nonce-[^']+'/g, "'nonce'")])
+      .sort(),
+  );
 
 const ORIGIN = 'https://wallet.test';
 const INTERVAL_S = 600;
@@ -115,24 +136,72 @@ describe('GET /p/:token/code and /me/passes/:id/code', () => {
     const plain = await rememberAuthToken(kit.env, await kit.scanPass(templateId, {}));
     const rolling = await rollingPass(holderEmail);
     const seen: [number, string][] = [];
-    const note = async (res: Response) => {
+    const headerSets = new Set<string>();
+    const note = async (res: Response, surface: string) => {
       const body = (await res.json()) as { code?: string; detail?: string };
       seen.push([res.status, JSON.stringify({ code: body.code, detail: body.detail })]);
+      headerSets.add(`${surface}:${headerSet(res)}`);
     };
-    await note(await get(`/p/${'A'.repeat(43)}/code`));
-    await note(await get(`/p/${await linkToken(kit.env, plain)}/code`));
-    await note(await get(`/api/v1/me/passes/${plain.id}/code`, holder));
-    await note(await get(`/api/v1/me/passes/${rolling.id}/code`, other));
-    await note(await get('/api/v1/me/passes/no-such-pass/code', holder));
+    const badge = await rollingPass(holderEmail);
+    const staff = await kit.staff('manager');
+    await run(
+      kit.env.DB,
+      `INSERT INTO scan_staff_badges (id, org_id, staff_id, pass_id, mode, created_by_user_id, created_at)
+       VALUES (?, ?, ?, ?, 'live', NULL, ?)`,
+      [kit.fx.ids.id(), kit.org.id, staff.id, badge.id, kit.clock.now()],
+    );
+    await note(await get(`/p/${await linkToken(kit.env, badge)}/code`), 'p');
+    await note(await get(`/p/${'A'.repeat(43)}/code`), 'p');
+    await note(await get(`/p/${await linkToken(kit.env, plain)}/code`), 'p');
+    await note(await get(`/api/v1/me/passes/${plain.id}/code`, holder), 'me');
+    await note(await get(`/api/v1/me/passes/${rolling.id}/code`, other), 'me');
+    await note(await get('/api/v1/me/passes/no-such-pass/code', holder), 'me');
     await run(kit.env.DB, "UPDATE orgs SET status = 'suspended' WHERE id = ?", [kit.org.id]);
     try {
-      await note(await get(`/p/${await linkToken(kit.env, rolling)}/code`));
-      await note(await get(`/api/v1/me/passes/${rolling.id}/code`, holder));
+      await note(await get(`/p/${await linkToken(kit.env, rolling)}/code`), 'p');
+      await note(await get(`/api/v1/me/passes/${rolling.id}/code`, holder), 'me');
     } finally {
       await run(kit.env.DB, "UPDATE orgs SET status = 'active' WHERE id = ?", [kit.org.id]);
     }
     expect(new Set(seen.map(([status]) => status))).toEqual(new Set([404]));
     expect(new Set(seen.map(([, body]) => body)).size).toBe(1);
+    expect(headerSets.size).toBe(2);
+  });
+
+  it('refuses a cross-site fetch on /me too', async () => {
+    const pass = await rollingPass(holderEmail);
+    const res = await get(`/api/v1/me/passes/${pass.id}/code`, {
+      ...holder,
+      'sec-fetch-site': 'cross-site',
+    });
+    expect(res.status).toBe(403);
+  });
+
+  it('keys /p on the token and the network prefix, so a forwarded link has its own budget', async () => {
+    const pass = await rollingPass();
+    const token = await linkToken(kit.env, pass);
+    limiter.counts.clear();
+    await get(`/p/${token}/code`, { 'cf-connecting-ip': '203.0.113.7' });
+    await get(`/p/${token}/code`, { 'cf-connecting-ip': '203.0.113.9' });
+    await get(`/p/${token}/code`, { 'cf-connecting-ip': '198.51.100.4' });
+    const keys = [...limiter.counts.keys()].filter((k) => k.startsWith('RL_HOLDER_CODE:p:'));
+    expect(keys).toHaveLength(2);
+    expect(keys.map((k) => limiter.counts.get(k)).sort()).toEqual([1, 2]);
+  });
+
+  it('refuses when the link stops being current while the code is minted', async () => {
+    const pass = await rollingPass();
+    const token = await linkToken(kit.env, pass);
+    stale.armed = true;
+    stale.calls = 0;
+    try {
+      const res = await get(`/p/${token}/code`);
+      expect(res.status).toBe(404);
+      expect(((await res.json()) as { code: string }).code).toBe('HOLDER_CODE_NOT_FOUND');
+    } finally {
+      stale.armed = false;
+    }
+    expect((await get(`/p/${token}/code`)).status).toBe(200);
   });
 
   it('withholds the code of a linked staff badge on /p and still gives it on /me', async () => {
@@ -219,6 +288,7 @@ describe('GET /b/:token/:passId/code', () => {
     );
     expect(refused.map((r) => r.status)).toEqual([404, 404, 404]);
     expect(new Set(codes)).toEqual(new Set(['HOLDER_CODE_NOT_FOUND']));
+    expect(new Set(refused.map(headerSet)).size).toBe(1);
   });
 });
 
@@ -237,5 +307,6 @@ describe('holderLiveCode', () => {
     expect(err).toBeInstanceOf(AppError);
     expect((err as AppError).status).toBe(500);
     expect(lines.join()).toContain('"code"');
+    expect(lines.join()).not.toMatch(/PBR1W/);
   });
 });

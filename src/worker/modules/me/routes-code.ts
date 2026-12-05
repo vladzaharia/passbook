@@ -18,7 +18,7 @@ import { assertOwnerPass } from './presentation.ts';
 export function registerMyCode(router: ReturnType<typeof createRouter>) {
   router.use(
     '/passes/:id/code',
-    rateLimit('RL_HOLDER_CODE', (c) => `me:${currentUserId(c)}:${c.req.param('id')}`),
+    rateLimit('RL_HOLDER_CODE', (c) => `u:${currentUserId(c)}`),
   );
   register(
     router,
