@@ -1,11 +1,10 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
-import { MINTABLE_SCOPES, PLATFORM_KEY_SCOPES } from '../src/shared/contracts/api-keys.ts';
 import { SANDBOX_KEY_SCOPES } from '../src/shared/contracts/developer-home.ts';
 
-describe('the sandbox ceiling trigger', () => {
-  it('the trigger and the revoke list exactly the scopes SANDBOX_KEY_SCOPES leaves out', () => {
-    // The latest migration that defines the trigger: 0183, recreated when a scope joined the list.
+describe('the sandbox ceiling triggers', () => {
+  it('the insert and update triggers allow exactly SANDBOX_KEY_SCOPES', () => {
+    // The latest migration that defines the triggers.
     const latest = readdirSync('migrations')
       .filter((f) =>
         readFileSync(`migrations/${f}`, 'utf8').includes(
@@ -15,16 +14,12 @@ describe('the sandbox ceiling trigger', () => {
       .sort()
       .at(-1);
     const sql = readFileSync(`migrations/${latest}`, 'utf8');
-    const lists = [...sql.matchAll(/s\.value IN \(([^)]*)\)/g)].map((m) =>
+    const lists = [...sql.matchAll(/s\.value NOT IN \(([^)]*)\)/g)].map((m) =>
       [...(m[1] ?? '').matchAll(/'([^']+)'/g)].map((x) => x[1]).sort(),
     );
-    // A platform scope is refused on any org-bound key by `api_keys_platform_scopes` (0231), so this list omits it.
-    const left = MINTABLE_SCOPES.filter(
-      (s) =>
-        !(SANDBOX_KEY_SCOPES as readonly string[]).includes(s) &&
-        !(PLATFORM_KEY_SCOPES as readonly string[]).includes(s),
-    ).sort();
-    expect(lists).toHaveLength(latest?.startsWith('0183') ? 2 : 1);
-    for (const l of lists) expect(l).toEqual(left);
+    // One allowlist for an insert, one for a change of scopes or org.
+    expect(lists).toHaveLength(2);
+    expect(sql).toContain('CREATE TRIGGER api_keys_developer_scope_ceiling_update');
+    for (const l of lists) expect(l).toEqual([...SANDBOX_KEY_SCOPES].sort());
   });
 });

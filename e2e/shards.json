@@ -109,6 +109,7 @@
     "e2e/98-operator-compact.spec.ts": 9.5,
     "e2e/98-provision-user.spec.ts": 9.4,
     "e2e/99-console-tour.spec.ts": 10.7,
+    "e2e/99-device-type-switch.spec.ts": 10.7,
     "e2e/99-kiosk-checkin.spec.ts": 10.7,
     "e2e/99-kiosk-staff.spec.ts": 10.7,
     "e2e/99-kiosk-walkin.spec.ts": 10.7,
@@ -206,7 +207,8 @@
       "e2e/90-workbench-test-only.spec.ts",
       "e2e/99-console-tour.spec.ts",
       "e2e/connections-rest-explorer.spec.ts",
-      "e2e/step-up.spec.ts"
+      "e2e/step-up.spec.ts",
+      "e2e/99-device-type-switch.spec.ts"
     ],
     [
       "e2e/03-edit-conflict.spec.ts",
