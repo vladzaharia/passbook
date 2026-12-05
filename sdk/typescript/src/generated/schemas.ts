@@ -13715,7 +13715,7 @@ export type PlatformUsersAccessRetrieveResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support" | "personal";
+    role: "console" | "developer" | "support" | "personal" | "staff" | "beta";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -14014,9 +14014,9 @@ export type PlatformUsersOffboardResponse = {
     platformKeys: Array<string>;
     sessions: number;
     sandboxOrgId: string | null;
-    removes: Array<"console" | "developer" | "support" | "personal">;
+    removes: Array<"console" | "developer" | "support" | "personal" | "staff" | "beta">;
     usersGroup?: boolean;
-    external: Array<"console" | "developer" | "support" | "personal">;
+    external: Array<"console" | "developer" | "support" | "personal" | "staff" | "beta">;
     blockers: Array<{
       org: {
         id: string;
@@ -14156,7 +14156,7 @@ export type PlatformUsersRolesRemoveExternalResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support" | "personal";
+    role: "console" | "developer" | "support" | "personal" | "staff" | "beta";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -14194,7 +14194,7 @@ export type PlatformUsersRolesSetResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support" | "personal";
+    role: "console" | "developer" | "support" | "personal" | "staff" | "beta";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
