@@ -144508,6 +144508,1618 @@
           "hint"
         ]
       },
+      "NfcTagJobsCreateParams": {
+        "type": "object",
+        "properties": {
+          "deviceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "write",
+              "spares",
+              "rekey",
+              "key"
+            ]
+          },
+          "passId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "binding": {
+            "type": "string",
+            "enum": [
+              "pass",
+              "user"
+            ]
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "tagId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "keysetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "lock": {
+            "type": "string",
+            "enum": [
+              "none",
+              "password",
+              "permanent"
+            ],
+            "default": "none"
+          }
+        },
+        "required": [
+          "deviceId",
+          "kind"
+        ],
+        "additionalProperties": false
+      },
+      "NfcTagJobsCreateResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "write",
+              "spares",
+              "rekey",
+              "key"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "done",
+              "cancelled",
+              "expired",
+              "failed"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "deviceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "deviceName": {
+            "type": "string"
+          },
+          "passId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "passTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tagId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "keysetId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
+          },
+          "binding": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "pass",
+              "user",
+              null
+            ]
+          },
+          "lock": {
+            "type": "string",
+            "enum": [
+              "none",
+              "password",
+              "permanent"
+            ]
+          },
+          "targetCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "doneCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "hints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-F]{4}$"
+            },
+            "maxItems": 50,
+            "default": []
+          },
+          "tagHint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9A-F]{4}$"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "shownAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "lastDeviceAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "creator",
+              "device",
+              "system",
+              null
+            ]
+          },
+          "errorCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "TAG_JOB_REQUIRED",
+              "TAG_JOB_ENDED",
+              "TAG_JOB_REVOKED",
+              "TAG_JOB_MISMATCH",
+              "TAG_DEVICE_BUSY",
+              "TAG_DEVICE_UNREACHABLE",
+              "TAG_NOT_KEYED",
+              "TAG_PASSWORD_LOCKED",
+              "TAG_JOB_TAG_RETRIES",
+              "TAG_REKEY_LIVE_ONLY",
+              "TAG_KEY_LIVE_ONLY",
+              "TAG_KEYSET_REQUIRED",
+              "TAG_DEVICE_CANNOT_KEY",
+              "TAG_KEY_CAP_REACHED",
+              "TAG_READ_ONLY",
+              "TAG_TOO_SMALL",
+              "TAG_UNSUPPORTED",
+              "TAG_READBACK_MISMATCH",
+              "TAG_WRITE_BUSY",
+              "TAG_WRITE_EXPIRED",
+              "TAG_LOCK_FORBIDDEN",
+              "TAG_LOST",
+              "TAG_SECURE_REQUIRED",
+              "TAG_CHECK_FAILED",
+              "TAG_ALREADY_ASSIGNED",
+              "TAG_REQUEST_BUSY",
+              "TAG_REQUEST_EXPIRED",
+              "TAG_HELD_BY_OTHER",
+              "TAG_NO_ACCOUNT",
+              "TAG_RETIRED",
+              "TAG_UID_RANDOM",
+              "TAG_BINDING_LIMIT",
+              "TAG_LIMIT",
+              "TAG_ASSURANCE_LOW",
+              "TAG_HOLDER_CHANGED",
+              "SCANNER_OFFLINE",
+              "TAG_UNDO_EXPIRED",
+              "TAG_PASS_VOIDED",
+              "TAG_PASS_REMOVED",
+              "TAG_PASS_EXPIRED",
+              "TAG_TYPE_MISMATCH",
+              "TAG_TYPE_LIMIT",
+              "TAG_USE_MISMATCH",
+              "TAG_SECURE_NEEDS_TAP",
+              "TAG_TYPE_SET",
+              "TAG_TYPE_SYSTEM",
+              "TAG_TYPE_SCOPE",
+              "TAG_TYPED_OFF",
+              "TAG_TYPE_CHOOSE",
+              "TAG_MISMATCH",
+              "TAG_MOVED",
+              "TAG_NOT_BLANK",
+              "TAG_NOT_REKEYABLE",
+              "TAG_NOT_424",
+              "TAG_KNOWN",
+              "TAG_NOT_GENUINE",
+              "TAG_PROGRAM_BUSY",
+              "TAG_PROGRAM_EXPIRED",
+              "TAG_PROGRAM_FAILED",
+              "TAG_PROGRAM_RATE_LIMITED",
+              "TAG_PROGRAM_RELAY",
+              "KEYSET_NOT_PROGRAMMABLE",
+              "HOLD_UNVERIFIED",
+              "HOLD_UID_MISMATCH",
+              "HOLD_INTENT_MISMATCH",
+              "HOLD_EXPIRED",
+              null
+            ]
+          },
+          "lastItem": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "write",
+                  "program",
+                  "link"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "started",
+                  "completed",
+                  "aborted",
+                  "expired"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "moved",
+                  "cancelled",
+                  "failed",
+                  null
+                ]
+              },
+              "errorCode": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "TAG_JOB_REQUIRED",
+                  "TAG_JOB_ENDED",
+                  "TAG_JOB_REVOKED",
+                  "TAG_JOB_MISMATCH",
+                  "TAG_DEVICE_BUSY",
+                  "TAG_DEVICE_UNREACHABLE",
+                  "TAG_NOT_KEYED",
+                  "TAG_PASSWORD_LOCKED",
+                  "TAG_JOB_TAG_RETRIES",
+                  "TAG_REKEY_LIVE_ONLY",
+                  "TAG_KEY_LIVE_ONLY",
+                  "TAG_KEYSET_REQUIRED",
+                  "TAG_DEVICE_CANNOT_KEY",
+                  "TAG_KEY_CAP_REACHED",
+                  "TAG_READ_ONLY",
+                  "TAG_TOO_SMALL",
+                  "TAG_UNSUPPORTED",
+                  "TAG_READBACK_MISMATCH",
+                  "TAG_WRITE_BUSY",
+                  "TAG_WRITE_EXPIRED",
+                  "TAG_LOCK_FORBIDDEN",
+                  "TAG_LOST",
+                  "TAG_SECURE_REQUIRED",
+                  "TAG_CHECK_FAILED",
+                  "TAG_ALREADY_ASSIGNED",
+                  "TAG_REQUEST_BUSY",
+                  "TAG_REQUEST_EXPIRED",
+                  "TAG_HELD_BY_OTHER",
+                  "TAG_NO_ACCOUNT",
+                  "TAG_RETIRED",
+                  "TAG_UID_RANDOM",
+                  "TAG_BINDING_LIMIT",
+                  "TAG_LIMIT",
+                  "TAG_ASSURANCE_LOW",
+                  "TAG_HOLDER_CHANGED",
+                  "SCANNER_OFFLINE",
+                  "TAG_UNDO_EXPIRED",
+                  "TAG_PASS_VOIDED",
+                  "TAG_PASS_REMOVED",
+                  "TAG_PASS_EXPIRED",
+                  "TAG_TYPE_MISMATCH",
+                  "TAG_TYPE_LIMIT",
+                  "TAG_USE_MISMATCH",
+                  "TAG_SECURE_NEEDS_TAP",
+                  "TAG_TYPE_SET",
+                  "TAG_TYPE_SYSTEM",
+                  "TAG_TYPE_SCOPE",
+                  "TAG_TYPED_OFF",
+                  "TAG_TYPE_CHOOSE",
+                  "TAG_MISMATCH",
+                  "TAG_MOVED",
+                  "TAG_NOT_BLANK",
+                  "TAG_NOT_REKEYABLE",
+                  "TAG_NOT_424",
+                  "TAG_KNOWN",
+                  "TAG_NOT_GENUINE",
+                  "TAG_PROGRAM_BUSY",
+                  "TAG_PROGRAM_EXPIRED",
+                  "TAG_PROGRAM_FAILED",
+                  "TAG_PROGRAM_RATE_LIMITED",
+                  "TAG_PROGRAM_RELAY",
+                  "KEYSET_NOT_PROGRAMMABLE",
+                  "HOLD_UNVERIFIED",
+                  "HOLD_UID_MISMATCH",
+                  "HOLD_INTENT_MISMATCH",
+                  "HOLD_EXPIRED",
+                  null
+                ]
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "state",
+              "reason",
+              "errorCode",
+              "at"
+            ]
+          },
+          "takeOver": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "mode",
+          "deviceId",
+          "deviceName",
+          "passId",
+          "passTitle",
+          "tagId",
+          "binding",
+          "lock",
+          "targetCount",
+          "doneCount",
+          "tagHint",
+          "createdAt",
+          "expiresAt",
+          "shownAt",
+          "lastDeviceAt",
+          "endedAt",
+          "endedBy",
+          "errorCode",
+          "lastItem",
+          "takeOver"
+        ]
+      },
+      "NfcTagJobsRetrieveResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "write",
+              "spares",
+              "rekey",
+              "key"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "done",
+              "cancelled",
+              "expired",
+              "failed"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "deviceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "deviceName": {
+            "type": "string"
+          },
+          "passId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "passTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tagId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "keysetId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
+          },
+          "binding": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "pass",
+              "user",
+              null
+            ]
+          },
+          "lock": {
+            "type": "string",
+            "enum": [
+              "none",
+              "password",
+              "permanent"
+            ]
+          },
+          "targetCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "doneCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "hints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-F]{4}$"
+            },
+            "maxItems": 50,
+            "default": []
+          },
+          "tagHint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9A-F]{4}$"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "shownAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "lastDeviceAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "creator",
+              "device",
+              "system",
+              null
+            ]
+          },
+          "errorCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "TAG_JOB_REQUIRED",
+              "TAG_JOB_ENDED",
+              "TAG_JOB_REVOKED",
+              "TAG_JOB_MISMATCH",
+              "TAG_DEVICE_BUSY",
+              "TAG_DEVICE_UNREACHABLE",
+              "TAG_NOT_KEYED",
+              "TAG_PASSWORD_LOCKED",
+              "TAG_JOB_TAG_RETRIES",
+              "TAG_REKEY_LIVE_ONLY",
+              "TAG_KEY_LIVE_ONLY",
+              "TAG_KEYSET_REQUIRED",
+              "TAG_DEVICE_CANNOT_KEY",
+              "TAG_KEY_CAP_REACHED",
+              "TAG_READ_ONLY",
+              "TAG_TOO_SMALL",
+              "TAG_UNSUPPORTED",
+              "TAG_READBACK_MISMATCH",
+              "TAG_WRITE_BUSY",
+              "TAG_WRITE_EXPIRED",
+              "TAG_LOCK_FORBIDDEN",
+              "TAG_LOST",
+              "TAG_SECURE_REQUIRED",
+              "TAG_CHECK_FAILED",
+              "TAG_ALREADY_ASSIGNED",
+              "TAG_REQUEST_BUSY",
+              "TAG_REQUEST_EXPIRED",
+              "TAG_HELD_BY_OTHER",
+              "TAG_NO_ACCOUNT",
+              "TAG_RETIRED",
+              "TAG_UID_RANDOM",
+              "TAG_BINDING_LIMIT",
+              "TAG_LIMIT",
+              "TAG_ASSURANCE_LOW",
+              "TAG_HOLDER_CHANGED",
+              "SCANNER_OFFLINE",
+              "TAG_UNDO_EXPIRED",
+              "TAG_PASS_VOIDED",
+              "TAG_PASS_REMOVED",
+              "TAG_PASS_EXPIRED",
+              "TAG_TYPE_MISMATCH",
+              "TAG_TYPE_LIMIT",
+              "TAG_USE_MISMATCH",
+              "TAG_SECURE_NEEDS_TAP",
+              "TAG_TYPE_SET",
+              "TAG_TYPE_SYSTEM",
+              "TAG_TYPE_SCOPE",
+              "TAG_TYPED_OFF",
+              "TAG_TYPE_CHOOSE",
+              "TAG_MISMATCH",
+              "TAG_MOVED",
+              "TAG_NOT_BLANK",
+              "TAG_NOT_REKEYABLE",
+              "TAG_NOT_424",
+              "TAG_KNOWN",
+              "TAG_NOT_GENUINE",
+              "TAG_PROGRAM_BUSY",
+              "TAG_PROGRAM_EXPIRED",
+              "TAG_PROGRAM_FAILED",
+              "TAG_PROGRAM_RATE_LIMITED",
+              "TAG_PROGRAM_RELAY",
+              "KEYSET_NOT_PROGRAMMABLE",
+              "HOLD_UNVERIFIED",
+              "HOLD_UID_MISMATCH",
+              "HOLD_INTENT_MISMATCH",
+              "HOLD_EXPIRED",
+              null
+            ]
+          },
+          "lastItem": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "write",
+                  "program",
+                  "link"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "started",
+                  "completed",
+                  "aborted",
+                  "expired"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "moved",
+                  "cancelled",
+                  "failed",
+                  null
+                ]
+              },
+              "errorCode": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "TAG_JOB_REQUIRED",
+                  "TAG_JOB_ENDED",
+                  "TAG_JOB_REVOKED",
+                  "TAG_JOB_MISMATCH",
+                  "TAG_DEVICE_BUSY",
+                  "TAG_DEVICE_UNREACHABLE",
+                  "TAG_NOT_KEYED",
+                  "TAG_PASSWORD_LOCKED",
+                  "TAG_JOB_TAG_RETRIES",
+                  "TAG_REKEY_LIVE_ONLY",
+                  "TAG_KEY_LIVE_ONLY",
+                  "TAG_KEYSET_REQUIRED",
+                  "TAG_DEVICE_CANNOT_KEY",
+                  "TAG_KEY_CAP_REACHED",
+                  "TAG_READ_ONLY",
+                  "TAG_TOO_SMALL",
+                  "TAG_UNSUPPORTED",
+                  "TAG_READBACK_MISMATCH",
+                  "TAG_WRITE_BUSY",
+                  "TAG_WRITE_EXPIRED",
+                  "TAG_LOCK_FORBIDDEN",
+                  "TAG_LOST",
+                  "TAG_SECURE_REQUIRED",
+                  "TAG_CHECK_FAILED",
+                  "TAG_ALREADY_ASSIGNED",
+                  "TAG_REQUEST_BUSY",
+                  "TAG_REQUEST_EXPIRED",
+                  "TAG_HELD_BY_OTHER",
+                  "TAG_NO_ACCOUNT",
+                  "TAG_RETIRED",
+                  "TAG_UID_RANDOM",
+                  "TAG_BINDING_LIMIT",
+                  "TAG_LIMIT",
+                  "TAG_ASSURANCE_LOW",
+                  "TAG_HOLDER_CHANGED",
+                  "SCANNER_OFFLINE",
+                  "TAG_UNDO_EXPIRED",
+                  "TAG_PASS_VOIDED",
+                  "TAG_PASS_REMOVED",
+                  "TAG_PASS_EXPIRED",
+                  "TAG_TYPE_MISMATCH",
+                  "TAG_TYPE_LIMIT",
+                  "TAG_USE_MISMATCH",
+                  "TAG_SECURE_NEEDS_TAP",
+                  "TAG_TYPE_SET",
+                  "TAG_TYPE_SYSTEM",
+                  "TAG_TYPE_SCOPE",
+                  "TAG_TYPED_OFF",
+                  "TAG_TYPE_CHOOSE",
+                  "TAG_MISMATCH",
+                  "TAG_MOVED",
+                  "TAG_NOT_BLANK",
+                  "TAG_NOT_REKEYABLE",
+                  "TAG_NOT_424",
+                  "TAG_KNOWN",
+                  "TAG_NOT_GENUINE",
+                  "TAG_PROGRAM_BUSY",
+                  "TAG_PROGRAM_EXPIRED",
+                  "TAG_PROGRAM_FAILED",
+                  "TAG_PROGRAM_RATE_LIMITED",
+                  "TAG_PROGRAM_RELAY",
+                  "KEYSET_NOT_PROGRAMMABLE",
+                  "HOLD_UNVERIFIED",
+                  "HOLD_UID_MISMATCH",
+                  "HOLD_INTENT_MISMATCH",
+                  "HOLD_EXPIRED",
+                  null
+                ]
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "state",
+              "reason",
+              "errorCode",
+              "at"
+            ]
+          },
+          "takeOver": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "mode",
+          "deviceId",
+          "deviceName",
+          "passId",
+          "passTitle",
+          "tagId",
+          "binding",
+          "lock",
+          "targetCount",
+          "doneCount",
+          "tagHint",
+          "createdAt",
+          "expiresAt",
+          "shownAt",
+          "lastDeviceAt",
+          "endedAt",
+          "endedBy",
+          "errorCode",
+          "lastItem",
+          "takeOver"
+        ]
+      },
+      "NfcTagJobsCancelResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "write",
+              "spares",
+              "rekey",
+              "key"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "done",
+              "cancelled",
+              "expired",
+              "failed"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "deviceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "deviceName": {
+            "type": "string"
+          },
+          "passId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "passTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tagId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "keysetId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
+          },
+          "binding": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "pass",
+              "user",
+              null
+            ]
+          },
+          "lock": {
+            "type": "string",
+            "enum": [
+              "none",
+              "password",
+              "permanent"
+            ]
+          },
+          "targetCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "doneCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "hints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-F]{4}$"
+            },
+            "maxItems": 50,
+            "default": []
+          },
+          "tagHint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9A-F]{4}$"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "shownAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "lastDeviceAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "creator",
+              "device",
+              "system",
+              null
+            ]
+          },
+          "errorCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "TAG_JOB_REQUIRED",
+              "TAG_JOB_ENDED",
+              "TAG_JOB_REVOKED",
+              "TAG_JOB_MISMATCH",
+              "TAG_DEVICE_BUSY",
+              "TAG_DEVICE_UNREACHABLE",
+              "TAG_NOT_KEYED",
+              "TAG_PASSWORD_LOCKED",
+              "TAG_JOB_TAG_RETRIES",
+              "TAG_REKEY_LIVE_ONLY",
+              "TAG_KEY_LIVE_ONLY",
+              "TAG_KEYSET_REQUIRED",
+              "TAG_DEVICE_CANNOT_KEY",
+              "TAG_KEY_CAP_REACHED",
+              "TAG_READ_ONLY",
+              "TAG_TOO_SMALL",
+              "TAG_UNSUPPORTED",
+              "TAG_READBACK_MISMATCH",
+              "TAG_WRITE_BUSY",
+              "TAG_WRITE_EXPIRED",
+              "TAG_LOCK_FORBIDDEN",
+              "TAG_LOST",
+              "TAG_SECURE_REQUIRED",
+              "TAG_CHECK_FAILED",
+              "TAG_ALREADY_ASSIGNED",
+              "TAG_REQUEST_BUSY",
+              "TAG_REQUEST_EXPIRED",
+              "TAG_HELD_BY_OTHER",
+              "TAG_NO_ACCOUNT",
+              "TAG_RETIRED",
+              "TAG_UID_RANDOM",
+              "TAG_BINDING_LIMIT",
+              "TAG_LIMIT",
+              "TAG_ASSURANCE_LOW",
+              "TAG_HOLDER_CHANGED",
+              "SCANNER_OFFLINE",
+              "TAG_UNDO_EXPIRED",
+              "TAG_PASS_VOIDED",
+              "TAG_PASS_REMOVED",
+              "TAG_PASS_EXPIRED",
+              "TAG_TYPE_MISMATCH",
+              "TAG_TYPE_LIMIT",
+              "TAG_USE_MISMATCH",
+              "TAG_SECURE_NEEDS_TAP",
+              "TAG_TYPE_SET",
+              "TAG_TYPE_SYSTEM",
+              "TAG_TYPE_SCOPE",
+              "TAG_TYPED_OFF",
+              "TAG_TYPE_CHOOSE",
+              "TAG_MISMATCH",
+              "TAG_MOVED",
+              "TAG_NOT_BLANK",
+              "TAG_NOT_REKEYABLE",
+              "TAG_NOT_424",
+              "TAG_KNOWN",
+              "TAG_NOT_GENUINE",
+              "TAG_PROGRAM_BUSY",
+              "TAG_PROGRAM_EXPIRED",
+              "TAG_PROGRAM_FAILED",
+              "TAG_PROGRAM_RATE_LIMITED",
+              "TAG_PROGRAM_RELAY",
+              "KEYSET_NOT_PROGRAMMABLE",
+              "HOLD_UNVERIFIED",
+              "HOLD_UID_MISMATCH",
+              "HOLD_INTENT_MISMATCH",
+              "HOLD_EXPIRED",
+              null
+            ]
+          },
+          "lastItem": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "write",
+                  "program",
+                  "link"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "started",
+                  "completed",
+                  "aborted",
+                  "expired"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "moved",
+                  "cancelled",
+                  "failed",
+                  null
+                ]
+              },
+              "errorCode": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "TAG_JOB_REQUIRED",
+                  "TAG_JOB_ENDED",
+                  "TAG_JOB_REVOKED",
+                  "TAG_JOB_MISMATCH",
+                  "TAG_DEVICE_BUSY",
+                  "TAG_DEVICE_UNREACHABLE",
+                  "TAG_NOT_KEYED",
+                  "TAG_PASSWORD_LOCKED",
+                  "TAG_JOB_TAG_RETRIES",
+                  "TAG_REKEY_LIVE_ONLY",
+                  "TAG_KEY_LIVE_ONLY",
+                  "TAG_KEYSET_REQUIRED",
+                  "TAG_DEVICE_CANNOT_KEY",
+                  "TAG_KEY_CAP_REACHED",
+                  "TAG_READ_ONLY",
+                  "TAG_TOO_SMALL",
+                  "TAG_UNSUPPORTED",
+                  "TAG_READBACK_MISMATCH",
+                  "TAG_WRITE_BUSY",
+                  "TAG_WRITE_EXPIRED",
+                  "TAG_LOCK_FORBIDDEN",
+                  "TAG_LOST",
+                  "TAG_SECURE_REQUIRED",
+                  "TAG_CHECK_FAILED",
+                  "TAG_ALREADY_ASSIGNED",
+                  "TAG_REQUEST_BUSY",
+                  "TAG_REQUEST_EXPIRED",
+                  "TAG_HELD_BY_OTHER",
+                  "TAG_NO_ACCOUNT",
+                  "TAG_RETIRED",
+                  "TAG_UID_RANDOM",
+                  "TAG_BINDING_LIMIT",
+                  "TAG_LIMIT",
+                  "TAG_ASSURANCE_LOW",
+                  "TAG_HOLDER_CHANGED",
+                  "SCANNER_OFFLINE",
+                  "TAG_UNDO_EXPIRED",
+                  "TAG_PASS_VOIDED",
+                  "TAG_PASS_REMOVED",
+                  "TAG_PASS_EXPIRED",
+                  "TAG_TYPE_MISMATCH",
+                  "TAG_TYPE_LIMIT",
+                  "TAG_USE_MISMATCH",
+                  "TAG_SECURE_NEEDS_TAP",
+                  "TAG_TYPE_SET",
+                  "TAG_TYPE_SYSTEM",
+                  "TAG_TYPE_SCOPE",
+                  "TAG_TYPED_OFF",
+                  "TAG_TYPE_CHOOSE",
+                  "TAG_MISMATCH",
+                  "TAG_MOVED",
+                  "TAG_NOT_BLANK",
+                  "TAG_NOT_REKEYABLE",
+                  "TAG_NOT_424",
+                  "TAG_KNOWN",
+                  "TAG_NOT_GENUINE",
+                  "TAG_PROGRAM_BUSY",
+                  "TAG_PROGRAM_EXPIRED",
+                  "TAG_PROGRAM_FAILED",
+                  "TAG_PROGRAM_RATE_LIMITED",
+                  "TAG_PROGRAM_RELAY",
+                  "KEYSET_NOT_PROGRAMMABLE",
+                  "HOLD_UNVERIFIED",
+                  "HOLD_UID_MISMATCH",
+                  "HOLD_INTENT_MISMATCH",
+                  "HOLD_EXPIRED",
+                  null
+                ]
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "state",
+              "reason",
+              "errorCode",
+              "at"
+            ]
+          },
+          "takeOver": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "mode",
+          "deviceId",
+          "deviceName",
+          "passId",
+          "passTitle",
+          "tagId",
+          "binding",
+          "lock",
+          "targetCount",
+          "doneCount",
+          "tagHint",
+          "createdAt",
+          "expiresAt",
+          "shownAt",
+          "lastDeviceAt",
+          "endedAt",
+          "endedBy",
+          "errorCode",
+          "lastItem",
+          "takeOver"
+        ]
+      },
+      "NfcTagJobsTakeOverResponse": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "write",
+              "spares",
+              "rekey",
+              "key"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "active",
+              "done",
+              "cancelled",
+              "expired",
+              "failed"
+            ]
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "live",
+              "test"
+            ]
+          },
+          "deviceId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "deviceName": {
+            "type": "string"
+          },
+          "passId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "passTitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tagId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "keysetId": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64,
+            "default": null
+          },
+          "binding": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "pass",
+              "user",
+              null
+            ]
+          },
+          "lock": {
+            "type": "string",
+            "enum": [
+              "none",
+              "password",
+              "permanent"
+            ]
+          },
+          "targetCount": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50
+          },
+          "doneCount": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 50
+          },
+          "hints": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9A-F]{4}$"
+            },
+            "maxItems": 50,
+            "default": []
+          },
+          "tagHint": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9A-F]{4}$"
+          },
+          "createdAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "expiresAt": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "shownAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "lastDeviceAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "endedBy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "creator",
+              "device",
+              "system",
+              null
+            ]
+          },
+          "errorCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "TAG_JOB_REQUIRED",
+              "TAG_JOB_ENDED",
+              "TAG_JOB_REVOKED",
+              "TAG_JOB_MISMATCH",
+              "TAG_DEVICE_BUSY",
+              "TAG_DEVICE_UNREACHABLE",
+              "TAG_NOT_KEYED",
+              "TAG_PASSWORD_LOCKED",
+              "TAG_JOB_TAG_RETRIES",
+              "TAG_REKEY_LIVE_ONLY",
+              "TAG_KEY_LIVE_ONLY",
+              "TAG_KEYSET_REQUIRED",
+              "TAG_DEVICE_CANNOT_KEY",
+              "TAG_KEY_CAP_REACHED",
+              "TAG_READ_ONLY",
+              "TAG_TOO_SMALL",
+              "TAG_UNSUPPORTED",
+              "TAG_READBACK_MISMATCH",
+              "TAG_WRITE_BUSY",
+              "TAG_WRITE_EXPIRED",
+              "TAG_LOCK_FORBIDDEN",
+              "TAG_LOST",
+              "TAG_SECURE_REQUIRED",
+              "TAG_CHECK_FAILED",
+              "TAG_ALREADY_ASSIGNED",
+              "TAG_REQUEST_BUSY",
+              "TAG_REQUEST_EXPIRED",
+              "TAG_HELD_BY_OTHER",
+              "TAG_NO_ACCOUNT",
+              "TAG_RETIRED",
+              "TAG_UID_RANDOM",
+              "TAG_BINDING_LIMIT",
+              "TAG_LIMIT",
+              "TAG_ASSURANCE_LOW",
+              "TAG_HOLDER_CHANGED",
+              "SCANNER_OFFLINE",
+              "TAG_UNDO_EXPIRED",
+              "TAG_PASS_VOIDED",
+              "TAG_PASS_REMOVED",
+              "TAG_PASS_EXPIRED",
+              "TAG_TYPE_MISMATCH",
+              "TAG_TYPE_LIMIT",
+              "TAG_USE_MISMATCH",
+              "TAG_SECURE_NEEDS_TAP",
+              "TAG_TYPE_SET",
+              "TAG_TYPE_SYSTEM",
+              "TAG_TYPE_SCOPE",
+              "TAG_TYPED_OFF",
+              "TAG_TYPE_CHOOSE",
+              "TAG_MISMATCH",
+              "TAG_MOVED",
+              "TAG_NOT_BLANK",
+              "TAG_NOT_REKEYABLE",
+              "TAG_NOT_424",
+              "TAG_KNOWN",
+              "TAG_NOT_GENUINE",
+              "TAG_PROGRAM_BUSY",
+              "TAG_PROGRAM_EXPIRED",
+              "TAG_PROGRAM_FAILED",
+              "TAG_PROGRAM_RATE_LIMITED",
+              "TAG_PROGRAM_RELAY",
+              "KEYSET_NOT_PROGRAMMABLE",
+              "HOLD_UNVERIFIED",
+              "HOLD_UID_MISMATCH",
+              "HOLD_INTENT_MISMATCH",
+              "HOLD_EXPIRED",
+              null
+            ]
+          },
+          "lastItem": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "write",
+                  "program",
+                  "link"
+                ]
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "started",
+                  "completed",
+                  "aborted",
+                  "expired"
+                ]
+              },
+              "reason": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "moved",
+                  "cancelled",
+                  "failed",
+                  null
+                ]
+              },
+              "errorCode": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "TAG_JOB_REQUIRED",
+                  "TAG_JOB_ENDED",
+                  "TAG_JOB_REVOKED",
+                  "TAG_JOB_MISMATCH",
+                  "TAG_DEVICE_BUSY",
+                  "TAG_DEVICE_UNREACHABLE",
+                  "TAG_NOT_KEYED",
+                  "TAG_PASSWORD_LOCKED",
+                  "TAG_JOB_TAG_RETRIES",
+                  "TAG_REKEY_LIVE_ONLY",
+                  "TAG_KEY_LIVE_ONLY",
+                  "TAG_KEYSET_REQUIRED",
+                  "TAG_DEVICE_CANNOT_KEY",
+                  "TAG_KEY_CAP_REACHED",
+                  "TAG_READ_ONLY",
+                  "TAG_TOO_SMALL",
+                  "TAG_UNSUPPORTED",
+                  "TAG_READBACK_MISMATCH",
+                  "TAG_WRITE_BUSY",
+                  "TAG_WRITE_EXPIRED",
+                  "TAG_LOCK_FORBIDDEN",
+                  "TAG_LOST",
+                  "TAG_SECURE_REQUIRED",
+                  "TAG_CHECK_FAILED",
+                  "TAG_ALREADY_ASSIGNED",
+                  "TAG_REQUEST_BUSY",
+                  "TAG_REQUEST_EXPIRED",
+                  "TAG_HELD_BY_OTHER",
+                  "TAG_NO_ACCOUNT",
+                  "TAG_RETIRED",
+                  "TAG_UID_RANDOM",
+                  "TAG_BINDING_LIMIT",
+                  "TAG_LIMIT",
+                  "TAG_ASSURANCE_LOW",
+                  "TAG_HOLDER_CHANGED",
+                  "SCANNER_OFFLINE",
+                  "TAG_UNDO_EXPIRED",
+                  "TAG_PASS_VOIDED",
+                  "TAG_PASS_REMOVED",
+                  "TAG_PASS_EXPIRED",
+                  "TAG_TYPE_MISMATCH",
+                  "TAG_TYPE_LIMIT",
+                  "TAG_USE_MISMATCH",
+                  "TAG_SECURE_NEEDS_TAP",
+                  "TAG_TYPE_SET",
+                  "TAG_TYPE_SYSTEM",
+                  "TAG_TYPE_SCOPE",
+                  "TAG_TYPED_OFF",
+                  "TAG_TYPE_CHOOSE",
+                  "TAG_MISMATCH",
+                  "TAG_MOVED",
+                  "TAG_NOT_BLANK",
+                  "TAG_NOT_REKEYABLE",
+                  "TAG_NOT_424",
+                  "TAG_KNOWN",
+                  "TAG_NOT_GENUINE",
+                  "TAG_PROGRAM_BUSY",
+                  "TAG_PROGRAM_EXPIRED",
+                  "TAG_PROGRAM_FAILED",
+                  "TAG_PROGRAM_RATE_LIMITED",
+                  "TAG_PROGRAM_RELAY",
+                  "KEYSET_NOT_PROGRAMMABLE",
+                  "HOLD_UNVERIFIED",
+                  "HOLD_UID_MISMATCH",
+                  "HOLD_INTENT_MISMATCH",
+                  "HOLD_EXPIRED",
+                  null
+                ]
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "state",
+              "reason",
+              "errorCode",
+              "at"
+            ]
+          },
+          "takeOver": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "state",
+          "mode",
+          "deviceId",
+          "deviceName",
+          "passId",
+          "passTitle",
+          "tagId",
+          "binding",
+          "lock",
+          "targetCount",
+          "doneCount",
+          "tagHint",
+          "createdAt",
+          "expiresAt",
+          "shownAt",
+          "lastDeviceAt",
+          "endedAt",
+          "endedBy",
+          "errorCode",
+          "lastItem",
+          "takeOver"
+        ]
+      },
       "NfcTagsAssignParams": {
         "anyOf": [
           {
@@ -248666,6 +250278,729 @@
         ]
       }
     },
+    "/api/v1/scan/tag-devices/me": {
+      "put": {
+        "summary": "Report what this device can write",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "tagWrite": {
+                    "type": "object",
+                    "properties": {
+                      "sources": {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "properties": {
+                            "source": {
+                              "type": "string",
+                              "enum": [
+                                "builtin",
+                                "reader"
+                              ]
+                            },
+                            "transport": {
+                              "type": "string",
+                              "enum": [
+                                "nfc",
+                                "web-nfc",
+                                "usb",
+                                "bluetooth"
+                              ]
+                            },
+                            "model": {
+                              "type": "string",
+                              "enum": [
+                                "acr1555u",
+                                "acr1552u",
+                                "ccid"
+                              ]
+                            },
+                            "tiers": {
+                              "type": "array",
+                              "items": {
+                                "type": "string",
+                                "enum": [
+                                  "basic",
+                                  "link",
+                                  "secure"
+                                ]
+                              },
+                              "maxItems": 3
+                            },
+                            "lockable": {
+                              "type": "boolean"
+                            },
+                            "program": {
+                              "type": "boolean"
+                            },
+                            "holdVerified": {
+                              "type": "boolean"
+                            },
+                            "keying": {
+                              "type": "boolean"
+                            }
+                          },
+                          "required": [
+                            "source",
+                            "transport",
+                            "tiers",
+                            "lockable",
+                            "program",
+                            "holdVerified"
+                          ]
+                        },
+                        "maxItems": 8
+                      }
+                    },
+                    "required": [
+                      "sources"
+                    ]
+                  }
+                },
+                "required": [
+                  "tagWrite"
+                ]
+              },
+              "example": {
+                "tagWrite": {
+                  "sources": [
+                    {
+                      "source": "builtin",
+                      "transport": "nfc",
+                      "model": "acr1555u",
+                      "tiers": [
+                        "basic"
+                      ],
+                      "lockable": false,
+                      "program": false,
+                      "holdVerified": false,
+                      "keying": false
+                    }
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "enum": [
+                        "ok"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "status"
+                  ]
+                },
+                "example": {
+                  "status": "ok"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.putScanTagDevicesMe",
+        "x-sdk": {
+          "resource": "terminal.tagDevices",
+          "method": "report",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "INVALID_API_KEY",
+          "RATE_LIMITED",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_UNAUTHENTICATED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/tag-jobs/current": {
+      "get": {
+        "summary": "The tag job waiting for this device",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "job": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
+                        },
+                        "kind": {
+                          "type": "string",
+                          "enum": [
+                            "write",
+                            "spares",
+                            "rekey",
+                            "key"
+                          ]
+                        },
+                        "state": {
+                          "type": "string",
+                          "enum": [
+                            "pending",
+                            "active",
+                            "done",
+                            "cancelled",
+                            "expired",
+                            "failed"
+                          ]
+                        },
+                        "passTitle": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "tagHint": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "pattern": "^[0-9A-F]{4}$"
+                        },
+                        "holderInitials": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "maxLength": 4
+                        },
+                        "binding": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "pass",
+                            "user",
+                            null
+                          ]
+                        },
+                        "lock": {
+                          "type": "string",
+                          "enum": [
+                            "none",
+                            "password",
+                            "permanent"
+                          ]
+                        },
+                        "targetCount": {
+                          "type": "integer",
+                          "minimum": 1,
+                          "maximum": 50
+                        },
+                        "doneCount": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 50
+                        },
+                        "requestedByName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "expiresAt": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "takeOver": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "id",
+                        "kind",
+                        "state",
+                        "passTitle",
+                        "tagHint",
+                        "holderInitials",
+                        "binding",
+                        "lock",
+                        "targetCount",
+                        "doneCount",
+                        "requestedByName",
+                        "expiresAt",
+                        "takeOver"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "job"
+                  ]
+                },
+                "example": {
+                  "job": {
+                    "id": "0193a1b2-7c00-7000-8000-000000000063",
+                    "kind": "write",
+                    "state": "active",
+                    "passTitle": "Day pass",
+                    "tagHint": "F33E",
+                    "holderInitials": "hold",
+                    "binding": "pass",
+                    "lock": "password",
+                    "targetCount": 19,
+                    "doneCount": 16,
+                    "requestedByName": "Sam Rivera",
+                    "expiresAt": 1798790399999,
+                    "takeOver": false
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanTagJobsCurrent",
+        "x-sdk": {
+          "resource": "terminal.tagJobs",
+          "method": "current",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "INVALID_API_KEY",
+          "RATE_LIMITED",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_UNAUTHENTICATED",
+          "TAGS_OFF",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/scan/tag-jobs/{id}/shown": {
+      "post": {
+        "summary": "The device shows the tag job",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "write",
+                        "spares",
+                        "rekey",
+                        "key"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "active",
+                        "done",
+                        "cancelled",
+                        "expired",
+                        "failed"
+                      ]
+                    },
+                    "passTitle": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "tagHint": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[0-9A-F]{4}$"
+                    },
+                    "holderInitials": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 4
+                    },
+                    "binding": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "pass",
+                        "user",
+                        null
+                      ]
+                    },
+                    "lock": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "password",
+                        "permanent"
+                      ]
+                    },
+                    "targetCount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 50
+                    },
+                    "doneCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 50
+                    },
+                    "requestedByName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "takeOver": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "state",
+                    "passTitle",
+                    "tagHint",
+                    "holderInitials",
+                    "binding",
+                    "lock",
+                    "targetCount",
+                    "doneCount",
+                    "requestedByName",
+                    "expiresAt",
+                    "takeOver"
+                  ]
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000043",
+                  "kind": "write",
+                  "state": "active",
+                  "passTitle": "Day pass",
+                  "tagHint": "3013",
+                  "holderInitials": "hold",
+                  "binding": "pass",
+                  "lock": "password",
+                  "targetCount": 19,
+                  "doneCount": 16,
+                  "requestedByName": "Sam Rivera",
+                  "expiresAt": 1798790399999,
+                  "takeOver": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanTagJobsByIdShown",
+        "x-sdk": {
+          "resource": "terminal.tagJobs",
+          "method": "markShown",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "INVALID_API_KEY",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_UNAUTHENTICATED",
+          "TAG_JOB_ENDED",
+          "TAG_JOB_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/tag-jobs/{id}/cancel": {
+      "post": {
+        "summary": "The device stops the tag job",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "write",
+                        "spares",
+                        "rekey",
+                        "key"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "pending",
+                        "active",
+                        "done",
+                        "cancelled",
+                        "expired",
+                        "failed"
+                      ]
+                    },
+                    "passTitle": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "tagHint": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[0-9A-F]{4}$"
+                    },
+                    "holderInitials": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 4
+                    },
+                    "binding": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "pass",
+                        "user",
+                        null
+                      ]
+                    },
+                    "lock": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "password",
+                        "permanent"
+                      ]
+                    },
+                    "targetCount": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 50
+                    },
+                    "doneCount": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 50
+                    },
+                    "requestedByName": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "expiresAt": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "takeOver": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "kind",
+                    "state",
+                    "passTitle",
+                    "tagHint",
+                    "holderInitials",
+                    "binding",
+                    "lock",
+                    "targetCount",
+                    "doneCount",
+                    "requestedByName",
+                    "expiresAt",
+                    "takeOver"
+                  ]
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000043",
+                  "kind": "write",
+                  "state": "active",
+                  "passTitle": "Day pass",
+                  "tagHint": "93BC",
+                  "holderInitials": "hold",
+                  "binding": "pass",
+                  "lock": "password",
+                  "targetCount": 19,
+                  "doneCount": 16,
+                  "requestedByName": "Sam Rivera",
+                  "expiresAt": 1798790399999,
+                  "takeOver": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanTagJobsByIdCancel",
+        "x-sdk": {
+          "resource": "terminal.tagJobs",
+          "method": "cancel",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "INVALID_API_KEY",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_UNAUTHENTICATED",
+          "TAG_JOB_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/scan/tags/writes": {
       "post": {
         "summary": "Start writing a Basic tag",
@@ -291466,6 +293801,825 @@
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "TAG_TYPE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/nfc/tag-devices": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-feature": {
+          "key": "nfc",
+          "atLeast": "basic"
+        },
+        "summary": "Devices that can take a tag job",
+        "tags": [
+          "nfc-tags"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "write",
+                "spares",
+                "rekey",
+                "key"
+              ]
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "none",
+                "password",
+                "permanent"
+              ]
+            },
+            "required": false,
+            "name": "lock",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "sessionName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "live",
+                              "test"
+                            ]
+                          },
+                          "role": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "door",
+                              "desk",
+                              "manager",
+                              null
+                            ]
+                          },
+                          "atDoor": {
+                            "type": "boolean"
+                          },
+                          "online": {
+                            "type": "boolean"
+                          },
+                          "unavailable": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "type",
+                              "mode",
+                              "offline",
+                              "stale",
+                              "no_write",
+                              "requests_off",
+                              "busy",
+                              null
+                            ]
+                          },
+                          "sources": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "source": {
+                                  "type": "string",
+                                  "enum": [
+                                    "builtin",
+                                    "reader"
+                                  ]
+                                },
+                                "transport": {
+                                  "type": "string",
+                                  "enum": [
+                                    "nfc",
+                                    "web-nfc",
+                                    "usb",
+                                    "bluetooth"
+                                  ]
+                                },
+                                "model": {
+                                  "type": "string",
+                                  "enum": [
+                                    "acr1555u",
+                                    "acr1552u",
+                                    "ccid"
+                                  ]
+                                },
+                                "tiers": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "basic",
+                                      "link",
+                                      "secure"
+                                    ]
+                                  },
+                                  "maxItems": 3
+                                },
+                                "lockable": {
+                                  "type": "boolean"
+                                },
+                                "program": {
+                                  "type": "boolean"
+                                },
+                                "holdVerified": {
+                                  "type": "boolean"
+                                },
+                                "keying": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "source",
+                                "transport",
+                                "tiers",
+                                "lockable",
+                                "program",
+                                "holdVerified"
+                              ]
+                            },
+                            "maxItems": 8
+                          },
+                          "reportedAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          },
+                          "lastUsedAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "sessionName",
+                          "mode",
+                          "role",
+                          "atDoor",
+                          "online",
+                          "unavailable",
+                          "sources",
+                          "reportedAt",
+                          "lastUsedAt"
+                        ]
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor"
+                  ]
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-e02ee1b15c10",
+                      "name": "Guest wristband",
+                      "sessionName": "Weekend cover",
+                      "mode": "live",
+                      "role": "door",
+                      "atDoor": false,
+                      "online": false,
+                      "unavailable": "type",
+                      "sources": [
+                        {
+                          "source": "builtin",
+                          "transport": "nfc",
+                          "model": "acr1555u",
+                          "tiers": [
+                            "basic"
+                          ],
+                          "lockable": false,
+                          "program": false,
+                          "holdVerified": false,
+                          "keying": false
+                        }
+                      ],
+                      "reportedAt": 1795570500000,
+                      "lastUsedAt": 1795570500000
+                    }
+                  ],
+                  "nextCursor": "c1.4812"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "nfc-tags.getNfcTagDevices",
+        "x-sdk": {
+          "resource": "nfc.tagDevices",
+          "method": "list",
+          "sdk": false,
+          "reason": "The device list is a Console picker for people; a key names its device by id."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/nfc/tag-jobs": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "nfc:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:keys"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": {
+          "key": "nfc",
+          "atLeast": "basic"
+        },
+        "summary": "Ask a device to write tags",
+        "tags": [
+          "nfc-tags"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/NfcTagJobsCreateParams"
+              },
+              "example": {
+                "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                "kind": "write",
+                "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                "binding": "pass",
+                "count": 12
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NfcTagJobsCreateResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-844c60fbcc54",
+                  "kind": "write",
+                  "state": "active",
+                  "mode": "live",
+                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                  "deviceName": "Front desk tablet",
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "passTitle": "Day pass",
+                  "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+                  "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
+                  "binding": "pass",
+                  "lock": "password",
+                  "targetCount": 19,
+                  "doneCount": 16,
+                  "hints": [
+                    "C3AA"
+                  ],
+                  "tagHint": "8F2F",
+                  "createdAt": 1794362400000,
+                  "expiresAt": 1798790399999,
+                  "shownAt": 1795570500000,
+                  "lastDeviceAt": 1795570500000,
+                  "endedAt": null,
+                  "endedBy": "creator",
+                  "errorCode": null,
+                  "lastItem": {
+                    "via": "write",
+                    "state": "completed",
+                    "reason": null,
+                    "errorCode": null,
+                    "at": 1795570500000
+                  },
+                  "takeOver": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "nfc-tags.postNfcTagJobs",
+        "x-sdk": {
+          "resource": "nfc.tagJobs",
+          "method": "create"
+        },
+        "description": "Asks one device to write tags, change tag keys or lock tags. The job shows on the device and ends when it finishes, is canceled or expires.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNER_NO_TAGS",
+          "SCANNER_REQUESTS_OFF",
+          "TAGS_OFF",
+          "TAG_ASSURANCE_LOW",
+          "TAG_DEVICE_BUSY",
+          "TAG_DEVICE_UNREACHABLE",
+          "TAG_JOB_NOT_FOUND",
+          "TAG_KEY_LIMITED",
+          "TAG_LOCK_FORBIDDEN",
+          "TAG_NOT_FOUND",
+          "TAG_NO_ACCOUNT",
+          "TAG_REKEY_LIVE_ONLY",
+          "TAG_TYPE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/nfc/tag-jobs/{id}": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "nfc:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:keys"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": {
+          "key": "nfc",
+          "atLeast": "basic"
+        },
+        "summary": "A tag job",
+        "tags": [
+          "nfc-tags"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NfcTagJobsRetrieveResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-d0f115c56e23",
+                  "kind": "write",
+                  "state": "active",
+                  "mode": "live",
+                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                  "deviceName": "Front desk tablet",
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "passTitle": "Day pass",
+                  "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+                  "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
+                  "binding": "pass",
+                  "lock": "password",
+                  "targetCount": 19,
+                  "doneCount": 16,
+                  "hints": [
+                    "F4CF"
+                  ],
+                  "tagHint": "45C2",
+                  "createdAt": 1794362400000,
+                  "expiresAt": 1798790399999,
+                  "shownAt": 1795570500000,
+                  "lastDeviceAt": 1795570500000,
+                  "endedAt": null,
+                  "endedBy": "creator",
+                  "errorCode": null,
+                  "lastItem": {
+                    "via": "write",
+                    "state": "completed",
+                    "reason": null,
+                    "errorCode": null,
+                    "at": 1795570500000
+                  },
+                  "takeOver": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "nfc-tags.getNfcTagJobsById",
+        "x-sdk": {
+          "resource": "nfc.tagJobs",
+          "method": "retrieve"
+        },
+        "description": "A tag job and its state.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "TAG_JOB_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/nfc/tag-jobs/{id}/cancel": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "nfc:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:keys"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": {
+          "key": "nfc",
+          "atLeast": "basic"
+        },
+        "summary": "Cancel a tag job",
+        "tags": [
+          "nfc-tags"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NfcTagJobsCancelResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-b1b1760d251a",
+                  "kind": "write",
+                  "state": "active",
+                  "mode": "live",
+                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                  "deviceName": "Front desk tablet",
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "passTitle": "Day pass",
+                  "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+                  "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
+                  "binding": "pass",
+                  "lock": "password",
+                  "targetCount": 19,
+                  "doneCount": 16,
+                  "hints": [
+                    "7454"
+                  ],
+                  "tagHint": "DAE2",
+                  "createdAt": 1794362400000,
+                  "expiresAt": 1798790399999,
+                  "shownAt": 1795570500000,
+                  "lastDeviceAt": 1795570500000,
+                  "endedAt": null,
+                  "endedBy": "creator",
+                  "errorCode": null,
+                  "lastItem": {
+                    "via": "write",
+                    "state": "completed",
+                    "reason": null,
+                    "errorCode": null,
+                    "at": 1795570500000
+                  },
+                  "takeOver": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "nfc-tags.postNfcTagJobsByIdCancel",
+        "x-sdk": {
+          "resource": "nfc.tagJobs",
+          "method": "cancel"
+        },
+        "description": "Cancels a live tag job.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "TAG_JOB_NOT_FOUND",
+          "TAG_KEY_LIMITED",
+          "TAG_TYPE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/nfc/tag-jobs/{id}/take-over": {
+      "post": {
+        "security": [
+          {
+            "apiKey": [
+              "nfc:write"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:keys"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-feature": {
+          "key": "nfc",
+          "atLeast": "basic"
+        },
+        "summary": "Ask the device to leave its scan for this job",
+        "tags": [
+          "nfc-tags"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NfcTagJobsTakeOverResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-d49cab2237b9",
+                  "kind": "write",
+                  "state": "active",
+                  "mode": "live",
+                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                  "deviceName": "Front desk tablet",
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "passTitle": "Day pass",
+                  "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+                  "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
+                  "binding": "pass",
+                  "lock": "password",
+                  "targetCount": 19,
+                  "doneCount": 16,
+                  "hints": [
+                    "073E"
+                  ],
+                  "tagHint": "840A",
+                  "createdAt": 1794362400000,
+                  "expiresAt": 1798790399999,
+                  "shownAt": 1795570500000,
+                  "lastDeviceAt": 1795570500000,
+                  "endedAt": null,
+                  "endedBy": "creator",
+                  "errorCode": null,
+                  "lastItem": {
+                    "via": "write",
+                    "state": "completed",
+                    "reason": null,
+                    "errorCode": null,
+                    "at": 1795570500000
+                  },
+                  "takeOver": false
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "nfc-tags.postNfcTagJobsByIdTakeOver",
+        "x-sdk": {
+          "resource": "nfc.tagJobs",
+          "method": "takeOver"
+        },
+        "description": "Asks the device to show the job again, ending its current scan.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONFLICT",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "TAG_JOB_ENDED",
+          "TAG_JOB_NOT_FOUND",
+          "TAG_KEY_LIMITED",
           "TAG_TYPE_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",

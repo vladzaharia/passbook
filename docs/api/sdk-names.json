@@ -4167,6 +4167,28 @@
     "sdk": false,
     "reason": "Binds the signed-in staff person as a scanner device."
   },
+  "nfc-tags.getNfcTagDevices": {
+    "resource": "nfc.tagDevices",
+    "method": "list",
+    "sdk": false,
+    "reason": "The device list is a Console picker for people; a key names its device by id."
+  },
+  "nfc-tags.getNfcTagJobsById": {
+    "resource": "nfc.tagJobs",
+    "method": "retrieve"
+  },
+  "nfc-tags.postNfcTagJobs": {
+    "resource": "nfc.tagJobs",
+    "method": "create"
+  },
+  "nfc-tags.postNfcTagJobsByIdCancel": {
+    "resource": "nfc.tagJobs",
+    "method": "cancel"
+  },
+  "nfc-tags.postNfcTagJobsByIdTakeOver": {
+    "resource": "nfc.tagJobs",
+    "method": "takeOver"
+  },
   "scanners.postScanningSessionsByIdDevicesByDeviceIdNfcReaderForget": {
     "resource": "scanningSessions.devices",
     "method": "forgetNfcReader"
@@ -4202,5 +4224,29 @@
   "scan-staff.postScanStaffByIdTrainingResetPractice": {
     "resource": "scanStaff.training",
     "method": "resetPractice"
+  },
+  "scan.getScanTagJobsCurrent": {
+    "resource": "terminal.tagJobs",
+    "method": "current",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagJobsByIdCancel": {
+    "resource": "terminal.tagJobs",
+    "method": "cancel",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagJobsByIdShown": {
+    "resource": "terminal.tagJobs",
+    "method": "markShown",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.putScanTagDevicesMe": {
+    "resource": "terminal.tagDevices",
+    "method": "report",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
   }
 }

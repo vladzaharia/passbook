@@ -7230,6 +7230,139 @@ type NfcReaderSettings struct {
 
 type NfcReaderStatus = map[string]any
 
+type NfcTagJobsCancelResponse struct {
+	ID           string         `json:"id"`
+	Kind         string         `json:"kind"`
+	State        string         `json:"state"`
+	Mode         string         `json:"mode"`
+	DeviceID     string         `json:"deviceId"`
+	DeviceName   string         `json:"deviceName"`
+	PassID       *string        `json:"passId"`
+	PassTitle    *string        `json:"passTitle"`
+	TagID        *string        `json:"tagId"`
+	KeysetID     *string        `json:"keysetId,omitempty"`
+	Binding      *string        `json:"binding"`
+	Lock         string         `json:"lock"`
+	TargetCount  int64          `json:"targetCount"`
+	DoneCount    int64          `json:"doneCount"`
+	Hints        []string       `json:"hints,omitempty"`
+	TagHint      *string        `json:"tagHint"`
+	CreatedAt    int64          `json:"createdAt"`
+	ExpiresAt    int64          `json:"expiresAt"`
+	ShownAt      *int64         `json:"shownAt"`
+	LastDeviceAt *int64         `json:"lastDeviceAt"`
+	EndedAt      *int64         `json:"endedAt"`
+	EndedBy      *string        `json:"endedBy"`
+	ErrorCode    *string        `json:"errorCode"`
+	LastItem     map[string]any `json:"lastItem"`
+	TakeOver     bool           `json:"takeOver"`
+}
+
+type NfcTagJobsCancelResult = NfcTagJobsCancelResponse
+
+type NfcTagJobsCreateBody = NfcTagJobsCreateParams
+
+type NfcTagJobsCreateParams struct {
+	DeviceID string  `json:"deviceId"`
+	Kind     string  `json:"kind"`
+	PassID   *string `json:"passId,omitempty"`
+	Binding  *string `json:"binding,omitempty"`
+	Count    *int64  `json:"count,omitempty"`
+	TagID    *string `json:"tagId,omitempty"`
+	KeysetID *string `json:"keysetId,omitempty"`
+	Lock     *string `json:"lock,omitempty"`
+}
+
+type NfcTagJobsCreateResponse struct {
+	ID           string         `json:"id"`
+	Kind         string         `json:"kind"`
+	State        string         `json:"state"`
+	Mode         string         `json:"mode"`
+	DeviceID     string         `json:"deviceId"`
+	DeviceName   string         `json:"deviceName"`
+	PassID       *string        `json:"passId"`
+	PassTitle    *string        `json:"passTitle"`
+	TagID        *string        `json:"tagId"`
+	KeysetID     *string        `json:"keysetId,omitempty"`
+	Binding      *string        `json:"binding"`
+	Lock         string         `json:"lock"`
+	TargetCount  int64          `json:"targetCount"`
+	DoneCount    int64          `json:"doneCount"`
+	Hints        []string       `json:"hints,omitempty"`
+	TagHint      *string        `json:"tagHint"`
+	CreatedAt    int64          `json:"createdAt"`
+	ExpiresAt    int64          `json:"expiresAt"`
+	ShownAt      *int64         `json:"shownAt"`
+	LastDeviceAt *int64         `json:"lastDeviceAt"`
+	EndedAt      *int64         `json:"endedAt"`
+	EndedBy      *string        `json:"endedBy"`
+	ErrorCode    *string        `json:"errorCode"`
+	LastItem     map[string]any `json:"lastItem"`
+	TakeOver     bool           `json:"takeOver"`
+}
+
+type NfcTagJobsCreateResult = NfcTagJobsCreateResponse
+
+type NfcTagJobsRetrieveResponse struct {
+	ID           string         `json:"id"`
+	Kind         string         `json:"kind"`
+	State        string         `json:"state"`
+	Mode         string         `json:"mode"`
+	DeviceID     string         `json:"deviceId"`
+	DeviceName   string         `json:"deviceName"`
+	PassID       *string        `json:"passId"`
+	PassTitle    *string        `json:"passTitle"`
+	TagID        *string        `json:"tagId"`
+	KeysetID     *string        `json:"keysetId,omitempty"`
+	Binding      *string        `json:"binding"`
+	Lock         string         `json:"lock"`
+	TargetCount  int64          `json:"targetCount"`
+	DoneCount    int64          `json:"doneCount"`
+	Hints        []string       `json:"hints,omitempty"`
+	TagHint      *string        `json:"tagHint"`
+	CreatedAt    int64          `json:"createdAt"`
+	ExpiresAt    int64          `json:"expiresAt"`
+	ShownAt      *int64         `json:"shownAt"`
+	LastDeviceAt *int64         `json:"lastDeviceAt"`
+	EndedAt      *int64         `json:"endedAt"`
+	EndedBy      *string        `json:"endedBy"`
+	ErrorCode    *string        `json:"errorCode"`
+	LastItem     map[string]any `json:"lastItem"`
+	TakeOver     bool           `json:"takeOver"`
+}
+
+type NfcTagJobsRetrieveResult = NfcTagJobsRetrieveResponse
+
+type NfcTagJobsTakeOverResponse struct {
+	ID           string         `json:"id"`
+	Kind         string         `json:"kind"`
+	State        string         `json:"state"`
+	Mode         string         `json:"mode"`
+	DeviceID     string         `json:"deviceId"`
+	DeviceName   string         `json:"deviceName"`
+	PassID       *string        `json:"passId"`
+	PassTitle    *string        `json:"passTitle"`
+	TagID        *string        `json:"tagId"`
+	KeysetID     *string        `json:"keysetId,omitempty"`
+	Binding      *string        `json:"binding"`
+	Lock         string         `json:"lock"`
+	TargetCount  int64          `json:"targetCount"`
+	DoneCount    int64          `json:"doneCount"`
+	Hints        []string       `json:"hints,omitempty"`
+	TagHint      *string        `json:"tagHint"`
+	CreatedAt    int64          `json:"createdAt"`
+	ExpiresAt    int64          `json:"expiresAt"`
+	ShownAt      *int64         `json:"shownAt"`
+	LastDeviceAt *int64         `json:"lastDeviceAt"`
+	EndedAt      *int64         `json:"endedAt"`
+	EndedBy      *string        `json:"endedBy"`
+	ErrorCode    *string        `json:"errorCode"`
+	LastItem     map[string]any `json:"lastItem"`
+	TakeOver     bool           `json:"takeOver"`
+}
+
+type NfcTagJobsTakeOverResult = NfcTagJobsTakeOverResponse
+
 type NfcTagProgramsCancelBody = NfcTagProgramsCancelParams
 
 type NfcTagProgramsCancelParams struct {
