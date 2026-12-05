@@ -51,6 +51,7 @@ final class DownloadHandler implements BridgeHandler {
 
     /** Entry point for a page download. */
     void onDownload(String url, String userAgent, String disposition, String mime, long length) {
+        if (ctx.scanOnly()) { ctx.notice("That download was blocked."); return; }
         if (ctx.web == null || ctx.config == null) return;
         DownloadPolicy.Kind kind = DownloadPolicy.decide(url, ctx.trustedPage(), ctx.config.origin(), BuildConfig.DEV_ORIGIN, length);
         switch (kind) {
@@ -101,6 +102,7 @@ final class DownloadHandler implements BridgeHandler {
     }
 
     private void onBlobMessage(JSONObject message) {
+        if (ctx.scanOnly()) { assembler.reset(); return; }
         BlobAssembler.Outcome outcome = assembler.accept(message);
         switch (outcome.status()) {
             case MORE -> { }

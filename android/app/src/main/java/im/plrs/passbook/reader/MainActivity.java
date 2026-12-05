@@ -26,6 +26,7 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     private WebSurface web;
     private ShellViews views;
     private boolean loadFailed;
+    private boolean scanOn;
     private int rendererLosses;
     private long firstRendererLoss;
 
@@ -36,23 +37,32 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         ctx = new ReaderContext(this, new Handler(Looper.getMainLooper()), this);
         ManagedConfig managed = ManagedConfig.read(this);
         ctx.config = startConfig(managed.apply(savedConfig()), getIntent());
-        ctx.keepAwake = on -> {
-            if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-            else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        };
+        ctx.keepAwake = on -> { scanOn = on; applyAwake(); };
+        ctx.awakeChanged = this::applyAwake;
         handlers = new HandlerRegistry(ctx);
         router = new BridgeRouter(handlers.all(), () -> ctx.foreground,
             op -> notice("Verifier requested an unsupported reader operation."));
         ctx.features = router::features;
+        ctx.teardown = router::reset;
+        ctx.wipeFailed = () -> loadFailed("Could not clear this device. Press Reload.");
+        router.gate(handlers.deviceMode::allows);
         ctx.bindActivity(this);
         router.create(this);
         attachWeb();
-        views = new ShellViews(this, web.view, this::reload, this::openSettings);
+        views = new ShellViews(this, web.view, this::reload, this::openSettings, handlers.deviceMode::settingsRefused);
         setContentView(views.root);
         handlers.insets.attach(views.root);
         boolean fresh = state == null;
-        web.load(ctx.config, handlers.links.coldStart(getIntent(), managed, fresh));
-        handlers.links.coldReturn(getIntent(), fresh);
+        // A locked profile applies before the page loads and keeps the shell on /scan.
+        handlers.deviceMode.coldStart();
+        // A wipe owed from before a kill runs first: no page loads until it is verified (review-a10 N1).
+        if (handlers.deviceMode.wipePending()) {
+            handlers.deviceMode.resumeWipe();
+        } else {
+            String first = handlers.links.coldStart(getIntent(), managed, fresh);
+            web.load(ctx.config, DeviceModeHandler.lockedStart(ctx.webHooks.scanOnly, first, ctx.config.origin()));
+            handlers.links.coldReturn(getIntent(), fresh);
+        }
         if (ACTION_OPEN_SETTINGS.equals(getIntent().getAction())) views.root.post(this::openSettings);
     }
 
@@ -86,6 +96,20 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         ctx.setWeb(web);
     }
 
+    /** The screen stays on while a scan is armed, or by the device profile (always, or while in the foreground). */
+    private void applyAwake() {
+        boolean on = scanOn || ctx.awake == DeviceModePolicy.Awake.ALWAYS
+            || (ctx.awake == DeviceModePolicy.Awake.FOREGROUND && ctx.foreground);
+        if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
+    /** No text-selection menu on a locked device: it offers share, search and web actions. */
+    @Override public void onActionModeStarted(android.view.ActionMode mode) {
+        super.onActionModeStarted(mode);
+        if (ctx != null && ctx.webHooks.scanOnly) mode.finish();
+    }
+
     /** Keystrokes from a keyboard-wedge scanner reach the page only while the WebView holds focus. */
     private void focusWeb() { if (web != null) web.view.requestFocus(); }
 
@@ -94,12 +118,16 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     private final Runnable launchTimeout = () -> { if (views != null && views.launchShown()) loadFailed("Verifier unavailable. Check the connection and reload."); };
     private void showLaunch() { views.showLaunch(); ctx.handler.removeCallbacks(launchTimeout); ctx.handler.postDelayed(launchTimeout, LAUNCH_TIMEOUT_MS); }
 
-    private void reload() { rendererLosses = 0; loadFailed = false; showLaunch(); web.load(ctx.config); }
+    private void reload() {
+        if (handlers.deviceMode.retryWipe()) return;
+        rendererLosses = 0; loadFailed = false; showLaunch(); web.load(ctx.config, DeviceModeHandler.lockedStart(ctx.webHooks.scanOnly, null, ctx.config.origin())); }
 
     private void openSettings() {
+        if (handlers.deviceMode.settingsRefused()) { Log.w("PassBook", "settings.refused_locked"); return; }
         web.send(ctx.message("cancelled"));
         handlers.scan.settingsOpened();
         SettingsDialog.show(this, ctx.config, next -> {
+            if (handlers.deviceMode.settingsRefused()) { Log.w("PassBook", "settings.refused_locked"); return; }
             // A different origin starts clean: its cookies and storage are cleared and the bridge is re-bound to it.
             boolean moved = !next.origin().equals(ctx.config.origin());
             handlers.barcode.unregister(); ctx.config = next; handlers.barcode.register();
@@ -135,7 +163,7 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent); router.newIntent(intent);
-        ReaderConfig next = startConfig(ctx.config, intent);
+        ReaderConfig next = handlers.deviceMode.settingsRefused() ? ctx.config : startConfig(ctx.config, intent);
         if (!next.equals(ctx.config)) {
             boolean moved = !next.origin().equals(ctx.config.origin());
             handlers.barcode.unregister(); ctx.config = next; handlers.barcode.register();
@@ -153,6 +181,7 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     }
     @Override public void onBackPressed() {
         if (router.backPressed()) return;
+        if (ctx.webHooks.scanOnly) return;
         if (web.view.canGoBack()) web.view.goBack();
         else super.onBackPressed();
     }
@@ -164,7 +193,7 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     @Override public void reset() { if (router != null) router.reset(); }
     @Override public void command(JSONObject json) { router.dispatch(json, ctx); }
 
-    @Override public void loadStarted() { loadFailed = false; views.hideError(); if (router != null) router.pageStarted(); }
+    @Override public void loadStarted() { loadFailed = false; if (!handlers.deviceMode.wipePending()) views.hideError(); if (router != null) router.pageStarted(); }
     @Override public void loadFinished() {
         if (!loadFailed) { views.hideLaunch(); ctx.handler.removeCallbacks(launchTimeout); }
         if (router != null) router.pageEnded();
@@ -184,12 +213,13 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         old.destroy();
         if (ctx.foreground) web.view.onResume();
         focusWeb();
+        if (handlers.deviceMode.wipePending()) { loadFailed("Could not clear this device. Press Reload."); return; }
         if (rendererLosses >= 3) { loadFailed("Verifier keeps stopping. Press Reload."); return; }
         showLaunch(); loadFailed = false;
-        web.load(ctx.config);
+        web.load(ctx.config, DeviceModeHandler.lockedStart(ctx.webHooks.scanOnly, null, ctx.config.origin()));
     }
 
-    @Override public void external(android.net.Uri url) { handlers.links.openInBrowser(url.toString()); }
+    @Override public void external(android.net.Uri url) { if (!ctx.scanOnly()) handlers.links.openInBrowser(url.toString()); }
 
     /** The web login link: native sign-in answers it with the id "shell"; the web OIDC flow never runs here. */
     @Override public void signIn(android.net.Uri url) {
