@@ -19832,6 +19832,7 @@ class PrintJobsCreateParams(_Model):
     ids: _List[str]
     orgId: str
     face: _Literal["front", "back", "all"] | str | None = None
+    oldKey: bool | None = None
 
 class PrintJobsCreateResponse(_Model):
     jobId: str

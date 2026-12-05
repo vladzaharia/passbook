@@ -19740,9 +19740,10 @@ type PrintDesignsRetrieveResult = PrintDesignsRetrieveResponse
 type PrintJobsCreateBody = PrintJobsCreateParams
 
 type PrintJobsCreateParams struct {
-	Ids   []string `json:"ids"`
-	OrgID string   `json:"orgId"`
-	Face  *string  `json:"face,omitempty"`
+	Ids    []string `json:"ids"`
+	OrgID  string   `json:"orgId"`
+	Face   *string  `json:"face,omitempty"`
+	OldKey *bool    `json:"oldKey,omitempty"`
 }
 
 type PrintJobsCreateResponse struct {

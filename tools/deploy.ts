@@ -102,6 +102,7 @@ const checkSecrets = () => {
     macRoot: versions('MAC_ROOT'),
     pin: config.vars?.MAC_KEY_VERSION,
     previous: config.vars?.MAC_KEY_VERSION_PREVIOUS,
+    printFloor: config.vars?.PRINT_CODE_MIN_VERSION,
   });
   if (macProblems.length > 0) {
     console.error(`Not migrating:\n${macProblems.map((p) => `- ${p}`).join('\n')}`);
