@@ -43,6 +43,7 @@ function Host(p: {
   phone?: boolean;
   started?: boolean;
   verdict?: boolean;
+  current?: { id?: string; name: string } | null;
 }) {
   const acc = useAccepted({
     session: session(p.n ?? 2),
@@ -50,7 +51,7 @@ function Host(p: {
     handheld: p.handheld ?? true,
     phone: p.phone ?? true,
     started: p.started ?? true,
-    verdict: p.verdict ?? false,
+    result: p.verdict ? { template: p.current ?? null } : null,
   });
   return (
     <>
@@ -103,6 +104,15 @@ describe('Accepted passes', () => {
     expect(screen.getByTestId('accepted-panel')).toBeTruthy();
     rerender(<Host verdict />);
     expect(screen.queryByTestId('accepted-panel')).toBeNull();
+  });
+
+  it('keeps the tablet side sheet open on a verdict and marks This pass', async () => {
+    const { rerender } = shell(<Host phone={false} />);
+    fireEvent.click(screen.getByTestId('accepted-open'));
+    rerender(<Host phone={false} verdict current={{ id: 't1', name: 'Pass 2' }} />);
+    expect(screen.getByTestId('accepted-panel')).toBeTruthy();
+    await waitFor(() => expect(screen.getByText('This pass')).toBeTruthy());
+    expect(screen.getByRole('heading', { name: 'Pass 2' })).toBeTruthy();
   });
 
   it('says so and retries when the preview fails', async () => {

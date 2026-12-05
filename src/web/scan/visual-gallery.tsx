@@ -277,15 +277,15 @@ export function ScanVisualGallery() {
     return <OverrideVisual name={OVERRIDE_CASES.find((c) => c === params.get('case')) ?? 'dock'} />;
   if (surface === 'tray')
     return <TrayVisual tray={TRAY_CASES.find((c) => c === params.get('case')) ?? 'enter'} />;
+  if (surface === 'accepted')
+    return (
+      <AcceptedVisual scenario={ACCEPTED_CASES.find((c) => c === params.get('case')) ?? 'start'} />
+    );
   if (surface === 'desk-practice')
     return (
       <DeskPracticeVisual
         scenario={DESK_PRACTICE_CASES.find((c) => c === params.get('case')) ?? 'offer'}
       />
-    );
-  if (surface === 'accepted')
-    return (
-      <AcceptedVisual scenario={ACCEPTED_CASES.find((c) => c === params.get('case')) ?? 'start'} />
     );
   if (surface === 'practice')
     return (

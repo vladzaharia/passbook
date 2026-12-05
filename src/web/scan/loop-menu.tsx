@@ -35,8 +35,8 @@ export function LoopMenu(p: {
   setCameraChoice: (choice: CameraChoice) => void;
   setCameraError: (message: string) => void;
   showPanel: (panel: ScanPanel) => void;
-  practice?: ScanMenuProps['practice'];
   onAccepted?: (() => void) | undefined;
+  practice?: ScanMenuProps['practice'];
 }) {
   const { s, session, api, runtime, dispatch, refetch } = p;
   const setPref = (key: 'sunlight' | 'leftHand', value: boolean) => {

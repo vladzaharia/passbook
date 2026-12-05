@@ -134,7 +134,7 @@ export function ScanLoop({
     store: runtime.rollCallQueue,
     round: workspace ? 'desk' : 'scanner',
   });
-  const acc = useAccepted({ session, handheld, phone, started: s.started, verdict: !!result });
+  const acc = useAccepted({ session, handheld, phone, started: s.started, result });
   const lastUndo = last?.scanId && last.undoable && (last.outcome.undoUntil ?? 0) > now;
   const menu = (
     <LoopMenu
@@ -151,8 +151,8 @@ export function ScanLoop({
         duoLayout,
       }}
       {...{ readerUsable, cameraChoice, setCameraChoice, setCameraError, showPanel }}
-      practice={practice.menuItem}
       onAccepted={acc.entry?.open}
+      practice={practice.menuItem}
     />
   );
   const cardNode = loopCard({
