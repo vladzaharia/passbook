@@ -237967,9 +237967,9 @@
                   "deviceName": "Front desk tablet",
                   "needsLevel": "low",
                   "summary": {
-                    "action": "issue",
-                    "amount": 14,
-                    "max": 2,
+                    "action": "Let in again",
+                    "amount": null,
+                    "max": null,
                     "reason": "Already scanned today.",
                     "holder": "Ada Example",
                     "device": "iPhone 15"
