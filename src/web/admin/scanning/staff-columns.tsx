@@ -34,11 +34,13 @@ export type StaffDialog =
 export function useStaffColumns({
   canManage,
   now,
+  zone,
   setDialog,
   onBadge,
 }: {
   canManage: boolean;
   now: number;
+  zone: string;
   setDialog: (dialog: StaffDialog) => void;
   /** Opens the person's badge panel; absent without `scanning:read`. */
   onBadge: ((person: ScanStaff) => void) | undefined;
@@ -185,7 +187,7 @@ export function useStaffColumns({
         const last = row.original.lastScan;
         return last ? (
           <span>
-            <RelTime at={last.at} now={now} /> · {last.scannerName}
+            <RelTime at={last.at} now={now} zone={zone} /> · {last.scannerName}
           </span>
         ) : (
           <span className="text-fg-muted">Never</span>

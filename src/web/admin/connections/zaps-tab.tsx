@@ -2,6 +2,7 @@ import { Trash2 } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { WebhookEndpointDto } from '@/shared/contracts/webhooks.ts';
 import { ZAPIER_COPY } from '@/shared/copy/zapier.ts';
+import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { formatDateTime } from '@/web/lib/format.ts';
 import { deleteZapConfirm } from '../../lib/confirms-zapier.ts';
 import type { DataColumnDef } from '../../ui/data-table-meta.ts';
@@ -53,6 +54,7 @@ export function ZapsTab({
   const { deleteHook } = useZapierActions(connectionId);
   const now = useNow();
   const [heldKey, setHeldKey] = useState<string>();
+  const zone = useOrgTimeZone(orgId);
   const [open, setOpen] = useState<WebhookEndpointDto>();
   const [removing, setRemoving] = useState<WebhookEndpointDto>();
   const rows = hooks.data?.items ?? [];
@@ -87,7 +89,7 @@ export function ZapsTab({
           e.lastSuccessAt === null ? (
             <span className="text-fg-subtle">None yet</span>
           ) : (
-            <RelTime at={e.lastSuccessAt} now={now} />
+            <RelTime at={e.lastSuccessAt} now={now} zone={zone} />
           ),
       },
       {
@@ -114,7 +116,7 @@ export function ZapsTab({
           ]
         : []),
     ],
-    [now, canManage],
+    [now, zone, canManage],
   );
 
   return (
