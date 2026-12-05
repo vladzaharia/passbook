@@ -163,7 +163,13 @@ export async function switchDeviceType(
   delete nextOverrides.display;
   if (wanted !== undefined && wanted !== 'auto') nextOverrides.display = { arrangement: wanted };
   if (classOf(to) === 'scan') delete nextOverrides.follows;
-  const carried = carryNetwork(to, storedSettings, kioskStored, kioskNext);
+  const carried = carryNetwork(
+    to,
+    storedSettings,
+    kioskStored,
+    kioskNext,
+    input.kiosk !== undefined,
+  );
   const settingsOut =
     carried ??
     (input.kiosk === undefined || to !== 'kiosk'

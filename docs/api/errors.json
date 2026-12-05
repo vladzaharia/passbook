@@ -8104,6 +8104,15 @@
       ]
     },
     {
+      "code": "SCREEN_SETTINGS_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SECRET_UNAVAILABLE",
       "statuses": [
         409

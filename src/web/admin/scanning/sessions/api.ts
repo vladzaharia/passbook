@@ -1,5 +1,6 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
+import { ScreenNetworkSchema } from '@/shared/contracts/scan-screen-network.ts';
 import { ScannerSchema } from '@/shared/contracts/scanners.ts';
 import {
   CreatedScanningDeviceSchema,
@@ -95,6 +96,18 @@ export function useUpdateSessionDevice(sessionId: string, id: string) {
     onSuccess: () => {
       void refresh();
     },
+  });
+}
+export function useSetScreenNetwork(sessionId: string, id: string) {
+  const refresh = useRefreshSessions();
+  return useMutation({
+    mutationFn: (body: { cidrs: string[]; previous?: string[] }) =>
+      api.put(
+        `/api/v1/scanning-sessions/${sessionId}/devices/${id}/network`,
+        ScreenNetworkSchema,
+        body,
+      ),
+    onSuccess: refresh,
   });
 }
 export function useRevokeSessionDevice(id: string) {

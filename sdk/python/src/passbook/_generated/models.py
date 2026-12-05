@@ -7105,6 +7105,7 @@ class CreatedScanningDevice(_Model):
     overrides: CreatedScanningDeviceOverrides
     settings: CreatedScanningDeviceSettings
     kiosk: _Dict[str, _Any] | None = None
+    screenNetwork: _List[str] | None = None
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
@@ -22222,6 +22223,7 @@ class ScanningDevice(_Model):
     overrides: ScanningDeviceOverrides
     settings: ScanningDeviceSettings
     kiosk: _Dict[str, _Any] | None = None
+    screenNetwork: _List[str] | None = None
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
@@ -22674,6 +22676,7 @@ class ScanningSessionsDevicesResumeResponse(_Model):
 class ScanningSessionsDevicesSetNetworkParams(_Model):
     cidrs: _List[str]
     revision: int | None = None
+    previous: _List[str] | None = None
 
 class ScanningSessionsDevicesSetNetworkResponse(_Model):
     cidrs: _List[str]
@@ -22739,6 +22742,7 @@ class ScanningSessionsDevicesSetTypeResponse(_Model):
     overrides: ScanningSessionsDevicesSetTypeResponseOverrides
     settings: ScanningSessionsDevicesSetTypeResponseSettings
     kiosk: _Dict[str, _Any] | None = None
+    screenNetwork: _List[str] | None = None
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None

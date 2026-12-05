@@ -1,6 +1,10 @@
 import { z } from 'zod';
 import { TimestampSchema } from './common.ts';
-import { CidrSchema } from './scan-kiosk.ts';
+
+const CidrSchema = z
+  .string()
+  .max(50)
+  .regex(/^[0-9a-fA-F:.]+\/\d{1,3}$/, 'Use a range like 203.0.113.0/24.');
 
 /** `scanners.settings.network` (D07-05): the networks a customer or monitor screen may attach from. Empty: any. */
 export const ScreenNetworkSchema = z.strictObject({ cidrs: z.array(CidrSchema).max(20) });
@@ -9,6 +13,8 @@ export type ScreenNetwork = z.infer<typeof ScreenNetworkSchema>;
 /** `PUT /scanning-sessions/{id}/devices/{deviceId}/network`: replaces the list. */
 export const ScreenNetworkUpdateSchema = ScreenNetworkSchema.extend({
   revision: TimestampSchema.optional(),
+  /** The list the caller loaded; a different stored list is a conflict. */
+  previous: z.array(CidrSchema).max(20).optional(),
 });
 
 /**

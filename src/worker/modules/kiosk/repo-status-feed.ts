@@ -22,7 +22,7 @@ export const claimMark = (
     `UPDATE scan_kiosk_status SET ${mark} = ?
      WHERE org_id = ? AND mode = ?${scope.scannerId ? ' AND scanner_id = ?' : ''} AND (${mark} IS NULL OR ${mark} < ?)
        AND EXISTS (SELECT 1 FROM scanning_devices d WHERE d.scanner_id = scan_kiosk_status.scanner_id)
-       AND EXISTS (SELECT 1 FROM scanners s WHERE s.id = scan_kiosk_status.scanner_id AND s.revoked_at IS NULL)
+       AND EXISTS (SELECT 1 FROM scanners s WHERE s.id = scan_kiosk_status.scanner_id AND s.revoked_at IS NULL${mark === 'locked_at' ? " AND s.device_role = 'kiosk'" : ''})
      RETURNING scanner_id`,
     [at, scope.orgId, scope.mode, ...(scope.scannerId ? [scope.scannerId] : []), since],
   );

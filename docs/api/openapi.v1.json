@@ -16943,6 +16943,15 @@
                 ],
                 "additionalProperties": {}
               },
+              "screenNetwork": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "string"
+                }
+              },
               "capabilities": {
                 "$ref": "#/components/schemas/ScanDeviceCapabilities"
               },
@@ -27776,6 +27785,15 @@
             ],
             "additionalProperties": {}
           },
+          "screenNetwork": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
           "capabilities": {
             "$ref": "#/components/schemas/ScanDeviceCapabilities"
           },
@@ -28528,6 +28546,15 @@
               "null"
             ],
             "additionalProperties": {}
+          },
+          "screenNetwork": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
           },
           "capabilities": {
             "$ref": "#/components/schemas/ScanDeviceCapabilities"
@@ -121980,6 +122007,15 @@
             ],
             "additionalProperties": {}
           },
+          "screenNetwork": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
           "capabilities": {
             "$ref": "#/components/schemas/ScanDeviceCapabilities"
           },
@@ -122186,6 +122222,15 @@
           "revision": {
             "type": "integer",
             "minimum": 0
+          },
+          "previous": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 50,
+              "pattern": "^[0-9a-fA-F:.]+\\/\\d{1,3}$"
+            },
+            "maxItems": 20
           }
         },
         "required": [
@@ -255924,7 +255969,7 @@
         "operationId": "scan.postScanLiveBeat",
         "x-sdk": {
           "resource": "terminal.live",
-          "method": "beat",
+          "method": "sendBeat",
           "sdk": false,
           "reason": "Scanner device protocol; needs a paired scanner session."
         },

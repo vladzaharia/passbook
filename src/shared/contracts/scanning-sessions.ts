@@ -225,6 +225,8 @@ export const ScanningDeviceSchema = z.object({
   settings: ScannerSettingsSchema.omit({ display: true }),
   /** A kiosk's own settings (`KioskDeviceSettingsSchema`, scan-kiosk.ts); absent on every other device. */
   kiosk: z.record(z.string(), z.unknown()).nullable().optional(),
+  /** A customer or monitor screen's allowed networks (D07-05); absent on every other device. Empty: any. Null: stored but unreadable, the screen is refused until a list is saved. */
+  screenNetwork: z.array(z.string()).nullable().optional(),
   capabilities: ScanDeviceCapabilitiesSchema.nullable(),
   /** The external NFC reader setting and its last report (NR8 fills them); absent until the server sends them. */
   nfcReader: NfcReaderSettingsSchema.optional(),

@@ -45,7 +45,7 @@ export interface ScanSessionHook {
   /** From `#pair=`, already removed from the address bar. Only the Pair tap posts it. */
   pairCode: string | null;
   /** The block panel behind a `blocked` phase. */
-  block: 'revoked' | 'suspended' | 'signed_out' | null;
+  block: 'revoked' | 'suspended' | 'signed_out' | 'wrong_network' | null;
   /** The session read keeps answering "configuration changed": the scanning session ended. */
   ended: boolean;
   pair(code: string): Promise<void>;
@@ -168,7 +168,8 @@ export function useScanSession(
     else if (
       fail.error === 'revoked' ||
       fail.error === 'suspended' ||
-      fail.error === 'signed_out'
+      fail.error === 'signed_out' ||
+      fail.error === 'wrong_network'
     ) {
       phase = 'blocked';
       block = fail.error;
