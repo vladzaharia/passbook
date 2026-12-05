@@ -86,10 +86,11 @@ export function HistoryTable({
       {
         id: 'incident',
         header: INCIDENT_PAGE.columns.incident,
+        meta: { grow: true },
         cell: ({ row }) => {
           const i = row.original;
           return (
-            <div className="min-w-0 max-w-96">
+            <div className="min-w-0 max-w-96 contain-inline-size">
               <RowLink
                 to="/admin/platform/incidents/$incidentId"
                 params={{ incidentId: i.id }}
