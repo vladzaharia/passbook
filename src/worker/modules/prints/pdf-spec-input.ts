@@ -13,7 +13,6 @@ import { passbookCredit } from '../../../shared/copy/passbook-credit.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
 import { isDateOnly } from '../../../shared/time-zone.ts';
 import { drawPaperCode, symbolOnly } from '../../../web/paper/drawing.ts';
-import { scanCodeDenyValue } from '../passes/scan-code-deny.ts';
 import type { ImageSource } from './pdf-images-types.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
 
@@ -101,6 +100,8 @@ export interface SpecPass {
 
 /** What the door reads beyond the scan code: barcode messages and a non-public lookup (01 4.2). */
 export interface DoorSecrets {
+  /** The pass's scan code as the door reads it (opened from its seal when it is not in the column). */
+  scanCode?: string | null;
   barcodeMessages: string[];
   lookup?: string;
 }
@@ -214,7 +215,7 @@ export function specInput(
       : {}),
     // What the door and the links hold: the guard keeps all of it off the paper.
     credentials: {
-      scanCode: scanCodeDenyValue(pass),
+      scanCode: sheet.secrets?.scanCode ?? pass.scanCode,
       serial: pass.serial,
       tokens: [pass.authToken, pass.downloadToken],
       capabilityUrls: [pass.webServiceUrl],
