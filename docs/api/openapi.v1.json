@@ -206257,6 +206257,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
@@ -206441,6 +206442,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
@@ -293954,6 +293956,7 @@
         "x-public": true,
         "x-codes": [
           "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -294086,6 +294089,7 @@
         "x-public": true,
         "x-codes": [
           "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -294571,6 +294575,7 @@
         "x-public": true,
         "x-codes": [
           "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
