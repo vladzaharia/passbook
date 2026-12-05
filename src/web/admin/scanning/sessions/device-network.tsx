@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { ScreenNetworkSchema } from '@/shared/contracts/scan-screen-network.ts';
+import { SCREEN_NETWORK_UNREADABLE } from '@/shared/copy/scan-device-types.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { Button, FormField, Input, toast } from '@/web/ui/index.ts';
 import { useSetScreenNetwork } from './api.ts';
@@ -19,10 +20,11 @@ export function DeviceNetwork({
 }: {
   sessionId: string;
   deviceId: string;
-  cidrs: string[];
+  cidrs: string[] | null;
   canManage: boolean;
 }) {
-  const stored = cidrs.join(', ');
+  const unreadable = cidrs === null;
+  const stored = (cidrs ?? []).join(', ');
   const [text, setText] = useState(stored);
   const [error, setError] = useState('');
   const save = useSetScreenNetwork(sessionId, deviceId);
@@ -34,7 +36,7 @@ export function DeviceNetwork({
     }
     setError('');
     try {
-      await save.mutateAsync(parsed.data.cidrs);
+      await save.mutateAsync({ cidrs: parsed.data.cidrs, previous: cidrs ?? undefined });
       toast.success('Networks saved');
     } catch (cause) {
       setError(errorMessage(cause));
@@ -42,13 +44,21 @@ export function DeviceNetwork({
   }
   return (
     <section className="grid gap-2 border-t border-border pt-4">
-      <FormField label="Allowed networks" error={error || undefined}>
+      <FormField
+        label="Allowed networks"
+        error={error || (unreadable ? SCREEN_NETWORK_UNREADABLE : undefined)}
+      >
         {(p) => (
           <Input
             {...p}
             value={text}
             placeholder="Any network"
-            disabled={!canManage}
+            disabled={!canManage || save.isPending}
+            onKeyDown={(e) => {
+              if (e.key !== 'Enter') return;
+              e.preventDefault();
+              if (text.trim() !== stored || unreadable) void submit();
+            }}
             onChange={(e) => setText(e.target.value)}
           />
         )}
@@ -57,7 +67,7 @@ export function DeviceNetwork({
         <Button
           variant="outline"
           loading={save.isPending}
-          disabled={text.trim() === stored}
+          disabled={!unreadable && text.trim() === stored}
           onClick={() => void submit()}
         >
           Save networks

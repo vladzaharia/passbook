@@ -277,15 +277,17 @@ export function DeviceSheet({
                 />
               )}
             </fieldset>
-            {device.screenNetwork ? (
+          </Form>
+          {device.screenNetwork !== undefined ? (
+            <div className="px-4 pb-4">
               <DeviceNetwork
                 sessionId={session.id}
                 deviceId={device.id}
                 cidrs={device.screenNetwork}
                 canManage={canManage && !device.revoked}
               />
-            ) : null}
-          </Form>
+            </div>
+          ) : null}
         </SheetContent>
       </Sheet>
       <DiscardDialog open={discard} onOpenChange={setDiscard} onDiscard={onClose} />
