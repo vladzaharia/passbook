@@ -83,7 +83,16 @@ export const DISPLAY_LABELS: Record<string, readonly string[]> = {
     'online_since',
   ],
   scanning_sessions: ['name', 'hours_next_at', 'setup_template_id'],
-  scanning_devices: ['capabilities', 'reported_at', 'created_at', 'updated_at'],
+  scanning_devices: [
+    'capabilities',
+    'reported_at',
+    'created_at',
+    'updated_at',
+    // A kiosk's reported reader status (joined from scan_kiosk_status): shown, never a decision.
+    'kiosk_reader',
+    // Set once at the link device's insert; ending the link revokes the scanner (0544), which bumps its credential epoch.
+    'staff_user_id',
+  ],
   scan_events: ['name', 'note', 'updated_at', 'expected', 'expected_at', 'setup_key'],
   orgs: ['name'],
   users: ['name'],
@@ -95,7 +104,7 @@ export const DISPLAY_LABELS: Record<string, readonly string[]> = {
 
 /**
  * `scanning_devices` columns that move the scanner's `config_epoch` (trigger 0297; `input_mode` joins
- * them with G2a's migration 0444, W2).
+ * them with G2a's migration 0444, W2; `nfc_reader` and `reader_epoch` with NR8's 0535).
  */
 export const DEVICE_BUMP_COLUMNS: readonly string[] = [
   'scanner_id',
@@ -106,6 +115,8 @@ export const DEVICE_BUMP_COLUMNS: readonly string[] = [
   'effective_surface',
   'overrides',
   'input_mode',
+  'nfc_reader',
+  'reader_epoch',
   'device_key',
   'admin_user_id',
 ];
@@ -150,6 +161,8 @@ export const REVALIDATED_COLUMNS: Record<string, readonly string[] | '*'> = {
     'staff_confirmed_at',
     'staff_until',
     'staff_via',
+    'staff_factor',
+    'staff_pin_kind',
     'staff_badge_id',
     'staff_badge_credential_generation',
     'staff_badge_lifecycle_generation',

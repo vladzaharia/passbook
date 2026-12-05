@@ -77,11 +77,11 @@ final class ScannerHardware {
     }
 
     private var nfcFormats: [String] {
-        guard NFCReader.available else { return [] }
+        guard nfcAvailable() else { return [] }
         // The TAG entitlement is not detectable at runtime (no public API; embedded.mobileprovision is absent
         // from App Store builds), so check-archive.sh verifies it at build time. Without it begin() fails and the
         // read answers cancelled.
-        return tagsEnabled && TagReader.available ? ["ndef", "tag-uid"] : ["ndef"]
+        return tagReadUsable ? ["ndef", "tag-uid"] : ["ndef"]
     }
 
     func start() { onChange?() }
@@ -96,8 +96,22 @@ final class ScannerHardware {
         readingNFC = value
         onChange?()
     }
-    func readNFC() { NFCReader.start(owner: self) }
-    func readTag(id: String, prompt: String, timeoutMs: Int) { TagReader.start(owner: self, id: id, prompt: prompt, timeoutMs: timeoutMs) }
+    /// Test seams; nil or the default means Core NFC.
+    var nfcAvailable: () -> Bool = { NFCReader.available }
+    var tagReadingAvailable: () -> Bool = { TagReader.available }
+    var startTagReader: ((String, String, Int) -> Void)?
+    var startLegacyNFC: (() -> Void)?
+    /// Tag reading (uid, tech) is on for this page; it adds `tag-uid` to the formats and `nfcRead` goes through the tag reader.
+    var tagReadUsable: Bool { nfcAvailable() && tagsEnabled && tagReadingAvailable() }
+    var nfcReadUsesTagReader: Bool { tagReadUsable }
+    func readNFC() {
+        if nfcReadUsesTagReader { readTag(id: UUID().uuidString, prompt: Self.nfcReadPrompt, timeoutMs: Self.nfcReadTimeoutMs) } else if let startLegacyNFC { startLegacyNFC() } else { NFCReader.start(owner: self) }
+    }
+    static let nfcReadPrompt = "Hold near a supported NFC tag."
+    static let nfcReadTimeoutMs = 60000
+    func readTag(id: String, prompt: String, timeoutMs: Int) {
+        if let startTagReader { startTagReader(id, prompt, timeoutMs) } else { TagReader.start(owner: self, id: id, prompt: prompt, timeoutMs: timeoutMs) }
+    }
     func cancelTag(id: String) { TagReader.cancel(id: id) }
     func requestCameraPermission(_ completion: @escaping @MainActor @Sendable (Bool) -> Void) {
         let status = AVCaptureDevice.authorizationStatus(for: .video)

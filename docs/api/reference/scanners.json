@@ -123,7 +123,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -183,7 +185,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -247,7 +251,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -316,7 +322,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -337,6 +345,9 @@
       "code": "7K3M9QX2TA",
       "url": "https://passbook.mobile/scan#pair=7K3M9QX2TA",
       "expiresAt": 1795572600000
+    },
+    "request": {
+      "replaces": "0193a1b2-7c00-7000-8000-4e508a9639d6"
     }
   },
   "scanners.getScannersByIdPairing": {
@@ -404,7 +415,9 @@
             "sound": false,
             "display": {
               "arrangement": "operator-customer"
-            }
+            },
+            "identify": "off",
+            "camera": "on"
           },
           "timeZone": "America/Los_Angeles",
           "status": "paired",
@@ -478,7 +491,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -549,13 +564,9 @@
             "appearance": "system",
             "monitorAudience": "public",
             "sound": false,
-            "customer": {
-              "welcome": "Welcome to Northwind",
-              "refusedLine": "Please see the front desk",
-              "greet": false,
-              "showReady": false,
-              "showDraft": false
-            }
+            "identify": "off",
+            "camera": "on",
+            "resultFrame": false
           },
           "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
           "timeZone": "America/Los_Angeles",
@@ -616,13 +627,9 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "customer": {
-          "welcome": "Welcome to Northwind",
-          "refusedLine": "Please see the front desk",
-          "greet": false,
-          "showReady": false,
-          "showDraft": false
-        }
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -681,7 +688,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on",
+            "resultFrame": false
           },
           "capabilities": {
             "width": 320,
@@ -835,13 +845,9 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "customer": {
-          "welcome": "Welcome to Northwind",
-          "refusedLine": "Please see the front desk",
-          "greet": false,
-          "showReady": false,
-          "showDraft": false
-        }
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -900,7 +906,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on",
+            "resultFrame": false
           },
           "capabilities": {
             "width": 320,
@@ -1055,13 +1064,9 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "customer": {
-          "welcome": "Welcome to Northwind",
-          "refusedLine": "Please see the front desk",
-          "greet": false,
-          "showReady": false,
-          "showDraft": false
-        }
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -1123,7 +1128,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on",
+            "resultFrame": false
           },
           "capabilities": {
             "width": 320,
@@ -1281,7 +1289,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "capabilities": {
         "width": 320,
@@ -1438,7 +1449,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "capabilities": {
         "width": 320,
@@ -1593,7 +1607,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1654,7 +1670,9 @@
             "sound": false,
             "display": {
               "arrangement": "operator-customer"
-            }
+            },
+            "identify": "off",
+            "camera": "on"
           },
           "timeZone": "America/Los_Angeles",
           "status": "paired",
@@ -1732,7 +1750,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1810,7 +1830,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -1895,13 +1917,9 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "customer": {
-          "welcome": "Welcome to Northwind",
-          "refusedLine": "Please see the front desk",
-          "greet": false,
-          "showReady": false,
-          "showDraft": false
-        }
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -1960,7 +1978,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on",
+            "resultFrame": false
           },
           "capabilities": {
             "width": 320,
@@ -2245,7 +2266,9 @@
         "sound": false,
         "display": {
           "arrangement": "operator-customer"
-        }
+        },
+        "identify": "off",
+        "camera": "on"
       },
       "timeZone": "America/Los_Angeles",
       "status": "paired",
@@ -2333,7 +2356,8 @@
           "resolvedBy": "responder",
           "grantExpiresAt": 1795570500000,
           "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-          "version": 3
+          "version": 3,
+          "noteCount": 22
         }
       ],
       "nextCursor": "c1.4812"
@@ -2431,6 +2455,9 @@
       "paused": false,
       "at": 1795570500000
     }
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdNfcReaderForget": {
+    "description": "Makes a Staff device or kiosk drop its paired NFC reader on its next check-in. Repeating it is safe."
   },
   "scanners.postScanningSessionsByIdDevicesByDeviceIdReload": {
     "description": "Makes a kiosk reload its settings on its next check-in.",
@@ -3134,7 +3161,9 @@
         "display": {
           "arrangement": "operator-customer"
         },
-        "follows": ["follow"]
+        "follows": ["follow"],
+        "identify": "off",
+        "camera": "on"
       },
       "settings": {
         "checkIn": {
@@ -3166,7 +3195,10 @@
         },
         "appearance": "system",
         "monitorAudience": "public",
-        "sound": false
+        "sound": false,
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "capabilities": {
         "width": 320,
@@ -3326,13 +3358,9 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "customer": {
-          "welcome": "Welcome to Northwind",
-          "refusedLine": "Please see the front desk",
-          "greet": false,
-          "showReady": false,
-          "showDraft": false
-        }
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -3391,7 +3419,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on",
+            "resultFrame": false
           },
           "capabilities": {
             "width": 320,
@@ -3542,13 +3573,9 @@
         "appearance": "system",
         "monitorAudience": "public",
         "sound": false,
-        "customer": {
-          "welcome": "Welcome to Northwind",
-          "refusedLine": "Please see the front desk",
-          "greet": false,
-          "showReady": false,
-          "showDraft": false
-        }
+        "identify": "off",
+        "camera": "on",
+        "resultFrame": false
       },
       "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
       "timeZone": "America/Los_Angeles",
@@ -3607,7 +3634,10 @@
             },
             "appearance": "system",
             "monitorAudience": "public",
-            "sound": false
+            "sound": false,
+            "identify": "off",
+            "camera": "on",
+            "resultFrame": false
           },
           "capabilities": {
             "width": 320,

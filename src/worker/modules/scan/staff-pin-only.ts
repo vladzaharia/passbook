@@ -196,8 +196,10 @@ export async function checkPinOnly(
     for (const which of ['hour', 'day', 'org'] as const)
       if (counts[which] !== undefined) await db.batch(budget.release(which));
     if (perDevice) {
-      // Once per window, like the audit entry.
-      if (await claim(db, kioskLockedKey(scannerId), budget.hour.window))
+      // Once per window, like the audit entry: a day lock claims the day, so it is not logged again every hour.
+      const dayLocked = counts.day === undefined;
+      const claimKey = dayLocked ? `${kioskLockedKey(scannerId)}:d` : kioskLockedKey(scannerId);
+      if (await claim(db, claimKey, dayLocked ? budget.day.window : budget.hour.window))
         ctx.log.warn('scan.kiosk_pin_locked', { orgId, scannerId, code: 'KIOSK_PIN_LOCKED' });
       throw kioskLocked();
     }

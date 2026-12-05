@@ -4,7 +4,7 @@ export const LABEL_PASSES = {
   print: PRINT_ANY,
   'passes.locations': 'Location alerts',
   'passes.beacons': 'Beacon alerts',
-  'passes.rolling': 'Rolling codes',
+  'passes.rolling': 'LiveCode',
   'join.perDay': 'Join passes per day',
   'passes.changesPerDay': 'Change runs per day',
   'passes.live': 'Live passes',

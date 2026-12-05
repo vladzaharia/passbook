@@ -1,10 +1,12 @@
 import { FEATURES_KEPT, impactSentence } from '@/shared/copy/entitlement-admin.ts';
-import { type EntitlementImpact, reducing } from '@/shared/entitlement-impact.ts';
+import { type EntitlementImpact, lossNotes, reducing } from '@/shared/entitlement-impact.ts';
 import type { ConfirmCopy } from './confirms.ts';
 
 /** What a change takes away is spelled out; nothing the org made is ever deleted. */
 const describe = (impact: EntitlementImpact) =>
-  reducing(impact) > 0 ? `${impactSentence(impact)} ${FEATURES_KEPT}` : impactSentence(impact);
+  reducing(impact) > 0
+    ? [impactSentence(impact), ...lossNotes(impact), FEATURES_KEPT].join(' ')
+    : impactSentence(impact);
 
 /** Moving an organization to another preset; its overrides stay. */
 export function applyPresetConfirm(
