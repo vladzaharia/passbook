@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import migration from '../migrations/0545_orgs_personal_no_overrides.sql?raw';
+import migration from '../migrations/0547_orgs_personal_no_overrides.sql?raw';
 import { ManualClock } from '../src/worker/platform/clock.ts';
 import { all, first, run } from '../src/worker/platform/db.ts';
 import type { AppEnv } from '../src/worker/platform/env.ts';
