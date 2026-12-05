@@ -28,7 +28,7 @@ export function VerdictHead(p: VerdictHeadProps) {
   const { CustomGlyph } = p;
   return (
     <div
-      className="scan-result-band"
+      className="scan-verdict-head"
       data-layout={p.layout}
       data-testid="scan-verdict"
       data-kind={p.kind}

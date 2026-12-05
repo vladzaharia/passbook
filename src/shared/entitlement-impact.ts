@@ -5,6 +5,7 @@ import {
   entitlementDef,
   parseEntitlementValue,
 } from './contracts/entitlements.ts';
+import { LOSS_NOTE_BRAND } from './copy/entitlements/area-brand.ts';
 
 /** Resolved values by key; a key not here is not entitled. */
 export type EntitlementValues = Partial<Record<EntitlementKey, EntitlementValue>>;
@@ -121,3 +122,20 @@ export function entitlementImpact(
 /** What stops or shrinks: the part of an impact an admin must weigh before applying it. */
 export const reducing = (impact: EntitlementImpact): number =>
   impact.counts.off + impact.counts.down;
+
+const LOSS_NOTE: Partial<Record<EntitlementKey, string>> = LOSS_NOTE_BRAND;
+
+/** A note that says nothing when this other feature turns off in the same move (no LiveCode, no colours). */
+const LOSS_NOTE_MOOT_WITH: Partial<Record<EntitlementKey, EntitlementKey>> = {
+  'brand.liveCode': 'passes.rolling',
+};
+
+/** What a feature that turns off leaves behind, where its setting is kept but stops showing. */
+export const lossNotes = (impact: EntitlementImpact): string[] => {
+  const off = new Set(impact.changes.filter((c) => c.kind === 'off').map((c) => c.key));
+  return impact.changes.flatMap((c) => {
+    const moot = LOSS_NOTE_MOOT_WITH[c.key];
+    const note = off.has(c.key) && !(moot && off.has(moot)) ? LOSS_NOTE[c.key] : undefined;
+    return note ? [note] : [];
+  });
+};

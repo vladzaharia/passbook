@@ -21,6 +21,8 @@ export const ScanBatchItemSchema = z
     door: z.enum(['listed', 'unverified', 'refused']).optional(),
     /** An offline tag read: sealed evidence and the chosen pass entry. */
     tag: ScanBatchTagSchema.optional(),
+    /** "Check in now" from an offline identify: replayed as an act, kept on the record. */
+    origin: z.literal('identify').optional(),
   })
   .refine(seal.codeXorSealed, seal.CODE_XOR_SEALED)
   .refine((i) => i.tag === undefined || (i.code !== undefined && TAG_BATCH_CODE_RE.test(i.code)), {

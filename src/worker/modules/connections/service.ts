@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { onMissingWorks } from '../../../shared/contracts/connections-on-missing.ts';
 import type {
   ConnectionDetailSchema,
   ConnectionListQuerySchema,
@@ -38,7 +39,7 @@ import { NO_ARRIVALS, summaryOf } from './webhook-arrivals.ts';
 
 export async function listAll(
   sctx: ServiceContext,
-  query: z.infer<typeof ConnectionListQuerySchema>,
+  query: z.infer<typeof ConnectionListQuerySchema> & { orgId: string },
 ) {
   const rows = await listConnections(sctx.env.DB, {
     orgId: query.orgId,
@@ -140,7 +141,7 @@ export async function create(
     holderEmailField: input.holderEmailField ?? null,
     autoCreate: input.autoCreate ?? false,
     autoEmail: input.autoEmail ?? false,
-    onMissing: input.onMissing ?? 'flag',
+    onMissing: input.onMissing ?? (onMissingWorks(def.type, config, mode) ? 'flag' : 'keep'),
     voidWhen: input.voidWhen ?? [],
     objects: resolveObjects(def, config, input.objects),
     mode,

@@ -24,6 +24,7 @@ import {
   isPersonalized,
   listBlockedUsers,
 } from './repo-read-pass.ts';
+import { rollingWalletState } from './rolling-wallets.ts';
 import type { ScopeArg } from './scope.ts';
 import { stampsOf } from './stamps-view.ts';
 import { termOf } from './term-view.ts';
@@ -201,6 +202,7 @@ export async function detailOf(
     channels: (await holderChannels(ctx, pass)).effective,
     assetNames: await assetNamesOf(ctx, pass),
     stamps: await stampsOf(ctx, pass),
+    rolling: await rollingWalletState(ctx, pass),
     term: await termOf(ctx, pass, passJson),
     blockedUsers,
     registrations: devices.length,

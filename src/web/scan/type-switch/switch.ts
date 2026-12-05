@@ -8,29 +8,28 @@ import { CONSOLE_MIN_HEIGHT, CONSOLE_MIN_WIDTH } from '../../../shared/scan-surf
 import { ScanApiError } from '../api/errors.ts';
 import type { ScanRequest } from '../api/scan-api-support.ts';
 import { deviceCapabilities } from '../boot/use-device-report.ts';
-import { createQueueStore, type QueueRow, type QueueStore } from '../offline/queue-store.ts';
+import { createQueueStore, type QueueStore, type StoredRow } from '../offline/queue-store.ts';
 import { syncQueue } from '../offline/sync.ts';
-import { syncBeforeOnline } from '../offline/sync-gate.ts';
 import type { KeyValue } from '../offline/wipe.ts';
 import { openLocalStores } from '../platform/local-stores.ts';
 import { getNativeCapabilities } from '../platform/native-capabilities.ts';
 import { flushKiosk } from './flush-kiosk.ts';
 import { PENDING_KEY } from './pending.ts';
 import { watch } from './state.ts';
+import { defaultDrain, defaultWipe, pause } from './switch-defaults.ts';
 import { deskSlate, holdSlate, unknownSlate } from './unknown-slate.tsx';
-import { PUBLIC_TYPES, wipeForType } from './wipe-type.ts';
+import { PUBLIC_TYPES } from './wipe-type.ts';
 
 /** The answer is read leniently: a newer server may name a type this build does not know. */
 const ReadSchema = z.object({ type: z.string(), configEpoch: z.number().int().min(0) });
 
 /** The target of the last reload, so a type that still differs after it never reloads again. */
 export const RELOADED_KEY = 'passbook.scan.switched';
-/** The last config epoch the server was told about; kept across a closed tab. */
+/** The last config epoch told to the server; kept across a closed tab. */
 const EPOCH_KEY = 'passbook.scan.appliedEpoch';
 /** When the unsent-queue hold began; after the offline window reads are refused anyway. */
 const HOLD_KEY = 'passbook.scan.switchHold';
 const HOLD_MAX_MS = 24 * 3_600_000;
-const DRAIN_MS = 5000;
 const DESK_MS = 3000;
 const RESULT_WAIT_MS = 15_000;
 const RELOAD_GUARD_MS = 60_000;
@@ -72,19 +71,6 @@ export function bindTypeCheck(fn: (res?: Response) => void): () => void {
 }
 export type TypeSwitch = ReturnType<typeof createTypeSwitch>;
 
-const defaultWipe = async (target: string) => {
-  const { stores } = await openLocalStores(() => undefined);
-  await wipeForType(target, stores);
-};
-/** Lets queued reads go up first; a stuck queue never holds the switch longer than DRAIN_MS. */
-const defaultDrain = () =>
-  Promise.race([
-    syncBeforeOnline().catch(() => undefined),
-    new Promise<void>((done) => setTimeout(done, DRAIN_MS)),
-  ]);
-
-const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
-
 export function createTypeSwitch(deps: TypeSwitchDeps) {
   const store = deps.store ?? sessionStorage;
   const kept = deps.kept ?? localStorage;
@@ -98,15 +84,13 @@ export function createTypeSwitch(deps: TypeSwitchDeps) {
   let reportedUnknown = false;
   let rerun = false;
   let epochKey = EPOCH_KEY;
-
-  /**
-   * Sends what is queued through `/batch`. A whole-request refusal is the answer for a cross-class
-   * switch (the new type may not post reads), and so is `giveUp`: those reads are counted and dropped.
-   */
   async function defaultFlush(giveUp: boolean): Promise<boolean> {
     const queue =
       deps.queue ??
-      createQueueStore((await openLocalStores(() => undefined)).stores.queue as KeyValue<QueueRow>);
+      createQueueStore(
+        (await openLocalStores(() => undefined, null)).stores.queue as KeyValue<StoredRow>,
+        null,
+      );
     let refused = false;
     try {
       await syncQueue(
@@ -121,7 +105,7 @@ export function createTypeSwitch(deps: TypeSwitchDeps) {
     }
     const left = await queue.all();
     if (left.length === 0) return true;
-    if (!refused && !giveUp) return false;
+    if (!giveUp) return false;
     for (const row of left) await queue.remove(row.key);
     // biome-ignore lint/suspicious/noConsole: the scanner has no client log; this is the one stable code, a count only
     console.error('scan.switch.reads_dropped', { count: left.length, refused });
@@ -134,7 +118,6 @@ export function createTypeSwitch(deps: TypeSwitchDeps) {
     fails += 1;
     timer = setTimeout(() => void check(), Math.min(RETRY_BASE_MS * 2 ** fails, RETRY_MAX_MS));
   };
-
   /** Every apply is reported, Customer screen and Kiosk too: `typeStatus` leaves Pending. */
   async function send(applied: AppliedType): Promise<boolean> {
     try {
@@ -261,6 +244,7 @@ export function createTypeSwitch(deps: TypeSwitchDeps) {
       await reportEpoch(read.type, read.configEpoch);
       return;
     }
+    cued = false;
     await apply(read.type, read.configEpoch);
   }
 
@@ -281,10 +265,12 @@ export function createTypeSwitch(deps: TypeSwitchDeps) {
       await check();
     }
   }
-  /** A 409 came back: only a `DEVICE_TYPE_CHANGED` body starts a read. */
+  let cued = false; // STAFF_REQUIRED and SCREEN_ONLY cue one read until a new type
   async function conflict(res?: Response): Promise<void> {
-    const body = res ? await res.json().catch(() => null) : null;
-    if (!res || body?.code === 'DEVICE_TYPE_CHANGED') await check();
+    const code = res ? (await res.json().catch(() => null))?.code : null;
+    const cue = (code === 'STAFF_REQUIRED' || code === 'SCREEN_ONLY') && !cued;
+    cued ||= cue;
+    if (!res || code === 'DEVICE_TYPE_CHANGED' || cue) await check();
   }
   /** The session names a type: the first one is believed, a different one or a failed read asks. */
   async function observe(
@@ -319,10 +305,12 @@ export function typeCalls(request: ScanRequest) {
       deps: Omit<TypeSwitchDeps, 'api'>,
       session: ScanSession | null,
       failed: boolean,
+      kiosk?: { id: string } | null,
     ) => {
       // An admin principal has no device type: the server refuses it, so nothing is watched.
-      if (!session || session.principal === 'admin') return;
+      if (session ? session.principal === 'admin' : !kiosk) return;
       made ??= createTypeSwitch({ ...deps, api: { request } });
+      if (!session) return made.observe('kiosk', failed, kiosk?.id);
       return made.observe(session.scanner?.type, failed, session.scanner?.id);
     },
   };

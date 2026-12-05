@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { PassMatchSchema } from './broadcasts.ts';
 import { IdSchema } from './common.ts';
+import { VoidedByFilterShape } from './pass-bulk-actions.ts';
 import { BULK_PASS_LIMIT, BulkPassActionSchema, PassListStatusSchema } from './passes.ts';
 import { ScanTargetSchema } from './scan.ts';
 
@@ -13,6 +14,7 @@ export const PassFilterSchema = z.strictObject({
   templateId: IdSchema.optional(),
   connectionId: IdSchema.optional(),
   importId: IdSchema.optional(),
+  ...VoidedByFilterShape,
   status: PassListStatusSchema.optional(),
   holderEmail: z.string().max(254).optional(),
   holderState: z.enum(['unassigned', 'waiting', 'owned']).optional(),

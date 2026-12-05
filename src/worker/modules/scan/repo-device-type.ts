@@ -8,6 +8,7 @@ import {
   type DeviceType,
   isCustomerRole,
   isMonitorRole,
+  isStaffDeviceRole,
 } from '../../../shared/scan-roles.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { rawCheck } from '../../platform/authority-checks.ts';
@@ -62,9 +63,10 @@ function switchStatements(
   one: { require?: 'one' },
 ): GrantedStatement[] {
   const cols = columnsOf(w.to);
+  const kind = w.kind === 'display' && !isScreenRole(cols.deviceRole) ? 'device' : w.kind;
   const set: Record<string, SetValue> = {
     device_role: cols.deviceRole,
-    kind: w.kind === 'display' && !isScreenRole(cols.deviceRole) ? 'device' : w.kind,
+    kind,
     updated_at: maxNow(w.now),
     ...(w.unbind ? CLEAR_STAFF_BINDING : {}),
     ...(w.settings === undefined ? {} : { settings: w.settings }),
@@ -79,6 +81,8 @@ function switchStatements(
         surface: cols.surface,
         effective_surface: w.effectiveSurface,
         overrides: JSON.stringify(w.overrides),
+        // A device that stops being a plain scan device is no longer a person's staff-link device (the cap trigger and sign-out revocation key on it).
+        ...(isStaffDeviceRole(cols.deviceRole) && kind === 'device' ? {} : { staff_user_id: null }),
       },
       where: { scanner_id: w.scannerId },
       ...one,
@@ -177,6 +181,14 @@ export const stillLatest = (scannerId: string, c: LatestChange) =>
     [scannerId, c.at, c.at, c.id],
   );
 
+/** Holds only while the scanner's `config_epoch` has reached the epoch a device claims to have applied. */
+export const epochReached = (scannerId: string, claimed: number) =>
+  rawCheck(
+    'lineage',
+    'NOT EXISTS (SELECT 1 FROM scanners s WHERE s.id = ? AND s.config_epoch < ?)',
+    [scannerId, claimed],
+  );
+
 /**
  * The device's answer to its newest change: it counts only for that row, only for the type it moved to, and
  * only from an epoch past the one before the switch (a stale report from before it is ignored). The first
@@ -212,6 +224,8 @@ export interface OpenTypeChange {
   contact_before: number | null;
   at: number;
   applied_at: number | null;
+  /** The server's first contact with the device after the change (stamped with its last-seen write). */
+  reached_at: number | null;
   /** The next change of the same device: it supersedes this one. */
   next_at: number | null;
 }
@@ -220,7 +234,7 @@ export interface OpenTypeChange {
 export const openTypeChanges = (db: D1Database, s: Scope, since: number, maxWindowMs: number) =>
   all<OpenTypeChange>(
     db,
-    `SELECT c.id, c.from_type, c.to_type, c.contact_before, c.at, c.applied_at,
+    `SELECT c.id, c.from_type, c.to_type, c.contact_before, c.at, c.applied_at, c.reached_at,
        (SELECT MIN(n.at) FROM scanner_type_changes n WHERE n.scanner_id = c.scanner_id
           AND (n.at > c.at OR (n.at = c.at AND n.id > c.id))) AS next_at
      FROM scanner_type_changes c
@@ -263,4 +277,15 @@ export async function lastIpPrefixes(
     [orgId, JSON.stringify(scannerIds)],
   );
   return new Map(rows.map((r) => [r.id, r.p]));
+}
+
+/** The device this one replaced, only once that device is revoked as removed: a code minted but not yet redeemed names nobody. */
+export async function replacedBy(db: D1Database, id: string): Promise<string | null> {
+  const row = await first<{ id: string }>(
+    db,
+    `SELECT o.id FROM scanners s JOIN scanners o ON o.id = s.replaces_id
+     WHERE s.id = ? AND o.revoked_at IS NOT NULL AND o.revoked_reason = 'removed'`,
+    [id],
+  );
+  return row?.id ?? null;
 }

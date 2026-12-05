@@ -2,7 +2,7 @@ import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
-import { PresentationCode } from './presentation-code.tsx';
+import { PresentationCode, presentationCodeSvg } from './presentation-code.tsx';
 import { encodePresentationText } from './presentation-encoding.ts';
 
 describe('presentation barcode character encoding', () => {
@@ -63,4 +63,15 @@ describe('presentation barcode character encoding', () => {
       expect(html).not.toContain(message);
     },
   );
+
+  it('names the SVG namespace in the standalone live code drawing', () => {
+    const svg = presentationCodeSvg({
+      bcid: 'qrcode',
+      format: 'PKBarcodeFormatQR',
+      message: 'ABC',
+      encoding: 'UTF-8',
+      square: true,
+    });
+    expect(svg).toMatch(/^<svg xmlns="http:\/\/www\.w3\.org\/2000\/svg" /);
+  });
 });

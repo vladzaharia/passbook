@@ -1221,6 +1221,38 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"nfc.tagJobs.create", "POST", "/api/v1/nfc/tag-jobs", false,
+		`{"deviceId":"x","kind":"write"}`, `{"id":"x","kind":"write","state":"pending","mode":"live","deviceId":"x","deviceName":"x","passId":"x","passTitle":"x","tagId":"x","binding":"pass","lock":"none","targetCount":0,"doneCount":0,"tagHint":"x","createdAt":0,"expiresAt":0,"shownAt":0,"lastDeviceAt":0,"endedAt":0,"endedBy":"creator","errorCode":"TAG_JOB_REQUIRED","lastItem":{"via":"write","state":"started","reason":"moved","errorCode":"TAG_JOB_REQUIRED","at":0},"takeOver":false}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b NfcTagJobsCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.NFC.TagJobs.Create(ctx, &b)
+		},
+	},
+	{
+		"nfc.tagJobs.retrieve", "GET", "/api/v1/nfc/tag-jobs/id1", false,
+		"", `{"id":"x","kind":"write","state":"pending","mode":"live","deviceId":"x","deviceName":"x","passId":"x","passTitle":"x","tagId":"x","binding":"pass","lock":"none","targetCount":0,"doneCount":0,"tagHint":"x","createdAt":0,"expiresAt":0,"shownAt":0,"lastDeviceAt":0,"endedAt":0,"endedBy":"creator","errorCode":"TAG_JOB_REQUIRED","lastItem":{"via":"write","state":"started","reason":"moved","errorCode":"TAG_JOB_REQUIRED","at":0},"takeOver":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.NFC.TagJobs.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"nfc.tagJobs.cancel", "POST", "/api/v1/nfc/tag-jobs/id1/cancel", false,
+		"", `{"id":"x","kind":"write","state":"pending","mode":"live","deviceId":"x","deviceName":"x","passId":"x","passTitle":"x","tagId":"x","binding":"pass","lock":"none","targetCount":0,"doneCount":0,"tagHint":"x","createdAt":0,"expiresAt":0,"shownAt":0,"lastDeviceAt":0,"endedAt":0,"endedBy":"creator","errorCode":"TAG_JOB_REQUIRED","lastItem":{"via":"write","state":"started","reason":"moved","errorCode":"TAG_JOB_REQUIRED","at":0},"takeOver":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.NFC.TagJobs.Cancel(ctx, "id1")
+		},
+	},
+	{
+		"nfc.tagJobs.takeOver", "POST", "/api/v1/nfc/tag-jobs/id1/take-over", false,
+		"", `{"id":"x","kind":"write","state":"pending","mode":"live","deviceId":"x","deviceName":"x","passId":"x","passTitle":"x","tagId":"x","binding":"pass","lock":"none","targetCount":0,"doneCount":0,"tagHint":"x","createdAt":0,"expiresAt":0,"shownAt":0,"lastDeviceAt":0,"endedAt":0,"endedBy":"creator","errorCode":"TAG_JOB_REQUIRED","lastItem":{"via":"write","state":"started","reason":"moved","errorCode":"TAG_JOB_REQUIRED","at":0},"takeOver":false}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.NFC.TagJobs.TakeOver(ctx, "id1")
+		},
+	},
+	{
 		"nfc.tagPrograms.start", "POST", "/api/v1/nfc/tag-programs", false,
 		`{"uid":"x","version":"x","sig":"x","auth1":"x","purpose":"blank","idem":"x"}`, `{"id":"x","resume":false,"apdus":["x"],"expiresAt":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -1991,17 +2023,6 @@ var generatedOps = []opCase{
 		"", `{"items":[{"row":0,"action":"create","state":"planned","result":"created","passId":"x","externalId":"x","code":"x","message":"x","emailed":false}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.PassImports.Rows.List(ctx, "id1", nil).All(ctx)
-		},
-	},
-	{
-		"passImports.undo", "POST", "/api/v1/pass-imports/id1/undo", false,
-		`{}`, `{"state":"running","removed":0,"restored":0,"keptTotal":0,"kept":[{"passId":"x","code":"x"}],"emailsCancelled":0}`,
-		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b PassImportsUndoBody
-			if err := json.Unmarshal(body, &b); err != nil {
-				return nil, err
-			}
-			return c.PassImports.Undo(ctx, "id1", &b)
 		},
 	},
 	{
@@ -2872,6 +2893,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"platform.admins.list", "GET", "/api/v1/platform/idp/groups/platform_admin/members", false,
+		"", `{"items":[{"subject":"x","userId":"x","source":"passbook","createdAt":0,"pending":false}],"nextCursor":null}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Admins.List(ctx, nil).All(ctx)
+		},
+	},
+	{
 		"platform.groups.update", "PATCH", "/api/v1/platform/idp/groups/id1", false,
 		`{"friendlyName":"x"}`, `{"key":"x","dryRun":false}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -3124,13 +3152,6 @@ var generatedOps = []opCase{
 				return nil, err
 			}
 			return c.Platform.WalletAccounts.GoogleManaged.Complete(ctx, "id1", &b)
-		},
-	},
-	{
-		"platform.orgs.personalLabels.list", "GET", "/api/v1/platform/personal-org-labels", false,
-		"", `{"items":[{"orgId":"x","label":"x"}],"nextCursor":null}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Orgs.PersonalLabels.List(ctx, nil).All(ctx)
 		},
 	},
 	{
@@ -3509,6 +3530,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanStaff.retrieve", "GET", "/api/v1/scan-staff/id1", false,
+		"", `{"id":"x","orgId":"x","name":"x","role":"door","pinSetAt":0,"pinResetRequired":false,"pinLockedToday":false,"locked":false,"disabledAt":0,"today":0,"lastScan":{"at":0,"scannerName":"x"}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanStaff.Retrieve(ctx, "id1")
+		},
+	},
+	{
 		"scanStaff.update", "PATCH", "/api/v1/scan-staff/id1", false,
 		`{}`, `{"id":"x","orgId":"x","name":"x","role":"door","pinSetAt":0,"pinResetRequired":false,"pinLockedToday":false,"locked":false,"disabledAt":0,"today":0,"lastScan":{"at":0,"scannerName":"x"}}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -3669,9 +3697,13 @@ var generatedOps = []opCase{
 	},
 	{
 		"scanners.pairing.create", "POST", "/api/v1/scanners/id1/pairing", false,
-		"", `{"code":"x","url":"x","expiresAt":0}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Scanners.Pairing.Create(ctx, "id1", nil)
+		`{}`, `{"code":"x","url":"x","expiresAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScannersPairingCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Scanners.Pairing.Create(ctx, "id1", &b, nil)
 		},
 	},
 	{
@@ -3787,6 +3819,13 @@ var generatedOps = []opCase{
 				return nil, err
 			}
 			return c.ScanningSessions.Devices.SetNetwork(ctx, "id1", "id2", &b)
+		},
+	},
+	{
+		"scanningSessions.devices.forgetNfcReader", "POST", "/api/v1/scanning-sessions/id1/devices/id2/nfc-reader/forget", false,
+		"", "",
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return nil, c.ScanningSessions.Devices.ForgetNFCReader(ctx, "id1", "id2")
 		},
 	},
 	{

@@ -11,7 +11,7 @@ import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { imagesFromBinding } from '../templates/images-binding.ts';
 import { checkWebLogo } from './brand-web.ts';
-import { checkedImagePair, checkImage } from './branding.ts';
+import { checkedImagePair, checkImage, decodeBase64 } from './branding.ts';
 import { brandingKey, webLogoKey } from './branding-files.ts';
 import { BRANDING_GC_GRACE_MS } from './branding-gc.ts';
 import { queueBrandingKeys, queueStagedKeys } from './repo-branding-gc.ts';
@@ -23,7 +23,6 @@ type Slot = z.infer<typeof BrandAssetSlotSchema>;
 /** Staged uploads and superseded objects an org may have waiting for the daily sweep. */
 export const STAGED_CAP = 100;
 
-const decode = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 const png = { httpMetadata: { contentType: 'image/png' } };
 
 const missing = (path: string) =>
@@ -64,7 +63,7 @@ export async function stageBrandAsset(
   let version: string;
   let size: { w: number; h: number };
   if (input.slot === 'webLogo') {
-    const bytes = decode(input.png);
+    const bytes = decodeBase64(input.png, 'png');
     size = checkWebLogo(bytes);
     sha = version = await sha256Hex(bytes);
     const key = webLogoKey(orgId, sha);

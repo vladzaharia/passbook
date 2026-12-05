@@ -592,6 +592,8 @@ describe('the corpus: every table with a template column is covered', () => {
     captured_emails: 'the sandbox inbox is org-wide; pass_id is a link, not a template',
     connection_runs: 'reached through a connection, which has no template',
     tag_enrollments: 'an NFC enrolment has no template',
+    nfc_tag_jobs: 'a tag job may name no pass, and a tag spans templates',
+    nfc_tag_device_caps: 'a device report has no template',
     nfc_tag_writes: 'a tag write may name no pass, and a tag spans templates',
     retention_holds: 'a hold is org-level',
     pass_rolling:

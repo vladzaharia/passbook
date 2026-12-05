@@ -29,7 +29,10 @@ const send = (path: string, method = 'GET', body?: unknown, headers = fake.admin
     `${ORIGIN}/api/v1${path}`,
     {
       method,
-      headers: { ...headers, 'content-type': 'application/json' },
+      headers: {
+        ...headers,
+        ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+      },
       ...(body === undefined ? {} : { body: JSON.stringify(body) }),
     },
     kit.env,

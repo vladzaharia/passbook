@@ -13,7 +13,7 @@ import type { AppEnv } from '../../platform/env.ts';
 import { nullLogger } from '../../platform/log.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
 import { checkIdentityById, runDailyIdentityChecks } from './check.ts';
-import { clearIdentityKeyCache, loadIdentityKey } from './db-resolver.ts';
+import { clearIdentityKeyCache, loadIdentityKey, openIdentityKeyPem } from './db-resolver.ts';
 import { LEGACY_P12, P12_PASSWORD } from './p12-fixtures.ts';
 import { ensurePlatformIdentity, getIdentityRow } from './repo.ts';
 import { createIdentityResolver } from './resolver.ts';
@@ -116,7 +116,10 @@ describe('identity rotation', () => {
     );
     expect(audit).not.toBeNull();
     const resolved = await createIdentityResolver(appEnv).byId(dto.id);
-    expect(resolved.material.privateKey).toContain(renewed.privateKey.slice(0, 40));
+    expect(resolved.material.privateKey).toBeInstanceOf(CryptoKey);
+    const rotatedRow = await getIdentityRow(env.DB, dto.id);
+    if (!rotatedRow) throw new Error('no identity row');
+    expect(await openIdentityKeyPem(appEnv, rotatedRow)).toContain(renewed.privateKey.slice(0, 40));
 
     appEnv = await envFor(f);
     const restored = await call('POST', `/${dto.id}/rotate`, {
@@ -630,22 +633,40 @@ describe('db identity resolver', () => {
     });
   });
 
-  it('drops a cached key after ten minutes', async () => {
+  it('caches a non-extractable key for ten minutes', async () => {
     const f = await acme();
     const dto = (await (await upload(f)).json()) as Dto;
     const row = await getIdentityRow(env.DB, dto.id);
     if (!row) throw new Error('no identity row');
     clearIdentityKeyCache();
-    const pem = await loadIdentityKey(appEnv, row, () => 1_000);
+    const key = await loadIdentityKey(appEnv, row, () => 1_000);
+    expect(key.extractable).toBe(false);
+    expect(key.usages).toEqual(['sign']);
+    await expect(
+      crypto.subtle.sign('RSASSA-PKCS1-v1_5', key, new Uint8Array([1, 2, 3])),
+    ).resolves.toBeInstanceOf(ArrayBuffer);
     await run(
       env.DB,
       'UPDATE credentials SET ciphertext = zeroblob(64) WHERE id = (SELECT credential_id FROM signing_identities WHERE id = ?)',
       [dto.id],
     );
-    expect(await loadIdentityKey(appEnv, row, () => 1_000 + 599_000)).toBe(pem);
+    expect(await loadIdentityKey(appEnv, row, () => 1_000 + 599_000)).toBe(key);
     await expect(loadIdentityKey(appEnv, row, () => 1_000 + 601_000)).rejects.toMatchObject({
       code: 'IDENTITY_KEY_UNREADABLE',
     });
+  });
+
+  it('misses the cache when the identity revision changes', async () => {
+    const f = await acme();
+    const dto = (await (await upload(f)).json()) as Dto;
+    const row = await getIdentityRow(env.DB, dto.id);
+    if (!row) throw new Error('no identity row');
+    clearIdentityKeyCache();
+    const key = await loadIdentityKey(appEnv, row, () => 1_000);
+    expect(await loadIdentityKey(appEnv, row, () => 2_000)).toBe(key);
+    expect(
+      await loadIdentityKey(appEnv, { ...row, revision: row.revision + 1 }, () => 2_000),
+    ).not.toBe(key);
   });
 
   it('refuses an org identity upload when the plan lacks identity.own', async () => {

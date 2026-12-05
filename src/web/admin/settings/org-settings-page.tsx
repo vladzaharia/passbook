@@ -6,6 +6,7 @@ import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { AssistantCard } from '../assistant/assistant-card.tsx';
 import { useOrgPlan } from '../plan/queries.ts';
 import { ORG_FIELDS } from './fields-org.ts';
+import { LiveCodePreview } from './live-code-preview.tsx';
 import { useSettings } from './queries.ts';
 import { SettingsForm } from './settings-form.tsx';
 
@@ -13,6 +14,7 @@ import { SettingsForm } from './settings-form.tsx';
 const inGroup = (group: string) =>
   ORG_FIELDS.filter((f) => f.group === group).map(({ group: _group, ...field }) => field);
 const GENERAL = inGroup('General');
+const BRAND = inGroup('Brand');
 const EMAIL_LIMITS = inGroup('Email limits');
 const PRIVACY = inGroup('Privacy');
 const BODIES_KEY = 'requestLog.bodies';
@@ -76,6 +78,13 @@ export function OrgSettingsSections({
     <>
       <FormCard title="General">
         <SettingsForm scope={scope} fields={GENERAL} />
+      </FormCard>
+      <FormCard title="Brand">
+        <SettingsForm
+          scope={scope}
+          fields={BRAND}
+          aside={(draft) => <LiveCodePreview scope={scope} draft={draft} />}
+        />
       </FormCard>
       <FormCard title="Email limits">
         <SettingsForm scope={scope} fields={EMAIL_LIMITS} />

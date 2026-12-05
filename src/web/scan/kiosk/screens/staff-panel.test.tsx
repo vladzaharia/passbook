@@ -1,8 +1,10 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
+import { STAFF_SHEET_COPY } from '../../../../shared/copy/staff-sheet.ts';
 import { LAST_REFUSAL_FRESH_MS } from '../../../../shared/kiosk-refusal.ts';
 import { ScanApiError } from '../../api/scan-api.ts';
+import { sound } from '../../sound/player.ts';
 import { fresh } from '../fixtures.test-support.ts';
 import { KIOSK_TIMING as T } from '../timing.ts';
 import type { KioskState } from '../types.ts';
@@ -25,12 +27,13 @@ const base = (over: Partial<Extract<KioskState['screen'], { s: 'staff' }>> = {})
     ...over,
   }) as Extract<KioskState['screen'], { s: 'staff' }>;
 
-function show(over: Partial<KioskState> = {}, screenOver = {}) {
+function show(over: Partial<KioskState> = {}, screenOver = {}, unsent = 0) {
   const staff = {
     lookup: vi.fn(),
     admit: vi.fn(async () => undefined),
     pause: vi.fn(async () => undefined),
     resume: vi.fn(async () => undefined),
+    unsent: vi.fn(async () => unsent),
     exit: vi.fn(async () => undefined),
   };
   const dispatch = vi.fn();
@@ -48,7 +51,7 @@ describe('staff menu', () => {
     show();
     expect(screen.getByText('Dana · Desk')).toBeTruthy();
     expect(screen.queryByTestId('kiosk-staff-admit')).toBeNull();
-    expect(screen.getByText(S.pause)).toBeTruthy();
+    expect(screen.getByText(STAFF_SHEET_COPY.pause)).toBeTruthy();
     expect(screen.getByText(S.exit)).toBeTruthy();
   });
 
@@ -83,7 +86,7 @@ describe('staff menu', () => {
     expect(a.staff.pause).toHaveBeenCalled();
     cleanup();
     const b = show({ halt: 'paused' });
-    expect(screen.getByText(S.resume)).toBeTruthy();
+    expect(screen.getByText(STAFF_SHEET_COPY.resume)).toBeTruthy();
     await act(async () => fireEvent.click(screen.getByTestId('kiosk-staff-pause')));
     expect(b.staff.resume).toHaveBeenCalled();
   });
@@ -106,6 +109,46 @@ describe('staff menu', () => {
     expect(screen.getByRole('alert').textContent).toBe(S.tooLow);
   });
 
+  it('puts Pause first, Unpair last, with fixed labels', () => {
+    show();
+    const rows = screen.getAllByRole('button').filter((b) => b.className === 'ssheet-row');
+    expect(rows[0]?.getAttribute('data-testid')).toBe('kiosk-staff-pause');
+    expect(rows.at(-1)?.getAttribute('data-testid')).toBe('kiosk-staff-exit');
+    expect(STAFF_SHEET_COPY.pause).toBe('Pause');
+    expect(STAFF_SHEET_COPY.resume).toBe('Resume');
+  });
+
+  it('hides the Sound row unless the station setting is on', () => {
+    show();
+    expect(screen.queryByTestId('kiosk-staff-sound')).toBeNull();
+  });
+
+  it('toggles the device Sound flag when the station setting is on', () => {
+    sound.setEnabled(false);
+    show({ config: { ...fresh().config, sound: true } as unknown as KioskState['config'] });
+    expect(screen.getByTestId('kiosk-staff-sound').textContent).toContain(S.off);
+    fireEvent.click(screen.getByTestId('kiosk-staff-sound'));
+    expect(sound.enabled()).toBe(true);
+    expect(screen.getByTestId('kiosk-staff-sound').textContent).toContain(S.on);
+    sound.setEnabled(false);
+  });
+
+  it('Reload reloads the page', () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, reload });
+    show();
+    fireEvent.click(screen.getByTestId('kiosk-staff-reload'));
+    expect(reload).toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it('shows the device line: name, connection, version', () => {
+    show({ net: { online: false, since: 0 } });
+    const line = screen.getByTestId('kiosk-staff-device').textContent ?? '';
+    expect(line).toContain(S.offline);
+    expect(line).toContain(S.web);
+  });
+
   it('Done leaves the menu', () => {
     const { dispatch } = show();
     fireEvent.click(screen.getByTestId('kiosk-staff-done'));
@@ -116,16 +159,16 @@ describe('staff menu', () => {
 describe('unpair confirm', () => {
   it('asks for the PIN again, and unpairs with it', async () => {
     const { staff } = show();
-    fireEvent.click(screen.getByTestId('kiosk-staff-exit'));
+    await act(async () => fireEvent.click(screen.getByTestId('kiosk-staff-exit')));
     expect(screen.getByText(S.unpairTitle)).toBeTruthy();
     expect(staff.exit).not.toHaveBeenCalled();
     await act(async () => press('246135'));
     expect(staff.exit).toHaveBeenCalledWith('246135');
   });
 
-  it('Cancel goes back to the menu without a call', () => {
+  it('Cancel goes back to the menu without a call', async () => {
     const { staff } = show();
-    fireEvent.click(screen.getByTestId('kiosk-staff-exit'));
+    await act(async () => fireEvent.click(screen.getByTestId('kiosk-staff-exit')));
     fireEvent.click(screen.getByTestId('kiosk-staff-cancel'));
     expect(screen.getByTestId('kiosk-staff-menu')).toBeTruthy();
     expect(staff.exit).not.toHaveBeenCalled();
@@ -136,7 +179,7 @@ describe('unpair confirm', () => {
     staff.exit.mockRejectedValueOnce(
       new ScanApiError({ status: 400, code: 'PIN_INVALID', detail: 'x' }),
     );
-    fireEvent.click(screen.getByTestId('kiosk-staff-exit'));
+    await act(async () => fireEvent.click(screen.getByTestId('kiosk-staff-exit')));
     await act(async () => press('111111'));
     expect(screen.getByRole('alert').textContent).toBe(S.pinWrong);
     expect(screen.getByText(S.unpairTitle)).toBeTruthy();
@@ -204,5 +247,25 @@ describe('badge sign-in on the pad', () => {
     show({}, { phase: 'pin', who: null, challenge: 'ch1' });
     expect(screen.queryByText(S.badgeScan)).toBeNull();
     expect(screen.getAllByText(S.badgePinTitle).length).toBeGreaterThan(0);
+  });
+});
+
+describe('exit with unsent check-ins', () => {
+  it('asks first with the count; Cancel keeps the session', async () => {
+    const { staff } = show({}, {}, 3);
+    await act(async () => fireEvent.click(screen.getByTestId('kiosk-staff-exit')));
+    expect(screen.getByText('3 check-ins not sent. Exit anyway?')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('kiosk-staff-unsent-keep'));
+    expect(screen.getByTestId('kiosk-staff-menu')).toBeTruthy();
+    expect(staff.exit).not.toHaveBeenCalled();
+  });
+
+  it('Exit anyway goes on to the PIN', async () => {
+    const { staff } = show({}, {}, 1);
+    await act(async () => fireEvent.click(screen.getByTestId('kiosk-staff-exit')));
+    expect(screen.getByText('1 check-in not sent. Exit anyway?')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('kiosk-staff-unsent-exit'));
+    await act(async () => press('246135'));
+    expect(staff.exit).toHaveBeenCalledWith('246135');
   });
 });

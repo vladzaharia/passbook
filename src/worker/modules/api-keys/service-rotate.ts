@@ -2,6 +2,7 @@ import { ConflictError, ForbiddenError, NotFoundError } from '../../platform/err
 import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ApiKeyAuthority, actorOf, authorityOrgId } from './access.ts';
+import { assertNoSharedEgress } from './ip-egress.ts';
 import { assertPlatformMintSession } from './platform-key.ts';
 import { getKey, keyResources } from './repo.ts';
 import { createKey } from './repo-create.ts';
@@ -64,6 +65,7 @@ export async function rotateApiKey(
       'API_KEY_ROTATE_LEGACY',
       'id',
     );
+  if (old.ip_allow) assertNoSharedEgress(JSON.parse(old.ip_allow) as string[]);
   const retireAt = Math.min(now + overlapHours * HOUR, old.expires_at ?? Infinity);
   const [rows, terminalIds, connectionId, keysetId] = await Promise.all([
     keyResources(ctx.env.DB, [old.id]),
