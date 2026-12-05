@@ -10,7 +10,8 @@ describe('the pairing body', () => {
     const { body } = await create({ name: 'Empty body' });
     expect((await post(body.id, '')).status).toBe(200);
     expect((await post(body.id, '{}')).status).toBe(200);
-    expect((await post(body.id, '{"replaces":"nope"}')).status).not.toBe(400);
+    expect((await post(body.id, '  \n')).status).toBe(200);
+    expect((await post(body.id, '{"replaces":"nope"}')).status).toBe(404);
     expect((await post(body.id, '{bad')).status).toBe(400);
   });
 });
