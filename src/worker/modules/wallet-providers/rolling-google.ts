@@ -7,6 +7,11 @@ import type { GoogleGenericProjection } from './google-projection.ts';
 import { googleInstanceHeld } from './repo-google-badge-saves.ts';
 import { getRollingEmitted, rollingFingerprint, setRollingEmitted } from './repo-rolling-google.ts';
 import { heldGoogleOverlay, runHoldSteps } from './rolling-google-hold.ts';
+import {
+  googleAlternateText,
+  withLiveCodeHero,
+  withLiveCodeModule,
+} from './rolling-google-live-code.ts';
 
 export const ROLLING_WALLET_UNAVAILABLE = 'ROLLING_WALLET_UNAVAILABLE' as const;
 
@@ -33,7 +38,11 @@ export function applyGoogleRolling(
   const { barcode: _static, ...rest } = projection;
   return {
     ...rest,
-    rotatingBarcode: { ...rotating, renderEncoding: 'UTF_8', alternateText: '' },
+    rotatingBarcode: {
+      ...rotating,
+      renderEncoding: 'UTF_8',
+      alternateText: googleAlternateText(projection),
+    },
   } as GoogleGenericProjection;
 }
 
@@ -42,6 +51,8 @@ export interface GoogleRollingWrite {
   /** A PUT that replaces the code fields: set when this write rolls, or when the last one did. */
   replaceCodes: boolean;
   rolling: boolean;
+  /** Template modules or images LiveCode displaced, for the designer's differences. */
+  differences?: string[];
 }
 
 export async function googleRollingWrite(
@@ -66,10 +77,17 @@ export async function googleRollingWrite(
     intervalS: m.intervalS,
   });
   const rotating = googleRotatingBarcode(m.handle, m.key, m.intervalS);
+  const withModule = withLiveCodeModule(applyGoogleRolling(projection, rotating));
+  if (withModule.dropped)
+    ctx.log.info('wallet.google_rolling_module_dropped', {
+      orgId: op.orgId,
+      code: 'WALLET_GOOGLE_ROLLING_MODULE_DROPPED',
+    });
   return {
-    projection: applyGoogleRolling(projection, rotating),
+    projection: await withLiveCodeHero(ctx, op.orgId, withModule.projection),
     replaceCodes: true,
     rolling: true,
+    ...(withModule.dropped ? { differences: [withModule.dropped] } : {}),
   };
 }
 
