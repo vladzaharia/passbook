@@ -175,6 +175,8 @@ export async function releaseHelp(
       claimed_by_staff_id: null,
       claimed_by_scanner_id: null,
       claimed_at: null,
+      coming_staff_id: null,
+      coming_name: null,
     },
   );
   if (!done) throw helpError('HELP_STALE', 'The request changed. Reload.');

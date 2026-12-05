@@ -25,6 +25,9 @@ import { TagRecordBytesSchema } from './tag-records.ts';
  * (G-1): the UID check binds a hold to a tag, not to the card; a magic card with a cloned UID passes it, which
  * needs a physical clone and only lets its holder write that clone. `frames`, `apdus` and `responses` can
  * carry a tag password, so shells never log them or put them in crash reports (`BRIDGE_NEVER_LOG`).
+ * The hold is verified natively (G-1). A `blank` hold lifts the zero-key refusal for one server-named frame
+ * (`blank-keying.md` §5). `tagSessionHold` may repeat the same hold on an upgraded session: each send makes the
+ * shell fetch it again, which is how a `challenge` and `part2Sha256` set after the program start arrive.
  */
 export const TAG_PROGRAM_FEATURE = 'tagProgram';
 export const TAG_WRITE_FEATURE = 'tagWrite';
@@ -78,8 +81,13 @@ export const TagProgramOpSchema = z.discriminatedUnion('op', [
   /**
    * Upgrades the held `read` session `session` to `write` or `program`, once, without a second tap. The shell
    * fetches the hold, runs `verifyTagHold` against the held tag's UID and `intent`, then switches the
-   * allow-list; `expiresAt` is capped at five minutes. A session that is not a `read` session, or is already
-   * upgraded, answers `SESSION_NOT_READ`. Answered by `tagSessionHold` or `tagHoldFailed`.
+   * allow-list; `expiresAt` is capped at five minutes. `SESSION_NOT_READ` is for an unknown or ended session or one that is
+   * `write`. The first hold id named in a tagProgram session (the start hold, else the first `tagSessionHold`, verified or not)
+   * fixes it: a repeat of that id fetches it again; another id answers `HOLD_UNVERIFIED` and ends the session, so a read
+   * session never upgrades to an arbitrary hold. A changed purpose or a changed or dropped bind answers the same.
+   * Every refusal in a `read` or `program` session, the read stage of tag writes included, answers `tagHoldFailed` (or
+   * the op's refusal), sends `tagLost` and ends the session; only `write` sessions keep their own behaviour. Any frame at or
+   * after the hold's `expiresAt` answers `HOLD_EXPIRED` first. Answered by `tagSessionHold` or `tagHoldFailed`.
    */
   z.object({
     op: z.literal('tagSessionHold'),
@@ -138,7 +146,7 @@ export const TagProgramEventSchema = z.discriminatedUnion('event', [
     lock: TagLockSchema,
     expiresAt: TimestampSchema,
   }),
-  /** The session stays `read`. */
+  /** The hold was refused (`HOLD_UNVERIFIED` for another id, purpose or bind change). The session ends, `read` or `program`: `tagLost` follows. */
   z.object({
     event: z.literal('tagHoldFailed'),
     id: Id,

@@ -81,6 +81,40 @@ describe('GET /scan/device/type', () => {
     }
   });
 
+  it('hands a reloaded Kiosk the csrf secret its pair response gave it, and no one else', async () => {
+    const d = await paired('csrf', 'kiosk');
+    const read = (await (await d.call('GET', '/scan/device/type')).json()) as {
+      csrfToken?: string | null;
+    };
+    expect(read.csrfToken).toMatch(/\S{16,}/);
+    const keyed = await fx.call('GET', '/scan/device/type', undefined, {
+      ...fx.fake.apiKey({ orgId: fx.kit.org.id, scopes: ['scans:write'] }),
+    });
+    expect(JSON.stringify(await keyed.json())).not.toContain('csrfToken":"');
+  });
+
+  it('hands a reloaded Kiosk the brand a fresh pair shows, and no other type', async () => {
+    await run(fx.kit.env.DB, 'UPDATE orgs SET branding = ? WHERE id = ?', [
+      JSON.stringify({ accent: '#112233' }),
+      fx.kit.org.id,
+    ]);
+    const org = await first<{ name: string }>(fx.kit.env.DB, 'SELECT name FROM orgs WHERE id = ?', [
+      fx.kit.org.id,
+    ]);
+    const kiosk = await paired('brand', 'kiosk');
+    const read = (await (await kiosk.call('GET', '/scan/device/type')).json()) as {
+      brand?: { name: string; accent: string | null; logo: unknown };
+    };
+    expect(read.brand).toEqual({ name: org?.name, accent: '#112233', logo: null });
+    const door = await paired('brand-door');
+    expect(
+      Object.hasOwn(
+        (await (await door.call('GET', '/scan/device/type')).json()) as object,
+        'brand',
+      ),
+    ).toBe(false);
+  });
+
   it('answers a paused Kiosk, and a lapsed one with suspended and the stored type', async () => {
     const d = await paired('lapsed', 'kiosk');
     await run(fx.kit.env.DB, 'UPDATE scanners SET paused_at = ? WHERE id = ?', [
