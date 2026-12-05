@@ -24,6 +24,11 @@ export const COACH_EXTRA_COPY = {
   oneMoreTopic: 'Accepted passes',
   oneMoreTime: '30 s',
   packReady: 'Have the practice pack ready.',
+  approvalScenario: 'Casey wants in after the last entry. Tonight: no late entry.',
+  /** The one line above the PIN tray or Desk PIN dialog (spec 3.6 B). */
+  approvalHeld: 'Read what you approve.',
+  approvalCallApproved: 'Approved under your name.',
+  approvalCallClosed: 'Not approved. Casey is not let in.',
 } as const;
 
 /** First real verdict notes by reason (spec section 3.2): the situation pictogram and one line. Other reasons use the rule of their colour. */

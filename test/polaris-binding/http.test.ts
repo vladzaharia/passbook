@@ -126,6 +126,17 @@ describe('pocketRequest', () => {
     );
     expect(String(logs.error)).toBe('IdpError: IDP_UPSTREAM: Polaris ID was unreachable.');
   });
+
+  it('answers IDP_UPSTREAM when a 2xx body is not JSON', async () => {
+    await expect(
+      pocketRequest(
+        env,
+        deps(async () => new Response('<html>', { status: 200 })),
+        'GET',
+        '/api/user-groups/g-dev',
+      ),
+    ).rejects.toThrow(/^IDP_UPSTREAM/);
+  });
 });
 
 describe('error mapping', () => {

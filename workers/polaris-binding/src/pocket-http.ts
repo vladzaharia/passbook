@@ -130,6 +130,8 @@ export async function pocketRequest(
     try {
       body = JSON.parse(raw);
     } catch {
+      if (res.status >= 200 && res.status < 300)
+        throw new IdpError('IDP_UPSTREAM', 'Polaris ID answer could not be read.');
       body = null;
     }
   }

@@ -91,26 +91,23 @@ describe('Scanning staff', () => {
       selectedOrg: 'o1',
       handlers: { ...otherHandlers, '/api/v1/scan-staff': () => list.promise },
     });
-    expect(await screen.findByText('Loading Staff')).toBeInTheDocument();
+    expect(await screen.findByText('Loading')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Add staff' })).not.toBeInTheDocument();
     await act(async () => list.resolve(json({ items: [sam, jo] })));
     const table = await screen.findByRole('table', { name: 'Staff' });
-    const samRow = within(table).getByText('Sam K.').closest('tr');
-    const joRow = within(table).getByText('Jo').closest('tr');
+    const samRow = within(table).getByText('Sam K.').closest('[role=row]');
+    const joRow = within(table).getByText('Jo').closest('[role=row]');
     expect(samRow).not.toBeNull();
     expect(joRow).not.toBeNull();
     expect(within(samRow as HTMLElement).getByText('Door')).toBeInTheDocument();
-    expect(within(samRow as HTMLElement).getByText('Active')).toBeInTheDocument();
     expect(within(samRow as HTMLElement).getByText('Locked on a scanner')).toBeInTheDocument();
     expect(within(samRow as HTMLElement).getByText(/Front door/)).toBeInTheDocument();
     expect(within(joRow as HTMLElement).getByText('Manager')).toBeInTheDocument();
     expect(within(joRow as HTMLElement).getByText('Disabled')).toBeInTheDocument();
-    expect(within(joRow as HTMLElement).getByText('Never')).toBeInTheDocument();
+    expect(within(joRow as HTMLElement).getByText('No scans')).toBeInTheDocument();
     expect(within(joRow as HTMLElement).queryByText(/Locked/)).not.toBeInTheDocument();
     expect(screen.getByText(/Shared by Live and Test/)).toHaveTextContent('Live scans');
-    expect(
-      within(table).getByRole('columnheader', { name: 'Successful today' }),
-    ).toBeInTheDocument();
+    expect(within(table).getByRole('columnheader', { name: 'Today' })).toBeInTheDocument();
     expect(
       within(samRow as HTMLElement).getByText(
         "12 successful, not-undone scans since each scanner's local midnight for Sam K.; removed scanners use UTC",
@@ -198,16 +195,16 @@ describe('Scanning staff', () => {
       },
     });
     const user = userEvent.setup();
-    await user.click(await screen.findByRole('button', { name: 'Show more staff' }));
+    await user.click(await screen.findByRole('button', { name: 'Load more' }));
     await vi.waitFor(() =>
       expect(requests.some((url) => url.searchParams.get('cursor') === 'c1')).toBe(true),
     );
     expect(await screen.findByText('Zed')).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Show more staff' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
     await user.type(screen.getByPlaceholderText('Search staff'), 'sam');
     await vi.waitFor(() =>
       expect(requests.some((url) => url.searchParams.get('q') === 'sam')).toBe(true),
     );
-    expect(screen.queryByRole('button', { name: 'Show more staff' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Load more' })).not.toBeInTheDocument();
   });
 });

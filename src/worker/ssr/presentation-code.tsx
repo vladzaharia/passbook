@@ -54,12 +54,30 @@ export function PresentationCode({
     }
   }
   if (!barcode && rolling) {
+    // `/p/live.js` fills the slot with the live drawing and keeps the cue; without it the placeholder stays.
     return (
-      <div className="presentation-unavailable" role="status">
-        <p>
-          <b>{HOLDER_COPY.needsConnection}</b>
+      <figure
+        className="live-figure"
+        data-live=""
+        data-state="waiting"
+        data-text-waiting=""
+        data-text-live={HOLDER_COPY.liveCue}
+        data-text-stale={HOLDER_COPY.liveStaleCue}
+        data-note-waiting={HOLDER_COPY.needsConnection}
+        data-note-live=""
+        data-note-stale={HOLDER_COPY.liveStale}
+      >
+        <div className="presentation-code presentation-live" data-square="true">
+          <img data-live-img="" alt={HOLDER_COPY.passCode} hidden />
+          <p className="presentation-unavailable" data-live-note="" role="status">
+            {HOLDER_COPY.needsConnection}
+          </p>
+        </div>
+        <p className="live-cue" data-live-cue="">
+          <span className="live-dot" aria-hidden />
+          <span data-live-label="" />
         </p>
-      </div>
+      </figure>
     );
   }
   if (!barcode || !drawing) {

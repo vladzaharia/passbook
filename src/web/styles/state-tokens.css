@@ -1,0 +1,127 @@
+/* State colours shared by the scanner frame, result card, customer and kiosk screens, holder pages and
+   LiveCode: success, caution, error, neutral, decide and offline, each as wash (camera tint), frame,
+   text-on, border and sheet. Dark is the default and light follows wallet.css (prefers-color-scheme
+   or data-theme). Meaning rides on the glyph and verdict word; the hue is secondary. The scanner
+   hues differ on purpose from --pk-tone-*: they sit over live camera video. --lc-* alias the frame
+   hues and are re-declared wherever a scope swaps them (var() resolves where it is declared). */
+:root,
+[data-theme="dark"],
+.lc-on-dark {
+  --w-ok-wash: rgb(52 211 105 / 0.32);
+  --w-ok-frame: #3ddc7a;
+  --w-ok-on: #c8f5d6;
+  --w-ok-bd: rgb(86 213 123 / 0.38);
+  --w-ok-sheet: #10261a;
+  --w-warn-wash: rgb(242 180 65 / 0.3);
+  --w-warn-frame: #f2b441;
+  --w-warn-on: #fde9bd;
+  --w-warn-bd: rgb(242 180 65 / 0.38);
+  --w-warn-sheet: #2a2010;
+  --w-bad-wash: rgb(242 81 63 / 0.32);
+  --w-bad-frame: #f2604e;
+  --w-bad-on: #ffd2cc;
+  --w-bad-bd: rgb(242 96 78 / 0.38);
+  --w-bad-sheet: #2c1416;
+  --w-neu-wash: rgb(56 189 248 / 0.28);
+  --w-neu-frame: #38bdf8;
+  --w-neu-on: #cdeeff;
+  --w-neu-bd: rgb(56 189 248 / 0.34);
+  --w-neu-sheet: #0d111b;
+  --w-dec-wash: rgb(129 140 248 / 0.32);
+  --w-dec-frame: #8b93ff;
+  --w-dec-on: #dfe1ff;
+  --w-dec-bd: rgb(139 147 255 / 0.38);
+  --w-dec-sheet: #16152e;
+  --w-off-wash: rgb(156 163 175 / 0.28);
+  --w-off-frame: #9ca3af;
+  --w-off-on: #e5e7eb;
+  --w-off-bd: rgb(156 163 175 / 0.36);
+  --w-off-sheet: #16181d;
+  --lc-ok: var(--w-ok-frame);
+  --lc-caution: var(--w-warn-frame);
+  --lc-error: var(--w-bad-frame);
+  --lc-neutral: var(--w-neu-frame);
+  --lc-decide: var(--w-dec-frame);
+  --lc-offline: var(--w-off-frame);
+}
+
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --w-ok-wash: rgb(22 163 74 / 0.34);
+    --w-ok-frame: #15803d;
+    --w-ok-on: #0b3d1c;
+    --w-ok-bd: #a6dcb8;
+    --w-ok-sheet: #e6f6ec;
+    --w-warn-wash: rgb(245 158 11 / 0.36);
+    --w-warn-frame: #b45309;
+    --w-warn-on: #4a2c00;
+    --w-warn-bd: #f0cf94;
+    --w-warn-sheet: #fff3dc;
+    --w-bad-wash: rgb(220 38 38 / 0.34);
+    --w-bad-frame: #b91c1c;
+    --w-bad-on: #5c0f0f;
+    --w-bad-bd: #f0b4b4;
+    --w-bad-sheet: #fcebeb;
+    --w-neu-wash: rgb(2 132 199 / 0.3);
+    --w-neu-frame: #0369a1;
+    --w-neu-on: #082f49;
+    --w-neu-bd: #a9d3ea;
+    --w-neu-sheet: #ffffff;
+    --w-dec-wash: rgb(79 70 229 / 0.32);
+    --w-dec-frame: #4338ca;
+    --w-dec-on: #1e1b4b;
+    --w-dec-bd: #c4c0f2;
+    --w-dec-sheet: #ecebff;
+    --w-off-wash: rgb(107 114 128 / 0.3);
+    --w-off-frame: #6b7280;
+    --w-off-on: #1f2937;
+    --w-off-bd: #c9ccd2;
+    --w-off-sheet: #f1f2f4;
+    --lc-ok: var(--w-ok-frame);
+    --lc-caution: var(--w-warn-frame);
+    --lc-error: var(--w-bad-frame);
+    --lc-neutral: var(--w-neu-frame);
+    --lc-decide: var(--w-dec-frame);
+    --lc-offline: var(--w-off-frame);
+  }
+}
+
+[data-theme="light"],
+.lc-on-light {
+  --w-ok-wash: rgb(22 163 74 / 0.34);
+  --w-ok-frame: #15803d;
+  --w-ok-on: #0b3d1c;
+  --w-ok-bd: #a6dcb8;
+  --w-ok-sheet: #e6f6ec;
+  --w-warn-wash: rgb(245 158 11 / 0.36);
+  --w-warn-frame: #b45309;
+  --w-warn-on: #4a2c00;
+  --w-warn-bd: #f0cf94;
+  --w-warn-sheet: #fff3dc;
+  --w-bad-wash: rgb(220 38 38 / 0.34);
+  --w-bad-frame: #b91c1c;
+  --w-bad-on: #5c0f0f;
+  --w-bad-bd: #f0b4b4;
+  --w-bad-sheet: #fcebeb;
+  --w-neu-wash: rgb(2 132 199 / 0.3);
+  --w-neu-frame: #0369a1;
+  --w-neu-on: #082f49;
+  --w-neu-bd: #a9d3ea;
+  --w-neu-sheet: #ffffff;
+  --w-dec-wash: rgb(79 70 229 / 0.32);
+  --w-dec-frame: #4338ca;
+  --w-dec-on: #1e1b4b;
+  --w-dec-bd: #c4c0f2;
+  --w-dec-sheet: #ecebff;
+  --w-off-wash: rgb(107 114 128 / 0.3);
+  --w-off-frame: #6b7280;
+  --w-off-on: #1f2937;
+  --w-off-bd: #c9ccd2;
+  --w-off-sheet: #f1f2f4;
+  --lc-ok: var(--w-ok-frame);
+  --lc-caution: var(--w-warn-frame);
+  --lc-error: var(--w-bad-frame);
+  --lc-neutral: var(--w-neu-frame);
+  --lc-decide: var(--w-dec-frame);
+  --lc-offline: var(--w-off-frame);
+}
