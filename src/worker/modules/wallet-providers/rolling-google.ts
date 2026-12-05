@@ -51,14 +51,13 @@ export interface GoogleRollingWrite {
   /** A PUT that replaces the code fields: set when this write rolls, or when the last one did. */
   replaceCodes: boolean;
   rolling: boolean;
-  /** Template modules or images LiveCode displaced, for the designer's differences. */
-  differences?: string[];
 }
 
 export async function googleRollingWrite(
   ctx: ServiceContext,
   op: { orgId: string; mode: string; passId: string; instanceId: string },
   projection: GoogleGenericProjection,
+  art: { candidateId?: string; classHero?: unknown } = {},
 ): Promise<GoogleRollingWrite> {
   // A held badge (second Google save) stays INACTIVE with no code, whatever the seed is now.
   if (await googleInstanceHeld(ctx.env.DB, op.instanceId)) {
@@ -78,16 +77,21 @@ export async function googleRollingWrite(
   });
   const rotating = googleRotatingBarcode(m.handle, m.key, m.intervalS);
   const withModule = withLiveCodeModule(applyGoogleRolling(projection, rotating));
+  // The compiler leads with LiveCode already; only a projection written without it can still lose a module here.
   if (withModule.dropped)
     ctx.log.info('wallet.google_rolling_module_dropped', {
       orgId: op.orgId,
       code: 'WALLET_GOOGLE_ROLLING_MODULE_DROPPED',
     });
   return {
-    projection: await withLiveCodeHero(ctx, op.orgId, withModule.projection),
+    projection: await withLiveCodeHero(
+      ctx,
+      { orgId: op.orgId, ...(art.candidateId ? { candidateId: art.candidateId } : {}) },
+      withModule.projection,
+      art.classHero,
+    ),
     replaceCodes: true,
     rolling: true,
-    ...(withModule.dropped ? { differences: [withModule.dropped] } : {}),
   };
 }
 

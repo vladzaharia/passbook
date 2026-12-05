@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { encodePng } from '../../../passkit/stamps/png.ts';
+import { decodePng, encodePng } from '../../../passkit/stamps/png.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { GoogleGenericProjection } from './google-projection.ts';
 import {
@@ -18,6 +18,11 @@ describe('google LiveCode alternateText', () => {
       googleAlternateText(proj({ barcode: { value: 'PSECRET', alternateText: 'E-1042' } })),
     ).toBe('E-1042');
   });
+  it('is empty when the text only contains the scan code', () => {
+    expect(
+      googleAlternateText(proj({ barcode: { value: 'PSECRET', alternateText: 'Code PSECRET' } })),
+    ).toBe('');
+  });
   it('is empty with no number, or when the text is the scan code itself', () => {
     expect(googleAlternateText(proj({ barcode: { value: 'PSECRET' } }))).toBe('');
     expect(googleAlternateText(proj({}))).toBe('');
@@ -35,7 +40,7 @@ describe('google LiveCode module', () => {
     expect(list[0]?.header).toBe('LiveCode');
     expect(dropped).toBeUndefined();
   });
-  it('stays within the 10-module cap, drops the last template module and says so', () => {
+  it('stays within the 10-module cap, drops the last template module and says so (uncompiled projection)', () => {
     const { projection, dropped } = withLiveCodeModule(proj({ textModulesData: modules(10) }));
     const list = projection.textModulesData as { id: string }[];
     expect(list).toHaveLength(10);
@@ -50,8 +55,11 @@ describe('google LiveCode module', () => {
   });
 });
 
-function fakeCtx() {
+type Logged = { level: string; event: string; fields: Record<string, unknown> };
+
+function fakeCtx(options: { putFails?: boolean } = {}) {
   const store = new Map<string, { bytes: Uint8Array; customMetadata?: Record<string, string> }>();
+  let puts = 0;
   const BUCKET = {
     async head(k: string) {
       return store.get(k) ? { customMetadata: store.get(k)?.customMetadata } : null;
@@ -63,58 +71,170 @@ function fakeCtx() {
         : null;
     },
     async put(k: string, bytes: Uint8Array, o: { customMetadata?: Record<string, string> }) {
+      puts += 1;
+      if (options.putFails) throw new Error('R2 is down');
       store.set(k, { bytes, customMetadata: o.customMetadata });
     },
   };
-  const warns: string[] = [];
+  const recorded: unknown[][] = [];
+  const DB = {
+    prepare: () => ({
+      bind: (...args: unknown[]) => ({
+        run: async () => {
+          recorded.push(args);
+          return { meta: { changes: 1 } };
+        },
+      }),
+    }),
+  };
+  const logs: Logged[] = [];
+  const at = (level: string) => (event: string, fields: Record<string, unknown>) =>
+    logs.push({ level, event, fields });
   const ctx = {
-    env: { BUCKET },
-    log: { warn: (e: string) => warns.push(e), info: () => undefined, error: () => undefined },
+    env: { BUCKET, DB },
+    clock: { now: () => 1_700_000_000_000 },
+    log: { warn: at('warn'), info: at('info'), error: at('error') },
   } as unknown as ServiceContext;
-  return { ctx, store, warns };
+  return { ctx, store, logs, recorded, puts: () => puts };
 }
 
 const SOURCE = 'a'.repeat(64);
 const heroProjection = proj({
   heroImage: { sourceUri: { uri: `https://pb.test/w/i/${SOURCE}.png` } },
 });
+const op = { orgId: 'org', candidateId: 'cand-1' };
+const W = 1032;
+const H = 336;
 
-async function seedHero(f: ReturnType<typeof fakeCtx>) {
-  const width = 1032;
-  const height = 336;
-  const data = new Uint8ClampedArray(width * height * 4).fill(30);
-  for (let i = 3; i < data.length; i += 4) data[i] = 255;
+function seedHero(
+  f: ReturnType<typeof fakeCtx>,
+  paint: (x: number, y: number) => [number, number, number],
+) {
+  const data = new Uint8ClampedArray(W * H * 4);
+  for (let y = 0; y < H; y++)
+    for (let x = 0; x < W; x++) {
+      const i = (y * W + x) * 4;
+      const [r, g, b] = paint(x, y);
+      data[i] = r;
+      data[i + 1] = g;
+      data[i + 2] = b;
+      data[i + 3] = 255;
+    }
   f.store.set(`wallet-art/${SOURCE}`, {
-    bytes: encodePng({ width, height, data } as never),
+    bytes: encodePng({ width: W, height: H, data } as never),
     customMetadata: { kind: 'template-art' },
   });
 }
+const uriOf = (p: GoogleGenericProjection) =>
+  (p.heroImage as { sourceUri: { uri: string } }).sourceUri.uri;
+const copyOf = (f: ReturnType<typeof fakeCtx>, p: GoogleGenericProjection) => {
+  const bytes = f.store.get(`wallet-art/${/([0-9a-f]{64})\.png$/u.exec(uriOf(p))?.[1]}`)?.bytes;
+  if (!bytes) throw new Error('no copy');
+  return bytes;
+};
+/** The extreme luma inside the lockup box (16,12 at the card's scale of 1032/358). */
+function extreme(png: Uint8Array, pick: 'max' | 'min'): number {
+  const img = decodePng(png, 2_000_000);
+  const s = W / 358;
+  let out = pick === 'max' ? 0 : 255;
+  for (let y = Math.floor(12 * s); y < Math.ceil(34 * s); y++)
+    for (let x = Math.floor(16 * s); x < Math.ceil(100 * s); x++) {
+      const v = img.data[(y * img.width + x) * 4] as number;
+      out = pick === 'max' ? Math.max(out, v) : Math.min(out, v);
+    }
+  return out;
+}
 
 describe('google LiveCode hero', () => {
-  it('draws the lockup into a content-keyed copy and points the hero at it', async () => {
+  it('draws the lockup into a content-keyed copy, points the hero at it and records it for purge', async () => {
     const f = fakeCtx();
-    await seedHero(f);
-    const out = await withLiveCodeHero(f.ctx, 'org', heroProjection);
-    const uri = (out.heroImage as { sourceUri: { uri: string } }).sourceUri.uri;
+    seedHero(f, () => [30, 30, 30]);
+    const out = await withLiveCodeHero(f.ctx, op, heroProjection);
+    const uri = uriOf(out);
     expect(uri).toMatch(/^https:\/\/pb\.test\/w\/i\/[0-9a-f]{64}\.png$/u);
     expect(uri).not.toContain(SOURCE);
     const key = `wallet-art/${/([0-9a-f]{64})\.png$/u.exec(uri)?.[1]}`;
     expect(f.store.get(key)?.customMetadata?.kind).toBe('template-art');
-    // Stored again for the same hero: the stored copy is reused.
-    const again = await withLiveCodeHero(f.ctx, 'org', heroProjection);
+    expect(f.recorded[0]).toEqual(expect.arrayContaining(['cand-1', key.slice(11)]));
+    const again = await withLiveCodeHero(f.ctx, op, heroProjection);
     expect(again).toEqual(out);
     expect(f.store.size).toBe(2);
+    expect(f.puts()).toBe(1);
+  });
+  it('takes light ink on a dark hero and dark ink on a light one', async () => {
+    const dark = fakeCtx();
+    seedHero(dark, () => [20, 20, 20]);
+    expect(
+      extreme(copyOf(dark, await withLiveCodeHero(dark.ctx, op, heroProjection)), 'max'),
+    ).toBeGreaterThan(200);
+    const light = fakeCtx();
+    seedHero(light, () => [245, 245, 245]);
+    expect(
+      extreme(copyOf(light, await withLiveCodeHero(light.ctx, op, heroProjection)), 'min'),
+    ).toBeLessThan(80);
+  });
+  it('keeps a photo hero in full colour', async () => {
+    const f = fakeCtx();
+    seedHero(f, (x, y) => [(x * 255) / W, (y * 255) / H, ((x + y) * 255) / (W + H)]);
+    const png = copyOf(f, await withLiveCodeHero(f.ctx, op, heroProjection));
+    // PNG colour type: 3 is the palette; a photo stays 2 (RGB) or 6 (RGBA).
+    expect([2, 6]).toContain(png[25]);
+  });
+  it('a typed class holds its hero on the class: the object gets the lockup copy', async () => {
+    const f = fakeCtx();
+    seedHero(f, () => [30, 30, 30]);
+    const classHero = { sourceUri: { uri: `https://pb.test/w/i/${SOURCE}.png` } };
+    const out = await withLiveCodeHero(f.ctx, op, proj({ header: 'x' }), classHero);
+    expect(uriOf(out)).not.toContain(SOURCE);
+    expect(out.header).toBe('x');
+  });
+  it('renders one hero once when passes issue together', async () => {
+    const f = fakeCtx();
+    seedHero(f, () => [30, 30, 30]);
+    const outs = await Promise.all(
+      Array.from({ length: 6 }, () => withLiveCodeHero(f.ctx, op, heroProjection)),
+    );
+    expect(new Set(outs.map(uriOf)).size).toBe(1);
+    expect(f.puts()).toBe(1);
   });
   it('a pass with no hero gets no lockup', async () => {
     const f = fakeCtx();
     const bare = proj({ header: 'x' });
-    expect(await withLiveCodeHero(f.ctx, 'org', bare)).toBe(bare);
+    expect(await withLiveCodeHero(f.ctx, op, bare)).toBe(bare);
     expect(f.store.size).toBe(0);
   });
-  it('a hero that is not stored template art ships as it was and is logged', async () => {
+  it('a hero that is not template art ships as it was', async () => {
     const f = fakeCtx();
-    expect(await withLiveCodeHero(f.ctx, 'org', heroProjection)).toBe(heroProjection);
     const elsewhere = proj({ heroImage: { sourceUri: { uri: 'https://cdn.test/h.png' } } });
-    expect(await withLiveCodeHero(f.ctx, 'org', elsewhere)).toBe(elsewhere);
+    expect(await withLiveCodeHero(f.ctx, op, elsewhere)).toBe(elsewhere);
+  });
+  it('logs a missing source hero with its code and ships the hero as it was', async () => {
+    const f = fakeCtx();
+    expect(await withLiveCodeHero(f.ctx, op, heroProjection)).toBe(heroProjection);
+    expect(f.logs).toEqual([
+      expect.objectContaining({
+        level: 'warn',
+        fields: expect.objectContaining({ code: 'WALLET_GOOGLE_HERO_SOURCE_MISSING' }),
+      }),
+    ]);
+  });
+  it('logs a bad PNG as its own code, and a storage failure as an error', async () => {
+    const bad = fakeCtx();
+    bad.store.set(`wallet-art/${SOURCE}`, {
+      bytes: new Uint8Array(100),
+      customMetadata: { kind: 'template-art' },
+    });
+    expect(await withLiveCodeHero(bad.ctx, op, heroProjection)).toBe(heroProjection);
+    expect(bad.logs[0]).toMatchObject({
+      level: 'warn',
+      fields: { code: 'WALLET_GOOGLE_HERO_BAD_PNG' },
+    });
+    const down = fakeCtx({ putFails: true });
+    seedHero(down, () => [30, 30, 30]);
+    expect(await withLiveCodeHero(down.ctx, op, heroProjection)).toBe(heroProjection);
+    expect(down.logs[0]).toMatchObject({
+      level: 'error',
+      fields: { code: 'WALLET_GOOGLE_HERO_STORE' },
+    });
   });
 });
