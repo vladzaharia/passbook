@@ -2,7 +2,7 @@ import { createDecipheriv, createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { parseTagHold, verifyTagHold } from './nfc-tag-writes.ts';
-import { transportAllows } from './reader-bridge.ts';
+import { isApduAllowed, transportAllows } from './reader-bridge.ts';
 
 interface Frame {
   session: number;
@@ -30,13 +30,12 @@ const isZeroKey = (challenge: Buffer, part2: Buffer) => {
   const r = dec(part2);
   return r.subarray(16).equals(Buffer.concat([b.subarray(1), b.subarray(0, 1)]));
 };
-const READ_OK = ['9060000000', '903C0000010000', '90AF000000'];
-
 interface Machine {
   program: boolean;
   hold: ReturnType<typeof parseTagHold>;
   stored: Buffer | typeof UNJUDGED | null;
   n71: number;
+  versionPending: boolean;
   spent: boolean;
   ended: boolean;
 }
@@ -51,6 +50,7 @@ function run(c: LiftCase): string[] {
       hold,
       stored: null,
       n71: 0,
+      versionPending: false,
       spent: false,
       ended: false,
     };
@@ -64,24 +64,36 @@ function run(c: LiftCase): string[] {
     };
     const a = Buffer.from(f.apdu, 'hex');
     const r = Buffer.from(f.response, 'hex');
+    const more = r.length >= 2 && r[r.length - 2] === 0x91 && r[r.length - 1] === 0xaf;
+    const up = f.apdu.toUpperCase();
+    if (
+      !isApduAllowed(f.apdu, m.program ? 'program' : 'read', {
+        passThrough: true,
+        versionPending: m.versionPending,
+      })
+    )
+      return refuse();
+    if (!m.program) {
+      m.versionPending = more && (up === '9060000000' || up === '90AF000000');
+      return 'sent';
+    }
     if (a[0] !== 0x90) return 'sent';
-    if (!m.program) return READ_OK.includes(f.apdu.toUpperCase()) ? 'sent' : refuse();
     if (a[1] === 0x71 || a[1] === 0xaa) {
-      if (a[1] === 0x71) {
-        if (f.apdu.toUpperCase() !== '9071000002000000') return refuse();
+      if (a[1] === 0x71 && m.hold?.purpose === 'blank') {
+        if (up !== '9071000002000000') return refuse();
         if (m.n71 >= (m.spent ? 4 : 1)) return refuse();
         m.n71++;
       }
-      if (r.length >= 2 && r[r.length - 2] === 0x91 && r[r.length - 1] === 0xaf) {
+      if (more) {
         m.stored = r.length === 18 ? r.subarray(0, 16) : UNJUDGED;
         return 'challenge';
       }
       return 'sent';
     }
     if (a[1] !== 0xaf || (a.length !== 37 && a.length !== 38)) return 'sent';
-    if (m.stored === UNJUDGED) return refuse();
+    if (m.stored === null || m.stored === UNJUDGED) return refuse();
     const part2 = a.subarray(5, 37);
-    if (m.stored === null || !isZeroKey(m.stored, part2)) return 'sent';
+    if (!isZeroKey(m.stored, part2)) return 'sent';
     const h = m.hold;
     const lift =
       !m.spent &&
@@ -124,8 +136,13 @@ const NAMES = [
   'bind verified in session 0, part two in session 1, refused',
   'rotated bind: the old part two is refused',
   'rotated bind: the new part two is sent once, then refused',
-  '90 AA stores a challenge, a page-made zero-key part two is refused',
-  'a challenge from CLA 80 is not stored, the part two passes',
+  '90 AA is refused by the allow-list, then skipped',
+  'CLA 80 is refused by the allow-list, then skipped',
+  'part two first in a new program session is refused',
+  'page-made zero-key part two resent in a new session under a rekey hold is refused',
+  'rekey hold: second 90 71 (reauth)',
+  'rekey hold: keyNo 01 on 90 71 passes',
+  'program hold with no purpose: second 90 71 passes',
 ];
 
 describe('ev2-zero-key-lift vectors', () => {

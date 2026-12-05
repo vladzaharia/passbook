@@ -1,7 +1,7 @@
 {
   "version": 2,
-  "format": "Cases for the zero-key part 2 lift, one session machine per session, no I/O. ev2-zero-key.json has the zero-key test (decrypt under the all-zero key, AES-128-CBC, zero IV, no padding; zeroKey is true when the last 16 bytes of the decrypted part 2 equal RndB rotated left by one byte). A case: transport (builtin, usb, bluetooth or ble), intent (the intent the page asks the hold for, always program here), nowMs, sessions [{uid, hold}] and frames [{session, apdu, response, expect[, nowMs]}]. hold is the 200 body of the hold fetch (tag-hold.json) or null when the page never called tagSessionHold. A session starts as read. It becomes program only when the hold parses as a TagHold (strict, purpose only with intent program, bind whole), its intent equals the case intent, its uid equals the session uid (case-insensitive), lock is none and nowMs < expiresAt; otherwise it stays read. A frame runs in the session its session index names; a frame's own nowMs replaces the case nowMs. Upper-case hex. Rules per frame, in order: (1) CLA other than 90: sent, nothing stored. (2) Session read: 9060000000, 903C0000010000 and 90AF000000 are sent (reader-allow-list.json has the exact rules); any other CLA 90 frame, 90 71 and a 32-byte part 2 included, is refused. (3) Part 1, INS 71 or AA (CLA 90): INS 71 must be exactly 9071000002000000 (keyNo 00, LenCap 00), else refused. INS 71 is counted per session: before the lift is spent only the first is allowed and the second is refused; once the lift is spent, four in all are allowed and the fifth is refused. INS AA is not counted. A refused frame is not sent and ends its session. An answer of 91AF with exactly 16 data bytes stores E(RndB) as the challenge, a 91AF answer with any other length stores the unjudgeable marker, any other answer leaves the stored value; expect challenge. A new part 1 in the same session replaces the stored value. (4) Part 2: CLA 90, INS AF, P1 P2 00, Lc 20, 32 data bytes and an optional 00 (37 or 38 bytes in all). Marker stored: refused. A challenge stored and zeroKey(challenge, data bytes) true: sent only when the session is program, the hold has purpose blank and a bind, bind.challenge equals the stored challenge (case-insensitive), SHA-256 of the 32 data bytes frame[5..<37] (never the APDU) equals bind.part2Sha256 (case-insensitive), the transport is builtin or usb, the frame's time is before the hold expiresAt, and no lift is spent in this session; sending spends the lift. Any other zero-key part 2 is refused. Nothing stored, or a part 2 that is not zero key: sent. (5) Any other frame: sent. expect: challenge = sent and the stored value is now this answer's; sent = sent; refused = not sent, the op answers refused APDU_REFUSED and the session ends; skipped = the session had ended. A frame in an ended session expects skipped. Each session keeps its own stored value, count and lift.",
-  "note": "Shells copy the machine, not just the zero-key test: the pre-hold 90 71 count, the unjudgeable marker and the one-lift rule are all checked here. 90 AA is stored like 90 71 and never counted.",
+  "format": "Cases for the zero-key part 2 lift, one session machine per session, no I/O. ev2-zero-key.json has the zero-key test (decrypt under the all-zero key, AES-128-CBC, zero IV, no padding; zeroKey is true when the last 16 bytes of the decrypted part 2 equal RndB rotated left by one byte). A case: transport (builtin, usb, bluetooth or ble), intent (the intent the page asks the hold for, always program here), nowMs, sessions [{uid, hold}] and frames [{session, apdu, response, expect[, nowMs]}]. hold is the 200 body of the hold fetch (tag-hold.json) or null when the page never called tagSessionHold. A session starts as read. It becomes program only when the hold parses as a TagHold (strict, purpose only with intent program, bind whole), its intent equals the case intent, its uid equals the session uid (case-insensitive), lock is none and nowMs < expiresAt; otherwise it stays read. A frame runs in the session its session index names; a frame's own nowMs replaces the case nowMs. Upper-case hex. Every frame first passes the allow-list: isApduAllowed(apdu, session intent), with versionPending derived as in reader-allow-list.json versionSeq. A frame it refuses is refused, is not sent and ends its session; rules (1) to (4) apply only to a frame it allows. (1) CLA other than 90: sent. (2) Read session: sent. (3) Part 1, INS 71 or AA (CLA 90; AA is never allowed by the list, the storage rule stays as defence in depth). For a hold with purpose blank only: INS 71 must be exactly 9071000002000000 (keyNo 00, LenCap 00), else refused; INS 71 is counted per session: before the lift is spent only the first is allowed and the second is refused; once the lift is spent, four in all are allowed and the fifth is refused. For a rekey hold or a hold with no purpose there is no count and no keyNo rule (reauth, and the prove step under the new key, need any number of 90 71). An answer of 91AF with exactly 16 data bytes stores E(RndB) as the challenge, a 91AF answer with any other length stores the unjudgeable marker, any other answer leaves the stored value; expect challenge. A new part 1 in the same session replaces the stored value. (4) Part 2: CLA 90, INS AF, P1 P2 00, Lc 20, 32 data bytes and an optional 00 (37 or 38 bytes in all). Nothing stored in this session, or the marker stored: refused (fail closed; a new session should start on a freshly powered card, and a shell that cannot guarantee that relies on this rule). A challenge stored and zeroKey(challenge, data bytes) true: sent only when the session is program, the hold has purpose blank and a bind, bind.challenge equals the stored challenge (case-insensitive), SHA-256 of the 32 data bytes frame[5..<37] (never the APDU) equals bind.part2Sha256 (case-insensitive), the transport is builtin or usb, the frame's time is before the hold expiresAt, and no lift is spent in this session; sending spends the lift. Any other zero-key part 2 is refused, under a rekey hold or a hold with no purpose always. A part 2 that is not zero key: sent. (5) Any other allowed frame: sent. expect: challenge = sent and the stored value is now this answer's; sent = sent; refused = not sent, the op answers refused APDU_REFUSED and the session ends; skipped = the session had ended, nothing is sent. Each session keeps its own stored value, count and lift.",
+  "note": "Shells copy the machine, not just the zero-key test: the allow-list composition, the blank-hold 90 71 count, the unjudgeable marker, the nothing-stored refusal and the one-lift rule are all checked here.",
   "cases": [
     {
       "name": "bound part two, 38 bytes, sent once",
@@ -1010,7 +1010,7 @@
       ]
     },
     {
-      "name": "90 AA stores a challenge, a page-made zero-key part two is refused",
+      "name": "90 AA is refused by the allow-list, then skipped",
       "transport": "builtin",
       "intent": "program",
       "nowMs": 1000000,
@@ -1033,18 +1033,18 @@
           "session": 0,
           "apdu": "90AA0000010000",
           "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
-          "expect": "challenge"
+          "expect": "refused"
         },
         {
           "session": 0,
           "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
           "response": "9100",
-          "expect": "refused"
+          "expect": "skipped"
         }
       ]
     },
     {
-      "name": "a challenge from CLA 80 is not stored, the part two passes",
+      "name": "CLA 80 is refused by the allow-list, then skipped",
       "transport": "builtin",
       "intent": "program",
       "nowMs": 1000000,
@@ -1069,13 +1069,226 @@
           "session": 0,
           "apdu": "8071000002000000",
           "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
-          "expect": "sent"
+          "expect": "refused"
+        },
+        {
+          "session": 0,
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "skipped"
+        }
+      ]
+    },
+    {
+      "name": "part two first in a new program session is refused",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        },
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
         },
         {
           "session": 0,
           "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
           "response": "9100",
           "expect": "sent"
+        },
+        {
+          "session": 1,
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "page-made zero-key part two resent in a new session under a rekey hold is refused",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "rekey",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        },
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "rekey",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 0,
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        },
+        {
+          "session": 1,
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "rekey hold: second 90 71 (reauth)",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "rekey"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "6F0A9FFFCB98DF4F7425F73D09BBDDFB91AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 0,
+          "apdu": "90AF00002014F0F0F72785D53FAC5FA494C4C1CDCEFF12F13B52F1894754D2BD73F45EFCCC00",
+          "response": "9100",
+          "expect": "sent"
+        },
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        }
+      ]
+    },
+    {
+      "name": "rekey hold: keyNo 01 on 90 71 passes",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "rekey"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002010000",
+          "response": "6F0A9FFFCB98DF4F7425F73D09BBDDFB91AF",
+          "expect": "challenge"
+        }
+      ]
+    },
+    {
+      "name": "program hold with no purpose: second 90 71 passes",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
         }
       ]
     }
