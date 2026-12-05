@@ -1,0 +1,99 @@
+import { beforeAll, describe, expect, it } from 'vitest';
+import {
+  parseTagHold,
+  TAG_HOLD_UID_HEADER,
+  verifyTagHold,
+} from '../../../shared/contracts/nfc-tag-writes.ts';
+import { writeKit } from './tag-write-test-fixtures.ts';
+
+let k: Awaited<ReturnType<typeof writeKit>>;
+let mgr: Awaited<ReturnType<typeof k.staffed>>;
+let other: Awaited<ReturnType<typeof k.staffed>>;
+beforeAll(async () => {
+  k = await writeKit();
+  mgr = await k.staffed('manager');
+  other = await k.staffed('manager');
+});
+
+const hold = (headers: Record<string, string>, id: string, uid?: string) =>
+  k.f.kit.get(
+    uid === undefined ? headers : { ...headers, [TAG_HOLD_UID_HEADER]: uid },
+    `/tags/writes/${id}/hold`,
+  );
+const startWrite = async (uid: string, over: Record<string, unknown> = {}) => {
+  const p = await k.f.pass();
+  const res = await k.start(mgr, p.pass.id, k.ntag(uid), over);
+  expect(res.status, await res.clone().text()).toBe(200);
+  return (await k.j(res)).id;
+};
+const plain404 = async (r: Response) => {
+  expect(r.status).toBe(404);
+  const b = (await r.json()) as { code: string };
+  expect(b.code).toBe('TAG_NOT_FOUND');
+  return JSON.stringify(b);
+};
+
+describe('a write hold', () => {
+  it('answers a live hold of this scanner, in either case of the UID', async () => {
+    const uid = k.uidOf();
+    const id = await startWrite(uid);
+    for (const header of [uid, uid.toUpperCase()]) {
+      const r = await hold(mgr.headers, id, header);
+      expect(r.status, await r.clone().text()).toBe(200);
+      const body = parseTagHold(await r.json());
+      expect(body).toMatchObject({ id, intent: 'write', lock: 'none', state: 'started' });
+      expect(
+        body && verifyTagHold(body, { id, intent: 'write', uid }, k.f.kit.clock.now()),
+      ).toMatchObject({
+        ok: true,
+        lock: 'none',
+      });
+    }
+  });
+
+  it('carries the planned lock', async () => {
+    const uid = k.uidOf();
+    const p = await k.f.pass();
+    const res = await k.start(mgr, p.pass.id, k.ntag(uid), { lock: 'password' });
+    const id = (await k.j(res)).id;
+    const r = await hold(mgr.headers, id, uid);
+    expect(r.status).toBe(200);
+    const text = JSON.stringify(await r.json());
+    expect(text).toContain('"lock":"password"');
+    expect(text).not.toMatch(/pwd|pack|password":\{/);
+  });
+
+  it('is the same 404 for every other case', async () => {
+    const uid = k.uidOf();
+    const id = await startWrite(uid);
+    const bodies = new Set<string>();
+    const add = async (r: Response) => bodies.add(await plain404(r));
+    await add(await hold(mgr.headers, id)); // no header
+    await add(await hold(mgr.headers, id, 'zz11')); // malformed
+    await add(await hold(mgr.headers, id, k.uidOf())); // another tag
+    await add(await hold(other.headers, id, uid)); // another scanner
+    await add(await hold(mgr.headers, '01900000-0000-7000-8000-000000000000', uid)); // unknown
+    await add(await hold(mgr.headers, 'not-an-id', uid));
+    await add(await hold(k.f.kit.admin(), id, uid)); // a Console session
+    await add(await hold((await k.f.kit.scanner({ mode: 'test' })).headers, id, uid)); // another mode
+    expect(bodies.size).toBe(1);
+  });
+
+  it('is 404 once expired, aborted or completed', async () => {
+    const uid = k.uidOf();
+    const id = await startWrite(uid);
+    expect((await hold(mgr.headers, id, uid)).status).toBe(200);
+    k.f.kit.clock.advance(60 * 60_000);
+    await plain404(await hold(mgr.headers, id, uid));
+    k.f.kit.clock.advance(-60 * 60_000);
+    const u2 = k.uidOf();
+    const id2 = await startWrite(u2);
+    await k.abort(mgr, id2);
+    await plain404(await hold(mgr.headers, id2, u2));
+    const u3 = k.uidOf();
+    const p = await k.f.pass();
+    const s = await k.j(await k.start(mgr, p.pass.id, k.ntag(u3)));
+    await k.complete(mgr, s.id, k.ntag(u3, { ndef: s.payload }));
+    await plain404(await hold(mgr.headers, s.id, u3));
+  });
+});
