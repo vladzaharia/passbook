@@ -118,6 +118,10 @@ export const ScannerListQuerySchema = PageQuerySchema.extend({
   q: z.string().trim().max(80).optional(),
 });
 export const ScannerListSchema = pageOf(ScannerSchema);
+/** `replaces`: a paired device of the same org and mode that this pairing replaces; the server revokes it (`removed`) when the code is redeemed. */
+export const ScannerPairingRequestSchema = z.object({
+  replaces: IdSchema.optional().describe('The device this one replaces.'),
+});
 export const ScannerPairingSchema = z.object({
   code: z.string().nullable().describe('Null only on an Idempotency-Key replay.'),
   url: z.string().nullable().describe('Null only on an Idempotency-Key replay.'),
@@ -241,7 +245,13 @@ export const ScanStaffSchema = z.object({
   badges: z.number().int().optional(),
   badgePinSet: z.boolean().optional(),
   badgeState: BadgeStateSchema.optional(),
+  /** The PassBook user this person is linked to; null when none. Never the email. */
+  link: z.object({ userId: IdSchema, name: z.string().nullable() }).nullable().optional(),
+  /** Overrides this person granted in the last hour, counted against `scan.overrideBudgetPerHour`. */
+  overridesThisHour: z.number().int().nonnegative().optional(),
 });
+/** Links a staff row to the PassBook user who has this email. */
+export const LinkScanStaffSchema = z.object({ email: z.string().trim().min(3).max(254) });
 export const CreateScanStaffSchema = z.object({
   orgId: IdSchema,
   name: PlainLineSchema(40),

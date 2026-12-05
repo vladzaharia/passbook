@@ -29,6 +29,15 @@
   --signal: var(--pk-tone-system);
   --signal-on: var(--pk-slate-bg);
 }
+/* Neutral: See the desk and Back soon. Marquee's --w-neu family when it is defined; never red, amber or the offline grey. */
+.kview[data-signal="neutral"] {
+  --signal: var(--w-neu, color-mix(in oklab, var(--pk-info) 62%, var(--pk-text-muted)));
+  --signal-on: var(--w-neu-on, var(--pk-surface-page));
+}
+.kview[data-signal="neutral"] .kbtn:not([data-tone="quiet"]) {
+  --signal: var(--scan-org-accent, var(--pk-accent));
+  --signal-on: var(--pk-accent-on);
+}
 .kview > .kbrand {
   grid-row: 1;
   grid-column: 1 / -1;

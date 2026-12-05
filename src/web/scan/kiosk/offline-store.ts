@@ -34,11 +34,12 @@ function lazy<T>(db: Promise<IDBDatabase | null>, name: 'queue' | 'roster' | 'me
  */
 export function createKioskStores(
   open: () => Promise<IDBDatabase> = openScanDb,
+  report?: (code: string, error: unknown) => void,
 ): KioskOfflineStores {
   const db = open().catch(() => null);
   return {
     // Scan codes are sealed at rest; the key lives in `meta`, so a wipe of it ends them.
-    queue: sealQueue(lazy<QueueRow>(db, 'queue'), lazy<CryptoKey>(db, 'meta')),
+    queue: sealQueue(lazy<QueueRow>(db, 'queue'), lazy<CryptoKey>(db, 'meta'), undefined, report),
     roster: lazy<RosterEntry>(db, 'roster'),
     meta: lazy<RosterMeta>(db, 'meta'),
     // The conflict counter shares `meta`, as the scanner's does.

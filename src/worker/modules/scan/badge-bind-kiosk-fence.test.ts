@@ -19,6 +19,7 @@ describe('the badge bind fence', () => {
     const done = badgeBindGrant({ ...f.kit.ctx, clock: f.kit.clock }, await f.scannerRow(d), {
       commit: resolved.commit,
       level: 'medium',
+      via: { factor: 'static', pin: null },
       rehash: null,
     });
     return { d, run: () => grantedBatchWith(f.db, [done.g], []) };

@@ -50,6 +50,12 @@ export async function createKioskDevice(
   ip: string | null,
   committed: () => void,
 ) {
+  if (input.nfcReader !== undefined || input.input !== undefined)
+    throw new ValidationError(
+      'A kiosk takes its name and kiosk settings.',
+      [],
+      'KIOSK_FIELDS_UNAVAILABLE',
+    );
   const parent = await loadScanningSession(ctx, sessionId);
   await requireKioskGates(ctx, parent.org_id, parent.mode, input.kiosk);
   const capture = newCapture({
@@ -140,7 +146,7 @@ export async function updateKioskDevice(
   const storedAll = JSON.parse(device.settings) as Record<string, unknown>;
   const current = KioskDeviceSettingsSchema.safeParse(storedAll.kiosk);
   if (!current.success)
-    throw new ValidationError('Correct this kiosk’s settings first.', [], 'KIOSK_SETTINGS_INVALID');
+    throw new ValidationError('Correct this Lobby’s settings first.', [], 'KIOSK_SETTINGS_INVALID');
   const next = KioskDeviceSettingsSchema.parse({ ...current.data, ...input.kiosk });
   const scope = await resolveSessionScope(ctx, session);
   validateKioskSettings(next, scope);

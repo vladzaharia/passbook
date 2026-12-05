@@ -1,4 +1,4 @@
-import { containsMatch, stmt } from '../../platform/db.ts';
+import { containsMatch, first, stmt } from '../../platform/db.ts';
 import { RACE_BRANDING_READ, RACE_ORG_NAME } from './race-tags.ts';
 import { type ScanReadAuthority, scanRead } from './repo-read-authority.ts';
 
@@ -6,6 +6,14 @@ type Db = D1Database;
 
 export const orgNameStmt = (db: Db, orgId: string) =>
   stmt(db, `${RACE_ORG_NAME} SELECT name FROM orgs WHERE id = ?`, [orgId]);
+
+/** An org's name and stored branding, for a kiosk that boots from the type route. */
+export const orgBrandOf = (db: Db, orgId: string) =>
+  first<{ name: string; branding: string | null }>(
+    db,
+    'SELECT name, branding FROM orgs WHERE id = ?',
+    [orgId],
+  );
 
 export const orgBrandingStmt = (db: Db, orgId: string) =>
   stmt(db, 'SELECT branding FROM orgs WHERE id = ?', [orgId]);

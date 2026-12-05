@@ -41,7 +41,7 @@ export function registerKioskStaffMenuRoutes(scanRoutes: OpenAPIHono<AppBindings
       {
         method: 'post',
         path: paused ? '/kiosk/staff/pause' : '/kiosk/staff/resume',
-        summary: paused ? 'Pause this kiosk from its staff menu' : 'Resume this kiosk',
+        summary: paused ? 'Pause this Lobby from its staff menu' : 'Resume this Lobby',
         response: KioskPausedSchema,
       },
       async (c) => c.json(await kioskStaffPause(serviceContext(c), kioskActor(c), paused)),
@@ -53,7 +53,7 @@ export function registerKioskStaffMenuRoutes(scanRoutes: OpenAPIHono<AppBindings
     {
       method: 'post',
       path: '/kiosk/staff/exit',
-      summary: 'Unpair this kiosk with a fresh PIN',
+      summary: 'Unpair this Lobby with a fresh PIN',
       body: KioskStaffExitSchema,
       response: KioskUnpairedSchema,
     },
