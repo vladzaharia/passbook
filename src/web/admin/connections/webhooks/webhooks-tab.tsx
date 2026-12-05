@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import type { WebhookEndpointDto } from '@/shared/contracts/webhooks.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
+import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { pluralize } from '@/web/lib/format.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { useMode } from '../../../lib/mode.ts';
@@ -43,6 +44,7 @@ export function WebhooksTab() {
   const canManage = Boolean(membership?.capabilities.includes('integrations:manage'));
   const list = useWebhookEndpoints(orgId, canRead);
   const now = useNow();
+  const zone = useOrgTimeZone(orgId);
   const rows = list.data?.items ?? [];
   const columns = useMemo<DataColumnDef<WebhookEndpointDto, never>[]>(
     () => [
@@ -100,14 +102,14 @@ export function WebhooksTab() {
                 {last.status === null ? (last.ok ? 'Delivered' : 'Failed') : `HTTP ${last.status}`}
               </span>
               <span className="text-fg-muted">
-                <RelTime at={last.at} now={now} />
+                <RelTime at={last.at} now={now} zone={zone} />
               </span>
             </span>
           );
         },
       },
     ],
-    [now, canManage],
+    [now, zone, canManage],
   );
 
   if (!orgId) return <OrgChooser inline />;

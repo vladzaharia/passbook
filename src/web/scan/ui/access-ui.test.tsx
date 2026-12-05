@@ -3,6 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import '../../lib/test-utils.tsx';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
+import { ThemeProvider } from '../../lib/theme.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { sessionFixture } from '../boot/session.test-support.ts';
 import { createDirectionPin } from '../machine/direction-pin.ts';
@@ -53,7 +54,7 @@ function Probe({
     dispatch,
   });
   return (
-    <>
+    <ThemeProvider>
       {ui.chips}
       {ui.inside ? (
         <button type="button" onClick={ui.inside.onOpen}>
@@ -61,7 +62,7 @@ function Probe({
         </button>
       ) : null}
       {ui.layer}
-    </>
+    </ThemeProvider>
   );
 }
 

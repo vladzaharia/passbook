@@ -1,7 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { CREDENTIAL_CHIP, CredentialChips, credentialChips } from './credential-chip.tsx';
-import { LevelMeter } from './level-meter.tsx';
 
 describe('credentialChips', () => {
   it('adds + PIN for a personal PIN only', () => {
@@ -27,15 +26,5 @@ describe('credentialChips', () => {
     render(<CredentialChips credential={{ factor: 'secure-nfc', pin: 'personal' }} />);
     expect(screen.getByText('Secure tag')).toBeTruthy();
     expect(screen.getByText('+ PIN')).toBeTruthy();
-  });
-});
-
-describe('LevelMeter', () => {
-  it('fills one bar per level step', () => {
-    const { container, rerender } = render(<LevelMeter level="low" />);
-    expect(container.querySelectorAll('i[data-on]')).toHaveLength(1);
-    rerender(<LevelMeter level="top" />);
-    expect(container.querySelectorAll('i[data-on]')).toHaveLength(4);
-    expect(screen.getByText('Polaris ID')).toBeTruthy();
   });
 });

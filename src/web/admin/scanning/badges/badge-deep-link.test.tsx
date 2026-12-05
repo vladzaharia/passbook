@@ -45,24 +45,26 @@ function open(handlers: Record<string, FetchHandler> = {}, membership = northwin
 }
 
 describe('Staff badge deep link', () => {
-  it('finds a person past the first page of the list', async () => {
-    const pages: string[] = [];
+  it('reads a person outside the loaded rows by id', async () => {
+    const reads: string[] = [];
     await open({
-      '/api/v1/scan-staff': (url) => {
-        const cursor = url.searchParams.get('cursor');
-        pages.push(cursor ?? 'first');
-        return cursor === 'p2'
-          ? json({ items: [person()], nextCursor: null })
-          : json({ items: [person({ id: 'staff-2', name: 'Ada L.' })], nextCursor: 'p2' });
+      '/api/v1/scan-staff': () => json({ items: [person({ id: 'staff-2', name: 'Ada L.' })] }),
+      '/api/v1/scan-staff/staff-1': (url) => {
+        reads.push(url.searchParams.get('orgId') ?? '');
+        return json(person());
       },
     });
     const sheet = await screen.findByRole('dialog', { name: 'Sam K.' });
-    expect(await within(sheet).findByText('Crew badge')).toBeInTheDocument();
-    expect(pages).toContain('p2');
+    expect(await within(sheet).findByRole('heading', { name: 'Crew badge' })).toBeInTheDocument();
+    expect(reads).toEqual(['o1']);
   });
 
   it('says so when the linked person is not in the organization', async () => {
-    await open({ '/api/v1/scan-staff': () => json({ items: [], nextCursor: null }) });
+    await open({
+      '/api/v1/scan-staff': () => json({ items: [], nextCursor: null }),
+      '/api/v1/scan-staff/staff-1': () =>
+        problem(404, 'SCAN_STAFF_NOT_FOUND', 'That staff member was not found.'),
+    });
     expect(
       await screen.findByText('This staff member is not in this organization.'),
     ).toBeInTheDocument();
@@ -72,7 +74,7 @@ describe('Staff badge deep link', () => {
   it('shows badge state read-only for scanning:read', async () => {
     await open({}, readOnly);
     const sheet = await screen.findByRole('dialog', { name: 'Sam K.' });
-    expect(await within(sheet).findByText('Crew badge')).toBeInTheDocument();
+    expect(await within(sheet).findByRole('heading', { name: 'Crew badge' })).toBeInTheDocument();
     expect(
       within(sheet).queryAllByRole('button', { name: /code|invite|unlink|link badge/i }),
     ).toEqual([]);

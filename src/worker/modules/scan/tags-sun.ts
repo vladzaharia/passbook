@@ -79,13 +79,28 @@ async function refuseSunOverLimit(ctx: ServiceContext, who: SunWho): Promise<voi
 /**
  * A SUN read that did not verify (unknown keyset or bad MAC): counted per device in 10-minute windows, logged as
  * `TAG_SUN_FAILED` with the count and written as an analytics event, and capped by `refuseSunOverLimit`.
- * A refused read that merely was not fresh, or came from the other mode, is not counted.
+ * A UID mismatch (a relayed read) is logged and recorded the same way but not counted. A refused read that merely was not fresh, or came from the other mode, is not counted.
  */
 export async function noteSunFailure(
   ctx: ServiceContext,
   who: SunWho,
   reason: SunRefusalCode,
 ): Promise<void> {
+  if (reason === 'TAG_SUN_UID_MISMATCH') {
+    // A relayed or emulated read: surfaced, but not counted, so a relayer cannot lock a scanner out.
+    ctx.log.warn('scan.tag_sun_failed', {
+      orgId: who.orgId,
+      code: 'TAG_SUN_FAILED',
+      reason,
+      device: who.scanner?.id ?? who.actorKey,
+    });
+    writeEvent(
+      ctx.env,
+      { event: 'tag.sun_failed', orgId: who.orgId, mode: who.mode, outcome: reason },
+      ctx.log,
+    );
+    return;
+  }
   if (reason !== 'TAG_SUN_KEYSET' && reason !== 'TAG_SUN_VERIFY') return;
   const now = ctx.clock.now();
   const device = who.scanner?.id ?? who.actorKey;

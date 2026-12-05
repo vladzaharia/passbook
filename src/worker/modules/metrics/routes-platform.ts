@@ -7,6 +7,7 @@ import { platformActorOf } from '../../platform/actor.ts';
 import { modeOf } from '../../platform/auth.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { assertKeyMayReadOrg, keyOrgNotFound } from '../../platform/repo-own-personal.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requireNotPersonalFor } from '../orgs/personal-guard.ts';
 import { developerFunnel } from './developer-funnel.ts';
@@ -31,8 +32,10 @@ register(
     const ctx = serviceContext(c);
     const query = c.req.valid('query');
     // A key is nobody's owner: no personal org's metrics, ever.
-    if (query.orgId)
+    if (query.orgId) {
+      await assertKeyMayReadOrg(ctx, c.var.auth, query.orgId, keyOrgNotFound);
       await requireNotPersonalFor(ctx.env.DB, query.orgId, platformActorOf(c).userId ?? '');
+    }
     if (
       query.orgId &&
       query.templateId &&

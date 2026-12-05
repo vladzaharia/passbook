@@ -4,6 +4,7 @@ import { SCAN_COPY } from '../../shared/copy/scan.ts';
 import { PHONE, useMediaQuery } from '../lib/media.ts';
 import { getMode } from '../lib/mode.ts';
 import { Buddy } from '../ui/art/buddy.tsx';
+import { useAccepted } from './accepted/use-accepted.tsx';
 import type { ScanApi } from './api/scan-api.ts';
 import { ScanAppView } from './app.tsx';
 import { useTagUi } from './assign/use-tag-ui.tsx';
@@ -20,6 +21,9 @@ import { LazyOperatorPanel } from './operator/lazy-operator-panel.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useVerdictHaptic } from './platform/use-verdict-haptic.ts';
+import { canPractise } from './practice/live-guard.ts';
+import { DeskPracticeProvider } from './practice-ui/desk-signal.tsx';
+import { usePracticeLayer } from './practice-ui/practice-layer.tsx';
 import { deskOf, resultOf, useApprovedBy } from './result/desk.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
 import { useHoldBadge } from './result/use-hold-badge.ts';
@@ -94,7 +98,11 @@ export function ScanLoop({
   const badge = useHoldBadge(s, session, api, runtime.claims, dispatch);
   const zone = scanner?.timeZone ?? session.event?.timeZone;
   const held = deskOf(l, session, dispatch, asking, badge, zone);
-  const { desk, approvedBy } = useApprovedBy(l, held);
+  const { desk, approvedBy } = useApprovedBy(
+    l,
+    held,
+    canPractise(session.scanner?.mode ?? getMode()),
+  );
   useVerdictHaptic(l.s === 'verdict' ? l.outcome : null);
   useSessionRefetch(session, s, refetch);
   const open = (next: boolean) => {
@@ -118,6 +126,15 @@ export function ScanLoop({
     hosts: !workspace,
   });
   const tags = useTagUi({ runtime, session, api, state: s, result, open, dispatch });
+  const practice = usePracticeLayer({
+    api,
+    session,
+    s,
+    now: Date.now,
+    store: runtime.rollCallQueue,
+    round: workspace ? 'desk' : 'scanner',
+  });
+  const acc = useAccepted({ session, handheld, phone, started: s.started, result });
   const lastUndo = last?.scanId && last.undoable && (last.outcome.undoUntil ?? 0) > now;
   const menu = (
     <LoopMenu
@@ -134,6 +151,8 @@ export function ScanLoop({
         duoLayout,
       }}
       {...{ readerUsable, cameraChoice, setCameraChoice, setCameraError, showPanel }}
+      onAccepted={acc.entry?.open}
+      practice={practice.menuItem}
     />
   );
   const cardNode = loopCard({
@@ -150,8 +169,12 @@ export function ScanLoop({
       {access.chips}
       {tags.chip}
       <StepUpPill staff={session.staff} />
+      {practice.chip}
     </>
   );
+  const screen = loopScreen(session, s.started || auto);
+  const screenOf =
+    screen.s === 'start' ? { ...screen, extra: practice.startExtra, ...acc.start } : screen;
   const appView = (
     <ScanAppView
       branding={branding}
@@ -160,7 +183,7 @@ export function ScanLoop({
       sidebar={
         operatorPane ? <LazyOperatorPanel api={api} runtime={runtime} session={session} /> : null
       }
-      screen={loopScreen(session, s.started || auto)}
+      screen={screenOf}
       capsule={{
         logoUrl,
         orgName: scanner?.orgName ?? session.admin?.orgs[0]?.name ?? '',
@@ -216,20 +239,24 @@ export function ScanLoop({
         />
       }
       dockRow={
-        tags.dock ?? (
-          <DoorDock
-            outcome={result}
-            runtime={runtime}
-            open={open}
-            onError={setCameraError}
-            inside={access.inside}
-            tags={tags}
-            approval={handheld ? desk : undefined}
-            approving={approving !== null}
-            handheld={handheld}
-            direction={access.direction}
-          />
-        )
+        <>
+          {practice.coach}
+          {tags.dock ?? (
+            <DoorDock
+              outcome={result}
+              runtime={runtime}
+              open={open}
+              onError={setCameraError}
+              inside={access.inside}
+              tags={tags}
+              approval={handheld ? desk : undefined}
+              approving={approving !== null}
+              handheld={handheld}
+              direction={access.direction}
+              accepted={acc.button}
+            />
+          )}
+        </>
       }
       strip={
         tags.strip ??
@@ -255,7 +282,7 @@ export function ScanLoop({
     />
   );
   return (
-    <>
+    <DeskPracticeProvider practice={practice}>
       {workspace ? (
         <Suspense fallback={null}>
           <OperatorWorkspace
@@ -273,6 +300,8 @@ export function ScanLoop({
         appView
       )}
       {access.layer}
+      {practice.layer}
+      {acc.layer}
       {tags.layer}
       <ScanOverlays
         allowPeople={scanner?.settings.lookup ?? true}
@@ -293,6 +322,6 @@ export function ScanLoop({
         cameraError={cameraError}
         clearError={() => setCameraError('')}
       />
-    </>
+    </DeskPracticeProvider>
   );
 }

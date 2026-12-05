@@ -13,6 +13,7 @@ import { auditActor, recordAudit } from '../audit/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { isPngInfo, parsePng } from '../templates/package/png.ts';
 import { allowedMarks } from './brand-mark.ts';
+import { decodeBase64 } from './branding.ts';
 import { webLogoKey } from './branding-files.ts';
 import { collectSupersededBranding, queueWebLogoKey } from './branding-gc.ts';
 import { saveOrgBrandKit } from './repo-org-writes.ts';
@@ -20,7 +21,6 @@ import { requireOrg, toDto } from './service.ts';
 
 type Branding = z.infer<typeof OrgBrandingSchema>;
 
-const decode = (b64: string) => Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
 const invalid = (message: string, code: string) => new ValidationError(message, [], code);
 
 /** True when the PNG carries an animation control chunk (APNG). */
@@ -97,7 +97,7 @@ export async function putWebLogo(
 ): Promise<OrgDto> {
   const found = await requireOrg(ctx, orgId);
   const before = { ...found, config_revision: upload.configRevision ?? found.config_revision };
-  const bytes = decode(upload.png);
+  const bytes = decodeBase64(upload.png, 'png');
   const size = checkWebLogo(bytes);
   const sha = await sha256Hex(bytes);
   const key = webLogoKey(orgId, sha);

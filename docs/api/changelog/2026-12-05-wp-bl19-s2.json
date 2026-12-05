@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "GET /api/v1/me/passes/{id}/code new operation",
+      "class": "additive",
+      "operationId": "me.getMePassesByIdCode",
+      "op": "GET /api/v1/me/passes/{id}/code",
+      "change": "new operation",
+      "note": "Live web code of one of my rolling passes: a drawing plus refresh and validity durations."
+    },
+    {
+      "key": "GET /b/{token}/{passId}/code new operation",
+      "class": "additive",
+      "operationId": "public.getBByTokenByPassIdCode",
+      "op": "GET /b/{token}/{passId}/code",
+      "change": "new operation",
+      "note": "Live web code of one rolling pass of a bundle link."
+    },
+    {
+      "key": "GET /p/{token}/code new operation",
+      "class": "additive",
+      "operationId": "public.getPByTokenCode",
+      "op": "GET /p/{token}/code",
+      "change": "new operation",
+      "note": "Live web code of a rolling pass link; a linked staff badge has none."
+    }
+  ]
+}
