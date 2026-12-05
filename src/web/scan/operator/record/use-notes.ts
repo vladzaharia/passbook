@@ -3,6 +3,7 @@ import type { PassNote } from '../../../../shared/contracts/scan-history.ts';
 import { ApiError } from '../../../lib/errors.ts';
 import type { ScanApi } from '../../api/scan-api.ts';
 import { scanId } from '../../platform/id.ts';
+import { useDeskSignal } from '../../practice-ui/desk-signal.tsx';
 
 export type AddResult = 'ok' | 'full' | 'device' | 'wait' | 'failed';
 
@@ -24,6 +25,7 @@ interface Loaded {
  * A save that fails keeps its key, so the retry is the same note and never a second one.
  */
 export function useNotes(api: ScanApi, passId: string, enabled: boolean, onAdded: () => void) {
+  const signal = useDeskSignal();
   const [loaded, setLoaded] = useState<Loaded | null>(null);
   const [attempt, setAttempt] = useState(0);
   const pending = useRef<{ body: string; key: string } | null>(null);
@@ -67,12 +69,13 @@ export function useNotes(api: ScanApi, passId: string, enabled: boolean, onAdded
           ],
         }));
         onAdded();
+        signal.emit('note_saved');
         return 'ok';
       } catch (error) {
         return resultOf(error);
       }
     },
-    [api, passId, onAdded],
+    [api, passId, onAdded, signal],
   );
 
   const edit = useCallback(

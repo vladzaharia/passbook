@@ -23,6 +23,7 @@ import { useOperator } from '../use-operator.ts';
 import { useCamera } from './camera-dock.tsx';
 import { OperatorField } from './command-field.tsx';
 import { useConsoleTier } from './console-tier.ts';
+import { DeskCoachSlot } from './desk-coach-slot.tsx';
 import { HelpSheet, shortcutsFor } from './help-sheet.tsx';
 import { InputModeContext } from './input-mode.ts';
 import { ListBody, searchLine } from './list-body.tsx';
@@ -31,6 +32,7 @@ import { RecordNav, RecordSlot } from './record-slot.tsx';
 import { inNowOf, sessionChip } from './session-state.ts';
 import { StatusBar } from './status-bar.tsx';
 import { TopBar, undoOf } from './top-bar.tsx';
+import { useDeskExits } from './use-desk-exits.ts';
 import { useTierFocus } from './use-tier-focus.ts';
 import { useWedgeReadiness } from './use-wedge-readiness.ts';
 import { useWorkspaceInput } from './use-workspace-input.ts';
@@ -120,6 +122,8 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     ? (ui.front === 'record' && recordOpen) || camera.open || Boolean(scanCard)
     : recordOpen;
   const covered = compact && front;
+  useDeskExits({ recordOpen: op.recordCommitted, view });
+  const coachOnRecord = compact && front;
   op.frontRef.current = front ? 'record' : 'list';
   useTierFocus(measured ? tier : null, front ? 'record' : 'list', input.mode === 'touch');
   // One polite region (design 12): a refusal must not interrupt a busy desk. The verdict word comes first.
@@ -232,6 +236,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
             >
               {list}
             </div>
+            <DeskCoachSlot where="list" recordFront={coachOnRecord} />
           </section>
           <main
             className="op-record-pane"
@@ -243,6 +248,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
               <RecordNav onClose={op.close} keys={input.mode === 'keys'} />
             ) : null}
             {record}
+            <DeskCoachSlot where="record" recordFront={coachOnRecord} />
           </main>
           <Floor
             floor={floor}

@@ -508,21 +508,6 @@ func (r *PlatformOrgsRetentionReceiptsResource) List(ctx context.Context, orgId 
 	return newPager[PlatformOrgsRetentionReceiptsListItem](r.c, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(orgId) + "/retention/receipts", query: queryValues(query)}, "cursor", opts)
 }
 
-type PlatformOrgsPersonalLabelsResource struct {
-	c *core
-}
-
-func newPlatformOrgsPersonalLabelsResource(c *core) *PlatformOrgsPersonalLabelsResource {
-	return &PlatformOrgsPersonalLabelsResource{
-		c: c,
-	}
-}
-
-// List Names of the personal organizations, which are not listed, for views that show an org by id `GET /api/v1/platform/personal-org-labels`
-func (r *PlatformOrgsPersonalLabelsResource) List(ctx context.Context, query *PlatformOrgsPersonalLabelsListQuery, opts ...RequestOption) *Pager[PlatformOrgsPersonalLabelsListItem] {
-	return newPager[PlatformOrgsPersonalLabelsListItem](r.c, call{method: "GET", path: "/api/v1/platform/personal-org-labels", query: queryValues(query)}, "cursor", opts)
-}
-
 type PlatformOrgsResource struct {
 	c                 *core
 	Credits           *PlatformOrgsCreditsResource
@@ -532,7 +517,6 @@ type PlatformOrgsResource struct {
 	Usage             *PlatformOrgsUsageResource
 	LegalHolds        *PlatformOrgsLegalHoldsResource
 	RetentionReceipts *PlatformOrgsRetentionReceiptsResource
-	PersonalLabels    *PlatformOrgsPersonalLabelsResource
 }
 
 func newPlatformOrgsResource(c *core) *PlatformOrgsResource {
@@ -545,7 +529,6 @@ func newPlatformOrgsResource(c *core) *PlatformOrgsResource {
 		Usage:             newPlatformOrgsUsageResource(c),
 		LegalHolds:        newPlatformOrgsLegalHoldsResource(c),
 		RetentionReceipts: newPlatformOrgsRetentionReceiptsResource(c),
-		PersonalLabels:    newPlatformOrgsPersonalLabelsResource(c),
 	}
 }
 
@@ -2862,6 +2845,11 @@ func (r *ScanningSessionsDevicesResource) Create(ctx context.Context, id string,
 		return nil, err
 	}
 	return &out, nil
+}
+
+// ForgetNFCReader Make a device forget its NFC reader `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/nfc-reader/forget`
+func (r *ScanningSessionsDevicesResource) ForgetNFCReader(ctx context.Context, id string, deviceId string, opts ...RequestOption) error {
+	return r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/nfc-reader/forget"}, nil, opts)
 }
 
 // KioskStatus A kiosk’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status`
@@ -5254,6 +5242,15 @@ func (r *ScanStaffResource) ResetPIN(ctx context.Context, id string, opts ...Req
 	return &out, nil
 }
 
+// Retrieve Get one staff member `GET /api/v1/scan-staff/{id}`
+func (r *ScanStaffResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ScanStaffRetrieveResult, error) {
+	var out ScanStaffRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scan-staff/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Update Update or disable a staff member `PATCH /api/v1/scan-staff/{id}`
 func (r *ScanStaffResource) Update(ctx context.Context, id string, body *ScanStaffUpdateBody, opts ...RequestOption) (*ScanStaffUpdateResult, error) {
 	var out ScanStaffUpdateResult
@@ -5392,9 +5389,9 @@ func newScannersPairingResource(c *core) *ScannersPairingResource {
 }
 
 // Create A new pairing code (replaces any live one) `POST /api/v1/scanners/{id}/pairing`
-func (r *ScannersPairingResource) Create(ctx context.Context, id string, query *ScannersPairingCreateQuery, opts ...RequestOption) (*ScannersPairingCreateResult, error) {
+func (r *ScannersPairingResource) Create(ctx context.Context, id string, body *ScannersPairingCreateBody, query *ScannersPairingCreateQuery, opts ...RequestOption) (*ScannersPairingCreateResult, error) {
 	var out ScannersPairingCreateResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanners/" + pathEscape(id) + "/pairing", query: queryValues(query)}, &out, opts); err != nil {
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanners/" + pathEscape(id) + "/pairing", query: queryValues(query), body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
