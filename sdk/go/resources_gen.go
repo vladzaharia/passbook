@@ -330,15 +330,6 @@ func (r *PlatformOrgsCreditsResource) List(ctx context.Context, id string, query
 	return newPager[PlatformOrgsCreditsListItem](r.c, call{method: "GET", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/credits", query: queryValues(query)}, "cursor", opts)
 }
 
-// Revoke Revoke a credit: its remaining balance goes to zero (Idempotency-Key) `POST /api/v1/platform/orgs/{id}/billing/credits/{creditId}/revoke`
-func (r *PlatformOrgsCreditsResource) Revoke(ctx context.Context, id string, creditId string, body *PlatformOrgsCreditsRevokeBody, opts ...RequestOption) (*PlatformOrgsCreditsRevokeResult, error) {
-	var out PlatformOrgsCreditsRevokeResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/orgs/" + pathEscape(id) + "/billing/credits/" + pathEscape(creditId) + "/revoke", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 type PlatformOrgsBillingResource struct {
 	c *core
 }
@@ -759,133 +750,17 @@ func (r *PlatformBillingQuotesResource) Update(ctx context.Context, id string, b
 	return &out, nil
 }
 
-type PlatformBillingStatementsResource struct {
-	c *core
-}
-
-func newPlatformBillingStatementsResource(c *core) *PlatformBillingStatementsResource {
-	return &PlatformBillingStatementsResource{
-		c: c,
-	}
-}
-
-// Approve Approve a rated statement (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/approve`
-func (r *PlatformBillingStatementsResource) Approve(ctx context.Context, sid string, body *PlatformBillingStatementsApproveBody, opts ...RequestOption) (*PlatformBillingStatementsApproveResult, error) {
-	var out PlatformBillingStatementsApproveResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/approve", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Issue Issue an approved statement (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/issue`
-func (r *PlatformBillingStatementsResource) Issue(ctx context.Context, sid string, body *PlatformBillingStatementsIssueBody, opts ...RequestOption) (*PlatformBillingStatementsIssueResult, error) {
-	var out PlatformBillingStatementsIssueResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/issue", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// List List statements across organizations, newest first `GET /api/v1/platform/billing/statements`
-func (r *PlatformBillingStatementsResource) List(ctx context.Context, query *PlatformBillingStatementsListQuery, opts ...RequestOption) *Pager[PlatformBillingStatementsListItem] {
-	return newPager[PlatformBillingStatementsListItem](r.c, call{method: "GET", path: "/api/v1/platform/billing/statements", query: queryValues(query)}, "cursor", opts)
-}
-
-// MarkFailed Record a failed collection attempt (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/mark-failed`
-func (r *PlatformBillingStatementsResource) MarkFailed(ctx context.Context, sid string, body *PlatformBillingStatementsMarkFailedBody, opts ...RequestOption) (*PlatformBillingStatementsMarkFailedResult, error) {
-	var out PlatformBillingStatementsMarkFailedResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/mark-failed", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// MarkInvoiced Record that the invoice was issued, with its number and due date (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/mark-invoiced`
-func (r *PlatformBillingStatementsResource) MarkInvoiced(ctx context.Context, sid string, body *PlatformBillingStatementsMarkInvoicedBody, opts ...RequestOption) (*PlatformBillingStatementsMarkInvoicedResult, error) {
-	var out PlatformBillingStatementsMarkInvoicedResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/mark-invoiced", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// MarkPaid Record the payment of an issued statement (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/mark-paid`
-func (r *PlatformBillingStatementsResource) MarkPaid(ctx context.Context, sid string, body *PlatformBillingStatementsMarkPaidBody, opts ...RequestOption) (*PlatformBillingStatementsMarkPaidResult, error) {
-	var out PlatformBillingStatementsMarkPaidResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/mark-paid", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Refund Refund all or part of a payment (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/refund`
-func (r *PlatformBillingStatementsResource) Refund(ctx context.Context, sid string, body *PlatformBillingStatementsRefundBody, opts ...RequestOption) (*PlatformBillingStatementsRefundResult, error) {
-	var out PlatformBillingStatementsRefundResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/refund", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Reissue Replace a statement that is not paid with a new rated one (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/reissue`
-func (r *PlatformBillingStatementsResource) Reissue(ctx context.Context, sid string, body *PlatformBillingStatementsReissueBody, opts ...RequestOption) (*PlatformBillingStatementsReissueResult, error) {
-	var out PlatformBillingStatementsReissueResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/reissue", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Rerate Re-rate a rated period statement on current data (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/rerate`
-func (r *PlatformBillingStatementsResource) Rerate(ctx context.Context, sid string, body *PlatformBillingStatementsRerateBody, opts ...RequestOption) (*PlatformBillingStatementsRerateResult, error) {
-	var out PlatformBillingStatementsRerateResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/rerate", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Retrieve Retrieve a statement with its lines, invoice, payments and allowed actions `GET /api/v1/platform/billing/statements/{sid}`
-func (r *PlatformBillingStatementsResource) Retrieve(ctx context.Context, sid string, opts ...RequestOption) (*PlatformBillingStatementsRetrieveResult, error) {
-	var out PlatformBillingStatementsRetrieveResult
-	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/platform/billing/statements/" + pathEscape(sid)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Void Void a statement that is not paid (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/void`
-func (r *PlatformBillingStatementsResource) Void(ctx context.Context, sid string, body *PlatformBillingStatementsVoidBody, opts ...RequestOption) (*PlatformBillingStatementsVoidResult, error) {
-	var out PlatformBillingStatementsVoidResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/void", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// WriteOff Write off an issued statement as uncollectible (Idempotency-Key) `POST /api/v1/platform/billing/statements/{sid}/write-off`
-func (r *PlatformBillingStatementsResource) WriteOff(ctx context.Context, sid string, body *PlatformBillingStatementsWriteOffBody, opts ...RequestOption) (*PlatformBillingStatementsWriteOffResult, error) {
-	var out PlatformBillingStatementsWriteOffResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/billing/statements/" + pathEscape(sid) + "/write-off", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 type PlatformBillingResource struct {
-	c          *core
-	Linkage    *PlatformBillingLinkageResource
-	Quotes     *PlatformBillingQuotesResource
-	Statements *PlatformBillingStatementsResource
+	c       *core
+	Linkage *PlatformBillingLinkageResource
+	Quotes  *PlatformBillingQuotesResource
 }
 
 func newPlatformBillingResource(c *core) *PlatformBillingResource {
 	return &PlatformBillingResource{
-		c:          c,
-		Linkage:    newPlatformBillingLinkageResource(c),
-		Quotes:     newPlatformBillingQuotesResource(c),
-		Statements: newPlatformBillingStatementsResource(c),
+		c:       c,
+		Linkage: newPlatformBillingLinkageResource(c),
+		Quotes:  newPlatformBillingQuotesResource(c),
 	}
 }
 
@@ -2905,15 +2780,6 @@ func (r *ScanningSessionsDevicesResource) Resume(ctx context.Context, id string,
 	return &out, nil
 }
 
-// SetNetwork Set the networks a customer or monitor screen may attach from `PUT /api/v1/scanning-sessions/{id}/devices/{deviceId}/network`
-func (r *ScanningSessionsDevicesResource) SetNetwork(ctx context.Context, id string, deviceId string, body *ScanningSessionsDevicesSetNetworkBody, opts ...RequestOption) (*ScanningSessionsDevicesSetNetworkResult, error) {
-	var out ScanningSessionsDevicesSetNetworkResult
-	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/network", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // SetType Switch a device to another type `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type`
 func (r *ScanningSessionsDevicesResource) SetType(ctx context.Context, id string, deviceId string, body *ScanningSessionsDevicesSetTypeBody, opts ...RequestOption) (*ScanningSessionsDevicesSetTypeResult, error) {
 	var out ScanningSessionsDevicesSetTypeResult
@@ -3283,10 +3149,12 @@ func (r *NfcTagProgramsResource) Cancel(ctx context.Context, id string, body *Nf
 }
 
 // Complete Finish setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/result`
-func (r *NfcTagProgramsResource) Complete(ctx context.Context, id string, body *NfcTagProgramsCompleteBody, opts ...RequestOption) (NfcTagProgramsCompleteResult, error) {
+func (r *NfcTagProgramsResource) Complete(ctx context.Context, id string, body *NfcTagProgramsCompleteBody, opts ...RequestOption) (*NfcTagProgramsCompleteResult, error) {
 	var out NfcTagProgramsCompleteResult
-	err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/result", body: body}, &out, opts)
-	return out, err
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/result", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // Confirm Answer the second authentication `POST /api/v1/nfc/tag-programs/{id}/reauth`
