@@ -101,8 +101,8 @@ register(
 // a session a fresh sign-in.
 const setsEntitlements = async (c: Context<AppBindings>) => {
   const id = c.req.param('id') ?? '';
-  // A personal and an unknown org both need the money scope, so a key cannot tell them apart by what it is asked for.
-  if (!(await orgExists(c.env.DB, id)) || (await isPersonalOrg(c.env.DB, id))) return true;
+  // A personal and an unknown org both reach the handler's 404 for a key, so what it is asked for tells nothing.
+  if (!(await orgExists(c.env.DB, id)) || (await isPersonalOrg(c.env.DB, id))) return false;
   const { overrides, preset } = await peekBody(c);
   if (overrides !== null && typeof overrides === 'object' && Object.keys(overrides).length > 0)
     return true;

@@ -68,7 +68,7 @@ describe('other platform routes by a key', () => {
       h.call(url(org), {
         method: 'POST',
         headers: { ...k, 'idempotency-key': 'probe-1' },
-        json: {},
+        json: { mode: 'live' },
       });
     const a = await post(await personalOrg());
     const b = await post('no-such-org');

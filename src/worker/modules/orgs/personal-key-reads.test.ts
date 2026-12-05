@@ -104,7 +104,7 @@ describe('M3: identity moves of a personal org', () => {
 
 describe('write by a key', () => {
   it('answers a features write on a personal org as on an unknown org', async () => {
-    const k = await key(['platform:orgs', 'platform:billing.money']);
+    const k = await key(['platform:orgs']);
     const put = (org: string) =>
       h.call(`${P}/orgs/${org}/entitlements`, {
         method: 'PUT',
@@ -130,7 +130,7 @@ describe('roles read by a key', () => {
 });
 
 describe('entitlements write ordering', () => {
-  it('asks for the money scope alike on a personal and an unknown org, whatever preset is named', async () => {
+  it('answers a personal and an unknown org alike, whatever preset is named', async () => {
     const k = await key(['platform:orgs']);
     const id = await personalOrg();
     const put = (org: string) =>
@@ -140,7 +140,7 @@ describe('entitlements write ordering', () => {
         json: { expectedRevision: 1, preset: 'trial', overrides: {} },
       });
     const a = await put(id);
-    await expectProblem(a, 403, 'MISSING_SCOPE');
+    await expectProblem(a, 404, 'ORG_NOT_FOUND');
     const b = await put('no-such-org');
     expect(b.status).toBe(a.status);
     expect(strip((await a.json()) as Record<string, unknown>)).toEqual(

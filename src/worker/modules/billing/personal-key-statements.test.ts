@@ -1,6 +1,7 @@
 // A platform key reads and acts on no statement of a personal org, and cannot tell it from an unknown one.
 import { beforeAll, describe, expect, it } from 'vitest';
 import { fixtures, makeUser } from '../../../../test/helpers/index.ts';
+import { withoutTrigger } from '../../../../test/helpers/triggers.ts';
 import { run } from '../../platform/db.ts';
 import { codeOf } from './statement-collect-test-fixtures.ts';
 import {
@@ -24,10 +25,12 @@ beforeAll(async () => {
   personalSid = personal.sid;
   ordinarySid = ordinary.sid;
   const owner = await makeUser(fixtures(k.rk.kit.env, k.rk.kit.clock));
-  await run(k.rk.kit.env.DB, 'UPDATE orgs SET personal_user_id = ?1 WHERE id = ?2', [
-    owner.id,
-    personal.orgId,
-  ]);
+  await withoutTrigger(k.rk.kit.env.DB, 'orgs_personal_fixed', () =>
+    run(k.rk.kit.env.DB, 'UPDATE orgs SET personal_user_id = ?1 WHERE id = ?2', [
+      owner.id,
+      personal.orgId,
+    ]),
+  );
 }, 60_000);
 
 const key = () => fake.platformKey({ scopes: ['platform:billing', 'platform:billing.money'] });
