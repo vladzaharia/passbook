@@ -27,7 +27,9 @@
   --scan-z-frame: 13;
   --scan-z-capsule: 20;
 
-  --dock-h: 174px;
+  /* The bar's control row (48 px and a gap) sits under the dock's rows; wide and landscape docks put it in their row. */
+  --bar-row: 58px;
+  --dock-h: calc(174px + var(--bar-row));
   --scan-card-top: 84px;
   /* The buddy stands on the dock edge (106 px tall, 141 wide from 640 px): a card off the phone ends above its head. */
   --scan-buddy-room: 116px;

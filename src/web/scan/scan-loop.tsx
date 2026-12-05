@@ -35,8 +35,9 @@ import type { CameraChoice } from './ui/scan-menu.tsx';
 import { ScanOverlays, type ScanPanel } from './ui/scan-overlays.tsx';
 import { setSessionZone } from './ui/session-time.ts';
 import { StepUpPill } from './ui/step-up-pill.tsx';
-import { dockStrip } from './ui/strip-of.ts';
+import { dockStrip, stripOf } from './ui/strip-of.ts';
 import { useAccessUi } from './ui/use-access-ui.tsx';
+import { BarControlsHost, useBarState } from './ui/use-bar-controls.tsx';
 import { useOfflineSince } from './ui/use-offline-since.ts';
 import './buddy/beats.css';
 
@@ -125,6 +126,7 @@ export function ScanLoop({
     hosts: !workspace,
   });
   const tags = useTagUi({ runtime, session, api, state: s, result, open, dispatch });
+  const bar = useBarState({ runtime, session, badge, camera: s.camera, reader: tags.reader });
   const { practice, acc } = useLoopLayers({
     ...{ api, session, s, runtime, workspace },
     ...{ handheld, phone, result, verdictKey: l.s === 'verdict' ? l.since : l.s },
@@ -204,8 +206,12 @@ export function ScanLoop({
             status={s.camera}
             checking={l.s === 'checking' || l.s === 'applying'}
             result={Boolean(result) || l.s === 'paused' || Boolean(s.block) || tags.dim}
-            onRetry={runtime.camera.start}
-            reader={readerUsable}
+            stage={{
+              controls: bar.controls,
+              nfcOn: bar.nfcOn,
+              recent: stripOf(last, false, now),
+              onAction: bar.onCamera,
+            }}
             out={handheld && access.direction?.value === 'out'}
           />
         )
@@ -253,6 +259,7 @@ export function ScanLoop({
           )}
         </>
       }
+      controls={<BarControlsHost bar={bar} onType={() => open(true)} />}
       strip={
         tags.strip ??
         dockStrip(s, last, Boolean(lastUndo), now, handheld ? { since: offlineSince } : undefined)

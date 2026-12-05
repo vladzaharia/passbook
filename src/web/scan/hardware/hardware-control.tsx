@@ -6,9 +6,10 @@ import { useDeskSignal } from '../practice-ui/desk-signal.tsx';
 import { LiveAnnouncer } from '../ui/live-announcer.tsx';
 import type { CameraChoice } from '../ui/scan-menu.tsx';
 import { panelRows } from './guide.ts';
+import { HardwareOpen } from './hardware-open.tsx';
 import { HardwarePanel } from './hardware-panel.tsx';
-import { HardwarePill } from './hardware-pill.tsx';
 import { featureAllowed } from './probe.ts';
+import { setReaderPaired, setReaderSheet, useReaderSheet } from './reader-store.ts';
 import { createSerialScanners, type SerialLike } from './serial-scanners.ts';
 import type { TestRead } from './test-pad.tsx';
 import type { HardwareAction, HardwareItem } from './types.ts';
@@ -30,7 +31,7 @@ const SCAN_VIDEO = {
   },
 };
 
-/** The pill, its panel and the polite region that says what changed. */
+/** The panel (opened from the bar's reader chip or the menu), and the polite region that says what changed. */
 function HardwareSurface({
   view,
   inputs,
@@ -47,7 +48,7 @@ function HardwareSurface({
   testRead?: TestRead | null;
 }) {
   const signal = useDeskSignal();
-  const [open, setOpen] = useState(false);
+  const open = useReaderSheet();
   const [testing, setTesting] = useState<string | null>(null);
   const tell = useRef(onTesting);
   tell.current = onTesting;
@@ -56,17 +57,19 @@ function HardwareSurface({
   useEffect(() => {
     if (open) refresh();
   }, [open, refresh]);
+  const paired = view.items.some(
+    (i) =>
+      ['wedge', 'serial', 'hid', 'reader'].includes(i.kind) &&
+      (i.state === 'active' || i.state === 'ready'),
+  );
+  useEffect(() => setReaderPaired(paired), [paired]);
+  useEffect(() => () => setReaderPaired(false), []);
+  useEffect(() => {
+    if (open) signal.emit('reader_open');
+  }, [open, signal]);
   const said = useMemo(() => (change ? { ...change, polite: true } : null), [change]);
   return (
     <>
-      <HardwarePill
-        icons={view.icons}
-        reads={view.reads}
-        onOpen={() => {
-          setOpen(true);
-          signal.emit('reader_open');
-        }}
-      />
       <LiveAnnouncer message={said} />
       {open ? (
         <HardwarePanel
@@ -80,7 +83,7 @@ function HardwareSurface({
           onTestDone={() => setTesting(null)}
           onClose={() => {
             setTesting(null);
-            setOpen(false);
+            setReaderSheet(false);
           }}
         />
       ) : null}
@@ -207,5 +210,10 @@ export function MonitorHardware({ online }: { online: boolean }) {
     webNfc: 'idle',
     sound: null,
   };
-  return <HardwareSurface view={useHardware(inputs)} inputs={inputs} />;
+  return (
+    <>
+      <HardwareOpen />
+      <HardwareSurface view={useHardware(inputs)} inputs={inputs} />
+    </>
+  );
 }

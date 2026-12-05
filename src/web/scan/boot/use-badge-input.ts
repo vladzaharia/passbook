@@ -83,5 +83,5 @@ export function useBadgeInput(
       camera?.stop();
     };
   }, [claims, video, active, noCamera, formats, onCamera]);
-  return { nfc: webNfc || native.nfc, tapToRead: native.tapToRead };
+  return { nfc: webNfc || native.nfc };
 }

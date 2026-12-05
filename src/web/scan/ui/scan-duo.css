@@ -11,7 +11,7 @@
   --duo-operator-width: 50%;
   --duo-operator-height: 100%;
   --duo-operator-bottom: 0px;
-  --dock-h: 174px;
+  --dock-h: calc(174px + var(--bar-row));
   --scan-card-top: calc(var(--duo-scan-top) + env(safe-area-inset-top, 0px) + 72px);
   --scan-buddy-room: 100px;
   --scan-card-w: min(560px, calc(var(--duo-scan-width) - 32px));

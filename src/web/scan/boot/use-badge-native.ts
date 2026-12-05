@@ -7,12 +7,10 @@ import { getNativeCapabilities, setNativeCapabilities } from '../platform/native
 export interface BadgeNative {
   /** The app reads NFC: continuously (Android) or one sheet per read (iOS). */
   nfc: boolean;
-  /** iOS: opens the app's NFC sheet for one read. Null when the app reads continuously or not at all. */
-  tapToRead: (() => void) | null;
 }
 
 /**
- * The app's readers before sign-in: an attached barcode reader and NFC deliver to `claims.route`,
+ * The app's readers before sign-in (an iPhone's NFC sheet opens by itself): an attached barcode reader and NFC deliver to `claims.route`,
  * the same as on the door. A read no sheet takes is answered as an error. Off in a browser.
  */
 export function useBadgeNative(claims: InputClaims, active: boolean): BadgeNative {
@@ -48,10 +46,9 @@ export function useBadgeNative(claims: InputClaims, active: boolean): BadgeNativ
     if (active) native.start();
     else native.stop();
   }, [active]);
-  return {
-    nfc: caps.nfc,
-    tapToRead: caps.oneShot
-      ? () => void reader.current?.tagRead(TAG_EXTRA_COPY.tapToReadPrompt)
-      : null,
-  };
+  // iOS reads one sheet at a time: it opens when sign-in starts listening, and never re-arms itself.
+  useEffect(() => {
+    if (active && caps.oneShot) void reader.current?.tagRead(TAG_EXTRA_COPY.tapToReadPrompt);
+  }, [active, caps.oneShot]);
+  return { nfc: caps.nfc };
 }

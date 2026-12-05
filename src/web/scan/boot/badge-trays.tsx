@@ -1,8 +1,7 @@
-import { KeyRound, Nfc, UserRound } from 'lucide-react';
+import { KeyRound, UserRound } from 'lucide-react';
 import type { RefObject } from 'react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { SCAN_BADGE_COPY as COPY } from '../../../shared/copy/scan-badges.ts';
-import { TAG_EXTRA_COPY } from '../assign/copy.ts';
 import type { BadgeStep } from '../input/badge-flow.ts';
 import { PinDots } from '../result/approval-parts.tsx';
 import { usePinDraft } from '../result/use-pin-draft.ts';
@@ -16,15 +15,13 @@ const LENGTH = 6;
 const IDLE_MS = 30_000;
 
 /**
- * "Show your badge": the readers are live behind the pulse; "Name and PIN" stays one tap away. On an
- * iPhone the app reads NFC one sheet at a time: "Tap to read" opens it.
+ * "Show your badge": the readers are live behind the pulse; "Name and PIN" stays one tap away.
  */
 export function ListenTray({
   step,
   line,
   video,
   nfc,
-  onTapToRead,
   onName,
   onClose,
 }: {
@@ -32,7 +29,6 @@ export function ListenTray({
   line: BadgeLine | null;
   video: RefObject<HTMLVideoElement | null>;
   nfc: boolean;
-  onTapToRead?: (() => void) | null;
   /** Absent when the staff PIN does not meet the sign-in level. */
   onName?: (() => void) | undefined;
   onClose: () => void;
@@ -47,18 +43,6 @@ export function ListenTray({
         <video ref={video} className="scan-sr" muted playsInline aria-hidden />
       </div>
       <div className="grid gap-2 pt-3">
-        {onTapToRead ? (
-          <button
-            type="button"
-            className="scan-tray-btn"
-            data-testid="scan-badge-tap"
-            disabled={step === 'checking'}
-            onClick={onTapToRead}
-          >
-            <Nfc aria-hidden size={20} />
-            {TAG_EXTRA_COPY.tapToRead}
-          </button>
-        ) : null}
         {onName ? (
           <button
             type="button"

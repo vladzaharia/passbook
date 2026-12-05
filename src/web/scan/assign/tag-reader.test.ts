@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { NativeScannerCapabilities } from '../../../shared/contracts/scanning-sessions.ts';
-import { canTapToRead, tagReaderOf, WEDGE_UID } from './tag-reader.ts';
+import { tagReaderOf, WEDGE_UID } from './tag-reader.ts';
 
 const native = (nfc: Partial<NativeScannerCapabilities['nfc']>) =>
   ({
@@ -27,10 +27,6 @@ describe('tagReaderOf', () => {
   it('a USB reader types; nothing else is none', () => {
     expect(tagReaderOf(undefined, web(false), 'barcode').kind).toBe('wedge');
     expect(tagReaderOf(undefined, web(false), 'none').kind).toBe('none');
-  });
-  it('only the sheet reader gets Tap to read', () => {
-    expect(canTapToRead({ kind: 'sheet', needsStart: false })).toBe(true);
-    expect(canTapToRead({ kind: 'continuous', needsStart: false })).toBe(false);
   });
   it('wedge IDs are 4, 7 or 10 bytes of hex', () => {
     expect(

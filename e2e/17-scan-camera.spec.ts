@@ -135,7 +135,7 @@ test('decodes barcodes at all four corners and edges without moving them into th
   }
 });
 
-test('camera permission denial and disconnect recover with Retry camera', async ({ page }) => {
+test('camera permission denial and disconnect recover from the camera stage', async ({ page }) => {
   const api = await recentAdminApi();
   const orgId = readSeed().org.id;
   try {
@@ -146,7 +146,7 @@ test('camera permission denial and disconnect recover with Retry camera', async 
       { permissionDenied: true },
     );
     await pairCamera(page, scanner.pairing.code);
-    await expect(page.getByText('Camera access blocked', { exact: true })).toBeVisible();
+    await expect(page.getByText('Camera blocked', { exact: true })).toBeVisible();
     await expect
       .poll(() =>
         page.evaluate(
@@ -157,7 +157,7 @@ test('camera permission denial and disconnect recover with Retry camera', async 
     await page.evaluate(() => {
       (window as unknown as { cameraTest: { denied: boolean } }).cameraTest.denied = false;
     });
-    await page.getByRole('button', { name: 'Retry camera' }).click();
+    await page.getByRole('button', { name: 'Allow camera' }).click();
     await expect(page.locator('.scan-reticle')).toBeVisible();
     await page.evaluate(() => {
       Object.defineProperty(document, 'hidden', { configurable: true, value: true });
@@ -176,8 +176,8 @@ test('camera permission denial and disconnect recover with Retry camera', async 
       track.stop();
       track.dispatchEvent(new Event('ended'));
     });
-    await expect(page.getByText('Camera unavailable', { exact: true })).toBeVisible();
-    await page.getByRole('button', { name: 'Retry camera' }).click();
+    await expect(page.getByText('Another app is using the camera', { exact: true })).toBeVisible();
+    await page.getByRole('button', { name: 'Retry', exact: true }).click();
     await showBarcode(
       page,
       cameraFormats.findIndex((f) => f[0] === 'qr'),
@@ -202,14 +202,12 @@ test('a decoder download failure offers recovery and lookup pauses camera reads'
     );
     await page.route('**/*.wasm*', (route) => route.abort());
     await pairCamera(page, scanner.pairing.code);
-    await expect(page.getByRole('button', { name: 'Retry camera' })).toBeVisible({
+    await expect(page.getByRole('button', { name: 'Retry', exact: true })).toBeVisible({
       timeout: 15_000,
     });
-    await expect(
-      page.getByText('Camera reader unavailable. Enter the code instead.', { exact: true }),
-    ).toBeVisible();
+    await expect(page.getByTestId('stage-inputs')).toContainText('Type');
     await page.unroute('**/*.wasm*');
-    await page.getByRole('button', { name: 'Retry camera' }).click();
+    await page.getByRole('button', { name: 'Retry', exact: true }).click();
     await expect(page.locator('.scan-reticle')).toBeVisible();
     await page.getByRole('button', { name: 'Look up', exact: true }).click();
     await expect(page.getByRole('dialog')).toBeVisible();
