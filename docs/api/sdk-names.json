@@ -385,6 +385,14 @@
     "resource": "platform.catalog",
     "method": "diffVersion"
   },
+  "catalog.getPlatformCatalogVersionsByIdImpact": {
+    "resource": "platform.catalog",
+    "method": "retrieveImpact"
+  },
+  "catalog.getPlatformCatalogVersionsByIdPublishHold": {
+    "resource": "platform.catalog",
+    "method": "publishHold"
+  },
   "catalog.patchPlatformCatalogVersionsById": {
     "resource": "platform.catalog",
     "method": "updateVersion"
@@ -404,6 +412,10 @@
   "catalog.postPlatformCatalogVersionsByIdPublish": {
     "resource": "platform.catalog",
     "method": "publishVersion"
+  },
+  "catalog.postPlatformCatalogVersionsByIdPublishCancel": {
+    "resource": "platform.catalog",
+    "method": "cancelPublish"
   },
   "catalog.postPlatformCatalogVersionsByIdRetire": {
     "resource": "platform.catalog",
@@ -638,6 +650,38 @@
   "connectors.getConnectorsWebhookPushRecipesByRecipeSetup": {
     "resource": "connectors.recipeSetup",
     "method": "retrieve"
+  },
+  "data-requests.getDataRequests": {
+    "resource": "dataRequests",
+    "method": "list"
+  },
+  "data-requests.getDataRequestsById": {
+    "resource": "dataRequests",
+    "method": "retrieve"
+  },
+  "data-requests.getDataRequestsByIdReceipt": {
+    "resource": "dataRequests",
+    "method": "retrieveReceipt"
+  },
+  "data-requests.postDataRequests": {
+    "resource": "dataRequests",
+    "method": "create"
+  },
+  "data-requests.postDataRequestsByIdApprove": {
+    "resource": "dataRequests",
+    "method": "approve"
+  },
+  "data-requests.postDataRequestsByIdDecline": {
+    "resource": "dataRequests",
+    "method": "decline"
+  },
+  "data-requests.postDataRequestsByIdExtend": {
+    "resource": "dataRequests",
+    "method": "extend"
+  },
+  "data-requests.postDataRequestsByIdWithdraw": {
+    "resource": "dataRequests",
+    "method": "withdraw"
   },
   "delivery.getDelivery": {
     "resource": "deliveries",
@@ -1013,6 +1057,24 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getMeDataRequests": {
+    "resource": "me.dataRequests",
+    "method": "list",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.getMeDataRequestsByIdExport": {
+    "resource": "me.dataRequests",
+    "method": "download",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.getMeDataRequestsOrgs": {
+    "resource": "me.dataRequests",
+    "method": "listOrgs",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
   "me.getMeApprovals": {
     "resource": "me.approvals",
     "method": "list",
@@ -1067,11 +1129,29 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.getMeTours": {
+    "resource": "me.tours",
+    "method": "list",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
   "me.getScannerApps": {
     "resource": "me.scannerApps",
     "method": "list",
     "sdk": false,
     "reason": "Signed-in people only; API keys are refused."
+  },
+  "me.postMeDataRequests": {
+    "resource": "me.dataRequests",
+    "method": "create",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "me.postMeDataRequestsByIdWithdraw": {
+    "resource": "me.dataRequests",
+    "method": "withdraw",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
   "me.postMeApprovalsByIdNotMe": {
     "resource": "me.approvals",
@@ -1127,6 +1207,12 @@
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
   },
+  "me.putMeToursByTourId": {
+    "resource": "me.tours",
+    "method": "set",
+    "sdk": false,
+    "reason": "Signed-in people only; API keys are refused."
+  },
   "message-rules.deleteMessageRulesById": {
     "resource": "messageRules",
     "method": "delete"
@@ -1154,6 +1240,10 @@
   "message-rules.postMessageRulesByIdTest": {
     "resource": "messageRules",
     "method": "sendTest"
+  },
+  "webhooks.postWebhookEndpointsByIdVerify": {
+    "resource": "webhookEndpoints",
+    "method": "verify"
   },
   "message-rules.postMessageRulesPreview": {
     "resource": "messageRules",
@@ -1419,6 +1509,10 @@
     "resource": "platform.orgs",
     "method": "list"
   },
+  "orgs.getOrgsByIdRoles": {
+    "resource": "orgs.roles",
+    "method": "list"
+  },
   "orgs.getOrgsById": {
     "resource": "platform.orgs",
     "method": "retrieve"
@@ -1450,6 +1544,10 @@
   "orgs.postOrgs": {
     "resource": "platform.orgs",
     "method": "create"
+  },
+  "orgs.postOrgsByIdCredentialsRevoke": {
+    "resource": "platform.orgs",
+    "method": "revokeCredentials"
   },
   "orgs.postOrgsByIdStatus": {
     "resource": "platform.orgs",
@@ -1671,6 +1769,10 @@
     "resource": "passes",
     "method": "rotateCode"
   },
+  "passes.postPassesByIdPersonalizationReset": {
+    "resource": "passes.personalization",
+    "method": "reset"
+  },
   "passes.postPassesByIdPrintDrawn": {
     "resource": "passes.prints",
     "method": "markDrawn"
@@ -1702,6 +1804,10 @@
   "passes.postPassesByIdRestore": {
     "resource": "passes",
     "method": "restore"
+  },
+  "passes.postPassesByIdRolling": {
+    "resource": "passes",
+    "method": "startRolling"
   },
   "passes.postPassesByIdRotateLink": {
     "resource": "passes",
@@ -2255,6 +2361,14 @@
     "resource": "scanStaff",
     "method": "create"
   },
+  "scan-staff.putScanStaffByIdLink": {
+    "resource": "scanStaff",
+    "method": "link"
+  },
+  "scan-staff.deleteScanStaffByIdLink": {
+    "resource": "scanStaff",
+    "method": "unlink"
+  },
   "scan-staff.getScanStaffByIdBadges": {
     "resource": "scanStaff.badges",
     "method": "list"
@@ -2359,6 +2473,12 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanLiveBeat": {
+    "resource": "terminal.live",
+    "method": "sendBeat",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.getScanActivity": {
     "resource": "terminal",
     "method": "listActivity",
@@ -2374,6 +2494,12 @@
   "scan.getScanApprovers": {
     "resource": "terminal.approvers",
     "method": "list",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanDeviceType": {
+    "resource": "terminal.devices",
+    "method": "retrieveType",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
@@ -2522,6 +2648,18 @@
   "scan.postScanDevicesByIdSignOut": {
     "resource": "terminal.devices",
     "method": "signOut",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.getScanApprovalsReceipts": {
+    "resource": "terminal.overrides",
+    "method": "listReceipts",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanApprovalsByIdNotMe": {
+    "resource": "terminal.overrides",
+    "method": "undoApproval",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
@@ -2717,6 +2855,24 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanTagsWrites": {
+    "resource": "terminal.tags",
+    "method": "startWrite",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagsWritesByIdAbort": {
+    "resource": "terminal.tags",
+    "method": "cancelWrite",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagsWritesByIdComplete": {
+    "resource": "terminal.tags",
+    "method": "completeWrite",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanUnpair": {
     "resource": "terminal",
     "method": "unpair",
@@ -2797,6 +2953,10 @@
     "resource": "scanningSessions.devices",
     "method": "update"
   },
+  "scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork": {
+    "resource": "scanningSessions.devices",
+    "method": "setNetwork"
+  },
   "scanners.postScanSetups": {
     "resource": "scanSetups",
     "method": "create"
@@ -2849,9 +3009,17 @@
     "resource": "scanningSessions.devices",
     "method": "create"
   },
+  "scanners.postScanningSessionsByIdArchive": {
+    "resource": "scanningSessions",
+    "method": "archive"
+  },
   "scanners.postScanningSessionsByIdHold": {
     "resource": "scanningSessions",
     "method": "overrideHours"
+  },
+  "scanners.postScanningSessionsByIdRestore": {
+    "resource": "scanningSessions",
+    "method": "restore"
   },
   "scanners.postScanningSessionsJoin": {
     "resource": "scanningSessions",
@@ -3080,6 +3248,10 @@
   "templates.postTemplatesByIdReleasesRollback": {
     "resource": "templates.releases",
     "method": "rollback"
+  },
+  "templates.postTemplatesByIdReleasesRevoke": {
+    "resource": "templates.releases",
+    "method": "revoke"
   },
   "templates.postTemplatesByIdRestore": {
     "resource": "templates",
@@ -3627,6 +3799,18 @@
     "resource": "platform.orgs.billing",
     "method": "acceptOverlay"
   },
+  "scan.getScanKioskRoster": {
+    "resource": "terminal.kiosk",
+    "method": "retrieveRoster",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskBatch": {
+    "resource": "terminal.kiosk",
+    "method": "syncBatch",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanKioskCode": {
     "resource": "terminal.kiosk",
     "method": "submitCode",
@@ -3738,6 +3922,58 @@
   "billing.getPlatformOrgsByIdBillingCredits": {
     "resource": "platform.orgs.credits",
     "method": "list"
+  },
+  "billing.getPlatformBillingStatements": {
+    "resource": "platform.billing.statements",
+    "method": "list"
+  },
+  "billing.getPlatformBillingStatementsBySid": {
+    "resource": "platform.billing.statements",
+    "method": "retrieve"
+  },
+  "billing.postPlatformBillingStatementsBySidApprove": {
+    "resource": "platform.billing.statements",
+    "method": "approve"
+  },
+  "billing.postPlatformBillingStatementsBySidRerate": {
+    "resource": "platform.billing.statements",
+    "method": "rerate"
+  },
+  "billing.postPlatformBillingStatementsBySidIssue": {
+    "resource": "platform.billing.statements",
+    "method": "issue"
+  },
+  "billing.postPlatformBillingStatementsBySidVoid": {
+    "resource": "platform.billing.statements",
+    "method": "void"
+  },
+  "billing.postPlatformBillingStatementsBySidReissue": {
+    "resource": "platform.billing.statements",
+    "method": "reissue"
+  },
+  "billing.postPlatformBillingStatementsBySidMarkInvoiced": {
+    "resource": "platform.billing.statements",
+    "method": "markInvoiced"
+  },
+  "billing.postPlatformBillingStatementsBySidMarkPaid": {
+    "resource": "platform.billing.statements",
+    "method": "markPaid"
+  },
+  "billing.postPlatformBillingStatementsBySidMarkFailed": {
+    "resource": "platform.billing.statements",
+    "method": "markFailed"
+  },
+  "billing.postPlatformBillingStatementsBySidWriteOff": {
+    "resource": "platform.billing.statements",
+    "method": "writeOff"
+  },
+  "billing.postPlatformBillingStatementsBySidRefund": {
+    "resource": "platform.billing.statements",
+    "method": "refund"
+  },
+  "billing.postPlatformOrgsByIdBillingCreditsByCreditIdRevoke": {
+    "resource": "platform.orgs.credits",
+    "method": "revoke"
   },
   "connections.getConnectionsByIdOutbound": {
     "resource": "connections.outbound",
@@ -3866,5 +4102,61 @@
   "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
     "resource": "scanningSessions.devices",
     "method": "setType"
+  },
+  "scanners.postScanningSessionsByIdDevicesType": {
+    "resource": "scanningSessions.devices",
+    "method": "bulkSetType"
+  },
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite": {
+    "resource": "scanStaff.badges",
+    "method": "sendInvite"
+  },
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdReviewDismiss": {
+    "resource": "scanStaff.badges",
+    "method": "closeReview",
+    "sdk": false,
+    "reason": "Closing a Not me review is a person's call, never a key."
+  },
+  "me.postMeBadgesByStaffIdNotMe": {
+    "resource": "me.badges",
+    "method": "reportNotMe",
+    "sdk": false,
+    "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdNfcReaderForget": {
+    "resource": "scanningSessions.devices",
+    "method": "forgetNfcReader"
+  },
+  "scan.getScanPracticeProgress": {
+    "resource": "terminal.practice",
+    "method": "listProgress",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanPracticeProgress": {
+    "resource": "terminal.practice",
+    "method": "recordProgress",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan-staff.getScanStaffTraining": {
+    "resource": "scanStaff.training",
+    "method": "list"
+  },
+  "scan-staff.getScanStaffByIdTraining": {
+    "resource": "scanStaff.training",
+    "method": "retrieve"
+  },
+  "scan-staff.postScanStaffByIdTrainingSignOff": {
+    "resource": "scanStaff.training",
+    "method": "signOff"
+  },
+  "scan-staff.postScanStaffByIdTrainingUndoSignOff": {
+    "resource": "scanStaff.training",
+    "method": "undoSignOff"
+  },
+  "scan-staff.postScanStaffByIdTrainingResetPractice": {
+    "resource": "scanStaff.training",
+    "method": "resetPractice"
   }
 }

@@ -4,6 +4,8 @@
     <uses-permission android:name="android.permission.NFC" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.CAMERA" />
+    <!-- Honeywell scan engines ignore the claim without it (A8). -->
+    <uses-permission android:name="com.honeywell.decode.permission.DECODE" />
     <!-- Only read when already granted (for example by device policy); the app never requests it. -->
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-feature android:name="android.hardware.nfc" android:required="false" />
@@ -22,6 +24,7 @@
         <package android:name="com.ubx.datawedge" />
         <package android:name="com.nlscan.android.scan" />
         <package android:name="com.nlscan.scanservice" />
+        <package android:name="com.datalogic.decodewedge" />
     </queries>
     <application android:label="@string/app_name" android:icon="@drawable/ic_reader"
         android:theme="@style/ReaderTheme" android:allowBackup="false"
@@ -55,6 +58,26 @@
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
             <meta-data android:name="android.hardware.usb.action.USB_DEVICE_ATTACHED" android:resource="@xml/reader_filter" />
         </activity>
-        <activity android:name=".AuxActivity" android:exported="false" />
+        <!-- HOME role for a managed dedicated device; DeviceModeHandler enables it only then. -->
+        <activity-alias android:name=".HomeAlias" android:targetActivity=".MainActivity"
+            android:enabled="false" android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.HOME" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+        </activity-alias>
+        <activity
+            android:name=".AuxActivity"
+            android:exported="false"
+            android:resizeableActivity="true"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden|density" />
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.files"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/file_paths" />
+        </provider>
     </application>
 </manifest>

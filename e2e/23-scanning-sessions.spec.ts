@@ -1,7 +1,8 @@
 import { type BrowserContext, expect, test } from '@playwright/test';
 import {
-  apiAs,
   createPass,
+  recentAdminApi,
+  recentAdminState,
   requireActiveTemplateRelease,
   seedTemplateId,
   uid,
@@ -14,13 +15,13 @@ import { readSeed } from './helpers/seed.ts';
 test('shared sessions pair multiple devices, configure live, and keep lookup and customer display private', async ({
   browser,
 }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const contexts: BrowserContext[] = [];
   try {
     const orgId = readSeed().org.id;
     const release = await requireActiveTemplateRelease(api, orgId, seedTemplateId(), 'live');
     const admin = await browser.newContext({
-      storageState: stateFile('admin'),
+      storageState: await recentAdminState(),
       reducedMotion: 'reduce',
     });
     contexts.push(admin);
@@ -37,8 +38,7 @@ test('shared sessions pair multiple devices, configure live, and keep lookup and
       }
     };
     await nextTo('Set check-in rules');
-    await dialog.getByRole('combobox', { name: 'Check-in type', exact: true }).click();
-    await page.getByRole('option', { name: 'Track in / out', exact: true }).click();
+    await dialog.getByRole('radio', { name: /^In and out/ }).click();
     await nextTo('Set device defaults');
     await dialog.getByRole('combobox', { name: 'Default reader', exact: true }).click();
     await page.getByRole('option', { name: 'Hardware / keyboard scanner', exact: true }).click();
@@ -49,12 +49,12 @@ test('shared sessions pair multiple devices, configure live, and keep lookup and
     const add = page.getByRole('dialog', { name: 'Add device', exact: true });
     await expect(add).toBeVisible();
     const deviceName = uid('Operator browser');
-    // The wizard opens on Kind (Staff device is the default); Device holds the name and layout.
+    // The wizard opens on Kind: the Console tile, then Device holds the name.
+    await add.getByRole('radio', { name: /^Console/ }).click();
     await add.getByRole('button', { name: 'Next', exact: true }).click();
     await add.getByRole('textbox', { name: 'Device name', exact: true }).fill(deviceName);
-    await add.getByRole('button', { name: /^Console/ }).click();
     const create = add.getByRole('button', { name: 'Create pairing code', exact: true });
-    for (const heading of ['Who can sign in', 'Alerts and coverage', 'Check and create']) {
+    for (const heading of ['Who can sign in', 'Alerts and coverage', 'Check and pair']) {
       await add.getByRole('button', { name: 'Next', exact: true }).click();
       await expect(add.getByRole('heading', { name: heading })).toBeVisible();
     }
@@ -68,7 +68,7 @@ test('shared sessions pair multiple devices, configure live, and keep lookup and
     await expect(page.getByRole('dialog', { name: `Pair ${deviceName}` })).toBeVisible();
     await page
       .getByRole('dialog', { name: `Pair ${deviceName}` })
-      .getByRole('button', { name: 'Close', exact: true })
+      .getByRole('button', { name: 'Done', exact: true })
       .first()
       .click();
     await expect(page.getByRole('heading', { name, exact: true })).toBeVisible();
@@ -206,7 +206,7 @@ test('shared sessions pair multiple devices, configure live, and keep lookup and
 });
 
 test('two devices pair from one rolling sheet', async ({ browser }) => {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const contexts: BrowserContext[] = [];
   try {
     const orgId = readSeed().org.id;
@@ -217,7 +217,7 @@ test('two devices pair from one rolling sheet', async ({ browser }) => {
       timeZone: 'UTC',
     });
     const admin = await browser.newContext({
-      storageState: stateFile('admin'),
+      storageState: await recentAdminState(),
       reducedMotion: 'reduce',
     });
     contexts.push(admin);

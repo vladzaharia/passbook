@@ -6,6 +6,7 @@ import type {
 } from '../../../shared/contracts/nfc-tags.ts';
 import type { ScanCodeInput, ScanRole } from '../../../shared/contracts/scan.ts';
 import { validityOf } from '../../../shared/pass-view/validity.ts';
+import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tagsEnabled } from '../nfc/policy.ts';
@@ -18,6 +19,7 @@ import {
 } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
 import type { Candidate } from './repo-lookup.ts';
+import { passRollingOn } from './repo-rolling-marks.ts';
 import { bumpTagCap, passTemplate } from './repo-tags-bind.ts';
 import {
   accepts,
@@ -79,7 +81,7 @@ export async function inspectTag(
   await ensureCredentialRefKeyset(db, ctx.env);
   let identity: ReadIdentity;
   try {
-    identity = await identifyRead(ctx, actor, read);
+    identity = await identifyRead(ctx, actor, read, actor);
   } catch (error) {
     // An unreadable tag, or a Secure read that failed its check, is `invalid`; nothing says which.
     if (refusedRead(error)) return { ...BLANK, state: 'invalid' };
@@ -160,6 +162,19 @@ export async function cardPass(
   const { pass } = one;
   if (pass.removedAt !== null) throw refused('removed');
   if (pass.status === 'voided') throw refused('voided');
+  // A rolling pass's static code is old: a tag is not bound from a copy of it (BL12b).
+  if (
+    (one.matchedBy === 'scan_code' || one.matchedBy === 'barcode') &&
+    'code' in input &&
+    classifyRollingRead(input.code).kind !== 'rolling' &&
+    (await passRollingOn(ctx.env.DB, pass.orgId, pass.mode, pass.id))
+  ) {
+    ctx.log.info('scan.rolling_static_refused', {
+      orgId: actor.orgId,
+      code: 'ROLLING_STATIC_REFUSED',
+    });
+    throw new ConflictError('Show the live code.', 'ROLLING_STATIC_REFUSED');
+  }
   const wallet = candidateWallet(one);
   if (!wallet) throw notFound();
   const validity = validityOf(wallet, ctx.clock.now());

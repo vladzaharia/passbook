@@ -6,13 +6,19 @@ import {
 } from '../../../shared/contracts/scan-device-type-switch.ts';
 import { UpdateSessionDeviceSchema } from '../../../shared/contracts/scan-kiosk-admin.ts';
 import {
+  ScreenNetworkSchema,
+  ScreenNetworkUpdateSchema,
+} from '../../../shared/contracts/scan-screen-network.ts';
+import {
   ScanningDeviceSchema,
   ScanningSessionDetailSchema,
   ScanningSessionListSchema,
-  ScanningSessionQuerySchema,
   SessionHoldRequestSchema,
-  UpdateScanningSessionSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
+import {
+  ScanningSessionQuerySchema,
+  UpdateScanningSessionSchema,
+} from '../../../shared/contracts/scanning-sessions-lifecycle.ts';
 import { currentUserId, modeOf } from '../../platform/auth.ts';
 import { ForbiddenError, NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
@@ -25,6 +31,7 @@ import {
   captureConsoleSessionCountAuthority,
   keySessionCountAuthority,
 } from './scanning-session-dto.ts';
+import { assertWritable } from './scanning-session-fence.ts';
 import { listScanningSessions } from './scanning-session-list.ts';
 import {
   loadScanningSession,
@@ -32,6 +39,7 @@ import {
   updateScanningSession,
 } from './scanning-sessions.ts';
 import { readableScanningPage, scopedScanningView } from './scanning-workspace.ts';
+import { setScreenNetwork } from './screen-network.ts';
 import { holdScanningSession } from './session-hold.ts';
 import { sessionAuthority } from './target-authority.ts';
 
@@ -136,7 +144,7 @@ const WRITE = {
  * The caller of a write on one session: a console session by membership, or an org-bound
  * `scanning:write` key under its own principal. A key of another org finds no such session.
  */
-async function writer(c: C, id: string) {
+export async function writer(c: C, id: string, fence = true) {
   const ctx = serviceContext(c);
   const auth = authOf(c);
   if (auth.kind !== 'session' && auth.kind !== 'api_key') throw new UnauthenticatedError();
@@ -145,6 +153,7 @@ async function writer(c: C, id: string) {
     if (auth.orgId !== row.org_id)
       throw new NotFoundError('Scanning session not found.', 'SCANNING_SESSION_NOT_FOUND');
     const authority = await tenantAuthorityOf(ctx, auth, row.org_id, 'scanning:manage');
+    if (fence) assertWritable(row);
     return {
       ctx,
       row,
@@ -156,6 +165,7 @@ async function writer(c: C, id: string) {
   }
   const authority = await sessionAuthority(ctx, auth, row.org_id, 'scanning:manage');
   const read = await sessionAuthority(ctx, auth, row.org_id, 'scanning:read');
+  if (fence) assertWritable(row);
   return {
     ctx,
     row,
@@ -267,6 +277,32 @@ export function registerSessionWrites(router: Router): void {
       const w = await writer(c, c.req.valid('param').id);
       return c.json(
         await switchDeviceType(
+          w.ctx,
+          w.actorId,
+          w.row.id,
+          c.req.valid('param').deviceId,
+          c.req.valid('json'),
+          w.authority,
+        ),
+      );
+    },
+  );
+  register(
+    router,
+    'scanners',
+    {
+      method: 'put',
+      path: '/{id}/devices/{deviceId}/network',
+      summary: 'Set the networks a customer or monitor screen may attach from',
+      auth: WRITE,
+      params: z.object({ id: z.string().min(1).max(64), deviceId: z.string().min(1).max(64) }),
+      body: ScreenNetworkUpdateSchema,
+      response: ScreenNetworkSchema,
+    },
+    async (c) => {
+      const w = await writer(c, c.req.valid('param').id);
+      return c.json(
+        await setScreenNetwork(
           w.ctx,
           w.actorId,
           w.row.id,

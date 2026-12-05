@@ -1,7 +1,7 @@
 import { renderHook } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
+import { setPerson } from '../../lib/person.ts';
 import { markSeen, useSeenMarks } from './attention.ts';
-import { setPerson } from './person.ts';
 import { setSingleKeys, singleKeysOn } from './prefs.ts';
 
 afterEach(() => {

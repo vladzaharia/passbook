@@ -45,6 +45,18 @@ export function checkPrintBaseline(faces: readonly PlacedFace[], issues: PrintIs
   }
 }
 
+/** `omit` (6E5) stands for the box or alias the region has at the other sizes; against `none` it differs. */
+const sameKinds = (a: readonly string[], b: readonly string[]): boolean =>
+  a.every((x, i) => {
+    const y = b[i];
+    if (x === y) return true;
+    const drawn = (k: string | undefined) => k === 'box' || k?.startsWith('alias:') === true;
+    return (
+      (x?.endsWith('=omit') && drawn(y?.split('=')[1])) ||
+      (y?.endsWith('=omit') && drawn(x.split('=')[1]))
+    );
+  });
+
 /**
  * Across the sizes of one format and face, each region keeps its declaration kind (and alias target)
  * and its baseline, deep-equal: an org stores one block list per region, so `from` ids must not
@@ -55,22 +67,28 @@ export function checkSizes(
   decls: ReadonlyMap<PlacedFace, Declared>,
   issues: PrintIssue[],
 ): void {
-  const first = new Map<string, { face: PlacedFace; kinds: string; lists: string }>();
+  const first = new Map<string, { face: PlacedFace; kinds: string[]; lists: string[] }>();
   for (const face of faces) {
     const d = decls.get(face);
     if (!d) continue;
-    const kinds = BLOCK_REGIONS.map((r) => `${r}=${fingerprint(d.byRegion.get(r))}`).join(',');
-    const lists = BLOCK_REGIONS.map((r) => canon(face.ref.frame.baseline?.[r] ?? [])).join('|');
+    const kinds = BLOCK_REGIONS.map((r) => `${r}=${fingerprint(d.byRegion.get(r))}`);
+    const lists = BLOCK_REGIONS.map((r) => canon(face.ref.frame.baseline?.[r] ?? []));
     const group = `${face.ref.format}/${face.ref.face}`;
     const base = first.get(group);
     if (!base) first.set(group, { face, kinds, lists });
-    else if (base.kinds !== kinds)
+    else if (!sameKinds(base.kinds, kinds))
       issues.push({
         code: 'PRINT_REGION_SIZES',
         at: at(face),
-        detail: `regions differ from ${base.face.ref.size}: ${kinds} against ${base.kinds}`,
+        detail: `regions differ from ${base.face.ref.size}: ${kinds.join(',')} against ${base.kinds.join(',')}`,
       });
-    else if (base.lists !== lists)
+    // A region a size omits keeps its list for fit to report; a size that aliases it holds none, so those are not compared.
+    else if (
+      lists.some(
+        (l, i) =>
+          l !== base.lists[i] && !kinds[i]?.endsWith('=omit') && !base.kinds[i]?.endsWith('=omit'),
+      )
+    )
       issues.push({
         code: 'PRINT_REGION_SIZES',
         at: at(face),

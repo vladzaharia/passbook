@@ -9,36 +9,34 @@ import { passSummary } from '../../email/pass-summary.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { platformSupportEmail } from '../../platform/support.ts';
+import { openEmailPersonalizationWindow } from '../apple/repo-personalize-window.ts';
 import { deliverBundleEmail } from '../bundles/deliver.ts';
 import { holderChannels, recordCopy } from '../channels/gate.ts';
-import { assertSignedObject, isPreviewOnlyOrg, testPreviewUrl } from '../developer/fence.ts';
+import { isPreviewOnlyOrg, testPreviewUrl } from '../developer/fence.ts';
 import { isJoinCard } from '../join/repo-issues.ts';
 import { isOrgActive } from '../orgs/active.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { holderOrgName } from '../passes/brand-layer.ts';
 import { depsOf } from '../passes/deps.ts';
 import { parseStoredPassJson } from '../passes/detail.ts';
-import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import { passLinkToken } from '../passes/pass-links.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
-import { currentPassBytes } from '../passes/timed-variant.ts';
+import { holderPassJson } from '../passes/rolling-holder.ts';
 import { passImages } from '../public/service.ts';
 import { captureEmail } from '../sandbox/capture.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { loadManifests, manifestCacheKey } from '../scan/repo-template-manifests.ts';
 import { getOrgSettings, getPlatformSettings } from '../settings/service.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
+import { deliverBadgeNotice } from './badge-notice.ts';
+import { BadgeNoticePayloadSchema } from './badge-notice-payload.ts';
 import { matchesPass, PassEmailIntentSchema } from './binding.ts';
+import { passAttachment } from './email-attachment.ts';
 import { finishSent } from './email-finish.ts';
 import { orgFromName, passEmailOrgName } from './email-from.ts';
-import {
-  failEmail,
-  PermanentEmailError,
-  recordEmailOutcome,
-  uncertainEmail,
-} from './email-outcome.ts';
+import { failEmail, recordEmailOutcome, uncertainEmail } from './email-outcome.ts';
+import { emailSupport } from './email-support.ts';
 import { cancelIfSuppressed, SUPPRESSED_CODE, unsubscribeFor } from './email-suppressed.ts';
 import { holderNoticeCopy } from './notice-copy.ts';
 import { claimOrSettle } from './push.ts';
@@ -109,6 +107,13 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     }
     return true;
   };
+  if (row.payload.badgeNotice !== undefined) {
+    const notice = BadgeNoticePayloadSchema.safeParse(row.payload.badgeNotice);
+    if (!notice.success)
+      await finishOutbox(db, row.id, lease, 'cancelled', now, 'DELIVERY_UNBOUND');
+    else await deliverBadgeNotice(ctx, { row, lease, pass, to, notice: notice.data, stillCurrent });
+    return;
+  }
   const org = await getOrg(db, pass.orgId);
   const base = baseUrl(ctx.env);
   const unsubscribe = await unsubscribeFor(ctx, base, pass.orgId, to);
@@ -138,7 +143,8 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     await finishOutbox(db, row.id, lease, 'cancelled', ctx.clock.now(), 'DELIVERY_ARTIFACT_GONE');
     return;
   }
-  const passJson = parseStoredPassJson(artifact.pass_json);
+  // A rolling pass's mail never carries the static scan code (D11).
+  const passJson = await holderPassJson(db, pass, parseStoredPassJson(artifact.pass_json), ctx.log);
   let plainToken: string | null;
   try {
     // A linked badge pass's link goes out only in the stepped-up admin resend.
@@ -243,15 +249,7 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
   };
   let attachments: { filename: string; type: string; content: Uint8Array }[] | undefined;
   try {
-    if (attachApple) {
-      assertSignedObject(pass.objectKey);
-      if ((await guardLinkedOutlet(ctx, pass, 'withhold')).linked)
-        throw new PermanentEmailError('A badge pass goes out as a link only.');
-      // The pass as its last event boundary left it (docs/design/event-boundaries.md).
-      const content = await currentPassBytes(ctx, pass);
-      if (!content) throw new PermanentEmailError('Pass object is missing.');
-      attachments = [{ filename: 'pass.pkpass', type: 'application/vnd.apple.pkpass', content }];
-    }
+    if (attachApple) attachments = await passAttachment(ctx, pass);
     if (!(await stillCurrent())) return;
   } catch (error) {
     await failEmail(ctx, claimed, target, error);
@@ -312,19 +310,9 @@ export async function deliverEmail(ctx: ServiceContext, outboxId: string): Promi
     return;
   }
   await finishSent(ctx, row, lease, messageId);
-  if (attachApple) await recordCopy(ctx, pass, 'apple');
+  if (attachApple) {
+    await recordCopy(ctx, pass, 'apple');
+    await openEmailPersonalizationWindow(ctx, pass);
+  }
   await recordEmailOutcome(ctx, row, target, 'ok');
-}
-
-/** The org's support; PassBook's own when the org has none. */
-function emailSupport(
-  env: object,
-  settings: { 'support.email'?: string | undefined; 'support.url'?: string | undefined },
-  branding: { supportEmail?: string | null; supportUrl?: string | null },
-) {
-  const supportEmail = settings['support.email'] ?? branding.supportEmail;
-  const supportUrl = settings['support.url'] ?? branding.supportUrl;
-  return supportEmail || supportUrl
-    ? { supportEmail, supportUrl }
-    : { supportEmail: platformSupportEmail(env), supportUrl: null };
 }

@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { CONFIG, fresh, run, seeDesk, T0, welcome } from './fixtures.test-support.ts';
+import {
+  CONFIG,
+  fresh,
+  run,
+  seeDesk,
+  T0,
+  WALKIN_CONFIG,
+  welcome,
+} from './fixtures.test-support.ts';
 import { entriesOf, heartbeatScreen, nextDeadline, offlineDesk } from './reduce.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
 
@@ -91,9 +99,15 @@ describe('holds', () => {
     const s = run(fresh(), [
       [T0, scan],
       [T0 + 10, { type: 'view', epoch: 1, source: 'pass', view: handoff }],
-      [T0 + 5_000, { type: 'opened' }],
+      [T0 + 5_000, { type: 'opened', id: 'ho1' }],
     ]).state;
     expect(s.screen.s).toBe('opened');
+    const foreign = run(fresh(), [
+      [T0, scan],
+      [T0 + 10, { type: 'view', epoch: 1, source: 'pass', view: handoff }],
+      [T0 + 5_000, { type: 'opened', id: 'other' }],
+    ]).state;
+    expect(foreign.screen.s).toBe('view');
     expect(run(s, [[T0 + 8_100, { type: 'tick' }]]).state.screen.s).toBe('home');
   });
 });
@@ -109,7 +123,7 @@ describe('wipe', () => {
   });
 
   it('holds no guest detail after Done', () => {
-    const s = run(fresh(), [
+    const s = run(fresh(WALKIN_CONFIG), [
       [T0, { type: 'open', to: 'walkin' }],
       [T0 + 1, { type: 'walkInEdit', patch: { firstName: 'Zed', email: 'zed@example.com' } }],
       [T0 + 2, { type: 'done' }],
@@ -186,6 +200,31 @@ describe('admit redeem (K-D18)', () => {
     ]);
   });
 
+  it('keeps onTheWay once a view said so', () => {
+    const s = waiting();
+    const on = run(s, [
+      [
+        T0 + 20,
+        {
+          type: 'helpView',
+          epoch: s.epoch,
+          view: { ...approved, state: 'open', handle: undefined, onTheWay: true },
+        },
+      ],
+    ]).state;
+    const again = run(on, [
+      [
+        T0 + 30,
+        {
+          type: 'helpView',
+          epoch: s.epoch,
+          view: { ...approved, state: 'open', handle: undefined },
+        },
+      ],
+    ]).state;
+    expect(again.screen).toMatchObject({ s: 'help', onTheWay: true });
+  });
+
   it('ignores an approval after the screen is gone, and keeps no handle', () => {
     const s = waiting();
     const home = run(s, [[T0 + 10, { type: 'done' }]]);
@@ -237,8 +276,15 @@ describe('429 on other requests', () => {
 describe('offline gating', () => {
   const offline = () => run(fresh(), [[T0, { type: 'net', online: false }]]).state;
 
-  it('hides find me, code, walk-in, leaving and the host picker', () => {
-    expect(entriesOf(offline())).toEqual({
+  it('keeps the entries for the first 10 s, and a tap on one says see the desk', () => {
+    const s = offline();
+    expect(entriesOf({ ...s, now: T0 + 9_999 })).toMatchObject({ code: true, walkIn: true });
+    const tapped = run(s, [[T0 + 1, { type: 'open', to: 'code' }]]).state.screen;
+    expect(tapped).toMatchObject({ s: 'view', via: 'offline', view: { screen: 'see_desk' } });
+  });
+
+  it('hides find me, code, walk-in, leaving and the host picker after 10 s', () => {
+    expect(entriesOf({ ...offline(), now: T0 + 10_000 })).toEqual({
       pass: true,
       findMe: false,
       code: false,
@@ -246,7 +292,8 @@ describe('offline gating', () => {
       leaving: false,
       hostPicker: false,
     });
-    expect(run(offline(), [[T0 + 1, { type: 'open', to: 'code' }]]).state.screen.s).toBe('home');
+    const late = { ...offline(), now: T0 + 10_000 };
+    expect(run(late, [[T0 + 10_001, { type: 'open', to: 'code' }]]).state.screen.s).toBe('home');
   });
 
   it('says see the desk after 10 s offline', () => {

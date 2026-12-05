@@ -5,6 +5,7 @@ import {
   UpdateScanStaffSchema,
 } from '@/shared/contracts/scanners.ts';
 import { api } from '@/web/lib/api.ts';
+import { isStepUp } from '@/web/lib/step-up.ts';
 import { ConfirmDialog, Dialog, DialogContent, SecretReveal } from '@/web/ui/index.ts';
 import { issued } from './scanner-api.ts';
 
@@ -32,7 +33,7 @@ export function StaffStatusDialog({
       description={
         enable
           ? 'They can sign in again with their existing PIN in both live and test.'
-          : 'They will be signed out of all scanners and cannot sign in. Their scans remain. This applies in both live and test.'
+          : 'They will be signed out of all scanners and cannot sign in, and any person link ends. Their scans remain. This applies in both live and test.'
       }
       confirmLabel={enable ? 'Enable' : 'Disable'}
       destructive={!enable}
@@ -78,7 +79,8 @@ export function StaffResetDialog({
           );
           onReset(staff.name, issued(result.pin));
         } catch (cause) {
-          onUncertain();
+          // A step-up refusal changed nothing: the dialog asks for sign-in and the reset can be retried.
+          if (!isStepUp(cause)) onUncertain();
           throw cause;
         }
       }}

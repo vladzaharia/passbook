@@ -101,12 +101,15 @@ export async function charged<T>(
   authority: TenantPassWrite,
   secrets: number,
   run: (committed: () => void) => Promise<T>,
+  /** Called with the commit, for a caller that keeps its own account of it (an idempotency claim). */
+  onCommit?: () => void,
 ): Promise<T> {
   const refund = await chargeSecrets(ctx, authority, secrets);
   let done = false;
   try {
     return await run(() => {
       done = true;
+      onCommit?.();
     });
   } catch (error) {
     if (!done) await refund();

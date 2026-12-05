@@ -1,21 +1,15 @@
-import { QrCode, ShieldCheck } from 'lucide-react';
-import { useEffect, useMemo, useState } from 'react';
+import { CheckCircle2, QrCode, ShieldCheck, Smartphone } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import type { EntitlementKey } from '@/shared/contracts/entitlements/registry.ts';
 import type { ScanningSession } from '@/shared/contracts/scanning-sessions.ts';
-import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
-import { isApiError } from '@/web/lib/errors.ts';
-import { IncludedGate } from '@/web/ui/included-gate.tsx';
-import {
-  Button,
-  FormField,
-  Input,
-  QueryFailed,
-  RadioGroup,
-  useWizard,
-  WizardDialog,
-  WizardReview,
-} from '@/web/ui/index.ts';
+import { ApiError, isApiError } from '@/web/lib/errors.ts';
+import { useOrgScope } from '@/web/lib/org-filter.tsx';
+import { firstPlan } from '@/web/ui/included-gate.tsx';
+import { QueryFailed, toast, useWizard, WizardDialog } from '@/web/ui/index.ts';
 import { gatedFeature } from '@/web/ui/query-failure.ts';
-import { type Pairing, PairingFace } from '../pairing-face.tsx';
+import { useOrgPlan } from '../../plan/queries.ts';
+import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
+import { type PairedDevice, type Pairing, PairingFace } from '../pairing-face.tsx';
 import { APPROVALS_KEY, useEntitled } from '../plan-gate.ts';
 import { useZones } from '../zones/zones-api.ts';
 import {
@@ -24,20 +18,22 @@ import {
   type AddStepId,
   addDeviceBody,
   addErrors,
+  addSummaries,
   emptyAddDraft,
+  LIMIT_ERROR,
+  staffFieldsBody,
+  tileOf,
+  withTile,
 } from './add-device-draft.ts';
-import { KindTiles } from './add-device-kind.tsx';
-import { freeName, gateErrors } from './add-device-name.ts';
-import { useAddSessionDevice } from './api.ts';
-import { InputPinField } from './input-pin-field.tsx';
+import { KindStep } from './add-device-kind.tsx';
+import { freeName } from './add-device-name.ts';
+import { AddReview } from './add-device-review.tsx';
+import { AlertsStep, DeviceStep, type Gate, SignInStep } from './add-device-steps.tsx';
+import { useAddSessionDevice, useSaveStaffFields } from './api.ts';
 import { KioskWizard } from './kiosk-wizard.tsx';
 import { useSessionStaff } from './session-live.ts';
-import { AlertFields, SignInFields } from './staff-device-fields.tsx';
-import { SurfacePicker } from './surface-picker.tsx';
 
 export { freeName };
-
-const yes = (d: AddDeviceDraft) => d.kind === 'staff';
 
 export function AddDeviceDialog({
   session,
@@ -63,27 +59,76 @@ export function AddDeviceDialog({
   const base = initial?.name ?? `${session.name} scanner`;
   const [auto, setAuto] = useState(setup || initial?.name !== undefined);
   const [made, setMade] = useState<{ id: string; name: string; pairing: Pairing | null }>();
+  const [paired, setPaired] = useState<PairedDevice>();
   const [gated, setGated] = useState<unknown>();
   const [kiosk, setKiosk] = useState(false);
-  // The step whose plan-gated option was picked: its gate shows and holds Next until Back.
-  const [upfront, setUpfront] = useState<AddStepId>();
-  const entitled = useEntitled(session.orgId, APPROVALS_KEY);
+  const [unsaved, setUnsaved] = useState(false);
+  const { membership } = useOrgScope();
+  const canManage = membership?.capabilities.includes('billing:manage') ?? false;
+  const planHref = `/admin/o/${session.orgId}/plan`;
+  const gateFor = (key: EntitlementKey, entitled: boolean): Gate | undefined => {
+    const plan = firstPlan(key);
+    return !entitled && plan ? { plan, href: planHref, canManage } : undefined;
+  };
+  const gate = gateFor(APPROVALS_KEY, useEntitled(session.orgId, APPROVALS_KEY));
+  const kindGates = {
+    operator: gateFor('scanning.desk', useEntitled(session.orgId, 'scanning.desk')),
+    customer: gateFor('scanning.display', useEntitled(session.orgId, 'scanning.display')),
+  };
+  const kioskGate = gateFor(
+    'scanning.selfCheckIn',
+    useEntitled(session.orgId, 'scanning.selfCheckIn'),
+  );
 
   const add = useAddSessionDevice(session.id);
+  const saveStaff = useSaveStaffFields(session.id);
   const staff = useSessionStaff(session.orgId);
   const zoneList = useZones(session.orgId);
+  const zone = useOrgTimeZone(session.orgId);
+  const orgPlan = useOrgPlan(session.orgId);
   const zones = useMemo(
     () => (zoneList.data ?? []).filter((z) => !session.zoneIds || session.zoneIds.includes(z.id)),
     [zoneList.data, session.zoneIds],
   );
   const people = (staff.data?.items ?? []).filter((s) => s.disabledAt === null);
+  const meter = orgPlan.data?.limits.find((l) => l.key === 'scanning.devices');
+  const ownPlan =
+    orgPlan.data?.preset && orgPlan.data.label
+      ? { id: orgPlan.data.preset, name: orgPlan.data.label }
+      : undefined;
+  const limit =
+    meter && typeof meter.limit === 'number' && typeof meter.used === 'number'
+      ? {
+          used: meter.used,
+          limit: meter.limit,
+          plan: ownPlan,
+          ...(meter.used >= meter.limit
+            ? { error: LIMIT_ERROR, ...(canManage && ownPlan ? { upgradeHref: planHref } : {}) }
+            : {}),
+        }
+      : undefined;
+  const full = !!limit?.error;
   const set = (patch: Partial<AddDeviceDraft>) => setDraft((d) => ({ ...d, ...patch }));
+
   async function submit() {
     const tried = [...deviceNames];
     let next = draft.name.trim();
     for (let attempt = 0; ; attempt++) {
       try {
-        setMade(await add.mutateAsync(addDeviceBody(draft, next)));
+        const created = await add.mutateAsync(addDeviceBody(draft, next));
+        setMade(created);
+        // Create refuses the Sign-in and Alerts fields; they go in once the device exists.
+        const fields = staffFieldsBody(draft);
+        if (fields)
+          saveStaff.mutate(
+            { id: created.id, body: fields },
+            {
+              onError: (cause) => {
+                setUnsaved(true);
+                toast.error(cause, 'Sign-in settings not saved');
+              },
+            },
+          );
         return;
       } catch (cause) {
         if (auto && attempt < 20 && isApiError(cause) && cause.code === 'SCANNER_NAME_TAKEN') {
@@ -91,6 +136,14 @@ export function AddDeviceDialog({
           next = freeName(base, tried);
           set({ name: next });
           continue;
+        }
+        if (isApiError(cause) && cause.code === 'SCANNER_NAME_TAKEN') {
+          throw new ApiError({
+            status: cause.status,
+            code: cause.code,
+            detail: cause.message,
+            fields: { name: cause.message },
+          });
         }
         if (gatedFeature(cause)) {
           setGated(cause);
@@ -100,105 +153,108 @@ export function AddDeviceDialog({
       }
     }
   }
-  const staffKind = yes(draft);
+  const staffKind = draft.kind === 'staff';
+  const summaries = addSummaries(draft);
   const w = useWizard<AddStepId>({
     open: true,
     steps: ADD_STEPS.map((s) => ({
       ...s,
       skip: (setup && s.id === 'kind') || (!staffKind && (s.id === 'signin' || s.id === 'alerts')),
-      summary:
-        s.id === 'kind'
-          ? staffKind
-            ? 'Staff device'
-            : 'Screen'
-          : s.id === 'device'
-            ? draft.name.trim() || undefined
-            : undefined,
+      summary: summaries[s.id],
     })),
-    errors: gateErrors(addErrors(draft), upfront),
-    hints: { device: 'Name the device.', signin: 'Not in your plan.', alerts: 'Not in your plan.' },
+    errors: addErrors(draft, full),
     fieldStep: { name: 'device', surface: 'device', personalStaffId: 'signin', alerts: 'alerts' },
     onFinish: submit,
   });
-  const gateIf = entitled ? undefined : () => setUpfront(w.id);
-  useEffect(() => {
-    if (upfront && w.id !== upfront) setUpfront(undefined);
-  }, [upfront, w.id]);
   const body = () => {
-    if (upfront && upfront === w.id)
-      return (
-        <div className="grid gap-4">
-          <IncludedGate feature={APPROVALS_KEY} orgId={session.orgId} />
-          <Button
-            variant="ghost"
-            className="justify-self-start"
-            onClick={() => setUpfront(undefined)}
-          >
-            Back
-          </Button>
-        </div>
-      );
     switch (w.id) {
       case 'kind':
         return (
-          <KindTiles
-            value={draft.kind}
-            onChange={(kind) => set({ kind })}
+          <KindStep
+            value={tileOf(draft)}
+            onChange={(tile) => set(withTile(tile))}
             onKiosk={() => setKiosk(true)}
+            limit={limit}
+            gates={kindGates}
+            kioskGate={kioskGate}
+            onCommit={() => w.next()}
           />
         );
       case 'device':
         return (
-          <div className="grid gap-6">
-            <FormField label="Device name" required error={w.errors.name}>
-              {(p) => (
-                <Input
-                  {...p}
-                  data-autofocus
-                  value={draft.name}
-                  onChange={(e) => {
-                    setAuto(false);
-                    set({ name: e.target.value });
-                  }}
-                  placeholder="Front desk iPad"
-                  maxLength={40}
-                  autoComplete="off"
-                />
-              )}
-            </FormField>
-            {staffKind ? (
-              <>
-                <SurfacePicker
-                  value={draft.layout}
-                  onChange={(v) => v !== 'customer' && set({ layout: v })}
-                  staffOnly
-                />
-                <InputPinField value={draft.input} onChange={(input) => set({ input })} />
-              </>
-            ) : (
-              <RadioGroup
-                legend="Screen"
-                value={draft.screen}
-                onValueChange={(v) => set({ screen: v as AddDeviceDraft['screen'] })}
-                options={[
-                  { value: 'customer', label: SCAN_HELP_COPY.kind.customer },
-                  { value: 'monitor', label: SCAN_HELP_COPY.kind.monitor },
-                ]}
-              />
-            )}
-          </div>
+          <DeviceStep
+            draft={draft}
+            set={set}
+            error={w.errors.name}
+            onTyped={() => setAuto(false)}
+          />
         );
       case 'signin':
-        return (
-          <SignInFields draft={draft} set={set} staff={people} errors={w.errors} onGated={gateIf} />
-        );
+        return <SignInStep draft={draft} set={set} staff={people} errors={w.errors} gate={gate} />;
       case 'alerts':
-        return <AlertFields draft={draft} set={set} zones={zones} onGated={gateIf} />;
+        return <AlertsStep draft={draft} set={set} zones={zones} gate={gate} />;
       default:
         return <AddReview draft={draft} people={people} zones={zones} onEdit={w.go} />;
     }
   };
   if (kiosk) return <KioskWizard session={session} onClose={onClose} deviceNames={deviceNames} />;
+
+  const result = made?.pairing
+    ? paired
+      ? {
+          title: `${made.name} is paired`,
+          icon: <CheckCircle2 aria-hidden />,
+          kind: 'done' as const,
+          line: paired.label,
+          next: [
+            ...(staffKind
+              ? [
+                  {
+                    icon: Smartphone,
+                    title: 'Staff sign in',
+                    line: 'They use their PIN or badge.',
+                  },
+                  { icon: QrCode, title: 'It scans', line: 'Verdicts show on the device.' },
+                ]
+              : [{ icon: QrCode, title: 'It shows', line: 'The screen follows the door.' }]),
+            ...(unsaved
+              ? [
+                  {
+                    icon: Smartphone,
+                    title: 'Sign-in not saved',
+                    line: 'Set it on the device page.',
+                  },
+                ]
+              : []),
+          ],
+          onDone: onClose,
+        }
+      : {
+          title: `Pair ${made.name}`,
+          icon: <QrCode aria-hidden />,
+          kind: 'reveal' as const,
+          doneLabel: 'Done',
+          onDone: onClose,
+          body: (
+            <PairingFace
+              embedded
+              scanner={{ ...made, mode: session.mode }}
+              pairing={made.pairing}
+              zone={zone}
+              onPaired={setPaired}
+              onClose={onClose}
+            />
+          ),
+        }
+    : gated
+      ? {
+          title: 'Not included',
+          icon: <ShieldCheck aria-hidden />,
+          kind: 'notice' as const,
+          body: <QueryFailed error={gated} subject="device" />,
+        }
+      : undefined;
+
   return (
     <WizardDialog
       open
@@ -210,110 +266,9 @@ export function AddDeviceDialog({
       dirty={!made && !!draft.name && !setup}
       finishLabel="Create pairing code"
       busy={add.isPending}
-      result={
-        made?.pairing
-          ? {
-              title: `Pair ${made.name}`,
-              icon: <QrCode aria-hidden />,
-              body: (
-                <PairingFace
-                  scanner={{ ...made, mode: session.mode }}
-                  pairing={made.pairing}
-                  onClose={onClose}
-                />
-              ),
-            }
-          : gated
-            ? {
-                title: 'Not included',
-                icon: <ShieldCheck aria-hidden />,
-                body: <QueryFailed error={gated} subject="device" />,
-              }
-            : undefined
-      }
+      result={result}
     >
       {body()}
     </WizardDialog>
-  );
-}
-
-function AddReview({
-  draft,
-  people,
-  zones,
-  onEdit,
-}: {
-  draft: AddDeviceDraft;
-  people: readonly { id: string; name: string }[];
-  zones: readonly { id: string; name: string }[];
-  onEdit: (id: AddStepId) => void;
-}) {
-  const staff = draft.kind === 'staff';
-  const person = people.find((p) => p.id === draft.personalStaffId)?.name;
-  return (
-    <WizardReview<AddStepId>
-      onEdit={onEdit}
-      sections={[
-        {
-          id: 'kind',
-          title: 'Kind',
-          items: [{ label: 'Type', value: staff ? 'Staff device' : 'Screen' }],
-        },
-        {
-          id: 'device',
-          title: 'Device',
-          items: [
-            { label: 'Name', value: draft.name.trim() },
-            {
-              label: staff ? 'Layout' : 'Screen',
-              value: staff
-                ? SCAN_HELP_COPY.layout[draft.layout]
-                : SCAN_HELP_COPY.kind[draft.screen],
-            },
-            ...(staff
-              ? [{ label: SCAN_HELP_COPY.input.label, value: SCAN_HELP_COPY.input[draft.input] }]
-              : []),
-          ],
-        },
-        ...(staff
-          ? [
-              {
-                id: 'signin' as const,
-                title: 'Sign-in',
-                items: [
-                  {
-                    label: 'Owner',
-                    value:
-                      draft.ownership === 'personal'
-                        ? `Personal · ${person ?? ''}`
-                        : SCAN_HELP_COPY.ownership.shared,
-                  },
-                  { label: 'Who can sign in', value: SCAN_HELP_COPY.ceiling[draft.ceiling] },
-                ],
-              },
-              {
-                id: 'alerts' as const,
-                title: 'Alerts',
-                items: [
-                  {
-                    label: 'Rings',
-                    value:
-                      draft.alerts === 'default' ? 'Default' : SCAN_HELP_COPY.alerts[draft.alerts],
-                  },
-                  {
-                    label: 'Coverage',
-                    value: draft.coverage
-                      ? zones
-                          .filter((z) => draft.coverage?.includes(z.id))
-                          .map((z) => z.name)
-                          .join(', ') || 'None'
-                      : 'All zones',
-                  },
-                ],
-              },
-            ]
-          : []),
-      ]}
-    />
   );
 }

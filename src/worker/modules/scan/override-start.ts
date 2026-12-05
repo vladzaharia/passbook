@@ -13,7 +13,7 @@ import { readBadgePolicy } from '../settings/badge-settings.ts';
 import type { ScanActor } from './actor.ts';
 import { deriveHelpFacts, type HelpFacts } from './help-raise-facts.ts';
 import { holderNameOf, insertOverride } from './repo-override.ts';
-import { refuseKiosk } from './staff-badge-sign-in.ts';
+import { refuseKiosk } from './staff-badge-refusals.ts';
 
 export type OverrideSummary = z.infer<typeof OverrideSummarySchema>;
 export type OverrideChallenge = z.infer<typeof OverrideChallengeSchema>;
@@ -28,6 +28,9 @@ const lastInitial = (name: string): string => {
   const parts = name.trim().split(/\s+/);
   return parts.length > 1 ? ` ${(parts[parts.length - 1] ?? '').charAt(0)}.` : '';
 };
+
+/** First name and last initial: how a person is named to someone else. */
+export const maskedName = (name: string): string => `${firstName(name)}${lastInitial(name)}`;
 
 /** Counts one use of a per-device window; past the cap it throws a rate-limit refusal. */
 export async function limitPerDevice(
@@ -57,7 +60,7 @@ export async function summaryOf(
     amount: facts.amount,
     max: facts.max,
     reason: facts.reasonCode,
-    holder: holder ? `${firstName(holder)}${lastInitial(holder)}` : null,
+    holder: holder ? maskedName(holder) : null,
     device: actor.name,
   };
 }
@@ -137,6 +140,7 @@ export async function startOverride(
       amount: input.kind === 'act' ? facts.amount : null,
     }),
     receipt: receiptOf(summary),
+    summary: JSON.stringify(summary),
     needs: facts.needs,
     now,
     ttlMs: BADGE_LIMITS.overrideChallengeMs,

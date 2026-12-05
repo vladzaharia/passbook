@@ -36,6 +36,9 @@ export function estimateQueries(job: Job): number {
     // A kind's hook may do a whole run's work: it spends an invocation.
     case 'operation.run':
       return QUEUE_QUERY_BUDGET;
+    // The pass, the claim, the device reads, the results, the gone tally (two counters) and the events.
+    case 'push.deliver':
+      return 17;
     case 'message_rule.check':
       return 14;
     // Measured 7 with an in-memory registry: the row, the outbox check and commit, the dispatch.
@@ -45,6 +48,9 @@ export function estimateQueries(job: Job): number {
     // One page read and a batch per pass of the page (`PAGE` in the kiosk module's jobs.ts).
     case 'kiosk.lookup_backfill':
       return 105;
+    // A chunk of seals (seals, purges, proofs): 3 reads; the last message adds the closing reads and a write.
+    case 'scan.retention_audit':
+      return 20;
     default:
       return 15;
   }

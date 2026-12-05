@@ -95,7 +95,7 @@ export const DISPLAY_LABELS: Record<string, readonly string[]> = {
 
 /**
  * `scanning_devices` columns that move the scanner's `config_epoch` (trigger 0297; `input_mode` joins
- * them with G2a's migration 0444, W2).
+ * them with G2a's migration 0444, W2; `nfc_reader` and `reader_epoch` with NR8's 0535).
  */
 export const DEVICE_BUMP_COLUMNS: readonly string[] = [
   'scanner_id',
@@ -106,6 +106,8 @@ export const DEVICE_BUMP_COLUMNS: readonly string[] = [
   'effective_surface',
   'overrides',
   'input_mode',
+  'nfc_reader',
+  'reader_epoch',
   'device_key',
   'admin_user_id',
 ];
@@ -132,12 +134,12 @@ export const DEVICE_JOINED: Record<string, string> = {
  * Columns a hit re-reads on every request (`guard-cache-hit.ts`), so the entry's copy is never used:
  * the staff binding on `scanners`, the whole `scan_staff` row, and what a decision or a key reads:
  * the token hash and CSRF secret (a rotated credential), `has_screens` (draft permission, live
- * publishing), the session's epoch, status and `updated_at` (the roster key) and the events' epochs
- * and archive state. A divergence in any of them evicts the entry and runs the guard as a miss.
- * Never put these on `DISPLAY_LABELS`.
+ * publishing), the session's epoch, status, `updated_at` (the roster key) and archive state, and the
+ * events' epochs and archive state. A divergence in any of them evicts the entry and runs the guard as
+ * a miss. Never put these on `DISPLAY_LABELS`.
  */
 export const REVALIDATED_COLUMNS: Record<string, readonly string[] | '*'> = {
-  scanning_sessions: ['config_epoch', 'status', 'updated_at'],
+  scanning_sessions: ['config_epoch', 'status', 'updated_at', 'archived_at', 'deleted_at'],
   scan_events: ['config_epoch', 'archived_at'],
   scanners: [
     'token_hash',
@@ -150,6 +152,8 @@ export const REVALIDATED_COLUMNS: Record<string, readonly string[] | '*'> = {
     'staff_confirmed_at',
     'staff_until',
     'staff_via',
+    'staff_factor',
+    'staff_pin_kind',
     'staff_badge_id',
     'staff_badge_credential_generation',
     'staff_badge_lifecycle_generation',

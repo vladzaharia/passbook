@@ -1,4 +1,4 @@
-import type { AssuranceLevel } from '../../../shared/contracts/assurance.ts';
+import type { AssuranceLevel, BadgeFactor } from '../../../shared/contracts/assurance.ts';
 import { type Grant, grant } from '../../platform/authority.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -52,6 +52,8 @@ export function badgeBindGrant(
   input: {
     commit: BadgeCommit;
     level: AssuranceLevel;
+    /** The factor and PIN kind the sign-in was made with; stored for the session's `assurance.via`. */
+    via: { factor: BadgeFactor; pin: 'personal' | null };
     session?: { id: string; configEpoch: number } | undefined;
     rehash: PinRehash | null;
   },
@@ -70,7 +72,7 @@ export function badgeBindGrant(
             scanner,
             { id: commit.staffId, authEpoch: commit.staffEpoch },
             input.session,
-            ['scan'],
+            ['scan', 'kiosk'],
           ),
           ...checks,
         ],
@@ -92,6 +94,8 @@ export function badgeBindGrant(
       staff_ended_by: null,
       staff_ended_at: null,
       staff_via: 'badge',
+      staff_factor: input.via.factor,
+      staff_pin_kind: input.via.pin,
       staff_badge_id: commit.linkId,
       staff_badge_credential_generation: commit.credentialGeneration,
       staff_badge_lifecycle_generation: commit.lifecycleGeneration,

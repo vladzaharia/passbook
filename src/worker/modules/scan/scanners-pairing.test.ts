@@ -6,6 +6,7 @@ import { beforeBatch } from './batch-interceptor-test-support.ts';
 import { RACE_DEVICE_DAY_CLEAR } from './race-tags.ts';
 import { deviceDayKey } from './repo-pin-tag.ts';
 import {
+  admin,
   auditActions,
   clock,
   consoleCall,
@@ -210,22 +211,15 @@ describe('pairing', () => {
     expect(await locked()).toHaveLength(1);
   });
 
-  it('caps misses per IP: the 31st is a 429, even for a good code', async () => {
+  it('caps misses per IP: the 31st guess is a 429, a good code still opens', async () => {
     const { body } = await create();
     const headers = device();
     for (let i = 0; i < 30; i++)
       expect((await pairCall('', 'ABCDEFGHJK', headers)).status).toBe(400);
-    const capped = await pairCall('', body.pairing?.code ?? '', headers);
+    const capped = await pairCall('', 'ABCDEFGHJK', headers);
     expect(capped.status).toBe(429);
     expect(capped.headers.get('retry-after')).toBeTruthy();
-    expect(
-      (
-        await pairCall('', body.pairing?.code ?? '', {
-          ...headers,
-          'cf-connecting-ip': '198.51.100.9',
-        })
-      ).status,
-    ).toBe(200);
+    expect((await pairCall('', body.pairing?.code ?? '', headers)).status).toBe(200);
   });
 
   it('refuses a cross-site request', async () => {
@@ -261,8 +255,17 @@ describe('pairing', () => {
 
   it('pair here sets the cookie on the admin browser', async () => {
     const { body } = await create();
-    const res = await consoleCall('POST', `/${body.id}/pair-here`);
+    const res = await consoleCall('POST', `/${body.id}/pair-here`, undefined, {
+      ...admin(),
+      'cf-connecting-ip': '198.51.100.7',
+    });
     expect(res.status).toBe(200);
+    const [pairRow] = await all<{ actor_type: string; ip_prefix: string | null }>(
+      env.DB,
+      "SELECT actor_type, ip_prefix FROM audit_log WHERE action = 'scanner.pair' AND target_id = ? ORDER BY rowid DESC LIMIT 1",
+      [body.id],
+    );
+    expect(pairRow).toEqual({ actor_type: 'user', ip_prefix: '198.51.100.0/24' });
     const { token } = cookieOf(res);
     expect((await createScannerStore(env, clock).resolve(token, 'cookie'))?.scannerId).toBe(
       body.id,

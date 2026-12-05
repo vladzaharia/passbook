@@ -6,6 +6,7 @@ import { denyAllStores } from '../../platform/auth.ts';
 import { ManualClock } from '../../platform/clock.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
+import { insertGrant } from '../idp/repo-role-grants.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { setupKit } from '../passes/pass-test-fixtures.ts';
 import { resetOidcClientCaches } from './oidc-client.ts';
@@ -106,6 +107,7 @@ export async function harness(
     OIDC_ADMIN_GROUP: 'wallet_org_admins',
     OIDC_DEVELOPER_GROUP: 'passbook_developers',
     OIDC_PERSONAL_GROUP: 'passbook_personal',
+    OIDC_BETA_GROUP: 'passbook_beta',
     OIDC_USER_GROUP: 'wallet_users',
     EMAIL: {
       send: async (m: { to: string; subject: string; html: string; text: string }) => {
@@ -186,4 +188,15 @@ export async function harness(
       return res;
     },
   };
+}
+
+/** Gives a user the live `platform_admin` grant that admin sign-in needs beside the group. */
+export function grantPlatformAdmin(db: D1Database, userId: string) {
+  return insertGrant(db, {
+    id: `grant-${userId}`,
+    userId,
+    role: 'platform_admin',
+    grantedBy: userId,
+    now: TEST_NOW,
+  });
 }

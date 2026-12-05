@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import type {
   TagProgramDoneSchema,
   TagProgramResultSchema,
+  TagProgramStepSchema,
 } from '../../../shared/contracts/nfc-tag-programs.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { exists } from '../../platform/authority-cond.ts';
@@ -23,7 +24,10 @@ import {
   programAudit,
   scopeOf,
 } from './program-hold.ts';
+import { askProve, verifyProof } from './program-prove.ts';
 import { programError } from './program-recover.ts';
+import { loadRekey } from './program-rekey.ts';
+import { commitRekey } from './program-rekey-commit.ts';
 import { checkBatch, sessionOf } from './program-script.ts';
 import { openIntended, sealAdmin } from './program-seal.ts';
 import { insertAdminKeys } from './repo-admin-keys.ts';
@@ -44,6 +48,7 @@ import { TAGS_PER_ORG_MODE } from './tags.ts';
 
 type Done = z.infer<typeof TagProgramDoneSchema>;
 type Result = z.infer<typeof TagProgramResultSchema>;
+type Step = z.infer<typeof TagProgramStepSchema>;
 
 const TABLES = [
   'nfc_tag_programs',
@@ -67,14 +72,15 @@ async function doneOf(ctx: ServiceContext, row: ProgramRow, refusal: string | nu
  * The end of a hold: every response checked in order, then the read-back (the tag's own URL, read free after
  * the script) verified against the keys we meant to write. Only then is the tag made: its row, its side row, its
  * admin keys, the program's end and (when asked) the binding, in one batch. A tag that tore anywhere before this
- * keeps its sealed keys and is resumed by the next hold; none of this runs on a response that failed.
+ * keeps its sealed keys and is resumed by the next hold; none of this runs on a response that failed. A rekey
+ * is answered with a `reauth` step first and commits on the repeat that carries the tag's proof of its new K0.
  */
 export async function resultProgram(
   ctx: ServiceContext,
   a: ProgramAuthority,
   id: string,
   req: Result,
-): Promise<Done> {
+): Promise<Done | Step> {
   const done = await programById(ctx.env.DB, a.orgId, a.mode, id);
   if (!done) throw notFound();
   if (done.state === 'programmed') {
@@ -82,7 +88,8 @@ export async function resultProgram(
     if (done.releasedBy !== actorKeyOf(a) && !a.manager) throw notFound();
     return doneOf(ctx, done, done.refusal);
   }
-  const { row, session } = await loadHold(ctx, a, id);
+  const hold = await loadHold(ctx, a, id);
+  const { row, session } = hold;
   if (row.state !== 'scripted' || row.step !== 'result' || !session.expect || !row.intended)
     throw programError('TAG_PROGRAM_FAILED');
   const checked = await checkBatch(
@@ -109,6 +116,13 @@ export async function resultProgram(
   // The read names the tag the keys were released for, not another one the device holds.
   if ((await tagRef(ctx.env, row.orgId, row.mode, read.read.uid)).ref !== row.tagRef)
     return endHold(ctx, a, row, 'TAG_PROGRAM_FAILED');
+  if (row.purpose === 'rekey') {
+    // ChangeKey 0 answers with nothing to check, so the tag must prove the new K0 before the swap is committed.
+    const proof = req.prove?.[0];
+    if (!proof || !session.prove?.rndA) return askProve(ctx, a, hold);
+    await verifyProof(ctx, a, hold, proof.toLowerCase());
+    return finishRekey(ctx, a, ring, row, keys, keyset.slug, read.read.counter);
+  }
   if ((await orgTagCount(ctx.env.DB, row.orgId, row.mode)) >= TAGS_PER_ORG_MODE)
     throw new ConflictError('This organization has the most tags allowed.', 'TAG_LIMIT');
 
@@ -141,6 +155,29 @@ export async function resultProgram(
     await commit(ctx, a, ring, made(keyset.typeId), spare);
     return doneOf(ctx, { ...row, state: 'programmed', tagId }, spare.refusal);
   }
+}
+
+/** A rekey makes no tag: the keys that verified are swapped in on the org's own, and the row ends. */
+async function finishRekey(
+  ctx: ServiceContext,
+  a: ProgramAuthority,
+  ring: Awaited<ReturnType<typeof loadKekRing>>,
+  row: ProgramRow,
+  keys: Uint8Array[],
+  slug: string,
+  ctr: number,
+): Promise<Done> {
+  const old = await loadRekey(ctx, row);
+  if (!old) return endHold(ctx, a, row, 'TAG_NOT_REKEYABLE');
+  try {
+    await commitRekey(ctx, a, ring, { row, keys, slug, ctr, tagId: old.tagId, gen: old.gen });
+  } catch (error) {
+    // The tag changed or the row went stale in the meantime: nothing was swapped, the old keys stay.
+    if (error instanceof AppError) throw error;
+    if (classifyD1Error(error)?.kind) throw programError('TAG_PROGRAM_FAILED');
+    throw error;
+  }
+  return doneOf(ctx, { ...row, state: 'programmed', tagId: old.tagId }, null);
 }
 
 interface Made {
@@ -210,6 +247,7 @@ async function commit(
       'ciphertext',
       'ctr',
       'ctr_at',
+      'uid_fixed',
     ],
     values: [
       row.keysetId,
@@ -220,6 +258,7 @@ async function commit(
       sun.ciphertext,
       m.ctr,
       now,
+      1, // the UID was proved against the read-back, and programming never enables Random ID
     ],
     returning: ['tag_id'],
   });

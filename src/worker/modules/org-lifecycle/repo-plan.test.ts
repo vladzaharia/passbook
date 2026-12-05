@@ -8,7 +8,8 @@ import {
   ORG_BEARING_TABLES,
 } from '../../platform/authority-tables.ts';
 import { all, run } from '../../platform/db.ts';
-import { PURGE_KEEP, PURGE_NOT_TENANT, PURGE_STEPS, type PurgeStep } from './repo-plan.ts';
+import { PURGE_STEPS, type PurgeStep } from './repo-plan.ts';
+import { PURGE_KEEP, PURGE_NOT_TENANT } from './repo-plan-keep.ts';
 import { remaining } from './repo-purge.ts';
 
 const isAuthority = (t: string) => (AUTHORITY_TABLES as readonly string[]).includes(t);
@@ -90,7 +91,7 @@ describe('the purge plan against the migrated schema', () => {
     );
     expect(
       unaccounted,
-      'Add each to PURGE_STEPS, PURGE_KEEP or PURGE_NOT_TENANT (repo-plan.ts)',
+      'Add each to PURGE_STEPS, PURGE_KEEP or PURGE_NOT_TENANT (repo-plan-keep.ts)',
     ).toEqual([]);
     for (const t of Object.keys(PURGE_KEEP)) expect(tables).toContain(t);
     for (const t of Object.keys(PURGE_NOT_TENANT)) expect(tables).toContain(t);
@@ -169,6 +170,7 @@ const GATED_TRIGGERS = [
   'template_candidates_no_delete',
   'template_approvals_no_delete',
   'template_releases_no_delete',
+  'template_release_revocations_no_delete',
   'template_version_extras_no_delete',
   'template_version_extra_sets_no_delete',
   'template_version_hashes_no_delete',

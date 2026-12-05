@@ -3,7 +3,7 @@
 
 import { Check, CircleX, Infinity as InfinityIcon, Lock, Minus, TriangleAlert } from 'lucide-react';
 import { useRef } from 'react';
-import { lockText } from '@/shared/entitlement-options.ts';
+import { lockText, recipeText } from '@/shared/entitlement-options.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { Popover, PopoverContent, PopoverTrigger, Tooltip } from '@/web/ui/index.ts';
 import { CellEditor, type EditorHandle } from './cell-editor.tsx';
@@ -16,8 +16,8 @@ function Short({ row, cell }: { row: MatrixRow; cell: MatrixCell }) {
   const read = cell.option?.read;
   if (read?.state === 'limited')
     return (
-      <span className="truncate font-medium text-fg-strong" title={read.recipes.join(', ')}>
-        {read.recipes.join(', ')}
+      <span className="truncate font-medium text-fg-strong" title={recipeText(read)}>
+        {recipeText(read)}
       </span>
     );
   if (row.kind === 'flag' || read)

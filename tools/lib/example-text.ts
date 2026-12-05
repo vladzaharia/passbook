@@ -71,6 +71,8 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
   scan: {
     // contracts/native-shell.ts: a crash's code, never prose.
     'report.detail': ['EXC_BAD_ACCESS SIGSEGV'],
+    // A responder's help detail: why the scan was held (the override summary's `reason`).
+    'summary.reason': ['Already scanned today.'],
     'event.note': [
       'Doors open 30 minutes early for members.',
       'Youth league night: no outside shoes past the mat line.',
@@ -105,6 +107,8 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
     'approval.note': ['I was not at the door at that time.'],
     // passes/bulk-service.ts: the reason a ticket was left out of a print run.
     'skipped.reason': ['Paper is off for Quickstart ticket'],
+    // modules/data-requests: a holder's own words on a request.
+    note: ['I no longer use this venue.'],
   },
   templates: {
     // templates/package/images.ts: the warnings a package check writes.
@@ -115,6 +119,7 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
     note: ['Logo and colors match the brand guide.'],
     text: ['Make a day pass with a stamp for each visit.', 'Added the stamp card.'],
     'rollback.reason': ['The new logo is cropped on older iPhones.'],
+    reason: ['The approved logo was withdrawn after review.'],
   },
   rollouts: {
     // templates/rollout.ts and the rebuild's recorded errors.

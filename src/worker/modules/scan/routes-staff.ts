@@ -8,14 +8,12 @@ import { createRouter, register } from '../../platform/openapi.ts';
 import { wholeMountUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { authOf, requireTenantSession } from '../passes/http.ts';
-import {
-  authorizedStaff,
-  membershipFor,
-  OrgQuery,
-  registerStaffAdmin,
-  staffAuthority,
-} from './routes-staff-admin.ts';
+import { authorizedStaff, membershipFor, OrgQuery, staffAuthority } from './routes-staff-access.ts';
+import { registerStaffAdmin } from './routes-staff-admin.ts';
+import { registerStaffBadgeInvite } from './routes-staff-badge-invite.ts';
 import { registerStaffBadgeReads, registerStaffBadgeWrites } from './routes-staff-badges.ts';
+import { registerStaffLink } from './routes-staff-link.ts';
+import { registerTrainingAdmin } from './routes-training-admin.ts';
 import { committedStaffOf, staffRateLimit } from './staff-admin.ts';
 import { resetUntaggedPins, unlockStaffPin } from './staff-admin-pins.ts';
 
@@ -30,6 +28,8 @@ scanStaffRoutes.use('*', limitBody(16 * 1024));
 registerStaffAdmin(scanStaffRoutes);
 /** Badge link, unlink and personal-PIN reset: human only, so a key gets 401 before the service runs. */
 registerStaffBadgeWrites(scanStaffRoutes);
+/** The invite takes a session or a live `scanning:admin` key; dismissing a review is a person's. */
+registerStaffBadgeInvite(scanStaffRoutes);
 // Dedicated prefix: the session guard covers every path (an anonymous unknown path is a 401), and the rate limit below needs the session.
 wholeMountUse(scanStaffRoutes, requireTenantSession);
 scanStaffRoutes.use('*', async (c, next) => {
@@ -41,6 +41,8 @@ scanStaffRoutes.use('*', async (c, next) => {
   await next();
 });
 registerStaffBadgeReads(scanStaffRoutes);
+registerStaffLink(scanStaffRoutes);
+registerTrainingAdmin(scanStaffRoutes);
 
 register(
   scanStaffRoutes,

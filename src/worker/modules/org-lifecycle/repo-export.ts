@@ -1,4 +1,5 @@
 import { all } from '../../platform/db.ts';
+import { INTERNAL_EVENT_KINDS } from '../events/repo.ts';
 
 /**
  * One NDJSON file of the archive. `select` binds the org as `?1`, the last rowid as `?2` and the page size as
@@ -146,6 +147,23 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
     'billing_credits',
     'id, currency, amount_minor, remaining_minor, reason, expires_at, created_at, revoked_at',
   ),
+  inOrg(
+    'billing_statements',
+    'id, kind, period_key, reissue, replaces_id, status, revision, period_start_ms, period_end_ms, time_zone, catalog_version, currency, subtotal_minor, credits_minor, total_minor, rated_at, approved_at, issued_at, settled_at, created_at',
+  ),
+  inOrg(
+    'billing_statement_lines',
+    'id, statement_id, statement_revision, position, kind, timing, plan_id, addon_id, meter, quantity, unit_minor, amount_minor, covers_start_ms, covers_end_ms, source_kind, source_id, source_revision',
+  ),
+  inOrg('billing_invoices', 'statement_id, number, due_on, due_at, total_minor, finalized_at'),
+  inOrg(
+    'billing_payments',
+    'id, statement_id, kind, amount_minor, currency, refunds_payment_id, occurred_on, occurred_at',
+  ),
+  inOrg(
+    'billing_credit_applications',
+    'id, credit_id, statement_id, statement_revision, amount_minor, state, applied_at, reversed_at, reversed_by',
+  ),
   inOrg('billing_overage', 'cap_minor, alerts, updated_at'),
   inOrg(
     'billing_subscriptions',
@@ -250,7 +268,13 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
     'pass_notes',
     'id, mode, pass_id, body, author_name, author_staff_id, scanner_id, created_at',
   ),
-  inOrg('pass_events', 'id, mode, pass_id, kind, device, actor_type, actor_id, data, at'),
+  // Internal kinds (not in `EVENT_KINDS`) stay out, as in the events API and the feed.
+  inOrg(
+    'pass_events',
+    'id, mode, pass_id, kind, device, actor_type, actor_id, data, at',
+    'pass_events',
+    ` AND kind NOT IN (${INTERNAL_EVENT_KINDS.map((k) => `'${k}'`).join(', ')})`,
+  ),
   inOrg(
     'audit_log',
     'id, at, actor_type, actor_id, action, target_type, target_id, request_id, detail',

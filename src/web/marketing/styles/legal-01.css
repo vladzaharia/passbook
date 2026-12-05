@@ -1,0 +1,314 @@
+.lg {
+  --ink-violet: #fff;
+  --ink-blue: #04152e;
+  --tb: var(--teal);
+  --ti: var(--ink-teal);
+}
+.lg .wrap {
+  width: 100%;
+}
+.lg .mono {
+  font: 500 12px / 1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.lg .ic {
+  width: 1em;
+  height: 1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+.lg :where(h1, h2, h3, p, ul, ol, figure) {
+  margin: 0;
+}
+.lg :where(ul, ol) {
+  padding: 0;
+  list-style: none;
+}
+.lg .chipbar .achip[aria-current] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-ink);
+}
+.lg .picker ul {
+  list-style: none;
+}
+.lg .t-teal {
+  --tb: var(--teal);
+  --ti: var(--ink-teal);
+}
+.lg .t-violet {
+  --tb: var(--violet);
+  --ti: var(--ink-violet);
+}
+.lg .t-gold {
+  --tb: var(--gold);
+  --ti: var(--ink-gold);
+}
+.lg .t-rose {
+  --tb: var(--rose);
+  --ti: var(--ink-rose);
+}
+.lg .t-blue {
+  --tb: var(--blue);
+  --ti: var(--ink-blue);
+}
+.lg .lg-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: clamp(40px, 6vw, 88px);
+  align-items: end;
+  padding-block: clamp(48px, 7vw, 96px) clamp(36px, 5vw, 64px);
+}
+.lg .lg-h1 {
+  font-weight: 700;
+  font-size: clamp(44px, 6.4vw, 92px);
+  line-height: 0.96;
+  letter-spacing: -0.035em;
+  color: var(--strong);
+  text-wrap: balance;
+}
+.lg .lg-h1 > span {
+  display: inline-block;
+}
+.lg .lg-h1 .lg-gold {
+  color: var(--gold);
+}
+.lg .lg-h1 .lg-gold {
+  color: var(--chip);
+}
+.lg .lg-lede {
+  margin-top: 22px;
+  max-width: 34em;
+  font-size: clamp(17px, 1.5vw, 20px);
+  line-height: 1.5;
+  color: var(--muted);
+}
+.lg .lg-ticket {
+  position: relative;
+  display: grid;
+  border-radius: var(--r-panel);
+  background: var(--teal);
+  color: var(--ink-teal);
+  margin-top: 50px;
+}
+.lg .lg-ticket-main {
+  display: grid;
+  gap: 10px;
+  padding: 30px 30px 26px;
+}
+.lg .lg-ticket-main .mono {
+  opacity: 0.75;
+}
+.lg .lg-ticket-main strong {
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  line-height: 1.05;
+}
+.lg .lg-ticket-stub {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 22px 30px 24px;
+  border-top: 2px dashed color-mix(in srgb, var(--ink-teal) 40%, transparent);
+}
+.lg .lg-ticket-stub::before,
+.lg .lg-ticket-stub::after {
+  content: "";
+  position: absolute;
+  top: -13px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--ground);
+}
+.lg .lg-ticket-stub::before {
+  left: -12px;
+}
+.lg .lg-ticket-stub::after {
+  right: -12px;
+}
+.lg .lg-barcode {
+  width: 110px;
+  height: 24px;
+  flex: none;
+  opacity: 0.85;
+}
+.lg .buddy-peek {
+  position: absolute;
+  right: 34px;
+  top: -52px;
+  width: 88px;
+  height: 88px;
+  color: var(--strong);
+  pointer-events: none;
+  animation: lg-bob 3.6s ease-in-out infinite;
+}
+.lg .buddy-peek svg {
+  width: 100%;
+  height: 100%;
+  color: var(--strong);
+  overflow: visible;
+  position: relative;
+}
+.lg .buddy-peek svg rect:nth-of-type(4) {
+  fill: var(--ground);
+}
+.lg .p1,
+.lg .p2 {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: lg-wig 3.6s ease-in-out infinite;
+}
+.lg .p2 {
+  animation-delay: -0.6s;
+}
+.lg .eye {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: lg-blink 5s infinite;
+}
+@keyframes lg-bob {
+  50% {
+    transform: translateY(-5px);
+  }
+}
+@keyframes lg-wig {
+  50% {
+    transform: rotate(5deg);
+  }
+}
+@keyframes lg-blink {
+  0%,
+  94%,
+  100% {
+    transform: scaleY(1);
+  }
+  97% {
+    transform: scaleY(0.1);
+  }
+}
+.lg .picker {
+  position: relative;
+}
+.lg .picker summary {
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1.5px solid currentColor;
+  font: 600 14.5px / 1 var(--sans);
+  cursor: pointer;
+  user-select: none;
+}
+.lg .picker summary::-webkit-details-marker {
+  display: none;
+}
+.lg .picker summary .ic {
+  font-size: 18px;
+}
+.lg .picker .chev {
+  transition: transform 0.2s;
+}
+.lg .picker[open] .chev {
+  transform: rotate(180deg);
+}
+.lg .picker ul {
+  position: absolute;
+  left: 0;
+  top: 46px;
+  z-index: 5;
+  min-width: 230px;
+  padding: 8px;
+  border-radius: 16px;
+  background: var(--raised);
+  color: var(--text);
+  border: 1px solid var(--border);
+  box-shadow: 0 18px 40px #0006;
+}
+.lg .picker li a {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  text-decoration: none;
+  font-size: 15px;
+}
+.lg .picker li a:hover {
+  background: var(--sunken);
+}
+.lg .picker b {
+  font: 500 11px / 1 var(--mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  align-self: center;
+}
+@media (max-width: 860px) {
+  .lg .lg-hero {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+  .lg .lg-ticket {
+    margin-top: 56px;
+  }
+  .lg .buddy-peek {
+    width: 76px;
+    height: 76px;
+    top: -44px;
+  }
+}
+.lg .chipbar {
+  position: sticky;
+  top: 68px;
+  z-index: 40;
+  background: color-mix(in srgb, var(--ground) 90%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-block: 1px solid var(--border);
+}
+.lg .chipbar-in {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 62px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.lg .chipbar-in::-webkit-scrollbar {
+  display: none;
+}
+.lg .lab {
+  color: var(--muted);
+  margin-right: 4px;
+}
+.lg .achip {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--border-strong);
+  background: none;
+  font: 600 14.5px / 1 var(--sans);
+  color: var(--strong);
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    color 0.2s,
+    border-color 0.2s,
+    transform 0.25s var(--spring);
+}

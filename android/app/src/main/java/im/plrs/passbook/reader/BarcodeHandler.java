@@ -12,7 +12,9 @@ import android.util.Log;
 import androidx.core.content.ContextCompat;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import org.json.JSONObject;
 
 /** Hardware barcode input: the configured intent action and vendor scan services. */
@@ -34,22 +36,37 @@ final class BarcodeHandler implements BridgeHandler {
                 Log.w("PassBook", "scan.broadcast_rate_limited");
                 return;
             }
+            String sender = Build.VERSION.SDK_INT >= 34 ? getSentFromPackage() : null;
             try {
-                if (Build.VERSION.SDK_INT >= 34 && getSentFromPackage() == null) {
-                    Log.i("PassBook", "scan.broadcast_unattributed");
-                }
                 if (intent.getAction().equals(ctx.config.barcodeAction())) {
+                    if (!senderAllowed(sender, Hardware.vendorPackages())) return;
                     barcode(intent.getStringExtra(ctx.config.barcodeExtra()));
                     return;
                 }
                 for (Hardware.Vendor vendor : hardware.vendorsPresent()) {
-                    if (vendor.action().equals(intent.getAction())) barcode(intent.getStringExtra(vendor.extra()));
+                    if (!vendor.action().equals(intent.getAction())) continue;
+                    if (!senderAllowed(sender, vendor.packages())) continue;
+                    engineRead(vendor, intent);
                 }
             } catch (RuntimeException malformed) {
                 ctx.notice("Invalid barcode. Scan it again.");
             }
         }
     };
+    /** API 34 names the sender: a listed package or a system app may send; see {@link BroadcastSenderPolicy}. */
+    private boolean senderAllowed(String sender, List<String> packages) {
+        boolean ok = BroadcastSenderPolicy.allows(Build.VERSION.SDK_INT, sender, packages, this::isSystemApp);
+        if (!ok) Log.w("PassBook", "scan.broadcast_sender_refused");
+        return ok;
+    }
+
+    private boolean isSystemApp(String pkg) {
+        try {
+            int flags = ctx.activity.getPackageManager().getApplicationInfo(pkg, 0).flags;
+            return (flags & (android.content.pm.ApplicationInfo.FLAG_SYSTEM | android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0;
+        } catch (android.content.pm.PackageManager.NameNotFoundException unknown) { return false; }
+    }
+
     private final BroadcastReceiver dataWedgeResult = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
             if (!DATAWEDGE_COMMAND.equals(intent.getStringExtra("COMMAND_IDENTIFIER"))) return;
@@ -73,6 +90,21 @@ final class BarcodeHandler implements BridgeHandler {
 
     @Override public void onResume() { register(); }
     @Override public void onPause() { unregister(); }
+
+    /** A vendor engine's broadcast: only the extras the vendor table names are read, as plain strings, bytes or chars. */
+    private void engineRead(Hardware.Vendor vendor, Intent intent) {
+        Bundle extras = intent.getExtras();
+        Map<String, Object> wanted = new HashMap<>();
+        if (extras != null) {
+            for (String key : new String[] {vendor.extra(), vendor.typeExtra(), vendor.bytesExtra()}) {
+                if (key != null && extras.containsKey(key)) wanted.put(key, extras.get(key));
+            }
+        }
+        ScanEngines.Read read = ScanEngines.parse(vendor, wanted);
+        if (read == null) { ctx.notice("Invalid barcode. Scan it again."); return; }
+        Log.i("PassBook", "scan.engine_read engine=" + read.engine() + " symbology=" + read.symbology());
+        barcode(read.value());
+    }
 
     void barcode(String value) {
         if (!Hardware.validBarcode(value)) {

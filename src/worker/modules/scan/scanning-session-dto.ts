@@ -1,5 +1,6 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { type ScannerSettings, ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
+import { screenNetworkOf } from '../../../shared/contracts/scan-screen-network.ts';
 import {
   ADMITS_TEMPLATE_CAP,
   type AdmitsInput,
@@ -12,7 +13,7 @@ import {
   ScanningSessionSchema,
   SessionCustomerSettingsSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
-import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { isScreenRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { wireSurface } from '../../../shared/scan-surfaces.ts';
 import { readStoredCapabilities } from '../../../shared/stored-capabilities.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
@@ -21,7 +22,9 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { storedAdmits } from './admits.ts';
 import { localDayStart } from './counts.ts';
+import { readerFieldsOf } from './device-reader.ts';
 import { staffFieldsOf } from './device-staff-fields.ts';
+import type { DeviceTypeFields } from './device-type-fields.ts';
 import { parseSettings } from './dto-console.ts';
 import { captureConsoleFeed } from './feed-console-page.ts';
 import { scannerHasTemplates } from './repo-device.ts';
@@ -30,10 +33,10 @@ import {
   type ScanReadAuthority,
   scanReadAuthority,
 } from './repo-read-authority.ts';
-import { getConsoleScanner } from './repo-scanners.ts';
 import type { ScanningDeviceRow } from './repo-scanning-devices.ts';
+import { sessionLastActivityAt } from './repo-scanning-session-archive.ts';
 import { type ScanningSessionRow, scanningSessionStats } from './repo-scanning-sessions.ts';
-import { type EventScope, readScannerScope, type ScanEventRow } from './repo-scope.ts';
+import type { EventScope, ScanEventRow } from './repo-scope.ts';
 import { deviceConfigRevision, kioskOf } from './scanning-device-revision.ts';
 import { activeHold, sessionWindow, storedHours } from './session-hours.ts';
 import { dbScopeReads, type SessionScopeReads } from './session-scope-reads.ts';
@@ -215,7 +218,12 @@ export function projectedDeviceSettings(
   return scope.restricted ? { ...settings, acceptAllTemplates: false } : settings;
 }
 
-export const deviceDto = (row: ScanningDeviceRow, now: number, settings?: ScannerSettings) =>
+export const deviceDto = (
+  row: ScanningDeviceRow,
+  now: number,
+  settings: ScannerSettings | undefined,
+  typeFields: DeviceTypeFields,
+) =>
   ScanningDeviceSchema.parse({
     id: row.scanner_id,
     sessionId: row.session_id,
@@ -227,7 +235,11 @@ export const deviceDto = (row: ScanningDeviceRow, now: number, settings?: Scanne
     overrides: JSON.parse(row.overrides),
     settings: settings ?? parseSettings(row.settings),
     ...(row.device_role === 'kiosk' ? { kiosk: kioskOf(row) } : {}),
+    ...(isScreenRole(row.device_role)
+      ? { screenNetwork: screenNetworkOf(row.settings)?.cidrs ?? null }
+      : {}),
     capabilities: readStoredCapabilities(row.capabilities),
+    ...readerFieldsOf(row),
     reportedAt: row.reported_at,
     paired: !!row.token_hash || !!row.admin_user_id,
     online:
@@ -239,6 +251,7 @@ export const deviceDto = (row: ScanningDeviceRow, now: number, settings?: Scanne
     signIn: row.admin_user_id ? 'admin' : 'paired',
     adminName: row.admin_user_id ? row.admin_name : null,
     ...staffFieldsOf(row),
+    ...typeFields,
   });
 export async function sessionDto(
   ctx: ServiceContext,
@@ -247,8 +260,9 @@ export async function sessionDto(
 ) {
   const settings = effectiveSessionSettings(row);
   const now = ctx.clock.now();
-  const [scope, stats] = await Promise.all([
+  const [scope, lastActivityAt, stats] = await Promise.all([
     resolveSessionScope(ctx, row),
+    sessionLastActivityAt(ctx.env.DB, row),
     scanningSessionStats(
       ctx.env.DB,
       row,
@@ -286,40 +300,9 @@ export async function sessionDto(
     deviceCount: stats.devices,
     onlineCount: stats.online,
     today: stats.today,
+    archivedAt: row.archived_at,
+    lastActivityAt,
   });
-}
-
-/** The session's devices as the console shows them, each with its scope as it holds now. */
-export function sessionDeviceViews(
-  ctx: ServiceContext,
-  row: ScanningSessionRow,
-  session: { settings: { acceptAllTemplates?: boolean } },
-  scope: ResolvedSessionScope,
-  devices: readonly ScanningDeviceRow[],
-) {
-  return Promise.all(
-    devices.map(async (d) => {
-      const settings = effectiveSessionSettings(row, d);
-      const scanner = await getConsoleScanner(ctx.env.DB, d.scanner_id);
-      const invalidScannerScope =
-        !scanner ||
-        scanner.mode !== row.mode ||
-        !(await readScannerScope(ctx.env.DB, scanner, null)).valid;
-      const conflict =
-        !!scanner && !!settings && (await conflictsWithAllScope(ctx, scanner, scope, settings));
-      return deviceDto(
-        d,
-        ctx.clock.now(),
-        settings
-          ? {
-              ...settings,
-              acceptAllTemplates:
-                !invalidScannerScope && !conflict && session.settings.acceptAllTemplates === true,
-            }
-          : { ...parseSettings(d.settings), acceptAllTemplates: false, lookup: false },
-      );
-    }),
-  );
 }
 
 export { deviceConfigRevision };

@@ -6,7 +6,7 @@ final class CustomerDisplayHandler: BridgeHandler {
     let ops: Set<String> = ["customerBranding", "customerStatus"]
     let features: [String] = []
 
-    private let model = CustomerDisplayModel()
+    let model = CustomerDisplayModel()
     var status: CustomerScanStatus { model.status }
     private var registration: AnyObject?
     private var expiry: Task<Void, Never>?
@@ -15,8 +15,22 @@ final class CustomerDisplayHandler: BridgeHandler {
 
     init(isArmed: @escaping () -> Bool) { self.isArmed = isArmed }
 
+    private weak var accessoryHost: UIViewController?
+    private(set) var externalDisplayAllowed = true
+
+    /// A locked device type (D-K3) turns the external display off: the accessory is dropped, and registered
+    /// again when the type leaves the lock. UNVERIFIED on a device: that dropping `registration` ends the
+    /// accessory scene (the SDK documents no explicit unregister).
+    func setExternalDisplayAllowed(_ allowed: Bool) {
+        guard allowed != externalDisplayAllowed else { return }
+        externalDisplayAllowed = allowed
+        setStatus(.ready)
+        if allowed { if let accessoryHost { registerAccessory(on: accessoryHost) } } else { registration = nil }
+    }
+
     func registerAccessory(on controller: UIViewController) {
-        guard #available(iOS 27.1, *) else { return }
+        accessoryHost = controller
+        guard externalDisplayAllowed, #available(iOS 27.1, *) else { return }
         let configuration = UISceneConfiguration()
         configuration.delegateClass = CustomerSceneDelegate.self
         let accessory = UISceneAccessory.cameraCapture(

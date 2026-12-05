@@ -18,6 +18,8 @@ export const KeyHexSchema = z.string().regex(/^[0-9a-fA-F]{32}$/, 'A key is 32 h
 const keysetName = {
   name: PlainLineSchema(40),
   diversify: z.boolean().default(true),
+  /** Required with `diversify: false`: one leaked key then forges every tag of the keyset. */
+  confirmShared: z.literal(true).optional(),
   /** A keyset for tags keyed through the page; immutable. Not for a `perTag` keyset. */
   pageKeying: z.boolean().optional(),
 };

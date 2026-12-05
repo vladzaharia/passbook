@@ -1,7 +1,9 @@
 import { EPOCH_TABLES } from './authority-columns.ts';
 import { ENTITLEMENT_EXPIRY_PURPOSE } from './authority-restricted/entitlements.ts';
 import { INSERT_ONLY_PURPOSES, RESTRICTED_TABLES } from './authority-restricted.ts';
+import { API_KEY_BINDING_TABLES } from './authority-tables-api-keys.ts';
 import { BILLING_PROVIDER_TABLES } from './authority-tables-billing-provider.ts';
+import { BILLING_STATEMENT_TABLES } from './authority-tables-billing-statements.ts';
 import { CATALOG_TABLES } from './authority-tables-catalog.ts';
 import { ENTITLEMENT_TABLES } from './authority-tables-entitlements.ts';
 
@@ -52,11 +54,15 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   scan_code_rotations: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   pass_rolling: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   pass_rolling_marks: { org: null, edges: [edge('pass_id', 'pass_rolling', 'pass_id')] },
+  pass_rolling_state: { org: null, edges: [edge('pass_id', 'pass_rolling', 'pass_id')] },
+  badge_device_supersedes: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },
+  badge_move_acks: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },
   pass_issuance_deliveries: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   templates: { org: 'org_id' },
   template_candidates: { org: 'org_id', mode: 'mode' },
   template_approvals: { org: null, edges: [edge('candidate_id', 'template_candidates')] },
   template_releases: { org: 'org_id', mode: 'mode' },
+  template_release_revocations: { org: 'org_id' },
   template_forks: { org: 'org_id' },
   template_fork_updates: { org: 'org_id' },
   template_version_bases: {
@@ -82,18 +88,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
     org: null,
     edges: [edge('retention_id', 'connection_webhook_retention')],
   },
-  // Written once with its key (`createKey`); the migration's triggers refuse any later change.
-  api_key_terminals: {
-    org: null,
-    edges: [edge('key_id', 'api_keys'), edge('scanner_id', 'scanners')],
-  },
-  // The connection a Zapier key is bound to, written once with the key (migration 0450 refuses any later change).
-  api_key_connections: {
-    org: null,
-    edges: [edge('key_id', 'api_keys'), edge('connection_id', 'connections')],
-  },
-  // Template and pass-style restrictions, written once with the key (migration 0142 refuses any later change).
-  api_key_resources: { org: null, edges: [edge('key_id', 'api_keys')] },
+  ...API_KEY_BINDING_TABLES,
   scans: { org: 'org_id', mode: 'mode', conflict: ['actor_key', 'idempotency_key'] },
   scan_gates: { org: 'org_id', mode: 'mode', conflict: ['pass_id', 'action_id', 'scope'] },
   // `mode` from 0074: the pass decides it (insert triggers). No holder writes, so no `pass` pin.
@@ -149,6 +144,8 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   nfc_tag_sun: { org: null, edges: [edge('tag_id', 'nfc_tags')] },
   // Programming a blank tag (0210): a program row per tag trip, and the admin keys a programmed tag keeps.
   nfc_tag_programs: { org: 'org_id', mode: 'mode' },
+  // Writing a Basic tag (0531): a hold per write, with the tag's sealed password.
+  nfc_tag_writes: { org: 'org_id', mode: 'mode' },
   nfc_tag_admin_keys: { org: null, edges: [edge('tag_id', 'nfc_tags')] },
   // Outbound webhooks (0090): endpoints and secrets via grants, delivery bookkeeping via the raw-write allowlist, event_feed by the pass_events trigger.
   webhook_endpoints: { org: 'org_id', mode: 'mode' },
@@ -243,6 +240,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   ...ENTITLEMENT_TABLES,
   ...CATALOG_TABLES,
   ...BILLING_PROVIDER_TABLES,
+  ...BILLING_STATEMENT_TABLES,
 };
 
 /** Why `purpose` may not write `table` this way (`op`), or null: the restricted-table and insert-only rules. */

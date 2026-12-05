@@ -1,14 +1,14 @@
 import { RotateCw, Timer } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { cn } from '@/web/lib/cn.ts';
 import { Scan } from '@/web/portal/add/scan.tsx';
 import { Buddy, Button, CopyButton, toast, useNow } from '@/web/ui/index.ts';
 import type { Pairing } from '../pairing-face.tsx';
-import { PAIRING_POLL_MS, useNewPairing, usePairingState } from '../scanner-api.ts';
+import { useNewPairing, usePairingState } from '../scanner-api.ts';
 import { formatCode, formatCountdown, pairingUrl } from '../scanners/labels.ts';
+import '../pairing.css';
 import './setup.css';
 
-export interface PairDevice {
+interface PairDevice {
   id: string;
   name: string;
   pairing: Pairing | null;
@@ -95,49 +95,5 @@ export function PairSlot({
         </div>
       </Scan>
     </div>
-  );
-}
-
-/**
- * One QR at a time. When a device pairs, the next device's code takes its place (a flip and a
- * sheen) and the count ticks. Segment pips show how many are done.
- */
-export function PairRoll({
-  devices,
-  paired,
-  onPaired,
-  pollMs = PAIRING_POLL_MS,
-}: {
-  devices: readonly PairDevice[];
-  paired: ReadonlySet<string>;
-  onPaired: (id: string) => void;
-  pollMs?: number;
-}) {
-  const next = devices.find((d) => !paired.has(d.id) && d.pairing);
-  const all = devices.length > 0 && devices.every((d) => paired.has(d.id));
-  return (
-    <section aria-label="Pair devices" className="grid gap-4">
-      {next ? <PairSlot key={next.id} device={next} onPaired={onPaired} pollMs={pollMs} /> : null}
-      <div className="flex flex-wrap items-center gap-3">
-        <p role="status" className="text-sm font-semibold text-fg-strong tabular-nums">
-          <span key={paired.size} className="wl-digit inline-block">
-            {paired.size}
-          </span>{' '}
-          of {devices.length} paired
-        </p>
-        <span aria-hidden className="flex gap-1">
-          {devices.map((d) => (
-            <span
-              key={`${d.id}-${paired.has(d.id)}`}
-              className={cn(
-                'h-1.5 w-6 origin-left rounded-full',
-                paired.has(d.id) ? 'wl-pip-pop bg-success' : 'bg-border-strong',
-              )}
-            />
-          ))}
-        </span>
-        {all ? <span className="text-sm text-success">All paired</span> : null}
-      </div>
-    </section>
   );
 }

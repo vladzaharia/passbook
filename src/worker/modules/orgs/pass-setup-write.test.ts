@@ -15,6 +15,7 @@ import { type Api, auditOf, setupApi } from '../webhooks/api-test-fixtures.ts';
 import { orgBrandOf } from './brand.ts';
 import { brandingKey, webLogoKey } from './branding-files.ts';
 import { BRANDING_GC_GRACE_MS, sweepBrandingGc } from './branding-gc.ts';
+import { stageBrandAsset } from './pass-setup-stage.ts';
 import { seedTemplate, setSetting } from './pass-setup-test-fixtures.ts';
 
 let api: Api;
@@ -114,7 +115,7 @@ describe('PATCH pass-setup: input and scopes', () => {
   it('refuses a read-only key, a member without org:manage and another org’s key', async () => {
     const readOnly = await api.key({ scopes: ['org:read'] });
     expect((await patch({ brand: { accent: '#112233' } }, { headers: readOnly })).status).toBe(403);
-    const publisher = await api.member(['template_publisher']);
+    const publisher = await api.member(['template_reviewer']);
     const res = await api.call(
       'PATCH',
       base(),
@@ -551,6 +552,22 @@ describe('staged brand assets', () => {
     const res = await patch({ brand: { logo: named } });
     expect(res.status).toBe(200);
     expect(await exists(brandingKey(other, 'logo', 3, named.version))).toBe(true);
+  });
+
+  it('refuses malformed base64 on the route, and the decoder names BRAND_ASSET_INVALID', async () => {
+    const res = await api.call(
+      'POST',
+      `/api/v1/orgs/${orgId}/brand-assets`,
+      { slot: 'logo', png: 'A' },
+      admin,
+    );
+    expect([res.status, res.json.code]).toEqual([422, 'VALIDATION']);
+    for (const slot of ['logo', 'webLogo'] as const) {
+      await expect(stageBrandAsset(ctx(), orgId, { slot, png: 'A' })).rejects.toMatchObject({
+        code: 'BRAND_ASSET_INVALID',
+        status: 422,
+      });
+    }
   });
 
   it('checks the PNG when staging', async () => {

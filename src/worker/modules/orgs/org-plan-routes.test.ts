@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { fakeAuth, makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import type { SetOrgEntitlementsInput } from '../../../shared/contracts/entitlement-admin.ts';
 import type { OrgPlanDto } from '../../../shared/contracts/org-plan.ts';
@@ -215,7 +216,7 @@ describe('GET /platform/orgs/{id}/plan', () => {
     const org = await personalOrgIdOf(env.DB, user.id);
     const key = fake.platformKey({ scopes: ['platform:orgs'] });
     const res = await call('GET', mirror(org?.id ?? ''), key);
-    expect(res.status).toBe(403);
+    await expectProblem(res, 404, 'ORG_NOT_FOUND');
   });
 
   it('refuses a tenant session', async () => {
@@ -281,8 +282,8 @@ describe('what the platform lets through', () => {
     const res = await call('GET', planPath(org?.id ?? ''), who);
     expect(res.status).toBe(200);
     const body = (await res.json()) as OrgPlanDto;
-    // Personal orgs are on Unlimited (`legacy`) and stay private: a members row would read as 1 of 1, full.
-    expect(body.preset).toBe('legacy');
+    // Personal orgs are on the Personal plan and stay private: a members row would read as 1 of 1, full.
+    expect(body.preset).toBe('personal');
     expect(limitOf(body, 'members')).toBeUndefined();
     expect(limitOf(body, 'templates')).toBeDefined();
   });

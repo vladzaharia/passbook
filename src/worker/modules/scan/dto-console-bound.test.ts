@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scannerDto } from './dto-console.ts';
+import { DEFAULT_SETTINGS, scannerDto } from './dto-console.ts';
 import type { ConsoleScannerRow } from './repo-scanners.ts';
 import { STAFF_MAX_MS } from './staff-binding.ts';
 
@@ -63,5 +63,19 @@ describe('console staff binding end', () => {
     expect(who(kiosk(row(null, T0 + 30_000)), T0 + 100_000)).toBeNull();
     expect(who(kiosk(row(null, T0 + 4 * 60_000)), T0 + 4 * 60_000 + 1000)).not.toBeNull();
     expect(who(kiosk(row(T0 + H, T0 + 5 * 60_000 + 1000)), T0 + 5 * 60_000 + 2000)).toBeNull();
+  });
+});
+
+describe('console settings fallback', () => {
+  const flag = (settings: string) => scannerDto({ ...row(null, 0), settings }, T0, 0);
+  it('flags bad JSON and schema failures with role defaults', () => {
+    for (const raw of ['{not json', '{"acceptAllTemplates":"yes"}']) {
+      const dto = flag(raw);
+      expect(dto.settingsInvalid).toBe(true);
+      expect(dto.settings).toBeDefined();
+    }
+  });
+  it('has no flag for a valid blob', () => {
+    expect('settingsInvalid' in flag(JSON.stringify(DEFAULT_SETTINGS))).toBe(false);
   });
 });

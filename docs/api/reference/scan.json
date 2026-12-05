@@ -925,7 +925,8 @@
           "updatedAt": 1795399200000,
           "deviceCount": 1,
           "onlineCount": 1,
-          "today": 142
+          "today": 142,
+          "archivedAt": null
         },
         "device": {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -934,6 +935,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -1069,6 +1078,10 @@
           "signIn": "paired",
           "adminName": "Sam Rivera"
         }
+      },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
       },
       "principal": "scanner",
       "state": "ready",
@@ -1179,7 +1192,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -1290,7 +1304,8 @@
           "updatedAt": 1795399200000,
           "deviceCount": 1,
           "onlineCount": 1,
-          "today": 142
+          "today": 142,
+          "archivedAt": null
         },
         "device": {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -1299,6 +1314,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -1435,6 +1458,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -1544,7 +1571,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -1676,7 +1704,8 @@
           "updatedAt": 1795399200000,
           "deviceCount": 1,
           "onlineCount": 1,
-          "today": 142
+          "today": 142,
+          "archivedAt": null
         },
         "device": {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -1685,6 +1714,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -1820,6 +1857,10 @@
           "signIn": "paired",
           "adminName": "Sam Rivera"
         }
+      },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
       },
       "principal": "scanner",
       "state": "ready",
@@ -1930,7 +1971,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -2041,7 +2083,8 @@
           "updatedAt": 1795399200000,
           "deviceCount": 1,
           "onlineCount": 1,
-          "today": 142
+          "today": 142,
+          "archivedAt": null
         },
         "device": {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -2050,6 +2093,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -2186,6 +2237,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -2295,7 +2350,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -2408,7 +2464,8 @@
             "updatedAt": 1795399200000,
             "deviceCount": 1,
             "onlineCount": 1,
-            "today": 142
+            "today": 142,
+            "archivedAt": null
           },
           "device": {
             "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -2417,6 +2474,14 @@
             "deviceRole": "scan",
             "surface": "auto",
             "effectiveSurface": "phone",
+            "type": "scanner",
+            "view": {
+              "type": "scanner",
+              "suspended": {
+                "key": "scanning.desk",
+                "includedFrom": "standard"
+              }
+            },
             "overrides": {},
             "settings": {
               "checkIn": {
@@ -2553,6 +2618,10 @@
             "adminName": "Sam Rivera"
           }
         },
+        "offlineSeal": {
+          "kid": "k7Qm2xVd9LpA",
+          "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+        },
         "principal": "scanner",
         "state": "ready",
         "branding": {
@@ -2662,7 +2731,8 @@
               "factor": "static",
               "pin": "personal"
             },
-            "stepLevel": "low"
+            "stepLevel": "low",
+            "stepUntil": 1798790399999
           }
         },
         "levels": {
@@ -3627,6 +3697,7 @@
           "status": "active",
           "state": "in",
           "day": false,
+          "gone": false,
           "g": "1"
         }
       ],
@@ -3666,8 +3737,7 @@
           "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
           "method": "camera",
           "clientTs": 18,
-          "direction": "in",
-          "override": false
+          "direction": "in"
         }
       ],
       "roster": {
@@ -3935,7 +4005,8 @@
               }
             }
           },
-          "conflict": false
+          "conflict": false,
+          "unreadable": false
         }
       ]
     }
@@ -4175,7 +4246,8 @@
         "updatedAt": 1795399200000,
         "deviceCount": 1,
         "onlineCount": 1,
-        "today": 142
+        "today": 142,
+        "archivedAt": null
       },
       "device": {
         "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -4184,6 +4256,14 @@
         "deviceRole": "scan",
         "surface": "auto",
         "effectiveSurface": "phone",
+        "type": "scanner",
+        "view": {
+          "type": "scanner",
+          "suspended": {
+            "key": "scanning.desk",
+            "includedFrom": "standard"
+          }
+        },
         "overrides": {},
         "settings": {
           "checkIn": {
@@ -4734,7 +4814,9 @@
         "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
         "version": 3
       },
-      "responders": 20
+      "responders": 20,
+      "needsLevel": "low",
+      "reachable": false
     }
   },
   "scan.getScanHelp": {
@@ -4826,6 +4908,17 @@
         "holder": "Ada Example",
         "passLabel": "Day pass",
         "photoUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+      },
+      "requesterName": "Sam Rivera",
+      "deviceName": "Front desk tablet",
+      "needsLevel": "low",
+      "summary": {
+        "action": "Let in again",
+        "amount": null,
+        "max": null,
+        "reason": "Already scanned today.",
+        "holder": "Ada Example",
+        "device": "iPhone 15"
       }
     }
   },
@@ -5068,7 +5161,8 @@
           "updatedAt": 1795399200000,
           "deviceCount": 1,
           "onlineCount": 1,
-          "today": 142
+          "today": 142,
+          "archivedAt": null
         },
         "device": {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -5077,6 +5171,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -5213,6 +5315,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -5322,7 +5428,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -5994,7 +6101,8 @@
           "updatedAt": 1795399200000,
           "deviceCount": 1,
           "onlineCount": 1,
-          "today": 142
+          "today": 142,
+          "archivedAt": null
         },
         "device": {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -6003,6 +6111,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -6139,6 +6255,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -6248,7 +6368,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -6363,7 +6484,8 @@
           "updatedAt": 1795399200000,
           "deviceCount": 1,
           "onlineCount": 1,
-          "today": 142
+          "today": 142,
+          "archivedAt": null
         },
         "device": {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -6372,6 +6494,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -6508,6 +6638,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -6617,7 +6751,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -6731,7 +6866,8 @@
           "updatedAt": 1795399200000,
           "deviceCount": 1,
           "onlineCount": 1,
-          "today": 142
+          "today": 142,
+          "archivedAt": null
         },
         "device": {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -6740,6 +6876,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -6876,6 +7020,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -6985,7 +7133,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -7089,6 +7238,228 @@
           "id": "0193a1b2-7c00-7000-8000-0000000000e1"
         }
       ]
+    }
+  },
+  "scan.getScanDeviceType": {
+    "response": {
+      "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "type": "scanner",
+      "configEpoch": 3,
+      "suspended": false,
+      "replaces": "0193a1b2-7c00-7000-8000-2f69b019196f"
+    }
+  },
+  "scan.getScanKioskRoster": {
+    "response": {
+      "entries": [
+        {
+          "h": "60b3de0c71978be13cc004e3fc023546",
+          "status": "active",
+          "state": "in",
+          "day": false
+        }
+      ],
+      "cursor": "c1.4812",
+      "asOf": 1795570500000,
+      "validUntil": 1798790399999,
+      "sig": "2bd2696064b55af28816fc2e99ee4b1090adbe06e5f233350866c2b23de6f835"
+    }
+  },
+  "scan.postScanKioskBatch": {
+    "request": {
+      "items": [
+        {
+          "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+          "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+          "method": "camera",
+          "clientTs": 18
+        }
+      ],
+      "roster": {
+        "asOf": 1795570500000,
+        "validUntil": 1798790399999,
+        "sig": "afab2ba9737861afeedb66045985853b5a12aa4c1ccd5347a987a7932f284ad0"
+      }
+    },
+    "response": {
+      "items": [
+        {
+          "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+          "synced": false
+        }
+      ]
+    }
+  },
+  "scan.postScanTagsWrites": {
+    "request": {
+      "tag": {
+        "uid": "04A3B2C1D5E680",
+        "uidRandom": false,
+        "tech": "a",
+        "source": "native"
+      },
+      "lock": "password",
+      "typeId": "0193a1b2-7c00-7000-8000-233092fbc45b",
+      "idem": "write-0001",
+      "bind": {
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "scope": "pass"
+      }
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "tier": "secure",
+      "expiresAt": 1798790399999,
+      "payload": {
+        "type": "U",
+        "value": "Day pass"
+      },
+      "record": {
+        "bytes": "northwind",
+        "id": "96e1f0fd7c03dc1e625dfedca3157ffd"
+      },
+      "lock": "password",
+      "password": {
+        "pwd": "1a2b3c4d",
+        "pack": "5e6f"
+      }
+    }
+  },
+  "scan.postScanTagsWritesByIdComplete": {
+    "request": {
+      "readback": {
+        "uid": "04A3B2C1D5E680",
+        "uidRandom": false,
+        "tech": "a",
+        "source": "native"
+      },
+      "lockApplied": "password"
+    },
+    "response": {
+      "state": "completed",
+      "tier": "secure",
+      "tag": {
+        "id": "0193a1b2-7c00-7000-8000-000000000082",
+        "hint": "C9D0"
+      },
+      "binding": {
+        "id": "0193a1b2-7c00-7000-8000-b0ae5e430cfc",
+        "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+        "scope": "pass",
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "passTitle": "Day pass",
+        "userId": null,
+        "holderName": "Ada Example",
+        "source": "scanner",
+        "lent": false,
+        "boundAt": 1795570500000,
+        "boundByName": "Sam Rivera",
+        "scannerName": "Front desk",
+        "expiresAt": 1798790399999,
+        "endedAt": null,
+        "endCause": null
+      },
+      "refusal": "PASS_NOT_FOUND"
+    }
+  },
+  "scan.postScanTagsWritesByIdAbort": {
+    "request": {
+      "reason": "moved",
+      "code": "TAG_READ_ONLY"
+    },
+    "response": {
+      "state": "completed",
+      "tier": "secure",
+      "tag": {
+        "id": "0193a1b2-7c00-7000-8000-000000000082",
+        "hint": "0BA3"
+      },
+      "binding": {
+        "id": "0193a1b2-7c00-7000-8000-b273aa6edc5d",
+        "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+        "scope": "pass",
+        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+        "passTitle": "Day pass",
+        "userId": null,
+        "holderName": "Ada Example",
+        "source": "scanner",
+        "lent": false,
+        "boundAt": 1795570500000,
+        "boundByName": "Sam Rivera",
+        "scannerName": "Front desk",
+        "expiresAt": 1798790399999,
+        "endedAt": null,
+        "endCause": null
+      },
+      "refusal": "PASS_NOT_FOUND"
+    }
+  },
+  "scan.getScanApprovalsReceipts": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-dc879886531a",
+          "at": 1795570500000,
+          "passLabel": "Day pass",
+          "deviceName": "Side door phone",
+          "summary": {
+            "action": "issue",
+            "amount": 14,
+            "max": 2,
+            "reason": "Already scanned today.",
+            "holder": "Ada Example",
+            "device": "iPhone 15"
+          },
+          "outcome": "granted",
+          "level": "low"
+        }
+      ]
+    }
+  },
+  "scan.postScanApprovalsByIdNotMe": {
+    "request": {
+      "pin": "699644"
+    },
+    "response": {
+      "ok": true
+    }
+  },
+  "scan.getScanPracticeProgress": {
+    "response": {
+      "items": [
+        {
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "round": "scanner",
+          "state": "not_started",
+          "run": "round",
+          "currentStep": "scanner.start",
+          "chapter": "ins_outs",
+          "stepsDone": ["scanner.start"],
+          "kitEdition": "2026-12",
+          "practisedAt": 1795570500000,
+          "updatedAt": 1795399200000
+        }
+      ]
+    }
+  },
+  "scan.postScanPracticeProgress": {
+    "request": {
+      "kind": "step_done",
+      "round": "scanner",
+      "step": "scanner.start"
+    },
+    "response": {
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+      "round": "scanner",
+      "state": "not_started",
+      "run": "round",
+      "currentStep": "scanner.start",
+      "chapter": "ins_outs",
+      "stepsDone": ["scanner.start"],
+      "kitEdition": "2026-12",
+      "practisedAt": 1795570500000,
+      "updatedAt": 1795399200000
     }
   }
 }

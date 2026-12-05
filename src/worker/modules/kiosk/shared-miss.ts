@@ -12,8 +12,9 @@ const windowOf = (now: number) => now - (now % WINDOW_MS);
 /**
  * Takes a miss on the device's scan counter, which Find me shares, before any lookup. Past the scan's
  * cap the answer is its own 429 whether the guest exists or not; the miss is given back first.
+ * Returns the instant of the reservation, which names the window a refund must give back to.
  */
-export async function reserveSharedMiss(ctx: ServiceContext, actor: ScanActor): Promise<void> {
+export async function reserveSharedMiss(ctx: ServiceContext, actor: ScanActor): Promise<number> {
   const now = ctx.clock.now();
   const key = missCounterKey(actor);
   const count = await bump(ctx.env.DB, key, windowOf(now));
@@ -23,6 +24,7 @@ export async function reserveSharedMiss(ctx: ServiceContext, actor: ScanActor): 
     await bump(ctx.env.DB, key, windowOf(now), -1);
     throw error;
   }
+  return now;
 }
 
 /** A hit gives the reservation back. */

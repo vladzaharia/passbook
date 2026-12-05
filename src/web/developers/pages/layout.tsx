@@ -2,6 +2,7 @@ import { Menu } from 'lucide-react';
 import { type ReactNode, useContext } from 'react';
 import { DEV_COPY } from '../../../shared/copy/developers.ts';
 import { SEARCH_COPY } from '../../../shared/copy/developers-search.ts';
+import { LEGAL_LINKS } from '../../../shared/copy/legal-links.ts';
 import { PATHS } from '../../../shared/developers.ts';
 import { wbHref } from '../../../shared/workbench.ts';
 import { BuddyFace } from '../../ui/art/face.tsx';
@@ -54,7 +55,7 @@ export function TopBar({ active }: { active?: NavKey }) {
           aria-controls="dev-menu"
         />
       }
-      brand={<Wordmark to={PATHS.home} reload hello={false} sub={DEV_COPY.brand} />}
+      brand={<Wordmark to={PATHS.home} reload hello={false} surface={DEV_COPY.brand} />}
       nav={
         // The wrapper keeps the nav out of the flex row (display: contents); it shows from 1180 px (dev-layout.css).
         <div className="dev-nav">
@@ -148,6 +149,11 @@ export function Footer({ site }: { site: Site }) {
         <a href={PATHS.status}>{DEV_COPY.footer.status}</a>
         <a href={PATHS.openapi}>{DEV_COPY.footer.openapi}</a>
         <a href={PATHS.llms}>{DEV_COPY.footer.llms}</a>
+        {LEGAL_LINKS.map((l) => (
+          <a key={l.key} href={l.url} rel="noopener">
+            {l.label}
+          </a>
+        ))}
       </span>
     </footer>
   );

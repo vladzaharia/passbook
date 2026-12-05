@@ -11,7 +11,7 @@ import { holderOrgName } from '../passes/brand-layer.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
 import { assertPassSnapshot, capturePassSnapshot } from '../public/snapshot.ts';
-import { printCodeOf } from './codes.ts';
+import { printCodeOf, printKeyVersionLive } from './codes.ts';
 import { type PaperFiles, paperTicket } from './paper.ts';
 import { paperHash } from './paper-hash.ts';
 import { loadPhoto } from './pdf-images.ts';
@@ -80,7 +80,9 @@ export async function printPageModel(
   // A printed ticket stays viewable after a downgrade (the plan is set aside); a new one is not offered.
   if (existing.paper.on && ticket && (audience === 'staff' || ticket.design.holder)) {
     const hash = await paperHash(ticket);
-    const print = await repo.activePrint(ctx.env.DB, pass.id, hash);
+    const found = await repo.activePrint(ctx.env.DB, pass.orgId, pass.id, hash);
+    // A print under a retired key version shows nothing: opening it again reprints it.
+    const print = found && printKeyVersionLive(ctx.env, found.codeKeyVersion) ? found : null;
     model = print
       ? {
           ...base,
@@ -98,13 +100,18 @@ export async function printPageModel(
           mark: brand.mark,
           code: await printCodeOf(ctx.env, {
             id: print.id,
-            passId: await repo.codePassIdOf(ctx.env.DB, print.id, pass.id),
+            passId: (await repo.codeFactsOf(ctx.env.DB, pass.orgId, print.id, pass.id)).passId,
             orgId: pass.orgId,
             mode: pass.mode,
+            keyVersion: print.codeKeyVersion,
           }),
         }
       : channels.effective.paper.on
-        ? { ...base, state: 'empty', again: await repo.endedForHolder(ctx.env.DB, pass.id) }
+        ? {
+            ...base,
+            state: 'empty',
+            again: await repo.endedForHolder(ctx.env.DB, pass.orgId, pass.id),
+          }
         : model;
   }
   if (snapshot) await assertPassSnapshot(ctx, snapshot);

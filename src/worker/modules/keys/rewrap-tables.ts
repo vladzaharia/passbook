@@ -2,7 +2,9 @@ import { credentialAad } from '../../platform/crypto.ts';
 import { pushTokenAad } from '../apple/push-token-seal.ts';
 import { tagKeyKind, versionKind } from '../nfc/keyset-seal.ts';
 import { adminKind, programKind } from '../nfc/program-seal.ts';
+import { writeKind } from '../nfc/tag-write-seal.ts';
 import { googleMessageAad } from '../wallet-providers/google-message-aad.ts';
+import { devicePassPushAad } from '../workbench/device-pass-push-seal.ts';
 
 export type PlaceTable =
   | 'credentials'
@@ -32,10 +34,13 @@ export type PlaceTable =
   | 'nfc_tag_sun'
   | 'nfc_tag_programs'
   | 'nfc_tag_admin_keys'
+  | 'nfc_tag_writes'
   | 'devices'
   | 'registrations'
   | 'connection_file_keys'
-  | 'scan_agreement_acceptances';
+  | 'scan_offline_seal_keys'
+  | 'scan_agreement_acceptances'
+  | 'device_pass_devices';
 
 /** What a select returns: the key, the envelope's KEK and wrapped DEK, and up to four AAD inputs. */
 export interface Raw {
@@ -170,6 +175,11 @@ export const PLACES: readonly Place[] = [
     aad: (r) => credentialAad(r.pk, text(r.x1), programKind(String(r.x2), String(r.x3))),
   },
   {
+    // The password of a Basic tag (nfc/tag-write-seal.ts): x1 org, x2 mode; the write row id is the AAD id.
+    table: 'nfc_tag_writes',
+    aad: (r) => credentialAad(r.pk, text(r.x1), writeKind(String(r.x2))),
+  },
+  {
     // The admin keys of a programmed tag: x1 org, x2 mode, x3 keyset; the tag id is the AAD id.
     table: 'nfc_tag_admin_keys',
     aad: (r) => credentialAad(r.pk, text(r.x1), adminKind(String(r.x2), String(r.x3))),
@@ -189,10 +199,20 @@ export const PLACES: readonly Place[] = [
     table: 'connection_file_keys',
     aad: (r) => credentialAad(r.pk, text(r.x1), 'connection-file-key'),
   },
+  {
+    // The device's private seal key (scan/offline-seal.ts): x1 org; the scanner id is the AAD id.
+    table: 'scan_offline_seal_keys',
+    aad: (r) => credentialAad(r.pk, text(r.x1), 'scan-offline-seal.v1'),
+  },
   // x1 the acceptance's org: the signature's object is `orgs/{org}/agreements/{id}.sig` (kiosk/signature-store.ts).
   {
     table: 'scan_agreement_acceptances',
     aad: (r) => credentialAad(r.pk, text(r.x1), 'agreement-signature'),
+  },
+  {
+    // Workbench phone push tokens (workbench/device-pass-push-seal.ts): x1 device pass, x2 device; the key is the rowid as text.
+    table: 'device_pass_devices',
+    aad: (r) => devicePassPushAad(String(r.x1), String(r.x2)),
   },
 ];
 

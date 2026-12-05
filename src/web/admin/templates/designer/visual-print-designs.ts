@@ -54,8 +54,8 @@ export function detailOf(id: string, size: Size, plain: boolean) {
     ),
   ];
   return plain
-    ? { ...real, slots, baseline: {}, regionFaces: {}, regionRules: {} }
-    : { ...real, slots };
+    ? { ...real, slots, offered: slots, baseline: {}, regionFaces: {}, regionRules: {} }
+    : { ...real, slots, offered: slots };
 }
 
 /** Answers the two print-design reads the designer makes, so the wizard grid and the switch have data. */

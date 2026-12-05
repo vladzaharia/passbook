@@ -36,11 +36,13 @@ import { AUTH_ACTIONS } from './actions-auth.ts';
 import { BROADCAST_RUN_ACTIONS } from './actions-broadcast.ts';
 import { CONNECTION_FILE_ACTIONS } from './actions-connection-files.ts';
 import { CONNECTION_LINK_ACTIONS } from './actions-connection-links.ts';
+import { DATA_REQUEST_ACTIONS } from './actions-data-requests.ts';
 import { DEVELOPER_ACTIONS } from './actions-developer.ts';
 import { IDENTITY_RUN_ACTIONS } from './actions-identity.ts';
 import { IMPORT_UNDO_ACTIONS } from './actions-import.ts';
 import { KIOSK_ACTIONS } from './actions-kiosk.ts';
 import { MEMBER_ACTIONS } from './actions-members.ts';
+import { ORG_ACTIONS } from './actions-org.ts';
 import { TAG_KEY_ACTIONS } from './actions-tag-keys.ts';
 import { TEMPLATE_VERSION_ACTIONS } from './actions-template-version.ts';
 import { USER_PASSES_ACTIONS } from './actions-user-passes.ts';
@@ -66,6 +68,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'api_key.revoke': a('API key revoked', ENTITY.apiKey.icon, 'warning'),
   'api_key.retire': a('API key retiring', ENTITY.apiKey.icon, 'warning'),
   'api_key.scope_removed': a('API key scope removed', ENTITY.apiKey.icon, 'warning'),
+  'api_key.roles': a('API key roles changed', ENTITY.apiKey.icon, 'info'),
   'api_key.rotate': a('API key replaced', ENTITY.apiKey.icon, 'info'),
   'auth.sign_in': a('Signed in', LogIn, 'success'),
   'auth.sign_out': a('Signed out', I.signOut, 'neutral'),
@@ -83,6 +86,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'webhook.capture_secret.reveal': a('Capture secret viewed', I.test, 'info'),
   'webhook.endpoint.create': a('Webhook endpoint created', ENTITY.connection.icon, 'success'),
   'webhook.endpoint.update': a('Webhook endpoint updated', I.edit, 'info'),
+  'webhook.endpoint.verify': a('Webhook receiver verified', ShieldCheck, 'info'),
   'webhook.endpoint.delete': a('Webhook endpoint deleted', I.delete, 'danger'),
   'webhook.endpoint_disabled': a('Webhook endpoint disabled', Pause, 'warning'),
   'webhook.replay': a('Webhook events replayed', I.refresh, 'info'),
@@ -108,18 +112,6 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'identity.rotate': a('Identity rotated', I.rotate, 'info'),
   'identity.update': a('Identity updated', I.edit, 'info'),
   'identity.upload': a('Identity uploaded', ENTITY.identity.icon, 'success'),
-  'org.close': a('Organization closed', Pause, 'warning'),
-  'org.create': a('Organization created', ENTITY.org.icon, 'success'),
-  'org.delete': a('Organization deleted', I.delete, 'danger'),
-  'org.entitlements_update': a('Organization features changed', SlidersHorizontal, 'info'),
-  'org.export': a('Organization export started', I.download, 'info'),
-  'org.export_link': a('Organization export link made', I.download, 'info'),
-  'org.pass_setup_update': a('Brand and channels updated', I.edit, 'info'),
-  'org.purge': a('Organization data removed', I.delete, 'danger'),
-  'org.reactivate': a('Organization reactivated', Play, 'success'),
-  'org.reopen': a('Organization reopened', Play, 'success'),
-  'org.suspend': a('Organization suspended', Pause, 'warning'),
-  'org.update': a('Organization updated', I.edit, 'info'),
   'pass.access_visits_reset': a('Visits reset', I.restore, 'info'),
   'pass.asset.delete': a('Pass image removed', ImageMinus, 'neutral'),
   'pass.asset.put': a('Pass image added', ImagePlus, 'success'),
@@ -145,6 +137,7 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'pass.resend_email': a('Pass email resent', I.sendEmail, 'info'),
   'pass.new_code': a('New code made', I.rotate, 'info'),
   'pass.join_lookup_replaced': a('Lookup number replaced', I.rotate, 'info'),
+  'pass.personalization_reset': a('Apple personalization reset', I.rotate, 'warning'),
   'pass.rotate_link': a('Pass link rotated', I.rotate, 'info'),
   'pass.channels_change': a('Pass channels changed', I.edit, 'info'),
   'pass.print': a('Ticket printed', I.edit, 'info'),
@@ -176,13 +169,19 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'scanner.role_change': a('Scanner switched mode', ENTITY.scanner.icon, 'info'), // retired; old audit rows
   'scanner.pairing_create': a('Pairing code made', QrCode, 'info'),
   'scanner.pair': a('Scanner paired', ENTITY.scanner.icon, 'success'),
+  'scanner.reader_paired': a('NFC reader paired', ENTITY.scanner.icon, 'success'),
+  'scanner.reader_forgotten': a('NFC reader forgotten', ENTITY.scanner.icon, 'neutral'),
   'scanner.unpair': a('Scanner unpaired', ENTITY.scanner.icon, 'neutral'),
   'scanner.pair_failed': a('Pairing refused after wrong codes', ShieldAlert, 'warning'),
   'scanner.revoke': a('Scanner revoked', ENTITY.scanner.icon, 'warning'),
+  'scanner.replaced': a('Scanner replaced', ENTITY.scanner.icon, 'warning'),
   'scanner.restore': a('Scanner restored', ENTITY.scanner.icon, 'success'),
   'scanner.mode_change': a('Scanner mode changed', FlaskConical, 'info'),
   'scanner.token_replace': a('Scanner token replaced', I.rotate, 'info'),
   'scan_display.preview': a('Display previewed', Eye, 'info'),
+  'scan_staff.badge_invite': a('Badge invite sent', MailPlus, 'info'),
+  'scan_staff.badge_pin_not_me': a('Badge PIN reported as not me', ShieldAlert, 'warning'),
+  'scan_staff.badge_review_dismiss': a('Badge review dismissed', ShieldCheck, 'info'),
   'scan_staff.create': a('Staff member added', UserPlus, 'success'),
   'scan_staff.pin_reset': a('Staff PIN reset', Lock, 'info'),
   'scan_event.create': a('Event created', ENTITY.event.icon, 'success'),
@@ -252,29 +251,17 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'template.delete': a('Template deleted', I.delete, 'danger'),
   'template.manifest': a('Template manifest changed', I.edit, 'info'),
   'template.release': a('Template version released', CircleCheck, 'success'),
-  'template.system_approve': a(
-    'Wallet projection approved by the platform',
-    CircleCheck,
-    'success',
-  ),
-  'template.system_candidate': a(
-    'Wallet projection created by the platform',
-    ENTITY.version.icon,
-    'info',
-  ),
-  'template.system_release': a(
-    'Wallet projection released by the platform',
-    CircleCheck,
-    'success',
-  ),
   'template.restore': a('Template restored', I.restore, 'success'),
   'template.rollback': a('Template rolled back', I.restore, 'warning'),
+  'template.release_revoke': a('Template release withdrawn', I.restore, 'warning'),
   'template.upload': a('Template uploaded', ENTITY.template.icon, 'success'),
   ...AUTH_ACTIONS,
   ...MEMBER_ACTIONS,
+  ...ORG_ACTIONS,
   ...CONNECTION_FILE_ACTIONS,
   ...CONNECTION_LINK_ACTIONS,
   ...KIOSK_ACTIONS,
+  ...DATA_REQUEST_ACTIONS,
   ...TAG_KEY_ACTIONS,
   ...BROADCAST_RUN_ACTIONS,
   ...DEVELOPER_ACTIONS,

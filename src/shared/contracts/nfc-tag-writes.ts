@@ -12,14 +12,14 @@ import { TagRecordRefSchema } from './tag-records.ts';
  * wire: a password lock sends the per-tag PWD and PACK to the device that writes them, over TLS, and they
  * are stored sealed.
  *
- * Routes: `POST /scan/tags/writes` (start), `POST /scan/tags/writes/{id}/complete`, `.../abort`, and
- * `POST /passes/{id}/tag-writes` (admin and API key: the start body without `bind`, the pass in the path).
+ * Routes: `POST /scan/tags/writes` (start), `POST /scan/tags/writes/{id}/complete` and `.../abort`. Writes start
+ * on a paired device only; the Console and API keys have no direct write route.
  */
 
 /** `secure` continues into `POST /scan/tag-programs`; `basic` writes the link; `link` binds by ID only. */
 export const TagWriteTierSchema = z.enum(['secure', 'basic', 'link']);
 export type TagWriteTier = z.infer<typeof TagWriteTierSchema>;
-/** `password` is the reversible NTAG21x write-protect; `permanent` sets lock bits and is Manager only. */
+/** `password` is the reversible NTAG21x write-protect; `permanent` sets lock bits and is for an org admin or a platform admin only. */
 export const TagLockSchema = z.enum(['none', 'password', 'permanent']);
 export type TagLock = z.infer<typeof TagLockSchema>;
 const LOCK_RANK: Record<TagLock, number> = { none: 0, password: 1, permanent: 2 };
@@ -179,19 +179,13 @@ export function verifyTagHold(
 /** What the pass or person gets the tag: the same target as a program's `bind`. */
 export const TagWriteBindSchema = z.strictObject({ passId: IdSchema, scope: TagScopeSchema });
 
-/** `POST /passes/{id}/tag-writes`: the read, the lock the operator chose and an idempotency key. */
-export const TagWriteByPassSchema = z.strictObject({
+/** `POST /scan/tags/writes`: the read, the target, the lock the operator chose and an idempotency key. */
+export const TagWriteStartSchema = z.strictObject({
   tag: TagReadSchema,
-  /** `permanent` is refused unless the caller is a Manager or an admin. */
+  /** `permanent` is refused unless the caller is an org admin or a platform admin. */
   lock: TagLockSchema.default('none'),
-  scope: TagScopeSchema.default('pass'),
   typeId: IdSchema.optional(),
   idem: z.string().min(8).max(100),
-});
-export type TagWriteByPass = z.infer<typeof TagWriteByPassSchema>;
-
-/** `POST /scan/tags/writes`. */
-export const TagWriteStartSchema = TagWriteByPassSchema.omit({ scope: true }).extend({
   bind: TagWriteBindSchema,
 });
 export type TagWriteStart = z.infer<typeof TagWriteStartSchema>;
@@ -209,6 +203,15 @@ export const TagWriteStartedSchema = z.object({
   lock: TagLockSchema,
   /** For `lock: 'password'`: 4-byte PWD and 2-byte PACK, hex. Sealed at rest; never logged. */
   password: z.strictObject({ pwd: Hex(4), pack: Hex(2) }).nullable(),
+  /**
+   * Passwords an earlier write may have left on this tag, newest completed first, then attempts newest first:
+   * try each to open the tag before the rewrite. Only for a Desk or Manager device, an org admin or a platform
+   * admin, and only in the start response; omitted when there are none. Never logged.
+   */
+  previousPasswords: z
+    .array(z.strictObject({ pwd: Hex(4), pack: Hex(2) }))
+    .max(4)
+    .optional(),
 });
 export type TagWriteStarted = z.infer<typeof TagWriteStartedSchema>;
 

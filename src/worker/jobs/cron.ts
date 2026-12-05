@@ -1,10 +1,14 @@
 import { dailyApple } from '../modules/apple/jobs.ts';
 import { sweepAssistantBudget } from '../modules/assistant/budget.ts';
 import { dailyAssistantRetention } from '../modules/assistant/retention.ts';
+import { sweepStuckRuns } from '../modules/assistant/stuck-sweep.ts';
 import { minuteAudit } from '../modules/audit/jobs.ts';
 import { sweepBreakglassEpoch } from '../modules/auth/breakglass-live.ts';
 import { dailyAuth } from '../modules/auth/jobs.ts';
+import { startDueHolds } from '../modules/billing/catalog-hold-due.ts';
+import { billingTick } from '../modules/billing/jobs-close.ts';
 import { inboundRetention, sweepInbound } from '../modules/billing/jobs-inbound.ts';
+import { dailyMoneyRetention } from '../modules/billing/jobs-money-retention.ts';
 import { sweepOutbox } from '../modules/billing/jobs-outbox.ts';
 import { overageTick } from '../modules/billing/overage.ts';
 import { projectDueOrgs } from '../modules/billing/projection.ts';
@@ -14,12 +18,17 @@ import { sweepEntitlementJournal } from '../modules/channels/entitlement-sweep.t
 import { renewDueHooks } from '../modules/connections/hooks.ts';
 import { dailyConnections, reconcileConnections } from '../modules/connections/jobs.ts';
 import { refreshOAuthTokens } from '../modules/connections/oauth-refresh-job.ts';
+import { sweepErasures } from '../modules/data-requests/jobs.ts';
 import { dailyDelivery, sweepDelivery } from '../modules/delivery/jobs.ts';
 import { dailyDeveloperSandbox } from '../modules/developer/jobs.ts';
 import { minutelyRequestLogPurge } from '../modules/developer/request-log-jobs.ts';
 import { dailyEvents } from '../modules/events/jobs.ts';
 import { resumeVerifiedHolderAttachments } from '../modules/holders/transfer-jobs.ts';
-import { dailyApnsProbe, dailyIdentities } from '../modules/identities/jobs.ts';
+import {
+  dailyApnsProbe,
+  dailyIdentities,
+  dailyProvisionerBeat,
+} from '../modules/identities/jobs.ts';
 import { dailyRotationPlan } from '../modules/identities/rotation-plan.ts';
 import { drainIdp, reconcileIdp } from '../modules/idp/jobs.ts';
 import { dailyScimTokens } from '../modules/idp/scim-tokens.ts';
@@ -29,6 +38,7 @@ import { rewrapEnvelopes } from '../modules/keys/rewrap.ts';
 import { sweepGuestCodes } from '../modules/kiosk/guest-code-jobs.ts';
 import { sweepKioskOffline } from '../modules/kiosk/offline-sweep.ts';
 import { sweepSignatures } from '../modules/kiosk/signature-retention.ts';
+import { sweepUnacceptedWalkIns } from '../modules/kiosk/walk-in-void.ts';
 import { dailyMessageRules } from '../modules/message-rules/jobs.ts';
 import { tickMessageRules } from '../modules/message-rules/tick.ts';
 import { expireBindings } from '../modules/nfc/expiry.ts';
@@ -45,6 +55,7 @@ import { dailyImports } from '../modules/passes/import-retention.ts';
 import { sweepStuckImports } from '../modules/passes/import-sweep.ts';
 import { dailyPasses } from '../modules/passes/jobs.ts';
 import { sweepPassObjects } from '../modules/passes/orphan-gc.ts';
+import { refreshRollingApple } from '../modules/passes/rolling-refresh.ts';
 import { startRollingReseed } from '../modules/passes/rolling-reseed-job.ts';
 import { reissueStalePasses } from '../modules/passes/stale-reissue.ts';
 import { remacCapabilityTokens } from '../modules/passes/token-remac.ts';
@@ -53,11 +64,13 @@ import { purgeClaimGrants } from '../modules/prints/claims.ts';
 import { sweepPrintPdfs } from '../modules/prints/pdf-sweep.ts';
 import { dailyGuestPasses } from '../modules/retention/guest-passes.ts';
 import { dailyPhotos, dailyReceipts } from '../modules/retention/jobs.ts';
+import { dailyReceiptLockProbe } from '../modules/retention/receipt-lock-probe.ts';
 import { dailySandbox, sweepSandboxForwards } from '../modules/sandbox/jobs.ts';
 import { sweepHelp } from '../modules/scan/help-expire.ts';
 import { backfillScanLookups, dailyScans, reconcileScans } from '../modules/scan/jobs.ts';
 import { minuteScanRetention } from '../modules/scan/jobs-epochs.ts';
 import { autoTapOut } from '../modules/scan/occupancy/jobs.ts';
+import { dailyRetentionAudit } from '../modules/scan/retention-audit.ts';
 import { sweepSessionHours } from '../modules/scan/session-hours-job.ts';
 import { hourlyAlertSync } from '../modules/status/alerts.ts';
 import { recordCronRun } from '../modules/status/cron.ts';
@@ -114,7 +127,9 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'entitlements.override_expiry', run: expireEntitlementOverrides },
     { name: 'entitlements.journal_sweep', run: sweepEntitlementJournal },
     { name: 'billing.project_due', run: projectDueOrgs },
+    { name: 'billing.catalog_hold_due', run: startDueHolds },
     { name: 'billing.overage', run: overageTick },
+    { name: 'billing.tick', run: billingTick },
     { name: 'billing.outbox_sweep', run: sweepOutbox },
     { name: 'billing.inbound_sweep', run: sweepInbound },
     { name: 'message_rules.tick', run: tickMessageRules },
@@ -124,12 +139,15 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'scan.session_hours', run: sweepSessionHours },
     { name: 'scan.help_expiry', run: sweepHelp },
     { name: 'kiosk.offline', run: sweepKioskOffline },
+    { name: 'kiosk.walk_in_void', run: sweepUnacceptedWalkIns },
     { name: 'scan.retention', run: minuteScanRetention },
     { name: 'audit.retention', run: minuteAudit },
+    { name: 'data_requests.erase_sweep', run: sweepErasures },
     { name: 'tokens.remac', run: remacCapabilityTokens },
     { name: 'keys.rewrap', run: rewrapEnvelopes },
     { name: 'keys.reseal', run: resealEnvelopes },
     { name: 'passes.rolling_reseed', run: startRollingReseed },
+    { name: 'passes.rolling_refresh', run: refreshRollingApple },
     { name: 'wallet.sync', run: drainWalletProviderSync },
     { name: 'wallet.enrolment_default', run: sweepDefaultEnrolments },
     { name: 'wallet.google_review', run: syncGoogleClassReviews },
@@ -152,15 +170,19 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'auth.breakglass_epoch', run: sweepBreakglassEpoch },
     { name: 'usage.periods', run: usagePeriods },
     { name: 'ai.budget', run: sweepAssistantBudget },
+    { name: 'ai.stuck_runs', run: sweepStuckRuns },
     { name: 'usage.tick', run: usageTick },
     { name: 'alerts.recipients', run: hourlyAlertSync },
   ],
   [DAILY_CRON]: [
+    // First, so the query budget never skips the alert that the door-count audit stopped.
+    { name: 'scan.retention_audit', run: dailyRetentionAudit },
     {
       name: 'billing.linkage',
       run: async (ctx) => void (await ctx.env.JOBS.send({ kind: 'billing.linkage' })),
     },
     { name: 'billing.inbound_retention', run: inboundRetention },
+    { name: 'billing.money_retention', run: dailyMoneyRetention },
     { name: 'ai.retention', run: dailyAssistantRetention },
     { name: 'authority.sweep', run: async (ctx) => void (await sweepLeakedGrants(ctx)) },
     { name: 'cli.unclaimed_tokens', run: async (ctx) => void (await endUnclaimedCliTokens(ctx)) },
@@ -179,6 +201,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'dlq.retention', run: async (ctx) => pruneDlqOutcomes(ctx.env.DB, ctx.clock.now()) },
     { name: 'apple.retention', run: dailyApple },
     { name: 'identities.expiry', run: dailyIdentities },
+    { name: 'identities.provisioner_beat', run: dailyProvisionerBeat },
     { name: 'identities.apns_probe', run: dailyApnsProbe },
     { name: 'identities.rotation_plan', run: dailyRotationPlan },
     { name: 'wallet.google_keys', run: dailyGoogleKeys },
@@ -191,6 +214,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'templates.fork_orphans', run: sweepForkOrphans },
     { name: 'message_rules.retention', run: dailyMessageRules },
     { name: 'photos.retention', run: dailyPhotos },
+    { name: 'retention.receipt_lock', run: dailyReceiptLockProbe },
     { name: 'org_lifecycle.sweep', run: dailyOrgLifecycle },
     { name: 'developer.idle_close', run: dailyDeveloperSandbox },
     { name: 'idp.reconcile', run: reconcileIdp },

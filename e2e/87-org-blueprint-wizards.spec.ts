@@ -74,7 +74,7 @@ test('New organization: Basics, Plan, Review, then the org opens', async ({ page
   await dialog.getByRole('button', { name: 'Next' }).click();
 
   await expect(dialog.getByRole('heading', { name: 'Check and create' })).toBeVisible();
-  await expect(dialog.getByRole('region', { name: 'Basics' }).getByText(name)).toBeVisible();
+  await expect(dialog.getByRole('region', { name: 'Organization' }).getByText(name)).toBeVisible();
   await expect(dialog.getByRole('region', { name: 'Plan' }).getByText('All Access')).toBeVisible();
   await look(page, 'org-3-review');
   await dialog.getByRole('button', { name: 'Create organization' }).click();
@@ -102,7 +102,7 @@ test('Use blueprint: Name, Look, Review, then the template opens', async ({ page
 
   await page.getByRole('textbox', { name: /^Name/ }).fill(name);
   await page.getByRole('button', { name: 'Next' }).click();
-  await expect(page.getByRole('heading', { name: 'Logo and colour' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pick the look' })).toBeVisible();
   await page.getByRole('button', { name: 'Next' }).waitFor();
   // A colour on the Look step reaches Review; the org's own brand is left alone.
   await page.getByLabel('Custom colour').fill('#0f766e');
@@ -137,8 +137,15 @@ test('Use blueprint: logo, Edit from Review, Open designer', async ({ page }) =>
   await expect(page.getByRole('heading', { name: 'Name the template' })).toBeVisible();
   await page.getByRole('textbox', { name: /^Name/ }).fill(name);
   await page.getByRole('button', { name: 'Next' }).click();
-  await expect(page.getByRole('heading', { name: 'Logo and colour' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Pick the look' })).toBeVisible();
 
+  // An earlier spec gives the shared org a logo; then the step shows it until this template overrides it.
+  const override = page
+    .getByRole('region', { name: 'Logo' })
+    .getByRole('button', { name: /^Override/ });
+  // The org's brand arrives after the step opens; the switch shows once it has.
+  await expect(page.getByRole('switch', { name: 'Use for all passes' })).toBeVisible();
+  if (await override.isVisible()) await override.click();
   await page.locator('input[type=file]').setInputFiles({
     name: 'brand.png',
     mimeType: 'image/png',
@@ -149,12 +156,14 @@ test('Use blueprint: logo, Edit from Review, Open designer', async ({ page }) =>
   const forAll = page.getByRole('switch', { name: 'Use for all passes' });
   if ((await forAll.isVisible()) && (await forAll.getAttribute('aria-checked')) === 'true')
     await forAll.click();
+  await expect(
+    page.getByText("Your choices here won't carry over.", { exact: false }),
+  ).toBeVisible();
   await page.getByRole('button', { name: /^(Next|Review)$/ }).click();
 
   await expect(page.getByRole('heading', { name: 'Check and create' })).toBeVisible();
   const lookSection = page.getByRole('region', { name: 'Look' });
   await expect(lookSection.getByText('brand.png')).toBeVisible();
-  await expect(page.getByText("Your choices here won't carry over to the designer.")).toBeVisible();
 
   // Edit from Review goes back to the step; Open designer carries the name.
   await page.getByRole('button', { name: 'Edit name' }).click();

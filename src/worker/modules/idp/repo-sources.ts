@@ -57,6 +57,19 @@ export const membershipSources = (db: D1Database, userId: string) =>
     [userId],
   );
 
+/** Orgs where a live staff row links the user: not revoked, in an active or suspended standard org that is not personal. */
+export const staffLinkOrgs = async (db: D1Database, userId: string): Promise<string[]> =>
+  (
+    await all<{ org_id: string }>(
+      db,
+      `SELECT s.org_id FROM scan_staff s JOIN orgs o ON o.id = s.org_id
+       WHERE s.user_id = ? AND s.disabled_at IS NULL
+         AND o.status IN ('active', 'suspended') AND o.personal_user_id IS NULL AND o.kind = 'standard'
+       ORDER BY s.org_id`,
+      [userId],
+    )
+  ).map((r) => r.org_id);
+
 /**
  * Orgs where the user has a live sponsorship as a developer. Only an active standard org sponsors: a suspended,
  * closed or deleted one no longer vouches, and a personal org never does.
@@ -73,13 +86,21 @@ export const sponsorOrgs = async (db: D1Database, userId: string): Promise<strin
     )
   ).map((r) => r.org_id);
 
+const LEVEL_RANK = `CASE %V% WHEN 'read_only' THEN 1 WHEN 'pass_operator' THEN 2 WHEN 'manager' THEN 3 WHEN 'org_admin' THEN 4 ELSE 0 END`;
+const rank = (v: string) => LEVEL_RANK.replace('%V%', v);
+
+/** A rule role is met by that role, by any higher level when it is a level, and by org_admin (Admin holds every capability). */
+const ruleMet = (held: string) =>
+  `EXISTS (SELECT 1 FROM json_each(${held}) hr, json_each(r.org_roles) rr
+     WHERE hr.value = rr.value OR hr.value = 'org_admin' OR (${rank('rr.value')} > 0 AND ${rank('hr.value')} >= ${rank('rr.value')}))`;
+
 export interface RuleSource {
   rule_id: string;
   group_key: string;
   org_id: string;
 }
 
-/** Live org rules the user meets: a live membership in a standard org with a listed role (any role when none is listed). */
+/** Live org rules the user meets: a live membership in a standard org holding a listed role or a higher level (any role when none is listed). */
 export const ruleSources = (db: D1Database, userId: string) =>
   all<RuleSource>(
     db,
@@ -89,7 +110,7 @@ export const ruleSources = (db: D1Database, userId: string) =>
      JOIN org_memberships m ON m.org_id = r.org_id AND m.user_id = ? AND m.revoked_at IS NULL
      JOIN orgs o ON o.id = r.org_id AND o.status IN ('active', 'suspended') AND o.personal_user_id IS NULL AND o.kind = 'standard'
      WHERE r.ended_at IS NULL
-       AND (r.org_roles IS NULL OR EXISTS (SELECT 1 FROM json_each(m.roles) mr WHERE mr.value IN (SELECT value FROM json_each(r.org_roles))))
+       AND (r.org_roles IS NULL OR ${ruleMet('m.roles')})
      ORDER BY r.group_key, r.org_id`,
     [userId],
   );
@@ -103,7 +124,7 @@ export const ruleSourcesForRoles = (db: D1Database, orgId: string, rolesJson: st
      JOIN idp_groups g ON g.key = r.group_key AND g.deleted_at IS NULL
      JOIN orgs o ON o.id = r.org_id AND o.status IN ('active', 'suspended') AND o.personal_user_id IS NULL AND o.kind = 'standard'
      WHERE r.org_id = ? AND r.ended_at IS NULL
-       AND (r.org_roles IS NULL OR EXISTS (SELECT 1 FROM json_each(?) ir WHERE ir.value IN (SELECT value FROM json_each(r.org_roles))))
+       AND (r.org_roles IS NULL OR ${ruleMet('?')})
      ORDER BY r.group_key`,
     [orgId, rolesJson],
   );

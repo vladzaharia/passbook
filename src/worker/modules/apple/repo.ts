@@ -1,7 +1,11 @@
-import type { Mode } from '../../../shared/contracts/common.ts';
-import { all, batch, chunk, first, placeholders, stmt } from '../../platform/db.ts';
-import { ORG_SERVES_SQL } from '../orgs/repo.ts';
-import { type SealedPushToken, sealedColumns } from './push-token-seal.ts';
+import { batch, first, placeholders, stmt } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { sealedColumns } from './push-token-seal.ts';
+import {
+  badgeDevicesToDisplace,
+  type NewRegistration,
+  registerDisplacing,
+} from './repo-badge-displace.ts';
 import {
   type AppleCredential,
   appleCredentialParams,
@@ -73,17 +77,19 @@ export function registrationCountStmt(db: D1Database, passId: string) {
  * is shared and a token written there by one pass would redirect the others.
  */
 export async function addRegistration(
-  db: D1Database,
-  r: {
-    deviceId: string;
-    pass: AppleCredential;
-    /** The token sealed for the shared device row (empty pass id) and for this registration. */
-    pushToken: { device: SealedPushToken; registration: SealedPushToken };
-    now: number;
-  },
-): Promise<boolean> {
+  ctx: ServiceContext,
+  r: NewRegistration,
+): Promise<{ created: boolean; superseded: string[]; raced?: boolean }> {
+  const db = ctx.env.DB;
   const { pass } = r;
-  const results = await batch(db, [
+  const held = `EXISTS (SELECT 1 FROM scan_staff_badges b WHERE b.pass_id = ? AND b.ended_at IS NULL)`;
+  const mine = `EXISTS (SELECT 1 FROM registrations n WHERE n.pass_id = ? AND n.device_id = ? AND n.identity_id = ?)`;
+  // A badge pass is held to one device: the devices it displaces are recorded through the device's grant.
+  const { held: badge, displaced } = await badgeDevicesToDisplace(db, pass.id, r.deviceId);
+  // Only the devices recorded below are dropped; the grant refuses if a racer added another.
+  const ids = [...new Set(displaced.map((o) => o.deviceId))];
+  const scope = ids.length > 0 ? ` AND device_id IN (${placeholders(ids.length)})` : ' AND 0';
+  const statements = [
     stmt(
       db,
       `INSERT INTO devices (device_id, identity_id, push_token, kek_version, iv, wrapped_dek, ciphertext, updated_at)
@@ -119,7 +125,9 @@ export async function addRegistration(
       db,
       `INSERT INTO registrations (device_id, identity_id, pass_id, push_token, kek_version, iv, wrapped_dek, ciphertext, created_at, credential_generation)
        SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
-       WHERE EXISTS (SELECT 1 FROM passes p WHERE ${appleCredentialSql} AND p.deleted_at IS NULL)`,
+       WHERE EXISTS (SELECT 1 FROM passes p WHERE ${appleCredentialSql} AND p.deleted_at IS NULL)
+         AND NOT EXISTS (SELECT 1 FROM badge_device_supersedes s JOIN scan_staff_badges b ON b.id = s.badge_id AND b.ended_at IS NULL
+           WHERE s.pass_id = ? AND s.device_id = ?)`,
       [
         r.deviceId,
         pass.identityId,
@@ -128,10 +136,20 @@ export async function addRegistration(
         r.now,
         pass.credentialGeneration,
         ...appleCredentialParams(pass),
+        pass.id,
+        r.deviceId,
       ],
     ),
-  ]);
-  return (results[2]?.meta.changes ?? 0) > 0;
+    stmt(
+      db,
+      `DELETE FROM registrations WHERE pass_id = ? AND device_id != ? AND ${held} AND ${mine}${scope}`,
+      [pass.id, r.deviceId, pass.id, pass.id, r.deviceId, pass.identityId, ...ids],
+    ),
+  ];
+  if (badge) return registerDisplacing(ctx, r, statements, displaced);
+  const results = await batch(db, statements);
+  // A badge linked since the read drops nothing here; the next registration records the displacement.
+  return { created: (results[2]?.meta.changes ?? 0) > 0, superseded: [] };
 }
 
 export async function removeRegistration(
@@ -159,130 +177,6 @@ export async function removeRegistration(
   ]);
   if (!results[2]?.results.length) return 'stale';
   return (results[0]?.meta.changes ?? 0) > 0 ? 'removed' : 'missing';
-}
-
-export interface UpdatedSerial {
-  serial: string;
-  revision: number;
-  passId: string;
-  orgId: string;
-  mode: Mode;
-  version: number;
-  credentialGeneration: number;
-}
-
-export async function serialsSince(
-  db: D1Database,
-  deviceId: string,
-  identityId: string,
-  since: number,
-  limit: number,
-): Promise<UpdatedSerial[]> {
-  const rows = await all<{
-    serial: string;
-    tag: number;
-    pass_id: string;
-    org_id: string;
-    mode: Mode;
-    version: number;
-    credential_generation: number;
-  }>(
-    db,
-    // A timed render of the current artifact (pass_boundaries) carries a later tag than its publish.
-    `SELECT p.serial, MAX(p.revision, COALESCE(b.stamp, 0)) AS tag, p.id AS pass_id, p.org_id,
-       p.mode, p.version, p.credential_generation
-     FROM registrations r JOIN passes p ON p.id = r.pass_id
-       AND r.credential_generation = p.credential_generation
-     JOIN orgs o ON o.id = p.org_id AND ${ORG_SERVES_SQL}
-     LEFT JOIN pass_boundaries b ON b.pass_id = p.id AND b.object_key = p.object_key
-     WHERE r.device_id = ? AND r.identity_id = ? AND p.identity_id = r.identity_id
-       AND (p.revision > ? OR b.stamp > ?)
-       AND p.test_data_quarantined = 0
-       AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t
-         WHERE t.pass_id = p.id AND t.state = 'pending')
-     ORDER BY tag LIMIT ?`,
-    [deviceId, identityId, since, since, limit],
-  );
-  return rows.map((r) => ({
-    serial: r.serial,
-    revision: r.tag,
-    passId: r.pass_id,
-    orgId: r.org_id,
-    mode: r.mode,
-    version: r.version,
-    credentialGeneration: r.credential_generation,
-  }));
-}
-
-/** Revalidate the captured page after asynchronous event recording, without adding newer rows. */
-export async function currentSerials(
-  db: D1Database,
-  deviceId: string,
-  identityId: string,
-  captured: UpdatedSerial[],
-): Promise<UpdatedSerial[]> {
-  if (captured.length === 0) return [];
-  const rows = await all<{ pass_id: string }>(
-    db,
-    `SELECT p.id AS pass_id FROM json_each(?) expected
-     JOIN passes p ON p.id = json_extract(expected.value, '$.passId')
-       AND p.serial = json_extract(expected.value, '$.serial')
-       AND p.credential_generation = json_extract(expected.value, '$.credentialGeneration')
-     JOIN registrations r ON r.pass_id = p.id AND r.identity_id = p.identity_id
-       AND r.credential_generation = p.credential_generation
-     JOIN orgs o ON o.id = p.org_id AND ${ORG_SERVES_SQL}
-     WHERE r.device_id = ? AND r.identity_id = ? AND p.test_data_quarantined = 0
-       AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t
-         WHERE t.pass_id = p.id AND t.state = 'pending')`,
-    [JSON.stringify(captured), deviceId, identityId],
-  );
-  const current = new Set(rows.map((row) => row.pass_id));
-  return captured.filter((row) => current.has(row.passId));
-}
-
-/** Passes of one identity with one of these serials, for attaching device log lines. */
-export async function passesBySerials(
-  db: D1Database,
-  identityId: string,
-  serials: string[],
-): Promise<
-  { id: string; orgId: string; mode: Mode; serial: string; credentialGeneration: number }[]
-> {
-  const out: {
-    id: string;
-    orgId: string;
-    mode: Mode;
-    serial: string;
-    credentialGeneration: number;
-  }[] = [];
-  // identity id + serials stay under D1's 100 bound parameters.
-  for (const part of chunk(serials, 99)) {
-    const rows = await all<{
-      id: string;
-      org_id: string;
-      mode: Mode;
-      serial: string;
-      credential_generation: number;
-    }>(
-      db,
-      `SELECT p.id, p.org_id, p.mode, p.serial, p.credential_generation FROM passes p
-       WHERE p.identity_id = ? AND p.serial IN (${placeholders(part.length)}) AND p.deleted_at IS NULL
-         AND p.test_data_quarantined = 0
-         AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t
-           WHERE t.pass_id = p.id AND t.state = 'pending')`,
-      [identityId, ...part],
-    );
-    out.push(
-      ...rows.map((r) => ({
-        id: r.id,
-        orgId: r.org_id,
-        mode: r.mode,
-        serial: r.serial,
-        credentialGeneration: r.credential_generation,
-      })),
-    );
-  }
-  return out;
 }
 
 /** True when one of these Wallet device ids is registered to the pass. */

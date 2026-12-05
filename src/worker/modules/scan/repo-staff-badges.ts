@@ -1,5 +1,7 @@
 import type { BADGE_END_CAUSES } from '../../../shared/contracts/scan-badges.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
+import type { Check } from '../../platform/authority-checks.ts';
+import { tenantCheck } from '../../platform/authority-cond.ts';
 import { all, classifyD1Error, first } from '../../platform/db.ts';
 import type { SetupCodeColumns } from './repo-badge-setup.ts';
 
@@ -17,6 +19,8 @@ export interface StaffBadgeRow {
   createdAt: number;
   endedAt: number | null;
   endCause: BadgeEndCause | null;
+  /** `rolling` when the pass has a rolling code, else `static`. */
+  factor: 'rolling' | 'static';
 }
 
 interface Raw {
@@ -30,12 +34,15 @@ interface Raw {
   created_at: number;
   ended_at: number | null;
   end_cause: BadgeEndCause | null;
+  factor: 'rolling' | 'static';
 }
 
 const COLUMNS = `b.id, b.org_id, b.staff_id, b.pass_id, t.name AS template_name, b.mode,
-  b.created_by_user_id, b.created_at, b.ended_at, b.end_cause`;
+  b.created_by_user_id, b.created_at, b.ended_at, b.end_cause,
+  CASE WHEN r.pass_id IS NULL THEN 'static' ELSE 'rolling' END AS factor`;
 const FROM = `scan_staff_badges b JOIN passes p ON p.id = b.pass_id
-  LEFT JOIN templates t ON t.id = p.template_id`;
+  LEFT JOIN templates t ON t.id = p.template_id
+  LEFT JOIN pass_rolling r ON r.pass_id = b.pass_id`;
 
 const toRow = (r: Raw): StaffBadgeRow => ({
   id: r.id,
@@ -48,6 +55,7 @@ const toRow = (r: Raw): StaffBadgeRow => ({
   createdAt: r.created_at,
   endedAt: r.ended_at,
   endCause: r.end_cause,
+  factor: r.factor,
 });
 
 export interface LinkBadgeInput {
@@ -202,3 +210,43 @@ export async function countActiveBadges(
   );
   return row?.n ?? 0;
 }
+
+/** Whether a holder notice with this message id is already in the outbox for the pass (a replayed job). */
+export async function badgeNoticeFiled(
+  db: D1Database,
+  passId: string,
+  messageId: string,
+): Promise<boolean> {
+  const row = await first<{ id: string }>(
+    db,
+    `SELECT id FROM outbox WHERE pass_id = ? AND kind = 'email'
+       AND json_extract(payload, '$.badgeNotice.messageId') = ?`,
+    [passId, messageId],
+  );
+  return row !== null;
+}
+
+/** How many badges the staff member ever had, ended ones included. */
+export async function countBadgesEver(
+  db: D1Database,
+  orgId: string,
+  staffId: string,
+): Promise<number> {
+  const row = await first<{ n: number }>(
+    db,
+    'SELECT COUNT(*) AS n FROM scan_staff_badges WHERE org_id = ? AND staff_id = ?',
+    [orgId, staffId],
+  );
+  return row?.n ?? 0;
+}
+
+/**
+ * The staff member has never had a badge, in any mode; a link that lands first refuses the batch.
+ * It borrows the `limit` reason: the PIN reset grant has no other limit check, so the caller maps that code alone.
+ */
+export const neverHadBadge = (staffId: string): Check =>
+  tenantCheck(
+    'limit',
+    'NOT EXISTS (SELECT 1 FROM scan_staff_badges b WHERE b.staff_id = ? AND b.org_id = {org})',
+    [staffId],
+  );

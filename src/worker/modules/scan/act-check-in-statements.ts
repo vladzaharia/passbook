@@ -8,7 +8,7 @@ import type { AdmissionPlan } from './admission-types.ts';
 import { type AccessGateWrite, startedVisit, writeAccessGate } from './repo-access.ts';
 import type * as gates from './repo-gates.ts';
 import { holderPart, presenceHolderPart } from './repo-scan-checks.ts';
-import { retentionProofPart } from './repo-scan-retention-part.ts';
+import { retentionProofParts } from './repo-scan-retention-part.ts';
 import type { PreparedScanRetentionProof } from './scan-retention-proof.ts';
 import { scanIs, wonGate } from './scan-write-grant.ts';
 import {
@@ -54,6 +54,8 @@ interface CheckInStatementsInput {
   access: Omit<AccessGateWrite, 'passId' | 'scanId' | 'at'> | null;
   /** A check-in at a tracked zone: the in/out row decides, and the gate follows it. */
   occupancy: OccupancyCommit | null;
+  /** Extra rows that commit only if this scan won (an override's audit). */
+  onWin?: ((g: Grant, scanId: string, won: GrantCond[]) => void) | undefined;
   variants: { ok: CheckInVariant; held: HeldVariant[]; lost: CheckInVariant };
 }
 
@@ -98,6 +100,7 @@ export function addCheckInStatements(g: Grant, i: CheckInStatementsInput) {
     ...(presence ? [holdsPresence(gate.passId, presence.scope, scanId)] : []),
     ...(overrideOf ? [overrideOpen(overrideOf)] : []),
   ];
+  i.onWin?.(g, scanId, won);
   // The grant that started a visit is closed first; the rest of the winners are inside one.
   const finalVisit = i.access
     ? finalizeScan(g, finalized('ok', null, true), [
@@ -118,7 +121,7 @@ export function addCheckInStatements(g: Grant, i: CheckInStatementsInput) {
   ] as const) {
     if (!v) continue;
     ledgerEvent(g, v.row, scanId, outcome, reason);
-    g.include(retentionProofPart(v.retention));
+    g.include(...retentionProofParts(v.retention));
   }
   const [holder] = g.include(holderPart(gate));
   const [presenceHolder] = presence

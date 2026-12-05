@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { EffectiveChannelsSchema } from './channels.ts';
 import { IdSchema, ModeSchema, OkSchema, pageOf, TimestampSchema } from './common.ts';
+import { RollingWalletStateSchema } from './rolling-wallets.ts';
 import { WalletProviderIssuanceSchema, WalletProviderSchema } from './wallet-providers.ts';
 
 /** A capability link to an available native wallet; installation is not known. */
@@ -32,6 +33,8 @@ export const MyPassSchema = z.object({
   templateName: z.string(),
   /** The brand's name on a branded pass, else the org's. */
   orgName: z.string(),
+  /** The issuing organization, for requests that name it (data requests). */
+  orgId: IdSchema,
   /** The brand the pass was issued under; null shows the org. The logo is the org's until brands carry one. */
   brand: z
     .object({
@@ -72,6 +75,8 @@ export const MyPassSchema = z.object({
   assetNames: z.array(z.string()),
   /** Tags that open this pass: its own and the holder's account-wide ones in this org. */
   tags: z.array(MyTagSchema).default([]),
+  /** Per-wallet state of a rolling code; null when the pass does not roll. */
+  rolling: RollingWalletStateSchema.nullable().optional(),
   /** Apple device registration was reported; current installation is unknown (leaves Add all). */
   inWallet: z.boolean(),
   /** An ended pass listed before it was attached to this account: no refresh, remove or download. */
@@ -126,6 +131,8 @@ export const MySessionSchema = z.object({
   lastSeenAt: TimestampSchema,
   userAgent: z.string().nullable(),
   current: z.boolean(),
+  /** False when the caller's sign-in cannot end it: email link against a Polaris ID session. */
+  revocable: z.boolean(),
 });
 export const MySessionListSchema = pageOf(MySessionSchema);
 

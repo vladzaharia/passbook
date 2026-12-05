@@ -158,12 +158,16 @@ export const EPOCH_TABLES: EpochTable[] = [
       'paired_label',
       'pair_expires_at',
       'pair_created_by',
+      'replaces_id',
+      'replaces_epoch',
       'staff_id',
       'staff_since',
       'staff_auth_epoch',
       'staff_seen_at',
       'staff_until',
       'staff_via',
+      'staff_factor',
+      'staff_pin_kind',
       'staff_badge_id',
       'staff_badge_credential_generation',
       'staff_badge_lifecycle_generation',
@@ -199,6 +203,8 @@ export const EPOCH_TABLES: EpochTable[] = [
       'updated_at',
       'pin_mac_version',
       'badge_pin_mac_version',
+      // The staff link (0537): a scan sign-in reads it live, so it needs no epoch of its own.
+      'user_id',
       // Stamped by trigger when badge_pin_hash changes (0485); it moves only with that bump column and gates setup codes, so it is no authority of its own. The setup columns of scan_staff_badges (not an epoch table) are likewise no authority: a code is a one-time proof for a first PIN set, never a grant.
       'badge_pin_changed_at',
       'pin_tag',
@@ -244,7 +250,14 @@ export const EPOCH_TABLES: EpochTable[] = [
         'remote_approvals',
       ],
     },
-    volatile: ['name', 'updated_at', 'hours_next_at', 'setup_template_id'],
+    volatile: [
+      'name',
+      'updated_at',
+      'hours_next_at',
+      'setup_template_id',
+      'archived_at',
+      'deleted_at',
+    ],
     fixed: ['id', 'created_at', 'created_by'],
   },
   {
@@ -340,6 +353,8 @@ export const EPOCH_TABLES: EpochTable[] = [
       'card_type',
       // Derived and write-once (0148): lifecycle already moved the epoch.
       'retirement_settled_at',
+      // Whether the last Google write carried a rotating code (0532): sync bookkeeping, no authority moves.
+      'rolling_emitted',
     ],
     // `channel_epoch` is the successor counter of a channel cycle (0114), fixed for one instance.
     fixed: [

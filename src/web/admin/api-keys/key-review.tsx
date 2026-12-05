@@ -1,8 +1,38 @@
-import { WizardReview, type WizardReviewSection } from '@/web/ui/index.ts';
+import {
+  Ban,
+  CalendarClock,
+  Gauge,
+  KeyRound,
+  Network,
+  ScanLine,
+  ShieldCheck,
+  TestTube2,
+} from 'lucide-react';
+import { formatDateTimeIn } from '@/web/lib/format.ts';
+import { type ReviewRow, WizardReview, type WizardReviewSection } from '@/web/ui/index.ts';
 import { ROLE_LABELS } from '../orgs/org-roles.ts';
-import { EXPIRY, PLATFORM_KEY_NEVER, RATE_TIERS } from './key-kind-fields.ts';
+import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
+import { expiresAt } from './key-expiry.ts';
+import { PLATFORM_KEY_NEVER, RATE_TIERS } from './key-kind-fields.ts';
+import { scopeArea } from './key-presets.ts';
 import { SCOPE_LABEL } from './queries.ts';
 import type { KeyForm, StepId } from './use-key-form.ts';
+
+/** One row per area, with the scopes in it. */
+function accessRows(form: KeyForm): ReviewRow[] {
+  if (form.role) return [{ icon: ShieldCheck, title: ROLE_LABELS[form.role], meta: 'Role' }];
+  const byArea = new Map<string, string[]>();
+  for (const s of form.scopes) {
+    const area = scopeArea(s);
+    byArea.set(area, [...(byArea.get(area) ?? []), SCOPE_LABEL[s] ?? s]);
+  }
+  return [...byArea].map(([area, labels]) => ({
+    icon: ShieldCheck,
+    title: area,
+    line: labels.join(', '),
+    meta: `${labels.length} ${labels.length === 1 ? 'scope' : 'scopes'}`,
+  }));
+}
 
 /** Everything the key will have, by step, each with a way back to change it. */
 export function KeyReview({
@@ -16,65 +46,61 @@ export function KeyReview({
   orgName: string;
   onEdit: (step: StepId) => void;
 }) {
-  const modeName = form.keyMode === 'test' ? 'Test' : 'Live';
+  const zone = useOrgTimeZone(orgId ?? undefined);
+  const at = expiresAt(form.expiry, form.cap?.maxDays);
+  const reach = orgId !== null ? orgName : form.onPlatform ? 'Platform' : 'All organizations';
+  const expiry = at === null ? 'No expiry' : `Expires ${formatDateTimeIn(at, zone)}`;
   const sections: WizardReviewSection<StepId>[] = [
     {
       id: 'basics',
-      title: 'Basics',
-      items: [
-        { label: 'Name', value: form.name.trim() },
+      title: 'Key',
+      rows: [
         {
-          label: 'Organization',
-          value: orgId !== null ? orgName : form.onPlatform ? 'Platform' : 'All organizations',
-        },
-        ...(orgId === null
-          ? []
-          : [
-              {
-                label: 'Type',
-                value: form.kind === 'personal' ? 'Personal, acts as you' : 'Service',
-              },
-            ]),
-        {
-          label: 'Expires',
-          value: EXPIRY.find((o) => o.value === form.expiry)?.label ?? form.expiry,
+          icon: KeyRound,
+          title: form.name.trim(),
+          meta: [reach, orgId !== null && form.kind === 'personal' ? 'Personal' : null]
+            .filter(Boolean)
+            .join(' · '),
         },
       ],
     },
     {
       id: 'access',
       title: 'Access',
-      items: [
-        {
-          label: 'Permissions',
-          value: form.role
-            ? ROLE_LABELS[form.role]
-            : form.scopes.map((s) => SCOPE_LABEL[s] ?? s).join(', '),
-        },
+      rows: [
+        ...accessRows(form),
         ...(form.scansWrite && orgId !== null
-          ? [{ label: 'Terminals', value: String(form.terminalIds.length) }]
+          ? [
+              {
+                icon: ScanLine,
+                title: 'Terminals',
+                meta: String(form.terminalIds.length),
+              },
+            ]
           : []),
-        ...(form.onPlatform ? [{ label: "Keys can't", value: PLATFORM_KEY_NEVER }] : []),
+        ...(form.onPlatform ? [{ icon: Ban, title: "Keys can't", line: PLATFORM_KEY_NEVER }] : []),
       ],
     },
     {
       id: 'limits',
       title: 'Limits',
-      items: [
+      rows: [
         {
-          label: 'Allowed IPs',
-          value: form.ipAllow.length ? form.ipAllow.join(', ') : 'Any',
+          icon: Network,
+          title: form.ipAllow.length ? form.ipAllow.join(', ') : 'Any IP',
           mono: form.ipAllow.length > 0,
         },
+        { icon: CalendarClock, title: expiry },
         ...(orgId !== null
           ? [
               {
-                label: 'Rate',
-                value: RATE_TIERS.find((o) => o.value === form.rate)?.label ?? form.rate,
+                icon: Gauge,
+                title: RATE_TIERS.find((o) => o.value === form.rate)?.label ?? form.rate,
+                meta: 'Rate',
               },
             ]
           : []),
-        { label: 'Mode', value: modeName },
+        { icon: TestTube2, title: form.keyMode === 'test' ? 'Test' : 'Live', meta: 'Mode' },
       ],
     },
   ];
@@ -82,7 +108,13 @@ export function KeyReview({
     <WizardReview
       sections={sections}
       onEdit={onEdit}
-      note="The key is shown once, after you create it."
+      consequences={[
+        { icon: KeyRound, text: 'The key is shown once.' },
+        {
+          icon: CalendarClock,
+          text: at === null ? 'It does not expire.' : `It expires ${formatDateTimeIn(at, zone)}.`,
+        },
+      ]}
     />
   );
 }

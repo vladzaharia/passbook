@@ -50,7 +50,11 @@ const PROBE_BODY: Record<string, string> = {
   'post /api/v1/users/{id}/roles': '{"role":"developer","grant":true}',
 };
 
-async function setup() {
+// The app, document and org are read-only here: build them once, not once per test.
+let setupCache: ReturnType<typeof buildSetup> | undefined;
+const setup = () => (setupCache ??= buildSetup());
+
+async function buildSetup() {
   const fake = fakeAuth();
   const app = createApp({ stores: fake.stores });
   const env = await makeEnv();

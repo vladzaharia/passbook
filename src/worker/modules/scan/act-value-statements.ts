@@ -5,13 +5,14 @@ import { exists, type GrantCond, notExists } from '../../platform/authority-cond
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { lostReason } from './act-check-in-facts.ts';
+import type { ActRequest } from './act-claim.ts';
 import { ledgerAuthoritySnapshot } from './act-result-authority.ts';
 import type { ScanActor } from './actor.ts';
 import { type LedgerFacts, ledgerRow } from './ledger.ts';
 import type * as gates from './repo-gates.ts';
 import { holderPart } from './repo-scan-checks.ts';
 import * as snapshots from './repo-scan-effect.ts';
-import { retentionProofPart } from './repo-scan-retention-part.ts';
+import { retentionProofParts } from './repo-scan-retention-part.ts';
 import type { Found } from './resolve.ts';
 import { prepareScanRetentionProof } from './scan-retention-proof.ts';
 import type { StopAuthority } from './scan-stop-authority.ts';
@@ -32,6 +33,8 @@ export interface ValueScan {
   helpRequestId?: string | null;
   approvedFor?: string | null;
   eventId: string | null;
+  /** Rows that commit with the scan, only while it won (an override's audit). */
+  onWin?: ActRequest['onWin'];
 }
 
 /**
@@ -154,13 +157,14 @@ export async function addValueStatements(
     [passWon],
   );
   const finalOk = finalizeScan(g, finalized('ok', null), [wonGate(gate, scanId), passWon]);
+  s.onWin?.(g, scanId, [wonGate(gate, scanId), passWon]);
   finalizeScan(g, finalized('heads_up', lost));
   for (const [v, outcome, reason] of [
     [ok, 'ok', null],
     [held, 'heads_up', lost],
   ] as const) {
     ledgerEvent(g, v.row, scanId, outcome, reason);
-    g.include(retentionProofPart(v.retention));
+    g.include(...retentionProofParts(v.retention));
   }
   const [holder] = g.include(holderPart(gate));
   g.assert('stale', [scanIs(scanId, { state: 'done' })]);

@@ -5,20 +5,23 @@ const DERIVED = 'derived from rows the archive holds, rebuilt from them';
 
 /**
  * Tables the archive leaves out, each with the reason. `repo-export.test.ts` reads the migrated schema: every
- * table is an entity of `EXPORT_ENTITIES`, listed here, or not tenant data (`PURGE_NOT_TENANT`).
+ * table is an entity of `EXPORT_ENTITIES`, listed here, or not tenant data (`PURGE_NOT_TENANT`, repo-plan-keep.ts).
  */
 export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   api_key_resources: 'template and style limits of an API key; keys are never exported',
   api_key_connections: 'links an API key to a Zapier connection; keys are never exported',
+  api_key_keysets: 'links an API key to a tag keyset; keys are never exported',
   api_key_terminals: 'links an API key to a scanner; keys are never exported',
   api_keys: 'key hashes: mint a new key after a restore',
   authority_grants: BOOKKEEPING,
   billing_inbound_events: BOOKKEEPING,
   billing_outbox: BOOKKEEPING,
   billing_overage_alerts: BOOKKEEPING,
+  billing_periods: BOOKKEEPING,
   billing_quotes:
     'platform sales record: cost and margin are internal; the accepted terms export as catalog_overlays',
   billing_provider_refs: BOOKKEEPING,
+  billing_statement_actions: BOOKKEEPING,
   branding_gc_queue: BOOKKEEPING,
   broadcast_targets: BOOKKEEPING,
   bundle_remac_marks: BOOKKEEPING,
@@ -33,6 +36,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   connection_conflicts: 'open sync conflicts of a connection: detected again on the next sync',
   connection_field_locks: 'field locks of a connection: lock the fields again after a restore',
   connection_file_keys: SEALED,
+  scan_offline_seal_keys: SEALED,
   connection_files:
     'uploaded files of a connection, stored in R2: upload them again after a restore',
   connection_hook_registrations: 'upstream hook registrations: registered again after a restore',
@@ -54,6 +58,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   credentials: SEALED,
   data_request_passes: 'privacy request case file, handled in the app',
   data_requests: 'privacy request case file, handled in the app',
+  holder_suppressions: 'keyed digests of erased mailboxes, never an address',
   developer_sandboxes: 'a sandbox record: ids and funnel times, no content',
   developer_invitations: 'pending invitations carry a token hash and an address: invite again',
   developer_invite_setups: 'Polaris ID signup token ids of an invitation',
@@ -76,6 +81,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   nfc_tag_keys: SEALED,
   nfc_tag_programs: SEALED,
   nfc_tag_sun: SEALED,
+  nfc_tag_writes: SEALED,
   oauth_flows: BOOKKEEPING,
   operations: 'progress projection of a running action: grants nothing, kept 7 to 30 days',
   org_exports: 'the export records themselves',
@@ -103,6 +109,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   pass_bulk_locks: BOOKKEEPING,
   pass_views: 'saved list filters: settings of the console, not records',
   pass_issuance_deliveries: BOOKKEEPING,
+  pass_personalization_windows: BOOKKEEPING,
   pass_personalizations: SEALED,
   pass_link_uses: BOOKKEEPING,
   device_passes: 'Test passes on a developer phone: hashed codes, no org content',
@@ -114,6 +121,9 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   pass_token_seals: SEALED,
   pass_rolling: SEALED,
   pass_rolling_marks: BOOKKEEPING,
+  pass_rolling_state: BOOKKEEPING,
+  badge_device_supersedes: BOOKKEEPING,
+  badge_move_acks: BOOKKEEPING,
   pass_transfer_asset_candidates: BOOKKEEPING,
   pass_transfer_asset_recoveries: BOOKKEEPING,
   pass_transfer_asset_uploads: BOOKKEEPING,
@@ -140,6 +150,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   pass_guest_codes:
     'digests of short-lived guest codes: the pass and its expiry are in the archive',
   scan_kiosk_handoffs: 'single-use hashed pass hand-off links that expire within minutes',
+  kiosk_walk_in_checks:
+    'kiosk walk-in check bookkeeping: ids, counts and a close reason; the scans are in the archive',
   scan_kiosk_handles: 'single-use hashed kiosk handles that expire within minutes',
   scan_kiosk_lookup_keys: DERIVED,
   scan_kiosk_status:
@@ -154,6 +166,10 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   scan_retention_delete_intents: BOOKKEEPING,
   scan_retention_event_transitions: BOOKKEEPING,
   scan_retention_proofs: BOOKKEEPING,
+  scan_retention_purges: BOOKKEEPING,
+  scan_retention_seals: BOOKKEEPING,
+  scan_retention_checkpoints: BOOKKEEPING,
+  scan_retention_purged: BOOKKEEPING,
   scan_session_changes: BOOKKEEPING,
   scanner_type_changes: BOOKKEEPING,
   scan_staff_badges:
@@ -194,6 +210,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   template_forks: DERIVED,
   template_imports: BOOKKEEPING,
   template_release_reissues: BOOKKEEPING,
+  template_release_revocations: DERIVED,
   template_releases: DERIVED,
   template_version_bases: DERIVED,
   template_version_extra_sets: DERIVED,
@@ -206,6 +223,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   wallet_credential_versions: WALLET,
   wallet_credentials: WALLET,
   wallet_enrolment_events: WALLET,
+  wallet_google_badge_saves: WALLET,
   wallet_google_callback_bindings: WALLET,
   wallet_google_callback_receipts: WALLET,
   wallet_google_callback_replays: WALLET,
@@ -237,6 +255,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   wallet_samsung_tombstones: WALLET,
   webhook_attempts: 'delivery log',
   webhook_capture_hours: BOOKKEEPING,
+  user_tours: 'per-person console tour progress, not org data',
   webhook_captures: 'Test mode webhook tester captures, not org data',
   webhook_deliveries: 'delivery log',
   webhook_endpoint_secrets: SEALED,

@@ -5,6 +5,7 @@ import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';
+import { startDueHolds } from './catalog-hold-due.ts';
 import { handleCatalogPublishMove } from './jobs-catalog-publish.ts';
 import { projectOrg } from './projection.ts';
 
@@ -62,12 +63,26 @@ async function draft(templates: number, plan = 'starter') {
   return version;
 }
 
-const publish = (version: number, noticeDays = 0) =>
-  call('POST', `${BASE}/${version}/publish`, root, { movePrices: 'none', noticeDays });
 const statusOf = async (version: number) =>
   (await (
     await call('GET', `${BASE}/${version}/publish-status`, root)
   ).json()) as CatalogPublishStatus;
+
+/** A publish that raises a gate is held 24 h: bring its due time to now and let the cron start it. */
+async function publish(version: number, noticeDays = 0) {
+  const res = await call('POST', `${BASE}/${version}/publish`, root, {
+    movePrices: 'none',
+    noticeDays,
+  });
+  const body = (await res.clone().json()) as { held?: boolean; holdId?: string };
+  if (!body.held) return res;
+  await run(rk.kit.env.DB, 'UPDATE catalog_publish_holds SET scheduled_for = ? WHERE id = ?', [
+    rk.kit.clock.now(),
+    body.holdId,
+  ]);
+  await startDueHolds(jobCtxOf(rk.kit));
+  return new Response(JSON.stringify(await statusOf(version)), { status: 202 });
+}
 
 /** Runs the queued job until the run leaves `running`, as the queue consumer would. */
 async function drain(runId: string) {
@@ -121,18 +136,18 @@ const notice = (orgId: string) =>
   );
 
 describe('publishing a catalog version', () => {
-  it('moves all 8 presets and applies a raise now', async () => {
+  it('moves all 9 presets and applies a raise now', async () => {
     const orgId = await starterOrg();
     const version = await draft(8);
     const res = await publish(version);
     expect(res.status).toBe(202);
     const started = (await res.json()) as CatalogPublishStatus;
-    expect(started).toMatchObject({ status: 'running', presetsTotal: 8, presetsDone: 0 });
+    expect(started).toMatchObject({ status: 'running', presetsTotal: 9, presetsDone: 0 });
     expect(await drain(started.runId)).toBe('done');
     expect(await statusOf(version)).toMatchObject({
       status: 'done',
-      presetsDone: 8,
-      presetsTotal: 8,
+      presetsDone: 9,
+      presetsTotal: 9,
       current: null,
     });
     expect(await templates(orgId)).toBe(8);
@@ -182,13 +197,13 @@ describe('publishing a catalog version', () => {
     const failed = await statusOf(version);
     expect(failed.status).toBe('failed');
     expect(failed.errorCode).toBeTruthy();
-    expect(failed.presetsDone).toBeLessThan(8);
+    expect(failed.presetsDone).toBeLessThan(9);
 
     const again = await publish(version);
     expect(again.status).toBe(202);
     expect(((await again.json()) as CatalogPublishStatus).runId).toBe(started.runId);
     expect(await drain(started.runId)).toBe('done');
-    expect(await statusOf(version)).toMatchObject({ status: 'done', presetsDone: 8 });
+    expect(await statusOf(version)).toMatchObject({ status: 'done', presetsDone: 9 });
   });
 
   /** A personal org (migration 0216) sits on `legacy` at preset revision 0 while the preset has no recorded edit. */

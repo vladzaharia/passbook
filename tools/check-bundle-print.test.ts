@@ -62,8 +62,8 @@ describe('check-bundle: print registry', () => {
       errors: [],
     });
     files['/assets/print-b.js'] = `${PRINT_DESIGNS_MARKER}${noise(PRINT_ENGINE_BUDGET_BYTES * 2)}`;
-    expect(printRegistryAssets((u) => files[u] ?? '', Object.keys(files)).errors[0]).toMatch(
-      /exceeds budget 63000 B/,
+    expect(printRegistryAssets((u) => files[u] ?? '', Object.keys(files)).errors[0]).toContain(
+      `exceeds budget ${PRINT_ENGINE_BUDGET_BYTES} B`,
     );
   });
 
@@ -75,7 +75,7 @@ describe('check-bundle: print registry', () => {
     const out = printRegistryAssets((u) => files[u] ?? '', Object.keys(files));
     expect(Object.keys(out.designs)).toEqual(['ledger', 'rail']);
     expect(out.errors).toHaveLength(1);
-    expect(out.errors[0]).toMatch(/print design rail gzip \d+ B exceeds budget 5000 B/);
+    expect(out.errors[0]).toMatch(/print design rail gzip \d+ B exceeds budget 5600 B/);
   });
 
   it('fails a design inside the engine chunk or an entry', () => {

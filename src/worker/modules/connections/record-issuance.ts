@@ -1,6 +1,7 @@
 import type { Json } from '../../../shared/contracts/common.ts';
 import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { isHolderSuppressed } from '../holders/repo-suppressions.ts';
 import { type ConnectionDeps, getDeps } from './deps.ts';
 import type { Applied, ApplyIncomingOptions } from './records.ts';
 import type { ConnectionRow } from './repo.ts';
@@ -93,6 +94,10 @@ export async function createIncomingPass(
   if (!conn.autoCreate || !conn.defaultTemplateId) return { outcome: 'unlinked' };
   if (await hasBinding(db, conn.orgId, conn.id, ref)) {
     return { outcome: options.retainedReservedPassId === undefined ? 'unlinked' : 'fenced' };
+  }
+  if (await isHolderSuppressed(sctx.env, conn.orgId, holderEmail)) {
+    sctx.log.info('connection.holder_suppressed', { orgId: conn.orgId, code: 'HOLDER_ERASED' });
+    return { outcome: 'unlinked' };
   }
   const template = await templateScope(db, conn.defaultTemplateId);
   if (template?.status !== 'active' || (template.orgId !== null && template.orgId !== conn.orgId)) {

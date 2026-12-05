@@ -12,6 +12,7 @@ import { toFail } from '../api/to-fail.ts';
 import type { ScanState } from '../machine/types.ts';
 import { keepSession, keptSession } from '../offline/shell.ts';
 import { syncBeforeOnline } from '../offline/sync-gate.ts';
+import { requestDeviceModeHint } from '../platform/device-mode-hint.ts';
 import { takePairCode, watchPairLink } from './pair-link.ts';
 
 /** A sync holds session polls this long at most. */
@@ -45,7 +46,7 @@ export interface ScanSessionHook {
   /** From `#pair=`, already removed from the address bar. Only the Pair tap posts it. */
   pairCode: string | null;
   /** The block panel behind a `blocked` phase. */
-  block: 'revoked' | 'suspended' | 'signed_out' | null;
+  block: 'revoked' | 'suspended' | 'signed_out' | 'wrong_network' | null;
   /** The session read keeps answering "configuration changed": the scanning session ended. */
   ended: boolean;
   pair(code: string): Promise<void>;
@@ -56,6 +57,11 @@ export interface ScanSessionHook {
 export function needsSessionRefetch(session: ScanSession, state: ScanState): boolean {
   if (!state.counts || state.counts.configRev === session.counts.configRev) return false;
   return state.loop.s === 'ready' && state.overlay === null && state.card === null && !state.block;
+}
+
+/** What the shell's device-mode read depends on: which device, and the type the server stores. */
+function identityOf(session: ScanSession): string | null {
+  return session.scanner ? `${session.scanner.id}:${session.scanner.type ?? ''}` : null;
 }
 
 export function useScanSession(
@@ -135,11 +141,24 @@ export function useScanSession(
     if (session && machine && needsSessionRefetch(session, machine)) void refetch();
   }, [session, machine, refetch]);
 
+  // The shell re-reads its device type at once when the server changed this device's identity or type.
+  const hinted = useRef<string | null>(null);
+  const seen = useRef<string | null>(null);
+  const identity = session ? identityOf(session) : null;
+  useEffect(() => {
+    if (identity === null || identity === seen.current) return;
+    const first = seen.current === null;
+    seen.current = identity;
+    if (!first && identity !== hinted.current) requestDeviceModeHint();
+  }, [identity]);
+
   const pair = useCallback(
     async (code: string) => {
       const next = await api.pair(code);
       csrf.set(next.csrfToken);
       client.setQueryData(KEY, next);
+      hinted.current = identityOf(next);
+      requestDeviceModeHint();
     },
     [api, csrf, client],
   );
@@ -168,7 +187,8 @@ export function useScanSession(
     else if (
       fail.error === 'revoked' ||
       fail.error === 'suspended' ||
-      fail.error === 'signed_out'
+      fail.error === 'signed_out' ||
+      fail.error === 'wrong_network'
     ) {
       phase = 'blocked';
       block = fail.error;

@@ -31,6 +31,7 @@ import {
   ZONE,
 } from './example-canon.ts';
 import { CATALOG_SEEDS } from './example-seeds-catalog.ts';
+import { COLLECT_SEEDS } from './example-seeds-collect.ts';
 import { DEV_ACCESS_SEEDS } from './example-seeds-dev-access.ts';
 import { IDP_SEEDS } from './example-seeds-idp.ts';
 import { OVERLAY_SEEDS } from './example-seeds-overlay.ts';
@@ -201,6 +202,7 @@ export const SEEDS: Record<string, unknown> = {
   ...PURCHASE_SEEDS,
   ...OVERLAY_SEEDS,
   ...QUOTE_SEEDS,
+  ...COLLECT_SEEDS,
   ...WALLET_HEALTH_SEEDS,
   'assistant.getPlatformAssistantBudget response': {
     month: '2026-11',
@@ -1059,6 +1061,12 @@ export const SEEDS: Record<string, unknown> = {
     })),
   },
   // The request's own id is not its requester's device id.
+  'scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork request': {
+    cidrs: ['203.0.113.0/24'],
+  },
+  'scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork response': {
+    cidrs: ['203.0.113.0/24'],
+  },
   'scanners.getScanHelpById response': { id: uuid('help-request') },
   'scanners.postScanHelpByIdResolve response': { id: uuid('help-request') },
   'scan.getScanStaff response': {
@@ -1155,6 +1163,16 @@ export const SEEDS: Record<string, unknown> = {
   'scan-zones.patchScanZonesById request': { capacity: 150 },
   'scan-zones.patchScanZonesById response': { ...ZONE, capacity: 150 },
   'scan-zones.postScanZonesByIdArchive response': { ...ZONE, archivedAt: T.now },
+  'scanners.postScanningSessionsByIdArchive response': {
+    ...SESSION,
+    status: 'ended',
+    archivedAt: T.now,
+  },
+  'scanners.postScanningSessionsByIdRestore response': {
+    ...SESSION,
+    status: 'ended',
+    archivedAt: null,
+  },
   'scanners.postScanningSessionsByIdHold request': { action: 'close', revision: 3 },
   'scanners.postScanningSessionsByIdHold response': {
     ...SESSION,
@@ -1167,6 +1185,8 @@ export const SEEDS: Record<string, unknown> = {
     revision: T.now,
   },
   'scanners.postScanningSessionsByIdDevicesByDeviceIdType response': { warnings: [] },
+  'scanners.postScanningSessionsByIdDevicesType request': { type: 'operator' },
+  'scanners.postScanningSessionsByIdDevicesType response': { dryRun: false, devices: [] },
   'scanners.postScanningSessionsByIdDevices request': { name: 'Side door phone', surface: 'auto' },
   'scanners.patchScanningSessionsById request': { name: 'Evening shift' },
   'scanners.patchScannersById request': { name: 'Front desk' },

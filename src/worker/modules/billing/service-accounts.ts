@@ -1,3 +1,4 @@
+import type { PlanId } from '../../../shared/catalog/types.ts';
 import type {
   OrgBillingDto,
   SetBillingPlanInput,
@@ -10,10 +11,11 @@ import { ConflictError, NotFoundError, ValidationError } from '../../platform/er
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditActor } from '../audit/service.ts';
 import { byUserOfCaller } from '../idp/actor.ts';
-import { orgIsDeveloper } from '../orgs/repo-entitlements.ts';
+import { orgIsDeveloper, orgIsPersonal } from '../orgs/repo-entitlements.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { localDate } from '../usage/periods.ts';
 import { guardPlanChange, isStubSlotAbort, stubSlotTaken } from './linkage-guard.ts';
+import { annualTermEnd } from './plan-set-term.ts';
 import {
   accountRow,
   activeSubscription,
@@ -22,6 +24,7 @@ import {
   writePlan,
 } from './repo-accounts.ts';
 import { latestPublishedVersion } from './repo-catalog.ts';
+import { planStartOneOff } from './service-one-off.ts';
 
 const notFound = () => new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
 const changed = () => new ConflictError('The plan changed. Reload and retry.', 'BILLING_CHANGED');
@@ -96,8 +99,19 @@ export async function setOrgPlan(
   if (!version) throw new NotFoundError('No catalog is published yet.', 'CATALOG_NOT_FOUND');
   const plan = await catalogPlan(db, version.version, input.plan);
   if (!plan) throw new ValidationError('That plan is not in the catalog.', [], 'PLAN_NOT_FOUND');
-  // The `developer` preset belongs to developer orgs and they take no other (a trigger holds the same).
-  if ((input.plan === 'developer') !== (await orgIsDeveloper(db, orgId)))
+  // A quoted plan (Enterprise) is set by accepting its quote, which writes the overlay the rater needs.
+  if (plan.quoted === 1)
+    throw new ValidationError(
+      'That plan is set by accepting a quote. Send the organization a quote instead.',
+      [{ path: 'plan', message: 'Quoted plans come through a quote.' }],
+      'PLAN_QUOTED',
+    );
+  // The `developer` and `personal` presets belong to developer and personal orgs, and those take no other (triggers hold the same).
+  const [developer, personal] = await Promise.all([
+    orgIsDeveloper(db, orgId),
+    orgIsPersonal(db, orgId),
+  ]);
+  if ((input.plan === 'developer') !== developer || (input.plan === 'personal') !== personal)
     throw new ValidationError(
       'That plan does not fit this organization type. Choose another plan.',
       [{ path: 'plan', message: 'Not available for this organization.' }],
@@ -113,18 +127,38 @@ export async function setOrgPlan(
   await guardPlanChange(ctx, orgId, input.plan);
   const now = ctx.clock.now();
   const by = await byUserOfCaller(db, admin);
+  const next = {
+    id: ctx.ids.id(),
+    catalogVersion: version.version,
+    plan: input.plan,
+    interval: input.interval,
+    termEndsAt: null as number | null,
+  };
+  // The advance of a period the org already pays for was billed at the last close or by an earlier one-off. A move
+  // between billable plans, or onto a newer catalog, is prorated by the close from the subscription history (D3).
+  const wasBillable =
+    account.billable === 1 &&
+    (await catalogPlan(db, sub.catalog_version, sub.plan_id))?.billable === 1;
+  const oneOff =
+    plan.billable === 1 && !wasBillable
+      ? await planStartOneOff(ctx, {
+          orgId,
+          subscriptionId: next.id,
+          replacesId: sub.id,
+          plan: input.plan as PlanId,
+          interval: input.interval,
+          catalogVersion: version.version,
+        })
+      : null;
+  if (input.interval === 'year') next.termEndsAt = await annualTermEnd(ctx, orgId, now);
   try {
     await writePlan(ctx, {
       orgId,
       admin,
       endId: sub.id,
       accountRevision: account.revision,
-      next: {
-        id: ctx.ids.id(),
-        catalogVersion: version.version,
-        plan: input.plan,
-        interval: input.interval,
-      },
+      next,
+      oneOff,
       billable: plan.billable === 1,
       by,
       now,

@@ -11,6 +11,10 @@ const root = resolve(import.meta.dirname, '..');
 /** Each group is a one-line reason and the test files or globs behind it. */
 export const GROUPS: { reason: string; paths: string[] }[] = [
   {
+    reason: 'The iOS generated contract-ops list must match the native contracts',
+    paths: ['src/shared/contracts/native-contract-ops.test.ts'],
+  },
+  {
     reason: 'Route table, OpenAPI snapshot, operation lists and guard inventories list every route',
     paths: [
       'src/worker/app-routes.test.ts',
@@ -27,6 +31,7 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
       'src/worker/modules/feature-limits-coverage.test.ts',
       'src/worker/modules/workbench/inventory.test.ts',
       'src/worker/modules/scan/routes-key-parity.test.ts',
+      'src/worker/modules/scan/scanning-session-archive-fence.test.ts',
       'test/polaris-binding/route-table.test.ts',
     ],
   },
@@ -57,6 +62,17 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
     reason:
       'Every outlet of a pass link, file or wallet save is listed against the linked-badge guard',
     paths: ['src/worker/modules/passes/linked-inventory.test.ts'],
+  },
+  {
+    reason: 'A rolling pass shows its static scan code on no holder route, page, mail or log',
+    paths: [
+      'src/worker/modules/public/rolling-holder.test.ts',
+      'src/worker/modules/bundles/rolling-public.test.ts',
+    ],
+  },
+  {
+    reason: 'The Google rotating barcode keeps its field shape and no key reaches a log',
+    paths: ['src/worker/modules/wallet-providers/rolling-google-canary.test.ts'],
   },
   {
     reason: 'Developer docs snippets, guides and the reference sandbox cover every operation',

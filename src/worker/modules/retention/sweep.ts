@@ -5,7 +5,7 @@ import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readSystemValue, writeSystemValue } from '../settings/repo.ts';
 import { healHead } from './head-store.ts';
-import { settlePhotoObjects } from './photo-keys.ts';
+import { deletePhotoArt, photoArtKeys, settlePhotoObjects } from './photo-keys.ts';
 import { retentionPlan } from './plan.ts';
 import { DAY, excludedFromPlatformPass, nextBatch } from './policy.ts';
 import { prepareReceipt, recordHead } from './receipt-service.ts';
@@ -26,6 +26,7 @@ import {
   selectChunk,
   selectRollCalls,
 } from './repo-sweep.ts';
+import { sealPurgeStmts, signableScans } from './seal-purge.ts';
 
 export const SWEEP_LIMITS = { platformChunks: 50, orgChunks: 50, orgBudgetMs: 15_000 };
 
@@ -60,7 +61,11 @@ async function sweepChunk(
   cutoffs: Cutoffs,
 ): Promise<number> {
   for (let attempt = 0; attempt < 3; attempt++) {
-    const ids = await selectChunk(ctx.env.DB, t.table, t.scope, cutoffs);
+    const chosen = await selectChunk(ctx.env.DB, t.table, t.scope, cutoffs);
+    // Scans take their seals along: a scan whose seal falls outside the window stays for the audit.
+    const sealWindow = { mode: 'live' as const, cutoff: cutoffs.cutoff };
+    const sealed = t.table === 'scans' ? await signableScans(ctx, chosen, sealWindow) : null;
+    const ids = sealed?.ids ?? chosen;
     if (ids.length === 0) return 0;
     const prepared = await prepareReceipt(
       ctx,
@@ -75,12 +80,18 @@ async function sweepChunk(
       receiptGate(t.table, t.scope, cutoffs, ids),
     );
     const keys = cls === 'photos' ? await photoKeys(ctx.env.DB, ids) : [];
+    // The artwork carries the photo and has no queue of its own: it goes first, or the rows wait a day.
+    if (!(await deletePhotoArt(ctx, await photoArtKeys(ctx, keys)))) return 0;
+    const now = ctx.clock.now();
+    // The seals of the scans, purged by signed receipt in the same batch (`scan.retention_audit` reads them).
+    const seals = sealed
+      ? await sealPurgeStmts(ctx, sealed.seals, sealWindow, prepared.receipt.id)
+      : [];
     const [receipt] = await ctx.env.DB.batch([
       prepared.stmt,
       deleteChunkStmt(ctx.env.DB, t.table, t.scope, cutoffs, ids, prepared.receipt.id),
-      ...(cls === 'photos'
-        ? photoRetireStmts(ctx.env.DB, ids, prepared.receipt.id, ctx.clock.now())
-        : []),
+      ...seals,
+      ...(cls === 'photos' ? photoRetireStmts(ctx.env.DB, ids, prepared.receipt.id, now) : []),
     ]);
     if (receipt?.meta.changes === 1) {
       await recordHead(ctx, prepared.receipt);

@@ -10,6 +10,7 @@ import type { ScanActor } from './guard.ts';
 import { helpInReach, responderOf } from './help-claim.ts';
 import { expireIfLapsed } from './help-expire.ts';
 import { helpError } from './help-raise-errors.ts';
+import { helpDetail } from './help-read-detail.ts';
 import { helpOf } from './repo-help.ts';
 import { listHelpRead } from './repo-help-read.ts';
 import { scanReadAuthority } from './repo-read-authority.ts';
@@ -39,8 +40,10 @@ function assertDesk(actor: ScanActor): void {
 export async function getHelp(ctx: ServiceContext, actor: ScanActor, id: string) {
   const row = await helpInReach(ctx, actor, id);
   assertMay(actor, row.requester_scanner_id);
-  // Holder and photo stay empty until the pass card is wired into the responder view.
-  return { request: helpOf(row), card: { holder: null, passLabel: null, photoUrl: null } };
+  return {
+    request: helpOf(row),
+    ...(await helpDetail(ctx, actor, row, !owns(actor, row.requester_scanner_id))),
+  };
 }
 
 export async function listHelpFor(

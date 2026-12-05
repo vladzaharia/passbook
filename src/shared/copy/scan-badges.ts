@@ -23,9 +23,28 @@ export const SCAN_BADGE_COPY = {
   pinWeak: 'Pick a PIN that is not a run or a repeat.',
   badgesOn: 'Staff PIN alone becomes Medium. Actions set to High need a badge and PIN.',
   lowerWarning: 'Low lets a photo of a badge sign in and approve.',
-  rollingCadence: 'Google: every {google}. Apple: every 30 min, works up to 90 min.',
+  /** Fill {window} from `rollingWorksUpToS` in `shared/rolling-code.ts`. */
+  rollingCadence:
+    'Google: every {google}, works up to {window}. Apple: every 30 min, works up to 90 min.',
   linkedNotice: 'Your pass {name} can now sign in to scanning at {org}.',
   stepUp: 'Confirm with Polaris ID',
+  showBadge: 'Show your badge',
+  askingManager: 'Asking a manager',
+  goToNamed: 'Go to {device}',
+  needsScanCode: 'Needs a scan-code barcode.',
+  thisHour: 'This hour',
+  badgesOff: 'Badge sign-in is off',
+  needsConnection: 'Needs a connection',
+  signedIn: 'Signed in',
+  wrongPin: 'Wrong PIN.',
+  pinLocked: 'Too many tries. Ask a manager.',
+  notBadge: 'Not a staff badge.',
+  badgeRead: 'Badge read',
+  pinAction: 'Enter PIN',
+  amountOf: '{amount} of {max}',
+  isWaiting: '{name} is waiting',
+  approved: 'Approved',
+  summary: { amount: 'Amount', reason: 'Reason', holder: 'Holder', device: 'Device' },
 } as const;
 
 /** Verdict lines for the refused reasons badge sign-in adds; `copy/scan.ts` spreads them. */
@@ -34,6 +53,7 @@ export const BADGE_REASON_COPY = {
   code_used: { headline: 'Code used', sub: 'Use a tag or PIN.' },
   level_too_low: { headline: 'Needs more', sub: 'Ask a manager.' },
   rolling_failed: { headline: 'Code not valid', sub: 'Refresh the pass.' },
+  rolling_static: { headline: 'Old code', sub: 'Show the live code.' },
 } as const;
 
 /** Level names as people read them; `top` is Polaris ID. */
@@ -95,6 +115,11 @@ export const BADGE_SETUP_COPY = {
   expires: 'Expires',
   firstSignIn: 'First sign-in',
   otherPhone: 'Other phone',
+  readySubject: 'Badge ready',
+  readyLine:
+    '{name} set a badge PIN. Their badge is ready. Check Activity if this was not expected.',
+  pinResetLine: 'An admin at {org} reset your badge PIN. Set a new one to sign in at High.',
+  notMeBadge: 'Badge: {pass}.',
   notMeSubject: 'Staff badge PIN reported as not theirs at {org}',
   notMeLine: '{name} says the PIN set on their badge was not theirs. Review the badge.',
 } as const;
@@ -120,4 +145,5 @@ export const CREDENTIAL_CHIP_LABEL = {
   'staff-pin': 'Staff PIN',
   polaris: 'Polaris ID',
   pin: '+ PIN',
+  notVerified: 'Not verified',
 } as const;

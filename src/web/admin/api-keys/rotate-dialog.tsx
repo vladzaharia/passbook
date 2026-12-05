@@ -1,7 +1,8 @@
 import { RefreshCw } from 'lucide-react';
-import { useState } from 'react';
-import { formatDateTime } from '@/web/lib/format.ts';
-import { FormDialog, FormField, Select } from '@/web/ui/index.ts';
+import { useEffect, useState } from 'react';
+import { formatDateTimeIn } from '@/web/lib/format.ts';
+import { ChoiceGroup, FormDialog } from '@/web/ui/index.ts';
+import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
 import { useRotateKey } from './detail-queries.ts';
 import { KeyDisclosure } from './key-disclosure.tsx';
 import type { ApiKey } from './queries.ts';
@@ -23,14 +24,12 @@ export function RotateDialog({
   open,
   onOpenChange,
   principal,
-  orgName,
   keyData,
   childCount,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   principal: string;
-  orgName: string;
   keyData: ApiKey;
   /** Open child keys: they stop when the old key does. */
   childCount: number;
@@ -38,6 +37,13 @@ export function RotateDialog({
   const rotate = useRotateKey(principal);
   const [hours, setHours] = useState('24');
   const [made, setMade] = useState<{ key: ApiKey & { secret: string }; stopsAt: number }>();
+  const zone = useOrgTimeZone(keyData.orgId ?? undefined);
+  // A revealed secret never outlives its org: switching org drops it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the org id is the trigger
+  useEffect(() => {
+    setMade(undefined);
+    rotate.reset();
+  }, [keyData.orgId]);
 
   async function submit() {
     const result = await rotate.mutateAsync({ key: keyData, overlapHours: Number(hours) });
@@ -59,37 +65,41 @@ export function RotateDialog({
       onClose={() => {
         setHours('24');
         setMade(undefined);
+        rotate.reset();
       }}
       result={
         made
           ? {
               title: 'Copy the new key',
               icon: <RefreshCw />,
+              kind: 'reveal',
               body: (
                 <>
                   <p className="text-sm text-fg">
                     {made.stopsAt <= Date.now()
                       ? 'The old key has stopped.'
-                      : `The old key stops ${formatDateTime(made.stopsAt)}.`}
+                      : `The old key stops ${formatDateTimeIn(made.stopsAt, zone)}.`}
                   </p>
-                  <KeyDisclosure
-                    created={made.key}
-                    organization={orgName}
-                    onDone={() => onOpenChange(false)}
-                  />
+                  <KeyDisclosure created={made.key} principal={principal} />
                 </>
               ),
+              onDone: () => onOpenChange(false),
             }
           : undefined
       }
     >
-      <FormField label="Keep the old key working for">
-        {(p) => <Select {...p} value={hours} onValueChange={setHours} options={OVERLAPS} />}
-      </FormField>
+      <ChoiceGroup
+        idPrefix="rotate-overlap"
+        label="Keep the old key working for"
+        layout="tiles"
+        value={hours}
+        onChange={setHours}
+        sections={[{ options: OVERLAPS.map((o) => ({ value: o.value, label: o.label })) }]}
+      />
       <p className="text-sm text-fg-muted">
         {Number(hours) === 0
           ? 'Update every consumer first: the old key stops now.'
-          : `The old key stops ${formatDateTime(at)}.${childCount > 0 ? ` Its ${childCount} child ${childCount === 1 ? 'key stops' : 'keys stop'} with it.` : ''}`}
+          : `The old key stops ${formatDateTimeIn(at, zone)}.${childCount > 0 ? ` Its ${childCount} child ${childCount === 1 ? 'key stops' : 'keys stop'} with it.` : ''}`}
       </p>
     </FormDialog>
   );

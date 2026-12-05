@@ -1,6 +1,7 @@
 import type { ScanAppDiagnostics } from '../../../shared/contracts/scan-app-diagnostics.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { connectNativeReader } from '../input/native-reader.ts';
+import type { NativeReadersDeps } from '../input/native-readers.ts';
 import {
   departure,
   liveIds,
@@ -12,14 +13,16 @@ import type { RawRead, ScanInput } from '../input/types.ts';
 import { readFate } from '../machine/reduce-read.ts';
 import type { ScanState } from '../machine/types.ts';
 import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
+import { bindDeviceModeHint } from './device-mode-hint.ts';
 import { clearHapticSender, setHapticSender } from './haptics.ts';
 import { getNativeCapabilities, setNativeCapabilities } from './native-capabilities.ts';
 import { createDiagnosticsForwarder } from './native-shell-diagnostics.ts';
+import { clearStepUpBridge, registerStepUpBridge } from './step-up-native.ts';
 
 interface Deps {
   session: () => ScanSession;
   /** Puts a read on the bus (the machine's input), without the idle checks. */
-  dispatch(read: RawRead): ScanInput;
+  dispatch(read: RawRead): ScanInput | Promise<ScanInput>;
   now(): number;
   held(): boolean;
   /** A sheet that holds the input takes the read (true); the door never sees it. */
@@ -37,6 +40,11 @@ interface Deps {
   diagnostics(body: ScanAppDiagnostics): Promise<unknown>;
   tagEnded: Set<(why: 'cancelled' | 'timeout') => void>;
   fail(key: string): void;
+  /** External readers: attach point and settings from the reader runtime. */
+  readers?: Pick<NativeReadersDeps, 'role' | 'use' | 'attach' | 'onReaders'> & {
+    /** Whether hello lists `nfcReaders` for this device. */
+    advertise?: () => boolean;
+  };
 }
 
 /** The app bridge: reads in, verdicts and customer display status out. Null outside a native shell. */
@@ -51,17 +59,21 @@ export function createNativeRuntime(d: Deps) {
   );
   setHapticSender(null);
   /** Every native read gets an answer: tracked by input id, or ended now with why. */
-  const emitNative = (read: RawRead): ReadResult => {
+  const emitNative = (read: RawRead): ReadResult | Promise<ReadResult> => {
     if (d.held()) return { error: true };
     if (d.claim?.(read)) return { drop: 'closed' };
     if (d.idle()) {
       d.notice('Not scanning right now. Resume, then scan again.', false);
       return { error: true };
     }
+    // The state the read arrives in: a rescan's hash delays the stamp by milliseconds, which the drop reason ignores.
     const before = d.snapshot().state;
+    const answer = (input: ScanInput): ReadResult => {
+      if (liveIds(d.snapshot().state).has(input.id)) return { track: input.id };
+      return { drop: readFate(before, input, d.now()) === 'duplicate' ? 'duplicate' : 'closed' };
+    };
     const input = d.dispatch(read);
-    if (liveIds(d.snapshot().state).has(input.id)) return { track: input.id };
-    return { drop: readFate(before, input, d.now()) === 'duplicate' ? 'duplicate' : 'closed' };
+    return input instanceof Promise ? input.then(answer) : answer(input);
   };
   let prev = d.snapshot().state;
   /** Answer the read on screen, then end tracked reads the machine let go of. */
@@ -91,6 +103,8 @@ export function createNativeRuntime(d: Deps) {
       mine = on ? haptic : null;
       setHapticSender(mine);
     },
+    readers: d.readers,
+    advertiseReaders: d.readers?.advertise,
     shell: { crashReports: (reports) => void forward(reports) },
     capabilities(value) {
       void setNativeCapabilities(value).then((snapshot) => {
@@ -117,6 +131,10 @@ export function createNativeRuntime(d: Deps) {
       });
     },
   });
+  if (native) registerStepUpBridge(native.shell);
+  const unbindHint = native
+    ? bindDeviceModeHint(() => native?.shell.deviceModeHint() ?? false)
+    : null;
   native?.customerBranding(customerBrandingOf(d.session()), customerSoundOf(d.session()));
   return {
     native,
@@ -142,6 +160,8 @@ export function createNativeRuntime(d: Deps) {
     },
     dispose() {
       if (mine) clearHapticSender(mine);
+      clearStepUpBridge();
+      unbindHint?.();
       native?.dispose();
     },
   };

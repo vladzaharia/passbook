@@ -2,7 +2,7 @@ import type { BadgeFactor } from '../../../shared/contracts/assurance.ts';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import { entitledIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import type { BadgeSunUse } from './badge-commit.ts';
+import type { BadgeSunUse, RollingUse } from './badge-commit.ts';
 import type { BadgePassFacts } from './repo-badge-reads.ts';
 import { linkedPassesOfUser } from './repo-badge-reads.ts';
 import { tagStateOf, tagStateStmt, tagsOn, tagsSwitchStmt } from './repo-tags-resolve.ts';
@@ -13,7 +13,9 @@ export type BadgeRefusalCause =
   | 'badges_off'
   | 'not_badge'
   | 'portal_code'
-  | 'rolling_unavailable'
+  | 'rolling_expired'
+  | 'rolling_used'
+  | 'rolling_static'
   | 'not_found'
   | 'tag_refused'
   | 'tag_inactive'
@@ -28,7 +30,7 @@ export type BadgeRefusalCause =
 /** The one refusal shape: a code from the contract and an internal cause. No name, email or pass detail. */
 export interface BadgeRefusal {
   ok: false;
-  code: 'BADGE_NOT_ACCEPTED' | 'BADGE_INACTIVE';
+  code: 'BADGE_NOT_ACCEPTED' | 'BADGE_INACTIVE' | 'BADGE_CODE_USED';
   cause: BadgeRefusalCause;
 }
 
@@ -40,6 +42,8 @@ interface TargetBase {
   facts?: BadgePassFacts;
   /** A tag read: its active binding, whose `bound_at` must precede the link (H1). */
   bindingId?: string;
+  /** A rolling read: the verified step, raised in the commit. */
+  rolling?: RollingUse;
 }
 /** What a read names, before the link and the pass are checked. A Secure read always carries its counter. */
 export type Target =
@@ -63,7 +67,7 @@ export async function tagIdentityTarget(
   if (secure && !(await entitledIn(ctx, scope.orgId, 'nfc', scope.mode, 'secure')))
     return notAccepted('tag_refused');
   try {
-    const identity = await identifyRead(ctx, scope, tag);
+    const identity = await identifyRead(ctx, scope, tag, scope.burnAs);
     const db = ctx.env.DB;
     const [stateResult, switchResult] = await db.batch([
       tagStateStmt(db, scope.orgId, scope.mode, identity.ref),
@@ -99,6 +103,7 @@ export async function tagIdentityTarget(
               slug: proof.slug,
               keyVersion: proof.keyVersion,
               ctr: proof.ctr,
+              ...(proof.uidFixed ? { uidFixed: true } : {}),
             },
           },
         }

@@ -93,7 +93,11 @@ describe('walk-in', () => {
   it('issues, stores the acceptance with an encrypted signature, and checks in', async () => {
     const res = await walkIn(body());
     expect(res.status).toBe(200);
-    expect(await res.json()).toEqual({ screen: 'welcome', greet: 'Zelda' });
+    expect(await res.json()).toMatchObject({
+      screen: 'welcome',
+      greet: 'Zelda',
+      handoff: { url: expect.stringMatching(/^https:\/\/passbook\.mobile\/h\//) },
+    });
     expect(await passes()).toBe(1);
     const row = await first<Record<string, unknown>>(
       kit.env.DB,
@@ -119,10 +123,13 @@ describe('walk-in', () => {
 
   it('replays a key with no second pass, object or cap, and refuses a changed body', async () => {
     const b = body();
-    const first1 = await (await walkIn(b)).json();
+    const first1 = (await (await walkIn(b)).json()) as { handoff?: { id: string } };
     const [p, o] = [await passes(), await objects()];
-    const again = await walkIn(b);
-    expect(await again.json()).toEqual(first1);
+    const again = (await (await walkIn(b)).json()) as { handoff?: { id: string } };
+    expect({ ...again, handoff: undefined }).toEqual({ ...first1, handoff: undefined });
+    expect(first1.handoff?.id).toBeTruthy();
+    expect(again.handoff?.id).toBeTruthy();
+    expect(again.handoff?.id).not.toBe(first1.handoff?.id);
     expect([await passes(), await objects()]).toEqual([p, o]);
     const other = await walkIn({ ...b, details: { ...details, firstName: 'Zed' } });
     expect(other.status).toBe(422);

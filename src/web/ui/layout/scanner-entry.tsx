@@ -23,10 +23,13 @@ export function BackToScanner() {
     <a
       href={SCANNER_PATH}
       aria-label={NATIVE_ADMIN_COPY.back}
-      className="flex min-h-9 items-center justify-center gap-1.5 rounded-md px-2 text-sm text-fg-muted transition-[color,background-color] duration-(--wl-dur-hover) hover:bg-state-hover-tint hover:text-fg-strong max-sm:min-w-9 lg:-ml-2 pointer-coarse:min-h-11 pointer-coarse:max-sm:min-w-11"
+      title={NATIVE_ADMIN_COPY.back}
+      data-bar-extra
+      className="flex h-9 items-center justify-center gap-1.5 rounded-md px-2 text-sm text-fg-muted transition-[color,background-color] duration-(--wl-dur-hover) hover:bg-state-hover-tint hover:text-fg-strong max-sm:min-w-9 lg:-ml-2 pointer-coarse:h-11 pointer-coarse:max-sm:min-w-11"
     >
-      <ArrowLeft aria-hidden className="size-4" />
-      <span className="max-sm:sr-only">{NATIVE_ADMIN_COPY.back}</span>
+      <ScanLine aria-hidden className="size-4 sm:hidden" />
+      <ArrowLeft aria-hidden className="size-4 max-sm:hidden" />
+      <span className="whitespace-nowrap max-sm:sr-only">{NATIVE_ADMIN_COPY.back}</span>
     </a>
   );
 }

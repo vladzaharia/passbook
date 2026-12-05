@@ -3729,6 +3729,359 @@
   }
  },
  {
+  "id": "data-requests.getDataRequests",
+  "call": "data_requests.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/data-requests",
+  "pathParams": [],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "kind": "export",
+     "state": "open",
+     "createdAt": 0,
+     "dueAt": 0,
+     "overdue": false,
+     "extended": false,
+     "passCount": 0,
+     "contactEmail": "x",
+     "note": "x",
+     "response": "x",
+     "declineReason": "legal_obligation",
+     "closedAt": 0,
+     "rowVersion": 0,
+     "verifiedBy": "in_person",
+     "phase": "passes",
+     "erasedCounts": {
+      "passes": 0,
+      "objects": 0,
+      "scrubbedRows": 0
+     },
+     "receiptId": "x",
+     "startsAt": 0
+    }
+   ],
+   "nextCursor": "x"
+  }
+ },
+ {
+  "id": "data-requests.postDataRequests",
+  "call": "data_requests.create",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/data-requests",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "kind": "export",
+   "verifiedBy": "in_person"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "export",
+   "state": "open",
+   "createdAt": 0,
+   "dueAt": 0,
+   "overdue": false,
+   "extended": false,
+   "passCount": 0,
+   "contactEmail": "x",
+   "note": "x",
+   "response": "x",
+   "declineReason": "legal_obligation",
+   "closedAt": 0,
+   "rowVersion": 0,
+   "verifiedBy": "in_person",
+   "phase": "passes",
+   "erasedCounts": {
+    "passes": 0,
+    "objects": 0,
+    "scrubbedRows": 0
+   },
+   "receiptId": "x",
+   "startsAt": 0
+  }
+ },
+ {
+  "id": "data-requests.getDataRequestsById",
+  "call": "data_requests.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/data-requests/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "export",
+   "state": "open",
+   "createdAt": 0,
+   "dueAt": 0,
+   "overdue": false,
+   "extended": false,
+   "passCount": 0,
+   "contactEmail": "x",
+   "note": "x",
+   "response": "x",
+   "declineReason": "legal_obligation",
+   "closedAt": 0,
+   "rowVersion": 0,
+   "verifiedBy": "in_person",
+   "phase": "passes",
+   "erasedCounts": {
+    "passes": 0,
+    "objects": 0,
+    "scrubbedRows": 0
+   },
+   "receiptId": "x",
+   "startsAt": 0
+  }
+ },
+ {
+  "id": "data-requests.postDataRequestsByIdApprove",
+  "call": "data_requests.approve",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/data-requests/{id}/approve",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "rowVersion": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "export",
+   "state": "open",
+   "createdAt": 0,
+   "dueAt": 0,
+   "overdue": false,
+   "extended": false,
+   "passCount": 0,
+   "contactEmail": "x",
+   "note": "x",
+   "response": "x",
+   "declineReason": "legal_obligation",
+   "closedAt": 0,
+   "rowVersion": 0,
+   "verifiedBy": "in_person",
+   "phase": "passes",
+   "erasedCounts": {
+    "passes": 0,
+    "objects": 0,
+    "scrubbedRows": 0
+   },
+   "receiptId": "x",
+   "startsAt": 0
+  }
+ },
+ {
+  "id": "data-requests.postDataRequestsByIdDecline",
+  "call": "data_requests.decline",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/data-requests/{id}/decline",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "reason": "legal_obligation",
+   "message": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "export",
+   "state": "open",
+   "createdAt": 0,
+   "dueAt": 0,
+   "overdue": false,
+   "extended": false,
+   "passCount": 0,
+   "contactEmail": "x",
+   "note": "x",
+   "response": "x",
+   "declineReason": "legal_obligation",
+   "closedAt": 0,
+   "rowVersion": 0,
+   "verifiedBy": "in_person",
+   "phase": "passes",
+   "erasedCounts": {
+    "passes": 0,
+    "objects": 0,
+    "scrubbedRows": 0
+   },
+   "receiptId": "x",
+   "startsAt": 0
+  }
+ },
+ {
+  "id": "data-requests.postDataRequestsByIdExtend",
+  "call": "data_requests.extend",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/data-requests/{id}/extend",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "message": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "export",
+   "state": "open",
+   "createdAt": 0,
+   "dueAt": 0,
+   "overdue": false,
+   "extended": false,
+   "passCount": 0,
+   "contactEmail": "x",
+   "note": "x",
+   "response": "x",
+   "declineReason": "legal_obligation",
+   "closedAt": 0,
+   "rowVersion": 0,
+   "verifiedBy": "in_person",
+   "phase": "passes",
+   "erasedCounts": {
+    "passes": 0,
+    "objects": 0,
+    "scrubbedRows": 0
+   },
+   "receiptId": "x",
+   "startsAt": 0
+  }
+ },
+ {
+  "id": "data-requests.getDataRequestsByIdReceipt",
+  "call": "data_requests.retrieve_receipt",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/data-requests/{id}/receipt",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "receipt": {
+    "id": "x",
+    "cls": "x",
+    "kind": "sweep",
+    "ranAt": 0,
+    "cutoffAt": 0,
+    "policyDays": 0,
+    "deleted": 0,
+    "anonymised": 0,
+    "verified": false,
+    "orgId": "x",
+    "seq": 0,
+    "prevMac": "x",
+    "mac": "x",
+    "refsDigest": "x",
+    "requestId": "x"
+   }
+  }
+ },
+ {
+  "id": "data-requests.postDataRequestsByIdWithdraw",
+  "call": "data_requests.withdraw",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/data-requests/{id}/withdraw",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "export",
+   "state": "open",
+   "createdAt": 0,
+   "dueAt": 0,
+   "overdue": false,
+   "extended": false,
+   "passCount": 0,
+   "contactEmail": "x",
+   "note": "x",
+   "response": "x",
+   "declineReason": "legal_obligation",
+   "closedAt": 0,
+   "rowVersion": 0,
+   "verifiedBy": "in_person",
+   "phase": "passes",
+   "erasedCounts": {
+    "passes": 0,
+    "objects": 0,
+    "scrubbedRows": 0
+   },
+   "receiptId": "x",
+   "startsAt": 0
+  }
+ },
+ {
   "id": "delivery.getDelivery",
   "call": "deliveries.list",
   "published": true,
@@ -4314,40 +4667,6 @@
    "nfcEnabled": false,
    "isDefault": false,
    "createdAt": 0
-  }
- },
- {
-  "id": "identities.postIdentitiesByIdRenew",
-  "call": "identities.renew",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/identities/{id}/renew",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "id": "x",
-   "orgId": "x",
-   "kind": "provision",
-   "targetType": "identity",
-   "targetId": "x",
-   "state": "queued",
-   "step": "x",
-   "attempt": 0,
-   "waitingFor": "x",
-   "errorCode": "x",
-   "createdAt": 0,
-   "updatedAt": 0,
-   "finishedAt": 0
   }
  },
  {
@@ -7764,6 +8083,62 @@
   }
  },
  {
+  "id": "orgs.getOrgsByIdRoles",
+  "call": "orgs.roles.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/roles",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "levels": [
+    {
+     "role": "org_admin",
+     "label": "x",
+     "summary": "x",
+     "rank": 0,
+     "capabilities": [
+      "org:read"
+     ],
+     "requiresAdvanced": false,
+     "available": false,
+     "includedFrom": {
+      "id": "x",
+      "name": "x"
+     }
+    }
+   ],
+   "addOns": [
+    {
+     "role": "org_admin",
+     "label": "x",
+     "summary": "x",
+     "rank": 0,
+     "capabilities": [
+      "org:read"
+     ],
+     "requiresAdvanced": false,
+     "available": false,
+     "includedFrom": {
+      "id": "x",
+      "name": "x"
+     }
+    }
+   ]
+  }
+ },
+ {
   "id": "orgs.postOrgsByIdStatus",
   "call": "platform.orgs.set_status",
   "published": false,
@@ -8897,6 +9272,12 @@
      "editable": false
     }
    ],
+   "offered": [
+    {
+     "id": "x",
+     "type": "x"
+    }
+   ],
    "baseline": {},
    "regionFaces": {},
    "regionRules": {}
@@ -8991,6 +9372,7 @@
      "failed24h": 0,
      "uncertain": 0,
      "uncertainWaiting": 0,
+     "unconfirmedClosed": 0,
      "callbackAt": 0
     }
    ]
@@ -9896,6 +10278,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -10339,6 +10722,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -10428,6 +10812,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -10846,6 +11231,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -11506,6 +11892,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -11616,6 +12003,28 @@
   }
  },
  {
+  "id": "passes.postPassesByIdRolling",
+  "call": "passes.start_rolling",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/passes/{id}/rolling",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "ok": true
+  }
+ },
+ {
   "id": "passes.postPassesByIdRotateLink",
   "call": "passes.rotate_link",
   "published": true,
@@ -11708,6 +12117,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -11840,6 +12250,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -13430,6 +13841,1480 @@
   }
  },
  {
+  "id": "billing.getPlatformBillingStatements",
+  "call": "platform.billing.statements.list",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/billing/statements",
+  "pathParams": [],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": "cursor",
+  "result": {
+   "items": [
+    {
+     "id": "x",
+     "orgId": "x",
+     "kind": "period",
+     "periodKey": "x",
+     "reissue": 0,
+     "replacesId": "x",
+     "status": "rated",
+     "revision": 0,
+     "periodStartMs": 0,
+     "periodEndMs": 0,
+     "timeZone": "x",
+     "zoneFallback": false,
+     "catalogVersion": 0,
+     "currency": "usd",
+     "subtotalMinor": 0,
+     "creditsMinor": 0,
+     "totalMinor": 0,
+     "ratingInputHash": "x",
+     "raterVersion": 0,
+     "evidence": {},
+     "note": "x",
+     "ratedAt": 0,
+     "approvedAt": 0,
+     "issuedAt": 0,
+     "settledAt": 0,
+     "createdAt": 0
+    }
+   ],
+   "nextCursor": null
+  }
+ },
+ {
+  "id": "billing.getPlatformBillingStatementsBySid",
+  "call": "platform.billing.statements.retrieve",
+  "published": false,
+  "http": "GET",
+  "path": "/api/v1/platform/billing/statements/{sid}",
+  "pathParams": [
+   {
+    "name": "sid",
+    "py": "sid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "period",
+   "periodKey": "x",
+   "reissue": 0,
+   "replacesId": "x",
+   "status": "rated",
+   "revision": 0,
+   "periodStartMs": 0,
+   "periodEndMs": 0,
+   "timeZone": "x",
+   "zoneFallback": false,
+   "catalogVersion": 0,
+   "currency": "usd",
+   "subtotalMinor": 0,
+   "creditsMinor": 0,
+   "totalMinor": 0,
+   "ratingInputHash": "x",
+   "raterVersion": 0,
+   "evidence": {},
+   "note": "x",
+   "ratedAt": 0,
+   "approvedAt": 0,
+   "issuedAt": 0,
+   "settledAt": 0,
+   "createdAt": 0,
+   "lines": [
+    {
+     "id": "x",
+     "position": 0,
+     "kind": "plan",
+     "timing": "advance",
+     "planId": "x",
+     "toPlanId": "x",
+     "addonId": "x",
+     "meter": "x",
+     "sizeId": "x",
+     "quantity": 0,
+     "unitMinor": 0,
+     "amountMinor": 0,
+     "coversStartMs": 0,
+     "coversEndMs": 0,
+     "source": {
+      "kind": "credit",
+      "id": "x",
+      "revision": 0
+     }
+    }
+   ],
+   "invoice": {
+    "number": "x",
+    "dueOn": "x",
+    "dueAt": 0
+   },
+   "payments": [
+    {
+     "id": "x",
+     "kind": "payment",
+     "amountMinor": 0,
+     "refundsPaymentId": "x",
+     "occurredOn": "x",
+     "occurredAt": 0,
+     "reason": "x",
+     "reference": "x"
+    }
+   ],
+   "creditApplications": [
+    {
+     "creditId": "x",
+     "amountMinor": 0,
+     "state": "applied"
+    }
+   ],
+   "actions": [
+    {
+     "id": "x",
+     "action": "approve",
+     "fromStatus": "x",
+     "toStatus": "x",
+     "fromRevision": 0,
+     "toRevision": 0,
+     "totalMinor": 0,
+     "amountMinor": 0,
+     "reason": "x",
+     "note": "x",
+     "source": "admin",
+     "actor": {
+      "kind": "user",
+      "id": "x"
+     },
+     "createdAt": 0
+    }
+   ],
+   "invoiceRef": {
+    "remoteStatus": "x",
+    "rank": 0
+   },
+   "provider": {
+    "id": "x",
+    "capabilities": {}
+   },
+   "previousTotalMinor": 0,
+   "allowedActions": [
+    "approve"
+   ]
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingStatementsBySidApprove",
+  "call": "platform.billing.statements.approve",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/statements/{sid}/approve",
+  "pathParams": [
+   {
+    "name": "sid",
+    "py": "sid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "revision": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "period",
+   "periodKey": "x",
+   "reissue": 0,
+   "replacesId": "x",
+   "status": "rated",
+   "revision": 0,
+   "periodStartMs": 0,
+   "periodEndMs": 0,
+   "timeZone": "x",
+   "zoneFallback": false,
+   "catalogVersion": 0,
+   "currency": "usd",
+   "subtotalMinor": 0,
+   "creditsMinor": 0,
+   "totalMinor": 0,
+   "ratingInputHash": "x",
+   "raterVersion": 0,
+   "evidence": {},
+   "note": "x",
+   "ratedAt": 0,
+   "approvedAt": 0,
+   "issuedAt": 0,
+   "settledAt": 0,
+   "createdAt": 0,
+   "lines": [
+    {
+     "id": "x",
+     "position": 0,
+     "kind": "plan",
+     "timing": "advance",
+     "planId": "x",
+     "toPlanId": "x",
+     "addonId": "x",
+     "meter": "x",
+     "sizeId": "x",
+     "quantity": 0,
+     "unitMinor": 0,
+     "amountMinor": 0,
+     "coversStartMs": 0,
+     "coversEndMs": 0,
+     "source": {
+      "kind": "credit",
+      "id": "x",
+      "revision": 0
+     }
+    }
+   ],
+   "invoice": {
+    "number": "x",
+    "dueOn": "x",
+    "dueAt": 0
+   },
+   "payments": [
+    {
+     "id": "x",
+     "kind": "payment",
+     "amountMinor": 0,
+     "refundsPaymentId": "x",
+     "occurredOn": "x",
+     "occurredAt": 0,
+     "reason": "x",
+     "reference": "x"
+    }
+   ],
+   "creditApplications": [
+    {
+     "creditId": "x",
+     "amountMinor": 0,
+     "state": "applied"
+    }
+   ],
+   "actions": [
+    {
+     "id": "x",
+     "action": "approve",
+     "fromStatus": "x",
+     "toStatus": "x",
+     "fromRevision": 0,
+     "toRevision": 0,
+     "totalMinor": 0,
+     "amountMinor": 0,
+     "reason": "x",
+     "note": "x",
+     "source": "admin",
+     "actor": {
+      "kind": "user",
+      "id": "x"
+     },
+     "createdAt": 0
+    }
+   ],
+   "invoiceRef": {
+    "remoteStatus": "x",
+    "rank": 0
+   },
+   "provider": {
+    "id": "x",
+    "capabilities": {}
+   },
+   "previousTotalMinor": 0,
+   "allowedActions": [
+    "approve"
+   ]
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingStatementsBySidIssue",
+  "call": "platform.billing.statements.issue",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/statements/{sid}/issue",
+  "pathParams": [
+   {
+    "name": "sid",
+    "py": "sid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "revision": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "period",
+   "periodKey": "x",
+   "reissue": 0,
+   "replacesId": "x",
+   "status": "rated",
+   "revision": 0,
+   "periodStartMs": 0,
+   "periodEndMs": 0,
+   "timeZone": "x",
+   "zoneFallback": false,
+   "catalogVersion": 0,
+   "currency": "usd",
+   "subtotalMinor": 0,
+   "creditsMinor": 0,
+   "totalMinor": 0,
+   "ratingInputHash": "x",
+   "raterVersion": 0,
+   "evidence": {},
+   "note": "x",
+   "ratedAt": 0,
+   "approvedAt": 0,
+   "issuedAt": 0,
+   "settledAt": 0,
+   "createdAt": 0,
+   "lines": [
+    {
+     "id": "x",
+     "position": 0,
+     "kind": "plan",
+     "timing": "advance",
+     "planId": "x",
+     "toPlanId": "x",
+     "addonId": "x",
+     "meter": "x",
+     "sizeId": "x",
+     "quantity": 0,
+     "unitMinor": 0,
+     "amountMinor": 0,
+     "coversStartMs": 0,
+     "coversEndMs": 0,
+     "source": {
+      "kind": "credit",
+      "id": "x",
+      "revision": 0
+     }
+    }
+   ],
+   "invoice": {
+    "number": "x",
+    "dueOn": "x",
+    "dueAt": 0
+   },
+   "payments": [
+    {
+     "id": "x",
+     "kind": "payment",
+     "amountMinor": 0,
+     "refundsPaymentId": "x",
+     "occurredOn": "x",
+     "occurredAt": 0,
+     "reason": "x",
+     "reference": "x"
+    }
+   ],
+   "creditApplications": [
+    {
+     "creditId": "x",
+     "amountMinor": 0,
+     "state": "applied"
+    }
+   ],
+   "actions": [
+    {
+     "id": "x",
+     "action": "approve",
+     "fromStatus": "x",
+     "toStatus": "x",
+     "fromRevision": 0,
+     "toRevision": 0,
+     "totalMinor": 0,
+     "amountMinor": 0,
+     "reason": "x",
+     "note": "x",
+     "source": "admin",
+     "actor": {
+      "kind": "user",
+      "id": "x"
+     },
+     "createdAt": 0
+    }
+   ],
+   "invoiceRef": {
+    "remoteStatus": "x",
+    "rank": 0
+   },
+   "provider": {
+    "id": "x",
+    "capabilities": {}
+   },
+   "previousTotalMinor": 0,
+   "allowedActions": [
+    "approve"
+   ]
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingStatementsBySidMarkFailed",
+  "call": "platform.billing.statements.mark_failed",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/statements/{sid}/mark-failed",
+  "pathParams": [
+   {
+    "name": "sid",
+    "py": "sid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "revision": 0,
+   "reason": "declined",
+   "failedOn": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "period",
+   "periodKey": "x",
+   "reissue": 0,
+   "replacesId": "x",
+   "status": "rated",
+   "revision": 0,
+   "periodStartMs": 0,
+   "periodEndMs": 0,
+   "timeZone": "x",
+   "zoneFallback": false,
+   "catalogVersion": 0,
+   "currency": "usd",
+   "subtotalMinor": 0,
+   "creditsMinor": 0,
+   "totalMinor": 0,
+   "ratingInputHash": "x",
+   "raterVersion": 0,
+   "evidence": {},
+   "note": "x",
+   "ratedAt": 0,
+   "approvedAt": 0,
+   "issuedAt": 0,
+   "settledAt": 0,
+   "createdAt": 0,
+   "lines": [
+    {
+     "id": "x",
+     "position": 0,
+     "kind": "plan",
+     "timing": "advance",
+     "planId": "x",
+     "toPlanId": "x",
+     "addonId": "x",
+     "meter": "x",
+     "sizeId": "x",
+     "quantity": 0,
+     "unitMinor": 0,
+     "amountMinor": 0,
+     "coversStartMs": 0,
+     "coversEndMs": 0,
+     "source": {
+      "kind": "credit",
+      "id": "x",
+      "revision": 0
+     }
+    }
+   ],
+   "invoice": {
+    "number": "x",
+    "dueOn": "x",
+    "dueAt": 0
+   },
+   "payments": [
+    {
+     "id": "x",
+     "kind": "payment",
+     "amountMinor": 0,
+     "refundsPaymentId": "x",
+     "occurredOn": "x",
+     "occurredAt": 0,
+     "reason": "x",
+     "reference": "x"
+    }
+   ],
+   "creditApplications": [
+    {
+     "creditId": "x",
+     "amountMinor": 0,
+     "state": "applied"
+    }
+   ],
+   "actions": [
+    {
+     "id": "x",
+     "action": "approve",
+     "fromStatus": "x",
+     "toStatus": "x",
+     "fromRevision": 0,
+     "toRevision": 0,
+     "totalMinor": 0,
+     "amountMinor": 0,
+     "reason": "x",
+     "note": "x",
+     "source": "admin",
+     "actor": {
+      "kind": "user",
+      "id": "x"
+     },
+     "createdAt": 0
+    }
+   ],
+   "invoiceRef": {
+    "remoteStatus": "x",
+    "rank": 0
+   },
+   "provider": {
+    "id": "x",
+    "capabilities": {}
+   },
+   "previousTotalMinor": 0,
+   "allowedActions": [
+    "approve"
+   ]
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingStatementsBySidMarkInvoiced",
+  "call": "platform.billing.statements.mark_invoiced",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/statements/{sid}/mark-invoiced",
+  "pathParams": [
+   {
+    "name": "sid",
+    "py": "sid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "revision": 0,
+   "number": "x",
+   "dueDate": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "period",
+   "periodKey": "x",
+   "reissue": 0,
+   "replacesId": "x",
+   "status": "rated",
+   "revision": 0,
+   "periodStartMs": 0,
+   "periodEndMs": 0,
+   "timeZone": "x",
+   "zoneFallback": false,
+   "catalogVersion": 0,
+   "currency": "usd",
+   "subtotalMinor": 0,
+   "creditsMinor": 0,
+   "totalMinor": 0,
+   "ratingInputHash": "x",
+   "raterVersion": 0,
+   "evidence": {},
+   "note": "x",
+   "ratedAt": 0,
+   "approvedAt": 0,
+   "issuedAt": 0,
+   "settledAt": 0,
+   "createdAt": 0,
+   "lines": [
+    {
+     "id": "x",
+     "position": 0,
+     "kind": "plan",
+     "timing": "advance",
+     "planId": "x",
+     "toPlanId": "x",
+     "addonId": "x",
+     "meter": "x",
+     "sizeId": "x",
+     "quantity": 0,
+     "unitMinor": 0,
+     "amountMinor": 0,
+     "coversStartMs": 0,
+     "coversEndMs": 0,
+     "source": {
+      "kind": "credit",
+      "id": "x",
+      "revision": 0
+     }
+    }
+   ],
+   "invoice": {
+    "number": "x",
+    "dueOn": "x",
+    "dueAt": 0
+   },
+   "payments": [
+    {
+     "id": "x",
+     "kind": "payment",
+     "amountMinor": 0,
+     "refundsPaymentId": "x",
+     "occurredOn": "x",
+     "occurredAt": 0,
+     "reason": "x",
+     "reference": "x"
+    }
+   ],
+   "creditApplications": [
+    {
+     "creditId": "x",
+     "amountMinor": 0,
+     "state": "applied"
+    }
+   ],
+   "actions": [
+    {
+     "id": "x",
+     "action": "approve",
+     "fromStatus": "x",
+     "toStatus": "x",
+     "fromRevision": 0,
+     "toRevision": 0,
+     "totalMinor": 0,
+     "amountMinor": 0,
+     "reason": "x",
+     "note": "x",
+     "source": "admin",
+     "actor": {
+      "kind": "user",
+      "id": "x"
+     },
+     "createdAt": 0
+    }
+   ],
+   "invoiceRef": {
+    "remoteStatus": "x",
+    "rank": 0
+   },
+   "provider": {
+    "id": "x",
+    "capabilities": {}
+   },
+   "previousTotalMinor": 0,
+   "allowedActions": [
+    "approve"
+   ]
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingStatementsBySidMarkPaid",
+  "call": "platform.billing.statements.mark_paid",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/statements/{sid}/mark-paid",
+  "pathParams": [
+   {
+    "name": "sid",
+    "py": "sid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "revision": 0,
+   "amountMinor": 0,
+   "paidOn": "x"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "period",
+   "periodKey": "x",
+   "reissue": 0,
+   "replacesId": "x",
+   "status": "rated",
+   "revision": 0,
+   "periodStartMs": 0,
+   "periodEndMs": 0,
+   "timeZone": "x",
+   "zoneFallback": false,
+   "catalogVersion": 0,
+   "currency": "usd",
+   "subtotalMinor": 0,
+   "creditsMinor": 0,
+   "totalMinor": 0,
+   "ratingInputHash": "x",
+   "raterVersion": 0,
+   "evidence": {},
+   "note": "x",
+   "ratedAt": 0,
+   "approvedAt": 0,
+   "issuedAt": 0,
+   "settledAt": 0,
+   "createdAt": 0,
+   "lines": [
+    {
+     "id": "x",
+     "position": 0,
+     "kind": "plan",
+     "timing": "advance",
+     "planId": "x",
+     "toPlanId": "x",
+     "addonId": "x",
+     "meter": "x",
+     "sizeId": "x",
+     "quantity": 0,
+     "unitMinor": 0,
+     "amountMinor": 0,
+     "coversStartMs": 0,
+     "coversEndMs": 0,
+     "source": {
+      "kind": "credit",
+      "id": "x",
+      "revision": 0
+     }
+    }
+   ],
+   "invoice": {
+    "number": "x",
+    "dueOn": "x",
+    "dueAt": 0
+   },
+   "payments": [
+    {
+     "id": "x",
+     "kind": "payment",
+     "amountMinor": 0,
+     "refundsPaymentId": "x",
+     "occurredOn": "x",
+     "occurredAt": 0,
+     "reason": "x",
+     "reference": "x"
+    }
+   ],
+   "creditApplications": [
+    {
+     "creditId": "x",
+     "amountMinor": 0,
+     "state": "applied"
+    }
+   ],
+   "actions": [
+    {
+     "id": "x",
+     "action": "approve",
+     "fromStatus": "x",
+     "toStatus": "x",
+     "fromRevision": 0,
+     "toRevision": 0,
+     "totalMinor": 0,
+     "amountMinor": 0,
+     "reason": "x",
+     "note": "x",
+     "source": "admin",
+     "actor": {
+      "kind": "user",
+      "id": "x"
+     },
+     "createdAt": 0
+    }
+   ],
+   "invoiceRef": {
+    "remoteStatus": "x",
+    "rank": 0
+   },
+   "provider": {
+    "id": "x",
+    "capabilities": {}
+   },
+   "previousTotalMinor": 0,
+   "allowedActions": [
+    "approve"
+   ]
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingStatementsBySidRefund",
+  "call": "platform.billing.statements.refund",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/statements/{sid}/refund",
+  "pathParams": [
+   {
+    "name": "sid",
+    "py": "sid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "paymentId": "x",
+   "amountMinor": 0,
+   "refundedOn": "x",
+   "reason": "customer_request"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "period",
+   "periodKey": "x",
+   "reissue": 0,
+   "replacesId": "x",
+   "status": "rated",
+   "revision": 0,
+   "periodStartMs": 0,
+   "periodEndMs": 0,
+   "timeZone": "x",
+   "zoneFallback": false,
+   "catalogVersion": 0,
+   "currency": "usd",
+   "subtotalMinor": 0,
+   "creditsMinor": 0,
+   "totalMinor": 0,
+   "ratingInputHash": "x",
+   "raterVersion": 0,
+   "evidence": {},
+   "note": "x",
+   "ratedAt": 0,
+   "approvedAt": 0,
+   "issuedAt": 0,
+   "settledAt": 0,
+   "createdAt": 0,
+   "lines": [
+    {
+     "id": "x",
+     "position": 0,
+     "kind": "plan",
+     "timing": "advance",
+     "planId": "x",
+     "toPlanId": "x",
+     "addonId": "x",
+     "meter": "x",
+     "sizeId": "x",
+     "quantity": 0,
+     "unitMinor": 0,
+     "amountMinor": 0,
+     "coversStartMs": 0,
+     "coversEndMs": 0,
+     "source": {
+      "kind": "credit",
+      "id": "x",
+      "revision": 0
+     }
+    }
+   ],
+   "invoice": {
+    "number": "x",
+    "dueOn": "x",
+    "dueAt": 0
+   },
+   "payments": [
+    {
+     "id": "x",
+     "kind": "payment",
+     "amountMinor": 0,
+     "refundsPaymentId": "x",
+     "occurredOn": "x",
+     "occurredAt": 0,
+     "reason": "x",
+     "reference": "x"
+    }
+   ],
+   "creditApplications": [
+    {
+     "creditId": "x",
+     "amountMinor": 0,
+     "state": "applied"
+    }
+   ],
+   "actions": [
+    {
+     "id": "x",
+     "action": "approve",
+     "fromStatus": "x",
+     "toStatus": "x",
+     "fromRevision": 0,
+     "toRevision": 0,
+     "totalMinor": 0,
+     "amountMinor": 0,
+     "reason": "x",
+     "note": "x",
+     "source": "admin",
+     "actor": {
+      "kind": "user",
+      "id": "x"
+     },
+     "createdAt": 0
+    }
+   ],
+   "invoiceRef": {
+    "remoteStatus": "x",
+    "rank": 0
+   },
+   "provider": {
+    "id": "x",
+    "capabilities": {}
+   },
+   "previousTotalMinor": 0,
+   "allowedActions": [
+    "approve"
+   ]
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingStatementsBySidReissue",
+  "call": "platform.billing.statements.reissue",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/statements/{sid}/reissue",
+  "pathParams": [
+   {
+    "name": "sid",
+    "py": "sid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "revision": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "period",
+   "periodKey": "x",
+   "reissue": 0,
+   "replacesId": "x",
+   "status": "rated",
+   "revision": 0,
+   "periodStartMs": 0,
+   "periodEndMs": 0,
+   "timeZone": "x",
+   "zoneFallback": false,
+   "catalogVersion": 0,
+   "currency": "usd",
+   "subtotalMinor": 0,
+   "creditsMinor": 0,
+   "totalMinor": 0,
+   "ratingInputHash": "x",
+   "raterVersion": 0,
+   "evidence": {},
+   "note": "x",
+   "ratedAt": 0,
+   "approvedAt": 0,
+   "issuedAt": 0,
+   "settledAt": 0,
+   "createdAt": 0,
+   "lines": [
+    {
+     "id": "x",
+     "position": 0,
+     "kind": "plan",
+     "timing": "advance",
+     "planId": "x",
+     "toPlanId": "x",
+     "addonId": "x",
+     "meter": "x",
+     "sizeId": "x",
+     "quantity": 0,
+     "unitMinor": 0,
+     "amountMinor": 0,
+     "coversStartMs": 0,
+     "coversEndMs": 0,
+     "source": {
+      "kind": "credit",
+      "id": "x",
+      "revision": 0
+     }
+    }
+   ],
+   "invoice": {
+    "number": "x",
+    "dueOn": "x",
+    "dueAt": 0
+   },
+   "payments": [
+    {
+     "id": "x",
+     "kind": "payment",
+     "amountMinor": 0,
+     "refundsPaymentId": "x",
+     "occurredOn": "x",
+     "occurredAt": 0,
+     "reason": "x",
+     "reference": "x"
+    }
+   ],
+   "creditApplications": [
+    {
+     "creditId": "x",
+     "amountMinor": 0,
+     "state": "applied"
+    }
+   ],
+   "actions": [
+    {
+     "id": "x",
+     "action": "approve",
+     "fromStatus": "x",
+     "toStatus": "x",
+     "fromRevision": 0,
+     "toRevision": 0,
+     "totalMinor": 0,
+     "amountMinor": 0,
+     "reason": "x",
+     "note": "x",
+     "source": "admin",
+     "actor": {
+      "kind": "user",
+      "id": "x"
+     },
+     "createdAt": 0
+    }
+   ],
+   "invoiceRef": {
+    "remoteStatus": "x",
+    "rank": 0
+   },
+   "provider": {
+    "id": "x",
+    "capabilities": {}
+   },
+   "previousTotalMinor": 0,
+   "allowedActions": [
+    "approve"
+   ]
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingStatementsBySidRerate",
+  "call": "platform.billing.statements.rerate",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/statements/{sid}/rerate",
+  "pathParams": [
+   {
+    "name": "sid",
+    "py": "sid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "revision": 0
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "period",
+   "periodKey": "x",
+   "reissue": 0,
+   "replacesId": "x",
+   "status": "rated",
+   "revision": 0,
+   "periodStartMs": 0,
+   "periodEndMs": 0,
+   "timeZone": "x",
+   "zoneFallback": false,
+   "catalogVersion": 0,
+   "currency": "usd",
+   "subtotalMinor": 0,
+   "creditsMinor": 0,
+   "totalMinor": 0,
+   "ratingInputHash": "x",
+   "raterVersion": 0,
+   "evidence": {},
+   "note": "x",
+   "ratedAt": 0,
+   "approvedAt": 0,
+   "issuedAt": 0,
+   "settledAt": 0,
+   "createdAt": 0,
+   "lines": [
+    {
+     "id": "x",
+     "position": 0,
+     "kind": "plan",
+     "timing": "advance",
+     "planId": "x",
+     "toPlanId": "x",
+     "addonId": "x",
+     "meter": "x",
+     "sizeId": "x",
+     "quantity": 0,
+     "unitMinor": 0,
+     "amountMinor": 0,
+     "coversStartMs": 0,
+     "coversEndMs": 0,
+     "source": {
+      "kind": "credit",
+      "id": "x",
+      "revision": 0
+     }
+    }
+   ],
+   "invoice": {
+    "number": "x",
+    "dueOn": "x",
+    "dueAt": 0
+   },
+   "payments": [
+    {
+     "id": "x",
+     "kind": "payment",
+     "amountMinor": 0,
+     "refundsPaymentId": "x",
+     "occurredOn": "x",
+     "occurredAt": 0,
+     "reason": "x",
+     "reference": "x"
+    }
+   ],
+   "creditApplications": [
+    {
+     "creditId": "x",
+     "amountMinor": 0,
+     "state": "applied"
+    }
+   ],
+   "actions": [
+    {
+     "id": "x",
+     "action": "approve",
+     "fromStatus": "x",
+     "toStatus": "x",
+     "fromRevision": 0,
+     "toRevision": 0,
+     "totalMinor": 0,
+     "amountMinor": 0,
+     "reason": "x",
+     "note": "x",
+     "source": "admin",
+     "actor": {
+      "kind": "user",
+      "id": "x"
+     },
+     "createdAt": 0
+    }
+   ],
+   "invoiceRef": {
+    "remoteStatus": "x",
+    "rank": 0
+   },
+   "provider": {
+    "id": "x",
+    "capabilities": {}
+   },
+   "previousTotalMinor": 0,
+   "allowedActions": [
+    "approve"
+   ],
+   "changed": false
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingStatementsBySidVoid",
+  "call": "platform.billing.statements.void",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/statements/{sid}/void",
+  "pathParams": [
+   {
+    "name": "sid",
+    "py": "sid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "revision": 0,
+   "reason": "duplicate"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "period",
+   "periodKey": "x",
+   "reissue": 0,
+   "replacesId": "x",
+   "status": "rated",
+   "revision": 0,
+   "periodStartMs": 0,
+   "periodEndMs": 0,
+   "timeZone": "x",
+   "zoneFallback": false,
+   "catalogVersion": 0,
+   "currency": "usd",
+   "subtotalMinor": 0,
+   "creditsMinor": 0,
+   "totalMinor": 0,
+   "ratingInputHash": "x",
+   "raterVersion": 0,
+   "evidence": {},
+   "note": "x",
+   "ratedAt": 0,
+   "approvedAt": 0,
+   "issuedAt": 0,
+   "settledAt": 0,
+   "createdAt": 0,
+   "lines": [
+    {
+     "id": "x",
+     "position": 0,
+     "kind": "plan",
+     "timing": "advance",
+     "planId": "x",
+     "toPlanId": "x",
+     "addonId": "x",
+     "meter": "x",
+     "sizeId": "x",
+     "quantity": 0,
+     "unitMinor": 0,
+     "amountMinor": 0,
+     "coversStartMs": 0,
+     "coversEndMs": 0,
+     "source": {
+      "kind": "credit",
+      "id": "x",
+      "revision": 0
+     }
+    }
+   ],
+   "invoice": {
+    "number": "x",
+    "dueOn": "x",
+    "dueAt": 0
+   },
+   "payments": [
+    {
+     "id": "x",
+     "kind": "payment",
+     "amountMinor": 0,
+     "refundsPaymentId": "x",
+     "occurredOn": "x",
+     "occurredAt": 0,
+     "reason": "x",
+     "reference": "x"
+    }
+   ],
+   "creditApplications": [
+    {
+     "creditId": "x",
+     "amountMinor": 0,
+     "state": "applied"
+    }
+   ],
+   "actions": [
+    {
+     "id": "x",
+     "action": "approve",
+     "fromStatus": "x",
+     "toStatus": "x",
+     "fromRevision": 0,
+     "toRevision": 0,
+     "totalMinor": 0,
+     "amountMinor": 0,
+     "reason": "x",
+     "note": "x",
+     "source": "admin",
+     "actor": {
+      "kind": "user",
+      "id": "x"
+     },
+     "createdAt": 0
+    }
+   ],
+   "invoiceRef": {
+    "remoteStatus": "x",
+    "rank": 0
+   },
+   "provider": {
+    "id": "x",
+    "capabilities": {}
+   },
+   "previousTotalMinor": 0,
+   "allowedActions": [
+    "approve"
+   ]
+  }
+ },
+ {
+  "id": "billing.postPlatformBillingStatementsBySidWriteOff",
+  "call": "platform.billing.statements.write_off",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/billing/statements/{sid}/write-off",
+  "pathParams": [
+   {
+    "name": "sid",
+    "py": "sid",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "revision": 0,
+   "reason": "customer_gone"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "kind": "period",
+   "periodKey": "x",
+   "reissue": 0,
+   "replacesId": "x",
+   "status": "rated",
+   "revision": 0,
+   "periodStartMs": 0,
+   "periodEndMs": 0,
+   "timeZone": "x",
+   "zoneFallback": false,
+   "catalogVersion": 0,
+   "currency": "usd",
+   "subtotalMinor": 0,
+   "creditsMinor": 0,
+   "totalMinor": 0,
+   "ratingInputHash": "x",
+   "raterVersion": 0,
+   "evidence": {},
+   "note": "x",
+   "ratedAt": 0,
+   "approvedAt": 0,
+   "issuedAt": 0,
+   "settledAt": 0,
+   "createdAt": 0,
+   "lines": [
+    {
+     "id": "x",
+     "position": 0,
+     "kind": "plan",
+     "timing": "advance",
+     "planId": "x",
+     "toPlanId": "x",
+     "addonId": "x",
+     "meter": "x",
+     "sizeId": "x",
+     "quantity": 0,
+     "unitMinor": 0,
+     "amountMinor": 0,
+     "coversStartMs": 0,
+     "coversEndMs": 0,
+     "source": {
+      "kind": "credit",
+      "id": "x",
+      "revision": 0
+     }
+    }
+   ],
+   "invoice": {
+    "number": "x",
+    "dueOn": "x",
+    "dueAt": 0
+   },
+   "payments": [
+    {
+     "id": "x",
+     "kind": "payment",
+     "amountMinor": 0,
+     "refundsPaymentId": "x",
+     "occurredOn": "x",
+     "occurredAt": 0,
+     "reason": "x",
+     "reference": "x"
+    }
+   ],
+   "creditApplications": [
+    {
+     "creditId": "x",
+     "amountMinor": 0,
+     "state": "applied"
+    }
+   ],
+   "actions": [
+    {
+     "id": "x",
+     "action": "approve",
+     "fromStatus": "x",
+     "toStatus": "x",
+     "fromRevision": 0,
+     "toRevision": 0,
+     "totalMinor": 0,
+     "amountMinor": 0,
+     "reason": "x",
+     "note": "x",
+     "source": "admin",
+     "actor": {
+      "kind": "user",
+      "id": "x"
+     },
+     "createdAt": 0
+    }
+   ],
+   "invoiceRef": {
+    "remoteStatus": "x",
+    "rank": 0
+   },
+   "provider": {
+    "id": "x",
+    "capabilities": {}
+   },
+   "previousTotalMinor": 0,
+   "allowedActions": [
+    "approve"
+   ]
+  }
+ },
+ {
   "id": "catalog.getPlatformCatalogVersions",
   "call": "platform.catalog.list_versions",
   "published": false,
@@ -13849,85 +15734,11 @@
   }
  },
  {
-  "id": "catalog.postPlatformCatalogVersionsByIdPublish",
-  "call": "platform.catalog.publish_version",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/catalog/versions/{id}/publish",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": true
-   }
-  ],
-  "query": [],
-  "body": {
-   "movePrices": "none",
-   "noticeDays": 0
-  },
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "runId": "x",
-   "version": 0,
-   "kind": "publish",
-   "status": "running",
-   "movePrices": "none",
-   "noticeDays": 0,
-   "presetsTotal": 0,
-   "presetsDone": 0,
-   "current": "x",
-   "orgsMoved": 0,
-   "notices": 0,
-   "errorCode": "x",
-   "startedAt": 0,
-   "finishedAt": 0
-  }
- },
- {
   "id": "catalog.getPlatformCatalogVersionsByIdPublishStatus",
   "call": "platform.catalog.publish_status",
   "published": false,
   "http": "GET",
   "path": "/api/v1/platform/catalog/versions/{id}/publish-status",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": true
-   }
-  ],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "runId": "x",
-   "version": 0,
-   "kind": "publish",
-   "status": "running",
-   "movePrices": "none",
-   "noticeDays": 0,
-   "presetsTotal": 0,
-   "presetsDone": 0,
-   "current": "x",
-   "orgsMoved": 0,
-   "notices": 0,
-   "errorCode": "x",
-   "startedAt": 0,
-   "finishedAt": 0
-  }
- },
- {
-  "id": "catalog.postPlatformCatalogVersionsByIdRetire",
-  "call": "platform.catalog.retire_version",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/catalog/versions/{id}/retire",
   "pathParams": [
    {
     "name": "id",
@@ -14779,6 +16590,47 @@
   }
  },
  {
+  "id": "billing.postPlatformOrgsByIdBillingCreditsByCreditIdRevoke",
+  "call": "platform.orgs.credits.revoke",
+  "published": false,
+  "http": "POST",
+  "path": "/api/v1/platform/orgs/{id}/billing/credits/{creditId}/revoke",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "creditId",
+    "py": "credit_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {},
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "amountMinor": 0,
+   "remainingMinor": 0,
+   "currency": "usd",
+   "reason": "goodwill",
+   "note": "x",
+   "expiresAt": 0,
+   "createdAt": 0,
+   "createdBy": {
+    "kind": "user",
+    "id": "x"
+   },
+   "revokedAt": 0
+  }
+ },
+ {
   "id": "billing.postPlatformOrgsByIdBillingEventPassesByPidStart",
   "call": "platform.orgs.billing.start_event_pass",
   "published": false,
@@ -15518,28 +17370,6 @@
    "errorCode": "x",
    "issuerId": "x",
    "updatedAt": 0
-  }
- },
- {
-  "id": "orgs.getPlatformPersonalOrgLabels",
-  "call": "platform.orgs.personal_labels.list",
-  "published": false,
-  "http": "GET",
-  "path": "/api/v1/platform/personal-org-labels",
-  "pathParams": [],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": "cursor",
-  "result": {
-   "items": [
-    {
-     "orgId": "x",
-     "label": "x"
-    }
-   ],
-   "nextCursor": null
   }
  },
  {
@@ -17459,6 +19289,33 @@
   }
  },
  {
+  "id": "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite",
+  "call": "scan_staff.badges.send_invite",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scan-staff/{id}/badges/{badgeId}/invite",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "badgeId",
+    "py": "badge_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "invitedAt": 0
+  }
+ },
+ {
   "id": "scan-staff.postScanStaffByIdResetPin",
   "call": "scan_staff.reset_pin",
   "published": true,
@@ -18736,6 +20593,7 @@
    }
   ],
   "query": [],
+  "body": {},
   "binary": false,
   "idempotent": false,
   "raw": false,
@@ -19016,6 +20874,10 @@
      "deviceRole": "scan",
      "surface": "auto",
      "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
      "overrides": {},
      "settings": {
       "flow": "auto",
@@ -19113,6 +20975,110 @@
      "deviceRole": "scan",
      "surface": "auto",
      "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
+     "overrides": {},
+     "settings": {
+      "flow": "auto",
+      "defaultActionId": "x",
+      "roleWithoutSignIn": "door",
+      "staffSignIn": false,
+      "letInAgain": "anyone",
+      "reader": "none",
+      "lookup": false,
+      "offline": false,
+      "dailyAmount": 0
+     },
+     "capabilities": {
+      "width": 0,
+      "height": 0,
+      "touch": false,
+      "camera": "unknown",
+      "keyboard": false,
+      "nativeBarcode": false,
+      "surfaces": [
+       "phone"
+      ],
+      "preferred": "phone"
+     },
+     "reportedAt": 0,
+     "paired": false,
+     "online": false,
+     "revoked": false,
+     "lastSeenAt": 0,
+     "updatedAt": 0,
+     "configRevision": 0,
+     "signIn": "paired",
+     "adminName": "x"
+    }
+   ]
+  }
+ },
+ {
+  "id": "scanners.postScanningSessionsByIdArchive",
+  "call": "scanning_sessions.archive",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/archive",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "orgName": "x",
+   "mode": "live",
+   "name": "x",
+   "status": "active",
+   "accepts": {
+    "templateIds": [
+     "x"
+    ],
+    "eventIds": [
+     "x"
+    ]
+   },
+   "settings": {
+    "flow": "auto",
+    "defaultActionId": "x",
+    "roleWithoutSignIn": "door",
+    "staffSignIn": false,
+    "letInAgain": "anyone",
+    "reader": "none",
+    "lookup": false,
+    "offline": false,
+    "dailyAmount": 0
+   },
+   "timeZone": "x",
+   "remoteApprovals": false,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "deviceCount": 0,
+   "onlineCount": 0,
+   "today": 0,
+   "devices": [
+    {
+     "id": "x",
+     "sessionId": "x",
+     "name": "x",
+     "deviceRole": "scan",
+     "surface": "auto",
+     "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
      "overrides": {},
      "settings": {
       "flow": "auto",
@@ -19176,6 +21142,10 @@
    "deviceRole": "scan",
    "surface": "auto",
    "effectiveSurface": "phone",
+   "type": "scanner",
+   "view": {
+    "type": "scanner"
+   },
    "overrides": {},
    "settings": {
     "flow": "auto",
@@ -19217,6 +21187,100 @@
   }
  },
  {
+  "id": "scanners.postScanningSessionsByIdDevicesType",
+  "call": "scanning_sessions.devices.bulk_set_type",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/devices/type",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "deviceIds": [
+    "x"
+   ],
+   "type": "scanner"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "dryRun": false,
+   "devices": [
+    {
+     "id": "x",
+     "sessionId": "x",
+     "name": "x",
+     "deviceRole": "scan",
+     "surface": "auto",
+     "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
+     "typeStatus": {
+      "state": "pending",
+      "requestedAt": 0,
+      "appliedAt": 0,
+      "reason": "unknown-type"
+     },
+     "overrides": {},
+     "settings": {
+      "flow": "auto",
+      "defaultActionId": "x",
+      "roleWithoutSignIn": "door",
+      "staffSignIn": false,
+      "letInAgain": "anyone",
+      "reader": "none",
+      "lookup": false,
+      "offline": false,
+      "dailyAmount": 0
+     },
+     "capabilities": {
+      "width": 0,
+      "height": 0,
+      "touch": false,
+      "camera": "unknown",
+      "keyboard": false,
+      "nativeBarcode": false,
+      "surfaces": [
+       "phone"
+      ],
+      "preferred": "phone"
+     },
+     "reportedAt": 0,
+     "paired": false,
+     "online": false,
+     "revoked": false,
+     "lastSeenAt": 0,
+     "updatedAt": 0,
+     "configRevision": 0,
+     "signIn": "paired",
+     "adminName": "x",
+     "resolved": {
+      "type": "scanner",
+      "shows": "scanner",
+      "reason": "plan"
+     },
+     "warnings": [
+      {
+       "code": "kiosk-settings-required"
+      }
+     ],
+     "refusal": {
+      "code": "DEVICE_TYPE_UNSUPPORTED"
+     }
+    }
+   ]
+  }
+ },
+ {
   "id": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
   "call": "scanning_sessions.devices.update",
   "published": true,
@@ -19247,6 +21311,10 @@
    "deviceRole": "scan",
    "surface": "auto",
    "effectiveSurface": "phone",
+   "type": "scanner",
+   "view": {
+    "type": "scanner"
+   },
    "overrides": {},
    "settings": {
     "flow": "auto",
@@ -19379,6 +21447,64 @@
   }
  },
  {
+  "id": "scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork",
+  "call": "scanning_sessions.devices.set_network",
+  "published": true,
+  "http": "PUT",
+  "path": "/api/v1/scanning-sessions/{id}/devices/{deviceId}/network",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "deviceId",
+    "py": "device_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "body": {
+   "cidrs": [
+    "x"
+   ]
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "cidrs": [
+    "x"
+   ]
+  }
+ },
+ {
+  "id": "scanners.postScanningSessionsByIdDevicesByDeviceIdNfcReaderForget",
+  "call": "scanning_sessions.devices.forget_nfc_reader",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/devices/{deviceId}/nfc-reader/forget",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   },
+   {
+    "name": "deviceId",
+    "py": "device_id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null
+ },
+ {
   "id": "scanners.postScanningSessionsByIdDevicesByDeviceIdPause",
   "call": "scanning_sessions.devices.pause",
   "published": true,
@@ -19499,6 +21625,10 @@
    "deviceRole": "scan",
    "surface": "auto",
    "effectiveSurface": "phone",
+   "type": "scanner",
+   "view": {
+    "type": "scanner"
+   },
    "typeStatus": {
     "state": "pending",
     "requestedAt": 0,
@@ -19615,6 +21745,110 @@
      "deviceRole": "scan",
      "surface": "auto",
      "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
+     "overrides": {},
+     "settings": {
+      "flow": "auto",
+      "defaultActionId": "x",
+      "roleWithoutSignIn": "door",
+      "staffSignIn": false,
+      "letInAgain": "anyone",
+      "reader": "none",
+      "lookup": false,
+      "offline": false,
+      "dailyAmount": 0
+     },
+     "capabilities": {
+      "width": 0,
+      "height": 0,
+      "touch": false,
+      "camera": "unknown",
+      "keyboard": false,
+      "nativeBarcode": false,
+      "surfaces": [
+       "phone"
+      ],
+      "preferred": "phone"
+     },
+     "reportedAt": 0,
+     "paired": false,
+     "online": false,
+     "revoked": false,
+     "lastSeenAt": 0,
+     "updatedAt": 0,
+     "configRevision": 0,
+     "signIn": "paired",
+     "adminName": "x"
+    }
+   ]
+  }
+ },
+ {
+  "id": "scanners.postScanningSessionsByIdRestore",
+  "call": "scanning_sessions.restore",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/scanning-sessions/{id}/restore",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "orgId": "x",
+   "orgName": "x",
+   "mode": "live",
+   "name": "x",
+   "status": "active",
+   "accepts": {
+    "templateIds": [
+     "x"
+    ],
+    "eventIds": [
+     "x"
+    ]
+   },
+   "settings": {
+    "flow": "auto",
+    "defaultActionId": "x",
+    "roleWithoutSignIn": "door",
+    "staffSignIn": false,
+    "letInAgain": "anyone",
+    "reader": "none",
+    "lookup": false,
+    "offline": false,
+    "dailyAmount": 0
+   },
+   "timeZone": "x",
+   "remoteApprovals": false,
+   "createdAt": 0,
+   "updatedAt": 0,
+   "deviceCount": 0,
+   "onlineCount": 0,
+   "today": 0,
+   "devices": [
+    {
+     "id": "x",
+     "sessionId": "x",
+     "name": "x",
+     "deviceRole": "scan",
+     "surface": "auto",
+     "effectiveSurface": "phone",
+     "type": "scanner",
+     "view": {
+      "type": "scanner"
+     },
      "overrides": {},
      "settings": {
       "flow": "auto",
@@ -22019,6 +24253,7 @@
      "previousSecretExpiresAt": 0,
      "ownerConnectionId": "x",
      "disabledReason": "revoked",
+     "verifiedAt": 0,
      "createdAt": 0
     }
    ],
@@ -22069,6 +24304,7 @@
     "previousSecretExpiresAt": 0,
     "ownerConnectionId": "x",
     "disabledReason": "revoked",
+    "verifiedAt": 0,
     "createdAt": 0
    },
    "secret": "x"
@@ -22113,6 +24349,7 @@
     "previousSecretExpiresAt": 0,
     "ownerConnectionId": "x",
     "disabledReason": "revoked",
+    "verifiedAt": 0,
     "createdAt": 0
    },
    "secret": "x"
@@ -22228,6 +24465,7 @@
    "previousSecretExpiresAt": 0,
    "ownerConnectionId": "x",
    "disabledReason": "revoked",
+   "verifiedAt": 0,
    "createdAt": 0
   }
  },
@@ -22275,6 +24513,7 @@
    "previousSecretExpiresAt": 0,
    "ownerConnectionId": "x",
    "disabledReason": "revoked",
+   "verifiedAt": 0,
    "createdAt": 0
   }
  },
@@ -22663,6 +24902,29 @@
      "at": 0
     }
    ]
+  }
+ },
+ {
+  "id": "webhooks.postWebhookEndpointsByIdVerify",
+  "call": "webhook_endpoints.verify",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/webhook-endpoints/{id}/verify",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "verified": false,
+   "reason": "UNREACHABLE"
   }
  },
  {

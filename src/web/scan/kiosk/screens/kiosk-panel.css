@@ -40,6 +40,9 @@
 }
 /* Portrait: the finder shrinks to a fixed small square, or goes whole when it cannot fit. */
 @media (max-aspect-ratio: 999 / 1000) {
+  .kiosk[data-panel] .kstage-copy {
+    display: none;
+  }
   .kiosk[data-panel] .kstage-frame {
     width: min(82cqw, calc(100cqh - 44px), 128px);
     font-size: 14px;
@@ -213,6 +216,21 @@
 .kpanel-mono {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.2em;
+}
+.kpanel-keys {
+  position: relative;
+  min-width: 0;
+}
+/* The keys stay in the layout while the note shows, so the panel keeps its height. */
+.kpanel-keys[data-held] .kpanel-keys-pad {
+  visibility: hidden;
+}
+.kpanel-keys[data-held] .kpanel-note {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  text-align: center;
 }
 .kpanel-note {
   color: var(--pk-danger-text, var(--pk-text-strong));

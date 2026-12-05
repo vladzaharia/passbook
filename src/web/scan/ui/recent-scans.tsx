@@ -5,7 +5,7 @@ import type { Recent, ScanOutcome } from '../machine/types.ts';
 import { useScanMachine } from '../machine/use-scan-machine.ts';
 import { verdictLine } from '../machine/verdict-lines.ts';
 import { toneOf } from '../result/tone.ts';
-import { DISC_GLYPH } from './disc-glyph.ts';
+import { VerdictGlyph } from '../result/verdict-glyph.tsx';
 import { sessionTime } from './session-time.ts';
 
 const COPY = SCAN_HANDHELD_COPY.sheet;
@@ -26,7 +26,6 @@ export function RecentList({ onPick }: { onPick: (row: Recent) => void }) {
         <ol className="scan-recent" data-testid="scan-recent">
           {state.recent.slice(0, 20).map((row) => {
             const tone = toneOf(row.outcome.kind);
-            const Glyph = DISC_GLYPH[tone];
             const who =
               row.outcome.display?.identity.holder ?? row.outcome.card?.title ?? 'Unknown code';
             const canUndo = row.undoable && row.scanId && (row.outcome.undoUntil ?? 0) > now;
@@ -34,7 +33,7 @@ export function RecentList({ onPick }: { onPick: (row: Recent) => void }) {
               <li key={row.scanId ?? row.at} className="scan-recent-row">
                 <button type="button" className="scan-recent-open" onClick={() => onPick(row)}>
                   <span aria-hidden className="scan-strip-disc" data-kind={tone}>
-                    <Glyph size={15} strokeWidth={2.5} />
+                    <VerdictGlyph kind={tone} size="disc" />
                   </span>
                   <span className="scan-recent-text">
                     <span className="scan-recent-name">{who}</span>

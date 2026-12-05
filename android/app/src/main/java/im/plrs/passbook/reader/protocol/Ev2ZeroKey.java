@@ -26,6 +26,36 @@ public final class Ev2ZeroKey {
         } catch (GeneralSecurityException unavailable) { return false; }
     }
 
+    /** Stands for a part-one answer that is not 16 bytes (LRP): not decryptable here, so the next part two is refused. */
+    public static final byte[] UNJUDGED = new byte[0];
+
+    /**
+     * True when {@code v} is AuthenticateEV2First part two (90 AF 00 00 20, 32 bytes, optional Le) answering the stored
+     * {@code challenge}: a first keying under the zero key. Fails closed on {@link #UNJUDGED} and on a part two (P1 P2 00) with no challenge stored in this session.
+     */
+    public static boolean isZeroKeyReply(byte[] challenge, int[] v) {
+        if (v == null || (v.length != 37 && v.length != 38) || v[0] != 0x90 || v[1] != 0xAF || v[4] != 0x20) return false;
+        if (challenge == null) return v[2] == 0x00 && v[3] == 0x00;
+        if (challenge == UNJUDGED) return true;
+        byte[] part2 = new byte[32];
+        for (int i = 0; i < 32; i++) part2[i] = (byte) v[5 + i];
+        return matches(challenge, part2);
+    }
+
+    /**
+     * What a {@code 90 71} (or {@code 90 AA}) answered {@code 91AF} leaves to judge: E(RndB) for a 16-byte answer;
+     * {@link #UNJUDGED} for any other length; null for every other exchange (the caller keeps what it had).
+     */
+    public static byte[] challengeOf(String apdu, String response) {
+        int[] v = ApduAllowList.toBytes(apdu);
+        if (v == null || v.length < 2 || v[0] != 0x90 || (v[1] != 0x71 && v[1] != 0xAA) || !response.endsWith("91AF")) return null;
+        if (response.length() != 36) return UNJUDGED;
+        int[] c = ApduAllowList.toBytes(response.substring(0, 32));
+        byte[] out = new byte[c.length];
+        for (int i = 0; i < out.length; i++) out[i] = (byte) c[i];
+        return out;
+    }
+
     private static byte[] decrypt(byte[] data) throws GeneralSecurityException {
         Cipher cipher = Cipher.getInstance("AES/CBC/NoPadding");
         cipher.init(Cipher.DECRYPT_MODE, ZERO, new IvParameterSpec(new byte[16]));

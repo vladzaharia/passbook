@@ -70,7 +70,7 @@ describe('type selection', () => {
     expect(compile(await view('starter-store-card')).type).toBe('loyalty');
   });
 
-  it.each(['starter-generic', 'starter-poster-generic', 'starter-boarding-pass', 'henrys-blue'])(
+  it.each(['starter-generic', 'starter-boarding-pass', 'henrys-blue'])(
     'Q14: %s compiles as loyalty/others with a type omission',
     async (slug) => {
       const r = compile(await view(slug));

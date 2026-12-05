@@ -1,10 +1,12 @@
 import { KeyRound } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { API_KEY_RATE_TIERS } from '@/shared/contracts/api-keys.ts';
 import type { OrgCapability } from '@/shared/contracts/org-membership.ts';
 import { useWizard, WizardDialog } from '@/web/ui/index.ts';
+import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
+import { keyPresets } from './key-access.ts';
 import { KeyDisclosure } from './key-disclosure.tsx';
-import { keyReach } from './key-kind-fields.ts';
+import { expiresAt } from './key-expiry.ts';
 import { KeyReview } from './key-review.tsx';
 import { type ApiKey, useCreateKey } from './queries.ts';
 import type { SCOPES } from './scope-rows.tsx';
@@ -12,14 +14,6 @@ import { StepAccess } from './step-access.tsx';
 import { StepBasics } from './step-basics.tsx';
 import { StepLimits } from './step-limits.tsx';
 import { FIELD_STEP, HINTS, keySummaries, STEPS, useKeyForm } from './use-key-form.ts';
-
-const DAY = 86_400_000;
-/** A capped key stays a minute inside the cap, so a clock a little ahead of the server's still passes. */
-const expiresAt = (days: string, cap?: number) => {
-  const now = Date.now();
-  const at = now + Number(days) * DAY;
-  return cap === undefined ? at : Math.min(at, now + cap * DAY - 60_000);
-};
 
 export interface CreateKeyDialogProps {
   open: boolean;
@@ -45,7 +39,15 @@ export function CreateKeyDialog({
   const create = useCreateKey(principal);
   const form = useKeyForm(open, orgId, capabilities, developerOrg, idp);
   const [created, setCreated] = useState<ApiKey & { secret: string }>();
-  const summaries = keySummaries(form);
+  const zone = useOrgTimeZone(orgId ?? undefined);
+  const { preset } = keyPresets(form, orgId, capabilities, developerOrg);
+  const summaries = keySummaries(form, zone, preset?.label);
+  // A revealed secret never outlives its org: switching org drops it.
+  // biome-ignore lint/correctness/useExhaustiveDependencies: the org id is the trigger
+  useEffect(() => {
+    setCreated(undefined);
+    create.reset();
+  }, [orgId]);
   const w = useWizard({
     open,
     steps: STEPS.map((s) => ({ ...s, summary: summaries[s.id] })),
@@ -67,17 +69,10 @@ export function CreateKeyDialog({
             ? { rateTier: form.rate as (typeof API_KEY_RATE_TIERS)[number] }
             : {}),
           mode: form.keyMode,
-          expiresAt: form.expiry === 'never' ? null : expiresAt(form.expiry, form.cap?.maxDays),
+          expiresAt: expiresAt(form.expiry, form.cap?.maxDays),
         }),
       ),
   });
-  const organization =
-    created?.orgId === null
-      ? keyReach(created)
-      : created?.orgId === orgId
-        ? orgName
-        : created?.orgId;
-
   return (
     <WizardDialog
       open={open}
@@ -90,19 +85,22 @@ export function CreateKeyDialog({
       onClose={() => {
         form.reset();
         setCreated(undefined);
+        create.reset();
       }}
       result={
         created
           ? {
               title: 'Copy your key',
               icon: <KeyRound aria-hidden />,
+              kind: 'reveal',
               body: (
                 <KeyDisclosure
                   created={created}
-                  organization={organization ?? ''}
-                  onDone={() => onOpenChange(false)}
+                  principal={principal}
+                  orgName={orgId === null ? undefined : orgName}
                 />
               ),
+              onDone: () => onOpenChange(false),
             }
           : undefined
       }

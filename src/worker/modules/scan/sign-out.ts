@@ -50,7 +50,7 @@ async function lentBindingOf(
 }> {
   const db = ctx.env.DB;
   await ensureCredentialRefKeyset(db, ctx.env);
-  const identity = await identifyRead(ctx, actor, read);
+  const identity = await identifyRead(ctx, actor, read, actor);
   const tag = await tagByRef(db, actor.orgId, actor.mode, identity.ref);
   await assertReadMatches(ctx, actor, identity, tag);
   if (!tag) throw notFound();
@@ -149,7 +149,7 @@ export async function signOut(
         principal: actor.scanner ? `scanner:${actor.scanner.id}` : `user:${actor.actor.id}`,
         operation: 'POST /scan/sign-out',
         key: idempotencyKey,
-        request: { method: 'POST', path: '/scan/sign-out', body },
+        request: { method: 'POST', path: '/scan/sign-out', query: '', body },
       },
       async () => ({ status: 200, body: await run(ctx, actor, req) }),
     );

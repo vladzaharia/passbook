@@ -17,6 +17,7 @@ import {
 import { modeOf } from '../../platform/auth.ts';
 import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
+import { assertKeyMayReadOrg } from '../../platform/repo-own-personal.ts';
 import { idempotencyKeyOf, sendOnce } from '../delivery/idempotent-send.ts';
 import { activeMembership } from '../orgs/repo-members.ts';
 import {
@@ -66,6 +67,12 @@ async function scopeOf(
   const auth = authOf(c);
   const scope = passScopeOf(c);
   const row = await requireBroadcast(ctx, id, scope);
+  await assertKeyMayReadOrg(
+    ctx,
+    auth,
+    row.org_id,
+    () => new NotFoundError('Message not found.', 'BROADCAST_NOT_FOUND'),
+  );
   let authority: TenantPassWrite;
   try {
     authority = await tenantAuthorityOf(ctx, auth, row.org_id, capability);

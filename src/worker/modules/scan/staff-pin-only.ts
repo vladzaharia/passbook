@@ -4,6 +4,7 @@ import { claim } from '../../platform/counters.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
 import { captureCredentialKeyEnv } from '../passes/credential-keyset.ts';
 import { mailPinOnlyOff } from './pin-only-notice.ts';
 import type { ScannerRow } from './repo-device.ts';
@@ -88,10 +89,8 @@ async function recordMiss(
     });
   const audits: D1PreparedStatement[] = [];
   // A shared PIN and a Manager's PIN answer as a wrong one; the audit is how an admin finds them.
-  if (matched.length > 1)
-    for (const person of matched)
-      audits.push(entry('scan_staff.pin_shared', 'scan_staff', person.id));
-  else if (matched[0]?.role === 'manager')
+  // With a shared PIN the pin_shared rows commit in the grant that flags the reset, below.
+  if (matched[0]?.role === 'manager' && matched.length === 1)
     audits.push(entry('scan_staff.pin_only_manager', 'scan_staff', matched[0].id));
   // A kiosk's budget is its own: spending it must not pause PIN-only or count toward the org lockout.
   if (perDevice) {
@@ -121,14 +120,27 @@ async function recordMiss(
     audits.push(entry('scanner.pin_only_daily_limit', 'scanner', scannerId));
     ctx.log.error('scan.pin_only_daily_limit', { orgId, scannerId, code: 'PIN_ONLY_DAILY_LIMIT' });
   }
-  if (!audits.length) return;
-  if (matched.length > 1) {
+  const shared = matched.length > 1;
+  if (!audits.length && !shared) return;
+  if (shared) {
     // Both are flagged: at their next sign-in by name the server sets each a new PIN (a Manager needs an admin).
     const g = pinStateGrant(ctx, scanner);
-    for (const person of matched) flagPinReset(g, person.id);
+    for (const person of matched) {
+      flagPinReset(g, person.id);
+      g.add(
+        grantedAudit(g, ctx, {
+          orgId,
+          actorType: 'scanner',
+          actorId: scannerId,
+          action: 'scan_staff.pin_shared',
+          targetType: 'scan_staff',
+          targetId: person.id,
+        }),
+      );
+    }
     await g.commit();
   }
-  await db.batch(audits);
+  if (audits.length) await db.batch(audits);
   if (!daySpent) return;
   const now = ctx.clock.now();
   const spent = await spentDays(db, orgId, now);
@@ -184,8 +196,10 @@ export async function checkPinOnly(
     for (const which of ['hour', 'day', 'org'] as const)
       if (counts[which] !== undefined) await db.batch(budget.release(which));
     if (perDevice) {
-      // Once per window, like the audit entry.
-      if (await claim(db, kioskLockedKey(scannerId), budget.hour.window))
+      // Once per window, like the audit entry: a day lock claims the day, so it is not logged again every hour.
+      const dayLocked = counts.day === undefined;
+      const claimKey = dayLocked ? `${kioskLockedKey(scannerId)}:d` : kioskLockedKey(scannerId);
+      if (await claim(db, claimKey, dayLocked ? budget.day.window : budget.hour.window))
         ctx.log.warn('scan.kiosk_pin_locked', { orgId, scannerId, code: 'KIOSK_PIN_LOCKED' });
       throw kioskLocked();
     }

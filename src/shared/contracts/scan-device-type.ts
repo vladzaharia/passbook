@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { DEVICE_TYPES } from '../scan-roles.ts';
-import { ProblemSchema, TimestampSchema } from './common.ts';
+import { IdSchema, OrgIdSchema, ProblemSchema, TimestampSchema } from './common.ts';
 import { EntitlementPresetSchema } from './entitlements/presets.ts';
 
 /**
@@ -103,6 +103,11 @@ export const DeviceTypeFieldsSchema = DeviceTypeStateSchema.extend({
   allowedTypes: z.array(DeviceTypeOptionSchema).max(DEVICE_TYPES.length).optional(),
   typeStatus: DeviceTypeStatusSchema.nullable().optional(),
 });
+/** What the server emits on every device: `type` and `view` are always present (only an older server omits them). */
+export const DeviceTypeEmittedSchema = DeviceTypeFieldsSchema.extend({
+  type: DeviceTypeSchema,
+  view: DeviceTypeViewSchema,
+});
 
 /**
  * `GET /scan/device/type`: device cookie only, every type, no CSRF. `type` is the stored type, not
@@ -110,9 +115,14 @@ export const DeviceTypeFieldsSchema = DeviceTypeStateSchema.extend({
  */
 export const ScanDeviceTypeSchema = z
   .strictObject({
+    /** The shell releases its lock only for the `deviceId` and `orgId` it locked (`releasesLock`). */
+    deviceId: IdSchema,
+    orgId: OrgIdSchema,
     type: DeviceTypeSchema,
     configEpoch: z.number().int().min(0),
     suspended: z.boolean(),
+    /** Only on the device that replaced another, once the old one is revoked: the shell rebinds its lock when it equals the locked `deviceId`. */
+    replaces: IdSchema.optional(),
   })
   .meta({
     description:
@@ -121,11 +131,18 @@ export const ScanDeviceTypeSchema = z
 export type ScanDeviceType = z.infer<typeof ScanDeviceTypeSchema>;
 
 /**
- * 401 from `GET /scan/device/type`. Native releases its lock only on `unpaired` (the kiosk's Unpair)
- * or `removed` (an admin revoke); without a reason, or on any other failure, it keeps the lock.
+ * 401 from `GET /scan/device/type`, parsed by `readModeResponse` (`native-device-mode.ts`). The
+ * shell follows no redirect and trusts only this body: problem+json, `code: SCANNER_REVOKED` and a
+ * `reason`. Native releases its lock only on `unpaired` (the kiosk's Unpair). `removed` (an admin
+ * revoke) keeps the lock and the page shows "Removed. Ask staff."; recovery is re-pairing at the
+ * device. Anything else keeps the lock.
  */
 export const DeviceTypeUnauthorizedSchema = ProblemSchema.extend({
-  reason: z.enum(['unpaired', 'removed']).optional(),
+  code: z.literal('SCANNER_REVOKED'),
+  reason: z.enum(['unpaired', 'removed']),
+  /** The revoked device. `unpaired` releases a lock only for the `deviceId` (and `orgId`, when sent) it locked. */
+  deviceId: IdSchema,
+  orgId: OrgIdSchema.optional(),
 });
 
 /** Every device request, native ones too, names the type it runs as. */
@@ -135,7 +152,11 @@ export const ScanTypeHeadersSchema = z.object({ 'x-scan-type': DeviceTypeSchema.
     'Not required on GET /scan/device/type or POST /scan/device, which never answer DEVICE_TYPE_CHANGED.',
 });
 
-/** `DEVICE_TYPE_CHANGED` is a header mismatch or a queued act across a switch: never retried. */
+/**
+ * `DEVICE_TYPE_CHANGED` is a header mismatch or a queued act across a switch: never retried. An act in flight
+ * across a switch answers `SCAN_CONFIG_CHANGED` first (the claim's epoch check); the replay then answers
+ * `DEVICE_TYPE_CHANGED`, so a client handles that code from the config refresh inside its replay.
+ */
 export const DEVICE_TYPE_ERROR_STATUS = {
   DEVICE_TYPE_CHANGED: 409,
   DEVICE_TYPE_UNSUPPORTED: 422,

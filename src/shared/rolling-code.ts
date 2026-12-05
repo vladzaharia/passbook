@@ -13,13 +13,15 @@ export type RollingChannel = 'G' | 'S' | 'A' | 'W';
 export const ROLLING_PREFIX = 'PBR1';
 export const ROLLING_CHANNELS: readonly RollingChannel[] = ['G', 'S', 'A', 'W'];
 export const ROLLING_DIGITS = 8;
-export const ROLLING_SKEW_MS = 90_000;
+export const ROLLING_LEEWAY_TARGET_S = 120;
 export const APPLE_MIN_PERIOD_S = 1800;
 export const APPLE_ACCEPTED_PERIODS = 3;
+/** `scan.rolling.interval` in seconds (D10). */
+export const ROLLING_INTERVALS = [60, 300, 600, 1800] as const;
+export type RollingInterval = (typeof ROLLING_INTERVALS)[number];
 
 const MESSAGE_LEN = 39;
 const TEXT = new TextEncoder();
-const INTERVALS: readonly number[] = [60, 300, 600, 1800];
 const EMBEDDED_RE = /PBR1[GSAW][A-Z2-7]{26}[0-9]{8}/;
 const MAX_READ_LEN = 512;
 const NUL_EDGES = new RegExp(
@@ -28,7 +30,7 @@ const NUL_EDGES = new RegExp(
 );
 
 function checkInterval(intervalSeconds: number): void {
-  if (!INTERVALS.includes(intervalSeconds))
+  if (!(ROLLING_INTERVALS as readonly number[]).includes(intervalSeconds))
     throw new RangeError('rolling: interval must be 60, 300, 600 or 1800');
 }
 
@@ -197,6 +199,16 @@ export async function totp(
   return String(bin % 10 ** digits).padStart(digits, '0');
 }
 
+// D10: clock leeway in whole steps, as TOTP does: 2 at 60 s, 1 at 300 s and above.
+export function rollingLeewaySteps(intervalSeconds: number): number {
+  return Math.max(1, Math.ceil(ROLLING_LEEWAY_TARGET_S / intervalSeconds));
+}
+
+// Seconds from a code's step start to the end of the last step that still accepts it.
+export function rollingWorksUpToS(intervalSeconds: number): number {
+  return (rollingLeewaySteps(intervalSeconds) + 1) * intervalSeconds;
+}
+
 export function periodFor(
   channel: RollingChannel,
   intervalSeconds: number,
@@ -205,6 +217,15 @@ export function periodFor(
   checkInterval(intervalSeconds);
   const floored = channel === 'A' || (channel === 'S' && !opts.samsungNative);
   return floored ? Math.max(intervalSeconds, APPLE_MIN_PERIOD_S) : intervalSeconds;
+}
+
+// Seconds from a code's step start to the end of the last period a wallet-floored channel (Apple, Samsung until Dynamic QR) still accepts.
+export function walletWorksUpToS(
+  channel: RollingChannel,
+  intervalSeconds: number,
+  opts: RollingOptions = {},
+): number {
+  return APPLE_ACCEPTED_PERIODS * periodFor(channel, intervalSeconds, opts);
 }
 
 export function acceptedSteps(
@@ -219,14 +240,8 @@ export function acceptedSteps(
   if (channel === 'A' || (channel === 'S' && !opts.samsungNative)) {
     return Array.from({ length: APPLE_ACCEPTED_PERIODS }, (_, i) => cur - i);
   }
-  const lo = nowMs - intervalSeconds * 1000 - ROLLING_SKEW_MS;
-  const hi = nowMs + ROLLING_SKEW_MS;
-  const out: number[] = [];
-  for (let s = stepFor(lo, period); s <= stepFor(hi, period) + 1; s++) {
-    const t = stepStartMs(s, period);
-    if (t >= lo && t <= hi) out.push(s);
-  }
-  return out;
+  const leeway = rollingLeewaySteps(intervalSeconds);
+  return Array.from({ length: 2 * leeway + 1 }, (_, i) => cur - leeway + i);
 }
 
 function diffChars(a: string, b: string): number {

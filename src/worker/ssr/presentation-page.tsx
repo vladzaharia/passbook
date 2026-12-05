@@ -56,6 +56,8 @@ export const presentationHeaders = (expiresAt: number | null | undefined) => ({
 
 export interface PresentationPageProps {
   barcode: PresentationBarcode | null;
+  /** A rolling pass: no static code, a placeholder instead. */
+  rolling?: boolean;
   orgName: string;
   /** The org's brand kit (`orgBrandOf`). */
   brand?: OrgBrand;
@@ -77,7 +79,11 @@ export interface PresentationPageProps {
 export function renderPresentationPage(props: PresentationPageProps): string {
   const ribbon = renderToStaticMarkup(<TestRibbon mode={props.mode} what="pass" />);
   const code = renderToStaticMarkup(
-    <PresentationCode barcode={props.barcode} orgName={props.orgName} />,
+    <PresentationCode
+      barcode={props.barcode}
+      orgName={props.orgName}
+      rolling={props.rolling ?? false}
+    />,
   );
   const saveable = Boolean(props.offline && props.barcode);
   // A saved page keeps no token in its HTML: the way back is relative (/p/<token>/barcode -> /p/<token>/).
@@ -91,5 +97,5 @@ export function renderPresentationPage(props: PresentationPageProps): string {
   }${back}</div>`;
   const logo = props.brand?.logo ? `<div class="brand">${orgLogoHtml(props.brand)}</div>` : '';
   const head = `<div class="door-head">${logo}<h1>${escapeHtml(props.passTitle)}</h1><p>${escapeHtml(props.orgName)}</p></div>`;
-  return `${documentStart('light', props.brand)}<meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer"><meta property="og:title" content="${escapeHtml(HOLDER_COPY.barcodeTitle)}"><meta name="apple-mobile-web-app-title" content="${escapeHtml(props.orgName || 'Pass')}"><title>${escapeHtml(HOLDER_COPY.barcodeTitle)} · ${escapeHtml(props.brand?.name || props.orgName || 'PassBook')}</title><style nonce="${props.nonce}">${THEME_CSS}${props.brand ? `${ORG_SHELL_CSS}\n${brandCss(props.brand)}` : ''}${CSS}</style></head><body><main class="door">${ribbon}${head}${code}${foot}${orgMarkHtml(props.brand)}</main>${saveable ? `<script nonce="${props.nonce}">${props.doorScript ?? DOOR_SCRIPT}</script>` : ''}</body></html>`;
+  return `${documentStart('light', props.brand)}<meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="no-referrer"><meta property="og:title" content="${escapeHtml(HOLDER_COPY.barcodeTitle)}"><meta name="apple-mobile-web-app-title" content="${escapeHtml(props.orgName || 'Pass')}"><title>${escapeHtml(HOLDER_COPY.barcodeTitle)} · ${escapeHtml(props.brand?.name || props.orgName || 'PassBook')}</title><style nonce="${props.nonce}">${THEME_CSS}${props.brand ? `${ORG_SHELL_CSS}\n${brandCss(props.brand)}` : ''}${CSS}</style></head><body><main class="door">${ribbon}${head}${code}${foot}${orgMarkHtml(props.brand, false)}</main>${saveable ? `<script nonce="${props.nonce}">${props.doorScript ?? DOOR_SCRIPT}</script>` : ''}</body></html>`;
 }

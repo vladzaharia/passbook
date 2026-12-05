@@ -73,6 +73,10 @@ export const ApiScopeSchema = z.enum([
   'scans:write',
   'connections:read',
   'connections:write',
+  /** Sets or changes what a connection trusts: its secrets, webhook secret, config and mode. Named in `scopes` only; live, one org. */
+  'connections:credentials',
+  /** Reads the org's outbound webhook endpoints, deliveries and captures (`integrations:read` for a session). */
+  'webhooks:read',
   /** Manages the org's outbound webhook endpoints (`integrations:manage` for a session). */
   'webhooks:manage',
   /** The Zapier connection's key: only `/api/v1/zapier` accepts it, bound to one connection (`api_key_connections`). */
@@ -92,6 +96,8 @@ export const ApiScopeSchema = z.enum([
   'scanning:admin',
   /** Secure tag keysets: list, create, rotate, retire, revoke, re-enrol, disable, import. Org-bound, live keys only. */
   'nfc:keys',
+  /** Runs the program verbs of a Secure tag programming station (`/api/v1/nfc/tag-programs`); no keyset writes. Org-bound, live keys only. */
+  'nfc:program',
   'nfc:read',
   'nfc:write',
   'wallet:read',
@@ -108,6 +114,10 @@ export const ApiScopeSchema = z.enum([
   'billing:read',
   /** Changes what the org pays or gets. In no role: named on a key at mint. */
   'billing:write',
+  /** Reads the org's holder data requests. */
+  'data-requests:read',
+  /** Files and works holder data requests (export, erasure) for the org. */
+  'data-requests:write',
   /** Runs the pass assistant as the key's creator (with `templates:write`). Test keys only, named on a key, never by a role or preset. */
   'assistant:run',
   /** Platform scopes: only a platform admin acts on them, never an org member or an org key. `platform:read` covers every GET of a key-callable platform route. */
@@ -135,8 +145,8 @@ export const ApiScopeSchema = z.enum([
   /** Starts a managed Apple ID or Google issuer, or retires an ID. Named on a Live key only. */
   'identities:write',
 ]);
-/** `developer` and `console` come from the Pocket ID developer and admin groups; platform admins have both implied. */
-export const RoleSchema = z.enum(['admin', 'user', 'developer', 'console', 'personal']);
+/** `developer` and `console` come from the Pocket ID developer and admin groups; platform admins have both implied. `beta` opens features before release and never signs in alone; platform admins have it implied. */
+export const RoleSchema = z.enum(['admin', 'user', 'developer', 'console', 'personal', 'beta']);
 
 /** Sandbox: test passes, keys and events never mix with live ones in lists or metrics. */
 export const ModeSchema = z.enum(['live', 'test']);

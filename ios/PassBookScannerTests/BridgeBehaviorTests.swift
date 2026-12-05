@@ -42,7 +42,7 @@ final class BridgeBehaviorTests: XCTestCase {
         hello()
         XCTAssertEqual(names(), ["ready"])
         let ready = try XCTUnwrap(emitter.events.first)
-        XCTAssertEqual(ready["features"] as? [String], ["scanAck", "scanSettle", "nativeSignIn"])
+        XCTAssertEqual(ready["features"] as? [String], ["scanAck", "scanSettle", "nativeSignIn", "crashReports", "displays"])
         XCTAssertEqual(ready["ecp"] as? Bool, false)
         XCTAssertEqual(ready["diagnostics"] as? Bool, false)
         XCTAssertNotNil(ready["nfc"] as? Bool)
@@ -87,6 +87,15 @@ final class BridgeBehaviorTests: XCTestCase {
     }
 
     // MARK: scan gate
+
+    func testAWedgeScanWithALineSeparatorIsRefused() {
+        arm()
+        hardware.onRead?("ab\u{2028}c", "wedge")
+        hardware.onRead?("ab\u{2029}c", "wedge")
+        XCTAssertFalse(kit.scan.isBusy)
+        hardware.onRead?("abc", "wedge")
+        XCTAssertTrue(kit.scan.isBusy)
+    }
 
     func testAScanIsSentOnceAndTheNextWaitsForTheAck() throws {
         arm()

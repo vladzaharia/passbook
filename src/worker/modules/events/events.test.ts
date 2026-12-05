@@ -78,6 +78,19 @@ describe('recordPassEvent', () => {
     });
   });
 
+  it('still strips any credential key and keeps the classifications', () => {
+    expect(
+      sanitizeEventData({
+        credential: 'x',
+        credentialRef: 'y',
+        nested: { Credential_Id: 'z', ok: 1 },
+        factor: 'rolling',
+        pinKind: 'staff',
+        unverified: true,
+      }),
+    ).toEqual({ nested: { ok: 1 }, factor: 'rolling', pinKind: 'staff', unverified: true });
+  });
+
   it('never throws: a failed write is logged with a stable code', async () => {
     const warn = vi.spyOn(kit.ctx.log, 'error');
     await expect(

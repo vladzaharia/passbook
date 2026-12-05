@@ -7,6 +7,8 @@ export const MARKETING_PATHS = {
   pricing: '/pricing',
   access: '/access',
   accessSent: '/access/sent',
+  terms: '/terms',
+  privacy: '/privacy',
 } as const;
 
 /** The policy src/web/marketing/trusted-html.ts creates; the marketing CSP admits only this name. */
@@ -23,6 +25,7 @@ export const MARKETING_ASSETS = {
   [MARKETING_PATHS.build]: '/marketing/build',
   [MARKETING_PATHS.pricing]: '/marketing/pricing',
   [MARKETING_PATHS.access]: '/marketing/access',
+  legal: '/marketing/legal',
 } as const;
 
 /** The addresses a sitemap lists. */
@@ -33,4 +36,6 @@ export const SITEMAP_PATHS = [
   MARKETING_PATHS.build,
   MARKETING_PATHS.pricing,
   MARKETING_PATHS.access,
+  MARKETING_PATHS.terms,
+  MARKETING_PATHS.privacy,
 ] as const;

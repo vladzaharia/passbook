@@ -21,7 +21,7 @@ export interface ScanStaffRow {
   disabledAt: number | null;
   updatedAt: number;
   /** Trigger-owned; read in the same row as the PIN hash and role (non-enumerable). */
-  authEpoch?: number;
+  authEpoch: number;
   /** Trigger input: a badge unlink or forced sign-out moves it (non-enumerable). */
   authBump?: number;
 }
@@ -52,7 +52,7 @@ export const toStaff = (r: StaffRaw): ScanStaffRow =>
       pinResetRequired: r.pin_reset_required === 1,
       updatedAt: r.updated_at,
       disabledAt: r.disabled_at,
-    } satisfies ScanStaffRow,
+    } satisfies Omit<ScanStaffRow, 'authEpoch' | 'authBump'>,
     {
       authEpoch: { value: r.auth_epoch, enumerable: false },
       authBump: { value: r.auth_bump ?? 0, enumerable: false },
@@ -192,7 +192,11 @@ export function addStaffUpdate(
   const set: Record<string, SetValue> = { updated_at: maxNow(now) };
   if (input.name !== undefined) set.name = input.name;
   if (input.role !== undefined) set.role = input.role;
-  if (input.disabled === true) set.disabled_at = coalesceTo(now);
+  if (input.disabled === true) {
+    set.disabled_at = coalesceTo(now);
+    // A revoked person holds no link: re-enabling must not collide with a link made since.
+    set.user_id = null;
+  }
   if (input.disabled === false) set.disabled_at = null;
   return g.update('scan_staff', { set, where: { id }, require: 'one' });
 }

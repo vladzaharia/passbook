@@ -17,9 +17,12 @@ import {
   type WebhookEventType,
   WebhookSecretSchema,
   WebhookTestResultSchema,
+  WebhookVerifyResultSchema,
 } from '../../../shared/contracts/webhooks.ts';
 import { actorOf } from '../../platform/context.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
+import { declareKeyAccess } from '../../platform/openapi-security.ts';
+import { isRead } from '../../platform/route-auth-spec.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { peekBody, requireStepUp, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { requireTenantSessionOrApiKey } from '../passes/http.ts';
@@ -29,17 +32,26 @@ import { registerDeliveryRoutes } from './routes-deliveries.ts';
 import * as service from './service.ts';
 import * as secrets from './service-secrets.ts';
 import * as test from './service-test.ts';
+import * as verifier from './service-verify.ts';
 import { outboundSetup } from './setup-guide.ts';
 
 const OrgQuerySchema = z.object({ orgId: IdSchema.optional() });
 const CreateQuerySchema = z.object({ validate: z.literal('1').optional() });
 
 /**
- * /api/v1/webhook-endpoints. A key needs `webhooks:manage` (not `connections:*`); a session needs
+ * /api/v1/webhook-endpoints. A key needs `webhooks:read` or `webhooks:manage` to read and `webhooks:manage` to change (not `connections:*`); a session needs
  * `integrations:read` to view and `integrations:manage` to change, through its membership.
  */
 export const webhookEndpointsRoutes = createRouter();
-guard(webhookEndpointsRoutes, requireTenantSessionOrApiKey(['webhooks:manage']));
+const readKey = requireTenantSessionOrApiKey(['webhooks:manage', 'webhooks:read']);
+const writeKey = requireTenantSessionOrApiKey(['webhooks:manage']);
+guard(
+  webhookEndpointsRoutes,
+  declareKeyAccess((c, next) => (isRead(c) ? readKey(c, next) : writeKey(c, next)), {
+    read: ['webhooks:manage', 'webhooks:read'],
+    write: ['webhooks:manage'],
+  }),
+);
 // Rotating or reading a signing secret hands over a credential: a recent sign-in, for a person (not a key).
 webhookEndpointsRoutes.post('/:id/secret', requireStepUp(STEP_UP_SECONDS));
 webhookEndpointsRoutes.post('/:id/captures/secret', requireStepUp(STEP_UP_SECONDS));
@@ -202,6 +214,24 @@ register(
     // No body, no type: the older `webhook.test` call keeps working.
     const type = (c.req.valid('json') as { type?: WebhookEventType } | undefined)?.type;
     return c.json(await test.sendTest(ctx, actorOf(c.var.auth), access, id, type));
+  },
+);
+register(
+  webhookEndpointsRoutes,
+  'webhooks',
+  {
+    method: 'post',
+    path: '/{id}/verify',
+    summary:
+      'Ask the receiver to prove it holds the signing secret (a signed webhook.verify challenge)',
+    params: IdParamSchema,
+    response: WebhookVerifyResultSchema,
+  },
+  async (c) => {
+    const ctx = serviceContext(c);
+    const id = c.req.valid('param').id;
+    const access = await authorizeStoredEndpoint(ctx, c.var.auth, id, 'integrations:manage');
+    return c.json(await verifier.verify(ctx, actorOf(c.var.auth), access, id));
   },
 );
 registerCaptureRoutes(webhookEndpointsRoutes);

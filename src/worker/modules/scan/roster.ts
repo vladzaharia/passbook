@@ -7,11 +7,13 @@ import { ValidationError } from '../../platform/errors.ts';
 import { sha256Hex, toBase64Url } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { loadMany } from '../channels/service.ts';
+import { livePrintKeyVersions } from '../prints/codes.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { type AdmitsPass, matchesEvent } from './admits.ts';
 import { localDay } from './counts.ts';
 import { requireOfflineList } from './offline-policy.ts';
-import { type RosterRow, rosterPage, voidedPrintsSince } from './repo-roster.ts';
+import { type RosterRow, rosterPage, rotatedCodesSince, voidedPrintsSince } from './repo-roster.ts';
+import { rollingRosterHashes } from './roster-rolling.ts';
 import { configEpochOf, credentialEpochOfActor } from './scan-epochs.ts';
 
 type Roster = z.infer<typeof ScanRosterSchema>;
@@ -55,7 +57,15 @@ const short = (hex: string) => hex.slice(0, 32);
  */
 async function entriesOf(
   row: RosterRow,
-  opts: { inside: boolean; day: boolean; paper: boolean; delta: boolean; group: () => string },
+  opts: {
+    inside: boolean;
+    day: boolean;
+    paper: boolean;
+    delta: boolean;
+    group: () => string;
+    /** A rolling pass's roster hash: it lists instead of the scan code, and offline reads it as static. */
+    rolling: string | null;
+  },
   ended: readonly string[],
 ): Promise<{ live: Entry[]; gone: Entry[] }> {
   const status: Entry['status'] =
@@ -65,9 +75,14 @@ async function entriesOf(
         ? 'voided'
         : 'active';
   const hashes = new Set<string>();
-  if (row.scan_code) hashes.add(short(await sha256Hex(row.scan_code)));
+  // A rolling pass lists its live handle, not its static code: the door refuses that code, so offline does too (BL12b).
+  if (row.scan_code && !opts.rolling) hashes.add(short(await sha256Hex(row.scan_code)));
+  if (opts.rolling) hashes.add(opts.rolling);
   // Paper that is not effectively on is left off, so offline never admits what the online door refuses.
   if (row.print_hash && opts.paper) hashes.add(row.print_hash);
+  // On a delta the device may still hold the static hash from before the pass turned rolling: tell it to drop it.
+  const staticGone =
+    opts.delta && opts.rolling && row.scan_code ? [short(await sha256Hex(row.scan_code))] : [];
   const state: Entry['state'] = opts.inside ? 'in' : null;
   const day = opts.day ? { day: true } : {};
   // An ordinal shared by one pass's entries in this response lets the device mark the phone and paper codes together.
@@ -75,7 +90,13 @@ async function entriesOf(
   return {
     live: [...hashes].map((h) => ({ h, status, state, ...day, ...g })),
     // On a delta the device still holds a print that paper-off took off the list: tell it to drop it.
-    gone: [...ended, ...(opts.delta && row.print_hash && !opts.paper ? [row.print_hash] : [])]
+    gone: [
+      ...ended,
+      ...staticGone,
+      ...(opts.delta && row.print_hash && !opts.paper ? [row.print_hash] : []),
+      // A print under a retired key version never verifies online: a device that holds it drops it.
+      ...(opts.delta && row.retired_print_hash ? [row.retired_print_hash] : []),
+    ]
       .filter((h, i, all) => !hashes.has(h) && all.indexOf(h) === i)
       .map((h) => ({ h, status: 'voided', state: null, ...day })),
   };
@@ -93,7 +114,8 @@ function gateScopes(actor: ScanActor, now: number): string[] {
 /**
  * `GET /roster`: one page of the session's offline list. A cursor continues a download; `since`
  * asks for what changed after an earlier `asOf`. The scope is the actor's own: its admitted templates,
- * narrowed by its events' pass filters, so a device never learns of a pass its door would not admit.
+ * narrowed by its events' pass filters. A delta also names passes that left that scope (`gone`), so the
+ * device deletes what it holds; the hashes are of passes it may have held, never of a pass it was not sent.
  */
 export async function rosterFor(
   ctx: ServiceContext,
@@ -114,24 +136,32 @@ export async function rosterFor(
       templateIds: actor.templateIds,
       gateScopes: gateScopes(actor, now),
       since,
+      printKeyVersions: livePrintKeyVersions(ctx.env),
     },
     after,
     PAGE,
   );
   const entries: Entry[] = [];
   const ended = new Map<string, string[]>();
-  if (since !== null)
-    for (const v of await voidedPrintsSince(
-      ctx.env.DB,
-      rows.map((r) => r.id),
-      since,
-    ))
-      ended.set(v.pass_id, [...(ended.get(v.pass_id) ?? []), v.roster_hash]);
+  if (since !== null) {
+    const ids = rows.map((r) => r.id);
+    const dropped = [
+      ...(await voidedPrintsSince(ctx.env.DB, ids, since)),
+      ...(await rotatedCodesSince(ctx.env.DB, ids, since)),
+    ];
+    for (const v of dropped) ended.set(v.pass_id, [...(ended.get(v.pass_id) ?? []), v.roster_hash]);
+  }
   const inScope = rows.filter((row) =>
     matchesEvent(actor, {
       templateId: row.template_id,
       personalization: JSON.parse(row.personalization),
     } satisfies AdmitsPass),
+  );
+  const rolling = await rollingRosterHashes(
+    ctx,
+    actor.orgId,
+    actor.mode,
+    inScope.map((r) => r.id),
   );
   const printed = inScope.filter((row) => row.print_hash);
   const loaded = await loadMany(
@@ -145,6 +175,22 @@ export async function rosterFor(
     })),
   );
   let ordinal = 0;
+  // A pass that left the event filter is taken off a door that still holds it. `gone` tells the device to
+  // delete the hash, not store it: a pass it never held stays unlisted, not "voided". Old codes and prints
+  // a pass ended in the same window go too.
+  if (since !== null) {
+    const inScopeRows = new Set(inScope);
+    for (const row of rows) {
+      if (inScopeRows.has(row)) continue;
+      const hashes = [
+        row.scan_code ? short(await sha256Hex(row.scan_code)) : null,
+        row.print_hash,
+        ...(ended.get(row.id) ?? []),
+      ];
+      for (const h of new Set(hashes))
+        if (h) entries.push({ h, status: 'voided', state: null, gone: true });
+    }
+  }
   for (const row of inScope) {
     const inputs = loaded.get(row.id)?.inputs;
     const paper = inputs ? effectiveChannels({ ...inputs, entitlement: {} }).paper.on : false;
@@ -156,6 +202,7 @@ export async function rosterFor(
         paper,
         delta: since !== null,
         group: () => String(++ordinal),
+        rolling: rolling.get(row.id) ?? null,
       },
       ended.get(row.id) ?? [],
     );

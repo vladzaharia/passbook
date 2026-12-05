@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { RotateCcw } from 'lucide-react';
+import { RotateCcw, Square } from 'lucide-react';
 import { useState } from 'react';
 import { CHANGE_RUN_UNDO_MS, changeActionOf } from '@/shared/contracts/broadcasts-change.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
@@ -17,16 +17,18 @@ import {
   DetailNotFound,
   detailError,
   PageHeader,
+  type ResultSpec,
   SkeletonDetail,
+  WizardFrame,
 } from '../../../ui/index.ts';
 import { ForbiddenPage } from '../../../ui/layout/error-pages.tsx';
 import { QueryFailed } from '../../../ui/query-failed.tsx';
 import { broadcastQuery, useBroadcastActions } from '../../messages/api.ts';
-import { RunProgress } from '../run-kit.tsx';
 import { useChangeActions, useFollowRun } from './api.ts';
 import { CHANGE_COPY as C } from './copy.ts';
 import { refusalText, runFailure } from './refusal.ts';
-import { DoneCard, RunningCard, UndoBar } from './run-cards.tsx';
+import { Counters, DoneCard, RunningCard, UndoBar, UndoOutcome } from './run-cards.tsx';
+import { runWizard } from './run-steps.ts';
 import { canChangePasses } from './selection.ts';
 
 const ENDED = new Set(['sent', 'partial', 'failed', 'cancelled']);
@@ -65,22 +67,12 @@ export function ChangeRunPage({ runId }: { runId: string }) {
   const [stopping, setStopping] = useState(false);
   const [refusal, setRefusal] = useState<string | null>(null);
   const list = orgId ? orgPath(orgId, '/passes') : '/admin/passes';
-  const headerOf = (run: typeof b) => (
+  const header = (
     <PageHeader
       title={C.run.title}
       breadcrumbs={[{ label: 'Passes', to: list }, { label: 'Change' }]}
-      meta={
-        run ? (
-          <Badge
-            tone={run.state === 'sent' ? 'success' : run.state === 'failed' ? 'danger' : 'neutral'}
-          >
-            {soon ? C.run.starting : (C.run.states[run.state] ?? run.state)}
-          </Badge>
-        ) : undefined
-      }
     />
   );
-  const header = headerOf(mine ? b : undefined);
   if (scope.isLoading) return <SkeletonDetail label="Loading organization access" />;
   if (scope.isError)
     return (
@@ -131,79 +123,33 @@ export function ChangeRunPage({ runId }: { runId: string }) {
     }
   }
 
-  let body: React.ReactNode;
-  if (soon || b.state === 'draft')
-    body = soon ? (
-      <RunningCard b={b} starting stopping={false} stopBusy={false} />
-    ) : (
-      <Callout tone="info">{C.run.notStarted}</Callout>
-    );
-  else if (b.state === 'scheduled')
-    body = (
-      <Callout
-        tone="info"
-        actions={
-          <>
-            <Button size="sm" variant="outline" onClick={() => setCancelling(true)}>
-              {C.run.cancel}
-            </Button>
-            <Button asChild size="sm" variant="ghost">
-              <Link to={list}>{C.run.toPasses}</Link>
-            </Button>
-          </>
-        }
-      >
-        {C.run.scheduled(formatDateTime(b.at ?? 0))}
-      </Callout>
-    );
-  else if (b.state === 'sending')
-    body = (
-      <RunningCard
-        b={b}
-        stopping={stopping}
-        stopBusy={actions.stop.isPending}
-        onStop={() =>
-          void run(() => actions.stop.mutateAsync(b.id)).then((r) => r && setStopping(true))
-        }
-      />
-    );
-  else {
-    const undone = undo?.state === 'sent';
-    body = (
-      <DoneCard b={b} undone={undone} undoing={undo?.state === 'sending'}>
-        {undo ? (
-          undo.state === 'sending' ? (
-            <RunProgress
-              done={undo.counts.updated + undo.counts.unchanged + undo.counts.failed}
-              total={undo.counts.targeted}
-              text={C.run.undoRunning(
-                undo.counts.updated + undo.counts.unchanged + undo.counts.failed,
-                undo.counts.targeted,
-              )}
-            />
-          ) : (
-            <div
-              role="status"
-              className="rounded-md border border-border bg-surface-sunken p-4 text-sm font-medium text-fg-strong"
-            >
-              {undone
-                ? C.run.undone(undo.counts.updated, undo.counts.unchanged)
-                : C.run.undoFailed(undo.counts.updated)}
-            </div>
-          )
-        ) : action === 'design' ? (
-          <p className="text-sm text-fg-muted">{C.run.notUndoable}</p>
-        ) : undoable && open ? (
-          <UndoBar
-            until={formatDateTime(deadline)}
-            busy={actions.undo.isPending}
-            onUndo={() => setAsking(true)}
-          />
-        ) : undoable ? (
-          <p className="text-sm text-fg-muted">{C.run.undoExpired}</p>
-        ) : null}
-        {why ? <Callout tone="danger">{why}</Callout> : null}
-        {refusal ? <Callout tone="danger">{refusal}</Callout> : null}
+  const toList = () => void navigate({ href: list });
+  const wizard = runWizard(b, ended, soon);
+  const backBar = (
+    <Button asChild variant="ghost">
+      <Link to={list}>{C.run.toPasses}</Link>
+    </Button>
+  );
+  const undone = undo?.state === 'sent';
+  /** After the run: the undo window or its outcome, a failure, a refusal and the way on. */
+  const after = (
+    <>
+      {undo ? (
+        <UndoOutcome undo={undo} undone={undone} />
+      ) : action === 'design' ? (
+        <p className="text-sm text-fg-muted">{C.run.notUndoable}</p>
+      ) : undoable && open ? (
+        <UndoBar
+          until={formatDateTime(deadline)}
+          busy={actions.undo.isPending}
+          onUndo={() => setAsking(true)}
+        />
+      ) : undoable ? (
+        <p className="text-sm text-fg-muted">{C.run.undoExpired}</p>
+      ) : null}
+      {why ? <Callout tone="danger">{why}</Callout> : null}
+      {refusal ? <Callout tone="danger">{refusal}</Callout> : null}
+      {resumable || resumedRun ? (
         <div className="flex flex-wrap gap-2">
           {resumable ? (
             <Button
@@ -226,17 +172,91 @@ export function ChangeRunPage({ runId }: { runId: string }) {
               <Link to={orgPath(orgId, `/passes/change/${resumedRun.id}`)}>{C.run.resumedRun}</Link>
             </Button>
           ) : null}
-          <Button asChild variant="ghost">
-            <Link to={list}>{C.run.toPasses}</Link>
-          </Button>
         </div>
+      ) : null}
+    </>
+  );
+
+  let body: React.ReactNode;
+  let bar: React.ReactNode = backBar;
+  let result: ResultSpec | undefined;
+  if (soon || b.state === 'draft')
+    body = soon ? (
+      <RunningCard b={b} starting stopping={false} stopBusy={false} />
+    ) : (
+      <Callout tone="info">{C.run.notStarted}</Callout>
+    );
+  else if (b.state === 'scheduled')
+    body = (
+      <Callout
+        tone="info"
+        actions={
+          <Button size="sm" variant="outline" onClick={() => setCancelling(true)}>
+            {C.run.cancel}
+          </Button>
+        }
+      >
+        {C.run.scheduled(formatDateTime(b.at ?? 0))}
+      </Callout>
+    );
+  else if (b.state === 'sending') {
+    body = <RunningCard b={b} stopping={stopping} stopBusy={false} />;
+    bar = (
+      <>
+        <Button
+          variant="outline"
+          className="me-auto"
+          iconStart={<Square aria-hidden />}
+          loading={actions.stop.isPending}
+          disabled={stopping}
+          onClick={() =>
+            void run(() => actions.stop.mutateAsync(b.id)).then((r) => r && setStopping(true))
+          }
+        >
+          {C.run.stop}
+        </Button>
+        {backBar}
+      </>
+    );
+  } else if (b.state === 'sent' && (b.counts.failed === 0 || undone)) {
+    // The undo window is the one next step the run can offer.
+    const canUndo = !undo && undoable && open;
+    result = {
+      title: undone ? C.run.undoneTitle : C.run.doneTitle(b.counts.updated, action === 'void'),
+      body: (
+        <div className="flex w-full flex-col gap-4 text-left">
+          {undone ? null : <Counters b={b} />}
+          {after}
+        </div>
+      ),
+      ...(undone
+        ? {}
+        : {
+            next: [
+              ...(b.counts.updated > 0 ? [{ title: C.run.devices }] : []),
+              ...(canUndo ? [{ title: C.run.undoFromHere }] : []),
+            ],
+          }),
+      onDone: toList,
+    };
+    body = null;
+  } else
+    body = (
+      <DoneCard b={b} undone={undone} undoing={undo?.state === 'sending'}>
+        {after}
       </DoneCard>
     );
-  }
   return (
     <>
-      {header}
-      {body}
+      <WizardFrame title={C.run.title} wizard={wizard} bar={bar} onCancel={toList} result={result}>
+        <Badge
+          className="self-start"
+          tone={b.state === 'sent' ? 'success' : b.state === 'failed' ? 'danger' : 'neutral'}
+        >
+          {soon ? C.run.starting : (C.run.states[b.state] ?? b.state)}
+        </Badge>
+        {body}
+      </WizardFrame>
       <ConfirmDialog
         open={asking}
         onOpenChange={setAsking}

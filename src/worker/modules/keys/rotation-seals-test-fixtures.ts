@@ -1,11 +1,17 @@
+import { makeScanner, makeUser } from '../../../../test/helpers/index.ts';
 import { credentialAad, encryptSecret, loadKekRing } from '../../platform/crypto.ts';
 import { run } from '../../platform/db.ts';
+import { toBase64 } from '../../platform/ids.ts';
 import { pushTokenAad } from '../apple/push-token-seal.ts';
+import { newTagPassword, sealTagPassword } from '../nfc/tag-write-seal.ts';
+import { insertSealKey } from '../scan/repo-offline-seal.ts';
+import { devicePassPushAad } from '../workbench/device-pass-push-seal.ts';
 import type { Samsung } from './rotation-test-fixtures.ts';
 
 /**
- * A device row, a registration and a connection file key sealed under `kek1` alone, as
- * apple/push-token-seal.ts and connections/file-crypto.ts seal them. The registry's AAD builders
+ * A device row, a registration, a connection file key, a scanner's offline seal key and a Basic tag
+ * write's password sealed under `kek1` alone, as apple/push-token-seal.ts, connections/file-crypto.ts,
+ * scan/offline-seal.ts and nfc/tag-write-seal.ts seal them. The registry's AAD builders
  * open them again in the tests, so a wrong builder fails there.
  */
 export async function seedSealPlaces(t: Samsung, kek1: string): Promise<void> {
@@ -50,5 +56,64 @@ export async function seedSealPlaces(t: Samsung, kek1: string): Promise<void> {
     `INSERT INTO connection_file_keys (file_id, org_id, kek_version, iv, wrapped_dek, ciphertext, created_at)
      VALUES (?, ?, ?, ?, ?, ?, 1)`,
     [fileId, kit.org.id, key.kekVersion, key.iv, key.wrappedDek, key.ciphertext],
+  );
+  const dpId = kit.ctx.ids.id();
+  const testPass = await kit.pass({ mode: 'test' });
+  const user = await makeUser(kit.fx);
+  const dpPush = await encryptSecret(ring, 'ab'.repeat(32), devicePassPushAad(dpId, 'phone-1'));
+  await run(
+    db,
+    `INSERT INTO device_passes (id, org_id, pass_id, user_id, state, auth_nonce, source_version, updated_at, created_at, expires_at)
+     VALUES (?, ?, ?, ?, 'active', 'n', 1, 1, 1, 9999999999999)`,
+    [dpId, kit.org.id, testPass.id, user.id],
+  );
+  await run(
+    db,
+    `INSERT INTO device_pass_devices (device_pass_id, device_id, push_token, kek_version, iv, wrapped_dek, ciphertext, created_at)
+     VALUES (?, 'phone-1', 'mac', ?, ?, ?, ?, 1)`,
+    [dpId, dpPush.kekVersion, dpPush.iv, dpPush.wrappedDek, dpPush.ciphertext],
+  );
+  const scanner = await makeScanner(kit.fx, { orgId: kit.org.id });
+  const pair = (await crypto.subtle.generateKey({ name: 'ECDH', namedCurve: 'P-256' }, true, [
+    'deriveBits',
+  ])) as CryptoKeyPair;
+  const sealKey = await encryptSecret(
+    ring,
+    JSON.stringify(await crypto.subtle.exportKey('jwk', pair.privateKey)),
+    credentialAad(scanner.id, kit.org.id, 'scan-offline-seal.v1'),
+  );
+  await insertSealKey(
+    db,
+    { id: scanner.id, orgId: kit.org.id, mode: 'live' },
+    {
+      kid: kit.ctx.ids.token(12),
+      spki: toBase64(
+        new Uint8Array((await crypto.subtle.exportKey('spki', pair.publicKey)) as ArrayBuffer),
+      ),
+      envelope: sealKey,
+      now: 1,
+    },
+  );
+  const writeId = kit.ctx.ids.id();
+  const pwd = await sealTagPassword(
+    ring,
+    { id: writeId, orgId: kit.org.id, mode: 'test' },
+    newTagPassword(),
+  );
+  await run(
+    db,
+    `INSERT INTO nfc_tag_writes (id, org_id, mode, state, tier, lock, actor_type, actor_key, tag_ref, hint,
+       idem_key, kek_version, iv, wrapped_dek, ciphertext, created_at, updated_at, expires_at)
+     VALUES (?, ?, 'test', 'started', 'basic', 'password', 'user', ?, ?, 'ab12', 'seal', ?, ?, ?, ?, 1, 1, 9999999999999)`,
+    [
+      writeId,
+      kit.org.id,
+      `user:${user.id}`,
+      'cd'.repeat(32),
+      pwd.kekVersion,
+      pwd.iv,
+      pwd.wrappedDek,
+      pwd.ciphertext,
+    ],
   );
 }

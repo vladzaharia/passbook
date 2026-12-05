@@ -194,15 +194,21 @@ const ELIGIBLE = `p.deleted_at IS NULL AND p.test_data_quarantined = 0
 const SELECT = `${PROJECTION} FROM passes p ${JOINS} WHERE p.org_id = ? AND ${ELIGIBLE}`;
 
 /** The pass behind a print code (`print_code_hash`, keyed), with the print's state beside it. */
-const PRINT_SELECT = `${PROJECTION.replace(
+const printSelect = (refs: number) => `${PROJECTION.replace(
   'SELECT p.*,',
   'SELECT p.*, pr.status AS print_status, pr.voided_at AS print_voided_at, pr.void_cause AS print_void_cause,',
 )} FROM passes p JOIN pass_prints pr ON pr.pass_id = p.id ${JOINS}
-  WHERE p.org_id = ? AND pr.org_id = p.org_id AND pr.mode = p.mode AND pr.print_code_hash = ?
+  WHERE p.org_id = ? AND pr.org_id = p.org_id AND pr.mode = p.mode
+    AND pr.print_code_hash IN (${Array.from({ length: refs }, () => '?').join(',')})
     AND p.mode = ? AND ${ELIGIBLE} LIMIT 1`;
 
-export const byPrintHashStmt = (db: Db, orgId: string, hash: string, mode: 'live' | 'test') =>
-  stmt(db, PRINT_SELECT, [orgId, hash, mode]);
+/** `hashes` are the code's refs under every live key version. */
+export const byPrintHashStmt = (
+  db: Db,
+  orgId: string,
+  hashes: readonly string[],
+  mode: 'live' | 'test',
+) => stmt(db, printSelect(hashes.length), [orgId, ...hashes, mode]);
 
 const LOOKUP_COLUMNS = ['scan_code', 'barcode_hash', 'lookup_hash', 'serial', 'id'] as const;
 
@@ -229,6 +235,24 @@ export const byLookupHashStmt = (db: Db, orgId: string, hash: string, mode: 'liv
   lookup(db, orgId, 'lookup_hash', hash, 5, mode);
 export const bySerialStmt = (db: Db, orgId: string, value: string, mode: 'live' | 'test') =>
   lookup(db, orgId, 'serial', value, 5, mode);
+/** The pass whose sealed rolling seed has one of `refs` as its `handle_ref`, in the device's org and mode. */
+export const byRollingRefsStmt = (
+  db: Db,
+  orgId: string,
+  mode: 'live' | 'test',
+  refs: readonly string[],
+) =>
+  byIdsInStmt(
+    db,
+    orgId,
+    mode,
+    {
+      sql: `SELECT pass_id FROM pass_rolling WHERE org_id = ? AND mode = ? AND handle_ref IN (${refs.map(() => '?').join(', ')})`,
+      params: [orgId, mode, ...refs],
+    },
+    'p.id',
+    1,
+  );
 export const byIdStmt = (db: Db, orgId: string, id: string) => lookup(db, orgId, 'id', id, 1);
 /** Candidates in one mode whose id is in `ids` (a subquery), in `order`, at most `limit`. */
 export const byIdsInStmt = (
@@ -283,9 +307,15 @@ export async function candidatesByScopes(
   return candidates;
 }
 
-export async function candidateById(db: Db, orgId: string, id: string): Promise<Candidate | null> {
+export async function candidateById(
+  db: Db,
+  orgId: string,
+  id: string,
+  mode?: 'live' | 'test',
+): Promise<Candidate | null> {
   const row = await byIdStmt(db, orgId, id).first<Raw>();
-  return row ? toCandidate(row) : null;
+  const candidate = row ? toCandidate(row) : null;
+  return candidate && mode && candidate.pass.mode !== mode ? null : candidate;
 }
 
 /** The ids of a search page, as a subquery for statements that read the page's passes. */

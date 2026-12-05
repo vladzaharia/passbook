@@ -54,8 +54,28 @@ final class ReaderContext implements BridgeEmitter {
     Runnable report = () -> { };
     /** The current {@code capabilities.layout}; set by the layout reporter. */
     Supplier<JSONObject> layout = () -> null;
+    /** The current {@code capabilities.customerDisplay}; set by the secondary display handler. */
+    Supplier<JSONObject> customerDisplay = () -> {
+        JSONObject off = new JSONObject();
+        put(off, "supported", false); put(off, "available", false); put(off, "active", false);
+        return off;
+    };
+    /** {@code display} hardware entries for the secondary regions; set by the secondary display handler. */
+    Supplier<List<Hardware.Entry>> displayHardware = List::of;
+    /** Re-sends the {@code displays} event; set by the layout reporter. */
+    Runnable displaysChanged = () -> { };
     /** Keeps the screen on while true; set by the activity. */
     Consumer<Boolean> keepAwake = on -> { };
+    /** Ends the page session (router reset); set by the activity. */
+    Runnable teardown = () -> { };
+    /** Shows the native error view with Reload while a failed wipe keeps the page blank; set by the activity. */
+    Runnable wipeFailed = () -> { };
+    /** A verified wipe is still owed: no page may load (review-a10 N1). */
+    BooleanSupplier wipeOwed = () -> false;
+    /** How long the screen stays awake for the active device profile. */
+    DeviceModePolicy.Awake awake = DeviceModePolicy.Awake.ARMED;
+    /** Re-applies the wake lock after {@link #awake} changed; set by the activity. */
+    Runnable awakeChanged = () -> { };
     /** Feature names the router advertises; set once the router exists. */
     Supplier<List<String>> features = List::of;
 
@@ -72,7 +92,10 @@ final class ReaderContext implements BridgeEmitter {
     @Override public boolean feature(String name) { return out.feature(name); }
     @Override public boolean isReady() { return out.isReady(); }
 
-    void setWeb(WebSurface surface) { web = surface; out = surface; page.live(surface.view::getUrl); }
+    /** Runs when a WebView surface is attached, before it loads: set up listeners and scripts that must see the first page. */
+    volatile Runnable webAttached = () -> { };
+
+    void setWeb(WebSurface surface) { web = surface; out = surface; page.live(surface.view::getUrl); webAttached.run(); }
 
     /** Registers the launcher behind {@link #startAux}. Call from {@code onCreate}, before the activity is STARTED. */
     void bindActivity(ComponentActivity host) {
@@ -101,6 +124,12 @@ final class ReaderContext implements BridgeEmitter {
         }
         return false;
     }
+
+    /** The foreground activity shows a document on the configured trusted origin: the gate for admin plumbing (any path). */
+    /** A locked device mode (kiosk, customer, monitor): nothing leaves the scanner: no print, share or download. */
+    boolean scanOnly() { return webHooks.scanOnly; }
+
+    boolean trustedPage() { return foreground && config != null && page.trustedPage(config.origin()); }
 
     void notice(String text) { ui.notice(text); }
 

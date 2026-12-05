@@ -118,7 +118,7 @@ export const createdByOf = (authority: TenantPassWrite, actorId: string): string
   authority.kind === 'api_key' ? null : actorId;
 
 /** Every table a scan admin grant writes: the typed ones and the scanner template and setup parts. */
-const SCAN_ADMIN_TABLES = [
+export const SCAN_ADMIN_TABLES = [
   'scan_events',
   'scan_event_templates',
   'scan_staff',
@@ -130,6 +130,9 @@ const SCAN_ADMIN_TABLES = [
   'scanner_templates',
   'scanner_setups',
 ] as const;
+
+/** An admin PIN reset also lifts the person's wrong-PIN day lock (`clearNamedDayPart`). */
+export const PIN_RESET_TABLES = [...SCAN_ADMIN_TABLES, 'counters'] as const;
 
 /** A pairing grant also lifts the device's wrong-PIN day lock (`clearDeviceDayPart`). */
 export const PAIRING_TABLES = ['scanners', 'counters'] as const;

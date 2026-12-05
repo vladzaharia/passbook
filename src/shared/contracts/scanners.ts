@@ -71,6 +71,8 @@ export const ScannerSchema = z.object({
   /** A session device shows its session's admits (events and templates). Null: a display, every template (`acceptAllTemplates`) or nothing. */
   accepts: AdmitsSchema.nullable(),
   settings: ScannerSettingsSchema,
+  /** True when the stored settings could not be read and `settings` shows the defaults. */
+  settingsInvalid: z.boolean().optional(),
   timeZone: z.string(),
   status: z.enum(['not_paired', 'paired', 'revoked']),
   online: z.boolean(),
@@ -116,6 +118,10 @@ export const ScannerListQuerySchema = PageQuerySchema.extend({
   q: z.string().trim().max(80).optional(),
 });
 export const ScannerListSchema = pageOf(ScannerSchema);
+/** `replaces`: a paired device of the same org and mode that this pairing replaces; the server revokes it (`removed`) when the code is redeemed. */
+export const ScannerPairingRequestSchema = z.object({
+  replaces: IdSchema.optional().describe('The device this one replaces.'),
+});
 export const ScannerPairingSchema = z.object({
   code: z.string().nullable().describe('Null only on an Idempotency-Key replay.'),
   url: z.string().nullable().describe('Null only on an Idempotency-Key replay.'),
@@ -239,7 +245,13 @@ export const ScanStaffSchema = z.object({
   badges: z.number().int().optional(),
   badgePinSet: z.boolean().optional(),
   badgeState: BadgeStateSchema.optional(),
+  /** The PassBook user this person is linked to; null when none. Never the email. */
+  link: z.object({ userId: IdSchema, name: z.string().nullable() }).nullable().optional(),
+  /** Overrides this person granted in the last hour, counted against `scan.overrideBudgetPerHour`. */
+  overridesThisHour: z.number().int().nonnegative().optional(),
 });
+/** Links a staff row to the PassBook user who has this email. */
+export const LinkScanStaffSchema = z.object({ email: z.string().trim().min(3).max(254) });
 export const CreateScanStaffSchema = z.object({
   orgId: IdSchema,
   name: PlainLineSchema(40),

@@ -2,7 +2,7 @@
 import type { BakedTemplate } from '../worker/modules/templates/baked-types.ts';
 
 /** Hash of every template id@version; syncBakedTemplates() runs once per isolate per value. */
-export const BAKED_BUILD_HASH = "81203db368fc04cd6f092868330ddf01f5be097c";
+export const BAKED_BUILD_HASH = "b2d30ae9cbfd5bd2708175846835d6bdec0ef245";
 
 export const bakedTemplates: readonly BakedTemplate[] = [
   {
@@ -7115,7 +7115,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
   {
     "id": "baked:starter-generic",
     "slug": "starter-generic",
-    "version": "d0da706a9cebfaac",
+    "version": "8d50fb2abca7fda7",
     "name": "Membership",
     "description": "Tier, term and status, with a renew link.",
     "org": null,
@@ -7181,6 +7181,13 @@ export const bakedTemplates: readonly BakedTemplate[] = [
             ],
             "default": "Standard",
             "x-widget": "select"
+          },
+          "plan": {
+            "type": "string",
+            "x-label": "Plan",
+            "x-group": "Holder",
+            "x-order": 45,
+            "maxLength": 40
           },
           "since": {
             "type": "string",
@@ -7387,6 +7394,15 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         {
           "to": {
             "field": [
+              "plan-poster"
+            ]
+          },
+          "value": "{{plan}}",
+          "omitIfEmpty": true
+        },
+        {
+          "to": {
+            "field": [
               "since-poster",
               "since"
             ]
@@ -7570,7 +7586,10 @@ export const bakedTemplates: readonly BakedTemplate[] = [
           "loyalty",
           "library",
           "student",
-          "id"
+          "id",
+          "artwork",
+          "fan club",
+          "poster"
         ],
         "title": "{{holder}}",
         "subtitle": "{{tier}}",
@@ -7784,6 +7803,11 @@ export const bakedTemplates: readonly BakedTemplate[] = [
             "key": "guests-poster",
             "label": "Guests left",
             "value": 4
+          },
+          {
+            "key": "plan-poster",
+            "label": "Plan",
+            "value": ""
           }
         ],
         "backFields": [
@@ -7931,7 +7955,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 896,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-generic/d0da706a9cebfaac/artwork@2x.png"
+          "path": "/templates/starter-generic/8d50fb2abca7fda7/artwork@2x.png"
         }
       },
       {
@@ -7945,7 +7969,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1344,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-generic/d0da706a9cebfaac/artwork@3x.png"
+          "path": "/templates/starter-generic/8d50fb2abca7fda7/artwork@3x.png"
         }
       },
       {
@@ -7953,12 +7977,12 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "slot": "strings",
         "scale": 1,
         "locale": "en",
-        "size": 396,
-        "sha1": "a55c51041081d79d865b2502d185f88db8d3b9bb",
-        "crc32": 219540612,
+        "size": 413,
+        "sha1": "56811270a0458e1d227337b8726bd5034f43c659",
+        "crc32": 1491633661,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-generic/d0da706a9cebfaac/en.lproj/pass.strings"
+          "path": "/templates/starter-generic/8d50fb2abca7fda7/en.lproj/pass.strings"
         }
       },
       {
@@ -7972,7 +7996,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 76,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-generic/d0da706a9cebfaac/icon@2x.png"
+          "path": "/templates/starter-generic/8d50fb2abca7fda7/icon@2x.png"
         }
       },
       {
@@ -7986,7 +8010,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 114,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-generic/d0da706a9cebfaac/icon@3x.png"
+          "path": "/templates/starter-generic/8d50fb2abca7fda7/icon@3x.png"
         }
       },
       {
@@ -8000,7 +8024,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 100,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-generic/d0da706a9cebfaac/logo@2x.png"
+          "path": "/templates/starter-generic/8d50fb2abca7fda7/logo@2x.png"
         }
       },
       {
@@ -8014,7 +8038,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 150,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-generic/d0da706a9cebfaac/logo@3x.png"
+          "path": "/templates/starter-generic/8d50fb2abca7fda7/logo@3x.png"
         }
       },
       {
@@ -8028,7 +8052,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 60,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-generic/d0da706a9cebfaac/primaryLogo@2x.png"
+          "path": "/templates/starter-generic/8d50fb2abca7fda7/primaryLogo@2x.png"
         }
       },
       {
@@ -8042,7 +8066,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 90,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-generic/d0da706a9cebfaac/primaryLogo@3x.png"
+          "path": "/templates/starter-generic/8d50fb2abca7fda7/primaryLogo@3x.png"
         }
       },
       {
@@ -8056,7 +8080,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 180,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-generic/d0da706a9cebfaac/thumbnail@2x.png"
+          "path": "/templates/starter-generic/8d50fb2abca7fda7/thumbnail@2x.png"
         }
       },
       {
@@ -8070,7 +8094,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 270,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-generic/d0da706a9cebfaac/thumbnail@3x.png"
+          "path": "/templates/starter-generic/8d50fb2abca7fda7/thumbnail@3x.png"
         }
       },
       {
@@ -8084,7 +8108,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 660,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-generic/d0da706a9cebfaac/wallets/google/logo.png"
+          "path": "/templates/starter-generic/8d50fb2abca7fda7/wallets/google/logo.png"
         }
       },
       {
@@ -8098,7 +8122,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1860,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-generic/d0da706a9cebfaac/wallets/google/thumbnail.png"
+          "path": "/templates/starter-generic/8d50fb2abca7fda7/wallets/google/thumbnail.png"
         }
       }
     ],
@@ -9549,7 +9573,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
   {
     "id": "baked:starter-id-card",
     "slug": "starter-id-card",
-    "version": "bd1b89aa50de5750",
+    "version": "22ecd8346ef16498",
     "name": "ID card",
     "description": "Poster ID on iOS 27, a classic ID card before it. Photo, name, number and a scannable code.",
     "org": null,
@@ -9575,6 +9599,40 @@ export const bakedTemplates: readonly BakedTemplate[] = [
       "channels": {
         "paper": "off",
         "nfc": "on"
+      },
+      "art": {
+        "v": 1,
+        "layers": [
+          {
+            "kind": "photo",
+            "box": {
+              "x": 0,
+              "y": 0,
+              "w": 358,
+              "h": 304
+            },
+            "mask": {
+              "kind": "rect",
+              "fade": {
+                "bottom": 120
+              }
+            },
+            "anchor": {
+              "x": 0.5,
+              "y": 0.12
+            },
+            "detail": {
+              "order": "over",
+              "opacity": 0.45
+            },
+            "treatment": "natural",
+            "ink": "label",
+            "fallback": {
+              "kind": "initials",
+              "input": "name"
+            }
+          }
+        ]
       },
       "blueprint": true,
       "inputs": {
@@ -10092,7 +10150,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 896,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/bd1b89aa50de5750/artwork@2x.png"
+          "path": "/templates/starter-id-card/22ecd8346ef16498/artwork@2x.png"
         }
       },
       {
@@ -10106,7 +10164,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1344,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/bd1b89aa50de5750/artwork@3x.png"
+          "path": "/templates/starter-id-card/22ecd8346ef16498/artwork@3x.png"
         }
       },
       {
@@ -10119,7 +10177,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "crc32": 1410003908,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/bd1b89aa50de5750/en.lproj/pass.strings"
+          "path": "/templates/starter-id-card/22ecd8346ef16498/en.lproj/pass.strings"
         }
       },
       {
@@ -10133,7 +10191,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 76,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/bd1b89aa50de5750/icon@2x.png"
+          "path": "/templates/starter-id-card/22ecd8346ef16498/icon@2x.png"
         }
       },
       {
@@ -10147,7 +10205,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 114,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/bd1b89aa50de5750/icon@3x.png"
+          "path": "/templates/starter-id-card/22ecd8346ef16498/icon@3x.png"
         }
       },
       {
@@ -10161,7 +10219,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 100,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/bd1b89aa50de5750/logo@2x.png"
+          "path": "/templates/starter-id-card/22ecd8346ef16498/logo@2x.png"
         }
       },
       {
@@ -10175,7 +10233,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 150,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/bd1b89aa50de5750/logo@3x.png"
+          "path": "/templates/starter-id-card/22ecd8346ef16498/logo@3x.png"
         }
       },
       {
@@ -10189,7 +10247,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 60,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/bd1b89aa50de5750/primaryLogo@2x.png"
+          "path": "/templates/starter-id-card/22ecd8346ef16498/primaryLogo@2x.png"
         }
       },
       {
@@ -10203,7 +10261,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 90,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/bd1b89aa50de5750/primaryLogo@3x.png"
+          "path": "/templates/starter-id-card/22ecd8346ef16498/primaryLogo@3x.png"
         }
       },
       {
@@ -10217,7 +10275,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 180,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/bd1b89aa50de5750/thumbnail@2x.png"
+          "path": "/templates/starter-id-card/22ecd8346ef16498/thumbnail@2x.png"
         }
       },
       {
@@ -10231,7 +10289,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 270,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/bd1b89aa50de5750/thumbnail@3x.png"
+          "path": "/templates/starter-id-card/22ecd8346ef16498/thumbnail@3x.png"
         }
       },
       {
@@ -10245,7 +10303,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 660,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/bd1b89aa50de5750/wallets/google/logo.png"
+          "path": "/templates/starter-id-card/22ecd8346ef16498/wallets/google/logo.png"
         }
       },
       {
@@ -10259,7 +10317,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1860,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-id-card/bd1b89aa50de5750/wallets/google/thumbnail.png"
+          "path": "/templates/starter-id-card/22ecd8346ef16498/wallets/google/thumbnail.png"
         }
       }
     ],
@@ -13791,657 +13849,9 @@ export const bakedTemplates: readonly BakedTemplate[] = [
     }
   },
   {
-    "id": "baked:starter-poster-generic",
-    "slug": "starter-poster-generic",
-    "version": "c077d4216f270414",
-    "name": "Poster card",
-    "description": "Full-bleed artwork on iOS 27, a classic card before it.",
-    "org": null,
-    "blueprint": true,
-    "styles": [
-      "generic",
-      "posterGeneric"
-    ],
-    "manifest": {
-      "schema": 1,
-      "name": "Poster card",
-      "description": "Full-bleed artwork on iOS 27, a classic card before it.",
-      "wallets": {
-        "schema": 1,
-        "google": {
-          "images": {
-            "logo": "wallets/google/logo.png"
-          }
-        },
-        "samsung": {}
-      },
-      "channels": {
-        "paper": "on",
-        "nfc": "on"
-      },
-      "blueprint": true,
-      "inputs": {
-        "type": "object",
-        "required": [
-          "holder",
-          "memberId"
-        ],
-        "additionalProperties": false,
-        "properties": {
-          "holder": {
-            "type": "string",
-            "x-label": "Name",
-            "x-group": "Holder",
-            "x-order": 10,
-            "minLength": 1,
-            "maxLength": 80,
-            "x-search": true
-          },
-          "memberId": {
-            "type": "string",
-            "x-label": "ID",
-            "x-group": "Holder",
-            "x-order": 20,
-            "minLength": 1,
-            "maxLength": 64,
-            "x-search": true
-          },
-          "tier": {
-            "type": "string",
-            "x-label": "Tier",
-            "x-group": "Holder",
-            "x-order": 30,
-            "enum": [
-              "Standard",
-              "Plus",
-              "Pro"
-            ],
-            "default": "Standard",
-            "x-widget": "select"
-          },
-          "plan": {
-            "type": "string",
-            "x-label": "Plan",
-            "x-group": "Holder",
-            "x-order": 40,
-            "maxLength": 40,
-            "default": "Annual"
-          },
-          "since": {
-            "type": "string",
-            "x-label": "Since",
-            "x-group": "Holder",
-            "x-order": 50,
-            "format": "date-time",
-            "x-widget": "date"
-          },
-          "note": {
-            "type": "string",
-            "x-label": "Note",
-            "x-group": "Message",
-            "x-order": 60,
-            "maxLength": 256,
-            "x-widget": "textarea"
-          },
-          "website": {
-            "type": "string",
-            "x-label": "Website",
-            "x-group": "Links",
-            "x-order": 70,
-            "format": "uri",
-            "pattern": "^https://",
-            "maxLength": 300,
-            "x-widget": "url",
-            "x-placeholder": "https://"
-          },
-          "officeLat": {
-            "type": "number",
-            "minimum": -90,
-            "maximum": 90,
-            "x-label": "Office latitude",
-            "x-group": "Location",
-            "x-order": 200
-          },
-          "officeLng": {
-            "type": "number",
-            "minimum": -180,
-            "maximum": 180,
-            "x-label": "Office longitude",
-            "x-group": "Location",
-            "x-order": 201
-          },
-          "phone": {
-            "type": "string",
-            "pattern": "^\\+[0-9]{7,15}$",
-            "x-pattern-message": "Enter a number with country code, like +14155550100.",
-            "x-label": "Phone",
-            "x-group": "Links",
-            "x-order": 75,
-            "maxLength": 16
-          },
-          "message": {
-            "type": "string",
-            "x-label": "Message",
-            "x-group": "Message",
-            "x-order": 59,
-            "maxLength": 256,
-            "x-widget": "textarea",
-            "x-help": "Shown on the back."
-          }
-        },
-        "dependentRequired": {
-          "officeLat": [
-            "officeLng"
-          ],
-          "officeLng": [
-            "officeLat"
-          ]
-        }
-      },
-      "sample": {
-        "holder": "Alex Morgan",
-        "memberId": "ID-0001",
-        "tier": "Plus",
-        "plan": "Annual",
-        "since": "2026-01-01T00:00:00Z"
-      },
-      "bindings": [
-        {
-          "to": {
-            "field": "message"
-          },
-          "value": "{{message}}"
-        },
-        {
-          "to": {
-            "field": [
-              "holder-poster",
-              "holder"
-            ]
-          },
-          "value": "{{holder}}"
-        },
-        {
-          "to": {
-            "field": [
-              "tier-poster",
-              "tier"
-            ]
-          },
-          "value": "{{tier}}"
-        },
-        {
-          "to": {
-            "field": [
-              "plan-poster"
-            ]
-          },
-          "value": "{{plan}}",
-          "omitIfEmpty": true
-        },
-        {
-          "to": {
-            "field": [
-              "since-poster",
-              "since"
-            ]
-          },
-          "value": "{{since}}",
-          "omitIfEmpty": true
-        },
-        {
-          "to": {
-            "field": [
-              "note-poster",
-              "note"
-            ]
-          },
-          "remove": {
-            "input": "note",
-            "empty": true
-          }
-        },
-        {
-          "to": {
-            "field": [
-              "note-poster",
-              "note"
-            ]
-          },
-          "value": "{{note}}"
-        },
-        {
-          "to": {
-            "field": [
-              "site-poster",
-              "site"
-            ]
-          },
-          "value": "{{website}}",
-          "omitIfEmpty": true
-        },
-        {
-          "to": {
-            "field": [
-              "site-poster",
-              "site"
-            ],
-            "prop": "attributedValue"
-          },
-          "value": "<a href=\"{{website|html}}\">{{website|html}}</a>",
-          "omitIfEmpty": true
-        },
-        {
-          "to": {
-            "barcode": "*",
-            "prop": "message"
-          },
-          "value": "{{pass.scanCode}}"
-        },
-        {
-          "to": {
-            "barcode": "*",
-            "prop": "altText"
-          },
-          "value": "{{memberId}}"
-        },
-        {
-          "to": {
-            "action": "portal",
-            "prop": "url"
-          },
-          "value": "{{website}}",
-          "omitIfEmpty": true
-        },
-        {
-          "to": {
-            "pointer": "/locations/0/latitude"
-          },
-          "value": "{{officeLat}}"
-        },
-        {
-          "to": {
-            "pointer": "/locations/0/longitude"
-          },
-          "value": "{{officeLng}}"
-        },
-        {
-          "to": {
-            "pointer": "/locations"
-          },
-          "remove": {
-            "any": [
-              {
-                "input": "officeLat",
-                "empty": true
-              },
-              {
-                "input": "officeLng",
-                "empty": true
-              }
-            ]
-          }
-        },
-        {
-          "to": {
-            "action": "support",
-            "prop": "url"
-          },
-          "value": "tel:{{phone}}",
-          "remove": {
-            "input": "phone",
-            "empty": true
-          }
-        }
-      ],
-      "display": {
-        "icon": "sparkles",
-        "group": "membership-id",
-        "aliases": [
-          "artwork",
-          "fan club",
-          "poster"
-        ],
-        "title": "{{holder}}",
-        "subtitle": "{{tier}}",
-        "status": "{{tier}}",
-        "search": [
-          "holder",
-          "memberId"
-        ]
-      },
-      "messaging": {
-        "input": "message"
-      },
-      "scan": {
-        "actions": [
-          {
-            "id": "check_in",
-            "label": "Check in",
-            "kind": "check_in",
-            "repeat": "daily",
-            "minRole": "door"
-          }
-        ],
-        "lookup": {
-          "input": "memberId"
-        }
-      },
-      "paper": {
-        "schema": 1,
-        "size": "cr80",
-        "barcode": "qr",
-        "kind": "membership"
-      }
-    },
-    "passJson": {
-      "formatVersion": 1,
-      "description": "Membership card",
-      "organizationName": "Organization",
-      "backgroundColor": "rgb(54,18,115)",
-      "foregroundColor": "rgb(255,255,255)",
-      "labelColor": "rgb(216,199,249)",
-      "logoText": "Organization",
-      "sharingProhibited": true,
-      "barcodes": [
-        {
-          "format": "PKBarcodeFormatQR",
-          "message": "ID-0001",
-          "messageEncoding": "iso-8859-1",
-          "altText": "ID-0001"
-        }
-      ],
-      "locations": [
-        {
-          "latitude": 0,
-          "longitude": 0,
-          "relevantText": "Main office"
-        }
-      ],
-      "featuredActions": [
-        {
-          "identifier": "portal",
-          "type": "membershipBenefits",
-          "url": ""
-        },
-        {
-          "identifier": "support",
-          "type": "call",
-          "url": ""
-        }
-      ],
-      "posterGeneric": {
-        "headerFields": [
-          {
-            "key": "tier-poster",
-            "label": "Tier",
-            "value": "Plus",
-            "changeMessage": "Your tier is now %@."
-          }
-        ],
-        "primaryFields": [
-          {
-            "key": "holder-poster",
-            "value": "Alex Morgan"
-          }
-        ],
-        "footerFields": [
-          {
-            "key": "since-poster",
-            "label": "Since",
-            "value": "2026-01-01T00:00:00Z",
-            "dateStyle": "PKDateStyleMedium",
-            "timeStyle": "PKDateStyleNone",
-            "ignoresTimeZone": true
-          }
-        ],
-        "additionalInfoFields": [
-          {
-            "key": "plan-poster",
-            "label": "Plan",
-            "value": "Annual"
-          }
-        ],
-        "backFields": [
-          {
-            "key": "note-poster",
-            "label": "Note",
-            "value": ""
-          },
-          {
-            "key": "site-poster",
-            "label": "Website",
-            "value": ""
-          },
-          {
-            "key": "terms-poster",
-            "label": "Terms",
-            "value": "Present the barcode when asked."
-          },
-          {
-            "key": "contact-poster",
-            "label": "Contact",
-            "value": ""
-          },
-          {
-            "key": "pass-service-poster",
-            "label": "Pass service",
-            "value": ""
-          }
-        ]
-      },
-      "generic": {
-        "headerFields": [
-          {
-            "key": "tier",
-            "label": "Tier",
-            "value": "Plus",
-            "changeMessage": "Your tier is now %@."
-          }
-        ],
-        "primaryFields": [
-          {
-            "key": "holder",
-            "label": "Name",
-            "value": "Alex Morgan"
-          }
-        ],
-        "secondaryFields": [
-          {
-            "key": "since",
-            "label": "Since",
-            "value": "2026-01-01T00:00:00Z",
-            "dateStyle": "PKDateStyleMedium",
-            "timeStyle": "PKDateStyleNone",
-            "ignoresTimeZone": true
-          }
-        ],
-        "backFields": [
-          {
-            "key": "message",
-            "label": "Message",
-            "value": "",
-            "changeMessage": "%@"
-          },
-          {
-            "key": "note",
-            "label": "Note",
-            "value": ""
-          },
-          {
-            "key": "site",
-            "label": "Website",
-            "value": ""
-          },
-          {
-            "key": "terms",
-            "label": "Terms",
-            "value": "Present the barcode when asked."
-          },
-          {
-            "key": "contact",
-            "label": "Contact",
-            "value": ""
-          },
-          {
-            "key": "pass-service",
-            "label": "Pass service",
-            "value": ""
-          }
-        ]
-      }
-    },
-    "assets": [
-      {
-        "name": "artwork@2x.png",
-        "slot": "artwork",
-        "scale": 2,
-        "size": 47200,
-        "sha1": "cd3c2b0185e7029d71fff9aa68f9802cd5505b02",
-        "crc32": 454217027,
-        "width": 716,
-        "height": 896,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-generic/c077d4216f270414/artwork@2x.png"
-        }
-      },
-      {
-        "name": "artwork@3x.png",
-        "slot": "artwork",
-        "scale": 3,
-        "size": 74893,
-        "sha1": "c86dca8b2ccded41d50ce35c79eb1ed73d2dc8f2",
-        "crc32": 2819242699,
-        "width": 1074,
-        "height": 1344,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-generic/c077d4216f270414/artwork@3x.png"
-        }
-      },
-      {
-        "name": "en.lproj/pass.strings",
-        "slot": "strings",
-        "scale": 1,
-        "locale": "en",
-        "size": 257,
-        "sha1": "6f25e800ecac5f9dbcaaebfb4db3a60a47979220",
-        "crc32": 2978387323,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-generic/c077d4216f270414/en.lproj/pass.strings"
-        }
-      },
-      {
-        "name": "icon@2x.png",
-        "slot": "icon",
-        "scale": 2,
-        "size": 948,
-        "sha1": "d21ae77e97625d98f2fa2db97a869bced89d81af",
-        "crc32": 3758566684,
-        "width": 76,
-        "height": 76,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-generic/c077d4216f270414/icon@2x.png"
-        }
-      },
-      {
-        "name": "icon@3x.png",
-        "slot": "icon",
-        "scale": 3,
-        "size": 1431,
-        "sha1": "2794c5b4dba43010467b0d4e268f0bf392f76543",
-        "crc32": 198408797,
-        "width": 114,
-        "height": 114,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-generic/c077d4216f270414/icon@3x.png"
-        }
-      },
-      {
-        "name": "logo@2x.png",
-        "slot": "logo",
-        "scale": 2,
-        "size": 1035,
-        "sha1": "5dd6733802c305eba3746a644b85dcb9d8110c6e",
-        "crc32": 1636103204,
-        "width": 100,
-        "height": 100,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-generic/c077d4216f270414/logo@2x.png"
-        }
-      },
-      {
-        "name": "logo@3x.png",
-        "slot": "logo",
-        "scale": 3,
-        "size": 1680,
-        "sha1": "77e8316fc92c6e30ea2c1e5e3b8cb9737bf82927",
-        "crc32": 765615860,
-        "width": 150,
-        "height": 150,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-generic/c077d4216f270414/logo@3x.png"
-        }
-      },
-      {
-        "name": "primaryLogo@2x.png",
-        "slot": "primaryLogo",
-        "scale": 2,
-        "size": 681,
-        "sha1": "f452b875a737a19c3974758772b51b1eded52e6f",
-        "crc32": 1739579844,
-        "width": 60,
-        "height": 60,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-generic/c077d4216f270414/primaryLogo@2x.png"
-        }
-      },
-      {
-        "name": "primaryLogo@3x.png",
-        "slot": "primaryLogo",
-        "scale": 3,
-        "size": 1036,
-        "sha1": "a6577cf7fff623bd87d0d4b50b6763f72d76530e",
-        "crc32": 3292793453,
-        "width": 90,
-        "height": 90,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-generic/c077d4216f270414/primaryLogo@3x.png"
-        }
-      },
-      {
-        "name": "wallets/google/logo.png",
-        "slot": "source",
-        "scale": 1,
-        "size": 46300,
-        "sha1": "c63596cce858d21694c90981cb170bd99000b62c",
-        "crc32": 2375876905,
-        "width": 660,
-        "height": 660,
-        "source": {
-          "kind": "static",
-          "path": "/templates/starter-poster-generic/c077d4216f270414/wallets/google/logo.png"
-        }
-      }
-    ],
-    "extras": [],
-    "report": {
-      "ok": true,
-      "issues": []
-    }
-  },
-  {
     "id": "baked:starter-staff-badge",
     "slug": "starter-staff-badge",
-    "version": "9460210cd9eacf41",
+    "version": "988b04aaf764be43",
     "name": "Staff badge",
     "description": "Opens your doors. Entry and attendance for your team.",
     "org": null,
@@ -14522,19 +13932,6 @@ export const bakedTemplates: readonly BakedTemplate[] = [
               "shift": "Shift",
               "contractor": "Contractor"
             }
-          },
-          "zones": {
-            "type": "array",
-            "maxItems": 24,
-            "items": {
-              "type": "string",
-              "pattern": "^[a-z0-9][a-z0-9-]{0,39}$"
-            },
-            "x-label": "Extra zones",
-            "x-group": "Access",
-            "x-order": 60,
-            "x-widget": "access-zones",
-            "x-help": "Pick from the zones in Scanning."
           },
           "validFrom": {
             "type": "string",
@@ -14748,7 +14145,6 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "access": {
           "input": {
             "plan": "plan",
-            "zones": "zones",
             "from": "validFrom",
             "until": "validUntil"
           },
@@ -15037,7 +14433,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 896,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/9460210cd9eacf41/artwork@2x.png"
+          "path": "/templates/starter-staff-badge/988b04aaf764be43/artwork@2x.png"
         }
       },
       {
@@ -15051,7 +14447,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1344,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/9460210cd9eacf41/artwork@3x.png"
+          "path": "/templates/starter-staff-badge/988b04aaf764be43/artwork@3x.png"
         }
       },
       {
@@ -15064,7 +14460,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "crc32": 1636045370,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/9460210cd9eacf41/en.lproj/pass.strings"
+          "path": "/templates/starter-staff-badge/988b04aaf764be43/en.lproj/pass.strings"
         }
       },
       {
@@ -15078,7 +14474,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 76,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/9460210cd9eacf41/icon@2x.png"
+          "path": "/templates/starter-staff-badge/988b04aaf764be43/icon@2x.png"
         }
       },
       {
@@ -15092,7 +14488,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 114,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/9460210cd9eacf41/icon@3x.png"
+          "path": "/templates/starter-staff-badge/988b04aaf764be43/icon@3x.png"
         }
       },
       {
@@ -15106,7 +14502,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 100,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/9460210cd9eacf41/logo@2x.png"
+          "path": "/templates/starter-staff-badge/988b04aaf764be43/logo@2x.png"
         }
       },
       {
@@ -15120,7 +14516,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 150,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/9460210cd9eacf41/logo@3x.png"
+          "path": "/templates/starter-staff-badge/988b04aaf764be43/logo@3x.png"
         }
       },
       {
@@ -15134,7 +14530,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 60,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/9460210cd9eacf41/primaryLogo@2x.png"
+          "path": "/templates/starter-staff-badge/988b04aaf764be43/primaryLogo@2x.png"
         }
       },
       {
@@ -15148,7 +14544,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 90,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/9460210cd9eacf41/primaryLogo@3x.png"
+          "path": "/templates/starter-staff-badge/988b04aaf764be43/primaryLogo@3x.png"
         }
       },
       {
@@ -15162,7 +14558,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 180,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/9460210cd9eacf41/thumbnail@2x.png"
+          "path": "/templates/starter-staff-badge/988b04aaf764be43/thumbnail@2x.png"
         }
       },
       {
@@ -15176,7 +14572,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 270,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/9460210cd9eacf41/thumbnail@3x.png"
+          "path": "/templates/starter-staff-badge/988b04aaf764be43/thumbnail@3x.png"
         }
       },
       {
@@ -15190,7 +14586,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 660,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/9460210cd9eacf41/wallets/google/logo.png"
+          "path": "/templates/starter-staff-badge/988b04aaf764be43/wallets/google/logo.png"
         }
       },
       {
@@ -15204,7 +14600,7 @@ export const bakedTemplates: readonly BakedTemplate[] = [
         "height": 1860,
         "source": {
           "kind": "static",
-          "path": "/templates/starter-staff-badge/9460210cd9eacf41/wallets/google/thumbnail.png"
+          "path": "/templates/starter-staff-badge/988b04aaf764be43/wallets/google/thumbnail.png"
         }
       }
     ],

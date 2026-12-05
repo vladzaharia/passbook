@@ -3,6 +3,7 @@ import { stagePendingCredentialTransfer } from '../../../../test/helpers/credent
 import { all, run } from '../../platform/db.ts';
 import { putMemberPhoto } from '../passes/member-photo.ts';
 import { encoded } from '../passes/member-photo-test-fixtures.ts';
+import { passArtPrefix } from '../passes/pass-art-prefix.ts';
 import { sweepTransferAssetGc } from '../passes/transfer-asset-gc.ts';
 import { placeHold } from './holds.ts';
 import { dailyPhotos } from './jobs.ts';
@@ -36,7 +37,10 @@ async function photoPass(orgId: string, age: number, status: 'voided' | 'active'
       pass.id,
     ])
   )[0];
-  return { id: pass.id, key: row?.r2_key as string };
+  // The composed artwork carries the photo, so it must go with it.
+  const art = `${passArtPrefix(orgId, pass.id)}k@2x.png`;
+  await rk.kit.env.BUCKET.put(art, new Uint8Array([1]));
+  return { id: pass.id, key: row?.r2_key as string, art };
 }
 const rowCount = async (passId: string) =>
   (await all(db(), 'SELECT 1 FROM member_photos WHERE pass_id = ?', [passId])).length;
@@ -52,11 +56,31 @@ describe('photos sweep', () => {
     await dailyPhotos(ctx());
     expect(await rowCount(old.id)).toBe(0);
     expect(await inR2(old.key)).toBe(false);
+    expect(await inR2(old.art)).toBe(false);
+    expect(await inR2(fresh.art)).toBe(true);
     expect(await rowCount(fresh.id)).toBe(1);
     expect(await rowCount(live.id)).toBe(1);
     const receipts = await readReceipts(ctx(), null, 'photos');
     expect(receipts.length).toBeGreaterThan(0);
     expect(receipts.every((r) => r.verified)).toBe(true);
+  });
+
+  it('also removes the photo of an active pass whose expiry is past the cutoff', async () => {
+    const o = await rk.org();
+    const expired = await photoPass(o.orgId, 60, 'active');
+    const valid = await photoPass(o.orgId, 60, 'active');
+    const expiry = async (passId: string, daysAgo: number) =>
+      run(
+        db(),
+        `INSERT INTO pass_versions (pass_id, version, template_version, personalization, pass_json, cause, created_at)
+         VALUES (?, 99, '1', '{}', json_object('expirationDate', strftime('%Y-%m-%dT%H:%M:%SZ', ? / 1000, 'unixepoch')), 'admin', ?)`,
+        [passId, rk.kit.clock.now() - daysAgo * DAY, rk.kit.clock.now()],
+      );
+    await expiry(expired.id, 45);
+    await expiry(valid.id, -45);
+    await dailyPhotos(ctx());
+    expect(await rowCount(expired.id)).toBe(0);
+    expect(await rowCount(valid.id)).toBe(1);
   });
 
   it('keeps a held org and a held pass, and sweeps them after release', async () => {
@@ -86,7 +110,9 @@ describe('photos sweep', () => {
     const old = await photoPass(o.orgId, 60);
     const bucket = rk.kit.env.BUCKET;
     const realDelete = bucket.delete.bind(bucket);
-    bucket.delete = async () => {
+    // The artwork goes before the commit; the photo object after it.
+    bucket.delete = async (keys) => {
+      if (Array.isArray(keys)) return realDelete(keys);
       throw new Error('R2 down');
     };
     try {
@@ -95,11 +121,11 @@ describe('photos sweep', () => {
       bucket.delete = realDelete;
     }
     expect(await rowCount(old.id)).toBe(0);
+    expect(await inR2(old.art)).toBe(false);
     expect(await inR2(old.key)).toBe(true);
-    const queued = await all(db(), 'SELECT 1 FROM pass_transfer_asset_gc WHERE r2_key = ?', [
-      old.key,
-    ]);
-    expect(queued).toHaveLength(1);
+    expect(
+      await all(db(), 'SELECT 1 FROM pass_transfer_asset_gc WHERE r2_key = ?', [old.key]),
+    ).toHaveLength(1);
     expect(
       await all(db(), 'SELECT 1 FROM pass_transfer_asset_candidates WHERE r2_key = ?', [old.key]),
     ).toHaveLength(0);
@@ -107,6 +133,27 @@ describe('photos sweep', () => {
     rk.kit.clock.advance(10 * 60_000);
     await sweepTransferAssetGc(ctx());
     expect(await rowCount(old.id)).toBe(0);
+    expect(await inR2(old.key)).toBe(false);
+  });
+
+  it('keeps the photo rows when the artwork cannot be deleted, and removes both the next day', async () => {
+    const o = await rk.org();
+    const old = await photoPass(o.orgId, 60);
+    const bucket = rk.kit.env.BUCKET;
+    const realDelete = bucket.delete.bind(bucket);
+    bucket.delete = async () => {
+      throw new Error('R2 down');
+    };
+    try {
+      await dailyPhotos(ctx());
+    } finally {
+      bucket.delete = realDelete;
+    }
+    expect(await rowCount(old.id)).toBe(1);
+    expect(await inR2(old.art)).toBe(true);
+    await dailyPhotos(ctx());
+    expect(await rowCount(old.id)).toBe(0);
+    expect(await inR2(old.art)).toBe(false);
     expect(await inR2(old.key)).toBe(false);
   });
 

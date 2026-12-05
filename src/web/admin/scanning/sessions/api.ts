@@ -1,5 +1,11 @@
 import { useInfiniteQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
+import {
+  type DeviceTypeBulkSwitch,
+  DeviceTypeBulkSwitchResultSchema,
+  DeviceTypeSwitchResultSchema,
+} from '@/shared/contracts/scan-device-type-switch.ts';
+import { ScreenNetworkSchema } from '@/shared/contracts/scan-screen-network.ts';
 import { ScannerSchema } from '@/shared/contracts/scanners.ts';
 import {
   CreatedScanningDeviceSchema,
@@ -10,8 +16,8 @@ import {
   ScanningSessionListSchema,
   type SessionHoldRequestSchema,
   type UpdateScanningDeviceSchema,
-  type UpdateScanningSessionSchema,
 } from '@/shared/contracts/scanning-sessions.ts';
+import type { UpdateScanningSessionSchema } from '@/shared/contracts/scanning-sessions-lifecycle.ts';
 import { api } from '@/web/lib/api.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import { scanningKeys } from '../queries.ts';
@@ -86,6 +92,17 @@ export function useAddSessionDevice(id: string) {
     onSuccess: refresh,
   });
 }
+/** The owner, sign-in ceiling, alerts and coverage Add device cannot send: an edit once the device exists. */
+export function useSaveStaffFields(sessionId: string) {
+  const refresh = useRefreshSessions();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: z.input<typeof UpdateScanningDeviceSchema> }) =>
+      api.patch(`/api/v1/scanning-sessions/${sessionId}/devices/${id}`, ScanningDeviceSchema, body),
+    onSuccess: () => {
+      void refresh();
+    },
+  });
+}
 export function useUpdateSessionDevice(sessionId: string, id: string) {
   const refresh = useRefreshSessions();
   return useMutation({
@@ -95,6 +112,49 @@ export function useUpdateSessionDevice(sessionId: string, id: string) {
     onSuccess: () => {
       void refresh();
     },
+  });
+}
+/** Scanner <-> Operator: the type route; the PATCH never changes a device's type. */
+export function useSwitchDeviceType(sessionId: string, id: string) {
+  const refresh = useRefreshSessions();
+  return useMutation({
+    mutationFn: (body: { type: 'scanner' | 'operator'; revision: number }) =>
+      api.post(
+        `/api/v1/scanning-sessions/${sessionId}/devices/${id}/type`,
+        DeviceTypeSwitchResultSchema,
+        body,
+      ),
+    onSuccess: () => {
+      void refresh();
+    },
+  });
+}
+/** One or many devices to a type; `dryRun` checks and warns, and changes nothing. */
+export function useBulkSwitchType(sessionId: string) {
+  const refresh = useRefreshSessions();
+  return useMutation({
+    mutationFn: ({ body, key }: { body: DeviceTypeBulkSwitch; key?: string }) =>
+      api.post(
+        `/api/v1/scanning-sessions/${sessionId}/devices/type`,
+        DeviceTypeBulkSwitchResultSchema,
+        body,
+        key ? { headers: { 'Idempotency-Key': key } } : {},
+      ),
+    onSuccess: (done) => {
+      if (!done.dryRun) void refresh();
+    },
+  });
+}
+export function useSetScreenNetwork(sessionId: string, id: string) {
+  const refresh = useRefreshSessions();
+  return useMutation({
+    mutationFn: (body: { cidrs: string[]; previous?: string[] | null }) =>
+      api.put(
+        `/api/v1/scanning-sessions/${sessionId}/devices/${id}/network`,
+        ScreenNetworkSchema,
+        body,
+      ),
+    onSettled: refresh,
   });
 }
 export function useRevokeSessionDevice(id: string) {

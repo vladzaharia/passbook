@@ -2,10 +2,11 @@ import type { z } from 'zod';
 import type { UpdateScanStaffSchema } from '../../../shared/contracts/scanners.ts';
 import { epochIs } from '../../platform/authority-checks.ts';
 import { macKeyVersion } from '../../platform/crypto.ts';
+import { AppError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
-import { adminActorOf, adminGrant, audited } from './repo-admin-grant.ts';
-import { clearNamedDayStatement } from './repo-pin-tag.ts';
+import { adminActorOf, adminGrant, audited, PIN_RESET_TABLES } from './repo-admin-grant.ts';
+import { clearNamedDayPart } from './repo-pin-tag.ts';
 import {
   addStaffPinRotate,
   addStaffUpdate,
@@ -13,10 +14,15 @@ import {
   type ScanStaffRow,
   staffSlot,
 } from './repo-staff.ts';
+import { neverHadBadge } from './repo-staff-badges.ts';
 import { hashPin } from './staff-pin.ts';
 import { pinTag } from './staff-pin-hash.ts';
 import { newUniquePin } from './staff-pin-unique.ts';
 import { STAFF_CODES, staffMutationError } from './staff-statements.ts';
+
+export const BADGE_PIN_RESET_COPY =
+  'Resetting the PIN of staff who have or had a badge needs the organization manager role.';
+const BADGE_PIN_RESET_CODE = 'BADGE_PIN_RESET_ORG_MANAGE';
 
 type UpdateStaff = z.infer<typeof UpdateScanStaffSchema>;
 
@@ -76,6 +82,7 @@ export async function commitPinReset(
   actorId: string,
   authority: TenantPassWrite,
   staff: ScanStaffRow,
+  holdsOrgManage: boolean,
   ip: string | null = null,
   committed: () => void = () => {},
 ): Promise<string> {
@@ -90,10 +97,17 @@ export async function commitPinReset(
     actorId,
     authority,
     orgId,
-    staff.authEpoch === undefined ? [] : [epochIs('scan_staff', id, 'auth_epoch', staff.authEpoch)],
-    STAFF_CODES,
+    [
+      epochIs('scan_staff', id, 'auth_epoch', staff.authEpoch),
+      // A badge holder's PIN signs them in by name: only org:manage resets it, even if the badge ended.
+      ...(holdsOrgManage ? [] : [neverHadBadge(id)]),
+    ],
+    { ...STAFF_CODES, limit: BADGE_PIN_RESET_CODE },
     id,
+    PIN_RESET_TABLES,
   );
+  // The person starts the day clean: an admin reset also lifts the daily lock, in the same batch.
+  g.include(clearNamedDayPart(id));
   addStaffPinRotate(g, id, pinHash, await pinTag(ctx.env, orgId, pin), macKeyVersion(ctx.env), now);
   addUnbindStaffEverywhere(g, id, now);
   g.add(
@@ -106,9 +120,13 @@ export async function commitPinReset(
       detail: {},
     }),
   );
-  await g.commit();
+  try {
+    await g.commit();
+  } catch (error) {
+    if (error instanceof AppError && error.code === BADGE_PIN_RESET_CODE)
+      throw new ForbiddenError(BADGE_PIN_RESET_COPY);
+    throw error;
+  }
   committed();
-  // The person starts the day clean: an admin reset also lifts the daily lock.
-  await clearNamedDayStatement(ctx.env.DB, id).run();
   return pin;
 }

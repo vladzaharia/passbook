@@ -40,10 +40,11 @@ describe('managed Google issuer', () => {
     expect(await run(started.run.runId)).toMatchObject({ state: 'succeeded', error_code: null });
     const cred = await activeOrgGoogle(m.k.env.DB, org.id, 'live');
     expect(cred).toMatchObject({ provenance: 'managed', signer_ref: m.platform.id });
-    const secret = await readGoogleSecret(m.ctx, cred?.id ?? '');
+    if (!cred) throw new Error('No org credential.');
+    const secret = await readGoogleSecret(m.ctx, cred);
     expect(secret.credentials.issuerId).not.toBe('1000000000000001');
     expect(secret.credentials.privateKeyPem).toBe(
-      (await readGoogleSecret(m.ctx, m.platform.id)).credentials.privateKeyPem,
+      (await readGoogleSecret(m.ctx, m.platform)).credentials.privateKeyPem,
     );
     // A rerun of a finished run changes nothing.
     const before = posts().length;

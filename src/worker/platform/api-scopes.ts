@@ -40,12 +40,16 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'scanning:write': 'scanning:manage',
   'scan-setup:read': 'scanning:read',
   'scan-setup:write': 'scanning:manage',
-  'scanning:admin': 'scanning:manage',
-  'nfc:keys': 'scanning:manage',
+  // Credentials (PINs, pairing codes, tag keys): only an org admin names these on a key.
+  'scanning:admin': 'org:manage',
+  'nfc:keys': 'org:manage',
+  'nfc:program': 'org:manage',
   'nfc:read': 'passes:read',
   'nfc:write': 'passes:operate',
   'connections:read': 'integrations:read',
   'connections:write': 'integrations:manage',
+  'connections:credentials': 'integrations:manage',
+  'webhooks:read': 'integrations:read',
   'webhooks:manage': 'integrations:manage',
   'zapier:hooks': 'integrations:manage',
   'wallet:read': 'integrations:read',
@@ -61,14 +65,18 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   'identities:write': 'org:manage',
   'billing:read': 'billing:read',
   'billing:write': 'billing:manage',
+  'data-requests:read': 'org:read',
+  'data-requests:write': 'org:manage',
   'assistant:run': 'templates:author',
 };
 
-/** A write scope that has always served the read capability of its area too. */
+/** A scope that has always served a second capability of its area too (a read, or door setup). */
 const ALSO_READS: Partial<Record<TenantScope, OrgCapability>> = {
   'webhooks:manage': 'integrations:read',
   'messages:write': 'messages:read',
   'brand:manage': 'org:read',
+  // Door setup stays with scanning:manage; only who may hold the scope moved.
+  'scanning:admin': 'scanning:manage',
 };
 
 /**
@@ -92,6 +100,9 @@ const presetScope = (scope: TenantScope) =>
   !NOT_TENANT_AUTHORITY.includes(scope) &&
   // Reading the org's audit log is named on a key, never carried by a role.
   scope !== 'audit:read' &&
+  // Holder data requests carry erasure: named on a key, never carried by a role.
+  scope !== 'data-requests:read' &&
+  scope !== 'data-requests:write' &&
   // Changing what the org pays: named on a key, never carried by a role (the money-route flag).
   scope !== 'billing:write' &&
   // Tags open doors: named on a key, never carried by a role.
@@ -101,7 +112,7 @@ const presetScope = (scope: TenantScope) =>
   (MINTABLE_SCOPES as readonly string[]).includes(scope);
 
 /**
- * The seven role presets as scope bundles: a role holds each org scope whose capability the role's
+ * The role presets as scope bundles: a role holds each org scope whose capability the role's
  * membership grants, so a preset never exceeds the role and a scope added later reaches role tokens
  * with no edit here. The bundle is written onto a key at mint; a role label is not evaluated again later.
  */

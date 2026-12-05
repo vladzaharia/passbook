@@ -30,13 +30,13 @@ export type ApiKeyCurrent = {
   orgId: string | null;
   name: string;
   prefix: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdAt: number;
   lastUsedAt: number | null;
   expiresAt: number | null;
   kind?: "service" | "personal" | "platform";
-  roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   retireAt?: number | null;
 };
 
@@ -46,7 +46,7 @@ export type ApiKeyDetail = {
   name: string;
   prefix: string;
   secretPrefix?: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdBy: string | null;
   createdByName?: string | null;
@@ -55,7 +55,7 @@ export type ApiKeyDetail = {
   expiresAt: number | null;
   revokedAt: number | null;
   kind?: "service" | "personal" | "platform";
-  roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   retireAt?: number | null;
   ipAllow?: Array<string>;
   templateIds?: Array<string>;
@@ -82,7 +82,7 @@ export type ApiKeyMinted = {
   name: string;
   prefix: string;
   secretPrefix?: string;
-  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+  scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
   mode?: "live" | "test";
   createdBy: string | null;
   createdByName?: string | null;
@@ -91,7 +91,7 @@ export type ApiKeyMinted = {
   expiresAt: number | null;
   revokedAt: number | null;
   kind?: "service" | "personal" | "platform";
-  roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   retireAt?: number | null;
   ipAllow?: Array<string>;
   templateIds?: Array<string>;
@@ -114,7 +114,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -123,7 +123,7 @@ export type ApiKeyRotation = {
     expiresAt: number | null;
     revokedAt: number | null;
     kind?: "service" | "personal" | "platform";
-    roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     retireAt?: number | null;
     ipAllow?: Array<string>;
     templateIds?: Array<string>;
@@ -139,7 +139,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -148,7 +148,7 @@ export type ApiKeyRotation = {
     expiresAt: number | null;
     revokedAt: number | null;
     kind?: "service" | "personal" | "platform";
-    roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     retireAt?: number | null;
     ipAllow?: Array<string>;
     templateIds?: Array<string>;
@@ -164,7 +164,7 @@ export type ApiKeyRotation = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -173,7 +173,7 @@ export type ApiKeyRotation = {
     expiresAt: number | null;
     revokedAt: number | null;
     kind?: "service" | "personal" | "platform";
-    roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     retireAt?: number | null;
     ipAllow?: Array<string>;
     templateIds?: Array<string>;
@@ -189,11 +189,12 @@ export type ApiKeysCreateParams = {
   orgId: string | null;
   name: string;
   kind?: "service" | "personal" | "platform";
-  scopes?: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "templates:write" | "templates:review" | "templates:publish" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "brand:manage" | "identities:write" | "org:read" | "org:write" | "wallet:write" | "scanning:write" | "scan-setup:read" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "api-keys:write" | "audit:read" | "logs:read" | "members:read" | "members:write" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:users" | "platform:orgs" | "platform:groups" | "platform:claims" | "platform:identities" | "platform:status" | "platform:audit" | "platform:settings" | "platform:wallet" | "platform:catalog" | "platform:billing" | "platform:billing.money">;
-  roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  scopes?: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "templates:write" | "templates:review" | "templates:publish" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "connections:credentials" | "webhooks:read" | "brand:manage" | "identities:write" | "org:read" | "org:write" | "wallet:write" | "scanning:write" | "scan-setup:read" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "api-keys:write" | "audit:read" | "logs:read" | "members:read" | "members:write" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:users" | "platform:orgs" | "platform:groups" | "platform:claims" | "platform:identities" | "platform:status" | "platform:audit" | "platform:settings" | "platform:wallet" | "platform:catalog" | "platform:billing" | "platform:billing.money">;
+  roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   ipAllow?: Array<string>;
   templateIds?: Array<string>;
   passStyles?: Array<"generic" | "posterGeneric" | "storeCard" | "coupon" | "eventTicket" | "boardingPass">;
+  keysetId?: string;
   terminalIds?: Array<string>;
   mode?: "live" | "test";
   expiresAt?: number | null;
@@ -207,7 +208,7 @@ export type ApiKeysListResponse = {
     name: string;
     prefix: string;
     secretPrefix?: string;
-    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
+    scopes: Array<"passes:read" | "passes:write" | "holders:write" | "templates:read" | "messages:write" | "scans:read" | "scans:write" | "connections:read" | "connections:write" | "connections:credentials" | "webhooks:read" | "webhooks:manage" | "zapier:hooks" | "templates:write" | "templates:review" | "templates:publish" | "messages:read" | "scanning:write" | "scan-setup:read" | "scan-setup:write" | "scanning:admin" | "nfc:keys" | "nfc:program" | "nfc:read" | "nfc:write" | "wallet:read" | "wallet:write" | "api-keys:write" | "org:read" | "org:write" | "members:read" | "members:write" | "audit:read" | "logs:read" | "billing:read" | "billing:write" | "data-requests:read" | "data-requests:write" | "assistant:run" | "platform:read" | "platform:orgs" | "platform:users" | "platform:identities" | "platform:wallet" | "platform:settings" | "platform:status" | "platform:templates" | "platform:audit" | "platform:catalog" | "platform:billing" | "platform:billing.money" | "platform:claims" | "platform:groups" | "brand:manage" | "identities:write">;
     mode?: "live" | "test";
     createdBy: string | null;
     createdByName?: string | null;
@@ -216,7 +217,7 @@ export type ApiKeysListResponse = {
     expiresAt: number | null;
     revokedAt: number | null;
     kind?: "service" | "personal" | "platform";
-    roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     retireAt?: number | null;
     ipAllow?: Array<string>;
     templateIds?: Array<string>;
@@ -451,7 +452,7 @@ export type BillingCloseResponse = {
   closedAt: number;
   finalStatement: {
     lines: Array<{
-      kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry";
+      kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
       amountMinor: number;
       plan?: string;
       to?: string;
@@ -615,6 +616,10 @@ export type BillingPreviewPlanChangeResponse = {
   }>;
   holdEnds: string | null;
   annualCreditMinor: number;
+  annualFee?: {
+    amountMinor: number;
+    on: string;
+  };
 };
 
 export type BillingPreviewPurchaseParams = {
@@ -790,6 +795,10 @@ export type BillingSetPlanResponse = {
     }>;
     holdEnds: string | null;
     annualCreditMinor: number;
+    annualFee?: {
+      amountMinor: number;
+      on: string;
+    };
   };
 };
 
@@ -3355,6 +3364,7 @@ export type CreatedScanner = {
     templateIds: Array<string>;
   } | null;
   settings: ScannerSettings;
+  settingsInvalid?: boolean;
   timeZone: string;
   status: "not_paired" | "paired" | "revoked";
   online: boolean;
@@ -3383,12 +3393,12 @@ export type CreatedScanningDevice = {
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
   allowedSurfaces?: Array<"phone" | "operator">;
-  type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
-  view?: {
+  type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+  view: {
     type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
     suspended?: {
       key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
     };
   };
   allowedTypes?: Array<{
@@ -3397,7 +3407,7 @@ export type CreatedScanningDevice = {
     fallback?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
     reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
     key?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-    includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+    includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
     addonId?: string;
   }>;
   typeStatus?: {
@@ -3465,9 +3475,11 @@ export type CreatedScanningDevice = {
     sound?: boolean;
   };
   kiosk?: Record<string, unknown> | null;
+  screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
+  readerEpoch?: number;
   reportedAt: number | null;
   paired: boolean;
   online: boolean;
@@ -3488,6 +3500,234 @@ export type CurrentBulkRun = {
   run?: BulkRun;
 };
 
+export type DataRequestsApproveParams = {
+  rowVersion: number;
+};
+
+export type DataRequestsApproveResponse = {
+  id: string;
+  kind: "export" | "erasure";
+  state: "open" | "erasing" | "on_hold" | "done" | "declined" | "withdrawn";
+  createdAt: number;
+  dueAt: number;
+  overdue: boolean;
+  extended: boolean;
+  passCount: number;
+  contactEmail: string | null;
+  note: string | null;
+  response: string | null;
+  declineReason: "legal_obligation" | "contract" | "not_identified" | "other" | null;
+  closedAt: number | null;
+  rowVersion: number;
+  verifiedBy: "in_person" | "email_link" | "contract" | "other" | null;
+  phase: "passes" | "scrub" | "receipt" | null;
+  erasedCounts: {
+    passes: number;
+    objects: number;
+    scrubbedRows: number;
+  } | null;
+  receiptId: string | null;
+  startsAt: number | null;
+};
+
+export type DataRequestsCreateParams = {
+  kind: "export" | "erasure";
+  contactEmail?: string;
+  passIds?: Array<string>;
+  externalIds?: Array<string>;
+  verifiedBy: "in_person" | "email_link" | "contract" | "other";
+  note?: string;
+};
+
+export type DataRequestsCreateResponse = {
+  id: string;
+  kind: "export" | "erasure";
+  state: "open" | "erasing" | "on_hold" | "done" | "declined" | "withdrawn";
+  createdAt: number;
+  dueAt: number;
+  overdue: boolean;
+  extended: boolean;
+  passCount: number;
+  contactEmail: string | null;
+  note: string | null;
+  response: string | null;
+  declineReason: "legal_obligation" | "contract" | "not_identified" | "other" | null;
+  closedAt: number | null;
+  rowVersion: number;
+  verifiedBy: "in_person" | "email_link" | "contract" | "other" | null;
+  phase: "passes" | "scrub" | "receipt" | null;
+  erasedCounts: {
+    passes: number;
+    objects: number;
+    scrubbedRows: number;
+  } | null;
+  receiptId: string | null;
+  startsAt: number | null;
+};
+
+export type DataRequestsDeclineParams = {
+  reason: "legal_obligation" | "contract" | "not_identified" | "other";
+  message: string;
+};
+
+export type DataRequestsDeclineResponse = {
+  id: string;
+  kind: "export" | "erasure";
+  state: "open" | "erasing" | "on_hold" | "done" | "declined" | "withdrawn";
+  createdAt: number;
+  dueAt: number;
+  overdue: boolean;
+  extended: boolean;
+  passCount: number;
+  contactEmail: string | null;
+  note: string | null;
+  response: string | null;
+  declineReason: "legal_obligation" | "contract" | "not_identified" | "other" | null;
+  closedAt: number | null;
+  rowVersion: number;
+  verifiedBy: "in_person" | "email_link" | "contract" | "other" | null;
+  phase: "passes" | "scrub" | "receipt" | null;
+  erasedCounts: {
+    passes: number;
+    objects: number;
+    scrubbedRows: number;
+  } | null;
+  receiptId: string | null;
+  startsAt: number | null;
+};
+
+export type DataRequestsExtendParams = {
+  message: string;
+  days?: number;
+};
+
+export type DataRequestsExtendResponse = {
+  id: string;
+  kind: "export" | "erasure";
+  state: "open" | "erasing" | "on_hold" | "done" | "declined" | "withdrawn";
+  createdAt: number;
+  dueAt: number;
+  overdue: boolean;
+  extended: boolean;
+  passCount: number;
+  contactEmail: string | null;
+  note: string | null;
+  response: string | null;
+  declineReason: "legal_obligation" | "contract" | "not_identified" | "other" | null;
+  closedAt: number | null;
+  rowVersion: number;
+  verifiedBy: "in_person" | "email_link" | "contract" | "other" | null;
+  phase: "passes" | "scrub" | "receipt" | null;
+  erasedCounts: {
+    passes: number;
+    objects: number;
+    scrubbedRows: number;
+  } | null;
+  receiptId: string | null;
+  startsAt: number | null;
+};
+
+export type DataRequestsListResponse = {
+  items: Array<{
+    id: string;
+    kind: "export" | "erasure";
+    state: "open" | "erasing" | "on_hold" | "done" | "declined" | "withdrawn";
+    createdAt: number;
+    dueAt: number;
+    overdue: boolean;
+    extended: boolean;
+    passCount: number;
+    contactEmail: string | null;
+    note: string | null;
+    response: string | null;
+    declineReason: "legal_obligation" | "contract" | "not_identified" | "other" | null;
+    closedAt: number | null;
+    rowVersion: number;
+    verifiedBy: "in_person" | "email_link" | "contract" | "other" | null;
+    phase: "passes" | "scrub" | "receipt" | null;
+    erasedCounts: {
+      passes: number;
+      objects: number;
+      scrubbedRows: number;
+    } | null;
+    receiptId: string | null;
+    startsAt: number | null;
+  }>;
+  nextCursor: string | null;
+};
+
+export type DataRequestsRetrieveReceiptResponse = {
+  receipt: {
+    id: string;
+    cls: string;
+    kind: "sweep" | "visitor" | "erasure";
+    ranAt: number;
+    cutoffAt: number | null;
+    policyDays: number | null;
+    deleted: number;
+    anonymised: number;
+    verified: boolean;
+    orgId: string | null;
+    seq: number;
+    prevMac: string | null;
+    mac: string;
+    refsDigest: string | null;
+    requestId: string | null;
+  };
+};
+
+export type DataRequestsRetrieveResponse = {
+  id: string;
+  kind: "export" | "erasure";
+  state: "open" | "erasing" | "on_hold" | "done" | "declined" | "withdrawn";
+  createdAt: number;
+  dueAt: number;
+  overdue: boolean;
+  extended: boolean;
+  passCount: number;
+  contactEmail: string | null;
+  note: string | null;
+  response: string | null;
+  declineReason: "legal_obligation" | "contract" | "not_identified" | "other" | null;
+  closedAt: number | null;
+  rowVersion: number;
+  verifiedBy: "in_person" | "email_link" | "contract" | "other" | null;
+  phase: "passes" | "scrub" | "receipt" | null;
+  erasedCounts: {
+    passes: number;
+    objects: number;
+    scrubbedRows: number;
+  } | null;
+  receiptId: string | null;
+  startsAt: number | null;
+};
+
+export type DataRequestsWithdrawResponse = {
+  id: string;
+  kind: "export" | "erasure";
+  state: "open" | "erasing" | "on_hold" | "done" | "declined" | "withdrawn";
+  createdAt: number;
+  dueAt: number;
+  overdue: boolean;
+  extended: boolean;
+  passCount: number;
+  contactEmail: string | null;
+  note: string | null;
+  response: string | null;
+  declineReason: "legal_obligation" | "contract" | "not_identified" | "other" | null;
+  closedAt: number | null;
+  rowVersion: number;
+  verifiedBy: "in_person" | "email_link" | "contract" | "other" | null;
+  phase: "passes" | "scrub" | "receipt" | null;
+  erasedCounts: {
+    passes: number;
+    objects: number;
+    scrubbedRows: number;
+  } | null;
+  receiptId: string | null;
+  startsAt: number | null;
+};
+
 export type DeliveriesListResponse = {
   items: Array<{
     id: string;
@@ -3502,14 +3742,14 @@ export type DeliveriesListResponse = {
 
 export type DeveloperInvitationsCreateParams = {
   email: string;
-  roles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
 };
 
 export type DeveloperInvitationsCreateResponse = {
   id: string;
   orgId: string;
   email: string;
-  roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   state: "pending" | "revoked" | "expired";
   createdAt: number;
   expiresAt: number;
@@ -3521,7 +3761,7 @@ export type DeveloperInvitationsListResponse = {
     id: string;
     orgId: string;
     email: string;
-    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     state: "pending" | "revoked" | "expired";
     createdAt: number;
     expiresAt: number;
@@ -3540,7 +3780,7 @@ export type DevelopersListResponse = {
     name: string | null;
     email: string | null;
     since: number;
-    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only"> | null;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing"> | null;
   }>;
   nextCursor: string | null;
   available: boolean;
@@ -4516,14 +4756,14 @@ export type IdentityRunsStartManagedResponse = {
 
 export type InvitationsCreateParams = {
   email: string;
-  roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
 };
 
 export type InvitationsCreateResponse = {
   id: string;
   orgId: string;
   email: string;
-  roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   createdAt: number;
   expiresAt: number;
   revokedAt: number | null;
@@ -4535,7 +4775,7 @@ export type InvitationsListResponse = {
     id: string;
     orgId: string;
     email: string;
-    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     createdAt: number;
     expiresAt: number;
     revokedAt: number | null;
@@ -4548,7 +4788,7 @@ export type InvitationsResendResponse = {
   id: string;
   orgId: string;
   email: string;
-  roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   createdAt: number;
   expiresAt: number;
   revokedAt: number | null;
@@ -4719,7 +4959,7 @@ export type MembershipsListResponse = {
     personal?: boolean;
     testOnly?: boolean;
     userId: string;
-    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     capabilities: Array<"org:read" | "org:manage" | "members:read" | "members:manage" | "integrations:read" | "integrations:manage" | "templates:read" | "templates:author" | "templates:review" | "templates:publish" | "passes:read" | "passes:operate" | "messages:read" | "messages:manage" | "scanning:read" | "scanning:manage" | "audit:read" | "logs:read" | "billing:read" | "billing:manage">;
     createdAt: number;
     revokedAt: number | null;
@@ -4735,7 +4975,7 @@ export type MembershipsRevokeResponse = {
 };
 
 export type MembershipsUpdateRolesParams = {
-  roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
 };
 
 export type MembershipsUpdateRolesResponse = {
@@ -4746,7 +4986,7 @@ export type MembershipsUpdateRolesResponse = {
   personal?: boolean;
   testOnly?: boolean;
   userId: string;
-  roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   capabilities: Array<"org:read" | "org:manage" | "members:read" | "members:manage" | "integrations:read" | "integrations:manage" | "templates:read" | "templates:author" | "templates:review" | "templates:publish" | "passes:read" | "passes:operate" | "messages:read" | "messages:manage" | "scanning:read" | "scanning:manage" | "audit:read" | "logs:read" | "billing:read" | "billing:manage">;
   createdAt: number;
   revokedAt: number | null;
@@ -5464,10 +5704,12 @@ export type NfcEnrollmentsRetrieveResponse = {
 export type NfcKeysetsCreateParams = {
   name: string;
   diversify?: boolean;
+  confirmShared?: true;
   generate: true;
 } | {
   name: string;
   diversify?: boolean;
+  confirmShared?: true;
   metaKey: string;
   fileKey: string;
 } | {
@@ -5714,6 +5956,7 @@ export type NfcTagProgramsCompleteParams = {
     record?: string;
     source: "native" | "webnfc" | "reader" | "keyboard";
   };
+  prove?: Array<string>;
   bind?: {
     passId: string;
     scope: "pass" | "user";
@@ -5745,6 +5988,17 @@ export type NfcTagProgramsCompleteResponse = {
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
   refusal: "PASS_NOT_FOUND" | "TAG_ASSIGN_FORBIDDEN" | "TAG_NO_ACCOUNT" | "TAG_HOLDER_CHANGED" | "TAG_PASS_REMOVED" | "TAG_PASS_VOIDED" | "TAG_PASS_EXPIRED" | "TAG_ASSURANCE_LOW" | "TAG_TYPE_NOT_FOUND" | "TAG_TYPE_ARCHIVED" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_CHOOSE" | "TAG_TYPE_MISMATCH" | "TAG_USE_MISMATCH" | "TAG_TYPE_SCOPE" | "TAG_TYPE_LIMIT" | "TAG_BIND_REFUSED" | null;
+} | {
+  next: "probe";
+  apdus: Array<string>;
+  stopOn: "9100";
+} | {
+  next: "reauth";
+  apdus: Array<string>;
+} | {
+  next: "script";
+  apdus: Array<string>;
+  stopOn: "9100";
 };
 
 export type NfcTagProgramsConfirmParams = {
@@ -6771,6 +7025,36 @@ export type OrgsRetrieveLifecycleResponse = {
   canReopen: boolean;
 };
 
+export type OrgsRolesListResponse = {
+  orgId: string;
+  levels: Array<{
+    role: "org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing";
+    label: string;
+    summary: string;
+    rank: number;
+    capabilities: Array<"org:read" | "org:manage" | "members:read" | "members:manage" | "integrations:read" | "integrations:manage" | "templates:read" | "templates:author" | "templates:review" | "templates:publish" | "passes:read" | "passes:operate" | "messages:read" | "messages:manage" | "scanning:read" | "scanning:manage" | "audit:read" | "logs:read" | "billing:read" | "billing:manage">;
+    requiresAdvanced: boolean;
+    available: boolean;
+    includedFrom: {
+      id: string;
+      name: string;
+    } | null;
+  }>;
+  addOns: Array<{
+    role: "org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing";
+    label: string;
+    summary: string;
+    rank: number;
+    capabilities: Array<"org:read" | "org:manage" | "members:read" | "members:manage" | "integrations:read" | "integrations:manage" | "templates:read" | "templates:author" | "templates:review" | "templates:publish" | "passes:read" | "passes:operate" | "messages:read" | "messages:manage" | "scanning:read" | "scanning:manage" | "audit:read" | "logs:read" | "billing:read" | "billing:manage">;
+    requiresAdvanced: boolean;
+    available: boolean;
+    includedFrom: {
+      id: string;
+      name: string;
+    } | null;
+  }>;
+};
+
 export type OrgsStageBrandAssetParams = {
   slot: "logo" | "icon" | "webLogo";
   png: string;
@@ -6905,6 +7189,7 @@ export type PassDetail = {
   ownerName: string | null;
   ownerEmail: string | null;
   personalization: Record<string, unknown>;
+  personalized: boolean;
   fieldSources: Record<string, "manual" | "connection" | "import">;
   passJson: Record<string, unknown>;
   assetBaseUrl: string | null;
@@ -6921,6 +7206,15 @@ export type PassDetail = {
     input: string;
     end: string | null;
   } | null;
+  rolling?: {
+    intervalS: 60 | 300 | 600 | 1800;
+    wallets: Array<{
+      wallet: "google" | "apple" | "samsung";
+      cadenceS: number | null;
+      state: "rotating" | "refreshing" | "off" | "held" | "not_saved";
+      binding: "moved" | "second_save" | null;
+    }>;
+  } | null;
   blockedUsers: Array<{
     id: string;
     name: string | null;
@@ -6932,42 +7226,42 @@ export type PassDetail = {
     mobile?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     apple?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     google?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     samsung?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     paper?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     nfc?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
@@ -8414,7 +8708,7 @@ export type PassSetup = {
       levels: Array<{
         level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         canChange: boolean;
       }>;
       templates: {
@@ -8433,7 +8727,6 @@ export type PassSetup = {
         enrolmentRevision: number;
         prerequisites: {
           check: boolean;
-          roundTrip: boolean | null;
         };
         hold: {
           at: number;
@@ -8453,7 +8746,7 @@ export type PassSetup = {
       levels: Array<{
         level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         canChange: boolean;
       }>;
       templates: {
@@ -8472,7 +8765,6 @@ export type PassSetup = {
         enrolmentRevision: number;
         prerequisites: {
           check: boolean;
-          roundTrip: boolean | null;
         };
         hold: {
           at: number;
@@ -8492,7 +8784,7 @@ export type PassSetup = {
       levels: Array<{
         level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         canChange: boolean;
       }>;
       templates: {
@@ -8511,7 +8803,6 @@ export type PassSetup = {
         enrolmentRevision: number;
         prerequisites: {
           check: boolean;
-          roundTrip: boolean | null;
         };
         hold: {
           at: number;
@@ -8531,7 +8822,7 @@ export type PassSetup = {
       levels: Array<{
         level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         canChange: boolean;
       }>;
       templates: {
@@ -8550,7 +8841,6 @@ export type PassSetup = {
         enrolmentRevision: number;
         prerequisites: {
           check: boolean;
-          roundTrip: boolean | null;
         };
         hold: {
           at: number;
@@ -8570,7 +8860,7 @@ export type PassSetup = {
       levels: Array<{
         level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         canChange: boolean;
       }>;
       templates: {
@@ -8589,7 +8879,6 @@ export type PassSetup = {
         enrolmentRevision: number;
         prerequisites: {
           check: boolean;
-          roundTrip: boolean | null;
         };
         hold: {
           at: number;
@@ -8609,7 +8898,7 @@ export type PassSetup = {
       levels: Array<{
         level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
         state: "ok" | "partial" | "off" | "needs" | "locked";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         canChange: boolean;
       }>;
       templates: {
@@ -8628,7 +8917,6 @@ export type PassSetup = {
         enrolmentRevision: number;
         prerequisites: {
           check: boolean;
-          roundTrip: boolean | null;
         };
         hold: {
           at: number;
@@ -8693,42 +8981,42 @@ export type PassSetup = {
       mobile?: {
         on: boolean;
         source: "pass" | "template" | "org" | "platform";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         retiredAt?: number;
         retiredCause?: "pass" | "template";
       };
       apple?: {
         on: boolean;
         source: "pass" | "template" | "org" | "platform";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         retiredAt?: number;
         retiredCause?: "pass" | "template";
       };
       google?: {
         on: boolean;
         source: "pass" | "template" | "org" | "platform";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         retiredAt?: number;
         retiredCause?: "pass" | "template";
       };
       samsung?: {
         on: boolean;
         source: "pass" | "template" | "org" | "platform";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         retiredAt?: number;
         retiredCause?: "pass" | "template";
       };
       paper?: {
         on: boolean;
         source: "pass" | "template" | "org" | "platform";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         retiredAt?: number;
         retiredCause?: "pass" | "template";
       };
       nfc?: {
         on: boolean;
         source: "pass" | "template" | "org" | "platform";
-        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+        reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
         retiredAt?: number;
         retiredCause?: "pass" | "template";
       };
@@ -8965,6 +9253,9 @@ export type PassesActivityListResponse = {
     actorType: "user" | "api_key" | "system" | "connection" | "device" | "holder" | "scanner" | null;
     actorId: string | null;
     data: Record<string, unknown>;
+    factor?: "static" | "printed" | "rolling" | "basic-nfc" | "secure-nfc" | "staff-pin" | "polaris";
+    pinKind?: "staff" | "personal" | null;
+    unverified?: boolean;
     at: number;
   }>;
   nextCursor: string | null;
@@ -9092,42 +9383,42 @@ export type PassesChannelsRetrieveResponse = {
     mobile?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     apple?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     google?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     samsung?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     paper?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     nfc?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
@@ -9136,37 +9427,37 @@ export type PassesChannelsRetrieveResponse = {
     mobile?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     apple?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     google?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     samsung?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     paper?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     nfc?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
   };
@@ -9217,42 +9508,42 @@ export type PassesChannelsUpdateResponse = {
     mobile?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     apple?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     google?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     samsung?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     paper?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     nfc?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
@@ -9261,37 +9552,37 @@ export type PassesChannelsUpdateResponse = {
     mobile?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     apple?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     google?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     samsung?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     paper?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     nfc?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
   };
@@ -9518,6 +9809,10 @@ export type PassesMemberPhotoUploadResponse = {
   updatedAt: number | null;
 };
 
+export type PassesPersonalizationResetResponse = {
+  ok: true;
+};
+
 export type PassesPrintsCreateResponse = {
   id: string;
   passId: string;
@@ -9684,6 +9979,10 @@ export type PassesStampsApplyParams = {
   count?: number;
 } | {
   action: "redeem";
+};
+
+export type PassesStartRollingResponse = {
+  ok: true;
 };
 
 export type PassesUpdateParams = {
@@ -11227,6 +11526,1188 @@ export type PlatformBillingQuotesUpdateResponse = {
   } | null;
 };
 
+export type PlatformBillingStatementsApproveParams = {
+  revision: number;
+  note?: string;
+};
+
+export type PlatformBillingStatementsApproveResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsIssueParams = {
+  revision: number;
+};
+
+export type PlatformBillingStatementsIssueResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsListResponse = {
+  items: Array<{
+    id: string;
+    orgId: string;
+    kind: "period" | "final" | "one_off" | "credit_note";
+    periodKey: string;
+    reissue: number;
+    replacesId: string | null;
+    status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+    revision: number;
+    periodStartMs: number;
+    periodEndMs: number;
+    timeZone: string;
+    zoneFallback: boolean;
+    catalogVersion: number;
+    currency: "usd";
+    subtotalMinor: number;
+    creditsMinor: number;
+    totalMinor: number;
+    ratingInputHash: string;
+    raterVersion: number;
+    evidence: Record<string, unknown>;
+    note: string | null;
+    ratedAt: number;
+    approvedAt: number | null;
+    issuedAt: number | null;
+    settledAt: number | null;
+    createdAt: number;
+  }>;
+  nextCursor: string | null;
+};
+
+export type PlatformBillingStatementsMarkFailedParams = {
+  revision: number;
+  reason: "declined" | "expired" | "insufficient" | "other";
+  failedOn: string;
+};
+
+export type PlatformBillingStatementsMarkFailedResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsMarkInvoicedParams = {
+  revision: number;
+  number: string;
+  dueDate: string;
+};
+
+export type PlatformBillingStatementsMarkInvoicedResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsMarkPaidParams = {
+  revision: number;
+  amountMinor: number;
+  paidOn: string;
+  reference?: string;
+};
+
+export type PlatformBillingStatementsMarkPaidResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsRefundParams = {
+  paymentId: string;
+  amountMinor: number;
+  refundedOn: string;
+  reason: "customer_request" | "service_issue" | "duplicate_payment" | "goodwill" | "other";
+  reference?: string;
+  note?: string;
+};
+
+export type PlatformBillingStatementsRefundResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsReissueParams = {
+  revision: number;
+  note?: string;
+};
+
+export type PlatformBillingStatementsReissueResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsRerateParams = {
+  revision: number;
+};
+
+export type PlatformBillingStatementsRerateResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+  changed: boolean;
+};
+
+export type PlatformBillingStatementsRetrieveResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsVoidParams = {
+  revision: number;
+  reason: "duplicate" | "wrong_figures" | "customer_request" | "other";
+  note?: string;
+};
+
+export type PlatformBillingStatementsVoidResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformBillingStatementsWriteOffParams = {
+  revision: number;
+  reason: "customer_gone" | "disputed" | "small_balance" | "goodwill" | "other";
+  note?: string;
+};
+
+export type PlatformBillingStatementsWriteOffResponse = {
+  id: string;
+  orgId: string;
+  kind: "period" | "final" | "one_off" | "credit_note";
+  periodKey: string;
+  reissue: number;
+  replacesId: string | null;
+  status: "rated" | "approved" | "issued" | "paid" | "void" | "uncollectible";
+  revision: number;
+  periodStartMs: number;
+  periodEndMs: number;
+  timeZone: string;
+  zoneFallback: boolean;
+  catalogVersion: number;
+  currency: "usd";
+  subtotalMinor: number;
+  creditsMinor: number;
+  totalMinor: number;
+  ratingInputHash: string;
+  raterVersion: number;
+  evidence: Record<string, unknown>;
+  note: string | null;
+  ratedAt: number;
+  approvedAt: number | null;
+  issuedAt: number | null;
+  settledAt: number | null;
+  createdAt: number;
+  lines: Array<{
+    id: string;
+    position: number;
+    kind: "plan" | "addon" | "extra" | "proration" | "auto_up" | "addon_included" | "addon_mapped" | "over_cap" | "event_pass" | "event_pass_extra" | "credit" | "credit_carry" | "adjustment";
+    timing: "advance" | "arrears";
+    planId: string | null;
+    toPlanId: string | null;
+    addonId: string | null;
+    meter: string | null;
+    sizeId: string | null;
+    quantity: number | null;
+    unitMinor: number | null;
+    amountMinor: number;
+    coversStartMs: number;
+    coversEndMs: number;
+    source: {
+      kind: "credit" | "purchase" | "event_pass" | "statement";
+      id: string;
+      revision: number | null;
+    } | null;
+  }>;
+  invoice: {
+    number: string;
+    dueOn: string;
+    dueAt: number;
+  } | null;
+  payments: Array<{
+    id: string;
+    kind: "payment" | "refund" | "failure" | "write_off";
+    amountMinor: number;
+    refundsPaymentId: string | null;
+    occurredOn: string;
+    occurredAt: number;
+    reason: string | null;
+    reference: string | null;
+  }>;
+  creditApplications: Array<{
+    creditId: string;
+    amountMinor: number;
+    state: "applied" | "reversed";
+  }>;
+  actions: Array<{
+    id: string;
+    action: "approve" | "rerate" | "issue" | "void" | "reissue" | "invoiced" | "paid" | "payment_failed" | "written_off" | "refunded" | "remote_voided";
+    fromStatus: string;
+    toStatus: string;
+    fromRevision: number;
+    toRevision: number;
+    totalMinor: number;
+    amountMinor: number | null;
+    reason: string | null;
+    note: string | null;
+    source: "admin" | "webhook" | "poll" | "system";
+    actor: {
+      kind: "user" | "api_key";
+      id: string;
+    } | null;
+    createdAt: number;
+  }>;
+  invoiceRef: {
+    remoteStatus: string;
+    rank: number;
+  } | null;
+  provider: {
+    id: string;
+    capabilities: Record<string, boolean>;
+  };
+  previousTotalMinor: number | null;
+  allowedActions: Array<"approve" | "rerate" | "issue" | "mark_invoiced" | "mark_paid" | "mark_failed" | "write_off" | "refund" | "void" | "reissue">;
+};
+
+export type PlatformCatalogCancelPublishResponse = {
+  held: true;
+  holdId: string;
+  version: number;
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  raises: Array<string>;
+  scheduledFor: number;
+  createdAt: number;
+  cancelledAt: number | null;
+  startedAt: number | null;
+};
+
 export type PlatformCatalogCheckVersionResponse = {
   version: number;
   valid: boolean;
@@ -11357,6 +12838,19 @@ export type PlatformCatalogListVersionsResponse = {
   nextCursor: string | null;
 };
 
+export type PlatformCatalogPublishHoldResponse = {
+  held: true;
+  holdId: string;
+  version: number;
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  raises: Array<string>;
+  scheduledFor: number;
+  createdAt: number;
+  cancelledAt: number | null;
+  startedAt: number | null;
+};
+
 export type PlatformCatalogPublishStatusResponse = {
   runId: string;
   version: number;
@@ -11394,6 +12888,17 @@ export type PlatformCatalogPublishVersionResponse = {
   errorCode: string | null;
   startedAt: number;
   finishedAt: number | null;
+} | {
+  held: true;
+  holdId: string;
+  version: number;
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  raises: Array<string>;
+  scheduledFor: number;
+  createdAt: number;
+  cancelledAt: number | null;
+  startedAt: number | null;
 };
 
 export type PlatformCatalogRetireVersionResponse = {
@@ -11411,6 +12916,18 @@ export type PlatformCatalogRetireVersionResponse = {
   errorCode: string | null;
   startedAt: number;
   finishedAt: number | null;
+};
+
+export type PlatformCatalogRetrieveImpactResponse = {
+  version: number;
+  raises: number;
+  holdHours: number;
+  changes: Array<{
+    key: string;
+    preset: string;
+    kind: "off" | "down" | "on" | "up" | "changed";
+    orgs: number;
+  }>;
 };
 
 export type PlatformCatalogRetrieveVersionResponse = {
@@ -11712,7 +13229,7 @@ export type PlatformGroupsCreateParams = {
   friendlyName: string;
   rules?: Array<{
     orgId: string;
-    orgRoles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    orgRoles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   }>;
 };
 
@@ -11761,7 +13278,7 @@ export type PlatformGroupsMembersCreateResponse = {
   id: string;
   subject: string;
   userId: string | null;
-  source: "manual" | "invitation";
+  source: "manual" | "invitation" | "derived";
   createdAt: number;
 };
 
@@ -11774,7 +13291,7 @@ export type PlatformGroupsMembersListResponse = {
     id: string;
     subject: string;
     userId: string | null;
-    source: "manual" | "invitation";
+    source: "manual" | "invitation" | "derived";
     createdAt: number;
   }>;
   nextCursor: string | null;
@@ -11782,13 +13299,13 @@ export type PlatformGroupsMembersListResponse = {
 
 export type PlatformGroupsRulesCreateParams = {
   orgId: string;
-  orgRoles?: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+  orgRoles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
 };
 
 export type PlatformGroupsRulesCreateResponse = {
   id: string;
   orgId: string;
-  orgRoles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only"> | null;
+  orgRoles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing"> | null;
   createdAt: number;
 };
 
@@ -11800,7 +13317,7 @@ export type PlatformGroupsRulesListResponse = {
   items: Array<{
     id: string;
     orgId: string;
-    orgRoles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only"> | null;
+    orgRoles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing"> | null;
     createdAt: number;
   }>;
   nextCursor: string | null;
@@ -12151,7 +13668,7 @@ export type PlatformInvitationsCreateParams = {
   org?: {
     mode: "existing";
     orgId: string;
-    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   } | {
     mode: "new";
     name: string;
@@ -12172,7 +13689,7 @@ export type PlatformInvitationsCreateResponse = {
     mode: "existing" | "new";
     id: string | null;
     name: string;
-    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   } | null;
   state: "pending" | "accepted" | "expired" | "revoked";
   createdAt: number;
@@ -12200,7 +13717,7 @@ export type PlatformInvitationsListResponse = {
       mode: "existing" | "new";
       id: string | null;
       name: string;
-      roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+      roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     } | null;
     state: "pending" | "accepted" | "expired" | "revoked";
     createdAt: number;
@@ -12228,7 +13745,7 @@ export type PlatformInvitationsResendResponse = {
     mode: "existing" | "new";
     id: string | null;
     name: string;
-    roles: Array<"org_admin" | "integration_admin" | "template_author" | "template_reviewer" | "template_publisher" | "pass_operator" | "read_only">;
+    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
   } | null;
   state: "pending" | "accepted" | "expired" | "revoked";
   createdAt: number;
@@ -12860,6 +14377,27 @@ export type PlatformOrgsCreditsListResponse = {
   nextCursor: string | null;
 };
 
+export type PlatformOrgsCreditsRevokeParams = {
+  note?: string;
+};
+
+export type PlatformOrgsCreditsRevokeResponse = {
+  id: string;
+  orgId: string;
+  amountMinor: number;
+  remainingMinor: number;
+  currency: "usd";
+  reason: "goodwill" | "service" | "migration" | "promotion" | "correction" | "other";
+  note: string;
+  expiresAt: number | null;
+  createdAt: number;
+  createdBy: {
+    kind: "user" | "api_key";
+    id: string;
+  };
+  revokedAt: number | null;
+};
+
 export type PlatformOrgsDeleteResponse = {
   ok: true;
 };
@@ -13093,6 +14631,25 @@ export type PlatformOrgsRetrieveResponse = {
     preset: string;
     label: string;
   } | null;
+};
+
+export type PlatformOrgsRevokeCredentialsParams = {
+  since: number;
+};
+
+export type PlatformOrgsRevokeCredentialsResponse = {
+  keys: number;
+  scanners: number;
+  invitations: number;
+  developerInvitations: number;
+  memberships: number;
+  staff: number;
+  sessions: number;
+  endpoints: number;
+  connections: Array<{
+    id: string;
+    name: string;
+  }>;
 };
 
 export type PlatformOrgsSecurityNoticeCreateParams = {
@@ -13377,7 +14934,7 @@ export type PlatformUsersAccessRetrieveResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support" | "personal";
+    role: "console" | "developer" | "support" | "personal" | "staff" | "beta";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -13429,7 +14986,7 @@ export type PlatformUsersEmailsCreateResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
   signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
@@ -13449,7 +15006,7 @@ export type PlatformUsersEmailsCreateResponse = {
   sessions: Array<{
     id: string;
     amr: "oidc" | "magic_link" | "breakglass";
-    roles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+    roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
     expiresAt: number;
@@ -13480,7 +15037,7 @@ export type PlatformUsersEmailsDeleteResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
   signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
@@ -13500,7 +15057,7 @@ export type PlatformUsersEmailsDeleteResponse = {
   sessions: Array<{
     id: string;
     amr: "oidc" | "magic_link" | "breakglass";
-    roles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+    roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
     expiresAt: number;
@@ -13531,7 +15088,7 @@ export type PlatformUsersEmailsMakePrimaryResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
   signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
@@ -13551,7 +15108,7 @@ export type PlatformUsersEmailsMakePrimaryResponse = {
   sessions: Array<{
     id: string;
     amr: "oidc" | "magic_link" | "breakglass";
-    roles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+    roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
     expiresAt: number;
@@ -13636,7 +15193,7 @@ export type PlatformUsersListResponse = {
     name: string | null;
     primaryEmail: string | null;
     status: "active" | "disabled";
-    lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+    lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastLoginAt: number | null;
     passCount?: number;
@@ -13671,13 +15228,14 @@ export type PlatformUsersOffboardResponse = {
         name: string;
       };
     }>;
-    grants: Array<"developer" | "support" | "personal">;
+    grants: Array<"developer" | "support" | "personal" | "beta">;
     personalKeys: number;
     platformKeys: Array<string>;
     sessions: number;
     sandboxOrgId: string | null;
-    removes: Array<"console" | "developer" | "support" | "personal">;
-    external: Array<"console" | "developer" | "support" | "personal">;
+    removes: Array<"console" | "developer" | "support" | "personal" | "staff" | "beta">;
+    usersGroup?: boolean;
+    external: Array<"console" | "developer" | "support" | "personal" | "staff" | "beta">;
     blockers: Array<{
       org: {
         id: string;
@@ -13760,7 +15318,7 @@ export type PlatformUsersRetrieveResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
   signInMethods: Array<"oidc" | "magic_link" | "breakglass">;
@@ -13780,7 +15338,7 @@ export type PlatformUsersRetrieveResponse = {
   sessions: Array<{
     id: string;
     amr: "oidc" | "magic_link" | "breakglass";
-    roles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+    roles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
     createdAt: number;
     lastSeenAt: number;
     expiresAt: number;
@@ -13817,7 +15375,7 @@ export type PlatformUsersRolesRemoveExternalResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support" | "personal";
+    role: "console" | "developer" | "support" | "personal" | "staff" | "beta";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -13855,7 +15413,7 @@ export type PlatformUsersRolesSetResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support" | "personal";
+    role: "console" | "developer" | "support" | "personal" | "staff" | "beta";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -13894,7 +15452,7 @@ export type PlatformUsersUpdateResponse = {
   name: string | null;
   primaryEmail: string | null;
   status: "active" | "disabled";
-  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal">;
+  lastRoles: Array<"admin" | "user" | "developer" | "console" | "personal" | "beta">;
   createdAt: number;
   lastLoginAt: number | null;
 };
@@ -14211,7 +15769,7 @@ export type PlatformWalletReleaseRetrieveResponse = {
       orgId: string;
       orgName: string;
       status: "issuing" | "ready" | "blocked";
-      blocks: Array<"plan" | "source" | "verified" | "check" | "round_trip" | "hold" | "revoked" | "legacy" | "channel_off" | "org" | "org_off" | "hold_released">;
+      blocks: Array<"plan" | "source" | "verified" | "check" | "hold" | "revoked" | "legacy" | "channel_off" | "org" | "org_off" | "hold_released">;
     }>;
     templates: {
       ready: number;
@@ -15047,6 +16605,10 @@ export type PrintDesignsRetrieveResponse = {
     hideable: boolean;
     editable: boolean;
   }>;
+  offered: Array<{
+    id: string;
+    type: string;
+  }>;
   baseline: {
     lead?: Array<{
       id: string;
@@ -15779,6 +17341,7 @@ export type PrintJobsCreateParams = {
   ids: Array<string>;
   orgId: string;
   face?: "front" | "back" | "all";
+  oldKey?: boolean;
 };
 
 export type PrintJobsCreateResponse = {
@@ -15810,6 +17373,7 @@ export type PrintJobsRetrieveResponse = {
       ellipsized: number;
       overflow: number;
       moved: number;
+      omitted?: number;
       passes: Array<string>;
     };
   }>;
@@ -16552,6 +18116,7 @@ export type ScanBatchResult = {
     idempotencyKey: string;
     outcome: ScanOutcome;
     conflict?: boolean;
+    unreadable?: boolean;
   }>;
 };
 
@@ -16830,7 +18395,7 @@ export type ScanCardAction = {
   kind: "check_in" | "add" | "take" | "set" | "use_up";
   available: boolean;
   lock: "role" | "approval" | "max" | null;
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   amount: {
     fixed: number;
   } | {
@@ -17078,7 +18643,7 @@ export type ScanFeedRow = {
   actionId: string | null;
   kind: "check_in" | "add" | "take" | "set" | "use_up" | "undo" | null;
   outcome: "ok" | "heads_up" | "refused";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   amount: number | null;
   before?: unknown;
   after?: unknown;
@@ -17109,7 +18674,7 @@ export type ScanHelpListResponse = {
     max: number | null;
     state: "open" | "claimed" | "approved" | "used" | "denied" | "handled" | "cancelled" | "expired";
     level: "normal" | "escalated";
-    needsLevel?: "low" | "medium" | "high" | "top";
+    needsLevel?: "low" | "medium" | "high" | "top" | null;
     decidedLevel?: "low" | "medium" | "high" | "top" | null;
     comingName?: string | null;
     extendedAt?: number | null;
@@ -17150,7 +18715,7 @@ export type ScanHelpRetrieveResponse = {
   max: number | null;
   state: "open" | "claimed" | "approved" | "used" | "denied" | "handled" | "cancelled" | "expired";
   level: "normal" | "escalated";
-  needsLevel?: "low" | "medium" | "high" | "top";
+  needsLevel?: "low" | "medium" | "high" | "top" | null;
   decidedLevel?: "low" | "medium" | "high" | "top" | null;
   comingName?: string | null;
   extendedAt?: number | null;
@@ -17240,7 +18805,7 @@ export type ScanOutcome = {
   };
   scanId: string | null;
   kind: "ok" | "heads_up" | "refused" | "ready";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   replay: boolean;
   action: {
     id: string;
@@ -17541,7 +19106,7 @@ export type ScanRecent = {
     scanId: string;
     at: number;
     outcome: "ok" | "heads_up" | "refused";
-    reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     actionLabel: string;
     title: string | null;
     value: {
@@ -17565,7 +19130,7 @@ export type ScanRecord = {
   id: string;
   at: number;
   outcome: "ok" | "heads_up" | "refused";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   kind: "check_in" | "add" | "take" | "set" | "use_up" | "undo" | null;
   actionId: string | null;
   actionLabel: string | null;
@@ -17592,6 +19157,7 @@ export type ScanRecord = {
   passState?: "voided" | "expired" | "suspended" | null;
   unverified?: boolean;
   late?: boolean;
+  claimedStaffName?: string | null;
   actor: {
     type: "scanner" | "user";
     id: string;
@@ -17607,6 +19173,7 @@ export type ScanRoster = {
     status: "active" | "voided" | "removed";
     state: "in" | "out" | null;
     day?: boolean;
+    gone?: boolean;
     g?: string;
   }>;
   cursor: string | null;
@@ -17633,6 +19200,10 @@ export type ScanRoster = {
 
 export type ScanSession = {
   workspace?: ScanWorkspace;
+  offlineSeal?: {
+    kid: string;
+    spki: string;
+  };
   principal: "scanner" | "admin";
   state: "ready" | "staff_required" | "not_open" | "closed" | "unassigned";
   branding?: ScanBranding;
@@ -17652,7 +19223,7 @@ export type ScanSession = {
       type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
       suspended?: {
         key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-        includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+        includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
       };
     };
   } | null;
@@ -17696,6 +19267,7 @@ export type ScanSession = {
         pin: "personal" | "staff" | null;
       };
       stepLevel?: "low" | "medium" | "high" | "top";
+      stepUntil?: number;
     };
   } | null;
   levels?: {
@@ -17711,7 +19283,7 @@ export type ScanSession = {
   staffList: Array<{
     id: string;
     name: string;
-    role: "door" | "desk" | "manager";
+    role?: "door" | "desk" | "manager";
   }> | null;
   staffTruncated?: boolean;
   approvals: boolean;
@@ -18041,6 +19613,7 @@ export type ScanSetupsCreateResponse = {
     templateIds: Array<string>;
   } | null;
   settings: ScannerSettings;
+  settingsInvalid?: boolean;
   timeZone: string;
   status: "not_paired" | "paired" | "revoked";
   online: boolean;
@@ -18093,6 +19666,7 @@ export type ScanSetupsListResponse = {
       templateIds: Array<string>;
     } | null;
     settings: ScannerSettings;
+    settingsInvalid?: boolean;
     timeZone: string;
     status: "not_paired" | "paired" | "revoked";
     online: boolean;
@@ -18141,6 +19715,7 @@ export type ScanSetupsRetrieveResponse = {
     templateIds: Array<string>;
   } | null;
   settings: ScannerSettings;
+  settingsInvalid?: boolean;
   timeZone: string;
   status: "not_paired" | "paired" | "revoked";
   online: boolean;
@@ -18245,6 +19820,7 @@ export type ScanSetupsUpdateResponse = {
     templateIds: Array<string>;
   } | null;
   settings: ScannerSettings;
+  settingsInvalid?: boolean;
   timeZone: string;
   status: "not_paired" | "paired" | "revoked";
   online: boolean;
@@ -18291,6 +19867,11 @@ export type ScanStaff = {
   badges?: number;
   badgePinSet?: boolean;
   badgeState?: "none" | "invited" | "claimed" | "pin_set" | "ready" | "code_expired" | "review";
+  link?: {
+    userId: string;
+    name: string | null;
+  } | null;
+  overridesThisHour?: number;
 };
 
 export type ScanStaffBadgesListResponse = {
@@ -18304,6 +19885,7 @@ export type ScanStaffBadgesListResponse = {
     createdAt: number;
     endedAt: number | null;
     endCause: "unlinked" | "holder_changed" | "staff_removed" | "pass_removed" | null;
+    factor?: "rolling" | "static";
     tags?: Array<{
       id: string;
       tier: "secure" | "basic";
@@ -18356,6 +19938,7 @@ export type ScanStaffBadgesRetrieveResponse = {
   createdAt: number;
   endedAt: number | null;
   endCause: "unlinked" | "holder_changed" | "staff_removed" | "pass_removed" | null;
+  factor?: "rolling" | "static";
   tags?: Array<{
     id: string;
     tier: "secure" | "basic";
@@ -18382,6 +19965,10 @@ export type ScanStaffBadgesRetrieveResponse = {
   };
 };
 
+export type ScanStaffBadgesSendInviteResponse = {
+  invitedAt: number;
+};
+
 export type ScanStaffCreateParams = {
   orgId: string;
   name: string;
@@ -18391,6 +19978,10 @@ export type ScanStaffCreateParams = {
 export type ScanStaffCreateResponse = {
   staff: ScanStaff;
   pin: string | null;
+};
+
+export type ScanStaffLinkParams = {
+  email: string;
 };
 
 export type ScanStaffListResponse = {
@@ -18406,6 +19997,184 @@ export type ScanStaffResetPinResponse = {
 
 export type ScanStaffResetUntaggedResponse = {
   flagged: number;
+};
+
+export type ScanStaffTrainingListResponse = {
+  items: Array<{
+    staffId: string;
+    name: string;
+    role: "door" | "desk" | "manager";
+    disabledAt: number | null;
+    rounds: Array<{
+      round: "scanner" | "desk" | "approval" | "kiosk";
+      needed: boolean;
+      state: "not_started" | "in_progress" | "practised";
+      practisedAt: number | null;
+      signedOff: {
+        by: string;
+        byName: string | null;
+        at: number;
+      } | null;
+    }>;
+  }>;
+  hasMore?: boolean;
+  nextCursor?: string;
+};
+
+export type ScanStaffTrainingResetPracticeParams = {
+  rounds: Array<"scanner" | "desk" | "approval" | "kiosk">;
+};
+
+export type ScanStaffTrainingResetPracticeResponse = {
+  staffId: string;
+  name: string;
+  role: "door" | "desk" | "manager";
+  disabledAt: number | null;
+  rounds: Array<{
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    needed: boolean;
+    state: "not_started" | "in_progress" | "practised";
+    practisedAt: number | null;
+    signedOff: {
+      by: string;
+      byName: string | null;
+      at: number;
+    } | null;
+  }>;
+  progress: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    state: "not_started" | "in_progress" | "practised";
+    run: "round" | "chapter" | "rusty" | "one_more" | null;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    kitEdition: string | null;
+    practisedAt: number | null;
+    updatedAt: number;
+  }>;
+  signOffs: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    signedOffBy: string;
+    signedOffAt: number;
+  }>;
+};
+
+export type ScanStaffTrainingRetrieveResponse = {
+  staffId: string;
+  name: string;
+  role: "door" | "desk" | "manager";
+  disabledAt: number | null;
+  rounds: Array<{
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    needed: boolean;
+    state: "not_started" | "in_progress" | "practised";
+    practisedAt: number | null;
+    signedOff: {
+      by: string;
+      byName: string | null;
+      at: number;
+    } | null;
+  }>;
+  progress: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    state: "not_started" | "in_progress" | "practised";
+    run: "round" | "chapter" | "rusty" | "one_more" | null;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    kitEdition: string | null;
+    practisedAt: number | null;
+    updatedAt: number;
+  }>;
+  signOffs: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    signedOffBy: string;
+    signedOffAt: number;
+  }>;
+};
+
+export type ScanStaffTrainingSignOffParams = {
+  rounds: Array<"scanner" | "desk" | "approval" | "kiosk">;
+};
+
+export type ScanStaffTrainingSignOffResponse = {
+  staffId: string;
+  name: string;
+  role: "door" | "desk" | "manager";
+  disabledAt: number | null;
+  rounds: Array<{
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    needed: boolean;
+    state: "not_started" | "in_progress" | "practised";
+    practisedAt: number | null;
+    signedOff: {
+      by: string;
+      byName: string | null;
+      at: number;
+    } | null;
+  }>;
+  progress: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    state: "not_started" | "in_progress" | "practised";
+    run: "round" | "chapter" | "rusty" | "one_more" | null;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    kitEdition: string | null;
+    practisedAt: number | null;
+    updatedAt: number;
+  }>;
+  signOffs: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    signedOffBy: string;
+    signedOffAt: number;
+  }>;
+};
+
+export type ScanStaffTrainingUndoSignOffParams = {
+  rounds: Array<"scanner" | "desk" | "approval" | "kiosk">;
+};
+
+export type ScanStaffTrainingUndoSignOffResponse = {
+  staffId: string;
+  name: string;
+  role: "door" | "desk" | "manager";
+  disabledAt: number | null;
+  rounds: Array<{
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    needed: boolean;
+    state: "not_started" | "in_progress" | "practised";
+    practisedAt: number | null;
+    signedOff: {
+      by: string;
+      byName: string | null;
+      at: number;
+    } | null;
+  }>;
+  progress: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    state: "not_started" | "in_progress" | "practised";
+    run: "round" | "chapter" | "rusty" | "one_more" | null;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    kitEdition: string | null;
+    practisedAt: number | null;
+    updatedAt: number;
+  }>;
+  signOffs: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    signedOffBy: string;
+    signedOffAt: number;
+  }>;
 };
 
 export type ScanStaffUpdateParams = {
@@ -18486,12 +20255,12 @@ export type ScanWorkspace = {
     surface: "auto" | "phone" | "operator" | null;
     effectiveSurface: "phone" | "operator" | null;
     allowedSurfaces?: Array<"phone" | "operator">;
-    type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
-    view?: {
+    type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    view: {
       type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
       suspended?: {
         key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-        includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+        includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
       };
     };
     allowedTypes?: Array<{
@@ -18500,7 +20269,7 @@ export type ScanWorkspace = {
       fallback?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
       reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
       key?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-      includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+      includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
       addonId?: string;
     }>;
     typeStatus?: {
@@ -18567,9 +20336,11 @@ export type ScanWorkspace = {
       sound?: boolean;
     };
     kiosk?: Record<string, unknown> | null;
+    screenNetwork?: Array<string> | null;
     capabilities: ScanDeviceCapabilities;
     nfcReader?: NfcReaderSettings;
     nfcReaderStatus?: NfcReaderStatus;
+    readerEpoch?: number;
     reportedAt: number | null;
     paired: boolean;
     online: boolean;
@@ -18826,6 +20597,7 @@ export type Scanner = {
     templateIds: Array<string>;
   } | null;
   settings: ScannerSettings;
+  settingsInvalid?: boolean;
   timeZone: string;
   status: "not_paired" | "paired" | "revoked";
   online: boolean;
@@ -19010,6 +20782,10 @@ export type ScannersListResponse = {
   nextCursor: string | null;
 };
 
+export type ScannersPairingCreateParams = {
+  replaces?: string;
+};
+
 export type ScannersPairingCreateResponse = {
   code: string | null;
   url: string | null;
@@ -19102,12 +20878,12 @@ export type ScanningDevice = {
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
   allowedSurfaces?: Array<"phone" | "operator">;
-  type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
-  view?: {
+  type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+  view: {
     type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
     suspended?: {
       key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
     };
   };
   allowedTypes?: Array<{
@@ -19116,7 +20892,7 @@ export type ScanningDevice = {
     fallback?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
     reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
     key?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-    includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+    includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
     addonId?: string;
   }>;
   typeStatus?: {
@@ -19184,9 +20960,11 @@ export type ScanningDevice = {
     sound?: boolean;
   };
   kiosk?: Record<string, unknown> | null;
+  screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
+  readerEpoch?: number;
   reportedAt: number | null;
   paired: boolean;
   online: boolean;
@@ -19274,6 +21052,7 @@ export type ScanningSession = {
   hold?: {
     state: "open" | "closed";
     until: number;
+    source?: "console" | "door";
   } | null;
   window?: {
     open: boolean;
@@ -19287,6 +21066,8 @@ export type ScanningSession = {
   deviceCount: number;
   onlineCount: number;
   today: number;
+  archivedAt?: number | null;
+  lastActivityAt?: number;
 };
 
 export type ScanningSessionDetail = {
@@ -19365,6 +21146,7 @@ export type ScanningSessionDetail = {
   hold?: {
     state: "open" | "closed";
     until: number;
+    source?: "console" | "door";
   } | null;
   window?: {
     open: boolean;
@@ -19378,6 +21160,8 @@ export type ScanningSessionDetail = {
   deviceCount: number;
   onlineCount: number;
   today: number;
+  archivedAt?: number | null;
+  lastActivityAt?: number;
   devices: Array<ScanningDevice>;
   activity?: Array<{
     id: string;
@@ -19389,7 +21173,7 @@ export type ScanningSessionDetail = {
     outcome: "ok" | "heads_up" | "refused" | "undone";
     direction: "in" | "out" | null;
     scanId?: string | null;
-    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     staff?: string | null;
     method?: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
     undoable?: boolean;
@@ -19467,6 +21251,192 @@ export type ScanningSessionsCreateParams = {
   } | null;
 };
 
+export type ScanningSessionsDevicesBulkSetTypeParams = {
+  deviceIds: Array<string>;
+  type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+  arrangement?: string;
+  kiosk?: {
+    entries: {
+      pass: boolean;
+      findMe: boolean;
+      code: boolean;
+      walkIn: boolean;
+      leaving: boolean;
+    };
+    findMeKinds: Array<"name_phone" | "email" | "member">;
+    direction: "in" | "out" | "both";
+    hours: {
+      mon?: Array<string>;
+      tue?: Array<string>;
+      wed?: Array<string>;
+      thu?: Array<string>;
+      fri?: Array<string>;
+      sat?: Array<string>;
+      sun?: Array<string>;
+      dates?: Record<string, Array<string>>;
+    } | null;
+    staffedHours: {
+      mon?: Array<string>;
+      tue?: Array<string>;
+      wed?: Array<string>;
+      thu?: Array<string>;
+      fri?: Array<string>;
+      sat?: Array<string>;
+      sun?: Array<string>;
+      dates?: Record<string, Array<string>>;
+    } | null;
+    idle: {
+      warnS: number;
+      resetS: number;
+    };
+    help: {
+      unstaffedText: string;
+    };
+    walkIn: {
+      templateId: string;
+      fields: Array<{
+        key: "firstName" | "lastName" | "email" | "phone" | "company" | "visiting" | "news";
+        required: boolean;
+      }>;
+      agreementIds: Array<string>;
+      emailHost: boolean;
+      handoff: "qr" | "email" | "both";
+    } | null;
+    kioskExitRole: "door" | "desk" | "manager";
+    kioskOverrideRole: "door" | "desk" | "manager";
+    network: {
+      cidrs: Array<string>;
+    };
+    signatureRetentionDays: number | null;
+    presetId: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
+    nfcReader?: NfcReaderSettings;
+  };
+  dryRun?: boolean;
+};
+
+export type ScanningSessionsDevicesBulkSetTypeResponse = {
+  dryRun: boolean;
+  devices: Array<{
+    id: string;
+    sessionId: string;
+    name: string;
+    deviceRole: "scan" | "customer" | "monitor" | "kiosk";
+    surface: "auto" | "phone" | "operator" | null;
+    effectiveSurface: "phone" | "operator" | null;
+    allowedSurfaces?: Array<"phone" | "operator">;
+    type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+    view: {
+      type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+      suspended?: {
+        key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+        includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
+      };
+    };
+    allowedTypes?: Array<{
+      type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+      allowed: boolean;
+      fallback?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+      reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
+      key?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+      includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
+      addonId?: string;
+    }>;
+    typeStatus: {
+      state: "pending" | "applied" | "failed";
+      requestedAt: number;
+      appliedAt: number | null;
+      reason: "unknown-type" | "unsupported" | "error" | null;
+      refusedOffline?: number;
+    } | null;
+    input?: "auto" | "touch" | "keys" | null;
+    ownership?: "shared" | "personal";
+    personalStaffId?: string | null;
+    signInCeiling?: "door" | "desk" | "manager";
+    alerts?: "ring" | "badge" | "off";
+    coverage?: Array<string> | null;
+    overrides: {
+      flow?: "auto" | "choose";
+      reader?: "none" | "barcode" | "nfc";
+      direction?: "in" | "out" | "both";
+      lookup?: boolean;
+      showPhoto?: boolean;
+      monitorAudience?: "public" | "staff";
+      appearance?: "system" | "light" | "dark";
+      display?: {
+        arrangement?: string;
+      };
+      follows?: Array<string>;
+    };
+    settings: {
+      checkIn?: {
+        mode?: "single" | "daily" | "unlimited" | "in_out";
+        eventId?: string | null;
+        validFrom?: number | null;
+        validUntil?: number | null;
+        durationMinutes?: number | null;
+        durationFrom?: "first_scan" | "issued";
+        days?: number | null;
+      };
+      direction?: "in" | "out" | "both";
+      showPhoto?: boolean;
+      acceptAllTemplates?: boolean;
+      flow: "auto" | "choose";
+      defaultActionId: string | null;
+      roleWithoutSignIn: "door" | "desk";
+      staffSignIn: boolean;
+      letInAgain: "anyone" | "manager" | "never";
+      reader: "none" | "barcode" | "nfc";
+      lookup: boolean;
+      offline: boolean;
+      whenOffline?: "stop" | "decide" | "list";
+      dailyAmount: number | null;
+      hardLimit?: boolean;
+      approvals?: "managers" | "desk";
+      tags?: {
+        assign?: "desk" | "manager" | "never";
+        assignAll?: "desk" | "manager" | "never";
+        level?: "off" | "basic" | "secure";
+        types?: Array<string | "standard">;
+        confirmBasic?: "none" | "staff" | "manager";
+        chooseSeconds?: 0 | 3 | 5 | 10;
+        offlineRecordMaxAge?: 30 | 120 | 480 | 1440;
+      };
+      appearance?: "system" | "light" | "dark";
+      monitorAudience?: "public" | "staff";
+      sound?: boolean;
+    };
+    kiosk?: Record<string, unknown> | null;
+    screenNetwork?: Array<string> | null;
+    capabilities: ScanDeviceCapabilities;
+    nfcReader?: NfcReaderSettings;
+    nfcReaderStatus?: NfcReaderStatus;
+    readerEpoch?: number;
+    reportedAt: number | null;
+    paired: boolean;
+    online: boolean;
+    revoked: boolean;
+    lastSeenAt: number | null;
+    updatedAt: number;
+    configRevision: number;
+    signIn: "paired" | "admin";
+    adminName: string | null;
+    resolved: {
+      type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+      shows: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+      reason: "plan" | "operator-too-small" | "no-input" | "capability-unknown" | null;
+    };
+    warnings: Array<{
+      code: "kiosk-settings-required" | "kiosk-reference-missing" | "no-camera" | "network-outside" | "operator-too-small" | "lock-unavailable" | "capability-unknown" | "anyone-can-scan";
+      detail?: string;
+    }>;
+    refusal: {
+      code: "DEVICE_TYPE_UNSUPPORTED" | "KIOSK_SETTINGS_REQUIRED" | "KIOSK_SETTINGS_INVALID" | "SCREEN_SETTINGS_INVALID" | "FEATURE_NOT_INCLUDED" | "SCANNING_DEVICE_CHANGED";
+      reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
+      plan?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
+    } | null;
+  }>;
+};
+
 export type ScanningSessionsDevicesClearPinLockResponse = {
   scannerId: string;
   pinLocked: boolean;
@@ -19478,6 +21448,7 @@ export type ScanningSessionsDevicesCreateParams = {
   deviceRole?: "scan" | "customer" | "monitor" | "kiosk";
   surface?: "phone" | "operator";
   input?: "auto" | "touch" | "keys";
+  nfcReader?: NfcReaderSettings;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -19601,6 +21572,16 @@ export type ScanningSessionsDevicesResumeResponse = {
   at: number;
 };
 
+export type ScanningSessionsDevicesSetNetworkParams = {
+  cidrs: Array<string>;
+  revision?: number;
+  previous?: Array<string> | null;
+};
+
+export type ScanningSessionsDevicesSetNetworkResponse = {
+  cidrs: Array<string>;
+};
+
 export type ScanningSessionsDevicesSetTypeParams = {
   type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
   arrangement?: string;
@@ -19672,12 +21653,12 @@ export type ScanningSessionsDevicesSetTypeResponse = {
   surface: "auto" | "phone" | "operator" | null;
   effectiveSurface: "phone" | "operator" | null;
   allowedSurfaces?: Array<"phone" | "operator">;
-  type?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
-  view?: {
+  type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
+  view: {
     type: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
     suspended?: {
       key: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+      includedFrom: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
     };
   };
   allowedTypes?: Array<{
@@ -19686,7 +21667,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     fallback?: "scanner" | "operator" | "customer" | "kiosk" | "monitor";
     reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
     key?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
-    includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | null;
+    includedFrom?: "trial" | "starter" | "standard" | "business" | "premium" | "enterprise" | "legacy" | "developer" | "personal" | null;
     addonId?: string;
   }>;
   typeStatus: {
@@ -19754,9 +21735,11 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     sound?: boolean;
   };
   kiosk?: Record<string, unknown> | null;
+  screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
+  readerEpoch?: number;
   reportedAt: number | null;
   paired: boolean;
   online: boolean;
@@ -19776,7 +21759,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     detail?: string;
   }>;
   refusal: {
-    code: "DEVICE_TYPE_UNSUPPORTED" | "KIOSK_SETTINGS_REQUIRED" | "KIOSK_SETTINGS_INVALID" | "FEATURE_NOT_INCLUDED" | "SCANNING_DEVICE_CHANGED";
+    code: "DEVICE_TYPE_UNSUPPORTED" | "KIOSK_SETTINGS_REQUIRED" | "KIOSK_SETTINGS_INVALID" | "SCREEN_SETTINGS_INVALID" | "FEATURE_NOT_INCLUDED" | "SCANNING_DEVICE_CHANGED";
     reason?: "plan" | "operator-too-small" | "no-input" | "capability-unknown";
     plan?: "scanning.desk" | "scanning.display" | "scanning.selfCheckIn";
   } | null;
@@ -19786,6 +21769,7 @@ export type ScanningSessionsDevicesUpdateParams = {
   name?: string;
   surface?: "phone" | "operator";
   input?: "auto" | "touch" | "keys";
+  nfcReader?: NfcReaderSettings;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -20151,7 +22135,7 @@ export type SessionActivity = {
     outcome: "ok" | "heads_up" | "refused" | "undone";
     direction: "in" | "out" | null;
     scanId?: string | null;
-    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     staff?: string | null;
     method?: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
     undoable?: boolean;
@@ -20813,42 +22797,42 @@ export type TemplatesChannelsRetrieveResponse = {
     mobile?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     apple?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     google?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     samsung?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     paper?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     nfc?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
@@ -20857,37 +22841,37 @@ export type TemplatesChannelsRetrieveResponse = {
     mobile?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     apple?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     google?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     samsung?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     paper?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     nfc?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
   };
@@ -20940,42 +22924,42 @@ export type TemplatesChannelsUpdateResponse = {
     mobile?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     apple?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     google?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     samsung?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     paper?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
     nfc?: {
       on: boolean;
       source: "pass" | "template" | "org" | "platform";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       retiredAt?: number;
       retiredCause?: "pass" | "template";
     };
@@ -20984,37 +22968,37 @@ export type TemplatesChannelsUpdateResponse = {
     mobile?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     apple?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     google?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     samsung?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     paper?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
     nfc?: Array<{
       level: "passbook" | "plan" | "org" | "brand" | "template" | "pass";
       state: "ok" | "partial" | "off" | "needs" | "locked";
-      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "never" | "template_off" | "pass_off";
+      reason?: "not_released" | "not_enrolled" | "no_design" | "tags_off" | "printing_off" | "not_included" | "blocked" | "off" | "never" | "template_off" | "pass_off";
       canChange: boolean;
     }>;
   };
@@ -21288,6 +23272,19 @@ export type TemplatesReleasesRetrieveImpactResponse = {
     strings: number;
     other: number;
   };
+};
+
+export type TemplatesReleasesRevokeParams = {
+  orgId: string;
+  mode: "live" | "test";
+  provider: "apple" | "google" | "samsung";
+  releaseId: string;
+  reason: string;
+};
+
+export type TemplatesReleasesRevokeResponse = {
+  releaseId: string;
+  revokedAt: number;
 };
 
 export type TemplatesReleasesRollbackParams = {
@@ -21878,7 +23875,6 @@ export type WalletEnrollmentsDisableResponse = {
   enrolmentRevision: number;
   prerequisites: {
     check: boolean;
-    roundTrip: boolean | null;
   };
   hold: {
     at: number;
@@ -21906,7 +23902,6 @@ export type WalletEnrollmentsEnableResponse = {
   enrolmentRevision: number;
   prerequisites: {
     check: boolean;
-    roundTrip: boolean | null;
   };
   hold: {
     at: number;
@@ -21931,7 +23926,6 @@ export type WalletEnrollmentsListResponse = {
     enrolmentRevision: number;
     prerequisites: {
       check: boolean;
-      roundTrip: boolean | null;
     };
     hold: {
       at: number;
@@ -21961,7 +23955,6 @@ export type WalletEnrollmentsRevokeResponse = {
   enrolmentRevision: number;
   prerequisites: {
     check: boolean;
-    roundTrip: boolean | null;
   };
   hold: {
     at: number;
@@ -21990,7 +23983,6 @@ export type WalletEnrollmentsUpdateResponse = {
   enrolmentRevision: number;
   prerequisites: {
     check: boolean;
-    roundTrip: boolean | null;
   };
   hold: {
     at: number;
@@ -22014,6 +24006,7 @@ export type WalletHealthListResponse = {
     failed24h: number;
     uncertain: number;
     uncertainWaiting: number;
+    unconfirmedClosed: number;
     callbackAt: number | null;
   }>;
 };
@@ -22231,6 +24224,7 @@ export type WebhookEndpoint = {
   previousSecretExpiresAt: number | null;
   ownerConnectionId: string | null;
   disabledReason: "revoked" | "plan" | "failures" | null;
+  verifiedAt: number | null;
   createdAt: number;
 };
 
@@ -22420,6 +24414,11 @@ export type WebhookTestResult = {
   durationMs: number;
   errorCode: string | null;
   captureId: string | null;
+};
+
+export type WebhookVerifyResult = {
+  verified: boolean;
+  reason: "UNREACHABLE" | "BAD_STATUS" | "BAD_RESPONSE" | "URL_CHANGED" | null;
 };
 
 export type ZapierHooksCreateParams = {

@@ -20,6 +20,7 @@ import { scanId } from '../platform/id.ts';
 import { DockButton } from '../ui/dock.tsx';
 import { RecentList } from '../ui/recent-scans.tsx';
 import { SheetFrame } from '../ui/sheet-frame.tsx';
+import { verbIcon } from '../ui/verb-icon.tsx';
 import { isDenied, outcomeNotes } from './notes.ts';
 import { PassPreview } from './pass-preview.tsx';
 import { PassTab } from './pass-tab.tsx';
@@ -100,6 +101,7 @@ export function PassInspector({
       actions.push({
         key: verb.label,
         label: verb.label,
+        icon: verbIcon(verb),
         run: then(() =>
           dispatch(
             verb.kind === 'turn'

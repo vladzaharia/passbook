@@ -13,9 +13,13 @@ export const PRINT_DESIGNER_COPY = {
   facesBoth: 'Front and back',
   facesFront: 'Front only',
   stock: 'Stock',
+  sizeGroup: { paper: 'Paper', card: 'Card', metric: 'A sizes' },
+  sizeDefault: 'Default',
+  facesCount: (n: 1 | 2) => `${n} ${n === 1 ? 'face' : 'faces'}`,
+  usesDesign: 'Used for prints once you save a version.',
   preview: 'Preview',
   step: { design: 'Design', size: 'Size', review: 'Review' },
-  heading: { design: 'Pick a design', size: 'Size and faces', review: 'Review' },
+  heading: { design: 'Pick a design', size: 'Size and faces', review: 'Check and apply' },
   section: {
     design: 'Design',
     colours: 'Colours',
@@ -163,6 +167,7 @@ export const PRINT_DESIGNER_COPY = {
     cut: 'Trimmed',
     moved: 'Moved',
     demoted: 'Not kept',
+    omitted: 'Not on this size',
   },
   addKind: {
     heading: 'Heading',
@@ -210,5 +215,6 @@ export const PRINT_DESIGNER_COPY = {
     cut: 'Trimmed to fit.',
     moved: 'Moved to fit.',
     demoted: 'Shown smaller to fit.',
+    omitted: 'Not on this size.',
   },
 } as const;

@@ -5,7 +5,7 @@
  */
 import type { Rect } from '../box.ts';
 import type { FaceCtx } from '../layout-types.ts';
-import { declarationsOf, resolveRegion } from '../region-decl.ts';
+import { declarationsOf, omittedRegions, resolveRegion } from '../region-decl.ts';
 import { formatOf } from '../schema-base.ts';
 import type { SlotOf } from '../schema-slots.ts';
 import { admit } from './admit.ts';
@@ -118,5 +118,17 @@ export function compileFace(ctx: FaceCtx): RegionPlan[] {
         (base ? baselineForTemplate(base, ctx.input.bind ?? contentScope(ctx.input.content)) : []);
       plan.blocks.push(...admit(ctx, plan.slot, list));
     }
+  // An omitted region with an `omitTo` draws its blocks in that region, after the others.
+  for (const region of omittedRegions({ regions: ctx.regions })) {
+    const to = ctx.omitTo?.[region];
+    const plan = to ? plans.get(to) : undefined;
+    if (!plan) continue;
+    const saved = ctx.input.blocks?.[region];
+    const base = saved ? undefined : ctx.baseline?.[region];
+    const list =
+      saved ??
+      (base ? baselineForTemplate(base, ctx.input.bind ?? contentScope(ctx.input.content)) : []);
+    plan.blocks.push(...admit(ctx, plan.slot, list));
+  }
   return FIT_ORDER.flatMap((r) => plans.get(r) ?? []);
 }

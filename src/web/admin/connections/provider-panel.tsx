@@ -1,17 +1,13 @@
 import type { z } from 'zod';
 import type { ConnectionSetup } from '@/shared/contracts/connection-setup.ts';
 import type { ConnectionDetailSchema } from '@/shared/contracts/connections.ts';
-import { CopyButton } from '../../ui/index.ts';
 import {
   type ArrivalLoader,
   CopyRow,
   type ListenProps,
   LiveCheck,
   TopicChecklist,
-  topicProgress,
 } from '../../ui/webhook-setup/index.ts';
-import { LISTENING } from '../../ui/webhook-setup/listen-state.ts';
-import type { SetupTopic } from '../../ui/webhook-setup/types.ts';
 import { recordNoun } from './setup-api.ts';
 
 type Detail = z.infer<typeof ConnectionDetailSchema>;
@@ -77,38 +73,5 @@ export function ProviderPanel({
       {topics.length > 0 ? <TopicChecklist topics={topics} seen={seen} /> : null}
       {live}
     </>
-  );
-}
-
-/** Between 640 and 1023 the panel is one line under the stepper: the URL, and how far the wait is. */
-export function ProviderStrip({
-  url,
-  topics,
-  seen,
-  verified,
-  head,
-}: {
-  url: string;
-  topics: readonly SetupTopic[];
-  seen: readonly string[];
-  verified: boolean;
-  /** The live panel's heading, said here too while it is not the plain wait. */
-  head?: string | undefined;
-}) {
-  const progress = topicProgress(topics, seen);
-  return (
-    <span className="flex min-w-0 items-center gap-2 text-sm">
-      <span className="min-w-0 flex-1 truncate font-mono text-xs">{url}</span>
-      <CopyButton value={url} label="Copy endpoint URL" />
-      <span className="shrink-0 text-fg-muted">
-        {verified
-          ? 'Signed delivery seen'
-          : head && head !== LISTENING
-            ? head
-            : progress.of > 0
-              ? `Listening · ${progress.seen} of ${progress.of} seen`
-              : 'Listening'}
-      </span>
-    </span>
   );
 }

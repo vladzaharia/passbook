@@ -41,6 +41,7 @@ export interface HistoryRaw {
   pass_state: 'voided' | 'expired' | 'suspended' | null;
   /** 1 when the offline read that made this scan was dated before its door's contact or list. */
   late?: number;
+  claimed_staff_name?: string | null;
   actor_type: 'scanner' | 'user' | 'system';
   actor_id: string;
   undone_at: number | null;
@@ -138,6 +139,8 @@ export interface HistoryRow {
   unverified: boolean;
   /** A back-dated offline read, taken at server time. */
   late: boolean;
+  /** Who the door says made an offline read: its own word, never the staff the read was attributed to. */
+  claimedStaffName: string | null;
   actorType: HistoryRaw['actor_type'];
   actorId: string;
   undoneAt: number | null;
@@ -231,6 +234,7 @@ export const toHistoryRow = (r: HistoryRaw): HistoryRow => ({
   passState: r.pass_state,
   unverified: r.offline === 2,
   late: r.late === 1,
+  claimedStaffName: r.claimed_staff_name ?? null,
   actorType: r.actor_type,
   actorId: r.actor_id,
   undoneAt: r.undone_at,
@@ -239,7 +243,7 @@ export const toHistoryRow = (r: HistoryRaw): HistoryRow => ({
   raw: r,
 });
 
-/** The scan as the event MAC names it. Null until the recorded Wallet and template versions exist. */
+/** The scan as the event record names it. Null until the recorded Wallet and template versions exist. */
 export function scanReferenceOf(
   raw: HistoryRaw,
 ): (ScanEventReference & { undoneBy: string | null }) | null {
