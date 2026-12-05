@@ -6,6 +6,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { passArt } from './pass-art.ts';
 import type { AssetRow } from './repo-history-assets.ts';
 
+vi.mock('./repo-read-pass.ts', () => ({ getPass: async () => ({ version: 4 }) }));
 const dropState = vi.hoisted(() => ({ drop: false }));
 vi.mock('../../../passkit/art/render.ts', async (orig) => {
   const real = await orig<typeof import('../../../passkit/art/render.ts')>();
@@ -81,7 +82,9 @@ function setup() {
     }),
   };
   const log = { error: vi.fn(), warn: vi.fn() };
-  const ctx = () => ({ env: { BUCKET: bucket }, log }) as unknown as ServiceContext;
+  const send = vi.fn(async () => undefined);
+  const ctx = () =>
+    ({ env: { BUCKET: bucket, DB: {}, JOBS: { send } }, log }) as unknown as ServiceContext;
   const run = (
     c: ServiceContext,
     t: ResolvedTemplate,
@@ -97,7 +100,7 @@ function setup() {
       null,
       overrides,
     );
-  return { bucket, log, store, ctx, run };
+  return { bucket, log, store, ctx, run, send };
 }
 
 const posterless = tpl(['artwork@2x.png', 'artwork@3x.png'], {} as TemplateManifest);
@@ -121,7 +124,7 @@ describe('passArt with LiveCode', () => {
       rows.push(await t.run(c, posterless, id, true));
     expect(rows[0]?.map((r) => r.name)).toEqual(['artwork@2x.png', 'artwork@3x.png']);
     for (const r of rows) expect(r.map((x) => x.r2Key)).toEqual(rows[0]?.map((x) => x.r2Key));
-    expect(rows[0]?.[0]?.r2Key.startsWith('art-variants/o1/')).toBe(true);
+    expect(rows[0]?.[0]?.r2Key.startsWith('pass-art/o1/_variants/')).toBe(true);
     expect(t.bucket.put).toHaveBeenCalledTimes(2);
     expect(t.log.warn).not.toHaveBeenCalled();
   });
@@ -144,7 +147,18 @@ describe('passArt with LiveCode', () => {
       code: 'PASS_ART_DEFERRED',
       orgId: 'o1',
     });
+    expect(t.send).toHaveBeenCalledTimes(1);
+    expect(t.send).toHaveBeenCalledWith({ kind: 'channel.apple_bump', passId: 'p2', version: 5 });
     expect((await t.run(t.ctx(), other, 'p2', true)).length).toBeGreaterThan(0);
+  });
+
+  it('queues no rebuild for a deferral of a pass that does not roll', async () => {
+    const t = setup();
+    const c = t.ctx();
+    await t.run(c, withArt, 'p1', false);
+    await t.run(c, withArt, 'p2', false);
+    await t.run(c, withArt, 'p3', false);
+    expect(t.send).not.toHaveBeenCalled();
   });
 
   it('badges the thumbnail of a legacy front', async () => {
@@ -152,6 +166,7 @@ describe('passArt with LiveCode', () => {
     const rows = await t.run(t.ctx(), legacy, 'p1', true);
     expect(rows.map((r) => r.name)).toEqual(['thumbnail@2x.png', 'thumbnail@3x.png']);
     expect(rows[0]?.width).toBe(180);
+    expect(rows[0]?.r2Key.startsWith('pass-art/o1/_variants/')).toBe(true);
   });
 
   it('makes no R2 call for a pass that does not roll', async () => {

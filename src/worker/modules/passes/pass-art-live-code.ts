@@ -17,6 +17,7 @@ import { parseAssetName } from './assets.ts';
 import { passArtPrefix } from './pass-art-prefix.ts';
 import { bytesOf, colorsOf, deleteArtExcept, rowOf } from './pass-art-rows.ts';
 import type { AssetRow } from './repo-history-assets.ts';
+import { getPass } from './repo-read-pass.ts';
 
 /** The mark for a template's own ground: the lockup's placement and its one mono ink. */
 export function liveCodeArtOf(template: ResolvedTemplate, ground: 'dark' | 'light' | 'photo') {
@@ -27,11 +28,14 @@ export function liveCodeArtOf(template: ResolvedTemplate, ground: 'dark' | 'ligh
   return art;
 }
 
+/** The shared variants live under the org's pass-art prefix, which org purge already covers; no pass has this id. */
+const VARIANTS = '_variants';
 const THUMBNAIL_NAME = /^thumbnail(@[23]x)?\.png$/;
 const luma = (c: readonly [number, number, number]) =>
   (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
 
 interface Who {
+  rolling?: boolean;
   orgId: string;
   passId: string;
 }
@@ -65,13 +69,13 @@ export async function liveCodeVariant(
       const mark = liveCodeArtOf(template, luma(colors.background) < 0.5 ? 'dark' : 'light');
       const base = { 2: b2, 3: b3 } as const;
       const key = await liveCodeArtworkKey({ base, mark });
-      const prefix = `art-variants/${who.orgId}/`;
+      const prefix = passArtPrefix(who.orgId, VARIANTS);
       const files = ([2, 3] as const).map((scale) => ({
         name: `artwork@${scale}x.png`,
         r2Key: `${prefix}${key}@${scale}x.png`,
         scale,
       }));
-      return await variantRows(ctx, who.orgId, files, spend, undefined, (f) => {
+      return await variantRows(ctx, who, files, spend, undefined, (f) => {
         stage = 'render';
         const bytes = renderLiveCodeArtwork({ base, mark }, f.scale);
         stage = 'store';
@@ -110,26 +114,19 @@ export async function liveCodeVariant(
     const prefix =
       own.length > 0
         ? `${passArtPrefix(who.orgId, who.passId)}badge-`
-        : `art-variants/${who.orgId}/badge-`;
+        : `${passArtPrefix(who.orgId, VARIANTS)}badge-`;
     const files = live.map((s) => ({
       name: s.name,
       r2Key: `${prefix}${key}/${s.name}`,
       source: s.bytes,
       scale: parseAssetName(s.name).scale,
     }));
-    return await variantRows(
-      ctx,
-      who.orgId,
-      files,
-      spend,
-      own.length > 0 ? prefix : undefined,
-      (f) => {
-        stage = 'render';
-        const bytes = renderLiveCodeThumbnail(f.source as Uint8Array, f.scale, ink);
-        stage = 'store';
-        return bytes;
-      },
-    );
+    return await variantRows(ctx, who, files, spend, own.length > 0 ? prefix : undefined, (f) => {
+      stage = 'render';
+      const bytes = renderLiveCodeThumbnail(f.source as Uint8Array, f.scale, ink);
+      stage = 'store';
+      return bytes;
+    });
   } catch (error) {
     if (error instanceof ArtBudgetError) {
       // The mark never costs the pass its art: it ships without it.
@@ -147,12 +144,32 @@ export async function liveCodeVariant(
   }
 }
 
+/**
+ * A build past its render budget ships without the mark, and an Apple fetch only re-signs the stored
+ * package, so a rolling pass queues the forced republish of the existing job path to build it again.
+ * The version is the one that publish will make, so the job still runs when it arrives after it.
+ */
+export async function deferArt(
+  ctx: ServiceContext,
+  who: { orgId: string; passId: string; rolling?: boolean },
+): Promise<void> {
+  ctx.log.warn('pass.art_deferred', { code: 'PASS_ART_DEFERRED', orgId: who.orgId });
+  if (!who.rolling) return;
+  const pass = await getPass(ctx.env.DB, who.passId);
+  if (pass)
+    await ctx.env.JOBS.send({
+      kind: 'channel.apple_bump',
+      passId: who.passId,
+      version: pass.version + 1,
+    });
+}
+
 /** The rows of a variant's files: held ones read back, else rendered and stored in one counted miss. */
 async function variantRows<
   F extends { name: string; r2Key: string; scale: 1 | 2 | 3; source?: Uint8Array },
 >(
   ctx: ServiceContext,
-  orgId: string,
+  who: Who,
   files: readonly F[],
   spend: () => boolean,
   /** A per-pass prefix to keep to this generation; shared variants are content-keyed and stay. */
@@ -165,7 +182,7 @@ async function variantRows<
     bytes = await Promise.all(held.map(async (h) => new Uint8Array(await h.arrayBuffer())));
   else {
     if (!spend()) {
-      ctx.log.warn('pass.art_deferred', { code: 'PASS_ART_DEFERRED', orgId });
+      await deferArt(ctx, who);
       return [];
     }
     bytes = files.map(render);

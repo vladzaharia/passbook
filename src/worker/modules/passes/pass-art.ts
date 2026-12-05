@@ -11,7 +11,7 @@ import type { ResolvedTemplate, TemplateRegistry } from '../../../passkit/templa
 import type { Personalization } from '../../../passkit/types.ts';
 import { isJobContext, type ServiceContext } from '../../platform/service-context.ts';
 import { parseAssetName } from './assets.ts';
-import { liveCodeArtOf, liveCodeVariant } from './pass-art-live-code.ts';
+import { deferArt, liveCodeArtOf, liveCodeVariant } from './pass-art-live-code.ts';
 import { passArtPrefix } from './pass-art-prefix.ts';
 import { bytesOf, colorsOf, deleteArtExcept, rowOf } from './pass-art-rows.ts';
 import type { AssetRow } from './repo-history-assets.ts';
@@ -106,7 +106,7 @@ export async function passArt(
       files = await Promise.all(held.map(async (h) => new Uint8Array(await h.arrayBuffer())));
     else {
       if (!spendMiss(ctx)) {
-        ctx.log.warn('pass.art_deferred', { code: 'PASS_ART_DEFERRED', orgId: who.orgId });
+        await deferArt(ctx, who);
         const kept = await heldArt(ctx.env.BUCKET, generation);
         return kept.length > 0 ? kept : await clearPassArt(ctx, who);
       }
