@@ -102,7 +102,7 @@ export async function revokeSession(db: Db, idHash: string, now: number): Promis
 
 /**
  * Revokes a user's live sessions, optionally keeping one, and ends the sign-in of their linked staff rows
- * in the same batch (a staff sign-in outlives no sign-out everywhere). Returns the count.
+ * and revokes their staff-link scanners in the same batch (a staff sign-in outlives no sign-out everywhere). Returns the count.
  */
 export async function revokeUserSessions(
   db: Db,
@@ -117,6 +117,12 @@ export async function revokeUserSessions(
       [now, userId, exceptIdHash ?? null],
     ),
     stmt(db, 'UPDATE scan_staff SET auth_bump = auth_bump + 1 WHERE user_id = ?', [userId]),
+    stmt(
+      db,
+      `UPDATE scanners SET revoked_at = ?, revoked_reason = 'staff_link_ended'
+       WHERE revoked_at IS NULL AND id IN (SELECT scanner_id FROM scanning_devices WHERE staff_user_id = ?)`,
+      [now, userId],
+    ),
   ]);
   return revoked?.meta.changes ?? 0;
 }

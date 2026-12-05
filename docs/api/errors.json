@@ -8112,6 +8112,15 @@
       ]
     },
     {
+      "code": "SCAN_STAFF_DEVICE_EXISTS",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCAN_STAFF_LINK_NONE",
       "statuses": [
         403,

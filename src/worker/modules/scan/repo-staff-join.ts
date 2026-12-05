@@ -1,5 +1,6 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { all, first } from '../../platform/db.ts';
+import { withinLimit } from '../../platform/entitlements.ts';
 
 type Db = D1Database;
 
@@ -50,11 +51,23 @@ export const liveLinkStaff = (db: Db, userId: string, orgId: string) =>
     [userId, orgId],
   );
 
-/** The person's live device in this session, whatever its device key: the cap allows one. */
+/**
+ * The person's live scan device in this session, whatever its device key: the cap allows one. A device an
+ * admin switched to another role is not theirs to re-credential.
+ */
 export const liveLinkDevice = (db: Db, userId: string, sessionId: string) =>
   first<{ scanner_id: string }>(
     db,
     `SELECT sd.scanner_id FROM scanning_devices sd JOIN scanners sc ON sc.id = sd.scanner_id
-     WHERE sd.staff_user_id = ? AND sd.session_id = ? AND sc.revoked_at IS NULL`,
+     WHERE sd.staff_user_id = ? AND sd.session_id = ? AND sc.revoked_at IS NULL
+       AND sc.device_role = 'scan' AND sc.kind = 'device'`,
     [userId, sessionId],
+  );
+
+/** A rebind adds no device: the org's other live scanners still fit the plan, so an over-plan org cannot keep re-credentialing. */
+export const rebindSlot = (scannerId: string) =>
+  withinLimit(
+    'scanning.devices',
+    'SELECT COUNT(*) FROM scanners sc WHERE sc.org_id = {org} AND sc.revoked_at IS NULL AND sc.id <> ?',
+    [scannerId],
   );

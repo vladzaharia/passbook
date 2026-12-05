@@ -250445,7 +250445,7 @@
           "sdk": false,
           "reason": "Signed-in staff person; browser session, not an API key."
         },
-        "x-sign-in": "idp",
+        "x-sign-in": "oidc",
         "x-codes": [
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -254097,7 +254097,7 @@
           "sdk": false,
           "reason": "Binds the signed-in staff person as a scanner device."
         },
-        "x-sign-in": "idp",
+        "x-sign-in": "oidc",
         "x-codes": [
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",

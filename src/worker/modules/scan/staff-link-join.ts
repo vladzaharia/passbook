@@ -6,6 +6,7 @@ import { rowIs } from '../../platform/authority-checks.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { STAFF_LINK_PURPOSE, STAFF_LINK_TABLES } from '../../platform/authority-staff-link.ts';
 import { bump } from '../../platform/counters.ts';
+import { classifyD1Error } from '../../platform/db.ts';
 import {
   AppError,
   ConflictError,
@@ -20,7 +21,7 @@ import { audited } from './repo-admin-grant.ts';
 import { scannerSlot } from './repo-scanners.ts';
 import { sessionRoomCheck } from './repo-scanning-devices.ts';
 import { scanningSessionRow } from './repo-scanning-sessions.ts';
-import { liveLinkDevice, liveLinkStaff } from './repo-staff-join.ts';
+import { liveLinkDevice, liveLinkStaff, rebindSlot } from './repo-staff-join.ts';
 import { effectiveSessionSettings, resolveSessionScope } from './scanning-session-dto.ts';
 
 const HOUR = 3_600_000;
@@ -81,7 +82,29 @@ export async function joinStaffScanningSession(
   ctx: ServiceContext,
   who: StaffJoiner,
   input: z.infer<typeof JoinStaffScanningSessionSchema>,
-): Promise<{ scannerId: string; token: string; csrfSecret: string }> {
+): Promise<StaffJoin> {
+  const seen: { orgId?: string } = {};
+  try {
+    return await join(ctx, who, input, seen);
+  } catch (error) {
+    // Refusals carry a stable code and the org once the caller is known to be linked to it; never who asked.
+    if (error instanceof AppError)
+      ctx.log.info('scan.staff_join.refused', {
+        ...(seen.orgId ? { orgId: seen.orgId } : {}),
+        code: error.code,
+      });
+    throw error;
+  }
+}
+
+type StaffJoin = { scannerId: string; token: string; csrfSecret: string };
+
+async function join(
+  ctx: ServiceContext,
+  who: StaffJoiner,
+  input: z.infer<typeof JoinStaffScanningSessionSchema>,
+  seen: { orgId?: string },
+): Promise<StaffJoin> {
   if (who.amr !== 'oidc')
     throw new ForbiddenError('Sign in with Polaris ID to scan as staff.', 'STAFF_SIGN_IN_OIDC');
   await limitJoins(ctx, who);
@@ -90,6 +113,7 @@ export async function joinStaffScanningSession(
   if (!session || session.deleted_at !== null || session.archived_at !== null) throw none();
   const staff = await liveLinkStaff(db, who.userId, session.org_id);
   if (!staff) throw none();
+  seen.orgId = session.org_id;
   if (session.status !== 'active')
     throw new ConflictError(
       'This scanning session is paused. Ask a manager to resume it.',
@@ -134,17 +158,22 @@ export async function joinStaffScanningSession(
         target,
         tables: STAFF_LINK_TABLES,
         checks: [
-          rowIs('scanning_sessions', session.id, {
-            status: 'active',
-            config_epoch: session.config_epoch,
-          }),
-          rowIs('scan_staff', staff.id, {
-            auth_epoch: staff.auth_epoch,
-            user_id: who.userId,
-            disabled_at: null,
-          }),
-          // A rebind adds no device, so neither limit moves.
-          ...(existing ? [] : [scannerSlot(1), sessionRoomCheck(session.id, 1)]),
+          rowIs(
+            'scanning_sessions',
+            session.id,
+            { status: 'active', config_epoch: session.config_epoch },
+            'actor',
+          ),
+          rowIs(
+            'scan_staff',
+            staff.id,
+            { auth_epoch: staff.auth_epoch, user_id: who.userId, disabled_at: null },
+            'staff',
+          ),
+          // A rebind adds no device: the plan limit holds without the device itself, the session cap does not move.
+          ...(existing
+            ? [rebindSlot(target)]
+            : [scannerSlot(1), sessionRoomCheck(session.id, 1)]),
         ],
         codes: { actor: 'SCAN_STAFF_LINK_NONE', staff: 'SCAN_STAFF_LINK_NONE' },
       });
@@ -225,6 +254,13 @@ export async function joinStaffScanningSession(
     });
   } catch (error) {
     if (error instanceof AppError && error.code === 'SCAN_STAFF_LINK_NONE') throw none();
+    // The cap trigger refuses a second live link device (a concurrent first join, or a device switched off scan).
+    const info = classifyD1Error(error);
+    if (info?.kind === 'unique' && info.detail.startsWith('scanning_devices'))
+      throw new ConflictError(
+        'You already scan in this session on another device. Ask a manager.',
+        'SCAN_STAFF_DEVICE_EXISTS',
+      );
     throw error;
   }
 }

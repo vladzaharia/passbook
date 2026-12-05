@@ -132,7 +132,7 @@ describe('joining as linked staff', () => {
     const mail = await makeSession(kit.fx, { userId: user.id, amr: 'magic_link' });
     const res = await join({}, mail.headers);
     expect(res.status).toBe(403);
-    expect(await code(res)).toBe('STAFF_SIGN_IN_OIDC');
+    expect(await code(res)).toBe('IDP_SIGN_IN_REQUIRED');
   });
 
   it('refuses a paused session and a disabled link', async () => {

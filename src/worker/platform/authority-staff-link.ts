@@ -124,6 +124,29 @@ const DEVICE_INSERT = [
   'reported_at',
 ];
 
+/** A join starts at the lowest assurance: no level, step-up, badge, end or until, and its marks are this moment. */
+const nulled = (c: string) =>
+  c === 'staff_level' ||
+  c === 'staff_until' ||
+  c.startsWith('staff_step_') ||
+  c.startsWith('staff_badge_') ||
+  c.startsWith('staff_ended_');
+const MARKS = ['staff_since', 'staff_seen_at', 'staff_confirmed_at'];
+/** The grant's clock is read just after the credential's, so a mark may trail it by this much. */
+const MARK_SLACK_MS = 60_000;
+
+function pinBinding(values: Record<string, unknown>, now: number): void {
+  for (const [column, value] of Object.entries(values)) {
+    if (nulled(column) && value !== null)
+      throw override(`A staff link joins with ${column} null.`);
+    if (
+      MARKS.includes(column) &&
+      (typeof value !== 'number' || value > now || value < now - MARK_SLACK_MS)
+    )
+      throw override(`A staff link joins with ${column} at the time of the join.`);
+  }
+}
+
 function only(cols: string[], allowed: string[], what: string): void {
   const bad = cols.find((c) => !allowed.includes(c));
   if (bad !== undefined) throw override(`A staff link does not write ${what}.${bad}.`);
@@ -179,11 +202,13 @@ export function staffLinkBind(
       throw override('A staff link joins a scan device only.');
     if (named.kind !== undefined && named.kind !== 'device')
       throw override('A staff link joins a device only.');
+    pinBinding(named, now);
     return false;
   }
   only([...Object.keys(set), ...inc], SCANNER_REBIND, 'scanners');
   if (set.staff_via !== undefined && set.staff_via !== 'link')
     throw override("A staff link joins with staff_via 'link'.");
+  pinBinding(set, now);
   if (named.id !== target || (set.staff_id !== undefined && set.staff_id !== p.staffId))
     throw override(
       'A staff link rebinds its own scanner: id is the target, staff_id its staff row.',

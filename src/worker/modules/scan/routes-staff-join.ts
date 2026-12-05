@@ -24,7 +24,7 @@ register(
     method: 'get',
     path: '/me/access',
     summary: 'The organizations and open scanning sessions you are linked to as staff',
-    auth: { human: true, signIn: 'any' },
+    auth: { human: true, signIn: 'oidc' },
     response: StaffAccessSchema,
   },
   async (c) => {
@@ -47,7 +47,7 @@ export function registerStaffJoin(router: Router): void {
       method: 'post',
       path: '/join-staff',
       summary: 'Join a scanning session as linked staff',
-      auth: { human: true, signIn: 'any' },
+      auth: { human: true, signIn: 'oidc' },
       body: JoinStaffScanningSessionSchema,
       response: ScanSessionSchema,
     },

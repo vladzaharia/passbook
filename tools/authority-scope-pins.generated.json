@@ -5,6 +5,7 @@
     ],
     "src/worker/modules/auth/repo-sessions.ts": [
       "scan_staff:55102f65ada7",
+      "scanners:93772cb988c6",
       "sessions:52e6852de8c6",
       "sessions:70917955b048",
       "sessions:b0a06a56c10d",

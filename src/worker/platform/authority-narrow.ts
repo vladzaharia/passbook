@@ -31,6 +31,11 @@ export function narrowBind(
         staff_user_id: input.principal.userId,
         session_id: input.principal.scanningSessionId,
       }),
-      exists('scanners', { id: input.target ?? '', revoked_at: null }),
+      exists('scanners', {
+        id: input.target ?? '',
+        revoked_at: null,
+        device_role: 'scan',
+        kind: 'device',
+      }),
     ]);
 }

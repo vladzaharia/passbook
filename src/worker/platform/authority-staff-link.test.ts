@@ -329,6 +329,37 @@ describe('staff_link actor: the refusal matrix', () => {
       (await first<{ name: string }>(db, 'SELECT name FROM scanners WHERE id = ?', [id]))?.name,
     ).toBe('again');
   });
+
+  it('pins the rebind values: no assurance, no idle extension, marks at now, scan devices only', async () => {
+    const s = await seed('sl-rebind-pins');
+    const { g, id } = s.join();
+    await g.commit();
+    const now = s.x.s.f.clock.now();
+    const build = (set: Record<string, string | number | null>) => {
+      const r = grant(s.x.route, {
+        purpose: STAFF_LINK_PURPOSE,
+        principal: s.principal(),
+        target: id,
+        tables: STAFF_LINK_TABLES,
+      });
+      r.update('scanners', { set, where: { id } });
+      return r;
+    };
+    const marks = { staff_since: now, staff_seen_at: now, staff_confirmed_at: now };
+    for (const bad of [
+      { staff_level: 3 },
+      { staff_until: now + 1 },
+      { staff_step_level: 2 },
+      { staff_badge_id: 'b' },
+      { staff_since: now - 3_600_000 },
+      { staff_seen_at: now + 3_600_000 },
+      { staff_confirmed_at: null },
+    ])
+      expect(codeOf(() => build({ ...marks, ...bad }))).toBe('GRANT_SCOPE_OVERRIDE');
+    await build({ ...marks, staff_level: null, staff_until: null, staff_badge_id: null }).commit();
+    await run(db, "UPDATE scanners SET device_role = 'kiosk' WHERE id = ?", [id]);
+    expect(await refusal(build(marks).commit())).not.toBeNull();
+  });
 });
 
 describe('staff_link grant rules', () => {
