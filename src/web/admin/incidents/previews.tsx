@@ -6,8 +6,8 @@ import { NOTICE_COPY, NOTICE_STATUS } from '@/shared/copy/notices.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { Banner, Button, IconButton } from '@/web/ui/index.ts';
 import { IMPACT_ICON } from '@/web/ui/notice-timeline.tsx';
-import { IMPACT_TONE } from '../labels.ts';
-import { ImpactPill, StatusPill } from '../pills.tsx';
+import { IMPACT_TONE } from './labels.ts';
+import { ImpactPill, StatusPill } from './pills.tsx';
 
 type Status = z.infer<typeof IncidentStatusSchema>;
 type Impact = z.infer<typeof IncidentImpactSchema>;

@@ -194,9 +194,5 @@ export const INCIDENT_WIZARD = {
     banner: 'Console banner',
     page: 'Public status page',
     scanner: 'Scanner chip',
-    notShown: 'Not shown',
-    scanner_name: 'Scanner',
-    online: 'Online',
-    view: 'View',
   },
 } as const;

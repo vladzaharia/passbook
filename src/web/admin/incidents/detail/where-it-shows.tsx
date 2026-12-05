@@ -6,8 +6,8 @@ import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { Badge, Card, CardBody, CardHeader } from '@/web/ui/index.ts';
 import { noticeStamp } from '@/web/ui/notice-timeline.tsx';
 import { componentLabel } from '../labels.ts';
+import { BannerPreview, NotShown, PublicEntryPreview, ScannerChipPreview } from '../previews.tsx';
 import type { AdminIncident } from '../queries.ts';
-import { BannerPreview, NotShown, PublicEntryPreview, ScannerChipPreview } from './previews.tsx';
 
 const R = INCIDENT_DETAIL.reason;
 
