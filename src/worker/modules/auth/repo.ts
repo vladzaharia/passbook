@@ -260,14 +260,16 @@ export async function recordLogin(
   roles: string[],
   name: string | null,
   now: number,
+  pinned = false,
 ): Promise<void> {
   await run(
     db,
     `UPDATE users SET last_login_at = ?, name = COALESCE(name, ?),
-       last_roles = CASE WHEN ${REMOVAL_OWED} THEN ? ELSE ? END WHERE id = ?`,
+       last_roles = CASE WHEN ? = 0 AND ${REMOVAL_OWED} THEN ? ELSE ? END WHERE id = ?`,
     [
       now,
       name,
+      pinned ? 1 : 0,
       userId,
       userId,
       JSON.stringify(roles.filter((r) => r !== 'admin')),

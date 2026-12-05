@@ -14,7 +14,7 @@ afterEach(() => h.restore());
 const sign = { ipPrefix: null, userAgent: null, bindingHash: 'b'.repeat(64) };
 
 describe('sign-in racing an admin removal', () => {
-  const rolesAfter = async (group: 'added' | null | 'none') => {
+  const rolesAfter = async (group: 'added' | null | 'none', pinned = false) => {
     const user = await makeUser(fixtures(h.env, h.clock));
     // Seeded or added in Polaris ID: PassBook never granted it, so there is no row.
     if (group !== 'none') await grantPlatformAdmin(h.env.DB, user.id);
@@ -26,7 +26,7 @@ describe('sign-in racing an admin removal', () => {
         [user.id, group, user.id],
       );
     const ctx = createServiceContext(h.env, { clock: h.clock });
-    const result = await startSession(ctx, user.id, ['admin', 'user'], 'oidc', null, sign);
+    const result = await startSession(ctx, user.id, ['admin', 'user'], 'oidc', null, sign, pinned);
     const row = await first<{ last_roles: string }>(
       h.env.DB,
       'SELECT last_roles FROM users WHERE id = ?',
@@ -43,6 +43,12 @@ describe('sign-in racing an admin removal', () => {
       expect(stored).not.toContain('admin');
     },
   );
+
+  it('keeps admin for a pinned subject with an old revoked grant', async () => {
+    const { session, stored } = await rolesAfter('added', true);
+    expect(session).toContain('admin');
+    expect(stored).toContain('admin');
+  });
 
   it('leaves the roles alone for a group member PassBook never granted', async () => {
     const { session, stored } = await rolesAfter('none');

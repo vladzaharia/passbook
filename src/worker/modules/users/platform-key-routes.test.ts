@@ -243,6 +243,32 @@ describe('PATCH /users/:id by a key', () => {
     );
   });
 
+  it('refuses a target with a live admin grant even before Polaris ID has put it in last_roles', async () => {
+    const key = await platformKey(['platform:users']);
+    const target = await user();
+    await run(
+      h.env.DB,
+      "INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at) VALUES (?, ?, 'platform_admin', ?, 0)",
+      [f().ids.id(), target, target],
+    );
+    await expectProblem(
+      await send('PATCH', `/api/v1/users/${target}`, key.headers, { status: 'disabled' }),
+      409,
+      'IDP_PLATFORM_ADMIN',
+    );
+    expect(
+      (await first<{ status: string }>(h.env.DB, 'SELECT status FROM users WHERE id = ?', [target]))
+        ?.status,
+    ).toBe('active');
+    expect(
+      await first(
+        h.env.DB,
+        'SELECT id FROM platform_role_grants WHERE user_id = ? AND revoked_at IS NOT NULL',
+        [target],
+      ),
+    ).toBeNull();
+  });
+
   it('refuses to disable the owner of a personal org: that is a person', async () => {
     const key = await platformKey(['platform:users']);
     const owner = await user();

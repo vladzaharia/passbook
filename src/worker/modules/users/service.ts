@@ -159,7 +159,11 @@ export async function refuseAdminTargetForKey(
   who: PlatformCaller,
   user: repo.UserRow,
 ): Promise<void> {
-  if (who.userId === null && (await isLiveAdmin(ctx, user.id, user.last_roles)))
+  if (
+    who.userId === null &&
+    ((await isLiveAdmin(ctx, user.id, user.last_roles)) ||
+      (await liveAdminGrant(ctx.env.DB, user.id)))
+  )
     throw new ConflictError(
       'Platform admins hold every role. Change it in Polaris ID.',
       'IDP_PLATFORM_ADMIN',
