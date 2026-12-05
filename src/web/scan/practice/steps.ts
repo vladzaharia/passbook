@@ -19,11 +19,8 @@ export const RUSTY_STEPS: readonly PracticeStepId[] = [
 /** "One more: Accepted passes · 30 s". */
 export const ONE_MORE_STEPS: readonly PracticeStepId[] = ['desk.accepted'];
 
-/**
- * The Desk's chapter 7 teaches the Accepted passes wallet stack, which arrives with SK14.
- * Until then the Desk round has seven chapters and completes honestly; SK14 flips this and chapter 7 returns.
- */
-export const DESK_ACCEPTED_BUILT = false;
+/** Chapter 7 of the Desk round teaches the Accepted passes wallet stack; off, the Desk round has seven chapters. */
+export const DESK_ACCEPTED_BUILT = true;
 
 /** The step ids of a run: the round, a More practice chapter, Rusty or One more. */
 export function stepsFor(

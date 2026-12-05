@@ -42,10 +42,10 @@ const AT = (id: string) => {
 };
 
 describe('Desk practice round', () => {
-  it('has seven chapters until SK14 and finishes without chapter 7', () => {
+  it('has eight chapters, Accepted passes the seventh', () => {
     const { store, t } = newStore();
     store.startRun({ round: 'desk', run: 'round' });
-    expect(store.getSnapshot().stepCount).toBe(7);
+    expect(store.getSnapshot().stepCount).toBe(8);
     const { signal } = createDeskBridge(
       store,
       () => t.now,
@@ -74,11 +74,16 @@ describe('Desk practice round', () => {
     expect(done(store)).toContain('desk.family');
     signal.emit('note_saved');
     expect(done(store)).toContain('desk.notes');
-    // 7 Your turn counts four practice scans.
+    // 7 Accepted passes: open the stack, show the Email, close it.
+    signal.emit('panel_open');
+    signal.emit('form_shown');
+    expect(done(store)).not.toContain('desk.accepted');
+    signal.emit('panel_closed');
+    expect(done(store)).toContain('desk.accepted');
+    // 8 Your turn counts four practice scans.
     for (let i = 0; i < 4; i++) store.scanned('practice-p1');
     expect(store.getSnapshot().run.status).toBe('finished');
     expect(done(store)).toContain('desk.your_turn');
-    expect(done(store)).not.toContain('desk.accepted');
   });
 
   it('records a call only from the Avery row, never from another Problems row', () => {

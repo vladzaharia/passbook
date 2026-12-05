@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { ACCEPTED_COPY } from '../operator/accepted/accepted-copy.ts';
 
 /** The scanner control a step points at, by its action. */
 export const RING_TARGET: Record<string, string> = {
@@ -20,26 +21,25 @@ export const RING_TARGET: Record<string, string> = {
   check_in_more: '[data-testid="dock-group"]',
   check_in_family: '[data-testid="dock-group"]',
   mark_out: '[data-testid="dock-tap-out"], [data-testid="op-mark-out"]',
+  open_accepted: '[data-testid="op-accepted-stack"] .op-accepted-bar',
+  show_form: `.op-accepted [role="radio"][aria-label="${ACCEPTED_COPY.formTitle.email}"]`,
+  close_panel: '[data-testid="op-accepted-close"]',
 };
 
 /** Actions with nothing to ring: the camera does the work, or the step is a read. */
 export const RINGLESS: readonly string[] = [
   'scan',
   'read',
-  // Other rounds' controls: their targets arrive with those rounds. The Accepted passes wallet stack
-  // (open_accepted, show_form, close_panel) arrives with SK14, which also adds chapter 7.
-  'open_accepted',
+  // Other rounds' controls: their targets arrive with those rounds.
   'pair',
   'find_me',
   'open_settings',
   'pause',
-  'show_form',
-  'close_panel',
 ];
 
 const WATCH = '.scan-shell';
 const CONTROLS =
-  '.scan-dock, .scan-dock-strip, [data-testid="scan-start"], .op-tabs, .op-list, .op-actions, .op-notes';
+  '.scan-dock, .scan-dock-strip, [data-testid="scan-start"], .op-tabs, .op-list, .op-actions, .op-notes, .op-accepted, .op-accepted-stack';
 const touchesControls = (r: MutationRecord): boolean =>
   [r.target, ...r.addedNodes, ...r.removedNodes].some(
     (n) =>

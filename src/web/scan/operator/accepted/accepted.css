@@ -1,0 +1,197 @@
+/* Accepted passes (SK14): the wallet stack in the corner of the Desk, and its panel. */
+.op-app {
+  --op-stack-h: 64px;
+  --op-stack-w: 280px;
+  --op-stack-gap: 16px;
+  --op-stack-right: var(--op-stack-gap);
+}
+.op-body {
+  position: relative;
+}
+.op-app[data-tier="wide"][data-input="keys"] {
+  --op-stack-right: calc(var(--op-floor) + var(--op-stack-gap));
+}
+/* What the stack covers is made room for, so no row or button ends up under it. */
+.op-record-pane {
+  padding-bottom: calc(var(--op-pad, 24px) + var(--op-stack-h));
+}
+@container op-app (max-width: 1023px) {
+  .op-record-pane,
+  .op-panel {
+    padding-bottom: calc(24px + var(--op-stack-h));
+  }
+}
+
+.op-accepted-stack {
+  position: absolute;
+  right: var(--op-stack-right);
+  bottom: var(--op-stack-gap);
+  z-index: 6;
+  width: var(--op-stack-w);
+  max-width: calc(100% - 2 * var(--op-stack-gap));
+  height: 48px;
+}
+.op-accepted-peek {
+  position: absolute;
+  inset-inline: calc(var(--n) * 8px);
+  bottom: calc(100% - 48px + var(--n) * 6px);
+  height: 48px;
+  border: 1px solid var(--op-line);
+  border-radius: 10px;
+  background: color-mix(in oklab, var(--pk-text-muted) calc(var(--n) * 5%), var(--op-raised));
+  opacity: calc(1 - var(--n) * 0.18);
+}
+.op-accepted-bar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  height: 48px;
+  padding: 0 14px;
+  border: 1px solid var(--pk-border-default, var(--op-line));
+  border-radius: 10px;
+  background: var(--op-raised);
+  color: var(--pk-text-default);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.12);
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease;
+}
+.op-accepted-bar:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 10px 22px rgb(0 0 0 / 0.16);
+}
+.op-accepted-bar:focus-visible,
+.op-accepted button:focus-visible {
+  outline: 2px solid var(--pk-focus-ring, currentColor);
+  outline-offset: 2px;
+}
+.op-accepted-stack[data-open="true"] .op-accepted-bar {
+  background: var(--op-inset);
+}
+.op-accepted-chip {
+  flex: none;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--op-chip);
+  color: var(--op-chip-fg);
+  font-size: 12px;
+  font-weight: 600;
+}
+.op-app[data-input="touch"] .op-accepted-bar {
+  height: 52px;
+}
+
+.op-accepted {
+  position: absolute;
+  right: var(--op-stack-right);
+  bottom: calc(var(--op-stack-gap) + 48px + 24px);
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 480px;
+  max-width: calc(100% - 2 * var(--op-stack-gap));
+  max-height: calc(100% - 48px - 24px - 2 * var(--op-stack-gap));
+  padding: 12px;
+  border: 1px solid var(--pk-border-default, var(--op-line));
+  border-radius: 14px;
+  background: var(--op-raised);
+  color: var(--pk-text-default);
+  box-shadow: 0 18px 48px rgb(0 0 0 / 0.22);
+  animation: op-accepted-in 160ms ease-out;
+}
+.op-accepted:focus-visible {
+  outline: none;
+}
+@keyframes op-accepted-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .op-accepted {
+    animation: none;
+  }
+  .op-accepted-bar {
+    transition: none;
+  }
+}
+@container op-app (max-width: 1023px) {
+  .op-accepted {
+    width: 400px;
+  }
+}
+.op-accepted-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.op-accepted-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+}
+.op-accepted-title h2 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.op-accepted-nav {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--op-muted);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.op-accepted-nav button,
+.op-accepted-x {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+.op-accepted-nav button:hover,
+.op-accepted-x:hover {
+  background: var(--op-hover);
+}
+.op-accepted-x {
+  color: var(--pk-text-default);
+}
+.op-app[data-input="touch"] :is(.op-accepted-nav button, .op-accepted-x) {
+  width: var(--op-hit);
+  height: var(--op-hit);
+}
+.op-accepted svg {
+  width: 18px;
+  height: 18px;
+}
+.op-accepted-body {
+  min-height: 0;
+  overflow: auto;
+  border-radius: 10px;
+  background: var(--op-inset);
+}
+.op-accepted-wait {
+  height: 240px;
+}
+.op-accepted .pf-root {
+  margin: 0 auto;
+}

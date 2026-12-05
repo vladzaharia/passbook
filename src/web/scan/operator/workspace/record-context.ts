@@ -1,5 +1,6 @@
 import type { MachineEvent } from '../../machine/access-events.ts';
 import type { ScanOutcome } from '../../machine/types.ts';
+import type { CurrentTemplate } from '../accepted/accepted-model.ts';
 import type { RecordContext } from '../record/record.tsx';
 import type { useOperator } from '../use-operator.ts';
 import { focusSearch } from './focus.ts';
@@ -14,6 +15,7 @@ export function recordContext({
   machine,
   buddy,
   result,
+  onTemplate,
 }: {
   op: ReturnType<typeof useOperator>;
   props: WorkspaceProps;
@@ -22,6 +24,8 @@ export function recordContext({
   machine: (event: MachineEvent) => void;
   buddy: RecordContext['buddy'];
   result: ScanOutcome | null;
+  /** Told the template of each pass the record reads, for the accepted-passes stack. */
+  onTemplate: (template: CurrentTemplate | null) => void;
 }): RecordContext {
   const { api, runtime, session } = props;
   return {
@@ -32,7 +36,10 @@ export function recordContext({
     clock,
     keys: op.recordKeys,
     machine,
-    resolved: op.resolved,
+    resolved: (passId, outcome) => {
+      onTemplate(outcome.template);
+      op.resolved(passId, outcome);
+    },
     abandon: op.abandon,
     release: () => op.send({ t: 'close' }),
     type: (text) => {

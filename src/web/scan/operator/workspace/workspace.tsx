@@ -1,4 +1,4 @@
-import { type ReactNode, useMemo, useRef } from 'react';
+import { type ReactNode, useMemo, useRef, useState } from 'react';
 import type { ScanCounts } from '../../../../shared/contracts/scan.ts';
 import type { ScanBranding, ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
@@ -11,6 +11,8 @@ import { resultOf } from '../../result/desk.ts';
 import type { Announcement } from '../../ui/live-announcer.tsx';
 import { LiveAnnouncer } from '../../ui/live-announcer.tsx';
 import { isDeskRole, trackedPlace } from '../../ui/place.ts';
+import { AcceptedDesk } from '../accepted/accepted-desk.tsx';
+import type { CurrentTemplate } from '../accepted/accepted-model.ts';
 import { Floor } from '../floor/floor.tsx';
 import { viewsFor } from '../floor/floor-model.ts';
 import { RollCallDialogs, useRollControls } from '../floor/roll-call-dialogs.tsx';
@@ -153,6 +155,9 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     />
   );
   const result = resultOf(state.loop, counts);
+  // The open record's template, for the stack's "This pass": a read's outcome, else the live scan's.
+  const [opened, setOpened] = useState<CurrentTemplate | null>(null);
+  const template: CurrentTemplate | null = recordOpen ? (result?.template ?? opened) : null;
   const ctx = recordContext({
     op,
     props,
@@ -161,6 +166,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     machine,
     buddy: result ? scanView.buddy : null,
     result,
+    onTemplate: setOpened,
   });
   const record = (
     <RecordSlot
@@ -250,6 +256,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
             {record}
             <DeskCoachSlot where="record" recordFront={coachOnRecord} />
           </main>
+          <AcceptedDesk session={session} current={template} />
           <Floor
             floor={floor}
             online={state.online}
