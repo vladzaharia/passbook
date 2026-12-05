@@ -2944,7 +2944,21 @@
       "allowed": false,
       "chip": "unknown",
       "lock": "permanent"
-    }
+    },
+    { "intent": "read", "apdu": "9060000000", "allowed": true },
+    { "intent": "read", "apdu": "903C0000010000", "allowed": true },
+    { "intent": "read", "apdu": "903c0000010000", "allowed": true },
+    { "intent": "read", "apdu": "90AF000000", "allowed": true, "versionPending": true },
+    { "intent": "read", "apdu": "90AF000000", "allowed": false },
+    { "intent": "read", "apdu": "90AF000000", "allowed": false, "versionPending": false },
+    { "intent": "read", "apdu": "90AF00002001", "allowed": false, "versionPending": true },
+    { "intent": "read", "apdu": "9071000002000000", "allowed": false },
+    { "intent": "read", "apdu": "9071000002010200", "allowed": false },
+    { "intent": "read", "apdu": "9071000000", "allowed": false, "versionPending": true },
+    { "intent": "read", "apdu": "903C000000", "allowed": false },
+    { "intent": "read", "apdu": "903C0000010100", "allowed": false },
+    { "intent": "read", "apdu": "90600000020000", "allowed": false },
+    { "intent": "read", "apdu": "90BD000000", "allowed": false, "versionPending": true }
   ],
   "frames": [
     { "frame": "3004", "chip": "ntag216", "allowed": true },

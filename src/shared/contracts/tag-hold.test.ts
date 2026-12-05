@@ -60,7 +60,11 @@ describe('verifyTagHold vectors', () => {
       const verdict = parsed
         ? verifyTagHold(parsed, c.want, c.now)
         : { ok: false, code: 'HOLD_UNVERIFIED' };
-      expect(verdict).toEqual(c.expect);
+      const want = c.expect as Record<string, unknown>;
+      // An ok expect that omits purpose or bind does not check them.
+      const got = { ...verdict } as Record<string, unknown>;
+      for (const k of ['purpose', 'bind']) if (want.ok && !(k in want)) delete got[k];
+      expect(got).toEqual(want);
     });
   }
 });

@@ -1,0 +1,335 @@
+{
+  "version": 1,
+  "note": "Zero-key lift: a natively verified blank hold (tag-hold.json) lets ONE zero-key AuthenticateEV2First part two through, the one the server built. Cases extend ev2-zero-key.json (same frame rules: 90 71 answered 91AF with 16 bytes stores the challenge; a part two is 90 AF 00 00 20 + 32 bytes + optional 00). A zero-key part two (ev2-zero-key.json test) is sent only when ALL hold: the hold is non-null, purpose is blank and uid equals sessionUid (else the hold would not have verified); challenge equals the stored challenge (case-insensitive hex); SHA-256 of the 32 data bytes frame[5..<37] (never the APDU) equals part2Sha256 (case-insensitive); transport is builtin or usb; nowMs < deadlineMs (the verified monotonic deadline); no lift was spent yet in this session. Sending spends the lift. Any other zero-key part two is refused: the op answers refused APDU_REFUSED, the session ends. A part two that is not a zero-key reply passes as before. expect: challenge = sent and the stored value changes; sent = sent; refused = not sent, session ends.",
+  "cases": [
+    {
+      "name": "bound part two, 38 bytes, sent once",
+      "hold": {
+        "purpose": "blank",
+        "uid": "04A1B2C3D4E580",
+        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
+        "deadlineMs": 1060000
+      },
+      "transport": "builtin",
+      "sessionUid": "04A1B2C3D4E580",
+      "nowMs": 1000000,
+      "frames": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "sent"
+        }
+      ]
+    },
+    {
+      "name": "bound part two, 37 bytes",
+      "hold": {
+        "purpose": "blank",
+        "uid": "04A1B2C3D4E580",
+        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
+        "deadlineMs": 1060000
+      },
+      "transport": "builtin",
+      "sessionUid": "04A1B2C3D4E580",
+      "nowMs": 1000000,
+      "frames": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A2",
+          "response": "9100",
+          "expect": "sent"
+        }
+      ]
+    },
+    {
+      "name": "USB reader may lift",
+      "hold": {
+        "purpose": "blank",
+        "uid": "04A1B2C3D4E580",
+        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
+        "deadlineMs": 1060000
+      },
+      "transport": "usb",
+      "sessionUid": "04A1B2C3D4E580",
+      "nowMs": 1000000,
+      "frames": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "sent"
+        }
+      ]
+    },
+    {
+      "name": "page-made part two, zero key, other bytes",
+      "hold": {
+        "purpose": "blank",
+        "uid": "04A1B2C3D4E580",
+        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
+        "deadlineMs": 1060000
+      },
+      "transport": "builtin",
+      "sessionUid": "04A1B2C3D4E580",
+      "nowMs": 1000000,
+      "frames": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF000020FFA3C7ED04710B98067DAE6815E2751F03BB20205D4BB0EBBD24546C8605027500",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "replay: a second zero-key part two",
+      "hold": {
+        "purpose": "blank",
+        "uid": "04A1B2C3D4E580",
+        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
+        "deadlineMs": 1060000
+      },
+      "transport": "builtin",
+      "sessionUid": "04A1B2C3D4E580",
+      "nowMs": 1000000,
+      "frames": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "sent"
+        },
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "another card than the held one",
+      "hold": {
+        "purpose": "blank",
+        "uid": "04A1B2C3D4E580",
+        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
+        "deadlineMs": 1060000
+      },
+      "transport": "builtin",
+      "sessionUid": "04FFEEDDCCBB99",
+      "nowMs": 1000000,
+      "frames": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "after the deadline",
+      "hold": {
+        "purpose": "blank",
+        "uid": "04A1B2C3D4E580",
+        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
+        "deadlineMs": 1060000
+      },
+      "transport": "builtin",
+      "sessionUid": "04A1B2C3D4E580",
+      "nowMs": 1060000,
+      "frames": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "Bluetooth never lifts",
+      "hold": {
+        "purpose": "blank",
+        "uid": "04A1B2C3D4E580",
+        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
+        "deadlineMs": 1060000
+      },
+      "transport": "bluetooth",
+      "sessionUid": "04A1B2C3D4E580",
+      "nowMs": 1000000,
+      "frames": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "no hold",
+      "hold": null,
+      "transport": "builtin",
+      "sessionUid": "04A1B2C3D4E580",
+      "nowMs": 1000000,
+      "frames": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "a rekey hold lifts nothing",
+      "hold": {
+        "purpose": "rekey",
+        "uid": "04A1B2C3D4E580",
+        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
+        "deadlineMs": 1060000
+      },
+      "transport": "builtin",
+      "sessionUid": "04A1B2C3D4E580",
+      "nowMs": 1000000,
+      "frames": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "hold without a bind lifts nothing",
+      "hold": {
+        "purpose": "blank",
+        "uid": "04A1B2C3D4E580",
+        "challenge": null,
+        "part2Sha256": null,
+        "deadlineMs": 1060000
+      },
+      "transport": "builtin",
+      "sessionUid": "04A1B2C3D4E580",
+      "nowMs": 1000000,
+      "frames": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "hash over the whole APDU does not match",
+      "hold": {
+        "purpose": "blank",
+        "uid": "04A1B2C3D4E580",
+        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+        "part2Sha256": "3364dd645ccbeda74c8328af038933e60be0014898a310a11667f5a220c32afd",
+        "deadlineMs": 1060000
+      },
+      "transport": "builtin",
+      "sessionUid": "04A1B2C3D4E580",
+      "nowMs": 1000000,
+      "frames": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "hold challenge differs from the card answer",
+      "hold": {
+        "purpose": "blank",
+        "uid": "04A1B2C3D4E580",
+        "challenge": "22222222222222222222222222222222",
+        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
+        "deadlineMs": 1060000
+      },
+      "transport": "builtin",
+      "sessionUid": "04A1B2C3D4E580",
+      "nowMs": 1000000,
+      "frames": [
+        {
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    }
+  ]
+}
