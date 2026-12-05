@@ -24,7 +24,10 @@ import {
   isPersonalized,
   listBlockedUsers,
 } from './repo-read-pass.ts';
+import { readScanCodeSeal } from './repo-scan-code-seal.ts';
 import { rollingWalletState } from './rolling-wallets.ts';
+import { atRest, openPassJson, type StoredPassJson, stripScanCode } from './scan-code-at-rest.ts';
+import { revealScanCode } from './scan-code-seal.ts';
 import type { ScopeArg } from './scope.ts';
 import { stampsOf } from './stamps-view.ts';
 import { termOf } from './term-view.ts';
@@ -98,13 +101,52 @@ export async function assetNamesOf(
 }
 
 /** The stored pass.json carries the device auth token; it never leaves the server. */
-export function parseStoredPassJson(raw: string | null): PassJson {
+export function readStoredPassJson(raw: string | null): StoredPassJson {
   const json = (raw ? JSON.parse(raw) : {}) as PassJson;
   delete json.authenticationToken;
-  return json;
+  return json as StoredPassJson;
 }
 
-const parseJson = parseStoredPassJson;
+/** `readStoredPassJson` under its older name, for readers outside this module. */
+export const parseStoredPassJson = readStoredPassJson;
+
+/**
+ * A stored pass.json with the scan code in place, for a surface that shows it. While the stored JSON holds
+ * the code itself it is returned as read, with no further read. A pass whose code cannot be opened answers
+ * the classified `SCAN_CODE_SEAL_MISSING`.
+ */
+export async function openStoredPassJson(
+  ctx: Pick<ServiceContext, 'env'>,
+  pass: { id: string; orgId: string; scanCode: string | null },
+  raw: string | null,
+): Promise<PassJson> {
+  return openStored(ctx, pass, readStoredPassJson(raw));
+}
+
+/** `openStoredPassJson` for JSON that is already read. */
+export async function openStored(
+  ctx: Pick<ServiceContext, 'env'>,
+  pass: { id: string; orgId: string; scanCode: string | null },
+  stored: StoredPassJson,
+): Promise<PassJson> {
+  if (!atRest.redact) return stored;
+  const code = await scanCodeOf(ctx, pass);
+  return code === null ? stored : openPassJson(stored, code);
+}
+
+/** The pass's scan code for a surface that shows it: the column while it holds the code, else opened from the seal. */
+export async function scanCodeOf(
+  ctx: Pick<ServiceContext, 'env'>,
+  pass: { id: string; orgId: string; scanCode: string | null },
+): Promise<string | null> {
+  if (!atRest.column && !atRest.redact) return pass.scanCode;
+  return revealScanCode(ctx.env, pass, await readScanCodeSeal(ctx.env.DB, pass.orgId, pass.id));
+}
+
+/** A stored pass.json with the code's place left empty, for a surface that never shows it. */
+export function stripStoredPassJson(raw: string | null): PassJson {
+  return stripScanCode(readStoredPassJson(raw));
+}
 
 function versionSummary(v: {
   version: number;
@@ -182,7 +224,7 @@ export async function detailOf(
     pass.ownerUserId ? getOwnerLabel(db, pass.ownerUserId) : null,
     pass.status === 'voided' ? lastVoidEvent(db, pass.id, withEmail) : null,
   ]);
-  const passJson = parseJson(json);
+  const passJson = await openStoredPassJson(ctx, pass, json);
   // A linked badge pass shows no live link or image base: an admin gets a link only by rotating it.
   const links = await passLinks(ctx, pass, 'view');
   const warnings = await warningsFor(ctx, pass, passJson);
@@ -266,7 +308,7 @@ export async function getVersionDetail(
     ...detail,
     templateVersion: row.templateVersion,
     personalization: row.personalization,
-    passJson: parseJson(row.passJson),
+    passJson: stripStoredPassJson(row.passJson),
   };
 }
 

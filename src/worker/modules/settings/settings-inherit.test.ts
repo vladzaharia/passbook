@@ -259,6 +259,27 @@ describe('settings and the plan', () => {
     expect((await put(scope, { 'nfc.tags': null })).status).toBe(200);
   });
 
+  it('refuses brand LiveCode without brand.liveCode, keeps a stored one on a downgrade', async () => {
+    const scope = await orgScope();
+    await plan(scope, 'standard');
+    const res = await put(scope, { 'branding.liveCode': 'brand' });
+    expect(res.status).toBe(403);
+    expect(await res.json()).toMatchObject({
+      code: 'FEATURE_NOT_INCLUDED',
+      feature: 'brand.liveCode',
+    });
+    expect((await put(scope, { 'branding.liveCode': 'foil' })).status).toBe(200);
+    await plan(scope, 'business');
+    expect((await put(scope, { 'branding.liveCode': 'brand' })).status).toBe(200);
+    expect((await read(scope))('branding.liveCode').blockedByPlan).toBeUndefined();
+    await plan(scope, 'standard');
+    expect((await read(scope))('branding.liveCode')).toMatchObject({
+      value: 'brand',
+      blockedByPlan: true,
+    });
+    expect((await put(scope, { 'branding.liveCode': null })).status).toBe(200);
+  });
+
   it('allows the write again once the plan includes nfc', async () => {
     const scope = await orgScope();
     await plan(scope, 'trial');

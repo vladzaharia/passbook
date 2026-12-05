@@ -1,7 +1,7 @@
 import { lookupIsPublic } from '../../../passkit/template/paper.ts';
 import type { PassJson } from '../../../passkit/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { parseStoredPassJson } from '../passes/detail.ts';
+import { readStoredPassJson } from '../passes/detail.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { lookupValueOf } from '../passes/scan-code.ts';
 import { passJsonAtVersion } from '../public/repo.ts';
@@ -15,7 +15,7 @@ export async function doorSecrets(ctx: ServiceContext, pass: Pass): Promise<Door
     repo.manifestOf(ctx.env.DB, pass.templateId, pass.templateVersion),
     passJsonAtVersion(ctx.env.DB, pass.id, pass.version),
   ]);
-  const passJson: PassJson | undefined = raw ? parseStoredPassJson(raw) : undefined;
+  const passJson: PassJson | undefined = raw ? readStoredPassJson(raw) : undefined;
   const input = (manifest?.scan as { lookup?: { input?: unknown } } | undefined)?.lookup?.input;
   // The door's own reading of the value, so the guard and the door agree on what is a credential.
   const lookup =

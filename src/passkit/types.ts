@@ -65,10 +65,10 @@ export interface PassIdentity {
   nfcEnabled?: boolean;
 }
 
-/** PEM material for signing. `intermediate` is the Apple WWDR certificate. */
+/** Signing material. `privateKey` is PEM text or an imported key; `intermediate` is the Apple WWDR certificate. */
 export interface SigningMaterial {
   certificate: string;
-  privateKey: string;
+  privateKey: string | CryptoKey;
   intermediate: string;
 }
 

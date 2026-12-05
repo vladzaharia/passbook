@@ -6,7 +6,8 @@
   "sideEffects": [
     "**/*.css",
     "./src/web/pass-card/sync-barcode.ts",
-    "./src/web/pass-card/barcode-loader.ts"
+    "./src/web/pass-card/barcode-loader.ts",
+    "./src/web/lib/setup-code-capture.ts"
   ],
   "engines": {
     "node": ">=24"

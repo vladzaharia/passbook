@@ -28,6 +28,10 @@ const SEAM_CALLERS = new Set([
   'src/worker/modules/passes/credential-transfer-build.ts',
   // The backfill takes the mint as a parameter from the publish flow.
   'src/worker/modules/passes/repo-write-backfill.ts',
+  // Opens the stored pass JSON for the detail view and reveals the code for the public and holder views.
+  'src/worker/modules/passes/detail.ts',
+  // Reveals the code the rolling mint hands to the Apple package splice.
+  'src/worker/modules/passes/rolling-emit.ts',
 ]);
 
 const SEAM_CALL =

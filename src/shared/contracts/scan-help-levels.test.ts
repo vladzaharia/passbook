@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
+  HELP_PERSON_NOTE_CAP,
   ScanHelpDetailSchema,
   ScanHelpRaiseResponseSchema,
   type ScanHelpRequest,
@@ -89,6 +90,21 @@ describe('help detail for a responder', () => {
       ...blank,
       summary: null,
     });
+  });
+
+  it('carries up to 3 person notes for the responder', () => {
+    const note = {
+      id: ID,
+      at: 1,
+      body: 'Prefers the side door',
+      by: 'Sam',
+      own: false,
+      edited: false,
+    };
+    const notes = (n: number) => ({ request, card, personNotes: Array(n).fill(note) });
+    expect(ScanHelpDetailSchema.parse(notes(HELP_PERSON_NOTE_CAP)).personNotes).toHaveLength(3);
+    expect(ScanHelpDetailSchema.safeParse(notes(HELP_PERSON_NOTE_CAP + 1)).success).toBe(false);
+    expect(ScanHelpDetailSchema.parse({ request, card })).not.toHaveProperty('personNotes');
   });
 
   it('parses a detail from before the fields', () => {

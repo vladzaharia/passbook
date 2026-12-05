@@ -1,5 +1,9 @@
+import type { PassJson } from '../../../passkit/types.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { openStored } from './detail.ts';
 import { rollingPassIds } from './repo-rolling-reads.ts';
 import { scanCodeBarcodeIndexes } from './rolling-emit.ts';
+import { SCAN_CODE_SENTINEL, type StoredPassJson } from './scan-code-at-rest.ts';
 
 type Db = D1Database;
 
@@ -38,16 +42,20 @@ export function holderProjection<T extends BarcodeJson>(
   logTo?: HolderLog,
 ): T {
   if (!rolling || !scanCode) return json;
+  // The stored form holds the sentinel where the code sits; it is dropped and stripped like the code.
+  const needles = [scanCode, SCAN_CODE_SENTINEL];
   const out: BarcodeJson = { ...json };
-  const at = scanCodeBarcodeIndexes(json, scanCode);
+  const at = [...new Set(needles.flatMap((n) => scanCodeBarcodeIndexes(json, n)))].sort(
+    (a, b) => a - b,
+  );
   if (Array.isArray(json.barcodes)) {
     const kept = json.barcodes.filter((_: unknown, i: number) => !at.includes(i));
     if (kept.length > 0) out.barcodes = kept;
     else delete out.barcodes;
   }
   if (at.includes(-1)) delete out.barcode;
-  const redacted = redact(out, scanCode) as T;
-  const withheld = JSON.stringify(redacted).includes(scanCode);
+  const redacted = needles.reduce((acc, n) => redact(acc, n), out as unknown) as T;
+  const withheld = needles.some((n) => JSON.stringify(redacted).includes(n));
   if (!withheld && JSON.stringify(redacted) === JSON.stringify(out)) return redacted;
   // Something other than a barcode carried the code: stripped, or withheld when a key carries it.
   logTo?.log.error('holder.rolling_static_bound', {
@@ -66,4 +74,19 @@ export async function holderPassJson<T extends BarcodeJson>(
 ): Promise<T> {
   const rolling = (await isRollingPass(db, [pass.id])).has(pass.id);
   return holderProjection(json, pass.scanCode, rolling, { log, orgId: pass.orgId });
+}
+
+/**
+ * The pass.json a holder surface shows, from the stored form: a rolling pass's view never carries the
+ * static code (`holderProjection`), any other carries the code opened from its seal.
+ */
+export async function holderViewJson(
+  ctx: Pick<ServiceContext, 'env' | 'log'>,
+  pass: { id: string; orgId: string; scanCode: string | null },
+  stored: StoredPassJson,
+  rolling: boolean,
+): Promise<PassJson> {
+  return rolling
+    ? holderProjection<PassJson>(stored, pass.scanCode, true, { log: ctx.log, orgId: pass.orgId })
+    : openStored(ctx, pass, stored);
 }

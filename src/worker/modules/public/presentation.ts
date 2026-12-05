@@ -6,10 +6,10 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { channelGate } from '../channels/gate.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { holderOrgName } from '../passes/brand-layer.ts';
-import { parseStoredPassJson } from '../passes/detail.ts';
+import { readStoredPassJson, scanCodeOf } from '../passes/detail.ts';
 import type { Pass } from '../passes/repo.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
-import { holderProjection, isRollingPass } from '../passes/rolling-holder.ts';
+import { holderViewJson, isRollingPass } from '../passes/rolling-holder.ts';
 import { passJsonAtVersion } from './repo.ts';
 import { assertPassSnapshot, capturePassSnapshot } from './snapshot.ts';
 
@@ -102,18 +102,17 @@ export async function presentationForPass(ctx: ServiceContext, pass: Pass) {
     throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');
   }
   // Without the stored version, validity cannot be established: never expose even the scan code.
-  const json = raw ? parseStoredPassJson(raw) : null;
+  const json = raw ? readStoredPassJson(raw) : null;
   if (json && !canPresent(pass, json, ctx.clock.now())) {
     throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');
   }
   const orgName = await holderOrgName(ctx.env.DB, pass.orgId, org?.name, pass.brandId);
   const rolling = (await isRollingPass(ctx.env.DB, [pass.id])).has(pass.id);
-  const shown = json
-    ? holderProjection(json, pass.scanCode, rolling, { log: ctx.log, orgId: pass.orgId })
-    : null;
+  const shown = json ? await holderViewJson(ctx, pass, json, rolling) : null;
+  // A rolling pass never falls back to the static scan code (D11).
+  const fallback = rolling ? null : await scanCodeOf(ctx, pass);
   const model = {
-    // A rolling pass never falls back to the static scan code (D11).
-    barcode: shown ? barcodeOf(shown, rolling ? null : pass.scanCode) : null,
+    barcode: shown ? barcodeOf(shown, fallback) : null,
     rolling,
     orgName,
     brand,
