@@ -1,0 +1,37 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/summary 200.overrides.latest[].approvedFor: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSummary",
+      "op": "GET /api/v1/scan/summary",
+      "change": "200.overrides.latest[].approvedFor: field added",
+      "note": "Names the person an approval was made for, when it was made on their behalf."
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id}/summary 200.overrides.latest[].approvedFor: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanningSessionsByIdSummary",
+      "op": "GET /api/v1/scanning-sessions/{id}/summary",
+      "change": "200.overrides.latest[].approvedFor: field added",
+      "note": "Names the person an approval was made for, when it was made on their behalf."
+    },
+    {
+      "key": "GET /api/v1/scans 200|0.items[].approvedFor: field added",
+      "class": "additive",
+      "operationId": "scans.getScans",
+      "op": "GET /api/v1/scans",
+      "change": "200|0.items[].approvedFor: field added",
+      "note": "Names the person an approval was made for, when it was made on their behalf."
+    },
+    {
+      "key": "GET /api/v1/scans/{id} 200.approvedFor: field added",
+      "class": "additive",
+      "operationId": "scans.getScansById",
+      "op": "GET /api/v1/scans/{id}",
+      "change": "200.approvedFor: field added",
+      "note": "Names the person an approval was made for, when it was made on their behalf."
+    }
+  ]
+}

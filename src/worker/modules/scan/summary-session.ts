@@ -90,6 +90,7 @@ export function summaryExtrasOf(
         at: r.at,
         staffName: r.staff_name,
         approvedBy: r.approver,
+        ...(r.approved_for !== null ? { approvedFor: r.approved_for } : {}),
         reason: r.reason,
       })),
     },

@@ -44,6 +44,14 @@ describe('scan CSV', () => {
     expect(String(first[1])).toMatch(/GMT[-−]4$/);
   });
 
+  it('reads an approval made for someone as the tapper for them, no PIN', () => {
+    const at = EXPORT_COLUMNS.indexOf('Approved by');
+    expect(exportCells(record({ approvedBy: 'Maya' }))[at]).toBe('Maya');
+    expect(exportCells(record({ approvedBy: 'Maya', approvedFor: 'Sam' }))[at]).toBe(
+      'Maya for Sam, no PIN',
+    );
+  });
+
   it('keeps the formula guard on every text cell', () => {
     const line = csvRow(exportCells(record(), 'UTC'));
     expect(line).toContain(",'=1+1,");

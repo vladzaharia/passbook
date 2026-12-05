@@ -345,6 +345,8 @@ function contextString(key: string, kind: string, path: string, ctx: Ctx): strin
     case 'staff':
     case 'undoneBy':
       return 'Sam Rivera';
+    case 'approvedFor':
+      return 'Priya Nair';
     case 'code':
       return 'NW7K2Q';
     case 'enum':

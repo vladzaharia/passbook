@@ -33,6 +33,8 @@ export const ScanRecordSchema = z.object({
   /** The API key a till scanned with. */
   apiKeyId: IdSchema.nullable().default(null),
   approvedBy: z.string().nullable(),
+  /** Set when the approval was made on behalf of this person; absent otherwise. */
+  approvedFor: z.string().nullable().optional(),
   method: ScanRecordMethodSchema,
   amount: z.number().nullable(),
   before: JsonValue.nullable(),

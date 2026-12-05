@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
+import { approvalLabel } from '@/shared/approval-label.ts';
 import type { Mode } from '@/shared/contracts/common.ts';
 import { ScanOutcomeSchema } from '@/shared/contracts/scan.ts';
 import type { ScanRecordDto } from '@/shared/contracts/scanners.ts';
@@ -80,7 +81,7 @@ export function ScanDetail({
                 { label: 'Where', value: whereText(row) },
                 { label: 'Who', value: whoText(row) },
                 { label: 'API key', value: row.apiKeyId },
-                { label: 'Approved by', value: row.approvedBy },
+                { label: 'Approved by', value: approvalLabel(row.approvedBy, row.approvedFor) },
                 { label: 'Method', value: methodLabel(row.method) },
                 { label: 'Amount', value: row.amount },
                 {

@@ -47,13 +47,24 @@ describe('SessionTonight', () => {
         byStaff: [{ staffId: 'a', name: 'Sam', count: 12, overrides: 1, refused: 2 }],
         overrides: {
           count: 1,
-          latest: [{ scanId: 'x', at: 1, staffName: 'Sam', approvedBy: 'Alex', reason: 'expired' }],
+          latest: [
+            {
+              scanId: 'x',
+              at: 1,
+              staffName: 'Sam',
+              approvedBy: 'Alex',
+              approvedFor: 'Jo',
+              reason: 'expired',
+            },
+          ],
         },
       }),
     );
     const { container } = show();
     expect(await screen.findByRole('region', { name: 'By staff' })).toHaveTextContent('Sam');
-    expect(screen.getByRole('region', { name: 'Overrides' })).toHaveTextContent('Alex');
+    expect(screen.getByRole('region', { name: 'Overrides' })).toHaveTextContent(
+      'Alex for Jo, no PIN',
+    );
     const types = screen.getByRole('region', { name: 'By pass type' });
     expect(types).toHaveTextContent('Day pass');
     expect(types).toHaveTextContent('Monthly');

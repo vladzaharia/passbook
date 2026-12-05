@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import { approvalLabel } from '@/shared/approval-label.ts';
 import type { ScanReason } from '@/shared/contracts/scan.ts';
 import type { ScanSummarySchema } from '@/shared/contracts/scan-session.ts';
 import { SCAN_REASON_COPY } from '@/shared/copy/scan.ts';
@@ -135,7 +136,7 @@ export function Handover({ summary, timeZone }: { summary: Summary; timeZone: st
             {latest.map((o) => (
               <li key={o.scanId}>
                 {formatTime(o.at, timeZone ?? undefined)} ·{' '}
-                {o.approvedBy ?? o.staffName ?? 'Unknown'}
+                {approvalLabel(o.approvedBy, o.approvedFor) ?? o.staffName ?? 'Unknown'}
                 {o.reason ? ` · ${reasonLabel(o.reason)}` : ''}
               </li>
             ))}

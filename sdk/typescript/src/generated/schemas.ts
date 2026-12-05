@@ -19137,6 +19137,7 @@ export type ScanRecord = {
   staffName: string | null;
   apiKeyId?: string | null;
   approvedBy: string | null;
+  approvedFor?: string | null;
   method: "camera" | "wedge" | "nfc" | "manual" | "auto";
   amount: number | null;
   before?: unknown;
@@ -20035,6 +20036,7 @@ export type ScanSummary = {
       at: number;
       staffName: string | null;
       approvedBy: string | null;
+      approvedFor?: string | null;
       reason: string | null;
     }>;
   };

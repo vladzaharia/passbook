@@ -247,6 +247,7 @@ export const ScanSummarySchema = z.object({
           at: TimestampSchema,
           staffName: z.string().nullable(),
           approvedBy: z.string().nullable(),
+          approvedFor: z.string().nullable().optional(),
           reason: z.string().nullable(),
         }),
       ),

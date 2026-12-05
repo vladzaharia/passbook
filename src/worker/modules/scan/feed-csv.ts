@@ -1,3 +1,4 @@
+import { approvalLabel } from '../../../shared/approval-label.ts';
 import type { ScanRecordDto } from '../../../shared/contracts/scanners.ts';
 import { reasonHeadline } from '../../../shared/copy/scan-headline.ts';
 import { csvLine } from '../../../shared/csv/write.ts';
@@ -71,7 +72,7 @@ export function exportCells(row: ScanRecordDto, timeZone?: string): (string | nu
     row.scannerName,
     row.staffName,
     row.apiKeyId,
-    row.approvedBy,
+    approvalLabel(row.approvedBy, row.approvedFor),
     row.method,
     row.amount,
     row.override ? 'Yes' : null,

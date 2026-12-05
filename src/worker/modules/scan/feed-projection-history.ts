@@ -70,6 +70,7 @@ export function projectScanRecord(
     staffName: verified || passless ? row.staffName : null,
     apiKeyId: verified ? row.apiKeyId : null,
     approvedBy: verified ? row.approvedBy : null,
+    ...(verified && row.approvedFor !== null ? { approvedFor: row.approvedFor } : {}),
     method: row.method,
     amount: action ? row.amount : null,
     before: action ? effectValue(row.before, history) : null,

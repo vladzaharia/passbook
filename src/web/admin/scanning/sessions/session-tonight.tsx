@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { approvalLabel } from '@/shared/approval-label.ts';
 import { ScanSummarySchema } from '@/shared/contracts/scan-session.ts';
 import { api } from '@/web/lib/api.ts';
 import { isApiError } from '@/web/lib/errors.ts';
@@ -109,7 +110,7 @@ export function SessionTonight({ sessionId }: { sessionId: string }) {
               title="Overrides"
               rows={s.overrides.latest.map((o) => ({
                 key: o.scanId,
-                label: `${formatTime(o.at, s.timeZone ?? undefined)} · ${o.approvedBy ?? o.staffName ?? 'Unknown'}`,
+                label: `${formatTime(o.at, s.timeZone ?? undefined)} · ${approvalLabel(o.approvedBy, o.approvedFor) ?? o.staffName ?? 'Unknown'}`,
                 value: o.reason ?? '',
               }))}
             />

@@ -22393,6 +22393,7 @@ type ScanRecord struct {
 	StaffName        *string         `json:"staffName"`
 	APIKeyID         *string         `json:"apiKeyId,omitempty"`
 	ApprovedBy       *string         `json:"approvedBy"`
+	ApprovedFor      *string         `json:"approvedFor,omitempty"`
 	Method           string          `json:"method"`
 	Amount           *float64        `json:"amount"`
 	Before           any             `json:"before,omitempty"`
@@ -23403,11 +23404,12 @@ type ScanSummaryOverrides struct {
 }
 
 type ScanSummaryOverridesLatestItem struct {
-	ScanID     string  `json:"scanId"`
-	At         int64   `json:"at"`
-	StaffName  *string `json:"staffName"`
-	ApprovedBy *string `json:"approvedBy"`
-	Reason     *string `json:"reason"`
+	ScanID      string  `json:"scanId"`
+	At          int64   `json:"at"`
+	StaffName   *string `json:"staffName"`
+	ApprovedBy  *string `json:"approvedBy"`
+	ApprovedFor *string `json:"approvedFor,omitempty"`
+	Reason      *string `json:"reason"`
 }
 
 type ScanTemplateRef = map[string]any
