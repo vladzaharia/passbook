@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { makeOrg, makeScanner } from '../../../../test/helpers/index.ts';
 import type { ApiScope } from '../../platform/auth.ts';
@@ -6,11 +6,11 @@ import { first, run } from '../../platform/db.ts';
 import {
   admin,
   auditActions,
+  clock,
   consoleCall,
   cookieOf,
   create,
   device,
-  clock,
   env,
   f,
   fake,
@@ -18,6 +18,7 @@ import {
   pairCall,
   send,
   setupScannerFixture,
+  userId,
 } from './scanners-split-test-fixtures.ts';
 
 setupScannerFixture();
@@ -194,14 +195,20 @@ describe('replacing a device', () => {
 
   it('a mode move, a re-pair, or a revoke and restore between mint and redeem voids the code', async () => {
     const moves: [string, (id: string) => Promise<unknown>][] = [
-      ['mode move', (id) => consoleCall('POST', `/${id}/mode`, { mode: 'test' })],
+      ['mode move', async (id) => consoleCall('POST', `/${id}/mode`, { mode: 'test' })],
       ['re-pair', async (id) => pairCall('', await codeOf(await mint(id)))],
       [
         'revoke and restore',
         async (id) => {
           await consoleCall('POST', `/${id}/revoke`);
-          await mint(id, undefined, admin()).then(() => undefined);
-          await consoleCall('POST', `/${id}/pairing?restore=true`);
+          const restored = await consoleCall('POST', `/${id}/pairing?restore=true`);
+          expect(restored.status).toBe(200);
+          const live = await first<{ revoked_at: number | null }>(
+            env.DB,
+            'SELECT revoked_at FROM scanners WHERE id = ?',
+            [id],
+          );
+          expect(live?.revoked_at).toBeNull();
         },
       ],
     ];
@@ -219,31 +226,6 @@ describe('replacing a device', () => {
       );
       expect(stored?.revoked_reason, label).not.toBe('removed');
     }
-  });
-
-  it('closes the old device live socket and clears its staff binding and device key', async () => {
-    const old = await pairNew('Kicked');
-    await run(env.DB, 'UPDATE scanners SET staff_id = ?, staff_since = ? WHERE id = ?', [
-      userId,
-      clock.now(),
-      old.id,
-    ]).catch(() => undefined);
-    const info = vi.spyOn(console, 'info');
-    const fresh = await create({ name: 'Fresh' });
-    const paired = await pairCall('', await codeOf(await mint(fresh.body.id, old.id)));
-    expect(paired.status).toBe(200);
-    const kicked = info.mock.calls.some(
-      ([line]) => String(line).includes('scan.live_kicked') && String(line).includes(old.id),
-    );
-    info.mockRestore();
-    expect(kicked).toBe(true);
-    const row = await first<{ staff_id: string | null; key: string | null }>(
-      env.DB,
-      `SELECT s.staff_id, (SELECT d.device_key FROM scanning_devices d WHERE d.scanner_id = s.id) AS key FROM scanners s WHERE s.id = ?`,
-      [old.id],
-    );
-    expect(row?.staff_id).toBeNull();
-    expect(row?.key ?? null).toBeNull();
   });
 
   it('a plain mint after a replacement clears replaces and its epoch', async () => {

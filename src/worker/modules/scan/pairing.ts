@@ -9,6 +9,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { deviceLabel } from './dto-console.ts';
+import { kickScreen } from './live.ts';
 import { addReplacement, replaceable, replacementChecks } from './pairing-replace.ts';
 import {
   addRestoreAudit,
@@ -20,7 +21,6 @@ import {
 } from './pairing-token.ts';
 import { adminActorOf, adminGrant, audited, createdByOf } from './repo-admin-grant.ts';
 import { credentialEpochOf, getScannerByPrefix } from './repo-device.ts';
-import { kickScreen } from './live.ts';
 import { clearDeviceDayPart } from './repo-pin-tag.ts';
 import { type ConsoleScannerRow, scannerSlot } from './repo-scanners.ts';
 import {
@@ -234,7 +234,7 @@ export async function completePairing(
       principal: { kind: 'scanner', scannerId: hit.id, credentialEpoch: hit.credentialEpoch },
       target: hit.id,
       codes: REDEEM_CODES,
-      tables: ['scanners', 'counters'],
+      tables: ['scanners', 'scanning_devices', 'counters'],
       // Org and mode come from the scope; the epoch moves on a mode change, a re-pair and a restore.
       checks: replacementChecks(hit),
     });
@@ -266,7 +266,15 @@ export async function completePairing(
     await recordMiss(ctx, ip);
     throw invalid();
   }
-  if (hit.replacesId) await kickScreen(ctx, hit.orgId, hit.mode, hit.replacesId);
+  // The old device's credential is already gone: a failed kick must not cost the new device its token.
+  if (hit.replacesId)
+    await kickScreen(ctx, hit.orgId, hit.mode, hit.replacesId).catch(() =>
+      ctx.log.error('scan.replace_kick_failed', {
+        orgId: hit.orgId,
+        scannerId: hit.replacesId,
+        code: 'SCAN_REPLACE_KICK_FAILED',
+      }),
+    );
   return {
     scannerId: hit.id,
     token: done.token,
