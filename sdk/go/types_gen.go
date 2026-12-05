@@ -7212,35 +7212,6 @@ type NfcReaderSettings struct {
 
 type NfcReaderStatus = map[string]any
 
-type NfcTagDevicesListResponse struct {
-	Items      []NfcTagDevicesListResponseItemsItem `json:"items"`
-	NextCursor *string                              `json:"nextCursor"`
-}
-
-type NfcTagDevicesListResponseItemsItem struct {
-	ID          string                                          `json:"id"`
-	Name        string                                          `json:"name"`
-	SessionName *string                                         `json:"sessionName"`
-	Mode        string                                          `json:"mode"`
-	Role        *string                                         `json:"role"`
-	AtDoor      bool                                            `json:"atDoor"`
-	Online      bool                                            `json:"online"`
-	Unavailable *string                                         `json:"unavailable"`
-	Sources     []NfcTagDevicesListResponseItemsItemSourcesItem `json:"sources"`
-	ReportedAt  *int64                                          `json:"reportedAt"`
-	LastUsedAt  *int64                                          `json:"lastUsedAt"`
-}
-
-type NfcTagDevicesListResponseItemsItemSourcesItem struct {
-	Source       string   `json:"source"`
-	Transport    string   `json:"transport"`
-	Model        *string  `json:"model,omitempty"`
-	Tiers        []string `json:"tiers"`
-	Lockable     bool     `json:"lockable"`
-	Program      bool     `json:"program"`
-	HoldVerified bool     `json:"holdVerified"`
-}
-
 type NfcTagJobsCancelResponse struct {
 	ID           string         `json:"id"`
 	Kind         string         `json:"kind"`

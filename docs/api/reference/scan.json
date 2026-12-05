@@ -7461,5 +7461,78 @@
       "practisedAt": 1795570500000,
       "updatedAt": 1795399200000
     }
+  },
+  "scan.putScanTagDevicesMe": {
+    "request": {
+      "tagWrite": {
+        "sources": [
+          {
+            "source": "builtin",
+            "transport": "nfc",
+            "model": "acr1555u",
+            "tiers": ["basic"],
+            "lockable": false,
+            "program": false,
+            "holdVerified": false
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": "ok"
+    }
+  },
+  "scan.getScanTagJobsCurrent": {
+    "response": {
+      "job": {
+        "id": "0193a1b2-7c00-7000-8000-000000000063",
+        "kind": "write",
+        "state": "active",
+        "passTitle": "Day pass",
+        "tagHint": "F33E",
+        "holderInitials": "hold",
+        "binding": "pass",
+        "lock": "password",
+        "targetCount": 19,
+        "doneCount": 16,
+        "requestedByName": "Sam Rivera",
+        "expiresAt": 1798790399999,
+        "takeOver": false
+      }
+    }
+  },
+  "scan.postScanTagJobsByIdShown": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "kind": "write",
+      "state": "active",
+      "passTitle": "Day pass",
+      "tagHint": "3013",
+      "holderInitials": "hold",
+      "binding": "pass",
+      "lock": "password",
+      "targetCount": 19,
+      "doneCount": 16,
+      "requestedByName": "Sam Rivera",
+      "expiresAt": 1798790399999,
+      "takeOver": false
+    }
+  },
+  "scan.postScanTagJobsByIdCancel": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "kind": "write",
+      "state": "active",
+      "passTitle": "Day pass",
+      "tagHint": "93BC",
+      "holderInitials": "hold",
+      "binding": "pass",
+      "lock": "password",
+      "targetCount": 19,
+      "doneCount": 16,
+      "requestedByName": "Sam Rivera",
+      "expiresAt": 1798790399999,
+      "takeOver": false
+    }
   }
 }

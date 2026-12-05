@@ -970,9 +970,6 @@ __all__ = [
     "NfcKeysetsRotateResult",
     "NfcReaderSettings",
     "NfcReaderStatus",
-    "NfcTagDevicesListResponse",
-    "NfcTagDevicesListResponseItemsItem",
-    "NfcTagDevicesListResponseItemsItemSourcesItem",
     "NfcTagJobsCancelResponse",
     "NfcTagJobsCancelResult",
     "NfcTagJobsCreateBody",
@@ -9665,32 +9662,6 @@ class NfcReaderSettings(_Model):
     use: bool
     model: _Literal["any", "acr1555u", "acr1552u"] | str
     connection: _Literal["auto", "usb", "bluetooth", "keyboard"] | str
-
-class NfcTagDevicesListResponse(_Model):
-    items: _List[NfcTagDevicesListResponseItemsItem]
-    nextCursor: str | None
-
-class NfcTagDevicesListResponseItemsItem(_Model):
-    id: str
-    name: str
-    sessionName: str | None
-    mode: _Literal["live", "test"] | str
-    role: _Literal["door", "desk", "manager", None] | str
-    atDoor: bool
-    online: bool
-    unavailable: _Literal["type", "mode", "offline", "stale", "no_write", "requests_off", "busy", None] | str
-    sources: _List[NfcTagDevicesListResponseItemsItemSourcesItem]
-    reportedAt: int | None
-    lastUsedAt: int | None
-
-class NfcTagDevicesListResponseItemsItemSourcesItem(_Model):
-    source: _Literal["builtin", "reader"] | str
-    transport: _Literal["nfc", "web-nfc", "usb", "bluetooth"] | str
-    model: _Literal["acr1555u", "acr1552u", "ccid"] | str | None = None
-    tiers: _List[_Literal["basic", "link", "secure"] | str]
-    lockable: bool
-    program: bool
-    holdVerified: bool
 
 class NfcTagJobsCancelResponse(_Model):
     id: str

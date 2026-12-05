@@ -143081,173 +143081,6 @@
           "hint"
         ]
       },
-      "NfcTagDevicesListResponse": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "id": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 64
-                },
-                "name": {
-                  "type": "string"
-                },
-                "sessionName": {
-                  "type": [
-                    "string",
-                    "null"
-                  ]
-                },
-                "mode": {
-                  "type": "string",
-                  "enum": [
-                    "live",
-                    "test"
-                  ]
-                },
-                "role": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "enum": [
-                    "door",
-                    "desk",
-                    "manager",
-                    null
-                  ]
-                },
-                "atDoor": {
-                  "type": "boolean"
-                },
-                "online": {
-                  "type": "boolean"
-                },
-                "unavailable": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
-                  "enum": [
-                    "type",
-                    "mode",
-                    "offline",
-                    "stale",
-                    "no_write",
-                    "requests_off",
-                    "busy",
-                    null
-                  ]
-                },
-                "sources": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "source": {
-                        "type": "string",
-                        "enum": [
-                          "builtin",
-                          "reader"
-                        ]
-                      },
-                      "transport": {
-                        "type": "string",
-                        "enum": [
-                          "nfc",
-                          "web-nfc",
-                          "usb",
-                          "bluetooth"
-                        ]
-                      },
-                      "model": {
-                        "type": "string",
-                        "enum": [
-                          "acr1555u",
-                          "acr1552u",
-                          "ccid"
-                        ]
-                      },
-                      "tiers": {
-                        "type": "array",
-                        "items": {
-                          "type": "string",
-                          "enum": [
-                            "basic",
-                            "link",
-                            "secure"
-                          ]
-                        },
-                        "maxItems": 3
-                      },
-                      "lockable": {
-                        "type": "boolean"
-                      },
-                      "program": {
-                        "type": "boolean"
-                      },
-                      "holdVerified": {
-                        "type": "boolean"
-                      }
-                    },
-                    "required": [
-                      "source",
-                      "transport",
-                      "tiers",
-                      "lockable",
-                      "program",
-                      "holdVerified"
-                    ]
-                  },
-                  "maxItems": 8
-                },
-                "reportedAt": {
-                  "type": [
-                    "integer",
-                    "null"
-                  ],
-                  "minimum": 0
-                },
-                "lastUsedAt": {
-                  "type": [
-                    "integer",
-                    "null"
-                  ],
-                  "minimum": 0
-                }
-              },
-              "required": [
-                "id",
-                "name",
-                "sessionName",
-                "mode",
-                "role",
-                "atDoor",
-                "online",
-                "unavailable",
-                "sources",
-                "reportedAt",
-                "lastUsedAt"
-              ]
-            }
-          },
-          "nextCursor": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "items",
-          "nextCursor"
-        ]
-      },
       "NfcTagJobsCreateParams": {
         "type": "object",
         "properties": {
@@ -290874,7 +290707,171 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/NfcTagDevicesListResponse"
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "sessionName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "mode": {
+                            "type": "string",
+                            "enum": [
+                              "live",
+                              "test"
+                            ]
+                          },
+                          "role": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "door",
+                              "desk",
+                              "manager",
+                              null
+                            ]
+                          },
+                          "atDoor": {
+                            "type": "boolean"
+                          },
+                          "online": {
+                            "type": "boolean"
+                          },
+                          "unavailable": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "type",
+                              "mode",
+                              "offline",
+                              "stale",
+                              "no_write",
+                              "requests_off",
+                              "busy",
+                              null
+                            ]
+                          },
+                          "sources": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "source": {
+                                  "type": "string",
+                                  "enum": [
+                                    "builtin",
+                                    "reader"
+                                  ]
+                                },
+                                "transport": {
+                                  "type": "string",
+                                  "enum": [
+                                    "nfc",
+                                    "web-nfc",
+                                    "usb",
+                                    "bluetooth"
+                                  ]
+                                },
+                                "model": {
+                                  "type": "string",
+                                  "enum": [
+                                    "acr1555u",
+                                    "acr1552u",
+                                    "ccid"
+                                  ]
+                                },
+                                "tiers": {
+                                  "type": "array",
+                                  "items": {
+                                    "type": "string",
+                                    "enum": [
+                                      "basic",
+                                      "link",
+                                      "secure"
+                                    ]
+                                  },
+                                  "maxItems": 3
+                                },
+                                "lockable": {
+                                  "type": "boolean"
+                                },
+                                "program": {
+                                  "type": "boolean"
+                                },
+                                "holdVerified": {
+                                  "type": "boolean"
+                                }
+                              },
+                              "required": [
+                                "source",
+                                "transport",
+                                "tiers",
+                                "lockable",
+                                "program",
+                                "holdVerified"
+                              ]
+                            },
+                            "maxItems": 8
+                          },
+                          "reportedAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          },
+                          "lastUsedAt": {
+                            "type": [
+                              "integer",
+                              "null"
+                            ],
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "sessionName",
+                          "mode",
+                          "role",
+                          "atDoor",
+                          "online",
+                          "unavailable",
+                          "sources",
+                          "reportedAt",
+                          "lastUsedAt"
+                        ]
+                      }
+                    },
+                    "nextCursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "items",
+                    "nextCursor"
+                  ]
                 },
                 "example": {
                   "items": [
@@ -290923,7 +290920,9 @@
         "operationId": "nfc-tags.getNfcTagDevices",
         "x-sdk": {
           "resource": "nfc.tagDevices",
-          "method": "list"
+          "method": "list",
+          "sdk": false,
+          "reason": "The device list is a Console picker for people; a key names its device by id."
         },
         "x-sign-in": "idp",
         "x-codes": [

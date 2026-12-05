@@ -5914,31 +5914,6 @@ export type NfcReaderStatus = {
   reportedAt: number;
 } | null;
 
-export type NfcTagDevicesListResponse = {
-  items: Array<{
-    id: string;
-    name: string;
-    sessionName: string | null;
-    mode: "live" | "test";
-    role: "door" | "desk" | "manager" | null;
-    atDoor: boolean;
-    online: boolean;
-    unavailable: "type" | "mode" | "offline" | "stale" | "no_write" | "requests_off" | "busy" | null;
-    sources: Array<{
-      source: "builtin" | "reader";
-      transport: "nfc" | "web-nfc" | "usb" | "bluetooth";
-      model?: "acr1555u" | "acr1552u" | "ccid";
-      tiers: Array<"basic" | "link" | "secure">;
-      lockable: boolean;
-      program: boolean;
-      holdVerified: boolean;
-    }>;
-    reportedAt: number | null;
-    lastUsedAt: number | null;
-  }>;
-  nextCursor: string | null;
-};
-
 export type NfcTagJobsCancelResponse = {
   id: string;
   kind: "write" | "spares" | "rekey";
