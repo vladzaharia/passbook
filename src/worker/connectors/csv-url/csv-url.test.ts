@@ -117,7 +117,7 @@ describe('listChanges', () => {
     const { ctx } = harness(() => body);
     const first = await connector.listChanges?.(ctx, null);
     body = sheet(300, '\nB1,New,b@x.co');
-    const after = await connector.listChanges?.(ctx, first?.cursor ?? null);
+    const after = await afterVerdict(ctx, first?.cursor ?? null);
     expect(after?.changes).toHaveLength(200);
     expect(after?.changes[0]?.ref).toBe('A0');
     for (const bad of ['x', '-5:abc', '9999999999999999999:abc', ':']) {
@@ -240,7 +240,7 @@ describe('linked refs the sheet lost', () => {
     expect(first?.changes).toHaveLength(200);
     expect(first?.cursor).toMatch(/^c1:gone:[\w-]+:/);
     body = sheet(2, '\nA9,New,n@x.co');
-    const after = await connector.listChanges?.(ctx, first?.cursor ?? null);
+    const after = await afterVerdict(ctx, first?.cursor ?? null);
     expect(after?.changes.map((c) => c.ref)).toEqual(['A0', 'A1', 'A9']);
     expect(gone(after ?? { changes: [] })).toEqual([]);
   });
