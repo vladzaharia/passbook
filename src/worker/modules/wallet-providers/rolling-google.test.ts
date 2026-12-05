@@ -180,6 +180,24 @@ describe('google rolling emit', () => {
     expect((w.projection.textModulesData as { id: string }[])[0]?.id).toBe('live-code');
   });
 
+  it('a pass with no sealed row ships without the LiveCode module', async () => {
+    const pass = await kit.scanPass(tpl);
+    const w = await googleRollingWrite(
+      kit.ctx,
+      { orgId: 'o', mode: 'live', passId: pass.id, instanceId: 'none' },
+      {
+        ...base,
+        barcode: staticCode,
+        textModulesData: [
+          { id: 'live-code', header: 'LiveCode', body: 'x' },
+          { id: 'f0', body: 'y' },
+        ],
+      } as never,
+    );
+    expect(w.rolling).toBe(false);
+    expect((w.projection.textModulesData as { id: string }[]).map((m) => m.id)).toEqual(['f0']);
+  });
+
   it('a pass that does not roll writes unchanged and does not ask for a replace', async () => {
     const pass = await kit.scanPass(tpl);
     const w = await googleRollingWrite(

@@ -42,16 +42,34 @@ export function googleAlternateText(projection: GoogleGenericProjection): string
   return LIVE_CODE_COPY.altText(text);
 }
 
+/** The compiled LiveCode module comes out of a write that carries no rolling code (held badge, no sealed row). */
+export function withoutLiveCodeModule(
+  projection: GoogleGenericProjection,
+): GoogleGenericProjection {
+  if (!Array.isArray(projection.textModulesData)) return projection;
+  const kept = (projection.textModulesData as { id?: unknown }[]).filter(
+    (m) => m.id !== GOOGLE_LIVE_CODE_MODULE_ID,
+  );
+  if (kept.length === projection.textModulesData.length) return projection;
+  const { textModulesData: _modules, ...rest } = projection;
+  return (kept.length ? { ...rest, textModulesData: kept } : rest) as GoogleGenericProjection;
+}
+
 /** LiveCode is the first text module; at the cap the last template module is dropped, never LiveCode. */
 export function withLiveCodeModule(projection: GoogleGenericProjection): LiveCodeModule {
-  const held = Array.isArray(projection.textModulesData)
-    ? (projection.textModulesData as { id?: unknown }[]).filter(
-        (m) => m.id !== GOOGLE_LIVE_CODE_MODULE_ID,
-      )
+  const all = Array.isArray(projection.textModulesData)
+    ? (projection.textModulesData as { id?: unknown }[])
     : [];
+  // A compiled module keeps its localized header and body; only a projection without one gets the bare copy.
+  const own = all.find((m) => m.id === GOOGLE_LIVE_CODE_MODULE_ID);
+  const held = all.filter((m) => m.id !== GOOGLE_LIVE_CODE_MODULE_ID);
   const dropped = held.length >= MAX_MODULES ? held[held.length - 1] : undefined;
   const modules = [
-    { id: GOOGLE_LIVE_CODE_MODULE_ID, header: LIVE_CODE_COPY.name, body: LIVE_CODE_COPY.detail },
+    own ?? {
+      id: GOOGLE_LIVE_CODE_MODULE_ID,
+      header: LIVE_CODE_COPY.name,
+      body: LIVE_CODE_COPY.detail,
+    },
     ...held.slice(0, MAX_MODULES - 1),
   ];
   return {

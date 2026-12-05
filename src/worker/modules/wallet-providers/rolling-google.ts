@@ -11,6 +11,7 @@ import {
   googleAlternateText,
   withLiveCodeHero,
   withLiveCodeModule,
+  withoutLiveCodeModule,
 } from './rolling-google-live-code.ts';
 
 export const ROLLING_WALLET_UNAVAILABLE = 'ROLLING_WALLET_UNAVAILABLE' as const;
@@ -62,12 +63,16 @@ export async function googleRollingWrite(
   // A held badge (second Google save) stays INACTIVE with no code, whatever the seed is now.
   if (await googleInstanceHeld(ctx.env.DB, op.instanceId)) {
     await runHoldSteps(ctx, op.instanceId);
-    return { projection: heldGoogleOverlay(projection), replaceCodes: true, rolling: false };
+    return {
+      projection: withoutLiveCodeModule(heldGoogleOverlay(projection)),
+      replaceCodes: true,
+      rolling: false,
+    };
   }
   const m = await googleMaterial(ctx, { id: op.passId, orgId: op.orgId, mode: op.mode });
   if (!m) {
     const was = await getRollingEmitted(ctx.env.DB, op);
-    return { projection, replaceCodes: was, rolling: false };
+    return { projection: withoutLiveCodeModule(projection), replaceCodes: was, rolling: false };
   }
   ctx.log.info('wallet.google_rolling_emit', {
     orgId: op.orgId,

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, onTestFinished, vi } from 'vitest';
 import { decodePng, encodePng } from '../../../passkit/stamps/png.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { GoogleGenericProjection } from './google-projection.ts';
@@ -7,6 +7,22 @@ import {
   withLiveCodeHero,
   withLiveCodeModule,
 } from './rolling-google-live-code.ts';
+
+const bloat = vi.hoisted(() => ({ bytes: 0 }));
+vi.mock('../../../passkit/stamps/png.ts', async (orig) => {
+  const real = await orig<typeof import('../../../passkit/stamps/png.ts')>();
+  return {
+    ...real,
+    // A full-colour copy padded past the art budget: only the palette form can fit.
+    encodePng: (img: Parameters<typeof real.encodePng>[0]) => {
+      const png = real.encodePng(img);
+      if (!bloat.bytes) return png;
+      const out = new Uint8Array(png.length + bloat.bytes);
+      out.set(png);
+      return out;
+    },
+  };
+});
 
 const proj = (extra: Record<string, unknown> = {}) => extra as unknown as GoogleGenericProjection;
 const modules = (n: number) =>
@@ -47,6 +63,12 @@ describe('google LiveCode module', () => {
     expect(list[0]?.id).toBe('live-code');
     expect(list.at(-1)?.id).toBe('f8');
     expect(dropped).toContain('f9');
+  });
+  it('keeps a compiled LiveCode module with its localized text', () => {
+    const own = { id: 'live-code', header: 'h', body: 'b', localizedHeader: { defaultValue: {} } };
+    const out = withLiveCodeModule(proj({ textModulesData: [own, ...modules(2)] }));
+    expect((out.projection.textModulesData as unknown[])[0]).toBe(own);
+    expect((out.projection.textModulesData as unknown[]).length).toBe(3);
   });
   it('works with no template modules and does not duplicate itself', () => {
     const once = withLiveCodeModule(proj({})).projection;
@@ -109,6 +131,7 @@ const H = 336;
 function seedHero(
   f: ReturnType<typeof fakeCtx>,
   paint: (x: number, y: number) => [number, number, number],
+  alpha = 255,
 ) {
   const data = new Uint8ClampedArray(W * H * 4);
   for (let y = 0; y < H; y++)
@@ -118,7 +141,7 @@ function seedHero(
       data[i] = r;
       data[i + 1] = g;
       data[i + 2] = b;
-      data[i + 3] = 255;
+      data[i + 3] = alpha;
     }
   f.store.set(`wallet-art/${SOURCE}`, {
     bytes: encodePng({ width: W, height: H, data } as never),
@@ -179,6 +202,27 @@ describe('google LiveCode hero', () => {
     const png = copyOf(f, await withLiveCodeHero(f.ctx, op, heroProjection));
     // PNG colour type: 3 is the palette; a photo stays 2 (RGB) or 6 (RGBA).
     expect([2, 6]).toContain(png[25]);
+  });
+  it('falls back to the palette when full colour is over budget, and logs when it cannot', async () => {
+    // Full colour over the budget drops to the palette, which is opaque-only.
+    onTestFinished(() => {
+      bloat.bytes = 0;
+    });
+    const opaqueHero = fakeCtx();
+    seedHero(opaqueHero, (x, y) => [(y * 255) / H, 255 - (y * 255) / H, (x * 255) / W]);
+    bloat.bytes = 400_000;
+    const out = await withLiveCodeHero(opaqueHero.ctx, op, heroProjection);
+    expect(uriOf(out)).not.toBe(uriOf(heroProjection));
+    expect(copyOf(opaqueHero, out)[25]).toBe(3);
+    // A translucent hero has no palette form: it ships as it was, with the budget code.
+    const clear = fakeCtx();
+    seedHero(clear, () => [30, 60, 90], 200);
+    bloat.bytes = 400_000;
+    expect(await withLiveCodeHero(clear.ctx, op, heroProjection)).toBe(heroProjection);
+    expect(clear.logs[0]).toMatchObject({
+      level: 'warn',
+      fields: { code: 'WALLET_GOOGLE_HERO_OVER_BUDGET' },
+    });
   });
   it('a typed class holds its hero on the class: the object gets the lockup copy', async () => {
     const f = fakeCtx();
