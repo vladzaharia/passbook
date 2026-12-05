@@ -1,9 +1,18 @@
-import { verifyWebhook } from '@passbook/sdk';
+import { CHALLENGE_HEADER, verifyChallenge, verifyWebhook } from '@passbook/sdk';
 
 /** A fetch-style handler: Workers, Deno, Bun, or Node behind a Request adapter. */
 export async function handle(request: Request): Promise<Response> {
   const body = await request.text();
   try {
+    // A new or changed endpoint is challenged first; until it answers, no events arrive.
+    if (request.headers.get('x-passbook-event-type') === 'webhook.verify') {
+      const answer = await verifyChallenge(
+        body,
+        request.headers,
+        process.env.PASSBOOK_WEBHOOK_SECRET ?? '',
+      );
+      return new Response('ok', { headers: { [CHALLENGE_HEADER]: answer } });
+    }
     const event = await verifyWebhook(
       body,
       request.headers,

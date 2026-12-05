@@ -3,6 +3,9 @@ import {
   OperationResultSchema,
 } from '../../../shared/contracts/operations.ts';
 import { first, run, stmt } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { auditStmtWhere } from '../audit/repo.ts';
+import type { AuditEntry } from '../audit/types.ts';
 import { WORKFLOW_WRITER, type Writer } from './progress-types.ts';
 
 const ACTIVE = `status IN ('queued', 'running', 'waiting')`;
@@ -172,13 +175,13 @@ export async function finish(db: D1Database, f: Finish): Promise<boolean> {
 }
 
 /** A stop of a queued operation, or the flag a running one's runner reads at its next boundary. */
-export async function markCancel(
+export function markCancelStmt(
   db: D1Database,
   id: string,
   attempt: number,
   now: number,
-): Promise<{ changes: number }> {
-  return run(
+): D1PreparedStatement {
+  return stmt(
     db,
     `UPDATE operations SET cancel_requested = 1, revision = revision + 1, updated_at = ?
      WHERE id = ? AND attempt = ? AND status IN ('running', 'waiting') AND cancel_requested = 0`,
@@ -187,7 +190,7 @@ export async function markCancel(
 }
 
 /** A failed operation goes back to the start of its failed step with the next attempt. */
-export async function resetForRetry(
+export function resetForRetryStmt(
   db: D1Database,
   r: {
     id: string;
@@ -201,8 +204,8 @@ export async function resetForRetry(
     /** A starter operation keeps its 7 days from the retry; others get an expiry when they end. */
     expiresAt: number | null;
   },
-): Promise<boolean> {
-  const { changes } = await run(
+): D1PreparedStatement {
+  return stmt(
     db,
     `UPDATE operations SET status = 'queued', attempt = attempt + 1, steps = ?, step_key = ?,
        error_code = NULL, error_step = NULL, error_retryable = NULL, result = NULL, finished_at = NULL,
@@ -213,7 +216,6 @@ export async function resetForRetry(
      WHERE id = ? AND attempt = ? AND status = 'failed' AND error_retryable = 1`,
     [r.steps, r.stepKey, r.expiresAt, r.now, r.retryKey, r.actorSession, r.now, r.id, r.attempt],
   );
-  return changes === 1;
 }
 
 /** Records the Workflow instance a retry started, for the stall sweep. Guarded by the attempt it belongs to. */
@@ -228,4 +230,17 @@ export async function setWorkflowInstance(
     id,
     attempt,
   ]);
+}
+
+/** Runs the state change and its audit row in one batch: the row exists only when the change took (one row). */
+export async function withAudit(
+  ctx: ServiceContext,
+  change: D1PreparedStatement,
+  entry: AuditEntry,
+): Promise<boolean> {
+  const [changed] = await ctx.env.DB.batch([
+    change,
+    auditStmtWhere(ctx.env.DB, ctx, entry, 'changes() = 1', []),
+  ]);
+  return (changed?.meta.changes ?? 0) === 1;
 }

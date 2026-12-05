@@ -1,6 +1,12 @@
 import type { WebhookEndpointDto } from '@/shared/contracts/webhooks.ts';
 
-export type EndpointState = 'active' | 'untested' | 'failing' | 'paused' | 'disabled';
+export type EndpointState =
+  | 'active'
+  | 'untested'
+  | 'unverified'
+  | 'failing'
+  | 'paused'
+  | 'disabled';
 
 const MIN = 60_000;
 const HOUR = 60 * MIN;
@@ -17,6 +23,9 @@ export function spanLabel(ms: number): string {
 export function endpointState(e: WebhookEndpointDto): EndpointState {
   if (e.status === 'disabled') return 'disabled';
   if (e.status === 'paused') return 'paused';
+  // A URL nobody has proved to answer for the secret gets no events, so nothing else about it matters yet.
+  if (e.target === 'url' && e.ownerConnectionId === null && e.verifiedAt === null)
+    return 'unverified';
   if (e.failingSince !== null) return 'failing';
   return e.lastSuccessAt === null ? 'untested' : 'active';
 }
@@ -29,6 +38,7 @@ export function stateLabel(e: WebhookEndpointDto, now: number): string {
   return {
     active: 'Active',
     untested: 'Not tested',
+    unverified: 'Not verified',
     failing: 'Failing',
     paused: 'Paused',
     disabled: 'Disabled',
@@ -39,6 +49,7 @@ export function stateLabel(e: WebhookEndpointDto, now: number): string {
 export const STATE_STATUS = {
   active: 'verified',
   untested: 'not_configured',
+  unverified: 'not_configured',
   failing: 'degraded',
   paused: 'not_configured',
   disabled: 'disabled',

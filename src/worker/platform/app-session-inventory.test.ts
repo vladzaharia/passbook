@@ -3,6 +3,7 @@ import { fakeAuth } from '../../../test/helpers/fake-auth.ts';
 import {
   APP_ALLOWED_ROUTES,
   APP_DENIED_GROUPS,
+  APP_DENIED_ROUTES,
   APP_NEVER_GROUPS,
   APP_READ_ONLY_GROUPS,
   APP_STEP_UP_ROUTES,
@@ -29,10 +30,15 @@ it('classifies every registered route as app-allowed or app-denied', () => {
   const unclassified = registered.filter(
     (route) =>
       appSessionVerdict([route]) === 'deny' &&
+      !APP_DENIED_ROUTES.includes(route) &&
       !APP_DENIED_GROUPS.some((group) => inGroup(route, group)),
   );
   // Name each: add it to APP_ALLOWED_ROUTES, or put its group in APP_DENIED_GROUPS.
   expect(unclassified).toEqual([]);
+});
+
+it('names each exact denied route, and it exists', () => {
+  expect(APP_DENIED_ROUTES.filter((route) => !registered.includes(route))).toEqual([]);
 });
 
 it('lists only routes that exist, each in one class', () => {

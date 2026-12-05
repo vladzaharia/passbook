@@ -3,15 +3,26 @@ import type { WizardStepDef } from '../../ui/wizard/wizard-types.ts';
 /** Who makes the signing secret: it sets the order of the provider's steps. */
 export type SecretOrigin = 'provider' | 'passbook';
 
-export const PASSBOOK_STEPS = [
-  { id: 'connector', title: 'Source' },
-  { id: 'config', title: 'Connect' },
-  { id: 'objects', title: 'Objects' },
-  { id: 'mapping', title: 'Mapping' },
-  { id: 'rules', title: 'Sync rules' },
-  { id: 'lifecycle', title: 'Issuing' },
-  { id: 'review', title: 'Review' },
-] as const;
+export type PassbookStepId =
+  | 'connector'
+  | 'config'
+  | 'objects'
+  | 'mapping'
+  | 'rules'
+  | 'lifecycle'
+  | 'review';
+export type ProviderStepId = 'add' | 'secret' | 'test';
+export type CreateStepId = PassbookStepId | ProviderStepId;
+
+export const PASSBOOK_STEPS: readonly WizardStepDef<PassbookStepId>[] = [
+  { id: 'connector', title: 'Source', heading: 'Pick the source' },
+  { id: 'config', title: 'Connect', heading: 'Connect it' },
+  { id: 'objects', title: 'Objects', heading: 'Pick what syncs' },
+  { id: 'mapping', title: 'Mapping', heading: 'Map the fields' },
+  { id: 'rules', title: 'Sync rules', heading: 'Set the rules' },
+  { id: 'lifecycle', title: 'Issuing', heading: 'Set when passes issue' },
+  { id: 'review', title: 'Review', heading: 'Check and create' },
+];
 
 /** Index of each step in the rail, so no code counts steps by hand. */
 export const STEP = {
@@ -24,62 +35,65 @@ export const STEP = {
   review: 6,
 } as const;
 
-type ProviderStepId = 'connect' | 'secret' | 'test';
-
 /** The sender's own secret is pasted after the webhook exists there; ours is copied before it. */
 export const providerOrder = (origin: SecretOrigin): ProviderStepId[] =>
-  origin === 'provider' ? ['connect', 'secret', 'test'] : ['secret', 'connect', 'test'];
+  origin === 'provider' ? ['add', 'secret', 'test'] : ['secret', 'add', 'test'];
 
-const HEADING: Record<SecretOrigin, Record<ProviderStepId, string>> = {
-  provider: { connect: 'Add the webhook', secret: 'Paste the secret', test: 'Send a test' },
-  passbook: { connect: 'Add the webhook', secret: 'Copy the secret', test: 'Send a test' },
-};
 const CUSTOM = 'Your system';
 const TITLE: Record<ProviderStepId, string> = {
-  connect: 'Connect',
+  add: 'Add the webhook',
   secret: 'Secret',
   test: 'Test',
 };
 
-/** "In Shopify"; the custom sender is "Your system". */
-export const providerGroup = (name: string) =>
-  name === 'Your system' ? 'In your system' : `In ${name}`;
+/** "In Shopify"; the custom sender is "In your system". */
+export const providerGroup = (name: string) => (name === CUSTOM ? 'In your system' : `In ${name}`);
 
-/** The two-phase rail: PassBook's five steps, then the provider's three. */
-export function railSteps({
+function providerHeading(id: ProviderStepId, provider: string, origin: SecretOrigin): string {
+  if (id === 'add') return provider === CUSTOM ? 'Sign and send' : `Add it in ${provider}`;
+  if (id === 'secret') return origin === 'provider' ? 'Paste the secret' : 'Copy the secret';
+  return 'Send a test';
+}
+
+/** What the rail says under a done step; the draft decides each, so the caller passes them. */
+export type StepSummaries = Partial<Record<CreateStepId, string | undefined>>;
+
+/**
+ * The provider phase's steps. `skip` shows them dashed on the create page, where they come next
+ * and Review finishes; the setup page opens at the first one.
+ */
+export function providerSteps({
   provider,
   origin,
-  locked,
-  summary,
+  summaries = {},
+  later,
 }: {
   provider: string;
   origin: SecretOrigin;
-  /** The connection exists: the first phase is done and edited on the connection. */
-  locked: boolean;
-  /** What was chosen at Source ("Shopify orders"). */
-  summary?: string | undefined;
-}): WizardStepDef[] {
-  const first: WizardStepDef[] = PASSBOOK_STEPS.map((s, i) => ({
-    ...s,
-    group: 'In PassBook',
-    ...(locked ? { locked: true } : {}),
-    ...(i === 0 && summary ? { summary } : {}),
-  }));
-  const second: WizardStepDef[] = providerOrder(origin).map((id) => ({
+  summaries?: StepSummaries;
+  /** On the create page: what the rail says in place of "Not needed". */
+  later?: string;
+}): WizardStepDef<CreateStepId>[] {
+  return providerOrder(origin).map((id) => ({
     id,
     title: TITLE[id],
-    heading: id === 'connect' && provider === CUSTOM ? 'Sign and send' : HEADING[origin][id],
+    heading: providerHeading(id, provider, origin),
     group: providerGroup(provider),
+    summary: summaries[id],
+    ...(later ? { skip: true, skipSummary: later } : {}),
   }));
-  return [...first, ...second];
 }
 
-/** The primary button: Next until Review, then what Create will do. */
-export const nextLabelOf = (step: number, failed: boolean, noMappings: boolean): string =>
-  step < STEP.review
-    ? 'Next'
-    : failed
-      ? 'Try again'
-      : noMappings
-        ? 'Create without mappings'
-        : 'Create';
+/** The first phase: the draft's choices as summaries, `skip` for what the source does not use. */
+export function passbookSteps(
+  summaries: StepSummaries,
+  skip: Partial<Record<PassbookStepId, boolean>> = {},
+  group?: string,
+): WizardStepDef<CreateStepId>[] {
+  return PASSBOOK_STEPS.map((s) => ({
+    ...s,
+    summary: summaries[s.id],
+    ...(group ? { group } : {}),
+    ...(skip[s.id] ? { skip: true } : {}),
+  }));
+}

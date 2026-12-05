@@ -1,3 +1,4 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
 import { bump } from '../../platform/counters.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -34,10 +35,11 @@ export function assertNamedDayRows(
   rows: readonly { key: string; count: number }[],
   scannerId: string,
   staffId: string,
+  mode: Mode,
 ): void {
   const count = (key: string) => rows.find((r) => r.key === key)?.count ?? 0;
   if (
-    count(namedDayKey(staffId)) >= PIN_MISSES_PER_STAFF_DAY ||
+    count(namedDayKey(staffId, mode)) >= PIN_MISSES_PER_STAFF_DAY ||
     count(deviceDayKey(scannerId)) >= PIN_NAMED_MISSES_PER_DEVICE_DAY
   ) {
     const now = ctx.clock.now();
@@ -50,27 +52,31 @@ export async function guardNamedDay(
   ctx: ServiceContext,
   scannerId: string,
   staffId: string,
+  mode: Mode,
 ): Promise<void> {
   const now = ctx.clock.now();
-  const rows = await namedDayCountsStatement(ctx.env.DB, staffId, scannerId, dayWindowOf(now)).all<{
-    key: string;
-    count: number;
-  }>();
-  assertNamedDayRows(ctx, rows.results, scannerId, staffId);
+  const rows = await namedDayCountsStatement(
+    ctx.env.DB,
+    staffId,
+    scannerId,
+    dayWindowOf(now),
+    mode,
+  ).all<{ key: string; count: number }>();
+  assertNamedDayRows(ctx, rows.results, scannerId, staffId, mode);
 }
 
 /** Count a wrong PIN against the person it named and the org; the miss that spends either is audited. */
 export async function countNamedMiss(
   ctx: ServiceContext,
-  scope: { orgId: string; scannerId: string; staffId: string },
+  scope: { orgId: string; scannerId: string; staffId: string; mode: Mode },
   error: unknown,
 ): Promise<void> {
   if (!(error instanceof AppError) || error.code !== 'PIN_INVALID') return;
-  const { orgId, scannerId, staffId } = scope;
+  const { orgId, scannerId, staffId, mode } = scope;
   const db = ctx.env.DB;
   const window = dayWindowOf(ctx.clock.now());
   const [person, , org] = await Promise.all([
-    bump(db, namedDayKey(staffId), window),
+    bump(db, namedDayKey(staffId, mode), window),
     bump(db, deviceDayKey(scannerId), window),
     bump(db, orgDayKey(orgId), window),
   ]);

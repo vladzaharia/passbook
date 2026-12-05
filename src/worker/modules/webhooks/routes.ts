@@ -17,6 +17,7 @@ import {
   type WebhookEventType,
   WebhookSecretSchema,
   WebhookTestResultSchema,
+  WebhookVerifyResultSchema,
 } from '../../../shared/contracts/webhooks.ts';
 import { actorOf } from '../../platform/context.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
@@ -31,6 +32,7 @@ import { registerDeliveryRoutes } from './routes-deliveries.ts';
 import * as service from './service.ts';
 import * as secrets from './service-secrets.ts';
 import * as test from './service-test.ts';
+import * as verifier from './service-verify.ts';
 import { outboundSetup } from './setup-guide.ts';
 
 const OrgQuerySchema = z.object({ orgId: IdSchema.optional() });
@@ -212,6 +214,24 @@ register(
     // No body, no type: the older `webhook.test` call keeps working.
     const type = (c.req.valid('json') as { type?: WebhookEventType } | undefined)?.type;
     return c.json(await test.sendTest(ctx, actorOf(c.var.auth), access, id, type));
+  },
+);
+register(
+  webhookEndpointsRoutes,
+  'webhooks',
+  {
+    method: 'post',
+    path: '/{id}/verify',
+    summary:
+      'Ask the receiver to prove it holds the signing secret (a signed webhook.verify challenge)',
+    params: IdParamSchema,
+    response: WebhookVerifyResultSchema,
+  },
+  async (c) => {
+    const ctx = serviceContext(c);
+    const id = c.req.valid('param').id;
+    const access = await authorizeStoredEndpoint(ctx, c.var.auth, id, 'integrations:manage');
+    return c.json(await verifier.verify(ctx, actorOf(c.var.auth), access, id));
   },
 );
 registerCaptureRoutes(webhookEndpointsRoutes);

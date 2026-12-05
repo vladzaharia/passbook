@@ -34,6 +34,7 @@ export const RACE_EPOCH_STAFF = '/* race:epoch-staff */';
 export const RACE_EPOCH_SESSION = '/* race:epoch-session */';
 export const RACE_DEVICE_CAPABILITIES = '/* race:device-capabilities */';
 export const RACE_DEVICE_DAY_CLEAR = '/* race:device-day-clear */';
+export const RACE_PIN_UNLOCK = '/* race:pin-unlock */';
 export const RACE_PAIR_CODE = '/* race:pair-code */';
 export const RACE_PAIR_CREDENTIAL = '/* race:pair-credential */';
 export const RACE_GATES_OF_PASS = '/* race:gates-of-pass */';
