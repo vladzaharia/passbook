@@ -6,7 +6,7 @@ import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { seedEndpoint } from '../webhooks/webhooks-test-fixtures.ts';
 import { grantKitMembership } from './apple-release-test-fixtures.ts';
 import { bulkPassAction, selectBulkPasses } from './bulk-actions.ts';
-import { setupVoidKit } from './connection-void-fixtures.ts';
+import { setupVoidKit } from './connection-void-test-fixtures.ts';
 import { tenantAuthorityOf } from './http.ts';
 import { getPass } from './repo-read-pass.ts';
 import { voidPass } from './service.ts';

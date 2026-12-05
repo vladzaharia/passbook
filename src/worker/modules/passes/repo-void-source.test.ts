@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
-import { setupVoidKit } from './connection-void-fixtures.ts';
+import { setupVoidKit } from './connection-void-test-fixtures.ts';
 import { countPasses, listPasses } from './repo-list.ts';
 import { getPass } from './repo-read-pass.ts';
 import { voidPass } from './service.ts';

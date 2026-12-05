@@ -3,7 +3,7 @@ import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { makeOrg, makePass, makeUser } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { first, run } from '../../platform/db.ts';
-import { setupVoidKit } from './connection-void-fixtures.ts';
+import { setupVoidKit } from './connection-void-test-fixtures.ts';
 import { getPass } from './repo-read-pass.ts';
 import { setupTenantTestAuth, type TenantTestAuth } from './tenant-test-fixtures.ts';
 
