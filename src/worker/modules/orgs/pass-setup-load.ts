@@ -24,7 +24,7 @@ import { defaultPlatformPassIdentity } from '../identities/repo-platform-default
 import { latestRun } from '../identities/repo-runs.ts';
 import { toRunDto } from '../identities/runs-service.ts';
 import { listWalletIdentities } from '../identities/wallet-list.ts';
-import { placeholderSlots, sourceArtHashes } from '../passes/branding.ts';
+import { artHashesOf, placeholderSlots } from '../passes/branding.ts';
 import { orgSettingsStmt } from '../settings/repo.ts';
 import {
   getOrgSettings,
@@ -44,6 +44,7 @@ import {
   setupTemplateRows,
   sharedPassCountOf,
 } from './repo-pass-setup.ts';
+import { capabilitiesOf, releasedVersionsOf, sourceAssetsOf } from './repo-pass-setup-batch.ts';
 
 type Branding = z.infer<typeof OrgBrandingSchema>;
 const PROVIDERS = ['google', 'samsung'] as const;
@@ -111,44 +112,49 @@ async function loadTemplates(
   const counts = Object.fromEntries(
     CHANNELS.map((c) => [c, { on: 0, off: 0, never: 0, total: rows.length }]),
   ) as Record<Channel, SetupChannel['templates']>;
-  const templates = await Promise.all(
-    rows.map(async (row): Promise<SetupTemplate> => {
-      const released = await channelsRepo.releasedVersion(db, row.id, orgId, mode);
-      const cap = await channelsRepo.capabilityOf(db, row.id, released ?? row.active_version);
-      const stored = policies.get(row.id);
-      const policy = stored ? channelsRepo.parsePolicy(stored) : null;
-      const inputs = {
-        ...upper,
-        capability: {
-          ...(cap.google ? {} : { google: 'no_design' as const }),
-          ...(cap.samsung ? {} : { samsung: 'no_design' as const }),
-        },
-        template: policy,
-        defaults: cap.defaults,
-        pass: {},
-        retired: {},
-      };
-      // The template's own state, whatever stops the channel above it.
-      const own = effectiveChannels({ ...inputs, platform: {}, entitlement: {}, org: {} });
-      for (const c of CHANNELS) {
-        const status = own[c];
-        if (status.reason === 'never') counts[c].never += 1;
-        else if (status.on) counts[c].on += 1;
-        else counts[c].off += 1;
-      }
-      const assets = row.assets ? (JSON.parse(row.assets) as { slot: string; sha1: string }[]) : [];
-      const placeholders = placeholderSlots(row.id, assets, await sourceArtHashes(db, row.id));
-      return {
-        id: row.id,
-        name: row.name,
-        ownBrand: ownBrandParts({ brand: row.brand ? JSON.parse(row.brand) : undefined }),
-        placeholders: placeholders.filter(
-          (s): s is 'logo' | 'icon' => s === 'logo' || s === 'icon',
-        ),
-        channels: effectiveChannels(inputs),
-      };
-    }),
-  );
+  const ids = rows.map((r) => r.id);
+  const released = await releasedVersionsOf(db, orgId, mode, ids);
+  const [caps, sources] = await Promise.all([
+    capabilitiesOf(
+      db,
+      orgId,
+      rows.map((r) => ({ id: r.id, version: released.get(r.id) ?? r.active_version })),
+    ),
+    sourceAssetsOf(db, orgId, ids),
+  ]);
+  const templates = rows.map((row): SetupTemplate => {
+    const cap = caps.get(row.id) as channelsRepo.Capability;
+    const stored = policies.get(row.id);
+    const policy = stored ? channelsRepo.parsePolicy(stored) : null;
+    const inputs = {
+      ...upper,
+      capability: {
+        ...(cap.google ? {} : { google: 'no_design' as const }),
+        ...(cap.samsung ? {} : { samsung: 'no_design' as const }),
+      },
+      template: policy,
+      defaults: cap.defaults,
+      pass: {},
+      retired: {},
+    };
+    // The template's own state, whatever stops the channel above it.
+    const own = effectiveChannels({ ...inputs, platform: {}, entitlement: {}, org: {} });
+    for (const c of CHANNELS) {
+      const status = own[c];
+      if (status.reason === 'never') counts[c].never += 1;
+      else if (status.on) counts[c].on += 1;
+      else counts[c].off += 1;
+    }
+    const assets = row.assets ? (JSON.parse(row.assets) as { slot: string; sha1: string }[]) : [];
+    const placeholders = placeholderSlots(row.id, assets, artHashesOf(sources.get(row.id) ?? []));
+    return {
+      id: row.id,
+      name: row.name,
+      ownBrand: ownBrandParts({ brand: row.brand ? JSON.parse(row.brand) : undefined }),
+      placeholders: placeholders.filter((s): s is 'logo' | 'icon' => s === 'logo' || s === 'icon'),
+      channels: effectiveChannels(inputs),
+    };
+  });
   return { templates, counts };
 }
 
