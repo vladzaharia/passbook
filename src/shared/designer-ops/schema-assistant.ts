@@ -16,7 +16,7 @@ import {
  * - scan-display 23.8 KB (the only one over the ~2 KB line)
  * - paper 1.1 KB, paper-slot, paper-back, access-plan-set 1.0 KB, access-rules 0.3 KB, access-suspend 0.4 KB: print
  *   layout and access plans are not description-level edits
- * - scan-flags 0.4 KB, scan-window 0.4 KB, scan-lookup: advanced scan behaviour
+ * - scan-flags 0.4 KB, scan-window 0.4 KB, scan-lookup, scan-rolling: advanced scan behaviour
  * - wallets-role 1.3 KB, wallets-roles 1.3 KB, wallets-type 0.3 KB, wallets-image 0.7 KB,
  *   wallets-class-key, wallets-subtype, wallets-required: per-wallet mapping
  * - list 0.4 KB, pass-prop, dict-prop, sample-set, poster, poster-repair, target: open objects

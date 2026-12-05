@@ -23,6 +23,9 @@ export interface ImpactChange {
   kind: ImpactKind;
 }
 
+/** Only a strict `off` or `down` is safe to apply at once: `changed` may widen access and counts as a raise. */
+export const raises = (c: { kind: string }) => c.kind !== 'off' && c.kind !== 'down';
+
 export interface EntitlementImpact {
   changes: ImpactChange[];
   /** Counts by kind; `unchanged` is the features that stay as they are. */

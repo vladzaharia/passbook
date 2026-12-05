@@ -17,6 +17,7 @@ import {
 } from '../../../ui/index.ts';
 import { passKeys, usePassActions, usePassHolder } from '../api.ts';
 import { ChangeHolderDialog } from './change-holder-dialog.tsx';
+import { ResetPersonalization } from './reset-personalization.tsx';
 
 /** One card: the holder's state and who it is, with Change. Clear lives in the header's More. */
 export function HolderTab({ pass, readOnly }: { pass: PassDetailDto; readOnly: boolean }) {
@@ -109,6 +110,9 @@ export function HolderTab({ pass, readOnly }: { pass: PassDetailDto; readOnly: b
               : []),
           ]}
         />
+        {!readOnly && pass.personalized && pass.holderEmail ? (
+          <ResetPersonalization passId={pass.id} />
+        ) : null}
         {pass.blockedUsers.length > 0 ? (
           <div className="flex flex-col gap-2 border-t border-border pt-4">
             <p className="text-sm font-medium text-fg-strong">Removed from their account</p>

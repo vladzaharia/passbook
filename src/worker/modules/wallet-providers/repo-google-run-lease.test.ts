@@ -42,15 +42,15 @@ describe('Google run lease', () => {
     expect((await row(db, id))?.lease_until).toBe(2_500);
     expect(await renewRunLease(db, id, first1.attempt, 9_000)).toBe(false);
     await patchRunRef(db, id, { stale: true }, 2_100, undefined, first1.attempt);
-    await parkRun(db, id, 'old_key_held', 2_100, first1.attempt);
-    await finishRun(db, id, 'failed', 'STALE', 2_100, first1.attempt);
+    expect(await parkRun(db, id, 'old_key_held', 2_100, first1.attempt)).toBe(false);
+    expect(await finishRun(db, id, 'failed', 'STALE', 2_100, first1.attempt)).toBe(false);
     expect(await row(db, id)).toMatchObject({ state: 'running', external_ref: '{}' });
 
     expect(await renewRunLease(db, id, second.attempt, 9_000)).toBe(true);
     await patchRunRef(db, id, { live: true }, 2_200, undefined, second.attempt);
-    await parkRun(db, id, 'old_key_held', 2_300, second.attempt);
+    expect(await parkRun(db, id, 'old_key_held', 2_300, second.attempt)).toBe(true);
     expect(await row(db, id)).toMatchObject({ state: 'waiting' });
-    await finishRun(db, id, 'succeeded', null, 2_400, second.attempt);
+    expect(await finishRun(db, id, 'succeeded', null, 2_400, second.attempt)).toBe(true);
     expect(await row(db, id)).toMatchObject({ state: 'succeeded' });
   });
 });

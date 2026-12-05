@@ -256,7 +256,9 @@
       "webhook_endpoints:15238020ed80",
       "webhook_endpoints:42fc667a61e0",
       "webhook_endpoints:664c273594a3",
+      "webhook_endpoints:8cdb5030f598",
       "webhook_endpoints:a887b7fdf39d",
+      "webhook_endpoints:b80ce2599a90",
       "webhook_endpoints:ce93d6a8adaa",
       "webhook_endpoints:d75b70fee863",
       "webhook_endpoints:f0e71da67ea9"
@@ -281,8 +283,8 @@
     "src/worker/modules/retention/repo-receipts.ts": "24afe1d75889",
     "src/worker/modules/retention/repo-sweep.ts": "2431fbc9234d",
     "src/worker/modules/scan/repo-act-claim.ts": "042772fcfa47",
-    "src/worker/modules/scan/repo-counts.ts": "8597ecc8af80",
-    "src/worker/modules/scan/repo-scans.ts": "73f61c681eb8",
+    "src/worker/modules/scan/repo-counts.ts": "a7d98a5da01f",
+    "src/worker/modules/scan/repo-scans.ts": "df71345dae75",
     "src/worker/modules/webhooks/repo-retention.ts": "497002a50ce5"
   }
 }

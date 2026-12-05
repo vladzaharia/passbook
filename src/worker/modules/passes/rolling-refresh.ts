@@ -41,7 +41,7 @@ export async function refreshRollingApple(ctx: ServiceContext): Promise<void> {
   for (const pass of due) {
     try {
       if (await isPreviewOnlyOrg(db, pass.orgId)) {
-        await advanceApple(ctx, pass, step, nextAt);
+        if (!(await advanceApple(ctx, pass, step, nextAt))) counts.paused += 1;
         continue;
       }
       const identity = await deps.identities.byId(pass.identityId);

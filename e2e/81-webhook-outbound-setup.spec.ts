@@ -102,6 +102,10 @@ test('Send events: pick the tile, set up both sides, and land on the endpoint', 
 
   // The receiver is a pinned host that refuses: the test reports why instead of failing silently.
   await expect(page.getByRole('heading', { name: 'Send a test', level: 2 })).toBeVisible();
+  // Events are held until the receiver answers the signed challenge; this one cannot, and says so.
+  await page.getByRole('button', { name: 'Verify receiver' }).click();
+  await expect(page.getByText('Not verified', { exact: true })).toBeVisible({ timeout: 20_000 });
+  await check(page, 'outbound-verify-receiver');
   await page.getByRole('button', { name: 'Send test', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Send again' })).toBeVisible({ timeout: 20_000 });
   await check(page, 'outbound-test');
@@ -122,7 +126,8 @@ test('Send events: pick the tile, set up both sides, and land on the endpoint', 
   await expect(page.getByRole('heading', { level: 1, name: 'hooks.example.com' })).toBeVisible();
   const endpointId = new URL(page.url()).pathname.split('/').pop() as string;
   await expect(page.getByRole('tab', { name: 'Overview', selected: true })).toBeVisible();
-  // The stub proved nothing to PassBook: the endpoint is still untested, with the way back to setup.
+  // The stub proved nothing to PassBook: the receiver is still not verified, with the way back to setup.
+  await expect(page.getByText('Not verified', { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Finish setup' })).toBeVisible();
   await check(page, 'outbound-detail-overview');
   await page.getByRole('tab', { name: 'Signing' }).click();

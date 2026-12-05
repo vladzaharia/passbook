@@ -137,6 +137,32 @@ export function rescheduleStmt(
   );
 }
 
+/**
+ * A challenge made at delivery time to `url`: a pass stamps `verified_at`, a failure holds the next one off
+ * and counts as an endpoint failure, so a receiver that never answers is disabled like a dead one. Both
+ * match only while the endpoint still has that URL.
+ */
+export function verifyOutcomeStmt(
+  db: D1Database,
+  lane: LaneKey,
+  url: string,
+  ok: boolean,
+  now: number,
+): D1PreparedStatement {
+  return stmt(
+    db,
+    ok
+      ? `UPDATE webhook_endpoints SET verified_at = ?, verify_failed_at = NULL
+         WHERE id = ? AND org_id = ? AND mode = ? AND url = ?`
+      : `UPDATE webhook_endpoints SET verify_failed_at = ?, consecutive_failures = consecutive_failures + 1,
+           failing_since = coalesce(failing_since, ?), last_failure_at = ?
+         WHERE id = ? AND org_id = ? AND mode = ? AND url = ?`,
+    ok
+      ? [now, lane.endpointId, lane.orgId, lane.mode, url]
+      : [now, now, now, lane.endpointId, lane.orgId, lane.mode, url],
+  );
+}
+
 export function endpointSuccessStmt(
   db: D1Database,
   lane: LaneKey,

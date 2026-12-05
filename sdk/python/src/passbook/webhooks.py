@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import re
 import time
 from typing import Mapping, Sequence
@@ -22,6 +23,9 @@ def _header(headers: Mapping[str, str], name: str) -> str | None:
     return None
 
 
+CHALLENGE_HEADER = "x-passbook-challenge-response"
+
+
 def verify_webhook(
     payload: str | bytes,
     headers: Mapping[str, str],
@@ -37,6 +41,48 @@ def verify_webhook(
     match passes. An event newer than this SDK (an unknown type or apiVersion) comes back as
     `UnknownWebhookEvent`. Raises `WebhookSignatureError` on a missing, malformed, stale or wrong signature.
     """
+    body = _verified_body(payload, headers, secret, tolerance_seconds, now)
+    try:
+        return _event.validate_json(body)
+    except PydanticValidationError as cause:
+        # Signed, so it is PassBook's; it is not an event shape this SDK can read (not a JSON object).
+        raise WebhookSignatureError("malformed", "The body is not a JSON event.") from cause
+
+
+def verify_challenge(
+    payload: str | bytes,
+    headers: Mapping[str, str],
+    secret: str,
+    *,
+    tolerance_seconds: int = 300,
+    now: float | None = None,
+) -> str:
+    """Answers the `webhook.verify` challenge PassBook sends to a new or changed endpoint, and every 90 days.
+
+    Until the receiver answers, PassBook delivers no events to it. Checks the delivery's signature first,
+    then returns the value for the `x-passbook-challenge-response` header: `v1=` and the HMAC-SHA256 of
+    `challenge.<challenge>` under the secret. Answer 200 with that header. Raises `WebhookSignatureError`
+    on a bad signature or a body that is not a challenge.
+    """
+    body = _verified_body(payload, headers, secret, tolerance_seconds, now)
+    try:
+        parsed = json.loads(body)
+    except ValueError:
+        parsed = None
+    challenge = parsed.get("challenge") if isinstance(parsed, dict) else None
+    if not isinstance(parsed, dict) or parsed.get("type") != "webhook.verify" or not isinstance(challenge, str) or not challenge:
+        raise WebhookSignatureError("malformed", "The body is not a webhook.verify challenge.")
+    mac = hmac.new(secret.encode(), f"challenge.{challenge}".encode(), hashlib.sha256).hexdigest()
+    return f"v1={mac}"
+
+
+def _verified_body(
+    payload: str | bytes,
+    headers: Mapping[str, str],
+    secret: str | Sequence[str],
+    tolerance_seconds: int,
+    now: float | None,
+) -> bytes:
     secrets = [s for s in ([secret] if isinstance(secret, str) else secret) if s]
     if not secrets:
         raise WebhookSignatureError("no_secret", "A non-empty webhook secret is required.")
@@ -62,8 +108,4 @@ def verify_webhook(
             matched = hmac.compare_digest(expected, hex_) or matched
     if not matched:
         raise WebhookSignatureError("mismatch", "The signature does not match.")
-    try:
-        return _event.validate_json(body)
-    except PydanticValidationError as cause:
-        # Signed, so it is PassBook's; it is not an event shape this SDK can read (not a JSON object).
-        raise WebhookSignatureError("malformed", "The body is not a JSON event.") from cause
+    return body

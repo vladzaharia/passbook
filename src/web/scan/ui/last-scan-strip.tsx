@@ -1,6 +1,8 @@
-import { CloudOff, Minus, Undo2 } from 'lucide-react';
+import { Minus, Undo2 } from 'lucide-react';
+import type { AssuranceFactor } from '../../../shared/contracts/assurance.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
-import { DISC_GLYPH } from './disc-glyph.ts';
+import { CredentialChip } from '../../ui/credential-chip.tsx';
+import { VerdictGlyph } from '../result/verdict-glyph.tsx';
 
 export type StripKind = 'ok' | 'heads_up' | 'refused' | 'system';
 
@@ -14,6 +16,8 @@ export interface StripEntry {
   /** Offline with scans saved: the strip is the queue line and View opens the queue. */
   view?: boolean;
   icon?: 'offline';
+  /** How the holder presented: one chip, the credential type. */
+  credential?: AssuranceFactor;
 }
 
 /** The dock's strip: 44 px on a handheld (the name over its meta), 48 on a tablet. It always holds its box: an empty strip shows a muted dash. */
@@ -28,7 +32,7 @@ export function LastScanStrip({
   onUndo?: () => void;
   onView?: () => void;
 }) {
-  const Glyph = entry?.icon === 'offline' ? CloudOff : entry ? DISC_GLYPH[entry.kind] : Minus;
+  const kind = entry?.icon === 'offline' ? 'system' : entry?.kind;
   return (
     <div className="scan-dock-strip" data-testid="scan-last">
       <button
@@ -43,8 +47,8 @@ export function LastScanStrip({
               : 'None on this device. Open recent scans'
         }
       >
-        <span aria-hidden className="scan-strip-disc" data-kind={entry?.kind}>
-          <Glyph size={15} strokeWidth={2.5} />
+        <span aria-hidden className="scan-strip-disc" data-kind={kind}>
+          {kind ? <VerdictGlyph kind={kind} size="disc" /> : <Minus size={16} strokeWidth={2} />}
         </span>
         <span aria-hidden className="scan-strip-text">
           <span className="scan-strip-title" dir="auto">
@@ -57,6 +61,9 @@ export function LastScanStrip({
             </>
           ) : null}
         </span>
+        {entry?.credential ? (
+          <CredentialChip kind={entry.credential} compact className="scan-strip-cred" />
+        ) : null}
       </button>
       {entry?.view ? (
         <button

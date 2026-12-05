@@ -6,6 +6,7 @@ import { WedgeFieldsContext } from './input/wedge-field.tsx';
 import type { ScanState } from './machine/types.ts';
 import { ScanStoreContext } from './machine/use-scan-machine.ts';
 import { ScanAssetScope } from './platform/asset-scope.ts';
+import type { ClaimsSlot } from './platform/claims-slot.ts';
 import { createRuntime, type ScanRuntime } from './platform/runtime.ts';
 
 const ScanLoop = lazy(() => import('./scan-loop.tsx').then((m) => ({ default: m.ScanLoop })));
@@ -19,11 +20,14 @@ export function Paired({
   session,
   api,
   refetch,
+  claims,
   onMachine,
 }: {
   session: ScanSession;
   api: ScanApi;
   refetch: () => Promise<void>;
+  /** The boot's claims: the quiet window of a sign-in carries over to the door. */
+  claims?: ClaimsSlot;
   onMachine: (state: ScanState | null) => void;
 }) {
   const [runtime, setRuntime] = useState<ScanRuntime | null>(null);
@@ -35,7 +39,7 @@ export function Paired({
     let active = true;
     let instance: ScanRuntime | null = null;
     setRuntime(null);
-    void createRuntime(sessionRef.current, api, () => videoRef.current, setAnnouncement)
+    void createRuntime(sessionRef.current, api, () => videoRef.current, setAnnouncement, claims)
       .then((next) => {
         if (!active) {
           next.dispose();
@@ -51,7 +55,7 @@ export function Paired({
       active = false;
       instance?.dispose();
     };
-  }, [api]);
+  }, [api, claims]);
   useEffect(() => {
     runtime?.update(session);
   }, [runtime, session]);

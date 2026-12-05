@@ -17,6 +17,7 @@ import java.util.function.Supplier;
 final class PageGate implements Consumer<String> {
     private final String devOrigin;
     private volatile boolean scan;
+    private volatile String origin = "";
     private volatile String trustedOrigin = "";
     private volatile Supplier<String> live;
 
@@ -37,14 +38,15 @@ final class PageGate implements Consumer<String> {
     /** A main-frame document began loading. */
     void pageStarted(String url) {
         scan = scanPage(url);
-        String origin = url == null ? "" : ReaderConfig.originOf(url);
-        trustedOrigin = TrustedOrigin.isTrusted(origin, devOrigin) ? origin : "";
+        origin = scan ? ReaderConfig.originOf(url) : "";
+        String page = url == null ? "" : ReaderConfig.originOf(url);
+        trustedOrigin = TrustedOrigin.isTrusted(page, devOrigin) ? page : "";
     }
 
     @Override public void accept(String url) { pageStarted(url); }
 
     /** The page is gone: nothing is allowed until the next document starts. */
-    void reset() { scan = false; trustedOrigin = ""; }
+    void reset() { scan = false; origin = ""; trustedOrigin = ""; }
 
     /** Where the live main-frame URL comes from (the WebView, on the UI thread); unset in tests that have none. */
     void live(Supplier<String> url) { live = url; }
@@ -56,9 +58,25 @@ final class PageGate implements Consumer<String> {
         return source == null || scanPage(source.get());
     }
 
+    /** {@link #open()} and the recorded origin, and the live URL's, are the configured one: where events may go. */
+    boolean openFor(String o) {
+        if (!open() || o == null || o.isEmpty() || !o.equals(origin)) return false;
+        Supplier<String> source = live;
+        return source == null || o.equals(ReaderConfig.originOf(source.get()));
+    }
+
     /** The current document is on a trusted PassBook origin, on any path (admin plumbing: chooser, dialogs, downloads, print, shell). */
     boolean trustedPage() { return !trustedOrigin.isEmpty(); }
 
-    /** {@link #trustedPage()} and the origin is the configured one. */
-    boolean trustedPage(String configuredOrigin) { return configuredOrigin != null && trustedPage() && trustedOrigin.equals(configuredOrigin); }
+    /**
+     * {@link #trustedPage()} and the origin is the configured one, recorded at start and still live, as {@link #open()}
+     * checks: while a trusted page is starting, the old, untrusted document is still the one that runs.
+     */
+    boolean trustedPage(String configuredOrigin) {
+        if (configuredOrigin == null || !trustedPage() || !trustedOrigin.equals(configuredOrigin)) return false;
+        Supplier<String> source = live;
+        if (source == null) return true;
+        String url = source.get();
+        return url != null && configuredOrigin.equals(ReaderConfig.originOf(url));
+    }
 }

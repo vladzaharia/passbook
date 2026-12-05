@@ -2,8 +2,9 @@ import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import type { DeviceType } from '../../../shared/scan-roles.ts';
 import { all, first, run } from '../../platform/db.ts';
-import { kit, setupActionFixture } from './act-test-fixtures.ts';
+import { act, kit, setupActionFixture } from './act-test-fixtures.ts';
 import { batch, batchOf, item, LIST, ticketTemplate } from './offline-test-fixtures.ts';
+import { key } from './test-kit.ts';
 import { seedTypeChange } from './type-change-test-fixtures.ts';
 
 beforeAll(setupActionFixture);
@@ -178,5 +179,27 @@ describe('queued reads across a type switch', () => {
     expect((await sync(cross.scanner.headers, p2.scanCode ?? '', at - 10 * MIN)).recorded).toBe(
       'DEVICE_TYPE_CHANGED',
     );
+  });
+
+  it('an unfinished claim for the key does not exempt a read from the type window', async () => {
+    const at = TEST_NOW - 10 * MIN;
+    const { tpl, scanner, id } = await switched('scanner', 'customer', at, TEST_NOW - 60 * MIN);
+    const pass = await kit.scanPass(tpl);
+    const k = key();
+    await act(
+      scanner.headers,
+      { code: pass.scanCode ?? '', method: 'camera' },
+      { idempotencyKey: k },
+    );
+    await run(kit.env.DB, "UPDATE scans SET state = 'pending' WHERE idempotency_key = ?", [k]);
+    const [only] = (
+      await batchOf(
+        await batch(scanner.headers, [
+          item(pass.scanCode ?? '', { idempotencyKey: k, clientTs: at - 5 * MIN }),
+        ]),
+      )
+    ).items;
+    expect(only?.outcome).toMatchObject({ kind: 'heads_up', reason: 'ended' });
+    expect(await refused(id)).toBe(1);
   });
 });
