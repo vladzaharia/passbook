@@ -148,19 +148,20 @@ export async function retainedIngressChunks(
 
 export async function retainedById(
   db: D1Database,
+  orgId: string,
   connectionId: string,
   id: string,
 ): Promise<RetainedRow | null> {
   const row = await first<RawRow>(
     db,
     `SELECT ${RETENTION_COLUMNS} FROM connection_webhook_retention
-    WHERE connection_id = ? AND id = ?`,
-    [connectionId, id],
+    WHERE org_id = ? AND connection_id = ? AND id = ?`,
+    [orgId, connectionId, id],
   );
   return row ? fromRow(row) : null;
 }
 
-export async function listRetained(db: D1Database, connectionId: string) {
+export async function listRetained(db: D1Database, orgId: string, connectionId: string) {
   const rows = await all<{
     id: string;
     connection_id: string;
@@ -180,8 +181,8 @@ export async function listRetained(db: D1Database, connectionId: string) {
       (SELECT COUNT(*) FROM connection_webhook_items i WHERE i.retention_id = r.id
         AND i.state = 'uncertain') AS uncertain_items,
       r.received_at, r.updated_at FROM connection_webhook_retention r
-    WHERE r.connection_id = ? AND r.state IN ('pending', 'failed', 'blocked', 'ignored') ORDER BY r.received_at DESC, r.id DESC`,
-    [connectionId],
+    WHERE r.org_id = ? AND r.connection_id = ? AND r.state IN ('pending', 'failed', 'blocked', 'ignored') ORDER BY r.received_at DESC, r.id DESC`,
+    [orgId, connectionId],
   );
   return rows.map((r) => ({
     id: r.id,

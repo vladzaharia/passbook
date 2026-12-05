@@ -121,7 +121,7 @@ describe('receiveWebhook', () => {
     expect(retained[0]?.credential_keyset_commitment).toBe(kit.credentialKeysetCommitment);
     const retainedId = retained[0]?.id;
     if (!retainedId) throw new Error('Missing retained webhook');
-    const stored = await retainedById(kit.env.DB, dto.id, retainedId);
+    const stored = await retainedById(kit.env.DB, kit.org.id, dto.id, retainedId);
     if (!stored) throw new Error('Missing retained webhook');
     expect((await decryptRetainedPayload(kit.sctx, stored)).credentialKeysetCommitment).toBe(
       kit.credentialKeysetCommitment,

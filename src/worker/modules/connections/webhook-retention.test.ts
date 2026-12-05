@@ -360,8 +360,9 @@ describe('durable connection webhook retention', () => {
       for (const row of staged) {
         await expectEncrypted(row.id, privateValues);
         expect(row.credential_keyset_commitment).toBe(kit.credentialKeysetCommitment);
-        const stored = await retainedById(kit.env.DB, id, row.id);
+        const stored = await retainedById(kit.env.DB, kit.org.id, id, row.id);
         if (!stored) throw new Error('Missing staged webhook');
+        expect(await retainedById(kit.env.DB, 'other-org', id, row.id)).toBeNull();
         expect((await decryptRetainedPayload(kit.sctx, stored)).credentialKeysetCommitment).toBe(
           kit.credentialKeysetCommitment,
         );
@@ -565,7 +566,7 @@ describe('durable connection webhook retention', () => {
         [id],
       );
       if (!rowId) throw new Error('Missing staged webhook');
-      const stored = await retainedById(kit.env.DB, id, rowId.id);
+      const stored = await retainedById(kit.env.DB, kit.org.id, id, rowId.id);
       if (!stored) throw new Error('Missing staged webhook');
       const payload: Record<string, unknown> = {
         ...(await decryptRetainedPayload(kit.sctx, stored)),
@@ -1705,7 +1706,7 @@ describe('durable connection webhook retention', () => {
       { ref: refs[1], record: null, deleted: false },
     ]);
     // Simulate an envelope written before keyset proofs existed; absence is not today's key.
-    const retained = await retainedById(kit.env.DB, id, item.id);
+    const retained = await retainedById(kit.env.DB, kit.org.id, id, item.id);
     if (!retained) throw new Error('Missing legacy envelope');
     const oldPayload: Record<string, unknown> = {
       ...(await decryptRetainedPayload(kit.sctx, retained)),
@@ -1721,7 +1722,7 @@ describe('durable connection webhook retention', () => {
       'UPDATE connection_webhook_retention SET kek_version = ?, iv = ?, wrapped_dek = ?, ciphertext = ? WHERE id = ?',
       [envelope.kekVersion, envelope.iv, envelope.wrappedDek, envelope.ciphertext, item.id],
     );
-    const oldStored = await retainedById(kit.env.DB, id, item.id);
+    const oldStored = await retainedById(kit.env.DB, kit.org.id, id, item.id);
     if (!oldStored) throw new Error('Missing old legacy envelope');
     expect(
       (await decryptRetainedPayload(kit.sctx, oldStored)).credentialKeysetCommitment,
@@ -1919,7 +1920,7 @@ describe('durable connection webhook retention', () => {
     const decoded: { rawBody: string; refs: string[]; items: unknown[] }[] = [];
     for (const row of rows) {
       await expectEncrypted(row.id, privateValues);
-      const stored = await retainedById(kit.env.DB, id, row.id);
+      const stored = await retainedById(kit.env.DB, kit.org.id, id, row.id);
       if (!stored) throw new Error('Missing encrypted duplicate');
       expect(stored.credentialKeysetCommitment).toBe(kit.credentialKeysetCommitment);
       const payload = await decryptRetainedPayload(kit.sctx, stored);
