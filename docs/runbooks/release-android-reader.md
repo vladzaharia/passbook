@@ -47,10 +47,10 @@ Lists the release assets: APK, AAB and checksums.
 
 ## 4. Verify the signer
 
-Downloads the release APK and checks its signing certificate against the SHA-256 pinned in this note's `env:`, not against anything in the release. The pin is the SHA-256 of the signing certificate in the public release `android-v0.2.4` (read with `apksigner verify --print-certs`; the repo variable `ANDROID_READER_CERT_SHA256` is not set). It changes only when the signing key does: update it here in the same change.
+Downloads the release APK and checks its signing certificate against the SHA-256 pinned in this note's `env:`, not against anything in the release. The pin is the SHA-256 of the signing certificate in the public release `android-v0.2.4` (read with `apksigner verify --print-certs`; the repo variable `ANDROID_READER_CERT_SHA256` is not set). The pin is trust on first use until the owner confirms it against the keystore: `keytool -list -v -keystore release.p12`, compare the SHA-256 fingerprint. It changes only when the signing key does: update it here in the same change.
 
 ```sh name=verify-signer confirm=no
-: "${ANDROID_VERSION:?run the params block first}" && export VERIFY_DIR="$(mktemp -d)" && gh release download "android-v$ANDROID_VERSION" --pattern '*.apk' --dir "$VERIFY_DIR" && "${ANDROID_HOME:-$HOME/Library/Android/sdk}/build-tools/35.0.0/apksigner" verify --print-certs "$VERIFY_DIR/passbook-reader-$ANDROID_VERSION.apk" | tee "$VERIFY_DIR/certs.txt" && grep -qi "certificate SHA-256 digest: $ANDROID_READER_CERT_SHA256" "$VERIFY_DIR/certs.txt" && echo "signer matches the pinned certificate"
+set -eu; : "${ANDROID_VERSION:?run the params block first}"; : "${ANDROID_READER_CERT_SHA256:?pin missing}"; VERIFY_DIR="$(mktemp -d)"; gh release download "android-v$ANDROID_VERSION" --pattern '*.apk' --dir "$VERIFY_DIR"; "${ANDROID_HOME:-$HOME/Library/Android/sdk}/build-tools/35.0.0/apksigner" verify --print-certs "$VERIFY_DIR/passbook-reader-$ANDROID_VERSION.apk" > "$VERIFY_DIR/certs.txt"; cat "$VERIFY_DIR/certs.txt"; grep -qiF "Signer #1 certificate SHA-256 digest: $ANDROID_READER_CERT_SHA256" "$VERIFY_DIR/certs.txt" && echo "signer matches the pinned certificate"
 ```
 
 Success prints the certificate lines, then `signer matches the pinned certificate`. A mismatch ends silently after the certificate lines: do not publish the feed.
