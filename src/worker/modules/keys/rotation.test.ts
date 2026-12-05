@@ -19,7 +19,7 @@ import { createBundle } from '../bundles/service.ts';
 import type { ConnectionRow } from '../connections/repo.ts';
 import { readConnectorSecrets, readWebhookSecret } from '../connections/secrets.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
-import { loadIdentityKey } from '../identities/db-resolver.ts';
+import { openIdentityKeyPem } from '../identities/db-resolver.ts';
 import { clearPushKeyCache, loadPushKey } from '../identities/push-key-store.ts';
 import type { IdentityRow } from '../identities/repo.ts';
 import { getSignature } from '../kiosk/signature-store.ts';
@@ -311,7 +311,7 @@ async function expectEverythingOpens(r: Rotated) {
     } as ConnectionRow),
   ).toBe('webhook-secret');
   expect(
-    await loadIdentityKey(kit.env, {
+    await openIdentityKeyPem(kit.env, {
       credential_id: seeded.signerCredentialId,
       cert_sha256: seeded.signerCertSha,
       org_id: org,
@@ -319,7 +319,7 @@ async function expectEverythingOpens(r: Rotated) {
   ).toBe('signer-pem');
   // A platform identity (org NULL) while the credential row carries an org.
   expect(
-    await loadIdentityKey(kit.env, {
+    await openIdentityKeyPem(kit.env, {
       credential_id: seeded.platformCredentialId,
       cert_sha256: `sha-${seeded.platformCredentialId}`,
       org_id: null,

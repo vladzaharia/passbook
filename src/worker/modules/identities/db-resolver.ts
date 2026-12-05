@@ -1,3 +1,4 @@
+import { derFromPem } from '../../../passkit/sign/index.ts';
 import { credentialAad, decryptSecretText, loadKekRing } from '../../platform/crypto.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { AppError, ConflictError, NotFoundError, UnavailableError } from '../../platform/errors.ts';
@@ -14,10 +15,10 @@ import {
 } from './env-identity.ts';
 import { getCredentialBlob, getDefaultRow, getIdentityRow, type IdentityRow } from './repo.ts';
 
-// Decrypted key PEMs per isolate, keyed by credential and certificate fingerprint, kept for ten minutes.
-// signManifest keeps its own non-extractable CryptoKey cache on top of this.
+// Imported non-extractable signing keys per isolate, keyed by credential, certificate fingerprint and identity
+// revision, kept for ten minutes. The PEM text is never cached.
 const KEY_TTL_MS = 10 * 60_000;
-const keyCache = new Map<string, { pem: string; until: number }>();
+const keyCache = new Map<string, { key: CryptoKey; until: number }>();
 
 export function clearIdentityKeyCache(): void {
   keyCache.clear();
@@ -35,23 +36,14 @@ export function apnsBindingPresent(env: AppEnv, binding: string | null): boolean
   return typeof value?.fetch === 'function';
 }
 
-/** Decrypts the private key PEM of a DB identity. Throws if the credential is missing or unreadable. */
-export async function loadIdentityKey(
-  env: AppEnv,
-  row: IdentityRow,
-  now: () => number = Date.now,
-): Promise<string> {
+/** Decrypts the private key PEM of a DB identity, uncached. Throws if the credential is missing or unreadable. */
+export async function openIdentityKeyPem(env: AppEnv, row: IdentityRow): Promise<string> {
   if (!row.credential_id) throw notFound();
-  const cacheKey = `${row.credential_id}:${row.cert_sha256}`;
-  dropExpiredKeys(now());
-  const cached = keyCache.get(cacheKey);
-  if (cached !== undefined) return cached.pem;
   const credentialId = row.credential_id;
   const blob = await getCredentialBlob(env.DB, credentialId);
   if (!blob) throw notFound();
-  let pem: string;
   try {
-    pem = await decryptSecretText(
+    return await decryptSecretText(
       await loadKekRing(env),
       {
         kekVersion: blob.kek_version,
@@ -65,10 +57,37 @@ export async function loadIdentityKey(
     if (error instanceof AppError) throw error;
     throw new UnavailableError('The signing key cannot be decrypted.', 'IDENTITY_KEY_UNREADABLE');
   }
+}
+
+/** The non-extractable signing key of a DB identity, imported once per isolate and cached for ten minutes. */
+export async function loadIdentityKey(
+  env: AppEnv,
+  row: IdentityRow,
+  now: () => number = Date.now,
+): Promise<CryptoKey> {
+  if (!row.credential_id) throw notFound();
+  // `revision` moves on every change to the identity row, so a rotated or retired identity misses at once.
+  const cacheKey = `${row.credential_id}:${row.cert_sha256}:${row.revision}`;
+  dropExpiredKeys(now());
+  const cached = keyCache.get(cacheKey);
+  if (cached !== undefined) return cached.key;
+  const pem = await openIdentityKeyPem(env, row);
+  let key: CryptoKey;
+  try {
+    key = await crypto.subtle.importKey(
+      'pkcs8',
+      derFromPem(pem),
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+      false,
+      ['sign'],
+    );
+  } catch {
+    throw new UnavailableError('The signing key cannot be decrypted.', 'IDENTITY_KEY_UNREADABLE');
+  }
   // Settled values only: a promise created in one request cannot be awaited from another.
   dropExpiredKeys(now());
-  keyCache.set(cacheKey, { pem, until: now() + KEY_TTL_MS });
-  return pem;
+  keyCache.set(cacheKey, { key, until: now() + KEY_TTL_MS });
+  return key;
 }
 
 export function platformEnvMismatch(
