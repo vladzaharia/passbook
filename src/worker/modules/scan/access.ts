@@ -16,7 +16,6 @@ import { type PlaceRow, zoneRowsStmt } from './occupancy/repo-reads.ts';
 import type { OccZone } from './occupancy/rules.ts';
 import {
   accessGateReads,
-  assertZonesComplete,
   occZonesOf,
   orgZonesStmt,
   sessionZonesStmt,
@@ -86,7 +85,6 @@ export function planAccessReads(
     stmts,
     async finish(results) {
       if (results.length !== stmts.length) return;
-      assertZonesComplete(results[0]);
       const at = session ? 2 : 1;
       loaded = {
         zones: zoneNodes(results[0]),

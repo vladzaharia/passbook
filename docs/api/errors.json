@@ -10,15 +10,6 @@
       ]
     },
     {
-      "code": "ACCESS_ZONES_TRUNCATED",
-      "statuses": [
-        409
-      ],
-      "modules": [
-        "scan"
-      ]
-    },
-    {
       "code": "ACCOUNT_DISABLED",
       "statuses": [
         403
