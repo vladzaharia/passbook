@@ -39,12 +39,15 @@ describe('my tours', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toMatchObject({ tourId: 'console', status: 'started', step: 1 });
     await put(s.headers, 'console', { status: 'done', step: 4, version: 2 });
-    await put(s.headers, 'passes', { status: 'offered', step: 0, version: 1 });
     const { items } = await list(s.headers);
-    expect(items.map((t) => [t.tourId, t.status, t.step])).toEqual([
-      ['console', 'done', 4],
-      ['passes', 'offered', 0],
-    ]);
+    expect(items.map((t) => [t.tourId, t.status, t.step])).toEqual([['console', 'done', 4]]);
+  });
+
+  it('never lets an offer replace another status', async () => {
+    const s = await consoleUser();
+    await put(s.headers, 'console', { status: 'done', step: 4, version: 1 });
+    await put(s.headers, 'console', { status: 'offered', step: 0, version: 1 });
+    expect((await list(s.headers)).items[0]).toMatchObject({ status: 'done', step: 4 });
   });
 
   it('counts status changes once, with the tour id and step and nothing personal', async () => {
@@ -53,11 +56,11 @@ describe('my tours', () => {
     await put(s.headers, 'console', state);
     await put(s.headers, 'console', { ...state, step: 2 });
     await put(s.headers, 'console', { status: 'done', step: 3, version: 1 });
-    await put(s.headers, 'plan', { status: 'dismissed', step: 0, version: 1 });
+    await put(s.headers, 'console', { status: 'dismissed', step: 0, version: 1 });
     expect(points.map((p) => [p.blobs[0], p.blobs[4], p.doubles[0]])).toEqual([
       ['tour.started', 'console', 1],
       ['tour.finished', 'console', 3],
-      ['tour.dismissed', 'plan', 0],
+      ['tour.dismissed', 'console', 0],
     ]);
     expect(JSON.stringify(points)).not.toContain(s.userId);
   });

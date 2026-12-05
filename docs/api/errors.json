@@ -4704,6 +4704,16 @@
       ]
     },
     {
+      "code": "KEY_ROLE_EXCEEDS_SCOPES",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "dev-access",
+        "orgs"
+      ]
+    },
+    {
       "code": "KEY_TEST_ONLY",
       "statuses": [
         403
@@ -5527,6 +5537,16 @@
       ]
     },
     {
+      "code": "OPERATION_STARTER_REVOKED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "prints",
+        "wallet-providers"
+      ]
+    },
+    {
       "code": "OPS_FAILED",
       "statuses": [
         422
@@ -5678,6 +5698,15 @@
         "usage",
         "wallet-providers",
         "workbench"
+      ]
+    },
+    {
+      "code": "ORG_NOT_SUSPENDED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "orgs"
       ]
     },
     {
@@ -6924,6 +6953,24 @@
       ]
     },
     {
+      "code": "ROLE_SET_INVALID",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "orgs"
+      ]
+    },
+    {
+      "code": "ROLLING_CODE_MISSING",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "ROLLING_INVALID",
       "statuses": [
         400
@@ -6945,6 +6992,15 @@
       "code": "ROLLING_NOT_CONFIGURED",
       "statuses": [
         400
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "ROLLING_WALLET_UNAVAILABLE",
+      "statuses": [
+        409
       ],
       "modules": [
         "passes"
@@ -7495,6 +7551,15 @@
       ]
     },
     {
+      "code": "SCANNING_SESSION_ARCHIVED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCANNING_SESSION_CHANGED",
       "statuses": [
         409
@@ -7530,6 +7595,15 @@
       "code": "SCANNING_SESSION_COUNTS_UNAVAILABLE",
       "statuses": [
         503
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCANNING_SESSION_IN_USE",
+      "statuses": [
+        409
       ],
       "modules": [
         "scan"
@@ -8174,6 +8248,15 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "SESSION_HELD_BY_CONSOLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {

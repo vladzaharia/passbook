@@ -75,6 +75,6 @@ describe('unknown blocks', () => {
 
 describe('versions', () => {
   it('moved with the blocks', () => {
-    expect(PRINT_ENGINE_VERSION).toBe(14);
+    expect(PRINT_ENGINE_VERSION).toBe(16);
   });
 });

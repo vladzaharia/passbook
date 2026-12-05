@@ -36,7 +36,7 @@ async function toDetails(page: Page, orgName: string, templateName: string) {
   await expect(name).toBeVisible();
 }
 
-test('author proposes, reviewer approves, publisher releases, then a pass is issued', async ({
+test('author proposes, approver approves, author releases, then a pass is issued', async ({
   browser,
 }) => {
   const author = await apiAs('admin');
@@ -50,7 +50,7 @@ test('author proposes, reviewer approves, publisher releases, then a pass is iss
       throw new Error('Expected signed-in author and reviewer');
     expect(reviewerSession.user.id).not.toBe(authorSession.user.id);
 
-    // One org, two members: the admin authors and publishes, the reviewer only reviews.
+    // One org, two members: the admin authors and releases; the Approver may release too but only approves.
     const slug = uid('review-e2e').toLowerCase();
     const org = await createOrgWithRoles(author, { slug, name: `Review ${slug}` });
     const reviewer = await templateReviewer(author, org.id);
@@ -85,7 +85,7 @@ test('author proposes, reviewer approves, publisher releases, then a pass is iss
     await expect(authorPage.getByRole('button', { name: /^Review v/ })).toHaveCount(0);
     await expect(authorPage.locator('main')).not.toHaveText(HASH, shown);
 
-    // Reviewer: the inbox lists it, the review shows the changes, and Approve does not release.
+    // Reviewer: the inbox lists it, the review shows the changes, and the Approver may also release (Approve and release).
     const reviewerPage = await reviewerCtx.newPage();
     await reviewerPage.goto(`/admin/o/${encodeURIComponent(org.id)}/templates`);
     const inbox = reviewerPage.getByRole('region', { name: /Needs your review/ });
@@ -95,12 +95,12 @@ test('author proposes, reviewer approves, publisher releases, then a pass is iss
     await expect(review).toBeVisible();
     await expect(review).not.toHaveText(UUID, shown);
     await expect(review).not.toHaveText(HASH, shown);
-    await expect(review.getByRole('button', { name: 'Approve and release' })).toHaveCount(0);
+    await expect(review.getByRole('button', { name: 'Approve and release' })).toHaveCount(1);
     await review.getByRole('button', { name: 'Approve', exact: true }).click();
     await expect(reviewerPage.getByText('Approved v1')).toBeVisible();
     await expect(review).toBeHidden();
 
-    // Publisher: releases the approved version from the dialog.
+    // Author: releases the approved version from the dialog.
     await authorPage.reload();
     await authorPage.getByRole('button', { name: 'Release v1' }).first().click();
     const dialog = authorPage.getByRole('dialog');

@@ -53,8 +53,7 @@ export function registerScanningAuthorityAdminMembership() {
         membershipId,
       ]);
       if (state === 'regranted') await grantScanMembership(kit.fx, kit.org.id, user.id);
-      if (state === 'roles')
-        await grantScanMembership(kit.fx, kit.org.id, user.id, ['org_admin', 'read_only']);
+      if (state === 'roles') await grantScanMembership(kit.fx, kit.org.id, user.id, ['manager']);
       const suffix = kit.fx.ids.token(5);
       const name = `Rejected ${suffix}`;
       await expect(

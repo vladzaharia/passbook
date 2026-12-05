@@ -1,6 +1,7 @@
 import type { ScanAppDiagnostics } from '../../../shared/contracts/scan-app-diagnostics.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { connectNativeReader } from '../input/native-reader.ts';
+import type { NativeReadersDeps } from '../input/native-readers.ts';
 import {
   departure,
   liveIds,
@@ -12,6 +13,7 @@ import type { RawRead, ScanInput } from '../input/types.ts';
 import { readFate } from '../machine/reduce-read.ts';
 import type { ScanState } from '../machine/types.ts';
 import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
+import { bindDeviceModeHint } from './device-mode-hint.ts';
 import { clearHapticSender, setHapticSender } from './haptics.ts';
 import { getNativeCapabilities, setNativeCapabilities } from './native-capabilities.ts';
 import { createDiagnosticsForwarder } from './native-shell-diagnostics.ts';
@@ -38,6 +40,11 @@ interface Deps {
   diagnostics(body: ScanAppDiagnostics): Promise<unknown>;
   tagEnded: Set<(why: 'cancelled' | 'timeout') => void>;
   fail(key: string): void;
+  /** External readers: attach point and settings from the reader runtime. */
+  readers?: Pick<NativeReadersDeps, 'role' | 'use' | 'attach' | 'onReaders'> & {
+    /** Whether hello lists `nfcReaders` for this device. */
+    advertise?: () => boolean;
+  };
 }
 
 /** The app bridge: reads in, verdicts and customer display status out. Null outside a native shell. */
@@ -92,6 +99,8 @@ export function createNativeRuntime(d: Deps) {
       mine = on ? haptic : null;
       setHapticSender(mine);
     },
+    readers: d.readers,
+    advertiseReaders: d.readers?.advertise,
     shell: { crashReports: (reports) => void forward(reports) },
     capabilities(value) {
       void setNativeCapabilities(value).then((snapshot) => {
@@ -119,6 +128,9 @@ export function createNativeRuntime(d: Deps) {
     },
   });
   if (native) registerStepUpBridge(native.shell);
+  const unbindHint = native
+    ? bindDeviceModeHint(() => native?.shell.deviceModeHint() ?? false)
+    : null;
   native?.customerBranding(customerBrandingOf(d.session()), customerSoundOf(d.session()));
   return {
     native,
@@ -145,6 +157,7 @@ export function createNativeRuntime(d: Deps) {
     dispose() {
       if (mine) clearHapticSender(mine);
       clearStepUpBridge();
+      unbindHint?.();
       native?.dispose();
     },
   };

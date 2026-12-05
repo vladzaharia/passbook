@@ -36,6 +36,11 @@ describe('list', () => {
     expect(textsOf(run(slot(), { roles: { sessions } }).items)).toContain('13:00');
   });
 
+  it('draws an entry, not only +n more, when one row fits', () => {
+    const r = run(slot({ more: true, box: { l: 2, t: 2, w: 80, h: 5 } }), { roles: { sessions } });
+    expect(textsOf(r.items)).toEqual(['9:00', 'Opening']);
+  });
+
   it('shows only the rows that fit the box', () => {
     const r = run(slot({ max: 40, box: { l: 2, t: 2, w: 80, h: 10 } }), { roles: { sessions } });
     expect(textsOf(r.items)).toHaveLength(4);

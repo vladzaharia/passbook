@@ -5,8 +5,10 @@ import { STEP_UP_SECONDS } from '@/shared/sign-in.ts';
 // (a lazy chunk) asks the person to sign in again. Nothing is replayed on its own: when the caller
 // registered a retry, Confirmed offers it as one click, and it re-runs the caller's intent, not a stored
 // request. This store stays in the entry chunk and holds no React.
-export const isStepUp = (error: unknown) =>
-  (error as { code?: string } | null)?.code === 'STEP_UP_REQUIRED';
+export const isStepUp = (error: unknown) => {
+  const code = (error as { code?: string } | null)?.code;
+  return code === 'STEP_UP_REQUIRED' || code === 'APP_SESSION_STEP_UP';
+};
 
 export type StepUpPhase =
   | 'idle'

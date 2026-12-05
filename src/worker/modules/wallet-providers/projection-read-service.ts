@@ -81,7 +81,7 @@ async function approvedProjection(
     row.version !== scope.templateVersion
   )
     return null;
-  let candidate = await getProjectionCandidate(ctx.env.DB, row.candidateId);
+  let candidate = await getProjectionCandidate(ctx.env.DB, releaseScope, row.candidateId);
   let superseded = false;
   if (candidate && scope.accountId && candidate.accountId !== scope.accountId) {
     // R9: the head moved to another account; the instance keeps the newest release of its own.
@@ -130,7 +130,7 @@ async function ownAccountRelease(
       older.version !== scope.templateVersion
     )
       continue;
-    const candidate = await getProjectionCandidate(ctx.env.DB, older.candidateId);
+    const candidate = await getProjectionCandidate(ctx.env.DB, scope, older.candidateId);
     if (candidate?.accountId === scope.accountId) return { row: older as ReleaseRow, candidate };
   }
   return null;
@@ -145,7 +145,7 @@ async function activeProjectionReleaseWithProof(
 ): Promise<TemplateRelease | null> {
   const row = await getLatestRelease(ctx.env.DB, { templateId, orgId, mode, provider });
   if (!row?.candidateId) return null;
-  const candidate = await getProjectionCandidate(ctx.env.DB, row.candidateId);
+  const candidate = await getProjectionCandidate(ctx.env.DB, { orgId, mode }, row.candidateId);
   if (!candidate) return null;
   return (
     (

@@ -8,6 +8,7 @@ import { ApiError } from './errors.ts';
 import {
   canAccessAdminPath,
   isAdminPath,
+  isKnownPortalPath,
   isPublicPath,
   requireAdminConsole,
   requireSession,
@@ -462,7 +463,7 @@ describe('canAccessAdminPath', () => {
       capabilities: ['templates:read', 'templates:review'],
     });
     const publisher = membershipFixture('org-a', {
-      roles: ['template_publisher'],
+      roles: ['template_reviewer'],
       capabilities: ['templates:read', 'templates:publish'],
     });
     const authorWithoutRead = membershipFixture('org-a', { capabilities: ['templates:author'] });
@@ -540,6 +541,11 @@ describe('path helpers', () => {
     expect(isPublicPath('/login/x')).toBe(false);
     // /scan is its own document now; the SPA guard no longer lets it through.
     expect(isPublicPath('/scan')).toBe(false);
+  });
+
+  it('knows the badge setup page, and only that one', () => {
+    expect(isKnownPortalPath('/account/badges/setup')).toBe(true);
+    expect(isKnownPortalPath('/account/badges')).toBe(false);
   });
 });
 

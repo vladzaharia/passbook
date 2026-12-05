@@ -1,4 +1,6 @@
 /** Fills, art, the logo plate and the holder photo, with the derived mono rules (02 1.7). */
+
+import { greyContrast } from '../template/paper-ink.ts';
 import { centred, inset, overlaps, type Rect } from './box.ts';
 import type { Placed } from './frames.ts';
 import { guarded, setText } from './layout-text.ts';
@@ -120,6 +122,35 @@ export const initials = (name: string): string =>
     .map((w) => [...w][0]?.toUpperCase() ?? '')
     .join('');
 
+const MIN_CONTRAST = 4.5;
+
+/** The fill drawn under the logo's centre, as a colour: the last fill slot below it, else the page `bg`. */
+function groundUnder(ctx: FaceCtx, p: Placed): string {
+  const cx = p.rect.x + p.rect.w / 2;
+  const cy = p.rect.y + p.rect.h / 2;
+  let ground = ctx.palette.bg;
+  let top = Number.NEGATIVE_INFINITY;
+  for (const q of ctx.slots.values()) {
+    if (q.slot.type !== 'fill' || q === p || q.z > p.z || (q.z === p.z && q.order > p.order))
+      continue;
+    const r = q.rect;
+    if (cx < r.x || cx > r.x + r.w || cy < r.y || cy > r.y + r.h) continue;
+    const rank = q.z * 1e6 + q.order;
+    if (rank >= top) {
+      top = rank;
+      ground = ctx.palette[q.slot.role];
+    }
+  }
+  return ground;
+}
+
+/** A bare logo's initials: `fg`, unless it cannot be read on what is drawn under it; then ink or paper. */
+function bareInk(ctx: FaceCtx, p: Placed): string | undefined {
+  const ground = groundUnder(ctx, p);
+  if (greyContrast(ctx.palette.fg, ground) >= MIN_CONTRAST) return undefined;
+  return greyContrast(INK, ground) >= greyContrast(PAPER, ground) ? INK : PAPER;
+}
+
 export const drawLogo: Draw = (ctx, p) => {
   const s = p.slot as SlotOf<'logo'>;
   if (ctx.input.logo === 'hide') return undefined;
@@ -156,6 +187,7 @@ export const drawLogo: Draw = (ctx, p) => {
   const letters = brand ? guarded(ctx, s.id, initials(brand)) : undefined;
   if (!letters) return items.length ? { items, h: p.rect.h } : undefined;
   const role = s.plate === 'bg' || !s.plate ? 'fg' : 'ink';
+  const ink = s.plate ? undefined : bareInk(ctx, p);
   const max = (STEPS as readonly number[]).filter((n) => n * PT <= side * 0.5).at(-1) ?? 6;
   const set = setText({
     key: 'bold',
@@ -165,7 +197,7 @@ export const drawLogo: Draw = (ctx, p) => {
     lines: 1,
     align: 'center',
     valign: 'middle',
-    colour: (pt) => (mono ? INK : textColour(ctx.palette, role, pt)),
+    colour: (pt) => (mono ? INK : (ink ?? textColour(ctx.palette, role, pt))),
   });
   if (set) items.push(...set.items);
   return { items, h: p.rect.h };

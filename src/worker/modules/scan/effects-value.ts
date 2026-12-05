@@ -18,6 +18,18 @@ export function appliedAmount(effect: Pick<ValueEffect, 'before' | 'after'>): nu
   return Math.round(Math.abs(numberOf(effect.after) - numberOf(effect.before)) * 1e8) / 1e8;
 }
 
+/**
+ * A set staff enter that lands on a number moves an amount too, so the daily amount counts it like an add or a
+ * take. A fixed-value set (a counter's Refill) is the template's own size, not staff's to spend.
+ */
+export const movesAmount = (
+  action: Pick<ResolvedScanAction, 'kind' | 'value'>,
+  after: Json,
+): boolean =>
+  action.kind === 'add' ||
+  action.kind === 'take' ||
+  (action.kind === 'set' && action.value === undefined && typeof after === 'number');
+
 export type EffectStopReason =
   | 'no_balance'
   | 'card_full'
@@ -167,7 +179,13 @@ export function valueEffect(
       after: 'voided',
       changed: current.status !== 'voided',
     };
-  if (action.kind === 'set') return keep((action.value ?? body.value) as Json);
+  if (action.kind === 'set') {
+    const value = (action.value ?? body.value) as Json;
+    // A release waiting to reissue the card sets a lower maximum: a number above it is refused, like an add.
+    if (cap !== undefined && typeof value === 'number' && value > cap)
+      throw new ScanEffectStop('card_full', (values[input] ?? null) as Json);
+    return keep(value);
+  }
   const have = numberOf(values[input]);
   const amount = amountOf(action, body.amount);
   const schema = schemaOf(manifest, input);

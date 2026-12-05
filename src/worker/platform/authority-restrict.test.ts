@@ -10,6 +10,7 @@ import {
   CARRIED_BY_EDGE,
   columnOf,
   hasTemplateRef,
+  keyMayWrite,
   partsOf,
   TEMPLATE_REFS,
 } from './authority-restrict.ts';
@@ -592,9 +593,21 @@ describe('the corpus: every table with a template column is covered', () => {
     connection_runs: 'reached through a connection, which has no template',
     tag_enrollments: 'an NFC enrolment has no template',
     retention_holds: 'a hold is org-level',
-    pass_rolling: 'sealed seeds are platform-written; a template-limited key never reaches them',
+    pass_rolling:
+      'POST /passes/{id}/rolling is not templateScoped, so a limited key is refused at the route and again in the grant',
     pass_rolling_marks: 'checked through its seed row (an org-less child)',
+    pass_rolling_state:
+      'checked through its seed row (an org-less child); the refresh and reseed jobs write it on the platform side',
+    badge_device_supersedes:
+      'only the Apple web service writes it, under the device-holder grant; any write is checked through its pass',
+    badge_move_acks:
+      'no writer yet (BL15 adds the holder ack); the takeover notice only reads it; checked through its pass',
   };
+
+  it('a limited key cannot write a rolling seed or its schedule', () => {
+    for (const table of ['pass_rolling', 'pass_rolling_state', 'pass_rolling_marks'])
+      expect(keyMayWrite(table), table).toBe(false);
+  });
 
   async function columnsOf(table: string): Promise<string[]> {
     const rows = await all<{ name: string }>(db, `SELECT name FROM pragma_table_info('${table}')`);
