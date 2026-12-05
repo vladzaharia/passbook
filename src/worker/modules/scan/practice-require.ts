@@ -2,12 +2,11 @@ import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type { PracticeRound } from '../../../shared/contracts/scan-practice.ts';
 import { COACH_COPY } from '../../../shared/copy/scan-practice.ts';
 import { isStaffDeviceRole, typeOf } from '../../../shared/scan-roles.ts';
-import { first } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
 import type { ScannerRow } from './repo-device.ts';
-import { requirePracticeOf } from './repo-practice-sam.ts';
+import { devicePlacement, requirePracticeOf } from './repo-practice-sam.ts';
 import { getProgress } from './repo-training.ts';
 import { neededRounds } from './training-progress.ts';
 
@@ -30,11 +29,7 @@ export async function requirePracticed(
 ): Promise<void> {
   if (scanner.mode !== 'live' || !isStaffDeviceRole(scanner.deviceRole)) return;
   const db = ctx.env.DB;
-  const placed = await first<{ session_id: string; surface: string }>(
-    db,
-    'SELECT session_id, surface FROM scanning_devices WHERE scanner_id = ? AND org_id = ? AND mode = ?',
-    [scanner.id, scanner.orgId, scanner.mode],
-  );
+  const placed = await devicePlacement(db, scanner.orgId, scanner.id, scanner.mode);
   if (!placed) return;
   const setting = await requirePracticeOf(db, scanner.orgId, placed.session_id);
   if (setting?.require_practice !== 'required') return;

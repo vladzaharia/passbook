@@ -2,6 +2,7 @@ import type { ResolvedScanAction } from '../../../shared/scan-defaults.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { answerWithoutRow } from './act-answer.ts';
+import { approvalReservation } from './act-approval-reservation.ts';
 import { commitCheckIn } from './act-check-in.ts';
 import { type ActRequest, claimOf, failActionClaimStmt } from './act-claim.ts';
 import {
@@ -15,7 +16,6 @@ import type { ActionHistoryPreflight, ActionPreflight } from './act-preflight.ts
 import { loadRedeem } from './act-redeem.ts';
 import type { StopContext } from './act-stop.ts';
 import { finishEffectStop, valueRefusal } from './act-value-guard.ts';
-import { scopeSessionId } from './actor.ts';
 import { pinDecision } from './approval-pin.ts';
 import { approveAsDecision, loadApproveAs, ringApprovedInName } from './approve-as.ts';
 import type { CredentialTombstoneSnapshot } from './credential-input.ts';
@@ -26,7 +26,7 @@ import { needsOf } from './help-raise-facts.ts';
 import type { PreparedPhotoGrant } from './member-photo.ts';
 import { hardLimited } from './occupancy/place.ts';
 import { closeHelpOnDevice } from './override-close-help.ts';
-import { practicePinApprover } from './practice-manager.ts';
+import { practicePinFor } from './practice-manager.ts';
 import { approvalReservationPredicate } from './repo-act-approval.ts';
 import { scanReadAuthority } from './repo-read-authority.ts';
 import { passAnswerFence, underAuthorityCtes } from './repo-read-fences.ts';
@@ -35,7 +35,7 @@ import { pristineClaimFence, releaseClaimStmt } from './repo-scans.ts';
 import type { Found } from './resolve.ts';
 import { overridePolicyKind, scanPolicy } from './rules.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
-import { ANY_MANAGER, type PinStaffSnapshot, preparePinReservation } from './staff-pin.ts';
+import type { PinStaffSnapshot } from './staff-pin.ts';
 
 interface ActionApprovalInput {
   ctx: ServiceContext;
@@ -201,31 +201,15 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
     ctes: staged.ctes,
     cteParams: staged.params,
   });
-  // The practice PIN is Sam's on a practice mirror only: no real PIN is read and no lockout counter moves.
-  const practiceSam = approval
-    ? await practicePinApprover(
-        ctx,
-        {
-          orgId: authorityActor.orgId,
-          mode: authorityActor.mode,
-          sessionId: scopeSessionId(authorityActor),
-        },
-        approval.pin,
-      )
-    : null;
-  const reservation =
-    approval && !practiceSam
-      ? preparePinReservation(
-          ctx,
-          {
-            scannerId: authorityActor.scanner?.id ?? authorityActor.actorKey,
-            orgId: authorityActor.orgId,
-            staffId: approval.staffId ?? ANY_MANAGER,
-            ...(approval.staffId ? {} : { testedManagers: approver.length }),
-          },
-          guard,
-        )
-      : null;
+  const practiceSam = approval ? await practicePinFor(ctx, authorityActor, approval.pin) : null;
+  const reservation = approvalReservation(
+    ctx,
+    authorityActor,
+    approval,
+    approver.length,
+    guard,
+    practiceSam,
+  );
   let failureCommitted = false;
   const recordFailure = () => {
     failureCommitted = true;

@@ -3,6 +3,7 @@ import { macKeyVersion } from '../../platform/crypto.ts';
 import { AppError } from '../../platform/errors.ts';
 import { safeEqual } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { type ScanActor, scopeSessionId } from './actor.ts';
 import { kitByMirror } from './repo-practice.ts';
 import { insertPracticeManager, practiceManagerRow } from './repo-practice-sam.ts';
 import { hashPin } from './staff-pin-hash.ts';
@@ -77,3 +78,11 @@ export async function practicePinApprover(
   if (!(await isPracticeMirror(ctx, scope.orgId, scope.sessionId))) return null;
   return ensurePracticeManager(ctx, scope.orgId);
 }
+
+/** The practice PIN as an approver for the device's own scope. */
+export const practicePinFor = (ctx: ServiceContext, actor: ScanActor, pin: string) =>
+  practicePinApprover(
+    ctx,
+    { orgId: actor.orgId, mode: actor.mode, sessionId: scopeSessionId(actor) },
+    pin,
+  );

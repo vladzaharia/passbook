@@ -31,7 +31,18 @@ export async function insertPracticeManager(
      SELECT ?, ?, ?, 'manager', ?, ?, ?, 1, ?, ?
      WHERE NOT EXISTS (SELECT 1 FROM scan_staff WHERE org_id=? AND name=? COLLATE NOCASE AND disabled_at IS NULL)
      ON CONFLICT DO NOTHING`,
-    [row.id, row.orgId, row.name, row.pinHash, row.pinMacVersion, row.now, row.now, row.now, row.orgId, row.name],
+    [
+      row.id,
+      row.orgId,
+      row.name,
+      row.pinHash,
+      row.pinMacVersion,
+      row.now,
+      row.now,
+      row.now,
+      row.orgId,
+      row.name,
+    ],
   );
   return changes === 1;
 }
@@ -58,4 +69,12 @@ export const requirePracticeOf = (db: D1Database, orgId: string, sessionId: stri
     db,
     'SELECT require_practice FROM scanning_sessions WHERE id=? AND org_id=?',
     [sessionId, orgId],
+  );
+
+/** The session a Staff device is placed in and its layout surface. */
+export const devicePlacement = (db: D1Database, orgId: string, scannerId: string, mode: string) =>
+  first<{ session_id: string; surface: string }>(
+    db,
+    'SELECT session_id, surface FROM scanning_devices WHERE scanner_id = ? AND org_id = ? AND mode = ?',
+    [scannerId, orgId, mode],
   );

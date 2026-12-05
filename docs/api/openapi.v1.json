@@ -273054,14 +273054,10 @@
       "put": {
         "security": [
           {
-            "apiKey": [
-              "scanning:write"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "summary": "Set whether staff must practise before signing in on a live session",
         "tags": [
           "scanners"
@@ -273143,14 +273139,17 @@
           }
         },
         "operationId": "scanners.putScanningSessionsByIdRequirePractice",
+        "x-sdk": {
+          "resource": "scanningSessions",
+          "method": "setRequirePractice",
+          "sdk": false,
+          "reason": "Console only: a person sets whether staff must practise; a key cannot."
+        },
         "x-sign-in": "idp",
         "x-codes": [
-          "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
-          "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "RATE_LIMITED",

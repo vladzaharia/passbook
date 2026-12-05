@@ -8,7 +8,7 @@ import { setSessionRequirePractice } from './session-require-practice.ts';
 
 type Router = ReturnType<typeof createRouter>;
 
-const AUTH = { scope: 'scanning:write', capability: 'scanning:manage' } as const;
+const AUTH = { human: true, requestMode: true } as const;
 const BodySchema = z.object({ requirePractice: RequirePracticeSchema });
 
 /** Set whether staff must practise before a live sign-in. A person in the Console; a key cannot. */

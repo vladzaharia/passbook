@@ -2537,6 +2537,24 @@
     "fix": "Pause the session instead, or add scanning hours.",
     "retryable": false
   },
+  "PRACTICE_MANAGER_UNAVAILABLE": {
+    "title": "Practice not ready",
+    "when": "The practice manager could not be made for this org.",
+    "fix": "Send the request again.",
+    "retryable": true
+  },
+  "PRACTICE_REQUIRED": {
+    "title": "Practice first",
+    "when": "The session requires practice and this person has not finished the practice round.",
+    "fix": "Have the person finish the practice round in Test, then sign in again.",
+    "retryable": false
+  },
+  "SCANNING_SESSION_TEST": {
+    "title": "Live sessions only",
+    "when": "The setting applies to live sessions and this session is a Test session.",
+    "fix": "Change the setting on the live session.",
+    "retryable": false
+  },
   "SCANNING_SESSION_ARCHIVED": {
     "title": "Scanning session archived",
     "when": "The session is archived and read-only.",
