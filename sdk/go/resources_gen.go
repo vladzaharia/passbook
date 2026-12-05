@@ -2900,6 +2900,15 @@ func (r *ScanningSessionsDevicesResource) Resume(ctx context.Context, id string,
 	return &out, nil
 }
 
+// SetNetwork Set the networks a customer or monitor screen may attach from `PUT /api/v1/scanning-sessions/{id}/devices/{deviceId}/network`
+func (r *ScanningSessionsDevicesResource) SetNetwork(ctx context.Context, id string, deviceId string, body *ScanningSessionsDevicesSetNetworkBody, opts ...RequestOption) (*ScanningSessionsDevicesSetNetworkResult, error) {
+	var out ScanningSessionsDevicesSetNetworkResult
+	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/network", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // SetType Switch a device to another type `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type`
 func (r *ScanningSessionsDevicesResource) SetType(ctx context.Context, id string, deviceId string, body *ScanningSessionsDevicesSetTypeBody, opts ...RequestOption) (*ScanningSessionsDevicesSetTypeResult, error) {
 	var out ScanningSessionsDevicesSetTypeResult
@@ -3269,12 +3278,10 @@ func (r *NfcTagProgramsResource) Cancel(ctx context.Context, id string, body *Nf
 }
 
 // Complete Finish setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/result`
-func (r *NfcTagProgramsResource) Complete(ctx context.Context, id string, body *NfcTagProgramsCompleteBody, opts ...RequestOption) (*NfcTagProgramsCompleteResult, error) {
+func (r *NfcTagProgramsResource) Complete(ctx context.Context, id string, body *NfcTagProgramsCompleteBody, opts ...RequestOption) (NfcTagProgramsCompleteResult, error) {
 	var out NfcTagProgramsCompleteResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/result", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
+	err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs/" + pathEscape(id) + "/result", body: body}, &out, opts)
+	return out, err
 }
 
 // Confirm Answer the second authentication `POST /api/v1/nfc/tag-programs/{id}/reauth`

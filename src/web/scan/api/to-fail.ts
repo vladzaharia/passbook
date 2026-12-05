@@ -21,6 +21,7 @@ export function toFail(error: unknown, principal: 'scanner' | 'admin' = 'scanner
     case 403:
       if (error.code === 'ORG_INACTIVE' || error.code === 'ORG_SUSPENDED')
         return { error: 'suspended' };
+      if (error.code === 'SCREEN_NETWORK') return { error: 'wrong_network' };
       if (error.code === 'STAFF_REQUIRED') return { error: 'staff_required' };
       return { error: 'forbidden' };
     case 409:

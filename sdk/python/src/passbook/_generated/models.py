@@ -982,6 +982,10 @@ __all__ = [
     "NfcTagProgramsCompleteParamsReadbackNdef",
     "NfcTagProgramsCompleteParamsScope",
     "NfcTagProgramsCompleteResponse",
+    "NfcTagProgramsCompleteResponse1",
+    "NfcTagProgramsCompleteResponse2",
+    "NfcTagProgramsCompleteResponse3",
+    "NfcTagProgramsCompleteResponse4",
     "NfcTagProgramsCompleteResult",
     "NfcTagProgramsConfirmBody",
     "NfcTagProgramsConfirmParams",
@@ -3265,6 +3269,10 @@ __all__ = [
     "ScanningSessionsDevicesReloadResult",
     "ScanningSessionsDevicesResumeResponse",
     "ScanningSessionsDevicesResumeResult",
+    "ScanningSessionsDevicesSetNetworkBody",
+    "ScanningSessionsDevicesSetNetworkParams",
+    "ScanningSessionsDevicesSetNetworkResponse",
+    "ScanningSessionsDevicesSetNetworkResult",
     "ScanningSessionsDevicesSetTypeBody",
     "ScanningSessionsDevicesSetTypeParams",
     "ScanningSessionsDevicesSetTypeParamsKiosk",
@@ -7262,6 +7270,7 @@ class CreatedScanningDevice(_Model):
     overrides: CreatedScanningDeviceOverrides
     settings: CreatedScanningDeviceSettings
     kiosk: _Dict[str, _Any] | None = None
+    screenNetwork: _List[str] | None = None
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
@@ -9637,6 +9646,7 @@ class NfcTagProgramsCompleteParams(_Model):
     scope: NfcTagProgramsCompleteParamsScope | None = None
     responses: _List[str]
     readback: NfcTagProgramsCompleteParamsReadback
+    prove: _List[str] | None = None
     bind: NfcTagProgramsCompleteParamsBind | None = None
     enrollmentId: str | None = None
 
@@ -9669,11 +9679,25 @@ class NfcTagProgramsCompleteParamsScope(_Model):
     templateIds: _List[str] | None = None
     timeZone: str
 
-class NfcTagProgramsCompleteResponse(_Model):
+class NfcTagProgramsCompleteResponse1(_Model):
     state: _Literal["started", "scripted", "programmed", "interrupted", "failed", "reset", "abandoned"] | str
     tag: _Dict[str, _Any] | None
     binding: _Dict[str, _Any] | None
     refusal: _Literal["PASS_NOT_FOUND", "TAG_ASSIGN_FORBIDDEN", "TAG_NO_ACCOUNT", "TAG_HOLDER_CHANGED", "TAG_PASS_REMOVED", "TAG_PASS_VOIDED", "TAG_PASS_EXPIRED", "TAG_ASSURANCE_LOW", "TAG_TYPE_NOT_FOUND", "TAG_TYPE_ARCHIVED", "TAG_TYPE_SYSTEM", "TAG_TYPE_CHOOSE", "TAG_TYPE_MISMATCH", "TAG_USE_MISMATCH", "TAG_TYPE_SCOPE", "TAG_TYPE_LIMIT", "TAG_BIND_REFUSED", None] | str
+
+class NfcTagProgramsCompleteResponse2(_Model):
+    next: _Literal["probe"] | str
+    apdus: _List[str]
+    stopOn: _Literal["9100"] | str
+
+class NfcTagProgramsCompleteResponse3(_Model):
+    next: _Literal["reauth"] | str
+    apdus: _List[str]
+
+class NfcTagProgramsCompleteResponse4(_Model):
+    next: _Literal["script"] | str
+    apdus: _List[str]
+    stopOn: _Literal["9100"] | str
 
 class NfcTagProgramsConfirmParams(_Model):
     scope: NfcTagProgramsConfirmParamsScope | None = None
@@ -23600,6 +23624,7 @@ class ScanningDevice(_Model):
     overrides: ScanningDeviceOverrides
     settings: ScanningDeviceSettings
     kiosk: _Dict[str, _Any] | None = None
+    screenNetwork: _List[str] | None = None
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
@@ -24010,6 +24035,7 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItem(_Model):
     overrides: ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverrides
     settings: ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettings
     kiosk: _Dict[str, _Any] | None = None
+    screenNetwork: _List[str] | None = None
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
@@ -24214,6 +24240,14 @@ class ScanningSessionsDevicesResumeResponse(_Model):
     paused: bool
     at: int
 
+class ScanningSessionsDevicesSetNetworkParams(_Model):
+    cidrs: _List[str]
+    revision: int | None = None
+    previous: _List[str] | None = None
+
+class ScanningSessionsDevicesSetNetworkResponse(_Model):
+    cidrs: _List[str]
+
 class ScanningSessionsDevicesSetTypeParams(_Model):
     type: _Literal["scanner", "operator", "customer", "kiosk", "monitor"] | str
     arrangement: str | None = None
@@ -24275,6 +24309,7 @@ class ScanningSessionsDevicesSetTypeResponse(_Model):
     overrides: ScanningSessionsDevicesSetTypeResponseOverrides
     settings: ScanningSessionsDevicesSetTypeResponseSettings
     kiosk: _Dict[str, _Any] | None = None
+    screenNetwork: _List[str] | None = None
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
@@ -27612,6 +27647,8 @@ NfcTagProgramsCancelResult = NfcTagProgramsCancelResponse
 
 NfcTagProgramsCompleteBody = NfcTagProgramsCompleteParams
 
+NfcTagProgramsCompleteResponse = NfcTagProgramsCompleteResponse1 | NfcTagProgramsCompleteResponse2 | NfcTagProgramsCompleteResponse3 | NfcTagProgramsCompleteResponse4
+
 NfcTagProgramsCompleteResult = NfcTagProgramsCompleteResponse
 
 NfcTagProgramsConfirmBody = NfcTagProgramsConfirmParams
@@ -28355,6 +28392,10 @@ ScanningSessionsDevicesPauseResult = ScanningSessionsDevicesPauseResponse
 ScanningSessionsDevicesReloadResult = ScanningSessionsDevicesReloadResponse
 
 ScanningSessionsDevicesResumeResult = ScanningSessionsDevicesResumeResponse
+
+ScanningSessionsDevicesSetNetworkBody = ScanningSessionsDevicesSetNetworkParams
+
+ScanningSessionsDevicesSetNetworkResult = ScanningSessionsDevicesSetNetworkResponse
 
 ScanningSessionsDevicesSetTypeBody = ScanningSessionsDevicesSetTypeParams
 
