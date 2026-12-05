@@ -39,7 +39,7 @@ const KIND: Record<LedgerFacts['outcome'], EventKind> = {
   refused: 'scan.rejected',
 };
 
-/** A `pass_events` row for a scan (SA 8.5): ids, enums and numbers, never a name, email or code. */
+/** A `pass_events` row for a scan (SA 8.5): ids, enums and numbers, never a name, email or code; the one free text is the label of a stop flag the tapper confirmed. */
 export function ledgerRow(ctx: ServiceContext, actor: ScanActor, f: LedgerFacts): EventRow {
   const at = ctx.clock.now();
   const data: Record<string, Json> = {
