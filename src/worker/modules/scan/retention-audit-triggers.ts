@@ -102,6 +102,10 @@ export const RETENTION_SCHEMA: Readonly<Record<string, string>> = {
     'f816b480f87144ec4de5862adf028ff66cc6964250325d53fd22bf8922824b6f',
   sqlite_autoindex_scan_retention_seals_1:
     'f816b480f87144ec4de5862adf028ff66cc6964250325d53fd22bf8922824b6f',
+  scan_retention_purges_developer_no_live:
+    '04ca5b52979822f86f221cbd32db4bbe69c1042ab72d15406591c929df4118ed',
+  scan_retention_seals_developer_no_live:
+    'c9b9341a9293313f4a53ea5f7a1c213a9de0e1268df709cd06aff734a21cd3b1',
 };
 
 const sha256 = async (text: string): Promise<string> =>
