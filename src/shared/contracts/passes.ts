@@ -9,6 +9,7 @@ import { PassListStatusSchema } from './pass-list-status.ts';
 import { PassStampsSchema } from './pass-stamps.ts';
 import { PassTermSchema } from './pass-term.ts';
 import { CREATE_PASS_DOCS } from './passes-docs.ts';
+import { RollingWalletStateSchema } from './rolling-wallets.ts';
 import { ScanTargetSchema } from './scan.ts';
 import { PUSH_BUDGET_DEFAULT } from './settings.ts';
 import { ValidationIssueSchema } from './templates.ts';
@@ -152,6 +153,8 @@ export const PassDetailSchema = PassSummarySchema.extend({
   stamps: PassStampsSchema.nullable().optional(),
   /** The term of a pass whose template has one; null for any other pass. */
   term: PassTermSchema.nullable().optional(),
+  /** Per-wallet state of a rolling code; null when the pass does not roll. */
+  rolling: RollingWalletStateSchema.nullable().optional(),
   /** Users removed this pass from their account; hook B skips them until cleared. */
   blockedUsers: z.array(z.object({ id: IdSchema, name: z.string().nullable() })),
   /** Null for a linked staff badge pass: an admin gets a link only by rotating it. */

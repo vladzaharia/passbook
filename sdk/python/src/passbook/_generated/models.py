@@ -10709,6 +10709,7 @@ class PassDetail(_Model):
     assetNames: _List[str]
     stamps: _Dict[str, _Any] | None = None
     term: _Dict[str, _Any] | None = None
+    rolling: _Dict[str, _Any] | None = None
     blockedUsers: _List[PassDetailBlockedUsersItem]
     downloadUrl: str | None
     publicUrl: str | None

@@ -46,6 +46,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'wallet_provider_instances',
   'wallet_samsung_callback_receipts',
   'wallet_google_callback_receipts',
+  // Second-save counts (0540): written only in the signed Google callback batch, like its receipts.
+  'wallet_google_badge_saves',
   'wallet_google_issuers',
   'wallet_org_cards',
   'wallet_samsung_tombstones',
@@ -149,6 +151,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'wallet_provider_releases',
   'wallet_samsung_callback_receipts',
   'wallet_google_callback_receipts',
+  'wallet_google_badge_saves',
   'wallet_org_cards',
   'wallet_samsung_tombstones',
   'wallet_provider_projection_evidence',
@@ -182,6 +185,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
 ]);
 
 export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
+  'wallet_google_badge_saves',
   'connection_conflicts',
   'connection_field_locks',
   // Usage spans (0250) follow a pass by id with no foreign key.
