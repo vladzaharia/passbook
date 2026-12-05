@@ -4,6 +4,7 @@ import type { SettingsListSchema } from '@/shared/contracts/settings.ts';
 import { NOT_INCLUDED } from '@/shared/copy/entitlements.ts';
 import { plural } from '@/shared/plural.ts';
 import { formatDay } from '@/web/lib/format.ts';
+import { firstPlan } from '@/web/ui/included-gate.tsx';
 import { Callout, Card, CardHeader, DependentSettings, SegmentedControl } from '@/web/ui/index.ts';
 import type { Draft, SettingField } from './fields.ts';
 import { PolicySummary } from './policy-summary.tsx';
@@ -30,6 +31,12 @@ function sections(fields: readonly SettingField[]) {
     else out.push({ title, fields: [f] });
   }
   return out;
+}
+
+/** Where a plan-gated field reads its lock: the first plan that includes it, else the plain note. */
+function planNote(field: SettingField): string {
+  const plan = field.includedFrom ? firstPlan(field.includedFrom) : undefined;
+  return plan ? `Included from ${plan.name}` : NOT_INCLUDED;
 }
 
 function displayValue(field: SettingField, value: unknown): string {
@@ -101,7 +108,7 @@ export function SettingsFormContent({
           ceiling === undefined ? null : `Up to ${ceiling}${field.unit ? ` ${field.unit}` : ''}`,
           unset && !changedField ? 'Default' : null,
           entry?.blockedByPlatform ? 'Off for all organizations.' : null,
-          entry?.blockedByPlan ? NOT_INCLUDED : null,
+          entry?.blockedByPlan ? planNote(field) : null,
         ].filter(Boolean);
         const all = [...parts, ...orgParts];
         const source = all.length > 0 ? all.join(' · ') : undefined;

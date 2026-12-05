@@ -2,7 +2,15 @@ import { type ReactNode, useId } from 'react';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { localZone, zoneLabel, zoneOptions } from '@/web/lib/timezones.ts';
-import { Button, Combobox, Input, Label, NumberField, SwitchRow } from '@/web/ui/index.ts';
+import {
+  Button,
+  Combobox,
+  Input,
+  Label,
+  NumberField,
+  SegmentedControl,
+  SwitchRow,
+} from '@/web/ui/index.ts';
 import type { SettingField } from './fields.ts';
 
 export interface SettingRowProps {
@@ -66,6 +74,20 @@ function Control({
         step={1}
         value={text === '' ? null : Number(text)}
         onValueChange={(n) => onChange(n === null ? '' : String(n))}
+      />
+    );
+  }
+  if (field.kind === 'choice' && field.options) {
+    const options = field.options.map((o) => ({ ...o, disabled }));
+    const current = options.some((o) => o.value === value) ? String(value) : options[0]?.value;
+    return (
+      <SegmentedControl
+        label={field.label}
+        options={options}
+        value={current ?? ''}
+        onValueChange={onChange}
+        aria-describedby={describedBy}
+        block
       />
     );
   }

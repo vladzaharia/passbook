@@ -1,4 +1,6 @@
 import { type ReactNode, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { ENTITLEMENT_KEYS, type EntitlementKey } from '@/shared/contracts/entitlements/registry.ts';
+import { featureNotIncluded } from '@/shared/copy/entitlements/text.ts';
 import { plural } from '@/shared/plural.ts';
 import { isApiError } from '@/web/lib/errors.ts';
 import { handleStaleSave } from '@/web/lib/stale-save.ts';
@@ -24,6 +26,9 @@ import {
   SettingsFormContent,
   SettingsReviewSummary,
 } from './settings-form-content.tsx';
+
+const isEntitlementKey = (key: string): key is EntitlementKey =>
+  (ENTITLEMENT_KEYS as readonly string[]).includes(key);
 
 export interface SettingsFormProps {
   scope: string;
@@ -123,7 +128,12 @@ export function SettingsForm({ scope, fields, guard, aside, columns }: SettingsF
         showErrors(found);
         return 'refused';
       }
-      toast.error(cause, 'Could not save');
+      const gated =
+        isApiError(cause) && cause.code === 'FEATURE_NOT_INCLUDED' ? cause.feature : undefined;
+      toast.error(
+        gated && isEntitlementKey(gated) ? featureNotIncluded(gated) : cause,
+        'Could not save',
+      );
       return 'failed';
     }
   }

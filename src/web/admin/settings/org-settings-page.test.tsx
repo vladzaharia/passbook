@@ -41,7 +41,7 @@ function setup(
   rows: Record<string, Row>,
   onPut?: (body: unknown) => void,
   page = 'settings',
-  extra: { kind?: 'developer'; api?: 'read' | 'full' | null } = {},
+  extra: { kind?: 'developer'; api?: 'read' | 'full' | null; refuse?: Response } = {},
 ) {
   return renderApp(`/admin/o/o1/${page}`, {
     session: 'admin',
@@ -63,7 +63,10 @@ function setup(
       '/api/v1/orgs/o1/retention/holds': () => json({ items: [] }),
       '/api/v1/orgs/o1/retention/receipts': () => json({ items: [], nextCursor: null }),
       '/api/v1/settings': (_url, init) => {
-        if (init?.method === 'PUT') onPut?.(JSON.parse(String(init.body)));
+        if (init?.method === 'PUT') {
+          onPut?.(JSON.parse(String(init.body)));
+          if (extra.refuse) return extra.refuse;
+        }
         return json({ items: Object.entries(rows).map(([key, row]) => item(key, row)) });
       },
     },
@@ -233,5 +236,74 @@ describe('request log bodies row', () => {
     await setup({ 'requestLog.bodies': { value: false } }, undefined, 'settings', { api: null });
     await screen.findByText('Privacy');
     await waitFor(() => expect(screen.queryByText(label)).not.toBeInTheDocument());
+  });
+});
+
+describe('LiveCode brand row', () => {
+  const live = { 'branding.accent': { value: '#D7182A', source: 'org' as const } };
+  const choice = (name: string) => screen.findByRole('radio', { name });
+  const tiles = () => [...document.querySelectorAll<HTMLElement>('[data-tile]')];
+
+  it('defaults to Foil Run, previews it on three grounds and saves a pick of Brand colours', async () => {
+    const puts: unknown[] = [];
+    await setup(live, (put) => puts.push(put));
+    expect(await choice('Foil Run')).toBeChecked();
+    expect(tiles().map((t) => `${t.dataset.tile}:${t.dataset.mode}`)).toEqual([
+      'light:foil',
+      'dark:foil',
+      'photo:foil',
+    ]);
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('radio', { name: 'Brand colours' }));
+    await waitFor(() => expect(tiles().every((t) => t.dataset.mode === 'brand')).toBe(true));
+    expect(screen.queryByText(/^Included from/)).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() =>
+      expect(puts).toEqual([{ scope: 'org:o1', values: { 'branding.liveCode': 'brand' } }]),
+    );
+  });
+
+  it('shows a saved Brand colours choice painted in the brand', async () => {
+    await setup({ ...live, 'branding.liveCode': { value: 'brand', source: 'org' } });
+    expect(await choice('Brand colours')).toBeChecked();
+    expect(tiles().every((t) => t.dataset.mode === 'brand')).toBe(true);
+  });
+
+  it('locks the control below Backstage and keeps the preview on Foil Run', async () => {
+    await setup({
+      ...live,
+      'branding.liveCode': { value: 'brand', source: 'org', blockedByPlan: true },
+    });
+    expect(await choice('Foil Run')).toBeDisabled();
+    expect(screen.getByRole('radio', { name: 'Brand colours' })).toBeDisabled();
+    expect(await screen.findByText('Included from Backstage')).toBeInTheDocument();
+    expect(tiles().every((t) => t.dataset.mode === 'foil')).toBe(true);
+    expect(screen.queryByRole('button', { name: /Use default for LiveCode/ })).toBeNull();
+  });
+
+  it('keeps the draft and toasts the refusal when the server declines the write', async () => {
+    await setup(live, undefined, 'settings', {
+      refuse: new Response(
+        JSON.stringify({
+          type: 'about:blank#FEATURE_NOT_INCLUDED',
+          title: 'FEATURE_NOT_INCLUDED',
+          status: 403,
+          code: 'FEATURE_NOT_INCLUDED',
+          detail: 'Not included.',
+          feature: 'brand.liveCode',
+        }),
+        { status: 403, headers: { 'content-type': 'application/problem+json' } },
+      ),
+    });
+    const user = userEvent.setup();
+    await user.click(await choice('Brand colours'));
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    expect(await screen.findByText('Could not save')).toBeInTheDocument();
+    expect(
+      await screen.findByText(
+        "Branded LiveCode isn't included for this organization. Ask PassBook to turn it on.",
+      ),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Brand colours' })).toBeChecked();
   });
 });

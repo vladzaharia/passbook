@@ -3,6 +3,7 @@ import {
   contrastRatio,
   FOIL_RUN,
   LIVE_CODE_MIN_CONTRAST,
+  LIVE_CODE_STOP_GAP,
   LIVE_CODE_SURFACES,
   type LiveCodeTheme,
   liveCodePaint,
@@ -125,6 +126,46 @@ describe('liveCodePaint in brand colours', () => {
     const dark = brand('#777777', 'dark');
     expect(dark.from.ring).not.toContain('foil');
     expect(dark.ring.every((c) => holds(c, 'dark'))).toBe(true);
+  });
+
+  it('keeps a visible step between the ring stops and holds 3:1 after the contrast shift', () => {
+    const greys = Array.from({ length: 17 }, (_, i) => {
+      const v = (i * 16).toString(16).padStart(2, '0').toUpperCase();
+      return `#${v}${v}${v}`;
+    });
+    const dist = (x: string, y: string) => {
+      const lab = (hex: string) => {
+        const [r = 0, g = 0, b = 0] = [1, 3, 5].map((k) => {
+          const v = Number.parseInt(hex.slice(k, k + 2), 16) / 255;
+          return v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4;
+        });
+        const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b);
+        const m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b);
+        const s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+        return [
+          0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s,
+          1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s,
+          0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s,
+        ] as const;
+      };
+      const [a, b] = [lab(x), lab(y)];
+      return Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+    };
+    for (const accent of [...SAMPLES, ...greys])
+      for (const theme of THEMES) {
+        const p = brand(accent, theme);
+        if (p.mode !== 'brand' || p.from.ring.includes('foil')) continue;
+        const label = `${theme} ${accent} ${p.ring.join(' ')}`;
+        for (const c of p.ring) expect(holds(c, theme), label).toBe(true);
+        for (const [i, j] of [
+          [0, 1],
+          [1, 2],
+          [0, 2],
+        ] as const)
+          expect(dist(p.ring[i] as string, p.ring[j] as string), label).toBeGreaterThanOrEqual(
+            LIVE_CODE_STOP_GAP - 1e-6,
+          );
+      }
   });
 
   it('keeps out-of-gamut steps in hue by reducing chroma, not clipping channels', () => {
