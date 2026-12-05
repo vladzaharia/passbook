@@ -199,7 +199,7 @@ export async function setPreset(
   let after = current;
   // A key never raises a gate for an org the preset reaches, nor carries on a raise a session started: the
   // check reads the stored target, so the repeat form is covered too.
-  if (actor.type === 'api_key' && (edits.length > 0 || waiting > 0)) {
+  if (actor.type !== 'user' && actor.type !== 'system' && (edits.length > 0 || waiting > 0)) {
     const target = { ...current, ...Object.fromEntries(edits) };
     const start = edits.length > 0 ? current : before;
     if (
