@@ -18522,6 +18522,10 @@ export type ScanStaff = {
   badges?: number;
   badgePinSet?: boolean;
   badgeState?: "none" | "invited" | "claimed" | "pin_set" | "ready" | "code_expired" | "review";
+  link?: {
+    userId: string;
+    name: string | null;
+  } | null;
 };
 
 export type ScanStaffBadgesListResponse = {

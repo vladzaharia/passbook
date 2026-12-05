@@ -2329,6 +2329,14 @@
     "resource": "scanStaff",
     "method": "create"
   },
+  "scan-staff.putScanStaffByIdLink": {
+    "resource": "scanStaff",
+    "method": "link"
+  },
+  "scan-staff.deleteScanStaffByIdLink": {
+    "resource": "scanStaff",
+    "method": "unlink"
+  },
   "scan-staff.getScanStaffByIdBadges": {
     "resource": "scanStaff.badges",
     "method": "list"

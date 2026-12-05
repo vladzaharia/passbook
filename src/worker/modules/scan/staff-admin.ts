@@ -16,7 +16,7 @@ import { orgStaffBadgeStates } from './badge-onboarding.ts';
 import { adminGrant } from './repo-admin-grant.ts';
 import { pinOnlyOff } from './repo-pin-only.ts';
 import { getStaff, getStaffBase, type ScanStaffRow, staffSlot } from './repo-staff.ts';
-import { staffLinks } from './repo-staff-link.ts';
+import { staffLinkOf, staffLinks } from './repo-staff-link.ts';
 import {
   decodeStaffCursor,
   encodeStaffCursor,
@@ -86,6 +86,18 @@ async function _assertOrg(ctx: ServiceContext, orgId: string): Promise<void> {
  * answers, with no activity.
  */
 async function committedStaff(
+  ctx: ServiceContext,
+  session: SessionAuth,
+  authority: StaffAuthority,
+  id: string,
+): Promise<StaffDto> {
+  return {
+    ...(await committedAccount(ctx, session, authority, id)),
+    link: await staffLinkOf(ctx.env.DB, authority.orgId, id),
+  };
+}
+
+async function committedAccount(
   ctx: ServiceContext,
   session: SessionAuth,
   authority: StaffAuthority,

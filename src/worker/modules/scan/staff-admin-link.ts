@@ -2,12 +2,18 @@ import type { z } from 'zod';
 import type { ScanStaffSchema } from '../../../shared/contracts/scanners.ts';
 import { normalizeEmail } from '../../../shared/email.ts';
 import type { AuthContext } from '../../platform/auth.ts';
-import { epochIs } from '../../platform/authority-checks.ts';
+import { epochIs, rowIs } from '../../platform/authority-checks.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { adminActorOf, adminGrant, audited } from './repo-admin-grant.ts';
-import { activeUserByEmail, addStaffLinkSet, liveLinkOf, staffLinkOf } from './repo-staff-link.ts';
+import {
+  activeUserByEmail,
+  addStaffLinkSet,
+  liveLinkOf,
+  orgTakesLinks,
+  staffLinkOf,
+} from './repo-staff-link.ts';
 import { committedStaffOf, type StaffAuthority } from './staff-admin.ts';
 import { authorized } from './staff-admin-badges.ts';
 import { STAFF_CODES } from './staff-statements.ts';
@@ -17,6 +23,7 @@ type StaffDto = z.infer<typeof ScanStaffSchema>;
 export const LINK_USER_NOT_FOUND = 'SCAN_STAFF_USER_NOT_FOUND';
 export const LINK_USER_TAKEN = 'SCAN_STAFF_USER_LINKED';
 export const LINK_STAFF_LINKED = 'SCAN_STAFF_ALREADY_LINKED';
+export const LINK_ORG_KIND = 'SCAN_STAFF_LINK_ORG';
 export const LINK_STAFF_REVOKED = 'SCAN_STAFF_REVOKED';
 
 /** The committed staff row with the link it now holds. */
@@ -27,10 +34,7 @@ async function committed(
   staffId: string,
 ): Promise<StaffDto> {
   if (auth.kind !== 'session') throw new ForbiddenError();
-  return {
-    ...(await committedStaffOf(ctx, auth, authority, staffId)),
-    link: await staffLinkOf(ctx.env.DB, authority.orgId, staffId),
-  };
+  return committedStaffOf(ctx, auth, authority, staffId);
 }
 
 /**
@@ -47,6 +51,8 @@ export async function linkStaff(
   const { authority, staff } = await authorized(ctx, auth, orgId, staffId, 'scanning:manage');
   if (staff.disabledAt !== null)
     throw new ConflictError('This staff member is revoked. Enable them first.', LINK_STAFF_REVOKED);
+  if (!(await orgTakesLinks(ctx.env.DB, orgId)))
+    throw new ConflictError('Staff links are not available in this org.', LINK_ORG_KIND);
   const user = await activeUserByEmail(ctx.env.DB, normalizeEmail(rawEmail));
   if (!user) throw new NotFoundError('No PassBook user has that email.', LINK_USER_NOT_FOUND);
   const current = await staffLinkOf(ctx.env.DB, orgId, staffId);
@@ -64,7 +70,10 @@ export async function linkStaff(
     authority.userId,
     authority,
     orgId,
-    [epochIs('scan_staff', staffId, 'auth_epoch', staff.authEpoch)],
+    [
+      epochIs('scan_staff', staffId, 'auth_epoch', staff.authEpoch),
+      rowIs('scan_staff', staffId, { user_id: null }),
+    ],
     STAFF_CODES,
     staffId,
   );
@@ -106,7 +115,10 @@ export async function unlinkStaff(
     authority.userId,
     authority,
     orgId,
-    [epochIs('scan_staff', staffId, 'auth_epoch', staff.authEpoch)],
+    [
+      epochIs('scan_staff', staffId, 'auth_epoch', staff.authEpoch),
+      rowIs('scan_staff', staffId, { user_id: current.userId }),
+    ],
     STAFF_CODES,
     staffId,
   );

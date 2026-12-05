@@ -126242,6 +126242,20 @@
         ],
         "additionalProperties": false
       },
+      "ScanStaffLinkParams": {
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 254
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "additionalProperties": false
+      },
       "ScanStaffResetUntaggedResponse": {
         "type": "object",
         "properties": {
@@ -262622,18 +262636,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "type": "object",
-                "properties": {
-                  "email": {
-                    "type": "string",
-                    "minLength": 3,
-                    "maxLength": 254
-                  }
-                },
-                "required": [
-                  "email"
-                ],
-                "additionalProperties": false
+                "$ref": "#/components/schemas/ScanStaffLinkParams"
               },
               "example": {
                 "email": "ada@example.com"
@@ -262680,6 +262683,10 @@
           }
         },
         "operationId": "scan-staff.putScanStaffByIdLink",
+        "x-sdk": {
+          "resource": "scanStaff",
+          "method": "link"
+        },
         "security": [
           {
             "session": []
@@ -262771,6 +262778,10 @@
           }
         },
         "operationId": "scan-staff.deleteScanStaffByIdLink",
+        "x-sdk": {
+          "resource": "scanStaff",
+          "method": "unlink"
+        },
         "security": [
           {
             "session": []

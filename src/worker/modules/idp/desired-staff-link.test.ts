@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
-import { db, person, personalOrg, standardOrg, world } from './access-test-fixtures.ts';
+import { db, person, personalOrg, sandboxOrg, standardOrg, world } from './access-test-fixtures.ts';
 import { desiredState, targetKeys } from './desired.ts';
 
 const f = await world();
@@ -51,6 +51,9 @@ describe('desired state: staff link', () => {
     const q = await person(f);
     await linked(await personalOrg(f, q), q.id);
     expect((await wants(q.subject)).targets).not.toContain('staff');
+    const r = await person(f);
+    await linked((await sandboxOrg(f)).id, r.id);
+    expect((await wants(r.subject)).targets).not.toContain('staff');
   });
 
   it('keeps one reason per org', async () => {

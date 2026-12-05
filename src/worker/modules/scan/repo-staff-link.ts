@@ -1,6 +1,6 @@
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
-import { all, first } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 
 type Db = D1Database;
 
@@ -20,6 +20,15 @@ export async function activeUserByEmail(
      WHERE e.email = ? AND u.status = 'active'`,
     [email],
   );
+}
+
+/** Only a standard, non-personal org may link staff: a sandbox or personal org never gets the `staff` role. */
+export async function orgTakesLinks(db: Db, orgId: string): Promise<boolean> {
+  return !!(await first(
+    db,
+    "SELECT 1 AS x FROM orgs WHERE id = ? AND kind = 'standard' AND personal_user_id IS NULL",
+    [orgId],
+  ));
 }
 
 /** The live staff row of this org that already links the user, if any. */
@@ -66,3 +75,12 @@ export const addStaffLinkSet = (
     where: { id },
     require: 'one',
   });
+
+/** Ends every live link of a user, in every org: offboarding must not leave `staff` to return on re-enable. */
+export async function clearLinksOfUser(db: Db, userId: string, now: number): Promise<void> {
+  await run(
+    db,
+    'UPDATE scan_staff SET user_id = NULL, updated_at = MAX(updated_at, ?) WHERE user_id = ?',
+    [now, userId],
+  );
+}

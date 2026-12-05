@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 import { makeScanStaff, makeUser } from '../../../../test/helpers/index.ts';
-import { all, first } from '../../platform/db.ts';
+import { withoutTrigger } from '../../../../test/helpers/triggers.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { setupStaffAdminTestKit } from './staff-admin-test-fixtures.ts';
 
 const kit = setupStaffAdminTestKit();
@@ -92,5 +93,58 @@ describe('staff link', () => {
     expect(
       (await send('PUT', linkPath(a.id), { email: user.primaryEmail }, kit.fake.apiKey())).status,
     ).toBe(401);
+  });
+
+  it('refuses a sandbox org before it looks the email up', async () => {
+    const a = await makeScanStaff(f, { orgId });
+    const user = await makeUser(f);
+    await withoutTrigger(env.DB, 'orgs_kind_immutable', () =>
+      run(env.DB, "UPDATE orgs SET kind = 'developer' WHERE id = ?", [orgId]),
+    );
+    for (const email of [user.primaryEmail, 'nobody@example.test']) {
+      const res = await link(a.id, email);
+      expect(res.status).toBeGreaterThanOrEqual(400);
+      expect(['SANDBOX_TEST_ONLY', 'SCAN_STAFF_LINK_ORG']).toContain(await codeOf(res));
+    }
+    expect((await rowOf(a.id))?.user_id).toBeNull();
+  });
+
+  it('refuses a lost race on link and on unlink with the changed code', async () => {
+    const a = await makeScanStaff(f, { orgId });
+    const user = await makeUser(f);
+    const other = await makeUser(f);
+    const realDb = env.DB;
+    const racing = (sql: string) => {
+      env.DB = new Proxy(realDb, {
+        get(target, key) {
+          if (key !== 'batch') return (target[key as 'prepare'] as () => unknown).bind(target);
+          return async (statements: D1PreparedStatement[]) => {
+            env.DB = realDb;
+            await realDb.prepare(sql).bind(other.id, a.id).run();
+            return realDb.batch(statements);
+          };
+        },
+      });
+    };
+    racing('UPDATE scan_staff SET user_id = ? WHERE id = ?');
+    let res = await link(a.id, user.primaryEmail);
+    expect(res.status).toBe(409);
+    expect(await codeOf(res)).toBe('SCAN_STAFF_CHANGED');
+    expect((await rowOf(a.id))?.user_id).toBe(other.id);
+    await run(env.DB, 'UPDATE scan_staff SET user_id = ? WHERE id = ?', [user.id, a.id]);
+    racing('UPDATE scan_staff SET user_id = ? WHERE id = ?');
+    res = await send('DELETE', linkPath(a.id));
+    expect(res.status).toBe(409);
+    expect(await codeOf(res)).toBe('SCAN_STAFF_CHANGED');
+    expect((await rowOf(a.id))?.user_id).toBe(other.id);
+  });
+
+  it('returns the link on create and update', async () => {
+    const a = await makeScanStaff(f, { orgId });
+    const user = await makeUser(f);
+    await link(a.id, user.primaryEmail);
+    const res = await send('PATCH', itemPath(a.id), { name: 'Renamed' });
+    expect(res.status).toBe(200);
+    expect(((await res.json()) as { link: { userId: string } | null }).link?.userId).toBe(user.id);
   });
 });
