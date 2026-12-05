@@ -97,7 +97,9 @@ describe('publish dialog', () => {
         polls += 1;
         if (polls < 2) return json(run());
         published = true;
-        return json(run({ status: 'done', presetsDone: 8, finishedAt: 2 }));
+        return json(
+          run({ status: 'done', presetsDone: 8, finishedAt: 2, orgsMoved: 3, notices: 1 }),
+        );
       },
     });
     await user.click(await screen.findByRole('button', { name: 'Publish' }));
@@ -105,17 +107,21 @@ describe('publish dialog', () => {
     expect(await within(dialog).findByText('1 change')).toBeInTheDocument();
     expect(within(dialog).getByRole('region', { name: 'Admit One' })).toBeInTheDocument();
     await next(user);
-    expect(screen.getByRole('radio', { name: 'Keep current prices' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Keep current prices/ })).toBeChecked();
     expect(screen.getByRole('spinbutton')).toHaveValue(30);
-    await user.click(screen.getByRole('radio', { name: 'Move at next period' }));
+    await user.click(screen.getByRole('radio', { name: /^Move at next period/ }));
     await next(user);
     expect(screen.getAllByText('Move at next period').length).toBeGreaterThan(0);
-    expect(screen.getByText("Prices move at each organization's next period.")).toBeInTheDocument();
+    expect(
+      screen.getByText('Current subscriptions keep their prices until they change plan.'),
+    ).toBeInTheDocument();
     expect(screen.getByText('30 days')).toBeInTheDocument();
     await user.click(publishBtn());
     await waitFor(() => expect(bodies).toEqual([{ movePrices: 'next_period', noticeDays: 30 }]));
     await waitFor(() => expect(polls).toBeGreaterThanOrEqual(2), { timeout: 5000 });
     expect(await screen.findByText('Catalog published', {}, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByText('3 organizations moved · 1 notice')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Close' })).toBeNull();
     expect(screen.getByText('Quotes use it')).toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'View catalog →' })).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Done' }));
@@ -279,7 +285,7 @@ describe('publish run', () => {
     });
     await toReview(user);
     await user.click(publishBtn());
-    const close = await screen.findByRole('button', { name: 'Close' });
+    const close = await screen.findByRole('button', { name: 'Done' });
     const before = lists;
     await user.click(close);
     await waitFor(() => expect(lists).toBeGreaterThan(before));
@@ -295,7 +301,7 @@ describe('publish run', () => {
     });
     await toReview(user);
     await user.dblClick(publishBtn());
-    await screen.findByRole('button', { name: 'Close' });
+    await screen.findByRole('button', { name: 'Done' });
     expect(posts).toBe(1);
   });
 
@@ -471,7 +477,7 @@ describe('closing the dialog', () => {
     const user = await open();
     await openDialog(user);
     await next(user);
-    await user.click(screen.getByRole('radio', { name: 'Move at next period' }));
+    await user.click(screen.getByRole('radio', { name: /^Move at next period/ }));
     const field = screen.getByRole('spinbutton');
     await user.clear(field);
     await user.type(field, '90');
@@ -480,7 +486,7 @@ describe('closing the dialog', () => {
     await openDialog(user);
     expect(screen.getByText('What changed')).toBeInTheDocument();
     await next(user);
-    expect(screen.getByRole('radio', { name: 'Keep current prices' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: /^Keep current prices/ })).toBeChecked();
     expect(screen.getByRole('spinbutton')).toHaveValue(30);
   });
 

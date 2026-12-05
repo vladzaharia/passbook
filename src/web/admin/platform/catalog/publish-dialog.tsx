@@ -146,7 +146,7 @@ export function PublishDialog({
         s.id === 'changes' && diff.data
           ? word(changes.length, 'change')
           : s.id === 'prices' && noticeOk
-            ? MOVE_LABEL[options.movePrices]
+            ? `${MOVE_LABEL[options.movePrices]} · ${word(options.noticeDays ?? 0, 'day')}`
             : undefined,
     })),
     errors: {
@@ -221,6 +221,7 @@ export function PublishDialog({
             options={options}
             onChange={setOptions}
             noticeError={noticeOk ? undefined : 'Enter 0 to 365 days.'}
+            onCommit={w.next}
           />
         ) : null}
         {w.id === 'review' ? (

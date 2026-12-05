@@ -68,11 +68,6 @@
     transform: rotate(-4deg);
   }
 }
-@keyframes plan-fade-in {
-  from {
-    opacity: 0;
-  }
-}
 @keyframes plan-pop-in {
   from {
     transform: scale(0.7);
@@ -83,9 +78,6 @@
 /* One wobble for every plan, played once when its tile is picked. */
 .plan-icon[data-play] {
   animation: plan-wobble 420ms var(--wl-ease-spring);
-}
-.plan-fade {
-  animation: plan-fade-in 300ms var(--wl-ease-out) backwards;
 }
 .plan-pop {
   animation: plan-pop-in 300ms var(--wl-ease-bounce) backwards;
