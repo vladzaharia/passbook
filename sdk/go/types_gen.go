@@ -23216,6 +23216,7 @@ type ScanningSessionsDevicesSetNetworkBody = ScanningSessionsDevicesSetNetworkPa
 type ScanningSessionsDevicesSetNetworkParams struct {
 	Cidrs    []string `json:"cidrs"`
 	Revision *int64   `json:"revision,omitempty"`
+	Previous []string `json:"previous,omitempty"`
 }
 
 type ScanningSessionsDevicesSetNetworkResponse struct {

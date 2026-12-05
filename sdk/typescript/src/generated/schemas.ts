@@ -3465,7 +3465,7 @@ export type CreatedScanningDevice = {
     sound?: boolean;
   };
   kiosk?: Record<string, unknown> | null;
-  screenNetwork?: Array<string>;
+  screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -18797,7 +18797,7 @@ export type ScanWorkspace = {
       sound?: boolean;
     };
     kiosk?: Record<string, unknown> | null;
-    screenNetwork?: Array<string>;
+    screenNetwork?: Array<string> | null;
     capabilities: ScanDeviceCapabilities;
     nfcReader?: NfcReaderSettings;
     nfcReaderStatus?: NfcReaderStatus;
@@ -19415,7 +19415,7 @@ export type ScanningDevice = {
     sound?: boolean;
   };
   kiosk?: Record<string, unknown> | null;
-  screenNetwork?: Array<string>;
+  screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
@@ -19836,6 +19836,7 @@ export type ScanningSessionsDevicesResumeResponse = {
 export type ScanningSessionsDevicesSetNetworkParams = {
   cidrs: Array<string>;
   revision?: number;
+  previous?: Array<string>;
 };
 
 export type ScanningSessionsDevicesSetNetworkResponse = {
@@ -19995,7 +19996,7 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     sound?: boolean;
   };
   kiosk?: Record<string, unknown> | null;
-  screenNetwork?: Array<string>;
+  screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;

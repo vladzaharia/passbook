@@ -22676,6 +22676,7 @@ class ScanningSessionsDevicesResumeResponse(_Model):
 class ScanningSessionsDevicesSetNetworkParams(_Model):
     cidrs: _List[str]
     revision: int | None = None
+    previous: _List[str] | None = None
 
 class ScanningSessionsDevicesSetNetworkResponse(_Model):
     cidrs: _List[str]
