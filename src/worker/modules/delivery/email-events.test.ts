@@ -150,7 +150,7 @@ describe('email events', () => {
         }),
       }),
     };
-    ctx = { ...ctx, env: { ...kit.env, DB: db } as typeof kit.env };
+    ctx = { ...ctx, env: { ...kit.env, DB: db } as unknown as typeof kit.env };
     await handleEmailEvent(ctx, event('complained', addr()));
     expect(logs.at(-1)?.data).toMatchObject({ code: 'EMAIL_EVENT_REFUSED' });
   });
