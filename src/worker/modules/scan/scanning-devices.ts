@@ -192,7 +192,12 @@ export async function updateScanningDevice(
       })
     : null;
   // The schema strips the device's own kiosk settings; they stay on every row.
-  const kept = settings ? ownDeviceKeys(device.settings, ctx.log) : {};
+  const kept = settings
+    ? ownDeviceKeys(device.settings, ctx.log, {
+        orgId: device.org_id,
+        scannerId: device.scanner_id,
+      })
+    : {};
   const now = ctx.clock.now();
   const g = adminGrant(
     ctx,
