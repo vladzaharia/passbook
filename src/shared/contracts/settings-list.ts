@@ -2,7 +2,13 @@ import { z } from 'zod';
 import { ChannelSchema } from './channels.ts';
 import { JsonSchema } from './common.ts';
 
-export const SettingScopeSchema = z.union([z.literal('platform'), z.string().regex(/^org:.+$/)]);
+export const SettingScopeSchema = z.union([
+  z.literal('platform'),
+  z
+    .string()
+    .max(100)
+    .regex(/^org:.+$/),
+]);
 export const SettingEntrySchema = z.object({
   scope: SettingScopeSchema,
   key: z.string(),
@@ -26,7 +32,7 @@ export const SettingsListQuerySchema = z.object({ scope: SettingScopeSchema.defa
 export const SettingsListSchema = z.object({
   items: z.array(SettingEntrySchema),
   /** An org scope: send it back with a save; a save made from older values is a 409 SETTINGS_CHANGED. */
-  configRevision: z.number().int().optional(),
+  configRevision: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
   /** Read-only: managed in Polaris ID. Group lists hold exact names; empty means unset. */
   oidc: z.object({
     issuer: z.string(),
@@ -44,9 +50,11 @@ export const SettingsListSchema = z.object({
 });
 export const UpdateSettingsSchema = z.object({
   scope: SettingScopeSchema.default('platform'),
-  values: z.record(z.string(), JsonSchema),
+  values: z
+    .record(z.string().min(1).max(128), JsonSchema)
+    .refine((v) => Object.keys(v).length <= 64, { message: 'Send at most 64 settings at once.' }),
   /** The `configRevision` the form was loaded with. Omitted, the server's current one applies. */
-  configRevision: z.number().int().optional(),
+  configRevision: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
 });
 /** What turning a sign-in method off would cost: active users who can only sign in by email. */
 export const SettingsImpactSchema = z.object({ emailOnlyUsers: z.number().int() });
