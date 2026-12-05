@@ -385,6 +385,14 @@
     "resource": "platform.catalog",
     "method": "diffVersion"
   },
+  "catalog.getPlatformCatalogVersionsByIdImpact": {
+    "resource": "platform.catalog",
+    "method": "retrieveImpact"
+  },
+  "catalog.getPlatformCatalogVersionsByIdPublishHold": {
+    "resource": "platform.catalog",
+    "method": "publishHold"
+  },
   "catalog.patchPlatformCatalogVersionsById": {
     "resource": "platform.catalog",
     "method": "updateVersion"
@@ -404,6 +412,10 @@
   "catalog.postPlatformCatalogVersionsByIdPublish": {
     "resource": "platform.catalog",
     "method": "publishVersion"
+  },
+  "catalog.postPlatformCatalogVersionsByIdPublishCancel": {
+    "resource": "platform.catalog",
+    "method": "cancelPublish"
   },
   "catalog.postPlatformCatalogVersionsByIdRetire": {
     "resource": "platform.catalog",

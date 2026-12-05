@@ -1,8 +1,8 @@
 import { type CSSProperties, useId } from 'react';
 import type { PresetOptionDto } from '@/shared/contracts/entitlement-admin.ts';
 import { PLAN_COPY } from '@/shared/copy/plans.ts';
+import { plural } from '@/shared/plural.ts';
 import { cn } from '@/web/lib/cn.ts';
-import { formatCount } from '@/web/lib/format.ts';
 import { Badge } from '@/web/ui/index.ts';
 import { ChoiceMark } from '@/web/ui/tile-face.tsx';
 import { type LimitRow, type PlanView, viewOfValues } from '../../plan/limits.ts';
@@ -22,7 +22,7 @@ export function planBrief(rows: readonly LimitRow[]): string {
     const limit = rows.find((r) => r.key === key)?.limit;
     if (limit === undefined || limit === 0) return [];
     if (limit === null) return [`Unlimited ${many}`];
-    return [`${formatCount(limit)} ${limit === 1 ? one : many}`];
+    return [plural(limit, one, many)];
   }).join(' · ');
 }
 
