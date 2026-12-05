@@ -34,6 +34,14 @@ export const canEditTitle = (i: AdminIncident, now: number, closed: Closures = N
   !closed.title &&
   (i.resolvedAt === null || now - i.resolvedAt < EDIT_WINDOW_MS);
 
+/** The title's edit window has a time to show: resolved, not withdrawn, still open and not refused. */
+export const titleEditableUntil = (
+  i: AdminIncident,
+  now: number,
+  closed: Closures = NO_CLOSURES,
+): number | null =>
+  i.resolvedAt !== null && canEditTitle(i, now, closed) ? i.resolvedAt + EDIT_WINDOW_MS : null;
+
 /** The 50th update is the last: only Resolved may follow it. */
 export const isFull = (i: AdminIncident) => i.updates.length >= UPDATES_MAX;
 

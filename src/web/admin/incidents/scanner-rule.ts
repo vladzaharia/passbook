@@ -10,7 +10,7 @@ export function scannerRuleReason(
   sentence: (anyImpact: string, seriousOnly: string, impacts: string) => string,
 ): string {
   const impacts = (['notice', 'degraded', 'outage'] as const)
-    .filter((i) => affectsScanning(SCANNER_NOTICE_RULE.seriousOnly[1], i))
+    .filter((i) => SCANNER_NOTICE_RULE.seriousOnly.every((c) => affectsScanning(c, i)))
     .map((i) => NOTICE_IMPACT[i]);
   return sentence(
     list(SCANNER_NOTICE_RULE.anyImpact.map(componentLabel)),

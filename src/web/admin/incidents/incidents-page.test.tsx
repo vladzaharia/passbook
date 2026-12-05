@@ -157,6 +157,20 @@ describe('incidents page', () => {
     await waitFor(() => expect(seen.some((u) => u.searchParams.get('q') === 'push')).toBe(true));
   });
 
+  it('search takes spaces, shows them as typed and asks once per pause', async () => {
+    const { handlers: h, seen } = handlers({ history: [incident('h1')] });
+    await renderApp('/admin/platform/incidents', { session: 'admin', handlers: h });
+    const box = await screen.findByRole('searchbox', { name: 'Search incidents' });
+    await userEvent.setup().type(box, 'doors down');
+    expect(box).toHaveValue('doors down');
+    await waitFor(() =>
+      expect(seen.some((u) => u.searchParams.get('q') === 'doors down')).toBe(true),
+    );
+    expect(box).toHaveValue('doors down');
+    const asked = seen.filter((u) => u.searchParams.get('q')).map((u) => u.searchParams.get('q'));
+    expect(asked).toEqual(['doors down']);
+  });
+
   it('says all clear with the last resolution when nothing is open', async () => {
     const { handlers: h } = handlers({ history: [incident('h1')] });
     await renderApp('/admin/platform/incidents', { session: 'admin', handlers: h });
@@ -290,7 +304,7 @@ describe('incidents page, clock', () => {
   afterEach(() => vi.useRealTimers());
 
   it('ticks once a minute, so a resolved incident leaves the banner window on a long-open tab', async () => {
-    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'], shouldAdvanceTime: true });
     vi.setSystemTime(NOW);
     const { handlers: h } = handlers({
       history: [
