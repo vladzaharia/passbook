@@ -28,6 +28,28 @@ import { SamsungNotificationError, SamsungReplayStoreError, SamsungTokenError } 
 
 /** Every outbound provider request is bounded; a timeout is an ambiguous provider failure. */
 const PROVIDER_FETCH_TIMEOUT_MS = 15_000;
+/** A provider reply is read through this many bytes at most; a longer body errors the read. */
+export const PROVIDER_RESPONSE_MAX_BYTES = 1024 * 1024;
+
+/** The same response with its body bounded by `max` bytes. */
+export function boundedResponse(response: Response, max = PROVIDER_RESPONSE_MAX_BYTES): Response {
+  const declared = Number(response.headers.get('content-length'));
+  if (declared > max) throw new WalletRuntimeError('provider_failure', true);
+  if (!response.body) return response;
+  let seen = 0;
+  const limit = new TransformStream<Uint8Array, Uint8Array>({
+    transform(chunk, controller) {
+      seen += chunk.byteLength;
+      if (seen > max) controller.error(new Error('Provider response is too long.'));
+      else controller.enqueue(chunk);
+    },
+  });
+  return new Response(response.body.pipeThrough(limit), {
+    status: response.status,
+    statusText: response.statusText,
+    headers: response.headers,
+  });
+}
 
 export type {
   RuntimeRefreshPurpose,
@@ -176,7 +198,14 @@ export function runtimeExecution(
     const signal = init?.signal
       ? AbortSignal.any([init.signal, AbortSignal.timeout(PROVIDER_FETCH_TIMEOUT_MS)])
       : AbortSignal.timeout(PROVIDER_FETCH_TIMEOUT_MS);
-    const response = await globalThis.fetch(mockProviderInput(ctx.env, input), { ...init, signal });
+    // 'manual' never follows a redirect, so a credential goes to one host only.
+    const response = boundedResponse(
+      await globalThis.fetch(mockProviderInput(ctx.env, input), {
+        ...init,
+        redirect: 'manual',
+        signal,
+      }),
+    );
     if (!capture || oauth) return response;
     try {
       return await captureRuntimeResponse(
