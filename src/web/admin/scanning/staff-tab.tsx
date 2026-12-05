@@ -6,14 +6,13 @@ import { useDebounced } from '@/web/lib/debounce.ts';
 import { isApiError } from '@/web/lib/errors.ts';
 import { useMode } from '@/web/lib/mode.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
-import { Button, DataTable, EmptyState, ErrorState, FilterBar } from '@/web/ui/index.ts';
+import { ErrorState, FilterBar } from '@/web/ui/index.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { useNow } from '../../ui/rel-time.tsx';
 import { BadgeDeepLink } from './badges/badge-deep-link.tsx';
-import { useBadgePolicy, withLevelColumn } from './badges/badge-level-column.tsx';
+import { useBadgePolicy } from './badges/badge-level-column.tsx';
 import { StaffListSchema } from './badges/use-badge-person.ts';
 import { StaffBanner } from './staff-banner.tsx';
-import { type StaffDialog, useStaffColumns } from './staff-columns.tsx';
 import {
   type ScanStaff,
   StaffPinDialog,
@@ -25,6 +24,8 @@ import { StaffLinkDialog, StaffUnlinkDialog } from './staff-link-dialogs.tsx';
 import { StaffPairPhone } from './staff-pair-phone.tsx';
 import { StaffPinToolDialog } from './staff-pin-cells.tsx';
 import { StaffPinOnlyNotice } from './staff-pin-only-notice.tsx';
+import { StaffRoster } from './staff-roster.tsx';
+import type { StaffDialog } from './staff-row-actions.tsx';
 
 const PAGE = 50;
 
@@ -98,16 +99,7 @@ function OrganizationStaff({
   });
   const refresh = () => void client.invalidateQueries({ queryKey });
   const openBadge = useCallback((person: ScanStaff) => onBadge(person.id), [onBadge]);
-  const columns = withLevelColumn(
-    useStaffColumns({
-      canManage,
-      now,
-      zone,
-      setDialog,
-      onBadge: canRead ? openBadge : undefined,
-    }),
-    useBadgePolicy(orgId),
-  );
+  const policy = useBadgePolicy(orgId);
   const rows =
     staff.data?.pages.flatMap((page) => page.items).filter((person) => person.orgId === orgId) ??
     [];
@@ -147,34 +139,21 @@ function OrganizationStaff({
               onClear={() => setText('')}
             />
           )}
-          <DataTable
-            caption="Staff"
-            data={rows}
-            columns={columns}
-            getRowId={(person) => person.id}
+          <StaffRoster
+            rows={rows}
+            now={now}
+            zone={zone}
+            policy={policy}
+            canManage={canManage}
             loading={staff.isPending}
             fetching={staff.isFetching && !staff.isPending}
-            empty={
-              <EmptyState
-                art="people"
-                title={q ? 'No staff match' : 'No staff yet'}
-                action={
-                  canManage && !q ? (
-                    <Button onClick={() => setDialog({ type: 'create' })}>Add staff</Button>
-                  ) : undefined
-                }
-              />
-            }
+            hasMore={staff.hasNextPage}
+            loadingMore={staff.isFetchingNextPage}
+            onLoadMore={() => void staff.fetchNextPage()}
+            searching={Boolean(q)}
+            setDialog={setDialog}
+            onBadge={canRead ? openBadge : undefined}
           />
-          {staff.hasNextPage ? (
-            <Button
-              variant="ghost"
-              disabled={staff.isFetchingNextPage}
-              onClick={() => void staff.fetchNextPage()}
-            >
-              Show more staff
-            </Button>
-          ) : null}
         </>
       )}
       {canManage && (dialog?.type === 'create' || dialog?.type === 'edit') ? (

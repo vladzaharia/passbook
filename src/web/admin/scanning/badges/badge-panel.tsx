@@ -11,6 +11,7 @@ import {
 import { BADGE_SETUP_COPY } from '@/shared/copy/scan-badges.ts';
 import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
+import { BadgeStateChip } from '@/web/ui/badge-state-chip.tsx';
 import {
   Button,
   QueryFailed,
@@ -21,11 +22,11 @@ import {
   Timeline,
   type TimelineItem,
 } from '@/web/ui/index.ts';
+import { useNow } from '@/web/ui/rel-time.tsx';
 import { StateView } from '@/web/ui/state-view.tsx';
 import type { ScanStaff } from '../staff-dialogs.tsx';
 import { useBadgeActions } from './badge-actions.tsx';
 import { type StaffBadge, useStaffBadges } from './badge-api.ts';
-import { BadgeStateChip } from './badge-chip.tsx';
 import { BADGE_ADMIN_COPY as C, orgTime } from './badge-copy.ts';
 import { useBadgePolicy } from './badge-level-column.tsx';
 import { BadgeSummary } from './badge-summary.tsx';
@@ -107,6 +108,7 @@ export function BadgePanel({
   const timeZone = useOrgTimeZone(orgId);
   const badges = useStaffBadges(orgId, staff.id);
   const policy = useBadgePolicy(orgId);
+  const now = useNow();
   const actions = useBadgeActions({
     orgId,
     staffId: staff.id,
@@ -147,7 +149,15 @@ export function BadgePanel({
                 <BadgeSection
                   key={badge.id}
                   badge={badge}
-                  summary={<BadgeSummary badge={badge} staff={staff} policy={policy} />}
+                  summary={
+                    <BadgeSummary
+                      badge={badge}
+                      staff={staff}
+                      policy={policy}
+                      now={now}
+                      zone={timeZone}
+                    />
+                  }
                   timeZone={timeZone}
                   canManage={canManage}
                   canLink={canLink}
