@@ -36,6 +36,11 @@ const BEFORE_DIGITS = `${ANCHOR_PREFIX}/`;
 /** How far a run looks for a valid head. More planted keys than this make every run report `invalid`. */
 export const ANCHOR_PAGE = 1000;
 export const ANCHOR_PAGES = 3;
+/**
+ * Head-shaped keys that may fail before a valid head; one more and the run reports `invalid`. Worst case per run:
+ * 3 list pages + 21 gets + 20 mark heads + 20 mark puts = 64 subrequests.
+ */
+export const ANCHOR_INVALID_MAX = 20;
 
 const n = z.number().int();
 const STORED = z.object({
@@ -158,6 +163,7 @@ export async function readAnchor(ctx: ServiceContext): Promise<AnchorRead> {
       const head = await headAt(ctx, key);
       if (head) return { head, invalid, malformed };
       invalid.push(key);
+      if (invalid.length > ANCHOR_INVALID_MAX) return { head: 'invalid', invalid, malformed };
     }
     if (!listed.truncated) break;
     cursor = listed.cursor;

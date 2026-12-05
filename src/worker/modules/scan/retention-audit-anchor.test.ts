@@ -3,6 +3,7 @@ import { all } from '../../platform/db.ts';
 import { kit } from './repo-scan-retention-proof-setup-test-fixtures.ts';
 import { startRun } from './retention-audit.ts';
 import {
+  ANCHOR_INVALID_MAX,
   ANCHOR_PAGE,
   ANCHOR_PAGES,
   ANCHOR_PREFIX,
@@ -222,6 +223,37 @@ describe('the checkpoint head outside D1', () => {
     await startRun(ctx());
     expect(anchorError()).toMatchObject({ reason: 'missing' });
     expect(send).toHaveBeenCalled();
+  });
+
+  it('finds the real head behind as many forged heads as it examines, and mails once', async () => {
+    await settle();
+    for (let i = 0; i < ANCHOR_INVALID_MAX; i++) await plantBefore((row) => JSON.stringify(row));
+    await startRun(ctx());
+    expect(anchorError()).toBeUndefined();
+    expect(invalidKeys()).toHaveLength(ANCHOR_INVALID_MAX);
+    expect(send).toHaveBeenCalledTimes(1);
+  });
+
+  it('reports invalid past that bound, without fetching more heads', async () => {
+    await settle();
+    for (let i = 0; i <= ANCHOR_INVALID_MAX; i++) await plantBefore((row) => JSON.stringify(row));
+    const c = ctx();
+    const bucket = kit.env.BUCKET;
+    let gets = 0;
+    const counted = {
+      list: (o: R2ListOptions) => bucket.list(o),
+      get: (k: string) => {
+        gets++;
+        return bucket.get(k);
+      },
+    };
+    const read = await readAnchor(
+      Object.assign(c, { env: { ...c.env, BUCKET: counted } }) as typeof c,
+    );
+    expect(read.head).toBe('invalid');
+    expect(gets).toBeLessThanOrEqual(ANCHOR_INVALID_MAX + 1);
+    await startRun(ctx());
+    expect(anchorError()).toMatchObject({ reason: 'invalid' });
   });
 
   // Last: the planted keys stay in the bucket.
