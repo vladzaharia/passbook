@@ -185,7 +185,8 @@ export const LIVE_CODE_BADGE = {
 
 /**
  * The badge on a legacy front's thumbnail, in place: an 18 pt plate 4 pt in from the bottom-right
- * corner with the 14 pt Tick in the pass's ink. `scale` is pixels per point (the image's @ scale).
+ * corner with the 14 pt Tick in the pass's ink, made light as the navy plate needs. `scale` is pixels
+ * per point (the image's @ scale).
  */
 export function drawLiveCodeBadge(img: Rgba, scale: number, ink: Rgb): void {
   const b = LIVE_CODE_BADGE;
@@ -205,6 +206,6 @@ export function drawLiveCodeBadge(img: Rgba, scale: number, ink: Rgb): void {
     img,
     'mark',
     { x: (x + inset) * scale, y: (y + inset) * scale, height: b.mark * scale, size: b.mark },
-    ink,
+    liveCodeInk(ink, 'dark'),
   );
 }

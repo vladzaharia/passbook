@@ -1,9 +1,11 @@
+import { liveCodeSvg } from '../../shared/live-code-mark.ts';
 import { sha1Hex } from '../sign/index.ts';
 import { decodePng, encodePalettePng, encodePng, type Rgba } from '../stamps/png.ts';
 import type { Rgb } from './color.ts';
 import { ART_COMPOSITOR_VERSION, type ArtColors, composeArtwork } from './compose.ts';
 import { initialsOf } from './glyphs.ts';
 import { drawLiveCodeBadge, drawLiveCodeLockup, type LiveCodeArt } from './mark.ts';
+import { liveCodeBox } from './placement.ts';
 import { quantize } from './quantize.ts';
 import type { ArtManifest, Focus } from './schema.ts';
 
@@ -27,6 +29,20 @@ export interface ArtRender {
   liveCode?: LiveCodeArt | null;
 }
 
+/**
+ * A hash of the mark's shape nodes at one size, so a geometry change in the shared mark changes every
+ * key that draws it, with or without a compositor bump.
+ */
+export const liveCodeGeometryKey = (form: 'mark' | 'lockup', size: number): Promise<string> =>
+  sha1Hex(
+    new TextEncoder().encode(
+      JSON.stringify(liveCodeSvg({ form, tone: 'mono', state: 'open', size })),
+    ),
+  );
+
+const lockupGeometry = (mark: LiveCodeArt | null | undefined) =>
+  mark ? liveCodeGeometryKey('lockup', liveCodeBox(mark.placement).h) : null;
+
 /** Content key of one render: changes with the compositor, the layer spec, the base art and the values drawn. */
 export async function artKey(req: ArtRender): Promise<string> {
   const layer = req.art.layers[0];
@@ -43,6 +59,7 @@ export async function artKey(req: ArtRender): Promise<string> {
         layer?.fallback.kind,
         req.photo ? (req.focus ?? null) : null,
         req.liveCode ?? null,
+        await lockupGeometry(req.liveCode),
       ]),
     ),
   );
@@ -83,8 +100,20 @@ export const artScales = (req: ArtRender): readonly (2 | 3)[] => (req.photo ? [2
 export const decodeArtPhoto = (req: ArtRender): Rgba | null =>
   req.photo ? decodePng(req.photo, ART_PHOTO_MAX_PIXELS) : null;
 
-/** One scale of the composed artwork as PNG. Throws on a base that is not a PNG within the limit. */
-export function renderArt(req: ArtRender, scale: 2 | 3, photo: Rgba | null): Uint8Array {
+/** Logged by the caller when a lockup was left off composed art to keep it within budget. */
+export const LIVE_CODE_DROPPED = 'PASS_ART_LIVE_CODE_DROPPED';
+
+/**
+ * One scale of the composed artwork as PNG. Throws on a base that is not a PNG within the limit. The
+ * lockup never costs a holder their art: when only it breaks the budget, the art ships without it and
+ * `dropped` hears `LIVE_CODE_DROPPED` for the caller to log.
+ */
+export function renderArt(
+  req: ArtRender,
+  scale: 2 | 3,
+  photo: Rgba | null,
+  dropped?: (code: typeof LIVE_CODE_DROPPED) => void,
+): Uint8Array {
   const layer = req.art.layers[0];
   if (!layer) throw new Error('The art block has no layer.');
   const img = composeArtwork({
@@ -96,8 +125,17 @@ export function renderArt(req: ArtRender, scale: 2 | 3, photo: Rgba | null): Uin
     colors: req.colors,
     initials: initialsOf(req.name),
   });
-  if (req.liveCode) drawLiveCodeLockup(img, req.liveCode);
-  return encodeArt(img, artByteLimit(req));
+  const limit = artByteLimit(req);
+  if (!req.liveCode) return encodeArt(img, limit);
+  const plain = img.data.slice();
+  drawLiveCodeLockup(img, req.liveCode);
+  try {
+    return encodeArt(img, limit);
+  } catch (error) {
+    if (!(error instanceof ArtBudgetError)) throw error;
+    dropped?.(LIVE_CODE_DROPPED);
+    return encodeArt({ ...img, data: plain }, limit);
+  }
 }
 
 /** Poster artwork without an art block (the template's own `artwork` images) under the lockup. */
@@ -117,6 +155,7 @@ export async function liveCodeArtworkKey(req: LiveCodeArtwork): Promise<string> 
         await sha1Hex(req.base[2]),
         await sha1Hex(req.base[3]),
         req.mark,
+        await lockupGeometry(req.mark),
       ]),
     ),
   );
@@ -135,12 +174,29 @@ export function renderLiveCodeArtwork(req: LiveCodeArtwork, scale: 2 | 3): Uint8
 /** A legacy front's thumbnail is at most 90x90 pt: 270 px at @3x. */
 export const THUMBNAIL_MAX_PIXELS = 270 * 270;
 
+const opaque = (img: Rgba): boolean => {
+  for (let i = 3; i < img.data.length; i += 4) if (img.data[i] !== 255) return false;
+  return true;
+};
+
 /**
- * One scale of a legacy thumbnail with the LiveCode badge in its bottom-right corner, in the pass's
- * ink. `scale` is the image's @ scale (1, 2 or 3). Full colour: a thumbnail is often a photo.
+ * One scale of a legacy thumbnail with the LiveCode badge in its bottom-right corner. `scale` is the
+ * image's @ scale (1, 2 or 3). Full colour when that is no larger than the input (a thumbnail is often a
+ * photo); else an opaque thumbnail is paletted, the smallest encoding, within `ART_PHOTO_ALLOWANCE`.
  */
 export function renderLiveCodeThumbnail(png: Uint8Array, scale: 1 | 2 | 3, ink: Rgb): Uint8Array {
   const img = decodePng(png, THUMBNAIL_MAX_PIXELS);
   drawLiveCodeBadge(img, scale, ink);
-  return encodePng(img);
+  let best = encodePng(img);
+  const cap = Math.min(png.length, ART_PHOTO_ALLOWANCE);
+  // The paletted encoder writes no alpha, so a thumbnail with transparency stays full colour.
+  if (best.length > cap && opaque(img))
+    for (const damping of DAMPINGS) {
+      const indexed = encodePalettePng(quantize(img, damping));
+      if (indexed.length < best.length) best = indexed;
+      if (best.length <= cap) break;
+    }
+  if (best.length > ART_PHOTO_ALLOWANCE)
+    throw new ArtBudgetError('The thumbnail is over its size budget.');
+  return best;
 }
