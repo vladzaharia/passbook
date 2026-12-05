@@ -152,6 +152,51 @@ describe('rolling holder projection', () => {
     }
   });
 
+  it('a rolling door view loads the live script, is never saved and offers no save', async () => {
+    const ANDROID =
+      'Mozilla/5.0 (Linux; Android 15; Pixel 9) AppleWebKit/537.36 Chrome/130.0 Mobile Safari/537.36';
+    const rolling = await passOf('ROLLINGSCAN00000000045', true);
+    const plain = await passOf('STATICCODE0000000000009', false);
+    const [rt, pt] = [await tokenOf(rolling.id), await tokenOf(plain.id)];
+    for (const [path, expectSave] of [
+      [`/p/${rt}/barcode`, false],
+      [`/api/v1/me/passes/${rolling.id}/barcode`, false],
+      [`/p/${pt}/barcode`, true],
+    ] as const) {
+      const res = await (path.startsWith('/api/') ? api(path) : html(path));
+      const body = await res.text();
+      expect(res.headers.get('x-pass-save')).toBe(expectSave ? null : 'no');
+      expect(body.includes('<script src="/p/live.js" defer>')).toBe(!expectSave);
+      expect(body.includes('data-live-img')).toBe(!expectSave);
+    }
+    const page = (token: string) =>
+      h.call(`/p/${token}`, { headers: { accept: 'text/html', 'user-agent': ANDROID } });
+    expect(await (await page(pt)).text()).toContain('data-save-phone');
+    const rollingPage = await (await page(rt)).text();
+    expect(rollingPage).not.toContain('data-save-phone');
+    expect(rollingPage).not.toContain('Save to this phone');
+  });
+
+  it('a rolling door view of a suspended org is the plain view, with no live script', async () => {
+    const pass = await passOf('ROLLINGSCAN00000000046', true);
+    const token = await tokenOf(pass.id);
+    await run(h.env.DB, "UPDATE orgs SET status = 'suspended' WHERE id = ?", [orgId]);
+    try {
+      const body = await (await html(`/p/${token}/barcode`)).text();
+      expect(body.includes('data-live-img')).toBe(false);
+      expect(body.includes('<script src="/p/live.js" defer>')).toBe(false);
+    } finally {
+      await run(h.env.DB, "UPDATE orgs SET status = 'active' WHERE id = ?", [orgId]);
+    }
+  });
+
+  it('serves /p/live.js as a static script that names no pass', async () => {
+    const res = await h.call('/p/live.js', { headers: {} });
+    expect(res.status).toBe(200);
+    expect(res.headers.get('content-type')).toMatch(/^text\/javascript\b/);
+    expect(await res.text()).not.toMatch(/[A-Za-z0-9_-]{43}/);
+  });
+
   it('the page model of a rolling pass carries no scan-code barcode', async () => {
     const SCAN = 'ROLLINGSCAN00000000044';
     const rolling = await passOf(SCAN, true);
