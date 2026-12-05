@@ -1,0 +1,36 @@
+{
+  "version": 1,
+  "format": "Cases for AuthenticateEV2First first-keying detection. challenge is E(RndB), 16 bytes hex, the card's answer to 90 71 (part one). part2 is E(RndA||RndB'), 32 bytes hex, the data of the reader's 90 AF frame. Decrypt both with AES-128-CBC, no padding, zero IV, under the all-zero key. zeroKey is true only when part2 has 32 bytes and its last 16 bytes equal RndB rotated left by one byte. A true result means the shell refuses the session before part two reaches the card; false means it passes. Hex is upper case.",
+  "cases": [
+    {
+      "name": "zero key, RndB' rotated",
+      "challenge": "7ACA0FD9BCD6EC7C9F97466616E6A282",
+      "part2": "21D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A2",
+      "zeroKey": true
+    },
+    {
+      "name": "zero key, RndB' not rotated",
+      "challenge": "7ACA0FD9BCD6EC7C9F97466616E6A282",
+      "part2": "21D814C9D8E9C2C027FDB81697E96C3A52CB9854FAF73F1C7A41EED6CC0B8413",
+      "zeroKey": false
+    },
+    {
+      "name": "another key, RndB' rotated",
+      "challenge": "6F0A9FFFCB98DF4F7425F73D09BBDDFB",
+      "part2": "14F0F0F72785D53FAC5FA494C4C1CDCEFF12F13B52F1894754D2BD73F45EFCCC",
+      "zeroKey": false
+    },
+    {
+      "name": "zero-key challenge, reply under another key",
+      "challenge": "7ACA0FD9BCD6EC7C9F97466616E6A282",
+      "part2": "14F0F0F72785D53FAC5FA494C4C1CDCEFF12F13B52F1894754D2BD73F45EFCCC",
+      "zeroKey": false
+    },
+    {
+      "name": "part2 of 16 bytes",
+      "challenge": "7ACA0FD9BCD6EC7C9F97466616E6A282",
+      "part2": "7ACA0FD9BCD6EC7C9F97466616E6A282",
+      "zeroKey": false
+    }
+  ]
+}

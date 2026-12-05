@@ -26,6 +26,27 @@ public final class Ev2ZeroKey {
         } catch (GeneralSecurityException unavailable) { return false; }
     }
 
+    /**
+     * True when {@code v} is AuthenticateEV2First part two (90 AF 00 00 20, 32 bytes, optional Le) answering the stored
+     * {@code challenge}: a first keying under the zero key.
+     */
+    public static boolean isZeroKeyReply(byte[] challenge, int[] v) {
+        if (challenge == null || v == null || (v.length != 37 && v.length != 38) || v[0] != 0x90 || v[1] != 0xAF || v[4] != 0x20) return false;
+        byte[] part2 = new byte[32];
+        for (int i = 0; i < 32; i++) part2[i] = (byte) v[5 + i];
+        return matches(challenge, part2);
+    }
+
+    /** E(RndB) when an AES authentication (EV2First or the native AES one) answered 91AF; null for any other exchange. */
+    public static byte[] challengeOf(String apdu, String response) {
+        int[] v = ApduAllowList.toBytes(apdu);
+        if (v == null || v.length < 2 || v[0] != 0x90 || (v[1] != 0x71 && v[1] != 0xAA) || response.length() != 36 || !response.endsWith("91AF")) return null;
+        int[] c = ApduAllowList.toBytes(response.substring(0, 32));
+        byte[] out = new byte[c.length];
+        for (int i = 0; i < out.length; i++) out[i] = (byte) c[i];
+        return out;
+    }
+
     private static byte[] decrypt(byte[] data) throws GeneralSecurityException {
         Cipher cipher = Cipher.getInstance("AES/CBC/NoPadding");
         cipher.init(Cipher.DECRYPT_MODE, ZERO, new IvParameterSpec(new byte[16]));

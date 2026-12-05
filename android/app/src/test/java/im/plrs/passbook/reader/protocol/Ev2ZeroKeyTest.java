@@ -6,9 +6,16 @@ import static org.junit.Assert.assertTrue;
 
 import im.plrs.passbook.reader.protocol.ApduAllowList.Intent;
 import im.plrs.passbook.reader.protocol.ReaderCardTest.Rig;
+import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
 import javax.crypto.Cipher;
 import javax.crypto.spec.IvParameterSpec;
 import javax.crypto.spec.SecretKeySpec;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import org.junit.Test;
 
 /** First keying of a factory NTAG 424: the zero-key AuthenticateEV2First is refused before part two reaches the card. */
@@ -41,15 +48,28 @@ public final class Ev2ZeroKeyTest {
         return cipher.doFinal(data);
     }
 
-    @Test public void matchesOnlyTheZeroKeyExchange() throws Exception {
-        byte[] rndB = seq(0), rndA = seq(0x40);
-        byte[] challenge = encrypt(ZERO, rndB);
-        assertTrue(Ev2ZeroKey.matches(challenge, encrypt(ZERO, concat(rndA, rotl(rndB)))));
-        assertFalse("RndB' not rotated", Ev2ZeroKey.matches(challenge, encrypt(ZERO, concat(rndA, rndB))));
-        byte[] keyed = encrypt(OTHER, rndB);
-        assertFalse("another key", Ev2ZeroKey.matches(keyed, encrypt(OTHER, concat(rndA, rotl(rndB)))));
+    private static byte[] unhex(String hex) {
+        int[] v = ApduAllowList.toBytes(hex);
+        byte[] out = new byte[v.length];
+        for (int i = 0; i < out.length; i++) out[i] = (byte) v[i];
+        return out;
+    }
+
+    /** The shared vectors in test/vectors/ev2-zero-key.json: Swift and Java must agree. */
+    @Test public void everyVector() throws Exception {
+        Path dir = Paths.get("").toAbsolutePath();
+        while (dir != null && !Files.exists(dir.resolve("test/vectors/ev2-zero-key.json"))) dir = dir.getParent();
+        if (dir == null) throw new IOException("test/vectors/ev2-zero-key.json not found");
+        JSONArray cases = new JSONObject(new String(Files.readAllBytes(dir.resolve("test/vectors/ev2-zero-key.json")), StandardCharsets.UTF_8)).getJSONArray("cases");
+        boolean zero = false, keyed = false;
+        for (int i = 0; i < cases.length(); i++) {
+            JSONObject c = cases.getJSONObject(i);
+            boolean want = c.getBoolean("zeroKey");
+            assertEquals(c.getString("name"), want, Ev2ZeroKey.matches(unhex(c.getString("challenge")), unhex(c.getString("part2"))));
+            zero |= want; keyed |= !want;
+        }
+        assertTrue(zero && keyed);
         assertFalse(Ev2ZeroKey.matches(null, new byte[32]));
-        assertFalse(Ev2ZeroKey.matches(challenge, new byte[16]));
     }
 
     private static String hex(byte[] b) { return ApduAllowList.hex(b); }
