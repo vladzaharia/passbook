@@ -10,6 +10,7 @@ import { orgBrandOf } from '../orgs/brand.ts';
 import { storedAdmits } from '../scan/admits.ts';
 import { undoWindowMinutes } from '../scan/outcome.ts';
 import type { ScanningSessionRow } from '../scan/repo-scanning-sessions.ts';
+import { readValidEventScopes } from '../scan/repo-scope-events.ts';
 import { approverRows, eventNames, templateNames } from './repo-staff-kit.ts';
 import { dataSignals } from './repo-staff-kit-signals.ts';
 import { doorRows } from './staff-kit-copy.ts';
@@ -73,8 +74,16 @@ export async function loadDoorInput(
   if (admits === undefined) throw new ValidationError('The session accepts cannot be read.');
   const zone = row.time_zone;
   const now = ctx.clock.now();
+  // What admits.ts lets through: the session's templates plus each usable event's own templates.
+  const scopes = admits
+    ? ((await readValidEventScopes(ctx.env.DB, row.org_id, row.mode, admits.eventIds)) ?? [])
+    : [];
   const accepted =
-    admits === null ? (settings.data.acceptAllTemplates === true ? null : []) : admits.templateIds;
+    admits === null
+      ? settings.data.acceptAllTemplates === true
+        ? null
+        : []
+      : [...new Set([...admits.templateIds, ...scopes.flatMap((s) => s.templateIds)])];
   const [brand, undo, tpl, events, approvers, fromData, forms] = await Promise.all([
     orgBrandOf(ctx, row.org_id),
     undoWindowMinutes(ctx),
@@ -82,8 +91,7 @@ export async function loadDoorInput(
     eventNames(ctx.env.DB, row.org_id, admits?.eventIds ?? []),
     approverRows(ctx.env.DB, row.org_id, settings.data.approvals === 'desk'),
     dataSignals(ctx.env.DB, row.org_id, row.mode, row.id, accepted),
-    // An event takes any pass of the org its filter matches, so its forms are every template's.
-    acceptedForms(ctx, row.org_id, row.mode, (admits?.eventIds.length ?? 0) > 0 ? null : accepted),
+    acceptedForms(ctx, row.org_id, row.mode, accepted),
   ]);
   const body = {
     templates: [

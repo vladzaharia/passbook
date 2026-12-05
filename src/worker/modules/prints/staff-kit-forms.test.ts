@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import type { KitPrintRequest } from '../../../shared/contracts/scan-practice.ts';
 import { run } from '../../platform/db.ts';
+import { admitsJson } from '../scan/admits.ts';
 import { loadScanningSession } from '../scan/scanning-sessions.ts';
 import { scanningSessionsFixture } from '../scan/scanning-sessions-test-fixtures.ts';
 import { clearSettingsCache } from '../settings/service.ts';
@@ -72,34 +73,66 @@ describe('accepted forms under the channel policy', () => {
   });
 });
 
+const REQ = {
+  pieces: ['door_guide'],
+  stations: { door: 1 },
+  cards: {},
+  setup: {
+    roles: ['scanner'],
+    preset: 'gym',
+    modulesOn: [],
+    modulesOff: [],
+    houseRules: [],
+    contacts: [],
+    replacedRows: {},
+    requirePractice: 'off',
+  },
+  paper: 'letter',
+  cardStock: 'badge_insert',
+  cover: 'panel',
+  size: 'standard',
+  motif: 'none',
+} as unknown as KitPrintRequest;
+
+describe('door guide accepted set', () => {
+  it("prints an event door's forms and signals from the event's own templates only", async () => {
+    const { kit } = fixture;
+    const store = await kit.scanTemplate('Event store', CHECK_IN as never, {
+      passStyle: { storeCard: { primaryFields: [] } },
+    });
+    await kit.scanTemplate('Other guest', {
+      ...CHECK_IN,
+      access: {
+        input: { plan: 'tier', until: 'endsAt' },
+        plans: [{ id: 'guest', label: 'Guest', kind: 'guest', zones: [{ zone: '*' }] }],
+      },
+    } as never);
+    const event = await kit.event({ templateIds: [store] });
+    const session = await fixture.parent('Event door');
+    await run(kit.env.DB, 'UPDATE scanning_sessions SET accepts = ? WHERE id = ?', [
+      admitsJson({ templateIds: [], eventIds: [event.id] }),
+      session.id,
+    ]);
+    const row = await loadScanningSession(kit.ctx, session.id, 'live');
+    const door = await loadDoorInput(kit.ctx, row, {
+      ...REQ,
+      setup: { ...REQ.setup, preset: 'custom' },
+    });
+    expect(door.forms).toEqual((await forms([store])).forms);
+    expect(door.forms).not.toContain('paper');
+    expect(door.modules).toContain('counter');
+    expect(door.modules).not.toContain('visitors');
+  });
+});
+
 describe('door guide edition', () => {
   it('is the same for the same door printed on two different days', async () => {
     const { kit } = fixture;
     const session = await fixture.parent('Edition days');
     const row = await loadScanningSession(kit.ctx, session.id, 'live');
-    const req = {
-      pieces: ['door_guide'],
-      stations: { door: 1 },
-      cards: {},
-      setup: {
-        roles: ['scanner'],
-        preset: 'gym',
-        modulesOn: [],
-        modulesOff: [],
-        houseRules: [],
-        contacts: [],
-        replacedRows: {},
-        requirePractice: 'off',
-      },
-      paper: 'letter',
-      cardStock: 'badge_insert',
-      cover: 'panel',
-      size: 'standard',
-      motif: 'none',
-    } as unknown as KitPrintRequest;
-    const first = await loadDoorInput(kit.ctx, row, req);
+    const first = await loadDoorInput(kit.ctx, row, REQ);
     kit.clock.advance(3 * 86_400_000 + 5 * 3_600_000);
-    const later = await loadDoorInput(kit.ctx, row, req);
+    const later = await loadDoorInput(kit.ctx, row, REQ);
     expect(later.meta.printed).not.toBe(first.meta.printed);
     expect(later.meta.edition).toBe(first.meta.edition);
   });
