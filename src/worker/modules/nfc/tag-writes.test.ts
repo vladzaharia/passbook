@@ -3,7 +3,7 @@ import { all, first, run } from '../../platform/db.ts';
 import { key } from '../scan/test-kit.ts';
 import type { WriteAuthority } from './tag-write-authority.ts';
 import { writeKit } from './tag-write-test-fixtures.ts';
-import { lockOf, WRITE_HOLD_MS } from './tag-writes.ts';
+import { lockOf, startWrite, WRITE_HOLD_MS } from './tag-writes.ts';
 
 let k: Awaited<ReturnType<typeof writeKit>>;
 let mgr: Awaited<ReturnType<typeof k.staffed>>;
@@ -241,6 +241,46 @@ describe('the start key', () => {
     expect((await j(again)).id).toBe(a.id);
     await run(k.db(), 'UPDATE passes SET deleted_at = ? WHERE id = ?', [1, p.pass.id]);
     expect((await k.start(mgr, p.pass.id, k.ntag(uid), body)).status).toBeGreaterThanOrEqual(400);
+  });
+
+  it('opens nothing on a replay after the writer lost its device', async () => {
+    const s = await k.staffed('manager');
+    const p = await k.f.pass();
+    const req = {
+      tag: k.ntag(k.uidOf()),
+      lock: 'password' as const,
+      idem: k.idem(),
+      bind: { passId: p.pass.id, scope: 'pass' as const },
+    };
+    const started = await j(await k.f.kit.post(s.headers, '/tags/writes', req));
+    expect(started.password.pwd).toBeTruthy();
+    const row = await first<{ org_id: string; mode: WriteAuthority['mode'] }>(
+      k.db(),
+      'SELECT org_id, mode FROM nfc_tag_writes WHERE id = ?',
+      [started.id],
+    );
+    const a: WriteAuthority = {
+      orgId: row?.org_id ?? '',
+      mode: row?.mode ?? 'live',
+      principal: { kind: 'scanner', scannerId: s.id, credentialEpoch: 1 },
+      checks: [],
+      actor: { type: 'scanner', id: s.id, staffId: null },
+      scannerId: s.id,
+      mayLockForever: false,
+      mayOpenPasswords: true,
+      rights: { assign: true, assignAll: true },
+      limited: false,
+      source: 'scanner',
+    };
+    expect((await startWrite(k.f.kit.ctx, a, req)).id).toBe(started.id);
+    await run(k.db(), 'UPDATE scanners SET revoked_at = ? WHERE id = ?', [1, s.id]);
+    await expect(startWrite(k.f.kit.ctx, a, req)).rejects.toThrow();
+    const opened = await all(
+      k.db(),
+      "SELECT id FROM audit_log WHERE action = 'tag.password.opened' AND target_id = ?",
+      [started.id],
+    );
+    expect(opened).toHaveLength(0);
   });
 
   it('refuses the key for another tag, another pass or another scope', async () => {

@@ -193,6 +193,8 @@ export async function startWrite(
     if (seen.state !== 'started' || seen.expiresAt <= now) throw writeGone();
     lockOf(a, seen.tier, seen.lock, req.tag);
     await planWriteBind(ctx, a, plan);
+    // The grant checks, before the hold's own password or any earlier one is read out.
+    await writeGrant(ctx, a).commit();
     return startedWith(ctx, a, seen);
   }
   const lock = lockOf(a, tier, req.lock, req.tag);
