@@ -87,7 +87,7 @@ describe('scope presets', () => {
     });
     const names = within(dialog)
       .getAllByRole('radio')
-      .map((r) => r.closest('label')?.textContent ?? '');
+      .map((r) => r.textContent ?? '');
     expect(names.some((n) => n.startsWith('Webhooks'))).toBe(true);
     expect(names.some((n) => n.startsWith('Integrations'))).toBe(true);
     expect(names.some((n) => n.startsWith('Till'))).toBe(false);

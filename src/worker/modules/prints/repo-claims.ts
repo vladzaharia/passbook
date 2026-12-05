@@ -12,7 +12,11 @@ export interface ClaimablePrint {
  * The active print a code's global reference names (claimed or not), on a pass that is live in an active org. Anything
  * else is null in one read: the caller cannot tell why, nor by how long the answer took.
  */
-export async function claimablePrint(db: D1Database, ref: string): Promise<ClaimablePrint | null> {
+export async function claimablePrint(
+  db: D1Database,
+  refs: readonly string[],
+): Promise<ClaimablePrint | null> {
+  if (refs.length === 0) return null;
   const row = await first<{
     id: string;
     pass_id: string;
@@ -22,9 +26,9 @@ export async function claimablePrint(db: D1Database, ref: string): Promise<Claim
     db,
     `SELECT x.id, x.pass_id, x.org_id, x.claimed_at FROM pass_prints x
        JOIN passes p ON p.id = x.pass_id JOIN orgs o ON o.id = p.org_id
-     WHERE x.print_code_global = ? AND x.status = 'active'
+     WHERE x.print_code_global IN (${refs.map(() => '?').join(',')}) AND x.status = 'active'
        AND p.status = 'active' AND p.removed_at IS NULL AND p.deleted_at IS NULL AND o.status = 'active'`,
-    [ref],
+    [...refs],
   );
   return row
     ? { id: row.id, passId: row.pass_id, orgId: row.org_id, claimedAt: row.claimed_at }

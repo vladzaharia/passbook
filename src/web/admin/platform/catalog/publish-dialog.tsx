@@ -18,10 +18,13 @@ import {
   usePublishStatus,
 } from './publish-queries.ts';
 import {
+  impactSummary,
+  MOVE_LABEL,
   PUBLISH_HINTS,
   PUBLISH_STEPS,
   type PublishOptions,
   type PublishStepId,
+  reviewConsequences,
   reviewSections,
   StepChanges,
   StepImpact,
@@ -153,8 +156,10 @@ export function PublishDialog({
         s.id === 'changes' && diff.data
           ? word(changes.length, 'change')
           : s.id === 'prices' && noticeOk
-            ? `${word(options.noticeDays ?? 0, 'day')} notice`
-            : undefined,
+            ? `${MOVE_LABEL[options.movePrices]} · ${word(options.noticeDays ?? 0, 'day')}`
+            : s.id === 'impact' && impact.data
+              ? impactSummary(impact.data)
+              : undefined,
     })),
     errors: {
       changes: {
@@ -242,12 +247,14 @@ export function PublishDialog({
             options={options}
             onChange={setOptions}
             noticeError={noticeOk ? undefined : 'Enter 0 to 365 days.'}
+            onCommit={w.next}
           />
         ) : null}
         {w.id === 'review' ? (
           <WizardReview
             onEdit={w.go}
             sections={reviewSections(changes, plans, options, impact.data)}
+            consequences={reviewConsequences(changes, options, impact.data)}
           />
         ) : null}
       </WizardDialog>

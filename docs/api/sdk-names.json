@@ -2465,6 +2465,12 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanLiveBeat": {
+    "resource": "terminal.live",
+    "method": "sendBeat",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.getScanActivity": {
     "resource": "terminal",
     "method": "listActivity",
@@ -2829,6 +2835,24 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanTagsWrites": {
+    "resource": "terminal.tags",
+    "method": "startWrite",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagsWritesByIdAbort": {
+    "resource": "terminal.tags",
+    "method": "cancelWrite",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagsWritesByIdComplete": {
+    "resource": "terminal.tags",
+    "method": "completeWrite",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanUnpair": {
     "resource": "terminal",
     "method": "unpair",
@@ -2908,6 +2932,10 @@
   "scanners.patchScanningSessionsByIdDevicesByDeviceId": {
     "resource": "scanningSessions.devices",
     "method": "update"
+  },
+  "scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork": {
+    "resource": "scanningSessions.devices",
+    "method": "setNetwork"
   },
   "scanners.postScanSetups": {
     "resource": "scanSetups",
@@ -3874,6 +3902,58 @@
   "billing.getPlatformOrgsByIdBillingCredits": {
     "resource": "platform.orgs.credits",
     "method": "list"
+  },
+  "billing.getPlatformBillingStatements": {
+    "resource": "platform.billing.statements",
+    "method": "list"
+  },
+  "billing.getPlatformBillingStatementsBySid": {
+    "resource": "platform.billing.statements",
+    "method": "retrieve"
+  },
+  "billing.postPlatformBillingStatementsBySidApprove": {
+    "resource": "platform.billing.statements",
+    "method": "approve"
+  },
+  "billing.postPlatformBillingStatementsBySidRerate": {
+    "resource": "platform.billing.statements",
+    "method": "rerate"
+  },
+  "billing.postPlatformBillingStatementsBySidIssue": {
+    "resource": "platform.billing.statements",
+    "method": "issue"
+  },
+  "billing.postPlatformBillingStatementsBySidVoid": {
+    "resource": "platform.billing.statements",
+    "method": "void"
+  },
+  "billing.postPlatformBillingStatementsBySidReissue": {
+    "resource": "platform.billing.statements",
+    "method": "reissue"
+  },
+  "billing.postPlatformBillingStatementsBySidMarkInvoiced": {
+    "resource": "platform.billing.statements",
+    "method": "markInvoiced"
+  },
+  "billing.postPlatformBillingStatementsBySidMarkPaid": {
+    "resource": "platform.billing.statements",
+    "method": "markPaid"
+  },
+  "billing.postPlatformBillingStatementsBySidMarkFailed": {
+    "resource": "platform.billing.statements",
+    "method": "markFailed"
+  },
+  "billing.postPlatformBillingStatementsBySidWriteOff": {
+    "resource": "platform.billing.statements",
+    "method": "writeOff"
+  },
+  "billing.postPlatformBillingStatementsBySidRefund": {
+    "resource": "platform.billing.statements",
+    "method": "refund"
+  },
+  "billing.postPlatformOrgsByIdBillingCreditsByCreditIdRevoke": {
+    "resource": "platform.orgs.credits",
+    "method": "revoke"
   },
   "connections.getConnectionsByIdOutbound": {
     "resource": "connections.outbound",

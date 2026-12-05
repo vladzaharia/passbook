@@ -117,6 +117,25 @@ describe('replace tag keys by import', () => {
     expect(await keyOf(t.org.id, other.made.id, '04bb0000000012')).toBe(K1);
   });
 
+  it('leaves a tag with admin keys alone: its stored key is the one the tag holds', async () => {
+    const t = await f.org();
+    const { authority, made } = await keyset('Supplier', t);
+    await importTags(ctx(), authority, made.id, {
+      csv: `uid,key,k0\n04bb0000000021,${K1},${K3}`,
+      dryRun: false,
+    });
+    const before = await stored(t.org.id, '04bb0000000021');
+    const out = await importTags(ctx(), authority, made.id, {
+      csv: `04bb0000000021,${K2}`,
+      dryRun: false,
+      replace: true,
+    });
+    expect(out).toMatchObject({ ok: 0, added: 0 });
+    expect(out.problems.map((p) => p.reason)).toEqual(['not_on_keyset']);
+    expect(await stored(t.org.id, '04bb0000000021')).toEqual(before);
+    expect(await keyOf(t.org.id, made.id, '04bb0000000021')).toBe(K1);
+  });
+
   it('still refuses the meta key and a disabled keyset', async () => {
     const t = await f.org();
     const { authority, made } = await keyset('Supplier', t);

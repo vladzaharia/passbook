@@ -54,6 +54,14 @@ export interface PageHeaderProps {
   className?: string;
 }
 
+/** Detail pages lead with the console scope: Northwind › Templates › Spring. */
+export function useScopedCrumbs(breadcrumbs: readonly Crumb[] | undefined) {
+  const root = useScopeCrumb();
+  return breadcrumbs?.length && root && breadcrumbs[0]?.label !== root.label
+    ? [root, ...breadcrumbs]
+    : breadcrumbs;
+}
+
 /** An email as a title may wrap after its @, so the domain stays whole. */
 function breakAfterAt(title: string) {
   const at = title.indexOf('@');
@@ -81,12 +89,7 @@ export function PageHeader({
   className,
 }: PageHeaderProps) {
   useDocumentTitle(title);
-  // Detail pages lead with the console scope: Northwind › Templates › Spring.
-  const root = useScopeCrumb();
-  const crumbs =
-    breadcrumbs?.length && root && breadcrumbs[0]?.label !== root.label
-      ? [root, ...breadcrumbs]
-      : breadcrumbs;
+  const crumbs = useScopedCrumbs(breadcrumbs);
   return (
     <header className={cn('mb-6 flex min-w-0 flex-col gap-3', className)}>
       {crumbs?.length ? <Breadcrumbs items={crumbs} /> : null}

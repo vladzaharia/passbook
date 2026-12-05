@@ -2,43 +2,13 @@ import { vi } from 'vitest';
 import type { z } from 'zod';
 import { KIOSK_ALLOWED_ENDPOINTS } from '../../../shared/contracts/scan-kiosk-api.ts';
 import type { ScanRequest } from '../api/scan-api-support.ts';
+import { fakeClock as baseClock } from '../machine/store.test-support.ts';
 import { createKioskApi } from './api.ts';
 
-/** A manual clock: timers fire only when `advance` moves time, in order, with microtasks flushed between. */
+/** The shared manual clock; `advance` flushes microtasks between timers. */
 export function fakeClock(start: number) {
-  let t = start;
-  let n = 0;
-  const timers = new Map<number, { at: number; fn: () => void }>();
-  const flush = async () => {
-    for (let i = 0; i < 20; i++) await Promise.resolve();
-  };
-  return {
-    now: () => t,
-    setTimeout(fn: () => void, ms: number) {
-      n += 1;
-      timers.set(n, { at: t + ms, fn });
-      return n;
-    },
-    clearTimeout(h: unknown) {
-      timers.delete(h as number);
-    },
-    async advance(ms: number) {
-      const end = t + ms;
-      await flush();
-      for (;;) {
-        const due = [...timers.entries()]
-          .filter(([, v]) => v.at <= end)
-          .sort((a, b) => a[1].at - b[1].at)[0];
-        if (!due) break;
-        timers.delete(due[0]);
-        t = Math.max(t, due[1].at);
-        due[1].fn();
-        await flush();
-      }
-      t = end;
-      await flush();
-    },
-  };
+  const clock = baseClock(start);
+  return { ...clock, advance: clock.advanceAsync };
 }
 
 type Handler = (body: unknown) => unknown;

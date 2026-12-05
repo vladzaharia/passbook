@@ -1,0 +1,85 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
+import { matches, retentionKeyEnv, sign } from './scan-retention-proof.ts';
+
+/**
+ * What a purge attests: the seals of these sequences left with the scans a retention receipt deleted, inside a
+ * window of one mode whose scans were all created before `cutoff`. `n` is assigned at insert and can't be
+ * signed: the purged rows carry it, and the audit requires the rows under each `n` to be exactly `seqs`.
+ */
+export interface PurgeBody {
+  id: string;
+  orgId: string;
+  mode: Mode;
+  cutoff: number;
+  seqs: readonly number[];
+  receiptId: string;
+}
+
+const purgeValue = (b: PurgeBody) => [
+  b.id,
+  b.orgId,
+  b.mode,
+  b.cutoff,
+  [...b.seqs].sort((x, y) => x - y),
+  b.receiptId,
+];
+
+export const signPurge = (env: object, b: PurgeBody): Promise<string> =>
+  sign(retentionKeyEnv(env), 'scan-retention-purge.v1', purgeValue(b));
+
+export const verifyPurge = (env: object, b: PurgeBody, mac: string): Promise<boolean> =>
+  matches(retentionKeyEnv(env), 'scan-retention-purge.v1', purgeValue(b), mac);
+
+/** A seal's keyed hash: the audit sums them, so a seal rewritten or moved to another sequence changes the sum. */
+export const sealHash = (
+  env: object,
+  seq: number,
+  scanId: string,
+  proofMac: string,
+): Promise<string> => sign(retentionKeyEnv(env), 'scan-retention-seal.v1', [seq, scanId, proofMac]);
+
+export const ZERO_DIGEST = '0'.repeat(64);
+const MOD = 1n << 256n;
+
+/** `a + b` (or `a - b`) modulo 2^256 over hex: a sum of seal hashes that does not depend on order. */
+export function addDigest(a: string, b: string, minus = false): string {
+  const v = BigInt(`0x${a}`) + (minus ? -1n : 1n) * BigInt(`0x${b}`);
+  return (((v % MOD) + MOD) % MOD).toString(16).padStart(64, '0');
+}
+
+/**
+ * One audit run's snapshot: the sequence high-water mark, the live seals at or below it, the newest purge, the
+ * checkpoints before this one, the proofs with no seal, the findings, and the findings already reported.
+ */
+export interface CheckpointBody {
+  id: string;
+  at: number;
+  maxSeq: number;
+  purgeN: number;
+  sealed: number;
+  prior: number;
+  orphans: number;
+  findings: number;
+  /** The sum of the hashes of the live seals at or below `maxSeq` once purges up to `purgeN` took theirs. */
+  digest: string;
+  flagged: readonly string[];
+}
+
+const checkpointValue = (b: CheckpointBody) => [
+  b.id,
+  b.at,
+  b.maxSeq,
+  b.purgeN,
+  b.sealed,
+  b.prior,
+  b.orphans,
+  b.findings,
+  b.digest,
+  [...b.flagged],
+];
+
+export const signCheckpoint = (env: object, b: CheckpointBody): Promise<string> =>
+  sign(retentionKeyEnv(env), 'scan-retention-checkpoint.v1', checkpointValue(b));
+
+export const verifyCheckpoint = (env: object, b: CheckpointBody, mac: string): Promise<boolean> =>
+  matches(retentionKeyEnv(env), 'scan-retention-checkpoint.v1', checkpointValue(b), mac);
