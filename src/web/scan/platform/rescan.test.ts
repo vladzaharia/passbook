@@ -18,10 +18,7 @@ async function setup(unsure: Unsure[], clock = { t: 1 }) {
   return {
     reads,
     bus,
-    rescan: createRescan(
-      () => unsure,
-      () => clock.t,
-    ),
+    rescan: createRescan(() => unsure, { now: () => clock.t }),
     unsure,
   };
 }
