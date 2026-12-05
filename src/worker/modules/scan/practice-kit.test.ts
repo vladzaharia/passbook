@@ -1,7 +1,7 @@
 import { expect, it } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/factories.ts';
-import { all, first, run, type SqlValue } from '../../platform/db.ts';
 import { practiceCodeDigest } from '../../../shared/contracts/scan-practice-kit.ts';
+import { all, first, run, type SqlValue } from '../../platform/db.ts';
 import { practicePrintCodes } from './practice-kit.ts';
 import { PRACTICE_PASS_PERSONAS, spareTarget } from './practice-passes.ts';
 import { headers, liveSession, NOW, staffMember, sync } from './practice-test-fixtures.ts';

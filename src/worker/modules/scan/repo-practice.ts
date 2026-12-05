@@ -62,7 +62,10 @@ export const insertKit = (db: D1Database, k: PracticeKitRow & { created_at: numb
     ],
   ).run();
 
-export const updateKit = (db: D1Database, k: Omit<PracticeKitRow, 'not_found_code' | 'code_salt'>) =>
+export const updateKit = (
+  db: D1Database,
+  k: Omit<PracticeKitRow, 'not_found_code' | 'code_salt'>,
+) =>
   stmt(
     db,
     `UPDATE scan_practice_kits SET test_session_id=?,template_id=?,edition=?,synced_at=?
