@@ -6,18 +6,13 @@ import { isApiError } from '../../lib/errors.ts';
 import { Button, buttonVariants } from '../../ui/button.tsx';
 import { Callout } from '../../ui/callout.tsx';
 import { FormField } from '../../ui/field.tsx';
+import { ModeLabel } from '../../ui/layout/mode-label.tsx';
 import { Select } from '../../ui/select.tsx';
 import { UI_COPY } from '../ui/copy.ts';
 import { StageChecking } from '../ui/stage.tsx';
 import { StageCard } from '../ui/stage-card.tsx';
 import { POLARIS_SIGN_IN_HREF } from './pair-qr.ts';
-import {
-  needsPolarisSignIn,
-  sessionLabel,
-  staffAccessQuery,
-  staffJoinMessage,
-  staffOrgs,
-} from './staff-join.ts';
+import { needsPolarisSignIn, staffAccessQuery, staffJoinMessage, staffOrgs } from './staff-join.ts';
 
 type Org = StaffAccess['orgs'][number];
 
@@ -93,7 +88,11 @@ export function StaffScopeSheet({
               disabled={busy || !org}
               placeholder={copy.chooseEvent}
               onValueChange={setPicked}
-              options={sessions.map((s) => ({ value: s.id, label: sessionLabel(s) }))}
+              options={sessions.map((s) => ({
+                value: s.id,
+                label: s.name,
+                icon: <ModeLabel mode={s.mode} />,
+              }))}
             />
           )}
         </FormField>

@@ -113,22 +113,15 @@ export function PairView({
         <div className="flex flex-col gap-3">
           <p className="scan-boot-divider">or</p>
           {onAdmin ? (
-            <>
-              <Button
-                variant="secondary"
-                size="lg"
-                className="w-full"
-                iconStart={<ShieldCheck aria-hidden />}
-                onClick={onAdmin}
-              >
-                Scan as Admin
-              </Button>
-              {adminWho ? (
-                <p className="scan-card-line text-center">
-                  {scanLine(b.adminAs, { who: adminWho })}
-                </p>
-              ) : null}
-            </>
+            <Button
+              variant="secondary"
+              size="lg"
+              className="w-full"
+              iconStart={<ShieldCheck aria-hidden />}
+              onClick={onAdmin}
+            >
+              Scan as Admin
+            </Button>
           ) : null}
           {onStaff ? (
             <Button
@@ -140,6 +133,9 @@ export function PairView({
             >
               {UI_COPY.staffScope.scanAsStaff}
             </Button>
+          ) : null}
+          {onAdmin && adminWho ? (
+            <p className="scan-card-line text-center">{scanLine(b.adminAs, { who: adminWho })}</p>
           ) : null}
           {!onAdmin && !onStaff && !hasPolarisSession ? (
             <a

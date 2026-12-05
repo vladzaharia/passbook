@@ -117,7 +117,7 @@ describe('StaffStart', () => {
       orgs: [org(O1, 'Henry', [ev(S1, 'Front door'), ev(S2, 'Rear door', 'test')])],
     });
     await user.click(await screen.findByRole('combobox', { name: /Event/ }));
-    await user.click(screen.getByRole('option', { name: 'Rear door · Test' }));
+    await user.click(screen.getByRole('option', { name: /Rear door/ }));
     await user.click(screen.getByRole('button', { name: 'Start' }));
     await waitFor(() => expect(s.joins).toEqual([S2]));
     expect(screen.queryByRole('combobox', { name: /Organization/ })).toBeNull();

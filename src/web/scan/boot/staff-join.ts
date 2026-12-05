@@ -61,7 +61,3 @@ export function staffOrgs(access: StaffAccess) {
 export function needsPolarisSignIn(error: unknown): boolean {
   return isApiError(error) && ['STAFF_SIGN_IN_OIDC', 'IDP_SIGN_IN_REQUIRED'].includes(error.code);
 }
-
-export function sessionLabel(s: { name: string; mode: 'live' | 'test' }): string {
-  return s.mode === 'test' ? `${s.name} · Test` : s.name;
-}
