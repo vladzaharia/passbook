@@ -1,4 +1,5 @@
 import { all } from '../../platform/db.ts';
+import { NOT_PERSONAL_ORG_SQL } from '../../platform/repo-own-personal.ts';
 import { COLUMNS, type MoveRow, type MoveState } from './repo-identity-move.ts';
 
 /** Move rows for the console list, in id order after `after`; every filter is optional. */
@@ -9,6 +10,7 @@ export function listMoves(
     opId?: string;
     state?: MoveState;
     reason?: string;
+    excludePersonal?: boolean;
     after: string;
     limit: number;
   },
@@ -20,6 +22,7 @@ export function listMoves(
     where.push("(reason = ? OR reason LIKE ? || ':%')");
     args.push(q.reason, q.reason);
   }
+  if (q.excludePersonal) where.push(NOT_PERSONAL_ORG_SQL);
   for (const [column, value] of [
     ['org_id', q.orgId],
     ['op_id', q.opId],

@@ -20,6 +20,8 @@ const SLOT_READS: Record<string, string> = {
     'insert guard names epochs below the new one; operation insert is by instance id',
   'repo-callbacks-tombstone-retirement.ts': 'by instance id and desired operation',
   'repo-callbacks.ts': 'by reference hash and instance id',
+  'repo-google-badge-saves.ts':
+    'held marker: existence of any held instance of the pass generation, joined by instance id; never selects a slot',
   'repo-google-callback.ts': 'by instance id; the binding carries the instance epoch',
   'repo-status.ts': 'latest epoch of the generation (MAX(channel_epoch) subselect)',
   'repo-instance-proof.ts':

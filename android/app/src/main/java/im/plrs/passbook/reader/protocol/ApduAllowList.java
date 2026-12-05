@@ -23,7 +23,8 @@ public final class ApduAllowList {
     }
 
     /** What the native layer passes in besides the APDU. {@code chip} is "unknown" when it could not name one. */
-    public record Options(boolean passThrough, String chip, Integer ccSize, TagLock lock, Gate type4) {
+    public record Options(boolean passThrough, String chip, Integer ccSize, TagLock lock, Gate type4, boolean versionPending) {
+        public Options(boolean passThrough, String chip, Integer ccSize, TagLock lock, Gate type4) { this(passThrough, chip, ccSize, lock, type4, false); }
         public static Options of(boolean passThrough) { return new Options(passThrough, "unknown", null, TagLock.NONE, null); }
     }
 
@@ -238,6 +239,12 @@ public final class ApduAllowList {
         return rest == 1 + lc || rest == 2 + lc;
     }
 
+    /** The keyless native frames of {@code reader-allow-key.ts} (G-8): GetVersion, its continuation while {@code versionPending}, and Read_Sig address 00. */
+    static boolean keylessReadOk(String hex, boolean versionPending) {
+        String h = hex.toUpperCase(Locale.ROOT);
+        return h.equals("9060000000") || h.equals("903C0000010000") || (h.equals("90AF000000") && versionPending);
+    }
+
     public static boolean isApduAllowed(String hex, Intent intent, Options options) {
         int[] b = toBytes(hex);
         if (b == null || b.length < 4 || intent == null) return false;
@@ -258,6 +265,7 @@ public final class ApduAllowList {
             if (intent == Intent.WRITE && ins == 0xd6) return options.type4() != null && type4WriteOk(options.type4(), b);
             return (ins == 0xa4 || ins == 0xb0) && bodyWellFormed(b);
         }
+        if (intent == Intent.READ && cla == 0x90) return keylessReadOk(hex, options.versionPending());
         if (intent == Intent.PROGRAM && cla == 0x90 && p1 == 0 && p2 == 0) {
             for (int allowed : PROGRAM_NATIVE_INS) if (allowed == ins) return bodyWellFormed(b);
         }

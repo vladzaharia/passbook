@@ -25,9 +25,11 @@ export type Credential = { scanner: ScannerAuth; key?: KeyTerminal } | { admin: 
 /** Terminal bearer or a till's API key, else the device cookie, else a user session. */
 export async function credentialOf(c: Context<AppBindings>, fresh = false): Promise<Credential> {
   const { scanners, sessions } = c.var.stores;
-  // An upload is not a contact: it never moves the floor the server holds queued reads to (batch.ts). The
-  // device socket and `POST /device` are contacts: the reconnect grace (repo-device.ts) covers their order.
-  const upload = c.req.method === 'POST' && /\/batch$/.test(c.req.path);
+  // An upload and the type read are not contacts: they never move the floor the server holds queued reads to (batch.ts).
+  // The device socket and `POST /device` are contacts: the reconnect grace (repo-device.ts) covers their order.
+  const upload =
+    (c.req.method === 'POST' && /\/batch$/.test(c.req.path)) ||
+    (c.req.method === 'GET' && /\/device\/type$/.test(c.req.path));
   const meta = { ipPrefix: ipPrefix(c.req.header('cf-connecting-ip')), contact: !upload, fresh };
   const header = c.req.header('authorization');
   if (header) {

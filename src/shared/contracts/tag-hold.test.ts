@@ -4,6 +4,7 @@ import {
   HoldIdSchema,
   parseTagHold,
   TAG_HOLD_FEATURE,
+  TAG_HOLD_UID_HEADER,
   TAG_HOLD_MAX_WINDOW_MS,
   TagHoldSchema,
   tagHoldPath,
@@ -36,9 +37,11 @@ const hold = {
 describe('TagHoldSchema', () => {
   it('parses a live hold and refuses unknown fields, other states and locks', () => {
     expect(TagHoldSchema.safeParse(hold).success).toBe(true);
-    expect(TagHoldSchema.safeParse({ ...hold, purpose: 'rekey', chip: 'NTAG213' }).success).toBe(
+    expect(TagHoldSchema.safeParse({ ...hold, chip: 'NTAG213' }).success).toBe(true);
+    expect(TagHoldSchema.safeParse({ ...hold, intent: 'program', purpose: 'rekey' }).success).toBe(
       true,
     );
+    expect(TagHoldSchema.safeParse({ ...hold, purpose: 'rekey' }).success).toBe(false);
     expect(TagHoldSchema.safeParse({ ...hold, extra: 1 }).success).toBe(false);
     expect(TagHoldSchema.safeParse({ ...hold, state: 'completed' }).success).toBe(false);
     expect(TagHoldSchema.safeParse({ ...hold, lock: 'forever' }).success).toBe(false);
@@ -47,6 +50,7 @@ describe('TagHoldSchema', () => {
   });
   it('names the hold path and caps the window at five minutes', () => {
     expect(tagHoldPath('abc')).toBe('/scan/tags/writes/abc/hold');
+    expect(TAG_HOLD_UID_HEADER).toBe('x-tag-uid');
     expect(tagHoldPath('a/b')).toBe('/scan/tags/writes/a%2Fb/hold');
     expect(TAG_HOLD_MAX_WINDOW_MS).toBe(300_000);
   });
@@ -60,7 +64,8 @@ describe('verifyTagHold vectors', () => {
       const verdict = parsed
         ? verifyTagHold(parsed, c.want, c.now)
         : { ok: false, code: 'HOLD_UNVERIFIED' };
-      expect(verdict).toEqual(c.expect);
+      const want = c.expect as Record<string, unknown>;
+      expect(verdict).toEqual(want);
     });
   }
 });

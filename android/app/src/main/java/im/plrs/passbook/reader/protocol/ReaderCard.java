@@ -38,6 +38,18 @@ public final class ReaderCard {
         void changed();
         /** Call {@link #expire} at this time on the {@link Clock}; -1 cancels. */
         void deadline(long atMs);
+        /** The armed hold verified for the card of {@code session}: {@code lock} is the level it allows. */
+        default void hold(String session, String intent, String lock, long expiresAt) {}
+        /** The armed hold was refused; the arm is dropped and the reader is back to {@code read}. */
+        default void holdFailed(String session, String code) {}
+        /** A step arrived after the verified window closed: refused {@code HOLD_EXPIRED}. */
+        default void apduExpired(String id, String session, List<String> responses) { apdu(id, session, responses, true, null); }
+    }
+
+    /** The hold check (A11): blocking, so only the reader's IO thread calls it. Null answers nothing, which fails closed. */
+    public interface Holds {
+        TagHold.Verdict verify(String holdId, String intent, String uid);
+        default long wall() { return System.currentTimeMillis(); }
     }
 
     /** The app ends a card session this long after the last page message. */
@@ -71,17 +83,31 @@ public final class ReaderCard {
     private boolean page3Blank;
     private Gate gate = Gate.fresh();
     private byte[] challenge;
+    private Holds holds;
+    private final KeyGate keys = new KeyGate();
+    /** An armed hold verified for this card session. */
+    private boolean upgraded;
+    private static final byte[] GET_UID = {(byte) 0xFF, (byte) 0xCA, 0, 0, 0};
 
     public ReaderCard(String reader, Slot slot, Out out, Clock clock, Supplier<String> ids, ReaderArms arms, boolean passThrough) {
         this.reader = reader; this.slot = slot; this.out = out; this.clock = clock; this.ids = ids;
         this.arms = arms; this.passThrough = passThrough;
     }
 
+    /** The hold check; unset, every armed hold is refused. */
+    public synchronized void holds(Holds checker) { holds = checker; }
+
     public synchronized boolean open() { return session != null; }
     public synchronized String lastAtr() { return lastAtr; }
 
     /** After a reconnect: the same ATR seen again before {@code untilMs} is the card already read, not a new one. */
     public synchronized void skipRecent(String atr, long untilMs) { skipAtr = atr; skipUntil = untilMs; }
+
+    /** A slot-change notice: with a card present and a session open it is a swap, so the session ends and the new card is read. */
+    public void slotChange(boolean present) {
+        if (present && open()) poll(false);
+        poll(present);
+    }
 
     /** A slot-status or slot-change observation. */
     public void poll(boolean present) {
@@ -101,6 +127,7 @@ public final class ReaderCard {
         catch (CcidSlot.NoCardException gone) { return; }
         catch (IOException unreadable) { synchronized (this) { failed = true; } return; }
         boolean skip;
+        String fresh = null;
         synchronized (this) {
             if (detached) return;
             String hex = ApduAllowList.hex(atr);
@@ -109,15 +136,66 @@ public final class ReaderCard {
             if (skip) { waitingRemoval = true; }
             else if (session == null) {
                 session = ids.get(); lastAtr = hex; generation++;
-                probed = false; chip = "unknown"; ccSize = null; page3Blank = false; gate = Gate.fresh();
+                probed = false; chip = "unknown"; ccSize = null; page3Blank = false; gate = Gate.fresh(); keys.reset(); upgraded = false;
                 deadline = clock.now() + SESSION_MS;
                 arms.seen(reader, clock.now());
                 out.deadline(deadline);
                 out.card(session, hex);
                 out.changed();
+                fresh = session;
             }
         }
         if (skip) powerOffQuietly();
+        if (fresh != null) checkHold(fresh);
+    }
+
+    /**
+     * An armed {@code write} or {@code program} hold meets a card: reads the card's UID with the reader's own {@code FF CA} (never the page),
+     * fetches and verifies the hold for it, and answers {@code hold} or {@code holdFailed}. A failure drops the arm. Runs on the IO thread.
+     * {@code SESSION_NOT_READ}: {@code forSession} is not this card's live session, or an armed hold already verified for it.
+     */
+    public void checkHold(String forSession) {
+        ReaderArms.Pending pending;
+        long mine;
+        Holds checker;
+        synchronized (this) {
+            pending = arms.pending(reader, clock.now());
+            if (pending == null && !upgraded) return;
+            if (detached || session == null || !session.equals(forSession) || upgraded || pending == null) {
+                arms.drop(reader);
+                out.holdFailed(forSession, "SESSION_NOT_READ");
+                return;
+            }
+            mine = generation; checker = holds;
+        }
+        String uid = readUid();
+        TagHold.Verdict verdict = checker == null || uid == null ? null : checker.verify(pending.hold(), pending.intent().name().toLowerCase(java.util.Locale.ROOT), uid);
+        // The fetch can take seconds: the same card must still answer with the same UID, else the verdict was for another one.
+        if (verdict != null && verdict.ok() && !uid.equals(readUid())) verdict = null;
+        synchronized (this) {
+            if (stale(mine)) return;
+            if (verdict == null || !verdict.ok() || !arms.verified(reader, pending.hold(), verdict, checker.wall(), clock.now())) {
+                arms.drop(reader);
+                out.holdFailed(session, verdict == null || verdict.ok() ? TagHold.UNVERIFIED : verdict.code());
+                return;
+            }
+            upgraded = true;
+            keys.purpose(arms.purpose(reader, clock.now()));
+            out.hold(session, pending.intent().name().toLowerCase(java.util.Locale.ROOT), arms.lock(reader, clock.now()).name().toLowerCase(java.util.Locale.ROOT), verdict.expiresAt());
+        }
+    }
+
+    /** The card's UID from the reader's own {@code FF CA 00 00 00}: 4, 7, 8 or 10 bytes and 9000, else null (the hold is then unverified). */
+    private String readUid() {
+        try {
+            byte[] answer = slot.transmit(GET_UID);
+            if (answer == null || answer.length < 6) return null;
+            int n = answer.length - 2;
+            if ((answer[n] & 0xFF) != 0x90 || answer[n + 1] != 0 || !(n == 4 || n == 7 || n == 8 || n == 10)) return null;
+            return ApduAllowList.hex(java.util.Arrays.copyOf(answer, n));
+        } catch (IOException | RuntimeException unreadable) {
+            return null;
+        }
     }
 
     /** Relays the APDUs in order; stops at the first one refused, failed, or answered outside 9000 and 9100. Exactly one reply. */
@@ -144,9 +222,17 @@ public final class ReaderCard {
                 synchronized (this) {
                     if (stale(mine)) { replyEnded(id, forSession, responses); return; }
                     Intent intent = arms.intent(reader, clock.now());
-                    Options options = new Options(passThrough, chip, ccSize, TagLock.NONE, gate);
+                    if (upgraded && intent == Intent.READ) {
+                        // The verified window closed: no frame under it, and the page is told why.
+                        upgraded = false; keys.drop();
+                        out.apduExpired(id, forSession, responses);
+                        return;
+                    }
+                    Options options = new Options(passThrough, chip, ccSize, arms.lock(reader, clock.now()), gate, keys.versionPending());
                     int[] values = ApduAllowList.toBytes(apdu);
-                    if (values == null || !ApduAllowList.isApduAllowed(apdu, intent, options) || formatBlocked(values)) {
+                    if (values == null || !ApduAllowList.isApduAllowed(apdu, intent, options) || formatBlocked(values)
+                        || (intent == Intent.PROGRAM && !keys.admit(apdu))) {
+                        keys.clearPending();
                         out.apdu(id, forSession, responses, true, null);
                         return;
                     }
@@ -161,6 +247,7 @@ public final class ReaderCard {
                     byte[] c = Ev2ZeroKey.challengeOf(apdu, response);
                     if (c != null) challenge = c;
                     gate = ApduAllowList.observe(gate, apdu, response);
+                    if (arms.intent(reader, clock.now()) == Intent.READ) keys.observeRead(apdu, response);
                     if (writesPage3(bytes(ApduAllowList.toBytes(apdu)))) page3Blank = false;
                 }
                 if (!response.endsWith("9000") && !response.endsWith("9100")) break;
@@ -286,7 +373,7 @@ public final class ReaderCard {
     }
 
     private void clearSession() {
-        session = null; challenge = null; generation++; gate = Gate.fresh(); probed = false;
+        session = null; challenge = null; generation++; gate = Gate.fresh(); probed = false; keys.reset(); upgraded = false;
         arms.released(reader);
         out.deadline(-1);
     }

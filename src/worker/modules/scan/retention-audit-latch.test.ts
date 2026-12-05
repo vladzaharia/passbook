@@ -26,6 +26,17 @@ const move = (oldPassId: string, newPassId: string) =>
   );
 
 describe('a counted admission', () => {
+  it('reports a hidden scan again once its row is rewritten, not before', async () => {
+    const { after, s } = await retained();
+    await run(kit.env.DB, 'INSERT INTO scan_quarantine_exclusions (scan_id) VALUES (?)', [
+      s.scanId,
+    ]);
+    expect((await auditFrom(after)).ok).toBe(false);
+    expect((await auditFrom(after)).ok).toBe(true);
+    await run(kit.env.DB, "UPDATE scans SET reason = 'rewritten' WHERE id = ?", [s.scanId]);
+    expect((await auditFrom(after)).ok).toBe(false);
+  });
+
   it('reports a quarantine row written on a passless scan', async () => {
     const { after, s } = await retained();
     await run(kit.env.DB, 'INSERT INTO scan_quarantine_exclusions (scan_id) VALUES (?)', [

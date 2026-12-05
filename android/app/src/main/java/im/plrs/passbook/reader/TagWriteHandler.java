@@ -42,9 +42,6 @@ final class TagWriteHandler implements BridgeHandler {
         this.ctx = ctx; this.sessions = sessions; this.nfc = nfc;
     }
 
-    /** The seam for the device-credential hold fetch: a permanent lock is refused until it exists. */
-    static TagLock holdAllowsLock() { return TagLock.NONE; }
-
     @Override public Set<String> ops() { return Set.of("tagCommand", "tagWrite"); }
     @Override public List<String> features() { return nfc.available() ? List.of(FEATURE, RECORD_FEATURE) : List.of(); }
 
@@ -80,7 +77,7 @@ final class TagWriteHandler implements BridgeHandler {
         long generation = claim.generation();
         busy = true;
         run(() -> {
-            TagWriter.CommandResult result = TagWriter.command(link, claim.chip(), frames, () -> state.window(generation));
+            TagWriter.CommandResult result = TagWriter.command(link, claim.chip(), frames, () -> state.window(generation), claim.lock());
             ctx.handler.post(() -> {
                 busy = false;
                 boolean refused = result.outcome() != TagWriter.Outcome.DONE && result.outcome() != TagWriter.Outcome.LOST;
@@ -111,7 +108,7 @@ final class TagWriteHandler implements BridgeHandler {
         NdefRecords.Parsed parsed = NdefRecords.parse(items);
         String type = held.info.type();
         boolean typeOk = "type3".equals(type) || "type4".equals(type) || "type5".equals(type) || (type == null && "isodep".equals(held.info.tech()));
-        if (parsed.refusal() != null || !typeOk || !(lockName.equals("none") || lock) || (lock && holdAllowsLock() != TagLock.PERMANENT)) {
+        if (parsed.refusal() != null || !typeOk || !(lockName.equals("none") || lock) || (lock && claim.lock() != TagLock.PERMANENT)) {
             sendFailed(id, session, "UNSUPPORTED");
             return;
         }
