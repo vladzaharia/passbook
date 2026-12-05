@@ -41,3 +41,21 @@ export async function retryOnStaleGuard<T>(
     return run();
   }
 }
+
+/**
+ * The type fence reads the stored type from the guard's reads, which a grant-path hit may serve stale for
+ * up to its ttl. A fence refusal from a hit runs the guard once more from a fresh read, which answers as a miss would.
+ */
+export async function guardWithStaleFence(
+  c: Context<AppBindings>,
+  guard: () => Promise<void>,
+): Promise<void> {
+  try {
+    await guard();
+  } catch (error) {
+    const redo = redos.get(c);
+    if (!redo || !(error instanceof AppError) || error.code !== 'DEVICE_TYPE_CHANGED') throw error;
+    redos.delete(c);
+    await redo();
+  }
+}

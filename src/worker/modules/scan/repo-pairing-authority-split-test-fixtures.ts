@@ -91,7 +91,7 @@ export function request(
           ...headers,
           origin: ORIGIN,
           'sec-fetch-site': 'same-origin',
-          'content-type': 'application/json',
+          ...(body === undefined ? {} : { 'content-type': 'application/json' }),
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       },
