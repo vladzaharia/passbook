@@ -28,8 +28,7 @@ export function useAccepted({
   handheld,
   phone,
   started,
-  verdict,
-  current,
+  result = null,
   initialOpen = false,
 }: {
   session: ScanSession;
@@ -38,17 +37,19 @@ export function useAccepted({
   phone: boolean;
   /** Scanning has started: the tablet's stack shows from then. */
   started: boolean;
-  /** True while a scan result is on screen. */
-  verdict: boolean;
-  current?: CurrentTemplate | null;
+  /** The scan result on screen, if any: it closes a phone's sheet, and its template reads This pass. */
+  result?: { template: CurrentTemplate | null } | null;
   initialOpen?: boolean;
 }): AcceptedUi {
+  const verdict = result !== null;
+  const current = result?.template ?? null;
   const on = handheld && source !== null && session.templates.length > 0;
   const [open, setOpen] = useState(initialOpen);
   const { state, retry } = useAcceptedPasses(on ? source : null, open);
+  // A phone's verdict fills the screen, so it closes the sheet; a tablet shows both, and the sheet marks This pass.
   useEffect(() => {
-    if (verdict) setOpen(false);
-  }, [verdict]);
+    if (verdict && phone) setOpen(false);
+  }, [verdict, phone]);
   if (!on) return { entry: null, layer: null };
   const count = state.status === 'ready' ? state.passes.length : session.templates.length;
   const show = () => setOpen(true);

@@ -55,7 +55,6 @@ export function AcceptedVisual({ scenario }: { scenario: AcceptedCase }) {
     handheld: true,
     phone,
     started: scenario !== 'start',
-    verdict: false,
     initialOpen: scenario === 'open' || scenario === 'one' || scenario === 'error',
   });
   return (

@@ -127,7 +127,7 @@ export function ScanLoop({
     now: Date.now,
     store: runtime.rollCallQueue,
   });
-  const acc = useAccepted({ session, handheld, phone, started: s.started, verdict: !!result });
+  const acc = useAccepted({ session, handheld, phone, started: s.started, result });
   const lastUndo = last?.scanId && last.undoable && (last.outcome.undoUntil ?? 0) > now;
   const menu = (
     <LoopMenu
