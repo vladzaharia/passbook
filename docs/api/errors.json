@@ -5582,6 +5582,15 @@
       ]
     },
     {
+      "code": "ON_MISSING_UNSUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
       "code": "OPERATION_KIND_UNKNOWN",
       "statuses": [
         500

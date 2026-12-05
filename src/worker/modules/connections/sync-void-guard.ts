@@ -1,6 +1,7 @@
 import type { UpstreamRecord } from '../../connectors/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
+import { effectiveOnMissing } from './on-missing-policy.ts';
 import type { ConnectionRow } from './repo.ts';
 import { listPassesByRefs } from './repo-passes.ts';
 import {
@@ -81,11 +82,12 @@ export async function applyVoidHold(
   /** Refs still to be reported missing, when the connector counts them past this page. */
   missingTotal?: number,
 ): Promise<Failure | null> {
-  if (conn.onMissing !== 'void' && conn.voidWhen.length === 0) return null;
+  const onMissing = effectiveOnMissing(conn);
+  if (onMissing !== 'void' && conn.voidWhen.length === 0) return null;
   const refs = changes
     .filter(
       (c) =>
-        (conn.onMissing === 'void' && (c.deleted || c.missing)) ||
+        (onMissing === 'void' && (c.deleted || c.missing)) ||
         (!c.deleted && !c.missing && c.record && matchesVoidWhen(conn.voidWhen, c.record)),
     )
     .map((c) => c.ref);

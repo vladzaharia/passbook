@@ -947,6 +947,12 @@
     "fix": "Disconnect the connection, then connect it again.",
     "retryable": false
   },
+  "ON_MISSING_UNSUPPORTED": {
+    "title": "Removals cannot be seen",
+    "when": "The list has no Deleted flag, so a record that is removed upstream is never reported, and flag or void would never fire.",
+    "fix": "Set a Deleted flag on the list, or keep passes.",
+    "retryable": false
+  },
   "IF_MATCH_REQUIRED": {
     "title": "If-Match required",
     "when": "A draft edit carries no If-Match header.",
