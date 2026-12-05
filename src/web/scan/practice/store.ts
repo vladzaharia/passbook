@@ -140,6 +140,8 @@ export function createPracticeStore(deps: PracticeStoreDeps) {
   function dispatch(e: PracticeEvent) {
     const out = reduce(run, e);
     run = out.state;
+    // A finished run is no longer a point to continue from, whatever the server row still says.
+    if (run.status === 'finished') stored = undefined;
     for (const u of out.updates)
       d.sync.send(u).catch(() => logPracticeCode('scan.practice_enqueue_failed', { kind: u.kind }));
     publish();
@@ -207,9 +209,14 @@ export function createPracticeStore(deps: PracticeStoreDeps) {
       publish();
     },
     /** Stored progress from the server, for Continue practice. */
-    hydrate(rows: readonly PracticeProgress[], round: PracticeRound) {
+    hydrate(rows: readonly PracticeProgress[], round?: PracticeRound) {
       allRows = rows;
-      stored = rows.find((r) => r.round === round);
+      // Without a round, the most recently touched unfinished run, whichever round it is in.
+      stored = round
+        ? rows.find((r) => r.round === round)
+        : rows
+            .filter((r) => r.run !== null && r.state !== 'practised')
+            .sort((a, b) => b.updatedAt - a.updatedAt)[0];
       publish();
     },
     async loadSeen() {

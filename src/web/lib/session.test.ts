@@ -194,6 +194,16 @@ describe('session and membership scope', () => {
     await rejected;
   });
 
+  it("clears every user's pending addresses on the way out", () => {
+    sessionStorage.setItem('wallet-pending-emails:u1', '["a@example.com"]');
+    sessionStorage.setItem('wallet-pending-emails:u2', '["b@example.com"]');
+    sessionStorage.setItem('unrelated', 'kept');
+    leaveSignedOut('/login');
+    expect(sessionStorage.getItem('wallet-pending-emails:u1')).toBeNull();
+    expect(sessionStorage.getItem('wallet-pending-emails:u2')).toBeNull();
+    expect(sessionStorage.getItem('unrelated')).toBe('kept');
+  });
+
   it("clears this phone's saved passes on every way out", async () => {
     leaveSignedOut('/login');
     await waitFor(() => expect(clearSavedPasses).toHaveBeenCalled());

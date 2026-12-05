@@ -20,6 +20,9 @@ export interface Problem {
   operationId?: string;
   headVersion?: string;
   reason?: string;
+  required?: string;
+  have?: string;
+  stepUp?: boolean;
   deviceId?: string;
   orgId?: string;
 }
@@ -79,6 +82,9 @@ export function toProblem(
   let operationId: string | undefined;
   let headVersion: string | undefined;
   let reason: string | undefined;
+  let required: string | undefined;
+  let have: string | undefined;
+  let stepUp: boolean | undefined;
   let deviceId: string | undefined;
   let orgId: string | undefined;
 
@@ -96,6 +102,9 @@ export function toProblem(
       operationId,
       headVersion,
       removedReason: reason,
+      required,
+      have,
+      stepUp,
       removedDeviceId: deviceId,
       removedOrgId: orgId,
     } = error);
@@ -126,6 +135,9 @@ export function toProblem(
     ...(operationId ? { operationId } : {}),
     ...(headVersion ? { headVersion } : {}),
     ...(reason && code === 'SCANNER_REVOKED' ? { reason } : {}),
+    ...(code === 'APPROVAL_LEVEL' && required ? { required } : {}),
+    ...(code === 'APPROVAL_LEVEL' && have ? { have } : {}),
+    ...(code === 'APPROVAL_LEVEL' && stepUp !== undefined ? { stepUp } : {}),
     ...(deviceId && code === 'SCANNER_REVOKED' ? { deviceId } : {}),
     ...(orgId && code === 'SCANNER_REVOKED' ? { orgId } : {}),
     ...(headers ? { headers } : {}),

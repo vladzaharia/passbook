@@ -1,0 +1,178 @@
+/* Badge parts: level glyph, badge state chip, hour meter. */
+.wl-lg {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--pk-text-strong);
+  white-space: nowrap;
+  --lc: var(--pk-text-default);
+}
+.wl-lg svg {
+  flex: none;
+  display: block;
+}
+.wl-lg rect {
+  fill: color-mix(in oklab, var(--pk-text-muted) 28%, transparent);
+}
+.wl-lg rect[data-on] {
+  fill: var(--lc);
+}
+.wl-lg[data-level="low"] {
+  --lc: var(--pk-warning);
+}
+.wl-lg[data-level="high"] {
+  --lc: var(--pk-accent);
+}
+.wl-lg[data-level="top"] {
+  --lc: var(--wl-cred-violet-fg);
+}
+.wl-lg[data-level="top"] > span {
+  color: var(--wl-cred-violet-fg);
+}
+.wl-lg[data-big] {
+  font-size: 15px;
+  gap: 8px;
+}
+
+.wl-bs {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 24px;
+  padding: 0 9px 0 8px;
+  border-radius: 9999px;
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  white-space: nowrap;
+  background: var(--wl-cred-neutral-bg);
+  color: var(--wl-cred-neutral-fg);
+}
+.wl-bs svg {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+.wl-bs-dots {
+  display: inline-flex;
+  gap: 3px;
+}
+.wl-bs-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+  opacity: 0.25;
+}
+.wl-bs-dots i[data-on] {
+  opacity: 1;
+}
+.wl-bs[data-state="invited"],
+.wl-bs[data-state="claimed"],
+.wl-bs[data-state="pin_set"] {
+  background: var(--wl-cred-teal-bg);
+  color: var(--wl-cred-teal-fg);
+}
+.wl-bs[data-state="ready"] {
+  background: var(--pk-success-subtle);
+  color: var(--pk-success);
+}
+.wl-bs[data-state="code_expired"],
+.wl-bs[data-state="review"] {
+  background: var(--wl-cred-gold-bg);
+  color: var(--wl-cred-gold-fg);
+}
+.wl-bs[data-state="none"] {
+  background: transparent;
+  color: var(--pk-text-muted);
+  outline: 1px dashed var(--pk-border-strong);
+  outline-offset: -1px;
+}
+
+.wl-hm {
+  display: inline-grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+  max-width: 150px;
+  --hc: var(--pk-accent);
+}
+.wl-hm-track {
+  position: relative;
+  height: 6px;
+  border-radius: 9999px;
+  background: color-mix(in oklab, var(--pk-text-muted) 20%, transparent);
+  overflow: hidden;
+}
+.wl-hm-fill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--p);
+  border-radius: inherit;
+  background: var(--hc);
+  transform-origin: left;
+}
+.wl-hm-track::after {
+  content: "";
+  position: absolute;
+  left: 75%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--pk-surface-raised);
+}
+.wl-hm-n {
+  font-size: 12px;
+  line-height: 16px;
+  font-weight: 600;
+  color: var(--pk-text-strong);
+  font-variant-numeric: tabular-nums;
+}
+.wl-hm-n small {
+  color: var(--pk-text-muted);
+  font-weight: 500;
+  font-size: 12px;
+}
+.wl-hm[data-tone="warn"] {
+  --hc: var(--pk-warning);
+}
+.wl-hm[data-tone="full"] {
+  --hc: var(--pk-danger);
+}
+.wl-hm[data-tone="full"] .wl-hm-n {
+  color: var(--pk-danger);
+}
+.wl-hm[data-big] {
+  max-width: none;
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+.wl-hm[data-big] .wl-hm-track {
+  height: 10px;
+}
+.wl-hm[data-big] .wl-hm-n {
+  font-size: 22px;
+  line-height: 28px;
+}
+.wl-hm-ticks {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--pk-text-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .wl-hm-fill {
+    animation: wl-hm-in 700ms var(--wl-ease-out, ease-out) both;
+  }
+}
+@keyframes wl-hm-in {
+  from {
+    transform: scaleX(0);
+  }
+}

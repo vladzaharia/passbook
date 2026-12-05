@@ -97,6 +97,8 @@ export interface PassPageProps {
   printHref?: string;
   /** The absolute URL of this page: the add QR encodes it. */
   publicUrl: string;
+  /** A rolling pass: its code is live, so the page offers no save to this phone. */
+  rolling?: boolean;
   /** The holder's page in the portal (sign-in first when needed): a row of the other ways, only
    * with a holder email (resend). */
   portalHref?: string;
@@ -174,6 +176,7 @@ function PassBody(props: PassPageProps) {
           channels={props.channels}
           printHref={props.printHref}
           publicUrl={props.publicUrl}
+          {...(props.rolling ? { noSave: true } : {})}
           support={props.support}
           {...(props.resend && props.portalHref
             ? { resend: props.resend, portalHref: props.portalHref }

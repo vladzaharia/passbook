@@ -8,11 +8,13 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 
 /**
- * The shell's own read of {@code GET /scan/device/type} (NX0d): app origin only, the device cookie from the cookie jar,
+ * The shell's own read of {@code GET /api/v1/scan/device/type} (NX0d): app origin only, the device cookie from the cookie jar,
  * no redirect, no cache. A blocking call: run it off the main thread.
  */
 final class DeviceModeReader {
     static final String COOKIE = "__Host-wallet_scan";
+    /** The API path, as iOS reads it ({@code DeviceModeIO.path}); {@code /scan/...} alone is the page. */
+    static final String PATH = "/api/v1/scan/device/type";
     private static final int MAX_BODY = 16 * 1024;
     private static final int TIMEOUT_MS = 10_000;
 
@@ -39,13 +41,15 @@ final class DeviceModeReader {
         return ReaderConfig.isPassBookHost(origin) || (debug && !devOrigin.isEmpty() && devOrigin.equals(origin));
     }
 
+    static String url(String origin) { return origin + PATH; }
+
     static DeviceModeRead read(String origin) {
         if (!readable(origin)) return DeviceModeRead.FAILED.withOrigin(origin);
         String cookie = deviceCookie(CookieManager.getInstance().getCookie(origin));
         if (cookie == null) return DeviceModeRead.NO_COOKIE.withOrigin(origin);
         HttpURLConnection connection = null;
         try {
-            connection = (HttpURLConnection) new URL(origin + "/scan/device/type").openConnection();
+            connection = (HttpURLConnection) new URL(url(origin)).openConnection();
             connection.setInstanceFollowRedirects(false);
             connection.setUseCaches(false);
             connection.setConnectTimeout(TIMEOUT_MS);
