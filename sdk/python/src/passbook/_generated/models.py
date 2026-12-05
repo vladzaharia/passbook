@@ -1578,6 +1578,8 @@ __all__ = [
     "PassesStampsApplyParams1",
     "PassesStampsApplyParams2",
     "PassesStampsApplyResult",
+    "PassesStartRollingResponse",
+    "PassesStartRollingResult",
     "PassesUnvoidResult",
     "PassesUpdateBody",
     "PassesUpdateParams",
@@ -2239,6 +2241,9 @@ __all__ = [
     "PlatformOrgsRetrieveResponse",
     "PlatformOrgsRetrieveResponseCounts",
     "PlatformOrgsRetrieveResult",
+    "PlatformOrgsRevokeCredentialsParams",
+    "PlatformOrgsRevokeCredentialsResponse",
+    "PlatformOrgsRevokeCredentialsResponseConnectionsItem",
     "PlatformOrgsSecurityNoticeCreateParams",
     "PlatformOrgsSecurityNoticeCreateResponse",
     "PlatformOrgsSetStatusBody",
@@ -2662,6 +2667,7 @@ __all__ = [
     "PrintDesignsRetrieveResponseBaselineStubItem8PairsItem",
     "PrintDesignsRetrieveResponseBaselineStubItem9",
     "PrintDesignsRetrieveResponseDefaultForItem",
+    "PrintDesignsRetrieveResponseOfferedItem",
     "PrintDesignsRetrieveResponseOptionsItem",
     "PrintDesignsRetrieveResponseRegionFaces",
     "PrintDesignsRetrieveResponseRegionRules",
@@ -13122,6 +13128,9 @@ class PassesStampsApplyParams1(_Model):
 class PassesStampsApplyParams2(_Model):
     action: _Literal["redeem"] | str
 
+class PassesStartRollingResponse(_Model):
+    ok: _Literal[True]
+
 class PassesUpdateParams(_Model):
     input: _Dict[str, _Any] | None = None
     templateVersion: str | None = None
@@ -16768,6 +16777,24 @@ class PlatformOrgsRetrieveResponseCounts(_Model):
     apiKeys: int
     members: int | None = None
 
+class PlatformOrgsRevokeCredentialsParams(_Model):
+    since: int
+
+class PlatformOrgsRevokeCredentialsResponse(_Model):
+    keys: int
+    scanners: int
+    invitations: int
+    developerInvitations: int
+    memberships: int
+    staff: int
+    sessions: int
+    endpoints: int
+    connections: _List[PlatformOrgsRevokeCredentialsResponseConnectionsItem]
+
+class PlatformOrgsRevokeCredentialsResponseConnectionsItem(_Model):
+    id: str
+    name: str
+
 class PlatformOrgsSecurityNoticeCreateParams(_Model):
     subject: str
     body: str
@@ -18867,6 +18894,7 @@ class PrintDesignsRetrieveResponse(_Model):
     rank: int
     defaultFor: _List[PrintDesignsRetrieveResponseDefaultForItem]
     slots: _List[PrintDesignsRetrieveResponseSlotsItem]
+    offered: _List[PrintDesignsRetrieveResponseOfferedItem]
     baseline: PrintDesignsRetrieveResponseBaseline
     regionFaces: PrintDesignsRetrieveResponseRegionFaces
     regionRules: PrintDesignsRetrieveResponseRegionRules
@@ -19650,6 +19678,10 @@ class PrintDesignsRetrieveResponseBaselineStubItem9(_Model):
 class PrintDesignsRetrieveResponseDefaultForItem(_Model):
     kind: _Literal["admission", "membership", "permit", "coupon", "pickup", "journey", "booking", "stay", "badge", "credential"] | str
     format: str
+
+class PrintDesignsRetrieveResponseOfferedItem(_Model):
+    id: str
+    type: str
 
 class PrintDesignsRetrieveResponseOptionsItem(_Model):
     id: str
@@ -26485,6 +26517,8 @@ PassesStampsApplyParams = PassesStampsApplyParams1 | PassesStampsApplyParams2
 PassesStampsApplyBody = PassesStampsApplyParams
 
 PassesStampsApplyResult = PassDetail
+
+PassesStartRollingResult = PassesStartRollingResponse
 
 PassesUnvoidResult = PassSummary
 

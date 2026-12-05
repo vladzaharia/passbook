@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.offered: field added",
+      "class": "additive",
+      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
+      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
+      "change": "200.offered: field added",
+      "note": "Design detail lists the slots the design draws at any size, so a switch confirm counts drops correctly."
+    }
+  ]
+}

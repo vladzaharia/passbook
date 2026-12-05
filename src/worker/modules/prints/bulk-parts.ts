@@ -23,8 +23,8 @@ export interface PartImage {
 }
 
 /** The pixels a PNG will hold at most: its header size up to the cap its role allows. */
-export function pixelsOf(bytes: Uint8Array, art: boolean, photo = false): number {
-  const cap = art ? PRINT_ART_MAX_PIXELS : photo ? 1_000_000 : MAX_IMAGE_PIXELS;
+export function pixelsOf(bytes: Uint8Array, art: boolean): number {
+  const cap = art ? PRINT_ART_MAX_PIXELS : MAX_IMAGE_PIXELS;
   if (bytes.length < 24) return cap;
   const head = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   return Math.min(head.getUint32(16) * head.getUint32(20), cap);

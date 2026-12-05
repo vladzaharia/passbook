@@ -192,6 +192,8 @@ export const ISSUE_WORDS: Record<WarningCode, Words> = {
   SCAN_DISPLAY_VARIANT_UNREACHABLE: (p) =>
     `${q(p.name, 'A variant')} never shows. An earlier variant always matches first.`,
   SCAN_DISPLAY_VERDICT_WORD: 'This reads like a result. The scanner shows results.',
+  SCAN_LOOKUP_SHORT:
+    'A lookup this short blanks printed text that holds it. Allow 4 or more characters.',
   SCAN_NOTIFY_BUDGET: 'Notifying on every add spends the daily push budget.',
   SEMANTICS_REQUIRED: named(
     'This layout needs more details filled in.',

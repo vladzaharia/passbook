@@ -1,5 +1,7 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { all, placeholders } from '../../platform/db.ts';
+import { staffPageSql } from './repo-staff-activity.ts';
+import type { StaffPage } from './repo-staff-page.ts';
 
 /** What the derived onboarding state is worked out from, one row per active link. Nothing here is stored for it. */
 export interface BadgeFacts {
@@ -48,13 +50,30 @@ export async function badgeFacts(
   return rows.map(toFacts);
 }
 
-/** Every active link's facts in the org and mode, in one statement: the staff list reads them before its roster. */
-export async function activeBadgeFactsOfOrg(
+/** `pg`: the staff list page's own people, from the roster's own page fragment, so the badge reads stay on it. */
+function pageStaff(orgId: string, page: StaffPage) {
+  const pg = staffPageSql(page);
+  return {
+    sql: `WITH pg AS (SELECT st.id FROM scan_staff st WHERE st.org_id = ?${pg.sql}) `,
+    params: [orgId, ...pg.params],
+  };
+}
+
+/** The active links' facts of the staff list page's people in the org and mode, in one statement. */
+export async function activeBadgeFactsOfPage(
   db: D1Database,
   orgId: string,
   mode: Mode,
+  page: StaffPage,
 ): Promise<BadgeFacts[]> {
-  return (await all<FactsRaw>(db, FACTS_SQL, [orgId, mode])).map(toFacts);
+  const pg = pageStaff(orgId, page);
+  return (
+    await all<FactsRaw>(db, `${pg.sql}${FACTS_SQL} AND b.staff_id IN (SELECT id FROM pg)`, [
+      ...pg.params,
+      orgId,
+      mode,
+    ])
+  ).map(toFacts);
 }
 
 const FACTS_SQL = `SELECT b.id, b.staff_id,
@@ -124,14 +143,27 @@ export function badgeAuditRows(
   );
 }
 
-/** Every link, invite, "Not me", dismiss and PIN-reset audit row of the org, for the staff list. */
-export function badgeAuditRowsOfOrg(db: D1Database, orgId: string): Promise<BadgeAuditRow[]> {
+/**
+ * The link, invite, "Not me", dismiss and PIN-reset audit rows of the staff list page's people and of
+ * their active links in this mode, in one statement.
+ */
+export function badgeAuditRowsOfPage(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  page: StaffPage,
+): Promise<BadgeAuditRow[]> {
+  const pg = pageStaff(orgId, page);
   return all<BadgeAuditRow>(
     db,
-    `SELECT action, json_extract(detail, '$.badgeId') AS badgeId, target_id AS staffId, at
+    `${pg.sql}SELECT action, json_extract(detail, '$.badgeId') AS badgeId, target_id AS staffId, at
      FROM audit_log
-     WHERE org_id = ? AND target_type = 'scan_staff' AND action IN (${placeholders(BY_BADGE.length + 1)})`,
-    [orgId, ...BY_BADGE, 'scan_staff.badge_pin_reset'],
+     WHERE org_id = ? AND target_type = 'scan_staff' AND (
+       (action IN (${placeholders(BY_BADGE.length)}) AND json_extract(detail, '$.badgeId') IN (
+         SELECT b.id FROM scan_staff_badges b WHERE b.org_id = ? AND b.mode = ? AND b.ended_at IS NULL
+           AND b.staff_id IN (SELECT id FROM pg)))
+       OR (action = 'scan_staff.badge_pin_reset' AND target_id IN (SELECT id FROM pg)))`,
+    [...pg.params, orgId, ...BY_BADGE, orgId, mode],
   );
 }
 

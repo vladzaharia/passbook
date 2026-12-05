@@ -122,6 +122,14 @@ describe('switching mode', () => {
     await Promise.resolve();
     expect(client.getQueryData(['passes', 'list'])).toBeUndefined();
   });
+
+  it("keeps the person's tour progress", async () => {
+    const client = createQueryClient();
+    client.setQueryData(['me', 'tours'], { console: { status: 'done' } });
+    setMode('test');
+    await Promise.resolve();
+    expect(client.getQueryData(['me', 'tours'])).toEqual({ console: { status: 'done' } });
+  });
 });
 
 describe('sandbox grants arriving', () => {

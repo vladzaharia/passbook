@@ -56,6 +56,8 @@ export const presentationHeaders = (expiresAt: number | null | undefined) => ({
 
 export interface PresentationPageProps {
   barcode: PresentationBarcode | null;
+  /** A rolling pass: no static code, a placeholder instead. */
+  rolling?: boolean;
   orgName: string;
   /** The org's brand kit (`orgBrandOf`). */
   brand?: OrgBrand;
@@ -77,7 +79,11 @@ export interface PresentationPageProps {
 export function renderPresentationPage(props: PresentationPageProps): string {
   const ribbon = renderToStaticMarkup(<TestRibbon mode={props.mode} what="pass" />);
   const code = renderToStaticMarkup(
-    <PresentationCode barcode={props.barcode} orgName={props.orgName} />,
+    <PresentationCode
+      barcode={props.barcode}
+      orgName={props.orgName}
+      rolling={props.rolling ?? false}
+    />,
   );
   const saveable = Boolean(props.offline && props.barcode);
   // A saved page keeps no token in its HTML: the way back is relative (/p/<token>/barcode -> /p/<token>/).
