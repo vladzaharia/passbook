@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import { rosterHash } from '../../../shared/rolling-code.ts';
 import { first, run } from '../../platform/db.ts';
@@ -54,6 +54,34 @@ async function addPrint(k: typeof kit, pass: Pass): Promise<string> {
 }
 
 describe('the door with rolling codes on', () => {
+  it('publishes the refusal to screens without the pass id', async () => {
+    const { tpl, headers } = await door();
+    await kit.scanner({ deviceRole: 'monitor' });
+    const pass = await kit.scanPass(tpl);
+    await seedRolling(kit, pass);
+    const delivered: unknown[] = [];
+    const originalHub = kit.env.SCAN_HUB;
+    Object.assign(kit.env, {
+      SCAN_HUB: {
+        getByName: () => ({
+          publish: async (event: unknown) => {
+            delivered.push(event);
+            return true;
+          },
+        }),
+      },
+    });
+    try {
+      expect(await out(await act(headers, codeOf(pass)))).toMatchObject({
+        reason: 'rolling_static',
+      });
+      await vi.waitFor(() => expect(delivered.length).toBeGreaterThan(0), { timeout: 5000 });
+      expect(JSON.stringify(delivered)).not.toContain(pass.id);
+    } finally {
+      Object.assign(kit.env, { SCAN_HUB: originalHub });
+    }
+  });
+
   it('refuses the static scan code', async () => {
     const { tpl, headers } = await door();
     const pass = await kit.scanPass(tpl);
@@ -64,7 +92,7 @@ describe('the door with rolling codes on', () => {
       await first(kit.env.DB, 'SELECT pass_id, outcome, reason FROM scans WHERE id = ?', [
         o.scanId,
       ]),
-    ).toEqual({ pass_id: null, outcome: 'refused', reason: 'rolling_static' });
+    ).toEqual({ pass_id: pass.id, outcome: 'refused', reason: 'rolling_static' });
   });
 
   it('shows a void ahead of the old code', async () => {

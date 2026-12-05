@@ -15,7 +15,7 @@ import { codeOf } from './test-kit.ts';
 beforeAll(setupActionFixture);
 
 describe('a refused static code of a rolling pass names no pass', () => {
-  it('the scan row, help request and what the device is sent carry no pass id', async () => {
+  it('the scan row keeps the pass; the help request and what the device is sent carry no pass id', async () => {
     const tpl = await ticketTemplate();
     const s = await makeHelpSession({ staffRole: 'door', templateIds: [tpl] });
     const pass = await kit.scanPass(tpl);
@@ -27,7 +27,7 @@ describe('a refused static code of a rolling pass names no pass', () => {
       'SELECT pass_id, template_id FROM scans WHERE id = ?',
       [refused.scanId],
     );
-    expect(row).toEqual({ pass_id: null, template_id: null });
+    expect(row).toEqual({ pass_id: pass.id, template_id: tpl });
     const res = await raise(s.first.headers, {
       kind: 'help',
       topic: 'scanner_help',
@@ -41,6 +41,7 @@ describe('a refused static code of a rolling pass names no pass', () => {
       'SELECT pass_id FROM scan_help_requests WHERE scan_id = ?',
       [refused.scanId],
     );
+    expect(stored.length).toBeGreaterThan(0);
     expect(stored.every((r) => r.pass_id === null)).toBe(true);
   });
 });
