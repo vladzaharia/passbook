@@ -7,7 +7,7 @@ profile: passbook-owner
 
 Owner only. Agents never deploy or use `--remote` (AGENTS.md).
 
-Rotates the secrets that third parties issue and that have no runbook of their own: the Turnstile secret, the Polaris ID client secret, the Cloudflare deploy token and the Play service account key. Rotate one section at a time. Each section issues the new value, sets it, checks it, then revokes the old one. Rotate at once if a value may have leaked. Other secrets: [[KEK Rotation]], [[MAC Key Rotation]], [[Breakglass Token]], [[Platform Certificate Renewal]], [[Apple Provisioner Key Rotation]], [[Polaris Binding Key Rotation]], [[Google Wallet Key Rotation]].
+Rotates the secrets that third parties issue and that have no runbook of their own: the Turnstile secret, the Polaris ID client secret and the Play service account key. The Cloudflare deploy token is in [[Third-Party Secret Rotation CI Token]]. Rotate one section at a time. Each section issues the new value, sets it, checks it, then revokes the old one. Rotate at once if a value may have leaked. Other secrets: [[KEK Rotation]], [[MAC Key Rotation]], [[Break-Glass Token]], [[Platform Certificate Renewal]], [[Apple Provisioner Key Rotation]], [[Polaris Binding Key Rotation]], [[Google Wallet Key Rotation]].
 
 ## Prerequisites
 
@@ -55,29 +55,7 @@ npx wrangler secret list | grep -c OIDC_CLIENT_SECRET
 
 Revoke the old one: Polaris ID invalidates the previous secret when the new one is generated. If it offers a separate revoke, use it. Remove the old value from the vault.
 
-## 3. CLOUDFLARE_API_TOKEN (CI deploys)
-
-Issued in the Cloudflare dashboard (My Profile, API Tokens): create a new custom token with the scopes in [[Automatic Deploys Setup]]. Create the new token before deleting the old one so no deploy fails in between.
-
-Profile names: `CLOUDFLARE_API_TOKEN` (new value), `CLOUDFLARE_ACCOUNT_ID`.
-
-```sh name=check-new-token confirm=no
-: "${CLOUDFLARE_API_TOKEN:?add the new token to the profile}" && npx wrangler whoami
-```
-
-```sh name=set-api-token confirm="Set CLOUDFLARE_API_TOKEN in the production environment?"
-: "${CLOUDFLARE_API_TOKEN:?add it to the profile}" && printf %s "$CLOUDFLARE_API_TOKEN" | gh secret set CLOUDFLARE_API_TOKEN --env production
-```
-
-Verify: the secret's update time is now, and the next deploy run on `main` succeeds.
-
-```sh name=verify-api-token confirm=no
-gh secret list --env production && gh run list --workflow deploy.yml --limit 3
-```
-
-Revoke the old one: in the dashboard, API Tokens, delete the previous token. Remove its value from the vault and from any other profile that held it.
-
-## 4. PLAY_SERVICE_ACCOUNT_JSON
+## 3. PLAY_SERVICE_ACCOUNT_JSON
 
 Issued in Google Cloud, IAM, Service Accounts, the Play publishing account: Keys, Add key, JSON. Save the file outside the repo. The account's Play Console permissions do not change.
 
@@ -95,8 +73,4 @@ Verify: the secret's update time is now, and the next Android Reader release upl
 gh secret list | grep PLAY_SERVICE_ACCOUNT_JSON
 ```
 
-Revoke the old one: in Google Cloud, Service Accounts, Keys, delete the previous key. Then delete the local file.
-
-```sh name=delete-service-account-file confirm="Delete the local service account key file?"
-: "${PLAY_SERVICE_ACCOUNT_FILE:?run set-params first}" && rm -P "$PLAY_SERVICE_ACCOUNT_FILE"
-```
+Revoke the old one: in Google Cloud, Service Accounts, Keys, delete the previous key. Then delete the local file with [[Third-Party Secret Rotation Cleanup]].
