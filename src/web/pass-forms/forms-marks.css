@@ -18,11 +18,7 @@
   border-radius: 999px;
   background: var(--pf-chip);
   color: var(--pf-chip-ink);
-  font:
-    700 12px / 1.2 -apple-system,
-    "SF Pro Text",
-    system-ui,
-    sans-serif;
+  font: 700 12px / 1.2 var(--pk-font-sans);
   letter-spacing: 0.06em;
   white-space: nowrap;
   pointer-events: none;

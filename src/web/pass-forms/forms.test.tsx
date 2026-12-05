@@ -1,18 +1,34 @@
 import '@testing-library/jest-dom/vitest';
 import { render, screen, waitFor, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import '../pass-card/sync-barcode.ts';
 import { PAPER_SPECS } from '../../passkit/template/paper.ts';
 import { formsFixture } from './fixtures.ts';
 import { PassForms } from './PassForms.tsx';
 import { placeChip } from './place.ts';
+import renderSrc from './render-html.ts?raw';
+import workerSrc from './render-html.worker.test.ts?raw';
 import { DEFAULT_SCALE, FORM_KINDS, type FormsData } from './types.ts';
 
 let data: FormsData;
 beforeAll(async () => {
+  // jsdom has no canvas; the code art falls back as it does without one, minus the console noise.
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
   data = await formsFixture();
+});
+
+describe('rendered snapshots', () => {
+  it('render-html loads exactly the files the worker test writes', () => {
+    const files = new Set(
+      Object.keys(import.meta.glob('./rendered/*')).map((f) => f.replace('./rendered/', '')),
+    );
+    const loaded = [...renderSrc.matchAll(/'\.\/rendered\/([^'?]+)\?raw'/g)].map((m) => m[1]);
+    const written = [...workerSrc.matchAll(/['/]([a-z-]+\.txt)'/g)].map((m) => m[1]);
+    expect(new Set(loaded)).toEqual(files);
+    expect(new Set(written)).toEqual(files);
+  });
 });
 
 /** Renders, then waits for the email and page frames to get their HTML. */

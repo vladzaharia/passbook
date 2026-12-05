@@ -117,95 +117,93 @@ const inside = (a: Rect, b: Rect) =>
 const hasChromium = existsSync(chromium.executablePath());
 
 describe('the code chip in a real browser', () => {
-  it.skipIf(!hasChromium)(
-    'never covers the code or its brackets, and stays inside its frame',
-    async () => {
-      const data = await formsFixture();
-      const server = await createServer({
-        configFile: false,
-        logLevel: 'silent',
-        esbuild: { jsx: 'automatic' },
-        server: { port: 0, host: '127.0.0.1' },
-        plugins: [
-          {
-            name: 'pass-forms-overlap',
-            load: (id) => (id.endsWith('/__overlap-entry.tsx') ? MODULE : null),
-            configureServer(s) {
-              s.middlewares.use((req, res, next) => {
-                if (req.url?.split('?')[0] !== '/') return next();
-                res.setHeader('content-type', 'text/html');
-                res.end(
-                  `<!doctype html><div id="root"></div><script>window.__DATA__=${JSON.stringify(data)}</script><script type="module" src="${ENTRY}"></script>`,
-                );
-              });
-            },
+  it('never covers the code or its brackets, and stays inside its frame', async ({ skip }) => {
+    // In CI a missing browser fails the launch below; locally it skips with a note.
+    if (!hasChromium && !process.env.CI) skip('no Chromium: npx playwright install chromium');
+    const data = await formsFixture();
+    const server = await createServer({
+      configFile: false,
+      logLevel: 'silent',
+      esbuild: { jsx: 'automatic' },
+      server: { port: 0, host: '127.0.0.1' },
+      plugins: [
+        {
+          name: 'pass-forms-overlap',
+          load: (id) => (id.endsWith('/__overlap-entry.tsx') ? MODULE : null),
+          configureServer(s) {
+            s.middlewares.use((req, res, next) => {
+              if (req.url?.split('?')[0] !== '/') return next();
+              res.setHeader('content-type', 'text/html');
+              res.end(
+                `<!doctype html><div id="root"></div><script>window.__DATA__=${JSON.stringify(data)}</script><script type="module" src="${ENTRY}"></script>`,
+              );
+            });
           },
-        ],
-      });
-      await server.listen();
-      const port = ((server.httpServer?.address() ?? { port: 0 }) as AddressInfo).port;
-      const browser = await chromium.launch();
-      try {
-        for (const [width, theme] of [
-          [390, 'light'],
-          [820, 'dark'],
-          [1440, 'light'],
-          ...(process.env.SHOTS_DIR
-            ? ([
-                [390, 'dark'],
-                [820, 'light'],
-                [1440, 'dark'],
-              ] as const)
-            : []),
-        ] as const) {
-          const page = await browser.newPage({ viewport: { width, height: 900 } });
-          const errors: string[] = [];
-          page.on('pageerror', (e) => errors.push(e.message));
-          await page.goto(`http://127.0.0.1:${port}/?theme=${theme}`);
-          await page
-            .waitForFunction(
-              () => document.querySelectorAll('.pf-chip[data-placed]').length === 5,
-              undefined,
-              { timeout: 30_000 },
-            )
-            .catch((e) => {
-              throw new Error(`${String(e)} ${errors.join(' | ')}`);
-            });
-          await page.waitForTimeout(1500);
-          if (process.env.SHOTS_DIR)
-            await page.screenshot({
-              path: `${process.env.SHOTS_DIR}/${theme}-${width}.png`,
-              fullPage: true,
-            });
-          const seen = await page.evaluate(measure);
-          expect(seen).toHaveLength(5);
-          for (const s of seen) {
-            const label = `${s.kind} at ${width} ${theme}`;
-            expect(s.chip, label).not.toBeNull();
-            if (!s.chip) continue;
-            if (s.code)
-              expect(
-                hits(s.chip, s.code, BRACKET),
-                `${label}: chip on code ${JSON.stringify([s.chip, s.code])}`,
-              ).toBe(false);
+        },
+      ],
+    });
+    await server.listen();
+    const port = ((server.httpServer?.address() ?? { port: 0 }) as AddressInfo).port;
+    const browser = await chromium.launch();
+    try {
+      for (const [width, theme] of [
+        [390, 'light'],
+        [820, 'dark'],
+        [1440, 'light'],
+        ...(process.env.SHOTS_DIR
+          ? ([
+              [390, 'dark'],
+              [820, 'light'],
+              [1440, 'dark'],
+            ] as const)
+          : []),
+      ] as const) {
+        const page = await browser.newPage({ viewport: { width, height: 900 } });
+        const errors: string[] = [];
+        page.on('pageerror', (e) => errors.push(e.message));
+        await page.goto(`http://127.0.0.1:${port}/?theme=${theme}`);
+        await page
+          .waitForFunction(
+            () => document.querySelectorAll('.pf-chip[data-placed]').length === 5,
+            undefined,
+            { timeout: 30_000 },
+          )
+          .catch((e) => {
+            throw new Error(`${String(e)} ${errors.join(' | ')}`);
+          });
+        await page.waitForTimeout(1500);
+        if (process.env.SHOTS_DIR)
+          await page.screenshot({
+            path: `${process.env.SHOTS_DIR}/${theme}-${width}.png`,
+            fullPage: true,
+          });
+        const seen = await page.evaluate(measure);
+        expect(seen).toHaveLength(5);
+        for (const s of seen) {
+          const label = `${s.kind} at ${width} ${theme}`;
+          expect(s.chip, label).not.toBeNull();
+          if (!s.chip) continue;
+          if (s.code)
             expect(
-              s.text.filter((t) => hits(s.chip as Rect, t, 2)).map((t) => JSON.stringify(t)),
-              `${label}: chip on text`,
-            ).toEqual([]);
-            if (s.font !== null) {
-              expect(s.font, `${label}: frame font`).not.toMatch(/^(Times|serif)/i);
-              expect(s.broken, `${label}: broken images`).toBe(0);
-            }
-            if (s.frame) expect(inside(s.chip, s.frame), `${label}: chip outside frame`).toBe(true);
-            if (s.card) expect(inside(s.chip, s.card), `${label}: chip off the card`).toBe(true);
+              hits(s.chip, s.code, BRACKET),
+              `${label}: chip on code ${JSON.stringify([s.chip, s.code])}`,
+            ).toBe(false);
+          expect(
+            s.text.filter((t) => hits(s.chip as Rect, t, 2)).map((t) => JSON.stringify(t)),
+            `${label}: chip on text`,
+          ).toEqual([]);
+          if (s.font !== null) {
+            expect(s.font, `${label}: frame font`).not.toMatch(/^(Times|serif)/i);
+            expect(s.broken, `${label}: broken images`).toBe(0);
           }
-          await page.close();
+          if (s.frame) expect(inside(s.chip, s.frame), `${label}: chip outside frame`).toBe(true);
+          if (s.card) expect(inside(s.chip, s.card), `${label}: chip off the card`).toBe(true);
         }
-      } finally {
-        await browser.close();
-        await server.close();
+        await page.close();
       }
-    },
-    120_000,
-  );
+    } finally {
+      await browser.close();
+      await server.close();
+    }
+  }, 120_000);
 });
