@@ -9,7 +9,7 @@ extension TagSessionMachine {
     /// identified itself; the page's claim is never used.
     func command(id: String, session: String, frames: [String]) {
         guard let active = current, let tag = active.tag, active.sessionId == session,
-              active.request.intent == .write, active.relayId == nil, tag.read.type == "type2" else {
+              active.intent == .write, active.verdict != nil, active.relayId == nil, tag.read.type == "type2" else {
             Log.bridge.error("tagCommand.refused")
             emitter.emit(["event": "tagCommand", "id": id, "session": session, "responses": [String](), "refused": "APDU_REFUSED"])
             return
@@ -17,7 +17,8 @@ extension TagSessionMachine {
         active.relayId = id
         active.relayKind = .command
         active.responses = []
-        Task { @MainActor [weak self] in await self?.runCommand(active, tag, frames: frames) }
+        let lock = TagLock.effective(pageLock: active.request.lock, verdict: active.verdict?.lock ?? .none)
+        Task { @MainActor [weak self] in await self?.runCommand(active, tag, frames: frames, lock: lock) }
     }
 
     static let secureChips: Set<String> = ["ntag424", "desfire"]
@@ -36,10 +37,10 @@ extension TagSessionMachine {
         }
         if windowClosed(active) { expire(active); return }
         // A Basic write never overwrites a Secure tag's SUN template.
-        guard active.request.intent == .write, ["type3", "type4", "type5"].contains(tag.read.type),
+        guard active.intent == .write, ["type3", "type4", "type5"].contains(tag.read.type),
               !Self.secureChips.contains(tag.read.chip ?? ""),
               case .success(let list) = records,
-              !lock || active.request.hold.map(holdAllowsLock) == .permanent else {
+              !lock || active.verdict?.lock == .permanent else {
             Log.bridge.error("tagWrite.refused")
             emitter.emit(["event": "tagWriteFailed", "id": id, "session": session, "code": "UNSUPPORTED"])
             return
@@ -50,14 +51,14 @@ extension TagSessionMachine {
         Task { @MainActor [weak self] in await self?.runWrite(active, tag, records: list, lock: lock) }
     }
 
-    private func runCommand(_ active: Active, _ tag: HeldTag, frames: [String]) async {
+    private func runCommand(_ active: Active, _ tag: HeldTag, frames: [String], lock: TagLock) async {
         var refused = false
         do {
             let context = try await type2Context(active, tag)
             for frame in frames {
                 guard current === active else { return }
                 if windowClosed(active) { expire(active); return }
-                guard ApduAllowList.isType2FrameAllowed(frame, chip: context.chip, ccSize: context.ccSize),
+                guard ApduAllowList.isType2FrameAllowed(frame, chip: context.chip, ccSize: context.ccSize, lock: lock),
                       let bytes = ApduAllowList.bytes(frame), formatFrameOk(active, bytes) else {
                     Log.bridge.error("tagCommand.refused")
                     refused = true

@@ -89,6 +89,8 @@ struct TagSessionRequest: Equatable {
     let intent: ReaderIntent
     let hold: String?
     let expiresAt: Int?
+    /// `write` only: a request that only narrows; the level is the verified hold's (`TagLock.effective`).
+    var lock = false
 
     /// `write` and `program` need a hold and an expiry that is not past and no more than five minutes ahead
     /// (`programArmWindowOk`); `read` ignores both.
@@ -109,7 +111,9 @@ struct TagSessionRequest: Equatable {
         guard let hold = body["hold"] as? String, (1...100).contains(hold.count),
               let expiresAt = body["expiresAt"] as? Int else { return .failure(.invalid) }
         guard expiresAt > nowMs, expiresAt - nowMs <= maxAheadMs else { return .failure(.window) }
-        return .success(TagSessionRequest(id: id, prompt: prompt, timeoutMs: timeoutMs, intent: intent, hold: hold, expiresAt: expiresAt))
+        var request = TagSessionRequest(id: id, prompt: prompt, timeoutMs: timeoutMs, intent: intent, hold: hold, expiresAt: expiresAt)
+        request.lock = intent == .write && body["lock"] as? Bool == true
+        return .success(request)
     }
 }
 
@@ -137,6 +141,18 @@ final class TagSessionMachine: TagSessionEvents {
         var page3: [UInt8] = []
         var responses: [String] = []
         var timers: [TagSessionTimer] = []
+        /// What the session may do: `read` until a hold is verified, then the hold's intent.
+        var intent = ReaderIntent.read
+        var verdict: HoldVerdict?
+        /// The first hold id the session named, verified or not; it fixes the session.
+        var holdId: String?
+        var holdBusy = false
+        /// The last answer was `91AF` to GetVersion (or its continuation).
+        var versionPending = false
+        /// Blank-hold `90 71` frames sent this session, and whether the lift was spent. Never reset by a re-fetch.
+        var authCount = 0
+        var liftSpent = false
+        var expired = false
 
         init(request: TagSessionRequest, port: TagSessionPort) {
             self.request = request
@@ -150,8 +166,8 @@ final class TagSessionMachine: TagSessionEvents {
     private let newSessionId: () -> String
     private let onActiveChange: (Bool) -> Void
     var current: Active?
-    /// The lock level the server's hold allows. The device-credential hold fetch does not exist yet, so nothing does.
-    var holdAllowsLock: (String) -> TagLock = { _ in .none }
+    /// Where holds come from. Nil means no hold ever verifies.
+    let holds: HoldFetching?
 
     var isActive: Bool { current != nil }
 
@@ -159,7 +175,9 @@ final class TagSessionMachine: TagSessionEvents {
     func isLive(_ id: String) -> Bool { current.map { $0.request.id == id || $0.sessionId == id } ?? false }
 
     init(emitter: BridgeEmitter, clock: TagSessionClock, makePort: @escaping (TagSessionRequest, TagSessionEvents) -> TagSessionPort?,
-         newSessionId: @escaping () -> String = { UUID().uuidString }, onActiveChange: @escaping (Bool) -> Void = { _ in }) {
+         newSessionId: @escaping () -> String = { UUID().uuidString }, onActiveChange: @escaping (Bool) -> Void = { _ in },
+         holds: HoldFetching? = nil) {
+        self.holds = holds
         self.emitter = emitter
         self.clock = clock
         self.makePort = makePort
@@ -205,6 +223,76 @@ final class TagSessionMachine: TagSessionEvents {
         // A hold bounds a write or program from the first tap; a read keeps its sheet timeout until it ends.
         if active.request.intent != .read, let sheet = active.timers.first { sheet.cancel() }
         emitter.emit(["event": "tagSession", "id": active.request.id, "session": active.sessionId, "tag": tag.read.wire])
+        if active.request.intent != .read, let hold = active.request.hold {
+            active.holdId = hold
+            verifyHold(active, hold: hold, intent: active.request.intent, opId: active.request.id)
+        }
+    }
+
+    /// `tagSessionHold`: upgrades a `read` (or `program`) session, or fetches the same hold again.
+    func upgrade(id: String, session: String, hold: String, intent: ReaderIntent) {
+        guard let active = current, active.tag != nil, active.sessionId == session, active.request.intent != .write else {
+            Log.bridge.error("tagHold.notRead")
+            emitter.emit(["event": "tagHoldFailed", "id": id, "session": session, "code": HoldRefusal.notRead.rawValue])
+            return
+        }
+        if let first = active.holdId, first != hold {
+            holdFailed(active, id: id, .unverified)
+            return
+        }
+        active.holdId = hold
+        verifyHold(active, hold: hold, intent: intent, opId: id)
+    }
+
+    /// Fetches the hold natively and checks it against the held tag's UID. The page's id, intent and expiry are claims.
+    private func verifyHold(_ active: Active, hold: String, intent: ReaderIntent, opId: String) {
+        guard let holds, let uid = active.tag?.read.uid, !active.holdBusy else {
+            holdFailed(active, id: opId, .unverified)
+            return
+        }
+        active.holdBusy = true
+        Task { @MainActor [weak self] in
+            let doc = await holds.fetch(id: hold, uid: uid)
+            guard let self, self.current === active else { return }
+            active.holdBusy = false
+            let now = self.clock.nowMs
+            guard let doc else { self.holdFailed(active, id: opId, .unverified); return }
+            switch TagHoldCheck.verify(doc, id: hold, intent: intent, uid: uid, nowMs: now) {
+            case .failure(let refusal): self.holdFailed(active, id: opId, refusal)
+            case .success(let verdict):
+                if let old = active.verdict {
+                    // A repeat may add a bind, never change the purpose or the bind.
+                    guard old.purpose == verdict.purpose, old.bind == nil || old.bind == verdict.bind else {
+                        self.holdFailed(active, id: opId, .unverified)
+                        return
+                    }
+                }
+                self.arm(active, verdict, intent: intent, nowMs: now)
+                self.emitter.emit(["event": "tagSessionHold", "id": opId, "session": active.sessionId, "intent": intent.rawValue,
+                                   "lock": verdict.lock.rawValue, "expiresAt": verdict.expiresAt])
+            }
+        }
+    }
+
+    /// The verified window replaces every claimed one, on the monotonic clock.
+    private func arm(_ active: Active, _ verdict: HoldVerdict, intent: ReaderIntent, nowMs: Int) {
+        active.verdict = verdict
+        active.intent = intent
+        let ahead = verdict.expiresAt - nowMs
+        active.deadlineMs = clock.monotonicMs + ahead
+        active.timers.forEach { $0.cancel() }
+        active.timers = [clock.after(ms: max(ahead, 0)) { [weak self, weak active] in
+            guard let self, let active else { return }
+            self.expire(active)
+        }]
+    }
+
+    /// Every refusal in a `read` or `program` session ends it; a `write` session keeps its own behaviour.
+    private func holdFailed(_ active: Active, id: String, _ refusal: HoldRefusal) {
+        Log.bridge.error("tagHold.refused \(refusal.rawValue, privacy: .public)")
+        active.holdBusy = false
+        emitter.emit(["event": "tagHoldFailed", "id": id, "session": active.sessionId, "code": refusal.rawValue])
+        if active.request.intent != .write { finish(active, closePort: true, message: "Tag refused.") }
     }
 
     func portEnded() {
@@ -260,9 +348,11 @@ final class TagSessionMachine: TagSessionEvents {
             if windowClosed(active) { expire(active); return }
             var options = ApduAllowList.Options()
             options.type4 = active.gate
+            options.versionPending = active.versionPending
+            active.versionPending = false
             // `FF xx` frames are reader pseudo-APDUs: the list allows them, a card never gets them.
-            guard ApduAllowList.isAllowed(apdu, intent: active.request.intent, options: options),
-                  let bytes = ApduAllowList.bytes(apdu), bytes[0] != 0xFF else {
+            guard ApduAllowList.isAllowed(apdu, intent: active.intent, options: options),
+                  let bytes = ApduAllowList.bytes(apdu), bytes[0] != 0xFF, authFrameOk(active, apdu, bytes) else {
                 Log.bridge.error("tagSession.apduRefused")
                 refused = true
                 break
@@ -277,6 +367,8 @@ final class TagSessionMachine: TagSessionEvents {
                 guard current === active else { return }
                 let hex = ApduAllowList.hex(answer)
                 active.responses.append(hex)
+                let upper = apdu.uppercased()
+                active.versionPending = (upper == "9060000000" || upper == "90AF000000") && hex.hasSuffix("91AF")
                 active.challenge = Ev2ZeroKey.observe(active.challenge, apdu: bytes, response: answer)
                 active.gate = Type4.observe(active.gate, apdu: apdu, resp: hex)
                 if !Self.statusOk(answer) { break }
@@ -295,6 +387,17 @@ final class TagSessionMachine: TagSessionEvents {
         answerRelay(active, refused: refused)
     }
 
+    /// `90 71` (AuthenticateEV2First) is a program frame. A blank hold allows exactly `9071000002000000`, once before the
+    /// lift is spent and four times in all after it (G-8); a rekey or purposeless hold has no count and no keyNo rule.
+    private func authFrameOk(_ active: Active, _ apdu: String, _ bytes: [UInt8]) -> Bool {
+        guard bytes.count >= 2, bytes[0] == 0x90, bytes[1] == 0x71 else { return true }
+        guard active.intent == .program, let verdict = active.verdict else { return false }
+        guard verdict.purpose == .blank else { return true }
+        guard apdu.uppercased() == "9071000002000000", active.authCount < (active.liftSpent ? 4 : 1) else { return false }
+        active.authCount += 1
+        return true
+    }
+
     func answerRelay(_ active: Active, refused: Bool) {
         guard let id = active.relayId else { return }
         active.relayId = nil
@@ -305,7 +408,7 @@ final class TagSessionMachine: TagSessionEvents {
         case .command, .apdu: break
         }
         var event: [String: Any] = ["event": active.relayKind == .command ? "tagCommand" : "apdu", "id": id, "session": active.sessionId, "responses": active.responses]
-        if refused { event["refused"] = "APDU_REFUSED" }
+        if refused { event["refused"] = active.expired ? "HOLD_EXPIRED" : "APDU_REFUSED" }
         emitter.emit(event)
     }
 
@@ -318,6 +421,7 @@ final class TagSessionMachine: TagSessionEvents {
 
     func expire(_ active: Active) {
         guard current === active else { return }
+        active.expired = active.verdict != nil
         finish(active, closePort: true, message: "Timed out.")
     }
 
