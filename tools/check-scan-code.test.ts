@@ -20,6 +20,24 @@ describe('check-scan-code', () => {
       expect(scanCodeViolations(OUTSIDE, `${name}(ctx);`), name).toHaveLength(1);
   });
 
+  it('refuses the at-rest test switch in any non-test file, even a reviewed caller', () => {
+    const caller = 'src/worker/modules/passes/create-row.ts';
+    for (const text of [
+      "import { setAtRestForTests } from './scan-code-at-rest.ts';",
+      "import { setAtRestForTests as flip } from './scan-code-at-rest.ts';",
+      "import { setAtRest } from '../../../../test/helpers/at-rest.ts';",
+    ]) {
+      expect(scanCodeViolations(OUTSIDE, text), text).toHaveLength(1);
+      expect(scanCodeViolations(caller, text), text).toHaveLength(1);
+    }
+    expect(
+      scanCodeViolations(
+        'src/worker/modules/passes/x.test.ts',
+        "import { setAtRest } from '../../../../test/helpers/at-rest.ts';",
+      ),
+    ).toEqual([]);
+  });
+
   it('refuses the scanner side, except its test kit and the legacy mint in jobs', () => {
     const call = 'await revealScanCode(env, pass, seal);';
     expect(scanCodeViolations('src/worker/modules/scan/act.ts', call)).toHaveLength(1);

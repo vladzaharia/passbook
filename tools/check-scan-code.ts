@@ -31,7 +31,9 @@ const SEAM_CALLERS = new Set([
 ]);
 
 const SEAM_CALL =
-  /\b(?:revealScanCode|openPassJson|mintScanCode|freshScanCode|newScanCode|sealScanCode|readScanCodeSeal|setAtRestForTests)\b/;
+  /\b(?:revealScanCode|openPassJson|mintScanCode|freshScanCode|newScanCode|sealScanCode|readScanCodeSeal)\b/;
+/** The test switch, under any name: a production file never flips the at-rest switches. */
+const TEST_SWITCH = /\bsetAtRestForTests\b|test\/helpers\/at-rest(?:\.ts)?['"]/;
 const SENTINEL = /\[\[pb-scan-code\]\]/;
 const CODE_BYTES = /toBase32\(\s*fromBase64Url\(/;
 const SCANNER = 'src/worker/modules/scan/';
@@ -91,6 +93,8 @@ export function scanCodeViolations(rel: string, text: string): string[] {
   if (TEST_FILE.test(rel) || SEAM.has(rel)) return [];
   const code = stripComments(text).text;
   const out: string[] = [];
+  if (TEST_SWITCH.test(code))
+    out.push(`${rel}: reaches the at-rest test switch from non-test code`);
   if (SENTINEL.test(code)) out.push(`${rel}: names the scan-code sentinel outside the seam`);
   if (CODE_BYTES.test(code)) out.push(`${rel}: mints scan-code bytes outside the seam`);
   if (SEAM_CALL.test(code)) {
