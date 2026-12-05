@@ -5,6 +5,7 @@ import {
   verifyTagHold,
 } from '../../../shared/contracts/nfc-tag-writes.ts';
 import { writeKit } from './tag-write-test-fixtures.ts';
+import { WRITE_HOLD_MS } from './tag-writes.ts';
 
 let k: Awaited<ReturnType<typeof writeKit>>;
 let mgr: Awaited<ReturnType<typeof k.staffed>>;
@@ -15,10 +16,10 @@ beforeAll(async () => {
   other = await k.staffed('manager');
 });
 
-const hold = (headers: Record<string, string>, id: string, uid?: string) =>
+const hold = (headers: Record<string, string>, id: string, uid?: string, query = '') =>
   k.f.kit.get(
     uid === undefined ? headers : { ...headers, [TAG_HOLD_UID_HEADER]: uid },
-    `/tags/writes/${id}/hold`,
+    `/tags/writes/${id}/hold${query}`,
   );
 const startWrite = async (uid: string, over: Record<string, unknown> = {}) => {
   const p = await k.f.pass();
@@ -28,7 +29,7 @@ const startWrite = async (uid: string, over: Record<string, unknown> = {}) => {
 };
 const plain404 = async (r: Response) => {
   expect(r.status).toBe(404);
-  const b = (await r.json()) as { code: string };
+  const { requestId: _, ...b } = (await r.json()) as { code: string; requestId?: string };
   expect(b.code).toBe('TAG_NOT_FOUND');
   return JSON.stringify(b);
 };
@@ -74,7 +75,8 @@ describe('a write hold', () => {
     await add(await hold(other.headers, id, uid)); // another scanner
     await add(await hold(mgr.headers, '01900000-0000-7000-8000-000000000000', uid)); // unknown
     await add(await hold(mgr.headers, 'not-an-id', uid));
-    await add(await hold(k.f.kit.admin(), id, uid)); // a Console session
+    // A Console session scoped to the hold's org.
+    await add(await hold(k.f.kit.admin(), id, uid, `?orgId=${k.f.kit.org.id}&timeZone=UTC`));
     await add(await hold((await k.f.kit.scanner({ mode: 'test' })).headers, id, uid)); // another mode
     expect(bodies.size).toBe(1);
   });
@@ -83,9 +85,9 @@ describe('a write hold', () => {
     const uid = k.uidOf();
     const id = await startWrite(uid);
     expect((await hold(mgr.headers, id, uid)).status).toBe(200);
-    k.f.kit.clock.advance(60 * 60_000);
+    k.f.kit.clock.advance(WRITE_HOLD_MS + 1);
     await plain404(await hold(mgr.headers, id, uid));
-    k.f.kit.clock.advance(-60 * 60_000);
+    k.f.kit.clock.advance(-(WRITE_HOLD_MS + 1));
     const u2 = k.uidOf();
     const id2 = await startWrite(u2);
     await k.abort(mgr, id2);
