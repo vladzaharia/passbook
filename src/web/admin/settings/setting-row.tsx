@@ -40,6 +40,12 @@ function defaultZoneLabel(zone: string | undefined): string {
   const id = zone ?? DEFAULT_TIME_ZONE;
   return `${zoneLabel(id)} · default`;
 }
+/** An unset colour: a dashed, struck-through swatch, as in the org colour field. */
+const UNSET_SWATCH = {
+  backgroundImage:
+    'linear-gradient(to top right, transparent calc(50% - 0.75px), var(--pk-border-strong) 50%, transparent calc(50% + 0.75px))',
+};
+
 const ROW = 'px-4 py-4';
 const SPLIT = 'grid gap-x-8 gap-y-2 md:grid-cols-[minmax(0,1fr)_minmax(0,22rem)] md:items-center';
 /** Number fields stay beside their label on phones too, like switches. */
@@ -121,15 +127,28 @@ function Control({
     />
   );
   if (field.kind !== 'color') return input;
+  const set = /^#[0-9a-f]{6}$/i.test(String(value));
   return (
     <div className="flex w-full items-center gap-2">
-      <input
-        type="color"
-        aria-label={`${field.label} picker`}
-        value={/^#[0-9a-f]{6}$/i.test(String(value)) ? String(value) : '#000000'}
-        onChange={(e) => onChange(e.target.value)}
-        className="size-9 shrink-0 cursor-pointer rounded-md border border-border-strong bg-transparent p-0.5"
-      />
+      <span className="relative shrink-0">
+        <input
+          type="color"
+          aria-label={`${field.label} picker`}
+          value={set ? String(value) : '#000000'}
+          onChange={(e) => onChange(e.target.value)}
+          className={cn(
+            'block size-9 cursor-pointer rounded-md border border-border-strong bg-transparent p-0.5',
+            !set && 'opacity-0',
+          )}
+        />
+        {set ? null : (
+          <span
+            aria-hidden
+            style={UNSET_SWATCH}
+            className="pointer-events-none absolute inset-0 rounded-md border border-dashed border-border-strong"
+          />
+        )}
+      </span>
       {input}
     </div>
   );
