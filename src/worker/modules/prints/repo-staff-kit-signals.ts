@@ -84,7 +84,7 @@ export async function dataSignals(
         WHERE org_id = ? AND archived_at IS NULL AND NOT EXISTS (SELECT 1 FROM linked)
      )
      SELECT
-       ((SELECT count(*) FROM linked) > 0 OR (SELECT count(*) FROM zones) > 1) AS several_doors,
+       (SELECT count(*) FROM zones) > 1 AS several_doors,
        EXISTS (SELECT 1 FROM zones WHERE occupancy <> 'off') AS counted_place,
        EXISTS (SELECT 1 FROM tpl WHERE json_type(m, '$.stamps') IS NOT NULL
                OR json_type(p, '$.storeCard') IS NOT NULL OR json_type(p, '$.coupon') IS NOT NULL)

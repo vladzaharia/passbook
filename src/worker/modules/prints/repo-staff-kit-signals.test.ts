@@ -80,13 +80,18 @@ describe('dataSignals', () => {
     const session = await fixture.parent('Signals zones');
     const a = await zone('sig-a');
     expect(await signals(session.id, [])).toEqual([]);
-    await zone('sig-b', 'track');
+    const b = await zone('sig-b', 'track');
     expect(await signals(session.id, [])).toEqual(['counted_place', 'several_doors']);
-    await run(
-      kit.env.DB,
-      'INSERT INTO scanning_session_zones (session_id, zone_id, sort) VALUES (?, ?, 0)',
-      [session.id, a],
-    );
-    expect(await signals(session.id, [])).toEqual(['several_doors']);
+    const link = (id: string, sort: number) =>
+      run(
+        kit.env.DB,
+        'INSERT INTO scanning_session_zones (session_id, zone_id, sort) VALUES (?, ?, ?)',
+        [session.id, id, sort],
+      );
+    await link(a, 0);
+    // One linked zone is one door.
+    expect(await signals(session.id, [])).toEqual([]);
+    await link(b, 1);
+    expect(await signals(session.id, [])).toEqual(['counted_place', 'several_doors']);
   });
 });
