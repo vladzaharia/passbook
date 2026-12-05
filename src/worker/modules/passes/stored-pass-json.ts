@@ -32,7 +32,7 @@ export async function scanCodeOf(
 }
 
 /** A stored JSON that holds the sentinel with no code to put in its place cannot be shown: `SCAN_CODE_SEAL_MISSING`. */
-export function assertCodeForSentinel(stored: PassJson, code: string | null): void {
+export function assertCodeForSentinel(stored: object, code: string | null): void {
   if (code === null && JSON.stringify(stored).includes(SCAN_CODE_SENTINEL)) throw sealMissing();
 }
 
