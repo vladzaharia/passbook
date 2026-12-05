@@ -307,7 +307,9 @@
     // Add-to-phone claims by printed code (key: client address; 120 a minute fits one venue's Wi-Fi).
     { "name": "RL_PRINT_CLAIM", "namespace_id": "1047", "simple": { "limit": 120, "period": 60 } },
     // Polaris ID operation starts and retries, per actor: Check, dry run and Preview in one sitting.
-    { "name": "RL_IDP_OPS", "namespace_id": "1048", "simple": { "limit": 20, "period": 60 } }
+    { "name": "RL_IDP_OPS", "namespace_id": "1048", "simple": { "limit": 20, "period": 60 } },
+    // Live code fetches of a holder page (key: capability token; a page asks once a step).
+    { "name": "RL_HOLDER_CODE", "namespace_id": "1049", "simple": { "limit": 30, "period": 60 } }
   ],
 
   "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "wallet_events" }],
