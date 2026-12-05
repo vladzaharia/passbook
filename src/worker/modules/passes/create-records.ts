@@ -30,7 +30,7 @@ export async function addCreateStatements(
 ): Promise<CreateStatements> {
   const insert = grantPassInsert(g, row, ownerUserId);
   g.assert('stale', [exists('passes', { id: row.id })]);
-  if (row.scanCodeSeal) insertScanCodeSeal(g, row.id, row.scanCode, row.scanCodeSeal);
+  insertScanCodeSeal(g, row.id, row.scanCode, row.scanCodeSeal);
   g.include(...sealPart('pass', row.id, row.downloadToken, row.tokenSeal, { holder: g.pinned }));
   g.include(...sealPart('apple-auth', row.id, row.authToken, row.authSeal, { holder: g.pinned }));
   if (row.sendEmail && row.holderEmail) {

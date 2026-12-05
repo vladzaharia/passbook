@@ -63,7 +63,7 @@ export interface NewPassRow {
   /** The `passes.scan_code` value: the code's digest. */
   scanCode: string;
   /** The sealed copy of the code, written with the row. Every minting path supplies it. */
-  scanCodeSeal?: ScanCodeSeal | undefined;
+  scanCodeSeal: ScanCodeSeal;
   barcodeHash: string | null;
   lookupHash: string | null;
   execution: PassIssuanceExecution;

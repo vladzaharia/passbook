@@ -68,6 +68,7 @@ import { approvedReleaseFence } from './repo-release.ts';
 import { makeTenantTestApiKey } from './repo-tenant-test-fixtures.ts';
 import { insertPass } from './repo-write.ts';
 import type { NewPassRow } from './repo-write-types.ts';
+import { sealScanCode } from './scan-code-seal.ts';
 
 // Org-owned signing identities need a real certificate; this stands one in for the platform
 // identity under another id, in every resolver the env is copied into.
@@ -2101,6 +2102,7 @@ describe('issuance commit fences', () => {
         credentialRefs: [],
         mode: 'live',
         scanCode: unique(),
+        scanCodeSeal: await sealScanCode(kit.env, 'refused-row', id, own.orgId),
         barcodeHash: null,
         lookupHash: null,
         execution: { kind: 'tenant', authority },
@@ -2238,6 +2240,7 @@ describe('issuance commit fences', () => {
         credentialRefs: [],
         mode: 'live',
         scanCode: unique(),
+        scanCodeSeal: await sealScanCode(kit.env, 'refused-row', id, own.orgId),
         barcodeHash: null,
         lookupHash: null,
         execution: { kind: 'tenant', authority },
