@@ -1,7 +1,8 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { FORBIDDEN_MESSAGE } from '@/shared/copy/states.ts';
+import { dismissStepUp, stepUpState } from '../../lib/step-up.ts';
 import { json, membershipFixture, problem, renderApp } from '../../lib/test-utils.tsx';
 import { toast } from '../../ui/index.ts';
 import {
@@ -184,14 +185,96 @@ describe('unvoid from the selection bar', () => {
   });
 
   it.each([
-    [409, 'BULK_RUN_ACTIVE', 'A bulk run is already going. Wait for it to finish, then try again.'],
+    [409, 'BULK_RUN_ACTIVE', 'Wait for the current bulk run to finish, then try again.'],
     [403, 'FORBIDDEN', FORBIDDEN_MESSAGE],
-    [422, 'VALIDATION', 'These passes can’t be unvoided. Select them again and try again.'],
+    [422, 'VALIDATION', 'These passes cannot be unvoided. Reload the page and try again.'],
   ])('says one sentence when the run is refused with %i', async (status, code, sentence) => {
     const user = userEvent.setup();
     await startRun(user, () => problem(status, code, 'Raw server text.'));
     expect(await screen.findByText(sentence)).toBeInTheDocument();
     expect(screen.queryByText('Raw server text.')).not.toBeInTheDocument();
+  });
+
+  describe('refused inline, for 100 passes or fewer', () => {
+    afterEach(dismissStepUp);
+
+    async function refuse(
+      action: 'Void' | 'Unvoid',
+      refusal: () => Response,
+      user: ReturnType<typeof userEvent.setup>,
+    ) {
+      const unvoid = action === 'Unvoid';
+      await renderApp(unvoid ? '/admin/passes?status=voided' : '/admin/passes', {
+        session: 'admin',
+        ...orgScope,
+        handlers: handlers({
+          '/api/v1/passes': () =>
+            json({ items: [unvoid ? voided('p1') : active('p1')], nextCursor: null, count: 1 }),
+          '/api/v1/passes/bulk': refusal,
+        }),
+      });
+      const bar = await selectAll(user);
+      if (unvoid) {
+        await openMore(user, bar);
+        await user.click(await screen.findByRole('menuitem', { name: 'Unvoid' }));
+      } else {
+        await user.click(within(bar).getByRole('button', { name: 'Void' }));
+      }
+      const ask = await screen.findByRole('alertdialog', { name: `${action} pass?` });
+      await user.click(within(ask).getByRole('button', { name: action }));
+      return ask;
+    }
+
+    it.each(['Void', 'Unvoid'] as const)(
+      '%s: a 403 says only that access is missing',
+      async (action) => {
+        const user = userEvent.setup();
+        const ask = await refuse(action, () => problem(403, 'FORBIDDEN', 'Raw.'), user);
+        expect(await within(ask).findByText(FORBIDDEN_MESSAGE)).toBeInTheDocument();
+        expect(screen.queryByText(/may already have been processed/)).not.toBeInTheDocument();
+      },
+    );
+
+    it.each(['Void', 'Unvoid'] as const)(
+      '%s: a sign-in request shows no message of its own',
+      async (action) => {
+        const user = userEvent.setup();
+        const ask = await refuse(action, () => problem(403, 'STEP_UP_REQUIRED', 'Sign in.'), user);
+        // The step-up dialog is the message; it takes over the page.
+        await waitFor(() => expect(stepUpState().phase).not.toBe('idle'));
+        expect(within(ask).queryByText(FORBIDDEN_MESSAGE)).not.toBeInTheDocument();
+        expect(within(ask).queryByText(/may already have been processed/)).not.toBeInTheDocument();
+        expect(within(ask).queryByText('Sign in.')).not.toBeInTheDocument();
+      },
+    );
+
+    it.each(['Void', 'Unvoid'] as const)('%s: an active run gets one sentence', async (action) => {
+      const user = userEvent.setup();
+      const ask = await refuse(action, () => problem(409, 'BULK_RUN_ACTIVE', 'Raw.'), user);
+      expect(
+        await within(ask).findByText('Wait for the current bulk run to finish, then try again.'),
+      ).toBeInTheDocument();
+    });
+
+    it('Unvoid: a 422 with its own code keeps the server detail', async () => {
+      const user = userEvent.setup();
+      const ask = await refuse(
+        'Unvoid',
+        () => problem(422, 'MATCH_TOO_BROAD', 'Narrow the filter.'),
+        user,
+      );
+      expect(await within(ask).findByText('Narrow the filter.')).toBeInTheDocument();
+    });
+
+    it('Unvoid: a generic validation 422 says the passes cannot be unvoided', async () => {
+      const user = userEvent.setup();
+      const ask = await refuse('Unvoid', () => problem(422, 'VALIDATION', 'Raw.'), user);
+      expect(
+        await within(ask).findByText(
+          'These passes cannot be unvoided. Reload the page and try again.',
+        ),
+      ).toBeInTheDocument();
+    });
   });
 
   it('drops voidedBy and voidedSince when the connection filter goes back to Any', async () => {

@@ -67,7 +67,7 @@ export function SelectionBar({
   const emailable = all ? n : picked.filter((p) => p.holderEmail !== null).length;
   const operable = Boolean(canOperate && orgId && (all || picked.every((p) => p.orgId === orgId)));
   // Unvoid is offered only when every selected pass is voided; otherwise it is not on the bar.
-  const unvoidable = all
+  const canUnvoid = all
     ? Boolean(all.filter.voidedBy || all.filter.status === 'voided')
     : picked.length > 0 && picked.every((p) => p.status === 'voided' && p.removedAt === null);
   const print = useBulkPrint({ ids, orgId, disabled: !operable || Boolean(all) });
@@ -184,7 +184,7 @@ export function SelectionBar({
               Void
             </DropdownMenuItem>
           ) : null}
-          {unvoidable ? (
+          {canUnvoid ? (
             <DropdownMenuItem disabled={!operable} onSelect={() => setAsk('unvoid')}>
               <ACTION_ICON.unvoid aria-hidden />
               Unvoid
@@ -229,7 +229,6 @@ export function SelectionBar({
         open={operable}
         changeable={changeable}
         emailable={emailable}
-        unvoidable={n}
         selected={n}
         run={run}
       />

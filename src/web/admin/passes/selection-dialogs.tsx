@@ -5,14 +5,13 @@ import type { BulkAction } from './use-selection-run.ts';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** The confirms behind the bar's Void, Remove from Wallet and Send email. */
+/** The confirms behind the bar's Void, Unvoid, Remove from Wallet and Send email. */
 export function SelectionDialogs({
   ask,
   onClose,
   open,
   changeable,
   emailable,
-  unvoidable,
   selected,
   run,
 }: {
@@ -22,8 +21,6 @@ export function SelectionDialogs({
   open: boolean;
   changeable: number;
   emailable: number;
-  /** How many passes Unvoid would touch. */
-  unvoidable: number;
   selected: number;
   run: (action: BulkAction, message?: string) => Promise<void>;
 }) {
@@ -40,7 +37,7 @@ export function SelectionDialogs({
       <ConfirmDialog
         open={open && ask === 'unvoid'}
         onOpenChange={close}
-        {...unvoidConfirm(unvoidable)}
+        {...unvoidConfirm(selected)}
         onConfirm={() => run('unvoid')}
       />
       <RemoveDialog

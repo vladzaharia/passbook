@@ -4,23 +4,29 @@ import { FILTER_RUN_MAX, type PassFilter } from '@/shared/contracts/pass-selecti
 import type { SessionResponse } from '@/shared/contracts/session.ts';
 import { errorMessage, isApiError, UserMessageError } from '../../lib/errors.ts';
 import { sessionQuery } from '../../lib/session.ts';
+import { isStepUp } from '../../lib/step-up.ts';
 import { toast } from '../../ui/index.ts';
 import { passKeys, useBulkPassAction } from './api.ts';
 import { useStartBulkRun } from './find-api.ts';
 import { canonical } from './find-query.ts';
 import { fingerprint, newKey } from './format.ts';
-import { UNVOID_INVALID, UNVOID_REFUSED, unvoidSummary } from './unvoid-copy.ts';
+import { BULK_RUN_ACTIVE, UNVOID_INVALID, UNVOID_REFUSED, unvoidSummary } from './unvoid-copy.ts';
 
 export type BulkAction = 'void' | 'unvoid' | 'send_email' | 'remove';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-/** What a request refused whole says: nothing ran, so nothing needs checking. */
+/** What a request refused whole says: nothing ran, so nothing needs checking. "" shows nothing. */
 function refusal(action: BulkAction, error: unknown): string | undefined {
   if (!isApiError(error)) return undefined;
+  // The step-up dialog is the message.
+  if (isStepUp(error)) return '';
   if (error.status === 403) return errorMessage(error);
-  if (action !== 'unvoid') return undefined;
-  return UNVOID_REFUSED[error.code] ?? (error.status === 422 ? UNVOID_INVALID : undefined);
+  if (error.code === 'BULK_RUN_ACTIVE') return BULK_RUN_ACTIVE;
+  if (action === 'unvoid' && UNVOID_REFUSED[error.code]) return UNVOID_REFUSED[error.code];
+  if (error.status !== 422) return undefined;
+  if (action === 'unvoid' && error.code === 'VALIDATION') return UNVOID_INVALID;
+  return error.message;
 }
 
 /**
@@ -67,7 +73,7 @@ export function useSelectionRun({
         .catch(async (error: unknown) => {
           await queryClient.invalidateQueries({ queryKey: passKeys.all });
           const refused = refusal(action, error);
-          throw refused ? new UserMessageError(refused) : error;
+          throw refused !== undefined ? new UserMessageError(refused) : error;
         });
       if (!stillCurrent()) return;
       onRun?.(run.id);
@@ -92,7 +98,7 @@ export function useSelectionRun({
         if (isApiError(error) && error.code === 'SELECTION_CHANGED')
           throw new UserMessageError(error.message);
         const refused = refusal(action, error);
-        if (refused) throw new UserMessageError(refused);
+        if (refused !== undefined) throw new UserMessageError(refused);
         throw new UserMessageError(
           `${errorMessage(error)} Some selected passes may already have been processed. Check their status before retrying.`,
         );

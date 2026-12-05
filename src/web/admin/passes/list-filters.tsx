@@ -29,6 +29,13 @@ export const CLEARED: { [K in keyof Required<ListSearch>]: undefined } = {
 const ANY = 'all';
 const pick = <T extends string>(v: string): T | undefined => (v === ANY ? undefined : (v as T));
 
+/** A cleared chip unmounts its select; focus goes back to the connection filter it belongs to. */
+function refocusConnection() {
+  requestAnimationFrame(() =>
+    document.querySelector<HTMLElement>('[role="combobox"][aria-label^="Connection"]')?.focus(),
+  );
+}
+
 /** Status and Holder inline; the rest join Filters below 1280. Search and Template are the query bar's. */
 export function PassListFilters({
   search,
@@ -111,22 +118,25 @@ export function PassListFilters({
           ...(v === ANY ? { voidedBy: undefined, voidedSince: undefined } : {}),
         }),
     },
-    ...(search.importId
+    ...(search.voidedBy
       ? [
           {
-            id: 'import',
-            label: 'Source',
-            value: search.importId,
+            id: 'voidedBy',
+            label: 'Voided by',
+            value: search.voidedBy,
             defaultValue: ANY,
             options: [
-              { value: ANY, label: 'All passes' },
-              { value: search.importId, label: 'From this import' },
+              { value: ANY, label: 'Anyone' },
+              { value: 'connection', label: 'This connection' },
             ],
-            onChange: (v: string) => onChange({ importId: pick(v) }),
+            onChange: (v: string) => {
+              onChange({ voidedBy: v === ANY ? undefined : 'connection', voidedSince: undefined });
+              refocusConnection();
+            },
           },
         ]
       : []),
-    ...(search.voidedSince !== undefined
+    ...(search.voidedBy && search.voidedSince !== undefined
       ? [
           {
             id: 'voidedSince',
@@ -140,24 +150,25 @@ export function PassListFilters({
                 label: formatDateTimeIn(search.voidedSince, zone),
               },
             ],
-            onChange: (v: string) =>
-              onChange({ voidedSince: v === ANY ? undefined : search.voidedSince }),
+            onChange: (v: string) => {
+              onChange({ voidedSince: v === ANY ? undefined : search.voidedSince });
+              refocusConnection();
+            },
           },
         ]
       : []),
-    ...(search.voidedBy
+    ...(search.importId
       ? [
           {
-            id: 'voidedBy',
-            label: 'Voided by',
-            value: search.voidedBy,
+            id: 'import',
+            label: 'Source',
+            value: search.importId,
             defaultValue: ANY,
             options: [
-              { value: ANY, label: 'Anyone' },
-              { value: 'connection', label: 'This connection' },
+              { value: ANY, label: 'All passes' },
+              { value: search.importId, label: 'From this import' },
             ],
-            onChange: (v: string) =>
-              onChange({ voidedBy: v === ANY ? undefined : 'connection', voidedSince: undefined }),
+            onChange: (v: string) => onChange({ importId: pick(v) }),
           },
         ]
       : []),

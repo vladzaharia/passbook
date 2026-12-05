@@ -17,12 +17,12 @@ describe('unvoidSummary', () => {
     expect(
       unvoidSummary(0, [
         { code: 'PASS_REMOVED' },
-        { code: 'NOT_VOIDED' },
+        { code: 'PASS_CHANGED' },
         { code: 'PASS_REMOVED' },
         { code: 'X' },
       ]),
     ).toBe(
-      `0 passes unvoided, 4 skipped. ${UNVOID_SKIPPED.PASS_REMOVED} ${UNVOID_SKIPPED.NOT_VOIDED}`,
+      `0 passes unvoided, 4 skipped. ${UNVOID_SKIPPED.PASS_REMOVED} ${UNVOID_SKIPPED.PASS_CHANGED}`,
     );
   });
 

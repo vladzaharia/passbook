@@ -51,7 +51,7 @@ describe('connection void hold', () => {
 
   it('links to the passes this connection voided', async () => {
     await open([]);
-    const link = await screen.findByRole('link', { name: 'Voided passes' });
+    const link = await screen.findByRole('link', { name: 'Voided by sync' });
     const href = link.getAttribute('href') ?? '';
     expect(href).toContain('connectionId=c1');
     expect(href).toContain('voidedBy=connection');

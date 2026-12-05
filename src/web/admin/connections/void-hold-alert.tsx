@@ -1,4 +1,4 @@
-import { Link } from '@tanstack/react-router';
+import { Link, useNavigate } from '@tanstack/react-router';
 import { useState } from 'react';
 import type { z } from 'zod';
 import type { ConnectionDetailSchema } from '@/shared/contracts/connections.ts';
@@ -20,6 +20,7 @@ export function VoidHoldAlert({
   const hold = connection.voidHold;
   const { voidHold } = useConnectionActions(connection.id);
   const [confirming, setConfirming] = useState(false);
+  const navigate = useNavigate();
   if (!hold) return null;
   const discard = async () => {
     try {
@@ -36,11 +37,6 @@ export function VoidHoldAlert({
         actionsAside
         actions={
           <>
-            <Button asChild variant="outline" size="sm">
-              <Link to="/admin/passes" search={voidedByLink(connection.id)}>
-                Voided passes
-              </Link>
-            </Button>
             {canManage ? (
               <>
                 <Button
@@ -62,6 +58,11 @@ export function VoidHoldAlert({
                 </Button>
               </>
             ) : null}
+            <Button asChild variant="outline" size="sm">
+              <Link to="/admin/passes" search={voidedByLink(connection.id)}>
+                Voided by sync
+              </Link>
+            </Button>
           </>
         }
       >
@@ -75,7 +76,11 @@ export function VoidHoldAlert({
           destructive
           onConfirm={async () => {
             await voidHold.mutateAsync('confirm');
-            toast.success('Voiding passes');
+            toast.action('Voiding passes', {
+              label: 'View passes',
+              onClick: () =>
+                void navigate({ to: '/admin/passes', search: voidedByLink(connection.id) }),
+            });
           }}
         />
       ) : null}
