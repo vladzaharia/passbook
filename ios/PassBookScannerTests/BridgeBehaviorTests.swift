@@ -226,6 +226,62 @@ final class BridgeBehaviorTests: XCTestCase {
         XCTAssertTrue(hardware.tagsEnabled)
     }
 
+    // MARK: nfcRead
+
+    private func recordNFCStarts() -> (tag: () -> [(String, String, Int)], legacy: () -> Int) {
+        nonisolated(unsafe) var tag: [(String, String, Int)] = []
+        nonisolated(unsafe) var legacy = 0
+        hardware.tagReadingAvailable = { true }
+        hardware.startTagReader = { tag.append(($0, $1, $2)) }
+        hardware.startLegacyNFC = { legacy += 1 }
+        return ({ tag }, { legacy })
+    }
+
+    func testNfcReadUsesTheTagReaderWhenTagReadingIsAvailable() {
+        let starts = recordNFCStarts()
+        arm()
+        send("nfcRead")
+        XCTAssertEqual(starts.tag().count, 1)
+        XCTAssertFalse(starts.tag()[0].0.isEmpty)
+        XCTAssertEqual(starts.legacy(), 0)
+        hardware.onTag?(starts.tag()[0].0, TagReadResult(uid: "04AABB", uidRandom: false, tech: "iso14443", ndef: nil))
+        XCTAssertEqual(names(), ["scan"])
+        let tag = emitter.events.first?["tag"] as? [String: Any]
+        XCTAssertEqual(tag?["uid"] as? String, "04AABB")
+        XCTAssertEqual(tag?["tech"] as? String, "iso14443")
+    }
+
+    func testNfcReadSaysBusyWhileAScanIsInFlight() {
+        let starts = recordNFCStarts()
+        arm()
+        hardware.onRead?("one", "wedge")
+        emitter.events.removeAll()
+        send("nfcRead")
+        XCTAssertEqual(names(), ["busy"])
+        XCTAssertTrue(starts.tag().isEmpty)
+    }
+
+    func testNfcReadUsesTheLegacySessionWhenTagReadingIsUnavailable() {
+        let starts = recordNFCStarts()
+        hardware.tagReadingAvailable = { false }
+        arm()
+        send("nfcRead")
+        XCTAssertEqual(starts.legacy(), 1)
+        XCTAssertTrue(starts.tag().isEmpty)
+    }
+
+    func testNfcReadOnWireV1UsesTheLegacySessionAndEndsCancelled() {
+        let starts = recordNFCStarts()
+        hello(version: 1)
+        send("start", version: 1)
+        emitter.events.removeAll()
+        send("nfcRead", version: 1)
+        XCTAssertEqual(starts.legacy(), 1)
+        XCTAssertTrue(starts.tag().isEmpty)
+        hardware.onTag?("x", TagReadResult(uid: nil, uidRandom: false, tech: "unknown", ndef: nil))
+        XCTAssertEqual(names(), ["cancelled"])
+    }
+
     // MARK: customer display
 
     func testCustomerStatusIsIgnoredWhileNotArmedOrWithoutADisplay() {
