@@ -30,6 +30,10 @@ export function listFilterOf(
       [{ path: 'voidedBy', message: 'Needs connectionId.' }],
       'VOIDED_BY_NEEDS_CONNECTION',
     );
+  if (f.voidedSince !== undefined && !f.voidedBy)
+    throw new ValidationError('Add voidedBy to filter by when it was voided.', [
+      { path: 'voidedSince', message: 'Needs voidedBy.' },
+    ]);
   return {
     orgId: scope.orgId,
     ...(scope.mode ? { mode: scope.mode } : {}),

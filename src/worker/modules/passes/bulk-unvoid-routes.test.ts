@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { makeOrg, makePass, makeUser } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
-import { run } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { setupVoidKit } from './connection-void-fixtures.ts';
 import { getPass } from './repo-read-pass.ts';
 import { setupTenantTestAuth, type TenantTestAuth } from './tenant-test-fixtures.ts';
@@ -17,17 +17,19 @@ beforeAll(async () => {
   app = createApp({ stores: auth.stores, clock: v.kit.clock });
 });
 
+let refs = 0;
 const bulk = async (
   body: object,
   scopes: NonNullable<Parameters<TenantTestAuth['apiKey']>[0]['scopes']> = ['passes:write'],
   orgId: string | null = v.kit.org.id,
+  extra: Record<string, string> = {},
 ) => {
   const headers = await auth.apiKey({ orgId, scopes });
   return app.request(
     'https://wallet.test/api/v1/passes/bulk',
     {
       method: 'POST',
-      headers: { ...headers, 'content-type': 'application/json' },
+      headers: { ...headers, 'content-type': 'application/json', ...extra },
       body: JSON.stringify(body),
     },
     v.kit.env,
@@ -36,7 +38,7 @@ const bulk = async (
 
 const voided = async () => {
   const c = await v.connection();
-  const id = await v.connectionPass(c, `r${Math.random()}`);
+  const id = await v.connectionPass(c, `r${++refs}`);
   await v.markMissing(id, 'void');
   return { c, id };
 };
@@ -62,6 +64,50 @@ describe('POST /passes/bulk unvoid', () => {
       selection: { filter: { voidedBy: 'connection' }, expectCount: 1 },
     });
     await expectProblem(res, 422, 'VOIDED_BY_NEEDS_CONNECTION');
+  });
+
+  it('voidedSince without voidedBy answers 422', async () => {
+    const { c } = await voided();
+    const res = await bulk({
+      action: 'unvoid',
+      selection: { filter: { connectionId: c, status: 'voided', voidedSince: 1 }, expectCount: 1 },
+    });
+    await expectProblem(res, 422, 'VALIDATION');
+  });
+
+  it('the list answers 422 for voidedSince without voidedBy and for an empty voidedSince', async () => {
+    const { c } = await voided();
+    const headers = await auth.apiKey({ orgId: v.kit.org.id, scopes: ['passes:read'] });
+    const list = (query: string) =>
+      app.request(`https://wallet.test/api/v1/passes?${query}`, { headers }, v.kit.env);
+    await expectProblem(await list(`connectionId=${c}&voidedSince=1`), 422, 'VALIDATION');
+    await expectProblem(
+      await list(`connectionId=${c}&voidedBy=connection&voidedSince=`),
+      422,
+      'VALIDATION',
+    );
+    expect((await list(`connectionId=${c}&voidedBy=connection&voidedSince=1`)).status).toBe(200);
+  });
+
+  it('ignores an Idempotency-Key: no key row, and the same request runs again', async () => {
+    const { id } = await voided();
+    const keyed = () =>
+      bulk({ action: 'unvoid', ids: [id] }, ['passes:write'], v.kit.org.id, {
+        'idempotency-key': 'unvoid-key-1',
+      });
+    expect(await (await keyed()).json()).toEqual({ done: 1, skipped: [] });
+    await run(v.kit.env.DB, "UPDATE passes SET status = 'voided' WHERE id = ?", [id]);
+    expect(await (await keyed()).json()).toEqual({ done: 1, skipped: [] });
+    expect((await getPass(v.kit.env.DB, id))?.status).toBe('active');
+    expect(
+      (
+        await first<{ n: number }>(
+          v.kit.env.DB,
+          "SELECT COUNT(*) n FROM idempotency_keys WHERE key LIKE '%unvoid-key-1'",
+          [],
+        )
+      )?.n,
+    ).toBe(0);
   });
 
   it('a voidedBy selection restores the connection voids and leaves person voids', async () => {

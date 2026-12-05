@@ -24,10 +24,14 @@ export const VoidedByFilterShape = {
 /** The same fields as list query parameters. */
 export const VoidedByQueryShape = {
   voidedBy: VoidedByFilterShape.voidedBy,
-  voidedSince: z.coerce
-    .number()
-    .int()
-    .min(0)
-    .optional()
-    .describe('With voidedBy: voids at or after this time (ms).'),
+  // An empty value is invalid, not 0.
+  voidedSince: z.preprocess(
+    (value) => (value === '' ? Number.NaN : value),
+    z.coerce
+      .number()
+      .int()
+      .min(0)
+      .optional()
+      .describe('With voidedBy: voids at or after this time (ms).'),
+  ),
 };
