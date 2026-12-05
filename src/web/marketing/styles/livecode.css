@@ -9,11 +9,6 @@
     --lp-t: 1;
   }
 }
-@keyframes lc-breathe {
-  50% {
-    opacity: 0.3;
-  }
-}
 .lc-stage {
   display: grid;
   place-items: center;
@@ -46,8 +41,5 @@
 @media (prefers-reduced-motion: reduce) {
   .lc-stage {
     animation: none;
-  }
-  .lc-stage .lc-head {
-    animation: lc-breathe 2.4s ease-in-out infinite;
   }
 }

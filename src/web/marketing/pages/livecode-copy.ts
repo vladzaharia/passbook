@@ -7,6 +7,5 @@ import { LIVE_CODE_COPY } from '@/shared/copy/live-code.ts';
 export const LIVE_CODE_MARKETING = {
   name: LIVE_CODE_COPY.name,
   line: LIVE_CODE_COPY.detail,
-  from: 'Season Pass and up',
   more: 'Pricing',
 } as const;

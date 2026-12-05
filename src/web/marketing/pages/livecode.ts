@@ -4,10 +4,14 @@ import { LIVE_CODE_MARKETING as W } from './livecode-copy.ts';
 export function mountLiveCode(): void {
   const root = document.getElementById('livecode');
   if (!root) return;
-  for (const [k, v] of Object.entries({ name: W.name, line: W.line, from: W.from, more: W.more })) {
+  for (const [k, v] of Object.entries({ name: W.name, line: W.line, more: W.more })) {
     const el = root.querySelector(`[data-lc="${k}"]`);
     if (el) el.textContent = k === 'name' ? `${v}.` : v;
   }
+  void import('./livecode-from.ts').then((m) => {
+    const el = root.querySelector('[data-lc="from"]');
+    if (el) el.textContent = m.liveCodeFrom();
+  });
   const stage = root.querySelector<HTMLElement>('[data-lc-stage]');
   if (!stage) return;
   const load = () => void import('./livecode-mark.ts').then((m) => m.drawLiveCode(stage));

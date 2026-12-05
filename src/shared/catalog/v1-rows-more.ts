@@ -6,6 +6,7 @@ const data = rowsOf('data');
 const dev = rowsOf('dev');
 const door = rowsOf('door');
 const team = rowsOf('team');
+const brand = rowsOf('brand');
 const service = rowsOf('service');
 const T = true;
 const F = false;
@@ -125,4 +126,7 @@ export const ROWS_V1_B: readonly PricingRow[] = [
     [F, T, T, T, T, negotiated],
     F,
   ),
+  // LiveCode rows sit last so the published rows keep their order; the table groups them by group.
+  { ...door('LiveCode', [F, F, T, T, T, T]), iconKey: 'live-code' },
+  { ...brand('Branded LiveCode', [F, F, F, T, T, T]), iconKey: 'live-code' },
 ];
