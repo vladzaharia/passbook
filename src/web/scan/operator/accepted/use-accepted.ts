@@ -11,8 +11,15 @@ import {
   stepIndex,
 } from './accepted-model.ts';
 
-const typing = (el: EventTarget | null): boolean =>
-  el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement ? el.value.length > 0 : false;
+/**
+ * A text field has the Esc first (the Desk's order: a note closes, a search with text clears). Only the
+ * empty search field lets it through, so the panel closes without a press to leave the field.
+ */
+const fieldOwnsEsc = (el: EventTarget | null): boolean => {
+  if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return false;
+  if (el.value.length > 0) return true;
+  return !el.matches('[data-operator-search]');
+};
 
 const otherDialog = (): boolean =>
   document.querySelector('[role="dialog"][data-state="open"], [role="alertdialog"]') !== null;
@@ -33,12 +40,14 @@ export function useAccepted({
   const [open, setOpen] = useState(false);
   const [index, setIndex] = useState(0);
   const [kind, setKind] = useState<FormKind>('wallet');
+  const [focusIn, setFocusIn] = useState(false);
   const opener = useRef<HTMLElement | null>(null);
   const pass = ordered[Math.min(index, Math.max(ordered.length - 1, 0))];
 
   const show = useCallback(
-    (at: number, from?: HTMLElement | null) => {
+    (at: number, from?: HTMLElement | null, byKeyboard = false) => {
       if (from) opener.current = from;
+      setFocusIn(byKeyboard);
       setIndex(at);
       const next = keepForm(ordered[at], kind);
       setKind(next);
@@ -75,7 +84,7 @@ export function useAccepted({
     if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' || e.isComposing || e.defaultPrevented) return;
-      if (typing(e.target) || otherDialog()) return;
+      if (fieldOwnsEsc(e.target) || otherDialog()) return;
       e.preventDefault();
       close();
     };
@@ -83,5 +92,5 @@ export function useAccepted({
     return () => window.removeEventListener('keydown', onKey, true);
   }, [open, close]);
 
-  return { ordered, thisId, pass, open, kind, show, close, step, choose };
+  return { ordered, thisId, pass, open, focusIn, kind, show, close, step, choose };
 }

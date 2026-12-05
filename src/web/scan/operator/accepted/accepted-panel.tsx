@@ -34,6 +34,7 @@ export function AcceptedPanel({
   onKind,
   onStep,
   onClose,
+  focusIn,
 }: {
   pass: AcceptedPass;
   position: number;
@@ -43,9 +44,13 @@ export function AcceptedPanel({
   onKind: (k: FormKind) => void;
   onStep: (by: 1 | -1) => void;
   onClose: () => void;
+  /** True after a keyboard open: focus moves into the panel. A pointer open leaves focus where it is. */
+  focusIn: boolean;
 }) {
   const root = useRef<HTMLElement>(null);
-  useEffect(() => root.current?.focus({ preventScroll: true }), []);
+  useEffect(() => {
+    if (focusIn) root.current?.focus({ preventScroll: true });
+  }, [focusIn]);
   const options: SegmentOption<FormKind>[] = pass.forms.map((k) => ({
     value: k,
     label: ACCEPTED_COPY.formLabel[k],

@@ -16,6 +16,8 @@ describe('the accepted stack model', () => {
     expect(matchCurrent(passes, { id: 'b', name: 'x' })).toBe('b');
     expect(matchCurrent(passes, { name: ' guest ' })).toBe('c');
     expect(matchCurrent(passes, { id: 'z', name: 'Nope' })).toBeNull();
+    // An id that is not in the stack never falls back to a name that happens to match.
+    expect(matchCurrent(passes, { id: 'z', name: 'Guest' })).toBeNull();
     expect(matchCurrent(passes, null)).toBeNull();
   });
 

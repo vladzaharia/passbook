@@ -14,7 +14,7 @@ export function AcceptedStack({
   count: number;
   hasThis: boolean;
   open: boolean;
-  onOpen: (el: HTMLButtonElement) => void;
+  onOpen: (el: HTMLButtonElement, byKeyboard: boolean) => void;
 }) {
   const peeks = Math.min(Math.max(count - 1, 0), 3);
   return (
@@ -32,7 +32,7 @@ export function AcceptedStack({
         className="op-accepted-bar"
         aria-expanded={open}
         aria-haspopup="dialog"
-        onClick={(e) => onOpen(e.currentTarget)}
+        onClick={(e) => onOpen(e.currentTarget, e.detail === 0)}
       >
         <span className="op-accepted-count">{ACCEPTED_COPY.count(count)}</span>
         {hasThis ? <span className="op-accepted-chip">{ACCEPTED_COPY.thisPass}</span> : null}

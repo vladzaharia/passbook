@@ -64,6 +64,8 @@ export function previewPass(
     now,
     timeZone,
   };
+  // Card and Paper stay off until SK22's feed says which print designs a template has; guessing one would
+  // show a design the org may not have.
   const forms: FormKind[] = ['wallet', 'email', 'page'];
   return { id: template.id, name: template.name, forms, data };
 }

@@ -157,7 +157,13 @@ export function OperatorWorkspace(props: WorkspaceProps) {
   const result = resultOf(state.loop, counts);
   // The open record's template, for the stack's "This pass": a read's outcome, else the live scan's.
   const [opened, setOpened] = useState<CurrentTemplate | null>(null);
-  const template: CurrentTemplate | null = recordOpen ? (result?.template ?? opened) : null;
+  // A record opened from a list has no outcome: the row it came from names the template.
+  const ref = op.record;
+  const row = ref?.kind === 'pass' ? op.results.find((r) => r.passId === ref.passId) : undefined;
+  const listed: CurrentTemplate | null = row ? { name: row.templateName } : null;
+  const template: CurrentTemplate | null = recordOpen
+    ? (result?.template ?? opened ?? listed)
+    : null;
   const ctx = recordContext({
     op,
     props,

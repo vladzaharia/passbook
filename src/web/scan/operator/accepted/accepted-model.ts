@@ -14,16 +14,15 @@ export interface CurrentTemplate {
   name: string;
 }
 
-/** The stack's own id for the open record's template: by id, then by name; null when it is not accepted here. */
+/** The stack's own id for the open record's template: by id when it has one, by name only when it has none; null when it is not accepted here. */
 export function matchCurrent(
   passes: readonly AcceptedPass[],
   current: CurrentTemplate | null,
 ): string | null {
   if (!current) return null;
-  const byId = current.id ? passes.find((p) => p.id === current.id) : undefined;
-  const hit =
-    byId ?? passes.find((p) => p.name.trim().toLowerCase() === current.name.trim().toLowerCase());
-  return hit?.id ?? null;
+  if (current.id) return passes.find((p) => p.id === current.id)?.id ?? null;
+  const name = current.name.trim().toLowerCase();
+  return passes.find((p) => p.name.trim().toLowerCase() === name)?.id ?? null;
 }
 
 /** The record's template first ("This pass"), the rest in the order the org lists them. */

@@ -7,6 +7,8 @@ export const ACCEPTED_COPY = {
   previous: 'Previous pass',
   next: 'Next pass',
   forms: 'Form',
+  loading: 'Accepted passes · loading',
+  failed: 'Accepted passes · not loaded',
   count: (n: number) => `Accepted passes · ${n}`,
   position: (i: number, n: number) => `${i} of ${n}`,
   formLabel: {

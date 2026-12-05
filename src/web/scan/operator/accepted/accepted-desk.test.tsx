@@ -7,6 +7,7 @@ import { DeskSignalContext, NO_SIGNAL } from '../../practice-ui/desk-signal.tsx'
 import { InputModeContext } from '../workspace/input-mode.ts';
 import { AcceptedDesk } from './accepted-desk.tsx';
 import type { CurrentTemplate } from './accepted-model.ts';
+import { AcceptedSourceContext, previewSource } from './use-accepted-passes.ts';
 
 const tpl = (id: string, name: string) => ({
   id,
@@ -134,5 +135,66 @@ describe('the accepted passes stack', () => {
   it('falls back to a sample Day pass when the device lists no template', () => {
     mount({ names: [] });
     expect(stack()).toHaveTextContent('Accepted passes · 1');
+  });
+
+  it('a pointer open leaves focus where it was; a keyboard open moves it into the panel', async () => {
+    mount();
+    const search = document.createElement('input');
+    search.setAttribute('data-operator-search', '');
+    document.body.append(search);
+    search.focus();
+    fireEvent.click(stack(), { detail: 1 });
+    await screen.findByTestId('op-accepted-panel');
+    expect(document.activeElement).toBe(search);
+    fireEvent.click(stack(), { detail: 1 });
+    fireEvent.click(stack(), { detail: 0 });
+    await screen.findByTestId('op-accepted-panel');
+    await waitFor(() => expect(document.activeElement).toBe(panel()));
+    search.remove();
+  });
+
+  it('Esc in an empty note field goes to the field; in the empty search field it closes the panel', async () => {
+    mount();
+    await open();
+    const note = document.createElement('textarea');
+    document.body.append(note);
+    fireEvent.keyDown(note, { key: 'Escape' });
+    expect(panel()).not.toBeNull();
+    note.remove();
+    const search = document.createElement('input');
+    search.setAttribute('data-operator-search', '');
+    document.body.append(search);
+    fireEvent.keyDown(search, { key: 'Escape' });
+    expect(panel()).toBeNull();
+    search.remove();
+  });
+
+  it('shows a quiet strip while the feed loads, then the stack', async () => {
+    let done: (p: ReturnType<typeof previewSource>) => void = () => undefined;
+    const source: typeof previewSource = (s, n) =>
+      new Promise((r) => {
+        done = () => r(previewSource(s, n) as never);
+      }) as never;
+    render(
+      <AcceptedSourceContext.Provider value={source}>
+        <AcceptedDesk session={session()} current={null} />
+      </AcceptedSourceContext.Provider>,
+    );
+    expect(screen.getByTestId('op-accepted-strip')).toHaveTextContent('loading');
+    expect(screen.queryByRole('button', { name: /Accepted passes/ })).toBeNull();
+    act(() => done([] as never));
+    await waitFor(() => expect(screen.queryByTestId('op-accepted-strip')).toBeNull());
+    expect(stack()).toHaveTextContent('Accepted passes · 3');
+  });
+
+  it('shows a quiet strip when the feed fails', async () => {
+    render(
+      <AcceptedSourceContext.Provider value={() => Promise.reject(new Error('down'))}>
+        <AcceptedDesk session={session()} current={null} />
+      </AcceptedSourceContext.Provider>,
+    );
+    await waitFor(() =>
+      expect(screen.getByTestId('op-accepted-strip')).toHaveTextContent('not loaded'),
+    );
   });
 });

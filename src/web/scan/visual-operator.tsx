@@ -165,8 +165,8 @@ const pinnedInput = () => new URLSearchParams(window.location.search).get('input
 function sessionOf(): ScanSession {
   const base = sessionFixture({
     staff: { id: ID, name: 'Theo B.', role: 'desk' },
-    templates: ['Members', 'Day passes', 'Guests', 'Staff'].map((name) => ({
-      id: ID,
+    templates: ['Members', 'Coffee card', 'Guests', 'Staff'].map((name, i) => ({
+      id: `${ID}-t${i}`,
       name,
       style: 'storeCard',
       formats: [],
