@@ -1,3 +1,4 @@
+import type { OrgCapability } from '../../../shared/contracts/org-membership.ts';
 import { isKioskRole, isMonitorRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import {
   type Check,
@@ -54,10 +55,15 @@ export function scanPrincipal(actor: ScanActor): Principal {
   };
 }
 
-/** An admin acts through its membership's roles: they must still grant the capability the guard admitted it for. */
-export const scanCapabilityChecks = (actor: ScanActor): Check[] =>
+/**
+ * An admin acts through its membership's roles: they must still grant the capability the guard admitted it
+ * for, or `required` when the operation pins its own.
+ */
+export const scanCapabilityChecks = (actor: ScanActor, required?: OrgCapability): Check[] =>
   actor.principal === 'admin' && actor.tenantAuthority
-    ? capabilityChecks(actor.tenantAuthority)
+    ? capabilityChecks(
+        required ? { ...actor.tenantAuthority, capability: required } : actor.tenantAuthority,
+      )
     : [];
 
 export interface ScanChecksInput {

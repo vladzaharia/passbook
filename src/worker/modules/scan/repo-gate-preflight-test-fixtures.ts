@@ -13,7 +13,7 @@ import {
 } from './repo-scan-effect.ts';
 import { scanById } from './repo-scans.ts';
 import { scanActionIdRef } from './scan-action-ref.ts';
-import { verifyScanEventProvenance } from './scan-event-proof.ts';
+import { checkScanEventShape } from './scan-event-proof.ts';
 import { codeOf, key, type ScanKit, setupScanKit } from './test-kit.ts';
 
 export let kit: ScanKit;
@@ -161,7 +161,7 @@ export async function signedEffect(s: Scenario, scanId: string, expected: ScanEf
   // Ledger rows keep plain event-time facts; there is no event proof to verify.
   expect(Object.hasOwn(authority, 'eventProof')).toBe(false);
   expect(
-    await verifyScanEventProvenance(kit.env, row, {
+    await checkScanEventShape(kit.env, row, {
       ...scan,
       pinnedTemplateVersion: authority.pinnedTemplateVersion,
       walletVersion: authority.walletVersion,

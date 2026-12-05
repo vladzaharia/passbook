@@ -51,13 +51,13 @@ describe('Members page', () => {
     expect(await screen.findByText('Pat')).toBeInTheDocument();
     expect(screen.getByText('You')).toBeInTheDocument();
     expect(screen.getByText('ada@example.test')).toBeInTheDocument();
-    expect(screen.getByLabelText('1 more: Integration admin')).toHaveTextContent('+1');
+    expect(screen.getByLabelText('1 more: Integrations')).toHaveTextContent('+1');
     expect(screen.queryByText('Invite your team')).toBeNull();
     const section = await screen.findByRole('list', { name: 'Invitations' });
     expect(within(section).getByText('pending@example.test')).toBeInTheDocument();
     expect(within(section).queryByText('accepted@example.test')).toBeNull();
     expect(within(section).queryByText('revoked@example.test')).toBeNull();
-    expect(section).toHaveTextContent('Read only · Sent');
+    expect(section).toHaveTextContent('Viewer · Sent');
     expect((await axe(container)).violations).toEqual([]);
   });
 
@@ -230,7 +230,7 @@ describe('Members page', () => {
     await openMenu(user, 'Ada Lovelace');
     await user.click(await screen.findByRole('menuitem', { name: 'Change roles' }));
     const dialog = await screen.findByRole('dialog', { name: 'Change roles for Ada Lovelace' });
-    await user.click(within(dialog).getByRole('checkbox', { name: 'Pass operator' }));
+    await user.click(within(dialog).getByRole('checkbox', { name: 'Issuer' }));
     await user.click(within(dialog).getByRole('button', { name: 'Save' }));
     await waitFor(() => expect(success).toHaveBeenCalledWith('Roles saved'));
     expect(patches).toEqual([['PATCH', { roles: ['template_author', 'integration_admin'] }]]);

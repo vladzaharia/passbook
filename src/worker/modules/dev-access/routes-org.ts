@@ -48,6 +48,7 @@ register(
     method: 'post',
     path: '/{id}/developer-invitations',
     summary: 'Invite a developer',
+    description: 'An API key gives only roles its own scopes cover (`KEY_ROLE_EXCEEDS_SCOPES`).',
     auth: WRITE,
     params: IdParamSchema,
     body: InviteDeveloperSchema,

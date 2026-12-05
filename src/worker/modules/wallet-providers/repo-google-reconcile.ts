@@ -1,4 +1,5 @@
 import { all, run } from '../../platform/db.ts';
+import type { TenantScope } from './repo-projection-store.ts';
 
 /**
  * One active instance for each Google class that an earlier release of the template still holds and the
@@ -7,9 +8,7 @@ import { all, run } from '../../platform/db.ts';
  */
 export function listStaleGoogleClassInstances(
   db: D1Database,
-  p: {
-    orgId: string;
-    mode: 'live' | 'test';
+  p: TenantScope & {
     templateId: string;
     version: string;
     generation: number;
@@ -33,11 +32,15 @@ export function listStaleGoogleClassInstances(
   );
 }
 
-export async function markInstanceDirty(db: D1Database, instanceId: string): Promise<void> {
+export async function markInstanceDirty(
+  db: D1Database,
+  instance: TenantScope & { id: string },
+): Promise<void> {
   await run(
     db,
-    `INSERT INTO wallet_provider_instance_dirty(instance_id, generation) VALUES (?, 1)
+    `INSERT INTO wallet_provider_instance_dirty(instance_id, generation)
+    SELECT id, 1 FROM wallet_provider_instances WHERE id = ? AND org_id = ? AND mode = ?
     ON CONFLICT(instance_id) DO UPDATE SET generation = generation + 1, next_attempt_at = 0`,
-    [instanceId],
+    [instance.id, instance.orgId, instance.mode],
   );
 }

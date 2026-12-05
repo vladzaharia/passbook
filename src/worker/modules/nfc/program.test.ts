@@ -5,6 +5,7 @@ import { Ntag424Sim } from './ntag424/sim/tag.ts';
 import { type ProgramFixture, programFixture } from './program-test-fixtures.ts';
 import { bytesToHex, verifySun } from './sun.ts';
 import { parseSunUrl } from './sun-url.ts';
+import { verifySunTap } from './systems/sun.ts';
 import { tagRef } from './tag-ref.ts';
 
 // NXP's key signs real tags; the simulator signs with its own. The real key is exercised in program-nxp.test.ts.
@@ -33,6 +34,13 @@ describe('programming a blank tag through the service', () => {
     const stored = await f.expectKeysMatch(sim);
     expect(stored?.ctr).toBe(1);
     const uid = bytesToHex(sim.tag.uid);
+    // Programming proves the UID and never enables Random ID: the tag is a fixed-ID tag from the start.
+    const sunRow = await first<{ uid_fixed: number }>(
+      db(),
+      'SELECT uid_fixed FROM nfc_tag_sun WHERE tag_id = ?',
+      [stored?.tagId],
+    );
+    expect(sunRow?.uid_fixed).toBe(1);
     const { ref, hint } = await tagRef(f.kit.env, f.o.org.id, 'live', uid);
     const tag = await first<{ id: string; system: string; hint: string }>(
       db(),
@@ -48,6 +56,13 @@ describe('programming a blank tag through the service', () => {
       (tap as { m: string }).m,
     );
     expect(read).toMatchObject({ ok: true, read: { uid } });
+    // A skimmed URL replayed with no UID (a phone emulating the tag) is refused at the door.
+    const emulated = await verifySunTap(f.kit.ctx, f.o.org.id, 'live', {
+      tech: 'isodep',
+      source: 'native',
+      ndef: { type: 'U', value: url },
+    });
+    expect(emulated).toMatchObject({ ok: false, code: 'TAG_SUN_UID_MISMATCH' });
 
     // The row ends: no intended keys, no session, the tag it made; and no UID anywhere in it.
     const [row] = await programs();

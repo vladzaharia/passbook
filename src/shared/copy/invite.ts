@@ -3,12 +3,13 @@ import type { OrgRole } from '../contracts/org-membership.ts';
 /** The invitation, said the same in its email and on the page its link opens. */
 const ROLE_PHRASE: Record<OrgRole, string> = {
   org_admin: 'an organization admin',
+  manager: 'a manager',
+  pass_operator: 'a pass operator',
+  read_only: 'a read-only member',
   integration_admin: 'an integrations admin',
   template_author: 'a template author',
   template_reviewer: 'a template reviewer',
-  template_publisher: 'a template publisher',
-  pass_operator: 'a pass operator',
-  read_only: 'a read-only member',
+  billing: 'a billing contact',
 };
 
 /** "an organization admin" / "a pass operator and a template author". */

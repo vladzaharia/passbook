@@ -101,7 +101,7 @@ export async function publish(
     throw schemaRefused(candidate.provider);
   if (
     candidate.provider === 'samsung' &&
-    !(await ensureSamsungCard(ctx, candidate.id, candidate.candidateHash, CARD_STATE_MARGIN_MS))
+    !(await ensureSamsungCard(ctx, candidate, CARD_STATE_MARGIN_MS))
   )
     throw changed();
   await storeReleaseArt(ctx, candidate, action === 'rollback' ? 'carry' : 'exact');

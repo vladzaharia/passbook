@@ -11,7 +11,11 @@ import {
 } from './projection-contract.ts';
 import { approvalStandsSql } from './projection-system-authority.ts';
 import { pinnedKeysetSql } from './repo-keyset-pin.ts';
-import { getProjectionCandidate, projectionCandidateEnvelope } from './repo-projection-store.ts';
+import {
+  getProjectionCandidate,
+  projectionCandidateEnvelope,
+  type TenantScope,
+} from './repo-projection-store.ts';
 
 /** Every argument is a trusted SQL expression, never untrusted request text. */
 export interface ProjectionReleaseScopeSql {
@@ -266,6 +270,7 @@ export interface ProjectionRetirementMetadata {
 /** Historical metadata only, never authority to issue or update a wallet object. */
 export async function getProjectionRetirementMetadata(
   db: D1Database,
+  scope: TenantScope,
   releaseId: string,
 ): Promise<ProjectionRetirementMetadata | null> {
   const row = await first<
@@ -287,15 +292,15 @@ export async function getProjectionRetirementMetadata(
         AND c.adapter_revision = r.adapter_revision AND c.adapter_capabilities = r.adapter_capabilities
         AND c.audience_policy_revision = r.audience_policy_revision
       JOIN template_approvals a ON a.id = r.approval_id AND a.candidate_id = c.id
-      WHERE r.id = ? AND r.source = 'approved' AND r.provider IN ('google','samsung')
+      WHERE r.id = ? AND r.org_id = ? AND r.mode = ? AND r.source = 'approved' AND r.provider IN ('google','samsung')
         AND r.candidate_hash = c.candidate_hash AND a.candidate_hash = c.candidate_hash
         AND r.credential_keyset_commitment = ${pinnedKeysetSql} AND c.credential_keyset_commitment = r.credential_keyset_commitment
         AND a.credential_keyset_commitment = r.credential_keyset_commitment
         AND ${approvalStandsSql('a', 'c')}`,
-    [releaseId],
+    [releaseId, scope.orgId, scope.mode],
   );
   if (!row) return null;
-  const candidate = await getProjectionCandidate(db, row.candidateId);
+  const candidate = await getProjectionCandidate(db, scope, row.candidateId);
   if (
     !candidate ||
     (await candidateHash(projectionCandidateEnvelope(candidate))) !== row.candidateHash

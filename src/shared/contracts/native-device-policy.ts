@@ -120,8 +120,8 @@ export const DEVICE_MODE_TEARDOWN = [
 ] as const;
 
 /**
- * Only when the lock is released (a matching `unpaired` 401 or a read that leaves the locking
- * type) or the credential is lost, never on a reload: the next holder inherits nothing.
+ * Only on a matching `unpaired` 401, or a lost credential or foreign-device read while locked;
+ * never on a reload or an admin's in-place type switch: the next holder inherits nothing.
  */
 export const DEVICE_MODE_RELEASE_WIPE = [
   'wipeCookie',

@@ -33,6 +33,14 @@ const PUBLIC = [
   'GET /access/',
   'GET /access/sent',
   'GET /access/sent/',
+  'GET /terms',
+  'GET /terms/',
+  'GET /terms/:date',
+  'GET /terms/:date/',
+  'GET /privacy',
+  'GET /privacy/',
+  'GET /privacy/:date',
+  'GET /privacy/:date/',
   'GET /sitemap.xml',
   'GET /api/v1/session',
   'DELETE /wallet/v1/devices/:deviceId/registrations/:passTypeId/:serial',
@@ -613,6 +621,8 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/platform/wallet-credentials/:id/revoke',
   // P2/P3: PLATFORM_ADMIN_PURPOSES (migration resolve).
   'POST /api/v1/platform/wallet-credentials/migrate/resolve',
+  // D19b-10: revokes a suspended org's credentials; a key may not clean up after a key.
+  'POST /api/v1/orgs/:id/credentials/revoke',
   // P4: moves a person's sign-in identity.
   'POST /api/v1/users/:id/emails',
   // P4: moves a person's sign-in identity.

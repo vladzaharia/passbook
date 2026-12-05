@@ -5122,9 +5122,9 @@ const MODULE: { marker: string; design: PrintDesign } = {
             {
               "id": "typed",
               "box": {
-                "l": 9,
+                "l": 4.6,
                 "t": 56.5,
-                "w": 36,
+                "w": 44.8,
                 "h": 9.5
               },
               "type": "typed",

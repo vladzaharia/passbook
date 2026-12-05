@@ -13,10 +13,9 @@ beforeAll(async () => {
 });
 
 const fresh = async () => (await makeOrg(t.kit.f)).id;
-const ALL: ('template_author' | 'template_reviewer' | 'template_publisher' | 'pass_operator')[] = [
+const ALL: ('template_author' | 'template_reviewer' | 'pass_operator')[] = [
   'template_author',
   'template_reviewer',
-  'template_publisher',
   'pass_operator',
 ] as const;
 const job = (runId: string) => assistantRunContext(t.kit.env, { runId }, undefined, t.kit.clock);
@@ -100,7 +99,7 @@ describe('applyCreate', () => {
     const s = await t.start({
       draft,
       orgId: await fresh(),
-      roles: ['template_author', 'template_reviewer', 'template_publisher'],
+      roles: ['template_author', 'template_reviewer'],
     });
     const out = await applyCreate(job(s.scope.runId), s.scope);
     expect(out.releaseId).toEqual(expect.any(String));

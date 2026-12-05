@@ -1,5 +1,5 @@
 import { useSyncExternalStore } from 'react';
-import { personKey } from './person.ts';
+import { personKey } from '../../lib/person.ts';
 
 /**
  * Single-key shortcuts (WCAG 2.1.4): on by default, saved per person in this browser. Off, every

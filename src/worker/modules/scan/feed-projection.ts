@@ -28,7 +28,7 @@ export type ConsoleAuthority = Extract<TenantPassWrite, { kind: 'session' }>;
 
 export type Feed = z.infer<typeof ScanFeedRowSchema>;
 
-/** The verified event proof signs which roles may see the action; a key may see what the door may. */
+/** The shape-checked event record names which roles may see the action; a key may see what the door may. */
 function doorSeesAction(row: HistoryRow): boolean {
   try {
     const data: unknown = JSON.parse(row.ledger?.data ?? 'null');

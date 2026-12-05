@@ -4,6 +4,8 @@ import { useWizard, WizardDialog } from '@/web/ui/index.ts';
 import { markCreated } from '../../../ui/created-callout.tsx';
 import { useOrgList } from '../../orgs/queries.ts';
 import { useUploadIdentity } from './queries.ts';
+import { CertificateStep } from './upload-certificate.tsx';
+import { certificateFault } from './upload-faults.ts';
 import {
   buildUploadBody,
   draftDirty,
@@ -11,15 +13,7 @@ import {
   type UploadDraft,
   validateUpload,
 } from './upload-input.ts';
-import {
-  CertificateStep,
-  FIELD_STEP,
-  HINTS,
-  IdentityStep,
-  PLATFORM,
-  STEPS,
-  UploadReview,
-} from './upload-steps.tsx';
+import { FIELD_STEP, HINTS, IdentityStep, PLATFORM, STEPS, UploadReview } from './upload-steps.tsx';
 
 /** Uploads and opens the new identity, whose page says what to do next. */
 export function UploadIdentityDialog({
@@ -63,9 +57,10 @@ export function UploadIdentityDialog({
     hints: HINTS,
     fieldStep: FIELD_STEP,
     onFinish: async () => {
-      const created = await upload.mutateAsync(
-        await buildUploadBody(draft, org === PLATFORM ? null : org, nfc),
-      );
+      const body = await buildUploadBody(draft, org === PLATFORM ? null : org, nfc);
+      const created = await upload.mutateAsync(body).catch((cause: unknown) => {
+        throw certificateFault(cause, draft.mode);
+      });
       onOpenChange(false);
       markCreated(`identity:${created.id}`);
       void navigate({
