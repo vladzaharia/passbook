@@ -48205,6 +48205,7 @@
                     },
                     {
                       "type": "string",
+                      "maxLength": 100,
                       "pattern": "^org:.+$"
                     }
                   ]
@@ -48267,7 +48268,9 @@
             }
           },
           "configRevision": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "oidc": {
             "type": "object",
@@ -48371,7 +48374,9 @@
             "additionalProperties": {}
           },
           "configRevision": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -48396,6 +48401,7 @@
                     },
                     {
                       "type": "string",
+                      "maxLength": 100,
                       "pattern": "^org:.+$"
                     }
                   ]
@@ -48458,7 +48464,9 @@
             }
           },
           "configRevision": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "oidc": {
             "type": "object",
@@ -73316,7 +73324,9 @@
             ]
           },
           "version": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           },
           "sourceReleaseId": {
             "type": "string",
@@ -73543,7 +73553,9 @@
             ]
           },
           "version": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           }
         },
         "required": [
@@ -73767,7 +73779,9 @@
             ]
           },
           "candidateHash": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
           },
           "alone": {
             "type": "boolean"
@@ -74219,11 +74233,14 @@
             "maxLength": 64
           },
           "candidateHash": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
           },
           "expectedGeneration": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -74786,11 +74803,14 @@
             "maxLength": 64
           },
           "candidateHash": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
           },
           "expectedGeneration": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "reason": {
             "type": "string",
@@ -111829,6 +111849,7 @@
                     },
                     {
                       "type": "string",
+                      "maxLength": 100,
                       "pattern": "^org:.+$"
                     }
                   ]
@@ -111891,7 +111912,9 @@
             }
           },
           "configRevision": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "oidc": {
             "type": "object",
@@ -112000,6 +112023,7 @@
               },
               {
                 "type": "string",
+                "maxLength": 100,
                 "pattern": "^org:.+$"
               }
             ],
@@ -112010,7 +112034,9 @@
             "additionalProperties": {}
           },
           "configRevision": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -112035,6 +112061,7 @@
                     },
                     {
                       "type": "string",
+                      "maxLength": 100,
                       "pattern": "^org:.+$"
                     }
                   ]
@@ -112097,7 +112124,9 @@
             }
           },
           "configRevision": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "oidc": {
             "type": "object",
@@ -156931,6 +156960,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "BRAND_ASSET_INVALID",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -157843,6 +157873,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "BRAND_ASSET_INVALID",
           "BRAND_CHANGED",
           "BRAND_NOT_FOUND",
           "CONSOLE_ACCESS_REQUIRED",
@@ -160372,6 +160403,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "BRAND_ASSET_INVALID",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -161049,6 +161081,7 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
+          "BRAND_ASSET_INVALID",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -218508,6 +218541,7 @@
                 },
                 {
                   "type": "string",
+                  "maxLength": 100,
                   "pattern": "^org:.+$"
                 }
               ],
@@ -229764,7 +229798,9 @@
                     "maxLength": 32
                   },
                   "amount": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000000
                   }
                 },
                 "required": [
