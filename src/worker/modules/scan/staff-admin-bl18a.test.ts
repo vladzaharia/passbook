@@ -1,5 +1,11 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { fakeAuth, makeOrg, makeScanStaff, makeUser } from '../../../../test/helpers/index.ts';
+import {
+  fakeAuth,
+  makeOrg,
+  makeScanner,
+  makeScanStaff,
+  makeUser,
+} from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { run } from '../../platform/db.ts';
 import { type BadgeKit, badgeKit } from './badge-storage-test-fixtures.ts';
@@ -93,7 +99,17 @@ describe('overridesThisHour', () => {
     // Another org's manager, with a grant this hour, never shows here.
     const other = await makeOrg(b.kit.fx);
     const foreign = await b.foreignStaff();
-    await grantOverride(orgId, m1.id, badge1.id, scanner.id, requester.id, now - 1_000, other.id);
+    const otherScanner = await makeScanner(b.kit.fx, { orgId: other.id });
+    const otherRequester = await makeScanStaff(b.kit.fx, { orgId: other.id, role: 'door' });
+    await grantOverride(
+      orgId,
+      m1.id,
+      badge1.id,
+      otherScanner.id,
+      otherRequester.id,
+      now - 1_000,
+      other.id,
+    );
     const counts = Object.fromEntries(
       (
         (await (await get('scan-staff')).json()) as {
