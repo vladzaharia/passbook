@@ -115,6 +115,8 @@ export async function syncBatch(
   ctx: ServiceContext,
   actor: ScanActor,
   request: Request,
+  /** A kiosk's batch records its reads as kiosk scans. */
+  via?: 'kiosk_scan',
 ): Promise<{ items: Result[] }> {
   requireOfflineQueue(actor);
   const now = ctx.clock.now();
@@ -159,7 +161,14 @@ export async function syncBatch(
       item.sealed && item.door !== 'refused'
         ? await openSealed(item.idempotencyKey, item.sealed)
         : (item.code ?? null);
-    const { door, expired } = await doorOf(ctx, actor, item, code, request.roster);
+    const checked = await doorOf(ctx, actor, item, code, request.roster);
+    const { expired } = checked;
+    // An unattended kiosk's read counts only when it matched a roster this server signed: anything else is
+    // recorded as refused, counted and never acted on.
+    const unlisted = via === 'kiosk_scan' && checked.door === 'unverified';
+    const door: Door = unlisted ? 'refused' : checked.door;
+    if (unlisted)
+      ctx.log.info('scan.batch.kiosk_unlisted', { orgId: actor.orgId, code: 'KIOSK_UNLISTED' });
     const unreadable = door !== 'refused' && code === null;
     // The door's own date is trusted only for a read the list vouched for (a roster this server signed),
     // and only after the floor the server keeps (last online contact, last list download). Any other
@@ -206,6 +215,7 @@ export async function syncBatch(
           input: { code, method: item.method },
           clientTs,
           actionId: 'auto',
+          ...(via ? { via } : {}),
           ...(item.direction ? { direction: item.direction } : {}),
         },
       );
