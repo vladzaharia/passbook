@@ -68,7 +68,9 @@ for (const [preset, at] of PRESETS) {
       const key = request.headers()['idempotency-key'];
       expect(key).toBeTruthy();
       await expect(page.getByRole('heading', { name: `${door} is ready` })).toBeVisible();
-      await expect(page.getByText('Maya Chen').first()).toBeVisible();
+      await expect(
+        page.getByRole('main').getByText('Maya Chen (Door)', { exact: true }),
+      ).toBeVisible();
 
       const pin = made.staff[0].pin as string;
       expect(pin).toMatch(/^\d{6}$/);
@@ -127,7 +129,7 @@ test('club keeps its own defaults: anyone as Door, no forced PIN', async ({ brow
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Checks' })).toBeVisible();
     await expect(
-      page.getByText('Anyone, as Door').first(),
+      page.getByRole('main').getByText('Anyone, as Door', { exact: true }),
     ).toBeVisible();
     await expect(page.getByTestId('settings-line')).toHaveText('Check-in: in and out');
     const applied = page.waitForResponse(

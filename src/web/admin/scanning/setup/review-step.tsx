@@ -21,7 +21,7 @@ import {
 } from '@/web/ui/index.ts';
 import { CheckList } from './check-list.tsx';
 import { type Draft, STEPS, type StepId, skipsWhen } from './draft.ts';
-import { type LineKey, type SummaryLine, settingsLine } from './summary.ts';
+import { type LineKey, plural, type SummaryLine, settingsLine } from './summary.ts';
 import type { SetupPreview } from './types.ts';
 
 const ZONES = zoneOptions().map((z) => ({ value: z.value, label: z.label }));
@@ -43,17 +43,22 @@ export function reviewSections(
     const line = lines.find((l) => l.key === key);
     if (!line || (key === 'when' && skipsWhen(d))) return [];
     const title = STEPS.find((s) => s.id === line.step)?.title ?? line.label;
+    // The door's name is the answer to Where; the place, when there is one, is its line.
+    const row =
+      key === 'where'
+        ? {
+            title: d.name.trim(),
+            ...(line.value ? { line: [line.value, ...line.detail].join(' · ') } : {}),
+          }
+        : {
+            title: line.value ?? 'Not set',
+            ...(line.detail.length > 0 ? { line: line.detail.join(' · ') } : {}),
+          };
     return [
       {
         id: line.step,
         title,
-        rows: [
-          {
-            icon: ICON[key],
-            title: line.value ?? 'Not set',
-            ...(line.detail.length > 0 ? { line: line.detail.join(' · ') } : {}),
-          },
-        ],
+        rows: [{ icon: ICON[key], ...row }],
       },
     ];
   });
@@ -123,7 +128,7 @@ export function ReviewChecks({
         ) : null}
         {hasErrors(checks) ? (
           <p role="status" className="text-xs text-danger">
-            Fix {checks.filter((c) => c.level === 'error').length} error to set up.
+            Fix {plural(checks.filter((c) => c.level === 'error').length, 'error')} to set up.
           </p>
         ) : null}
       </section>

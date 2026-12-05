@@ -17,6 +17,7 @@ import {
   WizardFrame,
 } from '@/web/ui/index.ts';
 import { Breadcrumbs } from '@/web/ui/page-header.tsx';
+import { useOrgPlan } from '../../plan/queries.ts';
 import { scanningKeys } from '../queries.ts';
 import { applySetup } from './api.ts';
 import { DoorSummary } from './door-summary.tsx';
@@ -32,7 +33,7 @@ import { ScannersStep } from './steps/scanners-step.tsx';
 import { WhenStep } from './steps/when-step.tsx';
 import { WhereStep } from './steps/where-step.tsx';
 import { setupErrors, setupSteps } from './steps-model.ts';
-import { deviceNames, directionsOf, doorLines } from './summary.ts';
+import { deviceMeter, deviceNames, directionsOf, doorLines, plural } from './summary.ts';
 import { useSetupPreview } from './use-preview.ts';
 
 const crumbs = (orgId: string) => [
@@ -60,6 +61,7 @@ function Body({
   const first = useRef(JSON.stringify(draft));
   const [reviewing, setReviewing] = useState(false);
   const [paired, setPaired] = useState<ReadonlySet<string>>(new Set());
+  const [saved, setSaved] = useState(false);
   const onPaired = useCallback(
     (id: string) => setPaired((p) => (p.has(id) ? p : new Set(p).add(id))),
     [],
@@ -73,12 +75,18 @@ function Body({
   // One key per body: a retry of the same answers replays, new answers make a new request.
   const sent = useRef<{ body: string; key: string } | undefined>(undefined);
   const apply = useMutation({
+    // The PINs live only while Done is on screen.
+    gcTime: 0,
     mutationFn: () => {
       const body = JSON.stringify(intent);
       if (sent.current?.body !== body) sent.current = { body, key: crypto.randomUUID() };
       return applySetup(intent, sent.current.key);
     },
-    onSuccess: () => client.invalidateQueries({ queryKey: scanningKeys.all }),
+    onSuccess: () =>
+      Promise.all([
+        client.invalidateQueries({ queryKey: scanningKeys.all }),
+        client.invalidateQueries({ queryKey: ['orgs', 'plan', orgId] }),
+      ]),
   });
 
   const directions = directionsOf(draft, local);
@@ -91,9 +99,15 @@ function Body({
       : preview.error
         ? 'Could not check the plan.'
         : hasErrors(checks)
-          ? `Fix ${checks.filter((c) => c.level === 'error').length} error`
+          ? `Fix ${plural(checks.filter((c) => c.level === 'error').length, 'error')}`
           : undefined;
-  const errors = setupErrors(draft, reviewProblem);
+  const plan = useOrgPlan(orgId).data;
+  const meter = deviceMeter(plan, draft.devices.length);
+  const errors = setupErrors(
+    draft,
+    reviewProblem,
+    meter && meter.used > meter.limit ? 'Remove a device or upgrade.' : undefined,
+  );
   const wizard = useWizard({
     steps: setupSteps(draft, lines),
     errors,
@@ -129,6 +143,8 @@ function Body({
         result: apply.data,
         paired,
         onPaired,
+        saved,
+        onSaved: () => setSaved(true),
         zone,
         onOpen: (sessionId) =>
           void navigate({
@@ -177,7 +193,17 @@ function Body({
         {wizard.id === 'when' ? <WhenStep draft={draft} set={set} ctx={ctx} /> : null}
         {wizard.id === 'scanners' ? <ScannersStep draft={draft} set={set} ctx={ctx} /> : null}
         {wizard.id === 'devices' ? (
-          <DevicesStep draft={draft} set={set} ctx={ctx} directions={directions} orgId={orgId} />
+          <DevicesStep
+            draft={draft}
+            set={set}
+            ctx={ctx}
+            directions={directions}
+            orgId={orgId}
+            meter={meter}
+            planName={
+              plan?.preset && plan.label ? { id: plan.preset, name: plan.label } : undefined
+            }
+          />
         ) : null}
       </WizardFrame>
       <UnsavedChangesDialog blocker={guard} />

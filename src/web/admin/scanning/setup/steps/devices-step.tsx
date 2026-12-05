@@ -2,7 +2,6 @@ import { Barcode, Monitor, Smartphone, TabletSmartphone } from 'lucide-react';
 import { useState } from 'react';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import { AddRow, ChoiceGroup, LimitMeter, RepeatCard, SegmentedControl } from '@/web/ui/index.ts';
-import { useOrgPlan } from '../../../plan/queries.ts';
 import {
   type DeviceDraft,
   DIRECTION_LABEL,
@@ -100,15 +99,17 @@ export function DevicesStep({
   set,
   directions,
   orgId,
-}: StepProps & { directions: readonly Direction[]; orgId: string }) {
+  meter,
+  planName,
+}: StepProps & {
+  directions: readonly Direction[];
+  orgId: string;
+  meter: { used: number; limit: number } | undefined;
+  planName: { id: string; name: string } | undefined;
+}) {
   const names = deviceNames(draft);
   const [open, setOpen] = useState<string | undefined>(draft.devices[0]?.id);
   const scope = useOrgScope();
-  const plan = useOrgPlan(orgId).data?.limits.find((l) => l.key === 'scanning.devices');
-  const meter =
-    plan && typeof plan.limit === 'number' && typeof plan.used === 'number'
-      ? { used: plan.used + draft.devices.length, limit: plan.limit }
-      : undefined;
   const room = !meter || meter.used < meter.limit;
   const canManage = scope.membership?.capabilities.includes('billing:manage') === true;
   return (
@@ -118,6 +119,8 @@ export function DevicesStep({
           used={meter.used}
           limit={meter.limit}
           noun={{ one: 'device', other: 'devices' }}
+          plan={planName}
+          error={meter.used > meter.limit ? 'Remove a device or upgrade.' : undefined}
           upgradeHref={canManage ? `/admin/o/${orgId}/plan` : undefined}
         />
       ) : null}

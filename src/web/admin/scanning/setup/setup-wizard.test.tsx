@@ -6,6 +6,7 @@ import {
   appliedResult,
   appOptions,
   factHandlers,
+  northwind,
   setupRoute,
   stubDesktop,
 } from './test-fixtures.ts';
@@ -227,5 +228,74 @@ describe('Set up scanning', () => {
     expect(seen).toHaveLength(1);
     expect(seen[0]?.key).toMatch(/[0-9a-f-]{36}/);
     expect(seen[0]?.body).toMatchObject({ orgId: 'o1', preset: 'event_night' });
+  });
+
+  describe('device allowance', () => {
+    const plan = () =>
+      json({
+        orgId: 'o1',
+        preset: 'admit-one',
+        label: 'Admit One',
+        limits: [{ key: 'scanning.devices', limit: 1, used: 1 }],
+        meters: [],
+        features: [],
+        footer: 'full',
+        rateTier: null,
+        subscription: null,
+      });
+    const toDevices = async (billing: boolean) => {
+      const user = userEvent.setup();
+      await renderApp('/admin/o/o1/scanning/setup?preset=event_night', {
+        ...appOptions,
+        memberships: [
+          {
+            ...northwind,
+            capabilities: northwind.capabilities.filter((c) => billing || c !== 'billing:manage'),
+          },
+        ],
+        handlers: {
+          ...factHandlers,
+          '/api/v1/scanning-sessions/setup': setupRoute(),
+          '/api/v1/orgs/o1/plan': plan,
+        },
+      });
+      await screen.findByRole('textbox', { name: /Door name/ });
+      await next(user);
+      await user.click(await screen.findByRole('radio', { name: 'Any pass type' }));
+      await next(user);
+      await next(user);
+      await next(user);
+    };
+
+    it('names the plan, holds Next at the limit and offers Upgrade to who manages billing', async () => {
+      await toDevices(true);
+      expect(await screen.findByText(/Admit One/)).toBeInTheDocument();
+      expect(screen.getAllByText('Remove a device or upgrade.').length).toBeGreaterThan(0);
+      expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('aria-disabled', 'true');
+      expect(screen.getByRole('link', { name: /Upgrade/ })).toBeInTheDocument();
+    });
+
+    it('offers no Upgrade without billing access', async () => {
+      await toDevices(false);
+      expect(await screen.findByText(/Admit One/)).toBeInTheDocument();
+      expect(screen.queryByRole('link', { name: /Upgrade/ })).toBeNull();
+    });
+  });
+
+  it('Review names the door, never Not set', async () => {
+    const user = userEvent.setup();
+    await start('event_night');
+    const door = await screen.findByRole('textbox', { name: /Door name/ });
+    await user.clear(door);
+    await user.type(door, 'Gala door');
+    await next(user);
+    await user.click(await screen.findByRole('radio', { name: 'Any pass type' }));
+    await next(user);
+    await next(user);
+    await next(user);
+    await next(user);
+    await screen.findByRole('region', { name: 'Checks' });
+    expect(within(screen.getByRole('main')).getAllByText('Gala door').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Not set')).toBeNull();
   });
 });
