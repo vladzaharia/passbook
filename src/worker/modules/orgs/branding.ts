@@ -35,7 +35,7 @@ export function decodeBase64(b64: string, path: string): Uint8Array {
     return Uint8Array.from(atob(b64), (c) => c.charCodeAt(0));
   } catch {
     throw new ValidationError(
-      'The image data is not valid base64. Encode the PNG as base64 and upload it again.',
+      'The image is not valid base64: encode the PNG as base64 and upload it again.',
       [{ path, message: 'Not valid base64.', code: 'BRAND_ASSET_INVALID' }],
       'BRAND_ASSET_INVALID',
     );

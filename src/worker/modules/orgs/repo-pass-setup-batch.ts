@@ -3,7 +3,7 @@ import { all } from '../../platform/db.ts';
 import {
   CAPABILITY_SELECT,
   type Capability,
-  type CapabilityRow,
+  type CapabilitySelectRow,
   toCapability,
 } from '../channels/repo.ts';
 import { effectiveReleaseIdSql } from '../templates/repo-release-heads.ts';
@@ -41,7 +41,7 @@ export async function capabilitiesOf(
 ): Promise<Map<string, Capability>> {
   const named = pairs.flatMap((p) => (p.version ? [{ t: p.id, v: p.version }] : []));
   const rows = named.length
-    ? await all<CapabilityRow & { template_id: string }>(
+    ? await all<CapabilitySelectRow & { template_id: string }>(
         db,
         `SELECT v.template_id, ${CAPABILITY_SELECT}
          FROM json_each(?) j

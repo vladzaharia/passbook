@@ -561,7 +561,7 @@ describe('staged brand assets', () => {
       { slot: 'logo', png: 'A' },
       admin,
     );
-    expect(res.status).toBe(422);
+    expect([res.status, res.json.code]).toEqual([422, 'VALIDATION']);
     for (const slot of ['logo', 'webLogo'] as const) {
       await expect(stageBrandAsset(ctx(), orgId, { slot, png: 'A' })).rejects.toMatchObject({
         code: 'BRAND_ASSET_INVALID',

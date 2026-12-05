@@ -48,11 +48,15 @@ export const SettingsListSchema = z.object({
   /** Platform scope, read-only: whether each wallet provider is released in any mode. */
   released: z.object({ google: z.boolean(), samsung: z.boolean() }).optional(),
 });
+/** Most settings one save may carry. */
+const SETTINGS_SAVE_MAX = 64;
 export const UpdateSettingsSchema = z.object({
   scope: SettingScopeSchema.default('platform'),
   values: z
     .record(z.string().min(1).max(128), JsonSchema)
-    .refine((v) => Object.keys(v).length <= 64, { message: 'Send at most 64 settings at once.' }),
+    .refine((v) => Object.keys(v).length <= SETTINGS_SAVE_MAX, {
+      message: `Send at most ${SETTINGS_SAVE_MAX} settings at once.`,
+    }),
   /** The `configRevision` the form was loaded with. Omitted, the server's current one applies. */
   configRevision: z.number().int().nonnegative().max(Number.MAX_SAFE_INTEGER).optional(),
 });

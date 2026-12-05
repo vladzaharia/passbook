@@ -173,7 +173,7 @@ export const CAPABILITY_SELECT = `CASE WHEN json_type(manifest, '$.wallets.googl
            CASE WHEN json_type(manifest, '$.channels') = 'object'
              THEN json_extract(manifest, '$.channels') END AS d`;
 
-export interface CapabilityRow {
+export interface CapabilitySelectRow {
   g: string | null;
   s: string | null;
   m: string | null;
@@ -181,7 +181,7 @@ export interface CapabilityRow {
 }
 
 /** A capability from the `CAPABILITY_SELECT` columns of a version (none: a template without a version). */
-export function toCapability(r: CapabilityRow | null | undefined): Capability {
+export function toCapability(r: CapabilitySelectRow | null | undefined): Capability {
   return {
     google: !!r?.g && r.g !== 'off',
     samsung: !!r?.s && r.s !== 'off',
@@ -196,7 +196,7 @@ export async function capabilityOf(
   version: string | null,
 ): Promise<Capability> {
   const r = version
-    ? await first<CapabilityRow>(
+    ? await first<CapabilitySelectRow>(
         db,
         `SELECT ${CAPABILITY_SELECT} FROM template_versions WHERE template_id = ? AND version = ?`,
         [templateId, version],
