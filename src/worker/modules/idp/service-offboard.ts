@@ -8,7 +8,7 @@ import { endSponsor, liveSponsorOf } from '../dev-access/repo-sponsors.ts';
 import { closeSandbox } from '../developer/repo-grants.ts';
 import { managerOf } from '../orgs/actor.ts';
 import { revokeActiveMembership } from '../orgs/repo-member-writes.ts';
-import { clearLinksOfUser } from '../scan/repo-staff-link.ts';
+import { clearLinksOfUser, linksOfUser } from '../scan/repo-staff-link.ts';
 import { setUserStatus } from '../users/service.ts';
 import { endSandboxDevicePasses } from '../workbench/device-pass-end.ts';
 import { offboardable, offboardPlan } from './offboard-plan.ts';
@@ -41,7 +41,12 @@ async function endAccess(
 ): Promise<void> {
   const db = ctx.env.DB;
   const now = ctx.clock.now();
-  const ids = [...plan.memberships.map((m) => m.org.id), ...plan.sponsorships.map((x) => x.org.id)];
+  const links = await linksOfUser(db, plan.userId);
+  const ids = [
+    ...plan.memberships.map((m) => m.org.id),
+    ...plan.sponsorships.map((x) => x.org.id),
+    ...links.keys(),
+  ];
   const orgs = await orgInfo(db, ids);
   // A suspended org takes no membership principal: the admin session acts, as it did to make the plan.
   const managerFor = async (orgId: string) =>
@@ -102,7 +107,8 @@ async function endAccess(
     });
   }
   await revokeAllGrants(db, plan.userId, auth.userId, now);
-  await clearLinksOfUser(ctx, plan.userId, auth.userId);
+  for (const [orgId, staffIds] of links)
+    await clearLinksOfUser(ctx, managerOfOrg(orgId), orgId, staffIds, plan.userId, auth.userId);
   const platform = {
     kind: 'platform',
     userId: auth.userId,
