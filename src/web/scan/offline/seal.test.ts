@@ -143,6 +143,16 @@ describe('the stores hold no plaintext code', () => {
     expect(await serverOpens(stored?.sealed as Sealed, vector.aad)).toBe(vector.code);
   });
 
+  it('keeps no tail of a short code', async () => {
+    const { db } = fakeDb();
+    const queue = createQueueStore(
+      createIdbKeyValue<StoredRow>(db, 'queue'),
+      await openSealer(session),
+    );
+    await queue.add({ ...row, code: 'AB12CD34' });
+    expect((await queue.all())[0]?.tail).toBe('');
+  });
+
   it('refuses to queue with no seal key', async () => {
     const { db, dump } = fakeDb();
     const queue = createQueueStore(createIdbKeyValue<StoredRow>(db, 'queue'), null);

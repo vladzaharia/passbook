@@ -38,7 +38,9 @@ export class QueueRefusedError extends Error {
   }
 }
 
-const tailOf = (code: string) => code.trim().slice(-4).toUpperCase();
+/** Only a long code gives up its last four characters: for a short one they are most of it. */
+const tailOf = (code: string) =>
+  code.trim().length >= 12 ? code.trim().slice(-4).toUpperCase() : '';
 
 /**
  * `sealer` null refuses every add; `'memory'` is for a queue that never reaches disk (the kiosk),
