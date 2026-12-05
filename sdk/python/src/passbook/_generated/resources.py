@@ -2946,12 +2946,13 @@ class NfcTagsResource:
         pass_id: str | None = None,
         binding: _Literal["pass", "user"] | None = None,
         q: str | None = None,
+        keyed_by: str | None = None,
         cursor: str | None = None,
         limit: int | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.NfcTagsListItem]:
         """List tags `GET /api/v1/nfc/tags`"""
-        return self._core.paginate("GET", "/api/v1/nfc/tags", query={"status": status, "passId": pass_id, "binding": binding, "q": q, "cursor": cursor, "limit": limit}, result=m.NfcTagsListResult, cursor_param="cursor", **opts)
+        return self._core.paginate("GET", "/api/v1/nfc/tags", query={"status": status, "passId": pass_id, "binding": binding, "q": q, "keyedBy": keyed_by, "cursor": cursor, "limit": limit}, result=m.NfcTagsListResult, cursor_param="cursor", **opts)
 
     def list_for_pass(
         self,

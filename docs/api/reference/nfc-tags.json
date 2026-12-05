@@ -137,6 +137,15 @@
         "expiresAt": 1798790399999,
         "endedAt": null,
         "endCause": null
+      },
+      "keyedBy": {
+        "via": "device",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "scannerName": "Front desk",
+        "transport": "builtin",
+        "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+        "creatorId": "0193a1b2-7c00-7000-8000-e5c4be85a419",
+        "at": 1795570500000
       }
     }
   },
@@ -180,6 +189,15 @@
         "expiresAt": 1798790399999,
         "endedAt": null,
         "endCause": null
+      },
+      "keyedBy": {
+        "via": "device",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "scannerName": "Front desk",
+        "transport": "builtin",
+        "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+        "creatorId": "0193a1b2-7c00-7000-8000-74ae319fc7e2",
+        "at": 1795570500000
       }
     }
   },
@@ -223,6 +241,15 @@
         "expiresAt": 1798790399999,
         "endedAt": null,
         "endCause": null
+      },
+      "keyedBy": {
+        "via": "device",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "scannerName": "Front desk",
+        "transport": "builtin",
+        "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+        "creatorId": "0193a1b2-7c00-7000-8000-edd2ad023e18",
+        "at": 1795570500000
       }
     }
   },
@@ -322,6 +349,15 @@
         "expiresAt": 1798790399999,
         "endedAt": null,
         "endCause": null
+      },
+      "keyedBy": {
+        "via": "device",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "scannerName": "Front desk",
+        "transport": "builtin",
+        "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+        "creatorId": "0193a1b2-7c00-7000-8000-39d15967262f",
+        "at": 1795570500000
       }
     }
   },
@@ -394,6 +430,15 @@
             "expiresAt": 1798790399999,
             "endedAt": null,
             "endCause": null
+          },
+          "keyedBy": {
+            "via": "device",
+            "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+            "scannerName": "Front desk",
+            "transport": "builtin",
+            "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+            "creatorId": "0193a1b2-7c00-7000-8000-42d46875b7a3",
+            "at": 1795570500000
           }
         }
       ],
@@ -436,6 +481,15 @@
         "expiresAt": 1798790399999,
         "endedAt": null,
         "endCause": null
+      },
+      "keyedBy": {
+        "via": "device",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "scannerName": "Front desk",
+        "transport": "builtin",
+        "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+        "creatorId": "0193a1b2-7c00-7000-8000-d1d34c10059f",
+        "at": 1795570500000
       }
     }
   },
@@ -477,6 +531,15 @@
             "expiresAt": 1798790399999,
             "endedAt": null,
             "endCause": null
+          },
+          "keyedBy": {
+            "via": "device",
+            "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+            "scannerName": "Front desk",
+            "transport": "builtin",
+            "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+            "creatorId": "0193a1b2-7c00-7000-8000-f95c52e12f5e",
+            "at": 1795570500000
           }
         }
       ],
@@ -519,6 +582,15 @@
         "expiresAt": 1798790399999,
         "endedAt": null,
         "endCause": null
+      },
+      "keyedBy": {
+        "via": "device",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "scannerName": "Front desk",
+        "transport": "builtin",
+        "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+        "creatorId": "0193a1b2-7c00-7000-8000-72b6bbbe4072",
+        "at": 1795570500000
       }
     }
   },
@@ -558,6 +630,15 @@
         "expiresAt": 1798790399999,
         "endedAt": null,
         "endCause": null
+      },
+      "keyedBy": {
+        "via": "device",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "scannerName": "Front desk",
+        "transport": "builtin",
+        "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+        "creatorId": "0193a1b2-7c00-7000-8000-44865018f9b4",
+        "at": 1795570500000
       }
     }
   },
@@ -597,6 +678,15 @@
         "expiresAt": 1798790399999,
         "endedAt": null,
         "endCause": null
+      },
+      "keyedBy": {
+        "via": "device",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "scannerName": "Front desk",
+        "transport": "builtin",
+        "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+        "creatorId": "0193a1b2-7c00-7000-8000-27cdc56a435b",
+        "at": 1795570500000
       }
     }
   },
@@ -636,6 +726,15 @@
         "expiresAt": 1798790399999,
         "endedAt": null,
         "endCause": null
+      },
+      "keyedBy": {
+        "via": "device",
+        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+        "scannerName": "Front desk",
+        "transport": "builtin",
+        "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+        "creatorId": "0193a1b2-7c00-7000-8000-30229d82cb0e",
+        "at": 1795570500000
       }
     }
   },
@@ -743,6 +842,15 @@
             "expiresAt": 1798790399999,
             "endedAt": null,
             "endCause": null
+          },
+          "keyedBy": {
+            "via": "device",
+            "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+            "scannerName": "Side door",
+            "transport": "builtin",
+            "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+            "creatorId": "0193a1b2-7c00-7000-8000-f0bf63051614",
+            "at": 1795570500000
           },
           "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
           "orgName": "Northwind Climbing"

@@ -106,6 +106,13 @@ describe('IP allowlist', () => {
         422,
         'API_KEY_IP_INVALID',
       );
+    // Shared Workers egress is no allowlist either.
+    for (const shared of [['2a06:98c0:1::/48'], ['104.16.1.0/24'], ['162.158.0.5']])
+      await expectProblem(
+        await create(session.headers, { ...keyBody(org.id), ipAllow: shared }),
+        422,
+        'API_KEY_IP_INVALID',
+      );
     // Too broad: one wide range, or ranges that together cover every address.
     for (const wide of [
       ['0.0.0.0/0'],
