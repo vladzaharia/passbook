@@ -97,6 +97,7 @@ export async function bindStaff(
       ...CLEAR_BADGE_BINDING,
       staff_via: 'pin',
       staff_factor: 'staff-pin',
+      staff_pin_kind: 'staff',
       staff_id: staff.id,
       staff_since: now,
       staff_auth_epoch: staff.authEpoch,

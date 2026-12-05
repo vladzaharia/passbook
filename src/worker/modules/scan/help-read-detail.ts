@@ -30,7 +30,7 @@ export async function helpDetail(
       [row.requester_scanner_id, row.org_id, row.mode],
     ),
     row.requester_staff_id ? getStaff(db, row.org_id, row.requester_staff_id) : null,
-    row.pass_id ? candidateById(db, row.org_id, row.pass_id) : null,
+    row.pass_id ? candidateById(db, row.org_id, row.pass_id, row.mode) : null,
   ]);
   const deviceName = device?.name ?? null;
   const summary = await summaryOf(

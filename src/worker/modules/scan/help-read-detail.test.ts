@@ -1,5 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { makeUser } from '../../../../test/helpers/index.ts';
 import { run } from '../../platform/db.ts';
+import { putMemberPhoto } from '../passes/member-photo.ts';
+import { makePng } from '../templates/package/fixtures.ts';
+import { tpl } from './act-test-fixtures.ts';
 import {
   body,
   kit,
@@ -7,6 +11,7 @@ import {
   raised,
   setupActionFixture,
 } from './help-raise-test-fixtures.ts';
+import { maskedName } from './override-start.ts';
 import type { ScannerRow } from './repo-device.ts';
 import { assuranceOf } from './staff-binding.ts';
 
@@ -31,7 +36,7 @@ describe('help detail', () => {
     const d = await body<Detail>(res);
     expect(d.deviceName).toBeTruthy();
     expect(d.summary?.device).toBe(d.deviceName);
-    expect(d.requesterName).toBeTruthy();
+    expect(d.requesterName).toBe(maskedName(s.staff.name));
     expect(d.requesterName).not.toBe(s.staff.name);
     expect(['low', 'medium', 'high', 'top']).toContain(d.needsLevel);
     expect(d.card.photoUrl).toBeNull();
@@ -45,19 +50,91 @@ describe('help detail', () => {
     expect(d.card.photoUrl).toBeNull();
   });
 
-  it('a stored needs_level is read back', async () => {
+  it('a responder gets the photo, holder and label; the requester gets the holder and label, no photo', async () => {
+    const photoTpl = await kit.scanTemplate('Photo card', {
+      actions: [{ id: 'enter', label: 'Check in', kind: 'check_in' }],
+      display: { v: 1, header: {}, photo: { minRole: 'door' } },
+    });
+    const s = await makeHelpSession({ staffRole: 'desk', templateIds: [photoTpl] });
+    const owner = await makeUser(kit.fx);
+    await run(kit.env.DB, 'UPDATE users SET name = ? WHERE id = ?', ['Jane Owner', owner.id]);
+    const pass = await kit.scanPass(photoTpl, {}, { holderEmail: owner.primaryEmail });
+    await run(kit.env.DB, 'UPDATE passes SET owner_user_id = ? WHERE id = ?', [owner.id, pass.id]);
+    const png = btoa(String.fromCharCode(...makePng(270, 270)));
+    await putMemberPhoto(
+      kit.ctx,
+      { type: 'system', id: null },
+      pass.id,
+      { png, includeInPass: false },
+      null,
+    );
+    const mine = await raised(s.first.headers);
+    await run(
+      kit.env.DB,
+      'UPDATE scan_help_requests SET pass_id = ?, template_id = ? WHERE id = ?',
+      [pass.id, photoTpl, mine.id],
+    );
+    const desk = await s.device('scan');
+    await s.bind(desk, 'desk');
+    const seen = await body<Detail>(await kit.get(desk.headers, `/help/${mine.id}`));
+    expect(seen.card.holder).toBe(maskedName('Jane Owner'));
+    expect(seen.card.passLabel).toBe('Photo card');
+    expect(seen.card.photoUrl).toContain(`/passes/${pass.id}/assets/member.png?g=`);
+    const own = await body<Detail>(await kit.get(s.first.headers, `/help/${mine.id}`));
+    expect(own.card.holder).toBe(maskedName('Jane Owner'));
+    expect(own.card.passLabel).toBe('Photo card');
+    expect(own.card.photoUrl).toBeNull();
+  });
+
+  it('a request with no pass has no holder, label or photo', async () => {
+    const s = await makeHelpSession({ staffRole: 'desk' });
+    const mine = await raised(s.first.headers);
+    const d = await body<Detail>(await kit.get(s.first.headers, `/help/${mine.id}`));
+    expect(d.card).toEqual({ holder: null, passLabel: null, photoUrl: null });
+  });
+
+  it('a pass of the other mode is not read', async () => {
+    const s = await makeHelpSession({ staffRole: 'desk' });
+    const pass = await kit.scanPass(tpl, {}, { mode: 'test' });
+    const mine = await raised(s.first.headers);
+    await run(kit.env.DB, 'UPDATE scan_help_requests SET pass_id = ? WHERE id = ?', [
+      pass.id,
+      mine.id,
+    ]);
+    const d = await body<Detail>(await kit.get(s.first.headers, `/help/${mine.id}`));
+    expect(d.card.passLabel).toBeNull();
+    expect(d.card.photoUrl).toBeNull();
+  });
+});
+
+describe('needs level', () => {
+  it('reads a stored needs_level, and falls back to the org minimum without one', async () => {
     const s = await makeHelpSession({ staffRole: 'desk' });
     const mine = await raised(s.first.headers);
     const cols = await kit.env.DB.prepare('PRAGMA table_info(scan_help_requests)').all<{
       name: string;
     }>();
-    if (!cols.results.some((c) => c.name === 'needs_level')) return;
-    await run(kit.env.DB, 'UPDATE scan_help_requests SET needs_level = ? WHERE id = ?', [
-      'top',
-      mine.id,
-    ]);
-    const d = await body<Detail>(await kit.get(s.first.headers, `/help/${mine.id}`));
-    expect(d.needsLevel).toBe('top');
+    const fallback = await body<Detail>(await kit.get(s.first.headers, `/help/${mine.id}`));
+    expect(['low', 'medium', 'high', 'top']).toContain(fallback.needsLevel);
+    if (cols.results.some((c) => c.name === 'needs_level')) {
+      await run(kit.env.DB, 'UPDATE scan_help_requests SET needs_level = ? WHERE id = ?', [
+        'top',
+        mine.id,
+      ]);
+      const d = await body<Detail>(await kit.get(s.first.headers, `/help/${mine.id}`));
+      expect(d.needsLevel).toBe('top');
+    } else {
+      expect(Object.keys(fallback)).toContain('needsLevel');
+    }
+  });
+});
+
+describe('maskedName', () => {
+  it.each([
+    ['Jane Owner', 'Jane O.'],
+    ['Cher', 'Cher'],
+  ])('%s reads as %s', (name, masked) => {
+    expect(maskedName(name)).toBe(masked);
   });
 });
 
@@ -80,9 +157,9 @@ describe('session stepUntil', () => {
   });
 
   it('reads a name+PIN sign-in as the staff PIN factor', () => {
-    const via = assuranceOf(row({ staffFactor: 'staff-pin', staffPinKind: null }), 'medium', now)
+    const via = assuranceOf(row({ staffFactor: 'staff-pin', staffPinKind: 'staff' }), 'medium', now)
       .assurance?.via;
-    expect(via).toEqual({ factor: 'staff-pin', pin: null });
+    expect(via).toEqual({ factor: 'staff-pin', pin: 'staff' });
   });
 
   it('reads a binding that predates the columns as the weakest factor', () => {

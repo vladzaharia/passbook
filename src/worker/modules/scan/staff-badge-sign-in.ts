@@ -1,5 +1,4 @@
 import type { z } from 'zod';
-import type { BadgeFactor } from '../../../shared/contracts/assurance.ts';
 import {
   BADGE_LIMITS,
   type BadgePinRequiredSchema,
@@ -18,20 +17,13 @@ import type { ScanActor } from './actor.ts';
 import { type BadgeCommit, badgeCommit, badgeCommitGrant } from './badge-commit.ts';
 import { checkLevel, pinNeeded } from './badge-level.ts';
 import { type ResolvedBadge, resolveBadgeRead } from './badge-resolve.ts';
-import {
-  type BadgeChallengeRow,
-  badgeChallengeStmt,
-  consumeBadgeChallenge,
-  peekBadgeChallenge,
-  takeBadgeChallengeTry,
-} from './repo-badge-challenges.ts';
+import { type BadgeChallengeRow, badgeChallengeStmt } from './repo-badge-challenges.ts';
 import { fenceOfBadge } from './repo-badge-fence.ts';
 import { scannerEpochsOf } from './repo-device.ts';
 import { badgeBindGrant } from './repo-device-badge-bind.ts';
 import { getStaff } from './repo-staff.ts';
 import { scanEpochsOf } from './scan-epochs.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
-import { verifyBadgePin } from './staff-badge-pin.ts';
 import { requireSignIn, staffSession } from './staff-session.ts';
 import { checkSignInFence } from './staff-sign-in-fence.ts';
 
@@ -53,7 +45,7 @@ export const refuseKiosk = (scanner: { deviceRole?: unknown } | null | undefined
     throw new ForbiddenError('A kiosk cannot do this.', 'KIOSK_NOT_ALLOWED');
 };
 
-const challengeInvalid = (): AppError =>
+export const challengeInvalid = (): AppError =>
   new AppError('BADGE_CHALLENGE_INVALID', 400, 'Scan the badge again.');
 
 export type BadgeSignInResult =
@@ -97,7 +89,7 @@ export async function auditBadgeRefusal(
 }
 
 /** Binds the badge's person to this device; the session is read back as committed. */
-async function bind(
+export async function bind(
   ctx: ServiceContext,
   actor: ScanActor,
   commit: BadgeCommit,
@@ -257,47 +249,4 @@ export async function commitOfChallenge(
   if (!row.badgeId || !row.fence) throw challengeInvalid();
   const live = await fenceOfBadge(ctx, actor, row.badgeId, row.fence.configRevision);
   return live ? badgeCommit({ ...live, ...row.fence }, null) : null;
-}
-
-/**
- * `POST /scan/staff/badge/pin`: the challenge and the personal PIN. The challenge is single use and
- * belongs to this device, person and purpose; the PIN is counted on the D16 caps, a miss included.
- * The commit is rebuilt from the rows: the counter of a Secure read was spent at the first read.
- */
-export async function signInWithBadgePin(
-  ctx: ServiceContext,
-  actor: ScanActor,
-  input: { challenge: string; pin: string },
-): Promise<ScanSession> {
-  refuseKiosk(actor.scanner);
-  const scanner = requireSignIn(actor);
-  const now = ctx.clock.now();
-  const row = await peekBadgeChallenge(ctx.env.DB, actor.orgId, scanner.id, input.challenge, now);
-  if (row?.purpose !== 'sign_in' || !row.staffId || !row.badgeId || !row.factor)
-    throw challengeInvalid();
-  if (!(await takeBadgeChallengeTry(ctx.env.DB, actor.orgId, scanner.id, row.id, now)))
-    throw challengeInvalid();
-  const verified = await verifyBadgePin(
-    ctx,
-    { orgId: actor.orgId, scannerId: scanner.id, staffId: row.staffId },
-    input.pin,
-  );
-  const taken = await consumeBadgeChallenge(ctx.env.DB, actor.orgId, {
-    id: row.id,
-    scannerId: scanner.id,
-    purpose: 'sign_in',
-    now: ctx.clock.now(),
-    staffId: row.staffId,
-    requestHash: null,
-  });
-  if (!taken) throw challengeInvalid();
-  const policyRead = await readBadgePolicy(ctx, actor.orgId);
-  const staff = await getStaff(ctx.env.DB, actor.orgId, row.staffId);
-  const commit = await commitOfChallenge(ctx, actor, taken);
-  if (!staff || !commit || commit.staffId !== row.staffId) throw notAccepted();
-  await checkSignInFence(ctx, scanner, staff);
-  const factor: BadgeFactor = row.factor;
-  const level = checkLevel({ factor, pin: 'personal' }, 'signIn', policyRead.policy);
-  if (!level.ok) throw notAccepted();
-  return bind(ctx, actor, commit, level.level, { factor, pin: 'personal' }, verified.rehash);
 }

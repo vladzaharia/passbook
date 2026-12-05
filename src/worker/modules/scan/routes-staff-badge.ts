@@ -10,7 +10,8 @@ import type { AppBindings } from '../../platform/context.ts';
 import { register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { scanActorOf } from './guard.ts';
-import { signInWithBadge, signInWithBadgePin } from './staff-badge-sign-in.ts';
+import { signInWithBadgePin } from './staff-badge-pin-sign-in.ts';
+import { signInWithBadge } from './staff-badge-sign-in.ts';
 import { stepUp } from './staff-step-up.ts';
 
 /** A cookie-paired browser reads its CSRF secret back from the session it just changed. */
