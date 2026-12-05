@@ -167,7 +167,11 @@ register(
     response: SetEntitlementPresetResultSchema,
     auth: {
       platform: 'platform:orgs',
-      key: true,
+      // The personal preset is every personal org's: a person changes it, never a key.
+      key: {
+        unless: (_c: unknown, body: Record<string, unknown> | null) =>
+          typeof body?.preset !== 'string' || body.preset === 'personal',
+      },
       stepUp: { maxAgeSec: STEP_UP_SECONDS, when: presetReachesOrgs },
     },
     codes: ['PRESET_RAISE_SESSION_ONLY'],
