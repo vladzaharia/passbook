@@ -2963,6 +2963,8 @@ POST /api/v1/scan-staff/:id/training/reset-practice
 POST /api/v1/scan-staff/:id/unlock-pin
 POST /api/v1/scan-staff/:id/unlock-pin
 POST /api/v1/scan-staff/:id/unlock-pin
+POST /api/v1/scan-staff/:id/unlock-pin
+POST /api/v1/scan-staff/reset-untagged
 POST /api/v1/scan-staff/reset-untagged
 POST /api/v1/scan-staff/reset-untagged
 ALL /api/v1/scan-zones/*

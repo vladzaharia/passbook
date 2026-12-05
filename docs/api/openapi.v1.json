@@ -280973,6 +280973,12 @@
     },
     "/api/v1/scan-staff/{id}/unlock-pin": {
       "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Lift a staff member’s daily PIN lock",
         "tags": [
           "scan-staff"
@@ -281043,11 +281049,6 @@
           "resource": "scanStaff",
           "method": "unlockPin"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
         "x-codes": [
           "CONSOLE_ACCESS_REQUIRED",
@@ -281069,6 +281070,12 @@
     },
     "/api/v1/scan-staff/reset-untagged": {
       "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
         "summary": "Ask everyone whose PIN predates PIN tags for a new PIN at their next sign-in",
         "tags": [
           "scan-staff"
@@ -281116,11 +281123,6 @@
           "resource": "scanStaff",
           "method": "resetUntagged"
         },
-        "security": [
-          {
-            "session": []
-          }
-        ],
         "x-sign-in": "idp",
         "x-codes": [
           "CONSOLE_ACCESS_REQUIRED",
