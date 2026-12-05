@@ -3750,6 +3750,7 @@
     }
   },
   "scanners.getScanPracticeKitsBySessionId": {
+    "description": "Returns the Test mirror of a Live scan session with its persona passes. Pass staffId to include that person's own passes. Needs scanning:read.",
     "response": {
       "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
       "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
@@ -3793,6 +3794,7 @@
     }
   },
   "scanners.getScanPracticeKitsBySessionIdStaffByStaffIdHistory": {
+    "description": "Lists one staff member's practice scans on the Test mirror, newest first, with the number of chapter resets. Needs scanning:read.",
     "response": {
       "scans": [
         {

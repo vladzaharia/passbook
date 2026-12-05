@@ -257870,6 +257870,7 @@
           "resource": "scanners.practice",
           "method": "retrieveKit"
         },
+        "description": "Returns the Test mirror of a Live scan session with its persona passes. Pass staffId to include that person's own passes. Needs scanning:read.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -258142,6 +258143,7 @@
           "resource": "scanners.practice",
           "method": "listHistory"
         },
+        "description": "Lists one staff member's practice scans on the Test mirror, newest first, with the number of chapter resets. Needs scanning:read.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
