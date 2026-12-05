@@ -98,11 +98,59 @@ const toRow = (r: Raw): JobRow => ({
   scannerName: r.scanner_name,
 });
 
-/** A job by id, before any authority exists for it. */
-export async function jobRow(db: Db, id: string): Promise<JobRow | null> {
-  const r = await first<Raw>(db, `${SELECT} WHERE j.id = ?`, [id]);
+/** A job of this org and mode by id; any other tenant's or mode's reads as none. */
+export async function jobRow(
+  db: Db,
+  orgId: string,
+  mode: Mode,
+  id: string,
+): Promise<JobRow | null> {
+  const r = await first<Raw>(db, `${SELECT} WHERE j.id = ? AND j.org_id = ? AND j.mode = ?`, [
+    id,
+    orgId,
+    mode,
+  ]);
   return r ? toRow(r) : null;
 }
+
+/** The org, kind and pass of a job by id alone: the Console route needs the org to prove authority before it reads the job. */
+export async function jobScopeOf(
+  db: Db,
+  id: string,
+): Promise<{ orgId: string; kind: TagJobKind; passId: string | null } | null> {
+  const r = await first<{ org_id: string; kind: TagJobKind; pass_id: string | null }>(
+    db,
+    'SELECT org_id, kind, pass_id FROM nfc_tag_jobs WHERE id = ?',
+    [id],
+  );
+  return r ? { orgId: r.org_id, kind: r.kind, passId: r.pass_id } : null;
+}
+
+/** The scanner is a live scan device of this org and mode: not revoked, still of the scan role. */
+export async function scanDeviceLive(
+  db: Db,
+  orgId: string,
+  mode: Mode,
+  scannerId: string,
+): Promise<boolean> {
+  const r = await first<{ ok: number }>(
+    db,
+    `SELECT 1 AS ok FROM scanners WHERE id = ? AND org_id = ? AND mode = ? AND kind = 'device'
+       AND device_role = 'scan' AND revoked_at IS NULL`,
+    [scannerId, orgId, mode],
+  );
+  return r !== null;
+}
+
+/**
+ * SQL: the live job row `j` has not lapsed at `?` (one bind: now). The same rule as `jobExpiresAt`: 90 s unshown,
+ * then 120 s since the device, never past 15 min.
+ */
+export const jobUnlapsedSql = (j: string): string =>
+  `(${j}.state IN ('pending', 'active') AND (CASE WHEN ${j}.shown_at IS NULL
+      THEN MIN(${j}.created_at + ${TAG_JOB_PENDING_MS}, ${j}.created_at + ${TAG_JOB_MAX_MS})
+      ELSE MIN(COALESCE(${j}.last_device_at, ${j}.shown_at) + ${TAG_JOB_IDLE_MS}, ${j}.created_at + ${TAG_JOB_MAX_MS})
+    END) > ?)`;
 
 /** The device's live job (`pending` or `active`), if any; it may be past its expiry until it is settled. */
 export async function liveJobOf(
@@ -131,9 +179,9 @@ export async function lapsedState(db: Db, job: JobRow): Promise<'expired' | 'fai
   if (job.doneCount >= job.targetCount) return 'done';
   const r = await first<{ n: number }>(
     db,
-    `SELECT (SELECT count(*) FROM nfc_tag_writes w WHERE w.job_id = ?1) +
-            (SELECT count(*) FROM nfc_tag_programs p WHERE p.job_id = ?1) AS n`,
-    [job.id],
+    `SELECT (SELECT count(*) FROM nfc_tag_writes w WHERE w.job_id = ?1 AND w.org_id = ?2) +
+            (SELECT count(*) FROM nfc_tag_programs p WHERE p.job_id = ?1 AND p.org_id = ?2) AS n`,
+    [job.id, job.orgId],
   );
   return (r?.n ?? 0) > 0 ? 'failed' : 'expired';
 }
@@ -150,21 +198,25 @@ export interface JobFacts {
 }
 
 export async function jobFacts(db: Db, job: JobRow): Promise<JobFacts> {
+  const org = job.orgId;
   const pass = job.passId
     ? await first<{ title: string | null; holder: string | null }>(
         db,
         `SELECT p.display_title AS title, u.name AS holder FROM passes p
-         LEFT JOIN users u ON u.id = p.owner_user_id WHERE p.id = ?`,
-        [job.passId],
+         LEFT JOIN users u ON u.id = p.owner_user_id WHERE p.id = ? AND p.org_id = ?`,
+        [job.passId, org],
       )
     : null;
   const tag = job.tagId
-    ? await first<{ hint: string }>(db, 'SELECT hint FROM nfc_tags WHERE id = ?', [job.tagId])
+    ? await first<{ hint: string }>(db, 'SELECT hint FROM nfc_tags WHERE id = ? AND org_id = ?', [
+        job.tagId,
+        org,
+      ])
     : null;
   const hints = await all<{ hint: string }>(
     db,
-    "SELECT hint FROM nfc_tag_writes WHERE job_id = ? AND state = 'completed' ORDER BY created_at, id LIMIT 50",
-    [job.id],
+    "SELECT hint FROM nfc_tag_writes WHERE job_id = ? AND org_id = ? AND state = 'completed' ORDER BY created_at, id LIMIT 50",
+    [job.id, org],
   );
   const write = await first<{
     state: Item['state'];
@@ -172,8 +224,8 @@ export async function jobFacts(db: Db, job: JobRow): Promise<JobFacts> {
     at: number;
   }>(
     db,
-    'SELECT state, refusal, updated_at AS at FROM nfc_tag_writes WHERE job_id = ? ORDER BY created_at DESC, id DESC LIMIT 1',
-    [job.id],
+    'SELECT state, refusal, updated_at AS at FROM nfc_tag_writes WHERE job_id = ? AND org_id = ? ORDER BY created_at DESC, id DESC LIMIT 1',
+    [job.id, org],
   );
   const program = await first<{
     state: string;
@@ -181,8 +233,8 @@ export async function jobFacts(db: Db, job: JobRow): Promise<JobFacts> {
     at: number;
   }>(
     db,
-    'SELECT state, error_code, updated_at AS at FROM nfc_tag_programs WHERE job_id = ? ORDER BY created_at DESC, id DESC LIMIT 1',
-    [job.id],
+    'SELECT state, error_code, updated_at AS at FROM nfc_tag_programs WHERE job_id = ? AND org_id = ? ORDER BY created_at DESC, id DESC LIMIT 1',
+    [job.id, org],
   );
   return {
     passTitle: pass?.title ?? null,

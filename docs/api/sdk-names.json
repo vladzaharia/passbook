@@ -4147,7 +4147,9 @@
   },
   "nfc-tags.getNfcTagDevices": {
     "resource": "nfc.tagDevices",
-    "method": "list"
+    "method": "list",
+    "sdk": false,
+    "reason": "The device list is a Console picker for people; a key names its device by id."
   },
   "nfc-tags.getNfcTagJobsById": {
     "resource": "nfc.tagJobs",

@@ -95,7 +95,7 @@ export async function jobFixture() {
     return { scanner, socket };
   }
 
-  const pass = async () => (await f.pass()).pass;
+  const pass = async (over?: Parameters<typeof f.pass>[0]) => (await f.pass(over)).pass;
   let seq = 0;
   /** A tag of the org, for a rekey job. */
   async function tag(mode: 'live' | 'test' = 'live', orgId = f.kit.org.id) {

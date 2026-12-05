@@ -70,14 +70,20 @@ export async function cancelTagJob(
   const g = jobAudited(ctx, a, job, 'org_mode.nfc.tag.job_cancel', 'tag.job.cancelled', {
     state: 'cancelled',
   });
-  addJobEnd(g, job, { state: 'cancelled', by: 'creator', at: ctx.clock.now() });
+  // The actor kind: the creator itself, or another member of the org ending it for the creator (contract has no 'console').
+  const byCreator = creatorAuditActor(a).actorId === job.createdById;
+  addJobEnd(g, job, {
+    state: 'cancelled',
+    by: byCreator ? 'creator' : 'system',
+    at: ctx.clock.now(),
+  });
   await commitTag(g);
   await ringTagJob(
     ctx,
     { orgId: job.orgId, mode: job.mode, scannerId: job.scannerId },
     { id, cancelled: true },
   );
-  return jobView(ctx, (await jobRow(ctx.env.DB, id)) ?? job);
+  return jobView(ctx, (await jobRow(ctx.env.DB, job.orgId, job.mode, id)) ?? job);
 }
 
 /** Asks the device to leave a busy scan for this job. The time counts against the 90 s a pending job has. */
@@ -100,5 +106,5 @@ export async function takeOverTagJob(
     { orgId: job.orgId, mode: job.mode, scannerId: job.scannerId },
     { id, expiresAt: jobExpiresAt(job), takeOver: true },
   );
-  return jobView(ctx, (await jobRow(ctx.env.DB, id)) ?? job);
+  return jobView(ctx, (await jobRow(ctx.env.DB, job.orgId, job.mode, id)) ?? job);
 }

@@ -44,7 +44,7 @@ export async function jobIn(
   mode: Mode,
   id: string,
 ): Promise<JobRow> {
-  const job = await jobRow(ctx.env.DB, id);
+  const job = await jobRow(ctx.env.DB, orgId, mode, id);
   if (!job || job.orgId !== orgId || job.mode !== mode) throw jobNotFound();
   return job;
 }
