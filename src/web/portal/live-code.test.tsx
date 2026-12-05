@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import '../lib/test-utils.tsx';
+import { json } from '../lib/test-utils.tsx';
 import { LiveCode } from './live-code.tsx';
 import type { TileClock } from './use-holder-live.ts';
 
@@ -116,6 +116,20 @@ describe('LiveCode', () => {
     await t.advance(60_000);
     expect(await screen.findByText('Reconnecting')).toBeVisible();
     expect(screen.getByRole('img', { name: 'Live code' })).toBeVisible();
+  });
+
+  it('adds the SVG namespace to a drawing that lacks it', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        json({ svg: '<svg viewBox="0 0 1 1"></svg>', refreshInMs: 60_000, validForMs: 100_000 }),
+      ),
+    );
+    render(<LiveCode passId="p1" clock={fakeClock().clock} />);
+    const img = await screen.findByRole('img', { name: 'Live code' });
+    expect(decodeURIComponent(img.getAttribute('src') ?? '')).toContain(
+      'xmlns="http://www.w3.org/2000/svg"',
+    );
   });
 
   it('sends same-origin credentials', async () => {
