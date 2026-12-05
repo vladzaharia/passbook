@@ -9,7 +9,7 @@ import { providerRetirementCompleteSql } from '../wallet-providers/repo-sync-ret
 import type { TenantPassWrite } from './http.ts';
 import type { ConnectionPassContext } from './repo.ts';
 import { type FieldSources, mapPass, type Pass, type PassDbRow } from './repo-map.ts';
-import { readScanCodeSeal } from './repo-scan-code-seal.ts';
+import { sealOfRow } from './repo-scan-code-seal.ts';
 import type { ScanCodeSeal } from './scan-code-seal.ts';
 
 export type CredentialTransferSource = Pick<
@@ -95,6 +95,10 @@ interface SourceRow extends PassDbRow {
   lookup_input: string | null;
   joined: number;
   prior_pass_json: string | null;
+  seal_kek_version: number | null;
+  seal_iv: unknown;
+  seal_wrapped_dek: unknown;
+  seal_ciphertext: unknown;
   identity_revision: number | null;
   assets_snapshot: string;
   photo_snapshot: string;
@@ -139,6 +143,10 @@ export async function readTransferPass(
     EXISTS (SELECT 1 FROM join_marks j WHERE j.pass_id = p.id) AS joined,
     (SELECT v.pass_json FROM pass_versions v WHERE v.pass_id = p.id AND v.pass_json IS NOT NULL
       ORDER BY v.version DESC LIMIT 1) AS prior_pass_json,
+    (SELECT s.kek_version FROM pass_scan_code_seals s WHERE s.pass_id = p.id AND s.org_id = p.org_id) AS seal_kek_version,
+    (SELECT s.iv FROM pass_scan_code_seals s WHERE s.pass_id = p.id AND s.org_id = p.org_id) AS seal_iv,
+    (SELECT s.wrapped_dek FROM pass_scan_code_seals s WHERE s.pass_id = p.id AND s.org_id = p.org_id) AS seal_wrapped_dek,
+    (SELECT s.ciphertext FROM pass_scan_code_seals s WHERE s.pass_id = p.id AND s.org_id = p.org_id) AS seal_ciphertext,
     (SELECT si.revision FROM signing_identities si WHERE si.id = p.identity_id
       AND (si.org_id IS NULL OR si.org_id = p.org_id)) AS identity_revision,
     ${assetsSql} AS assets_snapshot, ${photoSql} AS photo_snapshot
@@ -158,7 +166,15 @@ export async function readTransferPass(
     lookupInput: row.lookup_input,
     joined: row.joined === 1,
     priorPassJson: row.prior_pass_json,
-    scanCodeSeal: await readScanCodeSeal(db, row.org_id, row.id),
+    scanCodeSeal:
+      row.seal_kek_version === null
+        ? null
+        : sealOfRow({
+            kek_version: row.seal_kek_version,
+            iv: row.seal_iv,
+            wrapped_dek: row.seal_wrapped_dek,
+            ciphertext: row.seal_ciphertext,
+          }),
     rawPersonalization: row.personalization,
     rawFieldSources: row.field_sources,
     identityRevision: row.identity_revision,
