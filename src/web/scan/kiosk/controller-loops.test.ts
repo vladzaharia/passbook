@@ -77,7 +77,7 @@ describe('heartbeat and poll under failure', () => {
     s.controller.stop();
   });
 
-  it('tells the owner once even when a call works between two revoked answers', async () => {
+  it('tells the owner again when a call works between two revoked answers', async () => {
     let n = 0;
     const onExit = vi.fn();
     const s = setup({
@@ -97,7 +97,7 @@ describe('heartbeat and poll under failure', () => {
     await s.clock.advance(0);
     await s.clock.advance(30_000);
     await s.clock.advance(30_000);
-    expect(onExit).toHaveBeenCalledTimes(1);
+    expect(onExit).toHaveBeenCalledTimes(2);
     controller.stop();
   });
 

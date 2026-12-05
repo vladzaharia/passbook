@@ -10,7 +10,7 @@ import { guardKioskApi } from './guard.ts';
 import { heartbeatBody, type KioskCameraState, type KioskHeartbeat } from './heartbeat.ts';
 import { createKioskOffline, rosterQualifies } from './offline.ts';
 import type { KioskOfflineStores } from './offline-store.ts';
-import { initialState, nextDeadline } from './reduce.ts';
+import { cleanupOf, initialState, nextDeadline } from './reduce.ts';
 import { reduce } from './reduce-flow.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
 import type { KioskInput, KioskInputMethod } from './types.ts';
@@ -42,9 +42,8 @@ const unreachable = (error: unknown): boolean =>
 export function createKioskController(deps: KioskDeps) {
   const { clock } = deps;
   let exited = false;
+  // The guard tells once per run of failures and re-arms after a call succeeds.
   const api = guardKioskApi(deps.api, () => {
-    if (exited) return;
-    exited = true;
     // Unpaired or revoked: the credentials are gone, so nothing can go up; the device keeps nothing.
     void offline.wipe().finally(() => deps.onExit?.());
   });
@@ -289,12 +288,16 @@ export function createKioskController(deps: KioskDeps) {
         deps.onExit?.();
       },
     },
-    /** The page was hidden: a staff session does not wait for its idle limit. */
+    /** The page was hidden: typed text and a staff session do not wait for the idle limit. */
     hide() {
-      if (state.screen.s === 'staff') dispatch({ type: 'done' });
+      const sc = state.screen;
+      const typed = sc.s === 'lookup' || sc.s === 'code' || (sc.s === 'walkin' && !sc.sending);
+      if (sc.s === 'staff' || typed) dispatch({ type: 'done' });
     },
     stop() {
       stopped = true;
+      // What the screen on show had opened on the server (a handoff, a help request, a staff sign-in) ends with it.
+      for (const fx of cleanupOf(state.screen)) void runEffect(fx, env);
       abort.abort();
       for (const t of [deadline, beat, poll]) if (t !== null) clock.clearTimeout(t);
       watch.flush = undefined;
