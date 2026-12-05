@@ -7,7 +7,11 @@ import { auditActor } from './service-shared.ts';
 export const auditFile = (
   actor: Actor,
   orgId: string,
-  action: 'connection.file_upload' | 'connection.file_apply' | 'connection.file_discard',
+  action:
+    | 'connection.file_upload'
+    | 'connection.file_reparse'
+    | 'connection.file_apply'
+    | 'connection.file_discard',
   targetId: string | null,
   row: FileRow,
 ): AuditEntry => ({

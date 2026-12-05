@@ -128,7 +128,13 @@ export function registerConnectionFileRoutes(router: Router): void {
       const id = c.req.valid('param').fileId;
       const authority = await draftAuthority(c, id, 'integrations:manage');
       return c.json(
-        await files.reparseDraft(serviceContext(c), authority, id, c.req.valid('json')),
+        await files.reparseDraft(
+          serviceContext(c),
+          actorOf(c.var.auth),
+          authority,
+          id,
+          c.req.valid('json'),
+        ),
       );
     },
   );

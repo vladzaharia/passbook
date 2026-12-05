@@ -84,6 +84,7 @@ export async function updateDraft(
   actor: ConnectionActor,
   row: FileRow,
   now: number,
+  audit: AuditEntry,
 ): Promise<void> {
   const g = connectionGrant(
     ctx,
@@ -99,6 +100,7 @@ export async function updateDraft(
     ],
     row.id,
   );
+  grantedAudit(g, ctx, audit);
   g.update('connection_files', {
     where: { id: row.id },
     set: {
