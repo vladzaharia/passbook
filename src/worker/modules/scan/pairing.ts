@@ -9,7 +9,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { deviceLabel } from './dto-console.ts';
-import { addReplacement, replaceable } from './pairing-replace.ts';
+import { addReplacement, replaceable, replacementChecks } from './pairing-replace.ts';
 import {
   addRestoreAudit,
   assertRestorable,
@@ -20,6 +20,7 @@ import {
 } from './pairing-token.ts';
 import { adminActorOf, adminGrant, audited, createdByOf } from './repo-admin-grant.ts';
 import { credentialEpochOf, getScannerByPrefix } from './repo-device.ts';
+import { kickScreen } from './live.ts';
 import { clearDeviceDayPart } from './repo-pin-tag.ts';
 import { type ConsoleScannerRow, scannerSlot } from './repo-scanners.ts';
 import {
@@ -132,6 +133,7 @@ export async function createPairing(
     now,
     restart,
     replaced?.id ?? null,
+    replaced?.credentialEpoch ?? null,
   );
   g.add(
     audited(g, ctx, {
@@ -233,6 +235,8 @@ export async function completePairing(
       target: hit.id,
       codes: REDEEM_CODES,
       tables: ['scanners', 'counters'],
+      // Org and mode come from the scope; the epoch moves on a mode change, a re-pair and a restore.
+      checks: replacementChecks(hit),
     });
     addCodeCredential(g, hit.id, hash, c);
     g.include(clearDeviceDayPart(hit.id));
@@ -262,6 +266,7 @@ export async function completePairing(
     await recordMiss(ctx, ip);
     throw invalid();
   }
+  if (hit.replacesId) await kickScreen(ctx, hit.orgId, hit.mode, hit.replacesId);
   return {
     scannerId: hit.id,
     token: done.token,

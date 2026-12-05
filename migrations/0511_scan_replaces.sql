@@ -1,5 +1,7 @@
 -- A device that replaced another (kiosk lock recovery): redeeming its pairing code revokes the old one.
 ALTER TABLE scanners ADD COLUMN replaces_id TEXT REFERENCES scanners(id) ON DELETE SET NULL;
+-- The old device's credential_epoch when the code was minted: the redemption fails if it moved since.
+ALTER TABLE scanners ADD COLUMN replaces_epoch INTEGER;
 CREATE INDEX scanners_replaces ON scanners(replaces_id) WHERE replaces_id IS NOT NULL;
 
 CREATE TRIGGER scanners_replaces_scope_insert BEFORE INSERT ON scanners
