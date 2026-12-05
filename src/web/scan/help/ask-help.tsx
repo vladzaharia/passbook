@@ -1,4 +1,12 @@
-import { Hand, Loader, MapPin, ShieldAlert, ShieldCheck, ShieldX } from 'lucide-react';
+import {
+  Loader,
+  MapPin,
+  RectangleEllipsis,
+  ShieldAlert,
+  ShieldCheck,
+  ShieldUser,
+  ShieldX,
+} from 'lucide-react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { SCAN_BADGE_COPY } from '../../../shared/copy/scan-badges.ts';
 import { SCAN_HELP_COPY } from '../../../shared/copy/scan-help.ts';
@@ -56,7 +64,7 @@ export function AskHelp({
         disabled={help.busy}
         onClick={help.ask}
       >
-        <Hand aria-hidden size={18} />
+        <ShieldUser aria-hidden size={18} />
         {C.ask}
       </Button>
     );
@@ -109,6 +117,7 @@ export function AskHelp({
             </Button>
           ) : null}
           <Button size="lg" variant="outline" onClick={onPin}>
+            <RectangleEllipsis aria-hidden size={18} />
             {SCAN_COPY.actions.managerPin}
           </Button>
         </div>

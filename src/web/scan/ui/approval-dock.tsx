@@ -1,4 +1,4 @@
-import { KeyRound, ScanLine, ShieldCheck } from 'lucide-react';
+import { KeyRound, RectangleEllipsis, ScanLine } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { SCAN_BADGE_COPY } from '../../../shared/copy/scan-badges.ts';
@@ -119,7 +119,7 @@ function HeldApproval({
           aria-haspopup="dialog"
           onClick={() => setOpen(true)}
         >
-          {badge ? <KeyRound aria-hidden size={20} /> : <ShieldCheck aria-hidden size={20} />}
+          {badge ? <KeyRound aria-hidden size={20} /> : <RectangleEllipsis aria-hidden size={20} />}
           {pinLabel}
         </DockButton>
       )}
