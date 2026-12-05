@@ -111,6 +111,31 @@ describe('liveCodePaint in brand colours', () => {
     }
   });
 
+  it('reads lowercase hex as uppercase', () => {
+    for (const theme of THEMES)
+      expect(brand('#d7182a', theme, '#1f6b3a')).toEqual(brand('#D7182A', theme, '#1F6B3A'));
+    expect(brand('#d7182a', 'light').ring[1]).toBe('#D7182A');
+  });
+
+  it('sweeps lightness for a grey accent so the ring is not flat', () => {
+    const light = brand('#777777', 'light');
+    expect(light.mode).toBe('brand');
+    expect(light.ring[2]).toBe('#777777');
+    expect(new Set(light.ring).size).toBe(3);
+    const dark = brand('#777777', 'dark');
+    expect(dark.from.ring).not.toContain('foil');
+    expect(dark.ring.every((c) => holds(c, 'dark'))).toBe(true);
+  });
+
+  it('keeps out-of-gamut steps in hue by reducing chroma, not clipping channels', () => {
+    for (const accent of ['#FFE600', '#0047FF', '#00FF00'])
+      for (const theme of THEMES) {
+        const p = brand(accent, theme);
+        for (const c of p.ring) expect(c).toMatch(/^#[0-9A-F]{6}$/);
+        expect(new Set(p.ring).size, `${theme} ${accent}`).toBeGreaterThan(1);
+      }
+  });
+
   it('is pure: the same input paints the same', () => {
     expect(brand('#1F6B3A', 'dark', '#F2E8CF')).toEqual(brand('#1F6B3A', 'dark', '#F2E8CF'));
   });

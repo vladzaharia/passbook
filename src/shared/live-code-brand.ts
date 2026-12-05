@@ -1,8 +1,9 @@
 /**
  * LiveCode colours. Foil Run is the default: a 3-stop ring sweep and a head. An org with `brand.liveCode` that
- * picks `brand` gets Foil Run in its own colours, same shape and motion, with every stop held to 3:1 on every
- * surface of the theme. Pure, resolved per render: losing the plan falls back to Foil Run at once while the
- * stored setting stays. Wallet images are mono and never call this.
+ * picks `brand` gets Foil Run in its own colours, same shape and motion. Every brand colour is held to 3:1 on
+ * every surface of the theme; one that cannot be takes Foil Run's colour as it is, which is not held to 3:1
+ * (Foil Run's light head is 2.89 on white). Pure, resolved per render: losing the plan falls back to Foil Run
+ * at once while the stored setting stays. Wallet images are mono and never call this.
  */
 
 export type LiveCodeTheme = 'light' | 'dark';
@@ -54,6 +55,9 @@ const HEAD_DISTANCE = 0.15;
 /** Hue and lightness steps between the stops when the org has one colour. */
 const HUE_STEP = Math.PI / 6;
 const L_STEP = 0.03;
+/** Below this OKLab chroma an accent is grey: its stops sweep lightness toward the ground instead of hue. */
+const GREY_CHROMA = 0.03;
+const GREY_STEPS = [0.12, 0.06, 0] as const;
 
 const HEX = /^#[0-9a-fA-F]{6}$/;
 type Lab = [number, number, number];
@@ -94,17 +98,34 @@ function toLab(hex: string): Lab {
   ];
 }
 
-function fromLab([L, a, b]: Lab): string {
+function linearOf([L, a, b]: Lab): number[] {
   const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3;
   const m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3;
   const s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
-  return hexOf(
-    [
-      4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
-      -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
-      -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
-    ].map(gam),
-  );
+  return [
+    4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+    -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+    -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s,
+  ];
+}
+
+const inGamut = (rgb: number[]) => rgb.every((v) => v >= -1e-4 && v <= 1 + 1e-4);
+
+/** To sRGB hex; a colour outside sRGB keeps its lightness and hue and loses chroma until it fits. */
+function fromLab([L, a, b]: Lab): string {
+  const lab: Lab = [Math.min(1, Math.max(0, L)), a, b];
+  let rgb = linearOf(lab);
+  if (!inGamut(rgb)) {
+    let lo = 0;
+    let hi = 1;
+    for (let i = 0; i < 20; i++) {
+      const k = (lo + hi) / 2;
+      if (inGamut(linearOf([lab[0], a * k, b * k]))) lo = k;
+      else hi = k;
+    }
+    rgb = linearOf([lab[0], a * lo, b * lo]);
+  }
+  return hexOf(rgb.map(gam));
 }
 
 const distance = (x: string, y: string) => {
@@ -118,7 +139,7 @@ function step(hex: string, turn: number, dl: number): string {
   const [L, a, b] = toLab(hex);
   const cos = Math.cos(turn);
   const sin = Math.sin(turn);
-  return fromLab([Math.min(1, Math.max(0, L + dl)), a * cos - b * sin, a * sin + b * cos]);
+  return fromLab([L + dl, a * cos - b * sin, a * sin + b * cos]);
 }
 
 const mid = (x: string, y: string) => {
@@ -154,10 +175,18 @@ function foilPaint(theme: LiveCodeTheme): LiveCodePaint {
   };
 }
 
-/** Three stops from the org's colours: primary, their midpoint, accent; else hue and lightness steps of the accent. */
-function brandStops(accent: string, primary: string | undefined): Stops {
-  if (primary && primary.toUpperCase() !== accent.toUpperCase())
-    return [primary, mid(primary, accent), accent];
+/**
+ * Three stops from the org's colours: primary, their midpoint, accent. A lone accent steps hue and lightness;
+ * a grey one sweeps lightness toward the ground (0.12, 0.06, as given) so the ring still runs.
+ */
+function brandStops(accent: string, primary: string | undefined, theme: LiveCodeTheme): Stops {
+  if (primary && primary !== accent) return [primary, mid(primary, accent), accent];
+  const [, a, b] = toLab(accent);
+  if (Math.hypot(a, b) < GREY_CHROMA) {
+    const dir = theme === 'light' ? -1 : 1;
+    const [x, y, z] = GREY_STEPS.map((dl) => step(accent, 0, dir * dl));
+    return [x ?? accent, y ?? accent, z ?? accent];
+  }
   return [step(accent, -HUE_STEP, -L_STEP), accent, step(accent, HUE_STEP, L_STEP)];
 }
 
@@ -178,11 +207,12 @@ function headOf(accent: string, ring: Stops, theme: LiveCodeTheme) {
 /** The colours LiveCode renders in, for one theme. Foil Run unless the org picked brand, is entitled and has an accent. */
 export function liveCodePaint(input: LiveCodePaintInput): LiveCodePaint {
   const { theme } = input;
-  const accent = input.accent && HEX.test(input.accent) ? input.accent : undefined;
+  const accent = input.accent && HEX.test(input.accent) ? input.accent.toUpperCase() : undefined;
   if (input.setting !== 'brand' || !input.entitled || !accent) return foilPaint(theme);
-  const primary = input.primary && HEX.test(input.primary) ? input.primary : undefined;
+  const primary =
+    input.primary && HEX.test(input.primary) ? input.primary.toUpperCase() : undefined;
   const foil = FOIL_RUN[theme].ring;
-  const stops = brandStops(accent, primary).map((c, i) => {
+  const stops = brandStops(accent, primary, theme).map((c, i) => {
     const fitted = fitStop(c, theme);
     return fitted ?? { c: foil[i] ?? foil[0], from: 'foil' as const };
   });
