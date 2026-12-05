@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "POST /api/v1/pass-imports/{id}/undo security: apiKey removed",
+      "class": "breaking",
+      "operationId": "pass-imports.postPassImportsByIdUndo",
+      "op": "POST /api/v1/pass-imports/{id}/undo",
+      "change": "security: apiKey removed",
+      "note": "Undoing an import is a Console action; API keys no longer call it."
+    }
+  ]
+}

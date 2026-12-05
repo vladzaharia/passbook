@@ -206359,17 +206359,11 @@
         "description": "Undoes an ended import for 24 hours after it ends, as a background run. Passes it created are removed unless they were edited or scanned since. Passes it updated get their earlier values back while still at the version the import wrote. Anything else is kept and listed in `kept`. Held emails are canceled; emails already sent are not recalled. Asking again returns the same run. Poll GET /pass-imports/{id} for `undo`.",
         "security": [
           {
-            "apiKey": [
-              "passes:write"
-            ]
-          },
-          {
             "session": []
           }
         ],
         "x-sign-in": "idp",
         "x-codes": [
-          "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -206377,8 +206371,6 @@
           "IMPORT_NOT_FOUND",
           "IMPORT_STATE",
           "IMPORT_UNDO_EXPIRED",
-          "INVALID_API_KEY",
-          "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",

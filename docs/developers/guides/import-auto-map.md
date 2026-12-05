@@ -5,7 +5,7 @@ line: Map a CSV from the template
 status: ready
 ops: pass-imports.getPassImportsMappings, pass-imports.putPassImportsMappings
 ---
-Send a CSV and the server maps its columns to the template's fields, checks every row and tells you what it would do. Fix what is wrong, commit, and undo within 24 hours if the file was wrong. For a sheet that needs hand mapping, see [bulk import](/developers/guides/bulk-import).
+Send a CSV and the server maps its columns to the template's fields, checks every row and tells you what it would do. Fix what is wrong, then commit. A wrong import is undone from the Console within 24 hours. For a sheet that needs hand mapping, see [bulk import](/developers/guides/bulk-import).
 
 ## Start from the sample file
 
@@ -81,7 +81,7 @@ Send the answer's `plan` back to `POST /pass-imports/{id}/check` with the correc
 
 ## Commit
 
-`POST /pass-imports/{id}/commit` makes the passes in the background. `skipInvalid: true` skips error rows instead of refusing them. Email is off unless you ask: `true` sends at once, and `{ "send": "held" }` holds the mail for `holdMs` (60000 to 86400000, 5 minutes by default) so an undo cancels it.
+`POST /pass-imports/{id}/commit` makes the passes in the background. `skipInvalid: true` skips error rows instead of refusing them. Email is off unless you ask: `true` sends at once, and `{ "send": "held" }` holds the mail for `holdMs` (60000 to 86400000, 5 minutes by default) so it can be cancelled by an undo in the Console.
 
 ```json run=pass-imports.postPassImportsByIdCommit
 {
@@ -103,18 +103,6 @@ One import of a template commits at a time: a second commit meanwhile is 409 [IM
 
 `state` is `committing` until `done`. `progress` counts `created`, `updated`, `unchanged`, `failed` and `skipped`. For each row, read `GET /pass-imports/{id}/rows`: an update lists its `changes` as label, from and to.
 
-## Undo
-
-For 24 hours after the import ends, `POST /pass-imports/{id}/undo` removes the passes it created and puts back the ones it updated. A pass edited or scanned since stays and is listed in `kept` with a code: `IMPORT_PASS_CHANGED`, `IMPORT_PASS_SCANNED` or `IMPORT_PASS_GONE`. Held mail is cancelled; mail already sent is not recalled. While the commit runs the answer is `409` [IMPORT_BUSY](/developers/errors/IMPORT_BUSY). After 24 hours it is `409` [IMPORT_UNDO_EXPIRED](/developers/errors/IMPORT_UNDO_EXPIRED).
-
-{{run import-undo}}
-
-The answer starts the undo, and asking again returns the same one. Read the import until its `undo.state` is `done`. This is the undo of a clean import:
-
-```json
-{ "state": "done", "removed": 3, "restored": 0, "keptTotal": 0, "kept": [], "emailsCancelled": 3 }
-```
-
 ## Result
 
-Read the import: `state` is `done` with `progress.created` at 3. [List the passes](console:passes.getPasses) with `importId=<id>` to see them. `GET /pass-imports/{id}/results.csv` lists what each row did, with each pass's link and test preview. After the undo, `undo.state` is `done` and the passes are voided.
+Read the import: `state` is `done` with `progress.created` at 3. [List the passes](console:passes.getPasses) with `importId=<id>` to see them. `GET /pass-imports/{id}/results.csv` lists what each row did, with each pass's link and test preview.

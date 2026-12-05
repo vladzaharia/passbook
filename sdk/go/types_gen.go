@@ -9562,11 +9562,7 @@ type PassImportsSendEmailsResponse struct {
 
 type PassImportsSendEmailsResult = PassImportsSendEmailsResponse
 
-type PassImportsUndoBody = PassImportsUndoParams
-
 type PassImportsUndoParams struct{}
-
-type PassImportsUndoResult = PassImportUndo
 
 type PassInstalledEvent struct {
 	ID          string                         `json:"id"`

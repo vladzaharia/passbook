@@ -61,18 +61,5 @@
       "curl": "import-status.sh"
     },
     "sandbox": "IMPORT_NOT_FOUND"
-  },
-  {
-    "id": "import-undo",
-    "title": "Undo an import",
-    "guide": "import-auto-map",
-    "ops": [
-      "pass-imports.postPassImportsByIdUndo"
-    ],
-    "files": {
-      "ts": "import-undo.ts",
-      "curl": "import-undo.sh"
-    },
-    "sandbox": "IMPORT_NOT_FOUND"
   }
 ]
