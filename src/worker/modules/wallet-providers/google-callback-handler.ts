@@ -25,6 +25,7 @@ import {
   putGoogleCallbackReceipt,
 } from './repo-google-callback.ts';
 import { isGoogleCallbackRedelivery } from './repo-google-callback-replay.ts';
+import { holdGoogleBadge } from './rolling-google-hold.ts';
 
 const rejected = () =>
   new UnauthenticatedError('Google Wallet callback is invalid.', 'GOOGLE_CALLBACK_INVALID');
@@ -139,7 +140,8 @@ export async function handleGoogleCallback(
       now: ctx.clock.now(),
       envelope,
     };
-    if (!(await putGoogleCallbackReceipt(ctx.env.DB, binding, receipt))) {
+    const stored = await putGoogleCallbackReceipt(ctx.env.DB, binding, receipt);
+    if (!stored) {
       // A changed or legacy binding proof is unavailable rather than an invalid signature.
       const current = await findGoogleCallbackBinding(ctx.env.DB, scope, classIdHash, objectIdHash);
       // Google redelivers on timeouts: the stored receipt already answers this exact message.
@@ -155,6 +157,8 @@ export async function handleGoogleCallback(
       }
       throw rejected();
     }
+    // The save is stored and counted: the hold runs even if the receipt has since stopped being current.
+    if (stored === 'held') await holdGoogleBadge(ctx, binding);
     if (
       !(await isGoogleCallbackReceiptCurrent(ctx.env.DB, binding, {
         ...receipt,

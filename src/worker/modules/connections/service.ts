@@ -38,7 +38,7 @@ import { NO_ARRIVALS, summaryOf } from './webhook-arrivals.ts';
 
 export async function listAll(
   sctx: ServiceContext,
-  query: z.infer<typeof ConnectionListQuerySchema>,
+  query: z.infer<typeof ConnectionListQuerySchema> & { orgId: string },
 ) {
   const rows = await listConnections(sctx.env.DB, {
     orgId: query.orgId,

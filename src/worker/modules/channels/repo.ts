@@ -165,31 +165,44 @@ export interface Capability {
 }
 
 /** What a template version can serve: a wallets block per provider (type absent or not off) per provider. */
-export async function capabilityOf(
-  db: D1Database,
-  templateId: string,
-  version: string | null,
-): Promise<Capability> {
-  const r = version
-    ? await first<{ g: string | null; s: string | null; m: string | null; d: string | null }>(
-        db,
-        `SELECT CASE WHEN json_type(manifest, '$.wallets.google') = 'object'
+export const CAPABILITY_SELECT = `CASE WHEN json_type(manifest, '$.wallets.google') = 'object'
              THEN COALESCE(json_extract(manifest, '$.wallets.google.type'), 'on') END AS g,
            CASE WHEN json_type(manifest, '$.wallets.samsung') = 'object'
              THEN COALESCE(json_extract(manifest, '$.wallets.samsung.type'), 'on') END AS s,
            manifest AS m,
            CASE WHEN json_type(manifest, '$.channels') = 'object'
-             THEN json_extract(manifest, '$.channels') END AS d
-         FROM template_versions WHERE template_id = ? AND version = ?`,
-        [templateId, version],
-      )
-    : null;
+             THEN json_extract(manifest, '$.channels') END AS d`;
+
+export interface CapabilitySelectRow {
+  g: string | null;
+  s: string | null;
+  m: string | null;
+  d: string | null;
+}
+
+/** A capability from the `CAPABILITY_SELECT` columns of a version (none: a template without a version). */
+export function toCapability(r: CapabilitySelectRow | null | undefined): Capability {
   return {
     google: !!r?.g && r.g !== 'off',
     samsung: !!r?.s && r.s !== 'off',
     paperHolder: holderMayPrint(r?.m ? (JSON.parse(r.m) as Record<string, unknown>) : null),
     defaults: parseDefaults(r?.d),
   };
+}
+
+export async function capabilityOf(
+  db: D1Database,
+  templateId: string,
+  version: string | null,
+): Promise<Capability> {
+  const r = version
+    ? await first<CapabilitySelectRow>(
+        db,
+        `SELECT ${CAPABILITY_SELECT} FROM template_versions WHERE template_id = ? AND version = ?`,
+        [templateId, version],
+      )
+    : null;
+  return toCapability(r);
 }
 
 /** A template's manifest defaults as the org sees them: its released version, else the active one. */

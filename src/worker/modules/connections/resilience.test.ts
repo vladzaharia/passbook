@@ -933,7 +933,7 @@ describe('scheduled pass isolation', () => {
       quarantined.id,
     ]);
     expect((await service.getDetail(kit.sctx, dto.id)).metrics.passCount).toBe(1);
-    const list = await service.listAll(kit.sctx, { limit: 50 });
+    const list = await service.listAll(kit.sctx, { orgId: kit.org.id, limit: 50 });
     expect(list.items.find((item) => item.id === dto.id)?.passCount).toBe(1);
   });
 

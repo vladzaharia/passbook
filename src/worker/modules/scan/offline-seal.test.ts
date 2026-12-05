@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { TEST_NOW } from '../../../../test/helpers/index.ts';
 import vector from '../../../shared/scan-offline-seal-vector.json';
 import { credentialAad, encryptSecret, loadKekRing } from '../../platform/crypto.ts';
@@ -10,6 +10,7 @@ import type { ScanActor } from './actor.ts';
 import { openSealed } from './offline-seal.ts';
 import { batch, batchOf, item, LIST, ticketTemplate } from './offline-test-fixtures.ts';
 import { insertSealKey } from './repo-offline-seal.ts';
+import { seedRolling } from './rolling-test-fixtures.ts';
 import { key } from './test-kit.ts';
 
 beforeAll(setupActionFixture);
@@ -77,7 +78,14 @@ const sealed = async (
   sealed: await seal(s.spki, s.kid, code, `${scannerId}|${idempotencyKey}`),
   method: 'camera' as const,
   clientTs: kit.clock.now(),
+  door: 'unverified' as const,
 });
+
+/** A read the door made online and confirms after a reload: sealed, with no `door`. */
+const resent = async (...a: Parameters<typeof sealed>) => {
+  const { door: _door, ...item } = await sealed(...a);
+  return item;
+};
 
 describe('offline seal', () => {
   it('opens a sealed item through act like a plain code (allowed)', async () => {
@@ -189,6 +197,7 @@ describe('offline seal', () => {
       sealed: await seal(s.spki, 'other-kid', pass.scanCode ?? '', `${scanner.id}|${k}`),
       method: 'camera' as const,
       clientTs: kit.clock.now(),
+      door: 'unverified' as const,
     };
     const res = await batchOf(await batch(scanner.headers, [wrongKid]));
     expect(res.items[0]).toMatchObject({ unreadable: true });
@@ -226,6 +235,148 @@ describe('offline seal', () => {
     );
     expect(scans[0]?.n).toBe(1);
   });
+
+  it('confirms an online read after a reload with its first answer, and records nothing offline', async () => {
+    const tpl = await ticketTemplate();
+    const scanner = await kit.scanner({ templateIds: [tpl], settings: LIST });
+    const pass = await kit.scanPass(tpl);
+    const s = await sessionSeal(scanner.headers);
+    if (!s) throw new Error('no seal');
+    const k = key();
+    await act(
+      scanner.headers,
+      { code: pass.scanCode ?? '', method: 'camera' },
+      { idempotencyKey: k },
+    );
+    const res = await batchOf(
+      await batch(scanner.headers, [await resent(s, scanner.id, k, pass.scanCode ?? '')]),
+    );
+    expect(res.items[0]?.outcome).toMatchObject({ kind: 'ok', replay: true });
+    expect(
+      await first(kit.env.DB, 'SELECT 1 AS x FROM scan_offline_reads WHERE idempotency_key = ?', [
+        k,
+      ]),
+    ).toBeNull();
+  });
+
+  it('leaves an online read that never landed unanswered: not acted on, not recorded', async () => {
+    const tpl = await ticketTemplate();
+    const scanner = await kit.scanner({ templateIds: [tpl], settings: LIST });
+    const pass = await kit.scanPass(tpl);
+    const s = await sessionSeal(scanner.headers);
+    if (!s) throw new Error('no seal');
+    const k = key();
+    const res = await batchOf(
+      await batch(scanner.headers, [await resent(s, scanner.id, k, pass.scanCode ?? '')]),
+    );
+    expect(res.items).toEqual([]);
+    expect(
+      await first(kit.env.DB, 'SELECT 1 AS x FROM scans WHERE pass_id = ?', [pass.id]),
+    ).toBeNull();
+    expect(
+      await first(kit.env.DB, 'SELECT 1 AS x FROM scan_offline_reads WHERE idempotency_key = ?', [
+        k,
+      ]),
+    ).toBeNull();
+  });
+
+  it('confirms an online read on a Stop door with its first answer, and marks nothing offline', async () => {
+    const tpl = await ticketTemplate();
+    const scanner = await kit.scanner({ templateIds: [tpl] });
+    const pass = await kit.scanPass(tpl);
+    const s = await sessionSeal(scanner.headers);
+    if (!s) throw new Error('no seal');
+    const k = key();
+    await act(
+      scanner.headers,
+      { code: pass.scanCode ?? '', method: 'camera' },
+      { idempotencyKey: k },
+    );
+    const res = await batchOf(
+      await batch(scanner.headers, [await resent(s, scanner.id, k, pass.scanCode ?? '')]),
+    );
+    expect(res.items[0]?.outcome).toMatchObject({ kind: 'ok', replay: true });
+    expect(
+      await first(kit.env.DB, 'SELECT 1 AS x FROM scan_offline_reads WHERE idempotency_key = ?', [
+        k,
+      ]),
+    ).toBeNull();
+    const rows = await all<{ n: number; offline: number }>(
+      kit.env.DB,
+      'SELECT COUNT(*) AS n, MAX(offline) AS offline FROM scans WHERE pass_id = ?',
+      [pass.id],
+    );
+    expect(rows[0]).toEqual({ n: 1, offline: 0 });
+  });
+
+  /** An online read of `code`, then the door confirms it from a reload two hours later, past the floor. */
+  async function lateConfirm(tpl: string, code: (at: number) => Promise<string>) {
+    const scanner = await kit.scanner({ templateIds: [tpl], settings: LIST });
+    const s = await sessionSeal(scanner.headers);
+    if (!s) throw new Error('no seal');
+    const k = key();
+    const scanCode = await code(TEST_NOW);
+    await act(scanner.headers, { code: scanCode, method: 'camera' }, { idempotencyKey: k });
+    const confirm = await resent(s, scanner.id, k, scanCode);
+    kit.clock.set(TEST_NOW + 2 * 3_600_000);
+    await run(kit.env.DB, 'UPDATE scanners SET contact_at = ? WHERE id = ?', [
+      kit.clock.now() - 60_000,
+      scanner.id,
+    ]);
+    return batchOf(await batch(scanner.headers, [confirm]));
+  }
+
+  it('confirms a landed rolling read with its first answer, not rolling_failed', async () => {
+    const tpl = await ticketTemplate();
+    const pass = await kit.scanPass(tpl);
+    const rolling = await seedRolling(kit, pass, 600);
+    const res = await lateConfirm(tpl, (at) => rolling.code('G', at));
+    expect(res.items[0]?.outcome).toMatchObject({ kind: 'ok', replay: true });
+  });
+
+  it('logs nothing about contact for a confirm of an online read', async () => {
+    const info = vi.spyOn(console, 'info').mockImplementation(() => {});
+    const tpl = await ticketTemplate();
+    const pass = await kit.scanPass(tpl);
+    await lateConfirm(tpl, async () => pass.scanCode ?? '');
+    const lines = info.mock.calls.map((c) => String(c[0]));
+    info.mockRestore();
+    expect(lines.filter((l) => l.includes('read_before_contact'))).toEqual([]);
+  });
+
+  it.each(['pending', 'failed'])(
+    'does not reopen a %s claim through a confirm: no answer, no offline read',
+    async (state) => {
+      const tpl = await ticketTemplate();
+      const scanner = await kit.scanner({ templateIds: [tpl], settings: LIST });
+      const pass = await kit.scanPass(tpl);
+      const s = await sessionSeal(scanner.headers);
+      if (!s) throw new Error('no seal');
+      const k = key();
+      await act(
+        scanner.headers,
+        { code: pass.scanCode ?? '', method: 'camera' },
+        { idempotencyKey: k },
+      );
+      await run(kit.env.DB, 'UPDATE scans SET state = ? WHERE idempotency_key = ?', [state, k]);
+      kit.clock.set(TEST_NOW + 60_000);
+      const res = await batchOf(
+        await batch(scanner.headers, [await resent(s, scanner.id, k, pass.scanCode ?? '')]),
+      );
+      expect(res.items).toEqual([]);
+      const row = await first<{ state: string }>(
+        kit.env.DB,
+        'SELECT state FROM scans WHERE idempotency_key = ?',
+        [k],
+      );
+      expect(row?.state).toBe(state);
+      expect(
+        await first(kit.env.DB, 'SELECT 1 AS x FROM scan_offline_reads WHERE idempotency_key = ?', [
+          k,
+        ]),
+      ).toBeNull();
+    },
+  );
 
   it('fails the batch, and keeps the queue on the device, when the stored key cannot be unwrapped', async () => {
     const tpl = await ticketTemplate();

@@ -38,9 +38,9 @@ public class TagSessionTest {
     private boolean fail;
     private Runnable during = () -> { };
     private final TagSession.Link link = apdu -> {
+        if (ApduAllowList.hex(apdu).equals("9060000000")) return new byte[] {0x6D, 0};
         during.run();
         if (fail) throw new IOException("gone");
-        if (ApduAllowList.hex(apdu).equals("9060000000")) return new byte[] {0x6D, 0};
         sent.add(ApduAllowList.hex(apdu));
         return reply;
     };

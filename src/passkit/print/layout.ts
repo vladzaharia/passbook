@@ -196,6 +196,7 @@ export function layoutFaces<D>(raw: LayoutInput<D>): Faces<D> {
       options,
       ...(frame.baseline ? { baseline: frame.baseline } : {}),
       ...(frame.regions ? { regions: frame.regions } : {}),
+      ...(frame.omitTo ? { omitTo: frame.omitTo } : {}),
       slots: new Map(shown.map((p) => [p.slot.id, p])),
       blank: (id) => blanked.add(id),
       undraw: (what) => undrawn.add(what),

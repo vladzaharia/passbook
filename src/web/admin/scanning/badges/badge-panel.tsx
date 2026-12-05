@@ -1,4 +1,13 @@
-import { CircleAlert, IdCard, KeyRound, Mail, ScanLine, UserCheck, Wallet } from 'lucide-react';
+import {
+  CircleAlert,
+  IdCard,
+  KeyRound,
+  Mail,
+  ScanLine,
+  ShieldCheck,
+  UserCheck,
+  Wallet,
+} from 'lucide-react';
 import { BADGE_SETUP_COPY } from '@/shared/copy/scan-badges.ts';
 import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
@@ -18,6 +27,8 @@ import { useBadgeActions } from './badge-actions.tsx';
 import { type StaffBadge, useStaffBadges } from './badge-api.ts';
 import { BadgeStateChip } from './badge-chip.tsx';
 import { BADGE_ADMIN_COPY as C, orgTime } from './badge-copy.ts';
+import { useBadgePolicy } from './badge-level-column.tsx';
+import { BadgeSummary } from './badge-summary.tsx';
 
 type Tone = TimelineItem['tone'];
 
@@ -95,6 +106,7 @@ export function BadgePanel({
   const scope = useOrgScope();
   const timeZone = useOrgTimeZone(orgId);
   const badges = useStaffBadges(orgId, staff.id);
+  const policy = useBadgePolicy(orgId);
   const actions = useBadgeActions({
     orgId,
     staffId: staff.id,
@@ -135,6 +147,7 @@ export function BadgePanel({
                 <BadgeSection
                   key={badge.id}
                   badge={badge}
+                  summary={<BadgeSummary badge={badge} staff={staff} policy={policy} />}
                   timeZone={timeZone}
                   canManage={canManage}
                   canLink={canLink}
@@ -152,12 +165,14 @@ export function BadgePanel({
 
 function BadgeSection({
   badge,
+  summary,
   timeZone,
   canManage,
   canLink,
   actions,
 }: {
   badge: StaffBadge;
+  summary: React.ReactNode;
   timeZone: string;
   canManage: boolean;
   canLink: boolean;
@@ -174,8 +189,18 @@ function BadgeSection({
         {badge.mode === 'test' ? <TestBadge /> : null}
         <BadgeStateChip state={state} />
       </div>
+      {summary}
       <Timeline items={badgeSteps(badge, timeZone)} />
       <div className="flex flex-wrap gap-2">
+        {canLink && badge.onboarding?.pinSetAt ? (
+          <Button
+            variant="secondary"
+            iconStart={<ShieldCheck aria-hidden />}
+            onClick={() => actions.resetPin(badge)}
+          >
+            {C.resetPin}
+          </Button>
+        ) : null}
         {canLink ? (
           <Button
             variant={expired ? 'primary' : 'secondary'}
