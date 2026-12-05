@@ -61,6 +61,12 @@ export const TAG_JOB_ERROR_CODES = [
 ] as const;
 export const TagJobErrorCodeSchema = z.enum(TAG_JOB_ERROR_CODES);
 export type TagJobErrorCode = z.infer<typeof TagJobErrorCodeSchema>;
+type AnyTagJobCode =
+  | (typeof TAG_JOB_ERROR_CODES)[number]
+  | (typeof TAG_WRITE_ERROR_CODES)[number]
+  | (typeof TAG_ERROR_CODES)[number]
+  | (typeof TAG_PROGRAM_ERROR_CODES)[number]
+  | (typeof TAG_HOLD_REFUSALS)[number];
 /** Any code a job can end with. */
 export const TagJobAnyErrorCodeSchema = z.enum([
   ...new Set([
@@ -70,7 +76,7 @@ export const TagJobAnyErrorCodeSchema = z.enum([
     ...TAG_PROGRAM_ERROR_CODES,
     ...TAG_HOLD_REFUSALS,
   ]),
-] as [string, ...string[]]);
+] as [AnyTagJobCode, ...AnyTagJobCode[]]);
 
 /**
  * `POST /nfc/tag-jobs`. Per kind:

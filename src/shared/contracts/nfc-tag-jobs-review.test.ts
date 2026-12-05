@@ -83,6 +83,17 @@ describe('end codes', () => {
   });
 });
 
+describe('end code type', () => {
+  it('is the union of the code lists, not a string', () => {
+    const parsed = TagJobSchema.parse(job);
+    // @ts-expect-error a made-up code is not an end code
+    const bad: typeof parsed.errorCode = 'NOT_A_CODE';
+    expect(bad).toBe('NOT_A_CODE');
+    const ok: typeof parsed.errorCode = 'TAG_MOVED';
+    expect(ok).toBe('TAG_MOVED');
+  });
+});
+
 describe('job view', () => {
   it('carries the rekey tag hint and the last item', () => {
     expect(TagJobSchema.safeParse(job).success).toBe(true);
