@@ -18,6 +18,56 @@ const SHARED = PRACTICE_PASS_PERSONAS.filter((p) => !p.perStaff).map((p) => p.id
 const count = async (sql: string, params: SqlValue[]) =>
   (await first<{ n: number }>(kit.env.DB, sql, params))?.n ?? 0;
 
+/**
+ * Holds the first statement of each pattern until both callers reach it, so two syncs really overlap:
+ * both make a mirror before either stores its kit, and both sign the first spare before either keeps it.
+ */
+async function overlapping<T>(patterns: string[], call: () => Promise<T>): Promise<T> {
+  const db = kit.env.DB;
+  const gates = new Map(
+    patterns.map((p) => {
+      let open = () => {};
+      const opened = new Promise<void>((resolve) => {
+        open = resolve;
+      });
+      return [p, { waiting: 0, open, opened }];
+    }),
+  );
+  const hold = async (sql: string) => {
+    const gate = [...gates].find(([p]) => sql.includes(p))?.[1];
+    if (!gate || gate.waiting >= 2) return;
+    if (++gate.waiting === 2) gate.open();
+    await gate.opened;
+  };
+  const wrap = (native: D1PreparedStatement, sql: string): D1PreparedStatement =>
+    new Proxy(native, {
+      get(target, prop) {
+        if (prop === 'bind') return (...v: unknown[]) => wrap(target.bind(...v), sql);
+        if (prop === 'run' || prop === 'first' || prop === 'all')
+          return async (...args: never[]) => {
+            await hold(sql);
+            return (target[prop] as (...a: never[]) => unknown)(...args);
+          };
+        const value = Reflect.get(target, prop, target);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    });
+  Object.assign(kit.env, {
+    DB: new Proxy(db, {
+      get(target, prop) {
+        if (prop === 'prepare') return (sql: string) => wrap(target.prepare(sql), sql);
+        const value = Reflect.get(target, prop, target);
+        return typeof value === 'function' ? value.bind(target) : value;
+      },
+    }),
+  });
+  try {
+    return await call();
+  } finally {
+    Object.assign(kit.env, { DB: db });
+  }
+}
+
 it('creates a labelled Test mirror with every scanned persona and leaves Live untouched', async () => {
   const h = await headers();
   const sessionId = await liveSession();
@@ -111,7 +161,10 @@ it('runs two first syncs at once into one kit and one pass per shared persona', 
       [kit.org.id, status, templateId],
     );
   const voidedBefore = await unregistered('voided');
-  const [a, b] = await Promise.all([sync(h, sessionId), sync(h, sessionId)]);
+  const [a, b] = await overlapping(
+    ['INSERT INTO scan_practice_kits', 'INSERT INTO scan_practice_passes'],
+    () => Promise.all([sync(h, sessionId), sync(h, sessionId)]),
+  );
   expect([a.status, b.status]).toEqual([200, 200]);
   expect(
     await count('SELECT COUNT(*) AS n FROM scan_practice_kits WHERE live_session_id=?', [
@@ -126,7 +179,7 @@ it('runs two first syncs at once into one kit and one pass per shared persona', 
   );
   expect(active).toHaveLength(SHARED.length);
   expect(active.every((r) => r.n === 1)).toBe(true);
-  // Both made a mirror, so they overlapped: the loser ended its own.
+  // The loser ended its own mirror.
   expect(
     await count(
       `SELECT COUNT(*) AS n FROM scanning_sessions WHERE org_id=? AND mode='test' AND status='ended'
