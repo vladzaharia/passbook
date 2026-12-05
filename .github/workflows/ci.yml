@@ -35,14 +35,17 @@ jobs:
         run: ./gitleaks dir . --no-banner --redact
       - name: Scan the PR's commits
         # A secret added and removed within the PR is gone from the tree but stays in the history. The weekly workflow scans all of it.
-        # Fetches only the PR's own commits (plus one), then scans the newest COMMITS commits that reach the head.
+        # The range is the head not reachable from the base: the PR's own commits, and none of the base's, even after a merge of the base.
         if: ${{ github.event_name == 'pull_request' }}
         env:
-          COMMITS: ${{ github.event.pull_request.commits }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: |
-          git fetch --no-tags --depth=$((COMMITS + 1)) origin "$HEAD_SHA"
-          ./gitleaks git . --no-banner --redact --log-opts="-n $COMMITS $HEAD_SHA"
+          # Commits only (no trees or blobs); git fetches what the range's diffs need on demand.
+          git config remote.origin.promisor true
+          git config remote.origin.partialclonefilter tree:0
+          git fetch --no-tags --filter=tree:0 origin "$HEAD_SHA" "$BASE_SHA"
+          ./gitleaks git . --no-banner --redact --log-opts="$HEAD_SHA --not $BASE_SHA"
 
   check:
     # Draft PRs skip CI; marking a PR ready runs it.
