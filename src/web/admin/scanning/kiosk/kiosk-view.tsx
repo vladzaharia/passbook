@@ -1,12 +1,15 @@
+import { RefreshCw, Undo2 } from 'lucide-react';
 import { useState } from 'react';
 import type { z } from 'zod';
 import type {
   ScanningDevice,
   ScanningSessionDetailSchema,
 } from '@/shared/contracts/scanning-sessions.ts';
+import { SCAN_REPLACE_COPY as COPY } from '@/shared/copy/scan-replace.ts';
 import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
-import { PageHeader, TwoPane } from '@/web/ui/index.ts';
+import { Button, PageHeader, TwoPane } from '@/web/ui/index.ts';
 import { useEntitled } from '../plan-gate.ts';
+import { canReplace, canRestore, useDeviceMove } from '../sessions/device-replace.tsx';
 import { KioskActions } from './kiosk-actions.tsx';
 import { useKioskIntent, useKioskStatus } from './kiosk-api.ts';
 import { KioskStatusPill } from './kiosk-chip.tsx';
@@ -39,6 +42,26 @@ export function KioskView({
   const status = useKioskStatus(session.id, device.id, entitled && reachable);
   const intent = useKioskIntent(session.id, device.id);
   const [editing, setEditing] = useState(false);
+  const move = useDeviceMove(session);
+  const moves = canManage ? (
+    <>
+      {canRestore(device) ? (
+        <Button iconStart={<Undo2 aria-hidden />} onClick={() => move.start('restore', device)}>
+          {COPY.restore}
+        </Button>
+      ) : null}
+      {canReplace(device) ? (
+        <Button
+          variant="outline"
+          iconStart={<RefreshCw aria-hidden />}
+          onClick={() => move.start('replace', device)}
+        >
+          {COPY.action}
+        </Button>
+      ) : null}
+      {move.dialog}
+    </>
+  ) : null;
   const crumbs = [
     { label: 'Scanning', to: '/admin/scanning' },
     { label: session.name },
@@ -54,15 +77,18 @@ export function KioskView({
           breadcrumbs={crumbs}
           meta={intent?.paused ? <KioskStatusPill state="paused" /> : null}
           actions={
-            <KioskActions
-              sessionId={session.id}
-              deviceId={device.id}
-              name={device.name}
-              paused={intent?.paused ?? false}
-              canManage={canManage}
-              reachable={reachable}
-              gated
-            />
+            <>
+              <KioskActions
+                sessionId={session.id}
+                deviceId={device.id}
+                name={device.name}
+                paused={intent?.paused ?? false}
+                canManage={canManage}
+                reachable={reachable}
+                gated
+              />
+              {moves}
+            </>
           }
         />
         <KioskIncluded orgId={session.orgId} />
@@ -93,15 +119,18 @@ export function KioskView({
           </>
         }
         actions={
-          <KioskActions
-            sessionId={session.id}
-            deviceId={device.id}
-            name={device.name}
-            paused={paused}
-            canManage={canManage}
-            reachable={reachable}
-            online={device.online}
-          />
+          <>
+            <KioskActions
+              sessionId={session.id}
+              deviceId={device.id}
+              name={device.name}
+              paused={paused}
+              canManage={canManage}
+              reachable={reachable}
+              online={device.online}
+            />
+            {moves}
+          </>
         }
       />
       <TwoPane
