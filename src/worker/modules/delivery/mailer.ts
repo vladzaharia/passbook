@@ -1,5 +1,6 @@
 import { LEGAL_LINKS_TEXT } from '../../../shared/copy/legal-links.ts';
 import type { AppEnv } from '../../platform/env.ts';
+import { noteSuppressed } from './suppression-note.ts';
 
 export interface MailAttachment {
   filename: string;
@@ -38,8 +39,10 @@ export function createEmailBindingMailer(env: AppEnv): Mailer {
         return await sendOnce(env, message);
       } catch (error) {
         // The provider's own suppression list refused the recipient: the same outcome as ours.
-        if ((error as { code?: unknown } | null)?.code === 'E_RECIPIENT_SUPPRESSED')
+        if ((error as { code?: unknown } | null)?.code === 'E_RECIPIENT_SUPPRESSED') {
+          noteSuppressed(env, message.orgId ?? null, 'platform');
           return { messageId: '', suppressed: true };
+        }
         throw error;
       }
     },

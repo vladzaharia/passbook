@@ -35,10 +35,15 @@ describe('createEmailBindingMailer', () => {
       },
     } as unknown as AppEnv;
     const mail = { to: 'a@example.test', subject: 's', html: 'x', text: 'x' };
+    const events: unknown[] = [];
+    (env as unknown as { EVENTS: unknown }).EVENTS = {
+      writeDataPoint: (p: unknown) => events.push(p),
+    };
     expect(await createEmailBindingMailer(env).send(mail)).toEqual({
       messageId: '',
       suppressed: true,
     });
+    expect(events).toHaveLength(1);
   });
 
   it('rethrows any other provider error', async () => {

@@ -1,6 +1,7 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { finishOutbox } from './repo-outbox-processing.ts';
-import { noteSuppressed, suppressionOf, unsubscribeToken } from './suppression.ts';
+import { suppressionOf, unsubscribeToken } from './suppression.ts';
+import { noteSuppressed } from './suppression-note.ts';
 
 export const SUPPRESSED_CODE = 'RECIPIENT_SUPPRESSED';
 

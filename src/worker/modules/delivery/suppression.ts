@@ -1,13 +1,12 @@
-import { writeEvent } from '../../platform/analytics.ts';
 import { derivedHmacKey } from '../../platform/crypto.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { safeEqual, toHex } from '../../platform/ids.ts';
-import { createLogger, type Logger } from '../../platform/log.ts';
+
 import type { Mailer } from './mailer.ts';
 import { recipientKey } from './recipient-key.ts';
 import { findSuppression, type SuppressionScope } from './repo-suppression.ts';
+import { noteSuppressed } from './suppression-note.ts';
 
-const log = createLogger({ module: 'email-suppression' });
 const encoder = new TextEncoder();
 const MAC_LABEL = 'unsubscribe-link.v1';
 
@@ -20,17 +19,6 @@ export async function suppressionOf(
   return findSuppression(env.DB, orgId, await recipientKey(env, to));
 }
 
-/** One skipped send: a log code and a count, never the address. */
-export function noteSuppressed(
-  env: Pick<AppEnv, 'EVENTS'>,
-  orgId: string | null,
-  scope: SuppressionScope,
-  logger: Logger = log,
-): void {
-  logger.info('email.suppressed', { code: 'EMAIL_SUPPRESSED', orgId, scope });
-  writeEvent(env, { event: 'email.suppressed', orgId, outcome: scope }, logger);
-}
-
 /** The deps mailer: a suppressed recipient is skipped before the provider is called. */
 export function withSuppression(env: AppEnv, inner: Mailer): Mailer {
   return {
@@ -40,10 +28,7 @@ export function withSuppression(env: AppEnv, inner: Mailer): Mailer {
         noteSuppressed(env, message.orgId ?? null, scope);
         return { messageId: '', suppressed: true };
       }
-      const result = await inner.send(message);
-      // The provider's own list refused it: count it like ours.
-      if (result.suppressed) noteSuppressed(env, message.orgId ?? null, 'platform');
-      return result;
+      return inner.send(message);
     },
   };
 }
