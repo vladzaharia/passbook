@@ -10,7 +10,7 @@ describe('redactString on a scan code', () => {
   });
 
   it('hides the code with spaces or hyphens between groups', () => {
-    const grouped = `${CODE.slice(0, 4)}-${CODE.slice(4, 8)} ${CODE.slice(8, 12)}-${CODE.slice(12, 16)} ${CODE.slice(16, 20)}-${CODE.slice(20)}`;
+    const grouped = `${CODE.slice(0, 4)}-${CODE.slice(4, 8)} ${CODE.slice(8, 12)}-${CODE.slice(12, 16)} ${CODE.slice(16, 20)}-${CODE.slice(20, 24)} ${CODE.slice(24)}`;
     expect(redactString(`x ${CODE.replace(/(.{4})/g, '$1 ').trim()} y`)).toBe(
       'x [redacted code] y',
     );
