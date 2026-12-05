@@ -169,9 +169,12 @@ export const ACTIONS: Record<string, ActionEntry> = {
   'scanner.role_change': a('Scanner switched mode', ENTITY.scanner.icon, 'info'), // retired; old audit rows
   'scanner.pairing_create': a('Pairing code made', QrCode, 'info'),
   'scanner.pair': a('Scanner paired', ENTITY.scanner.icon, 'success'),
+  'scanner.reader_paired': a('NFC reader paired', ENTITY.scanner.icon, 'success'),
+  'scanner.reader_forgotten': a('NFC reader forgotten', ENTITY.scanner.icon, 'neutral'),
   'scanner.unpair': a('Scanner unpaired', ENTITY.scanner.icon, 'neutral'),
   'scanner.pair_failed': a('Pairing refused after wrong codes', ShieldAlert, 'warning'),
   'scanner.revoke': a('Scanner revoked', ENTITY.scanner.icon, 'warning'),
+  'scanner.replaced': a('Scanner replaced', ENTITY.scanner.icon, 'warning'),
   'scanner.restore': a('Scanner restored', ENTITY.scanner.icon, 'success'),
   'scanner.mode_change': a('Scanner mode changed', FlaskConical, 'info'),
   'scanner.token_replace': a('Scanner token replaced', I.rotate, 'info'),

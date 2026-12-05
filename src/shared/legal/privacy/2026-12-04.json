@@ -427,6 +427,7 @@
             ["Assistant conversations", "30 days; run records 13 months", ""],
             ["Audit log", "At least 1 year; longer on some plans", ""],
             ["Organization exports", "7 days", ""],
+            ["Copies of their data that holders ask for", "7 days", ""],
             ["Service logs (Cloudflare Workers Logs)", "7 days", ""],
             ["Usage event counts (Cloudflare Analytics Engine)", "3 months", ""],
             [
@@ -453,7 +454,7 @@
       "body": [
         {
           "t": "p",
-          "text": "**Pass holders.** The organization that issued your pass controls its data, so ask it first. In My passes you can see and download your passes, remove a pass from your list, replace a lost one, and see and end your sessions. You can also email support@passbook.mobile: we pass your request to the organization within 10 days and help it respond. If the organization no longer uses PassBook or doesn't answer, we help you directly where the law allows."
+          "text": "**Pass holders.** The organization that issued your pass controls its data, so ask it first. In My passes you can see and download your passes, remove a pass from your list, replace a lost one, and see and end your sessions. Under Your data on your Account page you can ask the organization for a copy of your data or to delete it. It has 30 days to answer, which it can extend once by up to 60 days; your Account page shows the due date. A copy stays ready to download for 7 days. Unless the organization reviews deletions first, a deletion starts 15 minutes after you ask, so you can still withdraw it; your passes then stop working, and the organization's imports and connections don't issue them to you again. You can also email support@passbook.mobile: we pass your request to the organization within 10 days and help it respond. If the organization no longer uses PassBook or doesn't answer, we help you directly where the law allows."
         },
         {
           "t": "p",

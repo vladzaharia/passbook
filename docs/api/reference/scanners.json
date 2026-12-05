@@ -337,6 +337,9 @@
       "code": "7K3M9QX2TA",
       "url": "https://passbook.mobile/scan#pair=7K3M9QX2TA",
       "expiresAt": 1795572600000
+    },
+    "request": {
+      "replaces": "0193a1b2-7c00-7000-8000-4e508a9639d6"
     }
   },
   "scanners.getScannersByIdPairing": {
@@ -2431,6 +2434,9 @@
       "paused": false,
       "at": 1795570500000
     }
+  },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdNfcReaderForget": {
+    "description": "Makes a Staff device or kiosk drop its paired NFC reader on its next check-in. Repeating it is safe."
   },
   "scanners.postScanningSessionsByIdDevicesByDeviceIdReload": {
     "description": "Makes a kiosk reload its settings on its next check-in.",

@@ -44,6 +44,8 @@ final class ScanHandler: BridgeHandler {
         case "stop": pause()
         case "nfcRead":
             guard message.ready, armed, message.inForeground else { return }
+            // The page has no busy handler for nfcRead: end it like an unavailable reader.
+            if hardware.nfcReadUsesTagReader, isBusy || hardware.tagReading { hardware.onCancelled?(); return }
             hardware.readNFC()
         case "scanAck":
             guard let id = message.body["id"] as? String else { return }
@@ -117,7 +119,7 @@ final class ScanHandler: BridgeHandler {
 
     private func sendScan(_ value: String, method: String) {
         guard method == "wedge", value.utf8.count <= 2048,
-              !value.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) }) else {
+              !value.unicodeScalars.contains(where: { CharacterSet.controlCharacters.contains($0) || $0.value == 0x2028 || $0.value == 0x2029 }) else {
             Log.bridge.error("scan.invalid")
             return
         }
