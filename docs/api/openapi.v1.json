@@ -133026,6 +133026,311 @@
         ],
         "additionalProperties": false
       },
+      "ScanningSessionsDownloadDoorGuideParams": {
+        "type": "object",
+        "properties": {
+          "pieces": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "door_guide",
+                "practice_pack",
+                "pocket_cards",
+                "kiosk_card"
+              ]
+            },
+            "minItems": 1
+          },
+          "stations": {
+            "type": "object",
+            "properties": {
+              "door": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "desk": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "kiosk": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              }
+            }
+          },
+          "cards": {
+            "type": "object",
+            "properties": {
+              "scanner": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "desk": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "kiosk": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "manager": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "properties": {
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "scanner",
+                    "desk",
+                    "kiosk",
+                    "manager"
+                  ]
+                },
+                "minItems": 1
+              },
+              "preset": {
+                "type": "string",
+                "enum": [
+                  "gym",
+                  "events",
+                  "festivals",
+                  "clubs",
+                  "conferences",
+                  "attractions",
+                  "building",
+                  "campus",
+                  "coworking",
+                  "counter",
+                  "custom"
+                ]
+              },
+              "modulesOn": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ins_outs",
+                    "wrong_door",
+                    "groups",
+                    "photo_name",
+                    "screenshots",
+                    "offline",
+                    "printed",
+                    "capacity",
+                    "approval",
+                    "visitors",
+                    "tags",
+                    "badges",
+                    "counter",
+                    "pickup",
+                    "house_rules"
+                  ]
+                }
+              },
+              "modulesOff": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ins_outs",
+                    "wrong_door",
+                    "groups",
+                    "photo_name",
+                    "screenshots",
+                    "offline",
+                    "printed",
+                    "capacity",
+                    "approval",
+                    "visitors",
+                    "tags",
+                    "badges",
+                    "counter",
+                    "pickup",
+                    "house_rules"
+                  ]
+                }
+              },
+              "houseRules": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "maxItems": 6
+              },
+              "contacts": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "maxItems": 6
+              },
+              "replacedRows": {
+                "type": "object",
+                "properties": {
+                  "scanner": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "no_phone",
+                        "email_no_code",
+                        "wont_scan",
+                        "back_again",
+                        "too_early",
+                        "wrong_day",
+                        "group",
+                        "photo_not_them",
+                        "screenshot",
+                        "offline",
+                        "printed_ticket",
+                        "full",
+                        "needs_manager",
+                        "guest",
+                        "tag",
+                        "balance",
+                        "pickup",
+                        "id_first"
+                      ]
+                    },
+                    "maxItems": 2
+                  },
+                  "desk": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "no_phone",
+                        "family",
+                        "wrong_person",
+                        "undo",
+                        "whos_in",
+                        "mark_out",
+                        "kiosk_sent",
+                        "needs_manager"
+                      ]
+                    },
+                    "maxItems": 2
+                  },
+                  "kiosk": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "close",
+                        "lost_tablet"
+                      ]
+                    },
+                    "maxItems": 2
+                  },
+                  "manager": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "far_away",
+                        "asked_pin",
+                        "voided_paid",
+                        "full",
+                        "too_late",
+                        "before_doors"
+                      ]
+                    },
+                    "maxItems": 2
+                  }
+                }
+              },
+              "requirePractice": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "offer",
+                  "required"
+                ]
+              }
+            },
+            "required": [
+              "roles",
+              "preset",
+              "modulesOn",
+              "modulesOff",
+              "houseRules",
+              "contacts",
+              "replacedRows",
+              "requirePractice"
+            ]
+          },
+          "paper": {
+            "type": "string",
+            "enum": [
+              "letter",
+              "legal",
+              "ledger",
+              "tabloid"
+            ]
+          },
+          "cardStock": {
+            "type": "string",
+            "enum": [
+              "badge_insert",
+              "cr80"
+            ]
+          },
+          "cover": {
+            "type": "string",
+            "enum": [
+              "panel",
+              "band",
+              "rule"
+            ]
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "large"
+            ]
+          },
+          "motif": {
+            "type": "string",
+            "enum": [
+              "template_art",
+              "none"
+            ]
+          },
+          "greyscale": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pieces",
+          "stations",
+          "cards",
+          "setup",
+          "paper",
+          "cardStock",
+          "cover",
+          "size",
+          "motif"
+        ]
+      },
       "ScanHelpListResponse": {
         "type": "object",
         "properties": {
@@ -274633,6 +274938,131 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scanning-sessions/{id}/staff-kit/door-guide": {
+      "post": {
+        "summary": "The Door guide for a session as a PDF",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanningSessionsDownloadDoorGuideParams"
+              },
+              "example": {
+                "pieces": [
+                  "door_guide"
+                ],
+                "stations": {
+                  "door": 5,
+                  "desk": 5
+                },
+                "cards": {
+                  "scanner": 5,
+                  "desk": 5
+                },
+                "setup": {
+                  "roles": [
+                    "scanner"
+                  ],
+                  "preset": "gym",
+                  "modulesOn": [
+                    "ins_outs"
+                  ],
+                  "modulesOff": [
+                    "ins_outs"
+                  ],
+                  "houseRules": [
+                    "houseRule"
+                  ],
+                  "contacts": [
+                    "contact"
+                  ],
+                  "replacedRows": {
+                    "scanner": [
+                      "no_phone"
+                    ],
+                    "desk": [
+                      "no_phone"
+                    ]
+                  },
+                  "requirePractice": "off"
+                },
+                "paper": "letter",
+                "cardStock": "badge_insert",
+                "cover": "panel",
+                "size": "standard",
+                "motif": "template_art",
+                "greyscale": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.postScanningSessionsByIdStaffKitDoorGuide",
+        "x-sdk": {
+          "resource": "scanningSessions",
+          "method": "downloadDoorGuide"
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"

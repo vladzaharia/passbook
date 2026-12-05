@@ -25372,6 +25372,50 @@ type ScanningSessionsDevicesUpdateParamsOverridesDisplay struct {
 
 type ScanningSessionsDevicesUpdateResult = ScanningDevice
 
+type ScanningSessionsDownloadDoorGuideParams struct {
+	Pieces    []string                                        `json:"pieces"`
+	Stations  ScanningSessionsDownloadDoorGuideParamsStations `json:"stations"`
+	Cards     ScanningSessionsDownloadDoorGuideParamsCards    `json:"cards"`
+	Setup     ScanningSessionsDownloadDoorGuideParamsSetup    `json:"setup"`
+	Paper     string                                          `json:"paper"`
+	CardStock string                                          `json:"cardStock"`
+	Cover     string                                          `json:"cover"`
+	Size      string                                          `json:"size"`
+	Motif     string                                          `json:"motif"`
+	Greyscale *bool                                           `json:"greyscale,omitempty"`
+}
+
+type ScanningSessionsDownloadDoorGuideParamsCards struct {
+	Scanner *int64 `json:"scanner,omitempty"`
+	Desk    *int64 `json:"desk,omitempty"`
+	Kiosk   *int64 `json:"kiosk,omitempty"`
+	Manager *int64 `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDownloadDoorGuideParamsSetup struct {
+	Roles           []string                                                 `json:"roles"`
+	Preset          string                                                   `json:"preset"`
+	ModulesOn       []string                                                 `json:"modulesOn"`
+	ModulesOff      []string                                                 `json:"modulesOff"`
+	HouseRules      []string                                                 `json:"houseRules"`
+	Contacts        []string                                                 `json:"contacts"`
+	ReplacedRows    ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows `json:"replacedRows"`
+	RequirePractice string                                                   `json:"requirePractice"`
+}
+
+type ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows struct {
+	Scanner []string `json:"scanner,omitempty"`
+	Desk    []string `json:"desk,omitempty"`
+	Kiosk   []string `json:"kiosk,omitempty"`
+	Manager []string `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDownloadDoorGuideParamsStations struct {
+	Door  *int64 `json:"door,omitempty"`
+	Desk  *int64 `json:"desk,omitempty"`
+	Kiosk *int64 `json:"kiosk,omitempty"`
+}
+
 type ScanningSessionsKioskPresetsResponse struct {
 	Items []ScanningSessionsKioskPresetsResponseItemsItem `json:"items"`
 }
