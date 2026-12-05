@@ -177,6 +177,14 @@ describe('scene images', () => {
     const sh = doc.context.lookup(ref) as ReturnType<typeof doc.context.obj>;
     expect(String(sh)).toContain('/ShadingType 2');
   });
+
+  it('reads a 3-digit hex colour as doubled digits', async () => {
+    const doc = await PDFDocument.create();
+    const ref = gradientShading(doc, { from: '#fff', to: '#f80', angle: 0 }, 100, 50);
+    const text = String(doc.context.lookup(ref));
+    expect(text).toContain('/C0 [ 1 1 1 ]');
+    expect(text).toMatch(/\/C1 \[ 1 0\.5\d* 0 \]/);
+  });
 });
 
 describe('bulk of 50', () => {

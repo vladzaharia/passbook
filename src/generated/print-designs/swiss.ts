@@ -257,7 +257,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
             {
               "id": "typed",
               "box": {
-                "l": 10.6,
+                "l": 4,
                 "t": 56.2,
                 "w": 36,
                 "h": 9.5
@@ -272,9 +272,9 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "region": "foot",
               "boxes": [
                 {
-                  "l": 10.6,
+                  "l": 4,
                   "t": 77.6,
-                  "w": 40.4,
+                  "w": 46,
                   "h": 5
                 }
               ],
@@ -291,9 +291,9 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "region": "info",
               "boxes": [
                 {
-                  "l": 10.6,
+                  "l": 4,
                   "t": 71.2,
-                  "w": 40.4,
+                  "w": 46,
                   "h": 5
                 }
               ],
@@ -311,13 +311,13 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "region": "details",
               "boxes": [
                 {
-                  "l": 10.6,
+                  "l": 4,
                   "t": 66,
                   "w": 20.2,
                   "h": 5
                 },
                 {
-                  "l": 31.2,
+                  "l": 24.8,
                   "t": 66,
                   "w": 19.8,
                   "h": 5
@@ -798,9 +798,9 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "id": "typed",
               "box": {
                 "l": 42,
-                "t": 18.4,
+                "t": 17.2,
                 "w": 36,
-                "h": 9.5
+                "h": 10.2
               },
               "type": "typed",
               "lines": 2,
@@ -813,13 +813,13 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "boxes": [
                 {
                   "l": 42,
-                  "t": 45.2,
+                  "t": 44.2,
                   "w": 19.4,
                   "h": 5
                 },
                 {
                   "l": 62.2,
-                  "t": 45.2,
+                  "t": 44.2,
                   "w": 19.4,
                   "h": 5
                 }
@@ -839,9 +839,9 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "boxes": [
                 {
                   "l": 42,
-                  "t": 28.4,
+                  "t": 27.9,
                   "w": 39.6,
-                  "h": 7
+                  "h": 6
                 }
               ],
               "base": 10,
@@ -859,9 +859,9 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "boxes": [
                 {
                   "l": 42,
-                  "t": 36.4,
+                  "t": 35.9,
                   "w": 39.6,
-                  "h": 8.6
+                  "h": 8.1
                 }
               ],
               "base": 8,
