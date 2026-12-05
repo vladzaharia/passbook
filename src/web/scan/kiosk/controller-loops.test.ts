@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { ScanApiError } from '../api/scan-api.ts';
 import { createKioskController } from './controller.ts';
 import { CONFIG } from './fixtures.test-support.ts';
+import { createMemoryKioskStores } from './offline-store.ts';
 import { fakeClock, fakeKioskServer } from './test-kit.ts';
 
 const T0 = 5_000_000;
@@ -77,7 +78,7 @@ describe('heartbeat and poll under failure', () => {
     s.controller.stop();
   });
 
-  it('tells the owner again when a call works between two revoked answers', async () => {
+  it('ends once and stops the loops when revoked answers come back after a success', async () => {
     let n = 0;
     const onExit = vi.fn();
     const s = setup({
@@ -87,17 +88,25 @@ describe('heartbeat and poll under failure', () => {
         return { configEpoch: 1, paused: false };
       },
     });
+    const stores = createMemoryKioskStores();
+    const wipe = vi.spyOn(stores.queue, 'clear');
     const controller = createKioskController({
       api: s.server.api,
       clock: s.clock,
       scannerId: 'sc1',
+      offlineStores: stores,
       onExit,
     });
     await controller.start();
     await s.clock.advance(0);
+    await vi.waitFor(() => expect(onExit).toHaveBeenCalledTimes(1));
+    const beats = s.server.called('POST', '/scan/kiosk/heartbeat').length;
     await s.clock.advance(30_000);
     await s.clock.advance(30_000);
-    expect(onExit).toHaveBeenCalledTimes(2);
+    await s.clock.advance(30_000);
+    expect(onExit).toHaveBeenCalledTimes(1);
+    expect(wipe).toHaveBeenCalledTimes(1);
+    expect(s.server.called('POST', '/scan/kiosk/heartbeat')).toHaveLength(beats);
     controller.stop();
   });
 
