@@ -36,7 +36,10 @@ export function scanningSessionsFixture() {
           `https://wallet.test/api/v1${path}`,
           {
             method,
-            headers: { ...headers, 'content-type': 'application/json' },
+            headers: {
+              ...headers,
+              ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+            },
             ...(body === undefined ? {} : { body: JSON.stringify(body) }),
           },
           env,

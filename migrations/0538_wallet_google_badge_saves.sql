@@ -12,6 +12,7 @@ CREATE TABLE wallet_google_badge_saves (
   hold_pending TEXT
 );
 CREATE INDEX wallet_google_badge_saves_pass ON wallet_google_badge_saves (pass_id);
+CREATE INDEX wallet_google_badge_saves_org ON wallet_google_badge_saves (org_id);
 
 -- A developer org holds no Live row, whoever writes it (0156).
 CREATE TRIGGER wallet_google_badge_saves_developer_no_live BEFORE INSERT ON wallet_google_badge_saves
