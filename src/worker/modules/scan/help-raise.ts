@@ -46,7 +46,7 @@ export async function raiseHelp(
   request: ScanHelpRequest;
   responders: number;
   needsLevel?: AssuranceLevel;
-  reachable?: number;
+  reachable?: boolean;
 }> {
   const scanner = actor.scanner;
   const role = scanner?.deviceRole;
@@ -129,5 +129,5 @@ export async function raiseHelp(
     needs: row.needs,
     needsLevel,
   });
-  return { request: helpOf(row), responders, needsLevel, reachable };
+  return { request: helpOf(row), responders, needsLevel, reachable: reachable > 0 };
 }

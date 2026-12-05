@@ -43,7 +43,7 @@ async function setup(withAnswerer = true) {
   const out = await body<{
     request: Req;
     needsLevel?: string;
-    reachable?: number;
+    reachable?: boolean;
   }>(res);
   return { s, answerer, out, request: out.request };
 }
@@ -52,14 +52,14 @@ describe('networked approval levels', () => {
   it('a raise reports the level it needs and how many people can answer', async () => {
     await approveLevel('medium');
     const { out } = await setup();
-    expect(out).toMatchObject({ needsLevel: 'medium', reachable: 1 });
+    expect(out).toMatchObject({ needsLevel: 'medium', reachable: true });
     expect(out.request).toMatchObject({ needsLevel: 'medium' });
   });
 
   it('a raise with nobody else signed in reaches no one', async () => {
     await approveLevel('medium');
     const { out } = await setup(false);
-    expect(out.reachable).toBe(0);
+    expect(out.reachable).toBe(false);
   });
 
   it('a PIN-only responder below the level gets the level fields and no step-up', async () => {
