@@ -82,25 +82,7 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
-  background: var(--sd-fill-gray);
   color: var(--sd-muted);
-}
-.scan-strip-disc[data-kind="ok"] {
-  background: var(--scan-ok);
-  color: var(--scan-ok-on);
-}
-.scan-strip-disc[data-kind="heads_up"] {
-  background: var(--scan-heads);
-  color: var(--scan-heads-on);
-}
-.scan-strip-disc[data-kind="refused"] {
-  background: var(--scan-refused);
-  color: var(--scan-refused-on);
-}
-.scan-strip-disc[data-kind="system"] {
-  background: var(--scan-system);
-  color: var(--scan-system-on);
 }
 .scan-strip-text {
   display: flex;
@@ -284,27 +266,4 @@
 .scan-start-note > svg {
   flex: none;
   margin-block-start: 1px;
-}
-
-/* A sheet or dialog is open: the buddy steps back instead of showing half behind it. */
-body:has([role="dialog"][data-state="open"])
-  .scan-shell:not([data-surface="duo"])
-  .scan-buddy-seat {
-  opacity: 0;
-}
-@media (max-height: 650px) {
-  .scan-shell:not([data-surface="duo"]) .scan-buddy-seat {
-    display: none;
-  }
-}
-
-/* A line in the thumb row where a button would be: "Ask an admin to allow it." */
-.scan-dock-line {
-  display: flex;
-  flex: 1;
-  align-items: center;
-  min-width: 0;
-  margin: 0;
-  color: var(--sd-strong);
-  font: 600 17px / 22px var(--pk-font-sans);
 }

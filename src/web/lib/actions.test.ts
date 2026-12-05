@@ -16,7 +16,7 @@ function workerActions(): Map<string, string> {
   const found = new Map<string, string>();
   for (const file of sources(WORKER)) {
     for (const line of readFileSync(file, 'utf8').split('\n')) {
-      if (!/\baction:|\baudit\(ctx/.test(line)) continue;
+      if (!/\baction:|\baudit\w*\(ctx/.test(line)) continue;
       for (const [, code] of line.matchAll(/'([a-z_]+\.[a-z_.]+)'/g))
         if (code) found.set(code, file.replace(`${process.cwd()}/`, ''));
     }

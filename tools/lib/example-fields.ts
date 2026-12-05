@@ -94,6 +94,8 @@ const RULES: Rule[] = [
   [/^scans?\./, /\.tag\.passes\[\d+\]\.reason$/, null],
   [/^scans?\./, /\.members\[\d+\]\.reason$/, null],
   [/^scans?\./, /\.members\[\d+\]\.refusedReason$/, OMIT],
+  // A batch item carries a plain code or a sealed one, never both.
+  [/^scan\.postScanBatch$/, /^\.?items\[\d+\]\.sealed$|(^|\.)sealed$/, OMIT],
   // A help request carries a request hash and a scan reason only when it answers a refused or locked act (scan/help-raise-facts.ts).
   [/^scan(ners)?\.\w+ScanHelp/, /(^|\.)(requestHash|reasonCode)$/, null],
   // An override summary names a reason only for a held scan; its challenge is the override's id.
@@ -104,6 +106,9 @@ const RULES: Rule[] = [
   [/^me\.getMeApprovals$/, /\.items\[\d+\]\.requester$/, 'Sam K.'],
   [/^me\.getMeApprovalsById$/, /^\.summary$/, 'Refund approved'],
   [/^me\.getMeApprovalsById$/, /^\.requester$/, 'Sam K.'],
+  // The role catalogue: the first level, Admin (shared/copy/org-roles.ts).
+  [/^orgs\.getOrgsByIdRoles$/, /^\.levels\[0\]\.summary$/, 'Everything, including members.'],
+  [/^orgs\.getOrgsByIdRoles$/, /^\.addOns\[0\]\.summary$/, 'Create and edit templates.'],
   // A check-in moves no value: a scan record's `value` is for value actions (add, take, set).
   [/^scans?\./, /\.items\[\d+\]\.value$/, null],
   [ANY, /\.byReason\[\d+\]\.reason$/, nth(['already_done', 'expired', 'no_balance'])],

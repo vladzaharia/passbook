@@ -1,12 +1,15 @@
 import { ReaderError } from './reader-error.ts';
 
+/** `RelayRefusalSchema` in `nfc-tag-writes.ts`; `send` reports either as `APDU_REFUSED`. */
+export type RelayRefusal = 'APDU_REFUSED' | 'HOLD_EXPIRED';
+
 /**
  * One card on one reader (design 3.1). `exchange` runs the APDUs in order and stops at the first status word
  * outside 9000/9100. The optional fields are what a reader slot knows beyond the ATR.
  */
 export interface CardSession {
   readonly atr: Uint8Array;
-  exchange(apdus: Uint8Array[]): Promise<{ responses: Uint8Array[]; refused?: 'APDU_REFUSED' }>;
+  exchange(apdus: Uint8Array[]): Promise<{ responses: Uint8Array[]; refused?: RelayRefusal }>;
   done(): void;
   /** Firmware allows `FF 00 00 00` pass-through (design 3.2). Default true. */
   readonly passThrough?: boolean;

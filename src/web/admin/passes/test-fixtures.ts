@@ -191,6 +191,7 @@ export function passDetail(over: Record<string, unknown> = {}) {
   return {
     ...passSummary(),
     reissueRequired: false,
+    personalized: false,
     ownerName: null,
     ownerEmail: null,
     personalization: { name: 'Sam Jones', level: 'copper' },

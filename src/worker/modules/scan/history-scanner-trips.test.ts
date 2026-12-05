@@ -53,8 +53,17 @@ describe('scanner history round trips', () => {
     }
   });
 
-  it('the scanner session takes two trips', async () => {
+  it('the first session read of a fresh device takes three trips: the batch, then the key insert', async () => {
     const f = await activityFixture({ role: 'manager' });
+    const { trips } = await tripsFrom(f.kit.env, AUTHORIZED, async () => {
+      expect((await f.request('/scan/session', f.scanner.headers)).status).toBe(200);
+    });
+    expect(trips).toBe(3);
+  });
+
+  it('a later session read takes two trips: the seal key rides the batch', async () => {
+    const f = await activityFixture({ role: 'manager' });
+    expect((await f.request('/scan/session', f.scanner.headers)).status).toBe(200);
     const { trips } = await tripsFrom(f.kit.env, AUTHORIZED, async () => {
       expect((await f.request('/scan/session', f.scanner.headers)).status).toBe(200);
     });

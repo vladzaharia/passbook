@@ -7002,6 +7002,36 @@ export type OrgsRetrieveLifecycleResponse = {
   canReopen: boolean;
 };
 
+export type OrgsRolesListResponse = {
+  orgId: string;
+  levels: Array<{
+    role: "org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing";
+    label: string;
+    summary: string;
+    rank: number;
+    capabilities: Array<"org:read" | "org:manage" | "members:read" | "members:manage" | "integrations:read" | "integrations:manage" | "templates:read" | "templates:author" | "templates:review" | "templates:publish" | "passes:read" | "passes:operate" | "messages:read" | "messages:manage" | "scanning:read" | "scanning:manage" | "audit:read" | "logs:read" | "billing:read" | "billing:manage">;
+    requiresAdvanced: boolean;
+    available: boolean;
+    includedFrom: {
+      id: string;
+      name: string;
+    } | null;
+  }>;
+  addOns: Array<{
+    role: "org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing";
+    label: string;
+    summary: string;
+    rank: number;
+    capabilities: Array<"org:read" | "org:manage" | "members:read" | "members:manage" | "integrations:read" | "integrations:manage" | "templates:read" | "templates:author" | "templates:review" | "templates:publish" | "passes:read" | "passes:operate" | "messages:read" | "messages:manage" | "scanning:read" | "scanning:manage" | "audit:read" | "logs:read" | "billing:read" | "billing:manage">;
+    requiresAdvanced: boolean;
+    available: boolean;
+    includedFrom: {
+      id: string;
+      name: string;
+    } | null;
+  }>;
+};
+
 export type OrgsStageBrandAssetParams = {
   slot: "logo" | "icon" | "webLogo";
   png: string;
@@ -7136,6 +7166,7 @@ export type PassDetail = {
   ownerName: string | null;
   ownerEmail: string | null;
   personalization: Record<string, unknown>;
+  personalized: boolean;
   fieldSources: Record<string, "manual" | "connection" | "import">;
   passJson: Record<string, unknown>;
   assetBaseUrl: string | null;
@@ -9743,6 +9774,10 @@ export type PassesMemberPhotoUploadResponse = {
   updatedAt: number | null;
 };
 
+export type PassesPersonalizationResetResponse = {
+  ok: true;
+};
+
 export type PassesPrintsCreateResponse = {
   id: string;
   passId: string;
@@ -11456,6 +11491,19 @@ export type PlatformBillingQuotesUpdateResponse = {
   } | null;
 };
 
+export type PlatformCatalogCancelPublishResponse = {
+  held: true;
+  holdId: string;
+  version: number;
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  raises: Array<string>;
+  scheduledFor: number;
+  createdAt: number;
+  cancelledAt: number | null;
+  startedAt: number | null;
+};
+
 export type PlatformCatalogCheckVersionResponse = {
   version: number;
   valid: boolean;
@@ -11586,6 +11634,19 @@ export type PlatformCatalogListVersionsResponse = {
   nextCursor: string | null;
 };
 
+export type PlatformCatalogPublishHoldResponse = {
+  held: true;
+  holdId: string;
+  version: number;
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  raises: Array<string>;
+  scheduledFor: number;
+  createdAt: number;
+  cancelledAt: number | null;
+  startedAt: number | null;
+};
+
 export type PlatformCatalogPublishStatusResponse = {
   runId: string;
   version: number;
@@ -11623,6 +11684,17 @@ export type PlatformCatalogPublishVersionResponse = {
   errorCode: string | null;
   startedAt: number;
   finishedAt: number | null;
+} | {
+  held: true;
+  holdId: string;
+  version: number;
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  raises: Array<string>;
+  scheduledFor: number;
+  createdAt: number;
+  cancelledAt: number | null;
+  startedAt: number | null;
 };
 
 export type PlatformCatalogRetireVersionResponse = {
@@ -11640,6 +11712,18 @@ export type PlatformCatalogRetireVersionResponse = {
   errorCode: string | null;
   startedAt: number;
   finishedAt: number | null;
+};
+
+export type PlatformCatalogRetrieveImpactResponse = {
+  version: number;
+  raises: number;
+  holdHours: number;
+  changes: Array<{
+    key: string;
+    preset: string;
+    kind: "off" | "down" | "on" | "up" | "changed";
+    orgs: number;
+  }>;
 };
 
 export type PlatformCatalogRetrieveVersionResponse = {
@@ -11990,7 +12074,7 @@ export type PlatformGroupsMembersCreateResponse = {
   id: string;
   subject: string;
   userId: string | null;
-  source: "manual" | "invitation";
+  source: "manual" | "invitation" | "derived";
   createdAt: number;
 };
 
@@ -12003,7 +12087,7 @@ export type PlatformGroupsMembersListResponse = {
     id: string;
     subject: string;
     userId: string | null;
-    source: "manual" | "invitation";
+    source: "manual" | "invitation" | "derived";
     createdAt: number;
   }>;
   nextCursor: string | null;
@@ -13925,6 +14009,7 @@ export type PlatformUsersOffboardResponse = {
     sessions: number;
     sandboxOrgId: string | null;
     removes: Array<"console" | "developer" | "support" | "personal">;
+    usersGroup?: boolean;
     external: Array<"console" | "developer" | "support" | "personal">;
     blockers: Array<{
       org: {
@@ -16805,6 +16890,7 @@ export type ScanBatchResult = {
     idempotencyKey: string;
     outcome: ScanOutcome;
     conflict?: boolean;
+    unreadable?: boolean;
   }>;
 };
 
@@ -17845,6 +17931,7 @@ export type ScanRecord = {
   passState?: "voided" | "expired" | "suspended" | null;
   unverified?: boolean;
   late?: boolean;
+  claimedStaffName?: string | null;
   actor: {
     type: "scanner" | "user";
     id: string;
@@ -17860,6 +17947,7 @@ export type ScanRoster = {
     status: "active" | "voided" | "removed";
     state: "in" | "out" | null;
     day?: boolean;
+    gone?: boolean;
     g?: string;
   }>;
   cursor: string | null;
@@ -17886,6 +17974,10 @@ export type ScanRoster = {
 
 export type ScanSession = {
   workspace?: ScanWorkspace;
+  offlineSeal?: {
+    kid: string;
+    spki: string;
+  };
   principal: "scanner" | "admin";
   state: "ready" | "staff_required" | "not_open" | "closed" | "unassigned";
   branding?: ScanBranding;
@@ -17964,7 +18056,7 @@ export type ScanSession = {
   staffList: Array<{
     id: string;
     name: string;
-    role: "door" | "desk" | "manager";
+    role?: "door" | "desk" | "manager";
   }> | null;
   staffTruncated?: boolean;
   approvals: boolean;
@@ -22764,6 +22856,7 @@ export type WebhookEndpoint = {
   previousSecretExpiresAt: number | null;
   ownerConnectionId: string | null;
   disabledReason: "revoked" | "plan" | "failures" | null;
+  verifiedAt: number | null;
   createdAt: number;
 };
 
@@ -22953,6 +23046,11 @@ export type WebhookTestResult = {
   durationMs: number;
   errorCode: string | null;
   captureId: string | null;
+};
+
+export type WebhookVerifyResult = {
+  verified: boolean;
+  reason: "UNREACHABLE" | "BAD_STATUS" | "BAD_RESPONSE" | "URL_CHANGED" | null;
 };
 
 export type ZapierHooksCreateParams = {

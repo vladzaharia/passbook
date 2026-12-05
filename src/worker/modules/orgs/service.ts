@@ -21,6 +21,7 @@ import {
   STUB_PLAN,
   withStubSlot,
 } from '../billing/linkage-guard.ts';
+import { terminateOrgWorkflows } from '../operations/org-suspend.ts';
 import { closeOrg } from '../org-lifecycle/service.ts';
 import { keepImages } from './branding-keep.ts';
 import { markPassesStale } from './branding-stale.ts';
@@ -308,6 +309,7 @@ export async function setOrgStatus(
       throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
     throw new ConflictError('The organization changed. Reload and retry.', 'ORG_CONFLICT');
   }
+  if (status === 'suspended') await terminateOrgWorkflows(ctx, id);
   return toDto(saved);
 }
 

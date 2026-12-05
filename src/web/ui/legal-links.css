@@ -1,0 +1,40 @@
+/* The Terms and Privacy links (legal-links.tsx): one quiet line at the foot of a page. Shared by
+   the SPA and the worker's SSR pages (inlined by worker/ssr/org-brand-css.ts and hosted.ts). */
+.legal-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 1rem;
+  margin: 0;
+  padding: 0;
+  font-size: 0.75rem;
+  line-height: 1rem;
+  color: var(--pk-text-muted);
+}
+.legal-links a {
+  display: inline-flex;
+  align-items: center;
+  padding-block: 0.25rem;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+.legal-links a:hover {
+  color: var(--pk-text-strong);
+  text-decoration: underline;
+}
+.legal-links a:focus-visible {
+  outline: 2px solid var(--pk-focus, currentColor);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+@media (pointer: coarse) {
+  .legal-links a {
+    min-height: 2.75rem;
+  }
+}
+@media print {
+  .legal-links {
+    display: none;
+  }
+}

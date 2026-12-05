@@ -85,7 +85,11 @@ function handlers(calls: Call[], startFails = false) {
 
 type User = ReturnType<typeof userEvent.setup>;
 const next = (user: User) =>
-  user.click(screen.getByRole('button', { name: /^(Next|Create( without mappings)?|Try again)$/ }));
+  user.click(
+    screen.getByRole('button', {
+      name: /^(Next|Create connection|Create without mappings|Try again)$/,
+    }),
+  );
 
 async function toMapping(
   user: User,

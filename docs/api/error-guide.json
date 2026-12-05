@@ -599,6 +599,12 @@
     "fix": "Edit or publish the open draft, shown in the message.",
     "retryable": false
   },
+  "CATALOG_PUBLISH_HELD": {
+    "title": "Publish on hold",
+    "when": "The version is held for 24 hours because its publish turns a gate on or up; it cannot be edited while held.",
+    "fix": "Wait for the hold to run, or cancel it in the Console, then edit the draft.",
+    "retryable": false
+  },
   "CATALOG_NOT_DRAFT": {
     "title": "Version is published",
     "when": "Published catalog versions are immutable.",
@@ -1901,6 +1907,12 @@
     "fix": "Send the status change in its own request, then the other edits.",
     "retryable": false
   },
+  "ORG_SUSPENDED": {
+    "title": "Organization suspended",
+    "when": "The organization was suspended while the operation ran, so it stopped.",
+    "fix": "Retry when the organization is active again.",
+    "retryable": false
+  },
   "PAIRING_INVALID": {
     "title": "Pairing code invalid",
     "when": "The pairing code is wrong, used or expired.",
@@ -2055,6 +2067,12 @@
     "title": "Preset not found",
     "when": "No preset with this name exists.",
     "fix": "Read the names with GET /api/v1/platform/entitlement-presets.",
+    "retryable": false
+  },
+  "PRESET_RAISE_SESSION_ONLY": {
+    "title": "Raise needs a console session",
+    "when": "A key tried to raise a feature for organizations on a preset, or to continue a raise a session started.",
+    "fix": "Make the change signed in to the console with a recent sign-in. A key may lower a feature, or change a preset no organization is on.",
     "retryable": false
   },
   "PRINTING_OFF": {

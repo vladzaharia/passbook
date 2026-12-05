@@ -149,13 +149,13 @@ register(
     // A member makes their own personal key with any role; every other key needs `integrations:manage`.
     const capability = input.kind === 'personal' ? 'org:read' : 'integrations:manage';
     const authority = await authorizeApiKeys(ctx, c.var.auth, input.orgId, capability);
-    return idempotentSecret(
+    return idempotentSecret<Awaited<ReturnType<typeof createApiKey>>>(
       c,
       ctx,
       input.orgId,
       input,
       201,
-      () => createApiKey(ctx, authority, input),
+      (settle) => createApiKey(ctx, authority, input, undefined, settle),
       ({ secret: _secret, ...stored }) => stored,
     );
   },

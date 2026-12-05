@@ -12,7 +12,7 @@ enum ApduAllowList {
         var passThrough = false
         var chip: Type2Chip = .unknown
         var ccSize: Int?
-        var lock = false
+        var lock: TagLock = .none
         var type4: Type4Gate?
     }
 
@@ -87,7 +87,7 @@ enum ApduAllowList {
     }
 
     /// Raw Type 2 frames for the `tagCommand` op: the `read` commands plus the `write` ones.
-    static func isType2FrameAllowed(_ hex: String, chip: Type2Chip = .unknown, ccSize: Int? = nil, lock: Bool = false) -> Bool {
+    static func isType2FrameAllowed(_ hex: String, chip: Type2Chip = .unknown, ccSize: Int? = nil, lock: TagLock = .none) -> Bool {
         guard let b = bytes(hex) else { return false }
         if passThroughLc[b[0]] == b.count { return b[0] != 0x3A || Type2Rules.fastReadOk(b) }
         return Type2Rules.writeOk(b, Type2Context(chip: chip, ccSize: ccSize), lock: lock)

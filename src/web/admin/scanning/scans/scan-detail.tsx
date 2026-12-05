@@ -103,6 +103,9 @@ export function ScanDetail({
                 ...(row.late
                   ? [{ label: 'Late', value: 'Dated before its scanner last synced' }]
                   : []),
+                ...(row.claimedStaffName
+                  ? [{ label: 'Door says', value: `${row.claimedStaffName} (unverified)` }]
+                  : []),
                 ...(row.undoneAt
                   ? [
                       {

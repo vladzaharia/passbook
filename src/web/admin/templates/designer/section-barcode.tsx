@@ -1,6 +1,7 @@
 import { BARCODE_FORMATS } from '@/passkit/schema/constants.ts';
 import { type BarcodeSettings, readBarcode } from '@/shared/designer-ops/apply-more.ts';
 import { SwitchRow } from '../../../ui/index.ts';
+import { RollingField } from '../rolling/rolling-field.tsx';
 import { useDesigner } from './context.tsx';
 import { PickEdit, SourcePicker, TextEdit } from './controls.tsx';
 import { BARCODE_TEXT_EMPTY, barcodeTextMissing } from './local-issues.ts';
@@ -67,6 +68,7 @@ export function BarcodeSection() {
           ) : null}
         </>
       ) : null}
+      <RollingField />
       <LookupSettings />
     </div>
   );

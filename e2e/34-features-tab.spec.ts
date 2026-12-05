@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, type Page } from '@playwright/test';
-import { apiAs, uid } from './helpers/api.ts';
+import { apiAs, recentAdminApi, uid } from './helpers/api.ts';
 import { test } from './helpers/recent-test.ts';
 
 // Set MT3_SHOTS to a folder to save the visual sweep: 3 widths x 2 themes per screen.
@@ -37,7 +37,8 @@ test.describe('org plan tab', () => {
   test('a platform admin previews a preset, applies it, overrides a feature; audit records both', async ({
     page,
   }) => {
-    const api = await apiAs('admin');
+    // The override write below needs a recent sign-in, like the page's own.
+    const api = await recentAdminApi();
     const name = uid('Features');
     const org = await api.send<{ id: string }>('POST', '/api/v1/orgs', {
       name,

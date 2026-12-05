@@ -184,6 +184,10 @@ const SITES: Record<string, { calls: Record<string, number>; tables: string[] | 
     tables: ['scan_agreement_acceptances'],
   },
   'modules/scan/repo-push.ts': { calls: { encryptSecret: 1 }, tables: ['scan_push_subscriptions'] },
+  'modules/scan/offline-seal.ts': {
+    calls: { encryptSecret: 1 },
+    tables: ['scan_offline_seal_keys'],
+  },
   'modules/scan/live-attachment.ts': { calls: { encryptSecret: 1 }, tables: 'ephemeral' },
   'modules/status/checks-health.ts': { calls: { encryptSecret: 1 }, tables: 'ephemeral' },
   'modules/webhooks/secrets.ts': {

@@ -9,7 +9,7 @@ import {
 } from '../../../shared/contracts/reader-bridge.ts';
 import { logNativeCode } from '../platform/native-shell-log.ts';
 import { GONE, parseReaderEvent, READER_EVENTS } from './native-readers-events.ts';
-import { type CardSession, toBytes, toHex } from './reader/card-link.ts';
+import { type CardSession, type RelayRefusal, toBytes, toHex } from './reader/card-link.ts';
 import { ReaderError } from './reader/reader-error.ts';
 import type { ReaderSlot } from './reader/reader-source.ts';
 
@@ -43,7 +43,7 @@ interface Open {
   guard?: unknown;
   pending: Map<string, { resolve(v: PendingResult): void; timer: unknown }>;
 }
-type PendingResult = { responses: Uint8Array[]; refused?: 'APDU_REFUSED' } | { lost: true };
+type PendingResult = { responses: Uint8Array[]; refused?: RelayRefusal } | { lost: true };
 interface Armed {
   reader: string;
   intent: 'write' | 'program';

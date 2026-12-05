@@ -104,7 +104,7 @@ export function registerKeyFamilyRoutes(router: Router): void {
         auth.orgId,
         { overlapHours },
         201,
-        () => rotateApiKey(ctx, authority, auth.keyId, overlapHours),
+        (settle) => rotateApiKey(ctx, authority, auth.keyId, overlapHours, settle),
         withoutSecret,
       );
     },
@@ -134,7 +134,7 @@ export function registerKeyFamilyRoutes(router: Router): void {
         orgId,
         { orgId, overlapHours },
         201,
-        () => rotateApiKey(ctx, authority, id, overlapHours),
+        (settle) => rotateApiKey(ctx, authority, id, overlapHours, settle),
         withoutSecret,
       );
     },
