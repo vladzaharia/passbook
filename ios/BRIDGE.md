@@ -63,7 +63,7 @@ Both web views (scanner and customer display) use a dedicated `WKWebsiteDataStor
 
 ## Legacy NDEF session
 
-`nfcRead` reads through the tag reader on v2 when tag reading is available, so the `nfc-tag` scan carries `uid`, `uidRandom` and `tech` like `tagRead`; on v1 it still emits `cancelled`.
+`nfcRead` reads through the tag reader on v2 when tag reading is available, so the `nfc-tag` scan carries `uid`, `uidRandom` and `tech` like `tagRead`; while a scan or tag read is in flight it ends `cancelled`, not `busy`; on v1 it still emits `cancelled`.
 The legacy NDEF session (`tech: "unknown"`, no `uid`) runs only when tag reading is unavailable.
 
 ## On-tag records

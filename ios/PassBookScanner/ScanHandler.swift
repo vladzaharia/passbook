@@ -44,8 +44,8 @@ final class ScanHandler: BridgeHandler {
         case "stop": pause()
         case "nfcRead":
             guard message.ready, armed, message.inForeground else { return }
-            // Same verdict as tagRead when the tag reader is used: a read in flight is busy, never cancelled.
-            if hardware.nfcReadUsesTagReader, isBusy || hardware.tagReading { emitter.emit(["event": "busy"]); return }
+            // The page has no busy handler for nfcRead: end it like an unavailable reader.
+            if hardware.nfcReadUsesTagReader, isBusy || hardware.tagReading { hardware.onCancelled?(); return }
             hardware.readNFC()
         case "scanAck":
             guard let id = message.body["id"] as? String else { return }
