@@ -7152,6 +7152,15 @@ export type PassDetail = {
     input: string;
     end: string | null;
   } | null;
+  rolling?: {
+    intervalS: 60 | 300 | 600 | 1800;
+    wallets: Array<{
+      wallet: "google" | "apple" | "samsung";
+      cadenceS: number | null;
+      state: "rotating" | "refreshing" | "off" | "held" | "not_saved";
+      binding: "moved" | "second_save" | null;
+    }>;
+  } | null;
   blockedUsers: Array<{
     id: string;
     name: string | null;
@@ -9909,6 +9918,10 @@ export type PassesStampsApplyParams = {
   count?: number;
 } | {
   action: "redeem";
+};
+
+export type PassesStartRollingResponse = {
+  ok: true;
 };
 
 export type PassesUpdateParams = {

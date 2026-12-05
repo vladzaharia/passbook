@@ -1578,6 +1578,8 @@ __all__ = [
     "PassesStampsApplyParams1",
     "PassesStampsApplyParams2",
     "PassesStampsApplyResult",
+    "PassesStartRollingResponse",
+    "PassesStartRollingResult",
     "PassesUnvoidResult",
     "PassesUpdateBody",
     "PassesUpdateParams",
@@ -10523,6 +10525,7 @@ class PassDetail(_Model):
     assetNames: _List[str]
     stamps: _Dict[str, _Any] | None = None
     term: _Dict[str, _Any] | None = None
+    rolling: _Dict[str, _Any] | None = None
     blockedUsers: _List[PassDetailBlockedUsersItem]
     downloadUrl: str | None
     publicUrl: str | None
@@ -13121,6 +13124,9 @@ class PassesStampsApplyParams1(_Model):
 
 class PassesStampsApplyParams2(_Model):
     action: _Literal["redeem"] | str
+
+class PassesStartRollingResponse(_Model):
+    ok: _Literal[True]
 
 class PassesUpdateParams(_Model):
     input: _Dict[str, _Any] | None = None
@@ -26485,6 +26491,8 @@ PassesStampsApplyParams = PassesStampsApplyParams1 | PassesStampsApplyParams2
 PassesStampsApplyBody = PassesStampsApplyParams
 
 PassesStampsApplyResult = PassDetail
+
+PassesStartRollingResult = PassesStartRollingResponse
 
 PassesUnvoidResult = PassSummary
 

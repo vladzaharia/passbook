@@ -11936,6 +11936,28 @@
   }
  },
  {
+  "id": "passes.postPassesByIdRolling",
+  "call": "passes.start_rolling",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/passes/{id}/rolling",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "ok": true
+  }
+ },
+ {
   "id": "passes.postPassesByIdRotateLink",
   "call": "passes.rotate_link",
   "published": true,

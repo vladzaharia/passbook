@@ -11,6 +11,8 @@ export const BADGE_NOTICE_KINDS = [
   'override_not_me',
   'invite',
   'ready',
+  'device_moved',
+  'google_second_save',
 ] as const;
 export type BadgeNoticeKind = (typeof BADGE_NOTICE_KINDS)[number];
 
@@ -85,6 +87,20 @@ const HOLDER: Partial<Record<BadgeNoticeKind, (c: HolderCtx) => Rendered>> = {
       setUp(c),
       BADGE_SETUP_COPY.inviteFooter,
     ),
+  device_moved: (c) =>
+    notice(
+      c.base,
+      'Your badge moved to another phone',
+      `Your pass ${c.pass} at ${c.org} was added to a new phone. It stops updating on your other phones, and the code there stops working. If this was not you, tell an admin.`,
+      c.org,
+    ),
+  google_second_save: (c) =>
+    notice(
+      c.base,
+      'Your badge stopped working',
+      'Your badge was added to a second Google Wallet, so it stopped working. Ask an admin for a new one.',
+      c.org,
+    ),
   pin_set: (c) =>
     notice(
       c.base,
@@ -139,6 +155,16 @@ const ADMIN: Record<
         .filter(Boolean)
         .join(' '),
     link: true,
+  },
+  device_moved: {
+    subject: 'Staff badge moved to a new phone',
+    body: (c) =>
+      `The badge of ${c.staff} was added to a new phone. Its old phones stopped updating. Check Activity if this was not expected.`,
+  },
+  google_second_save: {
+    subject: 'Staff badge saved to a second Google Wallet',
+    body: (c) =>
+      `${c.staff}'s badge was saved to a second Google Wallet. Replace its codes to reissue.`,
   },
   pin_set: {
     subject: 'Badge PIN set',

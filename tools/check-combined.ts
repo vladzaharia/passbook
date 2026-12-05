@@ -64,6 +64,10 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
     paths: ['src/worker/modules/passes/linked-inventory.test.ts'],
   },
   {
+    reason: 'The Google rotating barcode keeps its field shape and no key reaches a log',
+    paths: ['src/worker/modules/wallet-providers/rolling-google-canary.test.ts'],
+  },
+  {
     reason: 'Developer docs snippets, guides and the reference sandbox cover every operation',
     paths: ['test/developers/*.test.ts', 'tools/gen-reference-examples.test.ts'],
   },

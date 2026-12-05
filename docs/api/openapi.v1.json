@@ -11346,6 +11346,97 @@
               "end"
             ]
           },
+          "rolling": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "intervalS": {
+                "anyOf": [
+                  {
+                    "type": "number",
+                    "enum": [
+                      60
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      300
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      600
+                    ]
+                  },
+                  {
+                    "type": "number",
+                    "enum": [
+                      1800
+                    ]
+                  }
+                ]
+              },
+              "wallets": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "wallet": {
+                      "type": "string",
+                      "enum": [
+                        "google",
+                        "apple",
+                        "samsung"
+                      ]
+                    },
+                    "cadenceS": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ]
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "rotating",
+                        "refreshing",
+                        "off",
+                        "held",
+                        "not_saved"
+                      ]
+                    },
+                    "binding": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "enum": [
+                        "moved",
+                        "second_save",
+                        null
+                      ]
+                    }
+                  },
+                  "required": [
+                    "wallet",
+                    "cadenceS",
+                    "state",
+                    "binding"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "intervalS",
+              "wallets"
+            ],
+            "additionalProperties": false
+          },
           "blockedUsers": {
             "type": "array",
             "items": {
@@ -76499,6 +76590,20 @@
           "ok"
         ]
       },
+      "PassesStartRollingResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
       "PassesSendEmailParams": {
         "type": "object",
         "properties": {
@@ -139353,6 +139458,97 @@
                             },
                             "default": []
                           },
+                          "rolling": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "intervalS": {
+                                "anyOf": [
+                                  {
+                                    "type": "number",
+                                    "enum": [
+                                      60
+                                    ]
+                                  },
+                                  {
+                                    "type": "number",
+                                    "enum": [
+                                      300
+                                    ]
+                                  },
+                                  {
+                                    "type": "number",
+                                    "enum": [
+                                      600
+                                    ]
+                                  },
+                                  {
+                                    "type": "number",
+                                    "enum": [
+                                      1800
+                                    ]
+                                  }
+                                ]
+                              },
+                              "wallets": {
+                                "type": "array",
+                                "items": {
+                                  "type": "object",
+                                  "properties": {
+                                    "wallet": {
+                                      "type": "string",
+                                      "enum": [
+                                        "google",
+                                        "apple",
+                                        "samsung"
+                                      ]
+                                    },
+                                    "cadenceS": {
+                                      "type": [
+                                        "integer",
+                                        "null"
+                                      ]
+                                    },
+                                    "state": {
+                                      "type": "string",
+                                      "enum": [
+                                        "rotating",
+                                        "refreshing",
+                                        "off",
+                                        "held",
+                                        "not_saved"
+                                      ]
+                                    },
+                                    "binding": {
+                                      "type": [
+                                        "string",
+                                        "null"
+                                      ],
+                                      "enum": [
+                                        "moved",
+                                        "second_save",
+                                        null
+                                      ]
+                                    }
+                                  },
+                                  "required": [
+                                    "wallet",
+                                    "cadenceS",
+                                    "state",
+                                    "binding"
+                                  ],
+                                  "additionalProperties": false
+                                }
+                              }
+                            },
+                            "required": [
+                              "intervalS",
+                              "wallets"
+                            ],
+                            "additionalProperties": false
+                          },
                           "inWallet": {
                             "type": "boolean"
                           },
@@ -140370,6 +140566,97 @@
                         ]
                       },
                       "default": []
+                    },
+                    "rolling": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "intervalS": {
+                          "anyOf": [
+                            {
+                              "type": "number",
+                              "enum": [
+                                60
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                300
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                600
+                              ]
+                            },
+                            {
+                              "type": "number",
+                              "enum": [
+                                1800
+                              ]
+                            }
+                          ]
+                        },
+                        "wallets": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "wallet": {
+                                "type": "string",
+                                "enum": [
+                                  "google",
+                                  "apple",
+                                  "samsung"
+                                ]
+                              },
+                              "cadenceS": {
+                                "type": [
+                                  "integer",
+                                  "null"
+                                ]
+                              },
+                              "state": {
+                                "type": "string",
+                                "enum": [
+                                  "rotating",
+                                  "refreshing",
+                                  "off",
+                                  "held",
+                                  "not_saved"
+                                ]
+                              },
+                              "binding": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ],
+                                "enum": [
+                                  "moved",
+                                  "second_save",
+                                  null
+                                ]
+                              }
+                            },
+                            "required": [
+                              "wallet",
+                              "cadenceS",
+                              "state",
+                              "binding"
+                            ],
+                            "additionalProperties": false
+                          }
+                        }
+                      },
+                      "required": [
+                        "intervalS",
+                        "wallets"
+                      ],
+                      "additionalProperties": false
                     },
                     "inWallet": {
                       "type": "boolean"
@@ -187594,6 +187881,126 @@
           "SCAN_STAFF_CHANGED",
           "STALE",
           "STAMPS_ABOVE_MAX",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_CONFLICT",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TOKEN_SEAL_MISMATCH",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "VERSION_CONFLICT",
+          "WALLET_PROJECTION_UNSUPPORTED",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/passes/{id}/rolling": {
+      "post": {
+        "summary": "Start rolling wallet codes on a pass whose template rolls",
+        "tags": [
+          "passes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PassesStartRollingResponse"
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "passes.postPassesByIdRolling",
+        "x-sdk": {
+          "resource": "passes",
+          "method": "startRolling"
+        },
+        "security": [
+          {
+            "apiKey": [
+              "passes:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "API_KEY_MISSING",
+          "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "INVALID_INPUT",
+          "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
+          "MODE_MISMATCH",
+          "NEW_CODE_UNSUPPORTED",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "PASS_CONFLICT",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
+          "PASS_NOT_ACTIVE",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "ROLLING_INVALID",
+          "ROLLING_NEEDS_SCAN_CODE",
+          "ROLLING_NOT_CONFIGURED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_PROVIDER_UNSUPPORTED",

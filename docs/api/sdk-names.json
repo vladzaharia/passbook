@@ -1777,6 +1777,10 @@
     "resource": "passes",
     "method": "restore"
   },
+  "passes.postPassesByIdRolling": {
+    "resource": "passes",
+    "method": "startRolling"
+  },
   "passes.postPassesByIdRotateLink": {
     "resource": "passes",
     "method": "rotateLink"
