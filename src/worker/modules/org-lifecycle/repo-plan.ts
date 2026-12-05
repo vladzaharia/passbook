@@ -107,6 +107,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('identity_moves'),
   inOrg('pass_live_spans'),
   inOrg('pass_usage'),
+  // Bookkeeping: a statement carries its own bounds and zone.
+  inOrg('billing_periods'),
   inOrg('usage_periods'),
   inOrg('usage_day_bounds'),
   inOrg('usage_daily'),
@@ -147,7 +149,25 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('billing_inbound_events'),
   inOrg('billing_outbox'),
   inOrg('billing_provider_refs'),
-  inOrg('billing_credits'),
+  // Payments keep their amounts and ids; the free-text reference goes. Action notes go the same way.
+  {
+    table: 'billing_payments',
+    where: 'org_id = ?1 AND reference IS NOT NULL',
+    scrub: 'reference = NULL',
+  },
+  {
+    table: 'billing_statement_actions',
+    where: 'org_id = ?1 AND note IS NOT NULL',
+    scrub: 'note = NULL',
+  },
+  // A money record (wallet-38): the credit stays with its amounts; only its free-text note goes.
+  {
+    table: 'billing_credits',
+    where: "org_id = ?1 AND note <> '-'",
+    scrub: "note = '-'",
+  },
+  // Statements and lines stay as money records; only a statement's free-text note goes.
+  { table: 'billing_statements', where: 'org_id = ?1 AND note IS NOT NULL', scrub: 'note = NULL' },
   inOrg('billing_accounts'),
   inOrg('data_requests'),
   inOrg('holder_suppressions'),
@@ -201,6 +221,9 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('brands'),
 ];
 
+const MONEY_RECORD =
+  'money record: kept 7 years after the purge (wallet-38); deleted by billing.money_retention';
+
 /** The stub: rows a purge leaves, each with the reason. The org row itself is scrubbed, never deleted. */
 export const PURGE_KEEP: Readonly<Record<string, string>> = {
   orgs: 'the stub: id, slug and status stay so the slug cannot be reused and the history has an anchor',
@@ -213,6 +236,13 @@ export const PURGE_KEEP: Readonly<Record<string, string>> = {
   ai_runs:
     'assistant run ledger: cost and usage the platform budget counts, scrubbed of draft, proposal and keys',
   ai_run_turns: 'assistant call ledger: usage and cost only',
+  billing_credits: MONEY_RECORD,
+  billing_statements: `${MONEY_RECORD}; its note is scrubbed`,
+  billing_statement_lines: `${MONEY_RECORD}; lines hold no free text`,
+  billing_credit_applications: MONEY_RECORD,
+  billing_invoices: MONEY_RECORD,
+  billing_payments: `${MONEY_RECORD}; its reference is scrubbed`,
+  billing_statement_actions: `${MONEY_RECORD}; its note is scrubbed`,
   wallet_google_issuers:
     'an issuer claim is permanent: no reuse after a purge without proof of ownership',
   org_entitlements:

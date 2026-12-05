@@ -3875,6 +3875,58 @@
     "resource": "platform.orgs.credits",
     "method": "list"
   },
+  "billing.getPlatformBillingStatements": {
+    "resource": "platform.billing.statements",
+    "method": "list"
+  },
+  "billing.getPlatformBillingStatementsBySid": {
+    "resource": "platform.billing.statements",
+    "method": "retrieve"
+  },
+  "billing.postPlatformBillingStatementsBySidApprove": {
+    "resource": "platform.billing.statements",
+    "method": "approve"
+  },
+  "billing.postPlatformBillingStatementsBySidRerate": {
+    "resource": "platform.billing.statements",
+    "method": "rerate"
+  },
+  "billing.postPlatformBillingStatementsBySidIssue": {
+    "resource": "platform.billing.statements",
+    "method": "issue"
+  },
+  "billing.postPlatformBillingStatementsBySidVoid": {
+    "resource": "platform.billing.statements",
+    "method": "void"
+  },
+  "billing.postPlatformBillingStatementsBySidReissue": {
+    "resource": "platform.billing.statements",
+    "method": "reissue"
+  },
+  "billing.postPlatformBillingStatementsBySidMarkInvoiced": {
+    "resource": "platform.billing.statements",
+    "method": "markInvoiced"
+  },
+  "billing.postPlatformBillingStatementsBySidMarkPaid": {
+    "resource": "platform.billing.statements",
+    "method": "markPaid"
+  },
+  "billing.postPlatformBillingStatementsBySidMarkFailed": {
+    "resource": "platform.billing.statements",
+    "method": "markFailed"
+  },
+  "billing.postPlatformBillingStatementsBySidWriteOff": {
+    "resource": "platform.billing.statements",
+    "method": "writeOff"
+  },
+  "billing.postPlatformBillingStatementsBySidRefund": {
+    "resource": "platform.billing.statements",
+    "method": "refund"
+  },
+  "billing.postPlatformOrgsByIdBillingCreditsByCreditIdRevoke": {
+    "resource": "platform.orgs.credits",
+    "method": "revoke"
+  },
   "connections.getConnectionsByIdOutbound": {
     "resource": "connections.outbound",
     "method": "retrieve"

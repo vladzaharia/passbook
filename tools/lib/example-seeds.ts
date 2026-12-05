@@ -31,6 +31,7 @@ import {
   ZONE,
 } from './example-canon.ts';
 import { CATALOG_SEEDS } from './example-seeds-catalog.ts';
+import { COLLECT_SEEDS } from './example-seeds-collect.ts';
 import { DEV_ACCESS_SEEDS } from './example-seeds-dev-access.ts';
 import { IDP_SEEDS } from './example-seeds-idp.ts';
 import { OVERLAY_SEEDS } from './example-seeds-overlay.ts';
@@ -201,6 +202,7 @@ export const SEEDS: Record<string, unknown> = {
   ...PURCHASE_SEEDS,
   ...OVERLAY_SEEDS,
   ...QUOTE_SEEDS,
+  ...COLLECT_SEEDS,
   ...WALLET_HEALTH_SEEDS,
   'assistant.getPlatformAssistantBudget response': {
     month: '2026-11',
