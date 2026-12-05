@@ -1,0 +1,53 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "DELETE /api/v1/scan-staff/{id}/link new operation",
+      "class": "additive",
+      "operationId": "scan-staff.deleteScanStaffByIdLink",
+      "op": "DELETE /api/v1/scan-staff/{id}/link",
+      "change": "new operation",
+      "note": "Unlinks a staff row from a PassBook user."
+    },
+    {
+      "key": "GET /api/v1/scan-staff 200.items[].link: field added",
+      "class": "additive",
+      "operationId": "scan-staff.getScanStaff",
+      "op": "GET /api/v1/scan-staff",
+      "change": "200.items[].link: field added",
+      "note": "A staff row now carries link, the PassBook user it is linked to (userId and name), or null."
+    },
+    {
+      "key": "PATCH /api/v1/scan-staff/{id} 200.link: field added",
+      "class": "additive",
+      "operationId": "scan-staff.patchScanStaffById",
+      "op": "PATCH /api/v1/scan-staff/{id}",
+      "change": "200.link: field added",
+      "note": "A staff row now carries link, the PassBook user it is linked to (userId and name), or null."
+    },
+    {
+      "key": "POST /api/v1/scan-staff 201.staff.link: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaff",
+      "op": "POST /api/v1/scan-staff",
+      "change": "201.staff.link: field added",
+      "note": "A staff row now carries link, the PassBook user it is linked to (userId and name), or null."
+    },
+    {
+      "key": "POST /api/v1/scan-staff/{id}/unlock-pin 200.link: field added",
+      "class": "additive",
+      "operationId": "scan-staff.postScanStaffByIdUnlockPin",
+      "op": "POST /api/v1/scan-staff/{id}/unlock-pin",
+      "change": "200.link: field added",
+      "note": "A staff row now carries link, the PassBook user it is linked to (userId and name), or null."
+    },
+    {
+      "key": "PUT /api/v1/scan-staff/{id}/link new operation",
+      "class": "additive",
+      "operationId": "scan-staff.putScanStaffByIdLink",
+      "op": "PUT /api/v1/scan-staff/{id}/link",
+      "change": "new operation",
+      "note": "Links a staff row to a PassBook user by email."
+    }
+  ]
+}
