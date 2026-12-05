@@ -5,6 +5,7 @@
 import { SCAN_RETENTION_AUDIT_COPY } from '../../../shared/copy/scan-retention-audit.ts';
 import type { JobOf } from '../../jobs/types.ts';
 import { AppError } from '../../platform/errors.ts';
+import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { emailPlatformAdmins } from '../identities/alerts.ts';
 import { scanIdTime } from '../retention/seal-purge.ts';
@@ -128,7 +129,15 @@ async function checkRow(ctx: ServiceContext, row: AuditRow, t: AuditTally): Prom
     (latched && row.quarantined === 0 && row.moved === 0);
   if (hidden) {
     t.hidden++;
-    kinds.push('hidden');
+    // The key carries the row's hash, so a later rewrite of a scan already flagged is reported again.
+    const latches = [
+      row.quarantined,
+      row.moved,
+      row.retained,
+      row.badQuarantine,
+      row.occupancyInvalidated,
+    ];
+    kinds.push(`hidden:${(await sha256Hex(JSON.stringify([proof, scan, latches]))).slice(0, 8)}`);
   }
   return kinds;
 }
