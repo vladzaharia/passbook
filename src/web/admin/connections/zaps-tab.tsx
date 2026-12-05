@@ -119,7 +119,17 @@ export function ZapsTab({
   return (
     <div className="flex flex-col gap-4">
       <ZapierKeyCard connectionId={connectionId} orgId={orgId} canManage={canManage} />
-      <ZapierGuide connectionId={connectionId} />
+      <ZapierGuide
+        connectionId={connectionId}
+        orgId={orgId}
+        lastSeen={rows.reduce<number | null>(
+          (at, e) =>
+            e.lastSuccessAt !== null && (at === null || e.lastSuccessAt > at)
+              ? e.lastSuccessAt
+              : at,
+          null,
+        )}
+      />
       {hooks.isError && rows.length === 0 ? (
         <QueryFailed subject="Zaps" error={hooks.error} onRetry={() => hooks.refetch()} />
       ) : (

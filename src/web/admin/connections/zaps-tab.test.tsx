@@ -182,6 +182,7 @@ describe('Zaps tab', () => {
     expect(await screen.findByText('Copy the key')).toBeVisible();
     expect(screen.getByText('Add PassBook to a Zap')).toBeVisible();
     expect(screen.getByText('Pick a trigger')).toBeVisible();
+    expect(screen.getByText('Waiting for the first Zap run')).toBeInTheDocument();
   });
 
   it('opens on the Zaps tab when the URL names none', async () => {
