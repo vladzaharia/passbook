@@ -89,7 +89,7 @@ describe('csv-url removals through the sync engine', () => {
     expect(await tombstones(id)).toBe(0);
   });
 
-  it('flags with flag and only marks synced with keep (rule 2)', async () => {
+  it('flags with flag and does nothing with keep (rule 2)', async () => {
     const flag = await connect('flag', ids(3));
     body = () => csv(ids(2));
     await sync(flag.id);
@@ -104,7 +104,7 @@ describe('csv-url removals through the sync engine', () => {
       'SELECT last_synced_at FROM passes WHERE id = ?',
       [keep.passes.get('r-12') ?? ''],
     );
-    expect(synced?.last_synced_at).not.toBeNull();
+    expect(synced?.last_synced_at).toBeNull(); // keep does no removal work at all (L2)
   });
 
   it('updates the same pass when a removed row comes back (rule 4)', async () => {
