@@ -210,6 +210,9 @@ describe('robots.txt', () => {
     '/build',
     '/pricing',
     '/access',
+    '/terms',
+    '/terms/2026-12-04',
+    '/privacy',
     '/sitemap.xml',
   ])('lets crawlers read %s', (path) => expect(crawlable(robots, path)).toBe(true));
 
@@ -304,7 +307,7 @@ describe('_headers for the site files', () => {
 });
 
 describe('marketing page heads', () => {
-  const pages = ['index', 'door', 'blueprints', 'build', 'pricing', 'access'];
+  const pages = ['index', 'door', 'blueprints', 'build', 'pricing', 'access', 'legal'];
   const paths: Record<string, string> = {
     index: '/',
     door: '/door',
@@ -312,6 +315,7 @@ describe('marketing page heads', () => {
     build: '/build',
     pricing: '/pricing',
     access: '/access',
+    legal: '/terms',
   };
 
   it.each(pages)('%s names itself, its address and the preview image', (name) => {

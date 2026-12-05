@@ -64,6 +64,7 @@ describe('role presets', () => {
         'scanning:write',
         'scan-setup:read',
         'connections:read',
+        'webhooks:read',
         'org:read',
         'members:read',
         'logs:read',

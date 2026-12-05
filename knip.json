@@ -38,6 +38,7 @@
     "src/web/scan/{machine/types,timing,input/types}.ts": ["exports", "types"],
     "src/web/scan/offline/{db,unsure-store,wipe}.ts": ["exports"],
     "src/web/scan/sound/player.ts": ["exports"],
+    "src/shared/tours/types.ts": ["files", "types"],
     "src/web/ui/role-icon.tsx": ["files", "exports", "types"],
     "src/web/scan/platform/help-alert.ts": ["files", "exports"],
     "src/shared/**": ["exports", "types"],
@@ -52,6 +53,8 @@
     "src/web/pass-card/index.tsx": ["types"],
     "src/web/admin/passes/schema-form/index.ts": ["types"],
     "src/web/billing/sleeve/index.ts": ["files", "exports", "types"],
-    "src/web/billing/inclusions/item.ts": ["exports", "types"]
+    "src/web/billing/inclusions/item.ts": ["exports", "types"],
+    "src/web/ui/tour/tour-chip.tsx": ["files"],
+    "src/generated/tour-index.ts": ["types"]
   }
 }

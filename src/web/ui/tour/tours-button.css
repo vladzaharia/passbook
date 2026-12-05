@@ -1,0 +1,39 @@
+/* The Tours button's one-time pointer and the Tour chip's first-view pulse. */
+.wl-tours-pointer {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 50%;
+  translate: 50% 0;
+  z-index: 30;
+  white-space: nowrap;
+  border-radius: var(--pk-radius-sm, 4px);
+  border: 1px solid var(--pk-border-strong);
+  background: var(--pk-surface-overlay);
+  padding: 2px 8px;
+  font-size: 0.75rem;
+  color: var(--pk-fg);
+  pointer-events: none;
+  animation: wl-fade-in var(--wl-dur-enter) var(--wl-ease-out) backwards;
+}
+.wl-tours-btn[data-pointer] {
+  outline: 2px solid var(--pk-focus);
+  outline-offset: 2px;
+}
+.wl-tour-chip[data-pulse] {
+  animation: wl-tour-pulse var(--wl-dur-highlight) var(--wl-ease-out) 1;
+}
+@keyframes wl-tour-pulse {
+  from {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--pk-accent) 60%, transparent);
+  }
+  to {
+    box-shadow: 0 0 0 8px transparent;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .wl-tours-pointer,
+  .wl-tour-chip[data-pulse] {
+    animation: none;
+  }
+}

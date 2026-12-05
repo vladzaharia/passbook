@@ -23,8 +23,9 @@ export const ADMIN = { userId: 'admin-1' };
 export async function moveKit(): Promise<BroadcastKit> {
   const kit = await broadcastKit();
   // The run re-proves its starter is an admin with a live Polaris ID session before each page and row.
+  // The session outlives the suites' clocks: identity-move-wallet.test.ts alone moves it past 400 days.
   await makeUser(kit.fx, { id: ADMIN.userId });
-  await makeSession(kit.fx, { userId: ADMIN.userId, roles: ['admin'], lifetimeMs: 400 * DAY });
+  await makeSession(kit.fx, { userId: ADMIN.userId, roles: ['admin'], lifetimeMs: 1000 * DAY });
   await run(
     kit.env.DB,
     `INSERT OR IGNORE INTO signing_identities

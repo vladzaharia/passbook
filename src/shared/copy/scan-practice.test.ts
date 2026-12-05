@@ -57,7 +57,7 @@ function strings(v: unknown): string[] {
 }
 
 describe('staff training copy', () => {
-  it('has no exclamation marks and says Polaris ID, never Pocket ID', () => {
+  it('has no exclamation marks and never uses the old identity service name', () => {
     for (const s of strings(everything)) {
       expect(s, s).not.toContain('!');
       expect(s, s).not.toMatch(/pocket id/i);

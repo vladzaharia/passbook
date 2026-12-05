@@ -109,7 +109,8 @@ export async function inviteDeveloper(
       'This key cannot give a role that holds more than its own scopes.',
       'KEY_ROLE_EXCEEDS_SCOPES',
     );
-  await assertRolesEntitled(ctx, orgId, roles);
+  // No roles means developer access alone, not an empty role set.
+  if (roles.length) await assertRolesEntitled(ctx, orgId, roles);
   await assertIdpReady(ctx, roles.length ? ['developer', 'console'] : ['developer']);
   await checkDeveloperInviteAllowed(ctx, { actorId: actor.actorId, orgId, email });
   const now = ctx.clock.now();

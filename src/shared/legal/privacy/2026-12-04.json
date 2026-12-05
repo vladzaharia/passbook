@@ -1,0 +1,627 @@
+{
+  "title": "Privacy Policy",
+  "effective": "December 4, 2026",
+  "lede": "What PassBook collects, why, who sees it and how long it stays, for organizations, their staff and the people who carry their passes.",
+  "short": [
+    {
+      "icon": "no-sale",
+      "title": "We never sell your data",
+      "text": "No selling, no sharing for advertising, no ad trackers on any page or app."
+    },
+    {
+      "icon": "org",
+      "title": "The organization decides",
+      "text": "The organization behind your pass chooses what's on it. We process it for them."
+    },
+    {
+      "icon": "location",
+      "title": "Stored in North America",
+      "text": "PassBook's database and files live in Cloudflare's Western North America region."
+    },
+    {
+      "icon": "clock",
+      "title": "Kept only as long as needed",
+      "text": "Organizations choose how long scans and activity stay, within limits we set."
+    },
+    {
+      "icon": "pin-off",
+      "title": "No location tracking",
+      "text": "Your phone may show a pass near a venue, but that check happens on the phone. We never ask for or store your location."
+    },
+    {
+      "icon": "face-off",
+      "title": "No face recognition",
+      "text": "Photos are shown to staff to compare by eye. Nothing scans faces."
+    },
+    {
+      "icon": "cookie",
+      "title": "No tracking cookies",
+      "text": "Only the cookies that sign-in and security need."
+    },
+    {
+      "icon": "hand",
+      "title": "Your data, your say",
+      "text": "Ask the organization, or us, to see, correct, export or delete it."
+    }
+  ],
+  "shortNote": "The short version and the \"In short\" lines help you read. The full text is the policy.",
+  "sections": [
+    {
+      "id": "about",
+      "icon": "doc",
+      "audiences": ["everyone"],
+      "title": "About this policy",
+      "inShort": "PassBook is run by Polaris Key LLC. This policy covers everything with PassBook's name on it.",
+      "body": [
+        {
+          "t": "p",
+          "text": "PassBook is provided by Polaris Key LLC, a Washington limited liability company (\"Polaris Key\", \"we\", \"us\"). This policy covers passbook.mobile, the Console, Workbench and developer portal, the API, the PassBook Scanner and PassBook Reader apps, scanner and kiosk screens, pass pages, My passes, emails, and the passes we sign and update."
+        },
+        {
+          "t": "p",
+          "text": "It doesn't cover how Apple, Google or Samsung run their wallets, or what an organization does with data outside PassBook. Their own privacy policies apply."
+        }
+      ]
+    },
+    {
+      "id": "roles",
+      "icon": "people",
+      "audiences": ["everyone"],
+      "title": "Who is responsible for your data",
+      "inShort": "For your account, we are. For what an organization puts into PassBook, the organization is, and we process it for them.",
+      "body": [
+        {
+          "t": "who"
+        },
+        {
+          "t": "table",
+          "head": ["If you are", "Your data is controlled by", "Ask them about"],
+          "rows": [
+            [
+              "A pass holder or visitor",
+              "The organization that issued your pass",
+              "What's on your pass, your membership or visit, and your data"
+            ],
+            [
+              "Staff at an organization",
+              "Your organization (for door records), and us (for your device sign-ins)",
+              "Your access and your records"
+            ],
+            ["An admin or developer", "Us", "Your account, sign-ins and billing"],
+            ["A visitor to our website", "Us", "Anything you sent us"]
+          ]
+        },
+        {
+          "t": "p",
+          "text": "When we handle data for an organization, we act as its service provider (processor): we follow its instructions, and we don't use the data for our own purposes. The organization's own privacy notice tells you how it uses your data. Our Terms of Service set out what we promise organizations."
+        }
+      ]
+    },
+    {
+      "id": "holders",
+      "icon": "pass",
+      "audiences": ["holders"],
+      "title": "If you hold a pass",
+      "inShort": "Your pass holds what the organization puts on it. We add only what's needed to deliver it and keep it working.",
+      "body": [
+        {
+          "t": "p",
+          "text": "**From the organization.** Your name and email address, and the details the organization puts on your pass, such as a member number, tier, booking, balance, dates or a photo. Organizations add these in the Console, by importing a file, through our API, or from tools they connect, such as their shop, payment or booking system. Some details may come from you, through a join link or a kiosk. A join link keeps scrambled forms of your network and device for 48 hours to stop duplicate passes."
+        },
+        {
+          "t": "p",
+          "text": "**Made by PassBook.** A pass code and barcode, a private link to your pass, and the pass file your phone downloads."
+        },
+        {
+          "t": "p",
+          "text": "**From your phone.** When you add a pass to Apple Wallet, Wallet sends us an identifier that Apple creates for Wallet on that phone, a push token so we can tell the phone when your pass changes, and error log lines when something goes wrong. We record when the pass was added, updated or removed, using a shortened, scrambled form of that identifier. We don't receive your phone number, contacts, other passes or location. If the organization offers Google Wallet or Samsung Wallet and you save your pass there, we send that wallet what the pass shows, such as its fields, barcode and images, and it tells us when the pass is saved or removed."
+        },
+        {
+          "t": "p",
+          "text": "**When you open your pass.** We record that your pass page was opened or the pass downloaded, without your IP address or device details. Cloudflare and our rate limits see your IP address to deliver the page and block abuse; we don't store it with your pass. Pass pages set no cookies and load no analytics. If you save a pass page for the door, your browser keeps a copy of the barcode for up to 7 days. Anyone with your pass link can open your pass, so share the link only with people you trust. If you lose your phone, My passes can replace the link and code."
+        },
+        {
+          "t": "p",
+          "text": "**My passes.** You sign in with a link or code sent to your email. While you're signed in, we keep your session with a shortened IP address and your browser's description, so you can see your sessions and end them."
+        },
+        {
+          "t": "p",
+          "text": "**Email.** We send your pass, notices about it and sign-in links from delivery@passbook.mobile, on the organization's behalf, and keep a record of each send. If you unsubscribe, we keep a scrambled form of your address so we don't email you again."
+        }
+      ]
+    },
+    {
+      "id": "door",
+      "icon": "scan",
+      "audiences": ["holders"],
+      "title": "At the door",
+      "inShort": "Each scan leaves a short record for the organization. Staff see only what they need.",
+      "body": [
+        {
+          "t": "p",
+          "text": "**Scans.** Each scan records the time, the pass, the device, the staff member, the door or zone the organization set up, the result, and any change it made, such as a balance or stamp. It doesn't record your location; places are names the organization gives, such as \"Main door\"."
+        },
+        {
+          "t": "p",
+          "text": "**What staff see.** The details the organization chooses, such as your name, photo, whether the pass is valid and recent visits. Door screens never show email addresses, phone numbers or similar contact details. Customer-facing screens show your first name at most."
+        },
+        {
+          "t": "p",
+          "text": "**Photos.** An organization can add your photo, or staff can take one at the desk, so staff can compare it with you by eye. If the organization chooses, the photo also appears on your pass or a printed card. PassBook doesn't use photos for face recognition or any other biometric matching."
+        },
+        {
+          "t": "p",
+          "text": "**Look-ups.** Staff with desk access can find a pass by member number, pass code or email address. Results show your email masked."
+        },
+        {
+          "t": "p",
+          "text": "**Kiosks.** If you check in at a kiosk, you may type your name and email and, if the organization asks, your phone number, company, who you're visiting and whether you want news from the organization. Your host may get an email with your first name and last initial. When a kiosk looks you up, what you type is turned into a scrambled key; it isn't stored as typed."
+        },
+        {
+          "t": "p",
+          "text": "**Agreements and waivers.** When you accept an agreement at a kiosk, we store your typed name, the name of any minor you sign for, the exact version of the text, the time, the kiosk, and your drawn signature if you add one. Signatures are encrypted and deleted when the organization's retention period for them ends."
+        },
+        {
+          "t": "p",
+          "text": "**Tags.** An organization can link an NFC tag to your pass or to you. We store a scrambled form of the tag's ID, not the ID itself, and a tag never holds your name, email or pass details."
+        },
+        {
+          "t": "p",
+          "text": "**Notes.** Staff at the desk can add short notes to a pass. They're kept as long as scans."
+        }
+      ]
+    },
+    {
+      "id": "staff",
+      "icon": "badge",
+      "audiences": ["staff"],
+      "title": "If you work for an organization",
+      "inShort": "Your organization sets up your access. We record what you do at the door so it can see who did what.",
+      "body": [
+        {
+          "t": "p",
+          "text": "**Your staff profile.** Your organization gives us your name and role, and may link a staff badge pass to you. Your PIN is stored only as a one-way code: we can check it, but nobody can read it."
+        },
+        {
+          "t": "p",
+          "text": "**What you do.** We record your scans, look-ups, notes, overrides, approvals and help requests with your staff ID, and when you sign in and out on a device. Your organization can see these records."
+        },
+        {
+          "t": "p",
+          "text": "**Paired devices.** The device's name and type, the app version, screen size, whether a camera, NFC or keyboard reader is connected, battery level on kiosks, a shortened IP address and when it was last seen. Apps report crashes as short codes with no personal details. If you turn on alerts, the device's push subscription is stored encrypted, and alerts carry only reference numbers. Devices keep a scrambled list of valid pass codes so they keep working through short network drops; it is wiped when the device is unpaired."
+        },
+        {
+          "t": "p",
+          "text": "**Scanner apps.** The PassBook Scanner and PassBook Reader apps ask for the camera, to read barcodes, and for NFC, to read tags. Barcodes are read on the device; camera images aren't uploaded. The apps contain no third-party analytics, advertising or tracking code."
+        }
+      ]
+    },
+    {
+      "id": "admins",
+      "icon": "org",
+      "audiences": ["orgs"],
+      "title": "If you run an organization or build with PassBook",
+      "inShort": "We keep what we need to give you access, bill your organization and keep accounts secure.",
+      "body": [
+        {
+          "t": "p",
+          "text": "**Sign-in.** Admins and developers sign in with Polaris ID, the sign-in service Polaris Key runs at id.plrs.im. We receive your name, email address, account ID and the groups that give you access, and record when and how you signed in. We keep each session with a shortened IP address and your browser's description. If an organization invites you as a developer, we keep the invitation and your email address."
+        },
+        {
+          "t": "p",
+          "text": "**Your organization.** Its name, branding, settings, templates, members and their roles, connected tools and API keys. Credentials for connected tools are encrypted, and API keys are stored only as one-way codes."
+        },
+        {
+          "t": "p",
+          "text": "**Audit log.** Actions in the Console and API: who did what, to what, when, and from which shortened IP address. Audit records use IDs rather than names or email addresses."
+        },
+        {
+          "t": "p",
+          "text": "**Billing.** Your plan, usage, invoices, payments recorded and credits. We don't collect or store card or bank details."
+        },
+        {
+          "t": "p",
+          "text": "**The pass assistant.** If an admin uses it, we send Anthropic the request, any image the admin adds, the organization's name and time zone, and the template or test pass it works on. It never reads live passes. We keep the conversation text for 30 days and a record of each run for 13 months."
+        },
+        {
+          "t": "p",
+          "text": "**Developers.** Sandbox and Test mode keep a short log of API calls (7 days) and, if you turn it on, redacted request bodies (24 hours). Test mode never sends real passes; its emails go to a test inbox."
+        },
+        {
+          "t": "p",
+          "text": "**Support.** What you send to support@passbook.mobile."
+        }
+      ]
+    },
+    {
+      "id": "site",
+      "icon": "globe",
+      "audiences": ["everyone"],
+      "title": "If you visit our website",
+      "inShort": "No analytics, no ad trackers.",
+      "body": [
+        {
+          "t": "p",
+          "text": "Our website loads no analytics or advertising scripts and sets no cookies. If you request access, we receive your name, work email, organization, what the pass is for and your message, and email them to our team; the website doesn't store them. Cloudflare, which hosts PassBook, processes connection details such as your IP address to deliver pages and block attacks."
+        }
+      ]
+    },
+    {
+      "id": "use",
+      "icon": "target",
+      "audiences": ["everyone"],
+      "title": "How we use information",
+      "inShort": "To run PassBook for organizations, keep it secure and meet the law.",
+      "body": [
+        {
+          "t": "ul",
+          "items": [
+            "Deliver, update and check passes for the organization that issued them.",
+            "Sign people in, and keep accounts, devices and passes secure, including spotting fraud and abuse.",
+            "Send service emails: passes, sign-in links, invoices and notices about accounts.",
+            "Bill organizations and keep financial records.",
+            "Answer support and privacy requests.",
+            "Measure reliability and use in aggregate, such as counts of scans and errors, to fix and improve PassBook.",
+            "Meet legal obligations and enforce our terms."
+          ]
+        },
+        {
+          "t": "p",
+          "text": "We don't send marketing email unless you ask for it. Where a law such as the GDPR requires a legal basis, we rely on our contract with you or your organization, our legitimate interests in running a secure and reliable service, our legal obligations, or your consent where we ask for it. For data we process for an organization, the organization chooses the basis."
+        }
+      ]
+    },
+    {
+      "id": "never",
+      "icon": "ban",
+      "audiences": ["everyone"],
+      "title": "What we never do",
+      "inShort": "Some things are off the table.",
+      "body": [
+        {
+          "t": "ul",
+          "items": [
+            "Sell personal information, or share it for targeted advertising.",
+            "Put advertising or third-party tracking in PassBook pages, emails or apps.",
+            "Track your location.",
+            "Use face recognition or other biometrics.",
+            "Use holder, scan or pass data to profile you or make decisions about you for our own purposes.",
+            "Let AI providers train models on your data. The assistant uses Anthropic's commercial API, whose terms don't allow it."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sharing",
+      "icon": "link",
+      "audiences": ["everyone"],
+      "title": "Who we share it with",
+      "inShort": "Only the providers that run PassBook, the organization behind your pass, and anyone the law requires.",
+      "body": [
+        {
+          "t": "table",
+          "head": ["Provider", "What they do for PassBook", "What they receive"],
+          "rows": [
+            [
+              "Cloudflare",
+              "Hosting, databases, file storage, email delivery, security and bot checks",
+              "The data PassBook stores and sends"
+            ],
+            [
+              "Apple",
+              "Updates to passes in Apple Wallet",
+              "Push tokens and pass type; the update itself carries no personal data"
+            ],
+            [
+              "Google",
+              "Google Wallet, when an organization offers it",
+              "The details shown on the pass"
+            ],
+            [
+              "Samsung",
+              "Samsung Wallet, when an organization offers it",
+              "The details shown on the pass"
+            ],
+            [
+              "Anthropic",
+              "The pass assistant, when an admin uses it",
+              "The request, images and template or test pass it works on"
+            ]
+          ]
+        },
+        {
+          "t": "p",
+          "text": "Polaris ID is run by Polaris Key itself, so sign-in details stay with us."
+        },
+        {
+          "t": "p",
+          "text": "**The organization.** Its admins and staff see data according to the roles it gives them, and can export it."
+        },
+        {
+          "t": "p",
+          "text": "**Tools an organization connects.** Shop, payment, booking and other tools an organization connects send PassBook the data it maps into passes. Webhooks we send carry reference numbers, not holder names or contact details. The organization chooses these connections and is responsible for them."
+        },
+        {
+          "t": "p",
+          "text": "**When the law requires it.** We disclose data only when required by valid legal process, and we push back on requests that are too broad. Where allowed, we tell the organization first so it can respond."
+        },
+        {
+          "t": "p",
+          "text": "**If our business changes hands.** A buyer or successor must keep the promises in this policy."
+        }
+      ]
+    },
+    {
+      "id": "cookies",
+      "icon": "cookie",
+      "audiences": ["everyone"],
+      "title": "Cookies and storage",
+      "inShort": "Only what sign-in and security need. Nothing that tracks you.",
+      "body": [
+        {
+          "t": "table",
+          "head": ["Cookie", "What it does", "How long"],
+          "rows": [
+            [
+              "__Host-wallet_sid",
+              "Keeps you signed in",
+              "Your session: from a few hours for admin sign-ins to 90 days in My passes"
+            ],
+            ["__Host-wallet_oidc", "Links a Polaris ID sign-in to your browser", "10 minutes"],
+            ["__Host-wallet_ml", "Links an email sign-in to your browser", "15 minutes"],
+            ["__Host-wallet_native", "Links a scanner app's sign-in", "10 minutes"],
+            ["wallet-next", "Remembers where to go after signing in", "5 minutes"],
+            ["__Host-pb_join", "Stops a join link creating duplicate passes", "24 hours"]
+          ]
+        },
+        {
+          "t": "p",
+          "text": "Cloudflare may set its own security cookies when it checks for bots on sign-in, join and invitation forms. Your browser also keeps preferences, such as theme and filters, and unsaved drafts on your device. A pass page saved for the door keeps its barcode. Scanner devices keep a device key and the scrambled list of pass codes described above. Clearing these may sign you out or reset preferences."
+        },
+        {
+          "t": "p",
+          "text": "We don't sell or share data, so there is nothing to opt out of. We still treat a Global Privacy Control signal as an opt-out."
+        }
+      ]
+    },
+    {
+      "id": "retention",
+      "icon": "clock",
+      "audiences": ["everyone"],
+      "title": "How long we keep it",
+      "inShort": "Organizations choose how long most door and activity records stay, within limits we set.",
+      "body": [
+        {
+          "t": "table",
+          "head": ["What", "Kept by default", "An organization can choose"],
+          "rows": [
+            ["Scans, staff notes and help requests", "13 months", "30 days to 3 years"],
+            ["Pass activity (opened, added, updated)", "90 days", "7 days to 2 years"],
+            ["Visitor passes, after the visit", "90 days", "1 to 400 days"],
+            [
+              "Agreement signatures",
+              "As the organization sets",
+              "Never longer than visitor passes"
+            ],
+            ["Agreement acceptances (name, version, time)", "As long as the pass", ""],
+            ["Join-link duplicate checks", "48 hours", ""],
+            [
+              "Records of emails and pass updates sent",
+              "30 days (failed sends 90 days)",
+              "7 to 90 days"
+            ],
+            ["Photos on ended passes", "30 days", "1 to 400 days"],
+            [
+              "Imported rows and sync errors",
+              "30 days, then anonymized; import counts 400 days",
+              "1 to 90 days"
+            ],
+            ["Webhook deliveries", "Up to 30 days", "1 to 30 days"],
+            [
+              "Passes and holder details",
+              "Until the organization deletes them; deleted passes are removed after 7 days",
+              ""
+            ],
+            ["Apple Wallet error logs", "7 days", ""],
+            ["Sign-in links and sessions", "Until they expire", ""],
+            ["Assistant conversations", "30 days; run records 13 months", ""],
+            ["Audit log", "At least 1 year; longer on some plans", ""],
+            ["Organization exports", "7 days", ""],
+            ["Service logs (Cloudflare Workers Logs)", "7 days", ""],
+            ["Usage event counts (Cloudflare Analytics Engine)", "3 months", ""],
+            [
+              "Organization data after it closes",
+              "30 days to export, then deleted within about 2 weeks",
+              ""
+            ],
+            ["Billing records", "As long as tax and accounting law requires", ""],
+            ["Backups", "30 days", ""]
+          ]
+        },
+        {
+          "t": "p",
+          "text": "When an organization shortens a period, the change starts after 7 days, so a mistake can be undone. A legal hold pauses deletion while it lasts."
+        }
+      ]
+    },
+    {
+      "id": "rights",
+      "icon": "hand",
+      "audiences": ["everyone"],
+      "title": "Your rights and choices",
+      "inShort": "You can ask to see, correct, export or delete your data. Nobody is treated worse for asking.",
+      "body": [
+        {
+          "t": "p",
+          "text": "**Pass holders.** The organization that issued your pass controls its data, so ask it first. In My passes you can see and download your passes, remove a pass from your list, replace a lost one, and see and end your sessions. You can also email support@passbook.mobile: we pass your request to the organization within 10 days and help it respond. If the organization no longer uses PassBook or doesn't answer, we help you directly where the law allows."
+        },
+        {
+          "t": "p",
+          "text": "**Staff.** Ask your organization's admin, or email us."
+        },
+        {
+          "t": "p",
+          "text": "**Admins and developers.** Ask us at support@passbook.mobile. Organizations can export their data from the Console at any time."
+        },
+        {
+          "t": "p",
+          "text": "**What you can ask.** Depending on where you live, you may have the right to know what we hold and get a copy, correct it, delete it, receive it in a portable format, object to or restrict how it's used, withdraw consent, limit the use of sensitive data, and opt out of sale, targeted advertising and profiling (we do none of these). You can also complain to your data protection authority."
+        },
+        {
+          "t": "p",
+          "text": "**How we handle requests.** Email support@passbook.mobile, call +1 (425) 470-4773 or write to us at the address under Contact. Put \"Privacy request\" in the email subject. We confirm who you are, usually through the email address linked to the data, and answer within 45 days (one month where the GDPR applies), telling you if we need more time. Requests are free. You can use an authorized agent; we may ask for proof that you authorized them. If we decline, we explain why. You can appeal by replying to our answer; we decide appeals within 45 days, and if you're still unhappy you can contact your state attorney general."
+        }
+      ]
+    },
+    {
+      "id": "us-states",
+      "icon": "flag",
+      "audiences": ["everyone"],
+      "title": "Notice for US residents",
+      "inShort": "The details US state privacy laws ask for, including California's.",
+      "body": [
+        {
+          "t": "p",
+          "text": "In the last 12 months, PassBook collected these categories of personal information:"
+        },
+        {
+          "t": "table",
+          "head": ["Category", "Examples", "About"],
+          "rows": [
+            [
+              "Identifiers",
+              "Name, email address, account and device IDs, shortened IP address",
+              "Everyone"
+            ],
+            [
+              "Customer records",
+              "Pass details, member numbers, billing contacts",
+              "Holders, organizations"
+            ],
+            [
+              "Commercial information",
+              "Plans and invoices; balances and stamps on passes",
+              "Organizations, holders"
+            ],
+            ["Internet activity", "Sign-ins, pass page opens, pass activity, scans", "Everyone"],
+            ["Audio or visual", "Photos, drawn signatures", "Holders, staff"],
+            ["Professional information", "Staff roles", "Staff"],
+            [
+              "Sensitive: account access",
+              "PINs, sign-in links and API keys, stored only as one-way codes",
+              "Staff, everyone signed in"
+            ]
+          ]
+        },
+        {
+          "t": "p",
+          "text": "We collect them from you, from the organization, from your devices and from tools organizations connect. We use them for the purposes above and disclose them for those purposes to the providers listed above and to the organization involved. We have not sold or shared personal information, including that of anyone under 16, and we don't use sensitive personal information to infer anything about you or build profiles. We don't collect precise location, biometrics or government ID numbers. Retention is in the table above."
+        },
+        {
+          "t": "p",
+          "text": "**Washington health data.** PassBook isn't built for health data, and we don't collect consumer health data for our own purposes. If an organization puts health information into PassBook, for example on a waiver, it is responsible for the consent and notices Washington's My Health My Data Act requires, and we process it only on its instructions."
+        }
+      ]
+    },
+    {
+      "id": "intl",
+      "icon": "globe",
+      "audiences": ["everyone"],
+      "title": "Outside the US",
+      "inShort": "PassBook runs from the United States.",
+      "body": [
+        {
+          "t": "p",
+          "text": "If you use PassBook from outside the US, your data is transferred to the US and may be processed in other countries where our providers operate. Privacy law there may differ from yours, and in the US courts and authorities may access it under US law. For data we process for an organization, the organization handles the rules for transfers, and we put the safeguards it needs in place, such as the Standard Contractual Clauses and the UK Addendum. For our own data, we transfer it to provide the service you asked for, with safeguards where the law requires them."
+        }
+      ]
+    },
+    {
+      "id": "children",
+      "icon": "child",
+      "audiences": ["everyone"],
+      "title": "Children",
+      "inShort": "PassBook isn't made for children, but organizations may issue them passes.",
+      "body": [
+        {
+          "t": "p",
+          "text": "PassBook isn't directed to children under 13, and we don't knowingly collect their data for our own purposes. An organization may issue passes to children, for example for a youth club. It is responsible for getting a parent's or guardian's consent where required, and a parent or guardian should manage the pass. If you think we hold a child's data without permission, email us and we will act on it."
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "icon": "lock",
+      "audiences": ["everyone"],
+      "title": "How we protect data",
+      "inShort": "Layers of protection, and honesty about the limits.",
+      "body": [
+        {
+          "t": "ul",
+          "items": [
+            "Encrypted connections everywhere.",
+            "Push tokens, connection credentials and agreement signatures encrypted at rest with separate keys.",
+            "Sign-in links, sessions, API keys and PINs stored only as one-way codes; pass links as one-way codes with an encrypted copy.",
+            "IP addresses shortened before they are stored.",
+            "Passkeys for admin sign-in, a fresh sign-in for sensitive actions, rate limits and an audit log.",
+            "Access to production data limited to the Polaris Key people who need it."
+          ]
+        },
+        {
+          "t": "p",
+          "text": "No system is perfectly secure. If a breach affects your data, we tell the organization and you as the law requires."
+        }
+      ]
+    },
+    {
+      "id": "location",
+      "icon": "map",
+      "audiences": ["everyone"],
+      "title": "Where your data lives",
+      "inShort": "Stored in North America. Served from near you.",
+      "body": [
+        {
+          "t": "p",
+          "text": "PassBook's main database, its backups and our file storage are held by Cloudflare in its Western North America region. Some short-lived working data, such as live door counts, sits in the Cloudflare location nearest where it is used. Cloudflare answers each request at a data center near the person making it, so data passes through other countries in transit. Apple, Google, Samsung and Anthropic process the data they receive in their own facilities."
+        }
+      ]
+    },
+    {
+      "id": "changes",
+      "icon": "calendar",
+      "audiences": ["everyone"],
+      "title": "Changes to this policy",
+      "inShort": "We tell you before material changes, and earlier versions stay readable.",
+      "body": [
+        {
+          "t": "p",
+          "text": "When we change this policy, we publish the new version here with its date and keep earlier versions available. For a material change, we email organizations' admins and show a notice in the Console at least 30 days before it takes effect, and we ask for consent where the law requires it."
+        }
+      ]
+    },
+    {
+      "id": "contact",
+      "icon": "mail",
+      "audiences": ["everyone"],
+      "title": "Contact",
+      "inShort": "Questions, requests and legal notices go to Polaris Key.",
+      "contact": [
+        {
+          "icon": "mail",
+          "label": "Email",
+          "value": "support@passbook.mobile"
+        },
+        {
+          "icon": "phone",
+          "label": "Phone",
+          "value": "+1 (425) 470-4773"
+        },
+        {
+          "icon": "location",
+          "label": "Post",
+          "value": "Polaris Key LLC; 522 W Riverside Ave #10613; Spokane, WA 99201; United States"
+        }
+      ]
+    }
+  ]
+}

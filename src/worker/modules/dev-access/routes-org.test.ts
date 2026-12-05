@@ -354,7 +354,22 @@ describe('a key', () => {
 
 describe('administering roles and races', () => {
   it('refuses a key pairing an administering role, and takes a plain one', async () => {
-    const key = await liveKey(['members:write']);
+    // A key gives only roles its scopes cover: these cover read_only (`KEY_ROLE_EXCEEDS_SCOPES`).
+    const reads = [
+      'org',
+      'connections',
+      'templates',
+      'passes',
+      'messages',
+      'scans',
+      'audit',
+      'logs',
+    ];
+    const key = await liveKey([
+      'members:write',
+      'billing:read',
+      ...reads.map((area) => `${area}:read`),
+    ]);
     for (const role of ['org_admin', 'integration_admin'])
       await expectProblem(
         await invite(key.headers, { email: `${role}@a.test`, roles: [role] }),

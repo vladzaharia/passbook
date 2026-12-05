@@ -87,8 +87,7 @@
   font-size: 1.25em;
   cursor: pointer;
 }
-.kwalk-visit-btn:focus-visible,
-.kwalk-check input:focus-visible {
+.kwalk-visit-btn:focus-visible {
   outline: 3px solid var(--pk-focus);
   outline-offset: 3px;
 }
@@ -148,12 +147,11 @@
   font-weight: 650;
   cursor: pointer;
 }
-.kwalk-check input {
-  flex: none;
-  width: 1.6em;
-  height: 1.6em;
-  accent-color: var(--signal);
+.kwalk-check button {
   cursor: pointer;
+}
+.kwalk-check button:disabled {
+  cursor: not-allowed;
 }
 .kwalk-rows {
   display: flex;
