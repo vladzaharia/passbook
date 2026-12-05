@@ -16,6 +16,10 @@ export function useHtml(load: () => Promise<string>): string | null {
   return html;
 }
 
+/** The page's entrance motion would move the code after the markers measured it. */
+const STILL =
+  '<style>*,::before,::after{animation:none!important;transition:none!important}</style>';
+
 /** The worker's real HTML in a frame with no scripts: it draws at the phone's natural size and scales with it. */
 export function HtmlFrame({ html, title }: { html: string | null; title: string }) {
   return (
@@ -23,7 +27,7 @@ export function HtmlFrame({ html, title }: { html: string | null; title: string 
       className="pf-frame"
       title={title}
       sandbox="allow-same-origin"
-      srcDoc={html ?? ''}
+      srcDoc={html === null ? '' : html.replace('</head>', `${STILL}</head>`)}
       tabIndex={-1}
     />
   );

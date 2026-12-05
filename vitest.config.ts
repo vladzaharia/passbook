@@ -28,6 +28,8 @@ export default defineConfig({
             'src/web/**/*.worker.test.ts',
             'tools/**/*.test.ts',
           ],
+          // The pass forms snapshot the SSR page with its sheets (?raw), which vitest blanks unless listed.
+          css: { include: [/\/src\/(generated|web)\/.*\.css/] },
           // Image and package tests decode PNGs; under v8 coverage (coverage-node) they pass 5 s.
           testTimeout: timeout,
           hookTimeout: timeout,

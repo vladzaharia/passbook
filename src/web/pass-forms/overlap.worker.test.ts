@@ -15,6 +15,7 @@ import { PassForms } from '/src/web/pass-forms/index.ts';
 const data = window.__DATA__;
 data.now = new Date(data.now);
 const theme = new URLSearchParams(location.search).get('theme');
+if (theme) document.documentElement.dataset.theme = theme;
 createRoot(document.getElementById('root')).render(<PassForms data={data} theme={theme} numbered />);
 `;
 
@@ -29,6 +30,9 @@ interface Seen {
   chip: Rect | null;
   code: Rect | null;
   frame: Rect | null;
+  text: Rect[];
+  font: string | null;
+  broken: number;
 }
 
 /** Each form's chip and code, in page pixels, measured by the browser. */
@@ -52,7 +56,47 @@ function measure(): Seen[] {
       if (el) code = rect(el.getBoundingClientRect());
     }
     const frame = fig.querySelector('.pf-phone, .pf-print');
+    const text: Rect[] = [];
+    let font: string | null = null;
+    let broken = 0;
+    const scopes: { doc: Document; k: number; ox: number; oy: number }[] = [
+      { doc: document, k: 1, ox: 0, oy: 0 },
+    ];
+    if (frameEl?.contentDocument) {
+      const f = frameEl.getBoundingClientRect();
+      scopes.push({
+        doc: frameEl.contentDocument,
+        k: f.width / frameEl.offsetWidth,
+        ox: f.left,
+        oy: f.top,
+      });
+      font = getComputedStyle(frameEl.contentDocument.body).fontFamily;
+      broken = Array.from(frameEl.contentDocument.images).filter(
+        (i) => !i.complete || i.naturalWidth === 0,
+      ).length;
+    }
+    for (const [i, { doc, k, ox, oy }] of scopes.entries()) {
+      const root = i === 0 ? fig : doc.body;
+      const walker = doc.createTreeWalker(root, 4);
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const par = n.parentElement;
+        if (
+          !n.nodeValue?.trim() ||
+          !par ||
+          par.closest('.pf-chip, .pf-marker, style, script, .pf-cap, figcaption')
+        )
+          continue;
+        const range = doc.createRange();
+        range.selectNodeContents(n);
+        const r = range.getBoundingClientRect();
+        if (r.width > 0 && r.height > 0)
+          text.push({ x: ox + r.left * k, y: oy + r.top * k, w: r.width * k, h: r.height * k });
+      }
+    }
     return {
+      text,
+      font,
+      broken,
       kind,
       chip: chip ? rect(chip.getBoundingClientRect()) : null,
       code,
@@ -100,12 +144,12 @@ describe('the code chip in a real browser', () => {
       try {
         for (const [width, theme] of [
           [390, 'light'],
-          [834, 'dark'],
+          [820, 'dark'],
           [1440, 'light'],
           ...(process.env.SHOTS_DIR
             ? ([
                 [390, 'dark'],
-                [834, 'light'],
+                [820, 'light'],
                 [1440, 'dark'],
               ] as const)
             : []),
@@ -140,6 +184,14 @@ describe('the code chip in a real browser', () => {
                 hits(s.chip, s.code, BRACKET),
                 `${label}: chip on code ${JSON.stringify([s.chip, s.code])}`,
               ).toBe(false);
+            expect(
+              s.text.filter((t) => hits(s.chip as Rect, t, 2)).map((t) => JSON.stringify(t)),
+              `${label}: chip on text`,
+            ).toEqual([]);
+            if (s.font !== null) {
+              expect(s.font, `${label}: frame font`).not.toMatch(/^(Times|serif)/i);
+              expect(s.broken, `${label}: broken images`).toBe(0);
+            }
             if (s.frame) expect(inside(s.chip, s.frame), `${label}: chip outside frame`).toBe(true);
           }
           await page.close();

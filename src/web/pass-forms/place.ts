@@ -9,6 +9,9 @@ const GAP = 10;
 /** How far the corner brackets reach past the code. */
 export const BRACKET = 6;
 
+/** Text keeps a few pixels of air: a chip a hair off a label still reads as covering it. */
+const pad = (b: Box): Box => ({ x: b.x - 3, y: b.y - 3, w: b.w + 6, h: b.h + 6 });
+
 const hits = (a: Box, b: Box) =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
@@ -66,7 +69,7 @@ export function placeChip(
   });
   const at = (s: { x: number; y: number }): Box => ({ x: s.x, y: s.y, w, h });
   const cost = (s: { x: number; y: number }) =>
-    (hits(at(s), keep) ? 1000 : 0) + avoid.filter((t) => hits(at(s), t)).length;
+    (hits(at(s), keep) ? 1000 : 0) + avoid.filter((t) => hits(at(s), pad(t))).length;
   const inside = (s: { x: number; y: number }) =>
     s.x >= bounds.x &&
     s.y >= bounds.y &&
@@ -74,6 +77,23 @@ export function placeChip(
     s.y + h <= bounds.y + bounds.h;
   const free = spots.find((s) => inside(s) && cost(s) === 0);
   if (free) return free;
+  if (!opts.inside) {
+    // No named spot is free: any clear spot in the form, nearest the code, beats covering text.
+    const cx = box.x + box.w / 2 - w / 2;
+    const cy = box.y + box.h / 2 - h / 2;
+    let near: { x: number; y: number } | null = null;
+    let d = Number.POSITIVE_INFINITY;
+    for (let y = bounds.y; y + h <= bounds.y + bounds.h; y += 4)
+      for (let x = bounds.x; x + w <= bounds.x + bounds.w; x += 4) {
+        const s = { x, y };
+        const dist = (x - cx) ** 2 + (y - cy) ** 2;
+        if (dist < d && cost(s) === 0) {
+          near = s;
+          d = dist;
+        }
+      }
+    if (near) return near;
+  }
   if (opts.inside) return clamp(spots[spots.length - 1] as { x: number; y: number });
   let best = clamp(spots[0] as { x: number; y: number });
   for (const s of spots) {
