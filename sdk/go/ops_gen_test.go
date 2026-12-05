@@ -3003,13 +3003,6 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"platform.orgs.personalLabels.list", "GET", "/api/v1/platform/personal-org-labels", false,
-		"", `{"items":[{"orgId":"x","label":"x"}],"nextCursor":null}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Orgs.PersonalLabels.List(ctx, nil).All(ctx)
-		},
-	},
-	{
 		"platform.retentionReceipts.list", "GET", "/api/v1/platform/retention/receipts", false,
 		"", `{"items":[{"id":"x","cls":"x","kind":"sweep","ranAt":0,"cutoffAt":0,"policyDays":0,"deleted":0,"anonymised":0,"verified":false}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

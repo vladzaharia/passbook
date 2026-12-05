@@ -175008,19 +175008,10 @@
       "get": {
         "security": [
           {
-            "apiKey": [
-              "platform:orgs"
-            ]
-          },
-          {
-            "apiKey": [
-              "platform:read"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:orgs",
         "summary": "Names of the personal organizations, which are not listed, for views that show an org by id",
         "tags": [
@@ -175075,11 +175066,8 @@
         },
         "x-sign-in": "idp",
         "x-codes": [
-          "API_KEY_MISSING",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
-          "MISSING_SCOPE",
           "RATE_LIMITED",
           "UNAUTHENTICATED",
           "VALIDATION"
