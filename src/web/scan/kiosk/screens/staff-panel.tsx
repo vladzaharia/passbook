@@ -1,54 +1,21 @@
-import { ChevronRight, LogOut, Pause, Play, ShieldCheck } from 'lucide-react';
-import { type ReactNode, useState } from 'react';
+import { LogOut, RotateCw, ShieldCheck, Volume2, VolumeX } from 'lucide-react';
+import { useState } from 'react';
+import { parseNativeUserAgent } from '../../../../shared/contracts/native-shell.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { LAST_REFUSAL_FRESH_MS } from '../../../../shared/kiosk-refusal.ts';
 import { formatTime } from '../../../lib/format.ts';
+import { sound } from '../../sound/player.ts';
+import { StaffPin } from '../../staff-sheet/staff-pin.tsx';
+import { StaffSheet, type StaffSheetItem } from '../../staff-sheet/staff-sheet.tsx';
 import type { KioskController } from '../controller.ts';
 import { staffErrorOf, staffErrorText } from '../staff-errors.ts';
 import type { KioskScreen, KioskState } from '../types.ts';
-import { type Dispatch, KioskButton } from './kiosk-chrome.tsx';
-import { PanelNote, PanelShell } from './panel-shell.tsx';
-import { StaffPin } from './staff-pin.tsx';
-import './kiosk-staff.css';
+import type { Dispatch } from './kiosk-chrome.tsx';
 
 const S = KIOSK_COPY.staff;
 type Staff = Extract<KioskScreen, { s: 'staff' }>;
+const BACK = KIOSK_COPY.walkIn.back;
 const LOCKED_CODES = ['KIOSK_PIN_LOCKED', 'KIOSK_STAFF_SIGN_IN_OFF', 'KIOSK_PIN_RESET'];
-
-function Row({
-  icon,
-  label,
-  sub,
-  onClick,
-  disabled,
-  testId,
-}: {
-  icon: ReactNode;
-  label: string;
-  sub?: string | null;
-  onClick: () => void;
-  disabled: boolean;
-  testId: string;
-}) {
-  return (
-    <button
-      type="button"
-      className="kstaff-row"
-      disabled={disabled}
-      onClick={onClick}
-      data-testid={testId}
-    >
-      <span className="kstaff-row-icon" aria-hidden>
-        {icon}
-      </span>
-      <span className="kstaff-row-text">
-        <span>{label}</span>
-        {sub ? <small>{sub}</small> : null}
-      </span>
-      <ChevronRight aria-hidden className="kstaff-row-go" />
-    </button>
-  );
-}
 
 /** The staff menu after a PIN: admit the last refusal, check someone in, pause or resume, unpair. */
 function Menu({
@@ -66,6 +33,7 @@ function Menu({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
+  const [soundOn, setSoundOn] = useState(() => sound.enabled());
   const paused = state.halt === 'paused';
   const tz = state.config?.timeZone ?? 'America/Los_Angeles';
   const at = state.lastRefusal;
@@ -90,6 +58,8 @@ function Menu({
       <StaffPin
         testId="kiosk-staff-unpair"
         title={S.unpairTitle}
+        cancelLabel={S.cancel}
+        backLabel={BACK}
         busy={busy}
         error={error}
         shake={shake}
@@ -105,42 +75,71 @@ function Menu({
         }
       />
     );
+  const native = parseNativeUserAgent(navigator.userAgent);
+  const device = [
+    state.config?.name,
+    state.net.online ? S.online : S.offline,
+    native ? native.version : S.web,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const items: StaffSheetItem[] = [];
+  if (fresh)
+    items.push({
+      id: 'admit',
+      testId: 'kiosk-staff-admit',
+      icon: <ShieldCheck />,
+      label: S.admitAnyway,
+      sub: S.lastAt.replace('{time}', formatTime(at, tz)),
+      disabled: busy,
+      onClick: () => void run(() => staff.admit({ lastRefusal: true })),
+    });
+  items.push(
+    {
+      id: 'sound',
+      testId: 'kiosk-staff-sound',
+      icon: soundOn ? <Volume2 /> : <VolumeX />,
+      label: S.sound,
+      value: soundOn ? S.on : S.off,
+      onClick: () => {
+        sound.setEnabled(!soundOn);
+        setSoundOn(!soundOn);
+      },
+    },
+    {
+      id: 'reload',
+      testId: 'kiosk-staff-reload',
+      icon: <RotateCw />,
+      label: S.reload,
+      onClick: () => location.reload(),
+    },
+    {
+      id: 'exit',
+      testId: 'kiosk-staff-exit',
+      icon: <LogOut />,
+      label: S.exit,
+      disabled: busy,
+      onClick: () => {
+        setError(null);
+        setStep('unpair');
+      },
+    },
+  );
   return (
-    <PanelShell testId="kiosk-staff-menu" title={who} onBack={() => dispatch({ type: 'done' })}>
-      <div className="kstaff-rows">
-        {fresh ? (
-          <Row
-            testId="kiosk-staff-admit"
-            icon={<ShieldCheck />}
-            label={S.admitAnyway}
-            sub={S.lastAt.replace('{time}', formatTime(at, tz))}
-            disabled={busy}
-            onClick={() => void run(() => staff.admit({ lastRefusal: true }))}
-          />
-        ) : null}
-        <Row
-          testId="kiosk-staff-pause"
-          icon={paused ? <Play /> : <Pause />}
-          label={paused ? S.resume : S.pause}
-          disabled={busy}
-          onClick={() => void run(() => (paused ? staff.resume() : staff.pause()))}
-        />
-        <Row
-          testId="kiosk-staff-exit"
-          icon={<LogOut />}
-          label={S.exit}
-          disabled={busy}
-          onClick={() => {
-            setError(null);
-            setStep('unpair');
-          }}
-        />
-      </div>
-      <div className="kstaff-note">{error ? <PanelNote>{error}</PanelNote> : null}</div>
-      <KioskButton full onClick={() => dispatch({ type: 'done' })} testId="kiosk-staff-done">
-        {S.done}
-      </KioskButton>
-    </PanelShell>
+    <StaffSheet
+      testId="kiosk-staff-menu"
+      title={who}
+      backLabel={BACK}
+      doneLabel={S.done}
+      paused={paused}
+      pauseTestId="kiosk-staff-pause"
+      items={items}
+      device={device}
+      error={error}
+      busy={busy}
+      onPauseToggle={() => void run(() => (paused ? staff.resume() : staff.pause()))}
+      onDone={() => dispatch({ type: 'done' })}
+    />
   );
 }
 
@@ -166,6 +165,8 @@ export function StaffPanel({
       locked={locked}
       error={screen.error ? staffErrorText(screen.error) : null}
       shake={screen.refusals}
+      cancelLabel={S.cancel}
+      backLabel={BACK}
       hint={screen.challenge ? null : S.badgeScan}
       onPin={(pin) => dispatch({ type: 'staffPin', pin })}
       onCancel={() => dispatch({ type: 'done' })}

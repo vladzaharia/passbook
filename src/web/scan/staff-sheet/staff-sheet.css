@@ -1,0 +1,244 @@
+/* The staff half sheet: a lower card in portrait, the right column in landscape. It is a grid child of the screen root and takes its own space. */
+.ssheet {
+  --ssheet-accent: var(--scan-org-accent, var(--pk-accent));
+  --ssheet-h: max(56px, 3.2em);
+  position: relative;
+  z-index: 5;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: 0.6em;
+  min-height: 0;
+  max-height: 80dvh;
+  padding: 1em 1.4em 1.4em;
+  overflow: auto;
+  margin: 0 clamp(12px, 2vmin, 28px) clamp(12px, 2vmin, 28px);
+  border: 1px solid var(--pk-border-strong);
+  border-radius: 28px;
+  background: var(--pk-surface-raised);
+  color: var(--pk-text-default);
+  box-shadow: 0 -8px 40px color-mix(in oklab, var(--pk-text-strong) 14%, transparent);
+  animation: ssheet-up var(--wl-dur-card, 210ms) var(--wl-ease-card, ease-out) both;
+}
+@media (min-aspect-ratio: 1 / 1) {
+  .ssheet {
+    max-height: none;
+    margin: clamp(12px, 2.4vmin, 32px) clamp(12px, 2.4vmin, 32px) clamp(12px, 2.4vmin, 32px) 0;
+    padding: 1.2em 1.4em;
+    box-shadow: 0 12px 48px color-mix(in oklab, var(--pk-text-strong) 18%, transparent);
+    animation-name: ssheet-in;
+  }
+}
+@media (max-width: 480px) {
+  .ssheet {
+    padding: 0.8em 0.8em 1em;
+  }
+}
+@keyframes ssheet-up {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+@keyframes ssheet-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ssheet {
+    animation: none;
+  }
+}
+.ssheet-head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.8em;
+}
+.ssheet-head h2 {
+  color: var(--pk-text-strong);
+  font-size: 1.6em;
+  font-weight: 750;
+  line-height: 1.1;
+}
+.ssheet-back {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 64px;
+  min-height: 64px;
+  border: 1px solid var(--pk-border-strong);
+  border-radius: 1em;
+  background: var(--pk-surface-page);
+  color: var(--pk-text-strong);
+  font: inherit;
+  cursor: pointer;
+}
+.ssheet-back svg {
+  width: 1.6em;
+  height: 1.6em;
+}
+.ssheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8em;
+  min-width: 0;
+  min-height: 0;
+}
+.ssheet-back:active,
+.ssheet-btn:active,
+.ssheet-row:active {
+  scale: 0.98;
+}
+.ssheet-back:focus-visible,
+.ssheet-btn:focus-visible,
+.ssheet-row:focus-visible {
+  outline: 3px solid var(--pk-focus);
+  outline-offset: 3px;
+}
+.ssheet-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: var(--ssheet-h);
+  padding: 0 1.6em;
+  border: 2px solid var(--ssheet-accent);
+  border-radius: 1em;
+  background: var(--ssheet-accent);
+  color: var(--pk-accent-on);
+  font: inherit;
+  font-size: 1.15em;
+  font-weight: 700;
+  cursor: pointer;
+}
+.ssheet-btn[data-tone="quiet"] {
+  border-color: color-mix(in oklab, var(--ssheet-accent) 45%, var(--pk-border-strong));
+  background: var(--pk-surface-raised);
+  color: var(--pk-text-strong);
+}
+.ssheet-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.ssheet-note {
+  color: var(--pk-danger-text, var(--pk-text-strong));
+  font-size: 1.1em;
+  font-weight: 650;
+}
+/* One line is always reserved, so a refusal never moves the keys. */
+.ssheet-notes {
+  display: grid;
+  align-items: center;
+  min-height: 1.6em;
+  text-align: center;
+}
+.ssheet-pad {
+  display: grid;
+  gap: 0.8em;
+  justify-items: center;
+  min-width: 0;
+}
+.ssheet-pad > .ssheet-keys,
+.ssheet-pad > .ssheet-btn {
+  width: min(100%, 420px);
+}
+.ssheet-pad .scan-keypad {
+  --scan-key-h: clamp(48px, 6.4dvh, 72px);
+}
+.ssheet-keys {
+  display: grid;
+  justify-items: center;
+  gap: 0.5em;
+  min-width: 0;
+  margin: 0;
+  padding: 0.6em;
+  border: 0;
+  border-radius: 1.2em;
+  background: color-mix(in oklab, var(--pk-text-strong) 7%, var(--pk-surface-raised));
+  user-select: none;
+  touch-action: manipulation;
+}
+.ssheet-keys .scan-keypad {
+  width: min(100%, 22em);
+  gap: 0.5em;
+}
+.ssheet-keys .scan-key {
+  background: var(--pk-surface-page);
+  box-shadow: 0 1px 0 var(--pk-border-strong);
+  color: var(--pk-text-strong);
+  font-size: 1.25em;
+  font-weight: 650;
+  cursor: pointer;
+}
+.ssheet-keys .scan-key[data-kind="delete"] {
+  background: color-mix(in oklab, var(--pk-text-strong) 10%, var(--pk-surface-raised));
+  font-size: 1em;
+}
+.ssheet-keys .scan-key:focus-visible {
+  outline: 3px solid var(--pk-focus);
+  outline-offset: 2px;
+}
+.ssheet-keys .scan-key svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+.ssheet-rows {
+  display: grid;
+  gap: 0.6em;
+}
+.ssheet-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.9em;
+  width: 100%;
+  min-height: max(64px, 3.2em);
+  padding: 0.5em 1em;
+  border: 1px solid var(--pk-border-strong);
+  border-radius: 1em;
+  background: var(--pk-surface-page);
+  color: var(--pk-text-strong);
+  font: inherit;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+}
+.ssheet-row:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.ssheet-row-icon svg {
+  display: block;
+  width: 1.5em;
+  height: 1.5em;
+  color: var(--ssheet-accent);
+}
+.ssheet-row-text {
+  display: grid;
+  gap: 0.1em;
+}
+.ssheet-row-text small {
+  color: var(--pk-text-muted);
+  font-size: 0.85em;
+  font-weight: 500;
+}
+.ssheet-row-go {
+  width: 1.2em;
+  height: 1.2em;
+  color: var(--pk-text-muted);
+}
+.ssheet-row-value {
+  color: var(--pk-text-muted);
+  font-size: 0.9em;
+  font-weight: 650;
+}
+.ssheet-device {
+  margin: 0;
+  color: var(--pk-text-muted);
+  font-size: 0.9em;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  overflow-wrap: anywhere;
+}

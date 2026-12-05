@@ -10,9 +10,6 @@
 .kiosk[data-dim="closed"] {
   filter: brightness(0.66);
 }
-.kiosk[data-dim="paused"] {
-  filter: brightness(0.96);
-}
 :root[data-theme="dark"] .kiosk[data-dim="closed"] {
   filter: brightness(0.45);
 }
@@ -140,6 +137,15 @@
 /* Result and slate rise in, then tint. */
 .kiosk-slate {
   background: color-mix(in oklab, var(--pk-slate-bg) 92%, var(--pk-surface-page));
+}
+.kview.kiosk-slate[data-signal="neutral"] {
+  background:
+    radial-gradient(
+      ellipse at 70% 40%,
+      color-mix(in oklab, var(--signal) 16%, transparent),
+      transparent 60%
+    ),
+    var(--w-neu-sheet, color-mix(in oklab, var(--signal) 8%, var(--pk-surface-page)));
 }
 @keyframes kiosk-rise {
   from {

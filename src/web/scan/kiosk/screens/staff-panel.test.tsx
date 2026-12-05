@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { LAST_REFUSAL_FRESH_MS } from '../../../../shared/kiosk-refusal.ts';
 import { ScanApiError } from '../../api/scan-api.ts';
+import { sound } from '../../sound/player.ts';
 import { fresh } from '../fixtures.test-support.ts';
 import { KIOSK_TIMING as T } from '../timing.ts';
 import type { KioskState } from '../types.ts';
@@ -104,6 +105,41 @@ describe('staff menu', () => {
     );
     await act(async () => fireEvent.click(screen.getByTestId('kiosk-staff-pause')));
     expect(screen.getByRole('alert').textContent).toBe(S.tooLow);
+  });
+
+  it('puts Pause first, Unpair last, with fixed labels', () => {
+    show();
+    const rows = screen.getAllByRole('button').filter((b) => b.className === 'ssheet-row');
+    expect(rows[0]?.getAttribute('data-testid')).toBe('kiosk-staff-pause');
+    expect(rows.at(-1)?.getAttribute('data-testid')).toBe('kiosk-staff-exit');
+    expect(S.pause).toBe('Pause');
+    expect(S.resume).toBe('Resume');
+  });
+
+  it('toggles Sound through the scan sound setting', () => {
+    sound.setEnabled(false);
+    show();
+    expect(screen.getByTestId('kiosk-staff-sound').textContent).toContain(S.off);
+    fireEvent.click(screen.getByTestId('kiosk-staff-sound'));
+    expect(sound.enabled()).toBe(true);
+    expect(screen.getByTestId('kiosk-staff-sound').textContent).toContain(S.on);
+    sound.setEnabled(false);
+  });
+
+  it('Reload reloads the page', () => {
+    const reload = vi.fn();
+    vi.stubGlobal('location', { ...window.location, reload });
+    show();
+    fireEvent.click(screen.getByTestId('kiosk-staff-reload'));
+    expect(reload).toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it('shows the device line: name, connection, version', () => {
+    show({ net: { online: false, since: 0 } });
+    const line = screen.getByTestId('kiosk-staff-device').textContent ?? '';
+    expect(line).toContain(S.offline);
+    expect(line).toContain(S.web);
   });
 
   it('Done leaves the menu', () => {

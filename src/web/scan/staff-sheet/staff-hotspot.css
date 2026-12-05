@@ -1,0 +1,10 @@
+/* The staff entry: an invisible corner. The sheet itself lives in scan/staff-sheet. */
+.kstaff-hotspot {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 9;
+  width: 96px;
+  height: 96px;
+  touch-action: none;
+}
