@@ -99,6 +99,9 @@ const RULES: Rule[] = [
   // An override summary names a reason only for a held scan; its challenge is the override's id.
   [/^scan\.postScanApprovalsOverride$/, /^\.summary\.reason$/, null],
   [/^scan\.postScanApprovalsOverride$/, /^\.challenge$/, IDS.zone],
+  // A responder's help detail: the held scan the summary describes, a plain admit.
+  [/^scan\.getScanHelpById$/, /^\.summary\.action$/, 'Let in again'],
+  [/^scan\.getScanHelpById$/, /^\.summary\.(amount|max)$/, null],
   // An approval the holder sees: what was approved, who asked (scan/approvals-list.ts).
   [/^me\.getMeApprovals$/, /\.items\[\d+\]\.summary$/, 'Refund approved'],
   [/^me\.getMeApprovals$/, /\.items\[\d+\]\.requester$/, 'Sam K.'],

@@ -63,7 +63,7 @@
       "operationId": "scan.postScanHelp",
       "op": "POST /api/v1/scan/help",
       "change": "200|0.reachable: field added",
-      "note": "How many online responders can reach the needed level; 0 means a manager must come in person."
+      "note": "Whether at least one online responder device can reach the needed level; false means a manager must come in person."
     },
     {
       "key": "POST /api/v1/scan/pair 200.staff.assurance.stepUntil: field added",

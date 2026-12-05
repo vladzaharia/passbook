@@ -56,7 +56,7 @@ describe.each(COMBOS)('axe at %i, %s theme', (width, theme) => {
     expect((await axe(document.body)).violations).toEqual([]);
     await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'Pool');
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
-    await user.click(await within(dialog).findByRole('switch', { name: 'Track who’s inside' }));
+    await user.click(await within(dialog).findByRole('switch', { name: 'Count who is inside' }));
     expect((await axe(document.body)).violations).toEqual([]);
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
     await within(dialog).findByRole('heading', { name: 'Check and create' });
@@ -81,6 +81,8 @@ describe.each(COMBOS)('axe at %i, %s theme', (width, theme) => {
     await user.keyboard('{Escape}');
     await reachStep(user, dialog, 'Set the customer screen');
     expect((await axe(document.body)).violations).toEqual([]);
-    expect(within(dialog).getByRole('textbox', { name: 'Welcome' })).toBeInTheDocument();
+    expect(
+      within(dialog).getByRole('switch', { name: 'Customise the customer screen' }),
+    ).toBeInTheDocument();
   });
 });

@@ -13,8 +13,10 @@ import {
   eventBody,
   eventDraft,
   eventErrors,
+  eventSummaries,
 } from './event-draft.ts';
-import { EventReview, StepEvent, StepLimits, StepPasses, StepSchedule } from './event-steps.tsx';
+import { EventReview } from './event-review.tsx';
+import { StepEvent, StepLimits, StepPasses, StepSchedule } from './event-steps.tsx';
 
 export function EventDialog({
   orgId,
@@ -51,12 +53,7 @@ export function EventDialog({
       onClose();
     },
   });
-  const n = draft.templateIds.length;
-  const summary = {
-    event: draft.name.trim() || undefined,
-    passes: n ? `${n} ${n === 1 ? 'template' : 'templates'}` : undefined,
-    limits: draft.capacity ? `${draft.capacity} capacity` : 'No limit',
-  };
+  const summary = eventSummaries(draft);
   const w = useWizard({
     open: true,
     mode: edit ? 'edit' : 'create',

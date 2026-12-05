@@ -5,7 +5,10 @@ const ZERO_IV = new Uint8Array(BLOCK);
 
 const importKey = (key: Uint8Array) => {
   if (key.length !== BLOCK) throw new RangeError('AES-128 key must be 16 bytes');
-  return crypto.subtle.importKey('raw', key, { name: 'AES-CBC' }, false, ['encrypt', 'decrypt']);
+  return crypto.subtle.importKey('raw', key as BufferSource, { name: 'AES-CBC' }, false, [
+    'encrypt',
+    'decrypt',
+  ]);
 };
 
 /** Left-shift by one bit; the carry folds back as 0x87 (the GF(2^128) reduction). */
@@ -22,7 +25,7 @@ function double(block: Uint8Array): Uint8Array {
 /** CBC-encrypts whole blocks with a zero IV and returns the last ciphertext block. */
 async function cbcMacBlocks(key: CryptoKey, data: Uint8Array): Promise<Uint8Array> {
   const out = new Uint8Array(
-    await crypto.subtle.encrypt({ name: 'AES-CBC', iv: ZERO_IV }, key, data),
+    await crypto.subtle.encrypt({ name: 'AES-CBC', iv: ZERO_IV }, key, data as BufferSource),
   );
   // WebCrypto appends one padding block; the MAC is the block for the last data block.
   return out.slice(data.length - BLOCK, data.length);

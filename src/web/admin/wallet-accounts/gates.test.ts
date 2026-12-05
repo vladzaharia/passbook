@@ -14,26 +14,13 @@ describe('enrolment gates', () => {
     );
     expect(
       blockerOf(
-        enrolment({
-          mode: 'live',
-          state: 'off',
-          source: 'org',
-          prerequisites: { check: true, roundTrip: false },
-        }),
-      ),
-    ).toBe('Save a pass from Test mode first.');
-    expect(
-      blockerOf(
-        enrolment({ state: 'off', source: 'org', prerequisites: { check: true, roundTrip: null } }),
+        enrolment({ mode: 'live', state: 'off', source: 'org', prerequisites: { check: true } }),
       ),
     ).toBeNull();
   });
 
-  it('lists the round trip only in Live', () => {
+  it('lists only the check', () => {
     expect(gatesOf(enrolment()).map((g) => g.label)).toEqual(['Enrolment check']);
-    expect(
-      gatesOf(enrolment({ prerequisites: { check: true, roundTrip: false } })).map((g) => g.state),
-    ).toEqual(['Passed', 'Needed']);
   });
 });
 

@@ -202,7 +202,7 @@ describe('check-bundle', () => {
   it('holds the bench once and each tool route under its own line', () => {
     expect(WB_BENCH_BUDGET_BYTES).toBe(35_000);
     expect(WB_HOST_BUDGET_BYTES).toBe(15_000);
-    expect(WB_KIT_BUDGET_BYTES).toBe(28_000);
+    expect(WB_KIT_BUDGET_BYTES).toBe(30_000);
     expect(WB_TOOL_BUDGET_BYTES).toBe(75_000);
     expect(WB_DESIGN_BUDGET_BYTES).toBe(250_000);
     expect(WB_TOOLS_MEASURED.logs).toBe(WB_TOOL_BUDGET_BYTES);

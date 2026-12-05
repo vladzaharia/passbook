@@ -1,15 +1,26 @@
-import { KeyRound, ShieldCheck, Upload } from 'lucide-react';
+import { KeyRound, type LucideIcon, ShieldCheck, Upload } from 'lucide-react';
 import { useId, useState } from 'react';
 import { KEYSET_COPY } from '@/shared/copy/tag-keysets.ts';
-import { CheckboxField, FormField, Input, OptionTile } from '@/web/ui/index.ts';
+import { CheckboxField, ChoiceGroup, FormField, Input } from '@/web/ui/index.ts';
 
 type Mode = 'generate' | 'enter' | 'own';
 const C = KEYSET_COPY.mode;
-const MODES = [
-  { value: 'generate', label: C.generate, description: C.generateHelp, icon: ShieldCheck },
+const MODES: readonly {
+  value: Mode;
+  label: string;
+  description: string;
+  icon: LucideIcon;
+  tag?: { icon: LucideIcon; text: string };
+}[] = [
+  {
+    value: 'generate',
+    label: C.generate,
+    description: C.generateHelp,
+    icon: ShieldCheck,
+  },
   { value: 'enter', label: C.enter, description: C.enterHelp, icon: KeyRound },
   { value: 'own', label: C.own, description: C.ownHelp, icon: Upload },
-] as const;
+];
 
 const keyInput = { autoComplete: 'off', autoCapitalize: 'off', spellCheck: false } as const;
 
@@ -34,33 +45,37 @@ export function useKeyDraft(first: Mode) {
 }
 type KeyDraft = ReturnType<typeof useKeyDraft>;
 
-/** The way the keys come, as tiles. */
+/** The way the keys come, as rows. */
 export function ModeTiles({
   modes,
   draft,
   legend = 'Keys',
+  onCommit,
 }: {
   modes: readonly Mode[];
   draft: KeyDraft;
   legend?: string;
+  onCommit?: () => void;
 }) {
-  const group = useId();
   return (
-    <fieldset className="grid gap-2">
-      <legend className="mb-2 text-sm font-medium text-fg-strong">{legend}</legend>
-      {MODES.filter((m) => modes.includes(m.value)).map((m) => (
-        <OptionTile
-          key={m.value}
-          name={group}
-          value={m.value}
-          label={m.label}
-          description={m.description}
-          icon={m.icon}
-          checked={draft.mode === m.value}
-          onSelect={() => draft.setMode(m.value)}
-        />
-      ))}
-    </fieldset>
+    <ChoiceGroup
+      label={legend}
+      idPrefix={useId()}
+      value={draft.mode}
+      onChange={draft.setMode}
+      {...(onCommit ? { onCommit } : {})}
+      sections={[
+        {
+          options: MODES.filter((m) => modes.includes(m.value)).map((m) => ({
+            value: m.value,
+            label: m.label,
+            line: m.description,
+            icon: m.icon,
+            ...(m.tag ? { tag: m.tag } : {}),
+          })),
+        },
+      ]}
+    />
   );
 }
 
@@ -80,7 +95,7 @@ export function KeyInputs({
   if (draft.mode === 'generate') return null;
   return (
     <>
-      <FormField label="Meta key" required help="32 hex digits." error={error}>
+      <FormField label="Meta key (32 hex digits)" required error={error}>
         {(props) => (
           <Input
             {...props}
@@ -95,7 +110,7 @@ export function KeyInputs({
       </FormField>
       {draft.mode === 'enter' ? (
         <>
-          <FormField label="File key" required help="32 hex digits." error={error}>
+          <FormField label="File key (32 hex digits)" required error={error}>
             {(props) => (
               <Input
                 {...props}

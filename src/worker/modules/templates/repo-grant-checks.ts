@@ -131,7 +131,8 @@ export const publishable = (f: PublishFacts): Check =>
               OR (r.generation = ${p(f.expectedGeneration)} AND t.status = 'archived'
                 AND c.mode = 'live' AND t.org_id = c.org_id))
             AND r.candidate_id = c.id AND r.approval_id = ap.id
-            AND r.candidate_hash = c.candidate_hash AND r.version = c.version)`;
+            AND r.candidate_hash = c.candidate_hash AND r.version = c.version
+            AND NOT EXISTS (SELECT 1 FROM template_release_revocations x WHERE x.release_id = r.id))`;
     return `EXISTS (SELECT 1 FROM template_candidates c
       JOIN template_approvals ap ON ap.candidate_id = c.id AND ap.candidate_hash = c.candidate_hash
       JOIN templates t ON t.id = c.template_id AND (t.org_id IS NULL OR t.org_id = c.org_id)

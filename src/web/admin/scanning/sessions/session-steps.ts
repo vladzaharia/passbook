@@ -1,12 +1,12 @@
-import { eventsOnly, type SessionDraft } from './draft.ts';
+import { customerOn, eventsOnly, type SessionDraft } from './draft.ts';
 import { hoursProblem } from './session-hours.ts';
 
 export const SESSION_STEPS = [
   { id: 'passes', title: 'Passes', heading: 'Name it and pick passes' },
   { id: 'rules', title: 'Admission', heading: 'Set check-in rules' },
   { id: 'access', title: 'Access', heading: 'Set where it scans' },
-  { id: 'customer', title: 'Customer screen', heading: 'Set the customer screen' },
-  { id: 'defaults', title: 'Device defaults', heading: 'Set device defaults' },
+  { id: 'customer', title: 'Screen', heading: 'Set the customer screen' },
+  { id: 'defaults', title: 'Devices', heading: 'Set device defaults' },
   { id: 'requests', title: 'Requests', heading: 'Set requests' },
   { id: 'review', title: 'Review', heading: 'Check and create' },
 ] as const;
@@ -51,11 +51,11 @@ const RULE_LABEL = {
   single: 'One scan',
   daily: 'Once per day',
   unlimited: 'Unlimited scans',
-  in_out: 'In / out',
+  in_out: 'In and out',
 } as const;
 
 export const ruleLabel = (draft: SessionDraft) =>
-  draft.checkIn.mode ? RULE_LABEL[draft.checkIn.mode] : 'Pass rules';
+  draft.checkIn.mode ? RULE_LABEL[draft.checkIn.mode] : 'Pass’s rules';
 
 export function sessionSummaries(draft: SessionDraft) {
   const zones = draft.zoneIds?.length ?? 0;
@@ -67,6 +67,8 @@ export function sessionSummaries(draft: SessionDraft) {
       : zones
         ? `${zones} ${zones === 1 ? 'zone' : 'zones'}`
         : undefined,
+    customer: customerOn(draft) ? 'On' : 'Off',
     defaults: draft.flow === 'choose' ? 'Review first' : 'Automatic',
+    requests: draft.approvals === 'desk' ? 'Desk approves' : 'Managers approve',
   };
 }

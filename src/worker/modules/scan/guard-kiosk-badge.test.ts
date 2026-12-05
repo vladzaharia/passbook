@@ -7,8 +7,6 @@ import type { ScanActor } from './actor.ts';
 import { createScannerStore } from './auth-store.ts';
 import { resetGuardCache } from './guard-cache.ts';
 import { kioskRole } from './guard-kiosk.ts';
-import { signInWithBadgePin } from './staff-badge-pin-sign-in.ts';
-import { signInWithBadge } from './staff-badge-sign-in.ts';
 import { stepUpLive } from './staff-binding.ts';
 import { stepUp } from './staff-step-up.ts';
 import { markGuestRoute, nextStamping } from './step-gestures.ts';
@@ -169,22 +167,18 @@ describe('a kiosk and the badge sign-in and step-up', () => {
     expect([res.status, await codeOf(res)]).toEqual([409, 'KIOSK_PAUSED']);
   });
 
-  it('keeps the badge and step-up routes off the allow-list', async () => {
+  it('keeps the step-up route off the allow-list', async () => {
     const k = await kioskWithStepUp();
-    for (const path of ['/staff/badge', '/staff/badge/pin', '/staff/step-up']) {
+    for (const path of ['/staff/step-up']) {
       const res = await send('POST', path, k.headers);
       expect([res.status, await codeOf(res)]).toEqual([403, 'KIOSK_NOT_ALLOWED']);
     }
   });
 
-  it('refuses a kiosk in the services themselves', async () => {
+  it('refuses a kiosk step-up in the service itself', async () => {
     const actor = { scanner: { deviceRole: 'kiosk' } } as unknown as ScanActor;
-    const ctx = {} as never;
-    for (const call of [
-      () => signInWithBadge(ctx, actor, {}),
-      () => signInWithBadgePin(ctx, actor, { challenge: 'x', pin: '1' }),
-      () => stepUp(ctx, actor, {} as never),
-    ])
-      await expect(call()).rejects.toMatchObject({ code: 'KIOSK_NOT_ALLOWED' });
+    await expect(stepUp({} as never, actor, {} as never)).rejects.toMatchObject({
+      code: 'KIOSK_NOT_ALLOWED',
+    });
   });
 });

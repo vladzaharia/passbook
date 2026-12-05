@@ -1,12 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
-  SCAN_HELP_DOORBELL_STATES,
   ScanHelpDetailSchema,
-  ScanHelpDoorbellSchema,
-  ScanHelpDoorbellStateSchema,
   ScanHelpRaiseResponseSchema,
   type ScanHelpRequest,
 } from './scan-help.ts';
+import {
+  SCAN_HELP_DOORBELL_STATES,
+  ScanApprovalDoorbellSchema,
+  ScanHelpDoorbellSchema,
+  ScanHelpDoorbellStateSchema,
+  ScanHelpRingSchema,
+} from './scan-help-events.ts';
 
 const ID = '0190a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b';
 const request: ScanHelpRequest = {
@@ -47,9 +51,9 @@ const card = { holder: 'Ana P.', passLabel: 'Season Pass', photoUrl: null };
 
 describe('raise response levels', () => {
   it('round-trips needsLevel and reachable', () => {
-    const body = { request, responders: 3, needsLevel: 'high', reachable: 0 };
+    const body = { request, responders: 3, needsLevel: 'high', reachable: false };
     expect(ScanHelpRaiseResponseSchema.parse(body)).toEqual(body);
-    expect(ScanHelpRaiseResponseSchema.safeParse({ ...body, reachable: -1 }).success).toBe(false);
+    expect(ScanHelpRaiseResponseSchema.safeParse({ ...body, reachable: 0 }).success).toBe(false);
     expect(ScanHelpRaiseResponseSchema.safeParse({ ...body, needsLevel: 'root' }).success).toBe(
       false,
     );
@@ -122,5 +126,20 @@ describe('requester doorbell', () => {
         help: { id: ID, state },
       });
     expect(ScanHelpDoorbellStateSchema.safeParse('gone').success).toBe(false);
+  });
+});
+
+describe('device socket messages', () => {
+  it('parses the responder ring', () => {
+    const ring = { help: { id: ID, expiresAt: 1_900_000_000_000, level: 'escalated' } };
+    expect(ScanHelpRingSchema.parse(ring)).toEqual(ring);
+    expect(ScanHelpRingSchema.safeParse({ help: { id: ID } }).success).toBe(false);
+  });
+
+  it('parses the approver receipt doorbell', () => {
+    expect(ScanApprovalDoorbellSchema.parse({ approval: { id: ID } })).toEqual({
+      approval: { id: ID },
+    });
+    expect(ScanApprovalDoorbellSchema.safeParse({ approval: {} }).success).toBe(false);
   });
 });

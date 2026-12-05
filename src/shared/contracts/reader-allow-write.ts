@@ -16,9 +16,10 @@
  * be 0, byte 3 `00`) and CFGLCK. The page's `lock` flag is a
  * request. The native layer honours it only after fetching the hold from the server with the device credential
  * and seeing `lock` allowed there. Its meaning is "the hold was verified" (shells pass `holdAllowsLock()`). With
- * `lock` false these are refused for every chip: writes to the PWD, PACK and config pages (CFG0, CFG1), `1B`
- * PWD_AUTH (rewriting a protected tag needs the server-sealed password), and, on an `unknown` chip, any write
- * above page `0x27` whatever the tag's CC claims. With `lock` true the bounds are exactly the ones above.
+ * `lock` false these are refused for every chip: writes to the PWD, PACK and config pages (CFG0, CFG1) and `1B`
+ * PWD_AUTH (rewriting a protected tag needs the server-sealed password). With `lock` true the bounds are exactly
+ * the ones above. On an `unknown` chip, any write above page `0x27` is refused, with or without `lock`, whatever
+ * the tag's CC claims.
  * Ultralight C has no password lock and its counter, AUTH0/AUTH1 and 3DES key pages (`29` to `2F`) are never
  * writable. Page 0, 1 and the UID are never writable.
  *

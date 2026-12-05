@@ -25,14 +25,14 @@ describe('the badge bind fence', () => {
     return { d, run: () => grantedBatchWith(f.db, [done.g], []) };
   };
 
-  it('refuses a kiosk row in SQL, with the service refusal bypassed', async () => {
-    const { d, run: go } = await bind('kiosk');
+  it('refuses a customer-screen row in SQL, with the service refusal bypassed', async () => {
+    const { d, run: go } = await bind('customer');
     await expect(go()).rejects.toMatchObject({ code: 'SCAN_STAFF_CHANGED' });
     expect((await f.bound(d)).staff_id).toBeNull();
   });
 
-  it('binds the same commit on a scan-role row, so the role is the only difference', async () => {
-    const { d, run: go } = await bind('scan');
+  it.each(['scan', 'kiosk'])('binds the same commit on a %s-role row', async (role) => {
+    const { d, run: go } = await bind(role);
     await go();
     expect((await f.bound(d)).staff_id).not.toBeNull();
   });
