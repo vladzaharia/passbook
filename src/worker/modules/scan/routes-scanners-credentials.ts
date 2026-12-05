@@ -3,6 +3,7 @@ import {
   CreatedScannerSchema,
   CreateScannerSchema,
   IdParamSchema,
+  ScannerPairingRequestSchema,
   ScannerPairingSchema,
   ScannerPairingStateSchema,
   TerminalTokenSchema,
@@ -134,9 +135,12 @@ export function registerScannerCredentials(router: Router): void {
       auth: MINT,
       params: IdParamSchema,
       query: RestoreQuerySchema,
+      body: ScannerPairingRequestSchema,
+      bodyOptional: true,
       response: ScannerPairingSchema,
     },
     async (c) => {
+      const replaces = c.req.valid('json')?.replaces ?? null;
       const restore = restoreOf(c.req.valid('query'));
       // Restoring a revoked scanner revives a credential: web console only.
       if (restore && serviceContext(c).client === 'app') throw appSessionScope();
@@ -144,11 +148,11 @@ export function registerScannerCredentials(router: Router): void {
       const origin = new URL(c.req.url).origin;
       return credentialOnce(c, t.ctx, {
         orgId: t.row.orgId,
-        body: { restore },
+        body: { restore, replaces },
         status: 200,
         execute: () =>
           charged(t.ctx, t.authority, 1, () =>
-            createPairing(t.ctx, t.actorId, t.row, origin, t.authority, restore, t.ip),
+            createPairing(t.ctx, t.actorId, t.row, origin, t.authority, restore, t.ip, replaces),
           ),
         redact: (p) => ({ code: null, url: null, expiresAt: p.expiresAt }),
       });

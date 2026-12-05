@@ -58,6 +58,7 @@ export const addPairCode = (
   createdBy: string | null,
   now: number,
   restart: boolean,
+  replaces: string | null = null,
 ): GrantedStatement =>
   g.update('scanners', {
     tag: RACE_PAIR_CODE,
@@ -65,6 +66,7 @@ export const addPairCode = (
       pair_code_hash: hash,
       pair_expires_at: expiresAt,
       pair_created_by: createdBy,
+      replaces_id: replaces,
       updated_at: maxNow(now),
       ...(restart ? { ...TOKEN_CLEARED, revoked_at: null, revoked_reason: null } : {}),
     },
@@ -155,6 +157,9 @@ export interface PairTarget {
   /** The scanning session the device belongs to; null for a legacy scanner. */
   sessionName: string | null;
   credentialEpoch: number;
+  /** The device this pairing replaces; the redemption revokes it. */
+  replacesId: string | null;
+  pairCreatedBy: string | null;
 }
 
 /** A live code of an active org. The same row answers preview and pair. */
@@ -167,9 +172,11 @@ export const findByPairCode = (db: Db, hash: string, now: number): Promise<PairT
     org_name: string;
     session_name: string | null;
     credential_epoch: number;
+    replaces_id: string | null;
+    pair_created_by: string | null;
   }>(
     db,
-    `SELECT s.id, s.org_id, s.mode, s.name, o.name AS org_name, w.name AS session_name, s.credential_epoch
+    `SELECT s.id, s.org_id, s.mode, s.name, o.name AS org_name, w.name AS session_name, s.credential_epoch, s.replaces_id, s.pair_created_by
      FROM scanners s JOIN orgs o ON o.id = s.org_id AND o.status = 'active'
      LEFT JOIN scanning_devices d ON d.scanner_id = s.id LEFT JOIN scanning_sessions w ON w.id = d.session_id AND w.org_id = d.org_id
      WHERE s.pair_code_hash = ? AND s.pair_expires_at > ? AND s.kind IN ('device','display') AND NOT EXISTS (SELECT 1 FROM scanner_setups m WHERE m.scanner_id=s.id AND m.admin_session=1)`,
@@ -184,6 +191,8 @@ export const findByPairCode = (db: Db, hash: string, now: number): Promise<PairT
           orgName: r.org_name,
           sessionName: r.session_name,
           credentialEpoch: r.credential_epoch,
+          replacesId: r.replaces_id,
+          pairCreatedBy: r.pair_created_by,
         }
       : null,
   );

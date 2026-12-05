@@ -158,6 +158,7 @@ export const EPOCH_TABLES: EpochTable[] = [
       'paired_label',
       'pair_expires_at',
       'pair_created_by',
+      'replaces_id',
       'staff_id',
       'staff_since',
       'staff_auth_epoch',

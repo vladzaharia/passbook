@@ -3,7 +3,7 @@ import { grant } from '../../platform/authority.ts';
 import { epochIs } from '../../platform/authority-checks.ts';
 import { bump, read } from '../../platform/counters.ts';
 import { derivedHmacKey } from '../../platform/crypto.ts';
-import { AppError, RateLimitedError } from '../../platform/errors.ts';
+import { AppError, NotFoundError, RateLimitedError } from '../../platform/errors.ts';
 import { safeEqual, sha256Hex, toHex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
@@ -17,10 +17,11 @@ import {
   restoring,
   withCredential,
 } from './pairing-token.ts';
+import { addScannerRevoke } from './repo-scanner-state.ts';
 import { adminActorOf, adminGrant, audited, createdByOf } from './repo-admin-grant.ts';
 import { credentialEpochOf, getScannerByPrefix } from './repo-device.ts';
 import { clearDeviceDayPart } from './repo-pin-tag.ts';
-import { type ConsoleScannerRow, scannerSlot } from './repo-scanners.ts';
+import { type ConsoleScannerRow, getConsoleScanner, scannerSlot } from './repo-scanners.ts';
 import {
   addCodeCredential,
   addPairCode,
@@ -72,6 +73,23 @@ const REDEEM_CODES = {
   lineage: 'PAIRING_INVALID',
 } as const;
 const invalid = () => new AppError('PAIRING_INVALID', 400, 'Code not valid. Ask for a new one.');
+
+/**
+ * The device a code may replace: any paired-or-unpaired device or display of the same org and mode
+ * that is not revoked (a locked device that lost its credential is unpaired, not revoked). Anything
+ * else is the same 404 as a missing id, so another org's or mode's ids are not probed.
+ */
+async function replaceable(
+  ctx: ServiceContext,
+  scanner: ConsoleScannerRow,
+  id: string,
+): Promise<ConsoleScannerRow> {
+  const old = id === scanner.id ? null : await getConsoleScanner(ctx.env.DB, id, scanner.mode);
+  if (!old || old.orgId !== scanner.orgId || old.kind === 'terminal' || old.revokedAt !== null)
+    throw new NotFoundError('Scanner not found.', 'SCANNER_NOT_FOUND');
+  return old;
+}
+
 export interface Pairing {
   code: string;
   url: string;
@@ -87,8 +105,10 @@ export async function createPairing(
   authority: TenantPassWrite,
   restore = false,
   ip: string | null = null,
+  replaces: string | null = null,
 ): Promise<Pairing> {
   requireCredentialAuthority(authority, userId, scanner.orgId);
+  const replaced = replaces ? await replaceable(ctx, scanner, replaces) : null;
   if (
     scanner.kind === 'terminal' ||
     (await setupMeta(ctx.env.DB, scanner.orgId, scanner.id))?.admin_session
@@ -108,6 +128,9 @@ export async function createPairing(
     scanner.orgId,
     [
       epochIs('scanners', scanner.id, 'credential_epoch', scanner.credentialEpoch),
+      ...(replaced
+        ? [epochIs('scanners', replaced.id, 'credential_epoch', replaced.credentialEpoch)]
+        : []),
       // Bringing a revoked scanner back takes a slot like a new one.
       ...(restored ? [scannerSlot()] : []),
     ],
@@ -116,7 +139,16 @@ export async function createPairing(
   );
   const restart =
     scanner.revokedAt !== null || (scanner.expiresAt !== null && scanner.expiresAt <= now);
-  addPairCode(g, scanner.id, hash, expiresAt, createdByOf(authority, userId), now, restart);
+  addPairCode(
+    g,
+    scanner.id,
+    hash,
+    expiresAt,
+    createdByOf(authority, userId),
+    now,
+    restart,
+    replaced?.id ?? null,
+  );
   g.add(
     audited(g, ctx, {
       orgId: scanner.orgId,
@@ -124,7 +156,7 @@ export async function createPairing(
       action: 'scanner.pairing_create',
       targetType: 'scanner',
       targetId: scanner.id,
-      detail: { expiresAt },
+      detail: { expiresAt, ...(replaced ? { replaces: replaced.id } : {}) },
     }),
   );
   if (restored) addRestoreAudit(g, ctx, userId, scanner, authority, ip);
@@ -220,6 +252,22 @@ export async function completePairing(
     });
     addCodeCredential(g, hit.id, hash, c);
     g.include(clearDeviceDayPart(hit.id));
+    if (hit.replacesId) {
+      // One batch with the pairing: the old device is revoked only if still live, so it is replaced once.
+      addScannerRevoke(g, hit.replacesId, ctx.clock.now(), 'removed');
+      g.add(
+        audited(g, ctx, {
+          orgId: hit.orgId,
+          actorType: 'scanner',
+          actorId: hit.id,
+          action: 'scanner.replaced',
+          targetType: 'scanner',
+          targetId: hit.replacesId,
+          detail: { replaces: hit.replacesId, replacedBy: hit.id, mintedBy: hit.pairCreatedBy },
+          ipPrefix: ip,
+        }),
+      );
+    }
     g.add(
       audited(g, ctx, {
         orgId: hit.orgId,
