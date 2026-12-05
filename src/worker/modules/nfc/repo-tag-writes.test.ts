@@ -1,5 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { first, run } from '../../platform/db.ts';
+import { makeOrg } from '../../../../test/helpers/index.ts';
+import { first, run, type SqlValue } from '../../platform/db.ts';
 import { writeById } from './repo-tag-writes.ts';
 import { writeKit } from './tag-write-test-fixtures.ts';
 
@@ -37,7 +38,7 @@ async function insert(over: Record<string, unknown> = {}) {
   await run(
     k.db(),
     `INSERT INTO nfc_tag_writes (${cols.join(', ')}) VALUES (${cols.map(() => '?').join(', ')})`,
-    cols.map((c) => row[c] as string | number | null),
+    cols.map((c) => row[c] as SqlValue),
   );
   return row.id as string;
 }
@@ -108,5 +109,45 @@ describe('job_id', () => {
     await expect(
       run(k.db(), "UPDATE nfc_tag_writes SET job_id = 'job-3' WHERE id = ?", [id]),
     ).rejects.toThrow('write_fixed');
+  });
+});
+
+const seal = () => ({
+  kek_version: 1,
+  iv: new Uint8Array(12),
+  wrapped_dek: new Uint8Array(60),
+  ciphertext: new Uint8Array(22),
+});
+
+describe('the seal belongs to a password write', () => {
+  it('refuses an open row with a seal and no password lock, and a password lock with no seal', async () => {
+    await refused({ lock: 'none', ...seal() }, 'CHECK');
+    await refused({ lock: 'permanent', ...seal() }, 'CHECK');
+    await refused({ lock: 'password' }, 'CHECK');
+    await insert({ lock: 'password', ...seal() });
+  });
+
+  it('lets a closed password row lose its seal', async () => {
+    const id = await insert({ lock: 'password', ...seal() });
+    await run(k.db(), "UPDATE nfc_tag_writes SET state = 'aborted', updated_at = 3 WHERE id = ?", [
+      id,
+    ]);
+    await run(
+      k.db(),
+      'UPDATE nfc_tag_writes SET kek_version = NULL, iv = NULL, wrapped_dek = NULL, ciphertext = NULL WHERE id = ?',
+      [id],
+    );
+    expect(await writeById(k.db(), k.f.kit.org.id, 'live', id)).toMatchObject({ password: null });
+  });
+});
+
+describe('the start key is per org', () => {
+  it('refuses a repeat in one org and mode, and allows it in another org or mode', async () => {
+    const over = { actor_key: 'scanner:shared', idem_key: 'idem-shared-abcdefgh' };
+    await insert(over);
+    await refused(over, 'UNIQUE');
+    await insert({ ...over, mode: 'test' });
+    const other = await makeOrg(k.f.kit.fx);
+    await insert({ ...over, org_id: other.id });
   });
 });
