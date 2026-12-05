@@ -139,7 +139,7 @@ describe('how a scan was presented', () => {
     const tpl = await ticketTemplate();
     const door = await kit.scanner({ templateIds: [tpl], settings: LIST });
     const pass = await kit.scanPass(tpl);
-    await batchOf(await batch(door.headers, [item(codeOf(pass), { clientTs: NOW })]));
+    await batchOf(await batch(door.headers, [item(codeOf(pass).code, { clientTs: NOW })]));
     expect(await lastData(pass.id)).not.toHaveProperty('unverified');
   });
 
