@@ -6,6 +6,7 @@ import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import { LevelMeter } from '@/web/ui/level-meter.tsx';
 import type { ScanStaff } from '../staff-dialogs.tsx';
 import { BADGE_ADMIN_COPY as C } from './badge-copy.ts';
+import { OverridesMeter } from './overrides-meter.tsx';
 
 export const badgePolicyKey = (orgId: string) => ['admin', 'scanning', 'badge-policy', orgId];
 

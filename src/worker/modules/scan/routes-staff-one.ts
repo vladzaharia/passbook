@@ -4,14 +4,8 @@ import { modeOf } from '../../platform/auth.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
-import {
-  caller,
-  KeyOrgQuery,
-  keyStaff,
-  membershipFor,
-  staffAuthority,
-  staffOrgOf,
-} from './routes-staff-admin.ts';
+import { membershipFor, staffAuthority } from './routes-staff-access.ts';
+import { caller, KeyOrgQuery, keyStaff, staffOrgOf } from './routes-staff-admin.ts';
 import { getStaffMember } from './staff-admin.ts';
 import { getStaffByKey } from './staff-admin-key.ts';
 
