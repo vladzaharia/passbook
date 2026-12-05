@@ -156,6 +156,11 @@ export async function createKeyset(
       `${KEYSETS_PER_ORG_MODE} keysets are in use. Disable one first.`,
       'KEYSET_LIMIT',
     );
+  if (!('perTag' in input) && !input.diversify && !input.confirmShared)
+    throw conflict(
+      'A shared key forges every tag if it leaks. Confirm to create it.',
+      'KEYSET_SHARED_CONFIRM',
+    );
   const { meta, file, shown } = pickKeys(input);
   if (shown === null) await assertKeysUnused(ctx, a.orgId, meta, file);
   const perTag = 'perTag' in input;
@@ -183,6 +188,8 @@ export async function createKeyset(
     });
     try {
       await commitKeyset(g, a);
+      if (!perTag && !input.diversify)
+        ctx.log.warn('tag.keyset.shared_key', { orgId: a.orgId, code: 'KEYSET_SHARED_KEY' });
       break;
     } catch (error) {
       const clash = error instanceof ConflictError && error.code === 'KEYSET_CHANGED';

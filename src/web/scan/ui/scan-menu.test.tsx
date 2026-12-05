@@ -107,3 +107,16 @@ describe('Manage and Polaris ID sign-out', () => {
     expect(screen.getByText('Manage')).toBeInTheDocument();
   });
 });
+
+describe('Add scanner', () => {
+  it('is absent by default', () => {
+    menu();
+    expect(screen.queryByText('Add scanner')).toBeNull();
+  });
+  it('shows under Manage and fires', async () => {
+    const onAddScanner = vi.fn();
+    menu({ onManage: vi.fn(), onAddScanner });
+    await userEvent.click(screen.getByText('Add scanner'));
+    expect(onAddScanner).toHaveBeenCalled();
+  });
+});

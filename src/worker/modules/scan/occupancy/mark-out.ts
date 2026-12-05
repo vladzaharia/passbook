@@ -12,7 +12,7 @@ import { policyActor } from '../dto.ts';
 import type { ScanActor } from '../guard.ts';
 import { ledgerRow } from '../ledger.ts';
 import { blankOutcome } from '../outcome.ts';
-import { assertUnderOverrideCap, countOverride } from '../repo-override-cap.ts';
+import { refundOverride, reserveOverride } from '../repo-override-cap.ts';
 import { includeSystemRetentionProof } from '../repo-scan-retention-part.ts';
 import { scanByKey } from '../repo-scans.ts';
 import { ROLL_TABLES, type WithGrant } from '../roll-call/tables.ts';
@@ -117,8 +117,6 @@ export async function markOut(
   if (!held || !liveIn({ state: held.state, due_at: held.dueAt }, now))
     throw new ConflictError('They are already out.', 'NOT_INSIDE');
 
-  // A roll call Out is not a desk override: an evacuation must not meet the hourly cap.
-  if (!extra) await assertUnderOverrideCap(ctx, actor);
   const scanId = ctx.ids.ordered(now);
   const scanRow: MarkOutScan = {
     id: scanId,
@@ -197,20 +195,24 @@ export async function markOut(
     [scanIs(scanId, { state: 'done' })],
   );
   extra?.(g, scanId, won);
+  // A roll call Out is not a desk override: an evacuation must not meet the hourly cap.
+  const slot = extra ? undefined : await reserveOverride(ctx, actor);
   try {
     const committed = await g.commit();
     if (!(committed[g.indexOf(inserted)]?.results ?? []).length) {
       // The same key racing itself: the winner's answer is this one's.
       const twin = await scanByKey(db, actor.actorKey, req.idempotencyKey);
-      if (twin?.state === 'done' && twin.outcome === 'ok' && twin.requestHash === requestHash)
+      if (twin?.state === 'done' && twin.outcome === 'ok' && twin.requestHash === requestHash) {
+        await refundOverride(ctx, slot);
         return done(true, await countNow(), null, twin.id, twin.at);
+      }
       throw new ConflictError('They are already out.', 'NOT_INSIDE');
     }
   } catch (error) {
+    await refundOverride(ctx, slot);
     if (error instanceof ConflictError) throw error;
     throw await scannerRefusal(ctx, actor, error);
   }
-  if (!extra) await countOverride(ctx, actor);
   return done(
     false,
     await countNow(),

@@ -1126,9 +1126,9 @@
             "lines": 2,
             "size": 8,
             "box": {
-              "l": 9,
+              "l": 4,
               "t": 55,
-              "w": 36,
+              "w": 46,
               "h": 9.5
             }
           },
@@ -1147,7 +1147,7 @@
             "base": 7,
             "max": 7,
             "gap": 2,
-            "align": ["center"]
+            "align": ["left"]
           },
           {
             "id": "r-info",
@@ -1164,7 +1164,7 @@
             "base": 8,
             "max": 10,
             "gap": 2,
-            "align": ["center"],
+            "align": ["left"],
             "overflow": "drop"
           },
           {
@@ -1188,7 +1188,7 @@
             "base": 8,
             "max": 10,
             "gap": 2,
-            "align": ["center"],
+            "align": ["left"],
             "overflow": "info"
           }
         ],

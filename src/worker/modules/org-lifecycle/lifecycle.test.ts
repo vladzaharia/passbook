@@ -4,7 +4,7 @@ import { fakeAuth } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { runOrgExport } from '../../workflows/org-export.ts';
-import { serialsSince } from '../apple/repo.ts';
+import { serialsSince } from '../apple/repo-serials.ts';
 import { toDto } from '../operations/dto.ts';
 import { rowById } from '../operations/repo.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';

@@ -92,6 +92,8 @@ export interface NewPrint {
   generation: number;
   /** The pass version the print is made from. */
   passVersion: number;
+  /** The template version the pass was on when the print was made. */
+  templateVersion: string;
   /** Hash of the drawing the print is made from; null when the ticket could not be drawn. */
   paperHash: string | null;
 }
@@ -133,6 +135,7 @@ export async function writeMint(
       'roster_hash',
       'generation',
       'pass_version',
+      'template_version',
       'paper_hash',
       'status',
       'created_by',
@@ -146,6 +149,7 @@ export async function writeMint(
       print.rosterHash,
       print.generation,
       print.passVersion,
+      print.templateVersion,
       print.paperHash,
       'active',
       w.by,

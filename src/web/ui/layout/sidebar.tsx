@@ -13,6 +13,10 @@ const BrandCount = lazy(() =>
   import('../../admin/brand/sidebar-count.tsx').then((m) => ({ default: m.BrandCount })),
 );
 
+// The console tour's stops on the nav: the two groups, spotlit as one.
+const MAKE = new Set(['/passes', '/templates', '/blueprints', '/connections']);
+const REACH = new Set(['/messages', '/scanning', '/test-inbox']);
+
 export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const { isAdmin } = useSession();
@@ -53,6 +57,13 @@ export function SidebarNav({ onNavigate }: { onNavigate?: () => void }) {
                 onClick={onNavigate}
                 activeOptions={{ exact: item.section === '' }}
                 aria-current={active ? 'page' : undefined}
+                data-tour={
+                  MAKE.has(item.section)
+                    ? 'nav-make'
+                    : REACH.has(item.section)
+                      ? 'nav-reach'
+                      : undefined
+                }
                 className={cn(
                   'relative flex min-h-9 items-center gap-2.5 rounded-md px-3 text-sm pointer-coarse:min-h-11',
                   'transition-[color,background-color] duration-(--wl-dur-hover)',

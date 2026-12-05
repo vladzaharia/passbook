@@ -26,9 +26,11 @@ const NAMES: Record<string, string> = {
 export function PresentationCode({
   barcode,
   orgName,
+  rolling = false,
 }: {
   barcode: PresentationBarcode | null;
   orgName: string;
+  rolling?: boolean;
 }) {
   const text = barcode ? encodePresentationText(barcode.message, barcode.encoding) : null;
   let drawing: BarcodeDrawing | undefined;
@@ -47,6 +49,15 @@ export function PresentationCode({
     } catch {
       // The stored message cannot be represented by its declared symbology.
     }
+  }
+  if (!barcode && rolling) {
+    return (
+      <div className="presentation-unavailable" role="status">
+        <p>
+          <b>{HOLDER_COPY.needsConnection}</b>
+        </p>
+      </div>
+    );
   }
   if (!barcode || !drawing) {
     return (

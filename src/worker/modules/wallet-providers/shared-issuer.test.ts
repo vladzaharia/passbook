@@ -51,10 +51,11 @@ describe('shared Google issuer (Own)', () => {
     );
     const row = await activeOrgGoogle(m.k.env.DB, org.id, 'live');
     expect(row).toMatchObject({ provenance: 'own', signer_ref: m.platform.id });
-    const own = await readGoogleSecret(m.ctx, row?.id ?? '');
+    if (!row) throw new Error('No org credential.');
+    const own = await readGoogleSecret(m.ctx, row);
     expect(own.credentials.issuerId).toBe('8001');
     expect(own.credentials.privateKeyPem).toBe(
-      (await readGoogleSecret(m.ctx, m.platform.id)).credentials.privateKeyPem,
+      (await readGoogleSecret(m.ctx, m.platform)).credentials.privateKeyPem,
     );
     expect(JSON.stringify(done)).not.toContain('PRIVATE KEY');
     const again = await shareGoogleIssuer(m.ctx, auth, org.id, '8001');

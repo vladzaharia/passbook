@@ -29,6 +29,9 @@ export interface AppErrorOptions {
   required?: AssuranceLevel;
   have?: AssuranceLevel;
   stepUp?: boolean;
+  /** A SCANNER_REVOKED refusal: the removed device and its organization. */
+  deviceId?: string;
+  orgId?: string;
   cause?: unknown;
 }
 
@@ -49,6 +52,8 @@ export class AppError extends Error {
   readonly required?: AssuranceLevel;
   readonly have?: AssuranceLevel;
   readonly stepUp?: boolean;
+  readonly removedDeviceId?: string;
+  readonly removedOrgId?: string;
 
   constructor(code: string, status: number, message: string, options: AppErrorOptions = {}) {
     super(message, options.cause === undefined ? undefined : { cause: options.cause });
@@ -68,6 +73,8 @@ export class AppError extends Error {
     if (options.required) this.required = options.required;
     if (options.have) this.have = options.have;
     if (options.stepUp !== undefined) this.stepUp = options.stepUp;
+    if (options.deviceId) this.removedDeviceId = options.deviceId;
+    if (options.orgId) this.removedOrgId = options.orgId;
   }
 }
 

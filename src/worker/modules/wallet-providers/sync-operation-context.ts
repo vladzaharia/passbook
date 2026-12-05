@@ -33,13 +33,12 @@ export async function originalScope(
 ): Promise<WalletSyncOperationBinding | null> {
   const original = await getProjectionRetirementMetadata(
     ctx.env.DB,
+    op,
     op.identityProjectionReleaseId,
   );
   if (
     !original ||
     original.id !== op.identityProjectionReleaseId ||
-    original.orgId !== op.orgId ||
-    original.mode !== op.mode ||
     original.provider !== op.provider ||
     original.accountId !== op.accountId
   )

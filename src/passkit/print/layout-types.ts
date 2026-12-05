@@ -24,6 +24,8 @@ export interface LayoutContent {
   brand: string;
   /** Time roles as epoch ms, for gauges (the display strings in `roles` cannot be subtracted). */
   times?: Readonly<Record<string, number>>;
+  /** The `times` roles that are plain calendar dates: the same day in every zone, not an instant. */
+  dateOnly?: readonly string[];
   /** The org's time zone: the wall clock and the calendar a gauge reads `times` in. */
   zone?: string;
 }

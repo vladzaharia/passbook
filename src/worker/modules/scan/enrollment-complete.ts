@@ -57,7 +57,7 @@ async function complete(
   if (off) throw off;
   await bumpTagCap(db, 'bind', scannerId, ctx.clock.now());
   await ensureCredentialRefKeyset(db, ctx.env);
-  const identity = await identifyRead(ctx, actor, read);
+  const identity = await identifyRead(ctx, actor, read, actor);
   assertSessionLevel(actor.settings.tags?.level, identity.system);
   const pass = await passFacts(db, row.passId);
   const holderChanged = () =>

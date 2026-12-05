@@ -1,8 +1,9 @@
-import type {
-  OrgCapability,
-  OrgMember,
-  OrgMembership,
-  OrgRole,
+import {
+  normalizeRoles,
+  type OrgCapability,
+  type OrgMember,
+  type OrgMembership,
+  type OrgRole,
 } from '../../../shared/contracts/org-membership.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { ORG_CAPABILITIES, ROLE_GRANTS } from '../../platform/org-role-grants.ts';
@@ -28,7 +29,7 @@ export function parseRoles(json: string): OrgRole[] {
     throw new ForbiddenError();
   }
   if (!validRoles(value)) throw new ForbiddenError();
-  return value;
+  return normalizeRoles(value);
 }
 export function memberDto(row: MembershipRow): OrgMember {
   return {

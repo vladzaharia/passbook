@@ -1525,6 +1525,10 @@
     "resource": "platform.orgs",
     "method": "create"
   },
+  "orgs.postOrgsByIdCredentialsRevoke": {
+    "resource": "platform.orgs",
+    "method": "revokeCredentials"
+  },
   "orgs.postOrgsByIdStatus": {
     "resource": "platform.orgs",
     "method": "setStatus"
@@ -1776,6 +1780,10 @@
   "passes.postPassesByIdRestore": {
     "resource": "passes",
     "method": "restore"
+  },
+  "passes.postPassesByIdRolling": {
+    "resource": "passes",
+    "method": "startRolling"
   },
   "passes.postPassesByIdRotateLink": {
     "resource": "passes",
@@ -2929,9 +2937,17 @@
     "resource": "scanningSessions.devices",
     "method": "create"
   },
+  "scanners.postScanningSessionsByIdArchive": {
+    "resource": "scanningSessions",
+    "method": "archive"
+  },
   "scanners.postScanningSessionsByIdHold": {
     "resource": "scanningSessions",
     "method": "overrideHours"
+  },
+  "scanners.postScanningSessionsByIdRestore": {
+    "resource": "scanningSessions",
+    "method": "restore"
   },
   "scanners.postScanningSessionsJoin": {
     "resource": "scanningSessions",

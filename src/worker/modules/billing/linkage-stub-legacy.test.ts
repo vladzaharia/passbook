@@ -60,7 +60,7 @@ describe('STUB_ONE_PER_ADMIN on data that already breaks it', () => {
     expect(user.id).toBeTruthy();
   });
 
-  it('lets a role change that keeps org_admin pass, and refuses one that adds it', async () => {
+  it('lets a role replacement that keeps org_admin pass, and refuses one that adds it', async () => {
     const { user, b, bMembership } = await legacyAdmin();
     const now = r.h.clock.now() + 1;
     const inv = f().ids.id();
@@ -70,21 +70,12 @@ describe('STUB_ONE_PER_ADMIN on data that already breaks it', () => {
         db(),
         `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
          VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          inv,
-          b,
-          'keep@x.test',
-          '["org_admin","template_author"]',
-          f().ids.token(),
-          now,
-          now + 1000,
-          now,
-        ],
+        [inv, b, 'keep@x.test', ADMIN, f().ids.token(), now, now + 1000, now],
       ),
       stmt(
         db(),
         `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at) VALUES (?, ?, ?, ?, ?, ?)`,
-        [f().ids.id(), b, user.id, inv, '["org_admin","template_author"]', now],
+        [f().ids.id(), b, user.id, inv, ADMIN, now],
       ),
     ]);
     expect(
@@ -93,7 +84,7 @@ describe('STUB_ONE_PER_ADMIN on data that already breaks it', () => {
         'SELECT roles FROM org_memberships WHERE org_id = ? AND user_id = ? AND revoked_at IS NULL',
         [b, user.id],
       ),
-    ).toEqual([{ roles: '["org_admin","template_author"]' }]);
+    ).toEqual([{ roles: ADMIN }]);
 
     const other = await makeUser(f());
     await member(await stubOrg(), other.id);

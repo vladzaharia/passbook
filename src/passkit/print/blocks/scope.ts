@@ -3,7 +3,7 @@
  * the scan display's `{{root.path|filter}}`, parsed and formatted by its code; this file only says
  * which roots and filters print may use. No clock, no scan context, no elapsed-time formats.
  */
-import { DEFAULT_TIME_ZONE, isCalendarMidnight } from '../../../shared/time-zone.ts';
+import { DEFAULT_TIME_ZONE } from '../../../shared/time-zone.ts';
 import {
   type EvalCtx,
   evalString,
@@ -95,8 +95,6 @@ const flat = (v: string | readonly string[] | undefined): string | undefined =>
 const present = (o: Record<string, Json | undefined>): Record<string, Json> =>
   Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined)) as Record<string, Json>;
 
-const CALENDAR_ROLES: ReadonlySet<string> = new Set(['validFrom', 'validUntil']);
-
 /** What a block can read: the pass's display values, never its codes. Dates are ISO, so a filter can format them. */
 export function printScope(c: LayoutContent): ScanDisplayScope {
   // Only the credential guard's roles: no side channel that skips the guard.
@@ -105,9 +103,9 @@ export function printScope(c: LayoutContent): ScanDisplayScope {
     const at = c.times?.[name];
     if (at === undefined) return role(name);
     const iso = new Date(at).toISOString();
-    // A validity date stored at midnight UTC is a calendar day (the rule paper and the pass view use):
-    // a date-only value formats as that day in every zone. Event times stay instants in the org zone.
-    return CALENDAR_ROLES.has(name) && isCalendarMidnight(iso) ? iso.slice(0, 10) : iso;
+    // A plain date (the content builder says so) is that day in every zone; any other value is an
+    // instant that formats in the org zone, midnight UTC included.
+    return c.dateOnly?.includes(name) ? iso.slice(0, 10) : iso;
   };
   return {
     holder: present({ name: role('holder') }),

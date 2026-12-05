@@ -20,7 +20,7 @@ import {
   SetupCodeIssueSchema,
 } from './scan-badge-onboarding.ts';
 import { BadgePinSchema, BadgeReadSchema } from './scan-badge-step-up.ts';
-import { ScanOverrideApprovalSchema } from './scan-base.ts';
+import { ScanOverrideApprovalSchema, TimeZoneSchema } from './scan-base.ts';
 
 export {
   type AssuranceLevel,
@@ -232,6 +232,8 @@ export const MyBadgeSchema = z.strictObject({
   active: z.boolean(),
   mode: ModeSchema.optional(),
   onboarding: MyBadgeOnboardingSchema.optional(),
+  /** The org's zone, for the times the setup page shows. */
+  timeZone: TimeZoneSchema.optional(),
 });
 export const MyBadgesSchema = z.strictObject({ items: z.array(MyBadgeSchema).max(50) });
 /** `GET /me/approvals`: what Managers' own badges approved. "Not me" ends the badge link, clears the PIN and tells the admins. */

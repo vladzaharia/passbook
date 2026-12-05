@@ -201,6 +201,9 @@ async function bindType(
   return chosen;
 }
 
+/** The ceiling for a lent tag whose pass has no guest end and whose type sets no `binding_days`. */
+const VISITOR_DEFAULT_DAYS = 30;
+
 /**
  * The rules a tag's type puts on a new binding (design 2.1, 2.3): the type fits the pass's template and use, the
  * assignment is one the type takes, the pass has room for another tag of it, and typing the ID is allowed. A
@@ -257,5 +260,10 @@ export async function bindPolicy(ctx: ServiceContext, i: BindPolicyInput): Promi
   const endsAt = type.use === 'visitor' ? await guestEnd(ctx, i.orgId, candidate) : null;
   if (endsAt !== null && endsAt <= now)
     throw new ConflictError("Can't assign a tag to an expired pass.", 'TAG_PASS_EXPIRED');
-  return { type, expiryDays: type.bindingDays, lapsed, endsAt };
+  // A lent tag with no guest end and no type ceiling would never expire.
+  const expiryDays =
+    type.use === 'visitor' && endsAt === null
+      ? (type.bindingDays ?? VISITOR_DEFAULT_DAYS)
+      : type.bindingDays;
+  return { type, expiryDays, lapsed, endsAt };
 }

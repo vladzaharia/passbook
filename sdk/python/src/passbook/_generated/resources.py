@@ -1098,7 +1098,7 @@ class PlatformSettingsResource:
         body: m.PlatformSettingsUpdateBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.PlatformSettingsUpdateResult:
-        """Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide or billing.costModel `PUT /api/v1/platform/settings`"""
+        """Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide, billing.costModel or a setting that weakens security `PUT /api/v1/platform/settings`"""
         return self._core.request("PUT", "/api/v1/platform/settings", body=body, result=m.PlatformSettingsUpdateResult, **opts)
 
 
@@ -2562,6 +2562,14 @@ class ScanningSessionsResource:
         self._core = core
         self.devices = ScanningSessionsDevicesResource(core)
 
+    def archive(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsArchiveResult:
+        """Archive a scanning session: ends it, signs its devices out and makes it read-only `POST /api/v1/scanning-sessions/{id}/archive`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/archive", result=m.ScanningSessionsArchiveResult, **opts)
+
     def kiosk_presets(
         self,
         **opts: _Unpack[RequestOptions],
@@ -2574,10 +2582,12 @@ class ScanningSessionsResource:
         *,
         cursor: str | None = None,
         limit: int | None = None,
+        archived: _Literal["0", "1", "true", "false"] | None = None,
+        inactive_since: int | None | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.ScanningSession]:
         """Scanning sessions `GET /api/v1/scanning-sessions`"""
-        return self._core.paginate("GET", "/api/v1/scanning-sessions", query={"cursor": cursor, "limit": limit}, result=m.ScanningSessionsListResult, cursor_param="cursor", **opts)
+        return self._core.paginate("GET", "/api/v1/scanning-sessions", query={"cursor": cursor, "limit": limit, "archived": archived, "inactiveSince": inactive_since}, result=m.ScanningSessionsListResult, cursor_param="cursor", **opts)
 
     def override_hours(
         self,
@@ -2587,6 +2597,14 @@ class ScanningSessionsResource:
     ) -> m.ScanningSessionsOverrideHoursResult:
         """Close now, open now or go back to the session hours `POST /api/v1/scanning-sessions/{id}/hold`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/hold", body=body, result=m.ScanningSessionsOverrideHoursResult, **opts)
+
+    def restore(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanningSessionsRestoreResult:
+        """Restore an archived scanning session (it stays ended) `POST /api/v1/scanning-sessions/{id}/restore`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/restore", result=m.ScanningSessionsRestoreResult, **opts)
 
     def retrieve(
         self,
@@ -4253,6 +4271,14 @@ class PassesResource:
     ) -> m.PassesSimulateResult:
         """Send a real Test event for a Test pass: install, scan, push failure and more `POST /api/v1/passes/{id}/simulate`"""
         return self._core.request("POST", f"/api/v1/passes/{_p(id)}/simulate", body=body, result=m.PassesSimulateResult, **opts)
+
+    def start_rolling(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PassesStartRollingResult:
+        """Start rolling wallet codes on a pass whose template rolls `POST /api/v1/passes/{id}/rolling`"""
+        return self._core.request("POST", f"/api/v1/passes/{_p(id)}/rolling", result=m.PassesStartRollingResult, **opts)
 
     def unvoid(
         self,

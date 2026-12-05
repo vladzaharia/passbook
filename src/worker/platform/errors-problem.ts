@@ -23,6 +23,8 @@ export interface Problem {
   required?: string;
   have?: string;
   stepUp?: boolean;
+  deviceId?: string;
+  orgId?: string;
 }
 
 /** Where a `Problem.type` points: the catalog page of the code (docs/api/errors.json). */
@@ -83,6 +85,8 @@ export function toProblem(
   let required: string | undefined;
   let have: string | undefined;
   let stepUp: boolean | undefined;
+  let deviceId: string | undefined;
+  let orgId: string | undefined;
 
   if (error instanceof AppError && !isInternalCode(error.code)) {
     ({
@@ -101,6 +105,8 @@ export function toProblem(
       required,
       have,
       stepUp,
+      removedDeviceId: deviceId,
+      removedOrgId: orgId,
     } = error);
     detail = error.message;
   } else if (error instanceof RequestInvalid) {
@@ -132,6 +138,8 @@ export function toProblem(
     ...(code === 'APPROVAL_LEVEL' && required ? { required } : {}),
     ...(code === 'APPROVAL_LEVEL' && have ? { have } : {}),
     ...(code === 'APPROVAL_LEVEL' && stepUp !== undefined ? { stepUp } : {}),
+    ...(deviceId && code === 'SCANNER_REVOKED' ? { deviceId } : {}),
+    ...(orgId && code === 'SCANNER_REVOKED' ? { orgId } : {}),
     ...(headers ? { headers } : {}),
   };
 }
