@@ -222,5 +222,19 @@
         "pollAfterMs": 1471
       }
     }
+  },
+  "polaris-access.postUsersByIdPlatformAdmin": {
+    "response": {
+      "userId": "0193a1b2-7c00-7000-8000-000000000011",
+      "platformAdmin": false,
+      "group": "in"
+    }
+  },
+  "polaris-access.deleteUsersByIdPlatformAdmin": {
+    "response": {
+      "userId": "0193a1b2-7c00-7000-8000-000000000011",
+      "platformAdmin": false,
+      "group": "in"
+    }
   }
 }

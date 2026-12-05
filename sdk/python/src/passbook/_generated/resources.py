@@ -1014,6 +1014,18 @@ class PlatformGroupsResource:
         return self._core.request("PATCH", f"/api/v1/platform/idp/groups/{_p(key)}", body=body, result=m.PlatformGroupsUpdateResult, **opts)
 
 
+class PlatformAdminsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list(
+        self,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.PlatformAdminsListResult:
+        """Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`). `GET /api/v1/platform/idp/groups/platform_admin/members`"""
+        return self._core.request("GET", "/api/v1/platform/idp/groups/platform_admin/members", result=m.PlatformAdminsListResult, **opts)
+
+
 class PlatformInvitationsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -1416,6 +1428,7 @@ class PlatformResource:
         self.entitlement_presets = PlatformEntitlementPresetsResource(core)
         self.idp = PlatformIdpResource(core)
         self.groups = PlatformGroupsResource(core)
+        self.admins = PlatformAdminsResource(core)
         self.invitations = PlatformInvitationsResource(core)
         self.wallet_accounts = PlatformWalletAccountsResource(core)
         self.retention_receipts = PlatformRetentionReceiptsResource(core)

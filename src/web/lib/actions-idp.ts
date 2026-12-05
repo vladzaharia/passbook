@@ -46,6 +46,8 @@ export const IDP_ACTIONS = {
   'idp.account_enabled': a('Polaris ID account enabled', KeyRound, 'success'),
   'idp.role_grant': a('Platform role granted', UserPlus, 'success'),
   'idp.role_revoke': a('Platform role revoked', UserMinus, 'warning'),
+  'idp.platform_admin_confirm': a('Platform admin confirmed', ShieldCheck, 'success'),
+  'idp.platform_admin_revoke': a('Platform admin removed', UserMinus, 'warning'),
   'idp.remove_external': a('Polaris ID role removed', ShieldOff, 'warning'),
   'idp.offboard': a('User offboarded', UserX, 'warning'),
   'idp.freeze': a('Polaris ID changes paused', Snowflake, 'warning'),

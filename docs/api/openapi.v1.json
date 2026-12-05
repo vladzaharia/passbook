@@ -62319,6 +62319,64 @@
           "nextCursor"
         ]
       },
+      "PlatformAdminsListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "subject": {
+                  "type": "string"
+                },
+                "userId": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "source": {
+                  "type": "string",
+                  "enum": [
+                    "passbook",
+                    "polaris_id"
+                  ]
+                },
+                "createdAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "pending": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "subject",
+                "userId",
+                "source",
+                "createdAt",
+                "pending"
+              ]
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor"
+        ]
+      },
       "PlatformGroupsListResponse": {
         "type": "object",
         "properties": {
@@ -169766,6 +169824,323 @@
         ]
       }
     },
+    "/api/v1/platform/idp/groups/platform_admin/members": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "platform:groups"
+            ]
+          },
+          {
+            "apiKey": [
+              "platform:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-platform-scope": "platform:groups",
+        "summary": "Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`).",
+        "operationId": "polaris-groups.getPlatformIdpGroupsPlatformAdminMembers",
+        "tags": [
+          "polaris-access"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformAdminsListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "subject": "Your Northwind Climbing pass",
+                      "userId": "0193a1b2-7c00-7000-8000-000000000011",
+                      "source": "passbook",
+                      "createdAt": 1794362400000,
+                      "pending": false
+                    }
+                  ],
+                  "nextCursor": "c1.4812"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "platform.admins",
+          "method": "list"
+        },
+        "description": "Lists every platform admin, including accounts added in Polaris ID that no admin has confirmed in PassBook yet.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "FORBIDDEN",
+          "IDP_BUDGET",
+          "IDP_CLIENT",
+          "IDP_CONFLICT",
+          "IDP_IN_USE",
+          "IDP_NOT_MANAGED",
+          "IDP_REFUSED",
+          "IDP_SCIM_FOREIGN",
+          "IDP_SCIM_MISSING",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED"
+        ]
+      },
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:groups",
+        "summary": "Add a platform admin, or confirm one an owner added in Polaris ID (writes PassBook only). Same rules as `POST /users/{id}/platform-admin`.",
+        "operationId": "polaris-groups.postPlatformIdpGroupsPlatformAdminMembers",
+        "tags": [
+          "polaris-access"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "userId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "userId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "userId": "0193a1b2-7c00-7000-8000-000000000011"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "userId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "platformAdmin": {
+                      "type": "boolean"
+                    },
+                    "group": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "queued",
+                        "external",
+                        "none"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "userId",
+                    "platformAdmin",
+                    "group"
+                  ]
+                },
+                "example": {
+                  "userId": "0193a1b2-7c00-7000-8000-000000000011",
+                  "platformAdmin": false,
+                  "group": "in"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "platform.admins",
+          "method": "add",
+          "sdk": false,
+          "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+        },
+        "x-sign-in": "oidc",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "CONFLICT",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_BUDGET",
+          "IDP_CLIENT",
+          "IDP_CONFLICT",
+          "IDP_IN_USE",
+          "IDP_NOT_MANAGED",
+          "IDP_REFUSED",
+          "IDP_SCIM_FOREIGN",
+          "IDP_SCIM_MISSING",
+          "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "USER_NOT_FOUND",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/idp/groups/platform_admin/members/{id}": {
+      "delete": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:groups",
+        "summary": "Remove a platform admin by user id. Same rules as `DELETE /users/{id}/platform-admin`.",
+        "operationId": "polaris-groups.deletePlatformIdpGroupsPlatformAdminMembersById",
+        "tags": [
+          "polaris-access"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "userId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "platformAdmin": {
+                      "type": "boolean"
+                    },
+                    "group": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "queued",
+                        "external",
+                        "none"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "userId",
+                    "platformAdmin",
+                    "group"
+                  ]
+                },
+                "example": {
+                  "userId": "0193a1b2-7c00-7000-8000-000000000011",
+                  "platformAdmin": false,
+                  "group": "in"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "platform.admins",
+          "method": "remove",
+          "sdk": false,
+          "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+        },
+        "x-sign-in": "oidc",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "CONFLICT",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_BUDGET",
+          "IDP_CLIENT",
+          "IDP_CONFLICT",
+          "IDP_IN_USE",
+          "IDP_NOT_MANAGED",
+          "IDP_REFUSED",
+          "IDP_SCIM_FOREIGN",
+          "IDP_SCIM_MISSING",
+          "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "USER_NOT_FOUND",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/platform/idp/groups": {
       "get": {
         "security": [
@@ -215853,6 +216228,230 @@
           "SELF_DISABLE",
           "STEP_UP_REQUIRED",
           "STUB_ONE_PER_ADMIN",
+          "UNAUTHENTICATED",
+          "USER_NOT_FOUND",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/users/{id}/platform-admin": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:users",
+        "summary": "Make an active user who has signed in with Polaris ID a platform admin. Emails every platform admin. 409 `IDP_ADMIN_TARGET` for any other user. A repeat changes nothing.",
+        "operationId": "polaris-access.postUsersByIdPlatformAdmin",
+        "tags": [
+          "polaris-access"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "userId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "platformAdmin": {
+                      "type": "boolean"
+                    },
+                    "group": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "queued",
+                        "external",
+                        "none"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "userId",
+                    "platformAdmin",
+                    "group"
+                  ]
+                },
+                "example": {
+                  "userId": "0193a1b2-7c00-7000-8000-000000000011",
+                  "platformAdmin": false,
+                  "group": "in"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "platform.users.admin",
+          "method": "assign",
+          "sdk": false,
+          "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+        },
+        "x-sign-in": "oidc",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "CONFLICT",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_BUDGET",
+          "IDP_CLIENT",
+          "IDP_CONFLICT",
+          "IDP_IN_USE",
+          "IDP_NOT_MANAGED",
+          "IDP_REFUSED",
+          "IDP_SCIM_FOREIGN",
+          "IDP_SCIM_MISSING",
+          "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "USER_NOT_FOUND",
+          "VALIDATION"
+        ]
+      },
+      "delete": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:users",
+        "summary": "End a platform admin's access and sign them out at once; the Polaris ID group removal follows (`group` is `queued` while it waits). 409 `IDP_ADMIN_SELF`, `IDP_ADMIN_LAST`, `IDP_ADMIN_PINNED`.",
+        "operationId": "polaris-access.deleteUsersByIdPlatformAdmin",
+        "tags": [
+          "polaris-access"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "userId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "platformAdmin": {
+                      "type": "boolean"
+                    },
+                    "group": {
+                      "type": "string",
+                      "enum": [
+                        "in",
+                        "queued",
+                        "external",
+                        "none"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "userId",
+                    "platformAdmin",
+                    "group"
+                  ]
+                },
+                "example": {
+                  "userId": "0193a1b2-7c00-7000-8000-000000000011",
+                  "platformAdmin": false,
+                  "group": "in"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "x-sdk": {
+          "resource": "platform.users.admin",
+          "method": "revoke",
+          "sdk": false,
+          "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+        },
+        "x-sign-in": "oidc",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "CONFLICT",
+          "FORBIDDEN",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDP_BUDGET",
+          "IDP_CLIENT",
+          "IDP_CONFLICT",
+          "IDP_IN_USE",
+          "IDP_NOT_MANAGED",
+          "IDP_REFUSED",
+          "IDP_SCIM_FOREIGN",
+          "IDP_SCIM_MISSING",
+          "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "USER_NOT_FOUND",
           "VALIDATION"

@@ -118,5 +118,37 @@
     "response": {
       "ok": true
     }
+  },
+  "polaris-groups.getPlatformIdpGroupsPlatformAdminMembers": {
+    "description": "Lists every platform admin, including accounts added in Polaris ID that no admin has confirmed in PassBook yet.",
+    "response": {
+      "items": [
+        {
+          "subject": "Your Northwind Climbing pass",
+          "userId": "0193a1b2-7c00-7000-8000-000000000011",
+          "source": "passbook",
+          "createdAt": 1794362400000,
+          "pending": false
+        }
+      ],
+      "nextCursor": "c1.4812"
+    }
+  },
+  "polaris-groups.postPlatformIdpGroupsPlatformAdminMembers": {
+    "request": {
+      "userId": "0193a1b2-7c00-7000-8000-000000000011"
+    },
+    "response": {
+      "userId": "0193a1b2-7c00-7000-8000-000000000011",
+      "platformAdmin": false,
+      "group": "in"
+    }
+  },
+  "polaris-groups.deletePlatformIdpGroupsPlatformAdminMembersById": {
+    "response": {
+      "userId": "0193a1b2-7c00-7000-8000-000000000011",
+      "platformAdmin": false,
+      "group": "in"
+    }
   }
 }

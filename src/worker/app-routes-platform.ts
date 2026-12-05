@@ -16,6 +16,7 @@ import { groupClaimsRoutes } from './modules/idp/routes-claims.ts';
 import { idpGroupsRoutes } from './modules/idp/routes-groups.ts';
 import { idpOperationRoutes } from './modules/idp/routes-ops.ts';
 import { idpPlatformRoutes } from './modules/idp/routes-platform.ts';
+import { platformAdminMemberRoutes } from './modules/idp/routes-platform-admin.ts';
 import { idpSetupRoutes } from './modules/idp/routes-setup.ts';
 import { orgClosedRoutes } from './modules/org-lifecycle/routes.ts';
 import { platformEntitlementsRoutes } from './modules/orgs/routes-entitlements.ts';
@@ -58,6 +59,7 @@ export const platformMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/platform', idpOperationRoutes],
     ['/api/v1/platform', idpSetupRoutes],
     ['/api/v1/platform', idpPlatformRoutes],
+    ['/api/v1/platform', platformAdminMemberRoutes],
     ['/api/v1/platform', idpGroupsRoutes],
     ['/api/v1/platform', platformInvitationRoutes],
     ['/api/v1/platform', groupClaimsRoutes],

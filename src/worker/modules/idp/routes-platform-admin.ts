@@ -1,0 +1,150 @@
+import {
+  AddPlatformAdminSchema,
+  PlatformAdminMemberListSchema,
+  PlatformAdminResultSchema,
+} from '../../../shared/contracts/idp-access.ts';
+import { IdParamSchema } from '../../../shared/contracts/index.ts';
+import { platformActorOf } from '../../platform/actor.ts';
+import { createRouter, register } from '../../platform/openapi.ts';
+import { ownUse } from '../../platform/router-scope.ts';
+import { serviceContext } from '../../platform/service-context.ts';
+import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
+import { reportKeyAdminRefusal } from './actor.ts';
+import { idpIdempotent } from './idempotent.ts';
+import {
+  grantPlatformAdmin,
+  listPlatformAdmins,
+  removePlatformAdmin,
+} from './service-platform-admin.ts';
+
+const TAG = 'polaris access';
+/** A platform admin person signed in with Polaris ID recently: never a key, a Workbench token or a break-glass session. */
+const PERSON = { signIn: 'oidc', stepUp: { maxAgeSec: STEP_UP_SECONDS } } as const;
+const USER_WRITE = { platform: 'platform:users', ...PERSON } as const;
+const GROUP_WRITE = { platform: 'platform:groups', ...PERSON } as const;
+const GROUP_READ = { platform: 'platform:groups', key: true } as const;
+
+const noStore = async (
+  c: { header: (name: string, value: string) => void },
+  next: () => Promise<void>,
+) => {
+  await next();
+  c.header('cache-control', 'no-store');
+};
+
+/** Mount at /api/v1/users, before `usersRoutes`. */
+export const userPlatformAdminRoutes = createRouter();
+ownUse(userPlatformAdminRoutes, reportKeyAdminRefusal);
+ownUse(userPlatformAdminRoutes, noStore);
+
+register(
+  userPlatformAdminRoutes,
+  TAG,
+  {
+    method: 'post',
+    path: '/{id}/platform-admin',
+    summary:
+      'Make an active user who has signed in with Polaris ID a platform admin. Emails every platform admin. 409 `IDP_ADMIN_TARGET` for any other user. A repeat changes nothing.',
+    operationId: 'polaris-access.postUsersByIdPlatformAdmin',
+    params: IdParamSchema,
+    response: PlatformAdminResultSchema,
+    auth: USER_WRITE,
+  },
+  (c) => {
+    const { id } = c.req.valid('param');
+    return idpIdempotent(c, null, 200, (ctx) =>
+      grantPlatformAdmin(ctx, platformActorOf(c, { scope: 'platform:users' }), id, 'grant'),
+    );
+  },
+);
+
+register(
+  userPlatformAdminRoutes,
+  TAG,
+  {
+    method: 'delete',
+    path: '/{id}/platform-admin',
+    summary:
+      "End a platform admin's access and sign them out at once; the Polaris ID group removal follows (`group` is `queued` while it waits). 409 `IDP_ADMIN_SELF`, `IDP_ADMIN_LAST`, `IDP_ADMIN_PINNED`.",
+    operationId: 'polaris-access.deleteUsersByIdPlatformAdmin',
+    params: IdParamSchema,
+    response: PlatformAdminResultSchema,
+    auth: USER_WRITE,
+  },
+  (c) => {
+    const { id } = c.req.valid('param');
+    return idpIdempotent(c, null, 200, (ctx) =>
+      removePlatformAdmin(ctx, platformActorOf(c, { scope: 'platform:users' }), id),
+    );
+  },
+);
+
+/** Mount at /api/v1/platform, before `idpGroupsRoutes`: its `{key}` routes would answer for `platform_admin`. */
+export const platformAdminMemberRoutes = createRouter();
+ownUse(platformAdminMemberRoutes, reportKeyAdminRefusal);
+ownUse(platformAdminMemberRoutes, noStore);
+
+register(
+  platformAdminMemberRoutes,
+  TAG,
+  {
+    method: 'get',
+    path: '/idp/groups/platform_admin/members',
+    summary:
+      'Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`).',
+    operationId: 'polaris-groups.getPlatformIdpGroupsPlatformAdminMembers',
+    response: PlatformAdminMemberListSchema,
+    auth: GROUP_READ,
+  },
+  async (c) => {
+    const actor = platformActorOf(c, { scope: 'platform:groups' });
+    return c.json({ items: await listPlatformAdmins(serviceContext(c), actor), nextCursor: null });
+  },
+);
+
+register(
+  platformAdminMemberRoutes,
+  TAG,
+  {
+    method: 'post',
+    path: '/idp/groups/platform_admin/members',
+    summary:
+      'Add a platform admin, or confirm one an owner added in Polaris ID (writes PassBook only). Same rules as `POST /users/{id}/platform-admin`.',
+    operationId: 'polaris-groups.postPlatformIdpGroupsPlatformAdminMembers',
+    body: AddPlatformAdminSchema,
+    response: PlatformAdminResultSchema,
+    auth: GROUP_WRITE,
+  },
+  (c) => {
+    const body = c.req.valid('json');
+    return idpIdempotent(c, body, 200, (ctx) =>
+      grantPlatformAdmin(
+        ctx,
+        platformActorOf(c, { scope: 'platform:groups' }),
+        body.userId,
+        'auto',
+      ),
+    );
+  },
+);
+
+register(
+  platformAdminMemberRoutes,
+  TAG,
+  {
+    method: 'delete',
+    path: '/idp/groups/platform_admin/members/{id}',
+    summary:
+      'Remove a platform admin by user id. Same rules as `DELETE /users/{id}/platform-admin`.',
+    operationId: 'polaris-groups.deletePlatformIdpGroupsPlatformAdminMembersById',
+    params: IdParamSchema,
+    response: PlatformAdminResultSchema,
+    auth: GROUP_WRITE,
+  },
+  (c) => {
+    const { id } = c.req.valid('param');
+    return idpIdempotent(c, null, 200, (ctx) =>
+      removePlatformAdmin(ctx, platformActorOf(c, { scope: 'platform:groups' }), id),
+    );
+  },
+);

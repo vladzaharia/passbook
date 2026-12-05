@@ -295,4 +295,27 @@ export const GroupRuleParamSchema = z.object({
   id: IdSchema,
 });
 
+/** The result of making or ending a platform admin. `group`: `in` the Polaris ID group now, `queued` when the group change waits (frozen or unreachable), `external` when PassBook did not add the membership. */
+export const PlatformAdminResultSchema = z.object({
+  userId: IdSchema,
+  platformAdmin: z.boolean(),
+  group: z.enum(['in', 'queued', 'external', 'none']),
+});
+export type PlatformAdminResult = z.infer<typeof PlatformAdminResultSchema>;
+
+/** `polaris_id`: in the group in Polaris ID with no PassBook grant yet; an admin confirms it by adding it. */
+export const PlatformAdminMemberSchema = z.object({
+  subject: z.string(),
+  userId: IdSchema.nullable(),
+  source: z.enum(['passbook', 'polaris_id']),
+  createdAt: TimestampSchema.nullable(),
+  /** The Polaris ID group change is still owed (PassBook added it and has not removed it yet). */
+  pending: z.boolean(),
+});
+export type PlatformAdminMember = z.infer<typeof PlatformAdminMemberSchema>;
+export const PlatformAdminMemberListSchema = pageOf(PlatformAdminMemberSchema);
+
+/** A user to make a platform admin, or confirm when they are already in the group in Polaris ID. */
+export const AddPlatformAdminSchema = z.strictObject({ userId: IdSchema });
+
 export * from './idp-status.ts';

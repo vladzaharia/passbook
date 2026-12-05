@@ -7,6 +7,7 @@ import { orgClosedEmail, orgReopenedEmail } from './org-closed.ts';
 import { renderPassEmail } from './pass.ts';
 import { pinDigestEmail, pinOrgCapEmail } from './pin-digest.ts';
 import { pinOnlyOffEmail } from './pin-only-off.ts';
+import { platformAdminGrantedEmail } from './platform-admin-granted.ts';
 import { renderReplyToConfirm } from './reply-to-confirm.ts';
 import { renderSignInEmail } from './sign-in.ts';
 import { templateReviewEmail } from './template-review.ts';
@@ -87,6 +88,10 @@ const EMAILS: Record<string, { html: string; buddy: boolean }> = {
   'pin digest': { html: pinDigestEmail(BASE, ORG, ['PIN shared.']).html, buddy: true },
   'pin cap': { html: pinOrgCapEmail(BASE, ORG).html, buddy: true },
   'pin only off': { html: pinOnlyOffEmail(BASE, ORG).html, buddy: true },
+  'platform admin granted': {
+    html: platformAdminGrantedEmail(BASE, 'ada@example.test').html,
+    buddy: true,
+  },
   'reply-to': {
     html: renderReplyToConfirm({ orgName: ORG, address: 'hi@gym.test', link: `${BASE}/c/t` }).html,
     buddy: false,
@@ -121,6 +126,7 @@ const PASSBOOK_MARK = new Set([
   'identity linked',
   'template review',
   'access request',
+  'platform admin granted',
 ]);
 const markOf = (name: string) => (PASSBOOK_MARK.has(name) ? 'PassBook' : ORG);
 

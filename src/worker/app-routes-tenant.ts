@@ -30,6 +30,7 @@ import { walletIdentitiesRoutes } from './modules/identities/routes-wallet.ts';
 import { invitationRoutes } from './modules/idp/invitations/routes.ts';
 import { userClaimsRoutes } from './modules/idp/routes-claims.ts';
 import { userHoldRoutes } from './modules/idp/routes-ops.ts';
+import { userPlatformAdminRoutes } from './modules/idp/routes-platform-admin.ts';
 import { userAccessRoutes } from './modules/idp/routes-users.ts';
 import { joinLinksRoutes } from './modules/join/routes-admin.ts';
 import { kioskPresetsRoutes } from './modules/kiosk/routes-admin.ts';
@@ -168,6 +169,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/users', userClaimsRoutes],
     ['/api/v1/users', userHoldRoutes],
     ['/api/v1/users', userAccessRoutes],
+    ['/api/v1/users', userPlatformAdminRoutes],
     ['/api/v1/users', usersRoutes],
     ['/api/v1/api-keys/me', apiKeyMeRoutes],
     ['/api/v1/api-keys', apiKeysRoutes],

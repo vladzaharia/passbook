@@ -3978,5 +3978,33 @@
     "method": "reportNotMe",
     "sdk": false,
     "reason": "Acts on the signed-in person's own account; needs a person's session."
+  },
+  "polaris-access.postUsersByIdPlatformAdmin": {
+    "resource": "platform.users.admin",
+    "method": "assign",
+    "sdk": false,
+    "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+  },
+  "polaris-access.deleteUsersByIdPlatformAdmin": {
+    "resource": "platform.users.admin",
+    "method": "revoke",
+    "sdk": false,
+    "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+  },
+  "polaris-groups.getPlatformIdpGroupsPlatformAdminMembers": {
+    "resource": "platform.admins",
+    "method": "list"
+  },
+  "polaris-groups.postPlatformIdpGroupsPlatformAdminMembers": {
+    "resource": "platform.admins",
+    "method": "add",
+    "sdk": false,
+    "reason": "Platform administration by a signed-in person with a step-up, not an integration."
+  },
+  "polaris-groups.deletePlatformIdpGroupsPlatformAdminMembersById": {
+    "resource": "platform.admins",
+    "method": "remove",
+    "sdk": false,
+    "reason": "Platform administration by a signed-in person with a step-up, not an integration."
   }
 }

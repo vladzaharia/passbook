@@ -2752,6 +2752,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"platform.admins.list", "GET", "/api/v1/platform/idp/groups/platform_admin/members", false,
+		"", `{"items":[{"subject":"x","userId":"x","source":"passbook","createdAt":0,"pending":false}],"nextCursor":"x"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Platform.Admins.List(ctx)
+		},
+	},
+	{
 		"platform.groups.update", "PATCH", "/api/v1/platform/idp/groups/id1", false,
 		`{"friendlyName":"x"}`, `{"key":"x","dryRun":false}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {

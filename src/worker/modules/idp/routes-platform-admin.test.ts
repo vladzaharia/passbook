@@ -1,0 +1,267 @@
+import { describe, expect, it } from 'vitest';
+import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { makeApiKey, makeSession } from '../../../../test/helpers/index.ts';
+import { all, first, run } from '../../platform/db.ts';
+import { person } from './access-test-fixtures.ts';
+import { admin, f, installOpsRig, rig, start } from './ops-test-fixtures.ts';
+import { liveAdminGrant } from './repo-platform-admin.ts';
+
+installOpsRig();
+
+const grantUrl = (id: string) => `/api/v1/users/${id}/platform-admin`;
+const membersUrl = '/api/v1/platform/idp/groups/platform_admin/members';
+
+/** An admin the caller can act as: a live grant, a Polaris ID account, a session. */
+async function caller() {
+  const a = await admin();
+  const subject = `sub-${a.user.id}`;
+  await run(
+    rig.h.env.DB,
+    "INSERT INTO auth_identities (provider, subject, user_id, created_at, last_used_at) VALUES ('pocketid', ?, ?, 0, 1)",
+    [subject, a.user.id],
+  );
+  await run(
+    rig.h.env.DB,
+    "INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at) VALUES (?, ?, 'platform_admin', ?, 0)",
+    [f().ids.id(), a.user.id, a.user.id],
+  );
+  rig.idp.addAccount(subject, { class: 'linked' });
+  return { ...a, subject };
+}
+
+/** A user who has signed in with Polaris ID, ready to be made an admin. */
+async function candidate(signedIn = true) {
+  const p = await person(f());
+  if (signedIn)
+    await run(rig.h.env.DB, 'UPDATE auth_identities SET last_used_at = 1 WHERE subject = ?', [
+      p.subject,
+    ]);
+  rig.idp.addAccount(p.subject, { class: 'linked', email: p.email, emailVerified: true });
+  return p;
+}
+
+const mailed = () => {
+  const sent: { to: string; subject: string }[] = [];
+  (rig.h.env as { EMAIL: unknown }).EMAIL = {
+    send: async (m: { to: string; subject: string }) => {
+      sent.push({ to: m.to, subject: m.subject });
+      return { messageId: 'm' };
+    },
+  };
+  return sent;
+};
+const inGroup = (subject: string) => rig.idp.accounts.get(subject)?.roles.has('platform_admin');
+
+describe('who may', () => {
+  it('refuses keys, Workbench tokens, break-glass, no step-up and non-admins', async () => {
+    const c = await caller();
+    const t = await candidate();
+    const key = await makeApiKey(f());
+    const stale = await makeSession(f(), {
+      userId: c.user.id,
+      roles: ['admin', 'user'],
+      authTime: rig.h.clock.now() - 3 * 3600_000,
+    });
+    for (const [method, path] of [
+      ['POST', grantUrl(t.id)],
+      ['DELETE', grantUrl(t.id)],
+      ['POST', membersUrl],
+      ['DELETE', `${membersUrl}/${t.id}`],
+    ] as const) {
+      const json = path === membersUrl ? { userId: t.id } : undefined;
+      const call = (headers: Record<string, string>) =>
+        rig.h.call(path, { method, headers, ...(json ? { json } : {}) });
+      expect((await call({})).status).toBe(401);
+      await expectProblem(await call(key.headers), 403, 'PERSON_REQUIRED');
+      await expectProblem(await call((await admin(['user'])).headers), 403, 'FORBIDDEN');
+      await expectProblem(
+        await call((await admin(['admin', 'user'], 'magic_link')).headers),
+        403,
+        'IDP_SIGN_IN_REQUIRED',
+      );
+      const glass = await makeSession(f(), {
+        userId: c.user.id,
+        roles: ['admin', 'user'],
+        amr: 'breakglass',
+      });
+      await expectProblem(await call(glass.headers), 403, 'IDP_SIGN_IN_REQUIRED');
+      await expectProblem(await call(stale.headers), 403, 'STEP_UP_REQUIRED');
+      // A Workbench token never falls back to the cookie.
+      expect(
+        (await call({ ...c.headers, authorization: 'Bearer pbtry_x' })).status,
+      ).toBeGreaterThanOrEqual(400);
+    }
+    expect(await liveAdminGrant(rig.h.env.DB, t.id)).toBeNull();
+    expect(rig.idp.writes).toBe(0);
+  });
+
+  it('lets a Platform key read the members', async () => {
+    const key = await makeApiKey(f(), {
+      orgId: null,
+      kind: 'platform',
+      scopes: ['platform:groups'],
+      expiresAt: rig.h.clock.now() + 30 * 86_400_000,
+      ipAllow: ['198.51.100.0/24'],
+    });
+    expect(
+      (
+        await rig.h.call(membersUrl, {
+          headers: { ...key.headers, 'cf-connecting-ip': '198.51.100.7' },
+        })
+      ).status,
+    ).toBe(200);
+  });
+});
+
+describe('grant', () => {
+  it('writes the grant, then the group, audits, and mails every admin; a repeat changes nothing', async () => {
+    const c = await caller();
+    const t = await candidate();
+    const sent = mailed();
+    const res = await start(grantUrl(t.id), 'POST', c.headers);
+    expect(res.status).toBe(200);
+    expect(await res.json()).toEqual({ userId: t.id, platformAdmin: true, group: 'in' });
+    expect(await liveAdminGrant(rig.h.env.DB, t.id)).toMatchObject({ idp_group: 'added' });
+    expect(inGroup(t.subject)).toBe(true);
+    expect(sent.map((m) => m.to)).toEqual(expect.arrayContaining([c.user.primaryEmail, t.email]));
+    expect(
+      await all(
+        rig.h.env.DB,
+        "SELECT id FROM audit_log WHERE action = 'idp.platform_admin_grant' AND target_id = ?",
+        [t.id],
+      ),
+    ).toHaveLength(1);
+    const mails = sent.length;
+    const again = await start(grantUrl(t.id), 'POST', c.headers);
+    expect(await again.json()).toEqual({ userId: t.id, platformAdmin: true, group: 'in' });
+    expect(sent).toHaveLength(mails);
+    expect(
+      await all(
+        rig.h.env.DB,
+        "SELECT id FROM platform_role_grants WHERE user_id = ? AND role = 'platform_admin'",
+        [t.id],
+      ),
+    ).toHaveLength(1);
+  });
+
+  it('refuses an inactive, never signed in or multi-account user', async () => {
+    const c = await caller();
+    const never = await candidate(false);
+    const off = await candidate();
+    await run(rig.h.env.DB, "UPDATE users SET status = 'disabled' WHERE id = ?", [off.id]);
+    const two = await candidate();
+    await run(
+      rig.h.env.DB,
+      "INSERT INTO auth_identities (provider, subject, user_id, created_at, last_used_at) VALUES ('pocketid', ?, ?, 0, 1)",
+      [`${two.subject}-b`, two.id],
+    );
+    for (const t of [never, off, two])
+      await expectProblem(await start(grantUrl(t.id), 'POST', c.headers), 409, 'IDP_ADMIN_TARGET');
+    expect(rig.idp.writes).toBe(0);
+  });
+
+  it('keeps the grant when Polaris ID is frozen, and a retry adds the group', async () => {
+    const c = await caller();
+    const t = await candidate();
+    rig.idp.frozen = true;
+    expect((await start(grantUrl(t.id), 'POST', c.headers)).status).toBe(503);
+    expect(await liveAdminGrant(rig.h.env.DB, t.id)).toMatchObject({ idp_group: null });
+    rig.idp.frozen = false;
+    const retry = await start(grantUrl(t.id), 'POST', c.headers);
+    expect(await retry.json()).toMatchObject({ group: 'in' });
+    expect(inGroup(t.subject)).toBe(true);
+  });
+});
+
+describe('confirm', () => {
+  it('writes PassBook only for an admin already added in Polaris ID', async () => {
+    const c = await caller();
+    const t = await candidate();
+    rig.idp.accounts.get(t.subject)?.roles.add('platform_admin');
+    const before = rig.idp.writes;
+    const list = (await (await rig.h.call(membersUrl, { headers: c.headers })).json()) as {
+      items: { subject: string; source: string }[];
+    };
+    expect(list.items).toContainEqual(
+      expect.objectContaining({ subject: t.subject, source: 'polaris_id' }),
+    );
+    const res = await start(membersUrl, 'POST', c.headers, { userId: t.id });
+    expect(await res.json()).toEqual({ userId: t.id, platformAdmin: true, group: 'external' });
+    expect(rig.idp.writes).toBe(before);
+    expect(await liveAdminGrant(rig.h.env.DB, t.id)).toMatchObject({ idp_group: null });
+    expect(
+      await first(
+        rig.h.env.DB,
+        "SELECT id FROM audit_log WHERE action = 'idp.platform_admin_confirm' AND target_id = ?",
+        [t.id],
+      ),
+    ).not.toBeNull();
+  });
+});
+
+describe('remove', () => {
+  async function made() {
+    const c = await caller();
+    const t = await candidate();
+    await start(grantUrl(t.id), 'POST', c.headers);
+    return { c, t };
+  }
+
+  it('refuses yourself, the last admin and a pinned subject', async () => {
+    const { c, t } = await made();
+    await expectProblem(
+      await start(grantUrl(c.user.id), 'DELETE', c.headers),
+      409,
+      'IDP_ADMIN_SELF',
+    );
+    (rig.h.env as { OIDC_PLATFORM_ADMIN_SUBJECTS?: string }).OIDC_PLATFORM_ADMIN_SUBJECTS =
+      t.subject;
+    await expectProblem(await start(grantUrl(t.id), 'DELETE', c.headers), 409, 'IDP_ADMIN_PINNED');
+    (rig.h.env as { OIDC_PLATFORM_ADMIN_SUBJECTS?: string }).OIDC_PLATFORM_ADMIN_SUBJECTS = '';
+    // Only the target is left active: the caller's own grant ends, so the target is the last one.
+    await run(
+      rig.h.env.DB,
+      "UPDATE platform_role_grants SET revoked_at = 1, revoked_by = user_id WHERE role = 'platform_admin' AND revoked_at IS NULL AND user_id != ?",
+      [t.id],
+    );
+    await expectProblem(await start(grantUrl(t.id), 'DELETE', c.headers), 409, 'IDP_ADMIN_LAST');
+    expect(await liveAdminGrant(rig.h.env.DB, t.id)).not.toBeNull();
+  });
+
+  it('revokes, ends admin sessions and removes the group', async () => {
+    const { c, t } = await made();
+    const theirs = await makeSession(f(), { userId: t.id, roles: ['admin', 'user'] });
+    const res = await start(grantUrl(t.id), 'DELETE', c.headers);
+    expect(await res.json()).toEqual({ userId: t.id, platformAdmin: false, group: 'none' });
+    expect(await liveAdminGrant(rig.h.env.DB, t.id)).toBeNull();
+    expect(inGroup(t.subject)).toBe(false);
+    expect((await rig.h.call('/api/v1/me', { headers: theirs.headers })).status).toBe(401);
+    const again = await start(grantUrl(t.id), 'DELETE', c.headers);
+    expect(await again.json()).toMatchObject({ platformAdmin: false, group: 'none' });
+  });
+
+  it('ends the grant and sessions when Polaris ID is frozen, and a repeat finishes the group', async () => {
+    const { c, t } = await made();
+    const theirs = await makeSession(f(), { userId: t.id, roles: ['admin', 'user'] });
+    rig.idp.frozen = true;
+    const res = await start(grantUrl(t.id), 'DELETE', c.headers);
+    expect(await res.json()).toEqual({ userId: t.id, platformAdmin: false, group: 'queued' });
+    expect(await liveAdminGrant(rig.h.env.DB, t.id)).toBeNull();
+    expect((await rig.h.call('/api/v1/me', { headers: theirs.headers })).status).toBe(401);
+    expect(inGroup(t.subject)).toBe(true);
+    rig.idp.frozen = false;
+    const done = await start(grantUrl(t.id), 'DELETE', c.headers);
+    expect(await done.json()).toMatchObject({ group: 'none' });
+    expect(inGroup(t.subject)).toBe(false);
+  });
+
+  it('leaves a membership PassBook did not add', async () => {
+    const c = await caller();
+    const t = await candidate();
+    rig.idp.accounts.get(t.subject)?.roles.add('platform_admin');
+    await start(membersUrl, 'POST', c.headers, { userId: t.id });
+    const res = await start(`${membersUrl}/${t.id}`, 'DELETE', c.headers);
+    expect(await res.json()).toEqual({ userId: t.id, platformAdmin: false, group: 'external' });
+    expect(inGroup(t.subject)).toBe(true);
+  });
+});
