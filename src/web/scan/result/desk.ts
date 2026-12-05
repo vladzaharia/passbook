@@ -59,9 +59,14 @@ export function resultOf(loop: ScanState['loop'], counts: Counts): ScanOutcome |
 
 /**
  * Who approved the hold on screen, for the green card's "Approved by Maya R." (a manager code is
- * anonymous, so it names nobody). The name is remembered against the read it approved.
+ * anonymous, so it names nobody). The name is remembered against the read it approved. Practice notes
+ * the approver only on a Test session (`practise`); a Live one runs nothing of practice.
  */
-export function useApprovedBy(loop: ScanState['loop'], desk: ReturnType<typeof deskOf>) {
+export function useApprovedBy(
+  loop: ScanState['loop'],
+  desk: ReturnType<typeof deskOf>,
+  practise: boolean,
+) {
   const [approver, setApprover] = useState<{ inputId: string; name: string } | null>(null);
   const withName = {
     ...desk,
@@ -69,7 +74,7 @@ export function useApprovedBy(loop: ScanState['loop'], desk: ReturnType<typeof d
       const who = desk.managers.find((m) => m.id === staffId);
       if (who && 'input' in loop)
         setApprover({ inputId: loop.input.id, name: shortName(who.name) });
-      noteApprover(staffId);
+      if (practise) noteApprover(staffId);
       desk.onApprove(staffId, pin);
     },
   };
