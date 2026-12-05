@@ -11,6 +11,7 @@ import { platformActorOf } from '../../platform/actor.ts';
 import { BadRequestError, NotFoundError } from '../../platform/errors.ts';
 import { idempotencyKeyHeader, idempotentJson, principalOf } from '../../platform/idempotency.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { assertKeyMayReadOrg } from '../../platform/repo-own-personal.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { authOf } from '../passes/http.ts';
 import { statementOrg } from './repo-statement-reads.ts';
@@ -41,7 +42,9 @@ async function moneyScope(c: Parameters<typeof serviceContext>[0], sid: string) 
   const key = idempotencyKeyHeader(c.req.header('idempotency-key'));
   if (!key) throw new BadRequestError('Send an Idempotency-Key.', 'IDEMPOTENCY_KEY_REQUIRED');
   const orgId = await statementOrg(c.env.DB, sid);
-  if (!orgId) throw new NotFoundError('Statement not found.', 'STATEMENT_NOT_FOUND');
+  const notFound = () => new NotFoundError('Statement not found.', 'STATEMENT_NOT_FOUND');
+  if (!orgId) throw notFound();
+  await assertKeyMayReadOrg(serviceContext(c), authOf(c), orgId, notFound);
   return orgId;
 }
 

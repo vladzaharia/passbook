@@ -16,6 +16,7 @@ export async function listStatements(
     status?: PlatformStatementListDto['items'][number]['status'] | undefined;
     kind?: StatementKind | undefined;
     orgId?: string | undefined;
+    forKey?: boolean | undefined;
     cursor?: string | undefined;
     limit: number;
   },
@@ -25,6 +26,7 @@ export async function listStatements(
     status: q.status,
     kind: q.kind,
     orgId: q.orgId,
+    forKey: q.forKey,
     after: m ? { createdAt: Number(m[1]), id: m[2] as string } : null,
     limit: q.limit,
   });
