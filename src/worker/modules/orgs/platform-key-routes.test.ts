@@ -71,7 +71,6 @@ const CASES: Case[] = [
     body: () => ({ status: 'suspended' }),
   },
   { name: 'closed orgs', method: 'GET', ok: 200, path: () => `${P}/closed-orgs` },
-  { name: 'personal labels', method: 'GET', ok: 200, path: () => `${P}/personal-org-labels` },
   { name: 'read presets', method: 'GET', ok: 200, path: () => `${P}/entitlement-presets` },
   {
     name: 'change a preset',
@@ -246,26 +245,38 @@ describe("a personal org is not a key's to touch", () => {
     ).toBe(200);
   });
 
-  it('refuses reads and writes of its directory page, features, holds and receipts', async () => {
+  it('answers reads of its directory page, features, holds and receipts as for an unknown org', async () => {
     const key = await platformKey(['platform:orgs']);
     const id = await personalOrg();
-    for (const [method, path, body] of [
-      ['GET', `/api/v1/orgs/${id}`],
-      ['GET', `${P}/orgs/${id}/entitlements`],
-      [
-        'PUT',
-        `${P}/orgs/${id}/entitlements`,
-        { expectedRevision: 1, preset: 'personal', overrides: {} },
-      ],
-    ] as const)
-      await expectProblem(await send(method, path, key.headers, body), 403, 'ORG_PERSONAL');
-    for (const [method, path, body] of [
-      ['GET', `${P}/orgs/${id}/retention/holds`],
-      ['POST', `${P}/orgs/${id}/retention/holds`, { reason: 'inquiry' }],
-      ['GET', `${P}/orgs/${id}/retention/receipts`],
-    ] as const)
-      await expectProblem(await send(method, path, key.headers, body), 403, 'PERSON_REQUIRED');
+    for (const path of [
+      `/api/v1/orgs/${id}`,
+      `${P}/orgs/${id}/entitlements`,
+      `${P}/orgs/${id}/plan`,
+      `${P}/orgs/${id}/retention/holds`,
+      `${P}/orgs/${id}/retention/receipts`,
+    ])
+      await expectProblem(await send('GET', path, key.headers), 404, 'ORG_NOT_FOUND');
+    await expectProblem(
+      await send('PUT', `${P}/orgs/${id}/entitlements`, key.headers, {
+        expectedRevision: 1,
+        preset: 'personal',
+        overrides: {},
+      }),
+      404,
+      'ORG_NOT_FOUND',
+    );
+    await expectProblem(
+      await send('POST', `${P}/orgs/${id}/retention/holds`, key.headers, { reason: 'inquiry' }),
+      404,
+      'ORG_NOT_FOUND',
+    );
     expect((await send('GET', `${P}/orgs/${id}/retention/holds`, await person())).status).toBe(200);
+  });
+
+  it('refuses the personal-org labels to a key and keeps them for a person', async () => {
+    const key = await platformKey(['platform:orgs']);
+    expect((await send('GET', `${P}/personal-org-labels`, key.headers)).status).toBe(403);
+    expect((await send('GET', `${P}/personal-org-labels`, await person())).status).toBe(200);
   });
 });
 

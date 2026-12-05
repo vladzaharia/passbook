@@ -192,6 +192,14 @@ describe('kiosk screens', () => {
     );
   });
 
+  it('a lapsed plan says see the desk on the closed slate, with no input', () => {
+    const lapsed: KioskState = { ...fresh(), halt: 'suspended' };
+    const { container } = show(lapsed);
+    expect(text(container)).toContain('Please see the desk');
+    expect(container.querySelector('[data-kiosk-screen="closed"]')).not.toBeNull();
+    expect(dimmed(lapsed)).toBe(true);
+  });
+
   it('warns before the reset and can keep going', () => {
     const { controller } = show(KIOSK_CASES.idle?.() as KioskState);
     expect(screen.getByRole('alertdialog')).toBeTruthy();

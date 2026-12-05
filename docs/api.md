@@ -917,6 +917,7 @@ The call writes everything in one batch: a failure writes nothing. Names that ar
 - **Offline.** `event_night` gives a door the offline list only when it needs no exits (no tracked place, no re-entry, no direction). An explicit list on a door that needs exits is the error check `OFFLINE_LIST_BLOCKED`.
 - **Limits.** At most 10 new events in all, counting each `fromTemplate` entry's events (422 `SCAN_SETUP_INVALID`).
 - **Devices.** `name` is optional on `POST /scanning-sessions/{id}/devices`: the session's name and the next free number.
+- **NFC reader.** A Staff device takes `nfcReader` (`use`, `model`, `connection`) on create and `PATCH`; unset, `use` is true. A Kiosk keeps it in `kiosk.nfcReader` (default off). `nfcReaderStatus` is read-only, from the device's own report.
 - **End.** `PATCH /scanning-sessions/{id}` with `{ "status": "ended", "removeDevices": true }` revokes every device of the session in the same write. It defaults to false and needs a console session.
 
 ## Credentials by API key
@@ -930,6 +931,7 @@ A PIN, pairing code or till token appears once, in the answer of the call that m
 | `POST /scanners/{id}/token` | `scanning:admin` | A till token (365 days); replaces the old one at once. Only tills take one: a device is 422 `SCANNER_NOT_TERMINAL`, and a till has no pairing code (422 `SCANNER_NOT_PAIRABLE`) |
 | `POST /scanners` | `scanning:admin` or `scanning:write` | Makes a scanner. A browser device made by an `scanning:admin` key comes with its code, once; a `scanning:write` key gets `pairing: null` and may make one in either mode |
 | `POST /scanning-sessions/{id}/devices` | `scanning:admin` or `scanning:write` | Adds a device to a session; the code is as above |
+| `POST /scanning-sessions/{id}/devices/{deviceId}/nfc-reader/forget` | `scanning:write` | Makes a Staff device or Kiosk forget its paired NFC reader (`readerEpoch` moves). 422 `NFC_READER_NOT_SUPPORTED` for other devices |
 | `GET /scan-staff` | `scanning:admin` | The org's staff, plain accounts (no activity or locks); another org is an empty page, a platform key 404 |
 | `POST /scan-staff` | `scanning:admin` | Adds a person; the PIN comes back once. A taken name is 409 `STAFF_NAME_TAKEN` |
 | `PATCH /scan-staff/{id}` | `scanning:admin` | Renames, changes the role or disables a person; a disable signs them out everywhere |

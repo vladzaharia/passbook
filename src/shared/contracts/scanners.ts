@@ -19,6 +19,7 @@ import {
   TimeZoneSchema,
 } from './scan.ts';
 import { BadgeStateSchema } from './scan-badge-state.ts';
+import { ScanCameraSettingSchema } from './scan-base.ts';
 import { ScanRecordSchema } from './scanners-records.ts';
 
 export const ScannerKindSchema = z.enum(['device', 'terminal', 'display']);
@@ -118,6 +119,10 @@ export const ScannerListQuerySchema = PageQuerySchema.extend({
   q: z.string().trim().max(80).optional(),
 });
 export const ScannerListSchema = pageOf(ScannerSchema);
+/** `replaces`: a paired device of the same org and mode that this pairing replaces; the server revokes it (`removed`) when the code is redeemed. */
+export const ScannerPairingRequestSchema = z.object({
+  replaces: IdSchema.optional().describe('The device this one replaces.'),
+});
 export const ScannerPairingSchema = z.object({
   code: z.string().nullable().describe('Null only on an Idempotency-Key replay.'),
   url: z.string().nullable().describe('Null only on an Idempotency-Key replay.'),
@@ -243,6 +248,12 @@ export const ScanStaffSchema = z.object({
   badgeState: BadgeStateSchema.optional(),
   /** The PassBook user this person is linked to; null when none. Never the email. */
   link: z.object({ userId: IdSchema, name: z.string().nullable() }).nullable().optional(),
+  /** Overrides this person granted in the last hour, counted against `scan.overrideBudgetPerHour`. */
+  overridesThisHour: z.number().int().nonnegative().optional(),
+  /** May use Identify on any staff device. Absent reads as false. */
+  identify: z.boolean().optional(),
+  /** The camera this person starts with; null or absent follows the device. */
+  cameraDefault: ScanCameraSettingSchema.nullable().optional(),
 });
 /** Links a staff row to the PassBook user who has this email. */
 export const LinkScanStaffSchema = z.object({ email: z.string().trim().min(3).max(254) });
@@ -250,11 +261,15 @@ export const CreateScanStaffSchema = z.object({
   orgId: IdSchema,
   name: PlainLineSchema(40),
   role: ScanRoleSchema,
+  identify: z.boolean().optional(),
+  cameraDefault: ScanCameraSettingSchema.nullable().optional(),
 });
 export const UpdateScanStaffSchema = z.object({
   name: PlainLineSchema(40).optional(),
   role: ScanRoleSchema.optional(),
   disabled: z.boolean().optional(),
+  identify: z.boolean().optional(),
+  cameraDefault: ScanCameraSettingSchema.nullable().optional(),
 });
 /** Shown once, when a person is added or a PIN is reset. */
 export const StaffPinSchema = z.object({
@@ -276,6 +291,8 @@ export const ScanListQuerySchema = PageQuerySchema.extend({
   createdAfter: z.coerce.number().int().nonnegative().optional(),
   createdBefore: z.coerce.number().int().nonnegative().optional(),
   limit: z.coerce.number().int().min(1).max(100).default(50),
+  /** `identify` lists identify rows, `all` both; `scan` keeps older clients on scans only. */
+  kind: z.enum(['scan', 'identify', 'all']).default('scan'),
 });
 export const ScanRecordListSchema = pageOf(ScanRecordSchema);
 /** For API keys with `scans:read`: no pass titles, no staff names. */
