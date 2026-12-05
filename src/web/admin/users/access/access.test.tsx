@@ -5,7 +5,7 @@ import { axe } from 'vitest-axe';
 import { IDP_COPY } from '@/shared/copy/idp.ts';
 import { STEP_UP_COPY } from '@/shared/copy/step-up.ts';
 import { dismissStepUp, stepUpState } from '@/web/lib/step-up.ts';
-import { json, renderApp, sessionFixture } from '@/web/lib/test-utils.tsx';
+import { json, problem, renderApp, sessionFixture } from '@/web/lib/test-utils.tsx';
 
 const NOW = 1_700_000_000_000;
 const detail = {
@@ -382,5 +382,66 @@ describe('Groups and Claims', () => {
     await waitFor(() =>
       expect(patches).toEqual([{ set: { dept: { type: 'text', value: '123' } } }]),
     );
+  });
+
+  describe('platform admin and users group', () => {
+    const grantable = {
+      '/api/v1/platform/idp/groups/users/members': () =>
+        json({
+          items: [{ id: 'm1', subject: 's', userId: 'u2', source: 'derived', createdAt: NOW }],
+          nextCursor: null,
+        }),
+    };
+
+    it('shows the users group as read-only and makes an admin after a confirm', async () => {
+      const calls: string[] = [];
+      await open({
+        ...grantable,
+        '/api/v1/users/u2/access': () => json(access()),
+        '/api/v1/users/u2/platform-admin': (_u, init) => {
+          calls.push(String(init?.method));
+          return json({ userId: 'u2', platformAdmin: true, group: 'in' });
+        },
+      });
+      const ui = userEvent.setup();
+      expect(await screen.findByText('In the group')).toBeInTheDocument();
+      await ui.click(screen.getByRole('button', { name: 'Make admin' }));
+      const dialog = await screen.findByRole('alertdialog');
+      await ui.click(within(dialog).getByRole('button', { name: 'Make admin' }));
+      await waitFor(() => expect(calls).toEqual(['POST']));
+    });
+
+    it('revokes an admin and warns when the Polaris ID group still holds them', async () => {
+      const calls: string[] = [];
+      await open({
+        ...grantable,
+        '/api/v1/users/u2/access': () => json(access({ platformAdmin: true })),
+        '/api/v1/users/u2/platform-admin': (_u, init) => {
+          calls.push(String(init?.method));
+          return json({ userId: 'u2', platformAdmin: false, group: 'external' });
+        },
+      });
+      const ui = userEvent.setup();
+      await ui.click(await screen.findByRole('button', { name: 'Remove' }));
+      const dialog = await screen.findByRole('alertdialog');
+      await ui.click(within(dialog).getByRole('button', { name: 'Remove' }));
+      await waitFor(() => expect(calls).toEqual(['DELETE']));
+      expect(await screen.findByText(/Still in the Polaris ID group/)).toBeInTheDocument();
+    });
+
+    it('opens step-up when the grant needs a fresh sign-in', async () => {
+      await open({
+        ...grantable,
+        '/api/v1/users/u2/access': () => json(access({ platformAdmin: true })),
+        '/api/v1/users/u2/platform-admin': () => problem(403, 'STEP_UP_REQUIRED', 'Confirm.'),
+      });
+      const ui = userEvent.setup();
+      await ui.click(await screen.findByRole('button', { name: 'Remove' }));
+      const dialog = await screen.findByRole('alertdialog');
+      await ui.click(within(dialog).getByRole('button', { name: 'Remove' }));
+      await waitFor(() => expect(stepUpState().phase).toBe('asked'));
+      expect(stepUpState().label).toBe('Removing a platform admin');
+      dismissStepUp();
+    });
   });
 });

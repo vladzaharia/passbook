@@ -11,9 +11,11 @@ import { groupLabel } from '../../platform/groups/group-ui.tsx';
 import { useGroups } from '../../platform/groups/queries.ts';
 import { useSettings } from '../../settings/queries.ts';
 import type { Status } from '../states.tsx';
+import { AdminMembersCard } from './admin-members-card.tsx';
 import { GroupsFooter } from './groups-footer.tsx';
 import { protectedRows, type Row } from './protected-rows.ts';
 import { SignInGroupsCard } from './sign-in-groups.tsx';
+import { UsersMembersCard } from './users-members-card.tsx';
 
 type Link = 'linked' | 'notLinked' | 'renamed';
 const linkOf = (g: Group): Link =>
@@ -149,6 +151,8 @@ export function GroupsTab({ status, onSetup }: { status: Status; onSetup: () => 
           />
         )}
       </Card>
+      <AdminMembersCard />
+      <UsersMembersCard />
       <SignInGroupsCard />
     </div>
   );

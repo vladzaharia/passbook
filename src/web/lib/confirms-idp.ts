@@ -128,3 +128,26 @@ export function offboardConfirm(name: string): ConfirmCopy & { word: string } {
     word: name.length <= 24 ? name : 'offboard',
   };
 }
+
+/** Platform admin: PassBook ends the grant and signs them out; every admin is emailed. */
+export const makeAdminConfirm = (person: string): ConfirmCopy => ({
+  title: `Make ${person} a platform admin?`,
+  confirmLabel: 'Make admin',
+  description: 'Full access to every org and the platform. Every admin is emailed.',
+  typed: false,
+});
+
+export const removeAdminConfirm = (person: string): ConfirmCopy => ({
+  title: `Remove ${person} as platform admin?`,
+  confirmLabel: 'Remove',
+  description: 'They are signed out at once. Every admin is emailed.',
+  typed: false,
+});
+
+/** An admin added in Polaris ID, or seeded: leaving the group there needs this word. */
+export const removeExternalAdminConfirm = (person: string): ConfirmCopy => ({
+  title: `Remove ${person} from Polaris ID?`,
+  confirmLabel: 'Remove',
+  description: 'They are in the Polaris ID admin group. Removing ends access and the membership.',
+  typed: false,
+});

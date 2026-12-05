@@ -2,7 +2,11 @@ import { Pause, ShieldCheck, ShieldOff, UserMinus, UserPlus } from 'lucide-react
 import { useState } from 'react';
 import type { AccessView } from '@/shared/contracts/idp-access.ts';
 import { IDP_COPY, idpPlural } from '@/shared/copy/idp.ts';
+import { ADMIN_COPY as C } from '@/shared/copy/platform-admin-pages.ts';
+import { STEP_UP_ACTIONS } from '@/shared/copy/step-up-actions.ts';
 import {
+  makeAdminConfirm,
+  removeAdminConfirm,
   removeExternalConfirm,
   restoreRoleConfirm,
   revokeRoleConfirm,
@@ -22,11 +26,17 @@ import {
   RowActions,
   toast,
 } from '@/web/ui/index.ts';
+import {
+  useAdminActions,
+  useUsersMembers,
+  withStepUp,
+} from '../../polaris-id/groups/admin-queries.ts';
 import { useAccessActions } from './queries.ts';
 
 type Role = AccessView['roles'][number];
 type GrantableRole = 'developer' | 'support' | 'personal';
 type Act = { kind: 'restore' | 'revoke' | 'remove'; role: Role['role'] };
+type AdminAct = 'make' | 'remove';
 
 /** Why the role is on: the sources PassBook counted, or what Polaris ID showed. */
 function why(r: Role): string {
@@ -56,15 +66,54 @@ export function AccessCard({
   access,
   person,
   userId,
+  self,
   onStarted,
 }: {
   access: AccessView;
   person: string;
   userId: string;
+  self: boolean;
   onStarted: (id: string) => void;
 }) {
   const actions = useAccessActions(userId, onStarted);
   const [asking, setAsking] = useState<Act | null>(null);
+  const [askingAdmin, setAskingAdmin] = useState<AdminAct | null>(null);
+  const admin = useAdminActions();
+  const usersGroup = useUsersMembers();
+  const inUsers = usersGroup.data?.items.some((m) => m.userId === userId);
+  const usersKnown = inUsers === true || (usersGroup.data && !usersGroup.data.nextCursor);
+  const adminCopy =
+    askingAdmin === 'remove' ? removeAdminConfirm(person) : makeAdminConfirm(person);
+  const runAdmin = async () => {
+    if (askingAdmin === 'make') {
+      const done = await withStepUp(STEP_UP_ACTIONS.grantAdmin, () =>
+        admin.grant.mutateAsync(userId),
+      );
+      if (done) toast.success(C.made);
+      return;
+    }
+    const done = await withStepUp(STEP_UP_ACTIONS.revokeAdmin, () =>
+      admin.revoke.mutateAsync({ userId }),
+    );
+    if (!done) return;
+    if (done.group === 'external') toast.warning(`${C.removed}. ${C.stillIn}`);
+    else if (done.group === 'queued') toast.warning(`${C.removed}. ${C.queued}`);
+    else toast.success(C.removed);
+  };
+  const adminActions: RowAction[] = self
+    ? []
+    : access.platformAdmin
+      ? [
+          {
+            label: C.remove,
+            icon: UserMinus,
+            destructive: true,
+            onSelect: () => setAskingAdmin('remove'),
+          },
+        ]
+      : access.linked && !access.disabled
+        ? [{ label: 'Make admin', icon: UserPlus, onSelect: () => setAskingAdmin('make') }]
+        : [];
   const copy = asking
     ? asking.kind === 'restore'
       ? restoreRoleConfirm(asking.role, person)
@@ -157,14 +206,32 @@ export function AccessCard({
       />
       <CardBody>
         <div className="flex flex-col gap-4">
-          <KeyValue
-            items={[
-              { label: 'Account', value: accountLabel },
-              ...(access.platformAdmin
-                ? [{ label: 'Platform admin', value: 'Set in Polaris ID' }]
-                : []),
-            ]}
-          />
+          <KeyValue items={[{ label: 'Account', value: accountLabel }]} />
+          <ListRows label="Platform">
+            <ListRow
+              leading={<ShieldCheck aria-hidden />}
+              title={C.grantRow}
+              pills={access.platformAdmin ? <Badge tone="success">On</Badge> : <Badge>Off</Badge>}
+              trailing={
+                adminActions.length ? (
+                  <RowActions label={`${C.grantRow} actions`} actions={adminActions} />
+                ) : null
+              }
+            />
+            {usersKnown ? (
+              <ListRow
+                leading={<ShieldCheck aria-hidden />}
+                title={C.usersRow}
+                pills={
+                  inUsers ? (
+                    <Badge tone="success">{C.derivedOn}</Badge>
+                  ) : (
+                    <Badge>{C.derivedOff}</Badge>
+                  )
+                }
+              />
+            ) : null}
+          </ListRows>
           <ListRows label="Roles">
             {access.roles.map((r) => (
               <ListRow
@@ -187,6 +254,13 @@ export function AccessCard({
         {...(copy ?? { title: '', confirmLabel: '', description: '' })}
         destructive={asking?.kind !== 'restore'}
         onConfirm={run}
+      />
+      <ConfirmDialog
+        open={askingAdmin !== null}
+        onOpenChange={(open) => !open && setAskingAdmin(null)}
+        {...adminCopy}
+        destructive={askingAdmin === 'remove'}
+        onConfirm={runAdmin}
       />
     </Card>
   );
