@@ -126,8 +126,8 @@ export async function getStatus(ctx: ServiceContext, deps: StatusDeps = {}): Pro
   return status;
 }
 
-export async function listWorkflowRuns(ctx: ServiceContext): Promise<RunList> {
-  const rows = await recentWorkflowRuns(ctx.env.DB, 50);
+export async function listWorkflowRuns(ctx: ServiceContext, forKey = false): Promise<RunList> {
+  const rows = await recentWorkflowRuns(ctx.env.DB, 50, forKey);
   return {
     nextCursor: null,
     items: rows.map((r) => ({

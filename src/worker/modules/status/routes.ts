@@ -43,7 +43,12 @@ register(
     query: CursorQuerySchema,
     response: WorkflowRunListSchema,
   },
-  async (c) => c.json(await listWorkflowRuns(serviceContext(c))),
+  async (c) => {
+    const auth = c.var.auth;
+    return c.json(
+      await listWorkflowRuns(serviceContext(c), auth?.kind === 'api_key' && auth.orgId === null),
+    );
+  },
 );
 register(
   statusRoutes,

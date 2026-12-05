@@ -1,4 +1,5 @@
 import { all, first } from '../../platform/db.ts';
+import { NOT_PERSONAL_ORG_SQL } from '../../platform/repo-own-personal.ts';
 
 const KINDS = [
   'template_import',
@@ -41,9 +42,14 @@ export interface WorkflowRunRow {
   error_code: string | null;
 }
 
-export function recentWorkflowRuns(db: D1Database, limit: number): Promise<WorkflowRunRow[]> {
+/** `forKey`: an org-less API key sees no run of a personal organization. */
+export function recentWorkflowRuns(
+  db: D1Database,
+  limit: number,
+  forKey = false,
+): Promise<WorkflowRunRow[]> {
   const branch = `SELECT * FROM (SELECT instance_id, kind, org_id, target_id, status, started_at, finished_at, error_code
-    FROM workflow_runs WHERE kind = ? ORDER BY started_at DESC LIMIT ?)`;
+    FROM workflow_runs WHERE kind = ?${forKey ? ` AND (org_id IS NULL OR ${NOT_PERSONAL_ORG_SQL})` : ''} ORDER BY started_at DESC LIMIT ?)`;
   return all<WorkflowRunRow>(
     db,
     `${KINDS.map(() => branch).join(' UNION ALL ')} ORDER BY started_at DESC LIMIT ?`,
