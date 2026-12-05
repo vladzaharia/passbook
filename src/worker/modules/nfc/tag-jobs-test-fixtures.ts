@@ -70,7 +70,10 @@ export async function jobFixture() {
       f.kit.env,
     );
     const text = await res.text();
-    return { status: res.status, body: (text ? JSON.parse(text) : null) as Record<string, any> };
+    return {
+      status: res.status,
+      body: (text ? JSON.parse(text) : null) as Record<string, unknown>,
+    };
   }
   const nfc = (h: Record<string, string>, m: string, p: string, b?: unknown, mode?: string) =>
     req(h, m, `/nfc${p}`, b, mode);
@@ -108,7 +111,7 @@ export async function jobFixture() {
   const create = (h: Record<string, string>, body: object, mode?: string) =>
     nfc(h, 'POST', `/tag-jobs?orgId=${f.kit.org.id}`, body, mode);
   const jobOf = async (id: string) =>
-    first<Record<string, any>>(db, 'SELECT * FROM nfc_tag_jobs WHERE id = ?', [id]);
+    first<Record<string, unknown>>(db, 'SELECT * FROM nfc_tag_jobs WHERE id = ?', [id]);
   const advance = (ms: number) => f.kit.clock.advance(ms);
   const stateOf = async (id: string) => (await jobOf(id))?.state as TagJob['state'];
 
@@ -129,6 +132,12 @@ export async function jobFixture() {
     jobOf,
     stateOf,
     advance,
+    count: async (table: string, column: string, value: string) =>
+      (
+        await first<{ n: number }>(db, `SELECT count(*) AS n FROM ${table} WHERE ${column} = ?`, [
+          value,
+        ])
+      )?.n ?? 0,
     run: (sql: string, params: (string | number | null)[] = []) => run(db, sql, params),
   };
 }

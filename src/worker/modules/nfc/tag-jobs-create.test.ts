@@ -12,7 +12,7 @@ async function setup() {
   const p = await f.pass();
   return { dev: d.scanner.id, pass: p.id, tag: await f.tag() };
 }
-const code = (r: { body: Record<string, any> | null }) => r.body?.code ?? r.body?.error?.code;
+const code = (r: { body: Record<string, unknown> | null }) => r.body?.code;
 
 describe('create: sessions', () => {
   it('a pass operator writes and makes spares', async () => {
