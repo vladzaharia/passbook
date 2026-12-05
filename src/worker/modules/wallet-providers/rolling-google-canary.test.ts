@@ -4,7 +4,7 @@ import { redact } from '../../../shared/redact.ts';
 import { googleRollingKey } from '../passes/rolling-emit.ts';
 import { kit, setupActionFixture, tpl } from '../scan/act-test-fixtures.ts';
 import { googleRollingWrite } from './rolling-google.ts';
-import { seedRolling } from './rolling-google-fixtures.ts';
+import { seedRolling } from './rolling-google-test-fixtures.ts';
 
 beforeAll(setupActionFixture);
 
