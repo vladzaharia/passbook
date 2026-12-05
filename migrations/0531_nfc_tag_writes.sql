@@ -85,7 +85,7 @@ END;
 
 -- Who and what never change. A state moves only started -> completed | aborted | expired, and a completed row
 -- names a tag of its tenant and ref. The envelope moves only by a rewrap (a higher KEK version, same iv and ciphertext),
--- or is cleared whole (all four columns NULL) on a row that is no longer open.
+-- by a marked reseal (key_reseal_marks, 0351), or is cleared whole (all four columns NULL) on a row that is no longer open.
 CREATE TRIGGER nfc_tag_writes_update BEFORE UPDATE ON nfc_tag_writes
 BEGIN
   SELECT RAISE(ABORT, 'write_fixed') WHERE NEW.id IS NOT OLD.id OR NEW.org_id IS NOT OLD.org_id
@@ -104,6 +104,10 @@ BEGIN
   SELECT RAISE(ABORT, 'write_keys_fixed')
   WHERE NOT (OLD.kek_version IS NOT NULL AND OLD.state <> 'started' AND NEW.kek_version IS NULL AND NEW.iv IS NULL
       AND NEW.wrapped_dek IS NULL AND NEW.ciphertext IS NULL)
+    AND NOT (NEW.kek_version IS NOT NULL AND OLD.kek_version IS NOT NULL AND NEW.kek_version >= OLD.kek_version
+      AND NEW.iv IS NOT OLD.iv AND NEW.ciphertext IS NOT OLD.ciphertext AND NEW.wrapped_dek IS NOT OLD.wrapped_dek
+      AND EXISTS (SELECT 1 FROM key_reseal_marks m
+        WHERE m.place = 'nfc_tag_writes' AND m.pk = NEW.id AND m.ciphertext = NEW.ciphertext))
     AND (NEW.iv IS NOT OLD.iv OR NEW.ciphertext IS NOT OLD.ciphertext
       OR (NEW.kek_version IS NOT OLD.kek_version AND (NEW.kek_version < OLD.kek_version OR NEW.wrapped_dek IS OLD.wrapped_dek))
       OR (NEW.kek_version IS OLD.kek_version AND NEW.wrapped_dek IS NOT OLD.wrapped_dek));

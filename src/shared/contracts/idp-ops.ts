@@ -6,6 +6,13 @@ export const ReconcileIdpSchema = z.strictObject({ dryRun: z.boolean().default(f
 export type ReconcileIdp = z.infer<typeof ReconcileIdpSchema>;
 
 /** The roles PassBook adds in Polaris ID and can hold for its owner. */
-export const IdpRoleSchema = z.enum(['console', 'developer', 'support', 'personal', 'staff', 'beta']);
+export const IdpRoleSchema = z.enum([
+  'console',
+  'developer',
+  'support',
+  'personal',
+  'staff',
+  'beta',
+]);
 
 export const HoldParamSchema = z.object({ id: IdSchema, role: IdpRoleSchema });

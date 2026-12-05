@@ -11370,97 +11370,6 @@
               "end"
             ]
           },
-          "rolling": {
-            "type": [
-              "object",
-              "null"
-            ],
-            "properties": {
-              "intervalS": {
-                "anyOf": [
-                  {
-                    "type": "number",
-                    "enum": [
-                      60
-                    ]
-                  },
-                  {
-                    "type": "number",
-                    "enum": [
-                      300
-                    ]
-                  },
-                  {
-                    "type": "number",
-                    "enum": [
-                      600
-                    ]
-                  },
-                  {
-                    "type": "number",
-                    "enum": [
-                      1800
-                    ]
-                  }
-                ]
-              },
-              "wallets": {
-                "type": "array",
-                "items": {
-                  "type": "object",
-                  "properties": {
-                    "wallet": {
-                      "type": "string",
-                      "enum": [
-                        "google",
-                        "apple",
-                        "samsung"
-                      ]
-                    },
-                    "cadenceS": {
-                      "type": [
-                        "integer",
-                        "null"
-                      ]
-                    },
-                    "state": {
-                      "type": "string",
-                      "enum": [
-                        "rotating",
-                        "refreshing",
-                        "off",
-                        "held",
-                        "not_saved"
-                      ]
-                    },
-                    "binding": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
-                      "enum": [
-                        "moved",
-                        "second_save",
-                        null
-                      ]
-                    }
-                  },
-                  "required": [
-                    "wallet",
-                    "cadenceS",
-                    "state",
-                    "binding"
-                  ],
-                  "additionalProperties": false
-                }
-              }
-            },
-            "required": [
-              "intervalS",
-              "wallets"
-            ],
-            "additionalProperties": false
-          },
           "blockedUsers": {
             "type": "array",
             "items": {
@@ -13237,6 +13146,7 @@
                 "scan-setup:write",
                 "scanning:admin",
                 "nfc:keys",
+                "nfc:program",
                 "nfc:read",
                 "nfc:write",
                 "wallet:read",
@@ -14496,6 +14406,7 @@
                 "scan-setup:write",
                 "scanning:admin",
                 "nfc:keys",
+                "nfc:program",
                 "nfc:read",
                 "nfc:write",
                 "wallet:read",
@@ -14660,6 +14571,7 @@
                         "scan-setup:write",
                         "scanning:admin",
                         "nfc:keys",
+                        "nfc:program",
                         "nfc:read",
                         "nfc:write",
                         "wallet:read",
@@ -14920,6 +14832,7 @@
                         "scan-setup:write",
                         "scanning:admin",
                         "nfc:keys",
+                        "nfc:program",
                         "nfc:read",
                         "nfc:write",
                         "wallet:read",
@@ -15178,6 +15091,7 @@
                     "scan-setup:write",
                     "scanning:admin",
                     "nfc:keys",
+                    "nfc:program",
                     "nfc:read",
                     "nfc:write",
                     "wallet:read",
@@ -15440,6 +15354,7 @@
                 "scan-setup:write",
                 "scanning:admin",
                 "nfc:keys",
+                "nfc:program",
                 "nfc:read",
                 "nfc:write",
                 "wallet:read",
@@ -16276,10 +16191,6 @@
                       "high",
                       "top"
                     ]
-                  },
-                  "stepUntil": {
-                    "type": "integer",
-                    "minimum": 0
                   }
                 },
                 "required": [
@@ -17111,10 +17022,6 @@
               },
               "nfcReaderStatus": {
                 "$ref": "#/components/schemas/NfcReaderStatus"
-              },
-              "readerEpoch": {
-                "type": "integer",
-                "minimum": 0
               },
               "reportedAt": {
                 "type": [
@@ -28008,10 +27915,6 @@
           "nfcReaderStatus": {
             "$ref": "#/components/schemas/NfcReaderStatus"
           },
-          "readerEpoch": {
-            "type": "integer",
-            "minimum": 0
-          },
           "reportedAt": {
             "type": [
               "integer",
@@ -28776,10 +28679,6 @@
           "nfcReaderStatus": {
             "$ref": "#/components/schemas/NfcReaderStatus"
           },
-          "readerEpoch": {
-            "type": "integer",
-            "minimum": 0
-          },
           "reportedAt": {
             "type": [
               "integer",
@@ -29082,33 +28981,6 @@
               "code_expired",
               "review"
             ]
-          },
-          "link": {
-            "type": [
-              "object",
-              "null"
-            ],
-            "properties": {
-              "userId": {
-                "type": "string",
-                "minLength": 1,
-                "maxLength": 64
-              },
-              "name": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "required": [
-              "userId",
-              "name"
-            ]
-          },
-          "overridesThisHour": {
-            "type": "integer",
-            "minimum": 0
           }
         },
         "required": [
@@ -48689,7 +48561,6 @@
                     },
                     {
                       "type": "string",
-                      "maxLength": 100,
                       "pattern": "^org:.+$"
                     }
                   ]
@@ -48752,9 +48623,7 @@
             }
           },
           "configRevision": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "type": "integer"
           },
           "oidc": {
             "type": "object",
@@ -48858,9 +48727,7 @@
             "additionalProperties": {}
           },
           "configRevision": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "type": "integer"
           }
         },
         "required": [
@@ -48885,7 +48752,6 @@
                     },
                     {
                       "type": "string",
-                      "maxLength": 100,
                       "pattern": "^org:.+$"
                     }
                   ]
@@ -48948,9 +48814,7 @@
             }
           },
           "configRevision": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "type": "integer"
           },
           "oidc": {
             "type": "object",
@@ -80992,9 +80856,7 @@
             ]
           },
           "version": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "type": "string"
           },
           "sourceReleaseId": {
             "type": "string",
@@ -81221,9 +81083,7 @@
             ]
           },
           "version": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64
+            "type": "string"
           }
         },
         "required": [
@@ -81447,9 +81307,7 @@
             ]
           },
           "candidateHash": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "type": "string"
           },
           "alone": {
             "type": "boolean"
@@ -81901,14 +81759,11 @@
             "maxLength": 64
           },
           "candidateHash": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "type": "string"
           },
           "expectedGeneration": {
             "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "minimum": 0
           }
         },
         "required": [
@@ -82471,14 +82326,11 @@
             "maxLength": 64
           },
           "candidateHash": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 128
+            "type": "string"
           },
           "expectedGeneration": {
             "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "minimum": 0
           },
           "reason": {
             "type": "string",
@@ -119139,6 +118991,7 @@
                       "scan-setup:write",
                       "scanning:admin",
                       "nfc:keys",
+                      "nfc:program",
                       "nfc:read",
                       "nfc:write",
                       "wallet:read",
@@ -119415,6 +119268,7 @@
                 "scan-setup:read",
                 "scanning:admin",
                 "nfc:keys",
+                "nfc:program",
                 "nfc:read",
                 "nfc:write",
                 "api-keys:write",
@@ -119494,6 +119348,11 @@
               ]
             },
             "maxItems": 10
+          },
+          "keysetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           },
           "terminalIds": {
             "type": "array",
@@ -119575,7 +119434,6 @@
                     },
                     {
                       "type": "string",
-                      "maxLength": 100,
                       "pattern": "^org:.+$"
                     }
                   ]
@@ -119638,9 +119496,7 @@
             }
           },
           "configRevision": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "type": "integer"
           },
           "oidc": {
             "type": "object",
@@ -119749,7 +119605,6 @@
               },
               {
                 "type": "string",
-                "maxLength": 100,
                 "pattern": "^org:.+$"
               }
             ],
@@ -119760,9 +119615,7 @@
             "additionalProperties": {}
           },
           "configRevision": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "type": "integer"
           }
         },
         "required": [
@@ -119787,7 +119640,6 @@
                     },
                     {
                       "type": "string",
-                      "maxLength": 100,
                       "pattern": "^org:.+$"
                     }
                   ]
@@ -119850,9 +119702,7 @@
             }
           },
           "configRevision": {
-            "type": "integer",
-            "minimum": 0,
-            "maximum": 9007199254740991
+            "type": "integer"
           },
           "oidc": {
             "type": "object",
@@ -124264,17 +124114,6 @@
           "nextCursor"
         ]
       },
-      "ScannersPairingCreateParams": {
-        "type": "object",
-        "properties": {
-          "replaces": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 64,
-            "description": "The device this one replaces."
-          }
-        }
-      },
       "ScannersPairingCreateResponse": {
         "type": "object",
         "properties": {
@@ -128381,9 +128220,6 @@
               "keys"
             ]
           },
-          "nfcReader": {
-            "$ref": "#/components/schemas/NfcReaderSettings"
-          },
           "ownership": {
             "type": "string",
             "enum": [
@@ -130023,10 +129859,6 @@
           "nfcReaderStatus": {
             "$ref": "#/components/schemas/NfcReaderStatus"
           },
-          "readerEpoch": {
-            "type": "integer",
-            "minimum": 0
-          },
           "reportedAt": {
             "type": [
               "integer",
@@ -131409,10 +131241,6 @@
                 "nfcReaderStatus": {
                   "$ref": "#/components/schemas/NfcReaderStatus"
                 },
-                "readerEpoch": {
-                  "type": "integer",
-                  "minimum": 0
-                },
                 "reportedAt": {
                   "type": [
                     "integer",
@@ -131638,9 +131466,6 @@
               "touch",
               "keys"
             ]
-          },
-          "nfcReader": {
-            "$ref": "#/components/schemas/NfcReaderSettings"
           },
           "ownership": {
             "type": "string",
@@ -132592,16 +132417,12 @@
                   ]
                 },
                 "needsLevel": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
+                  "type": "string",
                   "enum": [
                     "low",
                     "medium",
                     "high",
-                    "top",
-                    null
+                    "top"
                   ]
                 },
                 "decidedLevel": {
@@ -132933,16 +132754,12 @@
             ]
           },
           "needsLevel": {
-            "type": [
-              "string",
-              "null"
-            ],
+            "type": "string",
             "enum": [
               "low",
               "medium",
               "high",
-              "top",
-              null
+              "top"
             ]
           },
           "decidedLevel": {
@@ -133686,13 +133503,6 @@
                     null
                   ]
                 },
-                "factor": {
-                  "type": "string",
-                  "enum": [
-                    "rolling",
-                    "static"
-                  ]
-                },
                 "tags": {
                   "type": "array",
                   "items": {
@@ -133922,13 +133732,6 @@
               "staff_removed",
               "pass_removed",
               null
-            ]
-          },
-          "factor": {
-            "type": "string",
-            "enum": [
-              "rolling",
-              "static"
             ]
           },
           "tags": {
@@ -134180,20 +133983,6 @@
         "required": [
           "passId",
           "tags"
-        ],
-        "additionalProperties": false
-      },
-      "ScanStaffLinkParams": {
-        "type": "object",
-        "properties": {
-          "email": {
-            "type": "string",
-            "minLength": 3,
-            "maxLength": 254
-          }
-        },
-        "required": [
-          "email"
         ],
         "additionalProperties": false
       },
@@ -147445,97 +147234,6 @@
                             },
                             "default": []
                           },
-                          "rolling": {
-                            "type": [
-                              "object",
-                              "null"
-                            ],
-                            "properties": {
-                              "intervalS": {
-                                "anyOf": [
-                                  {
-                                    "type": "number",
-                                    "enum": [
-                                      60
-                                    ]
-                                  },
-                                  {
-                                    "type": "number",
-                                    "enum": [
-                                      300
-                                    ]
-                                  },
-                                  {
-                                    "type": "number",
-                                    "enum": [
-                                      600
-                                    ]
-                                  },
-                                  {
-                                    "type": "number",
-                                    "enum": [
-                                      1800
-                                    ]
-                                  }
-                                ]
-                              },
-                              "wallets": {
-                                "type": "array",
-                                "items": {
-                                  "type": "object",
-                                  "properties": {
-                                    "wallet": {
-                                      "type": "string",
-                                      "enum": [
-                                        "google",
-                                        "apple",
-                                        "samsung"
-                                      ]
-                                    },
-                                    "cadenceS": {
-                                      "type": [
-                                        "integer",
-                                        "null"
-                                      ]
-                                    },
-                                    "state": {
-                                      "type": "string",
-                                      "enum": [
-                                        "rotating",
-                                        "refreshing",
-                                        "off",
-                                        "held",
-                                        "not_saved"
-                                      ]
-                                    },
-                                    "binding": {
-                                      "type": [
-                                        "string",
-                                        "null"
-                                      ],
-                                      "enum": [
-                                        "moved",
-                                        "second_save",
-                                        null
-                                      ]
-                                    }
-                                  },
-                                  "required": [
-                                    "wallet",
-                                    "cadenceS",
-                                    "state",
-                                    "binding"
-                                  ],
-                                  "additionalProperties": false
-                                }
-                              }
-                            },
-                            "required": [
-                              "intervalS",
-                              "wallets"
-                            ],
-                            "additionalProperties": false
-                          },
                           "inWallet": {
                             "type": "boolean"
                           },
@@ -148553,97 +148251,6 @@
                         ]
                       },
                       "default": []
-                    },
-                    "rolling": {
-                      "type": [
-                        "object",
-                        "null"
-                      ],
-                      "properties": {
-                        "intervalS": {
-                          "anyOf": [
-                            {
-                              "type": "number",
-                              "enum": [
-                                60
-                              ]
-                            },
-                            {
-                              "type": "number",
-                              "enum": [
-                                300
-                              ]
-                            },
-                            {
-                              "type": "number",
-                              "enum": [
-                                600
-                              ]
-                            },
-                            {
-                              "type": "number",
-                              "enum": [
-                                1800
-                              ]
-                            }
-                          ]
-                        },
-                        "wallets": {
-                          "type": "array",
-                          "items": {
-                            "type": "object",
-                            "properties": {
-                              "wallet": {
-                                "type": "string",
-                                "enum": [
-                                  "google",
-                                  "apple",
-                                  "samsung"
-                                ]
-                              },
-                              "cadenceS": {
-                                "type": [
-                                  "integer",
-                                  "null"
-                                ]
-                              },
-                              "state": {
-                                "type": "string",
-                                "enum": [
-                                  "rotating",
-                                  "refreshing",
-                                  "off",
-                                  "held",
-                                  "not_saved"
-                                ]
-                              },
-                              "binding": {
-                                "type": [
-                                  "string",
-                                  "null"
-                                ],
-                                "enum": [
-                                  "moved",
-                                  "second_save",
-                                  null
-                                ]
-                              }
-                            },
-                            "required": [
-                              "wallet",
-                              "cadenceS",
-                              "state",
-                              "binding"
-                            ],
-                            "additionalProperties": false
-                          }
-                        }
-                      },
-                      "required": [
-                        "intervalS",
-                        "wallets"
-                      ],
-                      "additionalProperties": false
                     },
                     "inWallet": {
                       "type": "boolean"
@@ -152239,6 +151846,7 @@
                           "scan-setup:write",
                           "scanning:admin",
                           "nfc:keys",
+                          "nfc:program",
                           "nfc:read",
                           "nfc:write",
                           "wallet:read",
@@ -153684,6 +153292,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_REQUIRED",
           "API_KEY_PARENT_RETIRING",
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
@@ -156205,6 +155814,7 @@
                                 "scan-setup:write",
                                 "scanning:admin",
                                 "nfc:keys",
+                                "nfc:program",
                                 "nfc:read",
                                 "nfc:write",
                                 "wallet:read",
@@ -157145,6 +156755,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_REQUIRED",
           "API_KEY_PARENT_RETIRING",
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
@@ -157942,6 +157553,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_REQUIRED",
           "API_KEY_PARENT_RETIRING",
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
@@ -165222,7 +164834,6 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
-          "BRAND_ASSET_INVALID",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -166135,7 +165746,6 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
-          "BRAND_ASSET_INVALID",
           "BRAND_CHANGED",
           "BRAND_NOT_FOUND",
           "CONSOLE_ACCESS_REQUIRED",
@@ -168668,7 +168278,6 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
-          "BRAND_ASSET_INVALID",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -169346,7 +168955,6 @@
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
-          "BRAND_ASSET_INVALID",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -195839,6 +195447,11 @@
           },
           {
             "apiKey": [
+              "nfc:program"
+            ]
+          },
+          {
+            "apiKey": [
               "nfc:write"
             ]
           },
@@ -196071,6 +195684,11 @@
           {
             "apiKey": [
               "nfc:keys"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:program"
             ]
           },
           {
@@ -228931,6 +228549,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_REQUIRED",
           "API_KEY_MISSING",
           "API_KEY_MODE_MISMATCH",
           "API_KEY_NOT_FOUND",
@@ -229094,6 +228713,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_REQUIRED",
           "API_KEY_MISSING",
           "API_KEY_MODE_MISMATCH",
           "API_KEY_NOT_FOUND",
@@ -229771,6 +229391,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_REQUIRED",
           "API_KEY_MISSING",
           "API_KEY_PARENT_RETIRING",
           "API_KEY_PLATFORM_LIVE",
@@ -229919,7 +229540,6 @@
                 },
                 {
                   "type": "string",
-                  "maxLength": 100,
                   "pattern": "^org:.+$"
                 }
               ],
@@ -230101,7 +229721,6 @@
           "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
-          "SCAN_LEVEL_TOP_REFUSED",
           "SETTINGS_CHANGED",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
@@ -233716,8 +233335,7 @@
                         "factor": "static",
                         "pin": "personal"
                       },
-                      "stepLevel": "low",
-                      "stepUntil": 1798790399999
+                      "stepLevel": "low"
                     }
                   },
                   "levels": {
@@ -234242,8 +233860,7 @@
                         "factor": "static",
                         "pin": "personal"
                       },
-                      "stepLevel": "low",
-                      "stepUntil": 1798790399999
+                      "stepLevel": "low"
                     }
                   },
                   "levels": {
@@ -234857,8 +234474,7 @@
                         "factor": "static",
                         "pin": "personal"
                       },
-                      "stepLevel": "low",
-                      "stepUntil": 1798790399999
+                      "stepLevel": "low"
                     }
                   },
                   "levels": {
@@ -235361,8 +234977,7 @@
                         "factor": "static",
                         "pin": "personal"
                       },
-                      "stepLevel": "low",
-                      "stepUntil": 1798790399999
+                      "stepLevel": "low"
                     }
                   },
                   "levels": {
@@ -236027,8 +235642,7 @@
                         "factor": "static",
                         "pin": "personal"
                       },
-                      "stepLevel": "low",
-                      "stepUntil": 1798790399999
+                      "stepLevel": "low"
                     }
                   },
                   "levels": {
@@ -236657,8 +236271,7 @@
                         "factor": "static",
                         "pin": "personal"
                       },
-                      "stepLevel": "low",
-                      "stepUntil": 1798790399999
+                      "stepLevel": "low"
                     }
                   },
                   "levels": {
@@ -237124,8 +236737,7 @@
                         "factor": "static",
                         "pin": "personal"
                       },
-                      "stepLevel": "low",
-                      "stepUntil": 1798790399999
+                      "stepLevel": "low"
                     }
                   },
                   "levels": {
@@ -237600,8 +237212,7 @@
                           "factor": "static",
                           "pin": "personal"
                         },
-                        "stepLevel": "low",
-                        "stepUntil": 1798790399999
+                        "stepLevel": "low"
                       }
                     },
                     "levels": {
@@ -238089,8 +237700,7 @@
                         "factor": "static",
                         "pin": "personal"
                       },
-                      "stepLevel": "low",
-                      "stepUntil": 1798790399999
+                      "stepLevel": "low"
                     }
                   },
                   "levels": {
@@ -241221,9 +240831,7 @@
                     "maxLength": 32
                   },
                   "amount": {
-                    "type": "number",
-                    "minimum": 0,
-                    "maximum": 1000000000
+                    "type": "number"
                   }
                 },
                 "required": [
@@ -242504,6 +242112,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -242525,6 +242134,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -242539,7 +242149,6 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
-          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -242957,6 +242566,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -242978,6 +242588,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -242992,7 +242603,6 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
-          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -243413,6 +243023,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -243434,6 +243045,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -243448,7 +243060,6 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
-          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -243790,6 +243401,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -243811,6 +243423,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -243825,7 +243438,6 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
-          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -244226,9 +243838,6 @@
                   "tech": "a",
                   "source": "native"
                 },
-                "prove": [
-                  "prove"
-                ],
                 "bind": {
                   "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                   "scope": "pass"
@@ -244610,6 +244219,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -244631,6 +244241,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -244645,7 +244256,6 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
-          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -244994,6 +244604,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -245015,6 +244626,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -245029,7 +244641,6 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
-          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -245366,6 +244977,21 @@
                   "bind"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "tag": {
+                  "uid": "04A3B2C1D5E680",
+                  "uidRandom": false,
+                  "tech": "a",
+                  "source": "native"
+                },
+                "lock": "password",
+                "typeId": "0193a1b2-7c00-7000-8000-233092fbc45b",
+                "idem": "write-0001",
+                "bind": {
+                  "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                  "scope": "pass"
+                }
               }
             }
           }
@@ -245501,6 +245127,24 @@
                     "lock",
                     "password"
                   ]
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000043",
+                  "tier": "secure",
+                  "expiresAt": 1798790399999,
+                  "payload": {
+                    "type": "U",
+                    "value": "Day pass"
+                  },
+                  "record": {
+                    "bytes": "northwind",
+                    "id": "96e1f0fd7c03dc1e625dfedca3157ffd"
+                  },
+                  "lock": "password",
+                  "password": {
+                    "pwd": "1a2b3c4d",
+                    "pack": "5e6f"
+                  }
                 }
               }
             }
@@ -245517,6 +245161,12 @@
           }
         },
         "operationId": "scan.postScanTagsWrites",
+        "x-sdk": {
+          "resource": "terminal.tags",
+          "method": "startWrite",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []
@@ -245693,6 +245343,15 @@
                   "lockApplied"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "readback": {
+                  "uid": "04A3B2C1D5E680",
+                  "uidRandom": false,
+                  "tech": "a",
+                  "source": "native"
+                },
+                "lockApplied": "password"
               }
             }
           }
@@ -245909,6 +245568,32 @@
                     "binding",
                     "refusal"
                   ]
+                },
+                "example": {
+                  "state": "completed",
+                  "tier": "secure",
+                  "tag": {
+                    "id": "0193a1b2-7c00-7000-8000-000000000082",
+                    "hint": "C9D0"
+                  },
+                  "binding": {
+                    "id": "0193a1b2-7c00-7000-8000-b0ae5e430cfc",
+                    "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+                    "scope": "pass",
+                    "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                    "passTitle": "Day pass",
+                    "userId": null,
+                    "holderName": "Ada Example",
+                    "source": "scanner",
+                    "lent": false,
+                    "boundAt": 1795570500000,
+                    "boundByName": "Sam Rivera",
+                    "scannerName": "Front desk",
+                    "expiresAt": 1798790399999,
+                    "endedAt": null,
+                    "endCause": null
+                  },
+                  "refusal": "PASS_NOT_FOUND"
                 }
               }
             }
@@ -245925,6 +245610,12 @@
           }
         },
         "operationId": "scan.postScanTagsWritesByIdComplete",
+        "x-sdk": {
+          "resource": "terminal.tags",
+          "method": "completeWrite",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []
@@ -246015,6 +245706,10 @@
                   "reason"
                 ],
                 "additionalProperties": false
+              },
+              "example": {
+                "reason": "moved",
+                "code": "TAG_READ_ONLY"
               }
             }
           }
@@ -246231,6 +245926,32 @@
                     "binding",
                     "refusal"
                   ]
+                },
+                "example": {
+                  "state": "completed",
+                  "tier": "secure",
+                  "tag": {
+                    "id": "0193a1b2-7c00-7000-8000-000000000082",
+                    "hint": "0BA3"
+                  },
+                  "binding": {
+                    "id": "0193a1b2-7c00-7000-8000-b273aa6edc5d",
+                    "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+                    "scope": "pass",
+                    "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                    "passTitle": "Day pass",
+                    "userId": null,
+                    "holderName": "Ada Example",
+                    "source": "scanner",
+                    "lent": false,
+                    "boundAt": 1795570500000,
+                    "boundByName": "Sam Rivera",
+                    "scannerName": "Front desk",
+                    "expiresAt": 1798790399999,
+                    "endedAt": null,
+                    "endCause": null
+                  },
+                  "refusal": "PASS_NOT_FOUND"
                 }
               }
             }
@@ -246247,6 +245968,12 @@
           }
         },
         "operationId": "scan.postScanTagsWritesByIdAbort",
+        "x-sdk": {
+          "resource": "terminal.tags",
+          "method": "cancelWrite",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []
@@ -249240,16 +248967,12 @@
                               ]
                             },
                             "needsLevel": {
-                              "type": [
-                                "string",
-                                "null"
-                              ],
+                              "type": "string",
                               "enum": [
                                 "low",
                                 "medium",
                                 "high",
-                                "top",
-                                null
+                                "top"
                               ]
                             },
                             "decidedLevel": {
@@ -249418,22 +249141,6 @@
                         "responders": {
                           "type": "integer",
                           "minimum": 0
-                        },
-                        "needsLevel": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
-                          "enum": [
-                            "low",
-                            "medium",
-                            "high",
-                            "top",
-                            null
-                          ]
-                        },
-                        "reachable": {
-                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -249524,9 +249231,7 @@
                     "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
                     "version": 3
                   },
-                  "responders": 20,
-                  "needsLevel": "low",
-                  "reachable": false
+                  "responders": 20
                 }
               }
             }
@@ -249799,16 +249504,12 @@
                             ]
                           },
                           "needsLevel": {
-                            "type": [
-                              "string",
-                              "null"
-                            ],
+                            "type": "string",
                             "enum": [
                               "low",
                               "medium",
                               "high",
-                              "top",
-                              null
+                              "top"
                             ]
                           },
                           "decidedLevel": {
@@ -250246,16 +249947,12 @@
                               ]
                             },
                             "needsLevel": {
-                              "type": [
-                                "string",
-                                "null"
-                              ],
+                              "type": "string",
                               "enum": [
                                 "low",
                                 "medium",
                                 "high",
-                                "top",
-                                null
+                                "top"
                               ]
                             },
                             "decidedLevel": {
@@ -250448,78 +250145,6 @@
                             "passLabel",
                             "photoUrl"
                           ]
-                        },
-                        "requesterName": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "deviceName": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "needsLevel": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
-                          "enum": [
-                            "low",
-                            "medium",
-                            "high",
-                            "top",
-                            null
-                          ]
-                        },
-                        "summary": {
-                          "type": [
-                            "object",
-                            "null"
-                          ],
-                          "properties": {
-                            "action": {
-                              "type": "string"
-                            },
-                            "amount": {
-                              "type": [
-                                "number",
-                                "null"
-                              ]
-                            },
-                            "max": {
-                              "type": [
-                                "number",
-                                "null"
-                              ]
-                            },
-                            "reason": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "holder": {
-                              "type": [
-                                "string",
-                                "null"
-                              ]
-                            },
-                            "device": {
-                              "type": "string"
-                            }
-                          },
-                          "required": [
-                            "action",
-                            "amount",
-                            "max",
-                            "reason",
-                            "holder",
-                            "device"
-                          ],
-                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -250614,17 +250239,6 @@
                     "holder": "Ada Example",
                     "passLabel": "Day pass",
                     "photoUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
-                  },
-                  "requesterName": "Sam Rivera",
-                  "deviceName": "Front desk tablet",
-                  "needsLevel": "low",
-                  "summary": {
-                    "action": "Let in again",
-                    "amount": null,
-                    "max": null,
-                    "reason": "Already scanned today.",
-                    "holder": "Ada Example",
-                    "device": "iPhone 15"
                   }
                 }
               }
@@ -250655,16 +250269,9 @@
         ],
         "x-codes": [
           "FORBIDDEN",
-          "IDENTITY_BRAND_MISMATCH",
-          "IDENTITY_EXPIRED",
-          "IDENTITY_NOT_CONFIGURED",
-          "IDENTITY_NOT_FOUND",
-          "IDENTITY_RETIRED",
           "NOT_FOUND",
-          "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
-          "TEMPLATE_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -250868,16 +250475,12 @@
                       ]
                     },
                     "needsLevel": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
+                      "type": "string",
                       "enum": [
                         "low",
                         "medium",
                         "high",
-                        "top",
-                        null
+                        "top"
                       ]
                     },
                     "decidedLevel": {
@@ -251318,16 +250921,12 @@
                       ]
                     },
                     "needsLevel": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
+                      "type": "string",
                       "enum": [
                         "low",
                         "medium",
                         "high",
-                        "top",
-                        null
+                        "top"
                       ]
                     },
                     "decidedLevel": {
@@ -252000,16 +251599,12 @@
                       ]
                     },
                     "needsLevel": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
+                      "type": "string",
                       "enum": [
                         "low",
                         "medium",
                         "high",
-                        "top",
-                        null
+                        "top"
                       ]
                     },
                     "decidedLevel": {
@@ -252455,16 +252050,12 @@
                           ]
                         },
                         "needsLevel": {
-                          "type": [
-                            "string",
-                            "null"
-                          ],
+                          "type": "string",
                           "enum": [
                             "low",
                             "medium",
                             "high",
-                            "top",
-                            null
+                            "top"
                           ]
                         },
                         "decidedLevel": {
@@ -253557,6 +253148,287 @@
           "TAG_SUN_RATE_LIMITED",
           "TAG_UID_RANDOM",
           "TAG_UNREADABLE",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/approvals/receipts": {
+      "get": {
+        "summary": "The approvals my badge gave in the last 24 hours",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "at": {
+                            "type": "integer",
+                            "minimum": 0
+                          },
+                          "passLabel": {
+                            "type": [
+                              "string",
+                              "null"
+                            ]
+                          },
+                          "deviceName": {
+                            "type": "string"
+                          },
+                          "summary": {
+                            "type": "object",
+                            "properties": {
+                              "action": {
+                                "type": "string"
+                              },
+                              "amount": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "max": {
+                                "type": [
+                                  "number",
+                                  "null"
+                                ]
+                              },
+                              "reason": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "holder": {
+                                "type": [
+                                  "string",
+                                  "null"
+                                ]
+                              },
+                              "device": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "action",
+                              "amount",
+                              "max",
+                              "reason",
+                              "holder",
+                              "device"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "outcome": {
+                            "type": "string",
+                            "enum": [
+                              "granted",
+                              "used",
+                              "expired"
+                            ]
+                          },
+                          "level": {
+                            "type": "string",
+                            "enum": [
+                              "low",
+                              "medium",
+                              "high",
+                              "top"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "at",
+                          "passLabel",
+                          "deviceName",
+                          "summary",
+                          "outcome",
+                          "level"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 100
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-dc879886531a",
+                      "at": 1795570500000,
+                      "passLabel": "Day pass",
+                      "deviceName": "Side door phone",
+                      "summary": {
+                        "action": "issue",
+                        "amount": 14,
+                        "max": 2,
+                        "reason": "Already scanned today.",
+                        "holder": "Ada Example",
+                        "device": "iPhone 15"
+                      },
+                      "outcome": "granted",
+                      "level": "low"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanApprovalsReceipts",
+        "x-sdk": {
+          "resource": "terminal.overrides",
+          "method": "listReceipts",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "HELP_RESPONDER_DEVICE",
+          "KIOSK_NOT_ALLOWED",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "STAFF_NOT_BOUND",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/scan/approvals/{id}/not-me": {
+      "post": {
+        "summary": "Say an approval made with my badge was not me",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "pin": {
+                    "type": "string",
+                    "pattern": "^\\d{6}$"
+                  }
+                },
+                "required": [
+                  "pin"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "pin": "699644"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [
+                        true
+                      ]
+                    }
+                  },
+                  "required": [
+                    "ok"
+                  ]
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanApprovalsByIdNotMe",
+        "x-sdk": {
+          "resource": "terminal.overrides",
+          "method": "undoApproval",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "APPROVAL_NOT_FOUND",
+          "BADGE_PIN_NOT_SET",
+          "FORBIDDEN",
+          "HELP_RESPONDER_DEVICE",
+          "KIOSK_NOT_ALLOWED",
+          "NOT_FOUND",
+          "PIN_INVALID",
+          "PIN_LOCKED",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "STAFF_NOT_BOUND",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -257582,11 +257454,6 @@
                     },
                     "suspended": {
                       "type": "boolean"
-                    },
-                    "replaces": {
-                      "type": "string",
-                      "minLength": 1,
-                      "maxLength": 64
                     }
                   },
                   "required": [
@@ -257604,8 +257471,7 @@
                   "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                   "type": "scanner",
                   "configEpoch": 3,
-                  "suspended": false,
-                  "replaces": "0193a1b2-7c00-7000-8000-2f69b019196f"
+                  "suspended": false
                 }
               }
             }
@@ -257872,6 +257738,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -257893,6 +257760,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -257907,7 +257775,6 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
-          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -258208,6 +258075,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -258229,6 +258097,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IMAGE_NOT_FOUND",
           "INVALID_API_KEY",
@@ -258243,7 +258112,6 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
-          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -263334,19 +263202,6 @@
             "in": "query"
           }
         ],
-        "requestBody": {
-          "required": false,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ScannersPairingCreateParams"
-              },
-              "example": {
-                "replaces": "0193a1b2-7c00-7000-8000-4e508a9639d6"
-              }
-            }
-          }
-        },
         "responses": {
           "200": {
             "description": "Success",
@@ -266851,7 +266706,6 @@
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
           "SCAN_SURFACE_UNSUPPORTED",
-          "SCREEN_SETTINGS_INVALID",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -267250,6 +267104,7 @@
           "resource": "scanningSessions.devices",
           "method": "setNetwork"
         },
+        "description": "Replaces the networks a customer or monitor screen may attach from. Send the CIDR ranges and, as previous, the list you last read; an empty list allows any network.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -268261,7 +268116,6 @@
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
-          "KIOSK_FIELDS_UNAVAILABLE",
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
@@ -268292,90 +268146,6 @@
           "TEMPLATE_NOT_FOUND",
           "UNAUTHENTICATED",
           "USER_NOT_FOUND",
-          "VALIDATION",
-          "WORKBENCH_TEST_ONLY"
-        ]
-      }
-    },
-    "/api/v1/scanning-sessions/{id}/devices/{deviceId}/nfc-reader/forget": {
-      "post": {
-        "security": [
-          {
-            "apiKey": [
-              "scanning:write"
-            ]
-          },
-          {
-            "session": []
-          }
-        ],
-        "x-feature": "scanning.devices",
-        "summary": "Make a device forget its NFC reader",
-        "tags": [
-          "scanners"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            },
-            "required": true,
-            "name": "deviceId",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Success"
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        },
-        "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdNfcReaderForget",
-        "x-sdk": {
-          "resource": "scanningSessions.devices",
-          "method": "forgetNfcReader"
-        },
-        "description": "Makes a Staff device or kiosk drop its paired NFC reader on its next check-in. Repeating it is safe.",
-        "x-sign-in": "idp",
-        "x-codes": [
-          "API_KEY_MISSING",
-          "CONSOLE_ACCESS_REQUIRED",
-          "FORBIDDEN",
-          "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
-          "MISSING_SCOPE",
-          "NFC_READER_NOT_SUPPORTED",
-          "NOT_FOUND",
-          "ORG_FORBIDDEN",
-          "RATE_LIMITED",
-          "SANDBOX_TEST_ONLY",
-          "SCANNER_NOT_FOUND",
-          "SCANNING_DEVICE_NOT_FOUND",
-          "SCANNING_SESSION_ARCHIVED",
-          "SCANNING_SESSION_NOT_FOUND",
-          "SCAN_MODE_LIVE_ONLY",
-          "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
         ]
@@ -268477,6 +268247,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -268498,6 +268269,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
@@ -268513,7 +268285,6 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
-          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -268795,6 +268566,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -268816,6 +268588,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
@@ -268831,7 +268604,6 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
-          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -269113,6 +268885,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -269134,6 +268907,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
@@ -269149,7 +268923,6 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
-          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -270412,16 +270185,12 @@
                       ]
                     },
                     "needsLevel": {
-                      "type": [
-                        "string",
-                        "null"
-                      ],
+                      "type": "string",
                       "enum": [
                         "low",
                         "medium",
                         "high",
-                        "top",
-                        null
+                        "top"
                       ]
                     },
                     "decidedLevel": {
@@ -273728,6 +273497,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -273749,6 +273519,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
@@ -273764,7 +273535,6 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
-          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -274027,6 +273797,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -274048,6 +273819,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
@@ -274063,7 +273835,6 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
-          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -274884,13 +274655,6 @@
                         null
                       ]
                     },
-                    "factor": {
-                      "type": "string",
-                      "enum": [
-                        "rolling",
-                        "static"
-                      ]
-                    },
                     "tags": {
                       "type": "array",
                       "items": {
@@ -275077,7 +274841,6 @@
                   "createdAt": 1794362400000,
                   "endedAt": null,
                   "endCause": null,
-                  "factor": "rolling",
                   "tags": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-000000000082",
@@ -275224,7 +274987,6 @@
                       "createdAt": 1794362400000,
                       "endedAt": null,
                       "endCause": null,
-                      "factor": "rolling",
                       "tags": [
                         {
                           "id": "0193a1b2-7c00-7000-8000-000000000082",
@@ -275407,13 +275169,6 @@
                         null
                       ]
                     },
-                    "factor": {
-                      "type": "string",
-                      "enum": [
-                        "rolling",
-                        "static"
-                      ]
-                    },
                     "tags": {
                       "type": "array",
                       "items": {
@@ -275584,7 +275339,6 @@
                   "createdAt": 1794362400000,
                   "endedAt": null,
                   "endCause": null,
-                  "factor": "rolling",
                   "tags": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-000000000082",
@@ -275707,7 +275461,6 @@
                   "createdAt": 1794362400000,
                   "endedAt": null,
                   "endCause": null,
-                  "factor": "rolling",
                   "tags": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-000000000082",
@@ -276388,210 +276141,6 @@
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
-          "SCAN_STAFF_NOT_FOUND",
-          "UNAUTHENTICATED",
-          "VALIDATION",
-          "WORKBENCH_TEST_ONLY"
-        ]
-      }
-    },
-    "/api/v1/scan-staff/{id}/link": {
-      "put": {
-        "summary": "Link a staff member to the PassBook user with this email",
-        "tags": [
-          "scan-staff"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            },
-            "required": true,
-            "name": "orgId",
-            "in": "query",
-            "x-platform-only": true
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/ScanStaffLinkParams"
-              },
-              "example": {
-                "email": "ada@example.com"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ScanStaff"
-                },
-                "example": {
-                  "id": "0193a1b2-7c00-7000-8000-000000000022",
-                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
-                  "name": "Sam Rivera",
-                  "role": "desk",
-                  "pinSetAt": 1794362400000,
-                  "pinResetRequired": false,
-                  "pinLockedToday": false,
-                  "locked": false,
-                  "disabledAt": null,
-                  "today": 90,
-                  "lastScan": {
-                    "at": 1795570500000,
-                    "scannerName": "Front desk"
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        },
-        "operationId": "scan-staff.putScanStaffByIdLink",
-        "x-sdk": {
-          "resource": "scanStaff",
-          "method": "link"
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "x-sign-in": "idp",
-        "x-codes": [
-          "CONFLICT",
-          "CONSOLE_ACCESS_REQUIRED",
-          "FORBIDDEN",
-          "IDP_SIGN_IN_REQUIRED",
-          "NOT_FOUND",
-          "ORG_FORBIDDEN",
-          "RATE_LIMITED",
-          "SANDBOX_TEST_ONLY",
-          "SCAN_CONFIG_CHANGED",
-          "SCAN_MODE_LIVE_ONLY",
-          "SCAN_STAFF_CHANGED",
-          "SCAN_STAFF_NOT_FOUND",
-          "UNAUTHENTICATED",
-          "VALIDATION",
-          "WORKBENCH_TEST_ONLY"
-        ]
-      },
-      "delete": {
-        "summary": "Unlink a staff member from their PassBook user",
-        "tags": [
-          "scan-staff"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            },
-            "required": true,
-            "name": "orgId",
-            "in": "query",
-            "x-platform-only": true
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ScanStaff"
-                },
-                "example": {
-                  "id": "0193a1b2-7c00-7000-8000-000000000022",
-                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
-                  "name": "Sam Rivera",
-                  "role": "desk",
-                  "pinSetAt": 1794362400000,
-                  "pinResetRequired": false,
-                  "pinLockedToday": false,
-                  "locked": false,
-                  "disabledAt": null,
-                  "today": 90,
-                  "lastScan": {
-                    "at": 1795570500000,
-                    "scannerName": "Front desk"
-                  }
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        },
-        "operationId": "scan-staff.deleteScanStaffByIdLink",
-        "x-sdk": {
-          "resource": "scanStaff",
-          "method": "unlink"
-        },
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "x-sign-in": "idp",
-        "x-codes": [
-          "CONSOLE_ACCESS_REQUIRED",
-          "FORBIDDEN",
-          "IDP_SIGN_IN_REQUIRED",
-          "NOT_FOUND",
-          "ORG_FORBIDDEN",
-          "RATE_LIMITED",
-          "SANDBOX_TEST_ONLY",
-          "SCAN_CONFIG_CHANGED",
-          "SCAN_MODE_LIVE_ONLY",
-          "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
@@ -277610,6 +277159,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -277631,6 +277181,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
@@ -277646,7 +277197,6 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
-          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -277909,6 +277459,7 @@
           "BADGE_PASS_LINKED",
           "BADGE_PASS_NO_HOLDER",
           "BADGE_PIN_ALREADY_SET",
+          "BADGE_PIN_NOT_SET",
           "BADGE_READY",
           "BADGE_TAGS_CHANGED",
           "BLUEPRINT_NOT_SCANNABLE",
@@ -277930,6 +277481,7 @@
           "FORBIDDEN",
           "GROUP_ENTRY_ONLY",
           "HELP_NOT_FOUND",
+          "HELP_RESPONDER_DEVICE",
           "IDEMPOTENCY_KEY_REUSED",
           "IDP_SIGN_IN_REQUIRED",
           "IMAGE_NOT_FOUND",
@@ -277945,7 +277497,6 @@
           "KIOSK_STAFF_SIGN_IN_OFF",
           "LEVEL_TOO_LOW",
           "MISSING_SCOPE",
-          "NFC_READER_NOT_SUPPORTED",
           "NOTE_CAP",
           "NOTE_DEVICE_CAP",
           "NOTE_HELD",
@@ -285645,6 +285196,11 @@
             ]
           },
           {
+            "apiKey": [
+              "nfc:program"
+            ]
+          },
+          {
             "session": []
           }
         ],
@@ -285727,6 +285283,11 @@
           {
             "apiKey": [
               "nfc:keys"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:program"
             ]
           },
           {
@@ -285822,6 +285383,11 @@
             ]
           },
           {
+            "apiKey": [
+              "nfc:program"
+            ]
+          },
+          {
             "session": []
           }
         ],
@@ -285911,6 +285477,11 @@
           {
             "apiKey": [
               "nfc:keys"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:program"
             ]
           },
           {
@@ -286004,6 +285575,11 @@
             ]
           },
           {
+            "apiKey": [
+              "nfc:program"
+            ]
+          },
+          {
             "session": []
           }
         ],
@@ -286040,9 +285616,6 @@
                   "tech": "a",
                   "source": "native"
                 },
-                "prove": [
-                  "prove"
-                ],
                 "bind": {
                   "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                   "scope": "pass"
@@ -286125,6 +285698,11 @@
           {
             "apiKey": [
               "nfc:keys"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:program"
             ]
           },
           {

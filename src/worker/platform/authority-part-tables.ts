@@ -41,6 +41,7 @@ export const PART_EDGES: Readonly<Record<string, Edge[]>> = {
   wallet_samsung_card_state: to('candidate_id', 'template_candidates'),
   wallet_samsung_country_hints: to('ref_id', 'wallet_samsung_fetch_refs'),
   workflow_release_snapshot_sets: to('instance_id', 'workflow_runs', 'instance_id'),
+  scan_retention_purged: to('purge_id', 'scan_retention_purges'),
 };
 
 /**
@@ -77,6 +78,7 @@ export const PLATFORM_PART_TABLES: readonly string[] = [
   'platform_role_grants',
   'retired_scanner_ids',
   'retired_session_ids',
+  'scan_retention_checkpoints',
   'status_incidents',
   'user_emails',
   'user_tours',

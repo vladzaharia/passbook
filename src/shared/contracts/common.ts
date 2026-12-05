@@ -100,6 +100,8 @@ export const ApiScopeSchema = z.enum([
   'scanning:admin',
   /** Secure tag keysets: list, create, rotate, retire, revoke, re-enrol, disable, import. Org-bound, live keys only. */
   'nfc:keys',
+  /** Runs the program verbs of a Secure tag programming station (`/api/v1/nfc/tag-programs`); no keyset writes. Org-bound, live keys only. */
+  'nfc:program',
   'nfc:read',
   'nfc:write',
   'wallet:read',
