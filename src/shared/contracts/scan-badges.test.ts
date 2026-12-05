@@ -11,10 +11,10 @@ import {
   OverrideChallengeSchema,
   OverrideConfirmSchema,
   OverrideStartSchema,
-  ScanApprovalNotMeSchema,
   ScanApprovalReceiptSchema,
   ScanApprovalReceiptsSchema,
   ScanCredentialSchema,
+  ScanDeviceNotMeSchema,
   SetBadgePinSchema,
   StaffStepUpSchema,
 } from './scan-badges.ts';
@@ -235,8 +235,8 @@ describe('approver receipts on devices', () => {
   });
 
   it('device Not me takes the personal PIN and nothing else', () => {
-    expect(ScanApprovalNotMeSchema.parse({ pin: '482613' })).toEqual({ pin: '482613' });
-    expect(ScanApprovalNotMeSchema.safeParse({}).success).toBe(false);
-    expect(ScanApprovalNotMeSchema.safeParse({ pin: '482613', staffId: id }).success).toBe(false);
+    expect(ScanDeviceNotMeSchema.parse({ pin: '482613' })).toEqual({ pin: '482613' });
+    expect(ScanDeviceNotMeSchema.safeParse({}).success).toBe(false);
+    expect(ScanDeviceNotMeSchema.safeParse({ pin: '482613', staffId: id }).success).toBe(false);
   });
 });
