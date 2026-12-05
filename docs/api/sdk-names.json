@@ -2309,6 +2309,10 @@
     "resource": "scanStaff",
     "method": "list"
   },
+  "scan-staff.getScanStaffById": {
+    "resource": "scanStaff",
+    "method": "get"
+  },
   "scan-staff.patchScanStaffById": {
     "resource": "scanStaff",
     "method": "update"

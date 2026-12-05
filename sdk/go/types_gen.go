@@ -21904,6 +21904,8 @@ type ScanStaffCreateResponse struct {
 
 type ScanStaffCreateResult = ScanStaffCreateResponse
 
+type ScanStaffGetResult = ScanStaff
+
 type ScanStaffListQuery struct {
 	Q      *string `json:"q,omitempty"`
 	Limit  *int64  `json:"limit,omitempty"`

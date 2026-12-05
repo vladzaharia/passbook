@@ -55,6 +55,10 @@ export function ScanSettingsTab({ orgId }: { orgId: string }) {
   const { draft, stored } = s;
   const enabled = draft['scan.badges.enabled'];
   const off = !canEdit;
+  const badgesOff = stored['scan.badges.enabled'] && !enabled;
+  const factorWeaker =
+    stored['scan.overrideFactor'] === 'dynamic' && draft['scan.overrideFactor'] === 'any';
+  const budgetHigher = draft['scan.overrideBudgetPerHour'] > stored['scan.overrideBudgetPerHour'];
   return (
     <div className="grid max-w-3xl gap-4">
       <Section title={C.badges}>
@@ -63,7 +67,7 @@ export function ScanSettingsTab({ orgId }: { orgId: string }) {
             label={
               <span className="inline-flex items-center gap-1.5">
                 {C.badgeSignIn}
-                <ShieldCheck aria-label={SCAN_BADGE_COPY.stepUp} className="size-4 text-fg-muted" />
+                <ShieldCheck aria-hidden className="size-4 text-fg-muted" />
               </span>
             }
             checked={enabled}
@@ -71,6 +75,7 @@ export function ScanSettingsTab({ orgId }: { orgId: string }) {
             onCheckedChange={(on) => s.edit('scan.badges.enabled', on)}
           />
           {enabled ? <Callout tone="info">{SCAN_BADGE_COPY.badgesOn}</Callout> : null}
+          {badgesOff ? <Callout tone="warning">{C.badgesOffWarning}</Callout> : null}
         </div>
       </Section>
       <Section title={C.levels}>
@@ -115,6 +120,9 @@ export function ScanSettingsTab({ orgId }: { orgId: string }) {
             ]}
             value={draft['scan.overrideFactor']}
             onValueChange={(v) => s.edit('scan.overrideFactor', v)}
+            {...(factorWeaker
+              ? { tone: 'warn' as const, marked: stored['scan.overrideFactor'] }
+              : {})}
           />
         </Row>
         <Row label={C.limit}>
@@ -128,6 +136,11 @@ export function ScanSettingsTab({ orgId }: { orgId: string }) {
             onValueChange={(v) => s.edit('scan.overrideBudgetPerHour', v)}
           />
         </Row>
+        {factorWeaker || budgetHigher ? (
+          <div className="px-4 py-3.5">
+            <Callout tone="warning">{C.weaker}</Callout>
+          </div>
+        ) : null}
       </Section>
       {canEdit ? (
         <SaveBar

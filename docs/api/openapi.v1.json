@@ -140445,6 +140445,11 @@
                               "hasTag"
                             ],
                             "additionalProperties": false
+                          },
+                          "timeZone": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
                           }
                         },
                         "required": [
@@ -140481,7 +140486,8 @@
                         "next": "done",
                         "setupCodeExpiresAt": 1795570500000,
                         "hasTag": true
-                      }
+                      },
+                      "timeZone": "America/Los_Angeles"
                     }
                   ]
                 }
@@ -257920,6 +257926,110 @@
           "STAFF_NAME_TAKEN",
           "STAFF_PIN_TAKEN",
           "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      },
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "scanning:admin"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "Get one staff member",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64,
+              "description": "Optional for an org-bound key, which acts in its own organization."
+            },
+            "required": false,
+            "description": "Optional for an org-bound key, which acts in its own organization.",
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanStaff"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-000000000022",
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "name": "Sam Rivera",
+                  "role": "desk",
+                  "pinSetAt": 1794362400000,
+                  "pinResetRequired": false,
+                  "pinLockedToday": false,
+                  "locked": false,
+                  "disabledAt": null,
+                  "today": 90,
+                  "lastScan": {
+                    "at": 1795570500000,
+                    "scannerName": "Front desk"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.getScanStaffById",
+        "x-sdk": {
+          "resource": "scanStaff",
+          "method": "get"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_STAFF_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"

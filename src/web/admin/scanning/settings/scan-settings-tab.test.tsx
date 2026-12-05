@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { fireEvent, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { SCAN_BADGE_COPY } from '@/shared/copy/scan-badges.ts';
@@ -83,8 +83,35 @@ describe('Scanning settings', () => {
     await waitFor(() => expect(stepUpState().phase).toBe('asked'));
     expect(stepUpState().label).toBe(C.stepUpLabel);
     expect(puts[0]).toEqual({ 'scan.levels.signIn': 'low' });
+    fireEvent.click(screen.getByRole('button', { name: `Decrease ${C.limit}`, hidden: true }));
     await stepUpState().retry?.run();
     expect(puts).toHaveLength(2);
+    expect(puts[1]).toEqual(puts[0]);
+  });
+
+  it('names the switch without the step-up label and flips Save both ways', async () => {
+    const user = userEvent.setup();
+    await open();
+    const badges = await screen.findByRole('switch', { name: C.badgeSignIn });
+    await user.click(badges);
+    expect(screen.getByRole('button', { name: SCAN_BADGE_COPY.stepUp })).toBeInTheDocument();
+    expect(screen.getByText(C.badgesOffWarning)).toBeInTheDocument();
+    await user.click(badges);
+    expect(screen.queryByRole('button', { name: SCAN_BADGE_COPY.stepUp })).not.toBeInTheDocument();
+    expect(screen.queryByText(C.badgesOffWarning)).not.toBeInTheDocument();
+  });
+
+  it('warns on every weakening change, not only a level lowered to Low', async () => {
+    const user = userEvent.setup();
+    await open();
+    await user.click(within(await group(C.approve)).getByRole('radio', { name: 'Medium' }));
+    expect(screen.getAllByText(C.weaker)).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Discard' }));
+    await user.click(within(await group(C.managerBadge)).getByRole('radio', { name: C.anyBadge }));
+    expect(screen.getAllByText(C.weaker)).toHaveLength(1);
+    await user.click(screen.getByRole('button', { name: 'Discard' }));
+    await user.click(screen.getByRole('button', { name: `Increase ${C.limit}` }));
+    expect(screen.getAllByText(C.weaker)).toHaveLength(1);
   });
 
   it('refuses Polaris ID for staff sign-in without saving', async () => {

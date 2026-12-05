@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { makeOrg } from '../../../../test/helpers/index.ts';
+import { makeOrg, makeScanStaff } from '../../../../test/helpers/index.ts';
 import { setupStaffAdminTestKit, WireStaffSchema } from './staff-admin-test-fixtures.ts';
 
 const staffAdmin = setupStaffAdminTestKit();
@@ -30,6 +30,14 @@ describe('GET /api/v1/scan-staff/{id}', () => {
     const elsewhere = await send('GET', itemPath(made.staff.id, other));
     expect(elsewhere.status).toBe(404);
     expect(await codeOf(elsewhere)).toBe('SCAN_STAFF_NOT_FOUND');
+  });
+
+  it('is a 404 for another org’s person asked for through an org the caller belongs to', async () => {
+    const other = await makeOrg(f);
+    const theirs = await makeScanStaff(f, { orgId: other.id, name: 'Their staff' });
+    const res = await send('GET', itemPath(theirs.id));
+    expect(res.status).toBe(404);
+    expect(await codeOf(res)).toBe('SCAN_STAFF_NOT_FOUND');
   });
 
   it('refuses an anonymous caller', async () => {

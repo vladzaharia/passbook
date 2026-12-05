@@ -2,6 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { resetModeForTests } from '@/web/lib/mode.ts';
+import { dismissStepUp, stepUpState } from '@/web/lib/step-up.ts';
 import {
   type FetchHandler,
   json,
@@ -15,6 +16,7 @@ import { CODE, onboarding, staffBadge } from './badge-fixtures.ts';
 
 beforeEach(() => vi.stubGlobal('localStorage', memoryStorage()));
 afterEach(() => {
+  dismissStepUp();
   resetModeForTests();
   vi.unstubAllGlobals();
 });
@@ -99,6 +101,21 @@ describe('Staff badge panel', () => {
     const dialog = await screen.findByRole('dialog', { name: /code/i });
     expect(within(dialog).getByText(CODE)).toBeInTheDocument();
     expect(body).toEqual({ badgeId: 'badge-1' });
+  });
+
+  it('resumes the PIN reset after Polaris ID: the retry reopens the confirm', async () => {
+    await open([staffBadge({ onboarding: onboarding({ state: 'ready', pinSetAt: 1 }) })], {
+      '/api/v1/scan-staff/staff-1/badge-pin/reset': () =>
+        problem(403, 'STEP_UP_REQUIRED', 'Confirm.'),
+    });
+    const user = userEvent.setup();
+    const sheet = await screen.findByRole('dialog', { name: 'Sam K.' });
+    await user.click(await within(sheet).findByRole('button', { name: 'New code' }));
+    await user.click(await screen.findByRole('button', { name: 'Reset and new code' }));
+    await waitFor(() => expect(stepUpState().phase).toBe('asked'));
+    expect(screen.queryByRole('button', { name: 'Reset and new code' })).toBeNull();
+    await stepUpState().retry?.run();
+    expect(await screen.findByRole('button', { name: 'Reset and new code' })).toBeInTheDocument();
   });
 
   it('says the PIN was reset when the reset returns no code', async () => {

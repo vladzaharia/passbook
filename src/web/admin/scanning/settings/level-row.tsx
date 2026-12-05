@@ -45,8 +45,10 @@ export function LevelRow<V extends AssuranceLevel>({
         />
       </div>
       {top ? <Callout tone="warning">{C.topRefused}</Callout> : null}
-      {lowered && staffPin && value === 'low' ? (
-        <Callout tone="warning">{SCAN_BADGE_COPY.lowerWarning}</Callout>
+      {lowered ? (
+        <Callout tone="warning">
+          {staffPin && value === 'low' ? SCAN_BADGE_COPY.lowerWarning : C.weaker}
+        </Callout>
       ) : null}
       <LevelChips set={levelChips(value, { badgesEnabled, staffPin })} />
     </div>

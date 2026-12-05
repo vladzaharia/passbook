@@ -5,6 +5,7 @@ import { api } from '@/web/lib/api.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import { LevelMeter } from '@/web/ui/level-meter.tsx';
 import type { ScanStaff } from '../staff-dialogs.tsx';
+import { BADGE_ADMIN_COPY as C } from './badge-copy.ts';
 
 export const badgePolicyKey = (orgId: string) => ['admin', 'scanning', 'badge-policy', orgId];
 
@@ -27,8 +28,6 @@ export function staffLevel(person: ScanStaff, policy: BadgePolicy): AssuranceLev
   return staffPinLevel(policy.enabled);
 }
 
-const LEVEL_HEADER = 'Level';
-
 /** Adds the Level column after the badge column; unchanged without a policy. */
 export function withLevelColumn<T extends DataColumnDef<ScanStaff, never>>(
   columns: T[],
@@ -37,7 +36,7 @@ export function withLevelColumn<T extends DataColumnDef<ScanStaff, never>>(
   if (!policy) return columns;
   const level = {
     id: 'level',
-    header: LEVEL_HEADER,
+    header: C.level,
     meta: { nowrap: true, hideBelow: 'md' },
     cell: ({ row }: { row: { original: ScanStaff } }) => (
       <LevelMeter compact level={staffLevel(row.original, policy)} />

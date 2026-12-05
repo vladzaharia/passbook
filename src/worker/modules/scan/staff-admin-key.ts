@@ -131,3 +131,21 @@ export async function resetStaffPinByKey(
   const key = credentialKeyOf(authority, staff.orgId, actorId, 'scanning:admin');
   return { pin: await commitPinReset(ctx, actorId, key, staff, ip, committed) };
 }
+
+/** One person of the key's org, as the plain account the key's list shows. */
+export async function getStaffByKey(
+  ctx: ServiceContext,
+  authority: TenantPassWrite,
+  actorId: string,
+  staff: ScanStaffRow,
+) {
+  credentialKeyOf(authority, staff.orgId, actorId, 'scanning:admin');
+  const [one] = await withBadgeState(
+    ctx.env.DB,
+    staff.orgId,
+    authority.mode,
+    [await account(ctx, staff.orgId, staff.id)],
+    ctx.clock.now(),
+  );
+  return one;
+}

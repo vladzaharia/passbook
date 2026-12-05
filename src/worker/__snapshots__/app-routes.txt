@@ -2732,6 +2732,10 @@ POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
+GET /api/v1/scan-staff/:id
+GET /api/v1/scan-staff/:id
+GET /api/v1/scan-staff/:id
+GET /api/v1/scan-staff/:id
 POST /api/v1/scan-staff/:id/badges
 POST /api/v1/scan-staff/:id/badges
 POST /api/v1/scan-staff/:id/badges
