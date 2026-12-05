@@ -121,6 +121,32 @@ describe('the checkpoint head outside D1', () => {
     expect(anchorError()).toMatchObject({ reason: 'invalid' });
   });
 
+  it('reports checkpoints with no head, then re-puts the base', async () => {
+    await settle();
+    for (const key of await heads()) await kit.env.BUCKET.delete(key);
+    await startRun(ctx());
+    expect(anchorError()).toMatchObject({ reason: 'missing-head' });
+    expect(send).toHaveBeenCalled();
+    errors.mockClear();
+    await startRun(ctx());
+    expect(anchorError()).toBeUndefined();
+  });
+
+  it('reports a head far behind its base, then re-puts the base', async () => {
+    await settle();
+    kit.clock.set(kit.clock.now() + 3 * 86_400_000);
+    const { after } = await fresh(1);
+    expect((await auditFrom(after)).ok).toBe(true);
+    const newest = await verifiedCheckpoint(ctx());
+    if (!newest) throw new Error('no checkpoint');
+    // The put of the newest head failed.
+    await kit.env.BUCKET.delete(anchorKey(newest.row));
+    errors.mockClear();
+    await startRun(ctx());
+    expect(anchorError()).toMatchObject({ reason: 'stale-head' });
+    expect((await heads())[0]).toBe(anchorKey(newest.row));
+  });
+
   it('reports wiped checkpoint tables', async () => {
     kit.clock.set(kit.clock.now() + 60_000);
     await settle();

@@ -125,3 +125,24 @@ describe('a run whose base is gone at its finish', () => {
     expect(await checkpoints()).toBe(0);
   });
 });
+
+describe('a bucket that fails', () => {
+  it('logs the read and measures staleness from the oldest seal', async () => {
+    const c = ctx();
+    const fail = async () => {
+      throw new Error('r2 down');
+    };
+    const env = { ...c.env, BUCKET: { list: fail, get: fail, put: fail } };
+    const jobs = sentJobs.length;
+    await dailyRetentionAudit(Object.assign(c, { env }) as typeof c);
+    expect(errors).toHaveBeenCalledWith(
+      'scan.retention_anchor_read_failed',
+      expect.objectContaining({ code: 'SCAN_RETENTION_ANCHOR_READ_FAILED' }),
+    );
+    expect(errors).toHaveBeenCalledWith(
+      'scan.retention_audit_stale',
+      expect.objectContaining({ code: 'SCAN_RETENTION_STALE' }),
+    );
+    expect(sentJobs.length).toBe(jobs + 1);
+  });
+});

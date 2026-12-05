@@ -3,6 +3,9 @@ import { z } from 'zod';
 const count = z.number().int().nonnegative();
 const digest = z.string().regex(/^[0-9a-f]{64}$/);
 
+/** A run older than this is overdue: no checkpoint, or no head outside D1, that recent is an alert. */
+export const CHECKPOINT_STALE_MS = 2 * 86_400_000;
+
 /** Findings a checkpoint remembers by `<seq>:<kind>`, so the next run mails only new ones. */
 export const FOUND_CAP = 1000;
 
