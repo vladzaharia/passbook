@@ -7620,5 +7620,112 @@
       "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
       "refill": false
     }
+  },
+  "scan.putScanTagDevicesMe": {
+    "request": {
+      "tagWrite": {
+        "sources": [
+          {
+            "source": "builtin",
+            "transport": "nfc",
+            "model": "acr1555u",
+            "tiers": ["basic"],
+            "lockable": false,
+            "program": false,
+            "holdVerified": false,
+            "keying": false
+          }
+        ]
+      }
+    },
+    "response": {
+      "status": "ok"
+    }
+  },
+  "scan.getScanTagJobsCurrent": {
+    "response": {
+      "job": {
+        "id": "0193a1b2-7c00-7000-8000-000000000063",
+        "kind": "write",
+        "state": "active",
+        "passTitle": "Day pass",
+        "tagHint": "F33E",
+        "holderInitials": "hold",
+        "binding": "pass",
+        "lock": "password",
+        "targetCount": 19,
+        "doneCount": 16,
+        "requestedByName": "Sam Rivera",
+        "expiresAt": 1798790399999,
+        "takeOver": false
+      }
+    }
+  },
+  "scan.postScanTagJobsByIdShown": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "kind": "write",
+      "state": "active",
+      "passTitle": "Day pass",
+      "tagHint": "3013",
+      "holderInitials": "hold",
+      "binding": "pass",
+      "lock": "password",
+      "targetCount": 19,
+      "doneCount": 16,
+      "requestedByName": "Sam Rivera",
+      "expiresAt": 1798790399999,
+      "takeOver": false
+    }
+  },
+  "scan.postScanTagJobsByIdCancel": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "kind": "write",
+      "state": "active",
+      "passTitle": "Day pass",
+      "tagHint": "93BC",
+      "holderInitials": "hold",
+      "binding": "pass",
+      "lock": "password",
+      "targetCount": 19,
+      "doneCount": 16,
+      "requestedByName": "Sam Rivera",
+      "expiresAt": 1798790399999,
+      "takeOver": false
+    }
+  },
+  "scan.getScanTagsWritesByIdHold": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "intent": "write",
+      "uid": "04A3B2C1D5E680",
+      "chip": "northwind",
+      "lock": "password",
+      "expiresAt": 1798790399999,
+      "state": "started",
+      "purpose": "rekey",
+      "challenge": "c04aa53a15455baf1defe570b257b38d",
+      "part2Sha256": "fdf399e774bfa76b731aeb56a88457f50eba7ebca8635e6b5df8c7d68c16633a"
+    }
+  },
+  "scan.getScanMeAccess": {
+    "response": {
+      "orgs": [
+        {
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "orgName": "Northwind Climbing",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "sessions": [
+            {
+              "id": "0193a1b2-7c00-7000-8000-000000000091",
+              "name": "Evening shift",
+              "mode": "live",
+              "timeZone": "America/Los_Angeles"
+            }
+          ]
+        }
+      ]
+    }
   }
 }
