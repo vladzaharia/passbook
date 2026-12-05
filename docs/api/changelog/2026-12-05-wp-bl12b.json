@@ -1,0 +1,237 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/activity 200.items[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scan.getScanActivity",
+      "op": "GET /api/v1/scan/activity",
+      "change": "200.items[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "GET /api/v1/scan/live 200.rows[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scan.getScanLive",
+      "op": "GET /api/v1/scan/live",
+      "change": "200.rows[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "GET /api/v1/scan/passes/{passId}/history 200.items[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scan.getScanPassesByPassIdHistory",
+      "op": "GET /api/v1/scan/passes/{passId}/history",
+      "change": "200.items[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "GET /api/v1/scan/scans 200.items[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scan.getScanScans",
+      "op": "GET /api/v1/scan/scans",
+      "change": "200.items[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "GET /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scanners.getScanningSessionsById",
+      "op": "GET /api/v1/scanning-sessions/{id}",
+      "change": "200.activity[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "GET /api/v1/scans 200|0.items[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scans.getScans",
+      "op": "GET /api/v1/scans",
+      "change": "200|0.items[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "GET /api/v1/scans 200|1.items[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scans.getScans",
+      "op": "GET /api/v1/scans",
+      "change": "200|1.items[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "GET /api/v1/scans param query:reason: enum value \"rolling_static\" added",
+      "class": "additive",
+      "operationId": "scans.getScans",
+      "op": "GET /api/v1/scans",
+      "change": "param query:reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "GET /api/v1/scans/{id} 200.reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scans.getScansById",
+      "op": "GET /api/v1/scans/{id}",
+      "change": "200.reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "GET /api/v1/scans/export param query:reason: enum value \"rolling_static\" added",
+      "class": "additive",
+      "operationId": "scans.getScansExport",
+      "op": "GET /api/v1/scans/export",
+      "change": "param query:reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "PATCH /api/v1/scanning-sessions/{id} 200.activity[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scanners.patchScanningSessionsById",
+      "op": "PATCH /api/v1/scanning-sessions/{id}",
+      "change": "200.activity[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scan/actions 200.card.actions[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scan.postScanActions",
+      "op": "POST /api/v1/scan/actions",
+      "change": "200.card.actions[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scan/actions 200.reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scan.postScanActions",
+      "op": "POST /api/v1/scan/actions",
+      "change": "200.reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scan/batch 200.items[].outcome.card.actions[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "200.items[].outcome.card.actions[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scan/batch 200.items[].outcome.reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scan.postScanBatch",
+      "op": "POST /api/v1/scan/batch",
+      "change": "200.items[].outcome.reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scan/mark-out 200.card.actions[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scan.postScanMarkOut",
+      "op": "POST /api/v1/scan/mark-out",
+      "change": "200.card.actions[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scan/mark-out 200.reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scan.postScanMarkOut",
+      "op": "POST /api/v1/scan/mark-out",
+      "change": "200.reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scan/overrides 200.card.actions[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scan.postScanOverrides",
+      "op": "POST /api/v1/scan/overrides",
+      "change": "200.card.actions[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scan/overrides 200.reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scan.postScanOverrides",
+      "op": "POST /api/v1/scan/overrides",
+      "change": "200.reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scan/resolve 200.card.actions[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scan.postScanResolve",
+      "op": "POST /api/v1/scan/resolve",
+      "change": "200.card.actions[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scan/resolve 200.reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scan.postScanResolve",
+      "op": "POST /api/v1/scan/resolve",
+      "change": "200.reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scan/scans/{scanId}/undo 200.card.actions[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scan.postScanScansByScanIdUndo",
+      "op": "POST /api/v1/scan/scans/{scanId}/undo",
+      "change": "200.card.actions[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scan/scans/{scanId}/undo 200.reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scan.postScanScansByScanIdUndo",
+      "op": "POST /api/v1/scan/scans/{scanId}/undo",
+      "change": "200.reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions 201.activity[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessions",
+      "op": "POST /api/v1/scanning-sessions",
+      "change": "201.activity[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/archive 200.activity[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsByIdArchive",
+      "op": "POST /api/v1/scanning-sessions/{id}/archive",
+      "change": "200.activity[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/hold 200.activity[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsByIdHold",
+      "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.activity[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/restore 200.activity[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsByIdRestore",
+      "op": "POST /api/v1/scanning-sessions/{id}/restore",
+      "change": "200.activity[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scans/{id}/undo 200.card.actions[].reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scans.postScansByIdUndo",
+      "op": "POST /api/v1/scans/{id}/undo",
+      "change": "200.card.actions[].reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    },
+    {
+      "key": "POST /api/v1/scans/{id}/undo 200.reason: enum value \"rolling_static\" added",
+      "class": "notable",
+      "operationId": "scans.postScansByIdUndo",
+      "op": "POST /api/v1/scans/{id}/undo",
+      "change": "200.reason: enum value \"rolling_static\" added",
+      "note": "Scans refuse a rolling pass's static code: reason `rolling_static`."
+    }
+  ]
+}

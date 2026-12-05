@@ -1,5 +1,6 @@
 import { Link } from '@tanstack/react-router';
 import { Eye } from 'lucide-react';
+import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { useOrgScope } from '../../lib/org-filter.tsx';
 import { useTemplateReviews } from '../../lib/template-reviews.ts';
 import { Badge, Button, RelTime, useNow } from '../../ui/index.ts';
@@ -13,6 +14,7 @@ export function ReviewInbox() {
   );
   const items = reviews.data?.items ?? [];
   const now = useNow();
+  const zone = useOrgTimeZone(orgId);
   if (!orgId || items.length === 0) return null;
   return (
     <section aria-labelledby="needs-review" className="mb-6 grid gap-2">
@@ -35,7 +37,7 @@ export function ReviewInbox() {
               </span>
               <span className="text-xs text-fg-muted">
                 {r.requestedBy ? `${r.requestedBy} · ` : ''}
-                <RelTime at={r.requestedAt} now={now} />
+                <RelTime at={r.requestedAt} now={now} zone={zone} />
               </span>
             </span>
             <Button asChild size="sm" variant="outline" iconStart={<Eye aria-hidden />}>
