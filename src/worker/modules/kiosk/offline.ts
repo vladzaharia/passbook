@@ -35,7 +35,7 @@ export async function kioskRoster(
 ): Promise<Roster> {
   requireOfflineKiosk(actor);
   await countKioskOffline(ctx, actor, 'roster');
-  const cursor = query.cursor ? await openCursor(ctx, query.cursor) : null;
+  const cursor = query.cursor ? await openCursor(ctx, query.cursor, actor.actorKey) : null;
   const full = await rosterFor(ctx, actor, cursor, query.since ?? null);
   if (actor.scanner)
     await touchRosterAt(ctx.env.DB, actor.scanner.id, actor.orgId, ctx.clock.now());
@@ -46,7 +46,7 @@ export async function kioskRoster(
       state,
       ...(day ? { day } : {}),
     })),
-    cursor: full.cursor ? await sealCursor(ctx, full.cursor) : null,
+    cursor: full.cursor ? await sealCursor(ctx, full.cursor, actor.actorKey) : null,
     asOf: full.asOf,
     validUntil: full.validUntil,
     ...(full.sig ? { sig: full.sig } : {}),

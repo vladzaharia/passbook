@@ -7,29 +7,31 @@ const NONCE = 12;
 const TAG = 16;
 const enc = new TextEncoder();
 
-const mac = async (key: CryptoKey, data: Uint8Array): Promise<Uint8Array> =>
-  new Uint8Array(await crypto.subtle.sign('HMAC', key, data as BufferSource));
-
-/** A keystream of HMAC blocks over the nonce, so the sealed text hides what the cursor holds. */
-async function stream(key: CryptoKey, nonce: Uint8Array, length: number): Promise<Uint8Array> {
-  const out = new Uint8Array(Math.ceil(length / 32) * 32);
-  for (let i = 0; i * 32 < length; i++)
-    out.set(await mac(key, new Uint8Array([...nonce, i])), i * 32);
-  return out.subarray(0, length);
+/** An AES-GCM key from the platform's derived MAC key: its HMAC of a fixed label is the key bytes. */
+async function cursorKey(ctx: ServiceContext): Promise<CryptoKey> {
+  const mac = await derivedHmacKey(ctx.env, 'kiosk-roster-cursor.v1');
+  const bytes = await crypto.subtle.sign('HMAC', mac, enc.encode('aes-gcm-key'));
+  return crypto.subtle.importKey('raw', bytes, 'AES-GCM', false, ['encrypt', 'decrypt']);
 }
 
-/** The kiosk's roster cursor, sealed: the device holds no pass id and cannot make one up. */
-export async function sealCursor(ctx: ServiceContext, plain: string): Promise<string> {
-  const key = await derivedHmacKey(ctx.env, 'kiosk-roster-cursor.v1');
-  const nonce = fromBase64Url(ctx.ids.token(NONCE)).subarray(0, NONCE);
-  const body = enc.encode(plain);
-  const pad = await stream(key, nonce, body.length);
-  const ct = body.map((b, i) => b ^ (pad[i] ?? 0));
-  const tag = (await mac(key, new Uint8Array([...nonce, ...ct]))).subarray(0, TAG);
-  return toBase64Url(new Uint8Array([...nonce, ...ct, ...tag]));
+/** The kiosk's roster cursor, sealed and bound to `aad` (the kiosk): no pass id, and not reusable elsewhere. */
+export async function sealCursor(ctx: ServiceContext, plain: string, aad: string): Promise<string> {
+  const iv = fromBase64Url(ctx.ids.token(NONCE)).subarray(0, NONCE);
+  const ct = new Uint8Array(
+    await crypto.subtle.encrypt(
+      { name: 'AES-GCM', iv: iv as BufferSource, additionalData: enc.encode(aad) as BufferSource },
+      await cursorKey(ctx),
+      enc.encode(plain),
+    ),
+  );
+  return toBase64Url(new Uint8Array([...iv, ...ct]));
 }
 
-export async function openCursor(ctx: ServiceContext, sealed: string): Promise<string> {
+export async function openCursor(
+  ctx: ServiceContext,
+  sealed: string,
+  aad: string,
+): Promise<string> {
   const bad = () => new ValidationError('Bad cursor.');
   let raw: Uint8Array;
   try {
@@ -38,14 +40,18 @@ export async function openCursor(ctx: ServiceContext, sealed: string): Promise<s
     throw bad();
   }
   if (raw.length <= NONCE + TAG) throw bad();
-  const key = await derivedHmacKey(ctx.env, 'kiosk-roster-cursor.v1');
-  const nonce = raw.subarray(0, NONCE);
-  const ct = raw.subarray(NONCE, raw.length - TAG);
-  const tag = raw.subarray(raw.length - TAG);
-  const want = (await mac(key, new Uint8Array([...nonce, ...ct]))).subarray(0, TAG);
-  let diff = 0;
-  for (let i = 0; i < TAG; i++) diff |= (want[i] ?? 0) ^ (tag[i] ?? 0);
-  if (diff !== 0) throw bad();
-  const pad = await stream(key, nonce, ct.length);
-  return new TextDecoder().decode(ct.map((b, i) => b ^ (pad[i] ?? 0)));
+  try {
+    const plain = await crypto.subtle.decrypt(
+      {
+        name: 'AES-GCM',
+        iv: raw.subarray(0, NONCE) as BufferSource,
+        additionalData: enc.encode(aad) as BufferSource,
+      },
+      await cursorKey(ctx),
+      raw.subarray(NONCE) as BufferSource,
+    );
+    return new TextDecoder().decode(plain);
+  } catch {
+    throw bad();
+  }
 }

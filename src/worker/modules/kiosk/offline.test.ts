@@ -155,7 +155,7 @@ describe('POST /scan/kiosk/batch', () => {
       [old.idempotencyKey],
     );
     // A valid stamp: the guard that turns it away is the age window, not the missing stamp.
-    expect(rows[0]?.door).not.toBe('unverified');
+    expect(rows[0]?.door).toBe('listed');
   });
 
   it("does not take another kiosk's or a staff scanner's stamp", async () => {
@@ -223,11 +223,12 @@ describe('kiosk offline limits and cursor', () => {
   it('seals the cursor so it shows no pass id, and refuses a forged one', async () => {
     const ctx = createServiceContext(kit.env, { clock: kit.clock });
     const plain = '0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a5b.2000';
-    const sealed = await sealCursor(ctx, plain);
+    const sealed = await sealCursor(ctx, plain, 'k1');
     expect(sealed).not.toContain('0193a1b2');
     expect(sealed.length).toBeLessThanOrEqual(128);
-    expect(await openCursor(ctx, sealed)).toBe(plain);
-    await expect(openCursor(ctx, `${sealed.slice(0, -2)}AA`)).rejects.toThrow('Bad cursor');
+    expect(await openCursor(ctx, sealed, 'k1')).toBe(plain);
+    await expect(openCursor(ctx, `${sealed.slice(0, -2)}AA`, 'k1')).rejects.toThrow('Bad cursor');
+    await expect(openCursor(ctx, sealed, 'k2')).rejects.toThrow('Bad cursor');
     const kiosk = await pair();
     await expectProblem(
       await kit.get(kiosk.headers, '/kiosk/roster?cursor=abc.5'),

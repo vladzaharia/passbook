@@ -16,6 +16,7 @@ function boot(
   over: { scannerId?: string; onExit?: () => void; heartbeat?: () => unknown } = {},
 ) {
   const clock = fakeClock(T0);
+  let revoked = false;
   const server = fakeKioskServer({
     'GET /scan/kiosk/config': () => CONFIG,
     'POST /scan/kiosk/heartbeat': () => over.heartbeat?.() ?? { configEpoch: 1, paused: false },
@@ -27,8 +28,13 @@ function boot(
       validUntil: T0 + 3_600_000,
       sig: 's',
     }),
-    'POST /scan/kiosk/staff/exit': () => ({ unpaired: true }),
+    'POST /scan/kiosk/staff/exit': () => {
+      revoked = true;
+      return { unpaired: true };
+    },
     'POST /scan/kiosk/batch': (b) => {
+      if (revoked)
+        throw new ScanApiError({ status: 401, code: 'SCANNER_REVOKED', detail: 'revoked' });
       if (!batchUp) throw Object.assign(new Error('down'), { status: 0 });
       return {
         items: (b as { items: { idempotencyKey: string }[] }).items.map((i) => ({
@@ -135,7 +141,7 @@ describe('the kiosk offline queue is kept', () => {
     expect(await stores.queue.all()).toHaveLength(0);
     expect(await stores.roster.all()).toHaveLength(0);
     expect(await stores.meta.get('roster')).toBeUndefined();
-    expect(onExit).toHaveBeenCalled();
+    expect(onExit).toHaveBeenCalledTimes(1);
     k.controller.stop();
   });
 
@@ -179,6 +185,38 @@ describe('the kiosk offline queue is kept', () => {
     await keys.clear();
     expect(await q.all()).toEqual([]);
     expect(await raw.all()).toHaveLength(0);
+  });
+
+  it('opens rows staff queued unsealed, even a URL code, and shares one key between reads', async () => {
+    const { sealQueue } = await import('./offline-seal.ts');
+    const { createMemoryKeyValue } = await import('../offline/wipe.ts');
+    type Row = import('../offline/queue-store.ts').QueueRow;
+    // Async and cloning, as IndexedDB is; a failing `meta` read must not cost a row.
+    const idbLike = <T>() => {
+      const m = createMemoryKeyValue<T>();
+      const tick = () => new Promise((r) => setTimeout(r, 1));
+      return {
+        ...m,
+        set: async (k: string, v: T) => (await tick(), m.set(k, v)),
+        get: async (k: string) => (await tick(), m.get(k)),
+      };
+    };
+    const raw = idbLike<Row>();
+    const keys = idbLike<CryptoKey>();
+    const q = sealQueue(raw, keys);
+    const base = { scannerId: 'sc1', method: 'camera', clientTs: 1, door: 'unverified' } as const;
+    await raw.set('u1', { ...base, key: 'u1', code: 'https://x.test/p/ABC.DEF' });
+    await raw.set('u2', { ...base, key: 'u2', code: CODE });
+    await Promise.all([
+      q.set('a', { ...base, key: 'a', code: 'A1' }),
+      q.set('b', { ...base, key: 'b', code: 'B1' }),
+    ]);
+    const out = (await q.all()).map((r) => r.code).sort();
+    expect(out).toEqual(['A1', 'B1', CODE, 'https://x.test/p/ABC.DEF'].sort());
+
+    const flaky = { ...keys, get: async () => Promise.reject(new Error('idb')) };
+    await expect(sealQueue(raw, flaky).all()).rejects.toThrow('idb');
+    expect(await raw.all()).toHaveLength(4);
   });
 
   it('uploads a read staff answered by hand, with no stamp', async () => {

@@ -280,9 +280,11 @@ export function createKioskController(deps: KioskDeps) {
         if (state.epoch === epoch) dispatch({ type: 'done' });
       },
       async exit(pin: string) {
-        await staffCall(() => api.staffExit({ pin }));
-        // Send what is queued (30 s at most), then leave nothing of this session on the device.
+        // Send what is queued first: the exit revokes the device token, so nothing goes up after it.
         await offline.syncNow();
+        await staffCall(() => api.staffExit({ pin }));
+        if (exited) return;
+        exited = true;
         await offline.wipe();
         deps.onExit?.();
       },
