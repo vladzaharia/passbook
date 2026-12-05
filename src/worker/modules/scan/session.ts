@@ -19,6 +19,7 @@ import { sealKeyFor } from './offline-seal.ts';
 import { undoWindowMinutes } from './outcome.ts';
 import { pausedByOf } from './repo-device-pause.ts';
 import { readStaffEnded } from './repo-device-staff.ts';
+import { sealKeyStmt } from './repo-offline-seal.ts';
 import { scanAuthorizedStmt, scanReadAuthority, scanReadFence } from './repo-read-authority.ts';
 import {
   orgBrandingStmt,
@@ -135,11 +136,16 @@ async function sessionFor(
       : listStaff
         ? staffListStmt(db, actor.orgId)
         : null;
+  const sealStmt =
+    actor.scanner?.kind === 'device' && actor.principal === 'scanner' && !actor.apiKeyId
+      ? sealKeyStmt(db, actor.scanner.id)
+      : null;
   const [results, undoWindow] = await Promise.all([
     db.batch([
       scanAuthorizedStmt(db, countAuthority.at(now)),
       orgNameStmt(db, actor.orgId),
       orgBrandingStmt(db, actor.orgId),
+      ...(sealStmt ? [sealStmt] : []),
       ...(peopleStmt ? [peopleStmt] : []),
       ...(counts?.stmts ?? []),
     ]),
@@ -155,8 +161,13 @@ async function sessionFor(
     accent: storedBranding.accent ?? null,
     logo: scanLogoOf(storedBranding)?.image ?? null,
   });
-  const peopleRows = peopleStmt ? (results[3]?.results ?? []) : [];
-  const countResults = results.slice(peopleStmt ? 4 : 3);
+  const sealAt = sealStmt ? 3 : -1;
+  const peopleAt = sealStmt ? 4 : 3;
+  const storedSeal = sealStmt
+    ? ((results[sealAt]?.results?.[0] as { kid: string; spki: string } | undefined) ?? null)
+    : null;
+  const peopleRows = peopleStmt ? (results[peopleAt]?.results ?? []) : [];
+  const countResults = results.slice(peopleAt + (peopleStmt ? 1 : 0));
   if (counts) {
     const today = (countResults[0]?.results?.[0] as { n?: unknown } | undefined)?.n;
     const managers = (countResults[1]?.results?.[0] as { has?: unknown } | undefined)?.has;
@@ -200,8 +211,12 @@ async function sessionFor(
     ctx.log.warn('scan.roster_truncated', { orgId: actor.orgId, code: 'SCAN_ROSTER_TRUNCATED' });
   const event = actor.event;
   const offlineSeal =
-    actor.scanner?.kind === 'device' && actor.principal === 'scanner' && !actor.apiKeyId
-      ? await sealKeyFor(ctx, { id: actor.scanner.id, orgId: actor.orgId, mode: actor.mode })
+    sealStmt && actor.scanner
+      ? await sealKeyFor(
+          ctx,
+          { id: actor.scanner.id, orgId: actor.orgId, mode: actor.mode },
+          storedSeal,
+        )
       : null;
   const user = peopleRows[0] as { name: string | null; primary_email: string } | undefined;
   const workspace =

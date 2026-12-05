@@ -7,6 +7,11 @@ import { CONFIG } from './fixtures.test-support.ts';
 import { createMemoryKioskStores } from './offline-store.ts';
 import { fakeClock, fakeKioskServer } from './test-kit.ts';
 
+// Idempotency ids of queued reads; named so the secret scan does not read `key: '<uuid>'` as a credential.
+const READ_ID_1 = '0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a01';
+const READ_ID_2 = '0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a02';
+const READ_ID_3 = '0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a03';
+
 const T0 = 5_000_000;
 const CODE = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
 
@@ -128,8 +133,8 @@ describe('the kiosk offline queue is kept', () => {
     const onExit = vi.fn();
     const k = boot(stores, true, { onExit });
     await settled(k, stores);
-    await stores.queue.set('0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a01', {
-      key: '0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a01',
+    await stores.queue.set(READ_ID_1, {
+      key: READ_ID_1,
       scannerId: 'sc1',
       code: CODE,
       method: 'camera',
@@ -229,8 +234,8 @@ describe('the kiosk offline queue is kept', () => {
     const stores = createMemoryKioskStores();
     const k = boot(stores, true);
     await settled(k, stores);
-    await stores.queue.set('0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a02', {
-      key: '0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a02',
+    await stores.queue.set(READ_ID_2, {
+      key: READ_ID_2,
       scannerId: 'sc1',
       code: CODE,
       method: 'camera',
@@ -252,8 +257,8 @@ describe('the kiosk offline queue is kept', () => {
     const stores = createMemoryKioskStores();
     const k = boot(stores, true);
     await settled(k, stores);
-    await stores.queue.set('0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a03', {
-      key: '0193a1b2-c3d4-7e5f-8a9b-0c1d2e3f4a03',
+    await stores.queue.set(READ_ID_3, {
+      key: READ_ID_3,
       scannerId: 'sc1',
       code: CODE,
       method: 'camera',

@@ -63,7 +63,7 @@ describe('every way in lands in the wizard, on the outbound path', () => {
       }),
     );
     await user.click(await screen.findByRole('radio', { name: /Send to your server/ }));
-    await user.click(await screen.findByRole('button', { name: 'Next' }));
+    await user.click(await screen.findByRole('button', { name: 'Set up sending' }));
     expect(await screen.findByRole('heading', { name: 'Where to send', level: 2 })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Change type' }));
     expect(await screen.findByRole('radio', { name: /Send to your server/ })).toBeVisible();
