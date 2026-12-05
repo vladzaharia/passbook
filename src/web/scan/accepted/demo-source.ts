@@ -1,7 +1,7 @@
-import type { FormsData } from '../../../pass-forms/index.ts';
-import fixture from '../../accepted/forms-fixture.json' with { type: 'json' };
-import { formsOf } from '../../accepted/model.ts';
-import { type AcceptedSource, setAcceptedSource } from '../../accepted/source.ts';
+import type { FormsData } from '../../pass-forms/index.ts';
+import fixture from './forms-fixture.json' with { type: 'json' };
+import { formsOf } from './model.ts';
+import { type AcceptedSource, setAcceptedSource } from './source.ts';
 
 /** The pass-forms fixture, built once in node and stored as JSON: the browser cannot run the blueprint build. */
 const forms = (): FormsData =>

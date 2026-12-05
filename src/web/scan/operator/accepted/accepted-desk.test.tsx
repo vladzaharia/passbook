@@ -2,13 +2,13 @@ import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import '../../../lib/test-utils.tsx';
+import { fixtureSource, installAccepted } from '../../accepted/demo-source.ts';
 import type { CurrentTemplate } from '../../accepted/model.ts';
 import { setAcceptedSource } from '../../accepted/source.ts';
 import { sessionFixture } from '../../boot/session.test-support.ts';
 import { DeskSignalContext, NO_SIGNAL } from '../../practice-ui/desk-signal.tsx';
 import { InputModeContext } from '../workspace/input-mode.ts';
 import { AcceptedDesk } from './accepted-desk.tsx';
-import { fixtureSource, installAccepted } from './demo-source.ts';
 
 const tpl = (id: string, name: string) => ({
   id,

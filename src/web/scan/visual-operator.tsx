@@ -1,6 +1,7 @@
 /** The operator workspace of the visual gallery (`?visual=1&surface=operator&case=idle|search|record|problems|empty|refusal`). */
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
+import { installAccepted } from './accepted/demo-source.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import { sessionFixture } from './boot/session.test-support.ts';
 import { WedgeFieldsContext } from './input/wedge-field.tsx';
@@ -10,7 +11,6 @@ import { states } from './machine/fixtures.test-support.ts';
 import { fakeClock, fakeDeps } from './machine/store.test-support.ts';
 import { createScanStore } from './machine/store.ts';
 import { ScanStoreContext } from './machine/use-scan-machine.ts';
-import { installAccepted } from './operator/accepted/demo-source.ts';
 import { OperatorWorkspace } from './operator/workspace/workspace.tsx';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { FLOOR_CASES, floorApi } from './visual-operator-floor.ts';
