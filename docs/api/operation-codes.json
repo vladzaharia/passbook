@@ -660,9 +660,12 @@
   "billing get /billing/quotes/{id}": [
     "QUOTE_NOT_FOUND"
   ],
-  "billing get /billing/statements": [],
+  "billing get /billing/statements": [
+    "UNAUTHENTICATED"
+  ],
   "billing get /billing/statements/{sid}": [
-    "STATEMENT_NOT_FOUND"
+    "STATEMENT_NOT_FOUND",
+    "UNAUTHENTICATED"
   ],
   "billing get /orgs/{id}/billing/credits": [
     "ORG_NOT_FOUND"
@@ -5542,6 +5545,7 @@
     "FORBIDDEN",
     "NOT_FOUND",
     "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
     "SANDBOX_TEST_ONLY",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
