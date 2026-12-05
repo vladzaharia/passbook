@@ -19245,6 +19245,10 @@ export type ScannersListResponse = {
   nextCursor: string | null;
 };
 
+export type ScannersPairingCreateParams = {
+  replaces?: string;
+};
+
 export type ScannersPairingCreateResponse = {
   code: string | null;
   url: string | null;

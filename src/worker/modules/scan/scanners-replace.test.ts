@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
-import { makeOrg, makeScanner } from '../../../../test/helpers/index.ts';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { makeOrg, makeScanner } from '../../../../test/helpers/index.ts';
 import { first, run } from '../../platform/db.ts';
 import {
   admin,

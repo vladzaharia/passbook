@@ -17,10 +17,10 @@ import {
   restoring,
   withCredential,
 } from './pairing-token.ts';
-import { addScannerRevoke } from './repo-scanner-state.ts';
 import { adminActorOf, adminGrant, audited, createdByOf } from './repo-admin-grant.ts';
 import { credentialEpochOf, getScannerByPrefix } from './repo-device.ts';
 import { clearDeviceDayPart } from './repo-pin-tag.ts';
+import { addScannerRevoke } from './repo-scanner-state.ts';
 import { type ConsoleScannerRow, getConsoleScanner, scannerSlot } from './repo-scanners.ts';
 import {
   addCodeCredential,

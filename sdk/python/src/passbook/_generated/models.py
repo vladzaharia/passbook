@@ -3041,6 +3041,8 @@ __all__ = [
     "ScannersCreateResult",
     "ScannersCreateSamplePassResponse",
     "ScannersListResponse",
+    "ScannersPairingCreateBody",
+    "ScannersPairingCreateParams",
     "ScannersPairingCreateResponse",
     "ScannersPairingCreateResult",
     "ScannersPairingRetrieveResponse",
@@ -22148,6 +22150,9 @@ class ScannersListResponse(_Model):
     items: _List[Scanner]
     nextCursor: str | None
 
+class ScannersPairingCreateParams(_Model):
+    replaces: str | None = None
+
 class ScannersPairingCreateResponse(_Model):
     code: str | None
     url: str | None
@@ -26915,6 +26920,8 @@ ScanZonesUpdateResult = ScanZonesUpdateResponse
 ScannersCreateBody = ScannersCreateParams
 
 ScannersCreateResult = CreatedScanner
+
+ScannersPairingCreateBody = ScannersPairingCreateParams
 
 ScannersPairingCreateResult = ScannersPairingCreateResponse
 

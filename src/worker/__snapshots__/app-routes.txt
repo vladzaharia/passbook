@@ -2564,6 +2564,8 @@ POST /api/v1/scanners/:id/pairing
 POST /api/v1/scanners/:id/pairing
 POST /api/v1/scanners/:id/pairing
 POST /api/v1/scanners/:id/pairing
+POST /api/v1/scanners/:id/pairing
+POST /api/v1/scanners/:id/pairing
 GET /api/v1/scanners/:id/pairing
 GET /api/v1/scanners/:id/pairing
 GET /api/v1/scanners/:id/pairing

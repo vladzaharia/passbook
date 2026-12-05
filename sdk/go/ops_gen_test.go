@@ -3538,9 +3538,13 @@ var generatedOps = []opCase{
 	},
 	{
 		"scanners.pairing.create", "POST", "/api/v1/scanners/id1/pairing", false,
-		"", `{"code":"x","url":"x","expiresAt":0}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Scanners.Pairing.Create(ctx, "id1", nil)
+		`{}`, `{"code":"x","url":"x","expiresAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScannersPairingCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Scanners.Pairing.Create(ctx, "id1", &b, nil)
 		},
 	},
 	{

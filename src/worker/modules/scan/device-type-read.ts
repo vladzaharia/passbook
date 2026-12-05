@@ -1,11 +1,11 @@
 import type { ScanDeviceType } from '../../../shared/contracts/scan-device-type.ts';
 import { typeView } from '../../../shared/scan-device-types.ts';
 import { typeOf } from '../../../shared/scan-roles.ts';
+import { first } from '../../platform/db.ts';
 import { entitlementsOf } from '../../platform/entitlements.ts';
 import { ForbiddenError, UnauthenticatedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
-import { first } from '../../platform/db.ts';
 import { scannerEpochsOf } from './repo-device.ts';
 import { observedScanningSession } from './scanning-workspace-observation.ts';
 
