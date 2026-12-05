@@ -116,7 +116,7 @@ register(
   async (c) => {
     const ctx = serviceContext(c);
     const id = c.req.valid('param').id;
-    const { model, snapshot } = await presentationForOwner(ctx, currentUserId(c), id);
+    const { model, rolling, snapshot } = await presentationForOwner(ctx, currentUserId(c), id);
     const html = renderPresentationPage({
       ...model,
       backHref: `/passes/${id}`,
@@ -126,7 +126,7 @@ register(
     await assertPassSnapshot(ctx, snapshot);
     await assertOwnerPass(ctx, currentUserId(c), snapshot.pass);
     ctx.waitUntil(recordCopy(ctx, snapshot.pass, 'mobile'));
-    return new Response(html, { headers: presentationHeaders(null, model.rolling) });
+    return new Response(html, { headers: presentationHeaders(null, rolling) });
   },
 );
 register(

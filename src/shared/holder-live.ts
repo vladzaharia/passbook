@@ -197,6 +197,7 @@ export const HOLDER_LIVE_SOURCE = `(() => {
     if (label) label.textContent = root.getAttribute('data-text-' + s) || '';
     if (note) note.textContent = root.getAttribute('data-note-' + s) || '';
   };
+  let gone = false;
   const live = (${createHolderLive.toString()})({
     request: async () => {
       const res = await fetch(url, {
@@ -225,6 +226,7 @@ export const HOLDER_LIVE_SOURCE = `(() => {
       if (label) label.textContent = root.getAttribute('data-text-stale') || '';
     },
     wasGone: () => {
+      if (gone) return true;
       try {
         return sessionStorage.getItem('live-gone:' + url) === '1';
       } catch {
@@ -232,11 +234,13 @@ export const HOLDER_LIVE_SOURCE = `(() => {
       }
     },
     markGone: () => {
+      gone = true;
       try {
         sessionStorage.setItem('live-gone:' + url, '1');
       } catch {}
     },
     clearGone: () => {
+      gone = false;
       try {
         sessionStorage.removeItem('live-gone:' + url);
       } catch {}

@@ -15,7 +15,6 @@ import {
   gateMisses,
   rateLimit,
 } from '../../platform/rate-limit.ts';
-import type { ServiceContext } from '../../platform/service-context.ts';
 import { requestTheme } from '../../ssr/head.ts';
 import { renderNotFoundPage, renderPassPage } from '../../ssr/pass-page.tsx';
 import {
@@ -28,7 +27,7 @@ import { appleFileGate, recordCopy } from '../channels/gate.ts';
 import { codesReplacedNotice } from '../channels/service.ts';
 import { recordPassEvent } from '../events/record.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
-import { holderCodeAccess } from '../passes/holder-code.ts';
+import { gateLiveView } from '../passes/holder-code.ts';
 import { svc } from '../passes/http.ts';
 import { linkedConfirmPage } from '../passes/linked-confirm.ts';
 import { spendLinkUse } from '../passes/linked-delivery.ts';
@@ -191,10 +190,13 @@ register(
       const { token } = c.req.valid('param');
       const pass = await passForToken(ctx, token);
       const snapshot = await capturePassSnapshot(ctx, pass);
-      const found = await presentationForPass(ctx, pass);
       // The live view only where the code route would answer; otherwise the plain, non-live view.
-      const model =
-        found.rolling && !(await liveCodeAllowed(ctx, pass)) ? { ...found, rolling: false } : found;
+      const { view: model, rolling } = await gateLiveView(
+        ctx,
+        pass,
+        await presentationForPass(ctx, pass),
+        { withholdLinked: true },
+      );
       const html = renderPresentationPage({
         ...model,
         backHref: `/p/${token}`,
@@ -204,7 +206,7 @@ register(
       });
       await assertPassSnapshot(ctx, snapshot);
       ctx.waitUntil(recordCopy(ctx, pass, 'mobile'));
-      return new Response(html, { headers: presentationHeaders(model.expiresAt, found.rolling) });
+      return new Response(html, { headers: presentationHeaders(model.expiresAt, rolling) });
     } catch (error) {
       if (error instanceof AppError && error.status === 404) {
         return new Response(renderNotFoundPage(c.var.nonce, theme, { replay: false, drop: true }), {
@@ -237,16 +239,6 @@ register(
 );
 
 /** The pass file, with the link's use spent for a staff badge pass. */
-async function liveCodeAllowed(ctx: ServiceContext, pass: Pass): Promise<boolean> {
-  try {
-    await holderCodeAccess(ctx, pass, { withholdLinked: true });
-    return true;
-  } catch (error) {
-    if (error instanceof AppError && error.status === 404) return false;
-    throw error;
-  }
-}
-
 async function downloadPass(c: Context<AppBindings>, pass: Pass): Promise<Response> {
   const ctx = svc(c);
   // A staff badge pass downloads once per link; a download that delivers nothing gives the use back.

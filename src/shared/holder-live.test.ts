@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { createHolderLive, HOLDER_LIVE_SOURCE, type LiveReply } from './holder-live.ts';
 
 /** A manual clock: nothing here reads the wall clock or waits on a real timer. */
@@ -340,5 +340,73 @@ describe('the /p/live.js script', () => {
     expect(img.src).toBe(`data:image/svg+xml;base64,${btoa('<svg/>')}`);
     expect(attrs.get('data-state')).toBe('live');
     expect(label.textContent).toBe('Live');
+  });
+});
+
+describe('the /p/live.js script in a page', () => {
+  function runScript(pathname: string, status: number, storage?: unknown) {
+    const root = {
+      setAttribute: () => {},
+      getAttribute: () => null,
+      querySelector: () => ({ hidden: true, removeAttribute: () => {} }),
+    };
+    const calls: Array<{ url: string; credentials: string }> = [];
+    const listeners: Record<string, () => void> = {};
+    const reload = vi.fn();
+    const fetchStub = async (url: string, init: { credentials: string }) => {
+      calls.push({ url, credentials: init.credentials });
+      return { status, headers: { get: () => null }, json: async () => ({}) };
+    };
+    new Function(
+      'document',
+      'location',
+      'fetch',
+      'performance',
+      'setTimeout',
+      'clearTimeout',
+      'btoa',
+      'addEventListener',
+      'sessionStorage',
+      HOLDER_LIVE_SOURCE,
+    )(
+      {
+        querySelector: (q: string) => (q === '[data-live]' ? root : null),
+        addEventListener: (n: string, fn: () => void) => {
+          listeners[n] = fn;
+        },
+        visibilityState: 'visible',
+      },
+      { pathname, reload },
+      fetchStub,
+      { now: () => 0 },
+      () => 0,
+      () => {},
+      btoa,
+      () => {},
+      storage,
+    );
+    return { calls, reload, listeners };
+  }
+  const settle = async () => {
+    for (let i = 0; i < 10; i++) await Promise.resolve();
+  };
+
+  it('sends same-origin credentials to an /api/ path and omits them on a public link', async () => {
+    const api = runScript('/api/v1/me/passes/p1/barcode', 200);
+    const pub = runScript('/p/tok/barcode', 200);
+    await settle();
+    expect(api.calls).toEqual([{ url: '/api/v1/me/passes/p1/code', credentials: 'same-origin' }]);
+    expect(pub.calls).toEqual([{ url: '/p/tok/code', credentials: 'omit' }]);
+  });
+
+  it('reloads once on a 404 even when sessionStorage is unavailable', async () => {
+    for (const storage of [undefined, null]) {
+      const page = runScript('/p/tok/barcode', 404, storage);
+      await settle();
+      expect(page.reload).toHaveBeenCalledTimes(1);
+      page.listeners.visibilitychange?.();
+      await settle();
+      expect(page.reload).toHaveBeenCalledTimes(1);
+    }
   });
 });
