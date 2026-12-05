@@ -109,6 +109,29 @@ describe('offboard', () => {
     expect(view.roles.find((r) => r.role === 'beta')?.grantedAt).not.toBeNull();
   });
 
+  it('the plan removes PassBook-added staff and beta groups and leaves the rest alone', async () => {
+    const a = await admin();
+    const removesOf = async (id: string) =>
+      OffboardStartedSchema.parse(
+        await (await start(offboard(id), 'POST', a.headers, { dryRun: true })).json(),
+      ).plan;
+    const t = await target();
+    for (const role of ['staff', 'beta'] as const)
+      await recordApplied(rig.h.env.DB, {
+        subject: t.p.subject,
+        target: role,
+        userId: t.p.id,
+        observed: true,
+        presence: 'passbook',
+        now: rig.h.clock.now(),
+      });
+    expect((await removesOf(t.p.id)).removes).toEqual(expect.arrayContaining(['staff', 'beta']));
+    const bare = await person(f(), { link: true });
+    const plan = await removesOf(bare.id);
+    expect(plan.removes).toEqual([]);
+    expect(plan.external).toEqual([]);
+  });
+
   it('the plan says whether PassBook added the user to the users group', async () => {
     const t = await target();
     const a = await admin();
