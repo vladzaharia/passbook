@@ -47,6 +47,7 @@ const ACTION_ICON: Partial<Record<PracticeStepId, string>> = {
   'scanner.your_call': 'pointer',
   'scanner.wont_scan': 'hash',
   'scanner.grey': 'pointer',
+  'approval.your_call': 'pointer',
 };
 const VERDICT_SHAPE: Partial<Record<PracticeStepId, string>> = {
   'scanner.green': 'verdict-in',
@@ -54,6 +55,9 @@ const VERDICT_SHAPE: Partial<Record<PracticeStepId, string>> = {
   'scanner.red': 'verdict-no',
   'scanner.your_call': 'verdict-decide',
   'scanner.grey': 'verdict-hold',
+  // The held verdict: needs_approval is a yellow reason.
+  'approval.ask': 'verdict-decide',
+  'approval.your_call': 'verdict-decide',
 };
 
 const WORDS = { ...OTHER_STEP_COPY, ...SCANNER_STEP_COPY } as Record<
@@ -68,7 +72,7 @@ function happenedOf(before: StepBefore | null): CoachView['happened'] {
   const shape = VERDICT_SHAPE[before.id] ?? null;
   if (before.id === 'approval.your_call' && before.answer)
     return {
-      shape: null,
+      shape,
       lines: [
         before.answer === 'let_in'
           ? COACH_EXTRA_COPY.approvalCallApproved
