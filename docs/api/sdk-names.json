@@ -3965,7 +3965,7 @@
   },
   "scanners.postScanningSessionsByIdStaffKitDoorGuide": {
     "resource": "scanningSessions",
-    "method": "doorGuide"
+    "method": "downloadDoorGuide"
   },
   "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
     "resource": "scanningSessions.devices",

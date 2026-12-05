@@ -23688,6 +23688,50 @@ type ScanningSessionsDevicesUpdateParamsOverridesDisplay struct {
 
 type ScanningSessionsDevicesUpdateResult = ScanningDevice
 
+type ScanningSessionsDoorGuideParams struct {
+	Pieces    []string                                `json:"pieces"`
+	Stations  ScanningSessionsDoorGuideParamsStations `json:"stations"`
+	Cards     ScanningSessionsDoorGuideParamsCards    `json:"cards"`
+	Setup     ScanningSessionsDoorGuideParamsSetup    `json:"setup"`
+	Paper     string                                  `json:"paper"`
+	CardStock string                                  `json:"cardStock"`
+	Cover     string                                  `json:"cover"`
+	Size      string                                  `json:"size"`
+	Motif     string                                  `json:"motif"`
+	Greyscale *bool                                   `json:"greyscale,omitempty"`
+}
+
+type ScanningSessionsDoorGuideParamsCards struct {
+	Scanner *int64 `json:"scanner,omitempty"`
+	Desk    *int64 `json:"desk,omitempty"`
+	Kiosk   *int64 `json:"kiosk,omitempty"`
+	Manager *int64 `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDoorGuideParamsSetup struct {
+	Roles           []string                                         `json:"roles"`
+	Preset          string                                           `json:"preset"`
+	ModulesOn       []string                                         `json:"modulesOn"`
+	ModulesOff      []string                                         `json:"modulesOff"`
+	HouseRules      []string                                         `json:"houseRules"`
+	Contacts        []string                                         `json:"contacts"`
+	ReplacedRows    ScanningSessionsDoorGuideParamsSetupReplacedRows `json:"replacedRows"`
+	RequirePractice string                                           `json:"requirePractice"`
+}
+
+type ScanningSessionsDoorGuideParamsSetupReplacedRows struct {
+	Scanner []string `json:"scanner,omitempty"`
+	Desk    []string `json:"desk,omitempty"`
+	Kiosk   []string `json:"kiosk,omitempty"`
+	Manager []string `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDoorGuideParamsStations struct {
+	Door  *int64 `json:"door,omitempty"`
+	Desk  *int64 `json:"desk,omitempty"`
+	Kiosk *int64 `json:"kiosk,omitempty"`
+}
+
 type ScanningSessionsKioskPresetsResponse struct {
 	Items []ScanningSessionsKioskPresetsResponseItemsItem `json:"items"`
 }

@@ -15,7 +15,6 @@ export type KitPaperId = keyof typeof KIT_PAPER_MM;
 /** 0.5 in margins, 12 columns, 12 pt gutters, a 6 pt baseline. */
 export const MARGIN = 12.7;
 export const GUTTER = pt(12);
-export const BASELINE = pt(6);
 export const COLUMNS = 12;
 
 export interface Grid {
@@ -53,7 +52,6 @@ export const VERDICT_COLORS = {
   red: '#b91c1c',
   grey: '#334155',
 } as const;
-export const FOOT_INK = COLORS.ink;
 export const WHITE = COLORS.white;
 
 export type TypeRole =

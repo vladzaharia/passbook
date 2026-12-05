@@ -11,7 +11,6 @@ import {
   setStrokingColor,
   stroke,
 } from 'pdf-lib';
-import { drawMark } from './pdf-draw-mark.ts';
 import { passbookLine } from './pdf-draw-parts.ts';
 import { type Pen, PT } from './pdf-kit.ts';
 import { pictogramPaths } from './staff-kit-icons.ts';
@@ -82,4 +81,3 @@ export function drawItems(pen: Pen, items: readonly KitItem[]): void {
       passbookLine(pen, it.mark, it.right, it.baseline, it.size, it.color);
   }
 }
-export { drawMark };

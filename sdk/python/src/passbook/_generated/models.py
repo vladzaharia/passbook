@@ -3177,6 +3177,11 @@ __all__ = [
     "ScanningSessionsDevicesUpdateParamsOverrides",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplay",
     "ScanningSessionsDevicesUpdateResult",
+    "ScanningSessionsDoorGuideParams",
+    "ScanningSessionsDoorGuideParamsCards",
+    "ScanningSessionsDoorGuideParamsSetup",
+    "ScanningSessionsDoorGuideParamsSetupReplacedRows",
+    "ScanningSessionsDoorGuideParamsStations",
     "ScanningSessionsKioskPresetsResponse",
     "ScanningSessionsKioskPresetsResponseItemsItem",
     "ScanningSessionsKioskPresetsResponseItemsItemSettings",
@@ -23111,6 +23116,45 @@ class ScanningSessionsDevicesUpdateParamsOverrides(_Model):
 
 class ScanningSessionsDevicesUpdateParamsOverridesDisplay(_Model):
     arrangement: str | None = None
+
+class ScanningSessionsDoorGuideParams(_Model):
+    pieces: _List[_Literal["door_guide", "practice_pack", "pocket_cards", "kiosk_card"] | str]
+    stations: ScanningSessionsDoorGuideParamsStations
+    cards: ScanningSessionsDoorGuideParamsCards
+    setup: ScanningSessionsDoorGuideParamsSetup
+    paper: _Literal["letter", "legal", "ledger", "tabloid"] | str
+    cardStock: _Literal["badge_insert", "cr80"] | str
+    cover: _Literal["panel", "band", "rule"] | str
+    size: _Literal["standard", "large"] | str
+    motif: _Literal["template_art", "none"] | str
+    greyscale: bool | None = None
+
+class ScanningSessionsDoorGuideParamsCards(_Model):
+    scanner: int | None = None
+    desk: int | None = None
+    kiosk: int | None = None
+    manager: int | None = None
+
+class ScanningSessionsDoorGuideParamsSetup(_Model):
+    roles: _List[_Literal["scanner", "desk", "kiosk", "manager"] | str]
+    preset: _Literal["gym", "events", "festivals", "clubs", "conferences", "attractions", "building", "campus", "coworking", "counter", "custom"] | str
+    modulesOn: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str]
+    modulesOff: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str]
+    houseRules: _List[str]
+    contacts: _List[str]
+    replacedRows: ScanningSessionsDoorGuideParamsSetupReplacedRows
+    requirePractice: _Literal["off", "offer", "required"] | str
+
+class ScanningSessionsDoorGuideParamsSetupReplacedRows(_Model):
+    scanner: _List[_Literal["no_phone", "email_no_code", "wont_scan", "back_again", "too_early", "wrong_day", "group", "photo_not_them", "screenshot", "offline", "printed_ticket", "full", "needs_manager", "guest", "tag", "balance", "pickup", "id_first"] | str] | None = None
+    desk: _List[_Literal["no_phone", "family", "wrong_person", "undo", "whos_in", "mark_out", "kiosk_sent", "needs_manager"] | str] | None = None
+    kiosk: _List[_Literal["open", "close", "lost_tablet"] | str] | None = None
+    manager: _List[_Literal["far_away", "asked_pin", "voided_paid", "full", "too_late", "before_doors"] | str] | None = None
+
+class ScanningSessionsDoorGuideParamsStations(_Model):
+    door: int | None = None
+    desk: int | None = None
+    kiosk: int | None = None
 
 class ScanningSessionsKioskPresetsResponse(_Model):
     items: _List[ScanningSessionsKioskPresetsResponseItemsItem]
