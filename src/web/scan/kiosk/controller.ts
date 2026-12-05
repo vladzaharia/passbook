@@ -8,6 +8,7 @@ import { type KioskDeps, unreachable } from './controller-deps.ts';
 import { type EffectEnv, runEffect } from './effects.ts';
 import { guardKioskApi } from './guard.ts';
 import { heartbeatBody } from './heartbeat.ts';
+import { heartbeatHalt } from './heartbeat-halt.ts';
 import { createKioskOffline, rosterQualifies } from './offline.ts';
 import { cleanupOf, initialState, nextDeadline } from './reduce.ts';
 import { reduce } from './reduce-flow.ts';
@@ -165,7 +166,7 @@ export function createKioskController(deps: KioskDeps) {
       if (seq === haltSeq)
         dispatch({
           type: 'halt',
-          halt: res.paused ? 'paused' : state.halt === 'closed' ? 'closed' : null,
+          halt: heartbeatHalt(res, state.halt),
         });
       if (res.configEpoch !== state.config?.configEpoch) await loadConfig();
     } catch (error) {

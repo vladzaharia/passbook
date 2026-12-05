@@ -16292,6 +16292,17 @@
                   "level",
                   "via"
                 ]
+              },
+              "cameraDefault": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "on",
+                  "off",
+                  null
+                ]
               }
             },
             "required": [
@@ -16405,6 +16416,37 @@
           },
           "counts": {
             "$ref": "#/components/schemas/ScanCounts"
+          },
+          "identify": {
+            "type": "object",
+            "properties": {
+              "allowed": {
+                "type": "boolean"
+              },
+              "start": {
+                "type": "string",
+                "enum": [
+                  "check_in",
+                  "identify"
+                ]
+              }
+            },
+            "required": [
+              "allowed",
+              "start"
+            ]
+          },
+          "noteSuggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 280
+            },
+            "maxItems": 8
+          },
+          "resultFrame": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -16793,6 +16835,21 @@
                         "maxLength": 40
                       }
                     }
+                  },
+                  "identify": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "allowed",
+                      "default"
+                    ]
+                  },
+                  "camera": {
+                    "type": "string",
+                    "enum": [
+                      "on",
+                      "off"
+                    ]
                   }
                 },
                 "additionalProperties": false
@@ -17079,6 +17136,27 @@
                   },
                   "sound": {
                     "type": "boolean"
+                  },
+                  "identify": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "allowed",
+                      "default"
+                    ]
+                  },
+                  "camera": {
+                    "type": "string",
+                    "enum": [
+                      "on",
+                      "off"
+                    ]
+                  },
+                  "resultFrame": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
@@ -17579,6 +17657,27 @@
               },
               "sound": {
                 "type": "boolean"
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               },
               "customer": {
                 "type": "object",
@@ -18918,6 +19017,27 @@
                 "maxLength": 40
               }
             }
+          },
+          "identify": {
+            "type": "string",
+            "enum": [
+              "off",
+              "allowed",
+              "default"
+            ]
+          },
+          "camera": {
+            "type": "string",
+            "enum": [
+              "on",
+              "off"
+            ]
+          },
+          "resultFrame": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "required": [
@@ -26127,6 +26247,27 @@
                         "sound": {
                           "type": "boolean"
                         },
+                        "identify": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "allowed",
+                            "default"
+                          ]
+                        },
+                        "camera": {
+                          "type": "string",
+                          "enum": [
+                            "on",
+                            "off"
+                          ]
+                        },
+                        "resultFrame": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
                         "customer": {
                           "type": "object",
                           "properties": {
@@ -26242,6 +26383,21 @@
                                 },
                                 "minItems": 1,
                                 "maxItems": 64
+                              },
+                              "identify": {
+                                "type": "string",
+                                "enum": [
+                                  "off",
+                                  "allowed",
+                                  "default"
+                                ]
+                              },
+                              "camera": {
+                                "type": "string",
+                                "enum": [
+                                  "on",
+                                  "off"
+                                ]
                               }
                             },
                             "additionalProperties": false
@@ -26890,6 +27046,27 @@
               },
               "sound": {
                 "type": "boolean"
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               },
               "customer": {
                 "type": "object",
@@ -27694,6 +27871,21 @@
                 },
                 "minItems": 1,
                 "maxItems": 64
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
               }
             },
             "additionalProperties": false
@@ -27980,6 +28172,27 @@
               },
               "sound": {
                 "type": "boolean"
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             },
             "required": [
@@ -28462,6 +28675,21 @@
                 },
                 "minItems": 1,
                 "maxItems": 64
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
               }
             },
             "additionalProperties": false
@@ -28748,6 +28976,27 @@
               },
               "sound": {
                 "type": "boolean"
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             },
             "required": [
@@ -29120,6 +29369,20 @@
           "overridesThisHour": {
             "type": "integer",
             "minimum": 0
+          },
+          "identify": {
+            "type": "boolean"
+          },
+          "cameraDefault": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "on",
+              "off",
+              null
+            ]
           }
         },
         "required": [
@@ -29446,6 +29709,14 @@
             ]
           },
           "undoes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "identifyId": {
             "type": [
               "string",
               "null"
@@ -30060,6 +30331,7 @@
                     "wallet.samsung",
                     "email.perDay",
                     "brand.mark",
+                    "brand.liveCode",
                     "domains",
                     "audit.retentionDays",
                     "audit.export",
@@ -30199,6 +30471,7 @@
                     "wallet.samsung",
                     "email.perDay",
                     "brand.mark",
+                    "brand.liveCode",
                     "domains",
                     "audit.retentionDays",
                     "audit.export",
@@ -30288,6 +30561,7 @@
                     "wallet.samsung",
                     "email.perDay",
                     "brand.mark",
+                    "brand.liveCode",
                     "domains",
                     "audit.retentionDays",
                     "audit.export",
@@ -45046,6 +45320,22 @@
               "string",
               "null"
             ]
+          },
+          "idpRoles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
+                "integration_admin",
+                "template_author",
+                "template_reviewer",
+                "billing"
+              ]
+            }
           }
         },
         "required": [
@@ -74508,6 +74798,7 @@
                     "wallet.samsung",
                     "email.perDay",
                     "brand.mark",
+                    "brand.liveCode",
                     "domains",
                     "audit.retentionDays",
                     "audit.export",
@@ -74809,6 +75100,7 @@
                     "wallet.samsung",
                     "email.perDay",
                     "brand.mark",
+                    "brand.liveCode",
                     "domains",
                     "audit.retentionDays",
                     "audit.export",
@@ -75030,6 +75322,7 @@
                     "wallet.samsung",
                     "email.perDay",
                     "brand.mark",
+                    "brand.liveCode",
                     "domains",
                     "audit.retentionDays",
                     "audit.export",
@@ -75119,6 +75412,7 @@
                     "wallet.samsung",
                     "email.perDay",
                     "brand.mark",
+                    "brand.liveCode",
                     "domains",
                     "audit.retentionDays",
                     "audit.export",
@@ -123215,6 +123509,20 @@
                 "additionalProperties": false
               }
             ]
+          },
+          "origin": {
+            "type": "object",
+            "properties": {
+              "identifyId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "identifyId"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -123876,6 +124184,27 @@
                     "maxLength": 40
                   }
                 }
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             }
           }
@@ -124246,6 +124575,27 @@
                     "maxLength": 40
                   }
                 }
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             }
           },
@@ -125109,6 +125459,27 @@
                     "maxLength": 40
                   }
                 }
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             }
           },
@@ -126143,6 +126514,27 @@
                     "maxLength": 40
                   }
                 }
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             }
           },
@@ -127253,6 +127645,27 @@
                     "sound": {
                       "type": "boolean"
                     },
+                    "identify": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "allowed",
+                        "default"
+                      ]
+                    },
+                    "camera": {
+                      "type": "string",
+                      "enum": [
+                        "on",
+                        "off"
+                      ]
+                    },
+                    "resultFrame": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
                     "customer": {
                       "type": "object",
                       "properties": {
@@ -127684,6 +128097,27 @@
               },
               "sound": {
                 "type": "boolean"
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               },
               "customer": {
                 "type": "object",
@@ -128173,6 +128607,27 @@
               "sound": {
                 "type": "boolean"
               },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
               "customer": {
                 "type": "object",
                 "properties": {
@@ -128513,6 +128968,21 @@
                 },
                 "minItems": 1,
                 "maxItems": 64
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
               }
             },
             "additionalProperties": false
@@ -129718,6 +130188,21 @@
                 },
                 "minItems": 1,
                 "maxItems": 64
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
               }
             },
             "additionalProperties": false
@@ -130004,6 +130489,27 @@
               },
               "sound": {
                 "type": "boolean"
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             },
             "required": [
@@ -131104,6 +131610,21 @@
                       },
                       "minItems": 1,
                       "maxItems": 64
+                    },
+                    "identify": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "allowed",
+                        "default"
+                      ]
+                    },
+                    "camera": {
+                      "type": "string",
+                      "enum": [
+                        "on",
+                        "off"
+                      ]
                     }
                   },
                   "additionalProperties": false
@@ -131390,6 +131911,27 @@
                     },
                     "sound": {
                       "type": "boolean"
+                    },
+                    "identify": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "allowed",
+                        "default"
+                      ]
+                    },
+                    "camera": {
+                      "type": "string",
+                      "enum": [
+                        "on",
+                        "off"
+                      ]
+                    },
+                    "resultFrame": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -131771,6 +132313,21 @@
                 },
                 "minItems": 1,
                 "maxItems": 64
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
               }
             },
             "default": {},
@@ -132750,6 +133307,10 @@
                 "version": {
                   "type": "integer",
                   "minimum": 0
+                },
+                "noteCount": {
+                  "type": "integer",
+                  "minimum": 0
                 }
               },
               "required": [
@@ -133089,6 +133650,10 @@
             "maxLength": 64
           },
           "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "noteCount": {
             "type": "integer",
             "minimum": 0
           }
@@ -133571,6 +134136,20 @@
               "desk",
               "manager"
             ]
+          },
+          "identify": {
+            "type": "boolean"
+          },
+          "cameraDefault": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "on",
+              "off",
+              null
+            ]
           }
         },
         "required": [
@@ -133618,6 +134197,20 @@
           },
           "disabled": {
             "type": "boolean"
+          },
+          "identify": {
+            "type": "boolean"
+          },
+          "cameraDefault": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "on",
+              "off",
+              null
+            ]
           }
         },
         "additionalProperties": false
@@ -235776,13 +236369,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -235845,7 +236434,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -236013,7 +236605,9 @@
                       "sound": false,
                       "display": {
                         "arrangement": "operator-customer"
-                      }
+                      },
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "type": "scanner",
                     "view": {
@@ -236075,7 +236669,8 @@
                       },
                       "stepLevel": "low",
                       "stepUntil": 1798790399999
-                    }
+                    },
+                    "cameraDefault": "on"
                   },
                   "levels": {
                     "signIn": "low",
@@ -236121,7 +236716,15 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "identify": {
+                    "allowed": true,
+                    "start": "check_in"
+                  },
+                  "noteSuggestions": [
+                    "noteSuggestion"
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -236302,13 +236905,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -236371,7 +236970,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -236539,7 +237141,9 @@
                       "sound": false,
                       "display": {
                         "arrangement": "operator-customer"
-                      }
+                      },
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "type": "scanner",
                     "view": {
@@ -236601,7 +237205,8 @@
                       },
                       "stepLevel": "low",
                       "stepUntil": 1798790399999
-                    }
+                    },
+                    "cameraDefault": "on"
                   },
                   "levels": {
                     "signIn": "low",
@@ -236647,7 +237252,15 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "identify": {
+                    "allowed": true,
+                    "start": "check_in"
+                  },
+                  "noteSuggestions": [
+                    "noteSuggestion"
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -236917,13 +237530,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -236986,7 +237595,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -237154,7 +237766,9 @@
                       "sound": false,
                       "display": {
                         "arrangement": "operator-customer"
-                      }
+                      },
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "type": "scanner",
                     "view": {
@@ -237216,7 +237830,8 @@
                       },
                       "stepLevel": "low",
                       "stepUntil": 1798790399999
-                    }
+                    },
+                    "cameraDefault": "on"
                   },
                   "levels": {
                     "signIn": "low",
@@ -237262,7 +237877,15 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "identify": {
+                    "allowed": true,
+                    "start": "check_in"
+                  },
+                  "noteSuggestions": [
+                    "noteSuggestion"
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -237421,13 +238044,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -237490,7 +238109,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -237658,7 +238280,9 @@
                       "sound": false,
                       "display": {
                         "arrangement": "operator-customer"
-                      }
+                      },
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "type": "scanner",
                     "view": {
@@ -237720,7 +238344,8 @@
                       },
                       "stepLevel": "low",
                       "stepUntil": 1798790399999
-                    }
+                    },
+                    "cameraDefault": "on"
                   },
                   "levels": {
                     "signIn": "low",
@@ -237766,7 +238391,15 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "identify": {
+                    "allowed": true,
+                    "start": "check_in"
+                  },
+                  "noteSuggestions": [
+                    "noteSuggestion"
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -238087,13 +238720,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -238156,7 +238785,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -238324,7 +238956,9 @@
                       "sound": false,
                       "display": {
                         "arrangement": "operator-customer"
-                      }
+                      },
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "type": "scanner",
                     "view": {
@@ -238386,7 +239020,8 @@
                       },
                       "stepLevel": "low",
                       "stepUntil": 1798790399999
-                    }
+                    },
+                    "cameraDefault": "on"
                   },
                   "levels": {
                     "signIn": "low",
@@ -238432,7 +239067,15 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "identify": {
+                    "allowed": true,
+                    "start": "check_in"
+                  },
+                  "noteSuggestions": [
+                    "noteSuggestion"
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -238717,13 +239360,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -238786,7 +239425,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -238954,7 +239596,9 @@
                       "sound": false,
                       "display": {
                         "arrangement": "operator-customer"
-                      }
+                      },
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "type": "scanner",
                     "view": {
@@ -239016,7 +239660,8 @@
                       },
                       "stepLevel": "low",
                       "stepUntil": 1798790399999
-                    }
+                    },
+                    "cameraDefault": "on"
                   },
                   "levels": {
                     "signIn": "low",
@@ -239062,7 +239707,15 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "identify": {
+                    "allowed": true,
+                    "start": "check_in"
+                  },
+                  "noteSuggestions": [
+                    "noteSuggestion"
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -239184,13 +239837,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -239253,7 +239902,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -239421,7 +240073,9 @@
                       "sound": false,
                       "display": {
                         "arrangement": "operator-customer"
-                      }
+                      },
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "type": "scanner",
                     "view": {
@@ -239483,7 +240137,8 @@
                       },
                       "stepLevel": "low",
                       "stepUntil": 1798790399999
-                    }
+                    },
+                    "cameraDefault": "on"
                   },
                   "levels": {
                     "signIn": "low",
@@ -239529,7 +240184,15 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "identify": {
+                    "allowed": true,
+                    "start": "check_in"
+                  },
+                  "noteSuggestions": [
+                    "noteSuggestion"
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -239660,13 +240323,9 @@
                           "appearance": "system",
                           "monitorAudience": "public",
                           "sound": false,
-                          "customer": {
-                            "welcome": "Welcome to Northwind",
-                            "refusedLine": "Please see the front desk",
-                            "greet": false,
-                            "showReady": false,
-                            "showDraft": false
-                          }
+                          "identify": "off",
+                          "camera": "on",
+                          "resultFrame": false
                         },
                         "zoneIds": [
                           "0193a1b2-7c00-7000-8000-000000000081"
@@ -239729,7 +240388,10 @@
                           },
                           "appearance": "system",
                           "monitorAudience": "public",
-                          "sound": false
+                          "sound": false,
+                          "identify": "off",
+                          "camera": "on",
+                          "resultFrame": false
                         },
                         "capabilities": {
                           "width": 320,
@@ -239897,7 +240559,9 @@
                         "sound": false,
                         "display": {
                           "arrangement": "operator-customer"
-                        }
+                        },
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "type": "scanner",
                       "view": {
@@ -239959,7 +240623,8 @@
                         },
                         "stepLevel": "low",
                         "stepUntil": 1798790399999
-                      }
+                      },
+                      "cameraDefault": "on"
                     },
                     "levels": {
                       "signIn": "low",
@@ -240005,7 +240670,15 @@
                       ],
                       "asOf": 1795570500000,
                       "configRev": 7
-                    }
+                    },
+                    "identify": {
+                      "allowed": true,
+                      "start": "check_in"
+                    },
+                    "noteSuggestions": [
+                      "noteSuggestion"
+                    ],
+                    "resultFrame": false
                   }
                 }
               }
@@ -240149,13 +240822,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -240218,7 +240887,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -240386,7 +241058,9 @@
                       "sound": false,
                       "display": {
                         "arrangement": "operator-customer"
-                      }
+                      },
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "type": "scanner",
                     "view": {
@@ -240448,7 +241122,8 @@
                       },
                       "stepLevel": "low",
                       "stepUntil": 1798790399999
-                    }
+                    },
+                    "cameraDefault": "on"
                   },
                   "levels": {
                     "signIn": "low",
@@ -240494,7 +241169,15 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "identify": {
+                    "allowed": true,
+                    "start": "check_in"
+                  },
+                  "noteSuggestions": [
+                    "noteSuggestion"
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -249631,6 +250314,12 @@
                             "entryHash"
                           ],
                           "additionalProperties": false
+                        },
+                        "origin": {
+                          "type": "string",
+                          "enum": [
+                            "identify"
+                          ]
                         }
                       },
                       "required": [
@@ -251462,6 +252151,20 @@
                                 "additionalProperties": false
                               }
                             ]
+                          },
+                          "origin": {
+                            "type": "object",
+                            "properties": {
+                              "identifyId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              }
+                            },
+                            "required": [
+                              "identifyId"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -251495,6 +252198,11 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 64
+                      },
+                      "note": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 280
                       }
                     },
                     "required": [
@@ -251882,6 +252590,10 @@
                             "version": {
                               "type": "integer",
                               "minimum": 0
+                            },
+                            "noteCount": {
+                              "type": "integer",
+                              "minimum": 0
                             }
                           },
                           "required": [
@@ -252026,7 +252738,8 @@
                     "resolvedBy": "responder",
                     "grantExpiresAt": 1795570500000,
                     "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-                    "version": 3
+                    "version": 3,
+                    "noteCount": 22
                   },
                   "responders": 20,
                   "needsLevel": "low",
@@ -252442,6 +253155,10 @@
                           "version": {
                             "type": "integer",
                             "minimum": 0
+                          },
+                          "noteCount": {
+                            "type": "integer",
+                            "minimum": 0
                           }
                         },
                         "required": [
@@ -252531,7 +253248,8 @@
                       "resolvedBy": "responder",
                       "grantExpiresAt": 1795570500000,
                       "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-                      "version": 3
+                      "version": 3,
+                      "noteCount": 22
                     }
                   ],
                   "nextCursor": "c1.4812"
@@ -252889,6 +253607,10 @@
                             "version": {
                               "type": "integer",
                               "minimum": 0
+                            },
+                            "noteCount": {
+                              "type": "integer",
+                              "minimum": 0
                             }
                           },
                           "required": [
@@ -253025,6 +253747,90 @@
                             "device"
                           ],
                           "additionalProperties": false
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "at": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "body": {
+                                "type": "string",
+                                "maxLength": 280
+                              },
+                              "by": {
+                                "type": "string",
+                                "maxLength": 120
+                              },
+                              "side": {
+                                "type": "string",
+                                "enum": [
+                                  "requester",
+                                  "responder"
+                                ]
+                              },
+                              "inFlight": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "at",
+                              "body",
+                              "by",
+                              "side",
+                              "inFlight"
+                            ]
+                          },
+                          "maxItems": 10
+                        },
+                        "personNotes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "at": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "body": {
+                                "type": "string",
+                                "maxLength": 280
+                              },
+                              "by": {
+                                "type": "string",
+                                "maxLength": 120
+                              },
+                              "own": {
+                                "type": "boolean"
+                              },
+                              "edited": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "at",
+                              "body",
+                              "by",
+                              "own",
+                              "edited"
+                            ]
+                          },
+                          "maxItems": 3
                         }
                       },
                       "required": [
@@ -253113,7 +253919,8 @@
                     "resolvedBy": "responder",
                     "grantExpiresAt": 1795570500000,
                     "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-                    "version": 3
+                    "version": 3,
+                    "noteCount": 22
                   },
                   "card": {
                     "holder": "Ada Example",
@@ -253130,7 +253937,27 @@
                     "reason": "Already scanned today.",
                     "holder": "Ada Example",
                     "device": "iPhone 15"
-                  }
+                  },
+                  "notes": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-00b7b06ab721",
+                      "at": 1795570500000,
+                      "body": "Waiver signed on paper; scan it to the file.",
+                      "by": "Sam Rivera",
+                      "side": "requester",
+                      "inFlight": false
+                    }
+                  ],
+                  "personNotes": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-84d7723b91f7",
+                      "at": 1795570500000,
+                      "body": "Waiver signed on paper; scan it to the file.",
+                      "by": "Sam Rivera",
+                      "own": false,
+                      "edited": false
+                    }
+                  ]
                 }
               }
             }
@@ -253511,6 +254338,10 @@
                     "version": {
                       "type": "integer",
                       "minimum": 0
+                    },
+                    "noteCount": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   },
                   "required": [
@@ -253584,7 +254415,8 @@
                   "resolvedBy": "responder",
                   "grantExpiresAt": 1795570500000,
                   "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-                  "version": 3
+                  "version": 3,
+                  "noteCount": 22
                 }
               }
             }
@@ -253961,6 +254793,10 @@
                     "version": {
                       "type": "integer",
                       "minimum": 0
+                    },
+                    "noteCount": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   },
                   "required": [
@@ -254034,7 +254870,8 @@
                   "resolvedBy": "responder",
                   "grantExpiresAt": 1795570500000,
                   "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-                  "version": 3
+                  "version": 3,
+                  "noteCount": 22
                 }
               }
             }
@@ -254643,6 +255480,10 @@
                     "version": {
                       "type": "integer",
                       "minimum": 0
+                    },
+                    "noteCount": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   },
                   "required": [
@@ -254716,7 +255557,8 @@
                   "resolvedBy": "responder",
                   "grantExpiresAt": 1795570500000,
                   "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-                  "version": 3
+                  "version": 3,
+                  "noteCount": 22
                 }
               }
             }
@@ -255124,6 +255966,10 @@
                         "version": {
                           "type": "integer",
                           "minimum": 0
+                        },
+                        "noteCount": {
+                          "type": "integer",
+                          "minimum": 0
                         }
                       },
                       "required": [
@@ -255241,7 +256087,8 @@
                   "resolvedBy": "responder",
                   "grantExpiresAt": 1795570500000,
                   "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-                  "version": 3
+                  "version": 3,
+                  "noteCount": 22
                 }
               }
             }
@@ -255566,6 +256413,20 @@
                             "enum": [
                               "bundle"
                             ]
+                          },
+                          "origin": {
+                            "type": "object",
+                            "properties": {
+                              "identifyId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              }
+                            },
+                            "required": [
+                              "identifyId"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -263658,13 +264519,9 @@
                       "appearance": "system",
                       "monitorAudience": "public",
                       "sound": false,
-                      "customer": {
-                        "welcome": "Welcome to Northwind",
-                        "refusedLine": "Please see the front desk",
-                        "greet": false,
-                        "showReady": false,
-                        "showDraft": false
-                      }
+                      "identify": "off",
+                      "camera": "on",
+                      "resultFrame": false
                     },
                     "zoneIds": [
                       "0193a1b2-7c00-7000-8000-000000000081"
@@ -263727,7 +264584,10 @@
                       },
                       "appearance": "system",
                       "monitorAudience": "public",
-                      "sound": false
+                      "sound": false,
+                      "identify": "off",
+                      "camera": "on",
+                      "resultFrame": false
                     },
                     "capabilities": {
                       "width": 320,
@@ -266207,7 +267067,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -266357,7 +267219,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -266501,7 +267365,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -266656,7 +267522,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -266814,7 +267682,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -267028,7 +267898,9 @@
                         "sound": false,
                         "display": {
                           "arrangement": "operator-customer"
-                        }
+                        },
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "timeZone": "America/Los_Angeles",
                       "status": "paired",
@@ -267489,7 +268361,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -267891,7 +268765,9 @@
                         "sound": false,
                         "display": {
                           "arrangement": "operator-customer"
-                        }
+                        },
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "timeZone": "America/Los_Angeles",
                       "status": "paired",
@@ -268067,7 +268943,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -268382,7 +269260,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -268562,7 +269442,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -268999,13 +269881,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -269161,13 +270039,9 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -269230,7 +270104,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -269491,13 +270368,9 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -269560,7 +270433,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -269809,13 +270685,9 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -269878,7 +270750,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -270150,13 +271025,9 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -270222,7 +271093,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -270491,7 +271365,10 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
-                    "sound": false
+                    "sound": false,
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "capabilities": {
                     "width": 320,
@@ -270750,7 +271627,9 @@
                     },
                     "follows": [
                       "follow"
-                    ]
+                    ],
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "settings": {
                     "checkIn": {
@@ -270784,7 +271663,10 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
-                    "sound": false
+                    "sound": false,
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "capabilities": {
                     "width": 320,
@@ -271157,13 +272039,9 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -271226,7 +272104,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -271465,13 +272346,9 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -271534,7 +272411,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -271909,7 +272789,10 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
-                    "sound": false
+                    "sound": false,
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "capabilities": {
                     "width": 320,
@@ -273854,7 +274737,8 @@
                       "resolvedBy": "responder",
                       "grantExpiresAt": 1795570500000,
                       "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-                      "version": 3
+                      "version": 3,
+                      "noteCount": 22
                     }
                   ],
                   "nextCursor": "c1.4812"
@@ -274360,6 +275244,10 @@
                       "maxLength": 64
                     },
                     "version": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "noteCount": {
                       "type": "integer",
                       "minimum": 0
                     }
@@ -285494,6 +286382,20 @@
             "required": false,
             "name": "createdBefore",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "scan",
+                "identify",
+                "all"
+              ],
+              "default": "scan"
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
           }
         ],
         "responses": {
@@ -285546,7 +286448,8 @@
                       },
                       "undoneAt": 1795570500000,
                       "undoneBy": "Sam Rivera",
-                      "undoes": "0193a1b2-7c00-7000-8000-b0347c849d2b"
+                      "undoes": "0193a1b2-7c00-7000-8000-b0347c849d2b",
+                      "identifyId": "0193a1b2-7c00-7000-8000-9c1ee1eb2135"
                     }
                   ],
                   "nextCursor": "c1.4812"
@@ -285775,6 +286678,20 @@
           {
             "schema": {
               "type": "string",
+              "enum": [
+                "scan",
+                "identify",
+                "all"
+              ],
+              "default": "scan"
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
               "minLength": 1,
               "maxLength": 64
             },
@@ -285895,7 +286812,8 @@
                   },
                   "undoneAt": 1795570500000,
                   "undoneBy": "Sam Rivera",
-                  "undoes": "0193a1b2-7c00-7000-8000-8bd96d53dc3f"
+                  "undoes": "0193a1b2-7c00-7000-8000-8bd96d53dc3f",
+                  "identifyId": "0193a1b2-7c00-7000-8000-df0a26df6cd7"
                 }
               }
             }
