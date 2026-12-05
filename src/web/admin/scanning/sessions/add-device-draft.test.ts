@@ -5,6 +5,7 @@ import {
   addErrors,
   addSummaries,
   emptyAddDraft,
+  staffFieldsBody,
   tileOf,
   withTile,
 } from './add-device-draft.ts';
@@ -21,20 +22,40 @@ describe('addDeviceBody', () => {
       surface: 'phone',
     });
   });
-  it('carries owner, ceiling, alerts and coverage', () => {
+  it('takes the input, never the staff fields the server refuses on create', () => {
     const d = {
       ...emptyAddDraft('Mia'),
-      layout: 'phone' as const,
+      ownership: 'personal' as const,
+      personalStaffId: 's1',
+      ceiling: 'door' as const,
+      alerts: 'off' as const,
+      coverage: ['z1'],
+      input: 'camera' as const,
+    };
+    expect(addDeviceBody(d, 'Mia')).toEqual({
+      name: 'Mia',
+      deviceRole: 'scan',
+      surface: 'phone',
+      input: 'camera',
+    });
+  });
+});
+
+describe('staffFieldsBody', () => {
+  it('is null for defaults and for a screen', () => {
+    expect(staffFieldsBody(emptyAddDraft('x'))).toBeNull();
+    expect(staffFieldsBody({ ...emptyAddDraft('x'), kind: 'screen' })).toBeNull();
+  });
+  it('carries owner, ceiling, alerts and coverage for the follow-up save', () => {
+    const d = {
+      ...emptyAddDraft('Mia'),
       ownership: 'personal' as const,
       personalStaffId: 's1',
       ceiling: 'door' as const,
       alerts: 'off' as const,
       coverage: ['z1'],
     };
-    expect(addDeviceBody(d, 'Mia')).toEqual({
-      name: 'Mia',
-      deviceRole: 'scan',
-      surface: 'phone',
+    expect(staffFieldsBody(d)).toEqual({
       ownership: 'personal',
       personalStaffId: 's1',
       signInCeiling: 'door',
@@ -50,6 +71,10 @@ describe('addErrors', () => {
     expect(addErrors(d).device).toEqual({ name: 'Name the device.' });
     expect(addErrors(d).signin).toEqual({ personalStaffId: 'Choose a person.' });
     expect(addErrors({ ...emptyAddDraft('x'), kind: 'screen' }).signin).toBeUndefined();
+  });
+  it('holds the kind step when the plan has no room', () => {
+    expect(addErrors(emptyAddDraft('x'), true).kind).toBeDefined();
+    expect(addErrors(emptyAddDraft('x')).kind).toBeUndefined();
   });
 });
 

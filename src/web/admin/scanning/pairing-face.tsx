@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import type { Mode } from '@/shared/contracts/common.ts';
 import type { ScannerPairingSchema } from '@/shared/contracts/scanners.ts';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
+import { formatTime } from '@/web/lib/format.ts';
 import { Button, DoneView, Instructions, RevealPanel, toast, useNow } from '@/web/ui/index.ts';
 import { ModePill } from '@/web/ui/layout/mode-pill.tsx';
 import { PAIRING_POLL_MS, useNewPairing, usePairHere, usePairingState } from './scanner-api.ts';
@@ -109,8 +110,7 @@ export function PairingFace(props: PairingFaceProps) {
     return (
       <DoneView
         title={`${scanner.name} is paired`}
-        line={f.paired.label}
-        showTitle={false}
+        line={`${f.paired.label} · ${formatTime(f.paired.at, zone)}`}
         onDone={onClose}
       />
     );
@@ -121,6 +121,7 @@ export function PairingFace(props: PairingFaceProps) {
       className="flex min-w-0 flex-col gap-4"
       data-phase={f.paired ? 'paired' : f.spent ? 'expired' : 'waiting'}
     >
+      {embedded ? <ModePill mode={scanner.mode} /> : null}
       <RevealPanel
         zone={zone}
         expiresAt={f.spent || f.paired ? undefined : f.pairing.expiresAt}
@@ -131,11 +132,15 @@ export function PairingFace(props: PairingFaceProps) {
             label: `Pairing code for ${scanner.name}`,
             value: pairingUrl(f.pairing.code),
           },
-          {
-            kind: 'code',
-            label: 'Code',
-            value: formatCode(f.pairing.code).replace(/[^0-9A-Z]/g, ''),
-          },
+          ...(f.spent
+            ? []
+            : [
+                {
+                  kind: 'code' as const,
+                  label: 'Code',
+                  value: formatCode(f.pairing.code).replace(/[^0-9A-Z]/g, ''),
+                },
+              ]),
         ]}
       >
         <Instructions
@@ -163,6 +168,14 @@ export function PairingFace(props: PairingFaceProps) {
                     </Button>
                   ),
                 },
+                ...(kiosk
+                  ? []
+                  : [
+                      {
+                        t: 'text' as const,
+                        text: 'Or open the PassBook Scan app. Installed to the Home Screen? Pair inside it.',
+                      },
+                    ]),
               ],
             },
             {
@@ -181,12 +194,19 @@ export function PairingFace(props: PairingFaceProps) {
                   ? { state: 'failed', label: 'Code expired' }
                   : {
                       state: 'waiting',
-                      label: kiosk ? 'Waiting for the kiosk…' : 'Waiting for the device',
+                      label: kiosk ? 'Waiting for the kiosk…' : 'Waiting for the device…',
                     },
             },
           ]}
         />
       </RevealPanel>
+      <p aria-hidden className="text-sm text-fg-muted sm:hidden" data-testid="pair-status">
+        {f.paired
+          ? 'Paired'
+          : f.spent
+            ? 'Code expired'
+            : `Waiting for the ${kiosk ? 'kiosk' : 'device'}…`}
+      </p>
       {embedded && !f.spent ? null : (
         <div className="flex flex-wrap items-center justify-between gap-2 max-sm:flex-col-reverse max-sm:items-stretch">
           {embedded ? <span /> : <ModePill mode={scanner.mode} />}

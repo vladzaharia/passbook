@@ -50,7 +50,10 @@ describe('pairing face', () => {
     expect(screen.getByText('M9XTR')).toBeInTheDocument();
     expect(screen.getByText(/^Expires \d{1,2}:\d\d/)).toBeInTheDocument();
     expect(screen.queryByText(/Expires in/)).toBeNull();
-    expect(screen.getByText('Waiting for the device')).toBeInTheDocument();
+    expect(screen.getAllByText('Waiting for the device…')).toHaveLength(2);
+    expect(
+      screen.getByText(/Or open the PassBook Scan app\. Installed to the Home Screen/),
+    ).toBeInTheDocument();
     expect((await axe(container)).violations).toEqual([]);
   });
 
@@ -64,7 +67,10 @@ describe('pairing face', () => {
             : { state: 'paired', device: { label: 'Safari on iPhone', at: Date.now() } },
         ),
     });
-    expect(await screen.findByText('Safari on iPhone')).toBeInTheDocument();
+    expect(
+      await screen.findByRole('heading', { name: 'Front door is paired' }),
+    ).toBeInTheDocument();
+    expect(screen.getByText(/Safari on iPhone · \d{1,2}:\d\d/)).toBeInTheDocument();
     const seen = polls(fetchMock);
     await sleep(150);
     expect(polls(fetchMock)).toBe(seen);
@@ -105,7 +111,8 @@ describe('pairing face', () => {
           ? json(pairingFixture({ code: 'ABCDE12345' }))
           : json({ state: 'expired', device: null }),
     });
-    expect(await screen.findByText('Code expired')).toBeInTheDocument();
+    expect((await screen.findAllByText('Code expired')).length).toBeGreaterThan(0);
+    expect(screen.queryByText('Code')).toBeNull();
     expect(screen.queryByText(/^Expires/)).toBeNull();
     await userEvent.setup().click(screen.getByRole('button', { name: 'New code' }));
     expect(await screen.findByText('ABCDE')).toBeInTheDocument();
@@ -144,7 +151,8 @@ describe('pairing face for a kiosk', () => {
     expect(screen.getAllByText('Open the kiosk link').length).toBeGreaterThan(0);
     expect(screen.getAllByText('On the tablet').length).toBeGreaterThan(0);
     expect(screen.getAllByText('Scan this code or type it').length).toBeGreaterThan(0);
-    expect(screen.getByText('Waiting for the kiosk…')).toBeInTheDocument();
+    expect(screen.getAllByText('Waiting for the kiosk…').length).toBeGreaterThan(0);
+    expect(screen.queryByText(/Home Screen/)).toBeNull();
     expect(screen.getByRole('button', { name: 'Open kiosk here' })).toBeInTheDocument();
     expect(screen.getByText(/^Expires \d{1,2}:\d\d/)).toBeInTheDocument();
     expect(screen.queryByText('On the device')).toBeNull();

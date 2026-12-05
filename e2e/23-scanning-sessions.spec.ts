@@ -54,7 +54,7 @@ test('shared sessions pair multiple devices, configure live, and keep lookup and
     await add.getByRole('button', { name: 'Next', exact: true }).click();
     await add.getByRole('textbox', { name: 'Device name', exact: true }).fill(deviceName);
     const create = add.getByRole('button', { name: 'Create pairing code', exact: true });
-    for (const heading of ['Who can sign in', 'Alerts and coverage', 'Check and create']) {
+    for (const heading of ['Who can sign in', 'Alerts and coverage', 'Check and pair']) {
       await add.getByRole('button', { name: 'Next', exact: true }).click();
       await expect(add.getByRole('heading', { name: heading })).toBeVisible();
     }
