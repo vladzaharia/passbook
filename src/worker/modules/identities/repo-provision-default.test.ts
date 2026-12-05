@@ -46,6 +46,7 @@ describe('org default identity grant: identity.managed', () => {
     await expect(setOrgDefaultIdentity(ctx, org.id, `dflt-${org.id}`)).rejects.toMatchObject({
       name: 'ForbiddenError',
       status: 403,
+      code: 'FEATURE_NOT_INCLUDED',
     });
     expect(await defaultOf(org.id)).toBeNull();
   });
