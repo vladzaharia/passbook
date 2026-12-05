@@ -2,6 +2,7 @@ import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { type Api, recentAdminApi, uid } from './helpers/api.ts';
 import {
   action,
+  holdHotspot,
   issue,
   type KioskOptions,
   keys,
@@ -21,6 +22,7 @@ let context: BrowserContext;
 let page: Page;
 let template: Awaited<ReturnType<typeof memberTemplate>>;
 let orgId: string;
+let sessionId: string;
 let kioskArgs: [Api, string, string[], KioskOptions?];
 let pin: string;
 
@@ -40,6 +42,7 @@ test.afterAll(async () => {
 // (backlog.md, "T10 e2e, product bug" line on KIOSK_NOT_ALLOWED). Each test pairs its own kiosk.
 test.beforeEach(async ({ browser }) => {
   const kiosk = await makeKiosk(...kioskArgs);
+  sessionId = kiosk.session.id;
   ({ context, page } = await pairedKiosk(browser, kiosk.code));
   await expect(page.getByTestId('kiosk-attract')).toBeVisible();
 });
@@ -55,9 +58,27 @@ test('Get help shows the help card and Cancel returns home', async () => {
   await expect(page.getByTestId('kiosk-attract')).toBeVisible();
 });
 
+test('a help request raised at the kiosk ends when staff mark it handled', async () => {
+  await action(page, 'help').click();
+  await expect(page.getByTestId('kiosk-help-card')).toBeVisible();
+  const listed = () =>
+    api.get<{ items: { id: string }[] }>(`/api/v1/scan-help?sessionId=${sessionId}`);
+  await expect.poll(async () => (await listed()).items.length).toBe(1);
+  const [request] = (await listed()).items;
+  await api.send('POST', `/api/v1/scan-help/${request?.id}/resolve`, { outcome: 'handled' });
+  await expect(page.getByTestId('kiosk-attract')).toBeVisible();
+});
+
+test('a kiosk token is refused on an endpoint outside the kiosk allow-list', async () => {
+  const refused = await page.evaluate(async () => {
+    const res = await fetch('/api/v1/scan/roster', { credentials: 'same-origin' });
+    return { status: res.status, code: ((await res.json()) as { code?: string }).code };
+  });
+  expect(refused).toEqual({ status: 403, code: 'KIOSK_NOT_ALLOWED' });
+});
+
 test('a wrong staff PIN is refused', async () => {
-  await page.getByTestId('kiosk-staff-hotspot').dispatchEvent('pointerdown');
-  await expect(page.getByTestId('kiosk-staff-pin')).toBeVisible();
+  await holdHotspot(page);
   await keys(page, pin === '000000' ? '111111' : '000000');
   await expect(page.getByTestId('kiosk-staff-pin')).toContainText('Wrong PIN');
 });
@@ -98,5 +119,5 @@ test('a plan without self check-in cannot add a kiosk', async () => {
     preset: 'trial',
     overrides: {},
   });
-  await expect(makeKiosk(api, org.id, [gated.id])).rejects.toThrow(/403/);
+  await expect(makeKiosk(api, org.id, [gated.id])).rejects.toThrow(/403.*FEATURE_NOT_INCLUDED/s);
 });

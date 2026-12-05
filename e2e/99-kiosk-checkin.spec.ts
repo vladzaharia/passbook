@@ -90,7 +90,8 @@ test('Leaving checks a person who is inside out', async () => {
   await issue(api, orgId, template, { holder: 'Omar Haddad', memberId, email }, email);
   await hardwareCode(page, memberId);
   await expect(welcome(/You're checked in/)).toBeVisible();
-  await expect(page.getByTestId('kiosk-attract')).toBeVisible({ timeout: 15_000 });
+  await page.getByTestId('kiosk-done').click();
+  await expect(page.getByTestId('kiosk-attract')).toBeVisible();
   await action(page, 'leaving').click();
   await page.getByLabel('Email').fill(email);
   await page.getByTestId('kiosk-lookup-go').click();

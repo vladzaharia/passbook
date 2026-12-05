@@ -195,11 +195,19 @@ export async function keys(page: Page, digits: string) {
   for (const digit of digits) await page.getByRole('button', { name: digit, exact: true }).click();
 }
 
-/** Holds the hidden corner for the staff menu and enters the PIN. */
+/** Presses and holds the hidden corner until the PIN pad shows, then lets go and enters the PIN. */
 export async function openStaff(page: Page, pin: string) {
-  const hotspot = page.getByTestId('kiosk-staff-hotspot');
-  await hotspot.dispatchEvent('pointerdown');
-  await expect(page.getByTestId('kiosk-staff-pin')).toBeVisible();
+  await holdHotspot(page);
   await keys(page, pin);
   await expect(page.getByTestId('kiosk-staff-menu')).toBeVisible();
+}
+
+/** A real press: the pad opens on the app's own hold timer, and the press ends after it shows. */
+export async function holdHotspot(page: Page) {
+  const box = await page.getByTestId('kiosk-staff-hotspot').boundingBox();
+  if (!box) throw new Error('the staff hotspot has no box');
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await expect(page.getByTestId('kiosk-staff-pin')).toBeVisible();
+  await page.mouse.up();
 }
