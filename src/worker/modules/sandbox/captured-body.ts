@@ -5,14 +5,21 @@ import {
   encryptSecret,
   loadKekRing,
 } from '../../platform/crypto.ts';
+import { AppError } from '../../platform/errors.ts';
 import { fromBase64, toBase64 } from '../../platform/ids.ts';
 
 /**
  * A captured test-mode message holds working `/p/<token>` and `/b/<token>` links, so its body is stored
  * sealed (AAD capture id|org) and opened where the test inbox reads or forwards it: the links still work.
- * Rows captured before this prefix hold plain text and read as is.
+ * A stored body without the prefix is refused.
  */
 const PREFIX = 'enc1:';
+
+export class CaptureBodyUnsealedError extends AppError {
+  constructor() {
+    super('CAPTURE_BODY_UNSEALED', 500, 'A captured message body could not be opened.');
+  }
+}
 const aad = (id: string, orgId: string) => credentialAad(id, orgId, 'captured-email');
 
 export async function sealBody(
@@ -34,7 +41,7 @@ export async function openBody(
   orgId: string,
   stored: string,
 ): Promise<string> {
-  if (!stored.startsWith(PREFIX)) return stored;
+  if (!stored.startsWith(PREFIX)) throw new CaptureBodyUnsealedError();
   const [kek = '', iv = '', wrapped = '', cipher = ''] = stored.slice(PREFIX.length).split('.');
   const e: Envelope = {
     kekVersion: Number(kek),
