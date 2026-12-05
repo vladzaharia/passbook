@@ -24,6 +24,7 @@ import {
   type InsertJoinedOptions,
   type JoinedOptions,
 } from './authority-joined.ts';
+import { narrowBind, narrowGuard, requesterPassConds, rowOf } from './authority-narrow.ts';
 import { personalOrgInsert, personalOrgOnlyInserts } from './authority-personal.ts';
 import {
   holderStaffPin,
@@ -34,7 +35,6 @@ import {
 } from './authority-pin.ts';
 import type { GrantScope, Principal } from './authority-principal.ts';
 import { assertReceipt, type ReceiptStatement } from './authority-receipt.ts';
-import { requesterBind, requesterGuard, requesterPassConds, rowOf } from './authority-requester.ts';
 import { keyMayJoin, keyMayRow, keyMayWrite } from './authority-restrict.ts';
 import { assertUpdateColumns, assertUpsertColumns } from './authority-restricted.ts';
 import {
@@ -130,7 +130,7 @@ export class Grant {
   ): GrantedStatement {
     staffWriteGuard(this.purpose, this.#pin !== undefined, table, staffPin);
     if (verb) joinOnlyInserts(this.principal, verb);
-    requesterGuard(this.principal, verb, table);
+    narrowGuard(this.principal, verb, table);
     if (verb) personalOrgOnlyInserts(this.purpose, verb);
     if (this.#keyed && !may) this.#limitedRefused = true;
     const allowed = assertTableAllowed(this.purpose, this.#tables, table, op);
@@ -139,7 +139,7 @@ export class Grant {
 
   update(table: string, options: WriteOptions): GrantedStatement {
     assertUpdateColumns(table, this.purpose, options);
-    requesterBind(this.#input, table, options.where, this.#now, options);
+    narrowBind(this.#input, table, options.where, this.#now, options, this);
     return this.#write(
       'updating',
       keyMayRow(table),
@@ -164,7 +164,7 @@ export class Grant {
     options?: InsertOptions,
   ): GrantedStatement {
     joinLedgerRow(this.principal, table, columns, values);
-    requesterBind(this.#input, table, rowOf(columns, values), this.#now, options, this);
+    narrowBind(this.#input, table, rowOf(columns, values), this.#now, options ?? {}, this);
     personalOrgInsert(this.#input, table, columns, values, options?.from !== undefined);
     return this.#write(
       null,
@@ -259,7 +259,7 @@ export class Grant {
   /** Validated read and write parts from side builders, appended in call order (see `readPart`, `writePart`). */
   include(...parts: GrantPart[]): GrantedStatement[] {
     personalOrgOnlyInserts(this.purpose, 'raw parts');
-    requesterGuard(this.principal, 'raw parts', '');
+    narrowGuard(this.principal, 'raw parts', '');
     // A part is checked text, not typed by table: it cannot carry a key's template limits.
     this.#limitedRefused ||= this.#keyed;
     return parts.map((p) =>
