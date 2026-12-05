@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { makeOrg, makeScanStaff, makeSession, makeUser } from '../../../../test/helpers/index.ts';
-import { sha256Hex } from '../../platform/ids.ts';
 import { bump } from '../../platform/counters.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { sha256Hex } from '../../platform/ids.ts';
 import { ipPrefix } from '../../platform/ip.ts';
 import { STAFF_JOIN_PER_IP } from './staff-link-join.ts';
 import { setupStaffLinkKit } from './staff-link-test-kit.ts';

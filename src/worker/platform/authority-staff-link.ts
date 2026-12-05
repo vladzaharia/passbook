@@ -137,8 +137,7 @@ const MARK_SLACK_MS = 60_000;
 
 function pinBinding(values: Record<string, unknown>, now: number): void {
   for (const [column, value] of Object.entries(values)) {
-    if (nulled(column) && value !== null)
-      throw override(`A staff link joins with ${column} null.`);
+    if (nulled(column) && value !== null) throw override(`A staff link joins with ${column} null.`);
     if (
       MARKS.includes(column) &&
       (typeof value !== 'number' || value > now || value < now - MARK_SLACK_MS)

@@ -171,9 +171,7 @@ async function join(
             'staff',
           ),
           // A rebind adds no device: the plan limit holds without the device itself, the session cap does not move.
-          ...(existing
-            ? [rebindSlot(target)]
-            : [scannerSlot(1), sessionRoomCheck(session.id, 1)]),
+          ...(existing ? [rebindSlot(target)] : [scannerSlot(1), sessionRoomCheck(session.id, 1)]),
         ],
         codes: { actor: 'SCAN_STAFF_LINK_NONE', staff: 'SCAN_STAFF_LINK_NONE' },
       });
