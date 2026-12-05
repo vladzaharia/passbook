@@ -1,0 +1,126 @@
+// Scan codes are stored as a digest with a sealed copy; the stored pass JSON carries a sentinel in the code's place.
+// This rule keeps the code's mint, reveal and open inside the seam, and every reader of pass JSON classified.
+// Run in `npm run check:rules`.
+import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { join, relative, resolve } from 'node:path';
+import { stripComments } from './authority-scope-statements.ts';
+
+const root = resolve(import.meta.dirname, '..');
+const TEST_FILE = /\.test\.tsx?$|(?:^|\/)[a-z0-9-]*fixtures?\.tsx?$|-test-fixtures\.ts$/;
+
+/** The seam: the only files that may name the sentinel, mint a code, or open one. */
+const SEAM = new Set([
+  'tools/check-scan-code.ts',
+  'src/worker/modules/passes/scan-code-at-rest.ts',
+  'src/worker/modules/passes/scan-code-seal.ts',
+]);
+
+/** Files outside the seam that call the seam's mint, reveal or open, each for the stated reason. */
+const SEAM_CALLERS = new Set([
+  'src/worker/modules/passes/create-row.ts',
+  'src/worker/modules/passes/publish-flow-prepare.ts',
+  'src/worker/modules/passes/credential-transfer-build.ts',
+  'src/worker/modules/passes/repo-write-backfill.ts',
+]);
+
+const SEAM_CALL = /\b(?:revealScanCode|openPassJson|mintScanCode)\b/;
+const SENTINEL = /\[\[pb-scan-code\]\]/;
+const CODE_BYTES = /toBase32\(\s*fromBase64Url\(/;
+const SCANNER = 'src/worker/modules/scan/';
+const SCANNER_KIT = 'src/worker/modules/scan/test-kit.ts';
+
+/** Every non-test file that names `pass_json`, each classified in the design's table of stores and readers. */
+const PASS_JSON_READERS = new Set([
+  'src/worker/modules/broadcasts/repo-target.ts',
+  'src/worker/modules/delivery/email.ts',
+  'src/worker/modules/delivery/repo-binding.ts',
+  'src/worker/modules/me/pass-snapshot.ts',
+  'src/worker/modules/me/repo-bundle.ts',
+  'src/worker/modules/me/repo.ts',
+  'src/worker/modules/me/service.ts',
+  'src/worker/modules/org-lifecycle/repo-export.ts',
+  'src/worker/modules/passes/repo-boundaries.ts',
+  'src/worker/modules/passes/repo-credential-transfer-finish.ts',
+  'src/worker/modules/passes/repo-credential-transfer-read.ts',
+  'src/worker/modules/passes/repo-history.ts',
+  'src/worker/modules/passes/repo-read-pass.ts',
+  'src/worker/modules/passes/repo-read-publish-bundle.ts',
+  'src/worker/modules/passes/repo-write-backfill.ts',
+  'src/worker/modules/passes/repo-write-insert-statement.ts',
+  'src/worker/modules/passes/repo-write-publish.ts',
+  'src/worker/modules/public/repo.ts',
+  'src/worker/modules/retention/repo-sweep.ts',
+  'src/worker/modules/scan/act-value-result.ts',
+  'src/worker/modules/scan/badge-pass-active.ts',
+  'src/worker/modules/scan/repo-badge-reads.ts',
+  'src/worker/modules/scan/repo-history-provenance.ts',
+  'src/worker/modules/scan/repo-live-template-snapshot.ts',
+  'src/worker/modules/scan/repo-lookup-backfill.ts',
+  'src/worker/modules/scan/repo-lookup-candidate.ts',
+  'src/worker/modules/scan/repo-lookup.ts',
+  'src/worker/modules/scan/repo-wallet-snapshot.ts',
+  'src/worker/modules/scan/test-kit.ts',
+  'src/worker/modules/templates/repo-persist.ts',
+  'src/worker/modules/templates/repo-sync-checks.ts',
+  'src/worker/modules/templates/repo-sync.ts',
+  'src/worker/modules/templates/repo.ts',
+  'src/worker/modules/templates/sync-content.ts',
+  'src/worker/modules/wallet-providers/repo-callbacks.ts',
+  'src/worker/modules/wallet-providers/repo-google-messages.ts',
+  'src/worker/modules/wallet-providers/repo-instance-prior.ts',
+  'src/worker/modules/wallet-providers/repo-offers.ts',
+  'src/worker/modules/workbench/repo-device-pass.ts',
+  'src/worker/platform/authority-columns.ts',
+  'tools/lib/bootstrap-tenancy.ts',
+]);
+
+/** Violations in one file: `file: reason`. Comments are not code, so they are not searched. */
+export function scanCodeViolations(rel: string, text: string): string[] {
+  if (TEST_FILE.test(rel) || SEAM.has(rel)) return [];
+  const code = stripComments(text).text;
+  const out: string[] = [];
+  if (SENTINEL.test(code)) out.push(`${rel}: names the scan-code sentinel outside the seam`);
+  if (CODE_BYTES.test(code)) out.push(`${rel}: mints scan-code bytes outside the seam`);
+  if (SEAM_CALL.test(code)) {
+    if (rel.startsWith(SCANNER)) {
+      if (rel !== SCANNER_KIT)
+        out.push(`${rel}: the scanner side never reveals, opens or mints a scan code`);
+    } else if (!SEAM_CALLERS.has(rel))
+      out.push(`${rel}: reveals, opens or mints a scan code outside the reviewed callers`);
+  }
+  return out;
+}
+
+/** A non-test worker or tools file that names `pass_json` and has no class. */
+export function unclassifiedPassJson(rel: string, text: string): string[] {
+  if (TEST_FILE.test(rel) || !/^(?:src\/worker|tools)\//.test(rel)) return [];
+  if (PASS_JSON_READERS.has(rel) || rel === 'tools/check-scan-code.ts') return [];
+  return /pass_json/.test(stripComments(text).text)
+    ? [
+        `${rel}: reads pass_json without a class; add it to the scan-code design table and PASS_JSON_READERS`,
+      ]
+    : [];
+}
+
+function* sources(dir: string): Generator<string> {
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) {
+      if (name !== 'node_modules') yield* sources(path);
+    } else if (/\.tsx?$/.test(name)) yield path;
+  }
+}
+
+if (import.meta.main) {
+  const problems: string[] = [];
+  for (const top of ['src', 'tools', 'workers'])
+    for (const file of sources(join(root, top))) {
+      const rel = relative(root, file);
+      const text = readFileSync(file, 'utf8');
+      problems.push(...scanCodeViolations(rel, text), ...unclassifiedPassJson(rel, text));
+    }
+  if (problems.length > 0) {
+    process.stderr.write(`${problems.join('\n')}\n`);
+    process.exit(1);
+  }
+}
