@@ -6,6 +6,7 @@ import {
 } from '@/shared/contracts/scan-setups.ts';
 import { admitsOf, ScannerSchema } from '@/shared/contracts/scanners.ts';
 import { api } from '@/web/lib/api.ts';
+import { isApiError } from '@/web/lib/errors.ts';
 
 /** What the Console makes while a replacement waits for its device. */
 export interface ReplacementRow {
@@ -56,12 +57,19 @@ export function copyOf(s: ScannerSetup, name: string): z.input<typeof CreateScan
 export function setupOps(old: ScannerSetup): ReplaceOps {
   return {
     create: async (tempName) => {
-      const made = await api.post(
-        '/api/v1/scan-setups',
-        CreatedScannerSetupSchema,
-        copyOf(old, tempName),
-      );
-      return { id: made.id, name: made.name, mode: made.mode };
+      for (let n = 1; ; n += 1) {
+        const name = n === 1 ? tempName : `${tempName.slice(0, NAME_MAX - 3)} ${n}`;
+        try {
+          const made = await api.post(
+            '/api/v1/scan-setups',
+            CreatedScannerSetupSchema,
+            copyOf(old, name),
+          );
+          return { id: made.id, name: made.name, mode: made.mode };
+        } catch (cause) {
+          if (n >= 5 || !isApiError(cause) || cause.code !== 'SCANNER_NAME_TAKEN') throw cause;
+        }
+      }
     },
     rename: (id, name) =>
       api.action('PATCH', `/api/v1/scan-setups/${encodeURIComponent(id)}`, { name }),
