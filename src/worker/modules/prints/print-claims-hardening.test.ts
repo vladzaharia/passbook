@@ -208,22 +208,27 @@ describe('what a claim code is checked against', () => {
     expect(res.status).not.toBe(200);
   });
 
-  it("reads a print version of another template as the pass's own pair after an identity move", async () => {
+  it("uses the pass's own pair after an identity move, though both templates have the label", async () => {
     const p = await ck.printed();
     const db = ck.kit.env.DB;
-    const orgId = p.pass.orgId;
     await run(
       db,
       `INSERT INTO templates (id, org_id, slug, name, origin, created_at, updated_at)
        VALUES ('old-tpl', ?, 'old-tpl', 'Old', 'uploaded', 1, 1)`,
-      [orgId],
+      [p.pass.orgId],
     );
+    // The same label under both templates; the one under the pass's template would refuse a claim.
     await run(
       db,
       `INSERT INTO template_versions (template_id, version, manifest, pass_json, created_at)
-       VALUES ('old-tpl', 'old-v1', '{}', '{}', 1)`,
+       VALUES ('old-tpl', '1.0.0', '{}', '{}', 1), (?, '1.0.0', '{}', '{}', 1)`,
+      [p.pass.templateId],
     );
-    await run(db, "UPDATE pass_prints SET template_version = 'old-v1' WHERE id = ?", [p.print.id]);
+    await run(
+      db,
+      "UPDATE pass_prints SET template_id = 'old-tpl', template_version = '1.0.0' WHERE id = ?",
+      [p.print.id],
+    );
     expect((await ck.claim(p.print.code)).status).toBe(200);
   });
 

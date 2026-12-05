@@ -224,45 +224,18 @@ export async function purgeEndedDelivered(db: D1Database, before: number): Promi
   return changes;
 }
 
-/** The template version a print was made under; null for a print made before it was recorded. */
+/** The template and version a print was made under; null for a print made before they were recorded, and a null id for one made before the id was. */
 export async function printTemplateVersion(
   db: D1Database,
   orgId: string,
   printId: string,
-): Promise<string | null> {
-  const row = await first<{ template_version: string | null }>(
+): Promise<{ templateId: string | null; version: string } | null> {
+  const row = await first<{ template_id: string | null; template_version: string | null }>(
     db,
-    'SELECT template_version FROM pass_prints WHERE org_id = ? AND id = ?',
+    'SELECT template_id, template_version FROM pass_prints WHERE org_id = ? AND id = ?',
     [orgId, printId],
   );
-  return row?.template_version ?? null;
-}
-
-/** Whether the template has this version. */
-export async function templateHasVersion(
-  db: D1Database,
-  templateId: string,
-  version: string,
-): Promise<boolean> {
-  const row = await first<{ x: number }>(
-    db,
-    'SELECT 1 AS x FROM template_versions WHERE template_id = ? AND version = ?',
-    [templateId, version],
-  );
-  return row !== null;
-}
-
-/** Whether the org has the version under any template: a print's version that left its template with an identity move. */
-export async function versionOfAnyTemplate(
-  db: D1Database,
-  orgId: string,
-  version: string,
-): Promise<boolean> {
-  const row = await first<{ x: number }>(
-    db,
-    `SELECT 1 AS x FROM template_versions v JOIN templates t ON t.id = v.template_id
-     WHERE t.org_id = ? AND v.version = ? LIMIT 1`,
-    [orgId, version],
-  );
-  return row !== null;
+  return row?.template_version
+    ? { templateId: row.template_id, version: row.template_version }
+    : null;
 }
