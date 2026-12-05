@@ -14,7 +14,7 @@ import { startRolling } from './rolling-test-fixtures.ts';
 import { SCAN_CODE_SENTINEL } from './scan-code-at-rest.ts';
 import { scanCodeDenyValue } from './scan-code-deny.ts';
 import { revealScanCode } from './scan-code-seal.ts';
-import { setupCodeKit } from './scan-code-test-kit.ts';
+import { setupCodeKit } from './scan-code-test-fixtures.ts';
 
 let kit: Kit;
 let make: Awaited<ReturnType<typeof setupCodeKit>>['make'];

@@ -11,7 +11,7 @@ import { getPass } from './repo-read-pass.ts';
 import { readScanCodeSeal } from './repo-scan-code-seal.ts';
 import { SCAN_CODE_SENTINEL } from './scan-code-at-rest.ts';
 import { revealScanCode } from './scan-code-seal.ts';
-import { setupCodeKit } from './scan-code-test-kit.ts';
+import { setupCodeKit } from './scan-code-test-fixtures.ts';
 
 let kit: Kit;
 let make: (input?: Record<string, unknown>) => ReturnType<typeof createPassRow>;

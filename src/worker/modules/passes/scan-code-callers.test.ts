@@ -11,7 +11,7 @@ import { ensureCredentialRefKeyset } from './credential-keyset.ts';
 import { startCredentialTransfer } from './credential-transfer.ts';
 import { plan, setupImportHarness } from './import-test-fixtures.ts';
 import type { Kit } from './pass-test-fixtures.ts';
-import { setupCodeKit } from './scan-code-test-kit.ts';
+import { setupCodeKit } from './scan-code-test-fixtures.ts';
 
 /** A well-formed scan code that a caller supplies; no pass may end up holding it. */
 const PLANTED = 'QQQQQQQQQQQQQQQQQQQQQQQQQQ';
