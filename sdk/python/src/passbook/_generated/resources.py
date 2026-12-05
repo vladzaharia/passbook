@@ -2582,7 +2582,7 @@ class ScanningSessionsDevicesResource:
         device_id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.ScanningSessionsDevicesClearPinLockResult:
-        """Clear a kiosk’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`"""
+        """Clear a Lobby’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/clear-pin-lock", result=m.ScanningSessionsDevicesClearPinLockResult, **opts)
 
     def create(
@@ -2609,7 +2609,7 @@ class ScanningSessionsDevicesResource:
         device_id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.ScanningSessionsDevicesKioskStatusResult:
-        """A kiosk’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status`"""
+        """A Lobby’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status`"""
         return self._core.request("GET", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/kiosk-status", result=m.ScanningSessionsDevicesKioskStatusResult, **opts)
 
     def pause(
@@ -2618,7 +2618,7 @@ class ScanningSessionsDevicesResource:
         device_id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.ScanningSessionsDevicesPauseResult:
-        """Pause a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause`"""
+        """Pause a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/pause", result=m.ScanningSessionsDevicesPauseResult, **opts)
 
     def reload(
@@ -2627,7 +2627,7 @@ class ScanningSessionsDevicesResource:
         device_id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.ScanningSessionsDevicesReloadResult:
-        """Reload a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload`"""
+        """Reload a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/reload", result=m.ScanningSessionsDevicesReloadResult, **opts)
 
     def resume(
@@ -2636,7 +2636,7 @@ class ScanningSessionsDevicesResource:
         device_id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.ScanningSessionsDevicesResumeResult:
-        """Resume a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`"""
+        """Resume a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/resume", result=m.ScanningSessionsDevicesResumeResult, **opts)
 
     def set_network(
@@ -2687,7 +2687,7 @@ class ScanningSessionsResource:
         self,
         **opts: _Unpack[RequestOptions],
     ) -> m.ScanningSessionsKioskPresetsResult:
-        """Kiosk presets `GET /api/v1/kiosk-presets`"""
+        """Lobby presets `GET /api/v1/kiosk-presets`"""
         return self._core.request("GET", "/api/v1/kiosk-presets", result=m.ScanningSessionsKioskPresetsResult, **opts)
 
     def list(
@@ -3898,15 +3898,6 @@ class PassImportsResource:
         """Send now the mail of created passes not emailed (also held mail, ahead of its wait), 50 a call; a repeat emails nobody twice `POST /api/v1/pass-imports/{id}/email-rest`"""
         return self._core.request("POST", f"/api/v1/pass-imports/{_p(id)}/email-rest", body=body, result=m.PassImportsSendEmailsResult, **opts)
 
-    def undo(
-        self,
-        id: str,
-        body: m.PassImportsUndoBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.PassImportsUndoResult:
-        """Undo an ended import: remove the passes it made and restore the ones it changed, unless edited since `POST /api/v1/pass-imports/{id}/undo`"""
-        return self._core.request("POST", f"/api/v1/pass-imports/{_p(id)}/undo", body=body, result=m.PassImportsUndoResult, **opts)
-
 
 class PassesAgreementsResource:
     def __init__(self, core: Core) -> None:
@@ -4234,7 +4225,7 @@ class PassesResource:
         body: m.PassesBulkApplyBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.PassesBulkApplyResult:
-        """Void, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email) `POST /api/v1/passes/bulk`"""
+        """Void, unvoid, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email) `POST /api/v1/passes/bulk`"""
         return self._core.request("POST", "/api/v1/passes/bulk", body=body, idempotent=True, result=m.PassesBulkApplyResult, **opts)
 
     def bulk_reissue(
@@ -4276,6 +4267,8 @@ class PassesResource:
         template_id: str | None = None,
         connection_id: str | None = None,
         import_id: str | None = None,
+        voided_by: _Literal["connection"] | None = None,
+        voided_since: int | None | None = None,
         status: _Literal["active", "voided", "removed"] | None = None,
         holder_email: str | None = None,
         holder_state: _Literal["unassigned", "waiting", "owned"] | None = None,
@@ -4290,7 +4283,7 @@ class PassesResource:
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.PassSummary]:
         """List passes `GET /api/v1/passes`"""
-        return self._core.paginate("GET", "/api/v1/passes", query={"orgIds": org_ids, "templateId": template_id, "connectionId": connection_id, "importId": import_id, "status": status, "holderEmail": holder_email, "holderState": holder_state, "onDevice": on_device, "q": q, "externalId": external_id, "scan": scan, "match": match, "count": count, "cursor": cursor, "limit": limit}, result=m.PassesListResult, cursor_param="cursor", **opts)
+        return self._core.paginate("GET", "/api/v1/passes", query={"orgIds": org_ids, "templateId": template_id, "connectionId": connection_id, "importId": import_id, "voidedBy": voided_by, "voidedSince": voided_since, "status": status, "holderEmail": holder_email, "holderState": holder_state, "onDevice": on_device, "q": q, "externalId": external_id, "scan": scan, "match": match, "count": count, "cursor": cursor, "limit": limit}, result=m.PassesListResult, cursor_param="cursor", **opts)
 
     def match_photos(
         self,

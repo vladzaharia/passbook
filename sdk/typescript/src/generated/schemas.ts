@@ -7443,6 +7443,8 @@ export type PassFilter = {
   templateId?: string;
   connectionId?: string;
   importId?: string;
+  voidedBy?: "connection";
+  voidedSince?: number;
   status?: "active" | "voided" | "removed";
   holderEmail?: string;
   holderState?: "unassigned" | "waiting" | "owned";
@@ -9427,7 +9429,7 @@ export type PassesAssetsUploadResponse = {
 };
 
 export type PassesBulkApplyParams = {
-  action: "void" | "send_email" | "remove";
+  action: "void" | "unvoid" | "send_email" | "remove";
   message?: string;
   orgId?: string;
   ids?: Array<string>;
