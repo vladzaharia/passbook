@@ -39,7 +39,7 @@ const send = (path: string, body?: unknown, headers: Record<string, string> = lo
 const join = (over: Record<string, unknown> = {}, headers?: Record<string, string>) =>
   send(
     '/scanning-sessions/join-staff',
-    { sessionId, deviceKey: kit.fx.ids.uuid?.() ?? crypto.randomUUID(), ...over },
+    { sessionId, deviceKey: crypto.randomUUID(), ...over },
     headers,
   );
 const code = async (res: Response) => ((await res.json()) as { code: string }).code;
