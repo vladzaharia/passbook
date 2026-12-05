@@ -2330,7 +2330,8 @@ ALL /api/v1/scan/branding/logo
 ALL /api/v1/scan/device
 ALL /api/v1/scan/device/type
 ALL /api/v1/scan/session/open-now
-ALL /api/v1/scan/accepted-passes/*
+ALL /api/v1/scan/accepted-passes
+ALL /api/v1/scan/accepted-passes/:templateId/assets/:name
 ALL /api/v1/scan/staff
 ALL /api/v1/scan/staff/pin
 ALL /api/v1/scan/staff/badge

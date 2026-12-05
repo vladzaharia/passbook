@@ -7573,27 +7573,92 @@
   "scan.getScanAcceptedPasses": {
     "response": {
       "mode": "live",
+      "org": {
+        "name": "Northwind Climbing",
+        "color": "#112a4a"
+      },
+      "holder": "Ada Example",
+      "timeZone": "America/Los_Angeles",
+      "now": "now",
       "templates": [
         {
           "id": "0193a1b2-7c00-7000-8000-0000000000b1",
           "name": "Day pass",
-          "style": "generic",
-          "colors": {
-            "background": "rgb(31, 41, 55)",
-            "foreground": "rgb(255, 255, 255)",
-            "label": "Day pass"
+          "passJson": {
+            "formatVersion": 1,
+            "passTypeIdentifier": "pass.mobile.passbook.northwind",
+            "serialNumber": "0193a1b2-7c00-7000-8000-0000000000c2",
+            "organizationName": "Northwind Climbing",
+            "description": "Quickstart ticket",
+            "backgroundColor": "rgb(17, 42, 74)",
+            "foregroundColor": "rgb(255, 255, 255)",
+            "labelColor": "rgb(255, 196, 0)",
+            "eventTicket": {
+              "primaryFields": [
+                {
+                  "key": "event",
+                  "label": "Event",
+                  "value": "Friday Night Bouldering"
+                }
+              ],
+              "secondaryFields": [
+                {
+                  "key": "venue",
+                  "label": "Venue",
+                  "value": "Northwind Climbing"
+                },
+                {
+                  "key": "starts",
+                  "label": "Starts",
+                  "value": "2026-12-04T18:00:00-08:00"
+                }
+              ],
+              "auxiliaryFields": [
+                {
+                  "key": "attendee",
+                  "label": "Attendee",
+                  "value": "Ada Example"
+                }
+              ]
+            }
           },
           "view": {
             "tier": null
           },
-          "assetBase": "/api/v1/scan/accepted-passes/0193a1b2-7c00-7000-8000-0000000000b1/assets",
-          "prints": [
-            {
-              "kind": "card",
-              "designId": "aurora",
-              "size": "cr80"
+          "card": {
+            "content": {
+              "tier": null
+            },
+            "design": {
+              "tier": null
+            },
+            "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+            "drawing": {
+              "tier": null
+            },
+            "mark": "full",
+            "assets": {
+              "logo": "logo",
+              "art": "art"
             }
-          ]
+          },
+          "paper": {
+            "content": {
+              "tier": null
+            },
+            "design": {
+              "tier": null
+            },
+            "code": "NW7K2Q",
+            "drawing": {
+              "tier": null
+            },
+            "mark": "full",
+            "assets": {
+              "logo": "logo",
+              "art": "art"
+            }
+          }
         }
       ]
     }

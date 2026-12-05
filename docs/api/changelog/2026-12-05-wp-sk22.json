@@ -7,7 +7,7 @@
       "operationId": "scan.getScanAcceptedPasses",
       "op": "GET /api/v1/scan/accepted-passes",
       "change": "new operation",
-      "note": "The passes this session accepts, drawn from sample data, with their print designs."
+      "note": "The passes this session accepts, drawn from sample data: wallet view, pass.json and Card or Paper tickets, with the org's brand and zone."
     },
     {
       "key": "GET /api/v1/scan/accepted-passes/{templateId}/assets/{name} new operation",

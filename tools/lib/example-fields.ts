@@ -20,17 +20,11 @@ const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const RULES: Rule[] = [
-  // The accepted passes feed (modules/scan/accepted-passes.ts): colours as the pass-view reads them, the device
-  // route that serves the sample's images, and the print design the template names.
-  [/^scan\.getScanAcceptedPasses$/, /\.colors\.background$/, 'rgb(31, 41, 55)'],
-  [/^scan\.getScanAcceptedPasses$/, /\.colors\.foreground$/, 'rgb(255, 255, 255)'],
-  [
-    /^scan\.getScanAcceptedPasses$/,
-    /\.assetBase$/,
-    `/api/v1/scan/accepted-passes/${IDS.template}/assets`,
-  ],
-  [/^scan\.getScanAcceptedPasses$/, /\.prints\[\d+\]\.designId$/, 'aurora'],
-  [/^scan\.getScanAcceptedPasses$/, /\.prints\[\d+\]\.size$/, 'cr80'],
+  // The accepted passes feed (modules/scan/accepted-passes.ts): the org's brand and zone, and the clock the forms
+  // draw their dates at.
+  [/^scan\.getScanAcceptedPasses$/, /^org\.color$/, '#1f2937'],
+  [/^scan\.getScanAcceptedPasses$/, /^timeZone$/, 'America/Los_Angeles'],
+  [/^scan\.getScanAcceptedPasses$/, /^now$/, '2026-12-05T18:00:00.000Z'],
   // Training progress and sign-off (modules/scan/training-service.ts): the kit edition a person practised on, and the
   // console user who signed them off.
   [/^scan(-staff)?\./, /(^|\.)(progress\[\d+\]\.|items\[\d+\]\.)?kitEdition$/, '2026-12'],

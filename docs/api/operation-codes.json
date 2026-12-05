@@ -9237,24 +9237,26 @@
     "SCREEN_REQUIRED"
   ],
   "scan get /accepted-passes": [
-    "FORBIDDEN",
+    "ACCEPTED_SCOPE_INVALID",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
     "IDENTITY_NOT_FOUND",
     "IDENTITY_RETIRED",
+    "ORG_NOT_FOUND",
     "SCANNER_UNAUTHENTICATED",
+    "STAFF_DEVICE_REQUIRED",
     "TEMPLATE_NOT_FOUND"
   ],
   "scan get /accepted-passes/{templateId}/assets/{name}": [
     "ASSET_NOT_FOUND",
-    "FORBIDDEN",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
     "IDENTITY_NOT_FOUND",
     "IDENTITY_RETIRED",
     "SCANNER_UNAUTHENTICATED",
+    "STAFF_DEVICE_REQUIRED",
     "TEMPLATE_NOT_FOUND"
   ],
   "scan get /activity": [

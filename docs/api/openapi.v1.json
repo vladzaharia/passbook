@@ -245523,6 +245523,7 @@
           }
         ],
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -245713,6 +245714,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -245982,6 +245984,7 @@
           }
         ],
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -246172,6 +246175,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -246443,6 +246447,7 @@
           }
         ],
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -246633,6 +246638,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -246825,6 +246831,7 @@
           }
         ],
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -247015,6 +247022,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -247647,6 +247655,7 @@
           }
         ],
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -247837,6 +247846,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -248036,6 +248046,7 @@
           }
         ],
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -248226,6 +248237,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -261586,6 +261598,7 @@
           }
         ],
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -261776,6 +261789,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -261927,6 +261941,7 @@
           }
         ],
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -262117,6 +262132,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -264760,6 +264776,31 @@
                         "test"
                       ]
                     },
+                    "org": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "color": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "color"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "holder": {
+                      "type": "string"
+                    },
+                    "timeZone": {
+                      "type": "string"
+                    },
+                    "now": {
+                      "type": "string"
+                    },
                     "templates": {
                       "type": "array",
                       "items": {
@@ -264773,77 +264814,114 @@
                           "name": {
                             "type": "string"
                           },
-                          "style": {
-                            "type": "string"
-                          },
-                          "colors": {
+                          "passJson": {
                             "type": "object",
-                            "properties": {
-                              "background": {
-                                "type": "string"
-                              },
-                              "foreground": {
-                                "type": "string"
-                              },
-                              "label": {
-                                "type": "string"
-                              }
-                            },
-                            "required": [
-                              "background",
-                              "foreground",
-                              "label"
-                            ],
-                            "additionalProperties": false
+                            "additionalProperties": {}
                           },
                           "view": {
                             "type": "object",
                             "additionalProperties": {}
                           },
-                          "assetBase": {
-                            "type": "string"
-                          },
-                          "prints": {
-                            "type": "array",
-                            "items": {
-                              "type": "object",
-                              "properties": {
-                                "kind": {
-                                  "type": "string",
-                                  "enum": [
-                                    "card",
-                                    "paper"
-                                  ]
-                                },
-                                "designId": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 100
-                                },
-                                "size": {
-                                  "type": "string",
-                                  "minLength": 1,
-                                  "maxLength": 40
-                                }
+                          "card": {
+                            "type": "object",
+                            "properties": {
+                              "content": {
+                                "type": "object",
+                                "additionalProperties": {}
                               },
-                              "required": [
-                                "kind",
-                                "designId",
-                                "size"
-                              ],
-                              "additionalProperties": false
+                              "design": {
+                                "type": "object",
+                                "additionalProperties": {}
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "drawing": {
+                                "type": "object",
+                                "additionalProperties": {}
+                              },
+                              "mark": {
+                                "type": "string",
+                                "enum": [
+                                  "full",
+                                  "small",
+                                  "none"
+                                ]
+                              },
+                              "assets": {
+                                "type": "object",
+                                "properties": {
+                                  "logo": {
+                                    "type": "string"
+                                  },
+                                  "art": {
+                                    "type": "string"
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
                             },
-                            "maxItems": 2
+                            "required": [
+                              "content",
+                              "design",
+                              "code",
+                              "mark"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "paper": {
+                            "type": "object",
+                            "properties": {
+                              "content": {
+                                "type": "object",
+                                "additionalProperties": {}
+                              },
+                              "design": {
+                                "type": "object",
+                                "additionalProperties": {}
+                              },
+                              "code": {
+                                "type": "string"
+                              },
+                              "drawing": {
+                                "type": "object",
+                                "additionalProperties": {}
+                              },
+                              "mark": {
+                                "type": "string",
+                                "enum": [
+                                  "full",
+                                  "small",
+                                  "none"
+                                ]
+                              },
+                              "assets": {
+                                "type": "object",
+                                "properties": {
+                                  "logo": {
+                                    "type": "string"
+                                  },
+                                  "art": {
+                                    "type": "string"
+                                  }
+                                },
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "content",
+                              "design",
+                              "code",
+                              "mark"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
                           "id",
                           "name",
-                          "style",
-                          "colors",
-                          "view",
-                          "assetBase",
-                          "prints"
+                          "passJson",
+                          "view"
                         ],
                         "additionalProperties": false
                       },
@@ -264852,6 +264930,10 @@
                   },
                   "required": [
                     "mode",
+                    "org",
+                    "holder",
+                    "timeZone",
+                    "now",
                     "templates"
                   ],
                   "additionalProperties": false
@@ -264909,14 +264991,17 @@
           }
         ],
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
           "IDENTITY_NOT_FOUND",
           "IDENTITY_RETIRED",
+          "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
+          "STAFF_DEVICE_REQUIRED",
           "TEMPLATE_NOT_FOUND",
           "UNAUTHENTICATED"
         ]
@@ -264984,6 +265069,7 @@
           "NOT_FOUND",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
+          "STAFF_DEVICE_REQUIRED",
           "TEMPLATE_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION"
@@ -273385,6 +273471,7 @@
         "description": "Pauses a kiosk: it shows the paused screen until resumed. Repeating it changes nothing.",
         "x-sign-in": "idp",
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_MISSING",
@@ -273577,6 +273664,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -273708,6 +273796,7 @@
         "description": "Resumes a paused kiosk. Repeating it changes nothing.",
         "x-sign-in": "idp",
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_MISSING",
@@ -273900,6 +273989,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -274031,6 +274121,7 @@
         "description": "Makes a kiosk reload its settings on its next check-in.",
         "x-sign-in": "idp",
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_MISSING",
@@ -274223,6 +274314,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -278658,6 +278750,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -278849,6 +278942,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -278962,6 +279056,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -279153,6 +279248,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -282047,6 +282143,7 @@
           "conditional": false
         },
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -282238,6 +282335,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -282419,6 +282517,7 @@
           "conditional": false
         },
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -282610,6 +282709,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -282791,6 +282891,7 @@
           "conditional": false
         },
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -282982,6 +283083,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -284026,6 +284128,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -284217,6 +284320,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
@@ -284330,6 +284434,7 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "ACCEPTED_SCOPE_INVALID",
           "ACTOR_CHANGED",
           "ADMITS_TOO_MANY",
           "API_KEY_NO_APPROVAL",
@@ -284521,6 +284626,7 @@
           "SESSION_HELD_BY_CONSOLE",
           "SESSION_OPEN_FORBIDDEN",
           "STAFF_DEVICE_FIELDS_UNAVAILABLE",
+          "STAFF_DEVICE_REQUIRED",
           "STAFF_EXTEND_LIMIT",
           "STAFF_EXTEND_NOT_YET",
           "STAFF_NAME_REQUIRED",
