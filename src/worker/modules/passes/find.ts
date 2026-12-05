@@ -24,12 +24,20 @@ export function listFilterOf(
   if (f.holderEmail && !holderEmail) return false;
   if (f.scan && 'eventId' in f.scan)
     throw new ValidationError('Use noScanDays.', [{ path: 'scan', message: 'Unsupported.' }]);
+  if (f.voidedBy && !f.connectionId)
+    throw new ValidationError(
+      'Choose a connection to filter by who voided.',
+      [{ path: 'voidedBy', message: 'Needs connectionId.' }],
+      'VOIDED_BY_NEEDS_CONNECTION',
+    );
   return {
     orgId: scope.orgId,
     ...(scope.mode ? { mode: scope.mode } : {}),
     ...(f.templateId ? { templateId: f.templateId } : {}),
     ...(f.connectionId ? { connectionId: f.connectionId } : {}),
     ...(f.importId ? { importId: f.importId } : {}),
+    ...(f.voidedBy ? { voidedBy: f.voidedBy } : {}),
+    ...(f.voidedSince !== undefined ? { voidedSince: f.voidedSince } : {}),
     ...(f.status ? { status: f.status } : {}),
     ...(holderEmail ? { holderEmail } : {}),
     ...(f.holderState ? { holderState: f.holderState } : {}),

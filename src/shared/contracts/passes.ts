@@ -5,6 +5,7 @@ import { EffectiveChannelsSchema } from './channels.ts';
 import { IdSchema, JsonSchema, ModeSchema, pageOf, TimestampSchema } from './common.ts';
 import { REMOVE_MESSAGE_MAX } from './events.ts';
 import { jsonParam, PassAcrossShape, PassOrgIdsSchema } from './pass-across.ts';
+import { BulkPassActionNameSchema, VoidedByQueryShape } from './pass-bulk-actions.ts';
 import { PassListStatusSchema } from './pass-list-status.ts';
 import { PassStampsSchema } from './pass-stamps.ts';
 import { PassTermSchema } from './pass-term.ts';
@@ -190,6 +191,7 @@ export const PassListQuerySchema = z.object({
   connectionId: IdSchema.optional(),
   /** Passes a pass import created or updated. */
   importId: IdSchema.optional(),
+  ...VoidedByQueryShape,
   status: PassListStatusSchema.optional(),
   holderEmail: z.string().max(254).optional(),
   holderState: z.enum(['unassigned', 'waiting', 'owned']).optional(),
@@ -297,7 +299,7 @@ export const DiffQuerySchema = z.object({
 });
 export const BULK_PASS_LIMIT = 100;
 export const BulkPassActionSchema = z.object({
-  action: z.enum(['void', 'send_email', 'remove']),
+  action: BulkPassActionNameSchema,
   /** For `remove`: shown to holders on the lock screen. */
   message: z.string().trim().max(REMOVE_MESSAGE_MAX).optional(),
   ids: z.array(IdSchema).min(1).max(BULK_PASS_LIMIT),

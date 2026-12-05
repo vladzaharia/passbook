@@ -4,6 +4,7 @@ import { all, first, prefixMatch } from '../../platform/db.ts';
 import { NOT_PERSONAL_ORG_SQL } from '../../platform/repo-own-personal.ts';
 import { inputMatchSql } from './repo-input-match.ts';
 import { mapPass, PASS_SELECT, type Pass, type PassDbRow, type PassStatus } from './repo-map.ts';
+import { voidedByConnectionFilter } from './repo-void-source.ts';
 
 export interface PassListFilter {
   orgId?: string | null;
@@ -17,6 +18,10 @@ export interface PassListFilter {
   connectionId?: string;
   /** Passes a pass import (of the same organization) created or updated. */
   importId?: string;
+  /** With `connectionId`: voided passes whose current void the connection wrote. */
+  voidedBy?: 'connection';
+  /** With `voidedBy`: voids written at or after this time (ms). */
+  voidedSince?: number;
   /** `voided` leaves out removed passes; `removed` is those alone. */
   status?: PassStatus | 'removed';
   holderEmail?: string;
@@ -71,6 +76,10 @@ export function passFilterSql(filter: PassListFilter): {
         WHERE r.pass_id = passes.id AND r.import_id = ? AND r.result IN ('created', 'updated') AND i.org_id = passes.org_id)`,
       filter.importId,
     );
+  if (filter.voidedBy && filter.connectionId) {
+    const v = voidedByConnectionFilter(filter.connectionId, filter.voidedSince);
+    add(`(${v.sql})`, ...v.params);
+  }
   if (filter.status === 'removed') where.push('removed_at IS NOT NULL');
   else if (filter.status) {
     add('status = ?', filter.status);
