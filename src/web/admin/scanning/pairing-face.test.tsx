@@ -134,15 +134,38 @@ describe('pairing face', () => {
   });
 });
 
-describe('pairing face wording', () => {
-  it('words the steps for a kiosk tablet', () => {
+describe('pairing face for a kiosk', () => {
+  it('words every step for the tablet and shows the expiry as a clock time', () => {
     renderFace(
       { '/api/v1/scanners/s1/pairing': () => json({ state: 'waiting', device: null }) },
       vi.fn(),
-      { wording: 'kiosk' },
+      { device: 'kiosk' },
     );
     expect(screen.getAllByText('Open the kiosk link').length).toBeGreaterThan(0);
     expect(screen.getAllByText('On the tablet').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Scan this code or type it').length).toBeGreaterThan(0);
+    expect(screen.getByText('Waiting for the kiosk…')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Open kiosk here' })).toBeInTheDocument();
+    expect(screen.getByText(/^Expires \d{1,2}:\d\d/)).toBeInTheDocument();
     expect(screen.queryByText('On the device')).toBeNull();
+    expect(screen.queryByText(/Home Screen/)).toBeNull();
+  });
+  it('says Paired with the time once the kiosk takes the code', async () => {
+    renderFace(
+      {
+        '/api/v1/scanners/s1/pairing': () =>
+          json({ state: 'paired', device: { label: 'Tablet', at: Date.now() } }),
+      },
+      vi.fn(),
+      { device: 'kiosk', embedded: true },
+    );
+    await waitFor(() =>
+      expect(
+        screen
+          .getAllByRole('status')
+          .map((n) => n.textContent)
+          .join(' '),
+      ).toMatch(/Paired · \d{1,2}:\d\d/),
+    );
   });
 });

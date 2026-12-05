@@ -1,4 +1,4 @@
-import { RotateCw } from 'lucide-react';
+import { RotateCw, Tablet } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { z } from 'zod';
 import type { Mode } from '@/shared/contracts/common.ts';
@@ -31,8 +31,8 @@ export interface PairingFaceProps {
   onPaired?: ((device: PairedDevice) => void) | undefined;
   /** The host's own Done closes it: no Close button and no paired view of its own. */
   embedded?: boolean;
-  /** Who takes the code: `kiosk` words the steps for a tablet ("Open the kiosk link"). Default `scanner`. */
-  wording?: 'scanner' | 'kiosk';
+  /** What takes the code: `kiosk` words the steps for a tablet kiosk. Default `scanner`. */
+  device?: 'scanner' | 'kiosk';
 }
 
 /** The code, its poll and what a spent code does. */
@@ -99,9 +99,9 @@ export function PairingFace(props: PairingFaceProps) {
     onClose,
     zone = DEFAULT_TIME_ZONE,
     embedded = false,
-    wording = 'scanner',
+    device = 'scanner',
   } = props;
-  const kiosk = wording === 'kiosk';
+  const kiosk = device === 'kiosk';
   const where = kiosk ? 'On the tablet' : 'On the device';
   const f = usePairingFace(props);
 
@@ -156,9 +156,10 @@ export function PairingFace(props: PairingFaceProps) {
                       size="sm"
                       className="w-fit"
                       loading={f.pairingHere}
+                      iconStart={kiosk ? <Tablet aria-hidden /> : undefined}
                       onClick={() => void f.here()}
                     >
-                      Pair this browser
+                      {kiosk ? 'Open kiosk here' : 'Pair this browser'}
                     </Button>
                   ),
                 },
@@ -166,7 +167,7 @@ export function PairingFace(props: PairingFaceProps) {
             },
             {
               id: 'scan',
-              title: 'Scan the QR or type the code',
+              title: kiosk ? 'Scan this code or type it' : 'Scan the QR or type the code',
               where,
               parts: [{ t: 'text', text: 'Tap Pair first.' }],
             },
@@ -178,7 +179,10 @@ export function PairingFace(props: PairingFaceProps) {
                 ? { state: 'ok', label: 'Paired', at: f.paired.at }
                 : f.spent
                   ? { state: 'failed', label: 'Code expired' }
-                  : { state: 'waiting', label: 'Waiting for the device' },
+                  : {
+                      state: 'waiting',
+                      label: kiosk ? 'Waiting for the kiosk…' : 'Waiting for the device',
+                    },
             },
           ]}
         />
