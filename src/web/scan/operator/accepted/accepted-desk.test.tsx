@@ -151,6 +151,14 @@ describe('the accepted passes stack', () => {
     expect(screen.queryByTestId('op-accepted-stack')).toBeNull();
   });
 
+  it('shows the surface when a source is installed after mount', async () => {
+    setAcceptedSource(null);
+    view();
+    expect(screen.queryByTestId('op-accepted-stack')).toBeNull();
+    act(() => installAccepted(NAMES));
+    await screen.findByRole('button', { name: /Accepted passes/ });
+  });
+
   it('a pointer open leaves focus where it was; a keyboard open moves it into the panel', async () => {
     await mount();
     const search = document.createElement('input');

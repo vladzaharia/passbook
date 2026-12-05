@@ -1,6 +1,6 @@
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import { type CurrentTemplate, matchCurrent } from '../../accepted/model.ts';
-import { getAcceptedSource } from '../../accepted/source.ts';
+import { useAcceptedSource } from '../../accepted/source.ts';
 import { useAcceptedPasses } from '../../accepted/use-accepted-passes.ts';
 import { useCurrentInputMode } from '../workspace/input-mode.ts';
 import { AcceptedDeskPanel } from './accepted-panel.tsx';
@@ -20,7 +20,7 @@ export function AcceptedDesk({
   session: ScanSession;
   current: CurrentTemplate | null;
 }) {
-  const source = getAcceptedSource();
+  const source = useAcceptedSource();
   const on = source !== null && session.templates.length > 0;
   const { state, retry } = useAcceptedPasses(on ? source : null, true);
   const keys = useCurrentInputMode() === 'keys';
