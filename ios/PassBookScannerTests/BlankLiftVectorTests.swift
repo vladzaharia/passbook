@@ -15,7 +15,6 @@ private final class VectorSession {
     let emitter = RecordingEmitter()
     let tag = FakeTag()
     let holds = VectorHolds()
-    var endedAtStart = false
     var framesSeen = 0
 
     init(index: Int, uid: String, hold: Any?, transport: SessionTransport, clock: FakeClock) async {
@@ -31,8 +30,6 @@ private final class VectorSession {
         _ = machine.start(request)
         machine.portDetected(tag)
         await settle()
-        // A start hold that does not verify ends the session before any frame: the vector's "stays read" state.
-        endedAtStart = hold != nil && !machine.isActive
     }
 
     func settle() async { for _ in 0..<40 { await Task.yield() } }
@@ -74,12 +71,6 @@ final class BlankLiftVectorTests: XCTestCase {
             clock.nowMs = f["nowMs"] as? Int ?? nowMs
             s.framesSeen += 1
             let wasActive = s.machine.isActive
-            if s.endedAtStart {
-                // The session already ended on its start hold; the vector shows that on the first frame.
-                XCTAssertFalse(s.events("tagHoldFailed").isEmpty, label)
-                XCTAssertEqual(expect, s.framesSeen == 1 ? "refused" : "skipped", label)
-                continue
-            }
             var outcome = "skipped", code: String?
             if let apdu = f["apdu"] as? String {
                 guard wasActive else { XCTAssertEqual(expect, "skipped", label); continue }

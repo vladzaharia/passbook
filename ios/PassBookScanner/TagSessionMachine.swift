@@ -230,7 +230,7 @@ final class TagSessionMachine: TagSessionEvents {
         emitter.emit(["event": "tagSession", "id": active.request.id, "session": active.sessionId, "tag": tag.read.wire])
         if active.request.intent != .read, let hold = active.request.hold {
             active.holdId = hold
-            verifyHold(active, hold: hold, intent: active.request.intent, opId: active.request.id)
+            verifyHold(active, hold: hold, intent: active.request.intent, opId: active.request.id, atStart: true)
         }
     }
 
@@ -254,7 +254,7 @@ final class TagSessionMachine: TagSessionEvents {
     }
 
     /// Fetches the hold natively and checks it against the held tag's UID. The page's id, intent and expiry are claims.
-    private func verifyHold(_ active: Active, hold: String, intent: ReaderIntent, opId: String) {
+    private func verifyHold(_ active: Active, hold: String, intent: ReaderIntent, opId: String, atStart: Bool = false) {
         guard let holds, let uid = active.tag?.read.uid, !active.holdBusy else {
             holdFailed(active, id: opId, .unverified)
             return
@@ -265,9 +265,9 @@ final class TagSessionMachine: TagSessionEvents {
             guard let self, self.current === active else { return }
             active.holdBusy = false
             let now = self.clock.nowMs
-            guard let doc else { self.holdFailed(active, id: opId, .unverified); return }
+            guard let doc else { self.holdFailed(active, id: opId, .unverified, atStart: atStart); return }
             switch TagHoldCheck.verify(doc, id: hold, intent: intent, uid: uid, nowMs: now) {
-            case .failure(let refusal): self.holdFailed(active, id: opId, refusal)
+            case .failure(let refusal): self.holdFailed(active, id: opId, refusal, atStart: atStart)
             case .success(let verdict):
                 if let old = active.verdict {
                     // A repeat may add a bind, never change the purpose or the bind.
@@ -297,11 +297,13 @@ final class TagSessionMachine: TagSessionEvents {
         }]
     }
 
-    /// Every refusal in a `read` or `program` session ends it; a `write` session keeps its own behaviour.
-    private func holdFailed(_ active: Active, id: String, _ refusal: HoldRefusal) {
+    /// Every refusal in a `read` or `program` session ends it; a `write` session keeps its own behaviour. A hold named at
+    /// session start that fails leaves a `read` session (the vectors' rule): its program frames are then refused and end it.
+    private func holdFailed(_ active: Active, id: String, _ refusal: HoldRefusal, atStart: Bool = false) {
         Log.bridge.error("tagHold.refused \(refusal.rawValue, privacy: .public)")
         active.holdBusy = false
         emitter.emit(["event": "tagHoldFailed", "id": id, "session": active.sessionId, "code": refusal.rawValue])
+        if atStart, active.request.intent == .program { return }
         if active.request.intent != .write { finish(active, closePort: true, message: "Tag refused.") }
     }
 

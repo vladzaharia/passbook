@@ -119,19 +119,34 @@ final class HoldSessionTests: XCTestCase {
         XCTAssertEqual(answer["refused"] as? String, "APDU_REFUSED")
     }
 
-    func testProgramSessionEndsOnARefusedHold() async {
+    func testARefusedStartHoldLeavesAReadSessionAndProgramFramesEndIt() async {
         holds.uid = "04FFFFFFFFFFFF"
         holds.intent = .program
         await open(FakeTag(), .program)
         XCTAssertEqual(events("tagHoldFailed")[0]["code"] as? String, "HOLD_UID_MISMATCH")
+        XCTAssertTrue(machine.isActive)
+        XCTAssertTrue(events("tagLost").isEmpty)
+        let answer = await relay(["9071000002000000"])
+        XCTAssertEqual(answer["refused"] as? String, "APDU_REFUSED")
         XCTAssertEqual(events("tagLost").count, 1)
         XCTAssertFalse(machine.isActive)
     }
 
-    func testIntentMismatchIsRefused() async {
+    func testIntentMismatchAtStartLeavesAReadSession() async {
         holds.intent = .write
         await open(FakeTag(), .program)
         XCTAssertEqual(events("tagHoldFailed")[0]["code"] as? String, "HOLD_INTENT_MISMATCH")
+        XCTAssertTrue(machine.isActive)
+    }
+
+    func testARefusedHoldFrameEndsTheSession() async {
+        holds.uid = "04FFFFFFFFFFFF"
+        holds.intent = .program
+        await open(FakeTag(), .read)
+        machine.upgrade(id: "u1", session: "S1", hold: "h1", intent: .program)
+        await settle()
+        XCTAssertEqual(events("tagHoldFailed")[0]["code"] as? String, "HOLD_UID_MISMATCH")
+        XCTAssertEqual(events("tagLost").count, 1)
         XCTAssertFalse(machine.isActive)
     }
 
