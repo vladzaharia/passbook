@@ -3,6 +3,7 @@ import { ChannelSchema } from '../../shared/contracts/channels.ts';
 import { IdSchema, ModeSchema } from '../../shared/contracts/common.ts';
 import { ConnectionModeSchema } from '../../shared/contracts/connections.ts';
 import { RETENTION_CLASSES } from '../../shared/privacy/data-classes.ts';
+import { RETENTION_AUDIT_JOB } from '../modules/scan/retention-audit-job.ts';
 
 /** Every queue message. Add a kind here, to JOB_HANDLERS in registry.ts, and implement it in the owning module. */
 export const JobSchema = z.discriminatedUnion('kind', [
@@ -26,24 +27,8 @@ export const JobSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('billing.outbox'), orgId: z.string().min(1) }),
   /** Applies one stored provider event to the refs. */
   z.object({ kind: z.literal('billing.inbound'), eventId: z.string().min(1) }),
-  /** One chunk of the daily scan retention audit; `tally` and `upTo` carry the pass on, `runId` names its one checkpoint. */
-  z.object({
-    kind: z.literal('scan.retention_audit'),
-    after: z.number().int().nonnegative(),
-    upTo: z.number().int().nonnegative().optional(),
-    runId: z.string().min(1).optional(),
-    tally: z
-      .object({
-        gaps: z.number().int().nonnegative(),
-        mismatched: z.number().int().nonnegative(),
-        forged: z.number().int().nonnegative(),
-        hidden: z.number().int().nonnegative(),
-        live: z.number().int().nonnegative(),
-        rows: z.number().int().nonnegative(),
-        found: z.array(z.number().int().nonnegative()).max(1000),
-      })
-      .optional(),
-  }),
+  /** One chunk of the daily scan retention audit (`modules/scan/retention-audit-job.ts`). */
+  RETENTION_AUDIT_JOB,
   z.object({ kind: z.literal('push.deliver'), outboxId: z.string() }),
   z.object({ kind: z.literal('email.send'), outboxId: z.string() }),
   z.object({ kind: z.literal('join.resend'), passId: z.string(), linkId: z.string() }),

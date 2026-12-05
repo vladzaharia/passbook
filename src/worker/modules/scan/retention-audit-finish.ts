@@ -1,6 +1,7 @@
 // The end of a scan retention audit run: one snapshot compared with the last signed checkpoint. Only the purges
-// written since that checkpoint are read, and only their signed sequences explain a seal that left. Every run
-// signs a checkpoint, findings or not, so a finding is mailed once and the next run starts from it.
+// written since that checkpoint are read, and only their signed sequences explain a seal that left. The walk's
+// keyed sum of the seals at or below the checkpoint's mark must equal the checkpoint's. Every run signs a
+// checkpoint, findings or not, so a finding is mailed once and the next run starts from it.
 import { SCAN_RETENTION_AUDIT_COPY } from '../../../shared/copy/scan-retention-audit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { emailPlatformAdmins } from '../identities/alerts.ts';
@@ -12,23 +13,20 @@ import {
   purgesIn,
   retentionSnapshot,
 } from './repo-retention-audit.ts';
-import { signCheckpoint, verifyCheckpoint, verifyPurge } from './retention-seal.ts';
+import { type AuditBase, type AuditTally, FOUND_CAP } from './retention-audit-job.ts';
+import {
+  addDigest,
+  signCheckpoint,
+  verifyCheckpoint,
+  verifyPurge,
+  ZERO_DIGEST,
+} from './retention-seal.ts';
 
-/** Seals with a finding that a checkpoint remembers, so the next run mails only new ones. */
-export const FOUND_CAP = 1000;
 const CANDIDATES = 50;
+/** Unsigned checkpoint rows a lookup pages past before it gives up (and the run reports them all). */
+const CANDIDATE_PAGES = 20;
 const PURGE_PAGE = 200;
 
-export interface AuditTally {
-  gaps: number;
-  mismatched: number;
-  forged: number;
-  hidden: number;
-  live: number;
-  /** Seals with any finding; `found` names the first `FOUND_CAP` of them. */
-  rows: number;
-  found: number[];
-}
 export const EMPTY_TALLY: AuditTally = {
   gaps: 0,
   mismatched: 0,
@@ -37,20 +35,23 @@ export const EMPTY_TALLY: AuditTally = {
   live: 0,
   rows: 0,
   found: [],
+  below: ZERO_DIGEST,
+  above: ZERO_DIGEST,
+  taken: ZERO_DIGEST,
 };
 
-const intList = (text: string): number[] | null => {
+const list = <T>(text: string, ok: (v: unknown) => v is T): T[] | null => {
   try {
-    const list: unknown = JSON.parse(text);
-    return Array.isArray(list) && list.every((n) => Number.isInteger(n))
-      ? (list as number[])
-      : null;
+    const v: unknown = JSON.parse(text);
+    return Array.isArray(v) && v.every(ok) ? v : null;
   } catch {
     return null;
   }
 };
+const isInt = (v: unknown): v is number => Number.isInteger(v);
+const isKey = (v: unknown): v is string => typeof v === 'string';
 
-const bodyOf = (c: CheckpointRow, flagged: readonly number[]) => ({
+const bodyOf = (c: CheckpointRow, flagged: readonly string[]) => ({
   id: c.id,
   at: c.at,
   maxSeq: c.max_seq,
@@ -59,78 +60,129 @@ const bodyOf = (c: CheckpointRow, flagged: readonly number[]) => ({
   prior: c.prior,
   orphans: c.orphans,
   findings: c.findings,
+  digest: c.digest,
   flagged,
 });
 
-/** The newest checkpoint whose signature holds and whose time has come; rows that fail are skipped. */
+/**
+ * The newest checkpoint whose signature holds and whose time has come. Rows that fail are paged past, up to
+ * `CANDIDATE_PAGES`, so unsigned rows can delay the lookup but not hide a real checkpoint behind a fixed window.
+ */
 export async function verifiedCheckpoint(
   ctx: ServiceContext,
-): Promise<{ row: CheckpointRow; flagged: Set<number> } | null> {
-  for (const c of await checkpointCandidates(ctx.env.DB, ctx.clock.now(), CANDIDATES)) {
-    const flagged = intList(c.flagged);
-    if (flagged && (await verifyCheckpoint(ctx.env, bodyOf(c, flagged), c.mac)))
-      return { row: c, flagged: new Set(flagged) };
+): Promise<{ row: CheckpointRow; flagged: Set<string> } | null> {
+  let from: CheckpointRow | null = null;
+  for (let page = 0; page < CANDIDATE_PAGES; page++) {
+    const rows = await checkpointCandidates(ctx.env.DB, ctx.clock.now(), from, CANDIDATES);
+    for (const c of rows) {
+      const flagged = list(c.flagged, isKey);
+      if (flagged && (await verifyCheckpoint(ctx.env, bodyOf(c, flagged), c.mac)))
+        return { row: c, flagged: new Set(flagged) };
+    }
+    if (rows.length < CANDIDATES) return null;
+    from = rows.at(-1) ?? null;
   }
   return null;
 }
 
-/** The sequences the purges in (after, upTo] sign for; a purge that fails its signature or its window counts as bad. */
+/**
+ * The sequences the purges in (after, upTo] sign for, by purge. A purge counts as bad when its signature or its
+ * window fails, when its purged rows are not exactly its signed sequences, or when it signs a sequence another
+ * purge did; a number missing from the range counts too, since purges are numbered gaplessly.
+ */
 async function signedPurges(
   ctx: ServiceContext,
   after: number,
   upTo: number,
-): Promise<{ seqs: number[]; bad: number }> {
-  const seqs: number[] = [];
+): Promise<{ purges: { n: number; seqs: number[] }[]; bad: number }> {
+  const purges: { n: number; seqs: number[] }[] = [];
+  const seen = new Set<number>();
   let bad = 0;
+  let read = 0;
   for (let from = after; from < upTo; ) {
     const page: PurgeRow[] = await purgesIn(ctx.env.DB, from, upTo, PURGE_PAGE);
     if (page.length === 0) break;
+    read += page.length;
     for (const p of page) {
-      const list = intList(p.seqs);
+      const seqs = list(p.seqs, isInt);
       const ok =
-        list !== null &&
+        seqs !== null &&
+        new Set(seqs).size === seqs.length &&
+        seqs.every((n) => !seen.has(n)) &&
+        p.rows === seqs.length &&
+        p.strays === 0 &&
         (p.mode === 'test' || !p.receipt_id.startsWith('test-window:')) &&
         (await verifyPurge(
           ctx.env,
-          { orgId: p.org_id, mode: p.mode, cutoff: p.cutoff, seqs: list, receiptId: p.receipt_id },
+          {
+            id: p.id,
+            orgId: p.org_id,
+            mode: p.mode,
+            cutoff: p.cutoff,
+            seqs,
+            receiptId: p.receipt_id,
+          },
           p.mac,
         ));
-      if (ok) seqs.push(...list);
-      else bad++;
+      if (ok) {
+        for (const n of seqs) seen.add(n);
+        purges.push({ n: p.n, seqs });
+      } else bad++;
     }
     from = page.at(-1)?.n ?? upTo;
   }
-  return { seqs, bad };
+  return { purges, bad: bad + Math.max(0, upTo - after - read) };
+}
+
+/** Where a run stands: the checkpoint it compares with, and the marks it read when it started. */
+export interface AuditRun {
+  runId: string;
+  base: AuditBase | null;
+  upTo: number;
+  top: number;
 }
 
 /**
- * Compares the seals now with the last checkpoint: the high-water mark never falls; every seal at or below the
- * old mark is still here or left under a new signed purge; every sequence above it is a live seal or one a new
- * purge took. Then counts checkpoint rows nobody signed, new proofs with no seal, and the walk's findings.
+ * Compares the seals now with the base checkpoint: the high-water mark never falls; the walk's sum of the seals
+ * at or below the old mark equals the checkpoint's; every seal at or below the old mark is still here or left
+ * under a new signed purge; every sequence up to `upTo` above it is a live seal or one a new purge took. Then
+ * counts checkpoint rows nobody signed, new proofs with no seal, and the walk's findings. A run whose base is no
+ * longer the newest checkpoint (another run finished first) stops without a verdict.
  */
 export async function finishAudit(
   ctx: ServiceContext,
   tally: AuditTally,
-  runId: string = ctx.ids.id(),
+  run: AuditRun,
 ): Promise<{ ok: boolean; tally: AuditTally }> {
   const t = { ...tally };
   const prev = await verifiedCheckpoint(ctx);
   const was = prev?.row;
+  if ((was?.id ?? null) !== (run.base?.id ?? null)) {
+    ctx.log.info('scan.retention_audit_superseded', { runId: run.runId });
+    return { ok: true, tally: t };
+  }
   const oldMax = was?.max_seq ?? 0;
-  const snap = await retentionSnapshot(ctx.env.DB, oldMax);
-  const purged = await signedPurges(ctx, was?.purge_n ?? 0, snap.purgeN);
-  const left = purged.seqs.filter((n) => n <= oldMax).length;
-  const takenAbove = purged.seqs.filter((n) => n > oldMax && n <= snap.maxSeq).length;
-  if (snap.maxSeq < oldMax) t.gaps++;
+  const snap = await retentionSnapshot(ctx.env.DB, oldMax, run.upTo);
+  const { purges, bad } = await signedPurges(ctx, was?.purge_n ?? 0, snap.purgeN);
+  const seqs = purges.flatMap((p) => p.seqs);
+  const left = seqs.filter((n) => n <= oldMax).length;
+  const takenAbove = seqs.filter((n) => n > oldMax && n <= run.upTo).length;
+  // Seals a purge took after the run started were live at its marks, which the checkpoint records.
+  const lateTaken = purges
+    .filter((p) => p.n > run.top)
+    .flatMap((p) => p.seqs)
+    .filter((n) => n <= run.upTo).length;
+  if (snap.maxSeq < run.upTo) t.gaps++;
+  if (was && t.below !== was.digest) t.gaps++;
   t.gaps += Math.abs((was?.sealed ?? 0) - left - snap.below);
-  t.gaps += Math.abs(Math.max(0, snap.maxSeq - oldMax) - (snap.total - snap.below) - takenAbove);
-  t.mismatched += purged.bad;
+  t.gaps += Math.abs(run.upTo - oldMax - (snap.within - snap.below) - takenAbove);
+  t.mismatched += bad;
   // Every checkpoint row counts the rows before it: one more row than the last says is a row nobody signed.
   t.mismatched += Math.abs(snap.checkpoints - (was ? was.prior + 1 : 0));
   t.mismatched += Math.max(0, snap.orphans - (was?.orphans ?? 0));
   const relative = t.gaps + t.mismatched - tally.gaps - tally.mismatched;
   const newRows =
-    t.found.filter((n) => !prev?.flagged.has(n)).length + Math.max(0, t.rows - t.found.length);
+    t.found.filter((k) => !prev?.flagged.has(k)).length + Math.max(0, t.rows - t.found.length);
   const fresh = relative + newRows;
   if (fresh > 0) {
     ctx.log.error('scan.retention_audit_failed', {
@@ -149,14 +201,15 @@ export async function finishAudit(
     );
   }
   const body = {
-    id: runId,
+    id: run.runId,
     at: ctx.clock.now(),
-    maxSeq: snap.maxSeq,
-    purgeN: snap.purgeN,
-    sealed: snap.total,
+    maxSeq: run.upTo,
+    purgeN: run.top,
+    sealed: snap.within + lateTaken,
     prior: snap.checkpoints,
     orphans: snap.orphans,
     findings: relative + t.rows,
+    digest: addDigest(addDigest(t.below, t.above), t.taken, true),
     flagged: t.found.slice(0, FOUND_CAP),
   };
   const written = await insertCheckpoint(ctx.env.DB, {
@@ -168,10 +221,11 @@ export async function finishAudit(
     prior: body.prior,
     orphans: body.orphans,
     findings: body.findings,
+    digest: body.digest,
     flagged: JSON.stringify(body.flagged),
     mac: await signCheckpoint(ctx.env, body),
   });
   if (written && fresh === 0)
-    ctx.log.info('scan.retention_audit_ok', { sealed: t.live, maxSeq: snap.maxSeq, known: t.rows });
+    ctx.log.info('scan.retention_audit_ok', { sealed: t.live, maxSeq: run.upTo, known: t.rows });
   return { ok: fresh === 0, tally: t };
 }
