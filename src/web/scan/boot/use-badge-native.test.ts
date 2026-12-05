@@ -35,48 +35,70 @@ describe('useBadgeNative readers', () => {
     }
   });
 
-  it('feeds a reader card to the claim once active', async () => {
-    const { sent, emit } = bridge();
+  const READER = {
+    id: 'r-0123abcd',
+    model: 'acr1555u',
+    transport: 'usb',
+    state: 'ready',
+    active: false,
+    mode: 'app',
+    pinned: true,
+    pinnedBy: 'device',
+    passThrough: true,
+  };
+  const ATR = '3B8F8001804F0CA0000003060300030000000068';
+  const tick = () => new Promise((r) => setTimeout(r, 0));
+  /** Presents a card and answers each command until a read is routed or the card is done. */
+  async function present(
+    b: ReturnType<typeof bridge>,
+    route: { mock: { calls: unknown[] } },
+  ): Promise<number> {
+    b.emit({ event: 'readerCard', reader: READER.id, session: 's', atr: ATR });
+    let answered = 0;
+    for (let i = 0; i < 20 && !route.mock.calls.length; i++) {
+      await tick();
+      const ops = b.sent.filter((m) => m.op === 'readerApdu') as { id: string; apdus: string[] }[];
+      for (; answered < ops.length; answered++) {
+        const op = ops[answered] as { id: string; apdus: string[] };
+        const resp = op.apdus[0]?.toUpperCase() === 'FFCA000000' ? '04A1B2C3D4E5F69000' : '6A81';
+        b.emit({ event: 'readerApdu', id: op.id, session: 's', responses: [resp] });
+      }
+    }
+    return answered;
+  }
+  const start = (on: boolean) => {
+    const b = bridge();
     const claims = createInputClaims({ origins: [], clock, ids: { id: () => 'x' } });
     const route = vi.spyOn(claims, 'route');
-    const { rerender, unmount } = renderHook(({ on }) => useBadgeNative(claims, on, 'scan'), {
-      initialProps: { on: false },
+    const hook = renderHook(({ on }) => useBadgeNative(claims, on, 'scan'), {
+      initialProps: { on },
     });
-    emit({ event: 'ready', features: ['nfcReaders'] });
-    emit({
-      event: 'readers',
-      readers: [
-        {
-          id: 'r-0123abcd',
-          model: 'acr1555u',
-          transport: 'usb',
-          state: 'ready',
-          active: false,
-          mode: 'app',
-          pinned: true,
-          pinnedBy: 'device',
-          passThrough: true,
-        },
-      ],
-    });
-    rerender({ on: true });
-    emit({
-      event: 'readerCard',
-      reader: 'r-0123abcd',
-      session: 's',
-      atr: '3B8F8001804F0CA0000003060300030000000068',
-    });
-    await new Promise((r) => setTimeout(r, 0));
-    const id = (sent.find((m) => m.op === 'readerApdu') as { id: string; apdus: string[] }) ?? null;
-    expect(id?.apdus[0]).toBe('FFCA000000');
-    emit({ event: 'readerApdu', id: id.id, session: 's', responses: ['04A1B2C3D4E5F69000'] });
-    for (let i = 0; i < 20 && !route.mock.calls.length; i++) {
-      await new Promise((r) => setTimeout(r, 0));
-      const next = sent.filter((m) => m.op === 'readerApdu').at(-1) as { id: string };
-      if (next && next.id !== id.id)
-        emit({ event: 'readerApdu', id: next.id, session: 's', responses: ['6A81'] });
-    }
+    b.emit({ event: 'ready', features: ['nfcReaders'] });
+    b.emit({ event: 'readers', readers: [READER] });
+    return { b, route, ...hook };
+  };
+
+  it('feeds a reader card to the claim once active', async () => {
+    const { b, route, unmount } = start(true);
+    await present(b, route);
     unmount();
     expect(route.mock.calls.length).toBeGreaterThan(0);
+  });
+
+  it('drops a reader card while the sheet is inactive, and again after it goes inactive', async () => {
+    const { b, route, rerender, unmount } = start(false);
+    expect(await present(b, route)).toBe(0);
+    rerender({ on: true });
+    rerender({ on: false });
+    expect(await present(b, route)).toBe(0);
+    unmount();
+    expect(route).not.toHaveBeenCalled();
+  });
+
+  it('drops a reader card after unmount', async () => {
+    const { b, route, unmount } = start(true);
+    unmount();
+    expect(await present(b, route)).toBe(0);
+    expect(route).not.toHaveBeenCalled();
   });
 });

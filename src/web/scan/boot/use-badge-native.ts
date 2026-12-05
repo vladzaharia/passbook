@@ -3,6 +3,7 @@ import { TAG_EXTRA_COPY } from '../assign/copy.ts';
 import type { InputClaims } from '../input/claim.ts';
 import { connectNativeReader } from '../input/native-reader.ts';
 import { getNativeCapabilities, setNativeCapabilities } from '../platform/native-capabilities.ts';
+import { logNativeCode } from '../platform/native-shell-log.ts';
 import { createReaderRuntime } from '../platform/reader-runtime.ts';
 
 export interface BadgeNative {
@@ -32,8 +33,8 @@ export function useBadgeNative(claims: InputClaims, active: boolean, role?: stri
     const readers = createReaderRuntime({
       clock: { now: () => Date.now() },
       role: () => roleRef.current,
-      // No toast here: the sheet shows its own notices and a failed card is read again.
-      notice: () => undefined,
+      // The sheet has no reader toast: log the code and the person presents the card again.
+      notice: () => logNativeCode('scan.badge_reader_error'),
       externalReady: () => native?.readers?.externalReady() ?? false,
     });
     native = connectNativeReader({
