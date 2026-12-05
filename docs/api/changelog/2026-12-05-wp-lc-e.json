@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "GET /api/v1/orgs/{id}/entitlements 200.items[].key: enum value \"brand.liveCode\" added",
+      "class": "notable",
+      "operationId": "entitlements.getOrgsByIdEntitlements",
+      "op": "GET /api/v1/orgs/{id}/entitlements",
+      "change": "200.items[].key: enum value \"brand.liveCode\" added",
+      "note": "New entitlement key brand.liveCode (LiveCode in the org's colours, set with the org setting branding.liveCode): a plan-gated flag; clients that switch on the key must tolerate the new value."
+    },
+    {
+      "key": "GET /api/v1/orgs/{id}/plan 200.limits[].key: enum value \"brand.liveCode\" added",
+      "class": "notable",
+      "operationId": "entitlements.getOrgsByIdPlan",
+      "op": "GET /api/v1/orgs/{id}/plan",
+      "change": "200.limits[].key: enum value \"brand.liveCode\" added",
+      "note": "New entitlement key brand.liveCode (LiveCode in the org's colours, set with the org setting branding.liveCode): a plan-gated flag; clients that switch on the key must tolerate the new value."
+    },
+    {
+      "key": "GET /api/v1/orgs/{id}/plan 200.meters[].key: enum value \"brand.liveCode\" added",
+      "class": "notable",
+      "operationId": "entitlements.getOrgsByIdPlan",
+      "op": "GET /api/v1/orgs/{id}/plan",
+      "change": "200.meters[].key: enum value \"brand.liveCode\" added",
+      "note": "New entitlement key brand.liveCode (LiveCode in the org's colours, set with the org setting branding.liveCode): a plan-gated flag; clients that switch on the key must tolerate the new value."
+    },
+    {
+      "key": "GET /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"brand.liveCode\" added",
+      "class": "notable",
+      "operationId": "entitlements.getPlatformOrgsByIdEntitlements",
+      "op": "GET /api/v1/platform/orgs/{id}/entitlements",
+      "change": "200.items[].key: enum value \"brand.liveCode\" added",
+      "note": "New entitlement key brand.liveCode (LiveCode in the org's colours, set with the org setting branding.liveCode): a plan-gated flag; clients that switch on the key must tolerate the new value."
+    },
+    {
+      "key": "GET /api/v1/platform/orgs/{id}/plan 200.limits[].key: enum value \"brand.liveCode\" added",
+      "class": "notable",
+      "operationId": "entitlements.getPlatformOrgsByIdPlan",
+      "op": "GET /api/v1/platform/orgs/{id}/plan",
+      "change": "200.limits[].key: enum value \"brand.liveCode\" added",
+      "note": "New entitlement key brand.liveCode (LiveCode in the org's colours, set with the org setting branding.liveCode): a plan-gated flag; clients that switch on the key must tolerate the new value."
+    },
+    {
+      "key": "GET /api/v1/platform/orgs/{id}/plan 200.meters[].key: enum value \"brand.liveCode\" added",
+      "class": "notable",
+      "operationId": "entitlements.getPlatformOrgsByIdPlan",
+      "op": "GET /api/v1/platform/orgs/{id}/plan",
+      "change": "200.meters[].key: enum value \"brand.liveCode\" added",
+      "note": "New entitlement key brand.liveCode (LiveCode in the org's colours, set with the org setting branding.liveCode): a plan-gated flag; clients that switch on the key must tolerate the new value."
+    },
+    {
+      "key": "PUT /api/v1/platform/orgs/{id}/entitlements 200.items[].key: enum value \"brand.liveCode\" added",
+      "class": "notable",
+      "operationId": "entitlements.putPlatformOrgsByIdEntitlements",
+      "op": "PUT /api/v1/platform/orgs/{id}/entitlements",
+      "change": "200.items[].key: enum value \"brand.liveCode\" added",
+      "note": "New entitlement key brand.liveCode (LiveCode in the org's colours, set with the org setting branding.liveCode): a plan-gated flag; clients that switch on the key must tolerate the new value."
+    }
+  ]
+}
