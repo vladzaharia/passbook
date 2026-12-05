@@ -36,7 +36,7 @@ const api = (method: string, path: string, headers: Record<string, string>, body
           ...headers,
           origin: ORIGIN,
           'sec-fetch-site': 'same-origin',
-          'content-type': 'application/json',
+          ...(body === undefined ? {} : { 'content-type': 'application/json' }),
         },
         ...(body === undefined ? {} : { body: JSON.stringify(body) }),
       },
