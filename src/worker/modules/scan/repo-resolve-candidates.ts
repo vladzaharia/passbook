@@ -8,8 +8,8 @@ export type CandidateMatchInput =
       barcodeHash: string;
       lookupHash: string;
       serial: string | null;
-      /** Keyed ref of a print code, when the input is shaped like one. */
-      printRef?: string | null;
+      /** Keyed refs of a print code, one per live key version, when the input is shaped like one. */
+      printRefs?: readonly string[];
     };
 
 /** Match the same credential alternatives used by candidate reads, over a `passes` row aliased `p`. */
@@ -33,9 +33,11 @@ export function candidateMatchPredicate(input: CandidateMatchInput): {
       matches.push('p.serial=?');
       params.push(input.serial);
     }
-    if (input.printRef) {
-      matches.push('p.id IN (SELECT pass_id FROM pass_prints WHERE print_code_hash=?)');
-      params.push(input.printRef);
+    if (input.printRefs?.length) {
+      matches.push(
+        `p.id IN (SELECT pass_id FROM pass_prints WHERE print_code_hash IN (${input.printRefs.map(() => '?').join(',')}))`,
+      );
+      params.push(...input.printRefs);
     }
   }
   return { sql: matches.join(' OR '), params };

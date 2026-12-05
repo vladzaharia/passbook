@@ -63,7 +63,7 @@ describe('what a start refuses, before any key is used', () => {
     expect(await f.rowsOf(tag)).toEqual([]);
   });
 
-  it('a tag that is not an NTAG 424 DNA, a uid the version does not carry, a rekey and an unprogrammable keyset', async () => {
+  it('a tag that is not an NTAG 424 DNA, a uid the version does not carry, a rekey of a tag the org lacks and an unprogrammable keyset', async () => {
     const a = await f.authority();
     const tag = sim();
     const req = await hello(tag);
@@ -73,7 +73,7 @@ describe('what a start refuses, before any key is used', () => {
       'TAG_NOT_424',
     );
     await refused(startProgram(f.kit.ctx, a, { ...req, uid: '04aaaaaaaaaaaa' }), 'TAG_NOT_GENUINE');
-    await refused(startProgram(f.kit.ctx, a, { ...req, purpose: 'rekey' }), 'TAG_PROGRAM_FAILED');
+    await refused(startProgram(f.kit.ctx, a, { ...req, purpose: 'rekey' }), 'TAG_NOT_REKEYABLE');
     await run(db(), 'UPDATE nfc_tag_keysets SET programmable = 0 WHERE id = ?', [f.keyset.id]);
     await refused(startProgram(f.kit.ctx, a, req), 'KEYSET_NOT_PROGRAMMABLE');
     await run(db(), 'UPDATE nfc_tag_keysets SET programmable = 1 WHERE id = ?', [f.keyset.id]);

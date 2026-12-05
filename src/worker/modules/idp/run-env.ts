@@ -1,7 +1,7 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ApplyCtx, IdpRpc, Target } from './types.ts';
 
-const WRITABLE = new Set<string>(['console', 'developer', 'support', 'personal']);
+const WRITABLE = new Set<string>(['console', 'developer', 'support', 'personal', 'staff', 'beta']);
 /** A target the binding manages: a writable role or a custom group. */
 export const isManaged = (t: string): t is Target => WRITABLE.has(t) || /^g:[a-z]/.test(t);
 

@@ -7,7 +7,7 @@ import {
   requireCredentialRefKeyset,
 } from '../passes/credential-keyset.ts';
 import { issueWalletOffer, listWalletOffers, redeemSamsungOffer } from './offers.ts';
-import { captureOfferContext, offerPassSnapshot } from './offers-eligibility.ts';
+import { captureOfferContext, offerPassSnapshot } from './offers-snapshot.ts';
 import { setupWalletOfferKit } from './offers-test-fixtures.ts';
 import { getApprovedProjection } from './projection-service.ts';
 import { type WalletOfferFence, walletOfferSnapshotCurrent } from './repo-offers.ts';

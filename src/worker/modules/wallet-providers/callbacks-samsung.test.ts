@@ -23,7 +23,7 @@ import { setupSamsungCallbacks } from './callbacks-test-fixtures.ts';
 import { consumeWalletOfferRef, readWalletPassSnapshot, walletOfferFresh } from './instance.ts';
 import { configureOn } from './legacy-on-test-fixtures.ts';
 import { issueWalletOffer, listWalletOffers } from './offers.ts';
-import { offerPassSnapshot } from './offers-eligibility.ts';
+import { offerPassSnapshot } from './offers-snapshot.ts';
 import { setWalletProvidersEnabledForTest, whileDisabledForTest } from './provider-policy.ts';
 import { findSamsungFetchSnapshot, samsungFetchSnapshotCurrent } from './repo-callbacks.ts';
 import { claimSamsungFetch, claimSamsungReceipt } from './repo-callbacks-events.ts';

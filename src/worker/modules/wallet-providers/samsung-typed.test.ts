@@ -5,11 +5,8 @@ import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { setupSamsungCallbacks } from './callbacks-test-fixtures.ts';
 import { persistSamsungTombstone } from './callbacks-tombstone.ts';
 import { claimWalletOperation, completeWalletOperation, newWalletClaimHandle } from './instance.ts';
-import {
-  eligibleWalletProvider,
-  offerPassSnapshot,
-  setRuntimeAccountCheckForTest,
-} from './offers-eligibility.ts';
+import { eligibleWalletProvider, setRuntimeAccountCheckForTest } from './offers-eligibility.ts';
+import { offerPassSnapshot } from './offers-snapshot.ts';
 import { setupWalletOfferKit } from './offers-test-fixtures.ts';
 import { identityCardType, providerIdentityHash } from './projection-contract.ts';
 import { getApprovedProjection } from './projection-service.ts';

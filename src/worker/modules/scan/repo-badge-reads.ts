@@ -88,14 +88,16 @@ export async function badgePassByPrintRef(
   db: D1Database,
   orgId: string,
   mode: Mode,
-  ref: string,
+  refs: readonly string[],
 ): Promise<BadgePassFacts | null> {
+  if (refs.length === 0) return null;
   const row = await first<Raw>(
     db,
     `SELECT ${FACTS}, pr.status AS print_status FROM passes p JOIN pass_prints pr ON pr.pass_id = p.id
-     WHERE p.org_id = ? AND p.mode = ? AND pr.org_id = p.org_id AND pr.mode = p.mode AND pr.print_code_hash = ?
+     WHERE p.org_id = ? AND p.mode = ? AND pr.org_id = p.org_id AND pr.mode = p.mode
+       AND pr.print_code_hash IN (${refs.map(() => '?').join(',')})
      ORDER BY pr.status = 'active' DESC LIMIT 1`,
-    [orgId, mode, ref],
+    [orgId, mode, ...refs],
   );
   return row ? toFacts(row) : null;
 }

@@ -39,7 +39,8 @@ export const KIOSK_COPY = {
     checkOut: 'Check out',
     notFound: "We couldn't find you",
     tryAgain: 'Try again',
-    locked: 'Find me is paused. Get help or try again in a minute.',
+    lockedTitle: 'Find me is paused',
+    lockedNote: 'Get help or try again in a minute.',
   },
   code: {
     title: 'Enter your code',
@@ -87,9 +88,16 @@ export const KIOSK_COPY = {
     done: 'Done',
     expiresIn: 'Code expires in {m} min',
   },
+  keyboard: {
+    space: 'Space',
+    keyboard: 'Keyboard',
+    numbers: '123',
+    letters: 'ABC',
+  },
   group: {
     whosHere: "Who's here?",
     howMany: 'How many now?',
+    nOfRoom: '{n} of {room}',
     checkInN: 'Check in {n}',
     nCheckedIn: '{n} checked in',
     roomFor: 'Room for {n}',

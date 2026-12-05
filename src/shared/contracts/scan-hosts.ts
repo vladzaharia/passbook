@@ -35,6 +35,6 @@ export const ScanHostQuerySchema = PageQuerySchema.extend({
 export const ScanHostListSchema = pageOf(ScanHostSchema);
 
 /** `GET /scan/kiosk/hosts?q=`: the kiosk sees the id and the name, never the email. */
-export const KioskHostQuerySchema = z.strictObject({ q: z.string().trim().min(2).max(40) });
+export const KioskHostQuerySchema = z.strictObject({ q: z.string().trim().min(3).max(40) });
 export const KioskHostSchema = z.strictObject({ id: IdSchema, displayName: PlainLineSchema(60) });
 export const KioskHostResultSchema = z.strictObject({ items: z.array(KioskHostSchema).max(5) });

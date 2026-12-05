@@ -7,6 +7,7 @@ import { isStaffDeviceRole } from '../../shared/scan-roles.ts';
 import { errorMessage } from '../lib/errors.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
 import { createLazyScanApi } from './api/lazy-api.ts';
+import { blockedCopy } from './boot/blocked-copy.ts';
 import { isKioskDevice } from './boot/kiosk-select.ts';
 import { needsPinReset } from './boot/pin-reset-state.ts';
 import { useDeviceReport } from './boot/use-device-report.ts';
@@ -108,6 +109,7 @@ function ScanBoot() {
   const [error, setError] = useState('');
   const [failedCode, setFailedCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const screenBeat = useCallback(() => api.screenBeat(), [api]);
   const previewPair = useCallback(
     (code: string) => {
       setBusy(true);
@@ -177,7 +179,9 @@ function ScanBoot() {
         </Suspense>
       );
     if (!isStaffDeviceRole(session.session.scanner?.deviceRole) && session.session.scanner !== null)
-      return <LiveScreen session={session.session} refetch={session.refetch} />;
+      return (
+        <LiveScreen session={session.session} refetch={session.refetch} heartbeat={screenBeat} />
+      );
     if (session.session.state === 'staff_required')
       return (
         <Suspense fallback={<ScanShell branding={session.session.branding} cardMode="boot" />}>
@@ -295,8 +299,7 @@ function ScanBoot() {
   ) : session.phase === 'blocked' ? (
     <Stage
       kind="blocked"
-      title="Scanner unavailable"
-      line="Check the connection and try again."
+      {...blockedCopy(session.block)}
       action={
         <button className={buttonVariants()} type="button" onClick={() => void session.refetch()}>
           {TRY_AGAIN_COPY}

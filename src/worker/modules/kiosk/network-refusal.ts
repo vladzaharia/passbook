@@ -28,7 +28,19 @@ export function noteNetworkRefusal(ctx: ServiceContext, error: unknown): void {
   lastTried.delete(kiosk.scannerId);
   lastTried.set(kiosk.scannerId, now);
   if (lastTried.size > MEMORY_MAX) lastTried.delete(lastTried.keys().next().value as string);
-  ctx.waitUntil(kioskNetworkRefused(ctx, kiosk));
+  // A claim that failed to write is forgotten, so the next refusal tries again.
+  ctx.waitUntil(
+    kioskNetworkRefused(ctx, kiosk).then((claimed) => {
+      if (!claimed && lastTried.get(kiosk.scannerId) === now) lastTried.delete(kiosk.scannerId);
+    }),
+  );
+}
+
+/** For a caller holding the request context: builds the service context only for a tagged refusal. */
+export function noteRefusalOf(c: Parameters<typeof serviceContext>[0], error: unknown): void {
+  if (typeof error === 'object' && error !== null && refused.has(error)) {
+    noteNetworkRefusal(serviceContext(c), error);
+  }
 }
 
 /** Wraps the scan guard: a refusal passes through unchanged after its event is queued. */
@@ -38,7 +50,7 @@ export const withKioskRefusal =
     try {
       return await guard(c, next);
     } catch (error) {
-      noteNetworkRefusal(serviceContext(c), error);
+      noteRefusalOf(c, error);
       throw error;
     }
   };
