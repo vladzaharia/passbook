@@ -346,7 +346,7 @@ describe('staff_link actor: the refusal matrix', () => {
       return r;
     };
     const marks = { staff_since: now, staff_seen_at: now, staff_confirmed_at: now };
-    for (const bad of [
+    const bads: Record<string, string | number | null>[] = [
       { staff_level: 3 },
       { staff_until: now + 1 },
       { staff_step_level: 2 },
@@ -354,7 +354,8 @@ describe('staff_link actor: the refusal matrix', () => {
       { staff_since: now - 3_600_000 },
       { staff_seen_at: now + 3_600_000 },
       { staff_confirmed_at: null },
-    ])
+    ];
+    for (const bad of bads)
       expect(codeOf(() => build({ ...marks, ...bad }))).toBe('GRANT_SCOPE_OVERRIDE');
     await build({ ...marks, staff_level: null, staff_until: null, staff_badge_id: null }).commit();
     await run(db, "UPDATE scanners SET device_role = 'kiosk' WHERE id = ?", [id]);

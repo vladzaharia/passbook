@@ -73,7 +73,7 @@ describe('refusals', () => {
     for (const l of refused) {
       expect(l).toContain('SCAN_STAFF_LINK_NONE');
       expect(l).not.toContain(k.user.id);
-      expect(l).not.toContain(k.login.token ?? '\u0000');
+      expect(l).not.toContain(k.login.cookieValue);
     }
   });
 
