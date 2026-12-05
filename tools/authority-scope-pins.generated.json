@@ -130,7 +130,7 @@
       "nfc_tag_keys:2c11078e8a24",
       "nfc_tag_programs:b2f73549fcdc",
       "nfc_tag_sun:7326dc55a42b",
-      "nfc_tag_writes:a977f2c357b8@use",
+      "nfc_tag_writes:a977f2c357b8",
       "pass_rolling:1cff7f5cde84",
       "wallet_credential_versions:7751be830869",
       "webhook_endpoint_secrets:b1f2bc9c7907"
@@ -289,8 +289,8 @@
     "src/worker/modules/passes/repo-remove-compensate.ts": "041bd8a55d08",
     "src/worker/modules/retention/repo-receipts.ts": "24afe1d75889",
     "src/worker/modules/retention/repo-sweep.ts": "a6441bd4d877",
-    "src/worker/modules/scan/repo-act-claim.ts": "bc28c0f7ac17",
-    "src/worker/modules/scan/repo-counts.ts": "7f3d915c0a43",
+    "src/worker/modules/scan/repo-act-claim.ts": "4d430a173da6",
+    "src/worker/modules/scan/repo-counts.ts": "8947f1836c61",
     "src/worker/modules/scan/repo-scans.ts": "5debee189af2",
     "src/worker/modules/webhooks/repo-retention.ts": "497002a50ce5"
   }

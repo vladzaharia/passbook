@@ -20,6 +20,8 @@ export const PART_EDGES: Readonly<Record<string, Edge[]>> = {
   wallet_sa_keys: to('credential_id', 'wallet_credentials'),
   device_pass_devices: to('device_pass_id', 'device_passes'),
   scan_quarantine_exclusions: to('scan_id', 'scans'),
+  scan_training_progress: to('staff_id', 'scan_staff'),
+  scan_training_signoffs: to('staff_id', 'scan_staff'),
   wallet_provider_instance_operations: to('instance_id', 'wallet_provider_instances'),
   wallet_provider_offer_refs: to('instance_id', 'wallet_provider_instances'),
   wallet_provider_callback_events: to('instance_id', 'wallet_provider_instances'),
@@ -39,6 +41,7 @@ export const PART_EDGES: Readonly<Record<string, Edge[]>> = {
   wallet_samsung_card_state: to('candidate_id', 'template_candidates'),
   wallet_samsung_country_hints: to('ref_id', 'wallet_samsung_fetch_refs'),
   workflow_release_snapshot_sets: to('instance_id', 'workflow_runs', 'instance_id'),
+  scan_retention_purged: to('purge_id', 'scan_retention_purges'),
 };
 
 /**
@@ -75,6 +78,7 @@ export const PLATFORM_PART_TABLES: readonly string[] = [
   'platform_role_grants',
   'retired_scanner_ids',
   'retired_session_ids',
+  'scan_retention_checkpoints',
   'status_incidents',
   'user_emails',
   'user_tours',

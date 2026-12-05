@@ -149,6 +149,12 @@
     "fix": "Mint the key in live mode, for that organization, with an expiry within 90 days.",
     "retryable": false
   },
+  "API_KEY_KEYSET_REQUIRED": {
+    "title": "Keyset needed",
+    "when": "A key with nfc:program and no nfc:keys named no keysetId, or another key named one.",
+    "fix": "Send keysetId only for an nfc:program station key, and always for one.",
+    "retryable": false
+  },
   "API_KEY_SCAN_ORG_REQUIRED": {
     "title": "Scan key needs an organization",
     "when": "A platform key was created with scan scopes.",
@@ -171,6 +177,12 @@
     "title": "Scope made with its connection",
     "when": "A key was asked for with zapier:hooks. That scope belongs to one connection and is only made by POST /connections/{id}/zapier-key.",
     "fix": "Make the key from the Zapier connection.",
+    "retryable": false
+  },
+  "BADGE_PIN_NOT_SET": {
+    "title": "Badge PIN not set",
+    "when": "The staff member has no badge PIN yet, so a Not me report cannot be confirmed.",
+    "fix": "Set the badge PIN in the portal, then send the request again.",
     "retryable": false
   },
   "CONNECTION_KEY_CHANGED": {
@@ -897,6 +909,12 @@
     "title": "externalId in use",
     "when": "Another pass of this template has that externalId.",
     "fix": "Send a new externalId, or PATCH the existing pass.",
+    "retryable": false
+  },
+  "HELP_RESPONDER_DEVICE": {
+    "title": "Device cannot approve",
+    "when": "The device is a help responder and does not take approval receipts.",
+    "fix": "Use a signed-in Scanner or Operator device, then send the request again.",
     "retryable": false
   },
   "LINKAGE_ALREADY_DECIDED": {
@@ -5399,6 +5417,12 @@
     "fix": "Wait for the next code on the pass and present it again.",
     "retryable": true
   },
+  "ROLLING_STATIC_REFUSED": {
+    "title": "Old code",
+    "when": "The scan code of a pass with rolling codes on was read at the door or for a badge sign-in. Only the live code, or the print code, is accepted.",
+    "fix": "Show the live code from the pass, or the printed code.",
+    "retryable": true
+  },
   "APPROVAL_LEVEL": {
     "title": "Approval level too low",
     "when": "The approver's sign-in level is below what the action needs.",
@@ -5698,5 +5722,23 @@
     "when": "No organization moved to the new preset.",
     "fix": "Resume the publish.",
     "retryable": true
+  },
+  "SCREEN_NETWORK": {
+    "title": "Screen network",
+    "when": "The customer screen's request came from outside the network it is locked to, or its network lock could not be read.",
+    "fix": "Use the screen on its configured network, or correct the lock in its settings.",
+    "retryable": false
+  },
+  "SCREEN_SETTINGS_INVALID": {
+    "title": "Screen settings unreadable",
+    "when": "The device's stored screen network settings could not be read, so it cannot switch to a kiosk.",
+    "fix": "Save the screen's network settings again, then repeat the switch.",
+    "retryable": false
+  },
+  "TAG_MISMATCH": {
+    "title": "Tag doesn't match",
+    "when": "The tag read is not the tag its link names; it may be a copy.",
+    "fix": "Use another tag, or check the link at the desk.",
+    "retryable": false
   }
 }

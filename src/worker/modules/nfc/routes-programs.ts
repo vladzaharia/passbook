@@ -45,7 +45,7 @@ const scannerAuthority: AuthorityOf = async (c, transport, hold) => {
   return a;
 };
 
-/** An `nfc:keys` key of the org: `/api/v1/nfc/tag-programs`. */
+/** An `nfc:keys` or `nfc:program` key of the org: `/api/v1/nfc/tag-programs`. */
 const keyAuthority: AuthorityOf = (c, transport) =>
   keyProgramAuthority(serviceContext(c), c.var.auth, transport);
 
@@ -59,7 +59,7 @@ function registerProgramRoutes(
   router: OpenAPIHono<AppBindings>,
   tag: string,
   authorityOf: AuthorityOf,
-  auth?: { scope: 'nfc:keys'; capability: 'org:manage' },
+  auth?: { scope: readonly ['nfc:keys', 'nfc:program']; capability: 'org:manage' },
 ): void {
   const base = { ...(auth ? { auth } : {}) };
   register(
@@ -193,10 +193,10 @@ export function registerScanProgramRoutes(scanRoutes: OpenAPIHono<AppBindings>):
   registerProgramRoutes(scanRoutes, 'scan', scannerAuthority);
 }
 
-/** `/api/v1/nfc/tag-programs`: a live `nfc:keys` key of the org drives its own reader. */
+/** `/api/v1/nfc/tag-programs`: a live `nfc:keys` or `nfc:program` key of the org drives its own reader. */
 export function registerKeyProgramRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void {
   registerProgramRoutes(nfcRoutes, 'nfc-programs', keyAuthority, {
-    scope: 'nfc:keys',
+    scope: ['nfc:keys', 'nfc:program'],
     capability: 'org:manage',
   });
 }
