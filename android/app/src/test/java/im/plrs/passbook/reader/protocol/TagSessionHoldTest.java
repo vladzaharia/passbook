@@ -124,6 +124,8 @@ public class TagSessionHoldTest {
         open("program", false);
         assertFalse(ask(PRE));
         assertTrue(sent.isEmpty());
+        assertEquals("a refusal ends a program session", TagSession.State.IDLE, session.state());
+        open("program", false);
         session.holdResult("m1", seq, verdict(TagLock.NONE, "rekey", WALL + 60_000), WALL);
         assertTrue(ask(PRE));
         assertTrue(ask("9071000002010000"));
@@ -158,7 +160,6 @@ public class TagSessionHoldTest {
     @Test public void aReadSessionUpgradesWithTagSessionHold() {
         open("read", false);
         assertEquals(TagSession.State.HELD, session.state());
-        assertFalse(ask(PRE));
         session.holdOp("op2", "m1", "hold-7", WALL + 60_000L, "write", WALL);
         assertEquals("hold-7", holdId);
         assertEquals("04aabbcc", uid);

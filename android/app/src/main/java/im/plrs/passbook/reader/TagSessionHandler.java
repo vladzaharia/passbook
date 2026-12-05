@@ -25,6 +25,7 @@ import org.json.JSONObject;
 final class TagSessionHandler implements BridgeHandler, TagSession.Out {
     private static final String FEATURE = "tagProgram";
     private static final String HOLD_FEATURE = "tagHold";
+    private static final String LIFT_FEATURE = "tagBlankLift";
     private static final int ID_MAX = 100;
 
     private final ReaderContext ctx;
@@ -51,7 +52,7 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
     TagSessionIo.Held held() { return held; }
 
     @Override public Set<String> ops() { return Set.of("tagSession", "apdu", "tagSessionEnd", "tagSessionHold"); }
-    @Override public List<String> features() { return nfc.supported() ? List.of(FEATURE, HOLD_FEATURE) : List.of(); }
+    @Override public List<String> features() { return nfc.supported() ? List.of(FEATURE, HOLD_FEATURE, LIFT_FEATURE) : List.of(); }
 
     @Override public void handle(JSONObject message, BridgeEmitter reply) {
         if (ctx.version() != 2 || !ctx.feature(FEATURE)) return;

@@ -82,6 +82,13 @@ public final class TagSession {
     private final KeyGate keys = new KeyGate();
     private String currentUid;
 
+    /** The built-in NFC transport; a zero-key lift is allowed on it and on USB, never on Bluetooth or BLE. */
+    public static final String TRANSPORT = "builtin";
+    private String transport = TRANSPORT;
+
+    /** Names the transport this session runs on; only the built-in NFC reader and USB may carry a zero-key lift. */
+    public synchronized void transport(String name) { transport = name; }
+
     public TagSession(Out out, Clock clock, Supplier<String> ids) { this.out = out; this.clock = clock; this.ids = ids; }
 
     public synchronized State state() { return state; }
@@ -153,6 +160,7 @@ public final class TagSession {
             out.holdFailed(op, forSession, "SESSION_NOT_READ");
             return;
         }
+        if (verified && expired()) { refuse(op, TagHold.EXPIRED); return; }
         if (opened && (!hold.equals(holdId) || wanted != intent)) { refuse(op, TagHold.UNVERIFIED); return; }
         if (!opened) {
             if (expires == null || !ApduAllowList.programArmWindowOk(expires, wallNow)) { refuse(op, expires == null ? TagHold.UNVERIFIED : TagHold.EXPIRED); return; }
@@ -168,14 +176,15 @@ public final class TagSession {
     public synchronized void holdResult(String forSession, long seq, TagHold.Verdict verdict, long wallNow) {
         if (state != State.HELD || seq != verifySeq || forSession == null || !forSession.equals(session)) return;
         if (!verdict.ok()) { refuse(holdOpId, verdict.code()); return; }
-        // A re-fetch must name the same purpose and bind: a changed or dropped one is a different hold.
-        if (verified && last != null && !(java.util.Objects.equals(last.purpose(), verdict.purpose()) && java.util.Objects.equals(last.bind(), verdict.bind()))) {
+        // A re-fetch keeps the purpose and the bind it held: a changed purpose or a changed or dropped bind is a different hold. Adding a bind is fine.
+        if (verified && last != null && !(java.util.Objects.equals(last.purpose(), verdict.purpose()) && KeyGate.bindKept(last.bind(), verdict.bind()))) {
             refuse(holdOpId, TagHold.UNVERIFIED);
             return;
         }
         last = verdict; verified = true; verifiedIntent = intent;
         lock = intent == Intent.WRITE ? TagLock.effective(pageLock, verdict.lock()) : TagLock.NONE;
         keys.purpose(intent == Intent.PROGRAM ? verdict.purpose() : null);
+        keys.lift(holdId, currentUid, verdict.bind(), clock.now() + Math.max(0, verdict.expiresAt() - wallNow));
         windowEnd = Math.min(windowEnd, clock.now() + Math.max(0, verdict.expiresAt() - wallNow));
         deadline = windowEnd;
         out.deadline(deadline);
@@ -215,14 +224,14 @@ public final class TagSession {
                 // FF xx frames are reader pseudo-APDUs: the list allows them, a card never gets them.
                 if (!ApduAllowList.isApduAllowed(apdu, now, options) || values[0] == 0xFF || (now == Intent.PROGRAM && !keys.admit(apdu))) {
                     keys.clearPending();
-                    out.apdu(id, forSession, responses, true);
+                    // A read or program session ends on any refusal (tagLost); only a write session keeps refusing steps.
+                    if (intent == Intent.WRITE) { out.apdu(id, forSession, responses, true); return; }
+                    endRefused(id, forSession, responses);
                     return;
                 }
-                if (Ev2ZeroKey.isZeroKeyReply(challenge, values)) {
-                    String ended = session;
-                    finish(false);
-                    out.apdu(id, forSession, responses, true);
-                    out.lost(ended);
+                // The one zero-key part 2 a verified blank hold pre-computed passes (blank-keying.md section 5); every other one ends the session.
+                if (Ev2ZeroKey.isZeroKeyReply(challenge, values) && !(now == Intent.PROGRAM && keys.spend(challenge, values, currentUid, transport, clock.now()))) {
+                    endRefused(id, forSession, responses);
                     return;
                 }
                 frame = bytes(apdu); use = link;
@@ -312,6 +321,14 @@ public final class TagSession {
     /** The tag left mid-write: ends the session and tells the page. Ignored when the claim is stale. */
     public synchronized void tagLost(long claimed) {
         if (state == State.HELD && generation == claimed) finish(true);
+    }
+
+    /** A refused frame: the page has its one answer, then the session ends with {@code tagLost}. */
+    private void endRefused(String id, String forSession, List<String> responses) {
+        String ended = session;
+        finish(false);
+        out.apdu(id, forSession, responses, true);
+        out.lost(ended);
     }
 
     private void expiredReply(String id, String forSession, List<String> responses, boolean wasVerified) {
