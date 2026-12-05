@@ -4,7 +4,7 @@ import { maskAddresses } from '../../../shared/contracts/pass-views.ts';
 import { ConflictError, NotFoundError, UnavailableError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
-import { dropPages, finish, PAGE, pageKey } from './bulk-run-core.ts';
+import { dropPages, finish, PAGE, pageKey, type RunVoidBy, voidByKey } from './bulk-run-core.ts';
 import { bulkRunDto } from './bulk-run-dto.ts';
 import { resolveFilterPasses } from './find.ts';
 import type { TenantPassWrite } from './http.ts';
@@ -94,6 +94,18 @@ export async function startBulkRun(
         pageKey(rec, n),
         JSON.stringify(passes.slice(n * PAGE, (n + 1) * PAGE).map((p) => [p.id, p.version])),
       );
+    if (input.action === 'unvoid') {
+      const by: RunVoidBy =
+        input.filter.voidedBy && input.filter.connectionId
+          ? {
+              connectionId: input.filter.connectionId,
+              ...(input.filter.voidedSince === undefined
+                ? {}
+                : { since: input.filter.voidedSince }),
+            }
+          : {};
+      await ctx.env.BUCKET.put(voidByKey(rec), JSON.stringify(by));
+    }
     await insertRun(ctx.env.DB, rec);
     inserted = true;
     await ctx.env.BULK_REISSUE.create({

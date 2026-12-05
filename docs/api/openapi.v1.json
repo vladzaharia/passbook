@@ -10973,9 +10973,11 @@
             "type": "string",
             "enum": [
               "void",
+              "unvoid",
               "send_email",
               "remove"
-            ]
+            ],
+            "description": "Unvoid is an override: connection sync voids the pass again only when it next reports the record missing."
           },
           "state": {
             "type": "string",
@@ -84102,9 +84104,11 @@
             "type": "string",
             "enum": [
               "void",
+              "unvoid",
               "send_email",
               "remove"
-            ]
+            ],
+            "description": "Unvoid is an override: connection sync voids the pass again only when it next reports the record missing."
           },
           "message": {
             "type": "string",
@@ -85355,7 +85359,8 @@
               "unvoid",
               "send_email",
               "remove"
-            ]
+            ],
+            "description": "Unvoid is an override: connection sync voids the pass again only when it next reports the record missing."
           },
           "message": {
             "type": "string",
@@ -198176,7 +198181,8 @@
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
-          "VALIDATION"
+          "VALIDATION",
+          "VOIDED_BY_NEEDS_CONNECTION"
         ]
       },
       "post": {
@@ -198657,7 +198663,7 @@
     },
     "/api/v1/passes/bulk-runs": {
       "post": {
-        "summary": "Void, email or remove every pass a filter matches, in the background",
+        "summary": "Void, unvoid, email or remove every pass a filter matches, in the background",
         "tags": [
           "passes"
         ],
@@ -198764,6 +198770,7 @@
           "TELL_ALREADY_SENT",
           "UNAUTHENTICATED",
           "VALIDATION",
+          "VOIDED_BY_NEEDS_CONNECTION",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -203204,6 +203211,7 @@
           "UNAUTHENTICATED",
           "VALIDATION",
           "VERSION_CONFLICT",
+          "VOIDED_BY_NEEDS_CONNECTION",
           "WALLET_PROJECTION_UNSUPPORTED",
           "WORKBENCH_TEST_ONLY"
         ]

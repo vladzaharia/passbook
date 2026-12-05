@@ -5,7 +5,11 @@ import { PASS_SELECTION_MAX, PassFilterSchema } from './pass-selection.ts';
 
 // A bulk action over every pass a filter matches, run in the background: `POST /passes/bulk-runs`.
 
-export const BulkRunActionSchema = z.enum(['void', 'send_email', 'remove']);
+export const BulkRunActionSchema = z
+  .enum(['void', 'unvoid', 'send_email', 'remove'])
+  .describe(
+    'Unvoid is an override: connection sync voids the pass again only when it next reports the record missing.',
+  );
 
 export const StartBulkRunSchema = z.strictObject({
   action: BulkRunActionSchema,

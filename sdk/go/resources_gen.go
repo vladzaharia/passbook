@@ -4848,7 +4848,7 @@ func (r *BulkRunsResource) Retrieve(ctx context.Context, id string, opts ...Requ
 	return &out, nil
 }
 
-// Start Void, email or remove every pass a filter matches, in the background `POST /api/v1/passes/bulk-runs`
+// Start Void, unvoid, email or remove every pass a filter matches, in the background `POST /api/v1/passes/bulk-runs`
 func (r *BulkRunsResource) Start(ctx context.Context, body *BulkRunsStartBody, opts ...RequestOption) (*BulkRunsStartResult, error) {
 	var out BulkRunsStartResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/bulk-runs", body: body}, &out, opts); err != nil {

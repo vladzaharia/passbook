@@ -9,7 +9,7 @@ export interface BulkRunRecord {
   id: string;
   orgId: string;
   mode: Mode;
-  action: 'void' | 'send_email' | 'remove';
+  action: 'void' | 'unvoid' | 'send_email' | 'remove';
   message: string | null;
   state: BulkRunState;
   total: number;

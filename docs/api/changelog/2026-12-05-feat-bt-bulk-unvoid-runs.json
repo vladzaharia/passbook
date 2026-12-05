@@ -1,0 +1,45 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "GET /api/v1/passes/bulk-runs/{id} 200.action: enum value \"unvoid\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesBulkRunsById",
+      "op": "GET /api/v1/passes/bulk-runs/{id}",
+      "change": "200.action: enum value \"unvoid\" added",
+      "note": "A bulk run's action can now be unvoid."
+    },
+    {
+      "key": "GET /api/v1/passes/bulk-runs/current 200.run.action: enum value \"unvoid\" added",
+      "class": "notable",
+      "operationId": "passes.getPassesBulkRunsCurrent",
+      "op": "GET /api/v1/passes/bulk-runs/current",
+      "change": "200.run.action: enum value \"unvoid\" added",
+      "note": "A bulk run's action can now be unvoid."
+    },
+    {
+      "key": "POST /api/v1/passes/bulk-runs 202.action: enum value \"unvoid\" added",
+      "class": "notable",
+      "operationId": "passes.postPassesBulkRuns",
+      "op": "POST /api/v1/passes/bulk-runs",
+      "change": "202.action: enum value \"unvoid\" added",
+      "note": "A bulk run's action can now be unvoid."
+    },
+    {
+      "key": "POST /api/v1/passes/bulk-runs body.action: enum value \"unvoid\" added",
+      "class": "additive",
+      "operationId": "passes.postPassesBulkRuns",
+      "op": "POST /api/v1/passes/bulk-runs",
+      "change": "body.action: enum value \"unvoid\" added",
+      "note": "A bulk run can now restore voided passes (action unvoid); the run's action field can read unvoid."
+    },
+    {
+      "key": "POST /api/v1/passes/bulk-runs/{id}/stop 200.action: enum value \"unvoid\" added",
+      "class": "notable",
+      "operationId": "passes.postPassesBulkRunsByIdStop",
+      "op": "POST /api/v1/passes/bulk-runs/{id}/stop",
+      "change": "200.action: enum value \"unvoid\" added",
+      "note": "A bulk run's action can now be unvoid."
+    }
+  ]
+}
