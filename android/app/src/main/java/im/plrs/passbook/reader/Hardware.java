@@ -60,6 +60,11 @@ final class Hardware {
             List.of("com.datalogic.decodewedge.decode_category"), "com.datalogic.decode.intentwedge.barcode_type",
             null, Set.of()));
 
+    /** Every service package named in the vendor table. */
+    static List<String> vendorPackages() {
+        return VENDORS.stream().flatMap(vendor -> vendor.packages().stream()).distinct().toList();
+    }
+
     record Entry(String kind, String id, String name, boolean builtIn, Boolean connected, String state,
                  String facing, String trigger, String reason) {}
 

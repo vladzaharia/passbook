@@ -37,8 +37,9 @@ final class BarcodeHandler implements BridgeHandler {
                 return;
             }
             try {
-                if (Build.VERSION.SDK_INT >= 34 && getSentFromPackage() == null) {
-                    Log.i("PassBook", "scan.broadcast_unattributed");
+                if (!BroadcastSenderPolicy.allows(Build.VERSION.SDK_INT, Build.VERSION.SDK_INT >= 34 ? getSentFromPackage() : null)) {
+                    Log.w("PassBook", "scan.broadcast_sender_refused");
+                    return;
                 }
                 if (intent.getAction().equals(ctx.config.barcodeAction())) {
                     barcode(intent.getStringExtra(ctx.config.barcodeExtra()));
