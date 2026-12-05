@@ -1,0 +1,298 @@
+/* Accepted passes (SK13): the Start row, the tablet stack, the sheet. Non-modal: the camera reads behind it. */
+.scan-acc-ico {
+  display: inline-grid;
+  flex: none;
+  place-items: center;
+  color: var(--pk-accent);
+}
+.scan-acc-ico > svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Start card row: 52 high, the list of names, a chevron. */
+.scan-acc-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  box-sizing: border-box;
+  min-height: 52px;
+  padding: 10px 16px;
+  border: 1px solid var(--pk-border-subtle);
+  border-radius: 16px;
+  background: var(--pk-surface-sunken);
+  color: var(--pk-text);
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.scan-acc-row > svg {
+  flex: none;
+  color: var(--pk-accent);
+}
+.scan-acc-row > svg:last-child {
+  color: var(--pk-text-muted);
+}
+.scan-acc-row-text {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-width: 0;
+}
+.scan-start-label-text {
+  color: var(--pk-text-muted);
+  font-size: 12px;
+  font-weight: 600;
+}
+.scan-acc-row .scan-card-line {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Tablet dock stack: three strips, the top one titled, above the dock's right end. */
+.scan-acc-stack {
+  position: fixed;
+  z-index: 20;
+  inset-inline-end: 16px;
+  inset-block-end: calc(var(--scan-dock-h) + 12px);
+  width: 220px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pk-text);
+  cursor: pointer;
+}
+.scan-acc-strip {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+  height: 40px;
+  padding-inline: 12px;
+  border: 1px solid var(--pk-border-subtle);
+  border-radius: 12px;
+  background: var(--scan-card, var(--pk-surface));
+  box-shadow: 0 4px 14px rgb(0 0 0 / 0.18);
+}
+.scan-acc-strip[data-i="1"] {
+  inset-inline: 8px;
+  inset-block-end: 8px;
+  opacity: 0.85;
+}
+.scan-acc-strip[data-i="2"] {
+  inset-inline: 16px;
+  inset-block-end: 16px;
+  opacity: 0.6;
+}
+.scan-acc-strip[data-i="0"] {
+  inset-block-end: 0;
+}
+.scan-acc-strip > svg {
+  flex: none;
+  color: var(--pk-accent);
+}
+.scan-acc-title {
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scan-acc-stack:focus-visible {
+  outline: 2px solid var(--pk-accent);
+  outline-offset: 2px;
+  border-radius: 12px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scan-acc-strip {
+    transition: transform 160ms var(--wl-ease-out, ease-out);
+  }
+  .scan-acc-stack:hover .scan-acc-strip[data-i="1"] {
+    transform: translateY(-4px);
+  }
+  .scan-acc-stack:hover .scan-acc-strip[data-i="2"] {
+    transform: translateY(-8px);
+  }
+}
+
+/* The sheet: 72 % bottom sheet on a phone, the right half above the dock from 640 px. */
+.scan-acc-sheet {
+  position: fixed;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  background: var(--scan-card, var(--pk-surface));
+  color: var(--pk-text);
+  font-family: var(--pk-font-sans);
+  box-shadow: 0 -12px 40px rgb(0 0 0 / 0.35);
+  outline: none;
+}
+.scan-acc-sheet[data-side="bottom"] {
+  inset-inline: 0;
+  inset-block-end: 0;
+  height: 72dvh;
+  padding-inline: 16px;
+  border-radius: 28px 28px 0 0;
+}
+.scan-acc-sheet[data-side="right"] {
+  inset-inline-end: 0;
+  inset-block-start: 0;
+  inset-block-end: var(--scan-dock-h);
+  width: 50vw;
+  padding: 24px 16px 0;
+  border-radius: 28px 0 0 28px;
+  box-shadow: -12px 0 40px rgb(0 0 0 / 0.35);
+}
+.scan-acc-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  font-size: 18px;
+  font-weight: 700;
+}
+.scan-acc {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+.scan-acc-head {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+}
+.scan-acc-name {
+  display: grid;
+  flex: 1;
+  justify-items: center;
+  gap: 2px;
+  min-width: 0;
+  text-align: center;
+}
+.scan-acc-name h2 {
+  max-width: 100%;
+  margin: 0;
+  overflow: hidden;
+  font-size: 16px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.scan-acc-this {
+  color: var(--pk-accent);
+  font-size: 12px;
+  font-weight: 600;
+}
+.scan-acc-nav {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: var(--pk-surface-sunken);
+  color: var(--pk-text);
+  cursor: pointer;
+}
+.scan-acc-pips {
+  display: flex;
+  flex: none;
+  justify-content: center;
+  gap: 6px;
+}
+.scan-acc-pips > span {
+  width: 6px;
+  height: 6px;
+  border-radius: 3px;
+  background: var(--pk-border-subtle);
+}
+.scan-acc-pips > span[data-on] {
+  width: 18px;
+  background: var(--pk-accent);
+}
+.scan-acc-tabs {
+  display: flex;
+  flex: none;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.scan-acc-tabs > button {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 6px;
+  box-sizing: border-box;
+  height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--pk-border-subtle);
+  border-radius: 22px;
+  background: transparent;
+  color: var(--pk-text);
+  font: 600 14px / 1 var(--pk-font-sans);
+  cursor: pointer;
+}
+.scan-acc-tabs > button[aria-selected="true"] {
+  border-color: var(--pk-accent);
+  background: var(--pk-surface-sunken);
+}
+.scan-acc-tabs > button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+/* The body keeps the sheet's height whatever is in it: loading, error or a form. */
+.scan-acc-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block-end: 24px;
+}
+.scan-acc-load {
+  height: 100%;
+  min-height: 160px;
+  border-radius: 16px;
+  background: var(--pk-surface-sunken);
+}
+.scan-acc-fail {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  padding: 32px 0;
+  text-align: center;
+}
+.scan-acc-fail p {
+  margin: 0;
+}
+.scan-acc-retry {
+  height: 44px;
+  padding: 0 20px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--pk-accent);
+  color: var(--pk-accent-fg, #fff);
+  font: 600 15px / 1 var(--pk-font-sans);
+  cursor: pointer;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scan-acc-load {
+    animation: scan-acc-pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes scan-acc-pulse {
+    50% {
+      opacity: 0.55;
+    }
+  }
+}

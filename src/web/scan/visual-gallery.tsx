@@ -12,6 +12,7 @@ import { ScanPreviewScreen } from './preview-screen.tsx';
 import { type PassInspection, PassInspector } from './result/pass-inspector.tsx';
 import { MenuTrigger } from './ui/capsule.tsx';
 import { CountChip } from './ui/chips.tsx';
+import { ACCEPTED_CASES, AcceptedVisual } from './visual-accepted.tsx';
 import { ACCESS_SCENARIOS, AccessVisual } from './visual-access.tsx';
 import { SCAN_VISUAL_CASES } from './visual-cases.test-support.ts';
 import { ClosedVisual } from './visual-closed.tsx';
@@ -275,6 +276,10 @@ export function ScanVisualGallery() {
     return <OverrideVisual name={OVERRIDE_CASES.find((c) => c === params.get('case')) ?? 'dock'} />;
   if (surface === 'tray')
     return <TrayVisual tray={TRAY_CASES.find((c) => c === params.get('case')) ?? 'enter'} />;
+  if (surface === 'accepted')
+    return (
+      <AcceptedVisual scenario={ACCEPTED_CASES.find((c) => c === params.get('case')) ?? 'start'} />
+    );
   if (surface === 'practice')
     return (
       <PracticeVisual scenario={PRACTICE_CASES.find((c) => c === params.get('case')) ?? 'start'} />
