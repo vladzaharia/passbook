@@ -29,11 +29,31 @@ export const INCIDENT_PAGE = {
   clearLine: 'No incidents open',
   firstTitle: 'No incidents yet',
   on: 'On',
-  openCount: (n: number) => `${n} open`,
-  statusLine: (n: number) => (n === 1 ? '1 incident open' : `${n} incidents open`),
+  openCount: (n: number, more = false) => `${n}${more ? '+' : ''} open`,
+  statusLine: (n: number, more = false) =>
+    n === 1 && !more ? '1 incident open' : `${n}${more ? '+' : ''} incidents open`,
   view: 'View incidents',
   updated: (time: string) => `Updated ${time}`,
   withdrawnBy: (who: string) => `Withdrawn by ${who}`,
+  lastResolved: (time: string) => `Last incident resolved ${time}`,
+  loadingOpen: 'Loading open incidents',
+  openAria: 'Open incidents',
+  historyCaption: 'Incident history',
+  shownOn: 'Shown on',
+  noSurfaces: 'None',
+  any: 'All',
+  organizations: 'Organizations',
+  withdrawn: 'Withdrawn',
+  lasted: (span: string) => `Lasted ${span}`,
+  columns: {
+    impact: 'Impact',
+    incident: 'Incident',
+    status: 'Status',
+    component: 'Component',
+    audience: 'Audience',
+    updated: 'Updated',
+  },
+  filters: { state: 'State', impact: 'Impact', component: 'Component', audience: 'Audience' },
 } as const;
 
 /** One incident's page (platform admins). */

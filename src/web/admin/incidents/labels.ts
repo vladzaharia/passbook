@@ -1,6 +1,6 @@
 import type { z } from 'zod';
 import type { IncidentComponentSchema, IncidentImpactSchema } from '@/shared/contracts/status.ts';
-import { INCIDENT_COMPONENT_ALL } from '@/shared/copy/incidents.ts';
+import { INCIDENT_COMPONENT_ALL, INCIDENT_PAGE } from '@/shared/copy/incidents.ts';
 import { NOTICE_COMPONENT } from '@/shared/copy/notices.ts';
 import { formatStay } from '@/web/lib/format.ts';
 
@@ -18,6 +18,8 @@ export function lastedLine(i: {
   resolvedAt: number | null;
   withdrawnAt: number | null;
 }): string | null {
-  if (i.withdrawnAt !== null) return 'Withdrawn';
-  return i.resolvedAt === null ? null : `Lasted ${formatStay(i.resolvedAt - i.startedAt)}`;
+  if (i.withdrawnAt !== null) return INCIDENT_PAGE.withdrawn;
+  return i.resolvedAt === null
+    ? null
+    : INCIDENT_PAGE.lasted(formatStay(i.resolvedAt - i.startedAt));
 }

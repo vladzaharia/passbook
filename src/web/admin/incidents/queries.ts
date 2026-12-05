@@ -1,4 +1,5 @@
 import { useInfiniteQuery, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMemo } from 'react';
 import type { z } from 'zod';
 import {
   AdminIncidentSchema,
@@ -19,28 +20,54 @@ export type AdminIncident = z.infer<typeof AdminIncidentSchema>;
 /** The list filters as the URL carries them; cursor and limit belong to the query. */
 export type IncidentFilters = Omit<z.input<typeof IncidentListQuerySchema>, 'cursor' | 'limit'>;
 
+export const INCIDENT_PAGE_SIZE = 25;
+/** Open incidents are cards, not pages: one request, with "50+" past it. */
+export const OPEN_INCIDENT_LIMIT = 50;
+
 export const incidentKeys = {
   all: ['status', 'incidents'] as const,
-  list: (f: IncidentFilters) => ['status', 'incidents', 'list', f] as const,
+  list: (f: IncidentFilters, limit = INCIDENT_PAGE_SIZE) =>
+    ['status', 'incidents', 'list', f, limit] as const,
   detail: (id: string) => ['status', 'incidents', 'detail', id] as const,
 };
 
-export const INCIDENT_PAGE_SIZE = 25;
-
 /** The incident list, newest page first; Load more fetches the next cursor. */
-export function useIncidentPages(filters: IncidentFilters) {
+export function useIncidentPages(filters: IncidentFilters, limit = INCIDENT_PAGE_SIZE) {
   return useInfiniteQuery({
-    queryKey: incidentKeys.list(filters),
+    queryKey: incidentKeys.list(filters, limit),
     initialPageParam: undefined as string | undefined,
     queryFn: ({ pageParam, signal }) =>
       api.get(BASE, IncidentListSchema, {
-        query: { ...filters, cursor: pageParam, limit: INCIDENT_PAGE_SIZE },
+        query: { ...filters, cursor: pageParam, limit },
         signal,
       }),
     getNextPageParam: (last) => last.nextCursor ?? undefined,
     placeholderData: (previous) => previous,
     staleTime: 15_000,
   });
+}
+
+type Pages = { pages: readonly { items: readonly AdminIncident[] }[] } | undefined;
+
+/** Every loaded page in order; an incident that moved to an earlier page keeps its later copy. */
+export function joinPages(data: Pages): AdminIncident[] {
+  const byId = new Map<string, AdminIncident>();
+  for (const page of data?.pages ?? []) {
+    for (const item of page.items) {
+      byId.delete(item.id);
+      byId.set(item.id, item);
+    }
+  }
+  return [...byId.values()];
+}
+
+const OPEN = { state: 'open' } as const;
+
+/** The open incidents (first 50) with whether more exist. */
+export function useOpenIncidents() {
+  const query = useIncidentPages(OPEN, OPEN_INCIDENT_LIMIT);
+  const rows = useMemo(() => joinPages(query.data), [query.data]);
+  return { query, rows, more: query.hasNextPage === true };
 }
 
 export function useIncident(id: string) {

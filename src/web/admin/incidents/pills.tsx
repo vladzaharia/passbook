@@ -1,10 +1,11 @@
 import {
   Ban,
   Check,
-  CircleDot,
-  CircleX,
+  Crosshair,
+  Eye,
   Globe,
   Info,
+  OctagonX,
   PanelTop,
   ScanLine,
   Search,
@@ -19,7 +20,12 @@ import type {
   IncidentImpactSchema,
   IncidentStatusSchema,
 } from '@/shared/contracts/status.ts';
-import { INCIDENT_AUDIENCE, INCIDENT_STATE, INCIDENT_SURFACE } from '@/shared/copy/incidents.ts';
+import {
+  INCIDENT_AUDIENCE,
+  INCIDENT_PAGE,
+  INCIDENT_STATE,
+  INCIDENT_SURFACE,
+} from '@/shared/copy/incidents.ts';
 import { NOTICE_IMPACT, NOTICE_STATUS } from '@/shared/copy/notices.ts';
 import type { IncidentSurfaces } from '@/shared/notices.ts';
 import { Badge } from '@/web/ui/index.ts';
@@ -32,8 +38,8 @@ type Icon = ComponentType<{ 'aria-hidden'?: boolean }>;
 
 const STATUS_ICON: Record<Status | 'withdrawn', Icon> = {
   investigating: Search,
-  identified: CircleDot,
-  monitoring: CircleDot,
+  identified: Crosshair,
+  monitoring: Eye,
   resolved: Check,
   withdrawn: Ban,
 };
@@ -47,7 +53,7 @@ const STATUS_TONE = {
 const IMPACT_ICON: Record<Impact, Icon> = {
   notice: Info,
   degraded: TriangleAlert,
-  outage: CircleX,
+  outage: OctagonX,
 };
 
 /** A status, or `Withdrawn` for an incident taken back. */
@@ -113,9 +119,9 @@ export function SurfaceChips({
   compact?: boolean;
 }) {
   const on = SURFACES.filter(([key]) => surfaces[key]);
-  if (on.length === 0) return <span className="text-fg-muted">None</span>;
+  if (on.length === 0) return <span className="text-fg-muted">{INCIDENT_PAGE.noSurfaces}</span>;
   return (
-    <ul aria-label="Shown on" className="flex flex-wrap gap-1.5">
+    <ul aria-label={INCIDENT_PAGE.shownOn} className="flex flex-wrap gap-1.5">
       {on.map(([key, Glyph]) => (
         <li key={key}>
           {compact ? (

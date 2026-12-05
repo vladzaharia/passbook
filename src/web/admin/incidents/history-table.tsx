@@ -8,9 +8,10 @@ import {
 } from '@/shared/copy/incidents.ts';
 import { NOTICE_COMPONENT, NOTICE_IMPACT } from '@/shared/copy/notices.ts';
 import { incidentSurfaces } from '@/shared/notices.ts';
+import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
-import { formatDateTime } from '@/web/lib/format.ts';
+import { formatDateTimeIn } from '@/web/lib/format.ts';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import {
   DataTable,
@@ -26,7 +27,7 @@ import type { AdminIncident, useIncidentPages } from './queries.ts';
 import { hasFilters, type IncidentSearch } from './search.ts';
 
 const ANY = '__any';
-const all = { value: ANY, label: 'All' } as const;
+const all = { value: ANY, label: INCIDENT_PAGE.any } as const;
 
 const STATE_OPTIONS = [
   all,
@@ -44,7 +45,7 @@ const COMPONENT_OPTIONS = [
 const AUDIENCE_OPTIONS = [
   all,
   { value: 'all', label: INCIDENT_AUDIENCE.all },
-  { value: 'orgs', label: 'Organizations' },
+  { value: 'orgs', label: INCIDENT_PAGE.organizations },
 ];
 
 type Query = ReturnType<typeof useIncidentPages>;
@@ -78,13 +79,13 @@ export function HistoryTable({
     () => [
       {
         id: 'impact',
-        header: 'Impact',
+        header: INCIDENT_PAGE.columns.impact,
         meta: { nowrap: true },
         cell: ({ row }) => <ImpactPill impact={row.original.impact} />,
       },
       {
         id: 'incident',
-        header: 'Incident',
+        header: INCIDENT_PAGE.columns.incident,
         cell: ({ row }) => {
           const i = row.original;
           return (
@@ -105,7 +106,7 @@ export function HistoryTable({
       },
       {
         id: 'status',
-        header: 'Status',
+        header: INCIDENT_PAGE.columns.status,
         meta: { nowrap: true },
         cell: ({ row }) => (
           <StatusPill
@@ -115,13 +116,13 @@ export function HistoryTable({
       },
       {
         id: 'component',
-        header: 'Component',
+        header: INCIDENT_PAGE.columns.component,
         meta: { nowrap: true, hideBelow: 'lg' },
         cell: ({ row }) => <ComponentChip component={row.original.component} />,
       },
       {
         id: 'audience',
-        header: 'Audience',
+        header: INCIDENT_PAGE.columns.audience,
         meta: { nowrap: true, hideBelow: 'lg' },
         cell: ({ row }) => (
           <AudienceChip audience={row.original.audience} orgCount={row.original.orgs.length} />
@@ -129,13 +130,13 @@ export function HistoryTable({
       },
       {
         id: 'updated',
-        header: 'Updated',
+        header: INCIDENT_PAGE.columns.updated,
         meta: { nowrap: true },
         cell: ({ row }) => {
           const i = row.original;
           return (
             <div>
-              <div>{formatDateTime(i.updatedAt)}</div>
+              <div>{formatDateTimeIn(i.updatedAt, DEFAULT_TIME_ZONE)}</div>
               <div className="text-xs text-fg-muted">{lastedLine(i) ?? ''}</div>
             </div>
           );
@@ -143,7 +144,7 @@ export function HistoryTable({
       },
       {
         id: 'shown',
-        header: 'Shown on',
+        header: INCIDENT_PAGE.shownOn,
         meta: { hideBelow: 'md', stackHidden: true },
         cell: ({ row }) => <SurfaceChips compact surfaces={incidentSurfaces(row.original, now)} />,
       },
@@ -168,7 +169,7 @@ export function HistoryTable({
         />
       ) : (
         <DataTable
-          caption="Incident history"
+          caption={INCIDENT_PAGE.historyCaption}
           columns={columns}
           data={rows}
           getRowId={(r) => r.id}
@@ -180,12 +181,12 @@ export function HistoryTable({
               search={{
                 value: search.q ?? '',
                 placeholder: INCIDENT_PAGE.search,
-                onChange: (v) => onSearch({ q: v.trim() ? v : undefined }),
+                onChange: (v) => onSearch({ q: v.trim() ? v.trim().slice(0, 80) : undefined }),
               }}
               filters={[
                 {
                   id: 'state',
-                  label: 'State',
+                  label: INCIDENT_PAGE.filters.state,
                   value: search.state ?? ANY,
                   defaultValue: ANY,
                   options: STATE_OPTIONS,
@@ -193,7 +194,7 @@ export function HistoryTable({
                 },
                 {
                   id: 'impact',
-                  label: 'Impact',
+                  label: INCIDENT_PAGE.filters.impact,
                   value: search.impact ?? ANY,
                   defaultValue: ANY,
                   options: IMPACT_OPTIONS,
@@ -201,7 +202,7 @@ export function HistoryTable({
                 },
                 {
                   id: 'component',
-                  label: 'Component',
+                  label: INCIDENT_PAGE.filters.component,
                   value: search.component ?? ANY,
                   defaultValue: ANY,
                   options: COMPONENT_OPTIONS,
@@ -209,7 +210,7 @@ export function HistoryTable({
                 },
                 {
                   id: 'audience',
-                  label: 'Audience',
+                  label: INCIDENT_PAGE.filters.audience,
                   value: search.audience ?? ANY,
                   defaultValue: ANY,
                   options: AUDIENCE_OPTIONS,

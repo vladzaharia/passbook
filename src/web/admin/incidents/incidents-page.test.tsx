@@ -1,6 +1,6 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { act, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PLATFORM_NAV } from '@/web/lib/nav.ts';
 import { json, renderApp } from '@/web/lib/test-utils.tsx';
 
@@ -171,6 +171,145 @@ describe('incidents page', () => {
     expect(await screen.findByText('No incidents yet')).toBeInTheDocument();
     expect(screen.queryByRole('table')).toBeNull();
     expect(screen.queryByText('History')).toBeNull();
+  });
+});
+
+describe('incidents page, where it shows', () => {
+  const cardOf = async (title: string) =>
+    (await screen.findByRole('link', { name: title })).closest('li') as HTMLElement;
+  const chips = (card: HTMLElement) =>
+    within(within(card).getByRole('list', { name: 'Shown on' }))
+      .getAllByRole('listitem')
+      .map((li) => li.textContent);
+
+  it('an open Outage on Scanning shows all three', async () => {
+    const { handlers: h } = handlers({
+      open: [live('o1', { title: 'Doors down', impact: 'outage', component: 'scanning' })],
+    });
+    await renderApp('/admin/platform/incidents', { session: 'admin', handlers: h });
+    expect(chips(await cardOf('Doors down'))).toEqual([
+      'Public status page',
+      'Console banner',
+      'Scanners',
+    ]);
+  });
+
+  it('a targeted incident shows no Public chip', async () => {
+    const { handlers: h } = handlers({
+      open: [
+        live('o1', {
+          title: 'Two orgs',
+          audience: 'orgs',
+          orgs: [{ id: 'a', name: 'A' }],
+          impact: 'degraded',
+          component: 'scanning',
+        }),
+      ],
+    });
+    await renderApp('/admin/platform/incidents', { session: 'admin', handlers: h });
+    expect(chips(await cardOf('Two orgs'))).toEqual(['Console banner', 'Scanners']);
+  });
+
+  it('an Email Notice shows no Scanners chip', async () => {
+    const { handlers: h } = handlers({
+      open: [live('o1', { title: 'Mail slow', impact: 'notice', component: 'email' })],
+    });
+    await renderApp('/admin/platform/incidents', { session: 'admin', handlers: h });
+    expect(chips(await cardOf('Mail slow'))).toEqual(['Public status page', 'Console banner']);
+  });
+});
+
+describe('incidents page, limits', () => {
+  it('asks for 50 open incidents and shows N+ when there is a next page', async () => {
+    const seen: URL[] = [];
+    await renderApp('/admin/platform/incidents', {
+      session: 'admin',
+      handlers: {
+        [API]: (url: URL) => {
+          seen.push(url);
+          return url.searchParams.get('state') === 'open'
+            ? json({ items: [live('o1')], nextCursor: 'more' })
+            : json({ items: [], nextCursor: null });
+        },
+      },
+    });
+    expect(await screen.findByText('1+ open')).toBeInTheDocument();
+    const open = seen.find((u) => u.searchParams.get('state') === 'open');
+    expect(open?.searchParams.get('limit')).toBe('50');
+  });
+
+  it('shows N+ on the Status line when the open query has a next page', async () => {
+    await renderApp('/admin/status', {
+      session: 'admin',
+      handlers: {
+        [API]: (url: URL) =>
+          json({
+            items: url.searchParams.get('state') === 'open' ? [live('o1'), live('o2')] : [],
+            nextCursor: url.searchParams.get('state') === 'open' ? 'more' : null,
+          }),
+        '/api/v1/status': () => json(statusOk),
+        '/api/v1/status/workflows': () => json({ items: [], nextCursor: null }),
+      },
+    });
+    expect(await screen.findByText('2+ incidents open')).toBeInTheDocument();
+  });
+
+  it('drops a repeated id when History pages are joined, keeping the later one', async () => {
+    const user = userEvent.setup();
+    const { handlers: h } = handlers({
+      history: [incident('h1', { title: 'Old copy' })],
+      next: 'c2',
+    });
+    await renderApp('/admin/platform/incidents', {
+      session: 'admin',
+      handlers: {
+        [API]: (url: URL) =>
+          url.searchParams.get('cursor')
+            ? json({ items: [incident('h1', { title: 'New copy' })], nextCursor: null })
+            : (h[API] as (u: URL) => Response)(url),
+      },
+    });
+    await user.click(await screen.findByRole('button', { name: 'Load more' }));
+    expect(await screen.findByText('New copy')).toBeInTheDocument();
+    expect(screen.queryByText('Old copy')).toBeNull();
+  });
+
+  it('truncates a search over 80 characters instead of dropping it', async () => {
+    const { handlers: h, seen } = handlers({ history: [incident('h1')] });
+    await renderApp(`/admin/platform/incidents?q=${'x'.repeat(100)}`, {
+      session: 'admin',
+      handlers: h,
+    });
+    await waitFor(() =>
+      expect(seen.some((u) => u.searchParams.get('q') === 'x'.repeat(80))).toBe(true),
+    );
+  });
+});
+
+describe('incidents page, clock', () => {
+  afterEach(() => vi.useRealTimers());
+
+  it('ticks once a minute, so a resolved incident leaves the banner window on a long-open tab', async () => {
+    vi.useFakeTimers({ toFake: ['Date', 'setInterval', 'clearInterval'] });
+    vi.setSystemTime(NOW);
+    const { handlers: h } = handlers({
+      history: [
+        incident('h1', {
+          resolvedAt: NOW - 23.5 * HOUR,
+          updatedAt: NOW - 23.5 * HOUR,
+          audience: 'orgs',
+        }),
+      ],
+    });
+    await renderApp('/admin/platform/incidents', { session: 'admin', handlers: h });
+    const row = (await screen.findByRole('link', { name: 'Incident h1' })).closest(
+      'tr',
+    ) as HTMLElement;
+    expect(within(row).getByRole('img', { name: 'Console banner' })).toBeInTheDocument();
+    act(() => {
+      vi.advanceTimersByTime(31 * 60_000);
+    });
+    expect(within(row).queryByRole('img', { name: 'Console banner' })).toBeNull();
   });
 });
 
