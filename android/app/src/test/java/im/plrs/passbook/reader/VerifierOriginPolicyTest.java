@@ -21,6 +21,15 @@ public class VerifierOriginPolicyTest {
         assertFalse(VerifierOriginPolicy.allows(false, "https://other.example/scan", List.of("https://verifier.example")));
     }
 
+    @Test public void aSavedForeignOriginLoadsAsTheDefaultInRelease() {
+        ReaderConfig saved = new ReaderConfig("https://verifier.example/scan", List.of("pass.a"), "", "");
+        ReaderConfig loaded = VerifierOriginPolicy.enforce(saved, false, NONE);
+        assertEquals(ReaderConfig.DEFAULT_VERIFIER, loaded.verifierUrl());
+        assertEquals(List.of("pass.a"), loaded.passTypeIds());
+        assertSame(saved, VerifierOriginPolicy.enforce(saved, false, List.of("https://verifier.example")));
+        assertSame(saved, VerifierOriginPolicy.enforce(saved, true, NONE));
+    }
+
     @Test public void debugKeepsTheDevOrigin() {
         assertTrue(VerifierOriginPolicy.allows(true, "https://10.0.2.2:8443/scan", NONE));
     }

@@ -17,6 +17,13 @@ final class VerifierOriginPolicy {
         return !origin.isEmpty() && managedOrigins.contains(origin);
     }
 
+    /** The config itself when its saved origin passes; otherwise the same settings on the default verifier. */
+    static ReaderConfig enforce(ReaderConfig config, boolean debug, List<String> managedOrigins) {
+        if (allows(debug, config.verifierUrl(), managedOrigins)) return config;
+        return new ReaderConfig(ReaderConfig.DEFAULT_VERIFIER, config.passTypeIds(), config.barcodeAction(),
+            config.barcodeExtra(), config.unverifiedScanners());
+    }
+
     /** Origins from a managed value separated by whitespace or commas; anything that is not an https origin is dropped. */
     static List<String> parse(String value) {
         List<String> out = new ArrayList<>();

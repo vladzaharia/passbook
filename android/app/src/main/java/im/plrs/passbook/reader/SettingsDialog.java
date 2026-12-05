@@ -49,8 +49,7 @@ public final class SettingsDialog {
             try {
                 ReaderConfig next = new ReaderConfig(url.getText().toString(), ReaderConfig.parseIds(ids.getText().toString()),
                     action.getText().toString().trim(), extra.getText().toString().trim(), engines.isChecked());
-                if (!next.origin().equals(config.origin())
-                    && !VerifierOriginPolicy.allows(BuildConfig.DEBUG, next.verifierUrl(), ManagedConfig.allowedOrigins(activity))) {
+                if (!VerifierOriginPolicy.allows(BuildConfig.DEBUG, next.verifierUrl(), ManagedConfig.allowedOrigins(activity))) {
                     throw new IllegalArgumentException("Use a PassBook verifier URL.");
                 }
                 if (next.origin().equals(config.origin())) { commit(activity, next, saved, dialog); return; }
@@ -63,6 +62,7 @@ public final class SettingsDialog {
         });
         });
         dialog.setOnDismissListener(ignored -> closed.run());
+        SecureWindow.protect(dialog.getWindow());
         dialog.show();
     }
 
