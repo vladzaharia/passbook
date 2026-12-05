@@ -38,7 +38,9 @@ type Created = z.infer<typeof WebhookEndpointCreatedSchema>;
 
 /** A refused URL says why: save-time checks name the reason (host not allowed, not found). */
 const urlProblem = (error: unknown) =>
-  isApiError(error) && error.status === 422 ? error.message : undefined;
+  isApiError(error) && error.status === 422 && error.code === 'UNSAFE_URL'
+    ? error.message
+    : undefined;
 
 const only = (fields: Record<string, string | undefined>) =>
   Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)) as Record<
@@ -96,7 +98,8 @@ export function OutboundFlow({
   // biome-ignore lint/correctness/useExhaustiveDependencies: orgId is the trigger
   useEffect(
     () => () => {
-      setCreated((c) => (c ? { ...c, secret: '' } : c));
+      setCreated((c) => (resume || !c ? c && { ...c, secret: '' } : undefined));
+      setTested(undefined);
       resetRotation.current();
     },
     [orgId],
@@ -228,7 +231,7 @@ export function OutboundFlow({
           sections: outboundSections(form),
           onEdit: wizard.go,
           consequences: [
-            { icon: Send, text: 'PassBook sends one signed test event.' },
+            { icon: Send, text: `Events start sending to ${host}.` },
             { icon: Lock, text: 'The signing secret is shown once.' },
           ],
         }}
@@ -236,7 +239,16 @@ export function OutboundFlow({
           created
             ? {
                 kind: 'reveal',
-                title: 'Copy your signing secret',
+                title: tested ? 'Webhook ready' : 'Copy your signing secret',
+                line: tested
+                  ? `${host} · ${pluralize(created.endpoint.eventTypes.length, 'event')}`
+                  : undefined,
+                next: tested
+                  ? [
+                      { title: 'Events send', line: 'As they happen' },
+                      { title: 'Failures retry', line: 'For 24 hours; see Deliveries' },
+                    ]
+                  : undefined,
                 body: server,
                 doneLabel: tested ? 'Done' : 'Finish later',
                 onDone: open,

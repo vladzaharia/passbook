@@ -178,11 +178,31 @@ describe('Zaps tab', () => {
   });
 
   it('shows the two-sided guide the API serves, in the Zaps tab', async () => {
-    await open([]);
+    await open([], manager, [endpoint({ ownerConnectionId: 'c1', lastSuccessAt: null })]);
     expect(await screen.findByText('Copy the key')).toBeVisible();
     expect(screen.getByText('Add PassBook to a Zap')).toBeVisible();
     expect(screen.getByText('Pick a trigger')).toBeVisible();
+    expect(screen.getByText('Test the zap')).toBeVisible();
     expect(screen.getByText('Waiting for the first Zap run')).toBeInTheDocument();
+    expect(screen.getByText('Use the key above. Reconnect makes a new one.')).toBeInTheDocument();
+  });
+
+  it('ticks the last step once a Zap has delivered', async () => {
+    await open([]);
+    expect(await screen.findByText('Test the zap')).toBeVisible();
+    expect(screen.getByText(/^Seen/)).toBeInTheDocument();
+    expect(screen.queryByText('Waiting for the first Zap run')).toBeNull();
+  });
+
+  it('puts the new key in the guide while the key card shows it', async () => {
+    const user = userEvent.setup();
+    await open([]);
+    await user.click(await screen.findByRole('button', { name: 'Reconnect' }));
+    await user.click(
+      within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Make key' }),
+    );
+    expect(await screen.findByRole('button', { name: 'Copy API key' })).toBeVisible();
+    expect(screen.queryByText('Use the key above. Reconnect makes a new one.')).toBeNull();
   });
 
   it('opens on the Zaps tab when the URL names none', async () => {

@@ -18,28 +18,41 @@ export function ZapierGuide({
   connectionId,
   orgId,
   lastSeen,
+  keyValue,
 }: {
   connectionId: string;
   orgId: string;
   /** The latest successful delivery to any of the connection's hooks, in ms; null before the first. */
   lastSeen: number | null;
+  /** The key just made, while the key card still shows it: the guide's Key field copies it. */
+  keyValue?: string | undefined;
 }) {
   const setup = useConnectionSetup(connectionId);
   const zone = useOrgTimeZone(orgId);
   const served = setup.data?.steps ?? [];
-  const steps: InstructionStep[] = served.map((s, i) => ({
-    id: s.id,
-    title: s.title,
-    where: s.side === 'passbook' ? 'In PassBook' : 'In Zapier',
-    parts: s.parts,
-    verified: s.verified,
-    check:
-      i === served.length - 1
-        ? lastSeen === null
+  const steps: InstructionStep[] = [
+    ...served.map((s) => ({
+      id: s.id,
+      title: s.title,
+      where: s.side === 'passbook' ? 'In PassBook' : 'In Zapier',
+      parts: s.parts.map((p) =>
+        p.t === 'field' && p.copy === 'secret' && !keyValue
+          ? { t: 'text' as const, text: 'Use the key above. Reconnect makes a new one.' }
+          : p,
+      ),
+      verified: s.verified,
+    })),
+    {
+      id: 'test',
+      title: 'Test the zap',
+      where: 'In Zapier',
+      parts: [{ t: 'text', text: setup.data?.test.text ?? 'Turn the Zap on.' }],
+      check:
+        lastSeen === null
           ? { state: 'waiting', label: 'Waiting for the first Zap run' }
-          : { state: 'ok', label: 'Zap ran', at: lastSeen }
-        : undefined,
-  }));
+          : { state: 'ok', label: 'Seen', at: lastSeen },
+    },
+  ];
   return (
     <Card>
       <CardHeader title="Set up" />
@@ -55,7 +68,7 @@ export function ZapierGuide({
           <Instructions
             label="Steps in Zapier"
             steps={steps}
-            values={{}}
+            values={keyValue ? { secret: keyValue } : {}}
             storageKey={`wallet-setup:${connectionId}`}
             zone={zone}
           />

@@ -36,8 +36,9 @@ function ServerSteps({
   onTested: (result: SendResult) => void;
 }) {
   const [phase, setPhase] = useState<Phase>('idle');
-  const [at, setAt] = useState<number>();
   const own = guide?.steps ?? [];
+  const served = (id: string) => own.find((x) => x.id === id);
+  const verify = served('verify');
   const steps: InstructionStep[] = [
     {
       id: 'store',
@@ -45,19 +46,26 @@ function ServerSteps({
       where: 'On your server',
       parts: [{ t: 'text', text: `Save it as ${SECRET_ENV}.` }],
     },
-    ...own.map((s) => ({
-      id: s.id,
-      title: s.title,
-      where: s.side === 'passbook' ? 'In PassBook' : 'On your server',
-      parts: s.parts,
-      verified: s.verified,
-    })),
     {
       id: 'verify',
       title: "Check each request's signature",
       where: 'On your server',
-      parts: [{ t: 'node', node: <VerifyGuide url={url} rules={own.length === 0} /> }],
+      parts: [
+        ...(verify?.parts ?? []),
+        { t: 'node', node: <VerifyGuide url={url} rules={!verify} /> },
+      ],
+      verified: verify?.verified,
     },
+    // The served guide is the one source: its store step is the reveal above, its verify is merged.
+    ...own
+      .filter((s) => s.id !== 'store' && s.id !== 'verify')
+      .map((s) => ({
+        id: s.id,
+        title: s.title,
+        where: s.side === 'passbook' ? 'In PassBook' : 'On your server',
+        parts: s.parts,
+        verified: s.verified,
+      })),
     {
       id: 'test',
       title: 'Test delivery',
@@ -66,7 +74,6 @@ function ServerSteps({
       check: {
         state: phase === 'delivered' ? 'ok' : phase === 'failed' ? 'failed' : 'waiting',
         label: 'Waiting for the test',
-        at,
         live: (
           <SendCheck
             mode="send"
@@ -77,7 +84,6 @@ function ServerSteps({
             onChange={({ phase: next, result }) => {
               setPhase(next);
               if (next === 'delivered' && result) {
-                setAt(Date.now());
                 onTested(result);
               }
             }}
@@ -88,8 +94,8 @@ function ServerSteps({
   ];
   return (
     <>
-      <h2 className="sr-only">Set up your server</h2>
-      <h3 className="sr-only">Steps on your server</h3>
+      <h2 className="sr-only">Your server</h2>
+      <h3 className="sr-only">Steps</h3>
       <Instructions
         label="Steps on your server"
         steps={steps}

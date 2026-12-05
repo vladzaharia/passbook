@@ -56,11 +56,27 @@ describe('add endpoint (the outbound path of the wizard)', () => {
     });
     expect(screen.getByRole('button', { name: 'Copy signing secret' })).toBeVisible();
     expect(screen.getByText("Check each request's signature")).toBeInTheDocument();
+    expect(screen.getByRole('region', { name: 'Node verify snippet' })).toBeInTheDocument();
+    // The served guide is the one source: each step appears once, ids and all.
+    const steps = within(screen.getByRole('list', { name: 'Steps on your server' }));
+    for (const title of [
+      'Store the signing secret',
+      "Check each request's signature",
+      'Answer fast',
+      'Test delivery',
+    ])
+      expect(steps.getAllByText(title)).toHaveLength(1);
+    expect(steps.queryByText('Store the secret')).toBeNull();
+    expect(steps.queryByText('Verify each request')).toBeNull();
+    expect(document.querySelectorAll('form form')).toHaveLength(0);
     expect(screen.getByRole('button', { name: 'Finish later' })).toBeVisible();
 
     await user.click(screen.getByRole('button', { name: 'Send test' }));
     expect((await screen.findAllByText(/Delivered/)).length).toBeGreaterThan(0);
     expect(sent(calls, 'POST', '/api/v1/webhook-endpoints/we-new/test')).toHaveLength(1);
+    expect(await screen.findByRole('heading', { name: 'Webhook ready', level: 1 })).toBeVisible();
+    expect(screen.getByText(/hooks\.example\.com · \d+ events?/)).toBeVisible();
+    expect(screen.getByText('For 24 hours; see Deliveries')).toBeVisible();
     await user.click(await screen.findByRole('button', { name: 'Done' }));
     expect(
       await screen.findByRole('heading', { name: 'hooks.example.com', level: 1 }),

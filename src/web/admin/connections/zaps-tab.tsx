@@ -52,6 +52,7 @@ export function ZapsTab({
   const hooks = useZapierHooks(connectionId, orgId);
   const { deleteHook } = useZapierActions(connectionId);
   const now = useNow();
+  const [heldKey, setHeldKey] = useState<string>();
   const [open, setOpen] = useState<WebhookEndpointDto>();
   const [removing, setRemoving] = useState<WebhookEndpointDto>();
   const rows = hooks.data?.items ?? [];
@@ -118,8 +119,14 @@ export function ZapsTab({
 
   return (
     <div className="flex flex-col gap-4">
-      <ZapierKeyCard connectionId={connectionId} orgId={orgId} canManage={canManage} />
+      <ZapierKeyCard
+        connectionId={connectionId}
+        orgId={orgId}
+        canManage={canManage}
+        onSecret={setHeldKey}
+      />
       <ZapierGuide
+        keyValue={heldKey}
         connectionId={connectionId}
         orgId={orgId}
         lastSeen={rows.reduce<number | null>(

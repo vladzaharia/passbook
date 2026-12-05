@@ -51,7 +51,7 @@ test('webhook endpoint: create, secret once, test event, delivery, pause, replay
   // Test event: the check reports delivered or the endpoint's answer, never a crash.
   await page.getByRole('button', { name: 'Send test', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Send again' })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('button', { name: /^(Done|Finish later)$/ }).click();
+  await page.getByRole('button', { name: 'Finish later', exact: true }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'hooks.example.com' })).toBeVisible();
   const endpointId = new URL(page.url()).pathname.split('/').pop() as string;
 

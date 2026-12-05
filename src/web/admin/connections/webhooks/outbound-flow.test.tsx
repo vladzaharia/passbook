@@ -5,7 +5,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { MODE_HEADER } from '@/shared/contracts/common.ts';
 import { resetModeForTests, setMode } from '../../../lib/mode.ts';
-import { json, problem, renderApp } from '../../../lib/test-utils.tsx';
+import { json, membershipFixture, problem, renderApp } from '../../../lib/test-utils.tsx';
 import { CONNECTOR } from '../../passes/test-fixtures.ts';
 import { comeBack, returnTarget } from './outbound-return.ts';
 import { type Calls, endpoint, hooks, manager } from './test-fixtures.ts';
@@ -74,7 +74,7 @@ describe('resuming an endpoint that exists', () => {
   it.each([
     '/admin/connections/webhooks/we1/setup',
     '/admin/o/org1/connections/webhooks/we1/setup',
-  ])('%s opens at Verify, with the first phase and the secret done', async (path) => {
+  ])('%s opens on the server steps, with the secret already shown once', async (path) => {
     await open(path, []);
     expect(await screen.findByText("Check each request's signature")).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Copy signing secret' })).toBeNull();
@@ -88,7 +88,7 @@ describe('resuming an endpoint that exists', () => {
     const calls: Calls[] = [];
     await open('/admin/connections/webhooks/we1/setup', calls);
     const button = await screen.findByRole('button', { name: 'New secret' });
-    expect(button.closest('form')?.closest('form') ?? null).toBeNull();
+    expect(document.querySelectorAll('form form')).toHaveLength(0);
     await user.click(button);
     expect(calls.some((c) => c.method === 'POST' && c.path === '/api/v1/webhook-endpoints')).toBe(
       false,
@@ -106,7 +106,7 @@ describe('a refused address', () => {
       hooks(calls, undefined, {
         '/api/v1/webhook-endpoints': (url, init) =>
           (init?.method ?? 'GET').toUpperCase() === 'POST' && !url.searchParams.get('validate')
-            ? problem(422, 'WEBHOOK_URL_REFUSED', 'That host is not allowed.')
+            ? problem(422, 'UNSAFE_URL', 'That host is not allowed.')
             : json({ items: [], nextCursor: null }),
       }),
     );
@@ -120,6 +120,65 @@ describe('a refused address', () => {
     await user.click(await screen.findByRole('button', { name: 'Add endpoint' }));
     expect(await screen.findByText('That host is not allowed.')).toBeVisible();
     expect(screen.getByRole('heading', { name: 'Where to send', level: 2 })).toBeVisible();
+  });
+});
+
+describe('switching organization', () => {
+  it('drops the old endpoint and its reveal', async () => {
+    const user = userEvent.setup();
+    const calls: Calls[] = [];
+    const other = membershipFixture('org2', { orgName: 'Other', orgSlug: 'other' });
+    const { router } = await renderApp('/admin/o/org1/connections/webhooks/new', {
+      session: 'admin',
+      memberships: [manager, other],
+      selectedOrg: 'org1',
+      handlers: hooks(calls),
+    });
+    await user.type(
+      await screen.findByRole('textbox', { name: /URL/ }),
+      'https://hooks.example.com/x',
+    );
+    const next = async () => user.click(await screen.findByRole('button', { name: 'Next' }));
+    await next();
+    await next();
+    await user.click(await screen.findByRole('button', { name: 'Add endpoint' }));
+    expect(await screen.findByRole('button', { name: 'Copy signing secret' })).toBeVisible();
+    await router.navigate({
+      to: '/admin/o/$orgId/connections/webhooks/new',
+      params: { orgId: 'org2' },
+    });
+    expect(await screen.findByRole('heading', { name: 'Where to send', level: 2 })).toBeVisible();
+    expect(screen.queryByRole('button', { name: 'Copy signing secret' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'New secret' })).toBeNull();
+  });
+});
+
+describe('other refusals', () => {
+  it('sends an unknown template back to Events, not to the URL', async () => {
+    const user = userEvent.setup();
+    const calls: Calls[] = [];
+    await open(
+      '/admin/o/org1/connections/webhooks/new',
+      calls,
+      hooks(calls, undefined, {
+        '/api/v1/webhook-endpoints': (url, init) =>
+          (init?.method ?? 'GET').toUpperCase() === 'POST' && !url.searchParams.get('validate')
+            ? problem(422, 'UNKNOWN_TEMPLATE', 'A template was not found.', [
+                { path: 'templateIds', message: 'A template was not found.' },
+              ])
+            : json({ items: [], nextCursor: null }),
+      }),
+    );
+    await user.type(
+      await screen.findByRole('textbox', { name: /URL/ }),
+      'https://hooks.example.com/x',
+    );
+    const next = async () => user.click(await screen.findByRole('button', { name: 'Next' }));
+    await next();
+    await next();
+    await user.click(await screen.findByRole('button', { name: 'Add endpoint' }));
+    expect(await screen.findByText('A template was not found.')).toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Choose events', level: 2 })).toBeVisible();
   });
 });
 
