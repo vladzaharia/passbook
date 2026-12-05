@@ -1,5 +1,8 @@
+import type { ScanHelpErrorCode } from '../contracts/scan-help.ts';
 import type { NoteErrorCode } from '../contracts/scan-history.ts';
 import type { IdentifyErrorCode } from '../contracts/scan-identify.ts';
+
+type HelpNoteErrorCode = Extract<ScanHelpErrorCode, 'HELP_NOTE_DEVICE' | 'HELP_CLOSED'>;
 
 /** Scanner and Console words for Look up mode (code id `identify`) and staff notes. `{name}` marks a value. */
 export const SCAN_IDENTIFY_COPY = {
@@ -66,5 +69,7 @@ export const SCAN_IDENTIFY_COPY = {
     NOTE_DEVICE: "This device can't add notes. Use a scanner or operator device.",
     NOTE_TARGET: 'Note not saved: the code is not a pass here.',
     NOTE_HOLDER_CHANGED: 'Note not saved: the pass changed hands.',
-  } satisfies Record<IdentifyErrorCode | NoteErrorCode, string>,
+    HELP_NOTE_DEVICE: "This device can't add notes to a request. Use a scanner or operator device.",
+    HELP_CLOSED: 'Note not sent: the request is closed.',
+  } satisfies Record<IdentifyErrorCode | NoteErrorCode | HelpNoteErrorCode, string>,
 } as const;

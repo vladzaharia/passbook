@@ -18,6 +18,14 @@
       "note": "Org note suggestions offered on the scanner, up to 8."
     },
     {
+      "key": "DELETE /api/v1/scan/staff 200|0.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.deleteScanStaff",
+      "op": "DELETE /api/v1/scan/staff",
+      "change": "200|0.resultFrame: field added",
+      "note": "The org result frame default; a scanner setting overrides it."
+    },
+    {
       "key": "DELETE /api/v1/scan/staff 200|0.scanner.settings.camera: field added",
       "class": "additive",
       "operationId": "scan.deleteScanStaff",
@@ -210,6 +218,14 @@
       "note": "Notes on this help request, oldest first, up to 10."
     },
     {
+      "key": "GET /api/v1/scan/help/{id} 200|0.personNotes: field added",
+      "class": "additive",
+      "operationId": "scan.getScanHelpById",
+      "op": "GET /api/v1/scan/help/{id}",
+      "change": "200|0.personNotes: field added",
+      "note": "Up to 3 newest person notes for the responder."
+    },
+    {
       "key": "GET /api/v1/scan/help/{id} 200|0.request.noteCount: field added",
       "class": "additive",
       "operationId": "scan.getScanHelpById",
@@ -232,6 +248,14 @@
       "op": "GET /api/v1/scan/session",
       "change": "200.noteSuggestions: field added",
       "note": "Org note suggestions offered on the scanner, up to 8."
+    },
+    {
+      "key": "GET /api/v1/scan/session 200.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.getScanSession",
+      "op": "GET /api/v1/scan/session",
+      "change": "200.resultFrame: field added",
+      "note": "The org result frame default; a scanner setting overrides it."
     },
     {
       "key": "GET /api/v1/scan/session 200.scanner.settings.camera: field added",
@@ -1034,6 +1058,14 @@
       "note": "Org note suggestions offered on the scanner, up to 8."
     },
     {
+      "key": "POST /api/v1/scan/pair 200.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanPair",
+      "op": "POST /api/v1/scan/pair",
+      "change": "200.resultFrame: field added",
+      "note": "The org result frame default; a scanner setting overrides it."
+    },
+    {
       "key": "POST /api/v1/scan/pair 200.scanner.settings.camera: field added",
       "class": "additive",
       "operationId": "scan.postScanPair",
@@ -1144,6 +1176,14 @@
       "op": "POST /api/v1/scan/staff",
       "change": "200|0.noteSuggestions: field added",
       "note": "Org note suggestions offered on the scanner, up to 8."
+    },
+    {
+      "key": "POST /api/v1/scan/staff 200|0.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaff",
+      "op": "POST /api/v1/scan/staff",
+      "change": "200|0.resultFrame: field added",
+      "note": "The org result frame default; a scanner setting overrides it."
     },
     {
       "key": "POST /api/v1/scan/staff 200|0.scanner.settings.camera: field added",
@@ -1258,6 +1298,14 @@
       "note": "Org note suggestions offered on the scanner, up to 8."
     },
     {
+      "key": "POST /api/v1/scan/staff/badge 200|0.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200|0.resultFrame: field added",
+      "note": "The org result frame default; a scanner setting overrides it."
+    },
+    {
       "key": "POST /api/v1/scan/staff/badge 200|0.scanner.settings.camera: field added",
       "class": "additive",
       "operationId": "scan.postScanStaffBadge",
@@ -1368,6 +1416,14 @@
       "op": "POST /api/v1/scan/staff/badge/pin",
       "change": "200|0.noteSuggestions: field added",
       "note": "Org note suggestions offered on the scanner, up to 8."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200|0.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200|0.resultFrame: field added",
+      "note": "The org result frame default; a scanner setting overrides it."
     },
     {
       "key": "POST /api/v1/scan/staff/badge/pin 200|0.scanner.settings.camera: field added",
@@ -1482,6 +1538,14 @@
       "note": "Org note suggestions offered on the scanner, up to 8."
     },
     {
+      "key": "POST /api/v1/scan/staff/extend 200.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffExtend",
+      "op": "POST /api/v1/scan/staff/extend",
+      "change": "200.resultFrame: field added",
+      "note": "The org result frame default; a scanner setting overrides it."
+    },
+    {
       "key": "POST /api/v1/scan/staff/extend 200.scanner.settings.camera: field added",
       "class": "additive",
       "operationId": "scan.postScanStaffExtend",
@@ -1594,6 +1658,14 @@
       "note": "Org note suggestions offered on the scanner, up to 8."
     },
     {
+      "key": "POST /api/v1/scan/staff/pin 200.session.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffPin",
+      "op": "POST /api/v1/scan/staff/pin",
+      "change": "200.session.resultFrame: field added",
+      "note": "The org result frame default; a scanner setting overrides it."
+    },
+    {
       "key": "POST /api/v1/scan/staff/pin 200.session.scanner.settings.camera: field added",
       "class": "additive",
       "operationId": "scan.postScanStaffPin",
@@ -1704,6 +1776,14 @@
       "op": "POST /api/v1/scan/staff/step-up",
       "change": "200.noteSuggestions: field added",
       "note": "Org note suggestions offered on the scanner, up to 8."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/step-up 200.resultFrame: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffStepUp",
+      "op": "POST /api/v1/scan/staff/step-up",
+      "change": "200.resultFrame: field added",
+      "note": "The org result frame default; a scanner setting overrides it."
     },
     {
       "key": "POST /api/v1/scan/staff/step-up 200.scanner.settings.camera: field added",

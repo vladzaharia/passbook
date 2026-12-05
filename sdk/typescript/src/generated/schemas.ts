@@ -19304,6 +19304,7 @@ export type ScanSession = {
     start: "check_in" | "identify";
   };
   noteSuggestions?: Array<string>;
+  resultFrame?: boolean;
 };
 
 export type ScanSessionOrKiosk = ScanSession | {

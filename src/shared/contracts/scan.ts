@@ -9,6 +9,7 @@ import { ScanAccessSchema } from './scan-access.ts';
 import { ScanActionInputSchema } from './scan-action-input.ts';
 import { ScanAdmitSchema } from './scan-admit.ts';
 import {
+  actOriginNamesPass,
   ScanActionApprovalSchema,
   ScanActOriginSchema,
   ScanAdminScopeSchema,
@@ -155,7 +156,7 @@ const request = {
   scope: ScanAdminScopeSchema.optional(),
 };
 export const ScanResolveRequestSchema = z.strictObject(request);
-export const ScanActRequestSchema = z.strictObject({
+export const ScanActRequestBaseSchema = z.strictObject({
   ...request,
   actionId: z.union([z.string().min(1).max(32), z.literal('auto')]),
   amount: z.number().finite().optional(),
@@ -172,6 +173,10 @@ export const ScanActRequestSchema = z.strictObject({
   /** A "Check in now" from an identify record: `input` must be the identified `passId`. */
   origin: ScanActOriginSchema.optional(),
 });
+export const ScanActRequestSchema = ScanActRequestBaseSchema.refine(
+  actOriginNamesPass,
+  'origin needs input.passId',
+);
 /** An admin names the org in `scope`, as on any scan call. A scanner never sends it. */
 export const ScanUndoRequestSchema = z.strictObject({
   idempotencyKey: UuidV7Schema,

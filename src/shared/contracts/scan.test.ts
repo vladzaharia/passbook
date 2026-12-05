@@ -105,6 +105,8 @@ describe('scan contracts', () => {
       counts,
     };
     expect(ScanSessionSchema.parse(session)).toEqual(session);
+    expect(ScanSessionSchema.parse({ ...session, resultFrame: false }).resultFrame).toBe(false);
+    expect(ScanSessionSchema.safeParse({ ...session, resultFrame: 'on' }).success).toBe(false);
     expect(
       ScanSessionSchema.safeParse({
         ...session,

@@ -7,7 +7,7 @@ import {
 } from './assurance.ts';
 import { IdSchema, ModeSchema, TimestampSchema } from './common.ts';
 import {
-  ScanActRequestSchema,
+  ScanActRequestBaseSchema,
   ScanPinSchema,
   ScanRoleSchema,
   ScanUndoRequestSchema,
@@ -20,7 +20,7 @@ import {
   SetupCodeIssueSchema,
 } from './scan-badge-onboarding.ts';
 import { BadgePinSchema, BadgeReadSchema } from './scan-badge-step-up.ts';
-import { ScanOverrideApprovalSchema, TimeZoneSchema } from './scan-base.ts';
+import { actOriginNamesPass, ScanOverrideApprovalSchema, TimeZoneSchema } from './scan-base.ts';
 
 export {
   type AssuranceLevel,
@@ -70,7 +70,7 @@ export const OverrideSummarySchema = z.strictObject({
 export const OverrideStartSchema = z.discriminatedUnion('kind', [
   z.strictObject({
     kind: z.literal('act'),
-    request: ScanActRequestSchema.omit({ approval: true }),
+    request: ScanActRequestBaseSchema.omit({ approval: true }).refine(actOriginNamesPass),
   }),
   z.strictObject({
     kind: z.literal('undo'),

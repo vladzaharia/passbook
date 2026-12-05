@@ -117,6 +117,8 @@ export const ScanSessionSchema = z.object({
   identify: ScanIdentifyAccessSchema.optional(),
   /** The org's one-tap note chips (`scan.noteSuggestions`). */
   noteSuggestions: z.array(NoteSchema).max(NOTE_SUGGESTION_CAP).optional(),
+  /** The org's `scan.resultFrame`; the device's `settings.resultFrame` overrides it (`resultFrameOf`). */
+  resultFrame: z.boolean().optional(),
 });
 export type ScanSession = z.infer<typeof ScanSessionSchema>;
 

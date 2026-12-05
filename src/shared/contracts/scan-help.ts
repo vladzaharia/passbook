@@ -5,7 +5,7 @@ import { ScanActRequestSchema, ScanPinSchema, ScanRoleSchema } from './scan.ts';
 import { StaffStepUpSchema } from './scan-badge-step-up.ts';
 import { OverrideSummarySchema } from './scan-badges.ts';
 import { ScanHelpNotesSchema } from './scan-help-notes.ts';
-import { NoteSchema } from './scan-history.ts';
+import { NoteSchema, PassNoteSchema } from './scan-history.ts';
 
 /** Stable codes for help requests, remote approval and reach. SD1 onwards throws them. */
 export const SCAN_HELP_ERROR_CODES = [
@@ -223,6 +223,8 @@ export const ScanHelpListSchema = z.object({
   nextCursor: z.string().nullable(),
 });
 
+/** Person notes a responder's detail carries. */
+export const HELP_PERSON_NOTE_CAP = 3;
 /** `GET /scan/help/{id}`: the request plus what the responder shows. */
 export const ScanHelpDetailSchema = z.object({
   request: ScanHelpRequestSchema,
@@ -241,6 +243,8 @@ export const ScanHelpDetailSchema = z.object({
   summary: OverrideSummarySchema.nullable().optional(),
   /** Oldest first. Absent from an older server. */
   notes: ScanHelpNotesSchema.optional(),
+  /** Responders only, newest first; absent for `rolling_static` and from an older server. */
+  personNotes: z.array(PassNoteSchema).max(HELP_PERSON_NOTE_CAP).optional(),
 });
 
 export const ScanHelpClaimSchema = z.strictObject({ version: z.number().int().nonnegative() });

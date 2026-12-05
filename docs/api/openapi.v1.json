@@ -16423,6 +16423,9 @@
               "maxLength": 280
             },
             "maxItems": 8
+          },
+          "resultFrame": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -236059,7 +236062,8 @@
                   },
                   "noteSuggestions": [
                     "noteSuggestion"
-                  ]
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -236594,7 +236598,8 @@
                   },
                   "noteSuggestions": [
                     "noteSuggestion"
-                  ]
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -237218,7 +237223,8 @@
                   },
                   "noteSuggestions": [
                     "noteSuggestion"
-                  ]
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -237731,7 +237737,8 @@
                   },
                   "noteSuggestions": [
                     "noteSuggestion"
-                  ]
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -238406,7 +238413,8 @@
                   },
                   "noteSuggestions": [
                     "noteSuggestion"
-                  ]
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -239045,7 +239053,8 @@
                   },
                   "noteSuggestions": [
                     "noteSuggestion"
-                  ]
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -239521,7 +239530,8 @@
                   },
                   "noteSuggestions": [
                     "noteSuggestion"
-                  ]
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -240006,7 +240016,8 @@
                     },
                     "noteSuggestions": [
                       "noteSuggestion"
-                    ]
+                    ],
+                    "resultFrame": false
                   }
                 }
               }
@@ -240504,7 +240515,8 @@
                   },
                   "noteSuggestions": [
                     "noteSuggestion"
-                  ]
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -253115,6 +253127,46 @@
                             ]
                           },
                           "maxItems": 10
+                        },
+                        "personNotes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "at": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "body": {
+                                "type": "string",
+                                "maxLength": 280
+                              },
+                              "by": {
+                                "type": "string",
+                                "maxLength": 120
+                              },
+                              "own": {
+                                "type": "boolean"
+                              },
+                              "edited": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "at",
+                              "body",
+                              "by",
+                              "own",
+                              "edited"
+                            ]
+                          },
+                          "maxItems": 3
                         }
                       },
                       "required": [
@@ -253230,6 +253282,16 @@
                       "by": "Sam Rivera",
                       "side": "requester",
                       "inFlight": false
+                    }
+                  ],
+                  "personNotes": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-84d7723b91f7",
+                      "at": 1795570500000,
+                      "body": "Waiver signed on paper; scan it to the file.",
+                      "by": "Sam Rivera",
+                      "own": false,
+                      "edited": false
                     }
                   ]
                 }

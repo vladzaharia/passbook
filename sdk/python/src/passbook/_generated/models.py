@@ -22299,6 +22299,7 @@ class ScanSession(_Model):
     counts: ScanCounts
     identify: ScanSessionIdentify | None = None
     noteSuggestions: _List[str] | None = None
+    resultFrame: bool | None = None
 
 class ScanSessionIdentify(_Model):
     allowed: bool

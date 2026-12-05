@@ -1247,7 +1247,8 @@
         "allowed": true,
         "start": "check_in"
       },
-      "noteSuggestions": ["noteSuggestion"]
+      "noteSuggestions": ["noteSuggestion"],
+      "resultFrame": false
     }
   },
   "scan.getScanSession": {
@@ -1633,7 +1634,8 @@
         "allowed": true,
         "start": "check_in"
       },
-      "noteSuggestions": ["noteSuggestion"]
+      "noteSuggestions": ["noteSuggestion"],
+      "resultFrame": false
     }
   },
   "scan.getScanStaff": {
@@ -2040,7 +2042,8 @@
         "allowed": true,
         "start": "check_in"
       },
-      "noteSuggestions": ["noteSuggestion"]
+      "noteSuggestions": ["noteSuggestion"],
+      "resultFrame": false
     }
   },
   "scan.deleteScanStaff": {
@@ -2426,7 +2429,8 @@
         "allowed": true,
         "start": "check_in"
       },
-      "noteSuggestions": ["noteSuggestion"]
+      "noteSuggestions": ["noteSuggestion"],
+      "resultFrame": false
     }
   },
   "scan.postScanStaffPin": {
@@ -2814,7 +2818,8 @@
           "allowed": true,
           "start": "check_in"
         },
-        "noteSuggestions": ["noteSuggestion"]
+        "noteSuggestions": ["noteSuggestion"],
+        "resultFrame": false
       }
     }
   },
@@ -4966,6 +4971,16 @@
           "side": "requester",
           "inFlight": false
         }
+      ],
+      "personNotes": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-84d7723b91f7",
+          "at": 1795570500000,
+          "body": "Waiver signed on paper; scan it to the file.",
+          "by": "Sam Rivera",
+          "own": false,
+          "edited": false
+        }
       ]
     }
   },
@@ -5534,7 +5549,8 @@
         "allowed": true,
         "start": "check_in"
       },
-      "noteSuggestions": ["noteSuggestion"]
+      "noteSuggestions": ["noteSuggestion"],
+      "resultFrame": false
     }
   },
   "scan.postScanDevicesByIdSignOut": {
@@ -6481,7 +6497,8 @@
         "allowed": true,
         "start": "check_in"
       },
-      "noteSuggestions": ["noteSuggestion"]
+      "noteSuggestions": ["noteSuggestion"],
+      "resultFrame": false
     }
   },
   "scan.postScanStaffBadgePin": {
@@ -6871,7 +6888,8 @@
         "allowed": true,
         "start": "check_in"
       },
-      "noteSuggestions": ["noteSuggestion"]
+      "noteSuggestions": ["noteSuggestion"],
+      "resultFrame": false
     }
   },
   "scan.postScanStaffStepUp": {
@@ -7260,7 +7278,8 @@
         "allowed": true,
         "start": "check_in"
       },
-      "noteSuggestions": ["noteSuggestion"]
+      "noteSuggestions": ["noteSuggestion"],
+      "resultFrame": false
     }
   },
   "scan.postScanApprovalsOverride": {

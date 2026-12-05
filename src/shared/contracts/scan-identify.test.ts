@@ -16,6 +16,8 @@ import {
   IDENTIFY_ERROR_CODES,
   IDENTIFY_PASS_CAP,
   IdentifyResultSchema,
+  ScanActivityFeedSchema,
+  ScanIdentifyFeedSchema,
   ScanIdentifyRequestSchema,
 } from './scan-identify.ts';
 import { CreateScanStaffSchema, ScanListQuerySchema, UpdateScanStaffSchema } from './scanners.ts';
@@ -141,6 +143,57 @@ describe('identify request and result', () => {
     ).toBe(true);
   });
 
+  it('carries a record only when identified', () => {
+    const record = {
+      holder: { title: 'Ana', subtitle: null, photoUrl: null, display: null },
+      passes: [
+        {
+          passId: ID,
+          title: 'Member',
+          status: 'active',
+          validity: { from: null, until: null },
+          inNow: null,
+          actions: [],
+        },
+      ],
+      recent: [],
+    };
+    const base = { id: ID, at: 1, record };
+    expect(IdentifyResultSchema.safeParse({ ...base, outcome: 'identified' }).success).toBe(true);
+    expect(IdentifyResultSchema.safeParse({ ...base, outcome: 'not_found' }).success).toBe(false);
+    expect(
+      IdentifyResultSchema.safeParse({ ...base, outcome: 'refused', reason: 'rolling_static' })
+        .success,
+    ).toBe(false);
+  });
+
+  it('links a help request only from via help', () => {
+    const req = { ...READ, helpRequestId: ID };
+    expect(ScanIdentifyRequestSchema.safeParse({ ...req, via: 'help' }).success).toBe(true);
+    expect(ScanIdentifyRequestSchema.safeParse({ ...req, via: 'scan' }).success).toBe(false);
+    expect(ScanIdentifyRequestSchema.safeParse({ ...req, via: 'lookup' }).success).toBe(false);
+  });
+
+  it('API keys list identifies and both kinds, ids only', () => {
+    const row = {
+      id: ID,
+      at: 1,
+      kind: 'identify',
+      outcome: 'identified',
+      reason: null,
+      via: 'scan',
+      method: 'camera',
+      passId: ID,
+      templateId: null,
+      scannerId: ID,
+      scannerName: 'Door 1',
+      usedScanId: null,
+    };
+    const page = { items: [row], nextCursor: null };
+    expect(ScanIdentifyFeedSchema.parse(page).items[0]).not.toHaveProperty('staffName');
+    expect(ScanActivityFeedSchema.safeParse(page).success).toBe(true);
+  });
+
   it('caps the passes in a record', () => {
     const pass = {
       passId: ID,
@@ -173,6 +226,9 @@ describe('identify request and result', () => {
     expect(
       ScanActRequestSchema.safeParse({ ...act, origin: { identifyId: ID, passId: ID } }).success,
     ).toBe(false);
+    const fromCode = { ...act, input: READ.input, origin: { identifyId: ID } };
+    expect(ScanActRequestSchema.safeParse(fromCode).success).toBe(false);
+    expect(ScanActRequestSchema.safeParse({ ...fromCode, origin: undefined }).success).toBe(true);
   });
 
   it('an offline item may only say it came from identify', () => {
@@ -186,8 +242,13 @@ describe('identify request and result', () => {
     expect(ScanListQuerySchema.parse({ orgId: ORG, kind: 'all' }).kind).toBe('all');
   });
 
-  it('has copy for every identify and note error', () => {
-    for (const code of [...IDENTIFY_ERROR_CODES, ...NOTE_ERROR_CODES]) {
+  it('has copy for every identify, note and help note error', () => {
+    for (const code of [
+      ...IDENTIFY_ERROR_CODES,
+      ...NOTE_ERROR_CODES,
+      'HELP_NOTE_DEVICE',
+      'HELP_CLOSED',
+    ] as const) {
       expect(SCAN_IDENTIFY_COPY.errors[code]).toBeTruthy();
     }
   });
@@ -199,12 +260,19 @@ describe('notes', () => {
     expect(PassNoteSyncItemSchema.safeParse({ ...item, target: { passId: ID } }).success).toBe(
       true,
     );
-    expect(PassNoteSyncItemSchema.safeParse({ ...item, target: { code: 'ABC' } }).success).toBe(
-      true,
-    );
     expect(
-      PassNoteSyncItemSchema.safeParse({ ...item, target: { passId: ID, code: 'ABC' } }).success,
+      PassNoteSyncItemSchema.safeParse({ ...item, target: { code: 'ABC', method: 'camera' } })
+        .success,
+    ).toBe(true);
+    expect(
+      PassNoteSyncItemSchema.safeParse({
+        ...item,
+        target: { passId: ID, code: 'ABC', method: 'camera' },
+      }).success,
     ).toBe(false);
+    expect(PassNoteSyncItemSchema.safeParse({ ...item, target: { code: 'ABC' } }).success).toBe(
+      false,
+    );
   });
 
   it('org note suggestions default to none and cap at 8', () => {

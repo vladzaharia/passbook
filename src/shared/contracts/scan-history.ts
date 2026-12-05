@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, PlainLineSchema, TimestampSchema } from './common.ts';
-import { ScanAdminScopeSchema, ScanReasonSchema } from './scan.ts';
+import { ScanAdminScopeSchema, ScanMethodSchema, ScanReasonSchema } from './scan.ts';
 
 /** How far back a person's history reads. */
 export const HISTORY_DAYS = 30;
@@ -90,7 +90,8 @@ export const PassNoteRequestSchema = z.strictObject({
 /** Who a queued note is for: the pass, or only the code an offline identify read. */
 export const PassNoteTargetSchema = z.union([
   z.strictObject({ passId: IdSchema }),
-  z.strictObject({ code: z.string().min(1).max(1024) }),
+  /** `method` is how the code was read, so the server resolves it as the door would. */
+  z.strictObject({ code: z.string().min(1).max(1024), method: ScanMethodSchema }),
 ]);
 /** A note the device queued; sent on reconnect. A `code` target resolves under the door's rules. */
 export const PassNoteSyncItemSchema = z.strictObject({

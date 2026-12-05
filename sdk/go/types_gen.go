@@ -22480,6 +22480,7 @@ type ScanSession struct {
 	Counts            ScanCounts                 `json:"counts"`
 	Identify          *ScanSessionIdentify       `json:"identify,omitempty"`
 	NoteSuggestions   []string                   `json:"noteSuggestions,omitempty"`
+	ResultFrame       *bool                      `json:"resultFrame,omitempty"`
 }
 
 type ScanSessionIdentify struct {

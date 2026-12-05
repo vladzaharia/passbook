@@ -8,6 +8,7 @@ import {
 } from './scan.ts';
 import { ScanDisplayReadSchema } from './scan-display.ts';
 import { PassNoteSchema } from './scan-history.ts';
+import { ScanFeedRowSchema } from './scanners.ts';
 import { ScanRecordSchema } from './scanners-records.ts';
 
 /** How long after an identify its "Check in now" may claim `origin.identifyId`. */
@@ -47,7 +48,12 @@ export const ScanIdentifyRequestSchema = ScanResolveRequestSchema.extend({
   via: IdentifyViaSchema,
   /** A claimer's rescan for an open or claimed help request: links this identify to it. */
   helpRequestId: IdSchema.optional(),
-}).strict();
+})
+  .strict()
+  .refine((value) => value.helpRequestId === undefined || value.via === 'help', {
+    path: ['helpRequestId'],
+    message: "helpRequestId only with via 'help'",
+  });
 export type ScanIdentifyRequest = z.infer<typeof ScanIdentifyRequestSchema>;
 
 /** What the session and staff sign-in carry: the server's answer, never recomputed by the client. */
@@ -102,14 +108,20 @@ export const IdentifyRecordSchema = z.object({
     .optional(),
 });
 
-/** No `record` on `not_found`, nor on a refusal that must not name the pass (`rolling_static`). */
-export const IdentifyResultSchema = z.object({
-  id: IdSchema,
-  at: TimestampSchema,
-  outcome: IdentifyOutcomeSchema,
-  reason: ScanReasonSchema.optional(),
-  record: IdentifyRecordSchema.optional(),
-});
+/** A `record` only when `identified`: never on `not_found` or a refusal (`rolling_static` must not name the pass). */
+export const IdentifyResultSchema = z
+  .object({
+    id: IdSchema,
+    at: TimestampSchema,
+    outcome: IdentifyOutcomeSchema,
+    reason: ScanReasonSchema.optional(),
+    record: IdentifyRecordSchema.optional(),
+  })
+  .superRefine((value, ctx) => {
+    if (value.record && value.outcome !== 'identified') {
+      ctx.addIssue({ code: 'custom', path: ['record'], message: 'record only when identified' });
+    }
+  });
 export type IdentifyResult = z.infer<typeof IdentifyResultSchema>;
 export type IdentifyRecord = z.infer<typeof IdentifyRecordSchema>;
 
@@ -140,5 +152,11 @@ export const ScanIdentifyRowSchema = ScanIdentifyFeedRowSchema.extend({
 });
 export type ScanIdentifyRow = z.infer<typeof ScanIdentifyRowSchema>;
 export const ScanIdentifyListSchema = pageOf(ScanIdentifyRowSchema);
+/** API keys: `GET /api/v1/scans?kind=identify`. */
+export const ScanIdentifyFeedSchema = pageOf(ScanIdentifyFeedRowSchema);
+/** API keys: `GET /api/v1/scans?kind=all`, told apart by `kind`. */
+export const ScanActivityFeedSchema = pageOf(
+  z.union([ScanIdentifyFeedRowSchema, ScanFeedRowSchema]),
+);
 /** `GET /api/v1/scans?kind=all`: scans and identifies, newest first, told apart by `kind`. */
 export const ScanActivityListSchema = pageOf(z.union([ScanIdentifyRowSchema, ScanRecordSchema]));
