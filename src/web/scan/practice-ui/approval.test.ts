@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import type { ScanState } from '../machine/types.ts';
 import {
+  type ApprovalCtx,
   approvalAnswerBetween,
   approvalExits,
   approvalHeld,
@@ -24,20 +25,39 @@ const refused = st({
   loop: { s: 'verdict', outcome: { kind: 'blocked', reason: 'needs_approval' } },
 });
 const ready = st({});
+const casey = (o: Partial<ApprovalCtx> = {}): ApprovalCtx => ({
+  own: true,
+  code: 'practice-p6',
+  isCasey: (c) => c === 'practice-p6',
+  ...o,
+});
 
 describe('approval practice answers', () => {
   it('an approved check-in after a sent PIN is let_in and exits approved, decision', () => {
     expect(approvedBetween(sent, approved)).toBe(true);
     expect(approvalAnswerBetween(sent, approved)).toBe('let_in');
-    expect(approvalExits(sent, approved)).toEqual(['approved', 'decision']);
+    expect(approvalExits(sent, approved, casey())).toEqual(['approved', 'decision']);
+  });
+  it('another manager approving Casey is not the trainee: no answer, no exit', () => {
+    expect(approvalAnswerBetween(sent, approved, false)).toBeNull();
+    expect(approvalExits(sent, approved, casey({ own: false }))).toEqual([]);
+  });
+  it('an approval of someone other than Casey ticks approved but is no decision', () => {
+    expect(approvalExits(sent, approved, casey({ code: 'practice-p2' }))).toEqual(['approved']);
+  });
+  it('a decision counts only Casey: a plain check-in of another code is not one', () => {
+    const next = st({ loop: { s: 'ready' }, recent: [{ outcome: { kind: 'ok' } }] });
+    expect(approvalExits(ready, next, casey())).toEqual(['decision']);
+    expect(approvalExits(ready, next, casey({ code: 'practice-p1' }))).toEqual([]);
   });
   it('a refused PIN answers nothing', () => {
     expect(approvalAnswerBetween(sent, refused)).toBeNull();
-    expect(approvalExits(sent, refused)).toEqual([]);
+    expect(approvalExits(sent, refused, casey())).toEqual([]);
   });
   it('clearing the held verdict unchecked is not_let_in', () => {
     expect(approvalAnswerBetween(held, ready)).toBe('not_let_in');
-    expect(approvalExits(held, ready)).toEqual(['decision']);
+    expect(approvalExits(held, ready, casey())).toEqual(['decision']);
+    expect(approvalExits(held, ready, casey({ code: 'practice-p1' }))).toEqual([]);
   });
   it('a PIN going out is not an answer', () => {
     expect(approvalAnswerBetween(held, sent)).toBeNull();

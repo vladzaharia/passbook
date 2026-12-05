@@ -10,6 +10,7 @@ import type { ScanOutcome, ScanState } from '../machine/types.ts';
 import type { PracticeStore } from '../practice/store.ts';
 import type { CallAnswer, PracticeEvent } from '../practice/types.ts';
 import { approvalAnswerBetween, approvalExits, approvalHeld, pinSent } from './approval.ts';
+import { takeApprover } from './approver.ts';
 
 export const HELD_MS = 3000;
 
@@ -79,11 +80,15 @@ export function usePracticeBridge(
   staffId?: string,
   enabled = true,
   onCall?: (letInOffered: boolean) => void,
+  isCasey: (code: string) => boolean = () => false,
 ) {
   const prev = useRef(s);
   const staff = useRef(staffId);
   // The call is answered only by the verdict the Your call step scanned: Riley's not-yet-valid pass.
   const callShown = useRef(false);
+  // The read being checked, and whether the PIN that went out for it was the trainee's own.
+  const lastCode = useRef('');
+  const own = useRef(true);
   useEffect(() => {
     if (!enabled || staff.current === staffId) return;
     staff.current = staffId;
@@ -96,7 +101,14 @@ export function usePracticeBridge(
     const t = now();
     const def = store.getSnapshot().step;
     const approval = def?.round === 'approval';
-    if (before.loop.s !== 'checking' && s.loop.s === 'checking') store.scanned(codeOf(s));
+    if (before.loop.s !== 'checking' && s.loop.s === 'checking') {
+      lastCode.current = codeOf(s);
+      store.scanned(lastCode.current);
+    }
+    if (!pinSent(before) && pinSent(s)) {
+      const by = takeApprover();
+      own.current = by !== null && by.by !== undefined && by.by === staff.current;
+    }
     if (before.loop.s !== 'verdict' && s.loop.s === 'verdict') {
       store.verdictShown(codeOf(s), verdictOf(s.loop.outcome));
       // A PIN's answer is the same hold coming back: it keeps the call it belongs to.
@@ -108,12 +120,23 @@ export function usePracticeBridge(
           onCall?.(holdVerbs(s.loop.outcome).some((v) => v.kind === 'letIn'));
       }
     }
-    const answer = approval ? approvalAnswerBetween(before, s) : answerBetween(before, s);
+    const answer = approval
+      ? approvalAnswerBetween(before, s, own.current)
+      : answerBetween(before, s);
     if (answer && callShown.current) {
       callShown.current = false;
       store.dispatch({ type: 'answer', answer, now: t });
     }
-    const exits = [...exitsBetween(before, s, t), ...(approval ? approvalExits(before, s) : [])];
+    const exits = [
+      ...exitsBetween(before, s, t),
+      ...(approval
+        ? approvalExits(before, s, {
+            own: own.current,
+            code: codeOf(before) || lastCode.current,
+            isCasey,
+          })
+        : []),
+    ];
     const at = store.getSnapshot().step?.id;
     for (const exit of exits) {
       store.dispatch({ type: 'exit', exit, now: t });
@@ -121,12 +144,15 @@ export function usePracticeBridge(
       if (approval && store.getSnapshot().step?.id !== at) break;
     }
     const cut = interruptBetween(before, s);
-    const ask = approval || store.getSnapshot().step?.actions.includes('manager_pin');
+    // The trainee's own held verdict is the exercise; any other approval request ends the run.
+    const ask = approval
+      ? isCasey(codeOf(s))
+      : store.getSnapshot().step?.actions.includes('manager_pin');
     if (cut && !(cut === 'approval_request' && ask))
       store.dispatch({ type: 'interrupt', reason: cut });
     const holding = (x: ScanState) =>
       Boolean(x.overlay === 'lookup' || x.block || (approval && approvalHeld(x)));
     const busy = holding(s);
     if (busy !== holding(before)) store.dispatch({ type: 'busy', on: busy, now: t });
-  }, [s, store, now, enabled, onCall]);
+  }, [s, store, now, enabled, onCall, isCasey]);
 }

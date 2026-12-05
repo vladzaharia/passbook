@@ -3,6 +3,7 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import type { RequesterHelp } from '../help/requester.ts';
 import { localOutcome } from '../machine/outcome.ts';
 import type { Counts, ScanEvent, ScanOutcome, ScanState } from '../machine/types.ts';
+import { noteApprover } from '../practice-ui/approver.ts';
 import { shortName } from './approval-parts.tsx';
 import type { BadgeOverride } from './use-badge-override.ts';
 
@@ -68,6 +69,7 @@ export function useApprovedBy(loop: ScanState['loop'], desk: ReturnType<typeof d
       const who = desk.managers.find((m) => m.id === staffId);
       if (who && 'input' in loop)
         setApprover({ inputId: loop.input.id, name: shortName(who.name) });
+      noteApprover(staffId);
       desk.onApprove(staffId, pin);
     },
   };

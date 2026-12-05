@@ -11,25 +11,45 @@ export function approvedBetween(prev: ScanState, next: ScanState): boolean {
   return pinSent(prev) && next.loop.s === 'verdict' && next.loop.outcome.kind === 'ok';
 }
 
+/** What the approval round needs to know about the read an event belongs to. */
+export interface ApprovalCtx {
+  /** The PIN that went out was chosen as the trainee's own staff member. Only that approval counts. */
+  own: boolean;
+  /** The code the check was for. */
+  code: string;
+  /** Casey's code in the practice kit. */
+  isCasey: (code: string) => boolean;
+}
+
 /**
- * The approval Your call answer, from what the scanner did with Casey's held verdict: an approved
- * check-in is `let_in`; closing the tray then Done, which clears the hold unchecked, is `not_let_in`.
- * A refused PIN brings the verdict back and answers nothing.
+ * The approval Your call answer, from what the scanner did with Casey's held verdict: the trainee's own
+ * approved check-in is `let_in`; closing the tray then Done, which clears the hold unchecked, is
+ * `not_let_in`. A refused PIN brings the verdict back, and another manager's approval is not the
+ * trainee's call: both answer nothing.
  */
-export function approvalAnswerBetween(prev: ScanState, next: ScanState): CallAnswer | null {
-  if (approvedBetween(prev, next)) return 'let_in';
+export function approvalAnswerBetween(
+  prev: ScanState,
+  next: ScanState,
+  own = true,
+): CallAnswer | null {
+  if (approvedBetween(prev, next)) return own ? 'let_in' : null;
   if (prev.loop.s !== 'verdict' || prev.loop.outcome.reason !== 'needs_approval') return null;
   if (['verdict', 'checking', 'applying'].includes(next.loop.s)) return null;
   return 'not_let_in';
 }
 
-/** Exits the approval round proves on top of the shared ones: an own-PIN approval, and a decision any way. */
-export function approvalExits(prev: ScanState, next: ScanState): StepExit[] {
+/** Exits the approval round proves on top of the shared ones: an own-PIN approval, and a decision on Casey. */
+export function approvalExits(prev: ScanState, next: ScanState, ctx: ApprovalCtx): StepExit[] {
   const out: StepExit[] = [];
-  const approved = approvedBetween(prev, next);
-  if (approved) out.push('approved');
+  const casey = ctx.isCasey(ctx.code);
+  if (approvedBetween(prev, next)) {
+    if (!ctx.own) return out;
+    out.push('approved');
+    if (casey) out.push('decision');
+    return out;
+  }
   const asked = next.recent[0] !== prev.recent[0] && next.recent[0]?.outcome.kind === 'ok';
-  if (approved || asked || approvalAnswerBetween(prev, next) === 'not_let_in') out.push('decision');
+  if (casey && (asked || approvalAnswerBetween(prev, next) === 'not_let_in')) out.push('decision');
   return out;
 }
 
