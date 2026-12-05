@@ -51,11 +51,6 @@ export function staffJoinMessage(error: unknown): string {
   return errorMessage(error);
 }
 
-export interface StaffChoice {
-  id: string;
-  label: string;
-}
-
 /** Orgs that have at least one open session; a linked org with none is not a choice. */
 export function staffOrgs(access: StaffAccess) {
   return access.orgs.filter((org) => org.sessions.length > 0);
