@@ -1,0 +1,61 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan/staff/badge 200|0.workspace.device.screenNetwork: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadge",
+      "op": "POST /api/v1/scan/staff/badge",
+      "change": "200|0.workspace.device.screenNetwork: field added",
+      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+    },
+    {
+      "key": "POST /api/v1/scan/staff/badge/pin 200|0.workspace.device.screenNetwork: field added",
+      "class": "additive",
+      "operationId": "scan.postScanStaffBadgePin",
+      "op": "POST /api/v1/scan/staff/badge/pin",
+      "change": "200|0.workspace.device.screenNetwork: field added",
+      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/archive 200.devices[].screenNetwork: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdArchive",
+      "op": "POST /api/v1/scanning-sessions/{id}/archive",
+      "change": "200.devices[].screenNetwork: field added",
+      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type 200.refusal.code: enum value \"SCREEN_SETTINGS_INVALID\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdType",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type",
+      "change": "200.refusal.code: enum value \"SCREEN_SETTINGS_INVALID\" added",
+      "note": "A switch to Kiosk is refused with SCREEN_SETTINGS_INVALID while the screen's stored network list is unreadable; save a list first."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/type 200.devices[].refusal.code: enum value \"SCREEN_SETTINGS_INVALID\" added",
+      "class": "notable",
+      "operationId": "scanners.postScanningSessionsByIdDevicesType",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/type",
+      "change": "200.devices[].refusal.code: enum value \"SCREEN_SETTINGS_INVALID\" added",
+      "note": "A switch to Kiosk is refused with SCREEN_SETTINGS_INVALID while the screen's stored network list is unreadable; save a list first."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/type 200.devices[].screenNetwork: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevicesType",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/type",
+      "change": "200.devices[].screenNetwork: field added",
+      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/restore 200.devices[].screenNetwork: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdRestore",
+      "op": "POST /api/v1/scanning-sessions/{id}/restore",
+      "change": "200.devices[].screenNetwork: field added",
+      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+    }
+  ]
+}

@@ -23,6 +23,7 @@ import {
 } from '../../ui/index.ts';
 import { ModePill } from '../../ui/layout/mode-pill.tsx';
 import { RelTime, useNow } from '../../ui/rel-time.tsx';
+import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
 import { useBundleActions, useBundlesOfPass } from './bundle-api.ts';
 import { reportEmailError } from './email-outcome.ts';
 import { absoluteUrl } from './format.ts';
@@ -33,10 +34,12 @@ const SHOWN = 5;
 function BundleRow({
   bundle,
   now,
+  zone,
   readOnly,
 }: {
   bundle: BundleDto;
   now: number;
+  zone: string;
   readOnly: boolean;
 }) {
   const actions = useBundleActions(bundle.id, bundle.mode);
@@ -56,11 +59,11 @@ function BundleRow({
               {bundle.holderEmail ? ` · ${bundle.holderEmail}` : ''}
             </span>
             <span className="block">
-              Created <RelTime at={bundle.createdAt} now={now} />
+              Created <RelTime at={bundle.createdAt} now={now} zone={zone} />
               {bundle.linkRotatedAt ? (
                 <>
                   {' · Link rotated '}
-                  <RelTime at={bundle.linkRotatedAt} now={now} />
+                  <RelTime at={bundle.linkRotatedAt} now={now} zone={zone} />
                 </>
               ) : null}
             </span>
@@ -173,6 +176,7 @@ export function BundlesCard({
 }) {
   const bundles = useBundlesOfPass(passId, orgId, mode);
   const now = useNow();
+  const zone = useOrgTimeZone(orgId);
   const [all, setAll] = useState(false);
   const items = useMemo(
     () => [...(bundles.data?.items ?? [])].sort((a, b) => b.createdAt - a.createdAt),
@@ -196,7 +200,7 @@ export function BundlesCard({
         <CardBody>
           <ListRows label="Bundles">
             {shown.map((b) => (
-              <BundleRow key={b.id} bundle={b} now={now} readOnly={readOnly} />
+              <BundleRow key={b.id} bundle={b} now={now} zone={zone} readOnly={readOnly} />
             ))}
           </ListRows>
           {items.length > SHOWN ? (

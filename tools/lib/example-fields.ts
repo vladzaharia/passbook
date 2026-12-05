@@ -20,6 +20,10 @@ const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const RULES: Rule[] = [
+  // Training progress and sign-off (modules/scan/training-service.ts): the kit edition a person practised on, and the
+  // console user who signed them off.
+  [/^scan(-staff)?\./, /(^|\.)(progress\[\d+\]\.|items\[\d+\]\.)?kitEdition$/, '2026-12'],
+  [/^scan-staff\./, /(^|\.)signOffs\[\d+\]\.signedOffBy$/, IDS.user],
   // The message an org sends when it declines or extends a data request (modules/data-requests/service.ts).
   [/^data-requests\./, /(^|\.)response$/, 'Kept for tax law.'],
   [/^data-requests\./, /(^|\.)receipt\.verified$/, true],
@@ -94,6 +98,8 @@ const RULES: Rule[] = [
   [/^scans?\./, /\.tag\.passes\[\d+\]\.reason$/, null],
   [/^scans?\./, /\.members\[\d+\]\.reason$/, null],
   [/^scans?\./, /\.members\[\d+\]\.refusedReason$/, OMIT],
+  // A batch item carries a plain code or a sealed one, never both.
+  [/^scan\.postScanBatch$/, /^\.?items\[\d+\]\.sealed$|(^|\.)sealed$/, OMIT],
   // A help request carries a request hash and a scan reason only when it answers a refused or locked act (scan/help-raise-facts.ts).
   [/^scan(ners)?\.\w+ScanHelp/, /(^|\.)(requestHash|reasonCode)$/, null],
   // An override summary names a reason only for a held scan; its challenge is the override's id.
@@ -107,6 +113,9 @@ const RULES: Rule[] = [
   [/^me\.getMeApprovals$/, /\.items\[\d+\]\.requester$/, 'Sam K.'],
   [/^me\.getMeApprovalsById$/, /^\.summary$/, 'Refund approved'],
   [/^me\.getMeApprovalsById$/, /^\.requester$/, 'Sam K.'],
+  // The role catalogue: the first level, Admin (shared/copy/org-roles.ts).
+  [/^orgs\.getOrgsByIdRoles$/, /^\.levels\[0\]\.summary$/, 'Everything, including members.'],
+  [/^orgs\.getOrgsByIdRoles$/, /^\.addOns\[0\]\.summary$/, 'Create and edit templates.'],
   // A check-in moves no value: a scan record's `value` is for value actions (add, take, set).
   [/^scans?\./, /\.items\[\d+\]\.value$/, null],
   [ANY, /\.byReason\[\d+\]\.reason$/, nth(['already_done', 'expired', 'no_balance'])],
@@ -215,6 +224,12 @@ const RULES: Rule[] = [
   [/TagPrograms/, /(^|\.)idem$/, 'program-0001'],
   [/TagPrograms\w*Result$/, /(^|\.)state$/, 'programmed'],
   [/TagPrograms\w*Result$/, /(^|\.)refusal$/, null],
+  // A Basic tag write (contracts/nfc-tag-writes.ts): the password is dummy hex.
+  [/Tags?Writes/, /(^|\.)password\.pwd$/, '1a2b3c4d'],
+  [/Tags?Writes/, /(^|\.)password\.pack$/, '5e6f'],
+  [/Tags?Writes/, /previousPasswords\[\d+\]\.pwd$/, '1a2b3c4d'],
+  [/Tags?Writes/, /previousPasswords\[\d+\]\.pack$/, '5e6f'],
+  [/Tags?Writes/, /(^|\.)idem$/, 'write-0001'],
   // A retention sweep deletes what is older than the policy (retention/receipt-service.ts).
   [/^retention\./, /\.policyDays$/, 365],
   [/^retention\./, /\.cutoffAt$/, T.recent - 365 * 86_400_000],
@@ -364,6 +379,21 @@ const RULES: Rule[] = [
       data: { version: 1, source: 'api' },
     }),
   ],
+  // A statement: its period key is the month it bills, its hash is the sha256 of the rated inputs (billing/canonical.ts),
+  // a line's meter is a usage meter, an invoice number is the provider's, a payment reference is the payer's, and a
+  // statement's actions and invoice ref use the status words of billing/statement-machine.ts.
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)periodKey$/, '2028-01'],
+  [
+    /^billing\.\w*PlatformBillingStatements/,
+    /(^|\.)ratingInputHash$/,
+    '3f1c9a7be25d84106ac7e9b0d2f45a8c61e0b7d93a5c48f2e1d6b0a97c3e5f21',
+  ],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)lines\[\d+\]\.meter$/, 'emails'],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)invoice\.number$/, 'NWC-2028-0001'],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)payments\[\d+\]\.reference$/, 'Check 1042'],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)actions\[\d+\]\.fromStatus$/, 'rated'],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)actions\[\d+\]\.toStatus$/, 'approved'],
+  [/^billing\.\w*PlatformBillingStatements/, /(^|\.)invoiceRef\.remoteStatus$/, 'open'],
 ];
 
 /** A state change's own time: an archive answers with `archivedAt` set, a void with `voidedAt`. */

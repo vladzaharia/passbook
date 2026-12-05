@@ -11,6 +11,8 @@ import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
+import { insertStatement } from './repo-statement-write.ts';
+import type { PreparedOneOff } from './service-one-off.ts';
 
 export interface PurchaseRowFull {
   id: string;
@@ -55,14 +57,17 @@ export interface NewPurchase {
   acceptedTotalMinor: number;
   idempotencyKey: string;
   createdBy: string | null;
+  /** The line of the one-off statement that bills it. */
+  statementLineId: string | null;
 }
 
-/** `org.billing.purchase`: the purchase and the add-ons it required land, with the audit row, in one batch. */
+/** `org.billing.purchase`: the purchase, the add-ons it required and their one-off statement land, with the audit row, in one batch. */
 export async function insertPurchases(
   ctx: ServiceContext,
   authority: TenantPassWrite,
   rows: readonly NewPurchase[],
   audit: AuditEntry,
+  oneOff: PreparedOneOff | null,
 ): Promise<void> {
   const g = grant(ctx, {
     purpose: BILLING_ADDON_PURPOSE,
@@ -86,6 +91,7 @@ export async function insertPurchases(
         'idempotency_key',
         'accepted_total_minor',
         'required_by',
+        'statement_line_id',
       ],
       [
         r.id,
@@ -99,8 +105,10 @@ export async function insertPurchases(
         r.idempotencyKey,
         r.acceptedTotalMinor,
         r.requiredBy,
+        r.statementLineId,
       ],
     );
+  if (oneOff) insertStatement(g, oneOff.statement, oneOff.newId);
   g.add(grantedAudit(g, ctx, audit));
   await g.commit();
 }
@@ -196,12 +204,13 @@ export interface NewEventPass {
   doorDays: readonly string[];
 }
 
-/** `org.billing.event_pass`: the pass, its bindings and the audit row land in one batch. */
+/** `org.billing.event_pass`: the pass, its bindings, its one-off statement and the audit row land in one batch. */
 export async function insertEventPass(
   ctx: ServiceContext,
   authority: TenantPassWrite,
   p: NewEventPass,
   audit: AuditEntry,
+  oneOff: PreparedOneOff | null,
 ): Promise<void> {
   const g = grant(ctx, {
     purpose: BILLING_EVENT_PASS_PURPOSE,
@@ -250,6 +259,7 @@ export async function insertEventPass(
       ['event_pass_id', 'kind', 'ref'],
       [p.id, 'door_day', ref],
     );
+  if (oneOff) insertStatement(g, oneOff.statement, oneOff.newId);
   g.add(grantedAudit(g, ctx, audit));
   await g.commit();
 }

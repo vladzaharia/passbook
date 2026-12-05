@@ -773,23 +773,6 @@ class PlatformCatalogResource:
         """Progress of the latest publish or retire of a version `GET /api/v1/platform/catalog/versions/{id}/publish-status`"""
         return self._core.request("GET", f"/api/v1/platform/catalog/versions/{_p(id)}/publish-status", result=m.PlatformCatalogPublishStatusResult, **opts)
 
-    def publish_version(
-        self,
-        id: int,
-        body: m.PlatformCatalogPublishVersionBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformCatalogPublishVersionResult:
-        """Publish a draft and move the plans; send it again to resume a failed run `POST /api/v1/platform/catalog/versions/{id}/publish`"""
-        return self._core.request("POST", f"/api/v1/platform/catalog/versions/{_p(id)}/publish", body=body, result=m.PlatformCatalogPublishVersionResult, **opts)
-
-    def retire_version(
-        self,
-        id: int,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.PlatformCatalogRetireVersionResult:
-        """Retire an older published version `POST /api/v1/platform/catalog/versions/{id}/retire`"""
-        return self._core.request("POST", f"/api/v1/platform/catalog/versions/{_p(id)}/retire", result=m.PlatformCatalogRetireVersionResult, **opts)
-
     def retrieve_version(
         self,
         id: int,
@@ -824,7 +807,7 @@ class PlatformEntitlementPresetsResource:
         body: m.PlatformEntitlementPresetsUpdateBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.PlatformEntitlementPresetsUpdateResult:
-        """Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue) `PUT /api/v1/platform/entitlement-presets`"""
+        """Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue). A change that raises a feature for an organization needs a signed-in platform admin `PUT /api/v1/platform/entitlement-presets`"""
         return self._core.request("PUT", "/api/v1/platform/entitlement-presets", body=body, result=m.PlatformEntitlementPresetsUpdateResult, **opts)
 
 
@@ -945,7 +928,7 @@ class PlatformGroupsMembersResource:
         cursor: str | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.PlatformGroupsMembersListItem]:
-        """List a group's manual members `GET /api/v1/platform/idp/groups/{key}/members`"""
+        """List a group's members `GET /api/v1/platform/idp/groups/{key}/members`"""
         return self._core.paginate("GET", f"/api/v1/platform/idp/groups/{_p(key)}/members", query={"cursor": cursor}, result=m.PlatformGroupsMembersListResult, cursor_param="cursor", **opts)
 
 
@@ -2500,6 +2483,15 @@ class ScanningSessionsDevicesResource:
         """Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices", body=body, result=m.ScanningSessionsDevicesCreateResult, **opts)
 
+    def forget_nfc_reader(
+        self,
+        id: str,
+        device_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> None:
+        """Make a device forget its NFC reader `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/nfc-reader/forget`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/nfc-reader/forget", **opts)
+
     def kiosk_status(
         self,
         id: str,
@@ -3278,11 +3270,25 @@ class OrgsPlanResource:
         return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/plan", result=m.OrgsPlanRetrieveResult, **opts)
 
 
+class OrgsRolesResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.OrgsRolesListResult:
+        """List the organization roles: levels and add-ons, with what the plan allows `GET /api/v1/orgs/{id}/roles`"""
+        return self._core.request("GET", f"/api/v1/orgs/{_p(id)}/roles", result=m.OrgsRolesListResult, **opts)
+
+
 class OrgsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
         self.entitlements = OrgsEntitlementsResource(core)
         self.plan = OrgsPlanResource(core)
+        self.roles = OrgsRolesResource(core)
 
     def retrieve_pass_setup(
         self,
@@ -4871,12 +4877,13 @@ class ScannersPairingResource:
     def create(
         self,
         id: str,
+        body: m.ScannersPairingCreateBody | _Dict[str, _Any] | None = None,
         *,
         restore: _Literal["true"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.ScannersPairingCreateResult:
         """A new pairing code (replaces any live one) `POST /api/v1/scanners/{id}/pairing`"""
-        return self._core.request("POST", f"/api/v1/scanners/{_p(id)}/pairing", query={"restore": restore}, result=m.ScannersPairingCreateResult, **opts)
+        return self._core.request("POST", f"/api/v1/scanners/{_p(id)}/pairing", body=body, query={"restore": restore}, result=m.ScannersPairingCreateResult, **opts)
 
     def retrieve(
         self,
@@ -5551,6 +5558,14 @@ class WebhookEndpointsResource:
     ) -> m.WebhookEndpointsUpdateResult:
         """Update, pause or resume a webhook endpoint `PATCH /api/v1/webhook-endpoints/{id}`"""
         return self._core.request("PATCH", f"/api/v1/webhook-endpoints/{_p(id)}", body=body, result=m.WebhookEndpointsUpdateResult, **opts)
+
+    def verify(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.WebhookEndpointsVerifyResult:
+        """Ask the receiver to prove it holds the signing secret (a signed webhook.verify challenge) `POST /api/v1/webhook-endpoints/{id}/verify`"""
+        return self._core.request("POST", f"/api/v1/webhook-endpoints/{_p(id)}/verify", result=m.WebhookEndpointsVerifyResult, **opts)
 
 
 class ZapierHooksResource:

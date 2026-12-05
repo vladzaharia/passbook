@@ -7,6 +7,8 @@ export const IDP_COPY = {
     developer: 'Developer',
     support: 'Support',
     personal: 'Personal org',
+    staff: 'Staff',
+    beta: 'Beta Access',
   },
   account: {
     created: 'Created by PassBook',

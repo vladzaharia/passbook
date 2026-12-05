@@ -10,6 +10,7 @@ import type { MachineEvent } from './access-events.ts';
 import { type AssignCmd, isAssignCmd } from './assign-state.ts';
 import { isBundleCmd } from './bundle-peek.ts';
 import { peekBundle } from './commands-bundle.ts';
+import { createRetry, isPlainAuto } from './commands-resend.ts';
 import { directionOf, inputBody, type Wire, wireOf, withoutPin } from './commands-wire.ts';
 import type { ActBody, ResolveBody, ScanDeps, UnsureRow } from './ports.ts';
 import type { Cmd, Draft, ScanEvent, ScanOutcome, ScanState, Unsure } from './types.ts';
@@ -23,8 +24,7 @@ export interface Host {
 export function createRunner(deps: ScanDeps, host: Host) {
   /** Requests on the wire, by key. */
   const inflight = new Set<string>();
-  const bodies = new Map<string, { wire: Wire; draft: Draft }>();
-  let persisted: UnsureRow[] | null = null;
+  const bodies = new Map<string, { wire: Wire; draft: Draft; direction?: 'in' | 'out' }>();
 
   function actBody(key: string, wire: Wire, draft: Draft | 'auto'): ActBody {
     const state = host.state();
@@ -102,12 +102,24 @@ export function createRunner(deps: ScanDeps, host: Host) {
       ...(outcome.replay ? { replay: true } : {}),
     });
 
-  function keep(entry: Unsure, wire: Wire) {
+  const retry = createRetry({
+    deps,
+    state: () => host.state(),
+    inflight,
+    bodies,
+    send,
+    answerOf,
+    actBody,
+  });
+
+  function keep(entry: Unsure, wire: Wire, direction: 'in' | 'out' | undefined) {
     const scannerId = deps.scannerId();
     // A tag read never goes to disk: tags need a connection, and the ID stays in memory.
     if (scannerId && !wire.tag) {
-      const row: UnsureRow = { entry, scannerId, input: wire };
-      persisted = null;
+      // A code under a draft `/batch` cannot reproduce is never written: it stays in memory.
+      if (wire.code !== undefined && !isPlainAuto(entry.draft)) return;
+      const row: UnsureRow = { entry, scannerId, input: wire, ...(direction ? { direction } : {}) };
+      retry.reset();
       deps.unsure.put(row).catch((error: unknown) => {
         // Persistence is best effort: the retry loop keeps working in memory.
         void error;
@@ -220,7 +232,11 @@ export function createRunner(deps: ScanDeps, host: Host) {
           const body = actBody(cmd.key, wire, cmd.draft);
           deps.pin?.touch();
           // A PIN is never kept: strip it before the request can become an unsure retry.
-          bodies.set(cmd.key, { wire, draft: withoutPin(cmd.draft) });
+          bodies.set(cmd.key, {
+            wire,
+            draft: withoutPin(cmd.draft),
+            ...(body.direction ? { direction: body.direction } : {}),
+          });
           send(
             cmd.key,
             (signal) => afterSync(() => deps.api.act(body, { signal })),
@@ -242,12 +258,12 @@ export function createRunner(deps: ScanDeps, host: Host) {
           break;
         case 'unsure.keep': {
           const body = bodies.get(cmd.entry.key);
-          if (body) keep({ ...cmd.entry, draft: body.draft }, body.wire);
+          if (body) keep({ ...cmd.entry, draft: body.draft }, body.wire, body.direction);
           break;
         }
         case 'unsure.drop':
           bodies.delete(cmd.key);
-          persisted = null;
+          retry.reset();
           deps.unsure.remove(cmd.key).catch((error: unknown) => void error);
           break;
         case 'offline.decide':
@@ -294,34 +310,5 @@ export function createRunner(deps: ScanDeps, host: Host) {
     }
   }
 
-  async function loadPersisted(): Promise<UnsureRow[]> {
-    persisted ??= await deps.unsure.all().catch(() => []);
-    return persisted;
-  }
-
-  /** Resends every entry that still has no answer, with its original key and body. */
-  async function retryUnsure(): Promise<void> {
-    const state = host.state();
-    if (!state.online) return;
-    for (const entry of state.unsure) {
-      if (entry.state !== 'retrying' || inflight.has(entry.key)) continue;
-      let body = bodies.get(entry.key);
-      if (!body) {
-        const row = (await loadPersisted()).find((r) => r.entry.key === entry.key);
-        if (row) {
-          body = { wire: row.input, draft: entry.draft };
-          bodies.set(entry.key, body);
-        }
-      }
-      if (!body) continue;
-      const req = actBody(entry.key, body.wire, body.draft);
-      send(
-        entry.key,
-        (signal) => afterSync(() => deps.api.act(req, { signal })),
-        answerOf(entry.key),
-      );
-    }
-  }
-
-  return { run, retryUnsure, inflight, bodyCount: () => bodies.size };
+  return { run, retryUnsure: retry.retryUnsure, inflight, bodies, bodyCount: () => bodies.size };
 }

@@ -53,7 +53,7 @@ function StateCallout({
 }) {
   const state = endpointState(e);
   const hasDeliveries = lastDelivery(e) !== null;
-  if (state === 'untested')
+  if (state === 'untested' || state === 'unverified')
     return (
       <Callout
         actions={
@@ -69,7 +69,9 @@ function StateCallout({
           ) : undefined
         }
       >
-        No test or delivery has succeeded yet.
+        {state === 'unverified'
+          ? 'Nothing is sent until your server answers the verify challenge.'
+          : 'No test or delivery has succeeded yet.'}
       </Callout>
     );
   if (state === 'active') return null;

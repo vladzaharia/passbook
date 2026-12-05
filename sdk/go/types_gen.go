@@ -4344,6 +4344,7 @@ type CreatedScanningDevice struct {
 	Capabilities     ScanDeviceCapabilities                  `json:"capabilities"`
 	NFCReader        *NfcReaderSettings                      `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                         `json:"nfcReaderStatus,omitempty"`
+	ReaderEpoch      *int64                                  `json:"readerEpoch,omitempty"`
 	ReportedAt       *int64                                  `json:"reportedAt"`
 	Paired           bool                                    `json:"paired"`
 	Online           bool                                    `json:"online"`
@@ -8310,6 +8311,36 @@ type OrgsRetrievePassSetupQuery struct {
 
 type OrgsRetrievePassSetupResult = PassSetup
 
+type OrgsRolesListResponse struct {
+	OrgID  string                            `json:"orgId"`
+	Levels []OrgsRolesListResponseLevelsItem `json:"levels"`
+	AddOns []OrgsRolesListResponseAddOnsItem `json:"addOns"`
+}
+
+type OrgsRolesListResponseAddOnsItem struct {
+	Role             string         `json:"role"`
+	Label            string         `json:"label"`
+	Summary          string         `json:"summary"`
+	Rank             int64          `json:"rank"`
+	Capabilities     []string       `json:"capabilities"`
+	RequiresAdvanced bool           `json:"requiresAdvanced"`
+	Available        bool           `json:"available"`
+	IncludedFrom     map[string]any `json:"includedFrom"`
+}
+
+type OrgsRolesListResponseLevelsItem struct {
+	Role             string         `json:"role"`
+	Label            string         `json:"label"`
+	Summary          string         `json:"summary"`
+	Rank             int64          `json:"rank"`
+	Capabilities     []string       `json:"capabilities"`
+	RequiresAdvanced bool           `json:"requiresAdvanced"`
+	Available        bool           `json:"available"`
+	IncludedFrom     map[string]any `json:"includedFrom"`
+}
+
+type OrgsRolesListResult = OrgsRolesListResponse
+
 type OrgsStageBrandAssetBody = OrgsStageBrandAssetParams
 
 type OrgsStageBrandAssetParams struct {
@@ -8450,6 +8481,7 @@ type PassDetail struct {
 	OwnerName        *string                          `json:"ownerName"`
 	OwnerEmail       *string                          `json:"ownerEmail"`
 	Personalization  map[string]any                   `json:"personalization"`
+	Personalized     bool                             `json:"personalized"`
 	FieldSources     map[string]string                `json:"fieldSources"`
 	PassJSON         map[string]any                   `json:"passJson"`
 	AssetBaseURL     *string                          `json:"assetBaseUrl"`
@@ -11402,6 +11434,10 @@ type PassesMemberPhotoUploadResponse struct {
 
 type PassesMemberPhotoUploadResult = PassesMemberPhotoUploadResponse
 
+type PassesPersonalizationResetResponse struct {
+	Ok bool `json:"ok"`
+}
+
 type PassesPrintsCreateResponse struct {
 	ID          string  `json:"id"`
 	PassID      string  `json:"passId"`
@@ -13628,6 +13664,19 @@ type PlatformBillingQuotesUpdateResponseUpdated struct {
 
 type PlatformBillingQuotesUpdateResult = PlatformBillingQuotesUpdateResponse
 
+type PlatformCatalogCancelPublishResponse struct {
+	Held         bool     `json:"held"`
+	HoldID       string   `json:"holdId"`
+	Version      int64    `json:"version"`
+	MovePrices   string   `json:"movePrices"`
+	NoticeDays   int64    `json:"noticeDays"`
+	Raises       []string `json:"raises"`
+	ScheduledFor int64    `json:"scheduledFor"`
+	CreatedAt    int64    `json:"createdAt"`
+	CancelledAt  *int64   `json:"cancelledAt"`
+	StartedAt    *int64   `json:"startedAt"`
+}
+
 type PlatformCatalogCheckVersionResponse struct {
 	Version    int64                                               `json:"version"`
 	Valid      bool                                                `json:"valid"`
@@ -13814,6 +13863,19 @@ type PlatformCatalogListVersionsResponseItemsItem struct {
 	PublishedAt *int64 `json:"publishedAt"`
 }
 
+type PlatformCatalogPublishHoldResponse struct {
+	Held         bool     `json:"held"`
+	HoldID       string   `json:"holdId"`
+	Version      int64    `json:"version"`
+	MovePrices   string   `json:"movePrices"`
+	NoticeDays   int64    `json:"noticeDays"`
+	Raises       []string `json:"raises"`
+	ScheduledFor int64    `json:"scheduledFor"`
+	CreatedAt    int64    `json:"createdAt"`
+	CancelledAt  *int64   `json:"cancelledAt"`
+	StartedAt    *int64   `json:"startedAt"`
+}
+
 type PlatformCatalogPublishStatusResponse struct {
 	RunID        string  `json:"runId"`
 	Version      int64   `json:"version"`
@@ -13833,14 +13895,14 @@ type PlatformCatalogPublishStatusResponse struct {
 
 type PlatformCatalogPublishStatusResult = PlatformCatalogPublishStatusResponse
 
-type PlatformCatalogPublishVersionBody = PlatformCatalogPublishVersionParams
-
 type PlatformCatalogPublishVersionParams struct {
 	MovePrices string `json:"movePrices"`
 	NoticeDays int64  `json:"noticeDays"`
 }
 
-type PlatformCatalogPublishVersionResponse struct {
+type PlatformCatalogPublishVersionResponse = any
+
+type PlatformCatalogPublishVersionResponse1 struct {
 	RunID        string  `json:"runId"`
 	Version      int64   `json:"version"`
 	Kind         string  `json:"kind"`
@@ -13857,7 +13919,18 @@ type PlatformCatalogPublishVersionResponse struct {
 	FinishedAt   *int64  `json:"finishedAt"`
 }
 
-type PlatformCatalogPublishVersionResult = PlatformCatalogPublishVersionResponse
+type PlatformCatalogPublishVersionResponse2 struct {
+	Held         bool     `json:"held"`
+	HoldID       string   `json:"holdId"`
+	Version      int64    `json:"version"`
+	MovePrices   string   `json:"movePrices"`
+	NoticeDays   int64    `json:"noticeDays"`
+	Raises       []string `json:"raises"`
+	ScheduledFor int64    `json:"scheduledFor"`
+	CreatedAt    int64    `json:"createdAt"`
+	CancelledAt  *int64   `json:"cancelledAt"`
+	StartedAt    *int64   `json:"startedAt"`
+}
 
 type PlatformCatalogRetireVersionResponse struct {
 	RunID        string  `json:"runId"`
@@ -13876,7 +13949,19 @@ type PlatformCatalogRetireVersionResponse struct {
 	FinishedAt   *int64  `json:"finishedAt"`
 }
 
-type PlatformCatalogRetireVersionResult = PlatformCatalogRetireVersionResponse
+type PlatformCatalogRetrieveImpactResponse struct {
+	Version   int64                                              `json:"version"`
+	Raises    int64                                              `json:"raises"`
+	HoldHours int64                                              `json:"holdHours"`
+	Changes   []PlatformCatalogRetrieveImpactResponseChangesItem `json:"changes"`
+}
+
+type PlatformCatalogRetrieveImpactResponseChangesItem struct {
+	Key    string `json:"key"`
+	Preset string `json:"preset"`
+	Kind   string `json:"kind"`
+	Orgs   int64  `json:"orgs"`
+}
 
 type PlatformCatalogRetrieveVersionResponse struct {
 	Version     int64                                              `json:"version"`
@@ -16905,6 +16990,7 @@ type PlatformUsersOffboardResponsePlan struct {
 	Sessions     int64                                               `json:"sessions"`
 	SandboxOrgID *string                                             `json:"sandboxOrgId"`
 	Removes      []string                                            `json:"removes"`
+	UsersGroup   *bool                                               `json:"usersGroup,omitempty"`
 	External     []string                                            `json:"external"`
 	Blockers     []PlatformUsersOffboardResponsePlanBlockersItem     `json:"blockers"`
 }
@@ -20531,6 +20617,7 @@ type ScanBatchResultItemsItem struct {
 	IdempotencyKey string      `json:"idempotencyKey"`
 	Outcome        ScanOutcome `json:"outcome"`
 	Conflict       *bool       `json:"conflict,omitempty"`
+	Unreadable     *bool       `json:"unreadable,omitempty"`
 }
 
 type ScanBranding struct {
@@ -21015,42 +21102,43 @@ type ScanRecentItemsItem struct {
 }
 
 type ScanRecord struct {
-	DecidedLevel *string         `json:"decidedLevel,omitempty"`
-	SunCheck     *string         `json:"sunCheck,omitempty"`
-	ID           string          `json:"id"`
-	At           int64           `json:"at"`
-	Outcome      string          `json:"outcome"`
-	Reason       *string         `json:"reason"`
-	Kind         *string         `json:"kind"`
-	ActionID     *string         `json:"actionId"`
-	ActionLabel  *string         `json:"actionLabel"`
-	Direction    *string         `json:"direction"`
-	PassID       *string         `json:"passId"`
-	PassTitle    *string         `json:"passTitle"`
-	TemplateID   *string         `json:"templateId"`
-	TemplateName *string         `json:"templateName"`
-	EventID      *string         `json:"eventId"`
-	EventName    *string         `json:"eventName"`
-	ScannerID    *string         `json:"scannerId"`
-	ScannerName  *string         `json:"scannerName"`
-	StaffID      *string         `json:"staffId"`
-	StaffName    *string         `json:"staffName"`
-	APIKeyID     *string         `json:"apiKeyId,omitempty"`
-	ApprovedBy   *string         `json:"approvedBy"`
-	Method       string          `json:"method"`
-	Amount       *float64        `json:"amount"`
-	Before       any             `json:"before,omitempty"`
-	After        any             `json:"after,omitempty"`
-	PassVersion  *int64          `json:"passVersion"`
-	Override     bool            `json:"override"`
-	Offline      bool            `json:"offline"`
-	PassState    *string         `json:"passState,omitempty"`
-	Unverified   *bool           `json:"unverified,omitempty"`
-	Late         *bool           `json:"late,omitempty"`
-	Actor        ScanRecordActor `json:"actor"`
-	UndoneAt     *int64          `json:"undoneAt"`
-	UndoneBy     *string         `json:"undoneBy"`
-	Undoes       *string         `json:"undoes"`
+	DecidedLevel     *string         `json:"decidedLevel,omitempty"`
+	SunCheck         *string         `json:"sunCheck,omitempty"`
+	ID               string          `json:"id"`
+	At               int64           `json:"at"`
+	Outcome          string          `json:"outcome"`
+	Reason           *string         `json:"reason"`
+	Kind             *string         `json:"kind"`
+	ActionID         *string         `json:"actionId"`
+	ActionLabel      *string         `json:"actionLabel"`
+	Direction        *string         `json:"direction"`
+	PassID           *string         `json:"passId"`
+	PassTitle        *string         `json:"passTitle"`
+	TemplateID       *string         `json:"templateId"`
+	TemplateName     *string         `json:"templateName"`
+	EventID          *string         `json:"eventId"`
+	EventName        *string         `json:"eventName"`
+	ScannerID        *string         `json:"scannerId"`
+	ScannerName      *string         `json:"scannerName"`
+	StaffID          *string         `json:"staffId"`
+	StaffName        *string         `json:"staffName"`
+	APIKeyID         *string         `json:"apiKeyId,omitempty"`
+	ApprovedBy       *string         `json:"approvedBy"`
+	Method           string          `json:"method"`
+	Amount           *float64        `json:"amount"`
+	Before           any             `json:"before,omitempty"`
+	After            any             `json:"after,omitempty"`
+	PassVersion      *int64          `json:"passVersion"`
+	Override         bool            `json:"override"`
+	Offline          bool            `json:"offline"`
+	PassState        *string         `json:"passState,omitempty"`
+	Unverified       *bool           `json:"unverified,omitempty"`
+	Late             *bool           `json:"late,omitempty"`
+	ClaimedStaffName *string         `json:"claimedStaffName,omitempty"`
+	Actor            ScanRecordActor `json:"actor"`
+	UndoneAt         *int64          `json:"undoneAt"`
+	UndoneBy         *string         `json:"undoneBy"`
+	Undoes           *string         `json:"undoes"`
 }
 
 type ScanRecordActor struct {
@@ -21074,6 +21162,7 @@ type ScanRosterEntriesItem struct {
 	Status string  `json:"status"`
 	State  *string `json:"state"`
 	Day    *bool   `json:"day,omitempty"`
+	Gone   *bool   `json:"gone,omitempty"`
 	G      *string `json:"g,omitempty"`
 }
 
@@ -21098,6 +21187,7 @@ type ScanRosterSubjectsItemPItem struct {
 
 type ScanSession struct {
 	Workspace         ScanWorkspace              `json:"workspace,omitempty"`
+	OfflineSeal       *ScanSessionOfflineSeal    `json:"offlineSeal,omitempty"`
 	Principal         string                     `json:"principal"`
 	State             string                     `json:"state"`
 	Branding          *ScanBranding              `json:"branding,omitempty"`
@@ -21125,6 +21215,11 @@ type ScanSessionLevels struct {
 	Access  string `json:"access"`
 }
 
+type ScanSessionOfflineSeal struct {
+	Kid  string `json:"kid"`
+	Spki string `json:"spki"`
+}
+
 type ScanSessionOrKiosk = any
 
 type ScanSessionOrKiosk2 struct {
@@ -21133,9 +21228,9 @@ type ScanSessionOrKiosk2 struct {
 }
 
 type ScanSessionStaffListItem struct {
-	ID   string `json:"id"`
-	Name string `json:"name"`
-	Role string `json:"role"`
+	ID   string  `json:"id"`
+	Name string  `json:"name"`
+	Role *string `json:"role,omitempty"`
 }
 
 type ScanSessionTemplatesItem struct {
@@ -21806,6 +21901,7 @@ type ScanStaff struct {
 	Badges           *int64         `json:"badges,omitempty"`
 	BadgePINSet      *bool          `json:"badgePinSet,omitempty"`
 	BadgeState       *string        `json:"badgeState,omitempty"`
+	Link             map[string]any `json:"link,omitempty"`
 }
 
 type ScanStaffBadgesListResponse struct {
@@ -21940,6 +22036,10 @@ type ScanStaffCreateResponse struct {
 
 type ScanStaffCreateResult = ScanStaffCreateResponse
 
+type ScanStaffLinkParams struct {
+	Email string `json:"email"`
+}
+
 type ScanStaffListQuery struct {
 	Q      *string `json:"q,omitempty"`
 	Limit  *int64  `json:"limit,omitempty"`
@@ -21961,6 +22061,192 @@ type ScanStaffResetPinResult = ScanStaffResetPinResponse
 
 type ScanStaffResetUntaggedResponse struct {
 	Flagged int64 `json:"flagged"`
+}
+
+type ScanStaffTrainingListResponse struct {
+	Items      []ScanStaffTrainingListResponseItemsItem `json:"items"`
+	HasMore    *bool                                    `json:"hasMore,omitempty"`
+	NextCursor *string                                  `json:"nextCursor,omitempty"`
+}
+
+type ScanStaffTrainingListResponseItemsItem struct {
+	StaffID    string                                             `json:"staffId"`
+	Name       string                                             `json:"name"`
+	Role       string                                             `json:"role"`
+	DisabledAt *int64                                             `json:"disabledAt"`
+	Rounds     []ScanStaffTrainingListResponseItemsItemRoundsItem `json:"rounds"`
+}
+
+type ScanStaffTrainingListResponseItemsItemRoundsItem struct {
+	Round       string         `json:"round"`
+	Needed      bool           `json:"needed"`
+	State       string         `json:"state"`
+	PractisedAt *int64         `json:"practisedAt"`
+	SignedOff   map[string]any `json:"signedOff"`
+}
+
+type ScanStaffTrainingResetPracticeParams struct {
+	Rounds []string `json:"rounds"`
+}
+
+type ScanStaffTrainingResetPracticeResponse struct {
+	StaffID    string                                               `json:"staffId"`
+	Name       string                                               `json:"name"`
+	Role       string                                               `json:"role"`
+	DisabledAt *int64                                               `json:"disabledAt"`
+	Rounds     []ScanStaffTrainingResetPracticeResponseRoundsItem   `json:"rounds"`
+	Progress   []ScanStaffTrainingResetPracticeResponseProgressItem `json:"progress"`
+	SignOffs   []ScanStaffTrainingResetPracticeResponseSignOffsItem `json:"signOffs"`
+}
+
+type ScanStaffTrainingResetPracticeResponseProgressItem struct {
+	StaffID     string   `json:"staffId"`
+	Round       string   `json:"round"`
+	State       string   `json:"state"`
+	Run         *string  `json:"run"`
+	CurrentStep *string  `json:"currentStep"`
+	Chapter     *string  `json:"chapter"`
+	StepsDone   []string `json:"stepsDone"`
+	KitEdition  *string  `json:"kitEdition"`
+	PractisedAt *int64   `json:"practisedAt"`
+	UpdatedAt   int64    `json:"updatedAt"`
+}
+
+type ScanStaffTrainingResetPracticeResponseRoundsItem struct {
+	Round       string         `json:"round"`
+	Needed      bool           `json:"needed"`
+	State       string         `json:"state"`
+	PractisedAt *int64         `json:"practisedAt"`
+	SignedOff   map[string]any `json:"signedOff"`
+}
+
+type ScanStaffTrainingResetPracticeResponseSignOffsItem struct {
+	StaffID     string `json:"staffId"`
+	Round       string `json:"round"`
+	SignedOffBy string `json:"signedOffBy"`
+	SignedOffAt int64  `json:"signedOffAt"`
+}
+
+type ScanStaffTrainingRetrieveResponse struct {
+	StaffID    string                                          `json:"staffId"`
+	Name       string                                          `json:"name"`
+	Role       string                                          `json:"role"`
+	DisabledAt *int64                                          `json:"disabledAt"`
+	Rounds     []ScanStaffTrainingRetrieveResponseRoundsItem   `json:"rounds"`
+	Progress   []ScanStaffTrainingRetrieveResponseProgressItem `json:"progress"`
+	SignOffs   []ScanStaffTrainingRetrieveResponseSignOffsItem `json:"signOffs"`
+}
+
+type ScanStaffTrainingRetrieveResponseProgressItem struct {
+	StaffID     string   `json:"staffId"`
+	Round       string   `json:"round"`
+	State       string   `json:"state"`
+	Run         *string  `json:"run"`
+	CurrentStep *string  `json:"currentStep"`
+	Chapter     *string  `json:"chapter"`
+	StepsDone   []string `json:"stepsDone"`
+	KitEdition  *string  `json:"kitEdition"`
+	PractisedAt *int64   `json:"practisedAt"`
+	UpdatedAt   int64    `json:"updatedAt"`
+}
+
+type ScanStaffTrainingRetrieveResponseRoundsItem struct {
+	Round       string         `json:"round"`
+	Needed      bool           `json:"needed"`
+	State       string         `json:"state"`
+	PractisedAt *int64         `json:"practisedAt"`
+	SignedOff   map[string]any `json:"signedOff"`
+}
+
+type ScanStaffTrainingRetrieveResponseSignOffsItem struct {
+	StaffID     string `json:"staffId"`
+	Round       string `json:"round"`
+	SignedOffBy string `json:"signedOffBy"`
+	SignedOffAt int64  `json:"signedOffAt"`
+}
+
+type ScanStaffTrainingSignOffParams struct {
+	Rounds []string `json:"rounds"`
+}
+
+type ScanStaffTrainingSignOffResponse struct {
+	StaffID    string                                         `json:"staffId"`
+	Name       string                                         `json:"name"`
+	Role       string                                         `json:"role"`
+	DisabledAt *int64                                         `json:"disabledAt"`
+	Rounds     []ScanStaffTrainingSignOffResponseRoundsItem   `json:"rounds"`
+	Progress   []ScanStaffTrainingSignOffResponseProgressItem `json:"progress"`
+	SignOffs   []ScanStaffTrainingSignOffResponseSignOffsItem `json:"signOffs"`
+}
+
+type ScanStaffTrainingSignOffResponseProgressItem struct {
+	StaffID     string   `json:"staffId"`
+	Round       string   `json:"round"`
+	State       string   `json:"state"`
+	Run         *string  `json:"run"`
+	CurrentStep *string  `json:"currentStep"`
+	Chapter     *string  `json:"chapter"`
+	StepsDone   []string `json:"stepsDone"`
+	KitEdition  *string  `json:"kitEdition"`
+	PractisedAt *int64   `json:"practisedAt"`
+	UpdatedAt   int64    `json:"updatedAt"`
+}
+
+type ScanStaffTrainingSignOffResponseRoundsItem struct {
+	Round       string         `json:"round"`
+	Needed      bool           `json:"needed"`
+	State       string         `json:"state"`
+	PractisedAt *int64         `json:"practisedAt"`
+	SignedOff   map[string]any `json:"signedOff"`
+}
+
+type ScanStaffTrainingSignOffResponseSignOffsItem struct {
+	StaffID     string `json:"staffId"`
+	Round       string `json:"round"`
+	SignedOffBy string `json:"signedOffBy"`
+	SignedOffAt int64  `json:"signedOffAt"`
+}
+
+type ScanStaffTrainingUndoSignOffParams struct {
+	Rounds []string `json:"rounds"`
+}
+
+type ScanStaffTrainingUndoSignOffResponse struct {
+	StaffID    string                                             `json:"staffId"`
+	Name       string                                             `json:"name"`
+	Role       string                                             `json:"role"`
+	DisabledAt *int64                                             `json:"disabledAt"`
+	Rounds     []ScanStaffTrainingUndoSignOffResponseRoundsItem   `json:"rounds"`
+	Progress   []ScanStaffTrainingUndoSignOffResponseProgressItem `json:"progress"`
+	SignOffs   []ScanStaffTrainingUndoSignOffResponseSignOffsItem `json:"signOffs"`
+}
+
+type ScanStaffTrainingUndoSignOffResponseProgressItem struct {
+	StaffID     string   `json:"staffId"`
+	Round       string   `json:"round"`
+	State       string   `json:"state"`
+	Run         *string  `json:"run"`
+	CurrentStep *string  `json:"currentStep"`
+	Chapter     *string  `json:"chapter"`
+	StepsDone   []string `json:"stepsDone"`
+	KitEdition  *string  `json:"kitEdition"`
+	PractisedAt *int64   `json:"practisedAt"`
+	UpdatedAt   int64    `json:"updatedAt"`
+}
+
+type ScanStaffTrainingUndoSignOffResponseRoundsItem struct {
+	Round       string         `json:"round"`
+	Needed      bool           `json:"needed"`
+	State       string         `json:"state"`
+	PractisedAt *int64         `json:"practisedAt"`
+	SignedOff   map[string]any `json:"signedOff"`
+}
+
+type ScanStaffTrainingUndoSignOffResponseSignOffsItem struct {
+	StaffID     string `json:"staffId"`
+	Round       string `json:"round"`
+	SignedOffBy string `json:"signedOffBy"`
+	SignedOffAt int64  `json:"signedOffAt"`
 }
 
 type ScanStaffUpdateBody = ScanStaffUpdateParams
@@ -22599,6 +22885,12 @@ type ScannersListResponse struct {
 	NextCursor *string   `json:"nextCursor"`
 }
 
+type ScannersPairingCreateBody = ScannersPairingCreateParams
+
+type ScannersPairingCreateParams struct {
+	Replaces *string `json:"replaces,omitempty"`
+}
+
 type ScannersPairingCreateQuery struct {
 	Restore *string `json:"restore,omitempty"`
 }
@@ -22740,6 +23032,7 @@ type ScanningDevice struct {
 	Capabilities     ScanDeviceCapabilities           `json:"capabilities"`
 	NFCReader        *NfcReaderSettings               `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                  `json:"nfcReaderStatus,omitempty"`
+	ReaderEpoch      *int64                           `json:"readerEpoch,omitempty"`
 	ReportedAt       *int64                           `json:"reportedAt"`
 	Paired           bool                             `json:"paired"`
 	Online           bool                             `json:"online"`
@@ -23197,6 +23490,7 @@ type ScanningSessionsDevicesBulkSetTypeResponseDevicesItem struct {
 	Capabilities     ScanDeviceCapabilities                                                  `json:"capabilities"`
 	NFCReader        *NfcReaderSettings                                                      `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                                                         `json:"nfcReaderStatus,omitempty"`
+	ReaderEpoch      *int64                                                                  `json:"readerEpoch,omitempty"`
 	ReportedAt       *int64                                                                  `json:"reportedAt"`
 	Paired           bool                                                                    `json:"paired"`
 	Online           bool                                                                    `json:"online"`
@@ -23318,6 +23612,7 @@ type ScanningSessionsDevicesCreateParams struct {
 	DeviceRole      *string                                       `json:"deviceRole,omitempty"`
 	Surface         *string                                       `json:"surface,omitempty"`
 	Input           *string                                       `json:"input,omitempty"`
+	NFCReader       *NfcReaderSettings                            `json:"nfcReader,omitempty"`
 	Ownership       *string                                       `json:"ownership,omitempty"`
 	PersonalStaffID *string                                       `json:"personalStaffId,omitempty"`
 	SignInCeiling   *string                                       `json:"signInCeiling,omitempty"`
@@ -23513,6 +23808,7 @@ type ScanningSessionsDevicesSetTypeResponse struct {
 	Capabilities     ScanDeviceCapabilities                                   `json:"capabilities"`
 	NFCReader        *NfcReaderSettings                                       `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                                          `json:"nfcReaderStatus,omitempty"`
+	ReaderEpoch      *int64                                                   `json:"readerEpoch,omitempty"`
 	ReportedAt       *int64                                                   `json:"reportedAt"`
 	Paired           bool                                                     `json:"paired"`
 	Online           bool                                                     `json:"online"`
@@ -23625,6 +23921,7 @@ type ScanningSessionsDevicesUpdateParams struct {
 	Name            *string                                       `json:"name,omitempty"`
 	Surface         *string                                       `json:"surface,omitempty"`
 	Input           *string                                       `json:"input,omitempty"`
+	NFCReader       *NfcReaderSettings                            `json:"nfcReader,omitempty"`
 	Ownership       *string                                       `json:"ownership,omitempty"`
 	PersonalStaffID *string                                       `json:"personalStaffId,omitempty"`
 	SignInCeiling   *string                                       `json:"signInCeiling,omitempty"`
@@ -26726,6 +27023,7 @@ type WebhookEndpoint struct {
 	PreviousSecretExpiresAt *int64   `json:"previousSecretExpiresAt"`
 	OwnerConnectionID       *string  `json:"ownerConnectionId"`
 	DisabledReason          *string  `json:"disabledReason"`
+	VerifiedAt              *int64   `json:"verifiedAt"`
 	CreatedAt               int64    `json:"createdAt"`
 }
 
@@ -26973,6 +27271,8 @@ type WebhookEndpointsUpdateParams struct {
 
 type WebhookEndpointsUpdateResult = WebhookEndpoint
 
+type WebhookEndpointsVerifyResult = WebhookVerifyResult
+
 type WebhookEvent = any
 
 type WebhookPassRef struct {
@@ -27036,6 +27336,11 @@ type WebhookTestResult struct {
 	DurationMs int64   `json:"durationMs"`
 	ErrorCode  *string `json:"errorCode"`
 	CaptureID  *string `json:"captureId"`
+}
+
+type WebhookVerifyResult struct {
+	Verified bool    `json:"verified"`
+	Reason   *string `json:"reason"`
 }
 
 type ZapierHooksCreateBody = ZapierHooksCreateParams

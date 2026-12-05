@@ -192,7 +192,13 @@ export async function updateScanningDevice(
       })
     : null;
   // The schema strips the device's own kiosk settings; they stay on every row.
-  const kept = settings ? ownDeviceKeys(device.settings, ctx.log) : {};
+  const kept = settings ? ownDeviceKeys(device, ctx.log) : {};
+  if (kept === null)
+    throw new ValidationError(
+      'This device’s settings are unreadable. Set a screen’s networks, or pair the device again.',
+      [],
+      'SCREEN_SETTINGS_INVALID',
+    );
   const now = ctx.clock.now();
   const g = adminGrant(
     ctx,
@@ -212,8 +218,8 @@ export async function updateScanningDevice(
     DEVICE_CODES,
     id,
   );
-  if (input.surface !== undefined || input.overrides !== undefined || input.input !== undefined)
-    addScanningDeviceUpdate(g, id, surface, effective, overrides, input.input);
+  if ([input.surface, input.overrides, input.input, input.nfcReader].some((v) => v !== undefined))
+    addScanningDeviceUpdate(g, id, surface, effective, overrides, input.input, input.nfcReader);
   addScannerPatch(
     g,
     id,
@@ -235,6 +241,7 @@ export async function updateScanningDevice(
       detail: {
         surface,
         input: input.input,
+        nfcReader: input.nfcReader,
         ownership: input.ownership,
         personalStaffId: input.personalStaffId,
         signInCeiling: input.signInCeiling,

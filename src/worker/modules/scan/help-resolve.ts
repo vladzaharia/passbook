@@ -3,11 +3,10 @@ import {
   type ScanHelpRequest,
   type ScanHelpResolve,
 } from '../../../shared/contracts/scan-help.ts';
-import type { SqlValue } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmtWhere } from '../audit/repo.ts';
-import { type PinDecision, requireDecisionPin } from './approval-pin.ts';
+import { requireDecisionPin } from './approval-pin.ts';
 import { refuseCapped } from './approver-cap.ts';
 import type { ScanActor } from './guard.ts';
 import {
@@ -20,11 +19,18 @@ import {
 } from './help-claim.ts';
 import { answerStaff, comeHere } from './help-come.ts';
 import { requireApprovalsReach } from './help-gate.ts';
-import { approvalLevel, type NetworkedLevel } from './help-level.ts';
+import { approvalLevel } from './help-level.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
+import { auditFor } from './help-resolve-audit.ts';
 import { APPROVAL_HOUR_MS, APPROVALS_PER_HOUR } from './repo-approvers.ts';
-import { type HelpRow, helpById, helpOf, remoteApprovalsOn } from './repo-help.ts';
-import { approvalsSince, decideHelp, transitionHelp } from './repo-help-transition.ts';
+import { helpById, helpOf, remoteApprovalsOn } from './repo-help.ts';
+import {
+  approvalsSince,
+  decideHelp,
+  type HelpAt,
+  transitionHelp,
+  withdrawGrant,
+} from './repo-help-transition.ts';
 import { ROLE_RANK } from './rules.ts';
 
 export { APPROVALS_PER_HOUR };
@@ -33,81 +39,6 @@ const HOUR_MS = APPROVAL_HOUR_MS;
 const stale = () => helpError('HELP_STALE', 'The request changed. Reload.');
 type Decided = Exclude<ScanHelpResolve['outcome'], 'come_here'>;
 const OUTCOME_STATE = { approved: 'approved', denied: 'denied', handled: 'handled' } as const;
-
-/** Approvals and denials are audited in the decision's own batch; ids only, never a name or a pass value. */
-function auditFor(
-  ctx: ServiceContext,
-  actor: ScanActor,
-  row: HelpRow,
-  outcome: 'approved' | 'denied',
-  who: Responder,
-  epoch: number | null,
-  denyReason: string | null,
-  decision: PinDecision | null,
-  level: NetworkedLevel | null,
-) {
-  const factor = who.userId
-    ? 'polaris'
-    : actor.scanner?.staffVia === 'badge'
-      ? 'badge'
-      : 'staff-pin';
-  const held = level ? { level: level.have, factor } : {};
-  return (applied: { sql: string; params: SqlValue[] }) => [
-    auditStmtWhere(
-      ctx.env.DB,
-      ctx,
-      {
-        orgId: row.org_id,
-        actorType: actor.actor.type,
-        actorId: actor.actor.id,
-        action: outcome === 'approved' ? 'scan.help.approved' : 'scan.help.denied',
-        targetType: 'scan_help_request',
-        targetId: row.id,
-        detail: {
-          topic: row.topic,
-          needs: row.needs,
-          requesterScannerId: row.requester_scanner_id,
-          actionId: row.action_id,
-          staffId: who.staffId,
-          userId: who.userId,
-          authEpoch: epoch,
-          via: 'remote',
-          ...held,
-          ...(decision ?? {}),
-          ...(denyReason ? { denyReason } : {}),
-        },
-      },
-      applied.sql,
-      applied.params,
-    ),
-    // The decision as one row of its own, the same shape an on-device decision writes.
-    auditStmtWhere(
-      ctx.env.DB,
-      ctx,
-      {
-        orgId: row.org_id,
-        actorType: actor.actor.type,
-        actorId: actor.actor.id,
-        action: 'scan.approval.decided',
-        targetType: 'scan_help_request',
-        targetId: row.id,
-        detail: {
-          pinMode: decision?.pinMode ?? null,
-          pinEntered: decision?.pinEntered ?? false,
-          via: 'remote',
-          ...held,
-          outcome,
-          requesterScannerId: row.requester_scanner_id,
-          approverScannerId: who.scannerId,
-          tappedByStaffId: who.staffId,
-          approveAsStaffId: null,
-        },
-      },
-      applied.sql,
-      applied.params,
-    ),
-  ];
-}
 
 async function assertUnderCap(ctx: ServiceContext, actor: ScanActor, who: Responder) {
   const used = await approvalsSince(ctx.env.DB, {
@@ -255,20 +186,41 @@ export async function cancelHelp(
     throw helpError('HELP_NOT_YOURS', 'This is not your request.');
   if (row.state === 'cancelled') return helpOf(row);
   if (row.state !== 'approved' || row.topic !== 'kiosk_admit') assertLive(row);
-  const done = await transitionHelp(
-    ctx.env.DB,
-    {
-      orgId: row.org_id,
-      mode: row.mode,
-      id,
-      // An approved `kiosk_admit` grant is withdrawn too (K-D18).
-      from: row.topic === 'kiosk_admit' ? ['open', 'claimed', 'approved'] : ['open', 'claimed'],
-      version: row.version,
-      // A grant outlives the request's expiry; the version check keeps the withdrawal safe.
-      now: row.state === 'approved' ? null : ctx.clock.now(),
-    },
-    { state: 'cancelled', decided_at: ctx.clock.now(), resolved_by: 'requester' },
-  );
+  const at: HelpAt = {
+    orgId: row.org_id,
+    mode: row.mode,
+    id,
+    // An approved `kiosk_admit` grant is withdrawn too (K-D18).
+    from: row.topic === 'kiosk_admit' ? ['open', 'claimed', 'approved'] : ['open', 'claimed'],
+    version: row.version,
+    // A grant outlives the request's expiry; the version check keeps the withdrawal safe.
+    now: row.state === 'approved' ? null : ctx.clock.now(),
+  };
+  // Withdrawing an approved grant keeps who approved it and when; its audit row commits with it.
+  const done =
+    row.state === 'approved'
+      ? await withdrawGrant(ctx.env.DB, at, ctx.clock.now(), (applied) =>
+          auditStmtWhere(
+            ctx.env.DB,
+            ctx,
+            {
+              orgId: row.org_id,
+              actorType: actor.actor.type,
+              actorId: actor.actor.id,
+              action: 'scan.help.withdrawn',
+              targetType: 'scan_help_request',
+              targetId: id,
+              detail: { topic: row.topic, requesterScannerId: row.requester_scanner_id },
+            },
+            applied.sql,
+            applied.params,
+          ),
+        )
+      : await transitionHelp(ctx.env.DB, at, {
+          state: 'cancelled',
+          decided_at: ctx.clock.now(),
+          resolved_by: 'requester',
+        });
   if (!done) throw stale();
   const after = await helpById(ctx.env.DB, row.org_id, row.mode, id);
   if (!after) throw stale();

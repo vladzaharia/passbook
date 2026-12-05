@@ -2,6 +2,7 @@ import { EPOCH_TABLES } from './authority-columns.ts';
 import { ENTITLEMENT_EXPIRY_PURPOSE } from './authority-restricted/entitlements.ts';
 import { INSERT_ONLY_PURPOSES, RESTRICTED_TABLES } from './authority-restricted.ts';
 import { BILLING_PROVIDER_TABLES } from './authority-tables-billing-provider.ts';
+import { BILLING_STATEMENT_TABLES } from './authority-tables-billing-statements.ts';
 import { CATALOG_TABLES } from './authority-tables-catalog.ts';
 import { ENTITLEMENT_TABLES } from './authority-tables-entitlements.ts';
 
@@ -153,6 +154,8 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   nfc_tag_sun: { org: null, edges: [edge('tag_id', 'nfc_tags')] },
   // Programming a blank tag (0210): a program row per tag trip, and the admin keys a programmed tag keeps.
   nfc_tag_programs: { org: 'org_id', mode: 'mode' },
+  // Writing a Basic tag (0531): a hold per write, with the tag's sealed password.
+  nfc_tag_writes: { org: 'org_id', mode: 'mode' },
   nfc_tag_admin_keys: { org: null, edges: [edge('tag_id', 'nfc_tags')] },
   // Outbound webhooks (0090): endpoints and secrets via grants, delivery bookkeeping via the raw-write allowlist, event_feed by the pass_events trigger.
   webhook_endpoints: { org: 'org_id', mode: 'mode' },
@@ -247,6 +250,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   ...ENTITLEMENT_TABLES,
   ...CATALOG_TABLES,
   ...BILLING_PROVIDER_TABLES,
+  ...BILLING_STATEMENT_TABLES,
 };
 
 /** Why `purpose` may not write `table` this way (`op`), or null: the restricted-table and insert-only rules. */

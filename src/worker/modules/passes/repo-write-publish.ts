@@ -48,7 +48,13 @@ export interface PublishWrite {
   /** Written only while the pass has none (lazy backfill). */
   scanCode: string;
   /** Replaces the stored scan code instead of filling it once (a new code), with its mark. */
-  rotation?: { oldCodeHash: string; rolling?: RollingSeedPlan | undefined } | undefined;
+  rotation?:
+    | {
+        oldCodeHash: string;
+        oldRosterHash?: string | undefined;
+        rolling?: RollingSeedPlan | undefined;
+      }
+    | undefined;
   /** Owner/credentials and lifecycle observed when this publish began. */
   expectedPass: PublishPassSnapshot;
   /** Set only for an explicitly staged removal represented by this artifact. */
@@ -151,6 +157,7 @@ export async function casPublish(ctx: ServiceContext, w: PublishWrite): Promise<
       rotation: w.rotation
         ? {
             oldCodeHash: w.rotation.oldCodeHash,
+            oldRosterHash: w.rotation.oldRosterHash,
             rolling: w.rotation.rolling,
             rotatedAt: w.now,
             actorType: w.actorType ?? 'system',

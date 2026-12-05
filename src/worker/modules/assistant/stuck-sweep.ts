@@ -3,7 +3,7 @@ import { estimateInput, worstCaseOf } from './loop/budget.ts';
 import { endOperation } from './loop/phase.ts';
 import { listMessages, listTurns } from './loop/repo-loop.ts';
 import { listStuckRuns } from './repo-runs.ts';
-import { settleRun } from './settle.ts';
+import { settleRunClosing } from './settle.ts';
 
 /** An open run that took no step (each phase change bumps `updated_at`) for this long was lost. */
 const STUCK_AFTER_MS = 30 * 60_000;
@@ -22,7 +22,7 @@ export async function sweepStuckRuns(ctx: ServiceContext): Promise<void> {
         listTurns(ctx.env.DB, orgId, id),
         listMessages(ctx.env.DB, orgId, id),
       ]);
-      const run = await settleRun(ctx, {
+      const { row: run, closed } = await settleRunClosing(ctx, {
         orgId,
         runId: id,
         outcome: 'crashed',
@@ -30,7 +30,7 @@ export async function sweepStuckRuns(ctx: ServiceContext): Promise<void> {
         worstCaseMicros: worstCaseOf(estimateInput(turns, rows, 0), null),
       });
       // The Workflow settled it first: nothing to report.
-      if (run.status !== 'crashed') continue;
+      if (!closed) continue;
       ctx.log.error('ai.run.stuck', { orgId, runId: run.id, code: 'AI_RUN_STUCK' });
       await endOperation(ctx, orgId, id, false);
     } catch {

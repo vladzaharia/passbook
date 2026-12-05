@@ -20,6 +20,7 @@ import {
   startEventPass,
 } from './repo-purchase.ts';
 import { loadPurchaseContext } from './service-addons.ts';
+import { prepareOneOff } from './service-one-off.ts';
 
 const gone = () => new NotFoundError('Event pass not found.', 'EVENT_PASS_NOT_FOUND');
 
@@ -88,7 +89,8 @@ export async function createEventPass(
   if (owned.length !== templateIds.length)
     throw new NotFoundError('Template not found.', 'TEMPLATE_NOT_FOUND');
   const rated = rateMonth({ ...p.input, eventPasses: [{ size: body.size, attendees: 0 }] });
-  const fee = rated.lines.find((l) => l.kind === 'event_pass')?.amountMinor ?? 0;
+  const feeLine = rated.lines.find((l) => l.kind === 'event_pass');
+  const fee = feeLine?.amountMinor ?? 0;
   if (body.acceptedTotalMinor !== undefined && body.acceptedTotalMinor !== fee)
     throw new ConflictError('The price changed. Review the new total.', 'PREVIEW_CHANGED');
   const last = days.at(-1) ?? first;
@@ -106,15 +108,33 @@ export async function createEventPass(
     templateIds,
     doorDays: days,
   };
+  const oneOff = feeLine
+    ? await prepareOneOff(ctx, {
+        orgId,
+        source: { kind: 'event_pass', id: pass.id },
+        lines: [feeLine],
+        acceptedTotalMinor: fee,
+        input: { ...p.input, eventPasses: [{ size: body.size, attendees: 0 }] },
+        span: [p.now, pass.endsAt],
+        zone: p.zone,
+        catalogVersion: p.sub.catalog_version,
+      })
+    : null;
   try {
-    await insertEventPass(ctx, authority, pass, {
-      ...auditActor(actor),
-      orgId,
-      action: 'org.billing_event_pass',
-      targetType: 'org',
-      targetId: orgId,
-      detail: { eventPass: pass.id, size: body.size, feeMinor: fee, doorDays: days.length },
-    });
+    await insertEventPass(
+      ctx,
+      authority,
+      pass,
+      {
+        ...auditActor(actor),
+        orgId,
+        action: 'org.billing_event_pass',
+        targetType: 'org',
+        targetId: orgId,
+        detail: { eventPass: pass.id, size: body.size, feeMinor: fee, doorDays: days.length },
+      },
+      oneOff,
+    );
   } catch (error) {
     if (classifyD1Error(error)?.kind === 'unique') {
       const again = await eventPassByKey(ctx.env.DB, orgId, key);

@@ -1,5 +1,5 @@
-import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen, within } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import type { PresetOptionDto } from '@/shared/contracts/entitlement-admin.ts';
 import { presetValues } from '@/shared/contracts/entitlements.ts';
 import { installDomShims } from '@/web/lib/test-utils.tsx';
@@ -42,5 +42,24 @@ describe('PlanCompareSheet', () => {
     expect(screen.queryByRole('rowheader', { name: 'NFC tags' })).toBeNull();
     for (const label of ['API write', 'Check-out', 'Coupons'])
       expect(screen.getByRole('rowheader', { name: label })).toBeTruthy();
+  });
+
+  it('picks a plan and closes, never offering the picked one', () => {
+    const onPick = vi.fn();
+    const onClose = vi.fn();
+    render(
+      <PlanCompareSheet
+        plans={[plan('a', {}), plan('b', {})]}
+        current="a"
+        picked="a"
+        updatedAt={null}
+        onClose={onClose}
+        onPick={onPick}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: 'Pick a' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Pick b' }));
+    expect(onPick).toHaveBeenCalledWith('b');
+    expect(onClose).toHaveBeenCalled();
   });
 });
