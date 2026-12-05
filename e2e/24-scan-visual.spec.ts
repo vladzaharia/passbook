@@ -56,15 +56,25 @@ async function checkLayout(page: Page, surface: Surface, pass: string, viewport:
   // Machine load only: the gallery fetches ~150 chunks cold (none is the on-demand schema import), which outlasts 5 s on a busy runner.
   await expect(card).toBeVisible({ timeout: 20_000 });
   await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible();
-  // A verdict keeps the buddy; the card stops above its seat so they never overlap.
-  // On a short screen (height <= 650) the seat is not drawn at all.
-  if (viewport.height > 650)
-    await expect(page.locator('.scan-buddy-seat')).toHaveCSS('opacity', '1');
+  // The scanner is a bottom sheet at every width until the CF4 side pane exists.
+  const phone = surface === 'scanner';
   const cardBox = await card.boundingBox();
-  const seatBox = await page.locator('.scan-buddy-seat').boundingBox();
   expect(cardBox).not.toBeNull();
-  if (viewport.height > 650) expect(seatBox).not.toBeNull();
-  if (cardBox && seatBox) expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(seatBox.y + 1);
+  if (phone) {
+    // Camera-first: a handheld verdict is a bottom sheet joined to the input bar; the buddy steps aside.
+    await expect(page.locator('.scan-buddy-seat')).toHaveCSS('opacity', '0');
+    const dock = await page.locator('.scan-dock').boundingBox();
+    expect(dock).not.toBeNull();
+    if (cardBox && dock) expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(dock.y + 1);
+  } else {
+    // A verdict keeps the buddy; the card stops above its seat so they never overlap.
+    // On a short screen (height <= 650) the seat is not drawn at all.
+    if (viewport.height > 650)
+      await expect(page.locator('.scan-buddy-seat')).toHaveCSS('opacity', '1');
+    const seatBox = await page.locator('.scan-buddy-seat').boundingBox();
+    if (viewport.height > 650) expect(seatBox).not.toBeNull();
+    if (cardBox && seatBox) expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(seatBox.y + 1);
+  }
   await expectWithinViewport(page, '.scan-result');
   await expectNoHorizontalOverflow(page);
   // A handheld's glance card keeps the verdict, who and one fact: the details are in the pass sheet.
@@ -189,10 +199,11 @@ test('scan verdict motion respects the reduced-motion preference', async ({ page
   await gotoVisual(page, '/scan?visual=1&surface=scanner&pass=event&phase=rising');
   const animationName = () =>
     page.locator('.scan-result').evaluate((element) => getComputedStyle(element).animationName);
-  await expect.poll(animationName).toBe('scan-result-rise');
+  // The slide plays once; a card that replaces a settled one fades in place.
+  await expect.poll(animationName).toMatch(/^scan-sheet-(in|swap)$/);
   await page.screenshot({ path: test.info().outputPath('scan-visual-verdict-motion.png') });
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await expect.poll(animationName).toBe('scan-card-fade');
+  await expect.poll(animationName).toBe('scan-sheet-fade');
 });
 
 for (const pass of passes) {

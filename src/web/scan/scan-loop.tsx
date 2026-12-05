@@ -195,9 +195,10 @@ export function ScanLoop({
       }
       card={cardNode}
       tint={tags.tint ?? view.tint}
+      tintKey={result?.requestId}
       look={{ sun: s.prefs.sunlight, leftHand: s.prefs.leftHand }}
       {...(tintDismisses(handheld, result, Boolean(s.overlay || tags.card))
-        ? { onTint: () => dispatch({ type: 'dismiss' }) }
+        ? { onRetract: () => dispatch({ type: 'dismiss' }) }
         : {})}
       buddy={
         <Buddy

@@ -191,7 +191,7 @@
 }
 
 /* Buddy seat: a line on the dock's top edge at every width, z 12. The buddy stands on it (the art
-   rises from the seat's top) and the card ends above its head: --scan-card-bottom. */
+   rises from the seat's top) and a card off the phone ends above its head: --scan-buddy-room. */
 .scan-buddy-seat {
   position: absolute;
   z-index: var(--scan-z-buddy);

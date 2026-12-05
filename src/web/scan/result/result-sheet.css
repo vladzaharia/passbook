@@ -1,0 +1,56 @@
+/* The result sheet: sits on the input bar, radius 24 on top, compact 248 or expanded. Transform and opacity only. */
+.scan-sheet {
+  position: relative;
+  pointer-events: auto;
+  width: min(100%, var(--scan-card-w));
+  transform: translateY(var(--sheet-drag, 0px));
+}
+.scan-sheet:not([data-dragging]) {
+  transition: transform var(--sheet-swap) ease-out;
+}
+.scan-result-grab {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 2;
+  display: grid;
+  place-items: start center;
+  height: 28px;
+  padding: 8px 0 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.scan-result-grab i {
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  background: var(--v-on, currentColor);
+  opacity: 0.4;
+}
+.scan-result-grab:focus-visible {
+  outline: 2px solid var(--v-on, currentColor);
+  outline-offset: -4px;
+}
+.scan-sheet .scan-result {
+  width: 100%;
+  border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+  box-shadow: 0 -8px 32px rgb(0 0 0 / 0.28);
+}
+.scan-sheet[data-detent="compact"] .scan-result {
+  max-height: var(--sheet-compact-max);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.scan-sheet[data-detent="expanded"] .scan-result {
+  max-height: calc(100dvh - var(--scan-card-top) - var(--bar-h));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+@media (prefers-reduced-motion: reduce) {
+  .scan-sheet:not([data-dragging]) {
+    transition: none;
+  }
+}

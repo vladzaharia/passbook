@@ -1,0 +1,46 @@
+/* Camera-first scanner tokens: the result frame, the wash and the joined sheet and bar.
+   State hues come from styles/state-tokens.css (--w-*); sheet times are written by ScanShell from SCAN_TIMING. */
+:root {
+  --frame-in: 180ms;
+  --frame-out: 320ms;
+  --frame-swap: 120ms;
+  --w-frame: 10px;
+  --m-wash-hold: 900ms;
+  --m-wash-out: 600ms;
+  --bar-pad: 8px;
+  --sheet-radius: 24px;
+  --sheet-compact-max: 248px;
+  --sheet-in: 120ms;
+  --sheet-out: 180ms;
+  --sheet-swap: 150ms;
+  --reticle-size: 232px;
+  --reticle-top: 168px;
+}
+@media (min-width: 640px) {
+  :root {
+    --w-frame: 12px;
+  }
+}
+/* The bar is the input shell: the dock's own height, plus the real bottom inset. The sheet sits on it. */
+.scan-shell {
+  --scan-dock-total: calc(
+    var(--scan-dock-h) -
+    42px +
+    max(42px, env(safe-area-inset-bottom, 0px) + 8px)
+  );
+  --bar-h: var(--scan-dock-total);
+}
+@media (min-width: 1024px) {
+  .scan-shell:not([data-surface="duo"]) {
+    --scan-dock-total: calc(var(--scan-dock-h) + env(safe-area-inset-bottom, 0px));
+  }
+}
+@media (max-width: 639px) {
+  .scan-shell {
+    --scan-dock-total: calc(
+      var(--scan-dock-h) -
+      44px +
+      max(44px, env(safe-area-inset-bottom, 0px) + 8px)
+    );
+  }
+}

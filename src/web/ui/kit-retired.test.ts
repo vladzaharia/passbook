@@ -27,7 +27,7 @@ const RETIRED: readonly Retired[] = [
   {
     path: 'scan/ui/verdict-tint',
     symbols: [],
-    replacement: 'VerdictWash and VerdictRing (scan/result/verdict-ring.tsx)',
+    replacement: 'ResultFrame (scan/result/result-frame.tsx)',
     pending: [],
   },
   {

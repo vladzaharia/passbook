@@ -5,7 +5,7 @@
   :root {
     --scan-dock-h: 80px;
     --scan-card-top: calc(env(safe-area-inset-top, 0px) + 64px);
-    --scan-card-bottom: calc(var(--scan-dock-h) + 12px);
+    --scan-buddy-room: 12px;
   }
   .scan-dock {
     flex-direction: row;

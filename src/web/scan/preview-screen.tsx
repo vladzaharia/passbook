@@ -17,8 +17,8 @@ import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useNativeCapabilities } from './platform/use-native-capabilities.ts';
 import { CheckingCard } from './result/checking-card.tsx';
+import type { Tint } from './result/result-frame.tsx';
 import { VerdictCard } from './result/verdict-card.tsx';
-import type { Tint } from './result/verdict-ring.tsx';
 import type { DockApproval } from './ui/approval-dock.tsx';
 import { DoorDock } from './ui/door-dock.tsx';
 import type { StripEntry } from './ui/last-scan-strip.tsx';
@@ -69,7 +69,7 @@ export interface ScanPreviewScreenProps {
   /** The capsule's menu trigger. */
   menu?: ReactNode;
   /** A tap on the tint outside the card. */
-  onTint?: () => void;
+  onRetract?: () => void;
   /** The verdict wash and ring; none when absent. */
   tint?: Tint;
   /** The clock "12 min ago" reads from; now when absent. */
@@ -160,7 +160,7 @@ export function ScanPreviewScreen({
   recent = [],
   tint = 'none',
   menu,
-  onTint,
+  onRetract,
   clock,
   approval,
   desk,
@@ -189,7 +189,7 @@ export function ScanPreviewScreen({
         branding={branding}
         tint={tint}
         look={look}
-        {...(onTint ? { onTint } : {})}
+        {...(onRetract ? { onRetract } : {})}
         capsule={{
           name: scannerName,
           orgName,

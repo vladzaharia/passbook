@@ -13,7 +13,7 @@
   --duo-operator-bottom: 0px;
   --scan-dock-h: 174px;
   --scan-card-top: calc(var(--duo-scan-top) + env(safe-area-inset-top, 0px) + 72px);
-  --scan-card-bottom: calc(var(--scan-dock-h) + 100px);
+  --scan-buddy-room: 100px;
   --scan-card-w: min(560px, calc(var(--duo-scan-width) - 32px));
 }
 .scan-shell[data-surface="duo"] > .scan-card-layer {
@@ -50,8 +50,7 @@
 
 .scan-shell[data-surface="duo"] > .scan-cam,
 .scan-shell[data-surface="duo"] > .scan-tint,
-.scan-shell[data-surface="duo"] > .scan-card-layer,
-.scan-shell[data-surface="duo"] > .scan-ring {
+.scan-shell[data-surface="duo"] > .scan-card-layer {
   inset: auto;
   left: var(--duo-scan-left);
   top: var(--duo-scan-top);

@@ -1,42 +1,45 @@
 @media (prefers-reduced-motion: no-preference) {
-  /* The verdict is painted whole at t=0; the card only fades and settles for 120 ms (never a delay on text). */
+  /* The verdict is painted whole at t=0; the sheet only slides in (CARD_RISE) and out (CARD_TUCK), never a delay on text. */
   .scan-result[data-phase="rising"] {
-    animation: scan-result-rise 120ms ease-out both;
+    animation: scan-sheet-in var(--sheet-in) ease-out both;
+  }
+  .scan-sheet[data-settled] .scan-result[data-phase="rising"] {
+    animation: scan-sheet-swap var(--sheet-swap) ease-out both;
   }
   .scan-result[data-phase="tucking"] {
-    animation: scan-result-tuck 180ms ease-in both;
+    animation: scan-sheet-out var(--sheet-out) ease-in both;
   }
   .scan-result[data-milestone] {
     outline: 3px solid var(--sd-tone-gold);
     outline-offset: -3px;
   }
-  @keyframes scan-result-rise {
+  @keyframes scan-sheet-in {
     from {
-      transform: scale(0.97);
-      opacity: 0.6;
-    }
-    to {
-      transform: none;
+      transform: translateY(100%);
     }
   }
-  @keyframes scan-result-tuck {
+  @keyframes scan-sheet-swap {
+    from {
+      opacity: 0.4;
+    }
+  }
+  @keyframes scan-sheet-out {
     to {
-      transform: translateY(80px) scale(0.8);
-      opacity: 0;
+      transform: translateY(100%);
     }
   }
 }
 @media (prefers-reduced-motion: reduce) {
   .scan-result[data-phase="rising"] {
-    animation: scan-card-fade 120ms both;
+    animation: scan-sheet-fade var(--sheet-swap) both;
   }
   .scan-result[data-phase="tucking"] {
-    animation: scan-card-fade 120ms reverse both;
+    animation: scan-sheet-fade var(--sheet-swap) reverse both;
   }
   .scan-hold-rail {
     animation: none;
   }
-  @keyframes scan-card-fade {
+  @keyframes scan-sheet-fade {
     from {
       opacity: 0;
     }

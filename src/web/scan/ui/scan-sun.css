@@ -33,7 +33,7 @@
   .scan-shell[data-sun]:not([data-tint="none"]) .scan-cam {
     visibility: hidden;
   }
-  .scan-shell[data-sun] :is(.scan-scrim, .scan-wash, .scan-ring) {
+  .scan-shell[data-sun] :is(.scan-scrim, .scan-wash, .scan-frame) {
     display: none;
   }
   /* The buddy is garnish and would sit over the instruction; a verdict field has none. */
@@ -60,7 +60,14 @@
     .scan-card-layer[data-mode="result"]:has(.scan-result[data-density="glance"]) {
     align-items: flex-start;
     padding-inline: 0;
-    padding-block: calc(var(--scan-card-top) + 8px) var(--scan-dock-total);
+    padding-block: calc(var(--scan-card-top) + 8px) var(--bar-h);
+  }
+  .scan-shell[data-sun] .scan-sheet {
+    width: 100%;
+    transform: none;
+  }
+  .scan-shell[data-sun] .scan-result-grab {
+    display: none;
   }
   .scan-shell[data-sun] .scan-result[data-density="glance"] {
     --on: var(--sun-on);

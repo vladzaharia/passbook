@@ -7,13 +7,17 @@ import {
 import { display, panel } from './display.test-support.ts';
 
 /**
- * The fit test (DM 1.6, plan UI.6). Heights come from BF's measured specs at the compact
- * width, in CSS px; the card has 443 px between its top limit (117) and the dock (560) at
- * 390 x 844. Calibrated on BF's cards: VIP ok = 434, gym ok = 436. DS's `density.ts` is not
- * merged yet; when it is, the header costs below come from it and a failure lowers its
- * capacity, never the type size.
+ * The fit test (DM 1.6, plan UI.6, camera-first CF1). Heights come from BF's measured specs at the
+ * compact width, in CSS px. The result sheet is joined to the bar: at 390 x 844 the bar is 168 px,
+ * the sheet's expanded detent runs from the card top (117) to the bar, 844 - 117 - 168 = 559, and its
+ * compact detent is 248 (`--sheet-compact-max`). Calibrated on BF's cards: VIP ok = 434, gym ok = 436.
+ * A failure lowers a capacity, never the type size.
  */
-const CARD_MAX = 443;
+const SCREEN_H = 844;
+const CARD_TOP = 117;
+const BAR_H = 168;
+const CARD_MAX = SCREEN_H - CARD_TOP - BAR_H;
+const COMPACT_MAX = 248;
 const GAP = 12;
 const BAND = { row: 104, custom: 158, customTwo: 202, headsUp: 160 };
 
@@ -237,6 +241,12 @@ describe('the six owner examples fit the card at 390 x 844 without scrolling', (
       expect(cardHeight(d, opts)).toBeLessThanOrEqual(CARD_MAX);
     });
   }
+
+  it('the verdict head (band and identity, no panels) fits the compact detent', () => {
+    const head = (band: number, chips: boolean) => band + 14 + 12 + 48 + (chips ? 8 + 28 : 0);
+    expect(head(BAND.row, true)).toBeLessThanOrEqual(COMPACT_MAX);
+    expect(head(BAND.headsUp, false)).toBeLessThanOrEqual(COMPACT_MAX);
+  });
 
   it('the model reproduces BF within 2 px (VIP 434, gym 436)', () => {
     const [vip, gym] = cases;

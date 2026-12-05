@@ -1,6 +1,7 @@
 import { SCAN_VERDICT_COPY } from '../../../shared/copy/scan-verdict.ts';
 import { VerdictGlyph } from './verdict-glyph.tsx';
 import './result.css';
+import './result-fit.css';
 import './checking-card.css';
 
 /** The read is out and the verdict is not back: the band and glyph in a neutral tone. */

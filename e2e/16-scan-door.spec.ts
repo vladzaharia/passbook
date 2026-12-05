@@ -132,19 +132,13 @@ test('pair, Android barcode check-in, duplicate protection and undo', async ({ b
       for (const width of [320, 390, 820, 1180]) {
         await page.setViewportSize({ width, height: width === 1180 ? 820 : 844 });
         const box = await page.getByTestId('scan-result').boundingBox();
-        const seat = await page.locator('.scan-buddy-seat').boundingBox();
-        const height = width === 1180 ? 820 : 844;
-        // Card zone (ui/scan.css): top token, and a bottom that ends 116 px above the dock (the buddy stands on the dock's top edge).
+        const dock = await page.getByTestId('scan-dock').boundingBox();
+        // Camera-first: the verdict is a bottom sheet joined to the input bar; the buddy steps aside.
         const top = width < 640 ? 117 : width >= 1024 ? 108 : 117;
-        const limit = height - (width >= 1024 ? 244 : width < 640 ? 252 : 290);
         const bottom = Math.round((box?.y ?? 0) + (box?.height ?? 0));
         expect(box?.y).toBeGreaterThanOrEqual(top);
-        expect(bottom).toBeLessThanOrEqual(limit);
-        // The card rests on the zone's bottom, except on a portrait tablet, where it centres.
-        if (width >= 640 && width < 1024) {
-          expect(Math.abs((box?.y ?? 0) - top - (limit - bottom))).toBeLessThanOrEqual(1);
-        } else expect(bottom).toBe(limit);
-        expect(seat?.y).toBeGreaterThanOrEqual(bottom);
+        expect(Math.abs(bottom - Math.round(dock?.y ?? 0))).toBeLessThanOrEqual(1);
+        await expect(page.locator('.scan-buddy-seat')).toHaveCSS('opacity', '0');
         const accessibility = await new AxeBuilder({ page })
           .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
           .analyze();
@@ -178,8 +172,16 @@ test('pair, Android barcode check-in, duplicate protection and undo', async ({ b
     await expect(page.getByRole('heading', { name: 'Not found', exact: true })).toBeVisible();
     await expect(page.getByTestId('scan-result')).toHaveAttribute('data-phase', 'up');
     await page.screenshot({ path: test.info().outputPath('scanner-refused-phone.png') });
-    // A tap on the tint outside the card dismisses the verdict.
-    await page.mouse.click(195, 160);
+    // Camera-first: a swipe down on the sheet's grabber retracts the verdict (no tap on the tint).
+    const grab = await page.locator('.scan-result-grab').boundingBox();
+    expect(grab).not.toBeNull();
+    if (grab) {
+      const x = grab.x + grab.width / 2;
+      await page.mouse.move(x, grab.y + 10);
+      await page.mouse.down();
+      await page.mouse.move(x, grab.y + 140, { steps: 6 });
+      await page.mouse.up();
+    }
     await expect(page.getByTestId('scan-result')).toHaveCount(0);
   } finally {
     await context.close();

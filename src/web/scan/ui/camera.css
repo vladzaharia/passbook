@@ -19,10 +19,10 @@
 }
 .scan-reticle {
   position: absolute;
-  width: 236px;
-  height: 236px;
+  width: var(--reticle-size);
+  height: var(--reticle-size);
   left: calc(50% - 118px);
-  top: clamp(130px, 24.4vh, 206px);
+  top: var(--reticle-top);
 }
 .scan-reticle i {
   position: absolute;
