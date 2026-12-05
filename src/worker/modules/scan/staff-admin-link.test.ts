@@ -102,9 +102,23 @@ describe('staff link', () => {
       run(env.DB, "UPDATE orgs SET kind = 'developer' WHERE id = ?", [orgId]),
     );
     for (const email of [user.primaryEmail, 'nobody@example.test']) {
+      const res = await send('PUT', linkPath(a.id), { email }, kit.admin('test'));
+      expect(res.status).toBe(409);
+      expect(await codeOf(res)).toBe('SCAN_STAFF_LINK_ORG');
+    }
+    expect((await rowOf(a.id))?.user_id).toBeNull();
+  });
+
+  it('refuses a personal org the same way', async () => {
+    const a = await makeScanStaff(f, { orgId });
+    const user = await makeUser(f);
+    await withoutTrigger(env.DB, 'orgs_personal_fixed', () =>
+      run(env.DB, 'UPDATE orgs SET personal_user_id = ? WHERE id = ?', [user.id, orgId]),
+    );
+    for (const email of [user.primaryEmail, 'nobody@example.test']) {
       const res = await link(a.id, email);
-      expect(res.status).toBeGreaterThanOrEqual(400);
-      expect(['SANDBOX_TEST_ONLY', 'SCAN_STAFF_LINK_ORG']).toContain(await codeOf(res));
+      expect(res.status).toBe(409);
+      expect(await codeOf(res)).toBe('SCAN_STAFF_LINK_ORG');
     }
     expect((await rowOf(a.id))?.user_id).toBeNull();
   });

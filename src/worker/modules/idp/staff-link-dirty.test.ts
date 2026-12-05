@@ -1,6 +1,8 @@
+import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
-import { run } from '../../platform/db.ts';
+import { all, run } from '../../platform/db.ts';
+import { createServiceContext } from '../../platform/service-context.ts';
 import { clearLinksOfUser } from '../scan/repo-staff-link.ts';
 import {
   clearMarks,
@@ -70,7 +72,14 @@ describe('staff link marks the IdP dirty', () => {
     await setUser(t.id, a.id);
     expect(await staffLinkOrgs(db(), a.id)).toEqual([org.id]);
     await clearMarks(subjects);
-    await clearLinksOfUser(db(), a.id, f.clock.now());
+    await clearLinksOfUser(createServiceContext(env, { clock: f.clock }), a.id, a.id);
+    const audits = await all<{ action: string; detail: string }>(
+      db(),
+      "SELECT action, detail FROM audit_log WHERE action = 'scan_staff.unlink' AND target_id IN (?, ?)",
+      [s.id, t.id],
+    );
+    expect(audits).toHaveLength(2);
+    expect(JSON.parse(audits[0]?.detail ?? '{}').reason).toBe('offboard');
     expect(await marked(subjects)).toEqual([a.subject]);
     expect(await staffLinkOrgs(db(), a.id)).toEqual([]);
   });

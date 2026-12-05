@@ -1,6 +1,8 @@
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
-import { all, first, run } from '../../platform/db.ts';
+import { all, first } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { auditStmt } from '../audit/repo.ts';
 
 type Db = D1Database;
 
@@ -76,11 +78,39 @@ export const addStaffLinkSet = (
     require: 'one',
   });
 
-/** Ends every live link of a user, in every org: offboarding must not leave `staff` to return on re-enable. */
-export async function clearLinksOfUser(db: Db, userId: string, now: number): Promise<void> {
-  await run(
+/**
+ * Ends every live link of a user, in every org: offboarding must not leave `staff` to return on re-enable.
+ * Each link ended leaves one `scan_staff.unlink` audit row, with the reason.
+ */
+export async function clearLinksOfUser(
+  ctx: Pick<ServiceContext, 'env' | 'clock' | 'requestId' | 'via'>,
+  userId: string,
+  actorId: string,
+): Promise<void> {
+  const db = ctx.env.DB;
+  const rows = await all<{ id: string; org_id: string }>(
     db,
-    'UPDATE scan_staff SET user_id = NULL, updated_at = MAX(updated_at, ?) WHERE user_id = ?',
-    [now, userId],
+    'SELECT id, org_id FROM scan_staff WHERE user_id = ?',
+    [userId],
   );
+  if (rows.length === 0) return;
+  const now = ctx.clock.now();
+  await db.batch([
+    ...rows.map((r) =>
+      auditStmt(db, ctx, {
+        orgId: r.org_id,
+        actorType: 'user',
+        actorId,
+        action: 'scan_staff.unlink',
+        targetType: 'scan_staff',
+        targetId: r.id,
+        detail: { userId, reason: 'offboard' },
+      }),
+    ),
+    db
+      .prepare(
+        'UPDATE scan_staff SET user_id = NULL, updated_at = MAX(updated_at, ?) WHERE user_id = ?',
+      )
+      .bind(now, userId),
+  ]);
 }

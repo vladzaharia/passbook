@@ -102,7 +102,7 @@ async function endAccess(
     });
   }
   await revokeAllGrants(db, plan.userId, auth.userId, now);
-  await clearLinksOfUser(db, plan.userId, now);
+  await clearLinksOfUser(ctx, plan.userId, auth.userId);
   const platform = {
     kind: 'platform',
     userId: auth.userId,
