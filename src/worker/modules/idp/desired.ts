@@ -9,6 +9,7 @@ import {
   ruleSources,
   ruleSourcesForRoles,
   sponsorOrgs,
+  staffLinkOrgs,
 } from './repo-sources.ts';
 import type { GroupTarget, Target } from './types.ts';
 
@@ -16,6 +17,7 @@ import type { GroupTarget, Target } from './types.ts';
 export type Reason =
   | { kind: 'membership'; orgId: string }
   | { kind: 'sponsorship'; orgId: string }
+  | { kind: 'staff_link'; orgId: string }
   | { kind: 'platform_grant' }
   | { kind: 'org_rule'; ruleId: string; orgId: string }
   | { kind: 'group_member'; memberId: string; source: 'manual' | 'invitation' }
@@ -63,6 +65,8 @@ function add(targets: Map<Target, Reason[]>, target: Target, reason: Reason): vo
  * - support: a live platform grant only (a platform invitation's support is granted at its accept, never claimed);
  * - `g:<key>`: a live org rule the user meets (standard orgs only), a live manual or invitation membership, or an
  *   open claim that names the group (a platform invitation's groups, or the org rules of the invited roles).
+ * - `staff`: a live staff row linked to the user (R5), not revoked, in an org that counts as above; no API grants
+ *   it directly. `beta` comes only from a live platform grant.
  * A disabled user and a platform admin want nothing. Open setups add no reason: their subject is unknown until
  * the proof, and the signup token already carried the group. Holds and external presence are applied by the drain.
  * A subject with no PassBook user still gets its group memberships and claims.
@@ -87,6 +91,8 @@ export async function desiredState(db: D1Database, subject: string, now: number)
       add(targets, 'console', { kind: 'membership', orgId: m.org_id });
     for (const orgId of await sponsorOrgs(db, identity.user_id))
       add(targets, 'developer', { kind: 'sponsorship', orgId });
+    for (const orgId of await staffLinkOrgs(db, identity.user_id))
+      add(targets, 'staff', { kind: 'staff_link', orgId });
     for (const g of await activePlatformGrants(db, identity.user_id))
       add(targets, g.role, { kind: 'platform_grant' });
     for (const r of await ruleSources(db, identity.user_id))

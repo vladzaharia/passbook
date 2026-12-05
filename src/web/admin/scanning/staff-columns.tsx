@@ -1,4 +1,13 @@
-import { Ban, CircleCheck, IdCard, LockOpen, Pencil, RotateCw } from 'lucide-react';
+import {
+  Ban,
+  CircleCheck,
+  IdCard,
+  Link2,
+  Link2Off,
+  LockOpen,
+  Pencil,
+  RotateCw,
+} from 'lucide-react';
 import { useCallback } from 'react';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
 import { Badge, RowActions, StatusPill } from '@/web/ui/index.ts';
@@ -17,6 +26,8 @@ export type StaffDialog =
   | { type: 'status'; staff: ScanStaff }
   | { type: 'reset'; staff: ScanStaff }
   | { type: 'pair'; staff: ScanStaff }
+  | { type: 'link'; staff: ScanStaff }
+  | { type: 'unlink'; staff: ScanStaff }
   | { type: 'pin'; name: string; pin: string }
   | PinToolDialog;
 
@@ -48,6 +59,21 @@ export function useStaffColumns({
               icon: Pencil,
               onSelect: () => setDialog({ type: 'edit', staff: person }),
             },
+            ...(disabled
+              ? []
+              : [
+                  person.link
+                    ? {
+                        label: 'Unlink person',
+                        icon: Link2Off,
+                        onSelect: () => setDialog({ type: 'unlink', staff: person }),
+                      }
+                    : {
+                        label: 'Link person',
+                        icon: Link2,
+                        onSelect: () => setDialog({ type: 'link', staff: person }),
+                      },
+                ]),
             ...pairPhoneAction(person, () => setDialog({ type: 'pair', staff: person })),
             ...(onBadge
               ? [{ label: BADGE_ADMIN_COPY.column, icon: IdCard, onSelect: () => onBadge(person) }]
@@ -96,6 +122,19 @@ export function useStaffColumns({
       id: 'role',
       header: 'Role',
       cell: ({ row }) => <Badge>{ROLE_LABEL[row.original.role]}</Badge>,
+    },
+    {
+      id: 'link',
+      header: 'Linked person',
+      meta: { hideBelow: 'md' },
+      cell: ({ row }) => {
+        const link = row.original.link;
+        return link ? (
+          <span className="truncate">{link.name ?? 'PassBook user'}</span>
+        ) : (
+          <span className="text-fg-muted">None</span>
+        );
+      },
     },
     {
       id: 'status',

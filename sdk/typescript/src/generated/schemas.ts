@@ -13709,7 +13709,7 @@ export type PlatformUsersAccessRetrieveResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support" | "personal";
+    role: "console" | "developer" | "support" | "personal" | "staff" | "beta";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -14003,14 +14003,14 @@ export type PlatformUsersOffboardResponse = {
         name: string;
       };
     }>;
-    grants: Array<"developer" | "support" | "personal">;
+    grants: Array<"developer" | "support" | "personal" | "beta">;
     personalKeys: number;
     platformKeys: Array<string>;
     sessions: number;
     sandboxOrgId: string | null;
-    removes: Array<"console" | "developer" | "support" | "personal">;
+    removes: Array<"console" | "developer" | "support" | "personal" | "staff" | "beta">;
     usersGroup?: boolean;
-    external: Array<"console" | "developer" | "support" | "personal">;
+    external: Array<"console" | "developer" | "support" | "personal" | "staff" | "beta">;
     blockers: Array<{
       org: {
         id: string;
@@ -14150,7 +14150,7 @@ export type PlatformUsersRolesRemoveExternalResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support" | "personal";
+    role: "console" | "developer" | "support" | "personal" | "staff" | "beta";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -14188,7 +14188,7 @@ export type PlatformUsersRolesSetResponse = {
     disabledInIdp: boolean | null;
   };
   roles: Array<{
-    role: "console" | "developer" | "support" | "personal";
+    role: "console" | "developer" | "support" | "personal" | "staff" | "beta";
     wanted: boolean;
     present: boolean | null;
     presence: "none" | "passbook" | "external";
@@ -18640,6 +18640,10 @@ export type ScanStaff = {
   badges?: number;
   badgePinSet?: boolean;
   badgeState?: "none" | "invited" | "claimed" | "pin_set" | "ready" | "code_expired" | "review";
+  link?: {
+    userId: string;
+    name: string | null;
+  } | null;
 };
 
 export type ScanStaffBadgesListResponse = {

@@ -2828,6 +2828,14 @@ GET /api/v1/scan-staff/:id/badges/preview
 GET /api/v1/scan-staff/:id/badges/:badgeId
 GET /api/v1/scan-staff/:id/badges/:badgeId
 GET /api/v1/scan-staff/:id/badges/:badgeId
+PUT /api/v1/scan-staff/:id/link
+PUT /api/v1/scan-staff/:id/link
+PUT /api/v1/scan-staff/:id/link
+PUT /api/v1/scan-staff/:id/link
+PUT /api/v1/scan-staff/:id/link
+DELETE /api/v1/scan-staff/:id/link
+DELETE /api/v1/scan-staff/:id/link
+DELETE /api/v1/scan-staff/:id/link
 POST /api/v1/scan-staff/:id/unlock-pin
 POST /api/v1/scan-staff/:id/unlock-pin
 POST /api/v1/scan-staff/:id/unlock-pin
