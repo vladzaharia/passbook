@@ -767,6 +767,7 @@
   "scanners.postScanningSessionsJoin",
   "scanners.postScanningSessionsSetup",
   "scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork",
+  "scanners.putScanningSessionsByIdRequirePractice",
   "scans.getScans",
   "scans.getScansById",
   "scans.getScansExport",

@@ -2697,6 +2697,7 @@ POST /api/v1/scanners/:id/pairing
 POST /api/v1/scanners/:id/pairing
 POST /api/v1/scanners/:id/pairing
 POST /api/v1/scanners/:id/pairing
+POST /api/v1/scanners/:id/pairing
 GET /api/v1/scanners/:id/pairing
 GET /api/v1/scanners/:id/pairing
 GET /api/v1/scanners/:id/pairing
@@ -2782,6 +2783,11 @@ POST /api/v1/scanning-sessions/:id/archive
 POST /api/v1/scanning-sessions/:id/restore
 POST /api/v1/scanning-sessions/:id/restore
 POST /api/v1/scanning-sessions/:id/restore
+PUT /api/v1/scanning-sessions/:id/require-practice
+PUT /api/v1/scanning-sessions/:id/require-practice
+PUT /api/v1/scanning-sessions/:id/require-practice
+PUT /api/v1/scanning-sessions/:id/require-practice
+PUT /api/v1/scanning-sessions/:id/require-practice
 POST /api/v1/scanning-sessions/:id/devices/type
 POST /api/v1/scanning-sessions/:id/devices/type
 POST /api/v1/scanning-sessions/:id/devices/type
