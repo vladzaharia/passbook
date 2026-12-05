@@ -33,19 +33,24 @@ export function credentialOfInstance(
   );
 }
 
-/** The open breakers at `now`: one per credential and issuer, counted by credential scope, with the orgs holding them. */
+/**
+ * The open breakers at `now`: one per credential and issuer, counted by credential scope, with the orgs holding
+ * them; `keyOrgs` leaves out personal organizations.
+ */
 export async function countOpenBreakers(
   db: D1Database,
   now: number,
-): Promise<{ platform: number; org: number; orgs: string[] }> {
+): Promise<{ platform: number; org: number; orgs: string[]; keyOrgs: string[] }> {
   const rows = await all<{
     scope: string;
     credentialId: string;
     issuer: string | null;
     orgName: string;
+    personal: number;
   }>(
     db,
-    `SELECT DISTINCT c.scope AS scope, a.credential_source_id AS credentialId, a.identity_hash AS issuer, o.name AS orgName
+    `SELECT DISTINCT c.scope AS scope, a.credential_source_id AS credentialId, a.identity_hash AS issuer, o.name AS orgName,
+      o.personal_user_id IS NOT NULL AS personal
     FROM wallet_provider_instances i
     JOIN wallet_provider_accounts a ON a.id = i.account_id
     JOIN wallet_credentials c ON c.id = a.credential_source_id
@@ -54,7 +59,7 @@ export async function countOpenBreakers(
     [now],
   );
   const keys = new Set<string>();
-  const out = { platform: 0, org: 0, orgs: [] as string[] };
+  const out = { platform: 0, org: 0, orgs: [] as string[], keyOrgs: [] as string[] };
   for (const r of rows) {
     const key = `${r.credentialId}:${r.issuer}`;
     if (!keys.has(key)) {
@@ -62,6 +67,8 @@ export async function countOpenBreakers(
       out[r.scope === 'platform' ? 'platform' : 'org'] += 1;
     }
     if (out.orgs.length < 5 && !out.orgs.includes(r.orgName)) out.orgs.push(r.orgName);
+    if (!r.personal && out.keyOrgs.length < 5 && !out.keyOrgs.includes(r.orgName))
+      out.keyOrgs.push(r.orgName);
   }
   return out;
 }

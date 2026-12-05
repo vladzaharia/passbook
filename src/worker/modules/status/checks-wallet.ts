@@ -37,6 +37,37 @@ export function rowOf(c: LatestCheck, now: number): { state: State; detail: stri
   return { state: 'verified', detail: null };
 }
 
+type Breakers = Awaited<ReturnType<typeof countOpenBreakers>>;
+
+function rateLimitText(platform: number, names: string[]): string {
+  const who = names.length > 0 ? `the issuer of ${names.join(', ')}` : 'an issuer';
+  return platform > 0
+    ? `Google is rate limiting ${who} on the platform credential; that issuer's syncs resume when it clears.`
+    : `Google is rate limiting ${who}; its syncs resume when it clears.`;
+}
+
+/** Names the orgs held back; a key sees the same counts without the personal organizations' names. */
+function rateLimitRow(limited: Breakers, total: number): Draft {
+  const rowFor = (names: string[]) =>
+    ({
+      id: 'wallet-rate-limit',
+      kind: 'build',
+      label: 'Google Wallet rate limit',
+      state: 'degraded',
+      detail: rateLimitText(limited.platform, names),
+      data: {
+        platform: limited.platform,
+        org: limited.org,
+        credentials: total,
+        orgs: names.join(', '),
+      },
+    }) satisfies Draft;
+  const row: Draft = rowFor(limited.orgs);
+  return limited.keyOrgs.join() === limited.orgs.join()
+    ? row
+    : { ...row, keyView: rowFor(limited.keyOrgs) };
+}
+
 /**
  * Health of the active wallet credentials from their newest check: a summary row, then a row for each
  * credential that is not verified (the same shape as connections). No credentials: not in use.
@@ -71,26 +102,7 @@ export async function checkWalletCredentials(ctx: ServiceContext): Promise<Draft
   const limitedTotal = limited.platform + limited.org;
   return [
     summary,
-    ...(limitedTotal > 0
-      ? [
-          {
-            id: 'wallet-rate-limit',
-            kind: 'build',
-            label: 'Google Wallet rate limit',
-            state: 'degraded',
-            detail:
-              limited.platform > 0
-                ? `Google is rate limiting the issuer of ${limited.orgs.join(', ')} on the platform credential; that issuer's syncs resume when it clears.`
-                : `Google is rate limiting the issuer of ${limited.orgs.join(', ')}; its syncs resume when it clears.`,
-            data: {
-              platform: limited.platform,
-              org: limited.org,
-              credentials: limitedTotal,
-              orgs: limited.orgs.join(', '),
-            },
-          } satisfies Draft,
-        ]
-      : []),
+    ...(limitedTotal > 0 ? [rateLimitRow(limited, limitedTotal)] : []),
     ...bad.slice(0, 20).map(
       ({ c, state, detail }): Draft => ({
         id: `wallet-credential:${c.id}`,

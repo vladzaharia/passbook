@@ -164,3 +164,14 @@ export function channelApplyAttention(
     [limits.failedSince, limits.pendingDueBefore, limits.runningIdleBefore],
   );
 }
+
+/** Which of `orgIds` are personal organizations. */
+export async function personalOrgsAmong(db: D1Database, orgIds: string[]): Promise<Set<string>> {
+  if (orgIds.length === 0) return new Set();
+  const rows = await all<{ id: string }>(
+    db,
+    'SELECT id FROM orgs WHERE personal_user_id IS NOT NULL AND id IN (SELECT value FROM json_each(?))',
+    [JSON.stringify([...new Set(orgIds)])],
+  );
+  return new Set(rows.map((r) => r.id));
+}

@@ -19,6 +19,7 @@ import {
   checkQueue,
   checkStorage,
   checkWorkflows,
+  type Draft,
   SEVERITY,
   worst,
 } from './checks.ts';
@@ -28,13 +29,15 @@ import { identityComponent } from './checks-identity.ts';
 import { checkKeys } from './checks-keys.ts';
 import { checkWalletCredentials } from './checks-wallet.ts';
 import { checkCron } from './cron-check.ts';
-import { recentWorkflowRuns } from './repo.ts';
+import { personalOrgsAmong, recentWorkflowRuns } from './repo.ts';
 import { checkBreakglass, checkRateLimits, checkTurnstile } from './security-checks.ts';
 
 export { recordCronRun } from './cron.ts';
 
 export type Status = z.infer<typeof StatusResponseSchema>;
 type RunList = z.infer<typeof WorkflowRunListSchema>;
+
+type Marked = Component & Pick<Draft, 'personal' | 'keyView'>;
 
 const CACHE_TTL_MS = 15_000;
 const cache = new WeakMap<D1Database, { at: number; status: Status }>();
@@ -108,9 +111,18 @@ export async function getStatus(ctx: ServiceContext, deps: StatusDeps = {}): Pro
     checkWalletCredentials(ctx),
     checkAlerts(ctx),
   ]);
-  const components: Component[] = parts
+  const orgOf = (c: Draft) => (typeof c.data?.orgId === 'string' ? c.data.orgId : null);
+  const personal = await personalOrgsAmong(
+    ctx.env.DB,
+    parts.flat().flatMap((c) => orgOf(c) ?? []),
+  );
+  const components: Marked[] = parts
     .flat()
-    .map((c) => ({ ...c, checkedAt: now }))
+    .map((c) => ({
+      ...c,
+      checkedAt: now,
+      ...(personal.has(orgOf(c) ?? '') ? { personal: true as const } : {}),
+    }))
     .sort((a, b) => SEVERITY[a.state] - SEVERITY[b.state]);
   const version = ctx.env.CF_VERSION;
   const status: Status = {
@@ -124,6 +136,19 @@ export async function getStatus(ctx: ServiceContext, deps: StatusDeps = {}): Pro
   };
   cache.set(ctx.env.DB, { at: now, status });
   return status;
+}
+
+/**
+ * The cached status as a caller sees it: a key gets no row of a personal organization and the key view of a
+ * row that names one; counts and overall are the same for everyone. The markers never leave.
+ */
+export function statusFor(status: Status, forKey: boolean): Status {
+  const components = (status.components as Marked[]).flatMap(({ personal, keyView, ...c }) => {
+    if (!forKey) return [c];
+    if (personal) return [];
+    return [keyView ? { ...keyView, checkedAt: c.checkedAt } : c];
+  });
+  return { ...status, components };
 }
 
 export async function listWorkflowRuns(ctx: ServiceContext, forKey = false): Promise<RunList> {

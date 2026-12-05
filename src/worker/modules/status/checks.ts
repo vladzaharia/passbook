@@ -9,7 +9,14 @@ import { loadHooks, withHooks } from './checks-hooks.ts';
 import { connectionHealthCounts, unhealthyConnections, workflowCounts } from './repo.ts';
 
 export type Component = z.infer<typeof ComponentStatusSchema>;
-export type Draft = Omit<Component, 'checkedAt'>;
+/**
+ * Internal, never serialized: `personal` marks a row of a personal organization, which a key does not see;
+ * `keyView` is what a key sees in place of the row.
+ */
+export type Draft = Omit<Component, 'checkedAt'> & {
+  personal?: true;
+  keyView?: Omit<Component, 'checkedAt'>;
+};
 export type State = Component['state'];
 
 const MINUTE = 60_000;

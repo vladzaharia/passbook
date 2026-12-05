@@ -12,7 +12,7 @@ import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requestActor } from '../audit/http.ts';
 import { listIncidents, openIncident, resolveIncident } from './incidents.ts';
-import { getStatus, listWorkflowRuns } from './service.ts';
+import { getStatus, listWorkflowRuns, statusFor } from './service.ts';
 
 export const statusRoutes = createRouter();
 
@@ -29,7 +29,9 @@ register(
   },
   async (c) => {
     const { fresh } = c.req.valid('query');
-    return c.json(await getStatus(serviceContext(c), { fresh: fresh === '1' }));
+    const auth = c.var.auth;
+    const status = await getStatus(serviceContext(c), { fresh: fresh === '1' });
+    return c.json(statusFor(status, auth?.kind === 'api_key' && auth.orgId === null));
   },
 );
 register(

@@ -112,4 +112,37 @@ describe('other platform routes by a key', () => {
     });
     expect(post.status).toBe(404);
   });
+
+  it('shows a key no status row of a personal org, with the same counts', async () => {
+    const personal = await personalOrg();
+    const { id: ordinary } = await makeOrg(f());
+    for (const [id, org, name] of [
+      ['conn-p', personal, 'Personal sync'],
+      ['conn-o', ordinary, 'Ordinary sync'],
+    ])
+      await run(
+        h.env.DB,
+        `INSERT INTO connections (id, org_id, connector_type, name, enabled, health, created_at, updated_at)
+         VALUES (?, ?, 'x', ?, 1, 'failing', 1, 1)`,
+        [id, org, name],
+      );
+    const admin = (
+      await makeSession(f(), { userId: (await makeUser(f())).id, roles: ['admin', 'user'] })
+    ).headers;
+    const read = async (headers: Record<string, string>) =>
+      (await (await h.call('/api/v1/status', { method: 'GET', headers })).text()) as string;
+    const asPerson = await read(admin);
+    const asKey = await read(await key(['platform:status']));
+    expect(asPerson).toContain(personal);
+    expect(asPerson).toContain('Personal sync');
+    expect(asKey).not.toContain(personal);
+    expect(asKey).not.toContain('Personal sync');
+    expect(asKey).toContain('Ordinary sync');
+    const summary = (body: string) =>
+      (JSON.parse(body) as { components: { id: string; data?: unknown }[] }).components.find(
+        (c) => c.id === 'connections',
+      )?.data;
+    expect(summary(asKey)).toEqual(summary(asPerson));
+    for (const body of [asPerson, asKey]) expect(body).not.toMatch(/"personal"|keyView/);
+  });
 });
