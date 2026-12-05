@@ -4,6 +4,7 @@ import androidx.activity.ComponentActivity;
 import androidx.activity.EdgeToEdge;
 import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -31,6 +32,7 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
     @Override public void onCreate(Bundle state) {
         EdgeToEdge.enable(this);
         super.onCreate(state);
+        protectWindow();
         ctx = new ReaderContext(this, new Handler(Looper.getMainLooper()), this);
         ManagedConfig managed = ManagedConfig.read(this);
         ctx.config = startConfig(managed.apply(ReaderConfig.load(this)), getIntent());
@@ -52,6 +54,16 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         web.load(ctx.config, handlers.links.coldStart(getIntent(), managed, fresh));
         handlers.links.coldReturn(getIntent(), fresh);
         if (ACTION_OPEN_SETTINGS.equals(getIntent().getAction())) views.root.post(this::openSettings);
+    }
+
+    /**
+     * The whole window shows holder data (names, photos, verdicts), so release builds block screenshots, screen
+     * recording and the recents thumbnail. Debug builds stay capturable for screenshots in testing.
+     */
+    private void protectWindow() {
+        if (BuildConfig.DEBUG) return;
+        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false);
     }
 
     /** A debug build can start on one local origin from an intent extra; release builds and bad values keep the saved one. */
