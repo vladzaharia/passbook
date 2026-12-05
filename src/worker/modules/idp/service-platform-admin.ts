@@ -246,6 +246,8 @@ export async function removePlatformAdmin(
       user.primary_email.endsWith('.invalid') ? [] : [user.primary_email],
     );
   }
+  // Group-only admin (no PassBook grant): the sign-in roles still name admin.
+  if (external && !live) await batch(db, [dropAdminRoleStmt(db, userId, false)]);
   const [subject] = subjects;
   // An external removal that cannot finish stays owed on the ended grant, so the drain retries it.
   if (external && live && ended && live.idp_group !== 'added')

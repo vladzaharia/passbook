@@ -535,6 +535,35 @@ describe('revoked admin authority', () => {
   });
 });
 
+describe('group-only admin removal', () => {
+  it('drops admin from last_roles when there is no PassBook grant', async () => {
+    const c = await caller();
+    const t = await candidate();
+    rig.idp.accounts.get(t.subject)?.roles.add('platform_admin');
+    await run(rig.h.env.DB, 'UPDATE users SET last_roles = ? WHERE id = ?', [
+      '["admin","user"]',
+      t.id,
+    ]);
+    await start(`${grantUrl(t.id)}?group=remove_external`, 'DELETE', c.headers);
+    const roles =
+      (
+        await first<{ last_roles: string }>(
+          rig.h.env.DB,
+          'SELECT last_roles FROM users WHERE id = ?',
+          [t.id],
+        )
+      )?.last_roles ?? '';
+    expect(inGroup(t.subject)).toBe(false);
+    expect(
+      await isLiveAdmin(
+        createJobContext(rig.h.env, 'idp.test', { clock: rig.h.clock }),
+        t.id,
+        roles,
+      ),
+    ).toBe(false);
+  });
+});
+
 describe('drain guards', () => {
   const drain = () => drainIdp(createJobContext(rig.h.env, 'idp.test', { clock: rig.h.clock }));
   async function owed() {
