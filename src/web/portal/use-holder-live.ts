@@ -90,7 +90,7 @@ export function useHolderLive(
     let inView = typeof IntersectionObserver === 'undefined';
     const key = goneKey(passId);
     let gone = false;
-    let refreshInMs = 0;
+    let refreshInMs: number | undefined;
     const l = createHolderLive({
       request: () =>
         request(passId, abort.signal, (ms) => {
@@ -108,7 +108,7 @@ export function useHolderLive(
           kind: 'live',
           svg,
           startedAt: at,
-          validUntil: at + Math.min(refreshInMs || validForMs, validForMs),
+          validUntil: at + Math.min(refreshInMs ?? validForMs, validForMs),
           reconnecting: false,
         });
       },

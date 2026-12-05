@@ -129,6 +129,18 @@ describe('LiveCode', () => {
     expect(screen.getByRole('img', { name: 'Live code' })).toBeVisible();
   });
 
+  it('caps the countdown at the interval when the server says refresh now', async () => {
+    const reply = () =>
+      new Response(JSON.stringify({ svg: SVG, refreshInMs: 0, validForMs: 165_000 }), {
+        status: 200,
+        headers: { 'content-type': 'application/json' },
+      });
+    setup([reply], 60);
+    await screen.findByRole('img', { name: 'Live code' });
+    expect(screen.queryByText('2:45')).toBeNull();
+    expect(screen.getByText('0:00')).toBeVisible();
+  });
+
   it('sizes the bar against the whole interval, so a tile opened mid-step starts part-full', async () => {
     const reply = () =>
       new Response(JSON.stringify({ svg: SVG, refreshInMs: 15_000, validForMs: 165_000 }), {
