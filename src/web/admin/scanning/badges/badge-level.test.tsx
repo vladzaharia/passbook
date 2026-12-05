@@ -59,6 +59,11 @@ describe('staff level', () => {
     expect(screen.getByTestId('cred-rolling')).toBeInTheDocument();
     expect(screen.getByText(`5 / ${policy(true).overrideBudgetPerHour}`)).toBeInTheDocument();
     expect(screen.getByTestId('overrides-meter').querySelector('[data-high]')).toBeNull();
+    const bar = screen.getByRole('progressbar', { name: C.overridesLabel });
+    expect(bar).toHaveAttribute(
+      'aria-valuetext',
+      C.overridesText(5, policy(true).overrideBudgetPerHour),
+    );
     rerender(
       <BadgeSummary
         badge={staffBadge({ factor: 'static' })}

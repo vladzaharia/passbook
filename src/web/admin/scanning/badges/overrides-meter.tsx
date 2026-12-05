@@ -1,4 +1,5 @@
 import { cn } from '@/web/lib/cn.ts';
+import { BADGE_ADMIN_COPY as C } from './badge-copy.ts';
 
 /** Overrides a manager approved this hour, over a 4 px bar that turns amber above 75% of the limit. */
 export function OverridesMeter({ used, limit }: { used: number; limit: number }) {
@@ -11,6 +12,8 @@ export function OverridesMeter({ used, limit }: { used: number; limit: number })
       </span>
       <span
         role="progressbar"
+        aria-label={C.overridesLabel}
+        aria-valuetext={C.overridesText(used, limit)}
         aria-valuemin={0}
         aria-valuemax={limit}
         aria-valuenow={Math.min(used, limit)}

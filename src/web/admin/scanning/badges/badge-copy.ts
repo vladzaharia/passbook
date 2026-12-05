@@ -41,6 +41,8 @@ export const BADGE_ADMIN_COPY = {
   noPin: 'No PIN',
   level: 'Level',
   thisHour: 'This hour',
+  overridesLabel: 'Overrides this hour',
+  overridesText: (used: number, limit: number) => `${used} of ${limit} this hour`,
 } as const;
 
 /** A badge time in the org zone, with the zone named: "Dec 9, 5:00 PM PST". */
