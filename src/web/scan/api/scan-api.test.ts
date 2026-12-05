@@ -296,6 +296,7 @@ describe('createScanApi', () => {
         'request',
         'resend',
         'batch',
+        'resend',
         'endRollCall',
         'history',
         'inside',

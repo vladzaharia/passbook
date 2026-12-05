@@ -3,6 +3,7 @@ import { SCAN_COPY, scanLine } from '../../../../shared/copy/scan.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { Dialog, DialogContent } from '../../../ui/dialog.tsx';
 import type { PinNote } from '../../machine/types.ts';
+import { useDeskBusy } from '../../practice-ui/desk-signal.tsx';
 import { ApprovalSheet } from '../../result/approval-sheet.tsx';
 import { useCurrentInputMode } from '../workspace/input-mode.ts';
 import { PinKeypad } from './pin-keypad.tsx';
@@ -35,6 +36,7 @@ export function PinDialog({
   held: string | null;
 }) {
   const touch = useCurrentInputMode() === 'touch';
+  useDeskBusy('pin', open);
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent

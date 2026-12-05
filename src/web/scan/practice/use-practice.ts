@@ -29,7 +29,7 @@ import type { ProgressSync } from './sync.ts';
 export function usePractice(
   deps: PracticeStoreDeps & {
     sync: ProgressSync;
-    progress?: { load: () => Promise<readonly PracticeProgress[]>; round: PracticeRound };
+    progress?: { load: () => Promise<readonly PracticeProgress[]>; round?: PracticeRound };
   },
 ) {
   const ref = useRef<PracticeStore | null>(null);
