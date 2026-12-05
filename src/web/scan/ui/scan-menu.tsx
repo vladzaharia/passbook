@@ -111,7 +111,7 @@ export interface ScanMenuProps {
   /** A paired phone can face a customer; absent for terminals and admin sessions. */
   /** Assign tag: absent when this scanner cannot assign; disabled offline. */
   tags?: { offline: boolean; onSelect: () => void } | null;
-  /** Replay practice; disabled with its reason on a Live session. */
+  /** Replay practice; disabled with its reason while it cannot run. */
   practice?: { label: string; note?: string; onSelect: () => void } | null;
   /** Web Push on this device; absent when the browser or platform has none. */
   push?: PushControl | null;
