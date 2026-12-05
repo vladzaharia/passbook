@@ -7,6 +7,7 @@ import android.content.SharedPreferences;
 import im.plrs.passbook.reader.DeviceModePolicy.Profile;
 import java.util.List;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import org.json.JSONObject;
 
@@ -19,18 +20,34 @@ final class LockTaskHandler implements BridgeHandler {
     private final Supplier<Profile> profile;
     private final Runnable changed;
     private final LockTaskPolicy policy;
+    private final BooleanSupplier wipeOwed;
+    private boolean advertised;
 
-    /** @param changed asked after the OS lock may have changed, so the page hears {@code lockChanged} */
-    LockTaskHandler(ReaderContext ctx, Supplier<Profile> profile, Runnable changed) {
-        this.ctx = ctx; this.profile = profile; this.changed = changed;
+    /**
+     * @param changed asked after the OS lock may have changed, so the page hears {@code lockChanged}
+     * @param wipeOwed a verified wipe is still owed: nothing locks the device then
+     */
+    LockTaskHandler(ReaderContext ctx, Supplier<Profile> profile, Runnable changed, BooleanSupplier wipeOwed) {
+        this.ctx = ctx; this.profile = profile; this.changed = changed; this.wipeOwed = wipeOwed;
         this.policy = new LockTaskPolicy(new AndroidOs(), new PrefsStore());
+    }
+
+    /** For tests: the same wiring over a policy with a fake OS. */
+    LockTaskHandler(ReaderContext ctx, Supplier<Profile> profile, Runnable changed, BooleanSupplier wipeOwed, LockTaskPolicy policy) {
+        this.ctx = ctx; this.profile = profile; this.changed = changed; this.wipeOwed = wipeOwed; this.policy = policy;
     }
 
     LockTaskPolicy policy() { return policy; }
 
     @Override public Set<String> ops() { return Set.of(FEATURE); }
 
-    @Override public List<String> features() { return policy.canLock(profile.get()) ? List.of(FEATURE) : List.of(); }
+    @Override public List<String> features() {
+        advertised = policy.canLock(profile.get());
+        return advertised ? List.of(FEATURE) : List.of();
+    }
+
+    /** Lock-task permission or the profile changed since the last advertisement: send {@code capabilities} again. */
+    void readvertise() { if (policy.canLock(profile.get()) != advertised) ctx.report.run(); }
 
     @Override public void handle(JSONObject message, BridgeEmitter reply) {
         String id = message.optString("id", "");
@@ -50,11 +67,19 @@ final class LockTaskHandler implements BridgeHandler {
 
     @Override public void onResume() {
         policy.reconcile();
-        if (policy.autoLock(profile.get())) ctx.handler.postDelayed(changed, 500);
+        readvertise();
+        recheck();
+    }
+
+    /** Locks if a managed dedicated staff device is not locked; also after an earlier lock's stop finished. */
+    void recheck() {
+        if (!wipeOwed.getAsBoolean() && policy.autoLock(profile.get())) ctx.handler.postDelayed(changed, 500);
     }
 
     /** A device-mode read confirmed the type: a managed dedicated staff device locks itself. */
-    void typeConfirmed() { if (policy.typeConfirmed(profile.get())) ctx.handler.postDelayed(changed, 500); }
+    void typeConfirmed() {
+        if (!wipeOwed.getAsBoolean() && policy.typeConfirmed(profile.get())) ctx.handler.postDelayed(changed, 500);
+    }
 
     private final class AndroidOs implements LockTaskPolicy.Os {
         private DevicePolicyManager policyManager() {
