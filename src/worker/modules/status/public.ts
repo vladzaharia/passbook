@@ -4,6 +4,7 @@ import type {
   PublicStateSchema,
   PublicStatus,
 } from '../../../shared/contracts/status.ts';
+import { PUBLIC_RESOLVED_DAYS } from '../../../shared/notices.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { latestChecks } from '../wallet-providers/repo-credential-checks.ts';
 import type { State } from './checks.ts';
@@ -60,7 +61,7 @@ export async function publicStatus(ctx: ServiceContext): Promise<PublicStatus> {
   const [status, checks, read] = await Promise.all([
     getStatus(ctx),
     latestChecks(ctx.env.DB),
-    publicIncidents(ctx.env.DB, now - 14 * DAY),
+    publicIncidents(ctx.env.DB, now - PUBLIC_RESOLVED_DAYS * DAY),
   ]);
   const byId = new Map(status.components.map((c) => [c.id, PUBLIC_STATE[c.state]]));
   const provider = (name: 'google' | 'samsung') =>

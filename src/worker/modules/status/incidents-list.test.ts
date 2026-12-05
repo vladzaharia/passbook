@@ -6,8 +6,10 @@ import {
   fixtures,
   makeApiKey,
   makeEnv,
+  makeOrg,
   makeUser,
 } from '../../../../test/helpers/index.ts';
+import { personalOrgLabel } from '../../../shared/copy/personal-org.ts';
 import { createApp } from '../../app.ts';
 import { run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
@@ -29,17 +31,26 @@ interface Item {
   id: string;
   title: string;
   withdrawnAt: number | null;
+  resolvedAt: number | null;
+  orgs: { id: string; name: string }[];
   updates: { postedBy: string | null; postedByLabel: string | null }[];
 }
 interface Page {
   items: Item[];
   nextCursor: string | null;
 }
-const get = (path: string, user = false) =>
+const get = (path: string, user: boolean | Record<string, string> = false) =>
   app.request(
     `/api/v1/status/incidents${path}`,
-    { headers: user ? fake.user() : fake.admin() },
+    { headers: typeof user === 'object' ? user : user ? fake.user() : fake.admin() },
     base,
+  );
+const resolve = (id: string, at: number) =>
+  run(
+    env.DB,
+    `INSERT INTO status_incident_updates (id, incident_id, status, impact, body, posted_at)
+     VALUES (?, ?, 'resolved', 'notice', 'Resolved.', ?)`,
+    [`${id}-res`, id, at],
   );
 const list = async (query = ''): Promise<Page> => {
   const res = await get(query);
@@ -74,6 +85,37 @@ describe('incident list', () => {
     await expectProblem(await get('/x', true), 403, 'FORBIDDEN');
   });
 
+  it('takes a platform key holding platform:read or platform:status, and no other caller', async () => {
+    await seedNote(env.DB, { id: 'k', startedAt: T });
+    const org = await makeOrg(f);
+    const callers = [
+      [fake.apiKey({ orgId: org.id }), 403],
+      [fake.platformKey({ scopes: ['platform:audit'] }), 403],
+      [fake.platformKey(), 200],
+      [fake.platformKey({ scopes: ['platform:status'] }), 200],
+    ] as const;
+    for (const path of ['', '/k'])
+      for (const [headers, status] of callers)
+        expect((await get(path, headers)).status).toBe(status);
+  });
+
+  it('shows a personal organization to a key by its label, and to a signed-in admin by name', async () => {
+    const owner = await makeUser(f);
+    await run(env.DB, 'UPDATE users SET name = ? WHERE id = ?', ['Pat Owner', owner.id]);
+    const personal = await makeOrg(f, { name: 'pat-secret', personalUserId: owner.id });
+    await seedNote(env.DB, { id: 'pn', startedAt: T, audience: 'orgs', orgIds: [personal.id] });
+    const key = fake.platformKey({ scopes: ['platform:status'] });
+    const names = async (path: string, headers: Record<string, string>) => {
+      const body = await (await get(path, headers)).json();
+      const item = (path === '' ? (body as Page).items[0] : body) as Item;
+      return item.orgs.map((o) => o.name);
+    };
+    for (const path of ['', '/pn']) {
+      expect(await names(path, key)).toEqual([personalOrgLabel('Pat Owner')]);
+      expect(await names(path, fake.admin())).toEqual(['pat-secret']);
+    }
+  });
+
   it('pages open then newest with no gap and no repeat', async () => {
     await seedMixed();
     const all = await list('?limit=50');
@@ -95,6 +137,57 @@ describe('incident list', () => {
       cursor = `&cursor=${encodeURIComponent(page.nextCursor)}`;
     }
     expect(seen).toEqual(ids(all));
+  });
+
+  it('shows a row that closes between pages again in the closed band, and nowhere else', async () => {
+    await seedNote(env.DB, { id: 'o1', startedAt: T });
+    await seedNote(env.DB, { id: 'o2', startedAt: T + 1 });
+    await seedNote(env.DB, { id: 'c1', startedAt: T + 2, resolvedAt: T + 3 });
+    await seedNote(env.DB, { id: 'c2', startedAt: T + 3, resolvedAt: T + 4 });
+    const first = await list('?limit=2');
+    expect(ids(first)).toEqual(['o2', 'o1']);
+    await resolve('o2', T + 100);
+    const cursor = `&cursor=${encodeURIComponent(first.nextCursor as string)}`;
+    const second = await list(`?limit=2${cursor}`);
+    expect(ids(second)).toEqual(['c2', 'c1']);
+    const third = await list(`?limit=2&cursor=${encodeURIComponent(second.nextCursor as string)}`);
+    expect(third.items.map((i) => [i.id, i.resolvedAt])).toEqual([['o2', T + 100]]);
+    expect(third.nextCursor).toBeNull();
+  });
+
+  it('pages the closed band without a repeat as incidents close', async () => {
+    for (const [i, id] of ['c1', 'c2', 'c3', 'c4'].entries())
+      await seedNote(env.DB, { id, startedAt: T + i, resolvedAt: T + 10 + i });
+    await seedNote(env.DB, { id: 'live', startedAt: T + 20 });
+    const first = await list('?state=closed&limit=2');
+    await resolve('live', T + 50);
+    const rest = await list(
+      `?state=closed&limit=10&cursor=${encodeURIComponent(first.nextCursor as string)}`,
+    );
+    const seen = [...ids(first), ...ids(rest)];
+    expect(new Set(seen).size).toBe(seen.length);
+    expect(seen).toEqual(['c4', 'c3', 'c2', 'c1']);
+  });
+
+  it('treats an empty q as absent', async () => {
+    await seedNote(env.DB, { id: 'x', startedAt: T });
+    expect(ids(await list('?q='))).toEqual(['x']);
+  });
+
+  it('attaches targets to their own incident on a later page', async () => {
+    const [a, b] = [
+      await makeOrg(f, { name: 'Zeta Org' }),
+      await makeOrg(f, { name: 'Alpha Org' }),
+    ];
+    await seedNote(env.DB, { id: 'n1', startedAt: T + 4 });
+    await seedNote(env.DB, { id: 'n2', startedAt: T + 3 });
+    await seedNote(env.DB, { id: 'tg', startedAt: T + 2, audience: 'orgs', orgIds: [a.id, b.id] });
+    await seedNote(env.DB, { id: 'al', startedAt: T + 1 });
+    const first = await list('?limit=2');
+    const second = await list(`?limit=2&cursor=${encodeURIComponent(first.nextCursor as string)}`);
+    expect(ids(second)).toEqual(['tg', 'al']);
+    expect(second.items[0]?.orgs.map((o) => o.name)).toEqual(['Alpha Org', 'Zeta Org']);
+    expect(second.items[1]?.orgs).toEqual([]);
   });
 
   it('rejects a malformed cursor', async () => {
@@ -179,5 +272,17 @@ describe('one incident', () => {
     expect(byId['gone-user']).toBeNull();
     const listed = (await list()).items[0];
     expect(listed?.updates.map((u) => u.postedByLabel)).toContain('Ada Admin');
+  });
+
+  it('gives no label for a name that looks like an address', async () => {
+    const user = await makeUser(f);
+    await run(env.DB, 'UPDATE users SET name = ? WHERE id = ?', ['a@b.co', user.id]);
+    await seedNote(env.DB, { id: 'r', startedAt: T });
+    await run(env.DB, 'UPDATE status_incident_updates SET posted_by = ? WHERE incident_id = ?', [
+      user.id,
+      'r',
+    ]);
+    const note = (await (await get('/r')).json()) as Item;
+    expect(note.updates.map((u) => [u.postedBy, u.postedByLabel])).toEqual([[user.id, null]]);
   });
 });

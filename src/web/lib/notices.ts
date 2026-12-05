@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
 import { OrgNoticeListSchema, type OrgNoticeSchema } from '@/shared/contracts/status.ts';
+import { BANNER_RESOLVED_HOURS } from '@/shared/notices.ts';
 import { toast } from '../ui/toaster.tsx';
 import { api } from './api.ts';
 import { isApiError } from './errors.ts';
@@ -8,7 +9,7 @@ import { pollEvery } from './poll-backoff.ts';
 
 export type OrgNotice = z.infer<typeof OrgNoticeSchema>;
 
-const DAY = 86_400_000;
+const HOUR = 3_600_000;
 const SEVERITY = { notice: 0, degraded: 1, outage: 2 } as const;
 
 const base = (orgId: string) => `/api/v1/orgs/${encodeURIComponent(orgId)}/notices`;
@@ -18,7 +19,7 @@ export const noticesKey = (orgId: string) => ['orgs', orgId, 'notices'] as const
 /** An open note, or one resolved in the last 24 hours. */
 const isResolved = (n: OrgNotice) => n.resolvedAt !== null;
 const recentlyResolved = (n: OrgNotice, now: number) =>
-  n.resolvedAt !== null && now - n.resolvedAt < DAY;
+  n.resolvedAt !== null && now - n.resolvedAt < BANNER_RESOLVED_HOURS * HOUR;
 /** An open outage cannot be closed, so it always counts. */
 const shows = (n: OrgNotice, now: number) =>
   (!isResolved(n) && (!n.dismissed || n.impact === 'outage')) ||

@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import type { OrgNoticeSchema } from '../../../shared/contracts/status.ts';
+import { PUBLIC_RESOLVED_DAYS } from '../../../shared/notices.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { toPublic } from './incidents-view.ts';
 import { orgNoticeRows } from './repo-notices.ts';
@@ -24,7 +25,7 @@ export async function listOrgNotices(
     ctx.env.DB,
     orgId,
     userId,
-    ctx.clock.now() - 14 * DAY,
+    ctx.clock.now() - PUBLIC_RESOLVED_DAYS * DAY,
   );
   const seen = new Map(dismissed.map((d) => [d.incident_id, d.update_id]));
   const views = toPublic(notes, updates);
