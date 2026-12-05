@@ -30,17 +30,23 @@ describe('reviewConsequences', () => {
   it('waits the notice days, then the next period', () => {
     const t = texts([cell('nfc.tags', 100, 50)] as never[], 'none', 30);
     expect(t).toContain(
-      "Lower limits wait 30 days, then start at each organization's next period.",
+      "Lower limits wait 30 days, then start at each organization's next billing date (term end for annual).",
     );
     expect(texts([cell('nfc.tags', 100, 50)] as never[], 'none', 1)).toContain(
-      "Lower limits wait 1 day, then start at each organization's next period.",
+      "Lower limits wait 1 day, then start at each organization's next billing date (term end for annual).",
+    );
+  });
+
+  it('names the term end for annual plans', () => {
+    expect(texts([cell('nfc.tags', 100, 50)] as never[], 'none', 14)).toContain(
+      "Lower limits wait 14 days, then start at each organization's next billing date (term end for annual).",
     );
   });
 
   it('gives a feature or level cut its own line', () => {
     const t = texts([cell('nfc', 'secure', 'basic')] as never[], 'none', 7);
     expect(t).toContain(
-      "Removed features and lower levels wait 7 days, then start at each organization's next period.",
+      "Removed features and lower levels wait 7 days, then start at each organization's next billing date (term end for annual).",
     );
     expect(t.some((x) => x.startsWith('Lower limits'))).toBe(false);
   });

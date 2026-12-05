@@ -179,7 +179,7 @@ export function reviewConsequences(
   const when =
     days === 0
       ? 'apply now.'
-      : `wait ${pluralize(days, 'day')}, then start at each organization's next period.`;
+      : `wait ${pluralize(days, 'day')}, then start at each organization's next billing date (term end for annual).`;
   return [
     { icon: Users, text: 'Organizations on these plans get the new limits now.' },
     { icon: Globe, text: 'New sign-ups and quotes use this version.' },
