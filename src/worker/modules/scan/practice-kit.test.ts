@@ -3,6 +3,7 @@ import { makeOrg } from '../../../../test/helpers/factories.ts';
 import { all, first, run, type SqlValue } from '../../platform/db.ts';
 import { PRACTICE_PASS_PERSONAS, spareTarget } from './practice-passes.ts';
 import { headers, liveSession, NOW, staffMember, sync } from './practice-test-fixtures.ts';
+import { RACE_PRACTICE_KIT_INSERT, RACE_PRACTICE_PASS_INSERT } from './race-tags.ts';
 import {
   kit,
   request,
@@ -19,25 +20,30 @@ const count = async (sql: string, params: SqlValue[]) =>
   (await first<{ n: number }>(kit.env.DB, sql, params))?.n ?? 0;
 
 /**
- * Holds the first statement of each pattern until both callers reach it, so two syncs really overlap:
- * both make a mirror before either stores its kit, and both sign the first spare before either keeps it.
+ * Holds the first kit insert and the first pass insert until both syncs reach each, so they really
+ * overlap: both make a mirror before either stores its kit, and both sign the first spare before either
+ * keeps it.
  */
-async function overlapping<T>(patterns: string[], call: () => Promise<T>): Promise<T> {
+async function overlapping<T>(call: () => Promise<T>): Promise<T> {
   const db = kit.env.DB;
-  const gates = new Map(
-    patterns.map((p) => {
-      let open = () => {};
-      const opened = new Promise<void>((resolve) => {
-        open = resolve;
-      });
-      return [p, { waiting: 0, open, opened }];
-    }),
-  );
+  const gate = () => {
+    let open = () => {};
+    const opened = new Promise<void>((resolve) => {
+      open = resolve;
+    });
+    return { waiting: 0, open, opened };
+  };
+  const kitGate = gate();
+  const passGate = gate();
   const hold = async (sql: string) => {
-    const gate = [...gates].find(([p]) => sql.includes(p))?.[1];
-    if (!gate || gate.waiting >= 2) return;
-    if (++gate.waiting === 2) gate.open();
-    await gate.opened;
+    const g = sql.includes(RACE_PRACTICE_KIT_INSERT)
+      ? kitGate
+      : sql.includes(RACE_PRACTICE_PASS_INSERT)
+        ? passGate
+        : null;
+    if (!g || g.waiting >= 2) return;
+    if (++g.waiting === 2) g.open();
+    await g.opened;
   };
   const wrap = (native: D1PreparedStatement, sql: string): D1PreparedStatement =>
     new Proxy(native, {
@@ -161,10 +167,7 @@ it('runs two first syncs at once into one kit and one pass per shared persona', 
       [kit.org.id, status, templateId],
     );
   const voidedBefore = await unregistered('voided');
-  const [a, b] = await overlapping(
-    ['INSERT INTO scan_practice_kits', 'INSERT INTO scan_practice_passes'],
-    () => Promise.all([sync(h, sessionId), sync(h, sessionId)]),
-  );
+  const [a, b] = await overlapping(() => Promise.all([sync(h, sessionId), sync(h, sessionId)]));
   expect([a.status, b.status]).toEqual([200, 200]);
   expect(
     await count('SELECT COUNT(*) AS n FROM scan_practice_kits WHERE live_session_id=?', [

@@ -1,4 +1,5 @@
 import { all, first, run, stmt } from '../../platform/db.ts';
+import { RACE_PRACTICE_KIT_INSERT, RACE_PRACTICE_PASS_INSERT } from './race-tags.ts';
 
 export interface PracticeKitRow {
   live_session_id: string;
@@ -41,9 +42,9 @@ export const zoneIdsOf = async (db: D1Database, orgId: string, sessionId: string
   ).map((r) => r.zone_id);
 
 export const insertKit = (db: D1Database, k: PracticeKitRow & { created_at: number }) =>
-  run(
+  stmt(
     db,
-    `INSERT INTO scan_practice_kits
+    `INSERT INTO scan_practice_kits ${RACE_PRACTICE_KIT_INSERT}
        (live_session_id,org_id,test_session_id,template_id,not_found_code,edition,synced_at,created_at)
      VALUES (?,?,?,?,?,?,?,?)`,
     [
@@ -56,7 +57,7 @@ export const insertKit = (db: D1Database, k: PracticeKitRow & { created_at: numb
       k.synced_at,
       k.created_at,
     ],
-  );
+  ).run();
 
 export const updateKit = (db: D1Database, k: Omit<PracticeKitRow, 'not_found_code'>) =>
   stmt(
@@ -129,9 +130,9 @@ export const registerPass = (
     now: number;
   },
 ) =>
-  run(
+  stmt(
     db,
-    `INSERT INTO scan_practice_passes
+    `INSERT INTO scan_practice_passes ${RACE_PRACTICE_PASS_INSERT}
        (pass_id,org_id,live_session_id,persona_id,staff_id,template_id,slot,generation,created_at)
      VALUES (?,?,?,?,?,?,?,?,?)`,
     [
@@ -145,7 +146,7 @@ export const registerPass = (
       p.generation,
       p.now,
     ],
-  );
+  ).run();
 
 /** Retires one person's current passes, in one kit or in every kit of the org. */
 export const archiveStaffStmt = (
