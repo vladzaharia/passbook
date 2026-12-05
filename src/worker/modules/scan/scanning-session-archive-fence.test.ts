@@ -43,6 +43,26 @@ describe('every write on an archived session is fenced', () => {
     await call('PATCH', `/scanning-sessions/${s.id}`, { status: 'ended' });
     await archive(s.id);
     const base = `/scanning-sessions/${s.id}`;
+    const kitRequest = {
+      pieces: ['door_guide'],
+      stations: { door: 1 },
+      cards: {},
+      setup: {
+        roles: ['scanner'],
+        preset: 'gym',
+        modulesOn: [],
+        modulesOff: [],
+        houseRules: [],
+        contacts: [],
+        replacedRows: {},
+        requirePractice: 'off',
+      },
+      paper: 'letter',
+      cardStock: 'badge_insert',
+      cover: 'panel',
+      size: 'standard',
+      motif: 'none',
+    };
     const probes: Record<string, [string, unknown?]> = {
       'PATCH /api/v1/scanning-sessions/:id': [base, { name: 'x' }],
       'POST /api/v1/scanning-sessions/:id/hold': [`${base}/hold`, { action: 'clear' }],
@@ -80,6 +100,10 @@ describe('every write on an archived session is fenced', () => {
       'PUT /api/v1/scanning-sessions/:id/devices/:deviceId/network': [
         `${base}/devices/${d.id}/network`,
         { cidrs: [] },
+      ],
+      'POST /api/v1/scanning-sessions/:id/staff-kit/door-guide': [
+        `${base}/staff-kit/door-guide`,
+        kitRequest,
       ],
     };
     const app = createApp({ stores: fake.stores });

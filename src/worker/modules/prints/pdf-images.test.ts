@@ -1,14 +1,19 @@
 import { describe, expect, it, vi } from 'vitest';
 
 const opened = { reads: 0, cancels: 0 };
-const files = new Map<string, { etag: string; size: number }>();
+const files = new Map<string, { etag: string; size: number; memberPhoto?: boolean }>();
 
 vi.mock('../public/service.ts', () => ({
   openPublicAsset: async (_ctx: unknown, _pass: unknown, name: string) => {
-    const file = files.get(name) as { etag: string; size: number };
+    const file = files.get(name) as {
+      etag: string;
+      size: number;
+      memberPhoto?: boolean;
+    };
     let sent = 0;
     return {
       etag: file.etag,
+      memberPhoto: file.memberPhoto,
       body: new ReadableStream<Uint8Array>(
         {
           pull(controller) {
@@ -50,6 +55,16 @@ describe('bulk image loading', () => {
     }
     expect(opened.reads).toBe(MAX_DISTINCT_IMAGES);
     expect(warnings).toContain('PRINT_PDF_IMAGE_LIMIT');
+  });
+
+  it('never prints or caches composed art that carries the holder photo', async () => {
+    files.set('artwork@2x.png', { etag: '"composed"', size: 1000, memberPhoto: true });
+    opened.reads = 0;
+    const cache = new Map();
+    const out = await loadImages(ctx, pass, { art: 'artwork@2x.png' }, cache);
+    expect(out.art).toBeUndefined();
+    expect(opened.reads).toBe(0);
+    expect(cache.size).toBe(0);
   });
 
   it('stops reading a file past the size limit', async () => {

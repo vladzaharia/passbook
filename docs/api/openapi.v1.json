@@ -10792,6 +10792,18 @@
             "minLength": 1,
             "maxLength": 64
           },
+          "voidedBy": {
+            "type": "string",
+            "enum": [
+              "connection"
+            ],
+            "description": "connection: voided passes whose current void was written by the connection in connectionId."
+          },
+          "voidedSince": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "With voidedBy: voids at or after this time (ms)."
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -10982,9 +10994,11 @@
             "type": "string",
             "enum": [
               "void",
+              "unvoid",
               "send_email",
               "remove"
-            ]
+            ],
+            "description": "Unvoid is an override: connection sync voids the pass again only when it next reports the record missing."
           },
           "state": {
             "type": "string",
@@ -84405,9 +84419,11 @@
             "type": "string",
             "enum": [
               "void",
+              "unvoid",
               "send_email",
               "remove"
-            ]
+            ],
+            "description": "Unvoid is an override: connection sync voids the pass again only when it next reports the record missing."
           },
           "message": {
             "type": "string",
@@ -85655,9 +85671,11 @@
             "type": "string",
             "enum": [
               "void",
+              "unvoid",
               "send_email",
               "remove"
-            ]
+            ],
+            "description": "unvoid is an override: connection sync voids the pass again only when it next reports the record missing."
           },
           "message": {
             "type": "string",
@@ -133011,6 +133029,311 @@
           "pinLockScope"
         ],
         "additionalProperties": false
+      },
+      "ScanningSessionsDownloadDoorGuideParams": {
+        "type": "object",
+        "properties": {
+          "pieces": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "door_guide",
+                "practice_pack",
+                "pocket_cards",
+                "kiosk_card"
+              ]
+            },
+            "minItems": 1
+          },
+          "stations": {
+            "type": "object",
+            "properties": {
+              "door": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "desk": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "kiosk": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              }
+            }
+          },
+          "cards": {
+            "type": "object",
+            "properties": {
+              "scanner": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "desk": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "kiosk": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              },
+              "manager": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 5
+              }
+            }
+          },
+          "setup": {
+            "type": "object",
+            "properties": {
+              "roles": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "scanner",
+                    "desk",
+                    "kiosk",
+                    "manager"
+                  ]
+                },
+                "minItems": 1
+              },
+              "preset": {
+                "type": "string",
+                "enum": [
+                  "gym",
+                  "events",
+                  "festivals",
+                  "clubs",
+                  "conferences",
+                  "attractions",
+                  "building",
+                  "campus",
+                  "coworking",
+                  "counter",
+                  "custom"
+                ]
+              },
+              "modulesOn": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ins_outs",
+                    "wrong_door",
+                    "groups",
+                    "photo_name",
+                    "screenshots",
+                    "offline",
+                    "printed",
+                    "capacity",
+                    "approval",
+                    "visitors",
+                    "tags",
+                    "badges",
+                    "counter",
+                    "pickup",
+                    "house_rules"
+                  ]
+                }
+              },
+              "modulesOff": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "enum": [
+                    "ins_outs",
+                    "wrong_door",
+                    "groups",
+                    "photo_name",
+                    "screenshots",
+                    "offline",
+                    "printed",
+                    "capacity",
+                    "approval",
+                    "visitors",
+                    "tags",
+                    "badges",
+                    "counter",
+                    "pickup",
+                    "house_rules"
+                  ]
+                }
+              },
+              "houseRules": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "maxItems": 6
+              },
+              "contacts": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "maxLength": 80
+                },
+                "maxItems": 6
+              },
+              "replacedRows": {
+                "type": "object",
+                "properties": {
+                  "scanner": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "no_phone",
+                        "email_no_code",
+                        "wont_scan",
+                        "back_again",
+                        "too_early",
+                        "wrong_day",
+                        "group",
+                        "photo_not_them",
+                        "screenshot",
+                        "offline",
+                        "printed_ticket",
+                        "full",
+                        "needs_manager",
+                        "guest",
+                        "tag",
+                        "balance",
+                        "pickup",
+                        "id_first"
+                      ]
+                    },
+                    "maxItems": 2
+                  },
+                  "desk": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "no_phone",
+                        "family",
+                        "wrong_person",
+                        "undo",
+                        "whos_in",
+                        "mark_out",
+                        "kiosk_sent",
+                        "needs_manager"
+                      ]
+                    },
+                    "maxItems": 2
+                  },
+                  "kiosk": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "open",
+                        "close",
+                        "lost_tablet"
+                      ]
+                    },
+                    "maxItems": 2
+                  },
+                  "manager": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "enum": [
+                        "far_away",
+                        "asked_pin",
+                        "voided_paid",
+                        "full",
+                        "too_late",
+                        "before_doors"
+                      ]
+                    },
+                    "maxItems": 2
+                  }
+                }
+              },
+              "requirePractice": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "offer",
+                  "required"
+                ]
+              }
+            },
+            "required": [
+              "roles",
+              "preset",
+              "modulesOn",
+              "modulesOff",
+              "houseRules",
+              "contacts",
+              "replacedRows",
+              "requirePractice"
+            ]
+          },
+          "paper": {
+            "type": "string",
+            "enum": [
+              "letter",
+              "legal",
+              "ledger",
+              "tabloid"
+            ]
+          },
+          "cardStock": {
+            "type": "string",
+            "enum": [
+              "badge_insert",
+              "cr80"
+            ]
+          },
+          "cover": {
+            "type": "string",
+            "enum": [
+              "panel",
+              "band",
+              "rule"
+            ]
+          },
+          "size": {
+            "type": "string",
+            "enum": [
+              "standard",
+              "large"
+            ]
+          },
+          "motif": {
+            "type": "string",
+            "enum": [
+              "template_art",
+              "none"
+            ]
+          },
+          "greyscale": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pieces",
+          "stations",
+          "cards",
+          "setup",
+          "paper",
+          "cardStock",
+          "cover",
+          "size",
+          "motif"
+        ]
       },
       "ScanHelpListResponse": {
         "type": "object",
@@ -199257,6 +199580,33 @@
             "schema": {
               "type": "string",
               "enum": [
+                "connection"
+              ],
+              "description": "connection: voided passes whose current void was written by the connection in connectionId."
+            },
+            "required": false,
+            "description": "connection: voided passes whose current void was written by the connection in connectionId.",
+            "name": "voidedBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "With voidedBy: voids at or after this time (ms)."
+            },
+            "required": false,
+            "description": "With voidedBy: voids at or after this time (ms).",
+            "name": "voidedSince",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
                 "active",
                 "voided",
                 "removed"
@@ -199458,7 +199808,8 @@
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
-          "VALIDATION"
+          "VALIDATION",
+          "VOIDED_BY_NEEDS_CONNECTION"
         ]
       },
       "post": {
@@ -199939,7 +200290,7 @@
     },
     "/api/v1/passes/bulk-runs": {
       "post": {
-        "summary": "Void, email or remove every pass a filter matches, in the background",
+        "summary": "Void, unvoid, email or remove every pass a filter matches, in the background",
         "tags": [
           "passes"
         ],
@@ -200046,6 +200397,7 @@
           "TELL_ALREADY_SENT",
           "UNAUTHENTICATED",
           "VALIDATION",
+          "VOIDED_BY_NEEDS_CONNECTION",
           "WORKBENCH_TEST_ONLY"
         ]
       }
@@ -204337,7 +204689,7 @@
     },
     "/api/v1/passes/bulk": {
       "post": {
-        "summary": "Void, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email)",
+        "summary": "Void, unvoid, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email)",
         "tags": [
           "passes"
         ],
@@ -204486,6 +204838,7 @@
           "UNAUTHENTICATED",
           "VALIDATION",
           "VERSION_CONFLICT",
+          "VOIDED_BY_NEEDS_CONNECTION",
           "WALLET_PROJECTION_UNSUPPORTED",
           "WORKBENCH_TEST_ONLY"
         ]
@@ -206257,6 +206610,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
@@ -206441,6 +206795,7 @@
         "x-codes": [
           "API_KEY_MISSING",
           "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
@@ -207681,17 +208036,11 @@
         "description": "Undoes an ended import for 24 hours after it ends, as a background run. Passes it created are removed unless they were edited or scanned since. Passes it updated get their earlier values back while still at the version the import wrote. Anything else is kept and listed in `kept`. Held emails are canceled; emails already sent are not recalled. Asking again returns the same run. Poll GET /pass-imports/{id} for `undo`.",
         "security": [
           {
-            "apiKey": [
-              "passes:write"
-            ]
-          },
-          {
             "session": []
           }
         ],
         "x-sign-in": "idp",
         "x-codes": [
-          "API_KEY_MISSING",
           "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -207699,13 +208048,12 @@
           "IMPORT_NOT_FOUND",
           "IMPORT_STATE",
           "IMPORT_UNDO_EXPIRED",
-          "INVALID_API_KEY",
-          "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
           "ORG_REQUIRED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "SESSION_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -257255,7 +257603,7 @@
     },
     "/api/v1/scan/kiosk/config": {
       "get": {
-        "summary": "The kiosk’s own settings, under its plan",
+        "summary": "A Lobby’s own settings, under its plan",
         "tags": [
           "scan"
         ],
@@ -257888,7 +258236,7 @@
     },
     "/api/v1/scan/kiosk/heartbeat": {
       "post": {
-        "summary": "The kiosk reports its screen and learns its epoch and pause",
+        "summary": "A Lobby reports its screen and learns its epoch and pause",
         "tags": [
           "scan"
         ],
@@ -258307,7 +258655,7 @@
     },
     "/api/v1/scan/kiosk/handoff/{id}/revoke": {
       "post": {
-        "summary": "Revoke the kiosk’s own handoff link",
+        "summary": "Revoke a Lobby’s own handoff link",
         "tags": [
           "scan"
         ],
@@ -258364,7 +258712,7 @@
     },
     "/api/v1/scan/kiosk/live": {
       "get": {
-        "summary": "What changed for this kiosk since its cursor",
+        "summary": "What changed for this Lobby since its cursor",
         "tags": [
           "scan"
         ],
@@ -258476,7 +258824,7 @@
     },
     "/api/v1/scan": {
       "post": {
-        "summary": "Kiosk: scan a pass",
+        "summary": "Lobby: scan a pass",
         "tags": [
           "scan"
         ],
@@ -258776,7 +259124,7 @@
     },
     "/api/v1/scan/kiosk/roster": {
       "get": {
-        "summary": "Kiosk: the offline check-in list",
+        "summary": "Lobby: the offline check-in list",
         "tags": [
           "scan"
         ],
@@ -258941,7 +259289,7 @@
     },
     "/api/v1/scan/kiosk/batch": {
       "post": {
-        "summary": "Kiosk: upload check-ins queued offline",
+        "summary": "Lobby: upload check-ins queued offline",
         "tags": [
           "scan"
         ],
@@ -259484,7 +259832,7 @@
     },
     "/api/v1/scan/kiosk/staff/pause": {
       "post": {
-        "summary": "Pause this kiosk from its staff menu",
+        "summary": "Pause this Lobby from its staff menu",
         "tags": [
           "scan"
         ],
@@ -259549,7 +259897,7 @@
     },
     "/api/v1/scan/kiosk/staff/resume": {
       "post": {
-        "summary": "Resume this kiosk",
+        "summary": "Resume this Lobby",
         "tags": [
           "scan"
         ],
@@ -259614,7 +259962,7 @@
     },
     "/api/v1/scan/kiosk/staff/exit": {
       "post": {
-        "summary": "Unpair this kiosk with a fresh PIN",
+        "summary": "Unpair this Lobby with a fresh PIN",
         "tags": [
           "scan"
         ],
@@ -273511,7 +273859,7 @@
             "session": []
           }
         ],
-        "summary": "Pause a kiosk",
+        "summary": "Pause a Lobby",
         "tags": [
           "scanners"
         ],
@@ -273837,7 +274185,7 @@
           "key": "scanning.selfCheckIn",
           "testWaived": true
         },
-        "summary": "Resume a kiosk",
+        "summary": "Resume a Lobby",
         "tags": [
           "scanners"
         ],
@@ -274163,7 +274511,7 @@
           "key": "scanning.selfCheckIn",
           "testWaived": true
         },
-        "summary": "Reload a kiosk",
+        "summary": "Reload a Lobby",
         "tags": [
           "scanners"
         ],
@@ -274485,7 +274833,7 @@
             "session": []
           }
         ],
-        "summary": "Clear a kiosk’s PIN lock",
+        "summary": "Clear a Lobby’s PIN lock",
         "tags": [
           "scanners"
         ],
@@ -274583,7 +274931,7 @@
           "key": "scanning.selfCheckIn",
           "testWaived": true
         },
-        "summary": "A kiosk’s live state and today’s counts",
+        "summary": "A Lobby’s live state and today’s counts",
         "tags": [
           "scanners"
         ],
@@ -275043,6 +275391,131 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_SUMMARY_SESSION_FORBIDDEN",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scanning-sessions/{id}/staff-kit/door-guide": {
+      "post": {
+        "summary": "The Door guide for a session as a PDF",
+        "tags": [
+          "scanners"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScanningSessionsDownloadDoorGuideParams"
+              },
+              "example": {
+                "pieces": [
+                  "door_guide"
+                ],
+                "stations": {
+                  "door": 5,
+                  "desk": 5
+                },
+                "cards": {
+                  "scanner": 5,
+                  "desk": 5
+                },
+                "setup": {
+                  "roles": [
+                    "scanner"
+                  ],
+                  "preset": "gym",
+                  "modulesOn": [
+                    "ins_outs"
+                  ],
+                  "modulesOff": [
+                    "ins_outs"
+                  ],
+                  "houseRules": [
+                    "houseRule"
+                  ],
+                  "contacts": [
+                    "contact"
+                  ],
+                  "replacedRows": {
+                    "scanner": [
+                      "no_phone"
+                    ],
+                    "desk": [
+                      "no_phone"
+                    ]
+                  },
+                  "requirePractice": "off"
+                },
+                "paper": "letter",
+                "cardStock": "badge_insert",
+                "cover": "panel",
+                "size": "standard",
+                "motif": "template_art",
+                "greyscale": false
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scanners.postScanningSessionsByIdStaffKitDoorGuide",
+        "x-sdk": {
+          "resource": "scanningSessions",
+          "method": "downloadDoorGuide"
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -286641,7 +287114,7 @@
             "session": []
           }
         ],
-        "summary": "Kiosk presets",
+        "summary": "Lobby presets",
         "tags": [
           "scanners"
         ],
@@ -295405,6 +295878,7 @@
         "x-public": true,
         "x-codes": [
           "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -295537,6 +296011,7 @@
         "x-public": true,
         "x-codes": [
           "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -296022,6 +296497,7 @@
         "x-public": true,
         "x-codes": [
           "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",

@@ -57,7 +57,7 @@ guard(
   declareKeyAccess(importGuard, {
     read: ['passes:read'],
     write: ['passes:write'],
-    only: /^(?!.*\/(?:remove-created|results\.csv)$)/,
+    only: /^(?!.*\/(?:remove-created|undo|results\.csv)$)/,
   }),
 );
 
