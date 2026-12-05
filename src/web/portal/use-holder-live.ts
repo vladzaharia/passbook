@@ -88,10 +88,15 @@ export function useHolderLive(
       isVisible: () => inView && document.visibilityState === 'visible',
       onCode: (svg, validForMs) => {
         const at = clock.now();
-        setState({ kind: 'live', svg, startedAt: at, validUntil: at + validForMs, reconnecting: false });
+        setState({
+          kind: 'live',
+          svg,
+          startedAt: at,
+          validUntil: at + validForMs,
+          reconnecting: false,
+        });
       },
-      onReconnecting: () =>
-        setState((s) => (s.kind === 'live' ? { ...s, reconnecting: true } : s)),
+      onReconnecting: () => setState((s) => (s.kind === 'live' ? { ...s, reconnecting: true } : s)),
       onStale: () => setState({ kind: 'stale' }),
       onGone: () => location.reload(),
       wasGone: () => gone || store.get(key),

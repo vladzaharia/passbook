@@ -4357,7 +4357,9 @@
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
   "me get /passes/{id}/barcode": [
+    "BADGE_LINK_USED",
     "CHANNEL_OFF",
+    "HOLDER_CODE_NOT_FOUND",
     "ORG_NOT_FOUND",
     "PASS_NOT_FOUND",
     "UNAUTHENTICATED"
@@ -8499,7 +8501,9 @@
     "TEMPLATE_NOT_FOUND"
   ],
   "public get /{token}/barcode": [
+    "BADGE_LINK_USED",
     "CHANNEL_OFF",
+    "HOLDER_CODE_NOT_FOUND",
     "LINK_NOT_FOUND",
     "ORG_NOT_FOUND",
     "PASS_NOT_FOUND"
@@ -8603,6 +8607,7 @@
   "public get /{token}/{passId}/barcode": [
     "BADGE_LINK_USED",
     "CHANNEL_OFF",
+    "HOLDER_CODE_NOT_FOUND",
     "LINK_NOT_FOUND",
     "ORG_NOT_FOUND",
     "PASS_NOT_FOUND"

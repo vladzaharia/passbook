@@ -443,7 +443,7 @@ describe('pass detail', () => {
 
   it('shows the live tile and never offers Save to this phone for a rolling pass', async () => {
     onMac();
-    const rolling = { intervalS: 60, wallets: [] } as const;
+    const rolling = { intervalS: 60 as const, wallets: [] };
     const calls: string[] = [];
     vi.stubGlobal(
       'fetch',

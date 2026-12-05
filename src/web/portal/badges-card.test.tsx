@@ -21,7 +21,7 @@ const badges = {
     },
   ],
 };
-const rolling = { intervalS: 60, wallets: [] } as const;
+const rolling = { intervalS: 60 as const, wallets: [] };
 const code = {
   svg: '<svg xmlns="http://www.w3.org/2000/svg"/>',
   refreshInMs: 60_000,
