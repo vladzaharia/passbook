@@ -18,7 +18,7 @@ import {
 } from './google-rest-typed.ts';
 import { mockProviderInput } from './mock-endpoint.ts';
 import { googleRollingWrite } from './rolling-google.ts';
-import { seedRolling } from './rolling-google-fixtures.ts';
+import { seedRolling } from './rolling-google-test-fixtures.ts';
 
 const env = {
   WALLET_MOCK_PROVIDERS_URL: 'http://localhost:5175',

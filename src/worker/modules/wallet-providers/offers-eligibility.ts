@@ -225,9 +225,9 @@ export async function eligibleWalletProvider(
   const pass = snapshot.pass;
   if (!walletProviderEnabled(provider, pass.mode)) return null;
   if (!pass.releaseId) return null;
-  if (provider === 'samsung' && (await samsungRollingRefused(ctx, pass))) return null;
   // The one channel gate: platform, org, template and pass levels, and the design's capability.
   if (!(channels ? channels[provider].on : await channelOn(ctx, pass, provider))) return null;
+  if (provider === 'samsung' && (await samsungRollingRefused(ctx, pass))) return null;
   const policy = projectionPolicy(provider);
   const instance = await getWalletInstance(ctx.env.DB, {
     orgId: pass.orgId,

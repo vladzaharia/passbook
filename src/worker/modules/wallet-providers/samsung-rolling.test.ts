@@ -5,8 +5,9 @@ import { all, first } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { updatePass } from '../passes/service.ts';
 import { setupSamsungCallbacks } from './callbacks-test-fixtures.ts';
+import { issueWalletOffer, listWalletOffers } from './offers.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
-import { seedRolling } from './rolling-google-fixtures.ts';
+import { seedRolling } from './rolling-google-test-fixtures.ts';
 import { drainWalletProviderSync } from './sync.ts';
 
 beforeAll(() => setWalletProvidersEnabledForTest(true));
@@ -26,7 +27,11 @@ describe('samsung and a rolling pass', () => {
       const { redirect: _r, signal: _s, ...rest } = init ?? {};
       return mock.handle(new Request(`http://mock.test${url.pathname}`, rest));
     });
-    const ctx = jobCtxOf(t.kit);
+    const logged: Array<[string, Record<string, unknown>]> = [];
+    const warn = (event: string, fields: Record<string, unknown>) => logged.push([event, fields]);
+    const ctx = { ...jobCtxOf(t.kit), log: { ...t.kit.ctx.log, warn } } as ReturnType<
+      typeof jobCtxOf
+    >;
     const added = await t.call({
       method: 'POST',
       token: await t.token({ method: 'POST' }),
@@ -54,6 +59,10 @@ describe('samsung and a rolling pass', () => {
     );
     await drainWalletProviderSync(ctx);
     await drainWalletProviderSync(ctx);
+    expect(logged).toContainEqual([
+      'wallet.samsung_rolling_refused',
+      expect.objectContaining({ code: 'ROLLING_WALLET_UNAVAILABLE' }),
+    ]);
     expect(sent).toEqual([]);
     expect(await done()).toBe(before);
     expect(
@@ -62,5 +71,20 @@ describe('samsung and a rolling pass', () => {
         "SELECT 1 FROM wallet_provider_instance_operations WHERE state = 'retry'",
       ),
     ).toBeNull();
+  });
+
+  it('lists no Samsung offer and answers an issue with the same 404 as an unknown pass', async () => {
+    const t = await setupSamsungCallbacks();
+    const samsung = async () =>
+      (await listWalletOffers(t.kit.ctx, t.pass.id)).filter((o) => o.provider === 'samsung');
+    expect(await samsung()).not.toEqual([]);
+    const unknown = await issueWalletOffer(t.kit.ctx, 'no-such-token', 'samsung').catch((e) => e);
+    await seedRolling(t.kit, t.pass.id);
+    expect(await samsung()).toEqual([]);
+    const refused = await issueWalletOffer(t.kit.ctx, t.pass.downloadToken, 'samsung').catch(
+      (e) => e,
+    );
+    expect(refused).toMatchObject({ status: 404, code: unknown.code });
+    expect(refused.message).toBe(unknown.message);
   });
 });

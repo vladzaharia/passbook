@@ -10,6 +10,10 @@ export async function upsertGoogleRuntimeObject(
   scope: WalletRuntimeScope,
   input: GoogleRuntimeObjectInput,
 ): Promise<void> {
+  // Schema 1 is never published to Google; refuse rather than leave a stale code behind.
+  if (input.type === undefined && input.replaceCodes) {
+    throw new Error('Rolling codes need a schema 2 Google object.');
+  }
   ctx = snapshotWalletCredentialContext(ctx);
   await withGoogleRest(
     ctx,

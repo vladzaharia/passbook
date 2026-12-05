@@ -1,11 +1,12 @@
 import { googleRotatingBarcode, periodFor } from '../../../shared/rolling-code.ts';
 import { loadKekRing } from '../../platform/crypto.ts';
-import { first, run } from '../../platform/db.ts';
-import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { hasRolling, readRollingSealed } from '../passes/repo-rolling.ts';
 import { rollingKeyMaterial } from '../passes/rolling-keys.ts';
 import type { GoogleGenericProjection } from './google-projection.ts';
+import { getRollingEmitted, rollingFingerprint, setRollingEmitted } from './repo-rolling-google.ts';
+
+export const ROLLING_WALLET_UNAVAILABLE = 'ROLLING_WALLET_UNAVAILABLE' as const;
 
 // Moves to passes/rolling-emit.ts when BL14 lands: `googleRollingKey` keeps this name and signature.
 // Only the per-pass Google (`G`) key may leave the server (bl11 F4). Nothing here logs key material.
@@ -59,12 +60,10 @@ export async function googleRollingWrite(
   projection: GoogleGenericProjection,
 ): Promise<GoogleRollingWrite> {
   const m = await googleMaterial(ctx, { id: op.passId, orgId: op.orgId, mode: op.mode });
-  const was = await first<{ n: number }>(
-    ctx.env.DB,
-    'SELECT 1 AS n FROM wallet_provider_instances WHERE id = ? AND rolling_emitted = 1',
-    [op.instanceId],
-  );
-  if (!m) return { projection, replaceCodes: was !== null, rolling: false };
+  if (!m) {
+    const was = await getRollingEmitted(ctx.env.DB, op);
+    return { projection, replaceCodes: was, rolling: false };
+  }
   ctx.log.info('wallet.google_rolling_emit', {
     orgId: op.orgId,
     code: 'WALLET_GOOGLE_ROLLING_EMIT',
@@ -82,34 +81,24 @@ export async function googleRollingWrite(
 /** What the last Google write carried, so turning rolling off still sends a PUT that clears the code. */
 export async function markGoogleRollingEmitted(
   ctx: ServiceContext,
-  instanceId: string,
+  op: { orgId: string; instanceId: string },
   rolling: boolean,
 ): Promise<void> {
-  await run(ctx.env.DB, 'UPDATE wallet_provider_instances SET rolling_emitted = ? WHERE id = ?', [
-    rolling ? 1 : 0,
-    instanceId,
-  ]);
+  await setRollingEmitted(ctx.env.DB, { orgId: op.orgId, instanceId: op.instanceId, on: rolling });
 }
 
-/** Names the seed and interval a Google object was written under, never the handle or a key. */
+/**
+ * Names the seed and interval a Google object was written under, never the handle or a key.
+ * `r:off` when the pass stopped rolling after a rolling write, so the request key moves and the clearing PUT is queued.
+ */
 export async function googleRollingFingerprint(
   db: D1Database,
-  passId: string,
-  orgId: string,
+  p: { orgId: string; passId: string; instanceId: string },
 ): Promise<string | null> {
-  const r = await first<{ interval_s: number; at: number }>(
-    db,
-    'SELECT interval_s, COALESCE(rotated_at, created_at) AS at FROM pass_rolling WHERE pass_id = ? AND org_id = ?',
-    [passId, orgId],
-  );
-  return r ? `r:${r.interval_s}:${r.at}` : null;
+  const f = await rollingFingerprint(db, p);
+  if (f) return f;
+  return (await getRollingEmitted(db, p)) ? 'r:off' : null;
 }
-
-export const rollingWalletUnavailable = () =>
-  new ConflictError(
-    'This pass rolls its code and cannot be saved to this wallet.',
-    'ROLLING_WALLET_UNAVAILABLE',
-  );
 
 /** True, with a logged refusal, when the pass rolls: Samsung has no code for it. */
 export async function samsungRollingRefused(
@@ -119,7 +108,7 @@ export async function samsungRollingRefused(
   if (!(await hasRolling(ctx.env.DB, pass.orgId, pass.id))) return false;
   ctx.log.info('wallet.samsung_rolling_refused', {
     orgId: pass.orgId,
-    code: rollingWalletUnavailable().code,
+    code: ROLLING_WALLET_UNAVAILABLE,
   });
   return true;
 }

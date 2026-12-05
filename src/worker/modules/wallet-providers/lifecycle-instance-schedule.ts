@@ -111,7 +111,11 @@ export async function scheduleInstance(
   // Only a rolling Google pass adds to the key (seed or interval change); every other key is unchanged.
   const rolling =
     kind === 'upsert' && instance.provider === 'google'
-      ? await googleRollingFingerprint(ctx.env.DB, pass.passId, instance.orgId)
+      ? await googleRollingFingerprint(ctx.env.DB, {
+          orgId: instance.orgId,
+          passId: pass.passId,
+          instanceId: instance.id,
+        })
       : null;
   const requestKey = await sha256Hex(
     JSON.stringify([

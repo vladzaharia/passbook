@@ -197,13 +197,15 @@ export async function runGoogleWalletProviderOperation(
                 ctx.clock.now(),
               ) as unknown as GoogleGenericProjection);
         const rolled = await googleRollingWrite(ctx, op, body);
+        // Flag before the call: a failure leaves a stale 1 (one extra PUT), never a stale 0 that would skip the clearing PUT.
+        if (rolled.rolling) await markGoogleRollingEmitted(ctx, op, true);
         await upsertGoogleRuntimeObject(ctx, binding.scope, {
           ...identity,
           ...partition,
           projection: rolled.projection,
           replaceCodes: rolled.replaceCodes,
         });
-        await markGoogleRollingEmitted(ctx, op.instanceId, rolled.rolling);
+        await markGoogleRollingEmitted(ctx, op, rolled.rolling);
         // Object first, message second: a message failure never fails the write it describes.
         await sendGoogleMessage(execution, binding.scope, messageIdentity, prepared);
         const settled = await complete(ctx, claim, op, { kind: 'success' });
@@ -249,12 +251,13 @@ export async function runGoogleWalletProviderOperation(
       });
       await assertCurrent();
       const rolled = await googleRollingWrite(ctx, op, rendered.objectProjection);
+      if (rolled.rolling) await markGoogleRollingEmitted(ctx, op, true);
       await upsertGoogleRuntimeObject(ctx, binding.scope, {
         ...identity,
         projection: rolled.projection,
         replaceCodes: rolled.replaceCodes,
       });
-      await markGoogleRollingEmitted(ctx, op.instanceId, rolled.rolling);
+      await markGoogleRollingEmitted(ctx, op, rolled.rolling);
     }
     return complete(
       ctx,

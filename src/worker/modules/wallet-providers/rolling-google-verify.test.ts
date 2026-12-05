@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { parseRollingCode, totp, verifyRollingValue } from '../../../shared/rolling-code.ts';
 import { kit, setupActionFixture, tpl } from '../scan/act-test-fixtures.ts';
 import { googleRollingKey, googleRollingWrite } from './rolling-google.ts';
-import { seedRolling } from './rolling-google-fixtures.ts';
+import { seedRolling } from './rolling-google-test-fixtures.ts';
 
 beforeAll(setupActionFixture);
 

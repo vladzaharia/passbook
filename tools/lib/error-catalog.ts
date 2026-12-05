@@ -39,6 +39,8 @@ const DECLARED: Record<string, { status: number; module: string }> = {
   IDP_EMAIL_NOT_PRIMARY: { status: 403, module: 'sign-in' },
   STAFF_NAME_REQUIRED: { status: 409, module: 'scan' },
   TEMPLATE_REVIEW_REQUIRED: { status: 409, module: 'templates' },
+  // A wallet that cannot show a rolling code (Samsung while dark); BL14 defines it, BL15's wallet providers raise it.
+  ROLLING_WALLET_UNAVAILABLE: { status: 409, module: 'passes' },
   VALIDATION: { status: 422, module: 'platform' },
   INTERNAL: { status: 500, module: 'platform' },
   HTTP_ERROR: { status: 400, module: 'platform' },
