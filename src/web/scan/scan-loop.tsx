@@ -32,7 +32,7 @@ import { ScanOverlays, type ScanPanel } from './ui/scan-overlays.tsx';
 import { setSessionZone } from './ui/session-time.ts';
 import { dockStrip } from './ui/strip-of.ts';
 import { useAccessUi } from './ui/use-access-ui.tsx';
-import { useNotices } from './ui/use-notices.tsx';
+import { noticesCovered, useNotices } from './ui/use-notices.tsx';
 import { useOfflineSince } from './ui/use-offline-since.ts';
 import './buddy/beats.css';
 
@@ -138,7 +138,7 @@ export function ScanLoop({
     tagCard: tags.card,
     setPass,
   });
-  const notices = useNotices(session, s, (tags.tint ?? view.tint) !== 'none' || Boolean(tags.card));
+  const notices = useNotices(session, s, noticesCovered(tags.tint ?? view.tint, tags.card));
   const testChip = <TestChip mode={scanner?.mode ?? getMode()} />;
   const chipsNode = (
     <>

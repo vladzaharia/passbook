@@ -213,11 +213,6 @@ button.scan-chip::before {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.scan-notice-head {
-  flex: 1;
-  margin: 0;
-  font: 700 20px / 28px var(--pk-font-sans);
-}
 .scan-notice-list {
   display: flex;
   flex-direction: column;
@@ -252,4 +247,11 @@ button.scan-chip::before {
 }
 .scan-notice-row-body {
   margin-block-start: 4px;
+}
+
+/* Narrow capsule: the door's name and state come first, so the chip keeps only its icon and +N. */
+@media (max-width: 479px) {
+  .scan-notice-title {
+    display: none;
+  }
 }

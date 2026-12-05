@@ -4,7 +4,7 @@ import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { fixtureCard, fixtureState } from '../machine/fixtures.test-support.ts';
 import type { ScanState } from '../machine/types.ts';
 import type { ScanNotice } from './notice-chip.tsx';
-import { useNotices } from './use-notices.tsx';
+import { noticesCovered, useNotices } from './use-notices.tsx';
 
 // 2026-12-04 20:00 UTC = 12:00 PM in Los Angeles; the notices were posted on the day before.
 const NOW = Date.UTC(2026, 11, 4, 20, 0);
@@ -71,6 +71,14 @@ describe('notice chip', () => {
     }
     render(<Host s={session()} state={fixtureState()} covered />);
     expect(screen.queryByTestId('notice-chip')).toBeNull();
+  });
+
+  it('is hidden while a verdict tint shows', () => {
+    expect(noticesCovered('green', null)).toBe(true);
+    expect(noticesCovered('red', null)).toBe(true);
+    expect(noticesCovered('none', null)).toBe(false);
+    expect(noticesCovered(undefined, null)).toBe(false);
+    expect(noticesCovered('none', { id: 'tag' })).toBe(true);
   });
 
   it('is hidden for Kiosk, Customer screen and Monitor devices', () => {

@@ -16,12 +16,7 @@ export function NoticeSheet({
   now?: number;
 }) {
   return (
-    <SheetFrame
-      label={NOTICE_COPY.title}
-      onClose={onClose}
-      tray
-      header={<h2 className="scan-notice-head">{NOTICE_COPY.title}</h2>}
-    >
+    <SheetFrame label={NOTICE_COPY.title} onClose={onClose} tray header={null}>
       <ul className="scan-notice-list" data-testid="notice-sheet">
         {sortNotices(notices).map((n) => {
           const Icon = IMPACT_ICON[n.impact];
