@@ -37,8 +37,8 @@ final class GuidedAccessLock: DeviceLocking {
     func request() async -> Bool {
         if isOn(), asamEntered { return true }
         let accepted = await withCheckedContinuation { continuation in session(true) { continuation.resume(returning: $0) } }
-        asamEntered = accepted && isOn()
-        return asamEntered
+        asamEntered = accepted
+        return accepted
     }
 
     /// Ends the session this app entered, also after a relaunch. Guided Access staff started stays.

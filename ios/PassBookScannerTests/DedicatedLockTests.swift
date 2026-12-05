@@ -191,4 +191,37 @@ final class DedicatedControllerTests: XCTestCase {
         XCTAssertEqual(lock.ends, 1)
         XCTAssertEqual(platform.wipes, 0)
     }
+
+    func testADedicatedOperatorLocksAtTheController() async {
+        let (c, store, _, lock, _) = make(read: read(.operator))
+        await c.refresh()
+        XCTAssertEqual(lock.state.lock, .asam)
+        XCTAssertEqual(store.identity?.type, "operator")
+    }
+
+    func testBackoffResetsAcrossReleaseAndRePair() async {
+        let (c, store, reader, lock, _) = make(read: read(.scanner))
+        lock.accepts = false
+        await c.refresh()
+        XCTAssertEqual(lock.requests, 1)
+        reader.next = .unauthorized(reason: .unpaired, deviceId: "dev-1", orgId: "org-1")
+        await c.refresh()
+        XCTAssertNil(store.identity)
+        lock.accepts = true
+        reader.next = read(.scanner)
+        await c.refresh()
+        XCTAssertEqual(lock.requests, 2, "a re-pair asks at once, not after the old backoff")
+        XCTAssertEqual(lock.state.lock, .asam)
+    }
+
+    func testALostCredentialStillReleasesAfterAForeignSessionWasWiped() async {
+        let id = LockedIdentity(deviceId: "dev-1", orgId: "org-1", type: "operator", configEpoch: 1)
+        let (c, store, reader, lock, _) = make(id, read: .unauthorized(reason: .removed, deviceId: "other", orgId: "org-9"))
+        lock.current = (.asam, .auto)
+        await c.refresh()
+        reader.next = .failed(.noCredential)
+        await c.refresh()
+        XCTAssertNil(store.identity)
+        XCTAssertEqual(lock.ends, 1)
+    }
 }

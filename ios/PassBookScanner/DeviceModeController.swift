@@ -195,12 +195,16 @@ final class DeviceModeController {
             // `removed` and any other 401 keep the lock and wipe nothing.
             return event(id: id, ok: false, code: .readFailed)
         case .failed(let code):
-            if code == .noCredential, store.identity != nil, !credentialWiped {
-                // The credential is gone while locked: its data goes, the lock and identity stay.
-                credentialWiped = true
-                await clearSession()
-                // A dedicated device holds no lock without its credential; a Kiosk keeps its own.
-                if !profile.locks { await release(wipe: false) }
+            if code == .noCredential, store.identity != nil {
+                // A dedicated device holds no lock without its credential, however often it was wiped; a Kiosk keeps its own.
+                if !profile.locks {
+                    await clearSession()
+                    await release(wipe: false)
+                } else if !credentialWiped {
+                    // The credential is gone while locked: its data goes, the lock and identity stay.
+                    credentialWiped = true
+                    await clearSession()
+                }
             }
             return event(id: id, ok: false, code: code)
         }
@@ -229,6 +233,7 @@ final class DeviceModeController {
         } else if target.locks || DedicatedLock.holds(type, dedicated: dedicated()) {
             if appliedType != type { platform.teardownSteps() }
             store.identity = DeviceModeRules.nextIdentity(locked: nil, read: read, dedicated: dedicated())
+            backoff.succeeded()
         } else if appliedType != type {
             platform.teardownSteps()
         }
@@ -254,6 +259,7 @@ final class DeviceModeController {
         profile = .unmanaged
         appliedType = nil
         credentialWiped = false
+        backoff.succeeded()
         if wipe { platform.returnToScan() }
     }
 
