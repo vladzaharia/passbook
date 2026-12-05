@@ -693,6 +693,79 @@ describe('tag job runner', () => {
       await flush();
       expect(s.r.getState().phase).toBe('done');
     });
+    it('R1: a stale post-written read does not touch a later job', async () => {
+      const resolvers: ((v: { job: ScanTagJob | null }) => void)[] = [];
+      let n = 0;
+      let performs = 0;
+      const s = setup(async () => {
+        performs += 1;
+        return performs === 1 ? { type: 'written' } : new Promise<PerformResult>(() => undefined);
+      });
+      s.api.currentTagJob.mockImplementation(() => {
+        n += 1;
+        if (n === 2) return new Promise((res) => resolvers.push(res)) as never;
+        return Promise.resolve({ job: job({ id: n === 1 ? 'j1' : 'j2' }) });
+      });
+      s.r.restore();
+      await flush();
+      s.r.nudge({ kind: 'tagJob', id: 'j2', takeOver: false });
+      await flush();
+      await flush();
+      expect(s.r.getState()).toMatchObject({ phase: 'waitingTag' });
+      expect(s.r.getState().job?.id).toBe('j2');
+      resolvers[0]?.({ job: null });
+      await flush();
+      await flush();
+      expect(s.r.getState()).toMatchObject({ phase: 'waitingTag' });
+      expect(s.r.getState().job?.id).toBe('j2');
+      expect(performs).toBe(2);
+      expect(s.api.cancelTagJob).not.toHaveBeenCalled();
+    });
+    it('R3: dismissing after hold_stuck sends no second cancel', async () => {
+      const log = info();
+      const h = held();
+      const s = setup(h.perform as Perform);
+      s.r.restore();
+      await flush();
+      s.fire(TAG_HOLD_MAX_WINDOW_MS + 10_000);
+      s.r.dismiss();
+      expect(s.api.cancelTagJob).toHaveBeenCalledTimes(1);
+      log.mockRestore();
+    });
+    it('R4: a late session keeps the reason of its own item', async () => {
+      const releases: ((r: PerformResult) => void)[] = [];
+      const s = setup(() => new Promise<PerformResult>((res) => releases.push(res)));
+      s.r.restore();
+      await flush();
+      s.fire(TAG_JOB_IDLE_MS);
+      s.set(job({ id: 'j2' }));
+      s.r.nudge({ kind: 'tagJob', id: 'j2', takeOver: false });
+      await flush();
+      s.r.nudge({ kind: 'tagJobCancelled', id: 'j2' });
+      releases[0]?.({ type: 'failed', code: 'TAG_READ_ONLY', session: { kind: 'write', id: 'w' } });
+      await flush();
+      expect(s.api.abortItem).toHaveBeenCalledWith({ kind: 'write', id: 'w' }, 'timeout', {
+        code: 'TAG_READ_ONLY',
+      });
+    });
+    it('R5: a cancel during the idle gap after a failed read is accepted', async () => {
+      const log = info();
+      let n = 0;
+      const s = setup(async () => ({ type: 'written' as const }), job({ targetCount: 2 }));
+      s.api.currentTagJob.mockImplementation(async () => {
+        n += 1;
+        if (n === 2 || n === 3) throw new Error('offline');
+        return { job: job({ targetCount: 2 }) };
+      });
+      s.r.restore();
+      await flush();
+      await flush();
+      expect(s.r.getState().phase).toBe('idle');
+      s.r.cancel();
+      expect(s.r.getState()).toMatchObject({ phase: 'cancelled', endedBy: 'device' });
+      expect(s.api.cancelTagJob).toHaveBeenCalledWith('j1');
+      log.mockRestore();
+    });
     it('N10: a refresh landing during the post-written read does not break the count', async () => {
       const resolvers: ((v: { job: ScanTagJob }) => void)[] = [];
       let n = 0;

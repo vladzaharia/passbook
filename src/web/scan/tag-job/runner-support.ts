@@ -68,12 +68,20 @@ export const endReason = (patch: Partial<RunnerState>): AbortReason =>
 
 /** The two calls that end things on the server; a failure is logged, never thrown. */
 export function serverCalls(api: TagJobApi) {
+  const cancelled = new Set<string>();
   return {
     abortItem: (session: ItemSession, reason: AbortReason, result: PerformResult) =>
       api
         .abortItem(session, reason, abortExtras(result))
         .catch(() => log('scan.tag_job.abort_failed')),
-    cancelOnServer: (id: string) =>
-      api.cancelTagJob(id).catch(() => log('scan.tag_job.cancel_failed')),
+    /** One cancel per job; a failed one may be sent again. */
+    cancelOnServer: (id: string) => {
+      if (cancelled.has(id)) return Promise.resolve();
+      cancelled.add(id);
+      return api.cancelTagJob(id).catch(() => {
+        cancelled.delete(id);
+        log('scan.tag_job.cancel_failed');
+      });
+    },
   };
 }

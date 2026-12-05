@@ -11,9 +11,16 @@ describe('startTagJobItem', () => {
       .mockResolvedValueOnce({ id: 'w' });
     await expect(tagJobCalls(request as never).startTagJobItem('j', body)).resolves.toEqual({
       id: 'w',
+      resent: true,
     });
     expect(request).toHaveBeenCalledTimes(2);
     expect(request.mock.calls[1]?.[3]).toBe(request.mock.calls[0]?.[3]);
+  });
+  it('does not mark a normal start as resent', async () => {
+    const request = vi.fn().mockResolvedValue({ id: 'w' });
+    await expect(tagJobCalls(request as never).startTagJobItem('j', body)).resolves.toEqual({
+      id: 'w',
+    });
   });
   it('never resends on an HTTP error', async () => {
     const request = vi.fn().mockRejectedValue({ status: 409 });

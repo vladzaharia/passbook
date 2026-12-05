@@ -28,17 +28,13 @@ export function createTagJobRunner(deps: RunnerDeps) {
   const perform = deps.perform ?? notAvailable;
   let state: RunnerState = INITIAL;
   const subs = new Set<(s: RunnerState) => void>();
-  let busy = false;
-  let takeOver = false;
-  let socketUp = true;
-  let seq = 0;
+  let [busy, takeOver, socketUp, seq, runs] = [false, false, true, 0, 0];
   let read: AbortController | null = null;
   let run: AbortController | null = null;
   /** What to become once the tag in hand is finished: a cancel or an end that arrived mid-write. */
   let pendingEnd: Partial<RunnerState> | null = null;
-  let lateReason: AbortReason = 'failed';
-  let reread = false;
-  let disposed = false;
+  const reasons = new WeakMap<AbortController, AbortReason>();
+  let [reread, disposed] = [false, false];
   const [starts, dismissed] = [new Map<string, number>(), new Set<string>()];
 
   const set = (patch: Partial<RunnerState>) => {
@@ -46,7 +42,8 @@ export function createTagJobRunner(deps: RunnerDeps) {
     for (const fn of subs) fn(state);
   };
   const stopRun = (reason: AbortReason = 'failed') => {
-    if (run) lateReason = reason;
+    runs++;
+    if (run) reasons.set(run, reason);
     run?.abort();
     run = null;
   };
@@ -87,8 +84,10 @@ export function createTagJobRunner(deps: RunnerDeps) {
   const { abortItem, cancelOnServer } = serverCalls(deps.api);
 
   /** The server counts the tag just written before the device goes on: re-read once if it does not yet. */
-  async function afterWritten(started: number) {
+  async function afterWritten(started: number, id: string) {
     set({ phase: 'waitingTag' });
+    const mine = runs; // a read that returns after another run or job took over is dropped
+    const stale = () => disposed || runs !== mine || state.job?.id !== id;
     let lastError: unknown = null;
     for (let i = 0; i < 2; i++) {
       let job: ScanTagJob | null;
@@ -99,7 +98,7 @@ export function createTagJobRunner(deps: RunnerDeps) {
         lastError = error;
         continue;
       }
-      if (disposed || state.phase !== 'waitingTag') return;
+      if (stale()) return;
       read?.abort();
       seq++;
       if (!job) return end({ phase: 'cancelled', endedBy: 'system' });
@@ -107,13 +106,12 @@ export function createTagJobRunner(deps: RunnerDeps) {
       if (state.phase !== 'waitingTag' || !state.job) return;
       if (state.job.doneCount > started) return void attempt(state.job);
     }
-    if (disposed || state.phase !== 'waitingTag') return;
+    if (stale()) return;
     if (lastError) {
       // The count could not be read: not a failure of the tag. A later read picks the job up again.
       log('scan.tag_job.read_failed');
       set({ phase: 'idle', fail: deps.toFail(lastError) });
-      timers.armPoll();
-      return;
+      return void timers.armPoll();
     }
     log('scan.tag_job.count_mismatch');
     set({ phase: 'failed', code: COUNT_MISMATCH, reason: 'failed', canRetry: false });
@@ -149,11 +147,11 @@ export function createTagJobRunner(deps: RunnerDeps) {
     const session = 'session' in result ? result.session : undefined;
     if (run !== own || disposed) {
       // The wait ended first; a session that still came back is never left open.
-      return void (session && abortItem(session, lateReason, result));
+      return void (session && abortItem(session, reasons.get(own) ?? 'failed', result));
     }
     run = null;
     const ending = pendingEnd;
-    if (result.type === 'written') return ending ? end(ending) : afterWritten(started);
+    if (result.type === 'written') return ending ? end(ending) : afterWritten(started, job.id);
     if (session) abortItem(session, abortReason(result), result);
     if (result.type === 'cancelled') {
       if (ending) return end(ending);
@@ -193,7 +191,6 @@ export function createTagJobRunner(deps: RunnerDeps) {
     }
     if (FINISHED.includes(state.phase)) {
       if (state.job?.id === job.id) return void set({ job });
-      // A new job replaces a finished card.
       if (!isLive(job)) return;
       set({ ...INITIAL });
     }
@@ -234,8 +231,7 @@ export function createTagJobRunner(deps: RunnerDeps) {
   };
   const syncPoll = () => {
     timers.clearPoll();
-    if (socketUp || disposed) return;
-    timers.armPoll();
+    if (!socketUp && !disposed) timers.armPoll();
   };
 
   return {
@@ -270,7 +266,11 @@ export function createTagJobRunner(deps: RunnerDeps) {
     /** From the device. While a tag is held this means "after this tag". */
     cancel() {
       const job = state.job;
-      if (!job || !(LIVE.includes(state.phase) || state.phase === 'failed')) return;
+      if (
+        !job ||
+        !(LIVE.includes(state.phase) || state.phase === 'failed' || state.phase === 'idle')
+      )
+        return;
       finish({ phase: 'cancelled', endedBy: 'device' });
       void cancelOnServer(job.id);
     },

@@ -56,9 +56,9 @@ export function tagJobCalls(request: ScanRequest) {
       try {
         return await send();
       } catch (error) {
-        // One resend, same body and idem, only when the answer never came; never on an HTTP error.
+        // One resend, same body and idem, only when the answer never came; never on an HTTP error. A resent start is marked `resent` and may lack `previousPasswords`.
         if ((error as { status?: unknown }).status !== 0) throw error;
-        return send();
+        return { ...(await send()), resent: true as const };
       }
     },
     completeTagWrite: (writeId: string, body: TagWriteComplete, call?: Call) =>
