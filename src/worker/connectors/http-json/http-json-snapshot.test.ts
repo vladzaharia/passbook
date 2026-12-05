@@ -128,7 +128,9 @@ describe('http-json snapshot passes', () => {
     const s = setup(['a', 'b', 'c'], { maxPages: 1 });
     const cut = await s.run(null, 1000, ['a', 'b', 'c']);
     expect(decodeCursor(cut.cursor).state).toMatchObject({ f: 1000, t: 2 });
-    const done = await s.run(cut.cursor, 5000);
+    const mid = await s.run(cut.cursor, 5000);
+    expect(decodeCursor(mid.cursor).state).toMatchObject({ f: 1000, t: 3 });
+    const done = await s.run(mid.cursor, 9000);
     expect(decodeCursor(done.cursor).state).toEqual({ p: null, g: 1000 });
   });
 
@@ -168,10 +170,10 @@ describe('http-json snapshot passes', () => {
     const refs = Array.from({ length: 450 }, (_, i) => `r${String(i).padStart(3, '0')}`);
     const s = setup(['keep', ...refs]);
     const out = await s.run(encodeCursor({ p: null, g: 1000 }), 2000, ['keep']);
-    expect(out.trace.map((p) => p.n)).toEqual([1, 200, 200, 50]);
-    expect(out.trace.map((p) => p.total)).toEqual([undefined, 450, 250, 50]);
-    expect(out.trace.map((p) => p.state.g)).toEqual([undefined, undefined, undefined, 2000]);
-    expect(out.trace[0]?.state.x).toBe('');
+    expect(out.trace.map((p) => p.n)).toEqual([1, 0, 200, 200, 50]);
+    expect(out.trace.map((p) => p.total)).toEqual([undefined, undefined, 450, 250, 50]);
+    expect(out.trace.map((p) => p.state.g)).toEqual([1000, 1000, 1000, 1000, 2000]);
+    expect(out.trace[1]?.state.x).toBe('');
     expect(out.missing).toHaveLength(450);
     expect(decodeCursor(out.cursor).state).toEqual({ p: null, g: 2000 });
   });
