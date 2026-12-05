@@ -66,7 +66,10 @@ export function createQueueStore(kv: KeyValue<StoredRow>, sealer: Sealer | null)
       const plain = rows.filter((r) => r.code !== undefined);
       await Promise.all(
         plain.map((r) =>
-          kv.remove(r.key).catch(() => console.error('scan.offline_plain_row_remove_failed')),
+          kv.remove(r.key).catch(() => {
+            // biome-ignore lint/suspicious/noConsole: the scanner has no client log; this is the one stable code
+            console.error('scan.offline_plain_row_remove_failed');
+          }),
         ),
       );
       return byTime(rows.filter((r) => r.code === undefined));
