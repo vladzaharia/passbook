@@ -109,7 +109,8 @@ function ScannerDetail({ scanner: s, canManage }: { scanner: ScannerSetup; canMa
   const eventId = s.accepts && 'eventId' in s.accepts ? s.accepts.eventId : undefined;
   const eventName = events.data?.items.find((e) => e.id === eventId && e.orgId === s.orgId)?.name;
   const close = () => setDialog(undefined);
-  const movable = !s.adminSession && s.kind !== 'terminal';
+  // A kiosk is replaced from its own page, which keeps the kiosk settings.
+  const movable = !s.adminSession && s.kind !== 'terminal' && s.deviceRole !== 'kiosk';
   const pair = (
     <Button
       variant={s.status === 'paired' ? 'outline' : 'primary'}
