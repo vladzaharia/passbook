@@ -272,3 +272,14 @@ export async function lastIpPrefixes(
   );
   return new Map(rows.map((r) => [r.id, r.p]));
 }
+
+/** The device this one replaced, only once that device is revoked as removed: a code minted but not yet redeemed names nobody. */
+export async function replacedBy(db: D1Database, id: string): Promise<string | null> {
+  const row = await first<{ id: string }>(
+    db,
+    `SELECT o.id FROM scanners s JOIN scanners o ON o.id = s.replaces_id
+     WHERE s.id = ? AND o.revoked_at IS NOT NULL AND o.revoked_reason = 'removed'`,
+    [id],
+  );
+  return row?.id ?? null;
+}

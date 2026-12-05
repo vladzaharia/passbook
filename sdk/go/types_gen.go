@@ -22696,6 +22696,12 @@ type ScannersListResponse struct {
 	NextCursor *string   `json:"nextCursor"`
 }
 
+type ScannersPairingCreateBody = ScannersPairingCreateParams
+
+type ScannersPairingCreateParams struct {
+	Replaces *string `json:"replaces,omitempty"`
+}
+
 type ScannersPairingCreateQuery struct {
 	Restore *string `json:"restore,omitempty"`
 }

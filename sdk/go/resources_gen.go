@@ -5265,9 +5265,9 @@ func newScannersPairingResource(c *core) *ScannersPairingResource {
 }
 
 // Create A new pairing code (replaces any live one) `POST /api/v1/scanners/{id}/pairing`
-func (r *ScannersPairingResource) Create(ctx context.Context, id string, query *ScannersPairingCreateQuery, opts ...RequestOption) (*ScannersPairingCreateResult, error) {
+func (r *ScannersPairingResource) Create(ctx context.Context, id string, body *ScannersPairingCreateBody, query *ScannersPairingCreateQuery, opts ...RequestOption) (*ScannersPairingCreateResult, error) {
 	var out ScannersPairingCreateResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanners/" + pathEscape(id) + "/pairing", query: queryValues(query)}, &out, opts); err != nil {
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanners/" + pathEscape(id) + "/pairing", query: queryValues(query), body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

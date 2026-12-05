@@ -118,6 +118,10 @@ export const ScannerListQuerySchema = PageQuerySchema.extend({
   q: z.string().trim().max(80).optional(),
 });
 export const ScannerListSchema = pageOf(ScannerSchema);
+/** `replaces`: a paired device of the same org and mode that this pairing replaces; the server revokes it (`removed`) when the code is redeemed. */
+export const ScannerPairingRequestSchema = z.object({
+  replaces: IdSchema.optional().describe('The device this one replaces.'),
+});
 export const ScannerPairingSchema = z.object({
   code: z.string().nullable().describe('Null only on an Idempotency-Key replay.'),
   url: z.string().nullable().describe('Null only on an Idempotency-Key replay.'),

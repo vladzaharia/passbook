@@ -4877,12 +4877,13 @@ class ScannersPairingResource:
     def create(
         self,
         id: str,
+        body: m.ScannersPairingCreateBody | _Dict[str, _Any] | None = None,
         *,
         restore: _Literal["true"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.ScannersPairingCreateResult:
         """A new pairing code (replaces any live one) `POST /api/v1/scanners/{id}/pairing`"""
-        return self._core.request("POST", f"/api/v1/scanners/{_p(id)}/pairing", query={"restore": restore}, result=m.ScannersPairingCreateResult, **opts)
+        return self._core.request("POST", f"/api/v1/scanners/{_p(id)}/pairing", body=body, query={"restore": restore}, result=m.ScannersPairingCreateResult, **opts)
 
     def retrieve(
         self,
