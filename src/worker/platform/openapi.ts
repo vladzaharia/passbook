@@ -154,6 +154,7 @@ export function register<S extends RouteSpec>(
   const middleware = [
     ...(retired ? [deprecationMiddleware(retired)] : []),
     ...(spec.auth ? [requireCaller(spec.auth)] : []),
+    ...(spec.body && spec.bodyOptional ? [emptyJsonBody] : []),
   ];
   const config = {
     ...(middleware.length ? { middleware } : {}),
@@ -232,6 +233,14 @@ export function register<S extends RouteSpec>(
       : undefined,
   );
 }
+
+/** An optional body sent as JSON but empty means `{}`; Hono's validator would refuse it as malformed. */
+const emptyJsonBody: MiddlewareHandler<AppBindings> = async (c, next) => {
+  const type = c.req.header('content-type') ?? '';
+  if (/^application\/([a-z-.]+\+)?json\b/i.test(type) && !(await c.req.raw.clone().text()).trim())
+    c.req.raw = new Request(c.req.raw, { body: '{}' });
+  await next();
+};
 
 /** Applies a middleware to every route of a router, and only to its own routes. */
 export function guard(
