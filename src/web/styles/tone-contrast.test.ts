@@ -112,15 +112,16 @@ describe('scanner verdict glyph marks', () => {
     if (kind !== 'system')
       it(`maps the hero ${kind} to the ${tone} tokens`, () => {
         const r = rule(hero, `.scan-result[data-kind="${kind}"]`);
-        expect(r).toContain(`--v: var(--scan-${tone});`);
-        expect(r).toContain(`--v-on: var(--scan-${tone}-on);`);
+        const w = { ok: 'ok', heads_up: 'warn', refused: 'bad' }[kind as 'ok'];
+        expect(r).toContain(`--v: var(--w-${w}-frame);`);
+        expect(r).toContain(`--v-sheet: var(--w-${w}-sheet);`);
       });
   }
   it('draws checking and choose in the system tokens', () => {
-    for (const r of [rule(disc, '.scan-vglyph'), rule(hero, '.scan-result')]) {
-      expect(r).toContain('var(--scan-system)');
-      expect(r).toContain('var(--scan-system-on)');
-    }
+    const r = rule(disc, '.scan-vglyph');
+    expect(r).toContain('var(--scan-system)');
+    expect(r).toContain('var(--scan-system-on)');
+    expect(rule(hero, '.scan-result')).toContain('--v: var(--w-neu-frame);');
   });
   it('keeps the scanner tokens out of the theme blocks', () => {
     expect(css.match(/--scan-(ok|heads|refused|system)(-on)?:/g)?.length).toBe(8);
