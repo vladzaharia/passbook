@@ -241,6 +241,8 @@ export const ScanStaffSchema = z.object({
   badges: z.number().int().optional(),
   badgePinSet: z.boolean().optional(),
   badgeState: BadgeStateSchema.optional(),
+  /** Overrides this person granted in the last hour, counted against `scan.overrideBudgetPerHour`. */
+  overridesThisHour: z.number().int().nonnegative().optional(),
 });
 export const CreateScanStaffSchema = z.object({
   orgId: IdSchema,

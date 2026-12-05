@@ -5375,6 +5375,12 @@
     "fix": "Present a rolling code or a secure tag.",
     "retryable": false
   },
+  "SCAN_LEVEL_TOP_REFUSED": {
+    "title": "Top is admin only",
+    "when": "A staff sign-in or approval minimum was set to top.",
+    "fix": "Choose low, medium or high.",
+    "retryable": false
+  },
   "OVERRIDE_LIMIT": {
     "title": "Too many overrides",
     "when": "The manager has used the organization's hourly override budget.",

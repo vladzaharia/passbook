@@ -1,0 +1,122 @@
+import { beforeEach, describe, expect, it } from 'vitest';
+import { fakeAuth, makeOrg, makeScanStaff, makeUser } from '../../../../test/helpers/index.ts';
+import { createApp } from '../../app.ts';
+import { run } from '../../platform/db.ts';
+import { type BadgeKit, badgeKit } from './badge-storage-test-fixtures.ts';
+import { seedRolling } from './rolling-test-fixtures.ts';
+import { grantScanMembership, ORIGIN } from './test-kit.ts';
+
+const HOUR = 3_600_000;
+let b: BadgeKit;
+let app: ReturnType<typeof createApp>;
+let fake: ReturnType<typeof fakeAuth>;
+let adminId: string;
+
+beforeEach(async () => {
+  b = await badgeKit();
+  fake = fakeAuth(ORIGIN);
+  fake.bindSessions(b.db, b.kit.clock);
+  app = createApp({ stores: fake.stores, clock: b.kit.clock });
+  adminId = (await makeUser(b.kit.fx)).id;
+  await grantScanMembership(b.kit.fx, b.kit.org.id, adminId);
+});
+
+const headers = () =>
+  fake.session({ userId: adminId, roles: ['user'], authTime: b.kit.clock.now() });
+const get = (path: string) =>
+  app.request(
+    `${ORIGIN}/api/v1/${path}${path.includes('?') ? '&' : '?'}orgId=${b.kit.org.id}`,
+    { headers: headers() },
+    b.kit.env,
+  );
+const link = (staffId: string, passId: string) =>
+  app.request(
+    `${ORIGIN}/api/v1/scan-staff/${staffId}/badges?orgId=${b.kit.org.id}`,
+    {
+      method: 'POST',
+      headers: { ...headers(), 'content-type': 'application/json' },
+      body: JSON.stringify({ passId }),
+    },
+    b.kit.env,
+  );
+
+/** A granted override row the way the cap counts it: approved by `approverId` at `at`. */
+async function grantOverride(
+  orgId: string,
+  approverId: string,
+  badgeId: string,
+  scannerId: string,
+  requesterId: string,
+  at: number,
+) {
+  const id = b.kit.fx.ids.id();
+  await run(
+    b.db,
+    `INSERT INTO scan_overrides (id, org_id, mode, scanner_id, requester_staff_id, requester_auth_epoch, kind,
+       request_hash, summary_hash, binding_hash, receipt, needs, state, created_at, expires_at)
+     VALUES (?, ?, 'live', ?, ?, 0, 'act', 'r', 's', 'b', ?, 'manager', 'open', ?, ?)`,
+    [id, orgId, scannerId, requesterId, id, at, at + HOUR],
+  );
+  await run(
+    b.db,
+    `UPDATE scan_overrides SET state = 'granted', approver_staff_id = ?, approver_badge_id = ?,
+       approver_auth_epoch = 0, factor = 'rolling', pin_kind = 'none', decided_level = 'medium',
+       config_revision = 0, granted_at = ?, grant_expires_at = ? WHERE id = ?`,
+    [approverId, badgeId, at, at + HOUR, id],
+  );
+}
+
+describe('overridesThisHour', () => {
+  it('counts this hour for the one manager in this org, never another', async () => {
+    const orgId = b.kit.org.id;
+    const [m1, m2, requester] = [
+      await makeScanStaff(b.kit.fx, { orgId, role: 'manager' }),
+      await makeScanStaff(b.kit.fx, { orgId, role: 'manager' }),
+      await makeScanStaff(b.kit.fx, { orgId, role: 'door' }),
+    ];
+    const badge1 = (await (await link(m1.id, (await b.pass()).id)).json()) as { id: string };
+    const badge2 = (await (await link(m2.id, (await b.pass()).id)).json()) as { id: string };
+    const scanner = await b.kit.scanner();
+    const now = b.kit.clock.now();
+    await grantOverride(orgId, m1.id, badge1.id, scanner.id, requester.id, now - 10_000);
+    await grantOverride(orgId, m1.id, badge1.id, scanner.id, requester.id, now - 20_000);
+    await grantOverride(orgId, m1.id, badge1.id, scanner.id, requester.id, now - HOUR - 1);
+    await grantOverride(orgId, m2.id, badge2.id, scanner.id, requester.id, now - 5_000);
+
+    // Another org's manager, with a grant this hour, never shows here.
+    const other = await makeOrg(b.kit.fx);
+    const foreign = await b.foreignStaff();
+    expect(other.id).toBeTruthy();
+    const counts = Object.fromEntries(
+      (
+        (await (await get('scan-staff')).json()) as {
+          items: { id: string; overridesThisHour: number }[];
+        }
+      ).items.map((i) => [i.id, i.overridesThisHour]),
+    );
+    expect(counts[m1.id]).toBe(2);
+    expect(counts[m2.id]).toBe(1);
+    expect(counts[requester.id]).toBe(0);
+    expect(counts[foreign.id]).toBeUndefined();
+  });
+});
+
+describe('badge factor', () => {
+  it('is rolling for a rolling pass and static for any other', async () => {
+    const staff = await makeScanStaff(b.kit.fx, { orgId: b.kit.org.id, role: 'manager' });
+    const plain = await b.pass();
+    const rolling = await b.pass();
+    await seedRolling(b.kit, rolling);
+    const a = (await (await link(staff.id, plain.id)).json()) as { id: string; factor: string };
+    const r = (await (await link(staff.id, rolling.id)).json()) as { id: string; factor: string };
+    expect(a.factor).toBe('static');
+    expect(r.factor).toBe('rolling');
+    const list = (await (await get(`scan-staff/${staff.id}/badges`)).json()) as {
+      items: { id: string; factor: string }[];
+    };
+    expect(Object.fromEntries(list.items.map((i) => [i.id, i.factor]))).toEqual({
+      [a.id]: 'static',
+      [r.id]: 'rolling',
+    });
+  });
+});

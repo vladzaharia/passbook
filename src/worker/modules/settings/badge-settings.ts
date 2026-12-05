@@ -8,7 +8,7 @@ import {
 } from '../../../shared/contracts/assurance.ts';
 import type { BadgePolicy } from '../../../shared/contracts/scan-badges.ts';
 import { SCAN_BADGE_COPY } from '../../../shared/copy/scan-badges.ts';
-import { NotFoundError } from '../../platform/errors.ts';
+import { AppError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIdOfScope, registryFor } from './registry.ts';
 import { orgConfigRevisionStmt, orgSettingsStmt, type SettingRow } from './repo.ts';
@@ -72,6 +72,18 @@ async function snapshot(
   return { values, configRevision };
 }
 
+const LEVEL_KEYS: readonly string[] = ['scan.levels.signIn', 'scan.levels.approve'];
+
+/** `top` is the Polaris ID passkey level, for an admin principal only: staff cannot reach it, so it is not a minimum. */
+function refuseTop(values: Record<string, unknown>): void {
+  if (LEVEL_KEYS.some((key) => values[key] === 'top'))
+    throw new AppError(
+      'SCAN_LEVEL_TOP_REFUSED',
+      422,
+      'Top is for admins only. Choose Low, Medium or High.',
+    );
+}
+
 /** What a save of `values` would do to the badge policy: step-up and warnings. Nothing is written. */
 export async function badgeChange(
   ctx: ServiceContext,
@@ -79,6 +91,7 @@ export async function badgeChange(
   values: Record<string, unknown>,
 ): Promise<BadgeChange> {
   const orgId = orgIdOfScope(scope);
+  refuseTop(values);
   const keys = Object.keys(values).filter((key) => POLICY_KEYS.includes(key));
   if (orgId === null || keys.length === 0) return { stepUp: false, warnings: [] };
   const { values: current, configRevision } = await snapshot(ctx, orgId);
