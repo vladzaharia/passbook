@@ -2,6 +2,7 @@ import { CRON_QUERY_BUDGET, countQueries } from '../../jobs/query-counter.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { idpClient, idpConfigured } from './client.ts';
 import { drainSubject } from './drain.ts';
+import { adminRemovalOwed, adminRemovalStep } from './drain-admins.ts';
 import { idpCodeOf } from './errors.ts';
 import { dueSweeps, sweepSetups } from './invitations/sweep.ts';
 import { reconcile } from './reconcile.ts';
@@ -132,7 +133,8 @@ export async function drainIdp(
     swept.ended.length === 0 &&
     swept.tokens.length === 0 &&
     (await dueDirty(db, ctx.clock.now(), 1)).length === 0 &&
-    !(await revocationsOwed(counted))
+    !(await revocationsOwed(counted)) &&
+    !(await adminRemovalOwed(db))
   )
     return;
   await leased(ctx, db, 'idp.drain', async (renew) => {
@@ -158,6 +160,7 @@ export async function drainIdp(
       blocked: gate.blocked,
       renew,
     };
+    await adminRemovalStep(env);
     let targets = 0;
     for (const [i, row] of due.entries()) {
       if (counter.count() >= cap || targets >= targetCap) {

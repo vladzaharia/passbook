@@ -1,0 +1,46 @@
+import { bump } from '../../platform/counters.ts';
+import { idpCodeOf } from './errors.ts';
+import { markGroup, owedRemovals } from './repo-platform-admin.ts';
+import { type RunEnv, rpcCtx } from './run-env.ts';
+
+const RETRY_MS = 600_000;
+const LATER = new Set(['IDP_FROZEN', 'IDP_BUDGET', 'IDP_BREAKER']);
+
+/** Whether any revoked admin still owes a Polaris ID group removal. */
+export const adminRemovalOwed = async (db: D1Database): Promise<boolean> =>
+  (await owedRemovals(db, 1)).length > 0;
+
+/**
+ * Takes a revoked platform admin out of the Polaris ID group when the removal at revoke time failed. One removal a
+ * run (the binding allows one a minute), each grant tried once in ten minutes. A freeze, a spent budget or a breaker
+ * leaves it for a later run; the member list shows the person as `pending` until it is done.
+ */
+export async function adminRemovalStep(env: RunEnv): Promise<void> {
+  const { ctx, rpc } = env;
+  if (env.dry) return;
+  const db = ctx.env.DB;
+  const rows = await owedRemovals(db, 20);
+  const now = ctx.clock.now();
+  const window = Math.floor(now / RETRY_MS) * RETRY_MS;
+  for (const row of rows) {
+    if ((await bump(db, `idp.admin_removal:${row.id}`, window)) > 1) continue;
+    const subjects = rows.filter((r) => r.id === row.id).map((r) => r.subject);
+    try {
+      for (const subject of subjects) {
+        const result = await rpc.setProtectedMember(
+          subject,
+          'platform_admin',
+          false,
+          rpcCtx(env, 'admin_removal', 'platform_admin_remove'),
+        );
+        if (result.dryRun) return;
+      }
+      await markGroup(db, row.id, 'removed');
+    } catch (error) {
+      const code = idpCodeOf(error) ?? 'IDP_UNAVAILABLE';
+      if (LATER.has(code)) ctx.log.info('idp.admin_removal_later', { code, userId: row.user_id });
+      else ctx.log.warn('idp.admin_removal_failed', { code, userId: row.user_id });
+    }
+    return;
+  }
+}

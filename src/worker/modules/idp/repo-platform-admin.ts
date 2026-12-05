@@ -1,4 +1,4 @@
-import { all, first, run, stmt } from '../../platform/db.ts';
+import { all, chunk, first, placeholders, run, stmt } from '../../platform/db.ts';
 
 export type GroupMark = 'added' | 'removed' | null;
 
@@ -43,8 +43,49 @@ export const insertAdminGrantStmt = (
     [g.id, g.userId, g.grantedBy, g.now],
   );
 
-/** Live holders with their Polaris ID accounts: the PassBook half of the member list. */
-export const adminMembers = (db: D1Database) =>
+/** Revoked grants whose Polaris ID group removal is owed, for people with no live grant: one row per account. */
+export const owedRemovals = (db: D1Database, limit = 500) =>
+  all<{ id: string; user_id: string; subject: string }>(
+    db,
+    `SELECT g.id, g.user_id, a.subject FROM platform_role_grants g
+     JOIN auth_identities a ON a.user_id = g.user_id AND a.provider = 'pocketid'
+     WHERE g.role = 'platform_admin' AND g.revoked_at IS NOT NULL AND g.idp_group = 'added'
+       AND NOT EXISTS (SELECT 1 FROM platform_role_grants l
+         WHERE l.user_id = g.user_id AND l.role = 'platform_admin' AND l.revoked_at IS NULL)
+     ORDER BY g.revoked_at, g.id, a.subject LIMIT ?`,
+    [limit],
+  );
+
+/** Every Polaris ID subject of a live holder, to tell the group's other members from PassBook's. */
+export const adminSubjects = async (db: D1Database): Promise<string[]> =>
+  (
+    await all<{ subject: string }>(
+      db,
+      `SELECT a.subject FROM platform_role_grants g
+       JOIN users u ON u.id = g.user_id AND u.status = 'active'
+       JOIN auth_identities a ON a.user_id = g.user_id AND a.provider = 'pocketid'
+       WHERE g.role = 'platform_admin' AND g.revoked_at IS NULL`,
+    )
+  ).map((r) => r.subject);
+
+/** The users behind some Polaris ID subjects, one query a chunk. */
+export async function userIdsOfSubjects(
+  db: D1Database,
+  subjects: string[],
+): Promise<Map<string, string>> {
+  const out = new Map<string, string>();
+  for (const part of chunk(subjects))
+    for (const r of await all<{ subject: string; user_id: string }>(
+      db,
+      `SELECT subject, user_id FROM auth_identities WHERE provider = 'pocketid' AND subject IN (${placeholders(part.length)})`,
+      part,
+    ))
+      out.set(r.subject, r.user_id);
+  return out;
+}
+
+/** Live holders with their Polaris ID accounts, a page of them: the PassBook half of the member list. */
+export const adminMembers = (db: D1Database, limit: number, offset: number) =>
   all<{
     user_id: string;
     subject: string;
@@ -56,7 +97,8 @@ export const adminMembers = (db: D1Database) =>
      JOIN users u ON u.id = g.user_id AND u.status = 'active'
      JOIN auth_identities a ON a.user_id = g.user_id AND a.provider = 'pocketid'
      WHERE g.role = 'platform_admin' AND g.revoked_at IS NULL
-     ORDER BY g.created_at, a.subject`,
+     ORDER BY g.created_at, a.subject LIMIT ? OFFSET ?`,
+    [limit, offset],
   );
 
 /** Primary emails of every active platform admin. */
@@ -85,20 +127,19 @@ export async function signedInSubjects(
 }
 
 /**
- * Ends the live grant unless it is the last one held by an active user, in one statement so two removals cannot
- * both pass the check. True when this call ended it.
+ * The statement that ends the live grant unless it is the last one held by an active user who can sign in with
+ * Polaris ID, so two removals cannot both pass the check. Batch it with its audit row.
  */
-export async function revokeUnlessLast(
+export const revokeUnlessLastStmt = (
   db: D1Database,
   g: { userId: string; by: string; now: number },
-): Promise<boolean> {
-  const result = await stmt(
+) =>
+  stmt(
     db,
     `UPDATE platform_role_grants SET revoked_at = ?, revoked_by = ?
      WHERE user_id = ? AND role = 'platform_admin' AND revoked_at IS NULL
        AND EXISTS (SELECT 1 FROM platform_role_grants o JOIN users u ON u.id = o.user_id AND u.status = 'active'
-         WHERE o.role = 'platform_admin' AND o.revoked_at IS NULL AND o.user_id != ?)`,
+         WHERE o.role = 'platform_admin' AND o.revoked_at IS NULL AND o.user_id != ?
+           AND EXISTS (SELECT 1 FROM auth_identities i WHERE i.user_id = o.user_id AND i.provider = 'pocketid'))`,
     [g.now, g.by, g.userId, g.userId],
-  ).run();
-  return (result.meta.changes ?? 0) > 0;
-}
+  );
