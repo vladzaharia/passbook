@@ -750,5 +750,178 @@
       ],
       "nextCursor": "c1.4812"
     }
+  },
+  "nfc-tags.getNfcTagDevices": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-e02ee1b15c10",
+          "name": "Guest wristband",
+          "sessionName": "Weekend cover",
+          "mode": "live",
+          "role": "door",
+          "atDoor": false,
+          "online": false,
+          "unavailable": "type",
+          "sources": [
+            {
+              "source": "builtin",
+              "transport": "nfc",
+              "model": "acr1555u",
+              "tiers": ["basic"],
+              "lockable": false,
+              "program": false,
+              "holdVerified": false
+            }
+          ],
+          "reportedAt": 1795570500000,
+          "lastUsedAt": 1795570500000
+        }
+      ],
+      "nextCursor": "c1.4812"
+    }
+  },
+  "nfc-tags.postNfcTagJobs": {
+    "request": {
+      "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+      "kind": "write",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "binding": "pass",
+      "count": 12
+    },
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-844c60fbcc54",
+      "kind": "write",
+      "state": "active",
+      "mode": "live",
+      "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+      "deviceName": "Front desk tablet",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "passTitle": "Day pass",
+      "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+      "binding": "pass",
+      "lock": "password",
+      "targetCount": 19,
+      "doneCount": 16,
+      "hints": ["C3AA"],
+      "tagHint": "8F2F",
+      "createdAt": 1794362400000,
+      "expiresAt": 1798790399999,
+      "shownAt": 1795570500000,
+      "lastDeviceAt": 1795570500000,
+      "endedAt": null,
+      "endedBy": "creator",
+      "errorCode": null,
+      "lastItem": {
+        "via": "write",
+        "state": "completed",
+        "reason": null,
+        "errorCode": null,
+        "at": 1795570500000
+      },
+      "takeOver": false
+    }
+  },
+  "nfc-tags.getNfcTagJobsById": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-d0f115c56e23",
+      "kind": "write",
+      "state": "active",
+      "mode": "live",
+      "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+      "deviceName": "Front desk tablet",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "passTitle": "Day pass",
+      "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+      "binding": "pass",
+      "lock": "password",
+      "targetCount": 19,
+      "doneCount": 16,
+      "hints": ["F4CF"],
+      "tagHint": "45C2",
+      "createdAt": 1794362400000,
+      "expiresAt": 1798790399999,
+      "shownAt": 1795570500000,
+      "lastDeviceAt": 1795570500000,
+      "endedAt": null,
+      "endedBy": "creator",
+      "errorCode": null,
+      "lastItem": {
+        "via": "write",
+        "state": "completed",
+        "reason": null,
+        "errorCode": null,
+        "at": 1795570500000
+      },
+      "takeOver": false
+    }
+  },
+  "nfc-tags.postNfcTagJobsByIdCancel": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-b1b1760d251a",
+      "kind": "write",
+      "state": "active",
+      "mode": "live",
+      "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+      "deviceName": "Front desk tablet",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "passTitle": "Day pass",
+      "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+      "binding": "pass",
+      "lock": "password",
+      "targetCount": 19,
+      "doneCount": 16,
+      "hints": ["7454"],
+      "tagHint": "DAE2",
+      "createdAt": 1794362400000,
+      "expiresAt": 1798790399999,
+      "shownAt": 1795570500000,
+      "lastDeviceAt": 1795570500000,
+      "endedAt": null,
+      "endedBy": "creator",
+      "errorCode": null,
+      "lastItem": {
+        "via": "write",
+        "state": "completed",
+        "reason": null,
+        "errorCode": null,
+        "at": 1795570500000
+      },
+      "takeOver": false
+    }
+  },
+  "nfc-tags.postNfcTagJobsByIdTakeOver": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-d49cab2237b9",
+      "kind": "write",
+      "state": "active",
+      "mode": "live",
+      "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+      "deviceName": "Front desk tablet",
+      "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+      "passTitle": "Day pass",
+      "tagId": "0193a1b2-7c00-7000-8000-000000000082",
+      "binding": "pass",
+      "lock": "password",
+      "targetCount": 19,
+      "doneCount": 16,
+      "hints": ["073E"],
+      "tagHint": "840A",
+      "createdAt": 1794362400000,
+      "expiresAt": 1798790399999,
+      "shownAt": 1795570500000,
+      "lastDeviceAt": 1795570500000,
+      "endedAt": null,
+      "endedBy": "creator",
+      "errorCode": null,
+      "lastItem": {
+        "via": "write",
+        "state": "completed",
+        "reason": null,
+        "errorCode": null,
+        "at": 1795570500000
+      },
+      "takeOver": false
+    }
   }
 }

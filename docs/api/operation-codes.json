@@ -4865,6 +4865,29 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "nfc-tags get /tag-devices": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "nfc-tags get /tag-jobs/{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "TAG_JOB_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "nfc-tags get /tag-types": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
@@ -5068,6 +5091,63 @@
     "TAG_TYPE_SET",
     "TAG_TYPE_SYSTEM",
     "TAG_USE_MISMATCH",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "nfc-tags post /tag-jobs": [
+    "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "PASS_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "SCANNER_NOT_FOUND",
+    "SCANNER_NO_TAGS",
+    "SCANNER_REQUESTS_OFF",
+    "TAGS_OFF",
+    "TAG_ASSURANCE_LOW",
+    "TAG_DEVICE_BUSY",
+    "TAG_DEVICE_UNREACHABLE",
+    "TAG_JOB_NOT_FOUND",
+    "TAG_KEY_LIMITED",
+    "TAG_LOCK_FORBIDDEN",
+    "TAG_NOT_FOUND",
+    "TAG_NO_ACCOUNT",
+    "TAG_REKEY_LIVE_ONLY",
+    "TAG_TYPE_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "nfc-tags post /tag-jobs/{id}/cancel": [
+    "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PASS_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "TAG_JOB_NOT_FOUND",
+    "TAG_TYPE_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "nfc-tags post /tag-jobs/{id}/take-over": [
+    "CONFLICT",
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "MISSING_SCOPE",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PASS_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "TAG_JOB_ENDED",
+    "TAG_JOB_NOT_FOUND",
+    "TAG_TYPE_NOT_FOUND",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
@@ -9572,6 +9652,12 @@
     "TAG_ASSIGN_FORBIDDEN",
     "TAG_SCANNER_ONLY"
   ],
+  "scan get /tag-jobs/current": [
+    "INVALID_API_KEY",
+    "SCANNER_NOT_FOUND",
+    "SCANNER_UNAUTHENTICATED",
+    "TAGS_OFF"
+  ],
   "scan patch /passes/{passId}/notes/{noteId}": [
     "NOTE_HELD",
     "NOTE_NOT_FOUND",
@@ -11096,6 +11182,19 @@
     "TAG_REQUEST_EXPIRED",
     "TAG_SCANNER_ONLY"
   ],
+  "scan post /tag-jobs/{id}/cancel": [
+    "INVALID_API_KEY",
+    "SCANNER_NOT_FOUND",
+    "SCANNER_UNAUTHENTICATED",
+    "TAG_JOB_NOT_FOUND"
+  ],
+  "scan post /tag-jobs/{id}/shown": [
+    "INVALID_API_KEY",
+    "SCANNER_NOT_FOUND",
+    "SCANNER_UNAUTHENTICATED",
+    "TAG_JOB_ENDED",
+    "TAG_JOB_NOT_FOUND"
+  ],
   "scan post /tags/bind": [
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
@@ -11278,6 +11377,11 @@
   ],
   "scan put /push": [
     "FORBIDDEN",
+    "SCANNER_UNAUTHENTICATED"
+  ],
+  "scan put /tag-devices/me": [
+    "INVALID_API_KEY",
+    "SCANNER_NOT_FOUND",
     "SCANNER_UNAUTHENTICATED"
   ],
   "scan-agreements get /": [

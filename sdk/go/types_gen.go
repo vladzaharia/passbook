@@ -7212,6 +7212,163 @@ type NfcReaderSettings struct {
 
 type NfcReaderStatus = map[string]any
 
+type NfcTagDevicesListResponse struct {
+	Items      []NfcTagDevicesListResponseItemsItem `json:"items"`
+	NextCursor *string                              `json:"nextCursor"`
+}
+
+type NfcTagDevicesListResponseItemsItem struct {
+	ID          string                                          `json:"id"`
+	Name        string                                          `json:"name"`
+	SessionName *string                                         `json:"sessionName"`
+	Mode        string                                          `json:"mode"`
+	Role        *string                                         `json:"role"`
+	AtDoor      bool                                            `json:"atDoor"`
+	Online      bool                                            `json:"online"`
+	Unavailable *string                                         `json:"unavailable"`
+	Sources     []NfcTagDevicesListResponseItemsItemSourcesItem `json:"sources"`
+	ReportedAt  *int64                                          `json:"reportedAt"`
+	LastUsedAt  *int64                                          `json:"lastUsedAt"`
+}
+
+type NfcTagDevicesListResponseItemsItemSourcesItem struct {
+	Source       string   `json:"source"`
+	Transport    string   `json:"transport"`
+	Model        *string  `json:"model,omitempty"`
+	Tiers        []string `json:"tiers"`
+	Lockable     bool     `json:"lockable"`
+	Program      bool     `json:"program"`
+	HoldVerified bool     `json:"holdVerified"`
+}
+
+type NfcTagJobsCancelResponse struct {
+	ID           string         `json:"id"`
+	Kind         string         `json:"kind"`
+	State        string         `json:"state"`
+	Mode         string         `json:"mode"`
+	DeviceID     string         `json:"deviceId"`
+	DeviceName   string         `json:"deviceName"`
+	PassID       *string        `json:"passId"`
+	PassTitle    *string        `json:"passTitle"`
+	TagID        *string        `json:"tagId"`
+	Binding      *string        `json:"binding"`
+	Lock         string         `json:"lock"`
+	TargetCount  int64          `json:"targetCount"`
+	DoneCount    int64          `json:"doneCount"`
+	Hints        []string       `json:"hints,omitempty"`
+	TagHint      *string        `json:"tagHint"`
+	CreatedAt    int64          `json:"createdAt"`
+	ExpiresAt    int64          `json:"expiresAt"`
+	ShownAt      *int64         `json:"shownAt"`
+	LastDeviceAt *int64         `json:"lastDeviceAt"`
+	EndedAt      *int64         `json:"endedAt"`
+	EndedBy      *string        `json:"endedBy"`
+	ErrorCode    *string        `json:"errorCode"`
+	LastItem     map[string]any `json:"lastItem"`
+	TakeOver     bool           `json:"takeOver"`
+}
+
+type NfcTagJobsCancelResult = NfcTagJobsCancelResponse
+
+type NfcTagJobsCreateBody = NfcTagJobsCreateParams
+
+type NfcTagJobsCreateParams struct {
+	DeviceID string  `json:"deviceId"`
+	Kind     string  `json:"kind"`
+	PassID   *string `json:"passId,omitempty"`
+	Binding  *string `json:"binding,omitempty"`
+	Count    *int64  `json:"count,omitempty"`
+	TagID    *string `json:"tagId,omitempty"`
+	Lock     *string `json:"lock,omitempty"`
+}
+
+type NfcTagJobsCreateResponse struct {
+	ID           string         `json:"id"`
+	Kind         string         `json:"kind"`
+	State        string         `json:"state"`
+	Mode         string         `json:"mode"`
+	DeviceID     string         `json:"deviceId"`
+	DeviceName   string         `json:"deviceName"`
+	PassID       *string        `json:"passId"`
+	PassTitle    *string        `json:"passTitle"`
+	TagID        *string        `json:"tagId"`
+	Binding      *string        `json:"binding"`
+	Lock         string         `json:"lock"`
+	TargetCount  int64          `json:"targetCount"`
+	DoneCount    int64          `json:"doneCount"`
+	Hints        []string       `json:"hints,omitempty"`
+	TagHint      *string        `json:"tagHint"`
+	CreatedAt    int64          `json:"createdAt"`
+	ExpiresAt    int64          `json:"expiresAt"`
+	ShownAt      *int64         `json:"shownAt"`
+	LastDeviceAt *int64         `json:"lastDeviceAt"`
+	EndedAt      *int64         `json:"endedAt"`
+	EndedBy      *string        `json:"endedBy"`
+	ErrorCode    *string        `json:"errorCode"`
+	LastItem     map[string]any `json:"lastItem"`
+	TakeOver     bool           `json:"takeOver"`
+}
+
+type NfcTagJobsCreateResult = NfcTagJobsCreateResponse
+
+type NfcTagJobsRetrieveResponse struct {
+	ID           string         `json:"id"`
+	Kind         string         `json:"kind"`
+	State        string         `json:"state"`
+	Mode         string         `json:"mode"`
+	DeviceID     string         `json:"deviceId"`
+	DeviceName   string         `json:"deviceName"`
+	PassID       *string        `json:"passId"`
+	PassTitle    *string        `json:"passTitle"`
+	TagID        *string        `json:"tagId"`
+	Binding      *string        `json:"binding"`
+	Lock         string         `json:"lock"`
+	TargetCount  int64          `json:"targetCount"`
+	DoneCount    int64          `json:"doneCount"`
+	Hints        []string       `json:"hints,omitempty"`
+	TagHint      *string        `json:"tagHint"`
+	CreatedAt    int64          `json:"createdAt"`
+	ExpiresAt    int64          `json:"expiresAt"`
+	ShownAt      *int64         `json:"shownAt"`
+	LastDeviceAt *int64         `json:"lastDeviceAt"`
+	EndedAt      *int64         `json:"endedAt"`
+	EndedBy      *string        `json:"endedBy"`
+	ErrorCode    *string        `json:"errorCode"`
+	LastItem     map[string]any `json:"lastItem"`
+	TakeOver     bool           `json:"takeOver"`
+}
+
+type NfcTagJobsRetrieveResult = NfcTagJobsRetrieveResponse
+
+type NfcTagJobsTakeOverResponse struct {
+	ID           string         `json:"id"`
+	Kind         string         `json:"kind"`
+	State        string         `json:"state"`
+	Mode         string         `json:"mode"`
+	DeviceID     string         `json:"deviceId"`
+	DeviceName   string         `json:"deviceName"`
+	PassID       *string        `json:"passId"`
+	PassTitle    *string        `json:"passTitle"`
+	TagID        *string        `json:"tagId"`
+	Binding      *string        `json:"binding"`
+	Lock         string         `json:"lock"`
+	TargetCount  int64          `json:"targetCount"`
+	DoneCount    int64          `json:"doneCount"`
+	Hints        []string       `json:"hints,omitempty"`
+	TagHint      *string        `json:"tagHint"`
+	CreatedAt    int64          `json:"createdAt"`
+	ExpiresAt    int64          `json:"expiresAt"`
+	ShownAt      *int64         `json:"shownAt"`
+	LastDeviceAt *int64         `json:"lastDeviceAt"`
+	EndedAt      *int64         `json:"endedAt"`
+	EndedBy      *string        `json:"endedBy"`
+	ErrorCode    *string        `json:"errorCode"`
+	LastItem     map[string]any `json:"lastItem"`
+	TakeOver     bool           `json:"takeOver"`
+}
+
+type NfcTagJobsTakeOverResult = NfcTagJobsTakeOverResponse
+
 type NfcTagProgramsCancelBody = NfcTagProgramsCancelParams
 
 type NfcTagProgramsCancelParams struct {
@@ -8522,6 +8679,7 @@ type PassDetail struct {
 	AssetNames       []string                         `json:"assetNames"`
 	Stamps           map[string]any                   `json:"stamps,omitempty"`
 	Term             map[string]any                   `json:"term,omitempty"`
+	Rolling          map[string]any                   `json:"rolling,omitempty"`
 	BlockedUsers     []PassDetailBlockedUsersItem     `json:"blockedUsers"`
 	DownloadURL      *string                          `json:"downloadUrl"`
 	PublicURL        *string                          `json:"publicUrl"`
@@ -23148,21 +23306,22 @@ type ScanSetupsUpdateResponseAccepts3 struct {
 }
 
 type ScanStaff struct {
-	ID               string         `json:"id"`
-	OrgID            string         `json:"orgId"`
-	Name             string         `json:"name"`
-	Role             string         `json:"role"`
-	PINSetAt         int64          `json:"pinSetAt"`
-	PINResetRequired bool           `json:"pinResetRequired"`
-	PINLockedToday   bool           `json:"pinLockedToday"`
-	Locked           bool           `json:"locked"`
-	DisabledAt       *int64         `json:"disabledAt"`
-	Today            int64          `json:"today"`
-	LastScan         map[string]any `json:"lastScan"`
-	Badges           *int64         `json:"badges,omitempty"`
-	BadgePINSet      *bool          `json:"badgePinSet,omitempty"`
-	BadgeState       *string        `json:"badgeState,omitempty"`
-	Link             map[string]any `json:"link,omitempty"`
+	ID                string         `json:"id"`
+	OrgID             string         `json:"orgId"`
+	Name              string         `json:"name"`
+	Role              string         `json:"role"`
+	PINSetAt          int64          `json:"pinSetAt"`
+	PINResetRequired  bool           `json:"pinResetRequired"`
+	PINLockedToday    bool           `json:"pinLockedToday"`
+	Locked            bool           `json:"locked"`
+	DisabledAt        *int64         `json:"disabledAt"`
+	Today             int64          `json:"today"`
+	LastScan          map[string]any `json:"lastScan"`
+	Badges            *int64         `json:"badges,omitempty"`
+	BadgePINSet       *bool          `json:"badgePinSet,omitempty"`
+	BadgeState        *string        `json:"badgeState,omitempty"`
+	Link              map[string]any `json:"link,omitempty"`
+	OverridesThisHour *int64         `json:"overridesThisHour,omitempty"`
 }
 
 type ScanStaffBadgesListResponse struct {
@@ -23179,6 +23338,7 @@ type ScanStaffBadgesListResponseItemsItem struct {
 	CreatedAt       int64                                           `json:"createdAt"`
 	EndedAt         *int64                                          `json:"endedAt"`
 	EndCause        *string                                         `json:"endCause"`
+	Factor          *string                                         `json:"factor,omitempty"`
 	Tags            []ScanStaffBadgesListResponseItemsItemTagsItem  `json:"tags,omitempty"`
 	Onboarding      *ScanStaffBadgesListResponseItemsItemOnboarding `json:"onboarding,omitempty"`
 }
@@ -23242,6 +23402,7 @@ type ScanStaffBadgesRetrieveResponse struct {
 	CreatedAt       int64                                      `json:"createdAt"`
 	EndedAt         *int64                                     `json:"endedAt"`
 	EndCause        *string                                    `json:"endCause"`
+	Factor          *string                                    `json:"factor,omitempty"`
 	Tags            []ScanStaffBadgesRetrieveResponseTagsItem  `json:"tags,omitempty"`
 	Onboarding      *ScanStaffBadgesRetrieveResponseOnboarding `json:"onboarding,omitempty"`
 }

@@ -5271,6 +5271,7 @@
         "brands",
         "broadcasts",
         "connections",
+        "nfc",
         "orgs",
         "platform",
         "scan",
@@ -8960,6 +8961,24 @@
       ]
     },
     {
+      "code": "TAG_DEVICE_BUSY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_DEVICE_UNREACHABLE",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_HOLDER_CHANGED",
       "statuses": [
         409
@@ -8986,6 +9005,24 @@
       "modules": [
         "apple",
         "workbench"
+      ]
+    },
+    {
+      "code": "TAG_JOB_ENDED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_JOB_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "nfc"
       ]
     },
     {
@@ -9131,6 +9168,15 @@
     },
     {
       "code": "TAG_READ_ONLY",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
+      "code": "TAG_REKEY_LIVE_ONLY",
       "statuses": [
         409
       ],
