@@ -74,7 +74,19 @@ function ruleRows(page: KitPage, g: Geo, c: CardContent, y0: number, y1: number)
     const headH = page.pen.lineHeight(head);
     page.text(page.pen.wrap(r.head, w, head, 1)[0] ?? '', x, y, head);
     const room = stride - 1.2 - headH;
-    const actLines = fitLines(page, r.action, w, act, 2, room);
+    let actLines = fitLines(page, r.action, w, act, 2, room);
+    // A cut sentence misleads; keep the whole sentences that fit.
+    if (actLines.some((l) => l.endsWith('\u2026'))) {
+      const sentences = r.action.split(/(?<=\.)\s+/);
+      while (sentences.length > 1) {
+        sentences.pop();
+        const tryLines = fitLines(page, sentences.join(' '), w, act, 2, room);
+        if (!tryLines.some((l) => l.endsWith('\u2026'))) {
+          actLines = tryLines;
+          break;
+        }
+      }
+    }
     const used = drawLines(page, actLines, x, y + headH, act);
     const exLines =
       r.examples.length > 0

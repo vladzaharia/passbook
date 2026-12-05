@@ -82,7 +82,10 @@ const BLOCKS: Block[] = [
     draw: (c, x, y, w) => {
       const { hours, outside } = c.input;
       let h = lines(c, hours.length > 0 ? hours : [CARD_COPY.hoursNone], x, y, w);
-      if (outside) h += lines(c, [CARD_COPY.outside, outside], x, y + h + 0.8, w) + 0.8;
+      if (outside) {
+        h += lines(c, [CARD_COPY.outside], x, y + h + 0.8, w) + 0.8;
+        h += drawLines(c.page, c.page.pen.wrap(outside, w, c.body, 2), x, y + h, c.body) + 0.8;
+      }
       return h;
     },
   },

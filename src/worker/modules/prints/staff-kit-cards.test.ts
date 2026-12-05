@@ -175,6 +175,16 @@ describe('pocket card faces', () => {
     }
   });
 
+  it('never prints a cut rule on the CR80 front', async () => {
+    const { out } = await draw('cr80', 'typical');
+    for (const o of out) {
+      const cut = textsOf(o.page.items).filter(
+        (t) => t.endsWith('\u2026') && !t.includes('Northwind'),
+      );
+      expect(cut, o.role).toEqual([]);
+    }
+  });
+
   it('carries the org name, accent and initial of each org', async () => {
     const input = cardsInput('badge_insert');
     const p = await pen();

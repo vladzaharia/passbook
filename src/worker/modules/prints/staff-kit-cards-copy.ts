@@ -52,7 +52,7 @@ export const CARD_COPY = {
   help: [
     'Scan their pass on your device. Your screen says why.',
     'Then follow the Door guide.',
-    `Lobby offline: ${CUSTOMER_COPY.refusedLine} after 10\u00a0s; check them in on your device.`,
+    `Lobby offline: ${CUSTOMER_COPY.refusedLine} after 10s; check them in on your device.`,
   ],
   close: ['Pause on the device page.', `It shows ${KIOSK_COPY.state.paused}.`, 'Do not revoke.'],
   hoursNone: 'No staffed hours set: always staffed.',
