@@ -9,7 +9,8 @@ describe('practice scenarios', () => {
     it.each(PRACTICE_CASES)(`%s, ${theme}: renders without axe violations`, async (scenario) => {
       document.documentElement.dataset.theme = theme;
       const { container, unmount } = render(<PracticeVisual scenario={scenario} />);
-      if (['intro', 'finish', 'no-printout'].includes(scenario)) await screen.findByRole('dialog');
+      if (['intro', 'finish', 'no-printout', 'approval-intro', 'approval-pin'].includes(scenario))
+        await screen.findByRole('dialog');
       expect((await axe(container)).violations).toEqual([]);
       unmount();
       delete document.documentElement.dataset.theme;

@@ -104,3 +104,30 @@ describe('reduced motion', () => {
     expect(moving.has('wl-b-fade')).toBe(false);
   });
 });
+
+describe('LiveCode motion', () => {
+  const motion = readFileSync(join(WEB, 'styles/livecode-motion.css'), 'utf8').replace(
+    /\/\*[\s\S]*?\*\//g,
+    '',
+  );
+  const names = [...motion.matchAll(/@keyframes\s+([\w-]+)/g)].map((m) => m[1]);
+  const reduced = motion.slice(motion.indexOf('prefers-reduced-motion'));
+
+  it('defines every keyframe the states need', () => {
+    expect(names).toEqual(
+      expect.arrayContaining(['lc-seal', 'lc-draw', 'lc-word-in', 'lc-hands', 'lc-pulse']),
+    );
+  });
+  it('stops every animated part under reduced motion', () => {
+    for (const part of ['ring', 'head', 'halo', 'centre', 'mark', 'word', 'hands', 'dot', 'qr'])
+      expect(reduced, part).toContain(`.lc-${part}`);
+    expect(reduced).toContain('animation: none');
+  });
+  it('fades expired and offline in over 120 ms and rests reconnecting at .5', () => {
+    expect(reduced).toMatch(
+      /data-lc-state=["']expired["']\],\s*\[data-lc-state=["']offline["']\]\s*\{\s*animation: lc-fade-in var\(--lc-t-fade\)/,
+    );
+    expect(motion).toContain('--lc-t-fade: 120ms');
+    expect(reduced).toMatch(/reconnecting["']\] \.lc-head \{\s*opacity: 0\.5/);
+  });
+});

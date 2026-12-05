@@ -5448,7 +5448,8 @@
       ],
       "modules": [
         "connections",
-        "platform"
+        "platform",
+        "scan"
       ]
     },
     {

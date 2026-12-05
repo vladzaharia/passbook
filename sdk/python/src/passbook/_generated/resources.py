@@ -2946,12 +2946,13 @@ class NfcTagsResource:
         pass_id: str | None = None,
         binding: _Literal["pass", "user"] | None = None,
         q: str | None = None,
+        keyed_by: str | None = None,
         cursor: str | None = None,
         limit: int | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.NfcTagsListItem]:
         """List tags `GET /api/v1/nfc/tags`"""
-        return self._core.paginate("GET", "/api/v1/nfc/tags", query={"status": status, "passId": pass_id, "binding": binding, "q": q, "cursor": cursor, "limit": limit}, result=m.NfcTagsListResult, cursor_param="cursor", **opts)
+        return self._core.paginate("GET", "/api/v1/nfc/tags", query={"status": status, "passId": pass_id, "binding": binding, "q": q, "keyedBy": keyed_by, "cursor": cursor, "limit": limit}, result=m.NfcTagsListResult, cursor_param="cursor", **opts)
 
     def list_for_pass(
         self,
@@ -5094,10 +5095,11 @@ class ScansResource:
         to: int | None | None = None,
         created_after: int | None | None = None,
         created_before: int | None | None = None,
+        kind: _Literal["scan", "identify", "all"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.ScanRecord | m.ScanFeedRow]:
         """List scans (admins) or the scan feed (API keys with scans:read) `GET /api/v1/scans`"""
-        return self._core.paginate("GET", "/api/v1/scans", query={"cursor": cursor, "limit": limit, "q": q, "scannerId": scanner_id, "staffId": staff_id, "eventId": event_id, "templateId": template_id, "passId": pass_id, "outcome": outcome, "reason": reason, "from": from_, "to": to, "createdAfter": created_after, "createdBefore": created_before}, result=m.ScansListResult, cursor_param="cursor", **opts)
+        return self._core.paginate("GET", "/api/v1/scans", query={"cursor": cursor, "limit": limit, "q": q, "scannerId": scanner_id, "staffId": staff_id, "eventId": event_id, "templateId": template_id, "passId": pass_id, "outcome": outcome, "reason": reason, "from": from_, "to": to, "createdAfter": created_after, "createdBefore": created_before, "kind": kind}, result=m.ScansListResult, cursor_param="cursor", **opts)
 
 
 class TemplatesReviewsResource:

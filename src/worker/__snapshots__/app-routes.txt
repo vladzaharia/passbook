@@ -2697,6 +2697,7 @@ POST /api/v1/scanners/:id/pairing
 POST /api/v1/scanners/:id/pairing
 POST /api/v1/scanners/:id/pairing
 POST /api/v1/scanners/:id/pairing
+POST /api/v1/scanners/:id/pairing
 GET /api/v1/scanners/:id/pairing
 GET /api/v1/scanners/:id/pairing
 GET /api/v1/scanners/:id/pairing
@@ -2913,6 +2914,11 @@ POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
+ALL /api/v1/scan-staff/training
+ALL /api/v1/scan-staff/training
+GET /api/v1/scan-staff/training
+GET /api/v1/scan-staff/training
+GET /api/v1/scan-staff/training
 GET /api/v1/scan-staff/:id
 GET /api/v1/scan-staff/:id
 GET /api/v1/scan-staff/:id
@@ -2964,9 +2970,6 @@ PUT /api/v1/scan-staff/:id/link
 DELETE /api/v1/scan-staff/:id/link
 DELETE /api/v1/scan-staff/:id/link
 DELETE /api/v1/scan-staff/:id/link
-GET /api/v1/scan-staff/training
-GET /api/v1/scan-staff/training
-GET /api/v1/scan-staff/training
 GET /api/v1/scan-staff/:id/training
 GET /api/v1/scan-staff/:id/training
 GET /api/v1/scan-staff/:id/training
@@ -3310,6 +3313,7 @@ GET /brand/:orgId/:brandId/:file
 ALL /p/*
 ALL /p/*
 GET /p/sw.js
+GET /p/live.js
 GET /p/save.js
 GET /p/:token/
 ALL /p/:token/assets/*

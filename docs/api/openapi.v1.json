@@ -4903,6 +4903,27 @@
           },
           "headVersion": {
             "type": "string"
+          },
+          "required": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "top"
+            ]
+          },
+          "have": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "top"
+            ]
+          },
+          "stepUp": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -16271,6 +16292,17 @@
                   "level",
                   "via"
                 ]
+              },
+              "cameraDefault": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "on",
+                  "off",
+                  null
+                ]
               }
             },
             "required": [
@@ -16384,6 +16416,37 @@
           },
           "counts": {
             "$ref": "#/components/schemas/ScanCounts"
+          },
+          "identify": {
+            "type": "object",
+            "properties": {
+              "allowed": {
+                "type": "boolean"
+              },
+              "start": {
+                "type": "string",
+                "enum": [
+                  "check_in",
+                  "identify"
+                ]
+              }
+            },
+            "required": [
+              "allowed",
+              "start"
+            ]
+          },
+          "noteSuggestions": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 280
+            },
+            "maxItems": 8
+          },
+          "resultFrame": {
+            "type": "boolean"
           }
         },
         "required": [
@@ -16772,6 +16835,21 @@
                         "maxLength": 40
                       }
                     }
+                  },
+                  "identify": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "allowed",
+                      "default"
+                    ]
+                  },
+                  "camera": {
+                    "type": "string",
+                    "enum": [
+                      "on",
+                      "off"
+                    ]
                   }
                 },
                 "additionalProperties": false
@@ -17058,6 +17136,27 @@
                   },
                   "sound": {
                     "type": "boolean"
+                  },
+                  "identify": {
+                    "type": "string",
+                    "enum": [
+                      "off",
+                      "allowed",
+                      "default"
+                    ]
+                  },
+                  "camera": {
+                    "type": "string",
+                    "enum": [
+                      "on",
+                      "off"
+                    ]
+                  },
+                  "resultFrame": {
+                    "type": [
+                      "boolean",
+                      "null"
+                    ]
                   }
                 },
                 "required": [
@@ -17558,6 +17657,27 @@
               },
               "sound": {
                 "type": "boolean"
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               },
               "customer": {
                 "type": "object",
@@ -18897,6 +19017,27 @@
                 "maxLength": 40
               }
             }
+          },
+          "identify": {
+            "type": "string",
+            "enum": [
+              "off",
+              "allowed",
+              "default"
+            ]
+          },
+          "camera": {
+            "type": "string",
+            "enum": [
+              "on",
+              "off"
+            ]
+          },
+          "resultFrame": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "required": [
@@ -26106,6 +26247,27 @@
                         "sound": {
                           "type": "boolean"
                         },
+                        "identify": {
+                          "type": "string",
+                          "enum": [
+                            "off",
+                            "allowed",
+                            "default"
+                          ]
+                        },
+                        "camera": {
+                          "type": "string",
+                          "enum": [
+                            "on",
+                            "off"
+                          ]
+                        },
+                        "resultFrame": {
+                          "type": [
+                            "boolean",
+                            "null"
+                          ]
+                        },
                         "customer": {
                           "type": "object",
                           "properties": {
@@ -26221,6 +26383,21 @@
                                 },
                                 "minItems": 1,
                                 "maxItems": 64
+                              },
+                              "identify": {
+                                "type": "string",
+                                "enum": [
+                                  "off",
+                                  "allowed",
+                                  "default"
+                                ]
+                              },
+                              "camera": {
+                                "type": "string",
+                                "enum": [
+                                  "on",
+                                  "off"
+                                ]
                               }
                             },
                             "additionalProperties": false
@@ -26869,6 +27046,27 @@
               },
               "sound": {
                 "type": "boolean"
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               },
               "customer": {
                 "type": "object",
@@ -27673,6 +27871,21 @@
                 },
                 "minItems": 1,
                 "maxItems": 64
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
               }
             },
             "additionalProperties": false
@@ -27959,6 +28172,27 @@
               },
               "sound": {
                 "type": "boolean"
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             },
             "required": [
@@ -28441,6 +28675,21 @@
                 },
                 "minItems": 1,
                 "maxItems": 64
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
               }
             },
             "additionalProperties": false
@@ -28727,6 +28976,27 @@
               },
               "sound": {
                 "type": "boolean"
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             },
             "required": [
@@ -29099,6 +29369,20 @@
           "overridesThisHour": {
             "type": "integer",
             "minimum": 0
+          },
+          "identify": {
+            "type": "boolean"
+          },
+          "cameraDefault": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "on",
+              "off",
+              null
+            ]
           }
         },
         "required": [
@@ -29425,6 +29709,14 @@
             ]
           },
           "undoes": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "identifyId": {
             "type": [
               "string",
               "null"
@@ -30039,6 +30331,7 @@
                     "wallet.samsung",
                     "email.perDay",
                     "brand.mark",
+                    "brand.liveCode",
                     "domains",
                     "audit.retentionDays",
                     "audit.export",
@@ -30178,6 +30471,7 @@
                     "wallet.samsung",
                     "email.perDay",
                     "brand.mark",
+                    "brand.liveCode",
                     "domains",
                     "audit.retentionDays",
                     "audit.export",
@@ -30267,6 +30561,7 @@
                     "wallet.samsung",
                     "email.perDay",
                     "brand.mark",
+                    "brand.liveCode",
                     "domains",
                     "audit.retentionDays",
                     "audit.export",
@@ -45025,6 +45320,22 @@
               "string",
               "null"
             ]
+          },
+          "idpRoles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
+                "integration_admin",
+                "template_author",
+                "template_reviewer",
+                "billing"
+              ]
+            }
           }
         },
         "required": [
@@ -74487,6 +74798,7 @@
                     "wallet.samsung",
                     "email.perDay",
                     "brand.mark",
+                    "brand.liveCode",
                     "domains",
                     "audit.retentionDays",
                     "audit.export",
@@ -74788,6 +75100,7 @@
                     "wallet.samsung",
                     "email.perDay",
                     "brand.mark",
+                    "brand.liveCode",
                     "domains",
                     "audit.retentionDays",
                     "audit.export",
@@ -75009,6 +75322,7 @@
                     "wallet.samsung",
                     "email.perDay",
                     "brand.mark",
+                    "brand.liveCode",
                     "domains",
                     "audit.retentionDays",
                     "audit.export",
@@ -75098,6 +75412,7 @@
                     "wallet.samsung",
                     "email.perDay",
                     "brand.mark",
+                    "brand.liveCode",
                     "domains",
                     "audit.retentionDays",
                     "audit.export",
@@ -123194,6 +123509,20 @@
                 "additionalProperties": false
               }
             ]
+          },
+          "origin": {
+            "type": "object",
+            "properties": {
+              "identifyId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "identifyId"
+            ],
+            "additionalProperties": false
           }
         },
         "required": [
@@ -123855,6 +124184,27 @@
                     "maxLength": 40
                   }
                 }
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             }
           }
@@ -124225,6 +124575,27 @@
                     "maxLength": 40
                   }
                 }
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             }
           },
@@ -125088,6 +125459,27 @@
                     "maxLength": 40
                   }
                 }
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             }
           },
@@ -126122,6 +126514,27 @@
                     "maxLength": 40
                   }
                 }
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             }
           },
@@ -127232,6 +127645,27 @@
                     "sound": {
                       "type": "boolean"
                     },
+                    "identify": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "allowed",
+                        "default"
+                      ]
+                    },
+                    "camera": {
+                      "type": "string",
+                      "enum": [
+                        "on",
+                        "off"
+                      ]
+                    },
+                    "resultFrame": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
+                    },
                     "customer": {
                       "type": "object",
                       "properties": {
@@ -127663,6 +128097,27 @@
               },
               "sound": {
                 "type": "boolean"
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               },
               "customer": {
                 "type": "object",
@@ -128152,6 +128607,27 @@
               "sound": {
                 "type": "boolean"
               },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
               "customer": {
                 "type": "object",
                 "properties": {
@@ -128492,6 +128968,21 @@
                 },
                 "minItems": 1,
                 "maxItems": 64
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
               }
             },
             "additionalProperties": false
@@ -129697,6 +130188,21 @@
                 },
                 "minItems": 1,
                 "maxItems": 64
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
               }
             },
             "additionalProperties": false
@@ -129983,6 +130489,27 @@
               },
               "sound": {
                 "type": "boolean"
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
+              },
+              "resultFrame": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
               }
             },
             "required": [
@@ -131083,6 +131610,21 @@
                       },
                       "minItems": 1,
                       "maxItems": 64
+                    },
+                    "identify": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "allowed",
+                        "default"
+                      ]
+                    },
+                    "camera": {
+                      "type": "string",
+                      "enum": [
+                        "on",
+                        "off"
+                      ]
                     }
                   },
                   "additionalProperties": false
@@ -131369,6 +131911,27 @@
                     },
                     "sound": {
                       "type": "boolean"
+                    },
+                    "identify": {
+                      "type": "string",
+                      "enum": [
+                        "off",
+                        "allowed",
+                        "default"
+                      ]
+                    },
+                    "camera": {
+                      "type": "string",
+                      "enum": [
+                        "on",
+                        "off"
+                      ]
+                    },
+                    "resultFrame": {
+                      "type": [
+                        "boolean",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -131750,6 +132313,21 @@
                 },
                 "minItems": 1,
                 "maxItems": 64
+              },
+              "identify": {
+                "type": "string",
+                "enum": [
+                  "off",
+                  "allowed",
+                  "default"
+                ]
+              },
+              "camera": {
+                "type": "string",
+                "enum": [
+                  "on",
+                  "off"
+                ]
               }
             },
             "default": {},
@@ -132729,6 +133307,10 @@
                 "version": {
                   "type": "integer",
                   "minimum": 0
+                },
+                "noteCount": {
+                  "type": "integer",
+                  "minimum": 0
                 }
               },
               "required": [
@@ -133068,6 +133650,10 @@
             "maxLength": 64
           },
           "version": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "noteCount": {
             "type": "integer",
             "minimum": 0
           }
@@ -133550,6 +134136,20 @@
               "desk",
               "manager"
             ]
+          },
+          "identify": {
+            "type": "boolean"
+          },
+          "cameraDefault": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "on",
+              "off",
+              null
+            ]
           }
         },
         "required": [
@@ -133597,6 +134197,20 @@
           },
           "disabled": {
             "type": "boolean"
+          },
+          "identify": {
+            "type": "boolean"
+          },
+          "cameraDefault": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "on",
+              "off",
+              null
+            ]
           }
         },
         "additionalProperties": false
@@ -133615,6 +134229,129 @@
         },
         "required": [
           "pin"
+        ]
+      },
+      "ScanStaffTrainingListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "staffId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "door",
+                    "desk",
+                    "manager"
+                  ]
+                },
+                "disabledAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "rounds": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "round": {
+                        "type": "string",
+                        "enum": [
+                          "scanner",
+                          "desk",
+                          "approval",
+                          "kiosk"
+                        ]
+                      },
+                      "needed": {
+                        "type": "boolean"
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "not_started",
+                          "in_progress",
+                          "practised"
+                        ]
+                      },
+                      "practisedAt": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "signedOff": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "by": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "byName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "The signing user’s name; null when they have none."
+                          },
+                          "at": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "by",
+                          "byName",
+                          "at"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "round",
+                      "needed",
+                      "state",
+                      "practisedAt",
+                      "signedOff"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "staffId",
+                "name",
+                "role",
+                "disabledAt",
+                "rounds"
+              ]
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
         ]
       },
       "ScanStaffBadgesListResponse": {
@@ -134195,129 +134932,6 @@
           "email"
         ],
         "additionalProperties": false
-      },
-      "ScanStaffTrainingListResponse": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "staffId": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 64
-                },
-                "name": {
-                  "type": "string"
-                },
-                "role": {
-                  "type": "string",
-                  "enum": [
-                    "door",
-                    "desk",
-                    "manager"
-                  ]
-                },
-                "disabledAt": {
-                  "type": [
-                    "integer",
-                    "null"
-                  ],
-                  "minimum": 0
-                },
-                "rounds": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "round": {
-                        "type": "string",
-                        "enum": [
-                          "scanner",
-                          "desk",
-                          "approval",
-                          "kiosk"
-                        ]
-                      },
-                      "needed": {
-                        "type": "boolean"
-                      },
-                      "state": {
-                        "type": "string",
-                        "enum": [
-                          "not_started",
-                          "in_progress",
-                          "practised"
-                        ]
-                      },
-                      "practisedAt": {
-                        "type": [
-                          "integer",
-                          "null"
-                        ],
-                        "minimum": 0
-                      },
-                      "signedOff": {
-                        "type": [
-                          "object",
-                          "null"
-                        ],
-                        "properties": {
-                          "by": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64
-                          },
-                          "byName": {
-                            "type": [
-                              "string",
-                              "null"
-                            ],
-                            "description": "The signing user’s name; null when they have none."
-                          },
-                          "at": {
-                            "type": "integer",
-                            "minimum": 0
-                          }
-                        },
-                        "required": [
-                          "by",
-                          "byName",
-                          "at"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "round",
-                      "needed",
-                      "state",
-                      "practisedAt",
-                      "signedOff"
-                    ]
-                  }
-                }
-              },
-              "required": [
-                "staffId",
-                "name",
-                "role",
-                "disabledAt",
-                "rounds"
-              ]
-            }
-          },
-          "hasMore": {
-            "type": "boolean"
-          },
-          "nextCursor": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "items"
-        ]
       },
       "ScanStaffTrainingRetrieveResponse": {
         "type": "object",
@@ -139731,6 +140345,55 @@
                     "endedAt",
                     "endCause"
                   ]
+                },
+                "keyedBy": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "via": {
+                      "type": "string",
+                      "enum": [
+                        "device",
+                        "station",
+                        "supplier"
+                      ]
+                    },
+                    "scannerId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "scannerName": {
+                      "type": "string"
+                    },
+                    "transport": {
+                      "type": "string",
+                      "enum": [
+                        "builtin",
+                        "usb"
+                      ]
+                    },
+                    "jobId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "creatorId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "at": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "via",
+                    "at"
+                  ]
                 }
               },
               "required": [
@@ -140029,6 +140692,55 @@
               "endedAt",
               "endCause"
             ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
+            ]
           }
         },
         "required": [
@@ -140291,6 +141003,55 @@
               "scannerName",
               "endedAt",
               "endCause"
+            ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
             ]
           }
         },
@@ -140576,6 +141337,55 @@
               "endedAt",
               "endCause"
             ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
+            ]
           }
         },
         "required": [
@@ -140843,6 +141653,55 @@
                     "scannerName",
                     "endedAt",
                     "endCause"
+                  ]
+                },
+                "keyedBy": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "via": {
+                      "type": "string",
+                      "enum": [
+                        "device",
+                        "station",
+                        "supplier"
+                      ]
+                    },
+                    "scannerId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "scannerName": {
+                      "type": "string"
+                    },
+                    "transport": {
+                      "type": "string",
+                      "enum": [
+                        "builtin",
+                        "usb"
+                      ]
+                    },
+                    "jobId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "creatorId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "at": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "via",
+                    "at"
                   ]
                 }
               },
@@ -141119,6 +141978,55 @@
               "scannerName",
               "endedAt",
               "endCause"
+            ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
             ]
           }
         },
@@ -141400,6 +142308,55 @@
               "endedAt",
               "endCause"
             ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
+            ]
           }
         },
         "required": [
@@ -141662,6 +142619,55 @@
               "scannerName",
               "endedAt",
               "endCause"
+            ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
             ]
           }
         },
@@ -141926,6 +142932,55 @@
               "endedAt",
               "endCause"
             ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
+            ]
           }
         },
         "required": [
@@ -142188,6 +143243,55 @@
               "scannerName",
               "endedAt",
               "endCause"
+            ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
             ]
           }
         },
@@ -143387,6 +144491,55 @@
               "endedAt",
               "endCause"
             ]
+          },
+          "keyedBy": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "via": {
+                "type": "string",
+                "enum": [
+                  "device",
+                  "station",
+                  "supplier"
+                ]
+              },
+              "scannerId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "scannerName": {
+                "type": "string"
+              },
+              "transport": {
+                "type": "string",
+                "enum": [
+                  "builtin",
+                  "usb"
+                ]
+              },
+              "jobId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "creatorId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              },
+              "at": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "via",
+              "at"
+            ]
           }
         },
         "required": [
@@ -143834,6 +144987,55 @@
                     "scannerName",
                     "endedAt",
                     "endCause"
+                  ]
+                },
+                "keyedBy": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "via": {
+                      "type": "string",
+                      "enum": [
+                        "device",
+                        "station",
+                        "supplier"
+                      ]
+                    },
+                    "scannerId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "scannerName": {
+                      "type": "string"
+                    },
+                    "transport": {
+                      "type": "string",
+                      "enum": [
+                        "builtin",
+                        "usb"
+                      ]
+                    },
+                    "jobId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "creatorId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "at": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "via",
+                    "at"
                   ]
                 },
                 "orgId": {
@@ -144537,6 +145739,9 @@
                   ],
                   "minimum": 0
                 },
+                "pageKeying": {
+                  "type": "boolean"
+                },
                 "versions": {
                   "type": "array",
                   "items": {
@@ -144633,6 +145838,9 @@
                   true
                 ]
               },
+              "pageKeying": {
+                "type": "boolean"
+              },
               "generate": {
                 "type": "boolean",
                 "enum": [
@@ -144663,6 +145871,9 @@
                 "enum": [
                   true
                 ]
+              },
+              "pageKeying": {
+                "type": "boolean"
               },
               "metaKey": {
                 "type": "string",
@@ -144739,6 +145950,9 @@
               "null"
             ],
             "minimum": 0
+          },
+          "pageKeying": {
+            "type": "boolean"
           },
           "keys": {
             "type": [
@@ -144906,6 +146120,9 @@
             ],
             "minimum": 0
           },
+          "pageKeying": {
+            "type": "boolean"
+          },
           "keys": {
             "type": [
               "object",
@@ -145022,6 +146239,9 @@
             ],
             "minimum": 0
           },
+          "pageKeying": {
+            "type": "boolean"
+          },
           "versions": {
             "type": "array",
             "items": {
@@ -145116,6 +146336,9 @@
               "null"
             ],
             "minimum": 0
+          },
+          "pageKeying": {
+            "type": "boolean"
           },
           "versions": {
             "type": "array",
@@ -145236,6 +146459,9 @@
                   "null"
                 ],
                 "minimum": 0
+              },
+              "pageKeying": {
+                "type": "boolean"
               },
               "versions": {
                 "type": "array",
@@ -145429,6 +146655,9 @@
               "null"
             ],
             "minimum": 0
+          },
+          "pageKeying": {
+            "type": "boolean"
           },
           "versions": {
             "type": "array",
@@ -150680,8 +151909,10 @@
         ],
         "x-sign-in": "idp",
         "x-codes": [
+          "BADGE_LINK_USED",
           "CHANNEL_OFF",
           "FORBIDDEN",
+          "HOLDER_CODE_NOT_FOUND",
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_NOT_FOUND",
@@ -235138,13 +236369,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -235207,7 +236434,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -235375,7 +236605,9 @@
                       "sound": false,
                       "display": {
                         "arrangement": "operator-customer"
-                      }
+                      },
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "type": "scanner",
                     "view": {
@@ -235437,7 +236669,8 @@
                       },
                       "stepLevel": "low",
                       "stepUntil": 1798790399999
-                    }
+                    },
+                    "cameraDefault": "on"
                   },
                   "levels": {
                     "signIn": "low",
@@ -235483,7 +236716,15 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "identify": {
+                    "allowed": true,
+                    "start": "check_in"
+                  },
+                  "noteSuggestions": [
+                    "noteSuggestion"
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -235664,13 +236905,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -235733,7 +236970,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -235901,7 +237141,9 @@
                       "sound": false,
                       "display": {
                         "arrangement": "operator-customer"
-                      }
+                      },
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "type": "scanner",
                     "view": {
@@ -235963,7 +237205,8 @@
                       },
                       "stepLevel": "low",
                       "stepUntil": 1798790399999
-                    }
+                    },
+                    "cameraDefault": "on"
                   },
                   "levels": {
                     "signIn": "low",
@@ -236009,7 +237252,15 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "identify": {
+                    "allowed": true,
+                    "start": "check_in"
+                  },
+                  "noteSuggestions": [
+                    "noteSuggestion"
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -236279,13 +237530,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -236348,7 +237595,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -236516,7 +237766,9 @@
                       "sound": false,
                       "display": {
                         "arrangement": "operator-customer"
-                      }
+                      },
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "type": "scanner",
                     "view": {
@@ -236578,7 +237830,8 @@
                       },
                       "stepLevel": "low",
                       "stepUntil": 1798790399999
-                    }
+                    },
+                    "cameraDefault": "on"
                   },
                   "levels": {
                     "signIn": "low",
@@ -236624,7 +237877,15 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "identify": {
+                    "allowed": true,
+                    "start": "check_in"
+                  },
+                  "noteSuggestions": [
+                    "noteSuggestion"
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -236783,13 +238044,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -236852,7 +238109,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -237020,7 +238280,9 @@
                       "sound": false,
                       "display": {
                         "arrangement": "operator-customer"
-                      }
+                      },
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "type": "scanner",
                     "view": {
@@ -237082,7 +238344,8 @@
                       },
                       "stepLevel": "low",
                       "stepUntil": 1798790399999
-                    }
+                    },
+                    "cameraDefault": "on"
                   },
                   "levels": {
                     "signIn": "low",
@@ -237128,7 +238391,15 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "identify": {
+                    "allowed": true,
+                    "start": "check_in"
+                  },
+                  "noteSuggestions": [
+                    "noteSuggestion"
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -237449,13 +238720,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -237518,7 +238785,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -237686,7 +238956,9 @@
                       "sound": false,
                       "display": {
                         "arrangement": "operator-customer"
-                      }
+                      },
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "type": "scanner",
                     "view": {
@@ -237748,7 +239020,8 @@
                       },
                       "stepLevel": "low",
                       "stepUntil": 1798790399999
-                    }
+                    },
+                    "cameraDefault": "on"
                   },
                   "levels": {
                     "signIn": "low",
@@ -237794,7 +239067,15 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "identify": {
+                    "allowed": true,
+                    "start": "check_in"
+                  },
+                  "noteSuggestions": [
+                    "noteSuggestion"
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -238079,13 +239360,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -238148,7 +239425,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -238316,7 +239596,9 @@
                       "sound": false,
                       "display": {
                         "arrangement": "operator-customer"
-                      }
+                      },
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "type": "scanner",
                     "view": {
@@ -238378,7 +239660,8 @@
                       },
                       "stepLevel": "low",
                       "stepUntil": 1798790399999
-                    }
+                    },
+                    "cameraDefault": "on"
                   },
                   "levels": {
                     "signIn": "low",
@@ -238424,7 +239707,15 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "identify": {
+                    "allowed": true,
+                    "start": "check_in"
+                  },
+                  "noteSuggestions": [
+                    "noteSuggestion"
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -238546,13 +239837,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -238615,7 +239902,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -238783,7 +240073,9 @@
                       "sound": false,
                       "display": {
                         "arrangement": "operator-customer"
-                      }
+                      },
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "type": "scanner",
                     "view": {
@@ -238845,7 +240137,8 @@
                       },
                       "stepLevel": "low",
                       "stepUntil": 1798790399999
-                    }
+                    },
+                    "cameraDefault": "on"
                   },
                   "levels": {
                     "signIn": "low",
@@ -238891,7 +240184,15 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "identify": {
+                    "allowed": true,
+                    "start": "check_in"
+                  },
+                  "noteSuggestions": [
+                    "noteSuggestion"
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -239022,13 +240323,9 @@
                           "appearance": "system",
                           "monitorAudience": "public",
                           "sound": false,
-                          "customer": {
-                            "welcome": "Welcome to Northwind",
-                            "refusedLine": "Please see the front desk",
-                            "greet": false,
-                            "showReady": false,
-                            "showDraft": false
-                          }
+                          "identify": "off",
+                          "camera": "on",
+                          "resultFrame": false
                         },
                         "zoneIds": [
                           "0193a1b2-7c00-7000-8000-000000000081"
@@ -239091,7 +240388,10 @@
                           },
                           "appearance": "system",
                           "monitorAudience": "public",
-                          "sound": false
+                          "sound": false,
+                          "identify": "off",
+                          "camera": "on",
+                          "resultFrame": false
                         },
                         "capabilities": {
                           "width": 320,
@@ -239259,7 +240559,9 @@
                         "sound": false,
                         "display": {
                           "arrangement": "operator-customer"
-                        }
+                        },
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "type": "scanner",
                       "view": {
@@ -239321,7 +240623,8 @@
                         },
                         "stepLevel": "low",
                         "stepUntil": 1798790399999
-                      }
+                      },
+                      "cameraDefault": "on"
                     },
                     "levels": {
                       "signIn": "low",
@@ -239367,7 +240670,15 @@
                       ],
                       "asOf": 1795570500000,
                       "configRev": 7
-                    }
+                    },
+                    "identify": {
+                      "allowed": true,
+                      "start": "check_in"
+                    },
+                    "noteSuggestions": [
+                      "noteSuggestion"
+                    ],
+                    "resultFrame": false
                   }
                 }
               }
@@ -239511,13 +240822,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -239580,7 +240887,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -239748,7 +241058,9 @@
                       "sound": false,
                       "display": {
                         "arrangement": "operator-customer"
-                      }
+                      },
+                      "identify": "off",
+                      "camera": "on"
                     },
                     "type": "scanner",
                     "view": {
@@ -239810,7 +241122,8 @@
                       },
                       "stepLevel": "low",
                       "stepUntil": 1798790399999
-                    }
+                    },
+                    "cameraDefault": "on"
                   },
                   "levels": {
                     "signIn": "low",
@@ -239856,7 +241169,15 @@
                     ],
                     "asOf": 1795570500000,
                     "configRev": 7
-                  }
+                  },
+                  "identify": {
+                    "allowed": true,
+                    "start": "check_in"
+                  },
+                  "noteSuggestions": [
+                    "noteSuggestion"
+                  ],
+                  "resultFrame": false
                 }
               }
             }
@@ -244267,6 +245588,7 @@
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
           "OFFLINE_TOO_BIG",
@@ -249010,6 +250332,12 @@
                             "entryHash"
                           ],
                           "additionalProperties": false
+                        },
+                        "origin": {
+                          "type": "string",
+                          "enum": [
+                            "identify"
+                          ]
                         }
                       },
                       "required": [
@@ -249417,6 +250745,7 @@
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
+          "STAFF_REQUIRED",
           "STALE",
           "TAG_SUN_REPLAY",
           "TEMPLATE_CONTENT_CHANGED",
@@ -250840,6 +252169,20 @@
                                 "additionalProperties": false
                               }
                             ]
+                          },
+                          "origin": {
+                            "type": "object",
+                            "properties": {
+                              "identifyId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              }
+                            },
+                            "required": [
+                              "identifyId"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -250873,6 +252216,11 @@
                         "type": "string",
                         "minLength": 1,
                         "maxLength": 64
+                      },
+                      "note": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 280
                       }
                     },
                     "required": [
@@ -251260,6 +252608,10 @@
                             "version": {
                               "type": "integer",
                               "minimum": 0
+                            },
+                            "noteCount": {
+                              "type": "integer",
+                              "minimum": 0
                             }
                           },
                           "required": [
@@ -251404,7 +252756,8 @@
                     "resolvedBy": "responder",
                     "grantExpiresAt": 1795570500000,
                     "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-                    "version": 3
+                    "version": 3,
+                    "noteCount": 22
                   },
                   "responders": 20,
                   "needsLevel": "low",
@@ -251451,6 +252804,7 @@
           "INVALID_API_KEY",
           "LINEAGE_CHANGED",
           "ORG_ACCESS_CHANGED",
+          "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
@@ -251819,6 +253173,10 @@
                           "version": {
                             "type": "integer",
                             "minimum": 0
+                          },
+                          "noteCount": {
+                            "type": "integer",
+                            "minimum": 0
                           }
                         },
                         "required": [
@@ -251908,7 +253266,8 @@
                       "resolvedBy": "responder",
                       "grantExpiresAt": 1795570500000,
                       "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-                      "version": 3
+                      "version": 3,
+                      "noteCount": 22
                     }
                   ],
                   "nextCursor": "c1.4812"
@@ -252266,6 +253625,10 @@
                             "version": {
                               "type": "integer",
                               "minimum": 0
+                            },
+                            "noteCount": {
+                              "type": "integer",
+                              "minimum": 0
                             }
                           },
                           "required": [
@@ -252402,6 +253765,90 @@
                             "device"
                           ],
                           "additionalProperties": false
+                        },
+                        "notes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "at": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "body": {
+                                "type": "string",
+                                "maxLength": 280
+                              },
+                              "by": {
+                                "type": "string",
+                                "maxLength": 120
+                              },
+                              "side": {
+                                "type": "string",
+                                "enum": [
+                                  "requester",
+                                  "responder"
+                                ]
+                              },
+                              "inFlight": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "at",
+                              "body",
+                              "by",
+                              "side",
+                              "inFlight"
+                            ]
+                          },
+                          "maxItems": 10
+                        },
+                        "personNotes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "id": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              },
+                              "at": {
+                                "type": "integer",
+                                "minimum": 0
+                              },
+                              "body": {
+                                "type": "string",
+                                "maxLength": 280
+                              },
+                              "by": {
+                                "type": "string",
+                                "maxLength": 120
+                              },
+                              "own": {
+                                "type": "boolean"
+                              },
+                              "edited": {
+                                "type": "boolean"
+                              }
+                            },
+                            "required": [
+                              "id",
+                              "at",
+                              "body",
+                              "by",
+                              "own",
+                              "edited"
+                            ]
+                          },
+                          "maxItems": 3
                         }
                       },
                       "required": [
@@ -252490,7 +253937,8 @@
                     "resolvedBy": "responder",
                     "grantExpiresAt": 1795570500000,
                     "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-                    "version": 3
+                    "version": 3,
+                    "noteCount": 22
                   },
                   "card": {
                     "holder": "Ada Example",
@@ -252507,7 +253955,27 @@
                     "reason": "Already scanned today.",
                     "holder": "Ada Example",
                     "device": "iPhone 15"
-                  }
+                  },
+                  "notes": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-00b7b06ab721",
+                      "at": 1795570500000,
+                      "body": "Waiver signed on paper; scan it to the file.",
+                      "by": "Sam Rivera",
+                      "side": "requester",
+                      "inFlight": false
+                    }
+                  ],
+                  "personNotes": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-84d7723b91f7",
+                      "at": 1795570500000,
+                      "body": "Waiver signed on paper; scan it to the file.",
+                      "by": "Sam Rivera",
+                      "own": false,
+                      "edited": false
+                    }
+                  ]
                 }
               }
             }
@@ -252888,6 +254356,10 @@
                     "version": {
                       "type": "integer",
                       "minimum": 0
+                    },
+                    "noteCount": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   },
                   "required": [
@@ -252961,7 +254433,8 @@
                   "resolvedBy": "responder",
                   "grantExpiresAt": 1795570500000,
                   "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-                  "version": 3
+                  "version": 3,
+                  "noteCount": 22
                 }
               }
             }
@@ -253338,6 +254811,10 @@
                     "version": {
                       "type": "integer",
                       "minimum": 0
+                    },
+                    "noteCount": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   },
                   "required": [
@@ -253411,7 +254888,8 @@
                   "resolvedBy": "responder",
                   "grantExpiresAt": 1795570500000,
                   "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-                  "version": 3
+                  "version": 3,
+                  "noteCount": 22
                 }
               }
             }
@@ -254020,6 +255498,10 @@
                     "version": {
                       "type": "integer",
                       "minimum": 0
+                    },
+                    "noteCount": {
+                      "type": "integer",
+                      "minimum": 0
                     }
                   },
                   "required": [
@@ -254093,7 +255575,8 @@
                   "resolvedBy": "responder",
                   "grantExpiresAt": 1795570500000,
                   "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-                  "version": 3
+                  "version": 3,
+                  "noteCount": 22
                 }
               }
             }
@@ -254125,22 +255608,48 @@
           "ACTOR_CHANGED",
           "APPROVAL_LEVEL",
           "AUTHORITY_DENIED",
+          "BADGE_CHALLENGE_INVALID",
+          "BADGE_CODE_USED",
+          "BADGE_NOT_ACCEPTED",
           "FEATURE_LIMIT_REACHED",
           "FEATURE_NOT_INCLUDED",
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "INVALID_API_KEY",
+          "KIOSK_NOT_ALLOWED",
+          "LEVEL_TOO_LOW",
           "LINEAGE_CHANGED",
           "NOT_FOUND",
           "ORG_ACCESS_CHANGED",
           "ORG_NOT_FOUND",
           "PIN_INVALID",
+          "PIN_LOCKED",
           "RATE_LIMITED",
           "RETENTION_CHANGED",
           "SANDBOX_TEST_ONLY",
           "SCANNER_REPAIR",
           "SCANNER_UNAUTHENTICATED",
+          "SCANNING_SESSION_MODE",
+          "SCANNING_SESSION_NOT_FOUND",
+          "SCANNING_SESSION_SETTINGS_INVALID",
+          "SCAN_ACCESS_CHANGED",
           "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
+          "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "SCREEN_ONLY",
+          "STAFF_NOT_BOUND",
+          "STAFF_SIGN_IN_UNAVAILABLE",
           "STALE",
+          "TAG_CHECK_FAILED",
+          "TAG_SUN_RATE_LIMITED",
+          "TAG_UID_RANDOM",
+          "TAG_UNREADABLE",
+          "TEMPLATE_NOT_FOUND",
           "TEMPLATE_RELEASE_CHANGED",
           "UNAUTHENTICATED",
           "VALIDATION"
@@ -254475,6 +255984,10 @@
                         "version": {
                           "type": "integer",
                           "minimum": 0
+                        },
+                        "noteCount": {
+                          "type": "integer",
+                          "minimum": 0
                         }
                       },
                       "required": [
@@ -254592,7 +256105,8 @@
                   "resolvedBy": "responder",
                   "grantExpiresAt": 1795570500000,
                   "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-                  "version": 3
+                  "version": 3,
+                  "noteCount": 22
                 }
               }
             }
@@ -254917,6 +256431,20 @@
                             "enum": [
                               "bundle"
                             ]
+                          },
+                          "origin": {
+                            "type": "object",
+                            "properties": {
+                              "identifyId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 64
+                              }
+                            },
+                            "required": [
+                              "identifyId"
+                            ],
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -257626,6 +259154,7 @@
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
+          "STAFF_REQUIRED",
           "STALE",
           "TAG_SUN_REPLAY",
           "TEMPLATE_CONTENT_CHANGED",
@@ -259746,6 +261275,58 @@
                     "suspended": {
                       "type": "boolean"
                     },
+                    "csrfToken": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "brand": {
+                      "type": "object",
+                      "properties": {
+                        "name": {
+                          "type": "string"
+                        },
+                        "accent": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "pattern": "^#[0-9a-fA-F]{6}$"
+                        },
+                        "logo": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "sha": {
+                              "type": "string",
+                              "pattern": "^[0-9a-f]{64}$"
+                            },
+                            "w": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0
+                            },
+                            "h": {
+                              "type": "integer",
+                              "exclusiveMinimum": 0
+                            }
+                          },
+                          "required": [
+                            "sha",
+                            "w",
+                            "h"
+                          ]
+                        }
+                      },
+                      "required": [
+                        "name",
+                        "accent",
+                        "logo"
+                      ],
+                      "additionalProperties": false
+                    },
                     "replaces": {
                       "type": "string",
                       "minLength": 1,
@@ -259768,6 +261349,16 @@
                   "type": "scanner",
                   "configEpoch": 3,
                   "suspended": false,
+                  "csrfToken": "csrf_demo_northwind",
+                  "brand": {
+                    "name": "Northwind Kids",
+                    "accent": "#ffc400",
+                    "logo": {
+                      "sha": "54cebc1d4223917aa49e0e3114adeb20b334ea8fc295484147fe001a62f57cfe",
+                      "w": 480,
+                      "h": 150
+                    }
+                  },
                   "replaces": "0193a1b2-7c00-7000-8000-2f69b019196f"
                 }
               }
@@ -263356,13 +264947,9 @@
                       "appearance": "system",
                       "monitorAudience": "public",
                       "sound": false,
-                      "customer": {
-                        "welcome": "Welcome to Northwind",
-                        "refusedLine": "Please see the front desk",
-                        "greet": false,
-                        "showReady": false,
-                        "showDraft": false
-                      }
+                      "identify": "off",
+                      "camera": "on",
+                      "resultFrame": false
                     },
                     "zoneIds": [
                       "0193a1b2-7c00-7000-8000-000000000081"
@@ -263425,7 +265012,10 @@
                       },
                       "appearance": "system",
                       "monitorAudience": "public",
-                      "sound": false
+                      "sound": false,
+                      "identify": "off",
+                      "camera": "on",
+                      "resultFrame": false
                     },
                     "capabilities": {
                       "width": 320,
@@ -265905,7 +267495,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -266055,7 +267647,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -266199,7 +267793,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -266354,7 +267950,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -266512,7 +268110,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -266726,7 +268326,9 @@
                         "sound": false,
                         "display": {
                           "arrangement": "operator-customer"
-                        }
+                        },
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "timeZone": "America/Los_Angeles",
                       "status": "paired",
@@ -267187,7 +268789,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -267589,7 +269193,9 @@
                         "sound": false,
                         "display": {
                           "arrangement": "operator-customer"
-                        }
+                        },
+                        "identify": "off",
+                        "camera": "on"
                       },
                       "timeZone": "America/Los_Angeles",
                       "status": "paired",
@@ -267765,7 +269371,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -268080,7 +269688,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -268260,7 +269870,9 @@
                     "sound": false,
                     "display": {
                       "arrangement": "operator-customer"
-                    }
+                    },
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "timeZone": "America/Los_Angeles",
                   "status": "paired",
@@ -268697,13 +270309,9 @@
                         "appearance": "system",
                         "monitorAudience": "public",
                         "sound": false,
-                        "customer": {
-                          "welcome": "Welcome to Northwind",
-                          "refusedLine": "Please see the front desk",
-                          "greet": false,
-                          "showReady": false,
-                          "showDraft": false
-                        }
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "zoneIds": [
                         "0193a1b2-7c00-7000-8000-000000000081"
@@ -268859,13 +270467,9 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -268928,7 +270532,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -269189,13 +270796,9 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -269258,7 +270861,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -269507,13 +271113,9 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -269576,7 +271178,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -269848,13 +271453,9 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -269920,7 +271521,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -270189,7 +271793,10 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
-                    "sound": false
+                    "sound": false,
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "capabilities": {
                     "width": 320,
@@ -270448,7 +272055,9 @@
                     },
                     "follows": [
                       "follow"
-                    ]
+                    ],
+                    "identify": "off",
+                    "camera": "on"
                   },
                   "settings": {
                     "checkIn": {
@@ -270482,7 +272091,10 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
-                    "sound": false
+                    "sound": false,
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "capabilities": {
                     "width": 320,
@@ -270855,13 +272467,9 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -270924,7 +272532,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -271163,13 +272774,9 @@
                     "appearance": "system",
                     "monitorAudience": "public",
                     "sound": false,
-                    "customer": {
-                      "welcome": "Welcome to Northwind",
-                      "refusedLine": "Please see the front desk",
-                      "greet": false,
-                      "showReady": false,
-                      "showDraft": false
-                    }
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "zoneIds": [
                     "0193a1b2-7c00-7000-8000-000000000081"
@@ -271232,7 +272839,10 @@
                         },
                         "appearance": "system",
                         "monitorAudience": "public",
-                        "sound": false
+                        "sound": false,
+                        "identify": "off",
+                        "camera": "on",
+                        "resultFrame": false
                       },
                       "capabilities": {
                         "width": 320,
@@ -271607,7 +273217,10 @@
                     },
                     "appearance": "system",
                     "monitorAudience": "public",
-                    "sound": false
+                    "sound": false,
+                    "identify": "off",
+                    "camera": "on",
+                    "resultFrame": false
                   },
                   "capabilities": {
                     "width": 320,
@@ -273561,7 +275174,8 @@
                       "resolvedBy": "responder",
                       "grantExpiresAt": 1795570500000,
                       "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
-                      "version": 3
+                      "version": 3,
+                      "noteCount": 22
                     }
                   ],
                   "nextCursor": "c1.4812"
@@ -274067,6 +275681,10 @@
                       "maxLength": 64
                     },
                     "version": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "noteCount": {
                       "type": "integer",
                       "minimum": 0
                     }
@@ -279134,7 +280752,8 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 64
+              "maxLength": 64,
+              "pattern": "^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$"
             },
             "required": true,
             "name": "id",
@@ -279315,6 +280934,139 @@
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_NOT_FOUND",
           "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-staff/training": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Staff training state per person, with the Trained filters",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "not_practised",
+                "not_signed_off"
+              ]
+            },
+            "required": false,
+            "name": "filter",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanStaffTrainingListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+                      "name": "Marcus Webb",
+                      "role": "door",
+                      "disabledAt": null,
+                      "rounds": [
+                        {
+                          "round": "scanner",
+                          "needed": false,
+                          "state": "not_started",
+                          "practisedAt": 1795570500000,
+                          "signedOff": {
+                            "by": "Sam Rivera",
+                            "byName": "Lena Fischer",
+                            "at": 1795570500000
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "hasMore": true,
+                  "nextCursor": "c1.4812"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.getScanStaffTraining",
+        "x-sdk": {
+          "resource": "scanStaff.training",
+          "method": "list"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_STAFF_CURSOR",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -281202,139 +282954,6 @@
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_NOT_FOUND",
-          "UNAUTHENTICATED",
-          "VALIDATION",
-          "WORKBENCH_TEST_ONLY"
-        ]
-      }
-    },
-    "/api/v1/scan-staff/training": {
-      "get": {
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "x-human-only": true,
-        "summary": "Staff training state per person, with the Trained filters",
-        "tags": [
-          "scan-staff"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            },
-            "required": true,
-            "name": "orgId",
-            "in": "query",
-            "x-platform-only": true
-          },
-          {
-            "schema": {
-              "type": "string",
-              "enum": [
-                "not_practised",
-                "not_signed_off"
-              ]
-            },
-            "required": false,
-            "name": "filter",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "maxLength": 80
-            },
-            "required": false,
-            "name": "q",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 200
-            },
-            "required": false,
-            "name": "limit",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "maxLength": 300
-            },
-            "required": false,
-            "name": "cursor",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ScanStaffTrainingListResponse"
-                },
-                "example": {
-                  "items": [
-                    {
-                      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
-                      "name": "Marcus Webb",
-                      "role": "door",
-                      "disabledAt": null,
-                      "rounds": [
-                        {
-                          "round": "scanner",
-                          "needed": false,
-                          "state": "not_started",
-                          "practisedAt": 1795570500000,
-                          "signedOff": {
-                            "by": "Sam Rivera",
-                            "byName": "Lena Fischer",
-                            "at": 1795570500000
-                          }
-                        }
-                      ]
-                    }
-                  ],
-                  "hasMore": true,
-                  "nextCursor": "c1.4812"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        },
-        "operationId": "scan-staff.getScanStaffTraining",
-        "x-sdk": {
-          "resource": "scanStaff.training",
-          "method": "list"
-        },
-        "x-sign-in": "idp",
-        "x-codes": [
-          "CONSOLE_ACCESS_REQUIRED",
-          "FORBIDDEN",
-          "IDP_SIGN_IN_REQUIRED",
-          "NOT_FOUND",
-          "ORG_FORBIDDEN",
-          "RATE_LIMITED",
-          "SANDBOX_TEST_ONLY",
-          "SCAN_STAFF_CURSOR",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -286189,6 +287808,20 @@
             "required": false,
             "name": "createdBefore",
             "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "scan",
+                "identify",
+                "all"
+              ],
+              "default": "scan"
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
           }
         ],
         "responses": {
@@ -286241,7 +287874,8 @@
                       },
                       "undoneAt": 1795570500000,
                       "undoneBy": "Sam Rivera",
-                      "undoes": "0193a1b2-7c00-7000-8000-b0347c849d2b"
+                      "undoes": "0193a1b2-7c00-7000-8000-b0347c849d2b",
+                      "identifyId": "0193a1b2-7c00-7000-8000-9c1ee1eb2135"
                     }
                   ],
                   "nextCursor": "c1.4812"
@@ -286470,6 +288104,20 @@
           {
             "schema": {
               "type": "string",
+              "enum": [
+                "scan",
+                "identify",
+                "all"
+              ],
+              "default": "scan"
+            },
+            "required": false,
+            "name": "kind",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
               "minLength": 1,
               "maxLength": 64
             },
@@ -286590,7 +288238,8 @@
                   },
                   "undoneAt": 1795570500000,
                   "undoneBy": "Sam Rivera",
-                  "undoes": "0193a1b2-7c00-7000-8000-8bd96d53dc3f"
+                  "undoes": "0193a1b2-7c00-7000-8000-8bd96d53dc3f",
+                  "identifyId": "0193a1b2-7c00-7000-8000-df0a26df6cd7"
                 }
               }
             }
@@ -288171,6 +289820,15 @@
                         "expiresAt": 1798790399999,
                         "endedAt": null,
                         "endCause": null
+                      },
+                      "keyedBy": {
+                        "via": "device",
+                        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                        "scannerName": "Front desk",
+                        "transport": "builtin",
+                        "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                        "creatorId": "0193a1b2-7c00-7000-8000-42d46875b7a3",
+                        "at": 1795570500000
                       }
                     }
                   ],
@@ -288297,6 +289955,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-e5c4be85a419",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -288424,6 +290091,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-d1d34c10059f",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -288551,6 +290227,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-74ae319fc7e2",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -288683,6 +290368,16 @@
           {
             "schema": {
               "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "keyedBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
               "maxLength": 200
             },
             "required": false,
@@ -288745,6 +290440,15 @@
                         "expiresAt": 1798790399999,
                         "endedAt": null,
                         "endCause": null
+                      },
+                      "keyedBy": {
+                        "via": "device",
+                        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                        "scannerName": "Front desk",
+                        "transport": "builtin",
+                        "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                        "creatorId": "0193a1b2-7c00-7000-8000-f95c52e12f5e",
+                        "at": 1795570500000
                       }
                     }
                   ],
@@ -288862,6 +290566,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-72b6bbbe4072",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -288981,6 +290694,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-edd2ad023e18",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -289089,6 +290811,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-44865018f9b4",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -289200,6 +290931,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-27cdc56a435b",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -289328,6 +291068,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-30229d82cb0e",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -289913,6 +291662,15 @@
                     "expiresAt": 1798790399999,
                     "endedAt": null,
                     "endCause": null
+                  },
+                  "keyedBy": {
+                    "via": "device",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "scannerName": "Front desk",
+                    "transport": "builtin",
+                    "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                    "creatorId": "0193a1b2-7c00-7000-8000-39d15967262f",
+                    "at": 1795570500000
                   }
                 }
               }
@@ -290174,6 +291932,15 @@
                         "expiresAt": 1798790399999,
                         "endedAt": null,
                         "endCause": null
+                      },
+                      "keyedBy": {
+                        "via": "device",
+                        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                        "scannerName": "Side door",
+                        "transport": "builtin",
+                        "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+                        "creatorId": "0193a1b2-7c00-7000-8000-f0bf63051614",
+                        "at": 1795570500000
                       },
                       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                       "orgName": "Northwind Climbing"
@@ -293489,7 +295256,9 @@
         "security": [],
         "x-public": true,
         "x-codes": [
+          "BADGE_LINK_USED",
           "CHANNEL_OFF",
+          "HOLDER_CODE_NOT_FOUND",
           "LINK_NOT_FOUND",
           "NOT_FOUND",
           "ORG_NOT_FOUND",
@@ -294154,6 +295923,7 @@
         "x-codes": [
           "BADGE_LINK_USED",
           "CHANNEL_OFF",
+          "HOLDER_CODE_NOT_FOUND",
           "LINK_NOT_FOUND",
           "NOT_FOUND",
           "ORG_NOT_FOUND",
