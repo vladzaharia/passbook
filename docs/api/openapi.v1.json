@@ -80136,6 +80136,32 @@
                   "type": "object",
                   "additionalProperties": {}
                 },
+                "factor": {
+                  "type": "string",
+                  "enum": [
+                    "static",
+                    "printed",
+                    "rolling",
+                    "basic-nfc",
+                    "secure-nfc",
+                    "staff-pin",
+                    "polaris"
+                  ]
+                },
+                "pinKind": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "staff",
+                    "personal",
+                    null
+                  ]
+                },
+                "unverified": {
+                  "type": "boolean"
+                },
                 "at": {
                   "type": "integer",
                   "minimum": 0
@@ -191924,6 +191950,9 @@
                       "data": {
                         "tier": null
                       },
+                      "factor": "static",
+                      "pinKind": "staff",
+                      "unverified": false,
                       "at": 1795570500000
                     }
                   ],

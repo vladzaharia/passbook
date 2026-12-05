@@ -9187,6 +9187,9 @@ export type PassesActivityListResponse = {
     actorType: "user" | "api_key" | "system" | "connection" | "device" | "holder" | "scanner" | null;
     actorId: string | null;
     data: Record<string, unknown>;
+    factor?: "static" | "printed" | "rolling" | "basic-nfc" | "secure-nfc" | "staff-pin" | "polaris";
+    pinKind?: "staff" | "personal" | null;
+    unverified?: boolean;
     at: number;
   }>;
   nextCursor: string | null;
