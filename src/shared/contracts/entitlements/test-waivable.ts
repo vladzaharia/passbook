@@ -22,6 +22,7 @@ export const TEST_WAIVABLE: readonly string[] = [
   'passes.locations',
   'passes.beacons',
   'passes.rolling',
+  'brand.liveCode',
   'templates.stylesBlocked',
   'bundles',
 ];

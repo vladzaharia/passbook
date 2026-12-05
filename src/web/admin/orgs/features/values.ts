@@ -70,7 +70,7 @@ export const FEATURE_GROUPS: readonly { title: string; keys: readonly Entitlemen
   { title: 'Data', keys: ['audit.retentionDays', 'audit.export', 'reports.full'] },
   {
     title: 'Brand and identity',
-    keys: ['brand.mark', 'domains', 'identity.own', 'identity.managed'],
+    keys: ['brand.mark', 'brand.liveCode', 'domains', 'identity.own', 'identity.managed'],
   },
   { title: 'Pass assistant', keys: ['ai.credits'] },
 ];

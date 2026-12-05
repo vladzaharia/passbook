@@ -38,6 +38,10 @@ const SITES: Record<string, Site> = {
   'api.orgRate': { file: 'modules/api-keys/plan-rate.ts' },
   'api.rateTier': { file: 'modules/api-keys/plan-rate.ts' },
   'audit.export': { file: 'modules/audit/routes.ts' },
+  'brand.liveCode': {
+    file: 'modules/settings/inherit.ts',
+    callers: [['modules/settings/service.ts', 'planGateIssue(']],
+  },
   'brand.mark': { file: 'modules/orgs/service-entitlements.ts' },
   bundles: { file: 'modules/bundles/routes.ts' },
   'identity.own': { file: 'modules/identities/identity-gates.ts' },
