@@ -1,14 +1,15 @@
 import { Bell, MapPin } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { ScanRole } from '@/shared/contracts/scan.ts';
 import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import {
   ChoiceGroup,
   type ChoiceOption,
+  Combobox,
   FormField,
   Input,
   SectionHead,
   SegmentedControl,
-  Select,
 } from '@/web/ui/index.ts';
 import type { AddDeviceDraft } from './add-device-draft.ts';
 
@@ -17,6 +18,14 @@ type Set = (patch: Partial<AddDeviceDraft>) => void;
 
 const opts = <T extends string>(labels: Record<T, string>) =>
   (Object.keys(labels) as T[]).map((value) => ({ value, label: labels[value] }));
+function Labelled({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div className="flex min-w-0 flex-col">
+      <span className="mb-2 text-sm font-medium text-fg">{label}</span>
+      {children}
+    </div>
+  );
+}
 const INPUTS: AddDeviceDraft['input'][] = ['auto', 'touch', 'keys'];
 
 /** The name, and for a staff device how it takes input. */
@@ -50,13 +59,15 @@ export function DeviceStep({
         )}
       </FormField>
       {draft.kind === 'staff' ? (
-        <SegmentedControl
-          label={SCAN_HELP_COPY.input.label}
-          block
-          value={draft.input}
-          onValueChange={(input) => set({ input })}
-          options={INPUTS.map((value) => ({ value, label: SCAN_HELP_COPY.input[value] }))}
-        />
+        <Labelled label={SCAN_HELP_COPY.input.label}>
+          <SegmentedControl
+            label={SCAN_HELP_COPY.input.label}
+            block
+            value={draft.input}
+            onValueChange={(input) => set({ input })}
+            options={INPUTS.map((value) => ({ value, label: SCAN_HELP_COPY.input[value] }))}
+          />
+        </Labelled>
       ) : null}
     </div>
   );
@@ -102,7 +113,7 @@ export function SignInStep({
       {draft.ownership === 'personal' ? (
         <FormField label="Person" required error={errors.personalStaffId}>
           {(p) => (
-            <Select
+            <Combobox
               {...p}
               value={draft.personalStaffId}
               onValueChange={(personalStaffId) => set({ personalStaffId })}
@@ -112,13 +123,15 @@ export function SignInStep({
           )}
         </FormField>
       ) : null}
-      <SegmentedControl<ScanRole>
-        label="Who can sign in"
-        block
-        value={draft.ceiling}
-        onValueChange={(ceiling) => set({ ceiling })}
-        options={opts(SCAN_HELP_COPY.ceiling)}
-      />
+      <Labelled label="Highest role">
+        <SegmentedControl<ScanRole>
+          label="Highest role"
+          block
+          value={draft.ceiling}
+          onValueChange={(ceiling) => set({ ceiling })}
+          options={opts(SCAN_HELP_COPY.ceiling)}
+        />
+      </Labelled>
     </div>
   );
 }

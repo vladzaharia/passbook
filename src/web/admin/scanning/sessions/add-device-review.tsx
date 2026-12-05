@@ -54,7 +54,7 @@ export function AddReview({
               icon: TILE_ICON[tile],
               title: draft.name.trim(),
               line: TILE_LABEL[tile],
-              ...(staff ? { meta: SCAN_HELP_COPY.input[draft.input] } : {}),
+              ...(staff ? { meta: `Input: ${SCAN_HELP_COPY.input[draft.input]}` } : {}),
             },
           ],
         },
@@ -70,7 +70,7 @@ export function AddReview({
                       draft.ownership === 'personal'
                         ? `${SCAN_HELP_COPY.ownership.personal} · ${person ?? ''}`
                         : SCAN_HELP_COPY.ownership.shared,
-                    meta: SCAN_HELP_COPY.ceiling[draft.ceiling satisfies ScanRole],
+                    meta: `Up to ${SCAN_HELP_COPY.ceiling[draft.ceiling satisfies ScanRole]}`,
                   },
                 ],
               },

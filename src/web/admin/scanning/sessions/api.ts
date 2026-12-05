@@ -91,6 +91,17 @@ export function useAddSessionDevice(id: string) {
     onSuccess: refresh,
   });
 }
+/** The owner, sign-in ceiling, alerts and coverage Add device cannot send: an edit once the device exists. */
+export function useSaveStaffFields(sessionId: string) {
+  const refresh = useRefreshSessions();
+  return useMutation({
+    mutationFn: ({ id, body }: { id: string; body: z.input<typeof UpdateScanningDeviceSchema> }) =>
+      api.patch(`/api/v1/scanning-sessions/${sessionId}/devices/${id}`, ScanningDeviceSchema, body),
+    onSuccess: () => {
+      void refresh();
+    },
+  });
+}
 export function useUpdateSessionDevice(sessionId: string, id: string) {
   const refresh = useRefreshSessions();
   return useMutation({

@@ -8,6 +8,7 @@ import type {
 import type {
   CreateScanningDeviceSchema,
   ScanInputPin,
+  UpdateScanningDeviceSchema,
 } from '@/shared/contracts/scanning-sessions.ts';
 import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import { SCAN_SURFACE_LABELS } from '@/shared/scan-surfaces.ts';
@@ -43,6 +44,7 @@ export const emptyAddDraft = (name = ''): AddDeviceDraft => ({
   coverage: null,
 });
 
+/** What Add device takes: the server refuses owner, sign-in ceiling, alerts and coverage here. */
 export function addDeviceBody(
   d: AddDeviceDraft,
   name: string,
@@ -53,6 +55,15 @@ export function addDeviceBody(
     deviceRole: 'scan',
     surface: d.layout,
     ...(d.input === 'auto' ? {} : { input: d.input }),
+  };
+}
+
+/** The staff fields that differ from the defaults, saved by an edit once the device exists. */
+export function staffFieldsBody(
+  d: AddDeviceDraft,
+): z.input<typeof UpdateScanningDeviceSchema> | null {
+  if (d.kind !== 'staff') return null;
+  const body: z.input<typeof UpdateScanningDeviceSchema> = {
     ...(d.ownership === 'personal'
       ? { ownership: 'personal' as const, personalStaffId: d.personalStaffId }
       : {}),
@@ -60,6 +71,7 @@ export function addDeviceBody(
     ...(d.alerts === 'default' ? {} : { alerts: d.alerts }),
     ...(d.coverage ? { coverage: d.coverage } : {}),
   };
+  return Object.keys(body).length ? body : null;
 }
 
 export const ADD_STEPS = [
@@ -71,8 +83,12 @@ export const ADD_STEPS = [
 ] as const;
 export type AddStepId = (typeof ADD_STEPS)[number]['id'];
 
-export function addErrors(d: AddDeviceDraft) {
+export const LIMIT_ERROR = 'Your plan has no more devices.';
+
+/** `full`: the plan's device count is used up. */
+export function addErrors(d: AddDeviceDraft, full = false) {
   return {
+    kind: full ? { limit: LIMIT_ERROR } : undefined,
     device: d.name.trim() ? undefined : { name: 'Name the device.' },
     signin:
       d.kind === 'staff' && d.ownership === 'personal' && !d.personalStaffId

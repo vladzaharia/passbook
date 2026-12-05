@@ -39,4 +39,30 @@ describe('KindStep', () => {
     render(<Harness limit={{ used: 4, limit: 10 }} />);
     expect(screen.getByText(/4 of 10 devices/)).toBeInTheDocument();
   });
+  it('labels the kiosk button as a guest device', () => {
+    render(<Harness />);
+    expect(screen.getByText('Guest device')).toBeInTheDocument();
+  });
+  it('shows a gated tile with its plan and does not pick it', async () => {
+    const user = userEvent.setup();
+    const gate = {
+      plan: { id: 'season-pass', name: 'Season Pass' },
+      href: '/plan',
+      canManage: false,
+    };
+    render(
+      <KindStep value="phone" onChange={vi.fn()} onKiosk={onKiosk} gates={{ operator: gate }} />,
+    );
+    const tile = screen.getByRole('radio', { name: /^Console/ });
+    expect(tile).toHaveAttribute('aria-disabled', 'true');
+    await user.click(tile);
+    expect(screen.getByRole('radio', { name: /^Handheld/ })).toBeChecked();
+  });
+  it('commits a tile on double click', async () => {
+    const user = userEvent.setup();
+    const commit = vi.fn();
+    render(<KindStep value="phone" onChange={vi.fn()} onKiosk={onKiosk} onCommit={commit} />);
+    await user.dblClick(screen.getByRole('radio', { name: /^Monitor/ }));
+    expect(commit).toHaveBeenCalled();
+  });
 });
