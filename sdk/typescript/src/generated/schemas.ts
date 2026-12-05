@@ -11452,6 +11452,19 @@ export type PlatformBillingQuotesUpdateResponse = {
   } | null;
 };
 
+export type PlatformCatalogCancelPublishResponse = {
+  held: true;
+  holdId: string;
+  version: number;
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  raises: Array<string>;
+  scheduledFor: number;
+  createdAt: number;
+  cancelledAt: number | null;
+  startedAt: number | null;
+};
+
 export type PlatformCatalogCheckVersionResponse = {
   version: number;
   valid: boolean;
@@ -11582,6 +11595,19 @@ export type PlatformCatalogListVersionsResponse = {
   nextCursor: string | null;
 };
 
+export type PlatformCatalogPublishHoldResponse = {
+  held: true;
+  holdId: string;
+  version: number;
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  raises: Array<string>;
+  scheduledFor: number;
+  createdAt: number;
+  cancelledAt: number | null;
+  startedAt: number | null;
+};
+
 export type PlatformCatalogPublishStatusResponse = {
   runId: string;
   version: number;
@@ -11619,6 +11645,17 @@ export type PlatformCatalogPublishVersionResponse = {
   errorCode: string | null;
   startedAt: number;
   finishedAt: number | null;
+} | {
+  held: true;
+  holdId: string;
+  version: number;
+  movePrices: "none" | "next_period";
+  noticeDays: number;
+  raises: Array<string>;
+  scheduledFor: number;
+  createdAt: number;
+  cancelledAt: number | null;
+  startedAt: number | null;
 };
 
 export type PlatformCatalogRetireVersionResponse = {
@@ -11636,6 +11673,18 @@ export type PlatformCatalogRetireVersionResponse = {
   errorCode: string | null;
   startedAt: number;
   finishedAt: number | null;
+};
+
+export type PlatformCatalogRetrieveImpactResponse = {
+  version: number;
+  raises: number;
+  holdHours: number;
+  changes: Array<{
+    key: string;
+    preset: string;
+    kind: "off" | "down" | "on" | "up" | "changed";
+    orgs: number;
+  }>;
 };
 
 export type PlatformCatalogRetrieveVersionResponse = {

@@ -1,19 +1,24 @@
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState } from 'react';
-import type { PublishCatalog } from '@/shared/contracts/catalog-publish.ts';
+import type { CatalogPublishHold, PublishCatalog } from '@/shared/contracts/catalog-publish.ts';
+import { CATALOG_HOLD_COPY } from '@/shared/copy/catalog-hold.ts';
 import { STEP_UP_ACTIONS } from '@/shared/copy/step-up-actions.ts';
 import { isApiError } from '@/web/lib/errors.ts';
 import { isStepUp, requestStepUp } from '@/web/lib/step-up.ts';
 import { Button, toast, useWizard, WizardDialog, WizardReview } from '@/web/ui/index.ts';
 import type { MatrixPlan } from './matrix-model.ts';
+import { HeldDialog } from './publish-impact.tsx';
 import { PublishProgress } from './publish-progress.tsx';
 import {
   isPublishRunning,
+  useCancelHold,
   usePublish,
   usePublishDiff,
+  usePublishImpact,
   usePublishStatus,
 } from './publish-queries.ts';
 import {
+  impactSummary,
   MOVE_LABEL,
   PUBLISH_HINTS,
   PUBLISH_STEPS,
@@ -22,6 +27,7 @@ import {
   reviewConsequences,
   reviewSections,
   StepChanges,
+  StepImpact,
   StepPrices,
   word,
 } from './publish-steps.tsx';
@@ -60,6 +66,7 @@ export function PublishDialog({
     options.noticeDays <= 365;
   const [started, setStarted] = useState(resume);
   const [stale, setStale] = useState(false);
+  const [held, setHeld] = useState<CatalogPublishHold | null>(null);
   const [changed, setChanged] = useState(false);
   /** After a stale etag: the diff and the checks are being read again, and Next waits for them. */
   const [refresh, setRefresh] = useState<'idle' | 'loading' | 'failed'>('idle');
@@ -76,7 +83,9 @@ export function PublishDialog({
     enabled: open && !started,
     gcTime: 0,
   });
+  const impact = usePublishImpact(version, open && !started);
   const publish = usePublish(version);
+  const cancel = useCancelHold(version);
   const status = usePublishStatus(version, started);
   const run = status.data;
   const errors = validation.data?.violations.filter((v) => v.severity === 'error') ?? [];
@@ -126,11 +135,12 @@ export function PublishDialog({
         }
         return;
       }
-      await publish.mutateAsync({
+      const result = await publish.mutateAsync({
         movePrices: options.movePrices,
         noticeDays: options.noticeDays ?? 30,
       });
-      setStarted(true);
+      if ('held' in result) setHeld(result);
+      else setStarted(true);
     } catch (cause) {
       handle(cause);
     } finally {
@@ -147,7 +157,9 @@ export function PublishDialog({
           ? word(changes.length, 'change')
           : s.id === 'prices' && noticeOk
             ? `${MOVE_LABEL[options.movePrices]} · ${word(options.noticeDays ?? 0, 'day')}`
-            : undefined,
+            : s.id === 'impact' && impact.data
+              ? impactSummary(impact.data)
+              : undefined,
     })),
     errors: {
       changes: {
@@ -155,6 +167,11 @@ export function PublishDialog({
         ...(diff.isError || refresh === 'failed' ? { diff: 'Could not load the changes.' } : {}),
         ...(errors.length ? { validate: errors[0]?.message } : {}),
       },
+      impact: impact.isError
+        ? { impact: 'Could not load the impact.' }
+        : impact.data
+          ? undefined
+          : { wait: 'Loading.' },
       prices: noticeOk ? undefined : { noticeDays: 'Enter 0 to 365 days.' },
       review: stale ? { stale: 'This draft changed elsewhere.' } : undefined,
     },
@@ -168,6 +185,7 @@ export function PublishDialog({
     if (run?.status === 'done') settle();
     setStarted(resume);
     setStale(false);
+    setHeld(null);
     setChanged(false);
     setRefresh('idle');
     setOptions({ movePrices: 'none', noticeDays: 30 });
@@ -186,7 +204,7 @@ export function PublishDialog({
   return (
     <>
       <WizardDialog
-        open={open && !started}
+        open={open && !started && !held}
         onOpenChange={(o) => (o ? undefined : close())}
         title="Publish"
         wizard={w}
@@ -216,6 +234,14 @@ export function PublishDialog({
             plans={plans}
           />
         ) : null}
+        {w.id === 'impact' ? (
+          <StepImpact
+            impact={impact.data}
+            loading={impact.isPending}
+            failed={impact.isError}
+            plans={plans}
+          />
+        ) : null}
         {w.id === 'prices' ? (
           <StepPrices
             options={options}
@@ -227,11 +253,28 @@ export function PublishDialog({
         {w.id === 'review' ? (
           <WizardReview
             onEdit={w.go}
-            sections={reviewSections(changes, plans, options)}
-            consequences={reviewConsequences(changes, options)}
+            sections={reviewSections(changes, plans, options, impact.data)}
+            consequences={reviewConsequences(changes, options, impact.data)}
           />
         ) : null}
       </WizardDialog>
+      <HeldDialog
+        open={open && held !== null}
+        onClose={close}
+        scheduledFor={held?.scheduledFor ?? 0}
+        cancelling={cancel.isPending}
+        onCancel={() =>
+          cancel.mutate(undefined, {
+            onSuccess: () => {
+              toast.success(CATALOG_HOLD_COPY.cancelled);
+              close();
+            },
+            onError: (cause) => {
+              if (!isStepUp(cause)) toast.error(cause, 'Could not cancel');
+            },
+          })
+        }
+      />
       <PublishProgress
         version={version}
         open={open && started}

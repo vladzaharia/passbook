@@ -8,6 +8,7 @@ import { grant } from '../../platform/authority.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { tenantSql } from '../../platform/authority-cond.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { HOLD_CODES, noOpenHold } from './repo-catalog-guards.ts';
 
 type Patch = z.infer<typeof CatalogPatchSchema>;
 type Detail = z.infer<typeof CatalogVersionDetailSchema>;
@@ -184,8 +185,9 @@ export async function patchDraftRows(
         undefined,
         'config',
       ),
+      noOpenHold(v),
     ],
-    codes: { config: 'CATALOG_VERSION_CONFLICT' },
+    codes: HOLD_CODES,
     tables: TABLES,
   });
   g.update('catalog_versions', { set: { doc_json: next }, where: { version: v } });
