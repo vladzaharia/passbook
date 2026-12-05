@@ -116,8 +116,8 @@ function WalletRow({ wallet, interval }: { wallet: RollingWallet; interval: Roll
   const c = cadenceFor(wallet, interval);
   return (
     <li className="grid gap-2 px-3 py-2.5" data-wallet={wallet}>
-      <p className="flex flex-wrap gap-x-4 text-sm text-fg-muted">
-        <span className="w-16 font-medium text-fg-strong">{ROLLING_COPY.wallets[wallet]}</span>
+      <p className="flex flex-col text-sm text-fg-muted">
+        <span className="font-medium text-fg-strong">{ROLLING_COPY.wallets[wallet]}</span>
         <span>{ROLLING_COPY.cadence(formatInterval(c.periodS), formatInterval(c.worksUpToS))}</span>
       </p>
       <RollingTimeline cadence={c} />

@@ -163,6 +163,6 @@ export function useTheme(): ThemeContextValue {
 export function useResolvedTheme(): 'light' | 'dark' {
   const ctx = useContext(ThemeContext);
   if (ctx) return ctx.resolved;
-  const set = document.documentElement.dataset.theme;
+  const set = typeof document === 'undefined' ? undefined : document.documentElement.dataset.theme;
   return set === 'dark' || set === 'light' ? set : systemTheme();
 }
