@@ -35,7 +35,7 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
         protectWindow();
         ctx = new ReaderContext(this, new Handler(Looper.getMainLooper()), this);
         ManagedConfig managed = ManagedConfig.read(this);
-        ctx.config = startConfig(managed.apply(ReaderConfig.load(this)), getIntent());
+        ctx.config = startConfig(managed.apply(savedConfig()), getIntent());
         ctx.keepAwake = on -> {
             if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
             else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
@@ -61,9 +61,15 @@ public final class MainActivity extends ComponentActivity implements WebSurface.
      * recording and the recents thumbnail. Debug builds stay capturable for screenshots in testing.
      */
     private void protectWindow() {
-        if (BuildConfig.DEBUG) return;
-        getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
-        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false);
+        SecureWindow.protect(this);
+    }
+
+    /** The saved config; an origin that release rules refuse resets to the default verifier. */
+    private ReaderConfig savedConfig() {
+        ReaderConfig saved = ReaderConfig.load(this);
+        ReaderConfig checked = VerifierOriginPolicy.enforce(saved, BuildConfig.DEBUG, ManagedConfig.allowedOrigins(this));
+        if (checked != saved) android.util.Log.w("PassBook", "reader.config_reset code=origin_refused");
+        return checked;
     }
 
     /** A debug build can start on one local origin from an intent extra; release builds and bad values keep the saved one. */
