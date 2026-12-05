@@ -8658,6 +8658,7 @@ class MembershipsListItem(_Model):
 class MembershipsListResponse(_Model):
     items: _List[MembershipsListResponseItemsItem]
     nextCursor: str | None
+    idpRoles: _List[_Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str] | None = None
 
 class MembershipsListResponseItemsItem(_Model):
     id: str

@@ -4967,6 +4967,7 @@ export type MembershipsListResponse = {
     accessPaused?: boolean;
   }>;
   nextCursor: string | null;
+  idpRoles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
 };
 
 export type MembershipsRevokeResponse = {
