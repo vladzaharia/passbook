@@ -80,6 +80,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   nfc_tag_keys: SEALED,
   nfc_tag_programs: SEALED,
   nfc_tag_sun: SEALED,
+  nfc_tag_writes: SEALED,
   oauth_flows: BOOKKEEPING,
   operations: 'progress projection of a running action: grants nothing, kept 7 to 30 days',
   org_exports: 'the export records themselves',

@@ -217,6 +217,12 @@ const RULES: Rule[] = [
   [/TagPrograms/, /(^|\.)idem$/, 'program-0001'],
   [/TagPrograms\w*Result$/, /(^|\.)state$/, 'programmed'],
   [/TagPrograms\w*Result$/, /(^|\.)refusal$/, null],
+  // A Basic tag write (contracts/nfc-tag-writes.ts): the password is dummy hex.
+  [/Tags?Writes/, /(^|\.)password\.pwd$/, '1a2b3c4d'],
+  [/Tags?Writes/, /(^|\.)password\.pack$/, '5e6f'],
+  [/Tags?Writes/, /previousPasswords\[\d+\]\.pwd$/, '1a2b3c4d'],
+  [/Tags?Writes/, /previousPasswords\[\d+\]\.pack$/, '5e6f'],
+  [/Tags?Writes/, /(^|\.)idem$/, 'write-0001'],
   // A retention sweep deletes what is older than the policy (retention/receipt-service.ts).
   [/^retention\./, /\.policyDays$/, 365],
   [/^retention\./, /\.cutoffAt$/, T.recent - 365 * 86_400_000],

@@ -2436,6 +2436,17 @@ POST /api/v1/scan/tag-programs/:id/abort
 POST /api/v1/scan/tag-programs/:id/abort
 POST /api/v1/scan/tag-programs/:id/abort
 POST /api/v1/scan/tag-programs/:id/abort
+POST /api/v1/scan/tags/writes
+POST /api/v1/scan/tags/writes
+POST /api/v1/scan/tags/writes
+POST /api/v1/scan/tags/writes/:id/complete
+POST /api/v1/scan/tags/writes/:id/complete
+POST /api/v1/scan/tags/writes/:id/complete
+POST /api/v1/scan/tags/writes/:id/complete
+POST /api/v1/scan/tags/writes/:id/abort
+POST /api/v1/scan/tags/writes/:id/abort
+POST /api/v1/scan/tags/writes/:id/abort
+POST /api/v1/scan/tags/writes/:id/abort
 POST /api/v1/scan/session/open-now
 POST /api/v1/scan/session/open-now
 POST /api/v1/scan/session/open-now
