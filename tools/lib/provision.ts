@@ -73,6 +73,20 @@ export const hasReceiptLock = (listOutput: string): boolean =>
       );
     });
 
+/**
+ * Warning text when the bucket's receipt lock cannot be confirmed, else null. Never throws and never stops a
+ * deploy: the list is wrangler's prose, and the retention probe reports a missing lock from the Worker.
+ */
+export const receiptLockWarning = (bucket: string, list: () => string): string | null => {
+  try {
+    if (hasReceiptLock(list())) return null;
+  } catch (error) {
+    const why = error instanceof Error ? error.message.split('\n')[0] : 'unknown error';
+    return `Warning: could not list R2 lock rules for ${bucket} (${why}); the receipt lock is unchecked.`;
+  }
+  return `Warning: R2 bucket ${bucket} has no receipt lock (docs/operations.md, Receipt lock).`;
+};
+
 export function buildSteps(n: WranglerNames): Step[] {
   return [
     {

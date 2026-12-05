@@ -48,7 +48,7 @@ import { e2eReleaseProblems } from './lib/e2e-release.ts';
 import { entitlementsRefusal, orgsWithoutEntitlements } from './lib/entitlements-gate.ts';
 import { readJsonc } from './lib/jsonc.ts';
 import { parseBookmark, predeployProblems } from './lib/predeploy.ts';
-import { hasReceiptLock } from './lib/provision.ts';
+import { receiptLockWarning } from './lib/provision.ts';
 import { unmigratedWalletAccounts, walletMigrationRefusal } from './lib/wallet-migrate-gate.ts';
 import { anyWalletReleased, walletReleaseRefusal } from './lib/wallet-release-deploy.ts';
 
@@ -95,12 +95,9 @@ const checkSecrets = () => {
     process.exit(1);
   }
   const bucket = config.r2_buckets?.find((b) => b.binding === 'BUCKET')?.bucket_name;
-  if (bucket && !hasReceiptLock(wrangler('r2', 'bucket', 'lock', 'list', bucket))) {
-    console.error(
-      `Not migrating. R2 bucket ${bucket} has no receipt lock (docs/operations.md, Receipt lock).`,
-    );
-    process.exit(1);
-  }
+  const unlocked =
+    bucket && receiptLockWarning(bucket, () => wrangler('r2', 'bucket', 'lock', 'list', bucket));
+  if (unlocked) console.warn(unlocked);
   const versions = (prefix: string) =>
     secretNames(listed).flatMap((name) => {
       const match = new RegExp(`^${prefix}_V([1-9]\\d*)$`).exec(name);

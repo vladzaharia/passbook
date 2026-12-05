@@ -7,6 +7,7 @@ import {
   LEGACY_SECRETS,
   namesFrom,
   provision,
+  receiptLockWarning,
   type WranglerNames,
 } from './provision.ts';
 
@@ -143,5 +144,24 @@ describe('hasReceiptLock', () => {
     expect(hasReceiptLock(lock({ condition: 'after 30 days' }))).toBe(false);
     expect(hasReceiptLock(lock({ condition: 'indefinitely' }))).toBe(false);
     expect(hasReceiptLock("There are no lock rules for bucket 'wallet-passes'.")).toBe(false);
+  });
+});
+
+describe('receiptLockWarning', () => {
+  it('says nothing when the rule is there', () => {
+    expect(receiptLockWarning('wallet-passes', () => LOCK_LIST)).toBeNull();
+  });
+
+  it('warns, and does not throw, when the rule is missing or the list fails', () => {
+    const none = receiptLockWarning(
+      'wallet-passes',
+      () => "There are no lock rules for bucket 'wallet-passes'.",
+    );
+    expect(none).toContain('wallet-passes has no receipt lock');
+    const failed = receiptLockWarning('wallet-passes', () => {
+      throw new Error('Command failed: npx wrangler r2 bucket lock list wallet-passes\nmore');
+    });
+    expect(failed).toContain('could not list R2 lock rules for wallet-passes (Command failed');
+    expect(failed).not.toContain('more');
   });
 });
