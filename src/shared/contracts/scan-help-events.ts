@@ -100,3 +100,18 @@ export const ScanHelpRingSchema = z.object({
 });
 /** The approver's receipt doorbell `{approval: {id}}`: a nudge to read the receipts again. */
 export const ScanApprovalDoorbellSchema = z.object({ approval: z.object({ id: IdSchema }) });
+
+/**
+ * The reach actions that need a fresh PIN: under `scan.approvalPin: 'shared'`, on a Shared
+ * device, a PIN older than `SHARED_REACH_CONFIRM_MS` gives 401 `REACH_CONFIRM_REQUIRED`.
+ */
+export const SCAN_REACH_FRESH_ACTIONS = [
+  'approve',
+  'deny',
+  'remote_undo',
+  'remote_sign_out',
+  'kiosk_pause',
+  'kiosk_resume',
+] as const;
+export type ScanReachFreshAction = (typeof SCAN_REACH_FRESH_ACTIONS)[number];
+export const SHARED_REACH_CONFIRM_MS = 2 * 60_000;

@@ -261,7 +261,7 @@ export const ScanApprovalReceiptsSchema = z.strictObject({
   items: z.array(ScanApprovalReceiptSchema).max(100),
 });
 /** `POST /scan/approvals/{id}/not-me`: the personal PIN; ends the badge link, clears the PIN and tells the admins, as the portal's Not me does. */
-export const ScanApprovalNotMeSchema = z.strictObject({ pin: ScanPinSchema });
+export const ScanDeviceNotMeSchema = z.strictObject({ pin: ScanPinSchema });
 /** The org's badge policy, as the session and the settings page show it. */
 export const BadgePolicySchema = z.strictObject({
   enabled: z.boolean(),
