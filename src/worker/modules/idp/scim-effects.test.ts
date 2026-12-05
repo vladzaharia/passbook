@@ -48,6 +48,16 @@ describe('SCIM effects: sessions', () => {
     expect(await mirror(scimId)).toMatchObject({ revoke_pending: 0 });
   });
 
+  it('ends them when the only role left is beta', async () => {
+    const s = await scimRig();
+    const { p, link, scimId } = await pushed(s);
+    const account = s.r.fake.accounts.get(p.subject);
+    account?.roles.clear();
+    account?.roles.add('beta');
+    await off(s, scimId, p);
+    expect(await liveSessions(p.id)).toEqual([link]);
+  });
+
   it('does not fire again for a DELETE of an account that is already off', async () => {
     const s = await scimRig();
     const { p, scimId } = await pushed(s);
