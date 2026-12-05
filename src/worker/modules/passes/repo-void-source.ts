@@ -1,5 +1,6 @@
 import type { Check } from '../../platform/authority-checks.ts';
 import { tenantCheck } from '../../platform/authority-cond.ts';
+import { first } from '../../platform/db.ts';
 
 /**
  * A pass whose current void was written by its connection: voided, not removed, flagged missing or
@@ -40,5 +41,21 @@ export function voidedByConnectionCheck(
     'config',
     `EXISTS (SELECT 1 FROM passes p WHERE p.id = ? AND p.org_id = {org} AND p.mode = {mode} AND ${sql})`,
     since === undefined ? [passId, connectionId] : [passId, connectionId, since],
+  );
+}
+
+/** Whether the pass's current void is still the connection's write (the filter's rule on one pass). */
+export async function isConnectionVoid(
+  db: D1Database,
+  passId: string,
+  connectionId: string,
+  since?: number,
+): Promise<boolean> {
+  const rule = voidedByConnectionFilter(connectionId, since);
+  return (
+    (await first(db, `SELECT 1 AS ok FROM passes WHERE id = ? AND ${rule.sql}`, [
+      passId,
+      ...rule.params,
+    ])) !== null
   );
 }

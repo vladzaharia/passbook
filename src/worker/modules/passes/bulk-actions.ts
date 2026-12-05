@@ -1,12 +1,17 @@
-import { AppError, ForbiddenError, NotFoundError, ValidationError } from '../../platform/errors.ts';
+import {
+  AppError,
+  ForbiddenError,
+  NotFoundError,
+  UnauthenticatedError,
+  ValidationError,
+} from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { dispatchSafely } from '../delivery/issuance-intent.ts';
 import type { TenantPassWrite } from './http.ts';
 import { resendEmail } from './pass-service-delivery.ts';
 import { removePass } from './remove.ts';
 import type { Pass } from './repo.ts';
 import { getPass } from './repo-read-pass.ts';
-import { voidedByConnectionCheck } from './repo-void-source.ts';
+import { isConnectionVoid, voidedByConnectionCheck } from './repo-void-source.ts';
 import { type ScopeArg, scopeOrg } from './scope.ts';
 import { type Actor, unvoidPass, voidPass } from './service.ts';
 
@@ -61,23 +66,28 @@ async function unvoidOne(
     ? [voidedByConnectionCheck(pass.id, voidedBy.connectionId, voidedBy.since)]
     : undefined;
   try {
+    // The push goes out at commit, as a single unvoid's does, even with the void-reason check.
     await unvoidPass(ctx, actor, pass.id, scope, authority, {
       expectedVersion: pass.version,
+      dispatch: true,
       ...(extraChecks ? { extraChecks } : {}),
     });
   } catch (error) {
     if (!(error instanceof AppError)) throw error;
-    if (error.code === 'VERSION_CONFLICT') {
-      // At an unchanged version the refusal came from the void-reason check, not a concurrent edit.
-      const now = extraChecks ? await getPass(ctx.env.DB, pass.id) : null;
-      return now && now.version === pass.version ? 'VOID_REASON_CHANGED' : 'PASS_CHANGED';
-    }
-    // The check's own refusal: the void is no longer the connection's.
-    if (extraChecks && error.code === 'SCAN_CONFIG_CHANGED') return 'VOID_REASON_CHANGED';
+    // A revoked caller or org ends the call, as it does for void.
+    if (error instanceof ForbiddenError || error instanceof UnauthenticatedError) throw error;
+    if (error.code !== 'VERSION_CONFLICT' && error.code !== 'SCAN_CONFIG_CHANGED')
+      return error.code;
+    // Name what moved: the pass (a newer version), else the void no longer being the connection's.
+    const now = await getPass(ctx.env.DB, pass.id);
+    if (now && now.version !== pass.version) return 'PASS_CHANGED';
+    if (
+      voidedBy &&
+      !(await isConnectionVoid(ctx.env.DB, pass.id, voidedBy.connectionId, voidedBy.since))
+    )
+      return 'VOID_REASON_CHANGED';
     return error.code;
   }
-  // A write with extra checks leaves the push to its caller.
-  if (extraChecks) ctx.waitUntil(dispatchSafely(ctx, { passId: pass.id }));
   return null;
 }
 
