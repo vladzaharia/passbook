@@ -41,7 +41,7 @@ interface RetryParts {
   deps: ScanDeps;
   state(): ScanState;
   inflight: Set<string>;
-  bodies: Map<string, { wire: Wire; draft: Draft }>;
+  bodies: Map<string, { wire: Wire; draft: Draft; direction?: 'in' | 'out' }>;
   send(
     key: string,
     call: (signal: AbortSignal) => Promise<unknown>,

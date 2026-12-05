@@ -24,7 +24,7 @@ export interface Host {
 export function createRunner(deps: ScanDeps, host: Host) {
   /** Requests on the wire, by key. */
   const inflight = new Set<string>();
-  const bodies = new Map<string, { wire: Wire; draft: Draft }>();
+  const bodies = new Map<string, { wire: Wire; draft: Draft; direction?: 'in' | 'out' }>();
 
   function actBody(key: string, wire: Wire, draft: Draft | 'auto'): ActBody {
     const state = host.state();
@@ -112,13 +112,12 @@ export function createRunner(deps: ScanDeps, host: Host) {
     actBody,
   });
 
-  function keep(entry: Unsure, wire: Wire) {
+  function keep(entry: Unsure, wire: Wire, direction: 'in' | 'out' | undefined) {
     const scannerId = deps.scannerId();
     // A tag read never goes to disk: tags need a connection, and the ID stays in memory.
     if (scannerId && !wire.tag) {
       // A code under a draft `/batch` cannot reproduce is never written: it stays in memory.
       if (wire.code !== undefined && !isPlainAuto(entry.draft)) return;
-      const direction = directionOf(entry.draft, host.state(), deps).direction;
       const row: UnsureRow = { entry, scannerId, input: wire, ...(direction ? { direction } : {}) };
       retry.reset();
       deps.unsure.put(row).catch((error: unknown) => {
@@ -233,7 +232,11 @@ export function createRunner(deps: ScanDeps, host: Host) {
           const body = actBody(cmd.key, wire, cmd.draft);
           deps.pin?.touch();
           // A PIN is never kept: strip it before the request can become an unsure retry.
-          bodies.set(cmd.key, { wire, draft: withoutPin(cmd.draft) });
+          bodies.set(cmd.key, {
+            wire,
+            draft: withoutPin(cmd.draft),
+            ...(body.direction ? { direction: body.direction } : {}),
+          });
           send(
             cmd.key,
             (signal) => afterSync(() => deps.api.act(body, { signal })),
@@ -255,7 +258,7 @@ export function createRunner(deps: ScanDeps, host: Host) {
           break;
         case 'unsure.keep': {
           const body = bodies.get(cmd.entry.key);
-          if (body) keep({ ...cmd.entry, draft: body.draft }, body.wire);
+          if (body) keep({ ...cmd.entry, draft: body.draft }, body.wire, body.direction);
           break;
         }
         case 'unsure.drop':

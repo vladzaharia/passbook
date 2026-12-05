@@ -79,7 +79,7 @@ describe('an unsure row hydrated after a reload', () => {
       'k-amount': { actionId: 'redeem', amount: 2 },
     };
     for (const [key, draft] of Object.entries(drafts)) {
-      runner.bodies.set(key, { wire, draft });
+      runner.bodies.set(key, { wire, draft, direction: 'out' });
       runner.run([{ c: 'unsure.keep', entry: { ...plain, key, draft } }]);
     }
     await flush();
