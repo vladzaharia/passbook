@@ -222,7 +222,7 @@ jobs:
         run: echo "deployed=true" >> "$GITHUB_OUTPUT"
 
       - name: Summary
-        if: always() && steps.order.outputs.run == 'true'
+        if: ${{ !cancelled() && steps.order.outputs.run == 'true' }}
         timeout-minutes: 3
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -275,6 +275,7 @@ jobs:
     steps:
       - name: Smoke checks
         id: smoke
+        timeout-minutes: 12
         env:
           PREVIOUS_VERSION: ${{ needs.deploy.outputs.previous }}
         run: |
