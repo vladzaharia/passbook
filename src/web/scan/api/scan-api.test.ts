@@ -278,6 +278,7 @@ describe('createScanApi', () => {
         'draftPut',
         'editNote',
         'reportDevice',
+        'resend',
         'raiseHelp',
         'listHelp',
         'helpDetail',
