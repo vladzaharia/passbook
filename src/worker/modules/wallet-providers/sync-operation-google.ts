@@ -255,13 +255,27 @@ export async function runGoogleWalletProviderOperation(
       confirmed ? { kind: 'success', confirmed } : { kind: 'success' },
     );
   } catch (error) {
-    if (execution.fenceLost) return holdClaim();
+    if (execution.fenceLost) {
+      ctx.log.warn('wallet.google_sync_held', {
+        code: 'WALLET_GOOGLE_SYNC_FENCE',
+        orgId: op.orgId,
+      });
+      return holdClaim();
+    }
     if (!providerStarted) {
       return complete(ctx, claim, op, { kind: 'failure', reason: 'rejected', retryable: false });
     }
     const failure = classifyWalletSyncFailure('google', op.attempts, error, op.kind);
     // A lost authority fence does not settle an ambiguous provider transport.
     if (failure.disposition === 'uncertain') {
+      // The only trace of why a run is left in doubt: the class of error and the provider status, never its body.
+      ctx.log.warn('wallet.google_sync_uncertain', {
+        code: 'WALLET_GOOGLE_SYNC_UNCERTAIN',
+        orgId: op.orgId,
+        error: (error as Error | undefined)?.name ?? 'unknown',
+        errorCode: (error as { code?: string } | undefined)?.code ?? null,
+        status: failure.status,
+      });
       await markWalletClaimUncertain(ctx, { ...claim, now: ctx.clock.now() });
       return 'uncertain';
     }
