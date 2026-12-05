@@ -206376,6 +206376,7 @@
           "ORG_REQUIRED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "SESSION_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
