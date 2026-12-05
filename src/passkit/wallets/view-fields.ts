@@ -27,13 +27,15 @@ export function linkKind(url: string): ViewLinkKind {
   return 'other';
 }
 
+/** An attributed value is read through this many characters; a longer one is cut. */
+const MAX_ATTRIBUTED_CHARS = 4000;
 const ANCHOR = /<a\s[^>]*?href\s*=\s*(["'])(.*?)\1[^>]*>(.*?)<\/a>/giu;
 
 /** `<a href>` links of an attributed value, then the plain value when it is itself a link. */
 export function parseLinks(attributed: Json | undefined, text: string): ViewLink[] {
   const out: ViewLink[] = [];
   if (typeof attributed === 'string')
-    for (const m of attributed.matchAll(ANCHOR)) {
+    for (const m of attributed.slice(0, MAX_ATTRIBUTED_CHARS).matchAll(ANCHOR)) {
       const url = (m[2] ?? '').trim();
       if (url) out.push({ kind: linkKind(url), url, ...(m[3] ? { text: m[3].trim() } : {}) });
     }
