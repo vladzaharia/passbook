@@ -18,7 +18,13 @@ import {
 import { componentLabel } from '../labels.ts';
 import { type AdminIncident, useWithdrawIncident } from '../queries.ts';
 import { OrgsDialog } from './orgs-dialog.tsx';
-import { canEditOrgs, EDIT_WINDOW_MS, type OnRefused, openedBy } from './rules.ts';
+import {
+  type Closures,
+  canEditOrgs,
+  type OnRefused,
+  openedBy,
+  titleEditableUntil,
+} from './rules.ts';
 
 const F = INCIDENT_DETAIL.facts;
 const at = (ms: number) => formatDateTimeIn(ms, DEFAULT_TIME_ZONE);
@@ -27,10 +33,12 @@ const at = (ms: number) => formatDateTimeIn(ms, DEFAULT_TIME_ZONE);
 export function FactsCard({
   incident,
   now,
+  closed,
   onRefused,
 }: {
   incident: AdminIncident;
   now: number;
+  closed: Closures;
   onRefused: OnRefused;
 }) {
   const [editing, setEditing] = useState(false);
@@ -39,12 +47,14 @@ export function FactsCard({
   if (withdrawnAt !== null) items.push({ label: F.withdrawn, value: at(withdrawnAt) });
   else if (resolvedAt === null)
     items.push({ label: F.duration, value: formatStay(now - incident.startedAt) });
-  else
+  else {
     items.push(
       { label: F.resolved, value: at(resolvedAt) },
       { label: F.lasted, value: formatStay(resolvedAt - incident.startedAt) },
-      { label: F.titleUntil, value: at(resolvedAt + EDIT_WINDOW_MS) },
     );
+    const until = titleEditableUntil(incident, now, closed);
+    if (until !== null) items.push({ label: F.titleUntil, value: at(until) });
+  }
   items.push(
     { label: F.openedBy, value: openedBy(incident) },
     { label: F.component, value: componentLabel(incident.component) },

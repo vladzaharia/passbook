@@ -12,9 +12,9 @@ export interface ChoiceOption<V extends string> {
   line?: string;
   icon?: LucideIcon;
   tag?: { icon?: LucideIcon; text: string; tone?: 'muted' | 'warn' };
-  /** The option is in the plan above the viewer's: shown, disabled, with the reason. */
   /** Shown but not choosable. */
   disabled?: boolean;
+  /** The option is in the plan above the viewer's: shown, disabled, with the reason. */
   gate?: { plan: { id: string; name: string }; href: string; canManage: boolean };
 }
 

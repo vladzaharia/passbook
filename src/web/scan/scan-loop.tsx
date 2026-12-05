@@ -138,7 +138,12 @@ export function ScanLoop({
     tagCard: tags.card,
     setPass,
   });
-  const notices = useNotices(session, s, noticesCovered(tags.tint ?? view.tint, tags.card));
+  const notices = useNotices(
+    session,
+    s,
+    noticesCovered(tags.tint ?? view.tint, tags.card),
+    dispatch,
+  );
   const testChip = <TestChip mode={scanner?.mode ?? getMode()} />;
   const chipsNode = (
     <>

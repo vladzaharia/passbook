@@ -46,3 +46,8 @@ export const NOTICE_COPY = {
 export const noticeUpdated = (time: string) => `Updated ${time}`;
 export const noticeResolved = (time: string) => `Resolved ${time}`;
 export const noticeMore = (n: number) => `+${n}`;
+export const noticeChipLabel = (
+  impact: z.infer<typeof IncidentImpactSchema>,
+  title: string,
+  more: number,
+) => `${NOTICE_IMPACT[impact]}: ${title}${more > 0 ? ` ${noticeMore(more)}` : ''}`;

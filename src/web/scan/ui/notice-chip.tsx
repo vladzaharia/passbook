@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import type { ScanNoticeSchema } from '../../../shared/contracts/status.ts';
-import { NOTICE_IMPACT, noticeMore } from '../../../shared/copy/notices.ts';
+import { noticeChipLabel, noticeMore } from '../../../shared/copy/notices.ts';
 import { typeOf } from '../../../shared/scan-roles.ts';
 import { IMPACT_ICON } from '../../ui/notice-timeline.tsx';
 
@@ -14,12 +14,12 @@ export function sortNotices(notices: readonly ScanNotice[]): ScanNotice[] {
   return [...notices].sort((a, b) => RANK[b.impact] - RANK[a.impact] || b.updatedAt - a.updatedAt);
 }
 
-/** Only a Scanner or an Operator shows notices; a Kiosk, Customer screen or Monitor never does. */
+/** Staff-facing devices show notices: Scanner, Operator and Monitor. A Kiosk or Customer screen never does. */
 export function showsNotices(session: ScanSession): boolean {
   const scanner = session.scanner;
   if (!scanner) return false;
   const type = scanner.type ?? typeOf(scanner.deviceRole, undefined);
-  return type === 'scanner' || type === 'operator';
+  return type === 'scanner' || type === 'operator' || type === 'monitor';
 }
 
 /**
@@ -49,7 +49,7 @@ export function NoticeChip({
       data-impact={top.impact}
       data-testid="notice-chip"
       aria-haspopup="dialog"
-      aria-label={`${NOTICE_IMPACT[top.impact]}: ${top.title}${more > 0 ? ` ${noticeMore(more)}` : ''}`}
+      aria-label={noticeChipLabel(top.impact, top.title, more)}
       onClick={onOpen}
     >
       <Icon aria-hidden size={14} />
