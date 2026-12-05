@@ -15,7 +15,7 @@ import { registerStaffBadgeReads, registerStaffBadgeWrites } from './routes-staf
 import { committedStaffOf, staffRateLimit } from './staff-admin.ts';
 import { resetUntaggedPins, unlockStaffPin } from './staff-admin-pins.ts';
 
-const ADMIN = { scope: 'scanning:admin', capability: 'scanning:manage', human: true } as const;
+const ADMIN = { human: true, requestMode: true } as const;
 
 /** Console staff: /api/v1/scan-staff. Staff records are shared by an org's modes. */
 export const scanStaffRoutes = createRouter();
