@@ -6,7 +6,9 @@ import { previewPass, SAMPLE_TEMPLATE } from './preview-data.ts';
 /**
  * Where the stack gets its passes. The default builds a neutral preview from the device's accepted
  * template names; a feed with each template's real preview data (and its Card and Paper) replaces it
- * by providing this context.
+ * by providing this context. A fetched feed (SK22, GET /scan/accepted-passes) maps each template's
+ * preview pass-view and print designs to `AcceptedPass.data` (`card` and `paper` set where a design exists)
+ * and `forms`, and provides a new source function when it loads.
  */
 export type AcceptedSource = (session: ScanSession, now: Date) => AcceptedPass[];
 

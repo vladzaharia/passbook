@@ -184,6 +184,8 @@
   height: 18px;
 }
 .op-accepted-body {
+  display: flex;
+  justify-content: center;
   min-height: 0;
   overflow: auto;
   border-radius: 10px;

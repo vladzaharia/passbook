@@ -9,6 +9,6 @@ export function useDeskExits({ recordOpen, view }: { recordOpen: boolean; view: 
     const before = was.current;
     was.current = { recordOpen, view };
     if (recordOpen && !before.recordOpen) signal.emit('record_open');
-    if (view === 'inside' && before.view !== 'inside') signal.emit('panel_open');
+    if (view === 'inside' && before.view !== 'inside') signal.emit('panel_open', 'open_whos_in');
   }, [recordOpen, view, signal]);
 }

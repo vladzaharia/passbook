@@ -90,11 +90,11 @@ describe('the accepted passes stack', () => {
   it('tells the practice layer: open, Email shown, closed', async () => {
     const { emit } = mount({ mode: 'touch' });
     await open();
-    expect(emit).toHaveBeenLastCalledWith('panel_open');
+    expect(emit).toHaveBeenLastCalledWith('panel_open', 'open_accepted');
     fireEvent.click(screen.getByRole('radio', { name: 'In the email' }));
-    expect(emit).toHaveBeenLastCalledWith('form_shown');
+    expect(emit).toHaveBeenLastCalledWith('form_shown', 'show_form');
     fireEvent.click(screen.getByTestId('op-accepted-close'));
-    expect(emit).toHaveBeenLastCalledWith('panel_closed');
+    expect(emit).toHaveBeenLastCalledWith('panel_closed', 'close_panel');
     expect(panel()).toBeNull();
     // Touch hands focus back to the stack, not to a field.
     expect(document.activeElement).toBe(stack());
@@ -109,7 +109,7 @@ describe('the accepted passes stack', () => {
       fireEvent.keyDown(document.activeElement ?? document.body, { key: 'Escape' });
     });
     expect(panel()).toBeNull();
-    expect(emit).toHaveBeenLastCalledWith('panel_closed');
+    expect(emit).toHaveBeenLastCalledWith('panel_closed', 'close_panel');
     expect(later).toHaveBeenCalledWith(true);
   });
 

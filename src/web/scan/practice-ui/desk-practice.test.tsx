@@ -66,7 +66,7 @@ describe('Desk practice round', () => {
     expect(done(store)).toContain('desk.problems');
     expect(store.getSnapshot().run.lastAnswer).toBe('let_in');
     // 4 Who is in: open the list, mark out.
-    signal.emit('panel_open');
+    signal.emit('panel_open', 'open_whos_in');
     signal.emit('marked_out');
     expect(done(store)).toContain('desk.whos_in');
     // 5 Family, 6 Notes.
@@ -75,15 +75,30 @@ describe('Desk practice round', () => {
     signal.emit('note_saved');
     expect(done(store)).toContain('desk.notes');
     // 7 Accepted passes: open the stack, show the Email, close it.
-    signal.emit('panel_open');
-    signal.emit('form_shown');
+    signal.emit('panel_open', 'open_accepted');
+    signal.emit('form_shown', 'show_form');
     expect(done(store)).not.toContain('desk.accepted');
-    signal.emit('panel_closed');
+    signal.emit('panel_closed', 'close_panel');
     expect(done(store)).toContain('desk.accepted');
     // 8 Your turn counts four practice scans.
     for (let i = 0; i < 4; i++) store.scanned('practice-p1');
     expect(store.getSnapshot().run.status).toBe('finished');
     expect(done(store)).toContain('desk.your_turn');
+  });
+
+  it('opening Accepted passes during Who is in does not complete that step', () => {
+    const { t } = newStore();
+    const store = AT('desk.whos_in');
+    const { signal } = createDeskBridge(
+      store,
+      () => t.now,
+      () => KIT,
+    );
+    signal.emit('panel_open', 'open_accepted');
+    expect(store.getSnapshot().step?.id).toBe('desk.whos_in');
+    expect(store.getSnapshot().beats[0]?.done).toBe(false);
+    signal.emit('panel_open', 'open_whos_in');
+    expect(store.getSnapshot().beats[0]?.done).toBe(true);
   });
 
   it('records a call only from the Avery row, never from another Problems row', () => {
@@ -232,7 +247,7 @@ describe('Desk signal hooks', () => {
     rerender({ recordOpen: true, view: 'problems' });
     expect(emit.mock.calls).toEqual([['record_open']]);
     rerender({ recordOpen: true, view: 'inside' });
-    expect(emit.mock.calls).toEqual([['record_open'], ['panel_open']]);
+    expect(emit.mock.calls).toEqual([['record_open'], ['panel_open', 'open_whos_in']]);
   });
 });
 

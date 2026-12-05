@@ -43,14 +43,14 @@ export function useAccepted({
       const next = keepForm(ordered[at], kind);
       setKind(next);
       setOpen(true);
-      signal.emit('panel_open');
-      if (next === 'email') signal.emit('form_shown');
+      signal.emit('panel_open', 'open_accepted');
+      if (next === 'email') signal.emit('form_shown', 'show_form');
     },
     [ordered, signal, kind],
   );
   const close = useCallback(() => {
     setOpen(false);
-    signal.emit('panel_closed');
+    signal.emit('panel_closed', 'close_panel');
     if (keys) focusSearch(false);
     else opener.current?.focus();
   }, [keys, signal]);
@@ -65,7 +65,7 @@ export function useAccepted({
   const choose = useCallback(
     (k: FormKind) => {
       setKind(k);
-      if (k === 'email') signal.emit('form_shown');
+      if (k === 'email') signal.emit('form_shown', 'show_form');
     },
     [signal],
   );
