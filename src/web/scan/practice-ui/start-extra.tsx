@@ -17,8 +17,8 @@ export function StartExtra({
   ready: boolean;
   onOffer: () => void;
   onContinue: () => void;
-  /** Approval practice, for a manager (or desk where Desk approves): the offer, or Replay once practised. */
-  approval?: { practised: boolean; onOffer: () => void } | undefined;
+  /** Approval practice, for a manager (or desk where Desk approves): the first-time offer. Replay lives in the menu. */
+  approval?: { onOffer: () => void } | undefined;
 }) {
   if (!snap.available)
     return (
@@ -54,10 +54,7 @@ export function StartExtra({
         onClick={approval.onOffer}
       >
         <ShieldUser aria-hidden size={20} />
-        <span>
-          {ROUND_COPY.approval.name}
-          {approval.practised ? ` · ${COACH_COPY.replay}` : ''}
-        </span>
+        <span>{ROUND_COPY.approval.name}</span>
       </button>
     </>
   );

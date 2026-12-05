@@ -142,6 +142,7 @@ export function ScanLoop({
         duoLayout,
       }}
       {...{ readerUsable, cameraChoice, setCameraChoice, setCameraError, showPanel }}
+      practice={practice.menu}
     />
   );
   const cardNode = loopCard({

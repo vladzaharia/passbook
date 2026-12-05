@@ -6,11 +6,13 @@ import {
   BookOpen,
   CameraOff,
   Check,
+  GraduationCap,
   Hand,
   LayoutDashboard,
   LogOut,
   Nfc,
   QrCode,
+  ShieldUser,
   Sun,
   Timer,
   Unplug,
@@ -21,6 +23,7 @@ import {
 import type { ReactNode } from 'react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
+import { ROUND_COPY } from '../../../shared/copy/scan-practice.ts';
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
 import {
   DropdownMenu,
@@ -37,6 +40,8 @@ import { PUSH_COPY } from '../push/copy.ts';
 import type { PushControl } from '../push/use-push.ts';
 import { MenuTrigger } from './capsule.tsx';
 import { UI_COPY } from './copy.ts';
+
+const PRACTICE_MENU = { label: 'Practice', approval: 'Manager approval' } as const;
 
 export type CameraChoice = 'back' | 'back-wide' | 'front';
 
@@ -117,6 +122,8 @@ export interface ScanMenuProps {
   onAddScanner?: () => void;
   /** An admin session exists: ends it. */
   onPolarisSignOut?: () => void;
+  /** Practice: replay a round. Absent on Live or without the practice kit; `approval` for managers. */
+  practice?: { scanner: () => void; approval?: () => void } | null;
   onShift: () => void;
   onEndShift: () => void;
   /** The last item: a paired device unpairs, an admin stops scanning as admin. */
@@ -229,6 +236,28 @@ export function ScanMenu(p: ScanMenuProps) {
               <BookOpen aria-hidden />
               Reader tips
             </DropdownMenuItem>
+          </>
+        ) : null}
+        {p.practice ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>{PRACTICE_MENU.label}</DropdownMenuLabel>
+            <DropdownMenuItem
+              onSelect={p.practice.scanner}
+              data-testid="scan-menu-practice-scanner"
+            >
+              <GraduationCap aria-hidden />
+              {ROUND_COPY.scanner.name}
+            </DropdownMenuItem>
+            {p.practice.approval ? (
+              <DropdownMenuItem
+                onSelect={p.practice.approval}
+                data-testid="scan-menu-practice-approval"
+              >
+                <ShieldUser aria-hidden />
+                {PRACTICE_MENU.approval}
+              </DropdownMenuItem>
+            ) : null}
           </>
         ) : null}
         <DropdownMenuSeparator />

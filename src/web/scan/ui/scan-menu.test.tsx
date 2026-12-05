@@ -120,3 +120,32 @@ describe('Add scanner', () => {
     expect(onAddScanner).toHaveBeenCalled();
   });
 });
+
+describe('the Practice entries', () => {
+  it('are absent without a practice kit or on Live', () => {
+    menu();
+    expect(screen.queryByText('Practice')).toBeNull();
+  });
+
+  it('replay the Scanner round, and Manager approval for a manager', async () => {
+    const practice = { scanner: vi.fn(), approval: vi.fn() };
+    menu({ practice });
+    expect(screen.getByText('Practice')).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Practice round' }));
+    expect(practice.scanner).toHaveBeenCalled();
+  });
+
+  it('offer Manager approval only where the layer gives it', async () => {
+    const practice = { scanner: vi.fn(), approval: vi.fn() };
+    menu({ practice });
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Manager approval' }));
+    expect(practice.approval).toHaveBeenCalled();
+  });
+});
+
+describe('the Practice entries without approval', () => {
+  it('list the Scanner round alone', () => {
+    menu({ practice: { scanner: vi.fn() } });
+    expect(screen.queryByRole('menuitem', { name: 'Manager approval' })).toBeNull();
+  });
+});

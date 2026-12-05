@@ -15,7 +15,7 @@ import type { ScanRuntime } from './platform/runtime.ts';
 import { usePush } from './push/use-push.ts';
 import { dropPush } from './push/web-push.ts';
 import { menuAccess } from './ui/menu-access.ts';
-import { type CameraChoice, ScanMenu } from './ui/scan-menu.tsx';
+import { type CameraChoice, ScanMenu, type ScanMenuProps } from './ui/scan-menu.tsx';
 import type { ScanPanel } from './ui/scan-overlays.tsx';
 
 /** The scanner menu wired to the loop (prefs, camera, staff, mode, shift, leave), with the hardware pill before it. */
@@ -35,6 +35,7 @@ export function LoopMenu(p: {
   setCameraChoice: (choice: CameraChoice) => void;
   setCameraError: (message: string) => void;
   showPanel: (panel: ScanPanel) => void;
+  practice?: ScanMenuProps['practice'];
 }) {
   const { s, session, api, runtime, dispatch, refetch } = p;
   const setPref = (key: 'sunlight' | 'leftHand', value: boolean) => {
@@ -90,6 +91,7 @@ export function LoopMenu(p: {
         if (!off && s.started) runtime.camera.start();
       }}
       onReaderTips={() => p.showPanel('tips')}
+      practice={p.practice ?? null}
       onShift={() => p.showPanel('shift')}
       onEndShift={() => p.showPanel('end')}
       onManage={access.manage ? () => window.location.assign(access.manageHref) : undefined}
