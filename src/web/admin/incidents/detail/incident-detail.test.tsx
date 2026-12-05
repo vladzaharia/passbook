@@ -120,9 +120,17 @@ describe('incident detail: states', () => {
   it('withdrawn: read only, struck title, no edits and no Withdraw', async () => {
     await open(incident({ withdrawnAt: NOW - HOUR }));
     expect(await screen.findByText(/Read only/)).toBeInTheDocument();
-    expect(screen.getByRole('heading', { level: 1, name: 'Scanner check-ins slow' })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Scanner check-ins slow' }),
+    ).toBeInTheDocument();
     expect(screen.getAllByText('Withdrawn').length).toBeGreaterThan(1);
-    for (const name of ['Post update', 'Resolve', 'Edit title', 'Withdraw incident', 'Edit organizations'])
+    for (const name of [
+      'Post update',
+      'Resolve',
+      'Edit title',
+      'Withdraw incident',
+      'Edit organizations',
+    ])
       expect(screen.queryByRole('button', { name })).toBeNull();
     expect(screen.queryByRole('button', { name: /^Edit / })).toBeNull();
   });

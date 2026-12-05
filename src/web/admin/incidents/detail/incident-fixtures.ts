@@ -58,7 +58,7 @@ export interface Call {
 /** The incident answers its GET; every write is recorded and answered with `reply`. */
 export function serve(current: unknown, reply?: (call: Call) => Response | undefined) {
   const calls: Call[] = [];
-  const handle = (path: string) => (url: URL, init?: RequestInit) => {
+  const handle = () => (url: URL, init?: RequestInit) => {
     const method = init?.method ?? 'GET';
     if (method === 'GET') return json(current);
     const call = { method, path: url.pathname, body: JSON.parse(String(init?.body ?? 'null')) };
@@ -68,14 +68,18 @@ export function serve(current: unknown, reply?: (call: Call) => Response | undef
   return {
     calls,
     handlers: {
-      [API]: handle(API),
-      [`${API}/updates`]: handle(`${API}/updates`),
-      [`${API}/updates/u2`]: handle(`${API}/updates/u2`),
-      [`${API}/resolve`]: handle(`${API}/resolve`),
-      [`${API}/withdraw`]: handle(`${API}/withdraw`),
+      [API]: handle(),
+      [`${API}/updates`]: handle(),
+      [`${API}/updates/u2`]: handle(),
+      [`${API}/resolve`]: handle(),
+      [`${API}/withdraw`]: handle(),
       '/api/v1/orgs': () =>
         json({
-          items: [org('o1', 'Northwind Climbing'), org('o2', 'Harbor Street Cinema'), org('o3', 'Elm Gym')],
+          items: [
+            org('o1', 'Northwind Climbing'),
+            org('o2', 'Harbor Street Cinema'),
+            org('o3', 'Elm Gym'),
+          ],
           nextCursor: null,
         }),
     },
