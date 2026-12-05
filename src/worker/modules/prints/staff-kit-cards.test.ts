@@ -165,6 +165,16 @@ describe('pocket card faces', () => {
     );
   });
 
+  it('uses only icons the print set carries and no glyph the font lacks', async () => {
+    const lost = iconArt('no-such-icon');
+    const { out } = await draw('badge_insert', 'typical');
+    for (const o of out) {
+      for (const name of iconsOf(o.page.items))
+        expect(iconArt(name), `${o.role} ${name}`).not.toEqual(lost);
+      expect(textsOf(o.page.items).join('\n')).not.toMatch(/\u2318/);
+    }
+  });
+
   it('carries the org name, accent and initial of each org', async () => {
     const input = cardsInput('badge_insert');
     const p = await pen();

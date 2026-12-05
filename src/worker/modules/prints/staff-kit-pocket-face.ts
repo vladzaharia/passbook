@@ -117,7 +117,7 @@ export function drawFront(page: KitPage, stock: CardStock, meta: KitMeta, c: Car
     const fy = g.bottom - page.pen.lineHeight(st) - 0.4;
     page.line(g.x, fy - 1.6, g.x + g.w, fy - 1.6, COLORS.hair, 0.15);
     page.icon(
-      c.role === 'manager' ? 'rectangle-ellipsis' : 'undo-2',
+      c.role === 'manager' ? 'lock' : 'undo-2',
       g.x,
       fy,
       page.pen.lineHeight(st),

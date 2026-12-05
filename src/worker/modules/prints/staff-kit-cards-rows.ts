@@ -46,6 +46,13 @@ export interface CardRowInput {
 }
 
 const BLANK = '________';
+
+/** Shared icon names the print icon set does not carry, by the ones that stand in for them. */
+const PRINT_ICON: Readonly<Record<string, string>> = {
+  pause: 'square-pause',
+  'rectangle-ellipsis': 'lock',
+};
+export const printIcon = (name: string): string => PRINT_ICON[name] ?? name;
 export const MAX_BACK_ROWS = 6;
 export const MAX_REPLACED = 2;
 
@@ -75,7 +82,12 @@ function scannerRows(inp: CardRowInput): CardRow[] {
     const body = resolve(POCKET_ROW_COPY[id].body, inp);
     if (body === null || seen.has(id)) return false;
     seen.add(id);
-    rows.push({ id, icon: POCKET_ROWS[id].icon, title: POCKET_ROW_COPY[id].title, body });
+    rows.push({
+      id,
+      icon: printIcon(POCKET_ROWS[id].icon),
+      title: POCKET_ROW_COPY[id].title,
+      body,
+    });
     return true;
   };
   for (const id of PRESET_BY_ID[inp.preset].pocketRows) {
@@ -108,9 +120,9 @@ function roleRows(role: Exclude<TrainingRole, 'scanner'>, inp: CardRowInput): Ca
     const copy = ROLE_CARD_COPY[key];
     return {
       id,
-      icon: ROLE_CARD_ROW_ICONS[key],
+      icon: printIcon(ROLE_CARD_ROW_ICONS[key]),
       title: key === 'kiosk_sent' ? CARD_COPY.lobbySentTitle : copy.title,
-      body: resolve(copy.body, inp) ?? '',
+      body: key === 'open' ? '' : (resolve(copy.body, inp) ?? ''),
       ...(key === 'open' ? { checks: CARD_COPY.openChecks } : {}),
     };
   });
@@ -183,5 +195,6 @@ export function frontRows(
 /** The foot line under the front rows; the Lobby's is carried by its rows. */
 export function footLine(role: TrainingRole, undoMinutes: number): string | null {
   if (role === 'kiosk') return null;
-  return fill(ROLE_CARD_FOOT[role], undoMinutes);
+  // The print font has no command-key glyph.
+  return fill(ROLE_CARD_FOOT[role], undoMinutes).replace('\u2318', 'Cmd ');
 }
