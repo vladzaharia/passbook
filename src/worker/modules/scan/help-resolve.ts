@@ -18,19 +18,20 @@ import {
   type Responder,
   responderOf,
 } from './help-claim.ts';
+import { answerStaff, comeHere } from './help-come.ts';
 import { requireApprovalsReach } from './help-gate.ts';
-import { levelRefusal, requireNetworkedLevel } from './help-level.ts';
+import { approvalLevel, type NetworkedLevel } from './help-level.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
 import { APPROVAL_HOUR_MS, APPROVALS_PER_HOUR } from './repo-approvers.ts';
-import { type HelpRow, helpById, helpOf, helpStaff, remoteApprovalsOn } from './repo-help.ts';
+import { type HelpRow, helpById, helpOf, remoteApprovalsOn } from './repo-help.ts';
 import { approvalsSince, decideHelp, transitionHelp } from './repo-help-transition.ts';
 import { ROLE_RANK } from './rules.ts';
-import { scanEpochsOf } from './scan-epochs.ts';
 
 export { APPROVALS_PER_HOUR };
 
 const HOUR_MS = APPROVAL_HOUR_MS;
 const stale = () => helpError('HELP_STALE', 'The request changed. Reload.');
+type Decided = Exclude<ScanHelpResolve['outcome'], 'come_here'>;
 const OUTCOME_STATE = { approved: 'approved', denied: 'denied', handled: 'handled' } as const;
 
 /** Approvals and denials are audited in the decision's own batch; ids only, never a name or a pass value. */
@@ -43,7 +44,14 @@ function auditFor(
   epoch: number | null,
   denyReason: string | null,
   decision: PinDecision | null,
+  level: NetworkedLevel | null,
 ) {
+  const factor = who.userId
+    ? 'polaris'
+    : actor.scanner?.staffVia === 'badge'
+      ? 'badge'
+      : 'staff-pin';
+  const held = level ? { level: level.have, factor } : {};
   return (applied: { sql: string; params: SqlValue[] }) => [
     auditStmtWhere(
       ctx.env.DB,
@@ -64,6 +72,7 @@ function auditFor(
           userId: who.userId,
           authEpoch: epoch,
           via: 'remote',
+          ...held,
           ...(decision ?? {}),
           ...(denyReason ? { denyReason } : {}),
         },
@@ -86,6 +95,7 @@ function auditFor(
           pinMode: decision?.pinMode ?? null,
           pinEntered: decision?.pinEntered ?? false,
           via: 'remote',
+          ...held,
           outcome,
           requesterScannerId: row.requester_scanner_id,
           approverScannerId: who.scannerId,
@@ -117,7 +127,7 @@ export async function resolveHelp(
   id: string,
   body: ScanHelpResolve,
 ): Promise<ScanHelpRequest> {
-  if (body.outcome === 'come_here') throw helpError('HELP_STALE', 'Not supported yet.');
+  if (body.outcome === 'come_here') return comeHere(ctx, actor, id, body.version);
   const who = responderOf(actor);
   const decision =
     body.outcome === 'handled'
@@ -130,7 +140,7 @@ export async function resolveHelp(
         );
   const row = await helpInReach(ctx, actor, id);
   await requireApprovalsReach(ctx, actor);
-  const state = OUTCOME_STATE[body.outcome];
+  const state = OUTCOME_STATE[body.outcome as Decided];
   const by = who.userId ? 'admin' : 'responder';
   // The same decider repeating the same decision is a retry, not a change.
   if (
@@ -155,10 +165,7 @@ export async function resolveHelp(
     assertRole(row, who);
   }
   // The epoch the guard proved is the one recorded: a re-read could launder a bump since then.
-  const captured = who.staffId ? scanEpochsOf(actor)?.staff : undefined;
-  const staff = who.staffId ? await helpStaff(ctx.env.DB, actor.orgId, who.staffId) : null;
-  if (who.staffId && (!staff || captured?.id !== who.staffId || staff.auth_epoch !== captured.auth))
-    throw helpError('HELP_ROLE', 'This person can no longer answer.');
+  const { captured } = await answerStaff(ctx, actor, who);
   if (
     row.kind === 'approval' &&
     !(await remoteApprovalsOn(ctx.env.DB, row.org_id, row.mode, row.session_id))
@@ -166,11 +173,7 @@ export async function resolveHelp(
     throw helpError('HELP_FORBIDDEN', 'This session does not allow remote approval.');
   const approving = body.outcome === 'approved';
   if (approving) await assertUnderCap(ctx, actor, who);
-  if (approving && !(await requireNetworkedLevel(ctx, actor, who))) {
-    // The request stays open; the requester's device is told an in-person override is the way.
-    await ringHelp(ctx, actor, { scannerId: row.requester_scanner_id }, { id, state: 'in_person' });
-    throw levelRefusal();
-  }
+  const level = approving ? await approvalLevel(ctx, actor, who, body.stepUp) : null;
   const now = ctx.clock.now();
   const epoch = captured?.auth ?? null;
   const denyReason = body.outcome === 'denied' ? (body.denyReason ?? 'other') : null;
@@ -196,6 +199,7 @@ export async function resolveHelp(
       decided_at: now,
       resolved_by: by,
       deny_reason: denyReason,
+      decided_level: level?.have ?? null,
       grant_expires_at: approving ? now + SCAN_HELP_LIFETIME_MS.grant : null,
       decided_pin_mode: decision?.pinMode ?? null,
       decided_with_pin: decision ? Number(decision.pinEntered) : null,
@@ -210,7 +214,7 @@ export async function resolveHelp(
       : null,
     body.outcome === 'handled'
       ? null
-      : auditFor(ctx, actor, row, body.outcome, who, epoch, denyReason, decision),
+      : auditFor(ctx, actor, row, body.outcome, who, epoch, denyReason, decision, level),
   );
   if (!done) {
     if (approving) await assertUnderCap(ctx, actor, who);

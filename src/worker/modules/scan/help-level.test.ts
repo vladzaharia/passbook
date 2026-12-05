@@ -5,6 +5,9 @@ import { bk, fixture, setupOverrides } from './override-test-fixtures.ts';
 
 beforeAll(setupOverrides);
 
+const ok = async (...a: Parameters<typeof requireNetworkedLevel>) =>
+  (await requireNetworkedLevel(...a)).ok;
+
 describe('a networked approval is held to the approve level', () => {
   it('a staff-PIN responder below the minimum needs an in-person override; an admin responder holds High, not Top', async () => {
     const f = await fixture();
@@ -17,15 +20,15 @@ describe('a networked approval is held to the approve level', () => {
       [`org:${kit.org.id}`],
     );
     expect(f.approver.id).toBeTruthy();
-    expect(await requireNetworkedLevel(kit.ctx, actor, responder)).toBe(false);
+    expect(await ok(kit.ctx, actor, responder)).toBe(false);
     const admin = { userId: 'admin', level: null } as typeof responder;
-    expect(await requireNetworkedLevel(kit.ctx, actor, admin)).toBe(false);
+    expect(await ok(kit.ctx, actor, admin)).toBe(false);
     await run(
       db,
       "UPDATE settings SET value = '\"high\"' WHERE scope = ? AND key = 'scan.levels.approve'",
       [`org:${kit.org.id}`],
     );
-    expect(await requireNetworkedLevel(kit.ctx, actor, admin)).toBe(true);
+    expect(await ok(kit.ctx, actor, admin)).toBe(true);
   });
 });
 
@@ -51,7 +54,7 @@ describe('the level a networked responder holds', () => {
     const met: Record<string, boolean> = {};
     for (const level of ['low', 'medium', 'high', 'top']) {
       await setApprove(level);
-      met[level] = await requireNetworkedLevel(bk.kit.ctx, actorOf(), responder);
+      met[level] = await ok(bk.kit.ctx, actorOf(), responder);
     }
     expect(met).toEqual({ low: true, medium: true, high: false, top: false });
   });
@@ -63,7 +66,7 @@ describe('the level a networked responder holds', () => {
       "UPDATE settings SET value = 'false' WHERE scope = ? AND key = 'scan.badges.enabled'",
       [`org:${bk.kit.org.id}`],
     );
-    expect(await requireNetworkedLevel(bk.kit.ctx, actorOf(), responder)).toBe(false);
+    expect(await ok(bk.kit.ctx, actorOf(), responder)).toBe(false);
     await run(
       bk.db,
       "UPDATE settings SET value = 'true' WHERE scope = ? AND key = 'scan.badges.enabled'",
@@ -98,14 +101,14 @@ describe('the level a badge-signed-in responder holds', () => {
     await setApprove('medium');
     const met: Record<string, boolean> = {};
     for (const level of ['low', 'medium', 'high', 'top'])
-      met[level] = await requireNetworkedLevel(bk.kit.ctx, actor(), who(level));
+      met[level] = await ok(bk.kit.ctx, actor(), who(level));
     expect(met).toEqual({ low: false, medium: true, high: true, top: true });
   });
 
   it('a PIN sign-in (no binding level) is held to the staff PIN level', async () => {
     await setApprove('medium');
-    expect(await requireNetworkedLevel(bk.kit.ctx, actor(), who(null))).toBe(true);
+    expect(await ok(bk.kit.ctx, actor(), who(null))).toBe(true);
     await setApprove('high');
-    expect(await requireNetworkedLevel(bk.kit.ctx, actor(), who(null))).toBe(false);
+    expect(await ok(bk.kit.ctx, actor(), who(null))).toBe(false);
   });
 });

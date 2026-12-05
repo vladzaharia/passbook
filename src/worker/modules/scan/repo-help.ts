@@ -1,3 +1,4 @@
+import type { AssuranceLevel } from '../../../shared/contracts/assurance.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type {
@@ -48,6 +49,11 @@ export interface HelpRow {
   used_scan_id: string | null;
   used_at: number | null;
   idempotency_key: string;
+  needs_level: AssuranceLevel | null;
+  decided_level: AssuranceLevel | null;
+  coming_staff_id: string | null;
+  coming_name: string | null;
+  extended_at: number | null;
   version: number;
 }
 
@@ -86,6 +92,10 @@ export const helpOf = (r: HelpRow): ScanHelpRequest => ({
   resolvedBy: r.resolved_by,
   grantExpiresAt: r.grant_expires_at,
   usedScanId: r.used_scan_id,
+  ...(r.needs_level ? { needsLevel: r.needs_level } : {}),
+  decidedLevel: r.decided_level,
+  comingName: r.coming_name,
+  extendedAt: r.extended_at,
   version: r.version,
 });
 
@@ -113,6 +123,7 @@ export interface NewHelp {
   raisedAt: number;
   expiresAt: number;
   idempotencyKey: string;
+  needsLevel?: AssuranceLevel;
 }
 
 export async function insertHelp(db: D1Database, h: NewHelp): Promise<void> {
@@ -120,8 +131,8 @@ export async function insertHelp(db: D1Database, h: NewHelp): Promise<void> {
     db,
     `INSERT INTO scan_help_requests (id, org_id, mode, session_id, zone_id, requester_scanner_id,
       requester_staff_id, requester_role, kind, topic, needs, request_hash, pass_id, template_id, scan_id,
-      reason_code, action_id, action_kind, amount, max, raised_at, expires_at, idempotency_key)
-     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
+      reason_code, action_id, action_kind, amount, max, raised_at, expires_at, idempotency_key, needs_level)
+     VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`,
     [
       h.id,
       h.orgId,
@@ -146,6 +157,7 @@ export async function insertHelp(db: D1Database, h: NewHelp): Promise<void> {
       h.raisedAt,
       h.expiresAt,
       h.idempotencyKey,
+      h.needsLevel ?? null,
     ],
   );
 }
@@ -245,9 +257,9 @@ export async function remoteApprovalsOn(
 
 /** The approver's current epoch, and whether they are still enabled. */
 export function helpStaff(db: D1Database, orgId: string, staffId: string) {
-  return first<{ auth_epoch: number; role: ScanRole }>(
+  return first<{ auth_epoch: number; role: ScanRole; name: string }>(
     db,
-    'SELECT auth_epoch, role FROM scan_staff WHERE id=? AND org_id=? AND disabled_at IS NULL',
+    'SELECT auth_epoch, role, name FROM scan_staff WHERE id=? AND org_id=? AND disabled_at IS NULL',
     [staffId, orgId],
   );
 }
@@ -278,3 +290,15 @@ export async function helpLoad(
     lastCancelAt: row?.last_cancel ?? null,
   };
 }
+
+/** The live requests a device raised for one action (its request hash). */
+export const openHelpForAction = (
+  db: D1Database,
+  at: { orgId: string; mode: Mode; scannerId: string; requestHash: string },
+): Promise<HelpRow[]> =>
+  all<HelpRow>(
+    db,
+    `${HELP_SELECT} WHERE h.org_id=? AND h.mode=? AND h.requester_scanner_id=? AND h.request_hash=?
+       AND h.state IN ('open','claimed')`,
+    [at.orgId, at.mode, at.scannerId, at.requestHash],
+  );

@@ -24,6 +24,7 @@ import type { ScanActor } from './guard.ts';
 import { needsOf } from './help-raise-facts.ts';
 import type { PreparedPhotoGrant } from './member-photo.ts';
 import { hardLimited } from './occupancy/place.ts';
+import { closeHelpOnDevice } from './override-close-help.ts';
 import { approvalReservationPredicate } from './repo-act-approval.ts';
 import { scanReadAuthority } from './repo-read-authority.ts';
 import { passAnswerFence, underAuthorityCtes } from './repo-read-fences.ts';
@@ -297,6 +298,8 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
       if (error instanceof ScanEffectStop) return settleEffectStop(error);
       throw error;
     });
+    if (overridden && outcome.kind === 'ok' && !outcome.replay)
+      await closeHelpOnDevice(ctx, authorityActor, overridden.spend);
     if (approvedAs && outcome.kind === 'ok' && !outcome.replay)
       await ringApprovedInName(ctx, authorityActor, approvedAs, scanId);
     return {

@@ -20,6 +20,9 @@ export interface Problem {
   operationId?: string;
   headVersion?: string;
   reason?: string;
+  required?: string;
+  have?: string;
+  stepUp?: boolean;
 }
 
 /** Where a `Problem.type` points: the catalog page of the code (docs/api/errors.json). */
@@ -77,6 +80,9 @@ export function toProblem(
   let operationId: string | undefined;
   let headVersion: string | undefined;
   let reason: string | undefined;
+  let required: string | undefined;
+  let have: string | undefined;
+  let stepUp: boolean | undefined;
 
   if (error instanceof AppError && !isInternalCode(error.code)) {
     ({
@@ -92,6 +98,9 @@ export function toProblem(
       operationId,
       headVersion,
       removedReason: reason,
+      required,
+      have,
+      stepUp,
     } = error);
     detail = error.message;
   } else if (error instanceof RequestInvalid) {
@@ -120,6 +129,9 @@ export function toProblem(
     ...(operationId ? { operationId } : {}),
     ...(headVersion ? { headVersion } : {}),
     ...(reason && code === 'SCANNER_REVOKED' ? { reason } : {}),
+    ...(required ? { required } : {}),
+    ...(have ? { have } : {}),
+    ...(stepUp === undefined ? {} : { stepUp }),
     ...(headers ? { headers } : {}),
   };
 }

@@ -23,6 +23,10 @@ export interface AppErrorOptions {
   headVersion?: string;
   /** A SCANNER_REVOKED refusal: why the device was removed (`unpaired` or `removed`). */
   reason?: string;
+  /** An APPROVAL_LEVEL refusal: the level needed, the level held, and whether a step-up can reach it. */
+  required?: string;
+  have?: string;
+  stepUp?: boolean;
   cause?: unknown;
 }
 
@@ -40,6 +44,9 @@ export class AppError extends Error {
   readonly operationId?: string;
   readonly headVersion?: string;
   readonly removedReason?: string;
+  readonly required?: string;
+  readonly have?: string;
+  readonly stepUp?: boolean;
 
   constructor(code: string, status: number, message: string, options: AppErrorOptions = {}) {
     super(message, options.cause === undefined ? undefined : { cause: options.cause });
@@ -56,6 +63,9 @@ export class AppError extends Error {
     if (options.operationId) this.operationId = options.operationId;
     if (options.headVersion) this.headVersion = options.headVersion;
     if (options.reason) this.removedReason = options.reason;
+    if (options.required) this.required = options.required;
+    if (options.have) this.have = options.have;
+    if (options.stepUp !== undefined) this.stepUp = options.stepUp;
   }
 }
 

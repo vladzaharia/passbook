@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
 import { WalletProviderDisabledError } from '../modules/wallet-providers/provider-policy.ts';
 import {
+  AppError,
   ConflictError,
   FeatureLimitError,
   NotFoundError,
@@ -84,5 +85,20 @@ describe('problem reason', () => {
     const disabled = toProblem(new WalletProviderDisabledError('google', 'not_released'));
     expect(disabled.code).toBe('WALLET_PROVIDER_DISABLED');
     expect('reason' in disabled).toBe(false);
+  });
+});
+
+describe('problem level fields', () => {
+  it('passes required, have and stepUp through, a false stepUp included', () => {
+    const body = toProblem(
+      new AppError('APPROVAL_LEVEL', 403, 'Higher.', {
+        required: 'high',
+        have: 'medium',
+        stepUp: false,
+      }),
+    );
+    expect(body).toMatchObject({ required: 'high', have: 'medium', stepUp: false });
+    const plain = toProblem(new ConflictError());
+    expect('required' in plain || 'stepUp' in plain).toBe(false);
   });
 });
