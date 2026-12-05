@@ -8,6 +8,7 @@ export interface KitBody {
   testSessionId: string;
   edition: string;
   notFoundCode: string;
+  codeSalt: string;
   refill: boolean;
   unmirroredTemplateIds: string[];
   passes: {
@@ -15,7 +16,7 @@ export interface KitBody {
     personaId: string;
     staffId: string | null;
     generation: number;
-    scanCode: string | null;
+    codeDigest: string | null;
     mark: string;
   }[];
 }

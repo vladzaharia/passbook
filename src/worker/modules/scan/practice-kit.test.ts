@@ -1,6 +1,8 @@
 import { expect, it } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/factories.ts';
+import { practiceCodeDigest } from '../../../shared/contracts/scan-practice-kit.ts';
 import { all, first, run, type SqlValue } from '../../platform/db.ts';
+import { practicePrintCodes } from './practice-kit.ts';
 import { PRACTICE_PASS_PERSONAS, spareTarget } from './practice-passes.ts';
 import { headers, liveSession, NOW, staffMember, sync } from './practice-test-fixtures.ts';
 import { RACE_PRACTICE_KIT_INSERT, RACE_PRACTICE_PASS_INSERT } from './race-tags.ts';
@@ -74,6 +76,25 @@ async function overlapping<T>(call: () => Promise<T>): Promise<T> {
   }
 }
 
+it('sends salted digests, never a scan code; the print pack reads the codes server-side', async () => {
+  const sessionId = await liveSession();
+  const staffId = await staffMember('Kai');
+  const { body } = await sync(await headers(), sessionId, staffId);
+  expect(JSON.stringify(body)).not.toMatch(/"scanCode"/);
+  expect(body.codeSalt.length).toBeGreaterThanOrEqual(32);
+  const codes = await practicePrintCodes(kit.ctx, kit.org.id, sessionId, staffId);
+  expect(codes.map((c) => c.passId).sort()).toEqual(body.passes.map((p) => p.passId).sort());
+  for (const c of codes) {
+    const digest = await practiceCodeDigest(body.codeSalt, c.scanCode);
+    expect(body.passes.find((p) => p.passId === c.passId)?.codeDigest).toBe(digest);
+  }
+  expect(await practiceCodeDigest(body.codeSalt, body.notFoundCode)).not.toBeOneOf(
+    body.passes.map((p) => p.codeDigest),
+  );
+  const other = await sync(await headers(), await liveSession());
+  expect(other.body.codeSalt).not.toBe(body.codeSalt);
+});
+
 it('creates a labelled Test mirror with every scanned persona and leaves Live untouched', async () => {
   const h = await headers();
   const sessionId = await liveSession();
@@ -85,7 +106,7 @@ it('creates a labelled Test mirror with every scanned persona and leaves Live un
   expect(body.notFoundCode).toBeTruthy();
   expect(body.refill).toBe(false);
   expect(body.passes.map((p) => p.personaId).sort()).toEqual([...SHARED, 'p1', 'p9'].sort());
-  expect(body.passes.every((p) => p.mark === 'Practice' && p.scanCode)).toBe(true);
+  expect(body.passes.every((p) => p.mark === 'Practice' && p.codeDigest)).toBe(true);
   expect(
     body.passes
       .filter((p) => p.staffId === staffId)

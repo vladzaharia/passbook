@@ -7,6 +7,7 @@ export interface PracticeKitRow {
   test_session_id: string;
   template_id: string | null;
   not_found_code: string;
+  code_salt: string;
   edition: string;
   synced_at: number;
 }
@@ -21,7 +22,7 @@ export interface PracticePassRow {
   status: string;
 }
 
-const KIT = `SELECT live_session_id,org_id,test_session_id,template_id,not_found_code,edition,synced_at
+const KIT = `SELECT live_session_id,org_id,test_session_id,template_id,not_found_code,code_salt,edition,synced_at
   FROM scan_practice_kits`;
 
 export const kitRow = (db: D1Database, orgId: string, liveSessionId: string) =>
@@ -45,21 +46,26 @@ export const insertKit = (db: D1Database, k: PracticeKitRow & { created_at: numb
   stmt(
     db,
     `INSERT INTO scan_practice_kits ${RACE_PRACTICE_KIT_INSERT}
-       (live_session_id,org_id,test_session_id,template_id,not_found_code,edition,synced_at,created_at)
-     VALUES (?,?,?,?,?,?,?,?)`,
+       (live_session_id,org_id,test_session_id,template_id,not_found_code,code_salt,edition,synced_at,
+        created_at)
+     VALUES (?,?,?,?,?,?,?,?,?)`,
     [
       k.live_session_id,
       k.org_id,
       k.test_session_id,
       k.template_id,
       k.not_found_code,
+      k.code_salt,
       k.edition,
       k.synced_at,
       k.created_at,
     ],
   ).run();
 
-export const updateKit = (db: D1Database, k: Omit<PracticeKitRow, 'not_found_code'>) =>
+export const updateKit = (
+  db: D1Database,
+  k: Omit<PracticeKitRow, 'not_found_code' | 'code_salt'>,
+) =>
   stmt(
     db,
     `UPDATE scan_practice_kits SET test_session_id=?,template_id=?,edition=?,synced_at=?

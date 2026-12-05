@@ -3011,6 +3011,12 @@
     "sdk": false,
     "reason": "Console only: practice runs as a person in Test; a key never runs it."
   },
+  "scanners.putScanningSessionsByIdRequirePractice": {
+    "resource": "scanningSessions",
+    "method": "setRequirePractice",
+    "sdk": false,
+    "reason": "Console only: a person sets whether staff must practise; a key cannot."
+  },
   "scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork": {
     "resource": "scanningSessions.devices",
     "method": "setNetwork"

@@ -7,7 +7,7 @@
       "operationId": "scanners.putScanningSessionsByIdRequirePractice",
       "op": "PUT /api/v1/scanning-sessions/{id}/require-practice",
       "change": "new operation",
-      "note": ""
+      "note": "Set whether staff must practise before signing in on a live session: off, offer or required."
     }
   ]
 }

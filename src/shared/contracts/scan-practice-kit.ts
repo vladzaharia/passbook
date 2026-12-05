@@ -14,8 +14,8 @@ export const PracticeKitPassSchema = z.object({
   /** `null`: a shared printed pass. */
   staffId: IdSchema.nullable(),
   generation: z.number().int().min(1),
-  /** What the scanner reads: the client fills `codes` from it. */
-  scanCode: z.string().nullable(),
+  /** `practiceCodeDigest(codeSalt, scan code)`: the scanner checks a scan against it. No code leaves the server. */
+  codeDigest: z.string().nullable(),
   mark: z.literal('Practice'),
 });
 
@@ -32,10 +32,26 @@ export const PracticeKitSchema = z.object({
   droppedEvents: z.boolean(),
   /** A scan code no pass holds: P4's card. */
   notFoundCode: z.string(),
+  /** Per-kit random salt of every pass's `codeDigest`. */
+  codeSalt: z.string(),
   /** The person's own passes ran out: a console sync refills them. */
   refill: z.boolean(),
 });
 export type PracticeKit = z.infer<typeof PracticeKitSchema>;
+
+/** HMAC-SHA-256 of a scanned code under the kit's salt, lowercase hex: whether a scan is a kit pass. */
+export async function practiceCodeDigest(salt: string, code: string): Promise<string> {
+  const enc = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    'raw',
+    enc.encode(salt),
+    { name: 'HMAC', hash: 'SHA-256' },
+    false,
+    ['sign'],
+  );
+  const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, enc.encode(code)));
+  return Array.from(mac, (b) => b.toString(16).padStart(2, '0')).join('');
+}
 
 export const PracticeKitQuerySchema = z.object({ staffId: IdSchema.optional() });
 export const PracticeKitParamSchema = z.object({ sessionId: IdSchema });

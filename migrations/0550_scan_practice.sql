@@ -1,11 +1,13 @@
 -- Staff training practice kit: one Test mirror per Live scanning session, and the persona passes made in it.
--- `template_id` is the pass type the personas are on; `not_found_code` is a scan code no pass holds (P4).
+-- `template_id` is the pass type the personas are on; `not_found_code` is a scan code no pass holds (P4);
+-- `code_salt` keys the code digests the scanner checks a scan against, so no pass code leaves the server.
 CREATE TABLE scan_practice_kits (
   live_session_id TEXT PRIMARY KEY,
   org_id TEXT NOT NULL REFERENCES orgs (id) ON DELETE CASCADE,
   test_session_id TEXT NOT NULL UNIQUE,
   template_id TEXT,
   not_found_code TEXT NOT NULL,
+  code_salt TEXT NOT NULL,
   edition TEXT NOT NULL,
   synced_at INTEGER NOT NULL,
   created_at INTEGER NOT NULL,
