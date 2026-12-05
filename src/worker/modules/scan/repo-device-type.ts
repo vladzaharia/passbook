@@ -220,6 +220,8 @@ export interface OpenTypeChange {
   contact_before: number | null;
   at: number;
   applied_at: number | null;
+  /** The server's first contact with the device after the change (stamped with its last-seen write). */
+  reached_at: number | null;
   /** The next change of the same device: it supersedes this one. */
   next_at: number | null;
 }
@@ -228,7 +230,7 @@ export interface OpenTypeChange {
 export const openTypeChanges = (db: D1Database, s: Scope, since: number, maxWindowMs: number) =>
   all<OpenTypeChange>(
     db,
-    `SELECT c.id, c.from_type, c.to_type, c.contact_before, c.at, c.applied_at,
+    `SELECT c.id, c.from_type, c.to_type, c.contact_before, c.at, c.applied_at, c.reached_at,
        (SELECT MIN(n.at) FROM scanner_type_changes n WHERE n.scanner_id = c.scanner_id
           AND (n.at > c.at OR (n.at = c.at AND n.id > c.id))) AS next_at
      FROM scanner_type_changes c

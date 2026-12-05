@@ -1,0 +1,196 @@
+/* LiveCode state motion: the closed-square results. Timings and easings are tokens; the cue's own
+   stylesheet sets which element runs which keyframe. Reduced motion shows the end frame at once
+   (expired and offline fade in over 120 ms). */
+:root {
+  --lc-ease-out: cubic-bezier(0.2, 0, 0, 1);
+  --lc-ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --lc-ease-check: cubic-bezier(0.3, 0.7, 0.2, 1);
+  --lc-ease-stop: cubic-bezier(0.33, 0.66, 0.66, 1);
+  --lc-t-verify: 780ms;
+  --lc-t-travel: 418ms;
+  --lc-t-seal-at: 418ms;
+  --lc-t-seal: 216ms;
+  --lc-t-head-out: 563ms;
+  --lc-t-centre-at: 440ms;
+  --lc-t-centre: 200ms;
+  --lc-t-mark-at: 520ms;
+  --lc-t-mark: 260ms;
+  --lc-t-cross-b-at: 607ms;
+  --lc-t-word-at: 580ms;
+  --lc-t-word: 220ms;
+  --lc-t-expired: 720ms;
+  --lc-t-expired-stop: 240ms;
+  --lc-t-expired-drain: 360ms;
+  --lc-t-expired-centre-at: 300ms;
+  --lc-t-expired-centre: 200ms;
+  --lc-t-expired-hands-at: 460ms;
+  --lc-t-expired-hands: 260ms;
+  --lc-t-offline: 740ms;
+  --lc-t-dot: 120ms;
+  --lc-t-dot-at: 460ms;
+  --lc-t-dot-step: 80ms;
+  --lc-t-reconnect: 240ms;
+  --lc-t-reconnect-pulse: 1600ms;
+  --lc-t-resume: 200ms;
+  --lc-t-live-out: 120ms;
+  --lc-t-live-in: 150ms;
+  --lc-t-fade: 120ms;
+}
+
+@keyframes lc-seal {
+  from {
+    stroke-dasharray: 74 26;
+    stroke-dashoffset: 0;
+  }
+  to {
+    stroke-dasharray: 100 0;
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lc-head-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes lc-centre-out {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+}
+@keyframes lc-draw {
+  from {
+    stroke-dashoffset: 101;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes lc-word-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes lc-word-out {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+@keyframes lc-tint-error {
+  to {
+    stroke: var(--lc-error);
+  }
+}
+@keyframes lc-tint-caution {
+  to {
+    stroke: var(--lc-caution);
+  }
+}
+@keyframes lc-tint-offline {
+  to {
+    stroke: var(--lc-offline);
+  }
+}
+@keyframes lc-ring-stop {
+  from {
+    stroke-dashoffset: var(--lc-from, 0);
+  }
+  to {
+    stroke-dashoffset: var(--lc-to, 0);
+  }
+}
+@keyframes lc-hands {
+  from {
+    opacity: 0;
+    transform: rotate(-60deg);
+  }
+  to {
+    opacity: 1;
+    transform: rotate(0);
+  }
+}
+@keyframes lc-qr-dim {
+  to {
+    opacity: 0.12;
+  }
+}
+@keyframes lc-dot-in {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+@keyframes lc-halo-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes lc-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+@keyframes lc-fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes lc-fade-out {
+  to {
+    opacity: 0;
+  }
+}
+
+/* The cue marks its state with data-lc-state; each rule names the end frame it rests on. */
+@media (prefers-reduced-motion: reduce) {
+  [data-lc-state] .lc-ring,
+  [data-lc-state] .lc-head,
+  [data-lc-state] .lc-halo,
+  [data-lc-state] .lc-centre,
+  [data-lc-state] .lc-mark,
+  [data-lc-state] .lc-word,
+  [data-lc-state] .lc-hands,
+  [data-lc-state] .lc-dot,
+  [data-lc-state] .lc-qr {
+    animation: none;
+  }
+  [data-lc-state="verified"] .lc-ring,
+  [data-lc-state="refused"] .lc-ring,
+  [data-lc-state="expired"] .lc-ring,
+  [data-lc-state="offline"] .lc-ring {
+    stroke-dasharray: 100 0;
+  }
+  [data-lc-state] .lc-head,
+  [data-lc-state] .lc-halo,
+  [data-lc-state] .lc-centre {
+    opacity: 0;
+  }
+  [data-lc-state="reconnecting"] .lc-head {
+    opacity: 0.5;
+  }
+  [data-lc-state="expired"],
+  [data-lc-state="offline"] {
+    animation: lc-fade-in var(--lc-t-fade) var(--lc-ease-out) both;
+  }
+}
