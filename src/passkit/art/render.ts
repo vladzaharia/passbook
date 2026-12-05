@@ -122,11 +122,14 @@ export async function liveCodeArtworkKey(req: LiveCodeArtwork): Promise<string> 
   );
 }
 
-/** One scale of a template's own poster artwork with the lockup drawn on it, as PNG within budget. */
+/**
+ * One scale of a template's own poster artwork with the lockup drawn on it, as PNG within budget. The
+ * budget is the art's, or the template image's own size when larger: the variant replaces that image.
+ */
 export function renderLiveCodeArtwork(req: LiveCodeArtwork, scale: 2 | 3): Uint8Array {
   const img = decodePng(req.base[scale], ART_BASE_MAX_PIXELS);
   drawLiveCodeLockup(img, req.mark);
-  return encodeArt(img, ART_MAX_BYTES);
+  return encodeArt(img, Math.max(ART_MAX_BYTES, req.base[scale].length));
 }
 
 /** A legacy front's thumbnail is at most 90x90 pt: 270 px at @3x. */

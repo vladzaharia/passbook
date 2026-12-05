@@ -9,7 +9,7 @@ import type { TemplateManifest, ValidationIssue } from '../types.ts';
 const CLASH: Record<LiveCodeClash, string> = {
   poster: 'The LiveCode lockup leaves the poster.',
   header: 'The LiveCode lockup overlaps the header row. Keep it at least 68 pt from the top.',
-  plate: 'The LiveCode lockup overlaps the barcode. Move it above 106 pt or beside the barcode.',
+  plate: 'The LiveCode lockup overlaps the title or barcode. Keep its bottom above 106 pt.',
   footer: 'The LiveCode lockup overlaps the name and fields at the bottom.',
 };
 

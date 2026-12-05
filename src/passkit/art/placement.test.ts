@@ -4,6 +4,7 @@ import type { TemplateManifest } from '../types.ts';
 import {
   DEFAULT_LIVE_CODE_PLACEMENT,
   LIVE_CODE_ANCHORS,
+  LIVE_CODE_MAX_BOTTOM,
   type LiveCodeAnchor,
   type LiveCodePlacement,
   liveCodeBox,
@@ -48,6 +49,20 @@ describe('liveCodeClashes', () => {
       expect(liveCodeClashes(at(anchor, top))).toContain('plate');
     // Within the 10 pt keep above the highest plate.
     expect(liveCodeClashes(at(anchor, PLATE_FLOAT.top - 22 - 5))).toContain('plate');
+  });
+  it.each(LIVE_CODE_ANCHORS)('%s may sit with its bottom at 106 pt, not lower', (anchor) => {
+    expect(LIVE_CODE_MAX_BOTTOM).toBe(106);
+    expect(liveCodeClashes(at(anchor, 106 - 22))).toEqual([]);
+    expect(liveCodeClashes(at(anchor, 106 - 22 + 0.5))).toEqual(['plate']);
+  });
+  it('refuses a lockup below 106 pt at any x, beside the plate too (the title spans the card)', () => {
+    const low = at('top-left', 280, 16);
+    const box = liveCodeBox(low);
+    expect(box.x + box.w).toBeLessThan(100.7);
+    expect(liveCodeClashes(low)).toContain('plate');
+    expect(liveCodeClashes({ ...at('top-right', 200), inset: { x: 4, y: 200 } })).toContain(
+      'plate',
+    );
   });
   it.each(LIVE_CODE_ANCHORS)('%s is refused in the header', (anchor) => {
     expect(liveCodeClashes(at(anchor, POSTER_ZONES.header.y + 10))).toContain('header');

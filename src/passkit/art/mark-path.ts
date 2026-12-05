@@ -1,5 +1,5 @@
 // Geometry for drawing the LiveCode mark's shape nodes into pixels: an SVG path flattener for the
-// commands the mark uses (M L H V A Z, absolute) and an anti-aliased dashed stroke with round caps.
+// commands the mark uses (M L H V A Z, absolute) and an anti-aliased dashed stroke, round or butt.
 
 export interface Polyline {
   pts: number[];
@@ -142,15 +142,16 @@ export function dashes(len: number, array: readonly number[], offset: number): [
   return out;
 }
 
-export interface StrokeField {
-  cover: Float32Array;
-  /** Where along its dash (0 tail, 1 front) each covered pixel's nearest point lies. */
-  along: Float32Array;
+/** How a stroke ends: `butt` cuts square at the dash end, `round` adds a half disc. */
+export interface StrokeEnds {
+  cap: 'round' | 'butt';
+  /** A closed path has no cap where it starts and ends: the dashes join there. */
+  closed: boolean;
 }
 
 /**
- * Round-capped dashes of `pts` (pixel coordinates) at `width` px: coverage per pixel of the grid at
- * (gx, gy). `scale` converts the polyline's length to path units (pathLength / length).
+ * Dashes of `pts` (pixel coordinates) at `width` px: coverage per pixel of the grid at (gx, gy).
+ * `scale` converts the polyline's length to path units (pathLength / length).
  */
 export function strokeField(
   pts: readonly number[],
@@ -158,10 +159,10 @@ export function strokeField(
   spans: readonly [number, number][],
   scale: number,
   grid: { gx: number; gy: number; gw: number; gh: number },
-): StrokeField {
+  ends: StrokeEnds = { cap: 'round', closed: false },
+): Float32Array {
   const { gx, gy, gw, gh } = grid;
   const cover = new Float32Array(gw * gh);
-  const along = new Float32Array(gw * gh);
   const acc: number[] = [0];
   for (let i = 2; i < pts.length; i += 2)
     acc.push(
@@ -172,18 +173,22 @@ export function strokeField(
         ) *
           scale,
     );
+  const total = acc[acc.length - 1] as number;
+  const eps = 1e-6;
+  // A dash end is a cap unless it is the seam of a closed path.
+  const isCap = (v: number) => !(ends.closed && (v <= eps || v >= total - eps));
+  const butt = ends.cap === 'butt';
   const half = width / 2;
   for (const [a, b] of spans)
     for (let row = 0; row < gh; row++)
       for (let col = 0; col < gw; col++) {
         const px = gx + col + 0.5;
         const py = gy + row + 0.5;
-        let best = Infinity;
-        let bestT = a;
+        let best = 0;
         for (let s = 0; s + 1 < acc.length; s++) {
           const l0 = acc[s] as number;
           const l1 = acc[s + 1] as number;
-          if (l1 < a || l0 > b || l1 === l0) continue;
+          if (l1 <= a || l0 >= b || l1 === l0) continue;
           // The part of this segment inside the dash, as fractions of the segment.
           const f0 = Math.max(0, (a - l0) / (l1 - l0));
           const f1 = Math.min(1, (b - l0) / (l1 - l0));
@@ -191,20 +196,24 @@ export function strokeField(
           const ay = pts[s * 2 + 1] as number;
           const dx = (pts[s * 2 + 2] as number) - ax;
           const dy = (pts[s * 2 + 3] as number) - ay;
-          const proj = ((px - ax) * dx + (py - ay) * dy) / (dx * dx + dy * dy);
+          const seg = Math.hypot(dx, dy);
+          const proj = ((px - ax) * dx + (py - ay) * dy) / (seg * seg);
           const f = Math.min(f1, Math.max(f0, proj));
-          const d = Math.hypot(ax + dx * f - px, ay + dy * f - py);
-          if (d < best) {
-            best = d;
-            bestT = l0 + (l1 - l0) * f;
-          }
+          let c: number;
+          const pastStart = proj < f0 && a >= l0 && isCap(a);
+          const pastEnd = proj > f1 && b <= l1 && isCap(b);
+          if (butt && (pastStart || pastEnd)) {
+            // Beyond a butt cap: side distance to the line, cut by how far past the end it lies.
+            const perp = Math.abs((px - ax) * dy - (py - ay) * dx) / seg;
+            const over = (pastStart ? f0 - proj : proj - f1) * seg;
+            c = clamp01(half - perp + 0.5) * clamp01(0.5 - over);
+          } else c = clamp01(half - Math.hypot(ax + dx * f - px, ay + dy * f - py) + 0.5);
+          if (c > best) best = c;
         }
-        const c = Math.min(1, Math.max(0, half - best + 0.5));
         const at = row * gw + col;
-        if (c > (cover[at] as number)) {
-          cover[at] = c;
-          along[at] = b > a ? (bestT - a) / (b - a) : 0;
-        }
+        if (best > (cover[at] as number)) cover[at] = best;
       }
-  return { cover, along };
+  return cover;
 }
+
+const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
