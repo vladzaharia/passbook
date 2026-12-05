@@ -6,6 +6,7 @@ import { ForbiddenError, UnauthenticatedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
 import { scannerEpochsOf } from './repo-device.ts';
+import { replacedBy } from './repo-device-type.ts';
 import { observedScanningSession } from './scanning-workspace-observation.ts';
 
 /**
@@ -22,7 +23,9 @@ export async function readDeviceType(
   if (!type)
     throw new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
   const view = typeView(type, await entitlementsOf(ctx, scanner.orgId), scanner.mode);
+  const replaced = await replacedBy(ctx.env.DB, scanner.id);
   return {
+    ...(replaced ? { replaces: replaced } : {}),
     type,
     configEpoch: scannerEpochsOf(scanner).config,
     suspended: Boolean(view.suspended),

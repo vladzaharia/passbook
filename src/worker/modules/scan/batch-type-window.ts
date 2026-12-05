@@ -39,7 +39,10 @@ export async function loadTypeWindow(
   const scanner = actor.scanner;
   const changes = scanner ? await openTypeChanges(db, scanner, oldestTs, MAX_WINDOW_MS) : [];
   return (ts) => {
-    const c = changes.find((x) => ts < closeOf(x, floor, slackMs));
+    const open = changes.filter((x) => ts < closeOf(x, floor, slackMs));
+    // The oldest open change decides, unless a later one (made at or after the read) crosses class.
+    const c =
+      open.find((x) => x.at >= ts && trustClass(x.from_type) !== trustClass(x.to_type)) ?? open[0];
     if (!c) return null;
     // With no `contact_before` there is no lower bound on a same-class back-dated read.
     const inside = (c.contact_before === null || c.contact_before - slackMs <= ts) && ts <= c.at;

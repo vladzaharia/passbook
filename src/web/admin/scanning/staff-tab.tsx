@@ -1,5 +1,6 @@
 import { keepPreviousData, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
+import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { api } from '@/web/lib/api.ts';
 import { useDebounced } from '@/web/lib/debounce.ts';
 import { isApiError } from '@/web/lib/errors.ts';
@@ -9,6 +10,7 @@ import { Button, DataTable, EmptyState, ErrorState, FilterBar } from '@/web/ui/i
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { useNow } from '../../ui/rel-time.tsx';
 import { BadgeDeepLink } from './badges/badge-deep-link.tsx';
+import { useBadgePolicy, withLevelColumn } from './badges/badge-level-column.tsx';
 import { StaffListSchema } from './badges/use-badge-person.ts';
 import { StaffBanner } from './staff-banner.tsx';
 import { type StaffDialog, useStaffColumns } from './staff-columns.tsx';
@@ -19,6 +21,7 @@ import {
   StaffStatusDialog,
 } from './staff-dialogs.tsx';
 import { StaffFormDialog } from './staff-form-dialog.tsx';
+import { StaffLinkDialog, StaffUnlinkDialog } from './staff-link-dialogs.tsx';
 import { StaffPairPhone } from './staff-pair-phone.tsx';
 import { StaffPinToolDialog } from './staff-pin-cells.tsx';
 import { StaffPinOnlyNotice } from './staff-pin-only-notice.tsx';
@@ -71,6 +74,7 @@ function OrganizationStaff({
   const client = useQueryClient();
   const mode = useMode();
   const now = useNow();
+  const zone = useOrgTimeZone(orgId);
   const queryKey = ['admin', 'scanning', 'staff', orgId] as const;
   const [dialog, setDialog] = useState<StaffDialog>();
   const [text, setText] = useState('');
@@ -94,12 +98,16 @@ function OrganizationStaff({
   });
   const refresh = () => void client.invalidateQueries({ queryKey });
   const openBadge = useCallback((person: ScanStaff) => onBadge(person.id), [onBadge]);
-  const columns = useStaffColumns({
-    canManage,
-    now,
-    setDialog,
-    onBadge: canRead ? openBadge : undefined,
-  });
+  const columns = withLevelColumn(
+    useStaffColumns({
+      canManage,
+      now,
+      zone,
+      setDialog,
+      onBadge: canRead ? openBadge : undefined,
+    }),
+    useBadgePolicy(orgId),
+  );
   const rows =
     staff.data?.pages.flatMap((page) => page.items).filter((person) => person.orgId === orgId) ??
     [];
@@ -192,6 +200,29 @@ function OrganizationStaff({
           onClose={() => setDialog((current) => (current?.type === 'status' ? undefined : current))}
           onSaved={refresh}
         />
+      ) : null}
+      {canManage && (dialog?.type === 'link' || dialog?.type === 'unlink') ? (
+        dialog.type === 'link' ? (
+          <StaffLinkDialog
+            orgId={orgId}
+            staff={dialog.staff}
+            onClose={() => setDialog(undefined)}
+            onSaved={() => {
+              setDialog(undefined);
+              refresh();
+            }}
+          />
+        ) : (
+          <StaffUnlinkDialog
+            orgId={orgId}
+            staff={dialog.staff}
+            onClose={() => setDialog(undefined)}
+            onSaved={() => {
+              setDialog(undefined);
+              refresh();
+            }}
+          />
+        )
       ) : null}
       {canManage && dialog?.type === 'reset' ? (
         <StaffResetDialog
