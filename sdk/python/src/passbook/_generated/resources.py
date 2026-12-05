@@ -1236,7 +1236,7 @@ class PlatformStatusResource:
         self,
         *,
         cursor: str | None = None,
-        state: _Literal["open", "resolved", "withdrawn"] | None = None,
+        state: _Literal["open", "closed", "resolved", "withdrawn"] | None = None,
         impact: _Literal["notice", "degraded", "outage"] | None = None,
         component: _Literal["api", "apple_push", "email", "webhooks", "google", "samsung", "scanning", "all"] | None = None,
         audience: _Literal["all", "orgs"] | None = None,

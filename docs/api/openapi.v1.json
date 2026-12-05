@@ -155369,7 +155369,8 @@
                           "body": "A fix is live. Watching scan times.",
                           "postedAt": 1795570500000,
                           "editedAt": null,
-                          "postedBy": null
+                          "postedBy": null,
+                          "postedByLabel": null
                         }
                       ],
                       "audience": "platform",
@@ -221629,6 +221630,7 @@
               "type": "string",
               "enum": [
                 "open",
+                "closed",
                 "resolved",
                 "withdrawn"
               ]
@@ -221734,7 +221736,8 @@
                           "body": "A fix is live. Watching scan times.",
                           "postedAt": 1795570500000,
                           "editedAt": null,
-                          "postedBy": null
+                          "postedBy": null,
+                          "postedByLabel": null
                         }
                       ]
                     },
@@ -221760,7 +221763,8 @@
                           "body": "A fix is live. Watching scan times.",
                           "postedAt": 1795570500000,
                           "editedAt": null,
-                          "postedBy": null
+                          "postedBy": null,
+                          "postedByLabel": null
                         }
                       ]
                     }
@@ -221861,7 +221865,8 @@
                       "body": "A fix is live. Watching scan times.",
                       "postedAt": 1795570500000,
                       "editedAt": null,
-                      "postedBy": null
+                      "postedBy": null,
+                      "postedByLabel": null
                     }
                   ]
                 }
@@ -221941,6 +221946,38 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PlatformStatusRetrieveIncidentResponse"
+                },
+                "example": {
+                  "id": "0193a1b2-7c00-7000-8000-125c3f3208c4",
+                  "title": "Card scans slow at the front desk",
+                  "note": "Scans answer in 3 to 5 seconds. Investigating.",
+                  "component": "api",
+                  "impact": "notice",
+                  "status": "investigating",
+                  "startedAt": 1794362400000,
+                  "updatedAt": 1795399200000,
+                  "resolvedAt": 1795570500000,
+                  "titleEditedAt": 1795570500000,
+                  "updates": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-8c5bc95a9bc4",
+                      "status": "investigating",
+                      "impact": "notice",
+                      "body": "A fix is live. Watching scan times.",
+                      "postedAt": 1795570500000,
+                      "editedAt": 1795570500000,
+                      "postedBy": null,
+                      "postedByLabel": null
+                    }
+                  ],
+                  "audience": "all",
+                  "orgs": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000a1",
+                      "name": "Northwind Climbing"
+                    }
+                  ],
+                  "withdrawnAt": 1795570500000
                 }
               }
             }
@@ -222046,7 +222083,8 @@
                       "body": "A fix is live. Watching scan times.",
                       "postedAt": 1795570500000,
                       "editedAt": 1795570500000,
-                      "postedBy": null
+                      "postedBy": null,
+                      "postedByLabel": null
                     }
                   ],
                   "audience": "all",
@@ -222168,7 +222206,8 @@
                       "body": "A fix is live. Watching scan times.",
                       "postedAt": 1795570500000,
                       "editedAt": 1795570500000,
-                      "postedBy": null
+                      "postedBy": null,
+                      "postedByLabel": null
                     }
                   ],
                   "audience": "all",
@@ -222291,7 +222330,8 @@
                       "body": "A fix is live. Watching scan times.",
                       "postedAt": 1795570500000,
                       "editedAt": null,
-                      "postedBy": null
+                      "postedBy": null,
+                      "postedByLabel": null
                     }
                   ]
                 }
@@ -222412,7 +222452,8 @@
                       "body": "A fix is live. Watching scan times.",
                       "postedAt": 1795570500000,
                       "editedAt": 1795570500000,
-                      "postedBy": null
+                      "postedBy": null,
+                      "postedByLabel": null
                     }
                   ],
                   "audience": "all",
@@ -222518,7 +222559,8 @@
                       "body": "A fix is live. Watching scan times.",
                       "postedAt": 1795570500000,
                       "editedAt": 1795570500000,
-                      "postedBy": null
+                      "postedBy": null,
+                      "postedByLabel": null
                     }
                   ],
                   "audience": "all",

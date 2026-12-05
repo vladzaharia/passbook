@@ -133,7 +133,8 @@
               "body": "A fix is live. Watching scan times.",
               "postedAt": 1795570500000,
               "editedAt": null,
-              "postedBy": null
+              "postedBy": null,
+              "postedByLabel": null
             }
           ]
         },
@@ -159,7 +160,8 @@
               "body": "A fix is live. Watching scan times.",
               "postedAt": 1795570500000,
               "editedAt": null,
-              "postedBy": null
+              "postedBy": null,
+              "postedByLabel": null
             }
           ]
         }
@@ -196,7 +198,8 @@
           "body": "A fix is live. Watching scan times.",
           "postedAt": 1795570500000,
           "editedAt": null,
-          "postedBy": null
+          "postedBy": null,
+          "postedByLabel": null
         }
       ]
     }
@@ -224,7 +227,8 @@
           "body": "A fix is live. Watching scan times.",
           "postedAt": 1795570500000,
           "editedAt": null,
-          "postedBy": null
+          "postedBy": null,
+          "postedByLabel": null
         }
       ]
     },
@@ -259,7 +263,7 @@
           "postedAt": 1795570500000,
           "editedAt": 1795570500000,
           "postedBy": null,
-          "postedByLabel": "postedByLabel"
+          "postedByLabel": null
         }
       ],
       "audience": "all",
@@ -298,7 +302,7 @@
           "postedAt": 1795570500000,
           "editedAt": 1795570500000,
           "postedBy": null,
-          "postedByLabel": "postedByLabel"
+          "postedByLabel": null
         }
       ],
       "audience": "all",
@@ -336,7 +340,7 @@
           "postedAt": 1795570500000,
           "editedAt": 1795570500000,
           "postedBy": null,
-          "postedByLabel": "postedByLabel"
+          "postedByLabel": null
         }
       ],
       "audience": "all",
@@ -371,7 +375,7 @@
           "postedAt": 1795570500000,
           "editedAt": 1795570500000,
           "postedBy": null,
-          "postedByLabel": "postedByLabel"
+          "postedByLabel": null
         }
       ],
       "audience": "all",
@@ -407,7 +411,8 @@
               "body": "A fix is live. Watching scan times.",
               "postedAt": 1795570500000,
               "editedAt": null,
-              "postedBy": null
+              "postedBy": null,
+              "postedByLabel": null
             }
           ],
           "audience": "platform",
@@ -448,7 +453,7 @@
           "postedAt": 1795570500000,
           "editedAt": 1795570500000,
           "postedBy": null,
-          "postedByLabel": "postedByLabel"
+          "postedByLabel": null
         }
       ],
       "audience": "all",

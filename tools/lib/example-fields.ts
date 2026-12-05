@@ -238,7 +238,7 @@ const RULES: Rule[] = [
   // A platform invitation's creator is named by its id; the name is optional.
   [ANY, /\.createdBy\.name$/, null],
   // An incident update's author is the signed-in admin; the example leaves it unnamed.
-  [/^status\./, /\.postedBy$/, null],
+  [/^status\./, /\.postedBy(Label)?$/, null],
   // A sweep the receipt calls ok was verified against the policy (retention/receipt-service.ts).
   [/^retention\./, /\.verified$/, true],
   // The org is Northwind; an org object's id is the org's (orgs, brand, workspace).

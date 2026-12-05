@@ -37,6 +37,7 @@ const INCIDENT = {
       postedAt: T.recent,
       editedAt: null,
       postedBy: null,
+      postedByLabel: null,
     },
   ],
 };
