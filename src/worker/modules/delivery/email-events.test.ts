@@ -1,10 +1,11 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
+import { handleEmailEvents } from '../../jobs/email-events.ts';
 import { all } from '../../platform/db.ts';
 import type { Logger } from '../../platform/log.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
 import { jobCtxOf } from './delivery-test-fixtures.ts';
-import { EMAIL_EVENTS_QUEUE, handleEmailEvent, handleEmailEvents } from './email-events.ts';
+import { EMAIL_EVENTS_QUEUE, handleEmailEvent } from './email-events.ts';
 import { withSuppression } from './suppression.ts';
 
 let kit: Kit;

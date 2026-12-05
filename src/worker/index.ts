@@ -1,7 +1,8 @@
 import { createApp } from './app.ts';
 import { handleScheduled } from './jobs/cron.ts';
+import { handleEmailEvents } from './jobs/email-events.ts';
 import { handleQueue } from './jobs/queue.ts';
-import { EMAIL_EVENTS_QUEUE, handleEmailEvents } from './modules/delivery/email-events.ts';
+import { EMAIL_EVENTS_QUEUE } from './modules/delivery/email-events.ts';
 import { e2eReleaseControl, openE2eRelease } from './modules/wallet-providers/e2e-release.ts';
 import type { AppEnv } from './platform/env.ts';
 import { reportUnsupportedPatterns } from './platform/pattern-report.ts';
