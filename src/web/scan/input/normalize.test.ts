@@ -71,14 +71,23 @@ describe('tag reads', () => {
 
   it('refuses an NDEF value with a control or line separator instead of stripping it', () => {
     for (const bad of ['a\u0000b', 'a\nb', 'a\u007fb', 'a\u0085b', 'a\u2028b', 'a\u2029b']) {
-      const n = read({ uid: '04a2b3c4', tech: 'a', source: 'native', ndef: { type: 'T', value: bad } });
+      const n = read({
+        uid: '04a2b3c4',
+        tech: 'a',
+        source: 'native',
+        ndef: { type: 'T', value: bad },
+      });
       expect(n.tag?.ndef).toBeUndefined();
       expect(n.sig).toBe('t:04a2b3c4');
       const only = read({ tech: 'unknown', source: 'webnfc', ndef: { type: 'U', value: bad } });
       expect(only.local).toBe('not_found');
       expect(only.tag?.ndef).toBeUndefined();
     }
-    const ok = read({ tech: 'unknown', source: 'webnfc', ndef: { type: 'T', value: 'caf\u00e9\u00a0ok' } });
+    const ok = read({
+      tech: 'unknown',
+      source: 'webnfc',
+      ndef: { type: 'T', value: 'caf\u00e9\u00a0ok' },
+    });
     expect(ok.tag?.ndef?.value).toBe('caf\u00e9\u00a0ok');
   });
 
