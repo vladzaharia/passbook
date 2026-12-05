@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { IdSchema, ModeSchema, TimestampSchema } from './common.ts';
 import { TAG_ERROR_CODES } from './nfc-tag-errors.ts';
-import { TAG_WRITE_ERROR_CODES, TagLockSchema } from './nfc-tag-writes.ts';
+import { TAG_PROGRAM_ERROR_CODES } from './nfc-tag-programs.ts';
+import { TAG_HOLD_REFUSALS, TAG_WRITE_ERROR_CODES, TagLockSchema } from './nfc-tag-writes.ts';
 import { TagScopeSchema } from './nfc-tags.ts';
 
 /**
@@ -39,8 +40,11 @@ export const TAG_JOB_SPARES_MAX = 50;
 export const TAG_JOB_PENDING_MS = 90_000;
 export const TAG_JOB_IDLE_MS = 120_000;
 export const TAG_JOB_MAX_MS = 15 * 60_000;
-/** At most this many starts per tag in one job, so a landed seal stays inside the retention bound. */
+/** At most this many starts per tag in one job, so a landed seal stays inside the retention bound; the next is refused `TAG_JOB_TAG_RETRIES`. */
 export const TAG_JOB_STARTS_PER_TAG = 3;
+
+/** The last four hex digits of a tag's UID, as the device and Console show them. */
+export const TagHintSchema = z.string().regex(/^[0-9A-F]{4}$/);
 
 /** Stable codes of the job service, beside `TAG_WRITE_ERROR_CODES` and `TAG_ERROR_CODES`. */
 export const TAG_JOB_ERROR_CODES = [
@@ -52,23 +56,27 @@ export const TAG_JOB_ERROR_CODES = [
   'TAG_DEVICE_UNREACHABLE',
   'TAG_NOT_KEYED',
   'TAG_PASSWORD_LOCKED',
-  'TAG_BOUND',
+  'TAG_JOB_TAG_RETRIES',
   'TAG_REKEY_LIVE_ONLY',
 ] as const;
 export const TagJobErrorCodeSchema = z.enum(TAG_JOB_ERROR_CODES);
 export type TagJobErrorCode = z.infer<typeof TagJobErrorCodeSchema>;
 /** Any code a job can end with. */
 export const TagJobAnyErrorCodeSchema = z.enum([
-  ...TAG_JOB_ERROR_CODES,
-  ...TAG_WRITE_ERROR_CODES,
-  ...TAG_ERROR_CODES,
-]);
+  ...new Set([
+    ...TAG_JOB_ERROR_CODES,
+    ...TAG_WRITE_ERROR_CODES,
+    ...TAG_ERROR_CODES,
+    ...TAG_PROGRAM_ERROR_CODES,
+    ...TAG_HOLD_REFUSALS,
+  ]),
+] as [string, ...string[]]);
 
 /**
  * `POST /nfc/tag-jobs`. Per kind:
  * - `write`: `passId` required; `binding` defaults to `pass`; no `count`, no `tagId`.
  * - `spares`: `count` 1-50 required; no `passId`, `binding` or `tagId`.
- * - `rekey`: `tagId` required; no `passId`, `binding` or `count`; `lock` must be `none`.
+ * - `rekey`: `tagId` required, and it targets the org's current live keyset (no `keysetId`); no `passId`, `binding` or `count`; `lock` must be `none`.
  * `lock: permanent` is `org:manage` or platform admin, Console only (the service enforces it).
  */
 export const CreateTagJobSchema = z
@@ -119,10 +127,9 @@ export const TagJobSchema = z.object({
   targetCount: z.number().int().min(1).max(TAG_JOB_SPARES_MAX),
   doneCount: z.number().int().min(0).max(TAG_JOB_SPARES_MAX),
   /** The last four hex digits of each tag finished so far, for the admin to check against the fobs. */
-  hints: z
-    .array(z.string().regex(/^[0-9A-F]{4}$/))
-    .max(TAG_JOB_SPARES_MAX)
-    .default([]),
+  hints: z.array(TagHintSchema).max(TAG_JOB_SPARES_MAX).default([]),
+  /** A `rekey` job's tag, so staff pick the right fob. */
+  tagHint: TagHintSchema.nullable(),
   createdAt: TimestampSchema,
   expiresAt: TimestampSchema,
   /** The device fetched the job and shows it. */
@@ -132,6 +139,16 @@ export const TagJobSchema = z.object({
   endedAt: TimestampSchema.nullable(),
   endedBy: TagJobEndedBySchema.nullable(),
   errorCode: TagJobAnyErrorCodeSchema.nullable(),
+  /** The newest item the device started, so the Console can tell waiting from writing from failed. */
+  lastItem: z
+    .object({
+      via: z.enum(['write', 'program', 'link']),
+      state: z.enum(['started', 'completed', 'aborted', 'expired']),
+      reason: z.enum(['moved', 'cancelled', 'failed']).nullable(),
+      errorCode: TagJobAnyErrorCodeSchema.nullable(),
+      at: TimestampSchema,
+    })
+    .nullable(),
   /** The Console asked the device to leave a busy scan. */
   takeOver: z.boolean(),
 });

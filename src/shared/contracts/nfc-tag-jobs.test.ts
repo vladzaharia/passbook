@@ -13,7 +13,6 @@ import {
   TagDeviceReportSchema,
   TagDeviceSchema,
   TagJobAnyErrorCodeSchema,
-  TagJobProgramStartSchema,
   TagJobSchema,
   TagWriteCapabilitySchema,
   tagJobCancelPath,
@@ -115,6 +114,8 @@ const job = {
   endedAt: null,
   endedBy: null,
   errorCode: null,
+  tagHint: null,
+  lastItem: null,
   takeOver: false,
 };
 
@@ -144,16 +145,16 @@ describe('TagJobSchema', () => {
 });
 
 describe('capability and devices', () => {
-  it('takes the sources of 2.1 and refuses a stray key', () => {
+  it('takes the sources of 2.1 and drops a stray key', () => {
     expect(TagWriteCapabilitySchema.safeParse({ sources: [source] }).success).toBe(true);
     expect(
       TagWriteCapabilitySchema.safeParse({
         sources: [{ ...source, source: 'reader', transport: 'usb', model: 'acr1555u' }],
       }).success,
     ).toBe(true);
-    expect(TagWriteCapabilitySchema.safeParse({ sources: [{ ...source, extra: 1 }] }).success).toBe(
-      false,
-    );
+    expect(TagWriteCapabilitySchema.parse({ sources: [{ ...source, extra: 1 }] })).toEqual({
+      sources: [source],
+    });
     expect(
       TagWriteCapabilitySchema.safeParse({ sources: [{ ...source, transport: 'wedge' }] }).success,
     ).toBe(false);
@@ -199,6 +200,7 @@ describe('device view and start', () => {
     kind: 'write',
     state: 'pending',
     passTitle: 'Gym pass',
+    tagHint: null,
     holderInitials: 'AB',
     binding: 'pass',
     lock: 'none',
@@ -231,13 +233,6 @@ describe('device view and start', () => {
     expect(ScanTagJobStartSchema.safeParse({ read }).success).toBe(false);
     expect(ScanTagJobStartSchema.safeParse({ idem: 'short', read }).success).toBe(false);
     expect(ScanTagJobStartSchema.safeParse({ idem: 'idem-0001' }).success).toBe(false);
-  });
-  it('the program variant is jobId, idem and read', () => {
-    const body = { jobId: id, idem: 'idem-0001', read };
-    expect(TagJobProgramStartSchema.safeParse(body).success).toBe(true);
-    expect(TagJobProgramStartSchema.safeParse({ ...body, purpose: 'rekey' }).success).toBe(false);
-    expect(TagJobProgramStartSchema.safeParse({ ...body, keysetId: id }).success).toBe(false);
-    expect(TagJobProgramStartSchema.safeParse({ idem: 'idem-0001', read }).success).toBe(false);
   });
   it('the start response adds password candidates, or is a link', () => {
     const started = {

@@ -1,8 +1,14 @@
 import { z } from 'zod';
 import { IdSchema, ModeSchema, TimestampSchema } from './common.ts';
-import { TAG_JOB_SPARES_MAX, TagJobKindSchema, TagJobStateSchema } from './nfc-tag-jobs-core.ts';
+import {
+  TAG_JOB_SPARES_MAX,
+  TagHintSchema,
+  TagJobKindSchema,
+  TagJobStateSchema,
+} from './nfc-tag-jobs-core.ts';
+import { TagProgramStartSchema } from './nfc-tag-programs.ts';
 import { TagReadSchema } from './nfc-tag-read.ts';
-import { TagLockSchema, TagWriteStartedSchema, TagWriteTierSchema } from './nfc-tag-writes.ts';
+import { TagLockSchema, TagWriteStartedSchema } from './nfc-tag-writes.ts';
 import { TagScopeSchema } from './nfc-tags.ts';
 import { ReaderModelSchema } from './reader-bridge.ts';
 
@@ -15,8 +21,8 @@ export const scanTagJobShownPath = (id: string): string => `${scanJobPath(id)}/s
 export const scanTagJobTagsPath = (id: string): string => `${scanJobPath(id)}/tags`;
 export const scanTagJobCancelPath = (id: string): string => `${scanJobPath(id)}/cancel`;
 
-/** One way a device can write a tag (§2.1). */
-export const TagWriteSourceSchema = z.strictObject({
+/** One way a device can write a tag (§2.1). The report schemas strip unknown fields, so a later shell's report still parses after a rollback. */
+export const TagWriteSourceSchema = z.object({
   source: z.enum(['builtin', 'reader']),
   transport: z.enum(['nfc', 'web-nfc', 'usb', 'bluetooth']),
   model: ReaderModelSchema.optional(),
@@ -29,12 +35,12 @@ export const TagWriteSourceSchema = z.strictObject({
   holdVerified: z.boolean(),
 });
 export type TagWriteSource = z.infer<typeof TagWriteSourceSchema>;
-export const TagWriteCapabilitySchema = z.strictObject({
+export const TagWriteCapabilitySchema = z.object({
   sources: z.array(TagWriteSourceSchema).max(8),
 });
 export type TagWriteCapability = z.infer<typeof TagWriteCapabilitySchema>;
 /** The body of `PUT /scan/tag-devices/me`. */
-export const TagDeviceReportSchema = z.strictObject({ tagWrite: TagWriteCapabilitySchema });
+export const TagDeviceReportSchema = z.object({ tagWrite: TagWriteCapabilitySchema });
 
 /** Why a device cannot take a job, in the order the server checks (§2.3). */
 export const TAG_DEVICE_UNAVAILABLE = [
@@ -76,6 +82,8 @@ export const ScanTagJobSchema = z.object({
   kind: TagJobKindSchema,
   state: TagJobStateSchema,
   passTitle: z.string().nullable(),
+  /** A `rekey` job's tag. */
+  tagHint: TagHintSchema.nullable(),
   holderInitials: z.string().max(4).nullable(),
   binding: TagScopeSchema.nullable(),
   lock: TagLockSchema,
@@ -100,12 +108,15 @@ export const ScanTagJobStartSchema = z.strictObject({
 });
 export type ScanTagJobStart = z.infer<typeof ScanTagJobStartSchema>;
 
-/** The program start variant for a `rekey` job: `POST /scan/tag-programs` with `{jobId, idem, read}` only. */
-export const TagJobProgramStartSchema = z.strictObject({
-  jobId: IdSchema,
-  idem: z.string().min(8).max(100),
-  read: TagReadSchema,
-});
+/**
+ * `POST /scan/tag-programs` for a `rekey` job: P6's tag answers plus `jobId`. Purpose, keyset and scope come
+ * from the job.
+ */
+export const TagJobProgramStartSchema = TagProgramStartSchema.omit({
+  scope: true,
+  purpose: true,
+  keysetId: true,
+}).extend({ jobId: IdSchema });
 export type TagJobProgramStart = z.infer<typeof TagJobProgramStartSchema>;
 
 const Hex = (bytes: number) => z.string().regex(new RegExp(`^[0-9a-fA-F]{${bytes * 2}}$`));
@@ -124,8 +135,8 @@ export type ScanTagJobStarted = z.infer<typeof ScanTagJobStartedSchema>;
 /** A prepared Secure spare, bound by the job's SUN bind: no write row, no hold (§1.4). */
 export const ScanTagJobLinkedSchema = z.object({
   linked: z.literal(true),
-  tier: TagWriteTierSchema,
-  hint: z.string().regex(/^[0-9A-F]{4}$/),
+  tier: z.literal('secure'),
+  hint: TagHintSchema,
   scope: TagScopeSchema,
   bindingId: IdSchema,
 });
