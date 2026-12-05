@@ -76590,6 +76590,20 @@
           "ok"
         ]
       },
+      "PassesStartRollingResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
       "PassesSendEmailParams": {
         "type": "object",
         "properties": {
@@ -139825,7 +139839,6 @@
           "IDP_SIGN_IN_REQUIRED",
           "ORG_NOT_FOUND",
           "RATE_LIMITED",
-          "ROLLING_WALLET_UNAVAILABLE",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "TEMPLATE_VERSION_NOT_FOUND",
@@ -140803,7 +140816,6 @@
           "PASS_CHANGING",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
-          "ROLLING_WALLET_UNAVAILABLE",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "TEMPLATE_VERSION_NOT_FOUND",
@@ -162570,7 +162582,6 @@
           "ORG_NOT_FOUND",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
-          "ROLLING_WALLET_UNAVAILABLE",
           "SAMSUNG_FIELDS_INVALID",
           "SAMSUNG_UNAUTHENTICATED",
           "SAMSUNG_UNAVAILABLE",
@@ -162720,7 +162731,6 @@
           "ORG_NOT_FOUND",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
-          "ROLLING_WALLET_UNAVAILABLE",
           "SAMSUNG_FIELDS_INVALID",
           "SAMSUNG_UNAUTHENTICATED",
           "SAMSUNG_UNAVAILABLE",
@@ -162875,7 +162885,6 @@
           "ORG_NOT_FOUND",
           "PASS_NOT_FOUND",
           "RATE_LIMITED",
-          "ROLLING_WALLET_UNAVAILABLE",
           "SAMSUNG_FIELDS_INVALID",
           "SAMSUNG_UNAUTHENTICATED",
           "SAMSUNG_UNAVAILABLE",
@@ -187912,18 +187921,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object",
-                  "properties": {
-                    "ok": {
-                      "type": "boolean",
-                      "enum": [
-                        true
-                      ]
-                    }
-                  },
-                  "required": [
-                    "ok"
-                  ]
+                  "$ref": "#/components/schemas/PassesStartRollingResponse"
                 },
                 "example": {
                   "ok": true
@@ -187943,6 +187941,10 @@
           }
         },
         "operationId": "passes.postPassesByIdRolling",
+        "x-sdk": {
+          "resource": "passes",
+          "method": "startRolling"
+        },
         "security": [
           {
             "apiKey": [
@@ -273354,7 +273356,6 @@
           "LINK_NOT_FOUND",
           "NOT_FOUND",
           "RATE_LIMITED",
-          "ROLLING_WALLET_UNAVAILABLE",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "TEMPLATE_VERSION_NOT_FOUND",
@@ -273415,7 +273416,6 @@
           "IDENTITY_RETIRED",
           "NOT_FOUND",
           "RATE_LIMITED",
-          "ROLLING_WALLET_UNAVAILABLE",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "TEMPLATE_VERSION_NOT_FOUND",
@@ -273660,7 +273660,6 @@
           "PASS_NOT_FOUND",
           "PASS_VERSION_MISSING",
           "RATE_LIMITED",
-          "ROLLING_WALLET_UNAVAILABLE",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "TEMPLATE_VERSION_NOT_FOUND",
@@ -273905,7 +273904,6 @@
           "PASS_NOT_FOUND",
           "PASS_VERSION_MISSING",
           "RATE_LIMITED",
-          "ROLLING_WALLET_UNAVAILABLE",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "TEMPLATE_VERSION_NOT_FOUND",
@@ -274103,7 +274101,6 @@
           "PASS_NOT_FOUND",
           "PASS_VERSION_MISSING",
           "RATE_LIMITED",
-          "ROLLING_WALLET_UNAVAILABLE",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "TEMPLATE_VERSION_NOT_FOUND",
@@ -274315,7 +274312,6 @@
           "LINK_NOT_FOUND",
           "NOT_FOUND",
           "RATE_LIMITED",
-          "ROLLING_WALLET_UNAVAILABLE",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "TEMPLATE_VERSION_NOT_FOUND",
@@ -274533,7 +274529,6 @@
           "PASS_NOT_FOUND",
           "PASS_VERSION_MISSING",
           "RATE_LIMITED",
-          "ROLLING_WALLET_UNAVAILABLE",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "TEMPLATE_VERSION_NOT_FOUND",
@@ -274613,7 +274608,6 @@
           "PASS_NOT_FOUND",
           "PASS_VERSION_MISSING",
           "RATE_LIMITED",
-          "ROLLING_WALLET_UNAVAILABLE",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "TEMPLATE_VERSION_NOT_FOUND",
@@ -274909,7 +274903,6 @@
           "PASS_NOT_FOUND",
           "PASS_VERSION_MISSING",
           "RATE_LIMITED",
-          "ROLLING_WALLET_UNAVAILABLE",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "TEMPLATE_VERSION_NOT_FOUND",
@@ -275117,7 +275110,6 @@
           "PRINT_CLAIM_REFUSED",
           "PRINT_CLAIM_USED",
           "RATE_LIMITED",
-          "ROLLING_WALLET_UNAVAILABLE",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "TEMPLATE_VERSION_NOT_FOUND",
@@ -275239,7 +275231,6 @@
           "PASS_NOT_FOUND",
           "PRINT_CLAIM_REFUSED",
           "RATE_LIMITED",
-          "ROLLING_WALLET_UNAVAILABLE",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_VERSION_CONTENT_CONFLICT",
           "TEMPLATE_VERSION_NOT_FOUND",

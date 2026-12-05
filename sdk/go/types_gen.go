@@ -8456,6 +8456,7 @@ type PassDetail struct {
 	AssetNames       []string                         `json:"assetNames"`
 	Stamps           map[string]any                   `json:"stamps,omitempty"`
 	Term             map[string]any                   `json:"term,omitempty"`
+	Rolling          map[string]any                   `json:"rolling,omitempty"`
 	BlockedUsers     []PassDetailBlockedUsersItem     `json:"blockedUsers"`
 	DownloadURL      *string                          `json:"downloadUrl"`
 	PublicURL        *string                          `json:"publicUrl"`
@@ -11632,6 +11633,12 @@ type PassesStampsApplyParams2 struct {
 }
 
 type PassesStampsApplyResult = PassDetail
+
+type PassesStartRollingResponse struct {
+	Ok bool `json:"ok"`
+}
+
+type PassesStartRollingResult = PassesStartRollingResponse
 
 type PassesUnvoidResult = PassSummary
 
