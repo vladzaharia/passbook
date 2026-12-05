@@ -77,7 +77,14 @@ const sealed = async (
   sealed: await seal(s.spki, s.kid, code, `${scannerId}|${idempotencyKey}`),
   method: 'camera' as const,
   clientTs: kit.clock.now(),
+  door: 'unverified' as const,
 });
+
+/** A read the door made online and confirms after a reload: sealed, with no `door`. */
+const resent = async (...a: Parameters<typeof sealed>) => {
+  const { door: _door, ...item } = await sealed(...a);
+  return item;
+};
 
 describe('offline seal', () => {
   it('opens a sealed item through act like a plain code (allowed)', async () => {
@@ -212,6 +219,50 @@ describe('offline seal', () => {
       [pass.id],
     );
     expect(scans[0]?.n).toBe(1);
+  });
+
+  it('confirms an online read after a reload with its first answer, and records nothing offline', async () => {
+    const tpl = await ticketTemplate();
+    const scanner = await kit.scanner({ templateIds: [tpl], settings: LIST });
+    const pass = await kit.scanPass(tpl);
+    const s = await sessionSeal(scanner.headers);
+    if (!s) throw new Error('no seal');
+    const k = key();
+    await act(
+      scanner.headers,
+      { code: pass.scanCode ?? '', method: 'camera' },
+      { idempotencyKey: k },
+    );
+    const res = await batchOf(
+      await batch(scanner.headers, [await resent(s, scanner.id, k, pass.scanCode ?? '')]),
+    );
+    expect(res.items[0]?.outcome).toMatchObject({ kind: 'ok', replay: true });
+    expect(
+      await first(kit.env.DB, 'SELECT 1 AS x FROM scan_offline_reads WHERE idempotency_key = ?', [
+        k,
+      ]),
+    ).toBeNull();
+  });
+
+  it('leaves an online read that never landed unanswered: not acted on, not recorded', async () => {
+    const tpl = await ticketTemplate();
+    const scanner = await kit.scanner({ templateIds: [tpl], settings: LIST });
+    const pass = await kit.scanPass(tpl);
+    const s = await sessionSeal(scanner.headers);
+    if (!s) throw new Error('no seal');
+    const k = key();
+    const res = await batchOf(
+      await batch(scanner.headers, [await resent(s, scanner.id, k, pass.scanCode ?? '')]),
+    );
+    expect(res.items).toEqual([]);
+    expect(
+      await first(kit.env.DB, 'SELECT 1 AS x FROM scans WHERE pass_id = ?', [pass.id]),
+    ).toBeNull();
+    expect(
+      await first(kit.env.DB, 'SELECT 1 AS x FROM scan_offline_reads WHERE idempotency_key = ?', [
+        k,
+      ]),
+    ).toBeNull();
   });
 
   it('fails the batch, and keeps the queue on the device, when the stored key cannot be unwrapped', async () => {
