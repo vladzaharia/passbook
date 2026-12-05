@@ -159,6 +159,8 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'alerts.recipients', run: hourlyAlertSync },
   ],
   [DAILY_CRON]: [
+    // First, so the query budget never skips the alert that the door-count audit stopped.
+    { name: 'scan.retention_audit', run: dailyRetentionAudit },
     {
       name: 'billing.linkage',
       run: async (ctx) => void (await ctx.env.JOBS.send({ kind: 'billing.linkage' })),
@@ -187,7 +189,6 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'wallet.google_keys', run: dailyGoogleKeys },
     { name: 'wallet.credential_checks', run: enqueueCredentialChecks },
     { name: 'scan.purge', run: dailyScans },
-    { name: 'scan.retention_audit', run: dailyRetentionAudit },
     { name: 'join.retention', run: dailyJoin },
     { name: 'channels.retention', run: dailyChannels },
     { name: 'orgs.branding_gc', run: sweepBrandingGc },

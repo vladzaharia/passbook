@@ -6,4 +6,7 @@ export const SCAN_RETENTION_AUDIT_COPY = {
   staleSubject: 'Scan retention audit has not finished',
   staleBody:
     'No scan retention audit has finished in two days. Door counts are unchecked. Check the worker logs for SCAN_RETENTION_STALE and the scan.retention_audit job.',
+  keySubject: 'Scan retention audit cannot run',
+  keyBody:
+    'The scan retention audit has no MAC key, so door counts are unchecked. Configure the KEK secrets and check the worker logs for SCAN_RETENTION_KEY_MISSING.',
 } as const;
