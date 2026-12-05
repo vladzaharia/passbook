@@ -98,6 +98,7 @@ test('a walk-in gives details, accepts the terms, signs the waiver and is checke
   await expect(page.getByTestId('kiosk-walkin-review')).toBeVisible();
   await page.getByTestId('kiosk-walkin-go').click();
   await expect(welcome(/You're checked in/)).toBeVisible();
+  await expect(page.getByTestId('kiosk-handoff')).toBeVisible();
   await page.getByTestId('kiosk-done').click();
   await expect(page.getByTestId('kiosk-attract')).toBeVisible();
 });
