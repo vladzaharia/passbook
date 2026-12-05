@@ -23,6 +23,7 @@ const job = {
   takeOver: false,
   targetCount: 1,
   doneCount: 0,
+  expiresAt: 9e12,
 };
 const bridge = {
   features: () => [],
@@ -82,6 +83,10 @@ describe('useTagJob', () => {
     await tick();
     expect(s.connects).toBe(1);
     expect(t.api.putTagDeviceCaps).toHaveBeenCalledTimes(1);
+    const reads = t.api.currentTagJob.mock.calls.length;
+    act(() => s.opts?.onOpen());
+    await tick();
+    expect(t.api.currentTagJob.mock.calls.length).toBeGreaterThan(reads);
   });
 
   it('a new bridge object each render does not restart the runner', async () => {

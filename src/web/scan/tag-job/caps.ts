@@ -63,7 +63,11 @@ export function buildCaps(view: BridgeView): { tagWrite: { sources: TagWriteSour
     const transport = TRANSPORT[r.transport];
     if (!transport || r.state !== 'ready' || r.mode === 'keyboard') continue;
     if (!transportAllows('write', transport)) continue;
-    const program = verified && has(TAG_PROGRAM_FEATURE) && transportAllows('program', transport);
+    const program =
+      verified &&
+      r.passThrough &&
+      has(TAG_PROGRAM_FEATURE) &&
+      transportAllows('program', transport);
     sources.push({
       source: 'reader',
       transport,

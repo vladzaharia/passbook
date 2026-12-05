@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { type ScanTagJob, TAG_JOB_IDLE_MS } from '../../../shared/contracts/nfc-tag-jobs.ts';
+import { TAG_HOLD_MAX_WINDOW_MS } from '../../../shared/contracts/nfc-tag-writes.ts';
 import {
   createTagJobRunner,
   EXPIRY_GRACE_MS,
@@ -399,7 +400,7 @@ describe('tag job runner', () => {
       s.r.nudge({ kind: 'tagJobCancelled', id: 'j1' });
       release({ type: 'failed', code: 'TAG_READ_ONLY', session: { kind: 'program', id: 'p1' } });
       await flush();
-      expect(s.api.abortItem).toHaveBeenCalledWith({ kind: 'program', id: 'p1' }, 'failed', {
+      expect(s.api.abortItem).toHaveBeenCalledWith({ kind: 'program', id: 'p1' }, 'cancelled', {
         code: 'TAG_READ_ONLY',
       });
     });
@@ -557,6 +558,166 @@ describe('tag job runner', () => {
       await flush();
       expect(s.api.abortItem).toHaveBeenCalledWith({ kind: 'write', id: 'w' }, 'timeout', {});
       expect(s.r.getState()).toMatchObject({ phase: 'failed', canRetry: true });
+    });
+  });
+
+  describe('re-check fixes', () => {
+    const held = () => {
+      let release: (r: PerformResult) => void = () => undefined;
+      const perform = vi.fn((_j: ScanTagJob, ctx: { onHolding(): void }) => {
+        ctx.onHolding();
+        return new Promise<PerformResult>((res) => {
+          release = res;
+        });
+      });
+      return { perform, release: (r: PerformResult) => release(r) };
+    };
+    const info = () => vi.spyOn(console, 'info').mockImplementation(() => undefined);
+
+    it('N1: a new job during a cancelled hold runs once the item ended', async () => {
+      const h = held();
+      const s = setup(h.perform as Perform);
+      s.r.restore();
+      await flush();
+      s.r.nudge({ kind: 'tagJobCancelled', id: 'j1' });
+      s.set(job({ id: 'j2' }));
+      s.r.nudge({ kind: 'tagJob', id: 'j2', takeOver: false });
+      await flush();
+      expect(s.r.getState().job?.id).toBe('j1');
+      h.release({ type: 'written' });
+      await flush();
+      await flush();
+      expect(h.perform).toHaveBeenCalledTimes(2);
+      expect(s.r.getState().job?.id).toBe('j2');
+      expect(s.r.getState().phase).toBe('holding');
+    });
+    it('N1: a different live job ends a waiting one and runs', async () => {
+      let n = 0;
+      const s = setup(() => {
+        n += 1;
+        return new Promise<PerformResult>(() => undefined);
+      });
+      s.r.restore();
+      await flush();
+      s.set(job({ id: 'j2' }));
+      s.r.nudge({ kind: 'tagJob', id: 'j2', takeOver: false });
+      await flush();
+      await flush();
+      expect(n).toBe(2);
+      expect(s.r.getState().job?.id).toBe('j2');
+    });
+    it('N2: a perform that never returns ends at the hold ceiling; its late result is aborted', async () => {
+      const log = info();
+      const h = held();
+      const s = setup(h.perform as Perform);
+      s.r.restore();
+      await flush();
+      s.fire(TAG_HOLD_MAX_WINDOW_MS + 10_000);
+      expect(s.r.getState()).toMatchObject({ phase: 'failed', canRetry: false });
+      expect(log).toHaveBeenCalledWith('scan.tag_job.hold_stuck');
+      expect(s.api.cancelTagJob).toHaveBeenCalledWith('j1');
+      h.release({ type: 'failed', code: 'TAG_READ_ONLY', session: { kind: 'write', id: 'w' } });
+      await flush();
+      expect(s.api.abortItem).toHaveBeenCalledWith({ kind: 'write', id: 'w' }, 'timeout', {
+        code: 'TAG_READ_ONLY',
+      });
+      log.mockRestore();
+    });
+    it('N3: dismissing a failed card of a live job cancels it on the server', async () => {
+      const s = setup(async () => ({
+        type: 'failed',
+        code: 'TAG_ALREADY_ASSIGNED' as never,
+        tag: 'T',
+      }));
+      s.r.restore();
+      await flush();
+      expect(s.r.getState()).toMatchObject({ phase: 'failed', canRetry: false });
+      s.r.dismiss();
+      expect(s.api.cancelTagJob).toHaveBeenCalledWith('j1');
+    });
+    it('N4: a late session after the idle timeout is aborted as timeout', async () => {
+      let release: (r: PerformResult) => void = () => undefined;
+      const s = setup(() => new Promise<PerformResult>((res) => (release = res)));
+      s.r.restore();
+      await flush();
+      s.fire(TAG_JOB_IDLE_MS);
+      release({ type: 'failed', code: 'TAG_READ_ONLY', session: { kind: 'write', id: 'w' } });
+      await flush();
+      expect(s.api.abortItem).toHaveBeenCalledWith({ kind: 'write', id: 'w' }, 'timeout', {
+        code: 'TAG_READ_ONLY',
+      });
+    });
+    it('N5: a cancelled result under a Console end sends no second cancel and keeps endedBy', async () => {
+      const h = held();
+      const s = setup(h.perform as Perform);
+      s.r.restore();
+      await flush();
+      s.r.nudge({ kind: 'tagJobCancelled', id: 'j1' });
+      h.release({ type: 'cancelled', session: { kind: 'write', id: 'w' } });
+      await flush();
+      expect(s.api.cancelTagJob).not.toHaveBeenCalled();
+      expect(s.r.getState()).toMatchObject({ phase: 'cancelled', endedBy: 'console' });
+    });
+    it('N6: failed reads after a written tag log a distinct code and are read again later', async () => {
+      const log = info();
+      let n = 0;
+      const perform = vi.fn(async () => ({ type: 'written' as const }));
+      const s = setup(perform, job({ targetCount: 2 }));
+      s.api.currentTagJob.mockImplementation(async () => {
+        n += 1;
+        if (n === 2 || n === 3) throw new Error('offline');
+        return { job: job({ targetCount: 2, doneCount: n > 3 ? 1 : 0 }) };
+      });
+      s.r.restore();
+      await flush();
+      await flush();
+      expect(s.r.getState().phase).toBe('idle');
+      expect(log).toHaveBeenCalledWith('scan.tag_job.read_failed');
+      expect(log).not.toHaveBeenCalledWith('scan.tag_job.count_mismatch');
+      s.fire(POLL_MS);
+      await flush();
+      await flush();
+      expect(perform).toHaveBeenCalledTimes(2);
+      log.mockRestore();
+    });
+    it('N7: a job that ended on the server while holding is not marked ending', async () => {
+      const h = held();
+      const s = setup(h.perform as Perform);
+      s.r.restore();
+      await flush();
+      s.set(job({ state: 'done' }));
+      s.r.restore();
+      await flush();
+      expect(s.r.getState()).toMatchObject({ phase: 'holding', ending: false });
+      h.release({ type: 'written' });
+      await flush();
+      expect(s.r.getState().phase).toBe('done');
+    });
+    it('N10: a refresh landing during the post-written read does not break the count', async () => {
+      const resolvers: ((v: { job: ScanTagJob }) => void)[] = [];
+      let n = 0;
+      let performs = 0;
+      const s = setup(
+        async () => {
+          performs += 1;
+          return performs === 1 ? { type: 'written' } : new Promise<PerformResult>(() => undefined);
+        },
+        job({ targetCount: 2 }),
+      );
+      s.api.currentTagJob.mockImplementation(() => {
+        n += 1;
+        if (n === 2) return new Promise((res) => resolvers.push(res)) as never;
+        return Promise.resolve({ job: job({ targetCount: 2, doneCount: n === 1 ? 0 : 1 }) });
+      });
+      s.r.restore();
+      await flush();
+      s.r.nudge({ kind: 'tagJob', id: 'j1', takeOver: false });
+      await flush();
+      resolvers[0]?.({ job: job({ targetCount: 2, doneCount: 0 }) });
+      await flush();
+      await flush();
+      expect(performs).toBe(2);
+      expect(s.r.getState().phase).not.toBe('failed');
     });
   });
 });

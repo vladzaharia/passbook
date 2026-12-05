@@ -79,7 +79,7 @@ export interface PerformContext {
   api: TagJobApi;
   /**
    * A fresh idempotency key. One key covers one start of one tag: reuse it on every resend of that start
-   * (`startTagJobItem` does not retry by itself), and take a new one only for the next start.
+   * (`startTagJobItem` itself resends once on a network failure, never on an HTTP error), and take a new one only for the next start.
    */
   id(): string;
   /** The tag is held and the write has begun. */

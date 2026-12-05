@@ -1,6 +1,6 @@
 import { type ScanTagJob, TAG_JOB_STARTS_PER_TAG } from '../../../shared/contracts/nfc-tag-jobs.ts';
 import { TagWriteErrorCodeSchema } from '../../../shared/contracts/nfc-tag-writes.ts';
-import type { AbortReason } from './api.ts';
+import type { AbortReason, ItemSession, TagJobApi } from './api.ts';
 import {
   isJobOver,
   isNoRetry,
@@ -51,5 +51,29 @@ export function failure(
     reason: result.type === 'tagLost' ? 'moved' : 'failed',
     canRetry: !threw && !isNoRetry(code) && count < TAG_JOB_STARTS_PER_TAG,
     canNext: job.kind === 'spares' && isLive(job),
+  };
+}
+
+/** What a job that is no longer live on the server becomes; null while it is live. */
+export function serverEnd(job: ScanTagJob): Partial<RunnerState> | null {
+  if (job.state === 'done') return { phase: 'done', job };
+  if (job.state === 'failed')
+    return { phase: 'failed', job, canRetry: false, reason: 'failed', code: null };
+  return isLive(job) ? null : { phase: 'cancelled', job, endedBy: 'system' };
+}
+
+/** Why a session that comes back after its wait ended is aborted. */
+export const endReason = (patch: Partial<RunnerState>): AbortReason =>
+  patch.endedBy === 'timeout' ? 'timeout' : patch.phase === 'cancelled' ? 'cancelled' : 'failed';
+
+/** The two calls that end things on the server; a failure is logged, never thrown. */
+export function serverCalls(api: TagJobApi) {
+  return {
+    abortItem: (session: ItemSession, reason: AbortReason, result: PerformResult) =>
+      api
+        .abortItem(session, reason, abortExtras(result))
+        .catch(() => log('scan.tag_job.abort_failed')),
+    cancelOnServer: (id: string) =>
+      api.cancelTagJob(id).catch(() => log('scan.tag_job.cancel_failed')),
   };
 }

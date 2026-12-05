@@ -1,13 +1,15 @@
 import type { ScanTagJob } from '../../../shared/contracts/nfc-tag-jobs.ts';
-import type { AbortReason, ItemSession } from './api.ts';
+import type { AbortReason } from './api.ts';
 import {
-  abortExtras,
   abortReason,
+  endReason,
   FINISHED,
   failure,
   isLive,
   LIVE,
   log,
+  serverCalls,
+  serverEnd,
 } from './runner-support.ts';
 import { createRunnerTimers } from './runner-timers.ts';
 import {
@@ -34,15 +36,17 @@ export function createTagJobRunner(deps: RunnerDeps) {
   let run: AbortController | null = null;
   /** What to become once the tag in hand is finished: a cancel or an end that arrived mid-write. */
   let pendingEnd: Partial<RunnerState> | null = null;
+  let lateReason: AbortReason = 'failed';
+  let reread = false;
   let disposed = false;
-  const starts = new Map<string, number>();
-  const dismissed = new Set<string>();
+  const [starts, dismissed] = [new Map<string, number>(), new Set<string>()];
 
   const set = (patch: Partial<RunnerState>) => {
     state = { ...state, ...patch };
     for (const fn of subs) fn(state);
   };
-  const stopRun = () => {
+  const stopRun = (reason: AbortReason = 'failed') => {
+    if (run) lateReason = reason;
     run?.abort();
     run = null;
   };
@@ -54,30 +58,33 @@ export function createTagJobRunner(deps: RunnerDeps) {
       void cancelOnServer(job.id);
     },
     expiry: () => void refresh(),
-    waited() {
-      if (state.phase === 'ringing') set({ waitedLong: true });
+    waited: () => state.phase === 'ringing' && set({ waitedLong: true }),
+    hold() {
+      const job = state.job;
+      if (state.phase !== 'holding' || !job) return;
+      log('scan.tag_job.hold_stuck');
+      stopRun('timeout');
+      end(pendingEnd ?? { phase: 'failed', reason: 'failed', code: null, canRetry: false });
+      if (!pendingEnd) void cancelOnServer(job.id);
     },
     poll: () => void refresh().finally(syncPoll),
   });
   const end = (patch: Partial<RunnerState>) => {
     timers.stopJob();
-    stopRun();
+    stopRun(endReason(patch));
     pendingEnd = null;
     takeOver = false;
     set({ canNext: false, ending: false, ...patch });
+    if (reread) void refresh();
+    reread = false;
   };
   /** A cancel or an end: at once while waiting for a tag, after this tag while one is held. */
   const finish = (patch: Partial<RunnerState>) => {
     if (state.phase !== 'holding') return end(patch);
     pendingEnd = patch;
-    set({ ending: true });
+    set({ ending: patch.phase === 'cancelled' });
   };
-  const abortItem = (session: ItemSession, reason: AbortReason, result: PerformResult) =>
-    deps.api
-      .abortItem(session, reason, abortExtras(result))
-      .catch(() => log('scan.tag_job.abort_failed'));
-  const cancelOnServer = (id: string) =>
-    deps.api.cancelTagJob(id).catch(() => log('scan.tag_job.cancel_failed'));
+  const { abortItem, cancelOnServer } = serverCalls(deps.api);
 
   /** The server counts the tag just written before the device goes on: re-read once if it does not yet. */
   async function afterWritten(started: number) {
@@ -101,14 +108,15 @@ export function createTagJobRunner(deps: RunnerDeps) {
       if (state.job.doneCount > started) return void attempt(state.job);
     }
     if (disposed || state.phase !== 'waitingTag') return;
+    if (lastError) {
+      // The count could not be read: not a failure of the tag. A later read picks the job up again.
+      log('scan.tag_job.read_failed');
+      set({ phase: 'idle', fail: deps.toFail(lastError) });
+      timers.armPoll();
+      return;
+    }
     log('scan.tag_job.count_mismatch');
-    set({
-      phase: 'failed',
-      code: lastError ? null : COUNT_MISMATCH,
-      reason: 'failed',
-      canRetry: false,
-      fail: lastError ? deps.toFail(lastError) : state.fail,
-    });
+    set({ phase: 'failed', code: COUNT_MISMATCH, reason: 'failed', canRetry: false });
   }
 
   async function attempt(job: ScanTagJob) {
@@ -128,6 +136,7 @@ export function createTagJobRunner(deps: RunnerDeps) {
         onHolding: () => {
           if (run !== own || state.phase !== 'waitingTag') return;
           timers.clearIdle();
+          timers.armHold();
           set({ phase: 'holding' });
         },
       });
@@ -136,16 +145,18 @@ export function createTagJobRunner(deps: RunnerDeps) {
       threw = true;
       result = { type: 'failed', code: 'TAG_PROGRAM_RELAY' };
     }
+    timers.clearHold();
     const session = 'session' in result ? result.session : undefined;
     if (run !== own || disposed) {
       // The wait ended first; a session that still came back is never left open.
-      return void (session && abortItem(session, 'failed', result));
+      return void (session && abortItem(session, lateReason, result));
     }
     run = null;
     const ending = pendingEnd;
     if (result.type === 'written') return ending ? end(ending) : afterWritten(started);
     if (session) abortItem(session, abortReason(result), result);
     if (result.type === 'cancelled') {
+      if (ending) return end(ending);
       end({ phase: 'cancelled', endedBy: 'device' });
       return void cancelOnServer(job.id);
     }
@@ -172,22 +183,22 @@ export function createTagJobRunner(deps: RunnerDeps) {
   function apply(job: ScanTagJob) {
     if (dismissed.has(job.id))
       return void (state.phase === 'fetching' && set({ phase: 'idle', job: null }));
+    const cur = state.job;
+    if (cur && cur.id !== job.id && LIVE.includes(state.phase)) {
+      // Another job replaced this one (cancel and redo): end this one, then read the new one.
+      if (!isLive(job)) return;
+      reread = true;
+      if (!pendingEnd) finish({ phase: 'cancelled', endedBy: 'system' });
+      return;
+    }
     if (FINISHED.includes(state.phase)) {
       if (state.job?.id === job.id) return void set({ job });
       // A new job replaces a finished card.
       if (!isLive(job)) return;
       set({ ...INITIAL });
     }
-    if (job.state === 'done') return finish({ phase: 'done', job });
-    if (job.state === 'failed')
-      return finish({
-        phase: 'failed',
-        job,
-        canRetry: false,
-        reason: 'failed',
-        code: null,
-      });
-    if (!isLive(job)) return finish({ phase: 'cancelled', job, endedBy: 'system' });
+    const over = serverEnd(job);
+    if (over) return finish(over);
     timers.armExpiry(job.expiresAt);
     if (state.phase === 'waitingTag' || state.phase === 'holding') return void set({ job });
     advance(job);
@@ -266,7 +277,10 @@ export function createTagJobRunner(deps: RunnerDeps) {
     /** Closes a finished card, then reads again for a job that came meanwhile. */
     dismiss() {
       if (!FINISHED.includes(state.phase)) return;
-      if (state.job) dismissed.add(state.job.id);
+      const finished = state.job;
+      if (finished) dismissed.add(finished.id);
+      if (state.phase === 'failed' && finished && isLive(finished))
+        void cancelOnServer(finished.id);
       takeOver = false;
       starts.clear();
       set({ ...INITIAL });

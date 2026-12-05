@@ -1,11 +1,16 @@
 import { TAG_JOB_IDLE_MS } from '../../../shared/contracts/nfc-tag-jobs.ts';
+import { TAG_HOLD_MAX_WINDOW_MS } from '../../../shared/contracts/nfc-tag-writes.ts';
 import { EXPIRY_GRACE_MS, POLL_MS, type RunnerDeps, WAIT_IDLE_MS } from './runner-types.ts';
+
+const HOLD_GRACE_MS = 10_000;
 
 interface TimerEvents {
   /** No tag came for the idle window. */
   idle(): void;
   /** The job's expiry time passed. */
   expiry(): void;
+  /** `perform` held a tag past the hold window and never returned. */
+  hold(): void;
   /** A ringing job waited long for the scan to clear. */
   waited(): void;
   /** The poll interval passed (socket down). */
@@ -21,6 +26,7 @@ export function createRunnerTimers(
   let poll: unknown = null;
   let idle: unknown = null;
   let expiry: unknown = null;
+  let hold: unknown = null;
   let armedFor = -1;
   const stop = (h: unknown) => {
     if (h !== null) deps.clearTimer(h);
@@ -36,6 +42,17 @@ export function createRunnerTimers(
     },
     clearIdle() {
       idle = stop(idle);
+    },
+    /** The longest an item may hold a tag: the contract's hold window plus a grace. */
+    armHold() {
+      hold = stop(hold);
+      hold = deps.setTimer(() => {
+        hold = null;
+        on.hold();
+      }, TAG_HOLD_MAX_WINDOW_MS + HOLD_GRACE_MS);
+    },
+    clearHold() {
+      hold = stop(hold);
     },
     armExpiry(expiresAt: number) {
       if (armedFor === expiresAt) return;
@@ -74,6 +91,7 @@ export function createRunnerTimers(
       wait = stop(wait);
       idle = stop(idle);
       expiry = stop(expiry);
+      hold = stop(hold);
       armedFor = -1;
     },
   };

@@ -46,12 +46,21 @@ export function tagJobCalls(request: ScanRequest) {
     /** The overlay is up: the job turns `active`. */
     shownTagJob: (id: string, call?: Call) =>
       request('POST', scanTagJobShownPath(id), null, {}, call),
-    /** One tag for the job; the server takes the rest from the job. Never replayed on a 409. */
-    startTagJobItem: (id: string, body: ScanTagJobStart, call?: Call) =>
-      request('POST', scanTagJobTagsPath(id), ScanTagJobStartResponseSchema, body, {
-        ...call,
-        retry: false,
-      }),
+    /** One tag for the job; the server takes the rest from the job. Never replayed on a 409; resent once on a network failure. */
+    startTagJobItem: async (id: string, body: ScanTagJobStart, call?: Call) => {
+      const send = () =>
+        request('POST', scanTagJobTagsPath(id), ScanTagJobStartResponseSchema, body, {
+          ...call,
+          retry: false,
+        });
+      try {
+        return await send();
+      } catch (error) {
+        // One resend, same body and idem, only when the answer never came; never on an HTTP error.
+        if ((error as { status?: unknown }).status !== 0) throw error;
+        return send();
+      }
+    },
     completeTagWrite: (writeId: string, body: TagWriteComplete, call?: Call) =>
       request('POST', writePath(writeId, 'complete'), TagWriteDoneSchema, body, call),
     abortTagWrite,
