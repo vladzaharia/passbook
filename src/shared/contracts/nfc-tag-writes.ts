@@ -86,7 +86,7 @@ export const TagHoldSchema = z
     state: z.literal('started'),
     /** `blank`: a zero-key part 2 may be lifted for one frame (needs `challenge` and `part2Sha256`); `rekey`: a keyed tag. */
     purpose: z.enum(['rekey', 'blank']).optional(),
-    /** The challenge (RndB) the server built part 2 against, 16 bytes; both with `part2Sha256` or neither. */
+    /** E(RndB), the card's 16-byte answer to part 1, which the server built part 2 against; both with `part2Sha256` or neither. */
     challenge: Hex(16).optional(),
     /** SHA-256 of the 32 data bytes of part 2 (not the APDU). */
     part2Sha256: Hex(32).optional(),
@@ -94,8 +94,9 @@ export const TagHoldSchema = z
   .refine(
     (h) =>
       (h.challenge === undefined) === (h.part2Sha256 === undefined) &&
-      (h.challenge === undefined || h.purpose !== undefined),
-    'A bind is a challenge and a part 2 hash together, and only on a blank or rekey hold.',
+      (h.challenge === undefined || h.purpose !== undefined) &&
+      (h.purpose === undefined || h.intent === 'program'),
+    'A bind is a challenge and a part 2 hash together, a purpose is only on a program hold, and a bind needs a purpose.',
   );
 export type TagHold = z.infer<typeof TagHoldSchema>;
 
@@ -133,7 +134,7 @@ export interface TagHoldBind {
   challenge: string;
   part2Sha256: string;
 }
-/** `purpose` and `bind` are null when the hold has none; an old vector `ok` expect that omits them does not check them. */
+/** `purpose` and `bind` are null when the hold has none. */
 export type TagHoldVerdict =
   | {
       ok: true;

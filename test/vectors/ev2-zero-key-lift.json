@@ -1,26 +1,38 @@
 {
-  "version": 1,
-  "note": "Zero-key lift: a natively verified blank hold (tag-hold.json) lets ONE zero-key AuthenticateEV2First part two through, the one the server built. Cases extend ev2-zero-key.json (same frame rules: 90 71 answered 91AF with 16 bytes stores the challenge; a part two is 90 AF 00 00 20 + 32 bytes + optional 00). A zero-key part two (ev2-zero-key.json test) is sent only when ALL hold: the hold is non-null, purpose is blank and uid equals sessionUid (else the hold would not have verified); challenge equals the stored challenge (case-insensitive hex); SHA-256 of the 32 data bytes frame[5..<37] (never the APDU) equals part2Sha256 (case-insensitive); transport is builtin or usb; nowMs < deadlineMs (the verified monotonic deadline); no lift was spent yet in this session. Sending spends the lift. Any other zero-key part two is refused: the op answers refused APDU_REFUSED, the session ends. A part two that is not a zero-key reply passes as before. expect: challenge = sent and the stored value changes; sent = sent; refused = not sent, session ends.",
+  "version": 2,
+  "format": "Cases for the zero-key part 2 lift, one session machine per session, no I/O. ev2-zero-key.json has the zero-key test (decrypt under the all-zero key, AES-128-CBC, zero IV, no padding; zeroKey is true when the last 16 bytes of the decrypted part 2 equal RndB rotated left by one byte). A case: transport (builtin, usb, bluetooth or ble), intent (the intent the page asks the hold for, always program here), nowMs, sessions [{uid, hold}] and frames [{session, apdu, response, expect[, nowMs]}]. hold is the 200 body of the hold fetch (tag-hold.json) or null when the page never called tagSessionHold. A session starts as read. It becomes program only when the hold parses as a TagHold (strict, purpose only with intent program, bind whole), its intent equals the case intent, its uid equals the session uid (case-insensitive), lock is none and nowMs < expiresAt; otherwise it stays read. A frame runs in the session its session index names; a frame's own nowMs replaces the case nowMs. Upper-case hex. Rules per frame, in order: (1) CLA other than 90: sent, nothing stored. (2) Session read: 9060000000, 903C0000010000 and 90AF000000 are sent (reader-allow-list.json has the exact rules); any other CLA 90 frame, 90 71 and a 32-byte part 2 included, is refused. (3) Part 1, INS 71 or AA (CLA 90): INS 71 must be exactly 9071000002000000 (keyNo 00, LenCap 00), else refused. INS 71 is counted per session: before the lift is spent only the first is allowed and the second is refused; once the lift is spent, four in all are allowed and the fifth is refused. INS AA is not counted. A refused frame is not sent and ends its session. An answer of 91AF with exactly 16 data bytes stores E(RndB) as the challenge, a 91AF answer with any other length stores the unjudgeable marker, any other answer leaves the stored value; expect challenge. A new part 1 in the same session replaces the stored value. (4) Part 2: CLA 90, INS AF, P1 P2 00, Lc 20, 32 data bytes and an optional 00 (37 or 38 bytes in all). Marker stored: refused. A challenge stored and zeroKey(challenge, data bytes) true: sent only when the session is program, the hold has purpose blank and a bind, bind.challenge equals the stored challenge (case-insensitive), SHA-256 of the 32 data bytes frame[5..<37] (never the APDU) equals bind.part2Sha256 (case-insensitive), the transport is builtin or usb, the frame's time is before the hold expiresAt, and no lift is spent in this session; sending spends the lift. Any other zero-key part 2 is refused. Nothing stored, or a part 2 that is not zero key: sent. (5) Any other frame: sent. expect: challenge = sent and the stored value is now this answer's; sent = sent; refused = not sent, the op answers refused APDU_REFUSED and the session ends; skipped = the session had ended. A frame in an ended session expects skipped. Each session keeps its own stored value, count and lift.",
+  "note": "Shells copy the machine, not just the zero-key test: the pre-hold 90 71 count, the unjudgeable marker and the one-lift rule are all checked here. 90 AA is stored like 90 71 and never counted.",
   "cases": [
     {
       "name": "bound part two, 38 bytes, sent once",
-      "hold": {
-        "purpose": "blank",
-        "uid": "04A1B2C3D4E580",
-        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
-        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
-        "deadlineMs": 1060000
-      },
       "transport": "builtin",
-      "sessionUid": "04A1B2C3D4E580",
+      "intent": "program",
       "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
       "frames": [
         {
+          "session": 0,
           "apdu": "9071000002000000",
           "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
           "expect": "challenge"
         },
         {
+          "session": 0,
           "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
           "response": "9100",
           "expect": "sent"
@@ -29,23 +41,34 @@
     },
     {
       "name": "bound part two, 37 bytes",
-      "hold": {
-        "purpose": "blank",
-        "uid": "04A1B2C3D4E580",
-        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
-        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
-        "deadlineMs": 1060000
-      },
       "transport": "builtin",
-      "sessionUid": "04A1B2C3D4E580",
+      "intent": "program",
       "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
       "frames": [
         {
+          "session": 0,
           "apdu": "9071000002000000",
           "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
           "expect": "challenge"
         },
         {
+          "session": 0,
           "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A2",
           "response": "9100",
           "expect": "sent"
@@ -54,23 +77,34 @@
     },
     {
       "name": "USB reader may lift",
-      "hold": {
-        "purpose": "blank",
-        "uid": "04A1B2C3D4E580",
-        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
-        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
-        "deadlineMs": 1060000
-      },
       "transport": "usb",
-      "sessionUid": "04A1B2C3D4E580",
+      "intent": "program",
       "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
       "frames": [
         {
+          "session": 0,
           "apdu": "9071000002000000",
           "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
           "expect": "challenge"
         },
         {
+          "session": 0,
           "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
           "response": "9100",
           "expect": "sent"
@@ -79,23 +113,34 @@
     },
     {
       "name": "page-made part two, zero key, other bytes",
-      "hold": {
-        "purpose": "blank",
-        "uid": "04A1B2C3D4E580",
-        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
-        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
-        "deadlineMs": 1060000
-      },
       "transport": "builtin",
-      "sessionUid": "04A1B2C3D4E580",
+      "intent": "program",
       "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
       "frames": [
         {
+          "session": 0,
           "apdu": "9071000002000000",
           "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
           "expect": "challenge"
         },
         {
+          "session": 0,
           "apdu": "90AF000020FFA3C7ED04710B98067DAE6815E2751F03BB20205D4BB0EBBD24546C8605027500",
           "response": "9100",
           "expect": "refused"
@@ -104,33 +149,46 @@
     },
     {
       "name": "replay: a second zero-key part two",
-      "hold": {
-        "purpose": "blank",
-        "uid": "04A1B2C3D4E580",
-        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
-        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
-        "deadlineMs": 1060000
-      },
       "transport": "builtin",
-      "sessionUid": "04A1B2C3D4E580",
+      "intent": "program",
       "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
       "frames": [
         {
+          "session": 0,
           "apdu": "9071000002000000",
           "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
           "expect": "challenge"
         },
         {
+          "session": 0,
           "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
           "response": "9100",
           "expect": "sent"
         },
         {
+          "session": 0,
           "apdu": "9071000002000000",
           "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
           "expect": "challenge"
         },
         {
+          "session": 0,
           "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
           "response": "9100",
           "expect": "refused"
@@ -138,74 +196,180 @@
       ]
     },
     {
-      "name": "another card than the held one",
-      "hold": {
-        "purpose": "blank",
-        "uid": "04A1B2C3D4E580",
-        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
-        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
-        "deadlineMs": 1060000
-      },
+      "name": "replay of the bound part two on a new challenge",
       "transport": "builtin",
-      "sessionUid": "04FFEEDDCCBB99",
+      "intent": "program",
       "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
       "frames": [
         {
+          "session": 0,
           "apdu": "9071000002000000",
           "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
           "expect": "challenge"
         },
         {
+          "session": 0,
           "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
           "response": "9100",
+          "expect": "sent"
+        },
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "51B856B6346A85BDE2F56FFBBC468D1F91AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 0,
+          "apdu": "90AF0000204DBD6CF0AD5C5F9DC8968F189D832FC0AD8A4E82E066FC01538C42337C61CEFC00",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "another card than the held one: no hold, 90 71 refused",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04FFEEDDCCBB99",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
           "expect": "refused"
         }
       ]
     },
     {
       "name": "after the deadline",
-      "hold": {
-        "purpose": "blank",
-        "uid": "04A1B2C3D4E580",
-        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
-        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
-        "deadlineMs": 1060000
-      },
       "transport": "builtin",
-      "sessionUid": "04A1B2C3D4E580",
-      "nowMs": 1060000,
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
       "frames": [
         {
+          "session": 0,
           "apdu": "9071000002000000",
           "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
           "expect": "challenge"
         },
         {
+          "session": 0,
           "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
           "response": "9100",
+          "expect": "refused",
+          "nowMs": 1060000
+        }
+      ]
+    },
+    {
+      "name": "hold expired before the session: no hold, 90 71 refused",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1060000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
           "expect": "refused"
         }
       ]
     },
     {
       "name": "Bluetooth never lifts",
-      "hold": {
-        "purpose": "blank",
-        "uid": "04A1B2C3D4E580",
-        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
-        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
-        "deadlineMs": 1060000
-      },
       "transport": "bluetooth",
-      "sessionUid": "04A1B2C3D4E580",
+      "intent": "program",
       "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
       "frames": [
         {
+          "session": 0,
           "apdu": "9071000002000000",
           "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
           "expect": "challenge"
         },
         {
+          "session": 0,
           "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
           "response": "9100",
           "expect": "refused"
@@ -213,43 +377,91 @@
       ]
     },
     {
-      "name": "no hold",
-      "hold": null,
-      "transport": "builtin",
-      "sessionUid": "04A1B2C3D4E580",
+      "name": "BLE reader with a valid bind refused",
+      "transport": "ble",
+      "intent": "program",
       "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
       "frames": [
         {
+          "session": 0,
           "apdu": "9071000002000000",
           "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
           "expect": "challenge"
         },
         {
+          "session": 0,
           "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
           "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "no hold: 90 71 refused under read",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": null
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
           "expect": "refused"
         }
       ]
     },
     {
       "name": "a rekey hold lifts nothing",
-      "hold": {
-        "purpose": "rekey",
-        "uid": "04A1B2C3D4E580",
-        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
-        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
-        "deadlineMs": 1060000
-      },
       "transport": "builtin",
-      "sessionUid": "04A1B2C3D4E580",
+      "intent": "program",
       "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "rekey",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
       "frames": [
         {
+          "session": 0,
           "apdu": "9071000002000000",
           "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
           "expect": "challenge"
         },
         {
+          "session": 0,
           "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
           "response": "9100",
           "expect": "refused"
@@ -258,23 +470,32 @@
     },
     {
       "name": "hold without a bind lifts nothing",
-      "hold": {
-        "purpose": "blank",
-        "uid": "04A1B2C3D4E580",
-        "challenge": null,
-        "part2Sha256": null,
-        "deadlineMs": 1060000
-      },
       "transport": "builtin",
-      "sessionUid": "04A1B2C3D4E580",
+      "intent": "program",
       "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank"
+          }
+        }
+      ],
       "frames": [
         {
+          "session": 0,
           "apdu": "9071000002000000",
           "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
           "expect": "challenge"
         },
         {
+          "session": 0,
           "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
           "response": "9100",
           "expect": "refused"
@@ -282,24 +503,128 @@
       ]
     },
     {
-      "name": "hash over the whole APDU does not match",
-      "hold": {
-        "purpose": "blank",
-        "uid": "04A1B2C3D4E580",
-        "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
-        "part2Sha256": "3364dd645ccbeda74c8328af038933e60be0014898a310a11667f5a220c32afd",
-        "deadlineMs": 1060000
-      },
+      "name": "hold with no purpose refuses the part two",
       "transport": "builtin",
-      "sessionUid": "04A1B2C3D4E580",
+      "intent": "program",
       "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started"
+          }
+        }
+      ],
       "frames": [
         {
+          "session": 0,
           "apdu": "9071000002000000",
           "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
           "expect": "challenge"
         },
         {
+          "session": 0,
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "purpose program does not parse: HOLD_UNVERIFIED, 90 71 refused",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "program",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "blank purpose on a write hold does not parse: 90 71 refused",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "write",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "hash over the whole APDU does not match",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "3364dd645ccbeda74c8328af038933e60be0014898a310a11667f5a220c32afd"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 0,
           "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
           "response": "9100",
           "expect": "refused"
@@ -308,26 +633,449 @@
     },
     {
       "name": "hold challenge differs from the card answer",
-      "hold": {
-        "purpose": "blank",
-        "uid": "04A1B2C3D4E580",
-        "challenge": "22222222222222222222222222222222",
-        "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1",
-        "deadlineMs": 1060000
-      },
       "transport": "builtin",
-      "sessionUid": "04A1B2C3D4E580",
+      "intent": "program",
       "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "22222222222222222222222222222222",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
       "frames": [
         {
+          "session": 0,
           "apdu": "9071000002000000",
           "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
           "expect": "challenge"
         },
         {
+          "session": 0,
           "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
           "response": "9100",
           "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "LRP sentinel: a 32-byte 91AF answer, then the bound part two is refused",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A2827ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 0,
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "second 90 71 before the lift is refused",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "the fifth 90 71 in a session is refused",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 0,
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "sent"
+        },
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "51B856B6346A85BDE2F56FFBBC468D1F91AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "51B856B6346A85BDE2F56FFBBC468D1F91AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "51B856B6346A85BDE2F56FFBBC468D1F91AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "51B856B6346A85BDE2F56FFBBC468D1F91AF",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "keyNo 01 on 90 71 is refused",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002010000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "a non-zero-key part two under a blank hold is sent",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "6F0A9FFFCB98DF4F7425F73D09BBDDFB91AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 0,
+          "apdu": "90AF00002014F0F0F72785D53FAC5FA494C4C1CDCEFF12F13B52F1894754D2BD73F45EFCCC00",
+          "response": "9100",
+          "expect": "sent"
+        }
+      ]
+    },
+    {
+      "name": "bind verified in session 0, part two in session 1, refused",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        },
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": null
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 1,
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "rotated bind: the old part two is refused",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "4a6f537c71cfdad9a9669aab475d48f9",
+            "part2Sha256": "493c15e80dfdc34489ee8d55d6b29c72fc02f98d33012e63fe0cf5693e82576b"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 0,
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "rotated bind: the new part two is sent once, then refused",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        },
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "4a6f537c71cfdad9a9669aab475d48f9",
+            "part2Sha256": "493c15e80dfdc34489ee8d55d6b29c72fc02f98d33012e63fe0cf5693e82576b"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "9071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 1,
+          "apdu": "9071000002000000",
+          "response": "4A6F537C71CFDAD9A9669AAB475D48F991AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 1,
+          "apdu": "90AF000020C8A331FF8EDD3DB175E1545DBEFB760BFE1F9A05883BFFB08AC600AF01D24D5700",
+          "response": "9100",
+          "expect": "sent"
+        },
+        {
+          "session": 1,
+          "apdu": "9071000002000000",
+          "response": "4A6F537C71CFDAD9A9669AAB475D48F991AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 1,
+          "apdu": "90AF000020C8A331FF8EDD3DB175E1545DBEFB760BFE1F9A05883BFFB08AC600AF01D24D5700",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "90 AA stores a challenge, a page-made zero-key part two is refused",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "90AA0000010000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "challenge"
+        },
+        {
+          "session": 0,
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "a challenge from CLA 80 is not stored, the part two passes",
+      "transport": "builtin",
+      "intent": "program",
+      "nowMs": 1000000,
+      "sessions": [
+        {
+          "uid": "04A1B2C3D4E580",
+          "hold": {
+            "id": "0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b",
+            "intent": "program",
+            "uid": "04A1B2C3D4E580",
+            "lock": "none",
+            "expiresAt": 1060000,
+            "state": "started",
+            "purpose": "blank",
+            "challenge": "7aca0fd9bcd6ec7c9f97466616e6a282",
+            "part2Sha256": "df6b0851c8643c946eb097ab971b1945c2c26e6ebbcb83c31a575751238360f1"
+          }
+        }
+      ],
+      "frames": [
+        {
+          "session": 0,
+          "apdu": "8071000002000000",
+          "response": "7ACA0FD9BCD6EC7C9F97466616E6A28291AF",
+          "expect": "sent"
+        },
+        {
+          "session": 0,
+          "apdu": "90AF00002021D814C9D8E9C2C027FDB81697E96C3A6A51D7A83EA7F852975A533E9DDDB0A200",
+          "response": "9100",
+          "expect": "sent"
         }
       ]
     }

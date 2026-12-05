@@ -26,6 +26,12 @@ export interface ReaderVectors {
     name: string;
     steps: ({ probe: string } | { apdu: string; resp: string; allowed: boolean })[];
   }[];
+  /** `read` sequences that derive `versionPending`; older copies of the file have none. */
+  versionSeq?: {
+    name: string;
+    note?: string;
+    steps: { apdu: string; resp: string; allowed: boolean }[];
+  }[];
 }
 
 /** Every vector the TypeScript matcher disagrees with, as one line each. */
@@ -73,6 +79,15 @@ export function readerVectorMismatches(v: ReaderVectors): string[] {
       const got = isApduAllowed(s.apdu, 'write', { passThrough: true, type4: gate });
       if (got !== s.allowed) bad.push(`type4 "${seq.name}" step ${i + 1}`);
       if (s.allowed) gate = type4Observe(gate, s.apdu, s.resp);
+    });
+  }
+  for (const seq of v.versionSeq ?? []) {
+    let pending = false;
+    seq.steps.forEach((s, i) => {
+      const got = isApduAllowed(s.apdu, 'read', { passThrough: true, versionPending: pending });
+      if (got !== s.allowed) bad.push(`versionSeq "${seq.name}" step ${i + 1}`);
+      const more = ['9060000000', '90AF000000'].includes(s.apdu.toUpperCase());
+      pending = got && more && s.resp.toUpperCase().endsWith('91AF');
     });
   }
   return bad;

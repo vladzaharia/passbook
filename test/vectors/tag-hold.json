@@ -22,7 +22,9 @@
       "expect": {
         "ok": true,
         "lock": "password",
-        "expiresAt": 1120000
+        "expiresAt": 1120000,
+        "purpose": null,
+        "bind": null
       }
     },
     {
@@ -44,7 +46,9 @@
       "expect": {
         "ok": true,
         "lock": "permanent",
-        "expiresAt": 1100000
+        "expiresAt": 1100000,
+        "purpose": null,
+        "bind": null
       }
     },
     {
@@ -66,7 +70,9 @@
       "expect": {
         "ok": true,
         "lock": "none",
-        "expiresAt": 1300000
+        "expiresAt": 1300000,
+        "purpose": null,
+        "bind": null
       }
     },
     {
@@ -89,7 +95,9 @@
       "expect": {
         "ok": true,
         "lock": "none",
-        "expiresAt": 1060000
+        "expiresAt": 1060000,
+        "purpose": "rekey",
+        "bind": null
       }
     },
     {
@@ -511,7 +519,9 @@
       "expect": {
         "ok": true,
         "lock": "password",
-        "expiresAt": 1300000
+        "expiresAt": 1300000,
+        "purpose": null,
+        "bind": null
       }
     },
     {
@@ -519,12 +529,12 @@
       "now": 1000000,
       "want": {
         "id": "h1",
-        "intent": "write",
+        "intent": "program",
         "uid": "04A1B2C3D4E580"
       },
       "body": {
         "id": "h1",
-        "intent": "write",
+        "intent": "program",
         "uid": "04A1B2C3D4E580",
         "lock": "none",
         "expiresAt": 1100000,
@@ -549,12 +559,12 @@
       "now": 1000000,
       "want": {
         "id": "h1",
-        "intent": "write",
+        "intent": "program",
         "uid": "04A1B2C3D4E580"
       },
       "body": {
         "id": "h1",
-        "intent": "write",
+        "intent": "program",
         "uid": "04A1B2C3D4E580",
         "lock": "none",
         "expiresAt": 1100000,
@@ -574,12 +584,12 @@
       "now": 1000000,
       "want": {
         "id": "h1",
-        "intent": "write",
+        "intent": "program",
         "uid": "04A1B2C3D4E580"
       },
       "body": {
         "id": "h1",
-        "intent": "write",
+        "intent": "program",
         "uid": "04A1B2C3D4E580",
         "lock": "none",
         "expiresAt": 1100000,
@@ -599,12 +609,12 @@
       "now": 1000000,
       "want": {
         "id": "h1",
-        "intent": "write",
+        "intent": "program",
         "uid": "04A1B2C3D4E580"
       },
       "body": {
         "id": "h1",
-        "intent": "write",
+        "intent": "program",
         "uid": "04A1B2C3D4E580",
         "lock": "none",
         "expiresAt": 1100000,
@@ -622,12 +632,12 @@
       "now": 1000000,
       "want": {
         "id": "h1",
-        "intent": "write",
+        "intent": "program",
         "uid": "04A1B2C3D4E580"
       },
       "body": {
         "id": "h1",
-        "intent": "write",
+        "intent": "program",
         "uid": "04A1B2C3D4E580",
         "lock": "none",
         "expiresAt": 1100000,
@@ -645,12 +655,12 @@
       "now": 1000000,
       "want": {
         "id": "h1",
-        "intent": "write",
+        "intent": "program",
         "uid": "04A1B2C3D4E580"
       },
       "body": {
         "id": "h1",
-        "intent": "write",
+        "intent": "program",
         "uid": "04A1B2C3D4E580",
         "lock": "none",
         "expiresAt": 1100000,
@@ -668,12 +678,12 @@
       "now": 1000000,
       "want": {
         "id": "h1",
-        "intent": "write",
+        "intent": "program",
         "uid": "04A1B2C3D4E580"
       },
       "body": {
         "id": "h1",
-        "intent": "write",
+        "intent": "program",
         "uid": "04A1B2C3D4E580",
         "lock": "none",
         "expiresAt": 1100000,
@@ -692,12 +702,12 @@
       "now": 1000000,
       "want": {
         "id": "h1",
-        "intent": "write",
+        "intent": "program",
         "uid": "04A1B2C3D4E580"
       },
       "body": {
         "id": "h1",
-        "intent": "write",
+        "intent": "program",
         "uid": "04A1B2C3D4E580",
         "lock": "none",
         "expiresAt": 1100000,
@@ -716,6 +726,28 @@
       "now": 1000000,
       "want": {
         "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580"
+      },
+      "body": {
+        "id": "h1",
+        "intent": "program",
+        "uid": "04A1B2C3D4E580",
+        "lock": "none",
+        "expiresAt": 1100000,
+        "state": "started",
+        "purpose": "other"
+      },
+      "expect": {
+        "ok": false,
+        "code": "HOLD_UNVERIFIED"
+      }
+    },
+    {
+      "name": "blank purpose on a write hold",
+      "now": 1000000,
+      "want": {
+        "id": "h1",
         "intent": "write",
         "uid": "04A1B2C3D4E580"
       },
@@ -726,7 +758,7 @@
         "lock": "none",
         "expiresAt": 1100000,
         "state": "started",
-        "purpose": "other"
+        "purpose": "blank"
       },
       "expect": {
         "ok": false,

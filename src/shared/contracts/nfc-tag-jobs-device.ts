@@ -10,7 +10,7 @@ import { TagProgramResultSchema, TagProgramStartSchema } from './nfc-tag-program
 import { TagReadSchema } from './nfc-tag-read.ts';
 import { TagLockSchema, TagWriteStartedSchema } from './nfc-tag-writes.ts';
 import { TagScopeSchema } from './nfc-tags.ts';
-import { ReaderModelSchema } from './reader-bridge.ts';
+import { KEY_TRANSPORTS, ReaderModelSchema } from './reader-bridge.ts';
 
 /** `PUT /scan/tag-devices/me`, scanner cookie. Stored outside the config revision (design D16). */
 export const SCAN_TAG_DEVICE_ME_PATH = '/scan/tag-devices/me';
@@ -141,7 +141,7 @@ export const TagJobKeyingStartSchema = z.strictObject({
   uid: TagProgramStartSchema.shape.uid,
   version: TagProgramStartSchema.shape.version,
   sig: TagProgramStartSchema.shape.sig,
-  transport: z.string().min(1).max(32),
+  transport: z.enum(KEY_TRANSPORTS),
 });
 export type TagJobKeyingStart = z.infer<typeof TagJobKeyingStartSchema>;
 export const TagJobKeyingSchema = z.object({ holdId: IdSchema, expiresAt: TimestampSchema });

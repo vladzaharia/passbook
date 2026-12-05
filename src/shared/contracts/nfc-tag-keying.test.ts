@@ -1,5 +1,3 @@
-import { createDecipheriv, createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { TAG_KEY_COPY } from '../copy/tag-job-errors.ts';
 import { CreateTagJobSchema, TAG_JOB_ERROR_CODES, TagJobSchema } from './nfc-tag-jobs-core.ts';
@@ -104,7 +102,7 @@ describe('hold bind, keysets, tags', () => {
   };
   const bind = { challenge: '00'.repeat(16), part2Sha256: '11'.repeat(32) };
   it('takes a bind only whole and with a purpose', () => {
-    const p = (h: object) => parseTagHold({ ...hold, ...h }) !== null;
+    const p = (h: object) => parseTagHold({ ...hold, intent: 'program', ...h }) !== null;
     expect(p({ purpose: 'blank', ...bind })).toBe(true);
     expect(p({ purpose: 'rekey', ...bind })).toBe(true);
     expect(p({ purpose: 'blank' })).toBe(true);
@@ -113,6 +111,7 @@ describe('hold bind, keysets, tags', () => {
     expect(p({ purpose: 'blank', part2Sha256: bind.part2Sha256 })).toBe(false);
     expect(p(bind)).toBe(false);
     expect(p({ purpose: 'x' })).toBe(false);
+    expect(parseTagHold({ ...hold, purpose: 'blank', ...bind })).toBeNull();
   });
   const keyset = {
     id,
@@ -177,81 +176,4 @@ describe('key transports and keyless reads', () => {
     ] as const)
       expect(TAG_KEY_COPY[c]?.length).toBeGreaterThan(5);
   });
-});
-
-interface LiftCase {
-  name: string;
-  hold: null | {
-    purpose: string;
-    uid: string;
-    challenge: string | null;
-    part2Sha256: string | null;
-    deadlineMs: number;
-  };
-  transport: string;
-  sessionUid: string;
-  nowMs: number;
-  frames: { apdu: string; response: string; expect: 'challenge' | 'sent' | 'refused' }[];
-}
-const dec = (h: Buffer) => {
-  const d = createDecipheriv('aes-128-cbc', Buffer.alloc(16), Buffer.alloc(16));
-  d.setAutoPadding(false);
-  return Buffer.concat([d.update(h), d.final()]);
-};
-const isZeroKey = (challenge: Buffer, part2: Buffer) => {
-  const b = dec(challenge);
-  const r = dec(part2);
-  return r.subarray(16).equals(Buffer.concat([b.subarray(1), b.subarray(0, 1)]));
-};
-/** The rule the vector note states, as the shells copy it. */
-function run(c: LiftCase): string[] {
-  const out: string[] = [];
-  let stored: Buffer | null = null;
-  let spent = false;
-  for (const s of c.frames) {
-    const a = Buffer.from(s.apdu, 'hex');
-    const r = Buffer.from(s.response, 'hex');
-    if (a[1] === 0x71 && r.length === 18 && r[16] === 0x91 && r[17] === 0xaf) {
-      stored = r.subarray(0, 16);
-      out.push('challenge');
-      continue;
-    }
-    const part2 = a.length === 37 || a.length === 38 ? a.subarray(5, 37) : null;
-    if (!stored || !part2 || a[0] !== 0x90 || a[1] !== 0xaf || !isZeroKey(stored, part2)) {
-      out.push('sent');
-      continue;
-    }
-    const h = c.hold;
-    const lift =
-      h !== null &&
-      !spent &&
-      h.purpose === 'blank' &&
-      h.uid === c.sessionUid &&
-      h.challenge?.toUpperCase() === stored.toString('hex').toUpperCase() &&
-      h.part2Sha256?.toLowerCase() === createHash('sha256').update(part2).digest('hex') &&
-      transportAllows('key', c.transport) &&
-      c.nowMs < h.deadlineMs;
-    if (lift) spent = true;
-    out.push(lift ? 'sent' : 'refused');
-    if (!lift) break;
-  }
-  return out;
-}
-
-describe('ev2-zero-key-lift vectors', () => {
-  const v = JSON.parse(readFileSync('test/vectors/ev2-zero-key-lift.json', 'utf8')) as {
-    cases: LiftCase[];
-  };
-  it('has the send and the refusal cases', () => {
-    expect(v.cases.length).toBeGreaterThanOrEqual(10);
-  });
-  for (const c of v.cases)
-    it(c.name, () => {
-      const want = c.frames.map((f) => f.expect);
-      const got = run(c);
-      expect(got).toEqual(want.slice(0, got.length));
-      expect(got.length).toBe(
-        want.indexOf('refused') < 0 ? want.length : want.indexOf('refused') + 1,
-      );
-    });
 });
