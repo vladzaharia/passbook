@@ -1,5 +1,4 @@
 import { env as workerEnv } from 'cloudflare:test';
-import { MINTABLE_SCOPES } from '../../src/shared/contracts/api-keys.ts';
 import { SANDBOX_KEY_SCOPES } from '../../src/shared/contracts/developer-home.ts';
 import { SANDBOX_TERMINAL_NAME } from '../../src/shared/copy/developer.ts';
 import { BLUEPRINT_ID, EXAMPLE_IDS } from '../../src/web/developers/model/ids.ts';
@@ -51,9 +50,7 @@ const SCOPES = [
 ];
 
 /** A sandbox key holds no key minting, terminal scope or scanning setup (SANDBOX_KEY_SCOPES). */
-const OVER_CEILING = new Set<string>(
-  MINTABLE_SCOPES.filter((s) => !(SANDBOX_KEY_SCOPES as readonly string[]).includes(s)),
-);
+const SANDBOX_SET = new Set<string>(SANDBOX_KEY_SCOPES);
 
 export interface Call {
   method: string;
@@ -135,7 +132,7 @@ export async function snippetWorld(kit: BlueprintKit, options: { kind?: 'develop
       prefix,
       await sha256Hex(secret),
       JSON.stringify(
-        options.kind === 'developer' ? SCOPES.filter((s) => !OVER_CEILING.has(s)) : SCOPES,
+        options.kind === 'developer' ? SCOPES.filter((s) => SANDBOX_SET.has(s)) : SCOPES,
       ),
       owner.userId,
       kit.clock.now(),
