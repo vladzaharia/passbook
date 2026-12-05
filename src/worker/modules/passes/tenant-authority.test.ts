@@ -1755,6 +1755,9 @@ describe('bulk selection and reissue authority', () => {
   });
 
   it('does not enqueue a scoped reissue when membership is revoked at workflow insertion', async () => {
+    await run(kit.env.DB, 'UPDATE workflow_runs SET run_guard = NULL WHERE org_id = ?', [
+      kit.org.id,
+    ]);
     const operator = await member();
     const before = await all(
       kit.env.DB,
