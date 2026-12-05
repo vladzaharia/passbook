@@ -1,5 +1,6 @@
 import {
   PRACTICE_ROUND_IDS,
+  type PracticeChapterId,
   type PracticeProgress,
   type PracticeProgressUpdate,
   type PracticeRound,
@@ -13,7 +14,10 @@ import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
+import { scopeSessionId } from './actor.ts';
 import type { ScanActor } from './guard.ts';
+import { archivePracticePasses } from './practice-device.ts';
+import { kitByMirror } from './repo-practice.ts';
 import { decodeStaffCursor, encodeStaffCursor, STAFF_PAGE_LIMIT } from './repo-staff-page.ts';
 import {
   getProgress,
@@ -49,9 +53,31 @@ export async function recordProgress(
     const stored = await getProgress(ctx.env.DB, actor.orgId, staff.id, update.round);
     const prev = stored?.progress ?? emptyProgress(staff.id, update.round, now);
     const next = applyUpdate(prev, update, now);
-    if (await saveProgress(ctx.env.DB, actor.orgId, next, stored?.version ?? null)) return next;
+    if (await saveProgress(ctx.env.DB, actor.orgId, next, stored?.version ?? null)) {
+      if (update.kind === 'chapter_reset')
+        await retirePassesAtReset(ctx, actor, staff.id, update.chapter);
+      return next;
+    }
   }
   throw new AppError('TRAINING_PROGRESS_CONFLICT', 409, 'Practice progress changed. Try again.');
+}
+
+/** A chapter reset starts the next practice passes: the person's current ones in this kit are retired. */
+async function retirePassesAtReset(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  staffId: string,
+  chapter: PracticeChapterId,
+) {
+  const sessionId = scopeSessionId(actor);
+  const kit = sessionId ? await kitByMirror(ctx.env.DB, actor.orgId, sessionId) : null;
+  await archivePracticePasses(ctx, {
+    orgId: actor.orgId,
+    staffId,
+    liveSessionId: kit?.live_session_id ?? sessionId,
+    chapter,
+    actor: { type: 'scanner', id: actor.scanner?.id ?? staffId },
+  });
 }
 
 export async function ownProgress(ctx: ServiceContext, actor: ScanActor, round?: PracticeRound) {
@@ -184,5 +210,13 @@ export async function changeTraining(
       detail: { rounds: unique },
     }),
   ]);
+  if (action === 'reset')
+    await archivePracticePasses(ctx, {
+      orgId: staff.orgId,
+      staffId: staff.id,
+      liveSessionId: null,
+      chapter: null,
+      actor: { type: 'user', id: authority.userId },
+    });
   return trainingDetail(ctx, staff.orgId, staff);
 }

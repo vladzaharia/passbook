@@ -77,7 +77,7 @@ export const managerRosterStatement = (
   stmt(
     db,
     `SELECT ${COLUMNS} FROM scan_staff WHERE org_id = ? AND role IN ('manager'${deskOk ? ",'desk'" : ''}) AND disabled_at IS NULL
-       AND pin_reset_required = 0
+       AND pin_reset_required = 0 AND practice = 0
      ORDER BY id`,
     [orgId],
   );
@@ -94,7 +94,7 @@ export const pinOnlyCandidatesStatement = (
   stmt(
     db,
     `SELECT ${COLUMNS}, pin_tag = ? AS tag_hit FROM scan_staff
-     WHERE org_id = ? AND disabled_at IS NULL AND (pin_tag = ? OR pin_tag IS NULL) ORDER BY id`,
+     WHERE org_id = ? AND disabled_at IS NULL AND practice = 0 AND (pin_tag = ? OR pin_tag IS NULL) ORDER BY id`,
     [tag, orgId, tag],
   );
 
@@ -147,7 +147,7 @@ export interface NewStaff {
 export const staffSlot = (adding = 1): Check =>
   withinLimit(
     'scanning.staff',
-    `SELECT COUNT(*) FROM scan_staff st WHERE st.org_id = {org} AND st.disabled_at IS NULL`,
+    `SELECT COUNT(*) FROM scan_staff st WHERE st.org_id = {org} AND st.disabled_at IS NULL AND st.practice = 0`,
     [],
     adding,
   );
