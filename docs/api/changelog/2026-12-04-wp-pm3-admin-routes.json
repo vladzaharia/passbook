@@ -18,44 +18,12 @@
       "note": "Remove a platform admin and end their admin sessions; needs a step-up."
     },
     {
-      "key": "GET /api/v1/me/badges 200.items[].timeZone: field removed",
-      "class": "breaking",
-      "operationId": "me.getMeBadges",
-      "op": "GET /api/v1/me/badges",
-      "change": "200.items[].timeZone: field removed",
-      "note": ""
-    },
-    {
-      "key": "GET /api/v1/orgs/{orgId}/print-designs/{id} 200.offered: field removed",
-      "class": "breaking",
-      "operationId": "print-designs.getOrgsByOrgIdPrintDesignsById",
-      "op": "GET /api/v1/orgs/{orgId}/print-designs/{id}",
-      "change": "200.offered: field removed",
-      "note": ""
-    },
-    {
       "key": "GET /api/v1/platform/idp/groups/platform_admin/members new operation",
       "class": "additive",
       "operationId": "polaris-groups.getPlatformIdpGroupsPlatformAdminMembers",
       "op": "GET /api/v1/platform/idp/groups/platform_admin/members",
       "change": "new operation",
       "note": "List platform admins, including ones added in Polaris ID."
-    },
-    {
-      "key": "POST /api/v1/orgs/{id}/credentials/revoke operation removed",
-      "class": "breaking",
-      "operationId": "orgs.postOrgsByIdCredentialsRevoke",
-      "op": "POST /api/v1/orgs/{id}/credentials/revoke",
-      "change": "operation removed",
-      "note": ""
-    },
-    {
-      "key": "POST /api/v1/passes/{id}/rolling operation removed",
-      "class": "breaking",
-      "operationId": "passes.postPassesByIdRolling",
-      "op": "POST /api/v1/passes/{id}/rolling",
-      "change": "operation removed",
-      "note": ""
     },
     {
       "key": "POST /api/v1/platform/idp/groups/platform_admin/members new operation",
