@@ -173,6 +173,21 @@ describe('the checkpoint head outside D1', () => {
     expect(anchorError()).toMatchObject({ reason: 'older' });
   });
 
+  it('goes on without the anchor when the bucket cannot be read', async () => {
+    await settle();
+    const c = ctx();
+    const fail = async () => {
+      throw new Error('r2 down');
+    };
+    const env = { ...c.env, BUCKET: { ...c.env.BUCKET, list: fail } };
+    await startRun(Object.assign(c, { env }) as typeof c);
+    expect(errors).toHaveBeenCalledWith(
+      'scan.retention_anchor_read_failed',
+      expect.objectContaining({ code: 'SCAN_RETENTION_ANCHOR_READ_FAILED' }),
+    );
+    expect(anchorError()).toBeUndefined();
+  });
+
   it('reports checkpoints with no head, then re-puts the base', async () => {
     await settle();
     for (const key of await heads()) await kit.env.BUCKET.delete(key);

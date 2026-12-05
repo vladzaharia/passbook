@@ -218,7 +218,17 @@ async function lineage(
  * finding, logged and mailed once: the run goes on from the base and its checkpoint becomes the head.
  */
 export async function checkAnchor(ctx: ServiceContext, base: CheckpointRow | null): Promise<void> {
-  const read = await readAnchor(ctx);
+  let read: AnchorRead;
+  try {
+    read = await readAnchor(ctx);
+  } catch (error) {
+    // The run goes on without the anchor; the daily hook's stale check covers a bucket that stays down.
+    ctx.log.error('scan.retention_anchor_read_failed', {
+      code: 'SCAN_RETENTION_ANCHOR_READ_FAILED',
+      error,
+    });
+    return;
+  }
   const { head } = read;
   if (read.malformed > 0)
     ctx.log.warn('scan.retention_anchor_malformed', {
