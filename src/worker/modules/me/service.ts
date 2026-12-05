@@ -1,5 +1,5 @@
 import type { z } from 'zod';
-import type { Personalization } from '../../../passkit/types.ts';
+import type { PassJson, Personalization } from '../../../passkit/types.ts';
 import type { OrgBrand } from '../../../shared/contracts/brand.ts';
 import type { MyPassSchema, MyTag } from '../../../shared/contracts/index.ts';
 import { baseUrl } from '../../platform/env.ts';
@@ -11,8 +11,9 @@ import { orgBrandOf } from '../orgs/brand.ts';
 import { assetNamesOf } from '../passes/detail.ts';
 import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import { passLinkToken } from '../passes/pass-links.ts';
-import { holderProjection } from '../passes/rolling-holder.ts';
+import { holderViewJson } from '../passes/rolling-holder.ts';
 import { rollingWalletState } from '../passes/rolling-wallets.ts';
+import type { StoredPassJson } from '../passes/scan-code-at-rest.ts';
 import { canPresent } from '../public/presentation.ts';
 import { supportContacts } from '../public/service.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
@@ -90,10 +91,13 @@ async function toPass(
   });
   const base = plainToken === null ? null : `${baseUrl(ctx.env)}/p/${plainToken}`;
   const brand = row.brand_id ? await brandOf(row.org_id, row.brand_id) : null;
-  const passJson = holderProjection(parsePassJson(ctx, row), row.scan_code, row.rolling === 1, {
-    log: ctx.log,
-    orgId: row.org_id,
-  });
+  // The holder sees the code: opened from the seal while the stored JSON holds the placeholder.
+  const passJson = (await holderViewJson(
+    ctx,
+    { id: row.id, orgId: row.org_id, scanCode: row.scan_code },
+    parsePassJson(ctx, row) as StoredPassJson,
+    row.rolling === 1,
+  )) as PassJson;
   const readOnly = row.read_only === 1;
   const { linked } = await guardLinkedOutlet(
     ctx,
