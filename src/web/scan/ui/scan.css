@@ -26,7 +26,7 @@
   --scan-z-buddy: 12;
   --scan-z-capsule: 20;
 
-  --scan-dock-h: 174px;
+  --dock-h: 174px;
   --scan-card-top: 84px;
   /* The buddy stands on the dock edge (106 px tall, 141 wide from 640 px): a card off the phone ends above its head. */
   --scan-buddy-room: 116px;
@@ -56,7 +56,7 @@
 }
 @media (min-width: 1024px) {
   :root {
-    --scan-dock-h: 128px;
+    --dock-h: 128px;
     --scan-card-top: 108px;
     /* The full-size buddy is 192 px tall. */
     --scan-buddy-room: 202px;
@@ -74,7 +74,7 @@
     --scan-card-top: calc(env(safe-area-inset-top, 0px) + 72px);
     --scan-buddy-room: 16px;
   }
-  .scan-result-band {
+  .scan-verdict-head {
     min-height: 0;
   }
 }

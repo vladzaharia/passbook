@@ -8,7 +8,7 @@
   flex-direction: column;
   gap: 10px;
   box-sizing: border-box;
-  height: calc(var(--scan-dock-h) - 42px + max(42px, env(safe-area-inset-bottom, 0px) + 8px));
+  height: calc(var(--dock-h) - 42px + max(42px, env(safe-area-inset-bottom, 0px) + 8px));
   padding: 24px max(16px, env(safe-area-inset-right, 0px))
     max(42px, calc(env(safe-area-inset-bottom, 0px) + 8px))
     max(16px, env(safe-area-inset-left, 0px));
@@ -22,7 +22,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 24px;
-    height: calc(var(--scan-dock-h) + env(safe-area-inset-bottom, 0px));
+    height: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
     padding: 0 24px env(safe-area-inset-bottom, 0px);
     border-radius: 32px 32px 0 0;
   }
@@ -196,7 +196,7 @@
   position: absolute;
   z-index: var(--scan-z-buddy);
   inset-inline: 0;
-  inset-block-end: calc(var(--scan-dock-h) - 4px + env(safe-area-inset-bottom, 0px));
+  inset-block-end: calc(var(--dock-h) - 4px + env(safe-area-inset-bottom, 0px));
   margin-inline: auto;
   width: 192px;
   height: 0;

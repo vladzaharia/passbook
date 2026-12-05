@@ -13,7 +13,7 @@ describe('verdict motion never delays the verdict', () => {
   it('the sheet settles in at most 120 ms and no part of it waits', () => {
     expect(SCAN_TIMING.CARD_RISE).toBeLessThanOrEqual(120);
     expect(SCAN_TIMING.BEAT_DELAY).toBe(0);
-    expect(css).not.toMatch(/scan-verdict-text|scan-glyph-row|scan-result-band/);
+    expect(css).not.toMatch(/scan-verdict-text|scan-glyph-row|scan-verdict-head/);
     // The sheet's times are written from SCAN_TIMING by the shell; the CSS holds no number of its own.
     expect(css).toMatch(/animation: scan-sheet-in var\(--sheet-in\)/);
     expect(css).not.toMatch(/animation:[^;]*\d+ms/);

@@ -92,8 +92,8 @@ async function checkLayout(page: Page, surface: Surface, pass: string, viewport:
   }
   if (pass === 'identity' && viewport.height <= 650) {
     // The verdict word is the headline; its line sits below it without overlap.
-    const title = await page.locator('.scan-result-band h1').boundingBox();
-    const sub = await page.locator('.scan-result-band p').first().boundingBox();
+    const title = await page.locator('.scan-verdict-head h1').boundingBox();
+    const sub = await page.locator('.scan-verdict-head p').first().boundingBox();
     expect(title).not.toBeNull();
     expect(sub).not.toBeNull();
     if (title && sub) expect(sub.y).toBeGreaterThanOrEqual(title.y + title.height - 1);

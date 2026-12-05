@@ -25,10 +25,10 @@ describe('the bar inset maths', () => {
     expect(css).toContain('--bar-pad: 8px');
     expect(css).toContain('--bar-h: var(--scan-dock-total)');
     expect(css).toContain(
-      'var(--scan-dock-h) - 44px + max(44px, env(safe-area-inset-bottom, 0px) + 8px)',
+      'var(--dock-h) - 44px + max(44px, env(safe-area-inset-bottom, 0px) + 8px)',
     );
     expect(css).toContain(
-      'var(--scan-dock-h) - 42px + max(42px, env(safe-area-inset-bottom, 0px) + 8px)',
+      'var(--dock-h) - 42px + max(42px, env(safe-area-inset-bottom, 0px) + 8px)',
     );
   });
 });

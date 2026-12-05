@@ -17,7 +17,7 @@ export function CheckingCard({ size = 'stage' }: { size?: 'inline' | 'stage' }) 
       aria-labelledby="scan-result-heading"
     >
       <div
-        className="scan-result-band"
+        className="scan-verdict-head"
         data-layout="row"
         data-testid="scan-verdict"
         data-kind="checking"

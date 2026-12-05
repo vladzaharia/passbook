@@ -8,7 +8,7 @@
 }
 @media (max-width: 639px) {
   :root {
-    --scan-dock-h: 168px;
+    --dock-h: 168px;
     --scan-card-top: 117px;
     --scan-card-w: 350px;
     --scan-strip-h: 44px;
