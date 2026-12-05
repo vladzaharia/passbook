@@ -30,13 +30,27 @@ export function createMemoryUnsureStore(): UnsureStorePort {
  * Rows reach disk with the code sealed (D13-04). With no sealer a row that has a code is not persisted:
  * the retry loop still holds the plaintext in memory. A row read back has `sealed` and no code.
  */
+/** The fields of an entry that reach disk, listed so a field added to `Unsure` is not persisted by default. */
+const entryOf = (e: Unsure, sig = e.sig): Unsure => ({
+  key: e.key,
+  sig,
+  ...(e.passId === undefined ? {} : { passId: e.passId }),
+  draft: e.draft,
+  at: e.at,
+  state: e.state,
+});
+
+/** Only a long code gets a token: a short one is guessable from its hash, so it gives up key reuse. */
+const tokenOf = async (code: string, key: string) =>
+  code.trim().length >= 12 ? `${HASHED}${await rosterHash(code)}` : `s:${key}`;
+
 export function createIdbUnsureStore(db: IDBDatabase, sealer: Sealer | null): UnsureStorePort {
   const rows = collection<UnsureRow & { key: string }>(db, 'unsure');
   return {
     put: async (row) => {
       const { code, ...input } = row.input;
       const keep = {
-        entry: row.entry,
+        entry: entryOf(row.entry),
         scannerId: row.scannerId,
         ...(row.direction ? { direction: row.direction } : {}),
         ...(row.sealed ? { sealed: row.sealed } : {}),
@@ -45,8 +59,8 @@ export function createIdbUnsureStore(db: IDBDatabase, sealer: Sealer | null): Un
       if (code === undefined) return rows.put({ ...keep, input: row.input });
       if (!sealer) return;
       const sealed = await sealer.seal(code, `${row.scannerId}|${row.entry.key}`);
-      // `sig` is `c:<code>` for a typed read: a sealed row keeps only its roster hash, which a rescan after a reload matches.
-      const entry = { ...row.entry, sig: `${HASHED}${await rosterHash(code)}` };
+      // `sig` is `c:<code>` for a typed read: a sealed row keeps a roster hash (long codes only), which a rescan after a reload matches.
+      const entry = entryOf(row.entry, await tokenOf(code, row.entry.key));
       await rows.put({ ...keep, entry, input, sealed });
     },
     remove: (key) => rows.remove(key),

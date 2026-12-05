@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import vector from '../../../shared/scan-offline-seal-vector.json';
+import { createRunner } from '../machine/commands.ts';
 import { FIXTURE_NOW } from '../machine/fixture-data.test-support.ts';
+import { fixtureState } from '../machine/fixtures.test-support.ts';
 import type { UnsureRow } from '../machine/ports.ts';
+import { fakeClock, fakeDeps, flush } from '../machine/store.test-support.ts';
 import { collection } from './db.ts';
 import { rosterHash } from './hash.ts';
 import { createQueueStore, QueueRefusedError, type StoredRow } from './queue-store.ts';
@@ -251,5 +254,76 @@ describe('the stores hold no plaintext code', () => {
     expect(all).toContain('ct');
     expect(all).not.toContain(vector.code);
     expect(all).not.toContain(vector.code.toLowerCase());
+  });
+
+  it('a runner that keeps a timed-out read leaves no raw code on disk', async () => {
+    const { db, dump } = fakeDb();
+    const clock = fakeClock();
+    const { deps } = fakeDeps(clock);
+    const unsure = createIdbUnsureStore(db, await openSealer(session));
+    const state = fixtureState({ online: true });
+    const host = { state: () => state, dispatch: () => undefined, beat: () => undefined };
+    const runner = createRunner({ ...deps, unsure }, host);
+    const draft = { actionId: 'auto', amount: null };
+    runner.bodies.set('k3', {
+      wire: { code: vector.code, method: 'camera' },
+      draft,
+      direction: 'out',
+    });
+    const entry = {
+      key: 'k3',
+      sig: `c:${vector.code}`,
+      draft,
+      at: clock.now(),
+      state: 'retrying' as const,
+    };
+    runner.run([{ c: 'unsure.keep', entry }]);
+    await flush();
+    expect(dump()).toContain('ct');
+    expect(dump()).not.toContain(vector.code);
+  });
+
+  it('a long code gets a roster-hash token and a short one gets none', async () => {
+    const { db } = fakeDb();
+    const store = createIdbUnsureStore(db, await openSealer(session));
+    const base = {
+      draft: { actionId: 'auto', amount: null },
+      at: FIXTURE_NOW,
+      state: 'retrying' as const,
+    };
+    const put = (key: string, code: string) =>
+      store.put({
+        entry: { ...base, key, sig: `c:${code}` },
+        scannerId: vector.scannerId,
+        input: { code, method: 'camera' },
+      });
+    await put('long', 'ABCDEFGHIJKL');
+    await put('short', 'ABCDEFGHIJK');
+    const rows = await store.all();
+    expect(rows.find((r) => r.entry.key === 'long')?.entry.sig).toBe(
+      `h:${await rosterHash('ABCDEFGHIJKL')}`,
+    );
+    expect(rows.find((r) => r.entry.key === 'short')?.entry.sig).toBe('s:short');
+  });
+
+  it('writes only the listed entry fields', async () => {
+    const { db } = fakeDb();
+    const store = createIdbUnsureStore(db, null);
+    const entry = {
+      key: 'x',
+      sig: 's:x',
+      draft: { actionId: 'auto', amount: null },
+      at: FIXTURE_NOW,
+      state: 'retrying' as const,
+      extra: 'no',
+    };
+    await store.put({ entry, scannerId: vector.scannerId, input: { method: 'camera' } });
+    expect(Object.keys((await store.all())[0]?.entry ?? {}).sort()).toEqual([
+      'at',
+      'draft',
+      'key',
+      'sig',
+      'state',
+    ]);
   });
 });
