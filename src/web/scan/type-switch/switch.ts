@@ -8,17 +8,17 @@ import { CONSOLE_MIN_HEIGHT, CONSOLE_MIN_WIDTH } from '../../../shared/scan-surf
 import { ScanApiError } from '../api/errors.ts';
 import type { ScanRequest } from '../api/scan-api-support.ts';
 import { deviceCapabilities } from '../boot/use-device-report.ts';
-import { createQueueStore, type QueueRow, type QueueStore } from '../offline/queue-store.ts';
+import { createQueueStore, type QueueStore, type StoredRow } from '../offline/queue-store.ts';
 import { syncQueue } from '../offline/sync.ts';
-import { syncBeforeOnline } from '../offline/sync-gate.ts';
 import type { KeyValue } from '../offline/wipe.ts';
 import { openLocalStores } from '../platform/local-stores.ts';
 import { getNativeCapabilities } from '../platform/native-capabilities.ts';
 import { flushKiosk } from './flush-kiosk.ts';
 import { PENDING_KEY } from './pending.ts';
 import { watch } from './state.ts';
+import { defaultDrain, defaultWipe, pause } from './switch-defaults.ts';
 import { deskSlate, holdSlate, unknownSlate } from './unknown-slate.tsx';
-import { PUBLIC_TYPES, wipeForType } from './wipe-type.ts';
+import { PUBLIC_TYPES } from './wipe-type.ts';
 
 /** The answer is read leniently: a newer server may name a type this build does not know. */
 const ReadSchema = z.object({ type: z.string(), configEpoch: z.number().int().min(0) });
@@ -30,7 +30,6 @@ const EPOCH_KEY = 'passbook.scan.appliedEpoch';
 /** When the unsent-queue hold began; after the offline window reads are refused anyway. */
 const HOLD_KEY = 'passbook.scan.switchHold';
 const HOLD_MAX_MS = 24 * 3_600_000;
-const DRAIN_MS = 5000;
 const DESK_MS = 3000;
 const RESULT_WAIT_MS = 15_000;
 const RELOAD_GUARD_MS = 60_000;
@@ -72,19 +71,6 @@ export function bindTypeCheck(fn: (res?: Response) => void): () => void {
 }
 export type TypeSwitch = ReturnType<typeof createTypeSwitch>;
 
-const defaultWipe = async (target: string) => {
-  const { stores } = await openLocalStores(() => undefined);
-  await wipeForType(target, stores);
-};
-/** Lets queued reads go up first; a stuck queue never holds the switch longer than DRAIN_MS. */
-const defaultDrain = () =>
-  Promise.race([
-    syncBeforeOnline().catch(() => undefined),
-    new Promise<void>((done) => setTimeout(done, DRAIN_MS)),
-  ]);
-
-const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
-
 export function createTypeSwitch(deps: TypeSwitchDeps) {
   const store = deps.store ?? sessionStorage;
   const kept = deps.kept ?? localStorage;
@@ -106,7 +92,10 @@ export function createTypeSwitch(deps: TypeSwitchDeps) {
   async function defaultFlush(giveUp: boolean): Promise<boolean> {
     const queue =
       deps.queue ??
-      createQueueStore((await openLocalStores(() => undefined)).stores.queue as KeyValue<QueueRow>);
+      createQueueStore(
+        (await openLocalStores(() => undefined, null)).stores.queue as KeyValue<StoredRow>,
+        null,
+      );
     let refused = false;
     try {
       await syncQueue(

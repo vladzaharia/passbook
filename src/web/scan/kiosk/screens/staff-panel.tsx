@@ -62,7 +62,8 @@ function Menu({
   staff: KioskController['staff'];
   dispatch: Dispatch;
 }) {
-  const [step, setStep] = useState<'menu' | 'unpair'>('menu');
+  const [step, setStep] = useState<'menu' | 'unsent' | 'unpair'>('menu');
+  const [unsent, setUnsent] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
@@ -85,6 +86,26 @@ function Menu({
   const who = screen.who
     ? S.signedInAs.replace('{name}', screen.who.name).replace('{role}', screen.who.role)
     : '';
+  if (step === 'unsent')
+    return (
+      <PanelShell
+        testId="kiosk-staff-unsent"
+        title={(unsent === 1 ? S.unsentTitleOne : S.unsentTitle).replace('{count}', String(unsent))}
+        onBack={() => setStep('menu')}
+      >
+        <KioskButton full onClick={() => setStep('unpair')} testId="kiosk-staff-unsent-exit">
+          {S.unsentExit}
+        </KioskButton>
+        <KioskButton
+          full
+          tone="quiet"
+          onClick={() => setStep('menu')}
+          testId="kiosk-staff-unsent-keep"
+        >
+          {S.unsentKeep}
+        </KioskButton>
+      </PanelShell>
+    );
   if (step === 'unpair')
     return (
       <StaffPin
@@ -130,10 +151,13 @@ function Menu({
           icon={<LogOut />}
           label={S.exit}
           disabled={busy}
-          onClick={() => {
-            setError(null);
-            setStep('unpair');
-          }}
+          onClick={() =>
+            void run(async () => {
+              const n = await staff.unsent();
+              setUnsent(n);
+              setStep(n > 0 ? 'unsent' : 'unpair');
+            })
+          }
         />
       </div>
       <div className="kstaff-note">{error ? <PanelNote>{error}</PanelNote> : null}</div>
