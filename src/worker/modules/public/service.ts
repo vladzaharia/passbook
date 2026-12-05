@@ -230,7 +230,17 @@ export async function openPublicAsset(
       (a) => a.name === name,
     );
     const object = composed ? await ctx.env.BUCKET.get(composed.r2Key) : null;
-    if (composed && object) return { body: object.body, etag: `"${composed.sha1}"` };
+    if (composed && object) {
+      return {
+        body: object.body,
+        etag: `"${composed.sha1}"`,
+        ...(member ? { memberPhoto: true as const } : {}),
+      };
+    }
+    ctx.log.warn('public.composed_art_missing', {
+      orgId: pass.orgId,
+      code: 'COMPOSED_ART_MISSING',
+    });
   }
   const file = (
     await brandingFiles(
