@@ -5152,7 +5152,7 @@ class BroadcastsUpdateParamsTargetScan2(_Model):
 class BulkRun(_Model):
     id: str
     orgId: str
-    action: _Literal["void", "send_email", "remove"] | str
+    action: _Literal["void", "unvoid", "send_email", "remove"] | str
     state: _Literal["queued", "running", "done", "stopped", "failed"] | str
     total: int
     done: int
@@ -5164,7 +5164,7 @@ class BulkRun(_Model):
     code: str | None
 
 class BulkRunsStartParams(_Model):
-    action: _Literal["void", "send_email", "remove"] | str
+    action: _Literal["void", "unvoid", "send_email", "remove"] | str
     message: str | None = None
     orgId: str | None = None
     selection: BulkRunsStartParamsSelection
