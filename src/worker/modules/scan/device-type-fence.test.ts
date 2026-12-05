@@ -81,6 +81,18 @@ describe('GET /scan/device/type', () => {
     }
   });
 
+  it('hands a reloaded Kiosk the csrf secret its pair response gave it, and no one else', async () => {
+    const d = await paired('csrf', 'kiosk');
+    const read = (await (await d.call('GET', '/scan/device/type')).json()) as {
+      csrfToken?: string | null;
+    };
+    expect(read.csrfToken).toMatch(/\S{16,}/);
+    const keyed = await fx.call('GET', '/scan/device/type', undefined, {
+      ...fx.fake.apiKey({ orgId: fx.kit.org.id, scopes: ['scans:write'] }),
+    });
+    expect(JSON.stringify(await keyed.json())).not.toContain('csrfToken":"');
+  });
+
   it('answers a paused Kiosk, and a lapsed one with suspended and the stored type', async () => {
     const d = await paired('lapsed', 'kiosk');
     await run(fx.kit.env.DB, 'UPDATE scanners SET paused_at = ? WHERE id = ?', [

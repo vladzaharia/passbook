@@ -121,6 +121,8 @@ export const ScanDeviceTypeSchema = z
     type: DeviceTypeSchema,
     configEpoch: z.number().int().min(0),
     suspended: z.boolean(),
+    /** The device cookie's CSRF secret, as `GET /scan/session` returns it: a kiosk may not read the session, so a reloaded one boots from this. Null for a bearer terminal. */
+    csrfToken: z.string().nullable().optional(),
   })
   .meta({
     description:

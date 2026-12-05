@@ -244039,6 +244039,12 @@
                     },
                     "suspended": {
                       "type": "boolean"
+                    },
+                    "csrfToken": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
                     }
                   },
                   "required": [
@@ -244056,7 +244062,8 @@
                   "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                   "type": "scanner",
                   "configEpoch": 3,
-                  "suspended": false
+                  "suspended": false,
+                  "csrfToken": "csrf_demo_northwind"
                 }
               }
             }

@@ -15,6 +15,7 @@ import { observedScanningSession } from './scanning-workspace-observation.ts';
 export async function readDeviceType(
   ctx: ServiceContext,
   actor: ScanActor,
+  csrfToken: string | null = null,
 ): Promise<ScanDeviceType> {
   const scanner = actor.scanner;
   if (actor.principal !== 'scanner' || actor.apiKeyId || !scanner) throw new ForbiddenError();
@@ -28,5 +29,6 @@ export async function readDeviceType(
     suspended: Boolean(view.suspended),
     deviceId: scanner.id,
     orgId: scanner.orgId,
+    csrfToken,
   };
 }

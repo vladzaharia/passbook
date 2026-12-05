@@ -4,6 +4,7 @@
  */
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { ScanDeviceTypeSchema } from '../../../shared/contracts/scan-device-type.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { isApiError } from '../../lib/errors.ts';
 import { ScanApiError } from '../api/errors.ts';
@@ -45,6 +46,8 @@ export interface ScanSessionHook {
   session: ScanSession | null;
   /** From `#pair=`, already removed from the address bar. Only the Pair tap posts it. */
   pairCode: string | null;
+  /** A kiosk refuses `GET /scan/session`: its boot reads `GET /scan/device/type` instead, and this is who it is. */
+  kiosk: { id: string; type: 'kiosk' } | null;
   /** The block panel behind a `blocked` phase. */
   block: 'revoked' | 'suspended' | 'signed_out' | null;
   /** The session read keeps answering "configuration changed": the scanning session ended. */
@@ -99,17 +102,29 @@ export function useScanSession(
     if (!queuedReads) syncFailed.current = false;
   }, [syncing, queuedReads]);
   const held = syncing && !syncExpired;
+  const [kiosk, setKiosk] = useState<ScanSessionHook['kiosk']>(null);
   const query = useQuery({
     queryKey: KEY,
-    queryFn: async () => {
+    queryFn: async (): Promise<ScanSession | null> => {
       // Reads queued offline go up first: this poll is an online contact that would date them later.
       if ((pendingRef.current ?? 0) > 0) await syncBeforeOnline();
       try {
         const session = await api.session(undefined, undefined, pendingRef.current);
         csrf.set(session.csrfToken);
         void keepSession(session);
+        setKiosk(null);
         return session;
       } catch (error) {
+        // A kiosk may not read the session (its allow-list): it learns its role from the type route, as a paired one does.
+        if (isApiError(error) && error.code === 'KIOSK_NOT_ALLOWED') {
+          const read = await api.request('GET', '/device/type', ScanDeviceTypeSchema);
+          if (read.type === 'kiosk') {
+            csrf.set(read.csrfToken);
+            setKiosk({ id: read.deviceId, type: 'kiosk' });
+            return null;
+          }
+        }
+        setKiosk(null);
         // Cold start with no connection: a door that uses an offline mode opens on its kept session.
         if (toFail(error).error === 'network') {
           const kept = await keptSession();
@@ -119,7 +134,9 @@ export function useScanSession(
       }
     },
     refetchInterval:
-      !held && (!machine || (machine.loop.s === 'ready' && !machine.card && !machine.overlay))
+      !held &&
+      !kiosk &&
+      (!machine || (machine.loop.s === 'ready' && !machine.card && !machine.overlay))
         ? REFETCH_MS
         : false,
     refetchOnWindowFocus:
@@ -157,6 +174,7 @@ export function useScanSession(
       const next = await api.pair(code);
       csrf.set(next.csrfToken);
       client.setQueryData(KEY, next);
+      setKiosk(null);
       hinted.current = identityOf(next);
       requestDeviceModeHint();
     },
@@ -193,7 +211,7 @@ export function useScanSession(
       block = fail.error;
     } else phase = session ? 'ready' : 'error';
   }
-  if (!query.isError && session) phase = 'ready';
+  if (!query.isError && (session || kiosk)) phase = 'ready';
   // React Query v5 resets a failed query with no data to `pending` for every refetch, so each poll
   // would read as 'loading' and swap the card (the pair card, with its input) for the checking card.
   // A device that was unpaired, blocked, out of scope or offline stays so until a poll answers.
@@ -215,6 +233,7 @@ export function useScanSession(
   return {
     phase,
     session: phase === 'ready' ? session : null,
+    kiosk,
     pairCode,
     block,
     ended: isEnded,

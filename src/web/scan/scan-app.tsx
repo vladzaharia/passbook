@@ -92,6 +92,7 @@ function ScanBoot() {
     session.session,
     session.phase === 'error',
     session.refetch,
+    session.kiosk,
   );
   useWindowEdge(session.session?.workspace?.session.window, session.refetch);
   const [preview, setPreview] = useState<{
@@ -129,6 +130,12 @@ function ScanBoot() {
     }
   }, [session.pairCode, previewPair]);
   if (unknownType) return unknownType;
+  if (session.kiosk && !session.session && !preview)
+    return (
+      <Suspense fallback={null}>
+        <KioskBoot scannerId={session.kiosk.id} session={null} api={api} onExit={exitKiosk} />
+      </Suspense>
+    );
   if (session.phase === 'ready' && session.session && !preview && !adminStart) {
     if (session.session.workspace && session.session.workspace.session.status !== 'active')
       return (
@@ -169,7 +176,12 @@ function ScanBoot() {
     if (isKioskDevice(session.session))
       return (
         <Suspense fallback={null}>
-          <KioskBoot session={session.session} api={api} onExit={exitKiosk} />
+          <KioskBoot
+            scannerId={session.session.scanner?.id ?? ''}
+            session={session.session}
+            api={api}
+            onExit={exitKiosk}
+          />
         </Suspense>
       );
     if (!isStaffDeviceRole(session.session.scanner?.deviceRole) && session.session.scanner !== null)
