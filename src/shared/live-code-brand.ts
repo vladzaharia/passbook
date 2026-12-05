@@ -131,7 +131,7 @@ const holds = (hex: string, theme: LiveCodeTheme) =>
   LIVE_CODE_SURFACES[theme].every((bg) => contrastRatio(hex, bg) >= LIVE_CODE_MIN_CONTRAST);
 
 /** As given; else lightness shifted toward contrast (darker on light, lighter on dark) up to 0.15; else null. */
-function fit(hex: string, theme: LiveCodeTheme): { c: string; from: LiveCodeSource } | null {
+function fitStop(hex: string, theme: LiveCodeTheme): { c: string; from: LiveCodeSource } | null {
   if (holds(hex, theme)) return { c: hex, from: 'brand' };
   const [L, a, b] = toLab(hex);
   const dir = theme === 'light' ? -1 : 1;
@@ -164,7 +164,7 @@ function brandStops(accent: string, primary: string | undefined): Stops {
 /** The head: the accent's complement, then its triad partners, then Foil Run's head; the first far enough from the ring. */
 function headOf(accent: string, ring: Stops, theme: LiveCodeTheme) {
   const derived = [Math.PI, (2 * Math.PI) / 3, (-2 * Math.PI) / 3].flatMap((turn) => {
-    const fitted = fit(step(accent, turn, 0), theme);
+    const fitted = fitStop(step(accent, turn, 0), theme);
     return fitted ? [{ c: fitted.c, from: fitted.from }] : [];
   });
   const cands = [...derived, { c: FOIL_RUN[theme].head, from: 'foil' as const }];
@@ -183,7 +183,7 @@ export function liveCodePaint(input: LiveCodePaintInput): LiveCodePaint {
   const primary = input.primary && HEX.test(input.primary) ? input.primary : undefined;
   const foil = FOIL_RUN[theme].ring;
   const stops = brandStops(accent, primary).map((c, i) => {
-    const fitted = fit(c, theme);
+    const fitted = fitStop(c, theme);
     return fitted ?? { c: foil[i] ?? foil[0], from: 'foil' as const };
   });
   if (stops.every((s) => s.from === 'foil')) return foilPaint(theme);
