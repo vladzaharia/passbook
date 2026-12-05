@@ -8,9 +8,20 @@ import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { emailPlatformAdmins } from '../identities/alerts.ts';
 import { scanIdTime } from '../retention/seal-purge.ts';
-import { type AuditRow, oldestSealScanId, runMarks, sealChunk } from './repo-retention-audit.ts';
+import {
+  type AuditRow,
+  checkpointCount,
+  oldestSealScanId,
+  runMarks,
+  sealChunk,
+} from './repo-retention-audit.ts';
 import { proofAndScanOf } from './repo-scan-retention.ts';
-import { checkAnchor } from './retention-audit-anchor.ts';
+import {
+  auditStarted,
+  checkAnchor,
+  markAuditStarted,
+  readAnchor,
+} from './retention-audit-anchor.ts';
 import {
   type AuditRun,
   EMPTY_TALLY,
@@ -29,7 +40,8 @@ export const CHECKPOINT_STALE_MS = 2 * 86_400_000;
 /**
  * Daily hook, first of the daily hooks so the query budget never skips it: alerts when the newest checkpoint
  * whose signature holds is over two days old, or when there is none and the oldest seal is (a chain that
- * stopped, or a run that never came), then starts the chain. Without the audit's key nothing can be checked,
+ * stopped, or a run that never came), then starts the chain. With no checkpoint row and no head kept outside D1
+ * the audit has never finished: its first start warns and mails nothing, and staleness runs from that start. Without the audit's key nothing can be checked,
  * and that is alerted in its place.
  */
 export async function dailyRetentionAudit(ctx: ServiceContext): Promise<void> {
@@ -48,7 +60,15 @@ export async function dailyRetentionAudit(ctx: ServiceContext): Promise<void> {
   }
   const prev = await verifiedCheckpoint(ctx);
   let since = prev?.row.at;
-  if (!prev) {
+  // No checkpoint row and no head outside D1: the audit has never finished. The first start warns; after that,
+  // staleness runs from it.
+  if (!prev && (await readAnchor(ctx)) === null && (await checkpointCount(ctx.env.DB)) === 0) {
+    since = (await auditStarted(ctx)) ?? undefined;
+    if (since === undefined) {
+      ctx.log.warn('scan.retention_audit_bootstrap', { code: 'SCAN_RETENTION_BOOTSTRAP' });
+      await markAuditStarted(ctx, now);
+    }
+  } else if (!prev) {
     const oldest = await oldestSealScanId(ctx.env.DB);
     since = oldest === null ? undefined : (scanIdTime(oldest) ?? 0);
   }

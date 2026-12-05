@@ -1,7 +1,7 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { all, first } from '../../platform/db.ts';
 import { kit } from './repo-scan-retention-proof-setup-test-fixtures.ts';
-import { auditChunk, startRun } from './retention-audit.ts';
+import { auditChunk, dailyRetentionAudit, startRun } from './retention-audit.ts';
 import { type AuditRun, EMPTY_TALLY, finishAudit } from './retention-audit-finish.ts';
 import {
   auditFrom,
@@ -9,6 +9,7 @@ import {
   errors,
   fresh,
   send,
+  sentJobs,
   setupAudit,
   withoutTrigger,
 } from './retention-audit-test-fixtures.ts';
@@ -43,6 +44,33 @@ const walk = async (run: Omit<AuditRun, 'runId'>, runId: string) => {
   }
   return finishAudit(c, tally, { ...run, runId });
 };
+
+// First in the file: nothing has run yet, so there is no checkpoint and no head.
+describe('the first run ever', () => {
+  it('warns, mails nothing and starts the chain', async () => {
+    await fresh(1);
+    kit.clock.set(kit.clock.now() + 3 * 86_400_000);
+    const warns = vi.fn();
+    const c = ctx();
+    const jobs = sentJobs.length;
+    await dailyRetentionAudit(Object.assign(c, { log: { ...c.log, warn: warns } }));
+    expect(warns).toHaveBeenCalledWith('scan.retention_audit_bootstrap', {
+      code: 'SCAN_RETENTION_BOOTSTRAP',
+    });
+    expect(errors).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
+    expect(sentJobs.length).toBe(jobs + 1);
+    // That first run never finished: three days on, the next one alerts.
+    kit.clock.set(kit.clock.now() + 3 * 86_400_000);
+    warns.mockClear();
+    await dailyRetentionAudit(Object.assign(c, { log: { ...c.log, warn: warns } }));
+    expect(warns).not.toHaveBeenCalled();
+    expect(errors).toHaveBeenCalledWith(
+      'scan.retention_audit_stale',
+      expect.objectContaining({ code: 'SCAN_RETENTION_STALE' }),
+    );
+  });
+});
 
 describe('a run whose base is gone at its finish', () => {
   it('alerts and writes no checkpoint', async () => {

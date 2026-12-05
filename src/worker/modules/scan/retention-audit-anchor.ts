@@ -46,6 +46,29 @@ export async function writeAnchor(ctx: ServiceContext, c: CheckpointRow): Promis
   }
 }
 
+const STARTED_PREFIX = 'retention/receipts/platform/scan-audit-started/';
+
+/** When the audit first started with nothing to start from, or null before that. Kept beside the heads. */
+export async function auditStarted(ctx: ServiceContext): Promise<number | null> {
+  const listed = await ctx.env.BUCKET.list({ prefix: STARTED_PREFIX, limit: 1 });
+  const at = Number(listed.objects[0]?.key.slice(STARTED_PREFIX.length, -'.json'.length));
+  return Number.isSafeInteger(at) ? at : null;
+}
+
+/** Records the audit's first start, so a first run that never finishes still goes stale. */
+export async function markAuditStarted(ctx: ServiceContext, at: number): Promise<void> {
+  try {
+    await ctx.env.BUCKET.put(`${STARTED_PREFIX}${String(at).padStart(16, '0')}.json`, '{}', {
+      httpMetadata: { contentType: 'application/json' },
+    });
+  } catch (error) {
+    ctx.log.error('scan.retention_anchor_write_failed', {
+      code: 'SCAN_RETENTION_ANCHOR_WRITE_FAILED',
+      error,
+    });
+  }
+}
+
 /** The newest head, `invalid` when it does not parse or its signature fails, null when none was ever written. */
 export async function readAnchor(ctx: ServiceContext): Promise<CheckpointRow | 'invalid' | null> {
   const listed = await ctx.env.BUCKET.list({ prefix: ANCHOR_PREFIX, limit: 1 });
