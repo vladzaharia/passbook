@@ -104,6 +104,8 @@ public final class DeviceModeLockTaskWiringTest {
         assertEquals(0, fake.starts);
         wipe[0] = false;
         lock.onResume();
+        assertEquals(0, fake.starts); // a held-back read did not confirm the type
+        lock.typeConfirmed();
         assertEquals(1, fake.starts);
     }
 
