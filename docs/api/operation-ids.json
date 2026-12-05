@@ -589,6 +589,7 @@
   "scan-staff.deleteScanStaffByIdBadgesByBadgeId",
   "scan-staff.deleteScanStaffByIdLink",
   "scan-staff.getScanStaff",
+  "scan-staff.getScanStaffById",
   "scan-staff.getScanStaffByIdBadges",
   "scan-staff.getScanStaffByIdBadgesByBadgeId",
   "scan-staff.getScanStaffByIdBadgesPreview",

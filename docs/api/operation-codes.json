@@ -11612,6 +11612,20 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "scan-staff get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_STAFF_CHANGED",
+    "SCAN_STAFF_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "scan-staff get /{id}/badges": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",

@@ -23301,6 +23301,8 @@ type ScanStaffCreateResponse struct {
 
 type ScanStaffCreateResult = ScanStaffCreateResponse
 
+type ScanStaffGetResult = ScanStaff
+
 type ScanStaffLinkParams struct {
 	Email string `json:"email"`
 }

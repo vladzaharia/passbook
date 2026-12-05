@@ -3502,6 +3502,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanStaff.get", "GET", "/api/v1/scan-staff/id1", false,
+		"", `{"id":"x","orgId":"x","name":"x","role":"door","pinSetAt":0,"pinResetRequired":false,"pinLockedToday":false,"locked":false,"disabledAt":0,"today":0,"lastScan":{"at":0,"scannerName":"x"}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanStaff.Get(ctx, "id1")
+		},
+	},
+	{
 		"scanStaff.update", "PATCH", "/api/v1/scan-staff/id1", false,
 		`{}`, `{"id":"x","orgId":"x","name":"x","role":"door","pinSetAt":0,"pinResetRequired":false,"pinLockedToday":false,"locked":false,"disabledAt":0,"today":0,"lastScan":{"at":0,"scannerName":"x"}}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {

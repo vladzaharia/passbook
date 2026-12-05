@@ -5740,5 +5740,17 @@
     "when": "The tag read is not the tag its link names; it may be a copy.",
     "fix": "Use another tag, or check the link at the desk.",
     "retryable": false
+  },
+  "PRACTICE_STEP_NOT_IN_ROUND": {
+    "title": "Step not in this round",
+    "when": "The practice step sent is not part of the current round.",
+    "fix": "Fetch the current round and send one of its steps.",
+    "retryable": false
+  },
+  "TRAINING_PROGRESS_CONFLICT": {
+    "title": "Practice progress changed",
+    "when": "Another request updated the same practice progress while this one was saving.",
+    "fix": "Fetch the current progress and send the request again.",
+    "retryable": true
   }
 }

@@ -3082,6 +3082,7 @@ __all__ = [
     "ScanStaffCreateParams",
     "ScanStaffCreateResponse",
     "ScanStaffCreateResult",
+    "ScanStaffGetResult",
     "ScanStaffLinkParams",
     "ScanStaffListResponse",
     "ScanStaffListResult",
@@ -28521,6 +28522,8 @@ ScanStaffBadgesSendInviteResult = ScanStaffBadgesSendInviteResponse
 ScanStaffCreateBody = ScanStaffCreateParams
 
 ScanStaffCreateResult = ScanStaffCreateResponse
+
+ScanStaffGetResult = ScanStaff
 
 ScanStaffListResult = ScanStaffListResponse
 
