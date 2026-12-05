@@ -1209,7 +1209,7 @@ func (r *PlatformSettingsResource) Retrieve(ctx context.Context, opts ...Request
 	return &out, nil
 }
 
-// Update Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide or billing.costModel `PUT /api/v1/platform/settings`
+// Update Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide, billing.costModel or a setting that weakens security `PUT /api/v1/platform/settings`
 func (r *PlatformSettingsResource) Update(ctx context.Context, body *PlatformSettingsUpdateBody, opts ...RequestOption) (*PlatformSettingsUpdateResult, error) {
 	var out PlatformSettingsUpdateResult
 	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/platform/settings", body: body}, &out, opts); err != nil {
@@ -2416,6 +2416,88 @@ func (r *ConnectorsResource) Retrieve(ctx context.Context, type_ string, opts ..
 	return &out, nil
 }
 
+type DataRequestsResource struct {
+	c *core
+}
+
+func newDataRequestsResource(c *core) *DataRequestsResource {
+	return &DataRequestsResource{
+		c: c,
+	}
+}
+
+// Approve Approve a data request: erasure starts, an export is written `POST /api/v1/data-requests/{id}/approve`
+func (r *DataRequestsResource) Approve(ctx context.Context, id string, body *DataRequestsApproveBody, opts ...RequestOption) (*DataRequestsApproveResult, error) {
+	var out DataRequestsApproveResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/data-requests/" + pathEscape(id) + "/approve", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Create File a data request for a person `POST /api/v1/data-requests`
+func (r *DataRequestsResource) Create(ctx context.Context, body *DataRequestsCreateBody, opts ...RequestOption) (*DataRequestsCreateResult, error) {
+	var out DataRequestsCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/data-requests", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Decline Decline an open data request with a reason `POST /api/v1/data-requests/{id}/decline`
+func (r *DataRequestsResource) Decline(ctx context.Context, id string, body *DataRequestsDeclineBody, opts ...RequestOption) (*DataRequestsDeclineResult, error) {
+	var out DataRequestsDeclineResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/data-requests/" + pathEscape(id) + "/decline", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Extend Extend the due date, once `POST /api/v1/data-requests/{id}/extend`
+func (r *DataRequestsResource) Extend(ctx context.Context, id string, body *DataRequestsExtendBody, opts ...RequestOption) (*DataRequestsExtendResult, error) {
+	var out DataRequestsExtendResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/data-requests/" + pathEscape(id) + "/extend", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List List data requests `GET /api/v1/data-requests`
+func (r *DataRequestsResource) List(ctx context.Context, query *DataRequestsListQuery, opts ...RequestOption) (*DataRequestsListResult, error) {
+	var out DataRequestsListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/data-requests", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve Read a data request `GET /api/v1/data-requests/{id}`
+func (r *DataRequestsResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*DataRequestsRetrieveResult, error) {
+	var out DataRequestsRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/data-requests/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveReceipt The retention receipt of an erased request `GET /api/v1/data-requests/{id}/receipt`
+func (r *DataRequestsResource) RetrieveReceipt(ctx context.Context, id string, opts ...RequestOption) (*DataRequestsRetrieveReceiptResult, error) {
+	var out DataRequestsRetrieveReceiptResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/data-requests/" + pathEscape(id) + "/receipt"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Withdraw Withdraw an open data request, or an erasure still inside its grace `POST /api/v1/data-requests/{id}/withdraw`
+func (r *DataRequestsResource) Withdraw(ctx context.Context, id string, opts ...RequestOption) (*DataRequestsWithdrawResult, error) {
+	var out DataRequestsWithdrawResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/data-requests/" + pathEscape(id) + "/withdraw"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type DeliveriesResource struct {
 	c *core
 }
@@ -2602,15 +2684,6 @@ func (r *IdentitiesResource) Create(ctx context.Context, body *IdentitiesCreateB
 	return &out, nil
 }
 
-// Renew Get a new certificate now (managed identities) `POST /api/v1/identities/{id}/renew`
-func (r *IdentitiesResource) Renew(ctx context.Context, id string, opts ...RequestOption) (*IdentitiesRenewResult, error) {
-	var out IdentitiesRenewResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/identities/" + pathEscape(id) + "/renew"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // Retire Retire an identity of the organization for good (Idempotency-Key) `POST /api/v1/identities/{id}/retire`
 func (r *IdentitiesResource) Retire(ctx context.Context, id string, body *IdentitiesRetireBody, opts ...RequestOption) (*IdentitiesRetireResult, error) {
 	var out IdentitiesRetireResult
@@ -2655,6 +2728,15 @@ func newScanningSessionsDevicesResource(c *core) *ScanningSessionsDevicesResourc
 	return &ScanningSessionsDevicesResource{
 		c: c,
 	}
+}
+
+// BulkSetType Switch several devices to another type (Idempotency-Key) `POST /api/v1/scanning-sessions/{id}/devices/type`
+func (r *ScanningSessionsDevicesResource) BulkSetType(ctx context.Context, id string, body *ScanningSessionsDevicesBulkSetTypeBody, opts ...RequestOption) (*ScanningSessionsDevicesBulkSetTypeResult, error) {
+	var out ScanningSessionsDevicesBulkSetTypeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/type", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // ClearPINLock Clear a kiosk’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`
@@ -2741,6 +2823,15 @@ func newScanningSessionsResource(c *core) *ScanningSessionsResource {
 	}
 }
 
+// Archive Archive a scanning session: ends it, signs its devices out and makes it read-only `POST /api/v1/scanning-sessions/{id}/archive`
+func (r *ScanningSessionsResource) Archive(ctx context.Context, id string, opts ...RequestOption) (*ScanningSessionsArchiveResult, error) {
+	var out ScanningSessionsArchiveResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/archive"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // KioskPresets Kiosk presets `GET /api/v1/kiosk-presets`
 func (r *ScanningSessionsResource) KioskPresets(ctx context.Context, opts ...RequestOption) (*ScanningSessionsKioskPresetsResult, error) {
 	var out ScanningSessionsKioskPresetsResult
@@ -2759,6 +2850,15 @@ func (r *ScanningSessionsResource) List(ctx context.Context, query *ScanningSess
 func (r *ScanningSessionsResource) OverrideHours(ctx context.Context, id string, body *ScanningSessionsOverrideHoursBody, opts ...RequestOption) (*ScanningSessionsOverrideHoursResult, error) {
 	var out ScanningSessionsOverrideHoursResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/hold", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Restore Restore an archived scanning session (it stays ended) `POST /api/v1/scanning-sessions/{id}/restore`
+func (r *ScanningSessionsResource) Restore(ctx context.Context, id string, opts ...RequestOption) (*ScanningSessionsRestoreResult, error) {
+	var out ScanningSessionsRestoreResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/restore"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -4528,6 +4628,15 @@ func (r *PassesResource) Simulate(ctx context.Context, id string, body *PassesSi
 	return &out, nil
 }
 
+// StartRolling Start rolling wallet codes on a pass whose template rolls `POST /api/v1/passes/{id}/rolling`
+func (r *PassesResource) StartRolling(ctx context.Context, id string, opts ...RequestOption) (*PassesStartRollingResult, error) {
+	var out PassesStartRollingResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/" + pathEscape(id) + "/rolling"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Unvoid Unvoid a pass `POST /api/v1/passes/{id}/unvoid`
 func (r *PassesResource) Unvoid(ctx context.Context, id string, opts ...RequestOption) (*PassesUnvoidResult, error) {
 	var out PassesUnvoidResult
@@ -4956,13 +5065,34 @@ func (r *ScanSetupsResource) Retrieve(ctx context.Context, id string, opts ...Re
 	return &out, nil
 }
 
-type ScanStaffResource struct {
+type ScanStaffBadgesResource struct {
 	c *core
+}
+
+func newScanStaffBadgesResource(c *core) *ScanStaffBadgesResource {
+	return &ScanStaffBadgesResource{
+		c: c,
+	}
+}
+
+// SendInvite Send the badge invite again `POST /api/v1/scan-staff/{id}/badges/{badgeId}/invite`
+func (r *ScanStaffBadgesResource) SendInvite(ctx context.Context, id string, badgeId string, opts ...RequestOption) (*ScanStaffBadgesSendInviteResult, error) {
+	var out ScanStaffBadgesSendInviteResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan-staff/" + pathEscape(id) + "/badges/" + pathEscape(badgeId) + "/invite"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type ScanStaffResource struct {
+	c      *core
+	Badges *ScanStaffBadgesResource
 }
 
 func newScanStaffResource(c *core) *ScanStaffResource {
 	return &ScanStaffResource{
-		c: c,
+		c:      c,
+		Badges: newScanStaffBadgesResource(c),
 	}
 }
 
@@ -5871,6 +6001,7 @@ type Resources struct {
 	Bundles              *BundlesResource
 	Connections          *ConnectionsResource
 	Connectors           *ConnectorsResource
+	DataRequests         *DataRequestsResource
 	Deliveries           *DeliveriesResource
 	Events               *EventsResource
 	Holders              *HoldersResource
@@ -5929,6 +6060,7 @@ func newResources(c *core) Resources {
 		Bundles:              newBundlesResource(c),
 		Connections:          newConnectionsResource(c),
 		Connectors:           newConnectorsResource(c),
+		DataRequests:         newDataRequestsResource(c),
 		Deliveries:           newDeliveriesResource(c),
 		Events:               newEventsResource(c),
 		Holders:              newHoldersResource(c),

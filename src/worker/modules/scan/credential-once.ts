@@ -1,7 +1,12 @@
 import type { Context } from 'hono';
 import { modeOf } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
-import { idempotencyKeyHeader, principalOf, withIdempotency } from '../../platform/idempotency.ts';
+import {
+  idempotencyKeyHeader,
+  principalOf,
+  sortedQuery,
+  withIdempotency,
+} from '../../platform/idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 
 /**
@@ -33,7 +38,7 @@ export interface CredentialOnce<T> {
  * `Idempotency-Key` for a call that makes a secret. Without the header the call just runs and nothing
  * is stored. With it, the first call runs once and gets the secret; the answer kept for a replay has
  * every secret null, so a replay returns the same ids with `Idempotent-Replayed: true` and never the
- * secret. A caller that lost the answer calls again without the key, which replaces the credential.
+ * secret. A claim left unsettled (a failed settle, a dead call, an error that is not a refusal and so may follow the commit) is never reclaimed, so a retry cannot mint a second secret. A caller that lost the answer calls again without the key, which replaces the credential.
  */
 export async function credentialOnce<T>(
   c: Context<AppBindings>,
@@ -53,12 +58,13 @@ export async function credentialOnce<T>(
       principal: principalOf(auth),
       operation: `${c.req.method} ${c.req.routePath}`,
       key,
-      request: { method: c.req.method, path: c.req.path, body },
+      request: { method: c.req.method, path: c.req.path, query: sortedQuery(c.req.url), body },
     },
     async () => {
       full = await execute();
       return { status, body: redact(full) };
     },
+    { reclaim: false },
   );
   if (!result.replayed) return c.json(full as never, status);
   c.header('Idempotent-Replayed', 'true');

@@ -34,6 +34,18 @@ export function rollingOf(manifest: TemplateManifest): ScanRolling | undefined {
     : undefined;
 }
 
+const SCAN_CODE_REF = /pass\.scanCode/;
+
+/** A rolling pass keeps `{{pass.scanCode}}` to the barcode message: anywhere else it would show the static code. */
+function staticCodeBoundElsewhere(manifest: TemplateManifest): boolean {
+  const bindings = (manifest.bindings ?? []).some(
+    (b) =>
+      SCAN_CODE_REF.test(JSON.stringify(b.value ?? '')) &&
+      !('barcode' in b.to && b.to.prop === 'message'),
+  );
+  return bindings || SCAN_CODE_REF.test(JSON.stringify(manifest.display ?? ''));
+}
+
 export function rollingIssues(manifest: TemplateManifest, rolling: unknown, error: Report): void {
   if (!isRecord(rolling)) {
     error('SCAN_ROLLING', 'rolling must be an object.', 'scan.rolling');
@@ -52,6 +64,12 @@ export function rollingIssues(manifest: TemplateManifest, rolling: unknown, erro
     error(
       'SCAN_ROLLING_BARCODE',
       'A rolling code replaces the scan code barcode, and this template has none.',
+      'scan.rolling',
+    );
+  if (staticCodeBoundElsewhere(manifest))
+    error(
+      'SCAN_ROLLING_STATIC_BOUND',
+      'A rolling pass may use the scan code only in the barcode message.',
       'scan.rolling',
     );
 }

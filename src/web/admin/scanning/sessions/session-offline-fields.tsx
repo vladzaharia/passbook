@@ -1,13 +1,8 @@
-import { type OfflineMode, settingsOfflineVerdict } from '@/shared/scan-offline.ts';
-import { SegmentedControl } from '@/web/ui/index.ts';
+import { WifiOff } from 'lucide-react';
+import { settingsOfflineVerdict } from '@/shared/scan-offline.ts';
+import { SectionHead, SegmentedControl } from '@/web/ui/index.ts';
 import { settingsOf } from '../scanners/scanner-draft.ts';
 import type { SessionDraft } from './draft.ts';
-
-const HELP: Record<OfflineMode, string> = {
-  stop: 'Scans wait for a connection.',
-  decide: 'Staff let people in by eye; each entry is checked once back online.',
-  list: 'The door checks a list of valid passes held on the device.',
-};
 
 /** O8: one setting for what the door does with no connection. */
 export function SessionOfflineFields({
@@ -23,7 +18,7 @@ export function SessionOfflineFields({
   );
   return (
     <section className="mt-6 grid gap-3 border-t border-border pt-6" data-testid="session-offline">
-      <h3 className="text-sm font-semibold text-fg-strong">When offline</h3>
+      <SectionHead icon={WifiOff} title="When offline" />
       <SegmentedControl
         label="When offline"
         value={draft.whenOffline}
@@ -35,7 +30,6 @@ export function SessionOfflineFields({
         ]}
         block
       />
-      <p className="text-xs text-fg-muted">{HELP[draft.whenOffline]}</p>
       {verdict.ok ? null : (
         <p className="text-xs text-fg-muted" role="note">
           {verdict.message}

@@ -76,7 +76,7 @@ async function issuePass(page: Page, org: string) {
   await expect(page.locator('.stamp')).toContainText(/^2\d\d/, { timeout: 20_000 });
 }
 
-const back = (page: Page) => page.getByRole('link', { name: /Back to (admin|Workbench)/ });
+const back = (page: Page) => page.getByRole('link', { name: /Back to (console|Workbench)/ });
 const palette = async (page: Page, text: string) => {
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.waitForTimeout(500);
@@ -120,7 +120,7 @@ test.describe('admin, Live', () => {
     // The launch params are taken out of the address once copied.
     await expect(back(page)).toBeVisible();
     await expect.poll(() => page.url()).not.toMatch(/[?&](from|return)=/);
-    await expect(back(page)).toHaveAttribute('title', 'Back to admin');
+    await expect(back(page)).toHaveAttribute('title', 'Back to console');
     await back(page).click();
     await page.waitForURL((u) => u.pathname === `/admin/o/${org}/passes`);
 
@@ -184,6 +184,7 @@ test.describe('admin, Live', () => {
     await expect(chip).toBeVisible();
     for (const to of ['templates', 'messages', 'settings'])
       await page.locator('nav[aria-label="Admin"]').locator(`a[href$="/${to}"]`).first().click();
+    // In the Console's bar: the quiet link, not the Workbench's own lockup.
     await expect(page.getByRole('link', { name: 'Workbench', exact: true }).first()).toBeVisible();
     await expect(chip).toHaveCount(0);
   });
@@ -226,7 +227,7 @@ test('a sandbox pass: Open in Workbench with its Test tag, and the way back', as
   await open.click();
   await page.waitForURL((u) => u.pathname === `/workbench/o/${org}/passes`);
   expect(page.url()).toContain(`#${passId}`);
-  const chip = page.getByRole('link', { name: 'Pass, Back to admin' });
+  const chip = page.getByRole('link', { name: 'Pass, Back to console' });
   await expect(chip).toBeVisible();
   // Arrival focuses the heading; the chip is the first stop after the skip links.
   await page.waitForTimeout(800);

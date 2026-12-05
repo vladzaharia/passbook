@@ -14,6 +14,7 @@ final class BridgeBehaviorTests: XCTestCase {
         hardware = ScannerHardware()
         kit = BridgeFactory.make(hardware: hardware, state: BridgeState(), context: BridgeContext(emitter: emitter))
         kit.capabilities.pageIsTrusted = { true }
+        kit.capabilities.pageIsScanner = { true }
         kit.capabilities.layout = { ["posture": "unknown", "division": NSNull()] }
     }
 
@@ -41,7 +42,7 @@ final class BridgeBehaviorTests: XCTestCase {
         hello()
         XCTAssertEqual(names(), ["ready"])
         let ready = try XCTUnwrap(emitter.events.first)
-        XCTAssertEqual(ready["features"] as? [String], ["scanAck", "scanSettle", "nativeSignIn"])
+        XCTAssertEqual(ready["features"] as? [String], ["scanAck", "scanSettle", "nativeSignIn", "crashReports", "displays"])
         XCTAssertEqual(ready["ecp"] as? Bool, false)
         XCTAssertEqual(ready["diagnostics"] as? Bool, false)
         XCTAssertNotNil(ready["nfc"] as? Bool)
@@ -146,6 +147,33 @@ final class BridgeBehaviorTests: XCTestCase {
         arm()
         hardware.onRead?("a\u{7}b", "wedge")
         XCTAssertTrue(emitter.events.isEmpty)
+    }
+
+    // MARK: nfc reads
+
+    func testANonWedgeReadIsNotSentAsAScan() {
+        arm()
+        hardware.onRead?("x", "nfc")
+        XCTAssertTrue(emitter.events.isEmpty)
+    }
+
+    func testAnNdefOnlyReadIsAnNfcTagScanOnV2() throws {
+        arm()
+        let record = TagRecordParser.Record(type: "url", value: "https://example.com/t")
+        hardware.onTag?("t1", TagReadResult(uid: nil, uidRandom: false, tech: "unknown", ndef: record))
+        let scan = try XCTUnwrap(emitter.events.first)
+        XCTAssertEqual(scan["event"] as? String, "scan")
+        XCTAssertEqual(scan["source"] as? String, "nfc-tag")
+        XCTAssertEqual((scan["tag"] as? [String: Any])?["ndef"] as? [String: String], ["type": "url", "value": "https://example.com/t"])
+    }
+
+    func testAnNdefReadOnV1IsCancelled() {
+        hello(version: 1)
+        send("start", version: 1)
+        emitter.events.removeAll()
+        let record = TagRecordParser.Record(type: "url", value: "https://example.com/t")
+        hardware.onTag?("t1", TagReadResult(uid: nil, uidRandom: false, tech: "unknown", ndef: record))
+        XCTAssertEqual(names(), ["cancelled"])
     }
 
     // MARK: tagRead

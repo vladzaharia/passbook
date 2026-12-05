@@ -70,6 +70,8 @@
     "OIDC_DEVELOPER_GROUP": "passbook_developers",
     // Entitles a signed-in console, developer or user account to its own personal org; alone it grants no access.
     "OIDC_PERSONAL_GROUP": "passbook_personal",
+    // Opens features before release; never signs in alone. Platform admins have it implied.
+    "OIDC_BETA_GROUP": "passbook_beta",
     // "true": org console access also needs OIDC_ADMIN_GROUP (or platform admin). See docs/operations.md.
     "OIDC_CONSOLE_GROUP_REQUIRED": "false",
     "OIDC_USER_GROUP": "wallet_users,passbook_users",
@@ -78,9 +80,10 @@
     // Native staff apps need a passkey whatever the web setting is; falls back to OIDC_REQUIRE_AMR when empty.
     "OIDC_NATIVE_REQUIRE_AMR": "phr",
     // Native staff apps: iOS app ids (comma list) for /.well-known/apple-app-site-association, and the Android
-    // signing SHA-256 fingerprints (comma list; release and Play) for /.well-known/assetlinks.json. Empty: 404.
+    // signing SHA-256 fingerprints (comma list) for /.well-known/assetlinks.json. Empty: 404. The release key
+    // signs the GitHub, Obtainium and F-Droid builds; add Play's app-signing key only if Play distribution starts.
     "APP_LINK_IOS_APP_IDS": "48H7CLBV8Y.mobile.passbook.scanner",
-    "APP_LINK_ANDROID": "",
+    "APP_LINK_ANDROID": "63:26:E9:3C:1B:A6:AE:73:39:D9:BE:F3:E0:F4:4C:64:5C:C6:29:3E:9A:3C:1D:7F:B0:A6:3C:FD:10:87:1D:8A",
     "PLATFORM_PASS_TYPE_ID": "pass.im.plrs.wallet",
     "PLATFORM_TEAM_ID": "48H7CLBV8Y",
     "TURNSTILE_SITE_KEY": "0x4AAAAAAFujM8ev6K0ns9wy",
@@ -211,9 +214,9 @@
       "namespace_id": "1014",
       "simple": { "limit": 6000, "period": 60 }
     },
-    // Outbound webhooks: POSTs per destination host (key host:<name>), across every org.
+    // Outbound webhooks: POSTs per destination site, its registrable domain (key host:<site>), across every org, and per org across hosts (key org:<id>).
     { "name": "RL_WEBHOOK_HOST", "namespace_id": "1015", "simple": { "limit": 600, "period": 60 } },
-    // Webhook sends per destination host and org (key host:<name>:<org>): one tenant's backlog cannot use the host's whole budget.
+    // Webhook sends per destination site and org (key host:<site>:<org>): one tenant's backlog cannot use the host's whole budget.
     {
       "name": "RL_WEBHOOK_HOST_ORG",
       "namespace_id": "1018",

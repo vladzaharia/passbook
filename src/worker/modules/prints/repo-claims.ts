@@ -4,22 +4,31 @@ export interface ClaimablePrint {
   id: string;
   passId: string;
   orgId: string;
+  /** When the print was claimed; null while it is free. */
+  claimedAt: number | null;
 }
 
 /**
- * The active, unclaimed print a code's global reference names, on a pass that is live in an active org. Anything
+ * The active print a code's global reference names (claimed or not), on a pass that is live in an active org. Anything
  * else is null in one read: the caller cannot tell why, nor by how long the answer took.
  */
 export async function claimablePrint(db: D1Database, ref: string): Promise<ClaimablePrint | null> {
-  const row = await first<{ id: string; pass_id: string; org_id: string }>(
+  const row = await first<{
+    id: string;
+    pass_id: string;
+    org_id: string;
+    claimed_at: number | null;
+  }>(
     db,
-    `SELECT x.id, x.pass_id, x.org_id FROM pass_prints x
+    `SELECT x.id, x.pass_id, x.org_id, x.claimed_at FROM pass_prints x
        JOIN passes p ON p.id = x.pass_id JOIN orgs o ON o.id = p.org_id
-     WHERE x.print_code_global = ? AND x.status = 'active' AND x.claimed_at IS NULL
+     WHERE x.print_code_global = ? AND x.status = 'active'
        AND p.status = 'active' AND p.removed_at IS NULL AND p.deleted_at IS NULL AND o.status = 'active'`,
     [ref],
   );
-  return row ? { id: row.id, passId: row.pass_id, orgId: row.org_id } : null;
+  return row
+    ? { id: row.id, passId: row.pass_id, orgId: row.org_id, claimedAt: row.claimed_at }
+    : null;
 }
 
 /**
@@ -73,12 +82,14 @@ export async function printDelivered(
   db: D1Database,
   orgId: string,
   printId: string,
+  /** When given, the print must also belong to this pass. */
+  passId?: string,
 ): Promise<boolean> {
   const row = await first<{ id: string }>(
     db,
     `SELECT g.id FROM print_claim_grants g JOIN pass_prints x ON x.id = g.print_id
-     WHERE x.org_id = ? AND g.print_id = ? AND g.delivered_at IS NOT NULL`,
-    [orgId, printId],
+     WHERE x.org_id = ? AND g.print_id = ? AND g.delivered_at IS NOT NULL${passId === undefined ? '' : ' AND x.pass_id = ?'}`,
+    passId === undefined ? [orgId, printId] : [orgId, printId, passId],
   );
   return row !== null;
 }
@@ -111,13 +122,13 @@ export async function markDeliveredLate(db: D1Database, hash: string, now: numbe
 export async function grantPrint(
   db: D1Database,
   hash: string,
-): Promise<{ printId: string; passId: string } | null> {
-  const row = await first<{ id: string; pass_id: string }>(
+): Promise<{ printId: string; passId: string; orgId: string } | null> {
+  const row = await first<{ id: string; pass_id: string; org_id: string }>(
     db,
-    'SELECT x.id, x.pass_id FROM print_claim_grants g JOIN pass_prints x ON x.id = g.print_id WHERE g.grant_hash = ?',
+    'SELECT x.id, x.pass_id, x.org_id FROM print_claim_grants g JOIN pass_prints x ON x.id = g.print_id WHERE g.grant_hash = ?',
     [hash],
   );
-  return row ? { printId: row.id, passId: row.pass_id } : null;
+  return row ? { printId: row.id, passId: row.pass_id, orgId: row.org_id } : null;
 }
 
 /** Deletes grants that expired or were spent before `before` without being delivered; a delivered one marks its print as on a phone. */
@@ -172,13 +183,57 @@ export async function spendAndDeliver(db: D1Database, hash: string, now: number)
   return changes === 1;
 }
 
-/** Deletes delivered grants whose print ended before `before`: the rotation they could trigger was queued at delivery. */
+/** Whether a rotation by this actor already ran for the pass: its audit row is the mark. */
+export async function rotationDone(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+  actorId: string,
+): Promise<boolean> {
+  const row = await first<{ id: number }>(
+    db,
+    `SELECT id FROM audit_log
+     WHERE org_id = ? AND action = 'print.claimed_rotate' AND target_id = ? AND actor_id = ? LIMIT 1`,
+    [orgId, passId, actorId],
+  );
+  return row !== null;
+}
+
+/** A grant whose rotation never ran (skipped, dead-lettered) is purged after this long anyway. */
+const FALLBACK_AGE_MS = 30 * 86_400_000;
+
+/**
+ * Deletes delivered grants whose print ended before `before`. A grant stays while its rotation may still be
+ * owed: the print ended by something other than the rotation itself and no rotation was recorded after it.
+ */
 export async function purgeEndedDelivered(db: D1Database, before: number): Promise<number> {
   const { changes } = await run(
     db,
-    `DELETE FROM print_claim_grants WHERE delivered_at IS NOT NULL AND delivered_at < ?
-       AND print_id IN (SELECT id FROM pass_prints WHERE status != 'active')`,
-    [before],
+    `DELETE FROM print_claim_grants WHERE delivered_at IS NOT NULL
+       AND print_id IN (
+         SELECT x.id FROM pass_prints x
+         WHERE x.status != 'active' AND x.voided_at < ?
+           AND (x.void_cause IN ('transfer', 'pass_voided', 'code_format')
+             OR x.voided_at < ? - ${FALLBACK_AGE_MS}
+             OR EXISTS (
+               SELECT 1 FROM audit_log a WHERE a.org_id = x.org_id AND a.target_type = 'pass'
+                 AND a.target_id = x.pass_id AND a.action = 'print.claimed_rotate'
+                 AND a.at >= x.voided_at)))`,
+    [before, before],
   );
   return changes;
+}
+
+/** The template version a print was made under; null for a print made before it was recorded. */
+export async function printTemplateVersion(
+  db: D1Database,
+  orgId: string,
+  printId: string,
+): Promise<string | null> {
+  const row = await first<{ template_version: string | null }>(
+    db,
+    'SELECT template_version FROM pass_prints WHERE org_id = ? AND id = ?',
+    [orgId, printId],
+  );
+  return row?.template_version ?? null;
 }

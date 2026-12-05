@@ -56,6 +56,7 @@ public final class TagSession {
     private String chip = "unknown";
     private Integer ccSize;
     private Gate gate = Gate.fresh();
+    private boolean gateProbed;
 
     public TagSession(Out out, Clock clock, Supplier<String> ids) { this.out = out; this.clock = clock; this.ids = ids; }
 
@@ -76,12 +77,12 @@ public final class TagSession {
         Intent wanted = intentName == null ? Intent.READ : Intent.of(intentName);
         boolean windowed = wanted != null && wanted != Intent.READ;
         if (state != State.IDLE || wanted == null || timeout < 1
-            || (windowed && (hold == null || hold.isEmpty() || expires == null || !ApduAllowList.programArmWindowOk(expires, wallNow)))) {
+            || (windowed && (hold == null || hold.isEmpty() || hold.length() > 100 || expires == null || !ApduAllowList.programArmWindowOk(expires, wallNow)))) {
             out.lost(id);
             return false;
         }
         state = State.WAITING; session = id; opId = id; intent = wanted; generation++;
-        timeoutMs = timeout; link = null; chip = "unknown"; ccSize = null; gate = Gate.fresh();
+        timeoutMs = timeout; link = null; chip = "unknown"; ccSize = null; gate = Gate.fresh(); gateProbed = false;
         long wait = windowed ? Math.min(timeout, expires - wallNow) : timeout;
         deadline = clock.now() + wait;
         windowEnd = windowed ? clock.now() + (expires - wallNow) : 0;
@@ -120,6 +121,7 @@ public final class TagSession {
             if (state != State.HELD || !forSession.equals(session) || link == null) { out.apdu(id, forSession, responses, true); return; }
             mine = generation;
         }
+        if (!apdus.isEmpty() && apdus.get(0).startsWith("00")) probeType4(mine);
         for (String apdu : apdus) {
             byte[] frame;
             Link use;
@@ -156,6 +158,25 @@ public final class TagSession {
         }
     }
 
+    /**
+     * Once per held tag, before the first ISO 7816 (Type 4) APDU of a write or program: DESFire {@code GetVersion}, answered by the NXP family and
+     * ignored by other Type 4 tags. A probe that throws leaves the gate secure, so a Basic write is refused.
+     */
+    private void probeType4(long mine) {
+        Link use;
+        synchronized (this) {
+            if (generation != mine || state != State.HELD || intent == Intent.READ || gateProbed || link == null) return;
+            gateProbed = true;
+            use = link;
+        }
+        String version;
+        try { version = ApduAllowList.hex(use.exchange(new byte[] {(byte) 0x90, 0x60, 0, 0, 0})); }
+        catch (IOException | RuntimeException unanswered) { version = ""; }
+        synchronized (this) {
+            if (generation == mine && state == State.HELD) gate = ApduAllowList.probe(gate, version);
+        }
+    }
+
     /** The page ended it ({@code tagSessionEnd}). Another session's id is ignored. */
     public synchronized void end(String forSession) { if (state != State.IDLE && forSession.equals(session)) finish(false); }
 
@@ -169,11 +190,33 @@ public final class TagSession {
         else out.deadline(deadline);
     }
 
+    /** Where a write stands: inside its window, past it, or no longer this session. */
+    public enum Window { OPEN, EXPIRED, GONE }
+
+    /** What a write needs from the held tag's session; {@code generation} ties later {@link #window} checks to it. */
+    public record Claim(long generation, String chip, Integer ccSize) {}
+
+    /** The held {@code write} session {@code forSession}, or null (not held, another id, or not a write session). */
+    public synchronized Claim claim(String forSession) {
+        if (state != State.HELD || intent != Intent.WRITE || forSession == null || !forSession.equals(session)) return null;
+        return new Claim(generation, chip, ccSize);
+    }
+
+    public synchronized Window window(long claimed) {
+        if (state != State.HELD || generation != claimed) return Window.GONE;
+        return expired() ? Window.EXPIRED : Window.OPEN;
+    }
+
+    /** The tag left mid-write: ends the session and tells the page. Ignored when the claim is stale. */
+    public synchronized void tagLost(long claimed) {
+        if (state == State.HELD && generation == claimed) finish(true);
+    }
+
     private boolean expired() { return state != State.IDLE && clock.now() >= deadline; }
 
     private void finish(boolean notify) {
         String ended = session;
-        state = State.IDLE; session = null; opId = null; link = null; gate = Gate.fresh(); generation++;
+        state = State.IDLE; session = null; opId = null; link = null; gate = Gate.fresh(); gateProbed = false; generation++;
         out.deadline(-1);
         out.reader(false);
         if (notify) out.lost(ended);

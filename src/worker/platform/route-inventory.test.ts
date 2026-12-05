@@ -33,6 +33,14 @@ const PUBLIC = [
   'GET /access/',
   'GET /access/sent',
   'GET /access/sent/',
+  'GET /terms',
+  'GET /terms/',
+  'GET /terms/:date',
+  'GET /terms/:date/',
+  'GET /privacy',
+  'GET /privacy/',
+  'GET /privacy/:date',
+  'GET /privacy/:date/',
   'GET /sitemap.xml',
   'GET /api/v1/session',
   'DELETE /wallet/v1/devices/:deviceId/registrations/:passTypeId/:serial',
@@ -141,6 +149,7 @@ const SCANNER = [
   'GET /api/v1/scan/activity',
   'GET /api/v1/scan/approvers',
   'GET /api/v1/scan/branding/logo',
+  'GET /api/v1/scan/device/type',
   'GET /api/v1/scan/devices',
   'GET /api/v1/scan/help',
   'GET /api/v1/scan/push',
@@ -301,6 +310,11 @@ function signInLevels(): Record<string, SignInLevel> {
 
 /** Routes an email-link session may call (holder features). Every other session route needs a strong sign-in. */
 const HOLDER_ROUTES = [
+  'GET /api/v1/me/data-requests',
+  'GET /api/v1/me/data-requests/:id/export',
+  'GET /api/v1/me/data-requests/orgs',
+  'POST /api/v1/me/data-requests',
+  'POST /api/v1/me/data-requests/:id/withdraw',
   'DELETE /api/v1/me/emails/:email',
   'DELETE /api/v1/me/passes/:id',
   'DELETE /api/v1/me/sessions/:id',
@@ -318,6 +332,7 @@ const HOLDER_ROUTES = [
   'GET /api/v1/orgs/memberships/me',
   'GET /api/v1/scanner-apps',
   'POST /api/v1/me/approvals/:id/not-me',
+  'POST /api/v1/me/badges/:staffId/not-me',
   'POST /api/v1/me/emails',
   'POST /api/v1/me/emails/:email/primary',
   'POST /api/v1/me/passes/:id/lost-phone',
@@ -494,7 +509,6 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'PATCH /api/v1/users/:id/claims',
   'POST /api/v1/identities',
   'POST /api/v1/identities/:id/apns-check',
-  'POST /api/v1/identities/:id/renew',
   'POST /api/v1/identities/:id/rotate',
   'POST /api/v1/orgs',
   'POST /api/v1/platform/billing/linkage/:id/combine',
@@ -581,6 +595,8 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'DELETE /api/v1/users/:id/emails/:email',
   // P2: restores a role the Polaris ID owner paused.
   'DELETE /api/v1/users/:id/holds/:role',
+  // E6-04: a new certificate is a signing decision; a person with a recent sign-in asks for it.
+  'POST /api/v1/identities/:id/renew',
   // P3: irreversible, every pass the certificate signed stops updating.
   'POST /api/v1/identities/:id/revoke-certificate',
   // AI: the budget view names the monthly spend and the kill switch; Platform keys are refused (budget.test.ts).
@@ -603,6 +619,8 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/platform/wallet-credentials/:id/revoke',
   // P2/P3: PLATFORM_ADMIN_PURPOSES (migration resolve).
   'POST /api/v1/platform/wallet-credentials/migrate/resolve',
+  // D19b-10: revokes a suspended org's credentials; a key may not clean up after a key.
+  'POST /api/v1/orgs/:id/credentials/revoke',
   // P4: moves a person's sign-in identity.
   'POST /api/v1/users/:id/emails',
   // P4: moves a person's sign-in identity.

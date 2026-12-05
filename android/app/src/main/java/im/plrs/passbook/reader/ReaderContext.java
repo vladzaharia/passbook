@@ -95,7 +95,7 @@ final class ReaderContext implements BridgeEmitter {
     /** Runs when a WebView surface is attached, before it loads: set up listeners and scripts that must see the first page. */
     volatile Runnable webAttached = () -> { };
 
-    void setWeb(WebSurface surface) { web = surface; out = surface; webAttached.run(); }
+    void setWeb(WebSurface surface) { web = surface; out = surface; page.live(surface.view::getUrl); webAttached.run(); }
 
     /** Registers the launcher behind {@link #startAux}. Call from {@code onCreate}, before the activity is STARTED. */
     void bindActivity(ComponentActivity host) {

@@ -66,6 +66,9 @@ describe('GET /me/badges', () => {
           passId: own.id,
           pinSet: false,
           active: true,
+          mode: 'live',
+          timeZone: 'America/Los_Angeles',
+          onboarding: { next: 'pin', setupCodeExpiresAt: null, hasTag: false },
         },
       ],
     });
@@ -83,6 +86,19 @@ describe('GET /me/badges', () => {
     );
     const body = (await (await mine(session.headers)).json()) as { items: { pinSet: boolean }[] };
     expect(body.items[0]?.pinSet).toBe(true);
+  });
+
+  it("carries the org's time zone", async () => {
+    const { f, user, session, org, pass, link } = await setup();
+    const staff = await makeScanStaff(f, { orgId: org.id, role: 'door' });
+    await link(staff.id, (await pass(user.id)).id);
+    await run(
+      h.env.DB,
+      `INSERT INTO settings (scope, key, value, updated_by, updated_at) VALUES (?, 'org.timeZone', ?, NULL, 1)`,
+      [`org:${org.id}`, JSON.stringify('Europe/London')],
+    );
+    const body = (await (await mine(session.headers)).json()) as { items: { timeZone: string }[] };
+    expect(body.items[0]?.timeZone).toBe('Europe/London');
   });
 
   it("omits another user's pass, an ended link and an unlinked pass", async () => {

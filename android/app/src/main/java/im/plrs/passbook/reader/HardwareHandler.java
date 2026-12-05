@@ -136,7 +136,9 @@ final class HardwareHandler implements BridgeHandler {
         return salt;
     }
 
-    List<Hardware.Vendor> vendorsPresent() { return Hardware.present(installedVendorPackages()); }
+    List<Hardware.Vendor> vendorsPresent() {
+        return Hardware.present(installedVendorPackages(), Build.MANUFACTURER, ctx.config.unverifiedScanners());
+    }
 
     private Set<String> installedVendorPackages() {
         Set<String> found = new HashSet<>();
@@ -166,7 +168,7 @@ final class HardwareHandler implements BridgeHandler {
         }
         List<Hardware.Input> inputs = new ArrayList<>();
         Set<String> installed = installedVendorPackages();
-        List<Hardware.Vendor> vendors = Hardware.present(installed);
+        List<Hardware.Vendor> vendors = vendorsPresent();
         for (int id : InputDevice.getDeviceIds()) {
             InputDevice device = InputDevice.getDevice(id);
             if (device == null || (device.getSources() & InputDevice.SOURCE_KEYBOARD) != InputDevice.SOURCE_KEYBOARD

@@ -9,6 +9,7 @@ import { designsFor, printContext, resolveId } from '../../../passkit/print/regi
 import type { Face, Frame, PrintDesign } from '../../../passkit/print/schema.ts';
 import { formatOf } from '../../../passkit/print/schema-base.ts';
 import { DECOR_SLOTS, LOCKED_SLOTS } from '../../../passkit/print/slot-rules.ts';
+import { slotsOf } from '../../../passkit/template/paper-design-issues.ts';
 import { PAPER_SIZES, type PaperSize, stockOf } from '../../../passkit/template/paper-sizes.ts';
 import type {
   PrintDesignDetail,
@@ -16,6 +17,7 @@ import type {
   PrintDesignSummary,
 } from '../../../shared/contracts/print-designs.ts';
 import { printSlotLabel } from '../../../shared/copy/print-slots.ts';
+import { currentBlueprintId } from '../../../shared/retired-blueprints.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 
 /** The list query once `templateId` is resolved: a class and a size, always. */
@@ -48,7 +50,12 @@ export function listDesigns(
   designs: readonly PrintDesign[] = PRINT_DESIGNS,
 ): { designs: PrintDesignSummary[]; total: number } {
   const found = designsFor(
-    { kind: q.kind, size: q.size, blueprint: q.blueprint, has: q.has ?? [] },
+    {
+      kind: q.kind,
+      size: q.size,
+      blueprint: q.blueprint === undefined ? undefined : currentBlueprintId(q.blueprint),
+      has: q.has ?? [],
+    },
     designs,
   );
   return { designs: found.map(summaryOf), total: found.length };
@@ -147,6 +154,7 @@ export function getDesign(
     ...summaryOf(d),
     defaultFor: d.defaultFor,
     slots,
+    offered: [...slotsOf(d)].map(([id, type]) => ({ id, type })),
     baseline: bind ? baselinesForTemplate(baseline, bind) : baseline,
     regionFaces,
     regionRules,

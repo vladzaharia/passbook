@@ -2,6 +2,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { devicePassEnabled } from './device-pass-identity.ts';
 import { pushDevicePass } from './device-pass-push.ts';
+import { sealLegacyDevicePassPush } from './device-pass-push-sweep.ts';
 import {
   bumpForPass,
   endDevicePass,
@@ -40,9 +41,16 @@ const system = { actorType: 'system', actorId: null } as const;
 /**
  * Every 5 minutes: ends passes past their 24 hours (the phone is told, and then gets the voided copy), ends
  * those whose source pass was voided, removed or deleted, catches up any version the publish hook missed, and
- * purges rows 30 days after they ended.
+ * purges rows 30 days after they ended. Phone push tokens still stored plain are sealed first, even while device
+ * passes are off.
  */
 export async function sweepDevicePasses(ctx: ServiceContext): Promise<void> {
+  try {
+    const sealed = await sealLegacyDevicePassPush(ctx);
+    if (sealed > 0) ctx.log.info('device_pass.push_sealed', { count: sealed });
+  } catch (error) {
+    ctx.log.error('device_pass.push_seal_failed', { code: 'DEVICE_PASS_PUSH_SEAL_FAILED', error });
+  }
   if (!devicePassEnabled(ctx.env)) return;
   const db = ctx.env.DB;
   const now = ctx.clock.now();

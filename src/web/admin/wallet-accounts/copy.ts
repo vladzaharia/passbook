@@ -76,7 +76,6 @@ export const BLOCKER = {
   revoked: 'Revoked.',
   source: 'Pick a source first.',
   check: 'The account check has not passed.',
-  roundTrip: 'Save a pass from Test mode first.',
 } as const;
 
 // Server errors can include request details. Show only fixed, credential-free copy.

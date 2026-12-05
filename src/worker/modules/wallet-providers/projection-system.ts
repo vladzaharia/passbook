@@ -172,10 +172,7 @@ async function projectOnce(ctx: ServiceContext, job: SystemProjectionJob): Promi
   }
   // Samsung publishes only on a card Samsung reports launched (Test also takes one in testing): a mode that is not
   // released, or a Live card that is not launched yet, is a skip. The backfill drives it again later.
-  if (
-    provider === 'samsung' &&
-    !(await ensureSamsungCard(ctx, ready.id, ready.candidateHash, CARD_STATE_MARGIN_MS))
-  )
+  if (provider === 'samsung' && !(await ensureSamsungCard(ctx, ready, CARD_STATE_MARGIN_MS)))
     return skipped(ctx, job, 'card not ready');
   await publish(ctx, reviewer, scope, ready, approval, head?.generation ?? 0, 'release', null);
 }

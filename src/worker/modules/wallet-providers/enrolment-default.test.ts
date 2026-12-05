@@ -78,7 +78,7 @@ const counts = async (orgId: string) =>
   (await rowOf(orgId, 'test')) === null && (await rowOf(orgId, 'live')) === null;
 
 describe('the default enrolment sweep', () => {
-  it('enrols an eligible org: Test On with its own key, Live Off until its Test save', async () => {
+  it('enrols an eligible org: Test On with its own key, Live Off', async () => {
     releaseGoogle();
     const org = await k.org();
     await sweep();
@@ -98,31 +98,14 @@ describe('the default enrolment sweep', () => {
     );
     expect(source).toEqual({ reason: 'default', actor_type: 'system' });
 
-    // A Test save for this org's own account turns Live On on the next tick.
-    await sweep();
-    expect((await rowOf(org.id, 'live'))?.enabled_at).toBeNull();
+    // Live stays Off, whatever the org's Test saves or checks.
     await receiptSeeder(k.f, org.id).google(
       { id: test?.id ?? '', orgId: org.id, mode: 'test', provider: 'google' },
       Date.now() + 1000,
     );
     await addCheck(creds.live.id, creds.live.versionId);
     await sweep();
-    expect((await rowOf(org.id, 'live'))?.enabled_at).not.toBeNull();
-  });
-
-  it("does not turn Live On on another org's Test save", async () => {
-    releaseGoogle();
-    const a = await k.org();
-    const b = await k.org();
-    await sweep();
-    const aTest = await rowOf(a.id, 'test');
-    await receiptSeeder(k.f, a.id).google(
-      { id: aTest?.id ?? '', orgId: a.id, mode: 'test', provider: 'google' },
-      Date.now() + 1000,
-    );
-    await sweep();
-    expect((await rowOf(a.id, 'live'))?.enabled_at).not.toBeNull();
-    expect((await rowOf(b.id, 'live'))?.enabled_at).toBeNull();
+    expect((await rowOf(org.id, 'live'))?.enabled_at).toBeNull();
   });
 
   it('writes nothing on a second sweep', async () => {

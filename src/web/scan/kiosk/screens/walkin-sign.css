@@ -1,0 +1,38 @@
+/* The signature: white paper and dark ink in both themes, so the record reads the same. */
+.ksign {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  min-width: 0;
+}
+.ksign-paper {
+  position: relative;
+}
+.ksign-pad {
+  display: block;
+  width: 100%;
+  aspect-ratio: 10 / 3;
+  border: 2px solid var(--pk-border-strong);
+  border-radius: 1em;
+  background: #fff;
+  touch-action: none;
+  cursor: crosshair;
+}
+.ksign-pad:focus-visible {
+  outline: 3px solid var(--pk-focus);
+  outline-offset: 3px;
+}
+.ksign-line {
+  position: absolute;
+  inset-inline: 1em;
+  bottom: 0.5em;
+  border-top: 1px solid #9ca3af;
+  color: #6b7280;
+  font-size: 0.9em;
+  pointer-events: none;
+}
+@media (min-aspect-ratio: 1 / 1) {
+  .ksign-pad {
+    aspect-ratio: 6 / 1;
+  }
+}

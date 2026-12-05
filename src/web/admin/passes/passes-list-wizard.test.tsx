@@ -10,7 +10,8 @@ import {
   problem,
   renderApp,
 } from '../../lib/test-utils.tsx';
-import { ReviewStep } from './new-pass-review.tsx';
+import { WizardReview } from '../../ui/index.ts';
+import { type ReviewFacts, reviewSections } from './new-pass-review.tsx';
 import { actionsFor } from './pass-action-defs.ts';
 import {
   eligibleTemplate,
@@ -71,6 +72,10 @@ function baseHandlers(extra: Record<string, FetchHandler> = {}): Record<string, 
         }
       : {}),
   };
+}
+
+function ReviewBands(f: ReviewFacts) {
+  return <WizardReview sections={reviewSections(f)} onEdit={() => {}} />;
 }
 
 describe('passes list', () => {
@@ -521,15 +526,14 @@ describe('new pass wizard', () => {
     await waitFor(() => expect(document.activeElement).toBe(screen.getByLabelText(/Member name/)));
     await user.type(screen.getByLabelText(/Member name/), 'Sam Jones');
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
-    await user.type(screen.getByLabelText('Holder email'), 'sam@example.com');
-    // A valid address checks the box by itself.
-    expect(
-      screen.getByRole('checkbox', { name: 'Email the pass to sam@example.com' }),
-    ).toBeChecked();
+    await user.type(screen.getByLabelText(/Holder email/), 'sam@example.com');
+    expect(screen.getByRole('radio', { name: /^Email it now/ })).toBeChecked();
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
-    expect(screen.getByText('Mode', { selector: 'dt' }).parentElement).toHaveTextContent('Live');
+    expect(
+      within(screen.getByRole('region', { name: 'Organization' })).getByText('Live mode'),
+    ).toBeInTheDocument();
     expect(screen.queryByText('a1b2c3d4e5f6a7b8')).toBeNull();
-    expect(screen.getByText('Requested for sam@example.com')).toBeInTheDocument();
+    expect(screen.getByText('sam@example.com gets the pass by email.')).toBeInTheDocument();
     expect(screen.queryByText(/this review does not lock it/i)).toBeNull();
     // Review: rows are a valid dl; an Edit link per row keeps the state.
     expect((await axe(container)).violations).toEqual([]);
@@ -646,17 +650,17 @@ describe('new pass wizard', () => {
     await toDetails(user);
     await user.type(screen.getByLabelText(/Member name/), 'Sam');
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
-    await user.type(screen.getByLabelText('Holder email'), 'nope');
-    expect(screen.getByRole('checkbox', { name: 'Email the pass' })).toBeDisabled();
+    await user.type(screen.getByLabelText(/Holder email/), 'nope');
+    expect(screen.getByRole('radio', { name: /^Email it now/ })).not.toBeChecked();
     // Nothing while typing: the error waits for Next.
     expect(screen.queryByText('Enter a valid email address.')).toBeNull();
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
     expect(await screen.findByText('Enter a valid email address.')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Who gets it' })).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByLabelText('Holder email')).toHaveFocus());
+    await waitFor(() => expect(screen.getByLabelText(/Holder email/)).toHaveFocus());
     // Fixed, it clears at once and Next goes on to Review.
-    await user.clear(screen.getByLabelText('Holder email'));
-    await user.type(screen.getByLabelText('Holder email'), 'sam@example.com');
+    await user.clear(screen.getByLabelText(/Holder email/));
+    await user.type(screen.getByLabelText(/Holder email/), 'sam@example.com');
     expect(screen.queryByText('Enter a valid email address.')).toBeNull();
     await user.click(screen.getByRole('button', { name: /^(Next|Review)$/ }));
     expect(await screen.findByRole('heading', { name: 'Check and create' })).toBeInTheDocument();
@@ -677,31 +681,30 @@ describe('new pass wizard', () => {
       ['one', 'two', 'three', 'four', 'five'].map((key) => [key, { type: 'string', title: key }]),
     );
     render(
-      <ReviewStep
+      <ReviewBands
         org="Example"
         mode="test"
         template="Membership"
+        hasRelease={false}
         schema={{ type: 'object', properties }}
         input={{ one: '1', two: '2', three: '3', four: '4', five: 'fifth value' }}
         email=""
         send={false}
         orgEditable={false}
-        onEdit={() => {}}
-        warnings={[]}
       />,
     );
     expect(screen.getByText('fifth value')).toBeInTheDocument();
-    expect(screen.getByText('Test')).toBeInTheDocument();
-    expect(screen.getByText('Not requested')).toBeInTheDocument();
+    expect(screen.getByText('Test mode')).toBeInTheDocument();
+    expect(screen.getByText('No one yet')).toBeInTheDocument();
   });
 
   it('reviews labels and dates in words, and no release hash', () => {
     render(
-      <ReviewStep
+      <ReviewBands
         org="Example"
         mode="test"
         template="Membership"
-        release={{ id: 'r1', generation: 2, provider: 'apple' }}
+        hasRelease
         schema={{
           type: 'object',
           properties: {
@@ -718,8 +721,6 @@ describe('new pass wizard', () => {
         email=""
         send={false}
         orgEditable={false}
-        onEdit={() => {}}
-        warnings={[]}
       />,
     );
     expect(screen.getByText('Monthly')).toBeInTheDocument();

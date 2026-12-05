@@ -23,6 +23,7 @@ import { requireTenantSession, tenantAuthorityOf } from '../passes/http.ts';
 import { deleteBrandingImage, getBrandingImage, putBrandingImage } from './branding.ts';
 import { renderEmailPreview } from './email-preview.ts';
 import { membershipRoutes } from './membership-routes.ts';
+import { orgsCredentialsRoutes } from './routes-credentials.ts';
 import { adminOf, orgsPlatformRoutes } from './routes-platform.ts';
 import { getOrg, updateOrg } from './service.ts';
 
@@ -32,6 +33,7 @@ orgsRoutes.route('/', membershipRoutes);
 // Directory and lifecycle are platform operations: each route declares its own `{ platform }` access, ahead of the
 // tenant guard below, which would turn a key away with 401.
 orgsRoutes.route('/', orgsPlatformRoutes);
+orgsRoutes.route('/', orgsCredentialsRoutes);
 guard(orgsRoutes, requireTenantSession);
 // Two base64 PNGs of at most 200 KB each, plus JSON overhead.
 ownUse(orgsRoutes, limitBody(1024 * 1024));

@@ -22,10 +22,11 @@ import {
   releasePortalPinAttempt,
   reservePortalPinAttempt,
 } from './repo-portal-pin-counters.ts';
+import { setFirstBadgePin } from './service-badge-first-set.ts';
 
 /**
- * Changes the caller's personal badge PIN; they prove the current one. Every first set is refused
- * until BO8 adds the setup-code proof. Misses are counted before the check.
+ * Sets or changes the caller's personal badge PIN. A first set takes the setup code
+ * (`setFirstBadgePin`); a change proves the current personal PIN. Misses are counted before the check.
  * The write is the holder grant of the pass that carries the badge; a trigger moves the person's
  * epoch, which ends their scanner sign-ins.
  */
@@ -34,7 +35,8 @@ export async function setMyBadgePin(
   session: { userId: string; sessionId: string; authTime?: number | null },
   staffId: string,
   input: z.infer<typeof SetBadgePinSchema>,
-): Promise<{ ok: true }> {
+): Promise<{ ok: true; dryRun?: true }> {
+  if ('setupCode' in input) return setFirstBadgePin(ctx, session, staffId, input);
   const { env } = ctx;
   const now = ctx.clock.now();
   const badge = await ownedBadge(env.DB, session.userId, staffId, session.sessionId);
@@ -42,8 +44,8 @@ export async function setMyBadgePin(
   // One PIN per person, Live only; a Test badge verifies nothing Live (BO8 adds the dry run).
   if (badge.mode === 'test')
     throw new ConflictError('Set your PIN from a Live badge.', 'BADGE_TEST_MODE');
-  // Until BO8 a first set needs a setup code, and none is issued yet. The staff PIN is no proof.
-  if ('setupCode' in input || badge.badgePinHash === null)
+  // A change proves the current personal PIN; with none set there is nothing to change.
+  if (badge.badgePinHash === null)
     throw new ForbiddenError(BADGE_SETUP_COPY.codeInvalid, 'SETUP_CODE_INVALID');
   const subject: PortalPinSubject = {
     orgId: badge.orgId,

@@ -89,4 +89,39 @@ public final class PageGateTest {
         dev.pageStarted(DEV + "/admin");
         assertTrue(dev.trustedPage(DEV));
     }
+
+    @Test public void liveUrlMustAlsoBeTheScanner() {
+        PageGate gate = new PageGate(DEV);
+        String[] url = {"https://passbook.mobile/admin"};
+        gate.live(() -> url[0]);
+        gate.pageStarted("https://passbook.mobile/scan");
+        assertFalse("navigation to /scan started but the old page is still live", gate.open());
+        url[0] = "https://passbook.mobile/scan";
+        assertTrue(gate.open());
+        url[0] = "https://evil.example/scan";
+        assertFalse(gate.open());
+        url[0] = null;
+        assertFalse(gate.open());
+        url[0] = "https://passbook.mobile/scan/desk";
+        gate.pageStarted("https://passbook.mobile/admin");
+        assertFalse("the recorded start is not the scanner", gate.open());
+    }
+
+    @Test public void trustedPageNeedsTheLiveUrlOnTheConfiguredOriginToo() {
+        PageGate gate = new PageGate(DEV);
+        String origin = "https://passbook.mobile";
+        String[] url = {"https://evil.example/landing"};
+        gate.live(() -> url[0]);
+        gate.pageStarted(origin + "/admin");
+        assertFalse("navigation to a trusted page started but the untrusted page is still live", gate.trustedPage(origin));
+        url[0] = origin + "/admin";
+        assertTrue(gate.trustedPage(origin));
+        url[0] = "https://wallet.plrs.im/admin";
+        assertFalse("the live page is trusted but not the configured origin", gate.trustedPage(origin));
+        url[0] = null;
+        assertFalse(gate.trustedPage(origin));
+        url[0] = origin + "/admin";
+        gate.pageStarted("https://evil.example/admin");
+        assertFalse("the recorded start is untrusted", gate.trustedPage(origin));
+    }
 }

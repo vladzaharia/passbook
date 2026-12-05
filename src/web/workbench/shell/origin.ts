@@ -65,11 +65,11 @@ const DOCS_PAGES: [RegExp, string][] = [
   [/^\/developers\/changelog/, 'Changelog'],
 ];
 
-/** The chip's words: the origin page's kind ("Webhook endpoint"), else the space ("Admin", "Docs"). */
+/** The chip's words: the origin page's kind ("Webhook endpoint"), else the space ("Console", "Docs"). */
 export function originLabel(origin: Pick<Origin, 'from' | 'return'>): string {
   const path = origin.return.split(/[?#]/, 1)[0] ?? '';
   const table = origin.from === 'admin' ? ADMIN_PAGES : DOCS_PAGES;
-  return table.find(([re]) => re.test(path))?.[1] ?? (origin.from === 'admin' ? 'Admin' : 'Docs');
+  return table.find(([re]) => re.test(path))?.[1] ?? (origin.from === 'admin' ? 'Console' : 'Docs');
 }
 
 /**

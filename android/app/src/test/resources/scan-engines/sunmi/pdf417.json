@@ -1,0 +1,13 @@
+{
+  "vendor": "sunmi",
+  "verified": true,
+  "sender": "com.sunmi.scanner",
+  "action": "com.sunmi.scanner.ACTION_DATA_CODE_RECEIVED",
+  "extras": {
+    "data": "PBPDF417|20261204|ADMIT1"
+  },
+  "expect": {
+    "value": "PBPDF417|20261204|ADMIT1",
+    "symbology": null
+  }
+}

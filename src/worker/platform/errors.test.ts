@@ -7,6 +7,7 @@ import {
   NotFoundError,
   problemResponse,
   RateLimitedError,
+  RequestInvalid,
   toProblem,
   UnauthenticatedError,
 } from './errors.ts';
@@ -44,9 +45,10 @@ describe('problem mapping', () => {
     const result = z.object({ a: z.string() }).safeParse({});
     expect(result.success).toBe(false);
     if (!result.success) {
-      const problem = toProblem(result.error);
+      const problem = toProblem(new RequestInvalid(result.error));
       expect(problem.status).toBe(422);
       expect(problem.issues?.[0]?.path).toBe('a');
+      expect(toProblem(result.error)).toMatchObject({ status: 500, code: 'INTERNAL' });
     }
   });
 
@@ -77,10 +79,21 @@ describe('problem mapping', () => {
 
 describe('problem reason', () => {
   it('is carried by SCANNER_REVOKED only', () => {
-    const revoked = new UnauthenticatedError('Removed.', 'SCANNER_REVOKED', { reason: 'unpaired' });
-    expect(toProblem(revoked)).toMatchObject({ code: 'SCANNER_REVOKED', reason: 'unpaired' });
+    const revoked = new UnauthenticatedError('Removed.', 'SCANNER_REVOKED', {
+      reason: 'unpaired',
+      deviceId: 'dev1',
+      orgId: 'org1',
+    });
+    expect(toProblem(revoked)).toMatchObject({
+      code: 'SCANNER_REVOKED',
+      reason: 'unpaired',
+      deviceId: 'dev1',
+      orgId: 'org1',
+    });
     const disabled = toProblem(new WalletProviderDisabledError('google', 'not_released'));
     expect(disabled.code).toBe('WALLET_PROVIDER_DISABLED');
     expect('reason' in disabled).toBe(false);
+    const other = toProblem(new UnauthenticatedError('x', 'OTHER', { deviceId: 'd', orgId: 'o' }));
+    expect('deviceId' in other || 'orgId' in other).toBe(false);
   });
 });

@@ -173,7 +173,7 @@ describe('bulk PDF access and deletion', () => {
     expect((await api('GET', path, undefined, readOnly)).status).toBe(403);
   });
 
-  it('serves only the requesting user, in the org and mode, for 24 hours', async () => {
+  it("serves the requesting user (every user's for an org admin), in the org and mode, for 24 hours", async () => {
     const { kit, api, path, started } = await ready();
     expect((await api('GET', path)).status).toBe(200);
     const testMode = await api('GET', path, undefined, {
@@ -184,7 +184,8 @@ describe('bulk PDF access and deletion', () => {
     const key = bulkKey(kit.org.id, started.jobId);
     const stored = (await (await kit.env.BUCKET.get(key))?.json()) as Record<string, unknown>;
     await kit.env.BUCKET.put(key, JSON.stringify({ ...stored, userId: 'someone-else' }));
-    expect((await api('GET', path)).status).toBe(404);
+    // This caller manages the org, so another user's job is visible; a non-admin key's 404 is in prints-bulk-key.test.ts.
+    expect((await api('GET', path)).status).toBe(200);
     await kit.env.BUCKET.put(
       key,
       JSON.stringify({ ...stored, at: jobCtxOf(kit).clock.now() - 25 * 3_600_000 }),
@@ -309,6 +310,20 @@ describe('bulk print as an operation', () => {
       href: null,
       ids: { jobId: started.jobId, count: '2', skipped: '0', lossy: '0', parts: '1' },
     });
+  });
+
+  it('stops with its code when the person who started it no longer holds the right', async () => {
+    const { kit, printPass, start, jobs } = await setup();
+    const a = await printPass();
+    const started = (await (await start([a.id])).json()) as Started;
+    await run(
+      kit.env.DB,
+      "UPDATE operations SET actor_type = 'user', actor_id = 'gone-1' WHERE id = ?",
+      [started.operationId],
+    );
+    await handlePrintsBulk(jobs()[0] as never, jobCtxOf(kit));
+    const op = toDto((await rowById(kit.env.DB, started.operationId ?? '')) as never);
+    expect(op).toMatchObject({ status: 'failed', error: { code: 'OPERATION_STARTER_REVOKED' } });
   });
 
   it('a job that finds every pass gone fails with a sentence, and a retry sends it again', async () => {

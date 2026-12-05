@@ -15,7 +15,11 @@
  * the chip's dynamic lock page (bytes 0 to 2 only inside the chip's `dynLock` mask, the rest are RFUI and must
  * be 0, byte 3 `00`) and CFGLCK. The page's `lock` flag is a
  * request. The native layer honours it only after fetching the hold from the server with the device credential
- * and seeing `lock` allowed there.
+ * and seeing `lock` allowed there. Its meaning is "the hold was verified" (shells pass `holdAllowsLock()`). With
+ * `lock` false these are refused for every chip: writes to the PWD, PACK and config pages (CFG0, CFG1) and `1B`
+ * PWD_AUTH (rewriting a protected tag needs the server-sealed password). With `lock` true the bounds are exactly
+ * the ones above. On an `unknown` chip, any write above page `0x27` is refused, with or without `lock`, whatever
+ * the tag's CC claims.
  * Ultralight C has no password lock and its counter, AUTH0/AUTH1 and 3DES key pages (`29` to `2F`) are never
  * writable. Page 0, 1 and the UID are never writable.
  *
@@ -93,6 +97,9 @@ export function type2ChipFromVersion(hex: string): Type2Chip {
 /** Type 2 command byte to exact length of command plus arguments, for writes. */
 export const TYPE2_WRITE_LEN = { 162: 6, 27: 5 } as const;
 
+/** Last page an unknown chip may write without a confirmed size, whatever its CC claims. */
+const UNKNOWN_USER_LAST = 0x27;
+
 /** Whether `A2 page data` (data is 4 bytes) may write that page. */
 export function type2PageOk(
   ctx: Type2Context,
@@ -101,7 +108,11 @@ export function type2PageOk(
   lock: boolean,
 ): boolean {
   const row: Type2ChipRow | undefined = ctx.chip === 'unknown' ? undefined : TYPE2_CHIPS[ctx.chip];
-  const userLast = row ? row.userLast : ctx.ccSize === undefined ? 3 : 3 + ctx.ccSize * 2;
+  const userLast = row
+    ? row.userLast
+    : ctx.ccSize === undefined
+      ? 3
+      : Math.min(UNKNOWN_USER_LAST, 3 + ctx.ccSize * 2);
   if (page >= 4 && page <= userLast) return true;
   if (!row) return false;
   const c: Type2ChipRow['cfg'] = row.cfg;
@@ -120,19 +131,19 @@ export function type2PageOk(
       (lock && data.join() === '0,0,0,15') ||
       (row.format !== undefined && data.join() === `225,16,${row.format},0`)
     );
-  if (c && page === c.cfg0) return (data[3] ?? 0) >= 4;
+  if (c && page === c.cfg0) return lock && (data[3] ?? 0) >= 4;
   if (c && page === c.cfg1) {
     const access = data[0] ?? 0;
-    return (access & 0x80) === 0 && (access & 0x07) === 0 && ((access & 0x40) === 0 || lock);
+    return lock && (access & 0x80) === 0 && (access & 0x07) === 0;
   }
-  return c !== undefined && (page === c.pwd || page === c.pack);
+  return lock && c !== undefined && (page === c.pwd || page === c.pack);
 }
 
 /** One Type 2 write command (command byte first): `A2 page d0..d3` or `1B pwd0..pwd3`. */
 export function type2WriteOk(cmd: number[], ctx: Type2Context, lock = false): boolean {
   const want = (TYPE2_WRITE_LEN as Record<number, number>)[cmd[0] ?? -1];
   if (want === undefined || cmd.length !== want) return false;
-  if (cmd[0] === 0x1b) return ctx.chip !== 'unknown' && ctx.chip !== 'mf0ulc';
+  if (cmd[0] === 0x1b) return lock && ctx.chip !== 'unknown' && ctx.chip !== 'mf0ulc';
   return type2PageOk(ctx, cmd[1] ?? -1, cmd.slice(2), lock);
 }
 

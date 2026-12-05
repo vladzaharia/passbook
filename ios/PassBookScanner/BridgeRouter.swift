@@ -85,6 +85,10 @@ final class BridgeRouter {
     let state: BridgeState
     let emitter: BridgeEmitter
     let context: BridgeContext
+    /// Whether the current page may use this op. The app sets it from the web view's URL; tests leave it open.
+    var trustsPage: (String) -> Bool = { _ in true }
+    /// The device-mode profile in force. Every op passes through it before any handler or the handshake sees it.
+    var profile: () -> DeviceModeProfile = { .unmanaged }
     private(set) var handlers: [BridgeHandler] = []
     private var byOp: [String: BridgeHandler] = [:]
 
@@ -119,7 +123,11 @@ final class BridgeRouter {
     func dispatch(_ request: [String: Any]) {
         guard let version = request["version"] as? Int, version == 1 || version == 2,
               let op = request["op"] as? String,
-              state.handshake.accepts(version: version, op: op) else { return }
+              trustsPage(op) else { return }
+        // Default deny, ahead of every handler: a locked profile answers anything off its allow-list with
+        // `NOT_PERMITTED`, including an op no handler claims and one a later version adds.
+        guard profile().allows(op: op, body: request) else { refuse(request); return }
+        guard state.handshake.accepts(version: version, op: op) else { return }
         #if DEBUG
         Log.bridge.debug("rx op=\(op, privacy: .public)")
         #endif
@@ -134,6 +142,14 @@ final class BridgeRouter {
             handlers.forEach { $0.postHello(message) }
         }
         byOp[op]?.handle(message, reply: emitter)
+    }
+
+    /// `shellResult {ok:false, code:'NOT_PERMITTED'}`, correlated on the request's `id`. An op with no `id`
+    /// cannot be correlated and is dropped.
+    private func refuse(_ request: [String: Any]) {
+        Log.bridge.info("op.refused")
+        guard let id = request["id"] as? String, (1...100).contains(id.count) else { return }
+        emitter.emit(["event": "shellResult", "id": id, "ok": false, "code": "NOT_PERMITTED"])
     }
 
     func pageStarted() {

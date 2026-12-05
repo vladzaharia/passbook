@@ -81,7 +81,7 @@ describe('Find me on a public screen', () => {
     expect(field('Last name').value).toBe('');
     expect(field('Last 4 of phone').value).toBe('');
     expect(document.body.textContent).not.toMatch(/robles|4417/i);
-    expect(screen.getByText('Get help')).toBeTruthy();
+    expect(screen.getAllByText('Get help').length).toBeGreaterThan(0);
   });
 
   it('focus is back on the first field when the send ends and after Try again', () => {

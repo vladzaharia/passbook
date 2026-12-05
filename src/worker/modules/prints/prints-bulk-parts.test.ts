@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
-import { type PartImage, partFaces, partLabel, splitByBudget } from './bulk-parts.ts';
+import { type PartImage, partFaces, partLabel, pixelsOf, splitByBudget } from './bulk-parts.ts';
+import * as render from './bulk-render.ts';
 import { handlePrintsBulk } from './jobs.ts';
 import { readPdf } from './pdf-read.ts';
 import { readTextPositions } from './pdf-read-pos.ts';
@@ -62,6 +63,17 @@ describe('bulk parts', () => {
       expect.stringMatching(/· backs$/),
     ]);
     for (const p of [1, 2]) expect(await readPdf(await job.pdf(p))).toHaveLength(2);
+  });
+
+  it('lays a card job out once for both faces', async () => {
+    const k = await pdfKit();
+    const a = await k.printPass(card);
+    const plan = vi.spyOn(render, 'planPart');
+    const job = await runJob(k, [a.id]);
+    const calls = plan.mock.calls.length;
+    plan.mockRestore();
+    expect(job.status.parts.map((p) => p.face)).toEqual(['front', 'back']);
+    expect(calls).toBe(1);
   });
 
   it('gives one part for front only or back only', async () => {
@@ -173,6 +185,25 @@ describe('splitByBudget', () => {
   it('does not count photos against the distinct cap', () => {
     const items = Array.from({ length: 20 }, (_, i) => i);
     expect(splitByBudget(items, (i) => [img(`p${i}`, 10, true)])).toHaveLength(1);
+  });
+});
+
+describe('pixelsOf', () => {
+  const png = (w: number, h: number) => {
+    const b = new Uint8Array(24);
+    const v = new DataView(b.buffer);
+    v.setUint32(16, w);
+    v.setUint32(20, h);
+    return b;
+  };
+
+  it('caps a photo where it decodes, at 2 MP, and print art at 4 MP', () => {
+    expect(pixelsOf(png(3000, 3000), false)).toBe(2_000_000);
+    expect(pixelsOf(png(3000, 3000), true)).toBe(4_000_000);
+    expect(pixelsOf(png(100, 100), false)).toBe(10_000);
+    const photo = { id: 'ph', bytes: png(3000, 3000) };
+    const [counted] = render.imagesOfTicket({ images: { photo } } as never);
+    expect(counted).toMatchObject({ pixels: 2_000_000, photo: true });
   });
 });
 

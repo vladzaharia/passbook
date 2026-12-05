@@ -48,6 +48,18 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     reason: 'Rebuild keeps rows via _keep_ copies: widens the Polaris ID personal-group checks.',
   },
   {
+    file: '0497_idp_platform_admin.sql',
+    kind: 'table-rebuild',
+    table: 'platform_role_grants',
+    reason: 'Rebuild keeps rows via a _keep_ copy: widens the role check to platform_admin.',
+  },
+  {
+    file: '0509_beta_role.sql',
+    kind: 'table-rebuild',
+    table: 'platform_role_grants',
+    reason: 'Rebuild keeps rows via a _keep_ copy: widens the role check to beta.',
+  },
+  {
     file: '0356_idp_personal.sql',
     kind: 'table-rebuild',
     table: 'idp_target_state',
@@ -98,5 +110,19 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     table: 'authority_grants',
     reason:
       'Rebuild keeps rows via a _keep_ copy: widens the purpose CHECK for the holder badge PIN.',
+  },
+  {
+    file: 'workers/polaris-binding/0005_staff_beta.sql',
+    kind: 'table-rebuild',
+    table: 'idp_grants',
+    reason:
+      'Rebuild copies every row and column into idp_grants_new and recreates the one index: widens the target CHECK to staff and beta.',
+  },
+  {
+    file: '0514_authority_device_badge_takeover.sql',
+    kind: 'table-rebuild',
+    table: 'authority_grants',
+    reason:
+      'Rebuild keeps rows via a _keep_ copy: widens the device purpose CHECK for the badge takeover.',
   },
 ];

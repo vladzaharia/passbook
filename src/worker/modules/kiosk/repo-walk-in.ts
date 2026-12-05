@@ -10,7 +10,10 @@ export interface AcceptanceInsert {
   signature: SignatureColumns | null;
 }
 
-/** One statement per acceptance; the signature columns go in the same INSERT as the row (K6c). */
+/**
+ * One statement per acceptance; the signature columns go in the same INSERT as the row (K6c). A check the sweep
+ * closed for any reason but 'complete' refuses the row, so a late replay cannot land beside a void.
+ */
 export function acceptanceStmts(
   db: D1Database,
   at: {
@@ -18,6 +21,7 @@ export function acceptanceStmts(
     mode: string;
     passId: string;
     scannerId: string;
+    key: string;
     acceptedAt: number;
     retentionDays: number | null;
   },
@@ -29,7 +33,10 @@ export function acceptanceStmts(
         `INSERT INTO scan_agreement_acceptances
            (id, org_id, mode, pass_id, version_id, accepted_at, scanner_id, signer_role, typed_name, minor_name,
             signature_key, signature_object, kek_version, wrapped_dek, iv, signature_retention_days)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         SELECT ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?
+          WHERE NOT EXISTS (SELECT 1 FROM kiosk_walk_in_checks
+                             WHERE org_id = ? AND scanner_id = ? AND idempotency_key = ?
+                               AND closed_reason IS NOT NULL AND closed_reason <> 'complete')`,
       )
       .bind(
         r.id,
@@ -48,6 +55,9 @@ export function acceptanceStmts(
         r.signature?.wrappedDek ?? null,
         r.signature?.iv ?? null,
         r.signature ? at.retentionDays : null,
+        at.orgId,
+        at.scannerId,
+        at.key,
       ),
   );
 }

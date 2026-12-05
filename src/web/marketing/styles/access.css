@@ -145,6 +145,9 @@
 .acc-err:empty {
   display: none;
 }
+.acc-ts:not(:empty) {
+  margin-top: 6px;
+}
 .acc-send {
   width: 100%;
   margin-top: 6px;

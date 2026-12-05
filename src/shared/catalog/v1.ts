@@ -139,6 +139,7 @@ export const PLANS_V1: readonly CatalogPlan[] = [
   },
   unbilled('legacy', 'Unlimited', 'legacy'),
   unbilled('developer', 'Developer sandbox', null),
+  unbilled('personal', 'Personal', 'personal'),
 ];
 
 export const EVENT_PASS_V1: EventPassTerms = {

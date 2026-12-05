@@ -198,7 +198,7 @@ beforeAll(async () => {
   otherOrg = await makeOrg(f);
   author = await member(org.id, ['template_author']);
   reviewer = await member(org.id, ['template_reviewer']);
-  publisher = await member(org.id, ['template_publisher']);
+  publisher = await member(org.id, ['template_reviewer']);
 });
 
 afterEach(async () => {
@@ -210,7 +210,7 @@ afterEach(async () => {
 describe('release writes refuse a changed authority', () => {
   it('refuses a publish after the publisher’s membership is revoked, and leaves no release', async () => {
     const { t, c, a } = await reviewed('Revoked Publisher');
-    const leaving = await member(org.id, ['template_publisher']);
+    const leaving = await member(org.id, ['template_reviewer']);
     const raced = raceBefore(RACE_TEMPLATE_RELEASE_INSERT, () =>
       run(env.DB, 'UPDATE org_memberships SET revoked_at = ? WHERE id = ?', [
         clock.now(),
@@ -267,7 +267,7 @@ describe('release writes refuse a changed authority', () => {
 
   it('never lets a candidate of another org become a head', async () => {
     const { t, c, a } = await reviewed('Foreign Publish');
-    const stranger = await member(otherOrg.id, ['template_publisher']);
+    const stranger = await member(otherOrg.id, ['template_reviewer']);
     const res = await post(
       `/${t.templateId}/releases`,
       { ...publishBody(c, a.id), orgId: otherOrg.id },
@@ -398,7 +398,7 @@ describe('release impact, restore and platform counts', () => {
     expect(impact).toMatchObject({ fromVersion: t.version, toVersion: second.result?.version });
     expect(impact.passes).toEqual({ count: 1, capped: false });
     expect(impact.diff.colors).toMatchObject([{ label: 'Background', to: 'rgb(1, 2, 3)' }]);
-    const foreign = await member(otherOrg.id, ['template_publisher']);
+    const foreign = await member(otherOrg.id, ['template_reviewer']);
     await expectProblem(
       await request(`/${t.templateId}/releases/impact?${query}`, foreign),
       404,
@@ -917,7 +917,7 @@ describe('rollout and impact', () => {
     const now = clock.now();
     clock.set(now + 12 * 60_000);
     try {
-      const later = await member(org.id, ['template_publisher']);
+      const later = await member(org.id, ['template_reviewer']);
       const stalled = await read(t.templateId, await member(org.id, ['org_admin']));
       expect(stalled).toMatchObject({ stalled: true, failedCount: 1, updating: [] });
       expect(stalled.failed[0]?.reason).toBe('No rebuild ran for this release.');
@@ -1059,7 +1059,7 @@ describe('rollout and impact', () => {
     const now = clock.now();
     clock.set(now + 25 * 3_600_000);
     try {
-      const later = await member(org.id, ['template_publisher']);
+      const later = await member(org.id, ['template_reviewer']);
       expect((await read(t.templateId, later)).tell).toBeNull();
     } finally {
       clock.set(now);
@@ -1068,7 +1068,7 @@ describe('rollout and impact', () => {
 
   it('refuses another org and another mode', async () => {
     const t = await released('Rollout Scope');
-    const foreign = await member(otherOrg.id, ['template_publisher']);
+    const foreign = await member(otherOrg.id, ['template_reviewer']);
     await expectProblem(await rollout(t.templateId, foreign), 404, 'TEMPLATE_NOT_FOUND');
     await expectProblem(
       await rollout(t.templateId, publisher, { mode: 'test' }),

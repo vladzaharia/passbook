@@ -23,6 +23,7 @@ import {
   type SignInContext,
   type SignInResult,
 } from './service.ts';
+import { resolveSession } from './sessions.ts';
 
 /** The whole flow, start to exchange. */
 export const NATIVE_FLOW_TTL_MS = 10 * 60 * 1000;
@@ -188,8 +189,14 @@ export async function exchangeNativeCode(
   }
   const next = safeNativeNext(row.next);
   const { authTime, ...rest } = claims;
+  // A step-up must come back as the account the WebView holds; checked before anything is linked or revoked.
+  const held =
+    row.step_up && sign.previousCookie
+      ? await resolveSession(ctx.env, ctx.clock, sign.previousCookie)
+      : null;
   const result = await provider.signIn(ctx, rest, {
     ...sign,
+    ...(held ? { stepUpUserId: held.userId } : {}),
     next,
     client: 'app',
     ...(authTime === undefined ? {} : { authTime }),

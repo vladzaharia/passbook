@@ -77,7 +77,7 @@ Vendor scan broadcasts: when a vendor scanner service is installed the app also 
 | --- | --- | --- |
 | Zebra DataWedge | `im.plrs.passbook.reader.action.SCAN`, string extra `com.symbol.datawedge.data_string` | Confirmed. The action is chosen in the profile, so the app sends `SET_CONFIG` once (action `com.symbol.datawedge.api.ACTION`, `CONFIG_MODE` `CREATE_IF_NOT_EXIST`, later versions `UPDATE`, no `RESET_CONFIG`) to create its own device-wide profile "PassBook Scanner" bound to this package: barcode input, Intent output as broadcast (`intent_delivery` 2), no intent category, keystroke output off (profile version 2 adds the KEYSTROKE plugin with `keystroke_output_enabled` false through `UPDATE`, so one scan is not delivered twice; version 1 left it on). It asks for `SEND_RESULT`, stores a done flag only on `SUCCESS`, and logs a failure as `scan.datawedge_config_failed code=<RESULT_CODE>`. The profile stays after uninstall. Receivers also accept the `DEFAULT` category, which DataWedge may add. Not yet run on a Zebra device. [Result codes](https://techdocs.zebra.com/datawedge/latest/guide/api/resultinfo/), [tutorial (category left blank, Broadcast delivery)](https://techdocs.zebra.com/datawedge/latest/guide/api/tutorials/) [Set Config](https://techdocs.zebra.com/datawedge/latest/guide/api/setconfig/), [Intent output](https://techdocs.zebra.com/datawedge/latest/guide/output/intent/) |
 | Sunmi | `com.sunmi.scanner.ACTION_DATA_CODE_RECEIVED`, string extra `data` | Confirmed. Broadcast output must be on (the default; mode switch is `com.sunmi.scanner.ACTION_BAR_DEVICES_SETTING`). [Scanner guide](https://file.cdn.sunmi.com/SUNMIDOCS/Barcode-Scanner-User-Guide-20201202.pdf) |
-| Honeywell | `com.honeywell.sample.action.BARCODE_DATA`, `data` | Unverified, off. Honeywell has no fixed action: the app that claims the scanner chooses it (needs the `com.honeywell.decode.permission.DECODE` permission, which this app does not hold) and the sample string is documented as a placeholder. Use the manual action and extra in Settings. [Data Collection Intent API](https://support.honeywellaidc.com/servlet/fileField?entityId=ka02K000000cS1bQAE&field=File_1__Body__s) |
+| Honeywell | `im.plrs.passbook.reader.action.HONEYWELL_SCAN`, `data` | Unverified, off. Honeywell has no fixed action: the app that claims the scanner chooses it (needs the `com.honeywell.decode.permission.DECODE` permission, which this app does not hold) and the sample string is documented as a placeholder. Use the manual action and extra in Settings. [Data Collection Intent API](https://support.honeywellaidc.com/servlet/fileField?entityId=ka02K000000cS1bQAE&field=File_1__Body__s) |
 | Urovo | `android.intent.ACTION_DECODE_DATA`, `barcode_string` | Action and extra confirmed, service package names unverified, so off. Needs the scanner output mode set to intent (`WEDGE_KEYBOARD_ENABLE` 0). [ScanManager](https://en.urovo.com/developer/android/device/ScanManager.html) |
 | Newland | `nlscan.action.SCANNER_RESULT`, `SCAN_BARCODE1` | Action and extra confirmed, service package names unverified, so off. Needs Output Mode "Output via API" in the scanner settings. [ScanDemo](https://github.com/NewlandAutoID/ScanDemo), [API handbook](https://d1bx683snmhtki.cloudfront.net/MobileTerminal/Newland_Android_PDA_API_Handbook.pdf) |
 
@@ -90,7 +90,20 @@ Broadcast hardening, per vendor. The receiver has to be exported because the sen
 
 "Confirmed" means the vendor documentation was checked, not the sender: any app can send these broadcasts, so reads are bounded and still need a valid code at the server.
 
-Unverified vendors are gated by the `unverifiedScanners` flag in `ReaderConfig` (shared preference `reader`/`unverifiedScanners`, default `false`, kept when Settings is saved). With it off they are neither registered nor listed in `hardware`.
+Unverified vendors are gated by the `unverifiedScanners` flag in `ReaderConfig` (shared preference `reader`/`unverifiedScanners`, default `false`, kept when Settings is saved). With it off they are neither registered nor listed in `hardware`. A native checkbox in the Settings dialog sets it (no web UI).
+
+Integrated engines (`ScanEngines`, `ScanEngineHandler`): a vendor is detected by an installed service package or by `Build.MANUFACTURER` (Datalogic has no known package, so only the maker finds it). Every read is parsed from the vendor's extras into a value and a symbology name; trailing CR and LF and a leading AIM identifier (`]` letter modifier) are stripped before the usual bounds. The scan event is unchanged: `source:'barcode'`, `value`. The frozen contract has no symbology or engine field, so those only reach the log as `scan.engine_read engine=<name> symbology=<name>`. Duplicates are dropped by `ScanGate` alone (1500 ms), the web's own dedupe is not repeated here. Added since the first vendors:
+
+| Vendor | Action and extras | Status |
+| --- | --- | --- |
+| Zebra | symbology in `com.symbol.datawedge.label_type` (`LABEL-TYPE-QRCODE`, `-CODE128`, `-PDF417`) | Confirmed. Also detected by maker. |
+| Sunmi | raw bytes in `source_byte` when `data` is absent | Confirmed. No symbology. |
+| Honeywell | claim `com.honeywell.aidc.action.ACTION_CLAIM_SCANNER` sent to `com.intermec.datacollectionservice` while resumed (`DPR_DATA_INTENT`, `DPR_DATA_INTENT_ACTION`); `dataBytes`, one-letter `codeId` (`j` Code 128, `s` QR, `r` PDF417, `w` Data Matrix, `z` Aztec, `b` Code 39) | Unverified, off. Extra names remembered, not checked on a device. |
+| Urovo | `barcode_type`, bytes in `barcode`; scan keys 520 to 523 consumed | Unverified, off. |
+| Newland | no symbology read (`SCAN_BARCODE_TYPE` is a number whose table is not confirmed) | Unverified, off. |
+| Datalogic | `com.datalogic.decodewedge.decode_action`, category `com.datalogic.decodewedge.decode_category`, `com.datalogic.decode.intentwedge.barcode_string`, `.barcode_type` | Unverified, off. Found by maker only. |
+
+Vendor scan keys (Zebra 102 to 104, Urovo 520 to 523) are consumed in `onKeyEvent` while that vendor is in use, so they never reach the WebView as typing. No key event is synthesised. The other vendors' trigger keys are not known, so none are consumed for them. Recorded intents and their expected reads are under `app/src/test/resources/scan-engines/<vendor>/` and replayed by `ScanEnginesTest`.
 
 Snapshots are sent at handshake, when NFC is started/stopped or its adapter changes, on activity pause/resume, and after camera permission results or camera availability callbacks. A new page must handshake again. The supplied `ReaderClient` keeps the legacy ready envelope in `reader.capabilities`; on an update it replaces `reader.capabilities.capabilities`, refreshes the legacy `nfc` boolean, and dispatches a `capabilities` event whose `detail` is the nested snapshot.
 
@@ -147,6 +160,15 @@ Offered when the device has NFC. Ops `tagSession`, `apdu`, `tagSessionEnd`; even
 - `tagLost{session}` is sent when the tag leaves, the window or `timeoutMs` ends, or the session is refused. `tagSessionEnd{session}` ends it quietly.
 - Reader mode belongs to the session while it lasts, and to the resumed activity: pause, a new page or a renderer loss ends it.
 - `frames`, `apdus` and `responses` are never logged or put in crash reports.
+
+## Tag writing (feature `tagWrite`, with `tagWriteRecord`)
+
+Offered when NFC is present and on. Needs a `tagSession` with `intent: 'write'` (hold and `expiresAt` within 5 minutes); after `expiresAt` the app answers the op and sends `tagLost`. One op at a time.
+
+- `tagCommand{id, session, frames}`: raw Type 2 frames through `NfcA.transceive`, in order. The app reads page 3 itself and takes the chip from its own `GET_VERSION`; each frame must pass `isType2FrameAllowed` (`write` list: reads, `GET_VERSION`, `PWD_AUTH`, `A2` to user and config pages). Page 3 is written only while it reads `00000000`. Permanent-lock frames are refused until the device-credential hold fetch exists. Reply `tagCommand{id, session, responses, refused?:'APDU_REFUSED'}`; a one-byte answer other than `0A` stops the run. A tag lost mid-run sends the responses so far (no `refused`), then `tagLost`.
+- `tagWrite{id, session, ndef, lock}` (Types 3, 4, 5; not Type 2): `Ndef.writeNdefMessage` (or `NdefFormatable.format` on a blank tag), then `Ndef.makeReadOnly` for `lock:'permanent'` (refused with `UNSUPPORTED` before anything is written until the hold fetch exists), then a read-back. The earlier `NfcA`/`IsoDep` connection is closed first. Reply `tagWritten{id, session, tag}` (`tag` is the read-back: first Text or URI record only) or `tagWriteFailed{id, session, code}`: `TAG_READ_ONLY`, `TAG_TOO_SMALL`, `TAG_LOST` (also ends the session, `tagLost` follows) or `UNSUPPORTED` (Type 2, a read session, a bad record, a record over 1024 bytes). A record over 1024 bytes is refused, never truncated.
+- `B` records are TNF 5 with an empty type; the base64url value is decoded to the payload. `T` records are UTF-8 with language `en`.
+- `frames`, `responses` and records are never logged.
 
 ## External NFC readers (`nfcReaders`)
 
@@ -206,6 +228,9 @@ Offered when the device has USB host. Contract: `src/shared/contracts/reader-bri
   adds no native buzz on `result`. For a page without it the app keeps its
   100 ms buzz on `result`.
 
+### Scan engine limits
+Vendor broadcasts come from another app, so the receiver is exported. On API 34 and up a broadcast whose sender package is known and not the vendor's is dropped. Older versions, and vendors with no known package, cannot be checked. On a door device an untrusted app can still forge reads or block scanning by using up the rate limit or holding the scan gate. Managed fleets should block side-loading.
+
 ## Receipt acknowledgement (`scanAck`, additive, still v2)
 
 A read used to hold the native gate until its verdict, so a second read during review was dropped silently. The web now acknowledges receipt separately.
@@ -236,6 +261,22 @@ Features are `nativeSignIn`, `shell`, `insets`, `crashReports` and `displays`. E
 | `crashReports` | App to web `{event:'crashReports', reports:[{id, kind:'crash'|'hang'|'webContent'|'anr'|'oom'|'native', at, appVersion, os, detail}]}` after `ready`, at most 20, `detail` at most 200 characters, codes only. Web to app `{op:'crashReportsAck', ids}` once `POST /scan/device/diagnostics` succeeded; the app drops acknowledged reports. |
 | `lockTask` | Not offered. The contract keeps it for a staff device; Android answers no such op and does not list the feature. Kiosk, customer and monitor lock through `deviceMode`. |
 | `deviceMode`, `power` | Web to app `{op:'deviceMode', id}` is a hint to read now; the shell decides from its own `GET /scan/device/type` on the app origin with the device cookie (https, never the local origin, no redirect, no cache) on every main-frame load, on foreground and every 5 minutes. App to web, to the `/scan` main frame only: `{event:'deviceMode', id?, ok, type?, configEpoch?, suspended?, lock, lockSupport, code?}` (`lock` none, pinned or lockTask from the OS; `lockSupport` auto, manual or none; codes `UNSUPPORTED`, `NO_CREDENTIAL`, `READ_FAILED`, `UNKNOWN_TYPE`, `LOCK_FAILED`), `{event:'lockChanged', lock, lockSupport}` when staff pin or unpin, and `{event:'power', pct, charging}` at most once a minute. Customer, monitor and kiosk lock the shell: screen always on, bars hidden, secondary displays off, only `/scan` loads, and only the allow-listed ops run; any other op answers `shellResult {ok:false, code:'NOT_PERMITTED'}` before a handler sees it. A release wipes the device cookie and site data (verified), then clears the stored identity, ends the lock and loads the `/scan` pairing screen. A lost credential wipes the same way but keeps the lock and the identity. A wipe still owed is persisted: a restart wipes it before the first load, and no page loads, reloads or opens by link until it is verified; the native error view with Reload retries it. A locked device also refuses the browser route and the file chooser. |
+
+### Crash reports (`crashReports`, Android)
+
+`DiagnosticsHandler` advertises `crashReports`. On each start it reads `ActivityManager.getHistoricalProcessExitReasons` (API 30+) and the uncaught-exception record, reduces them to the contract's shape and queues them in `files/crash-queue.json` (20 at most, oldest dropped, one id per exit timestamp, the newest queued exit timestamp kept so an acknowledged exit is never read again). After each `ready`, for a page that listed `crashReports`, it sends every pending report; `crashReportsAck` removes the listed ids.
+
+| Source | `kind` | `id` | `detail` |
+|--------|--------|------|----------|
+| Exit reason `CRASH`, `INITIALIZATION_FAILURE` | `crash` | `x<exit ms>` | `exit:crash imp:<n> status:<n>` |
+| `CRASH_NATIVE` | `native` | `x<exit ms>` | same form |
+| `ANR` | `anr` | `x<exit ms>` | same form |
+| `LOW_MEMORY` | `oom` | `x<exit ms>` | same form |
+| Uncaught exception | `crash` | `u<ms>` | exception class, then up to three frames from `im.plrs.passbook.` as `Class.method#line` |
+
+Other exit reasons (user, update, signals) are not reported. No exception message, trace text, URL or page content is read; characters outside the contract's code set become `_`. The handler chains the previous default uncaught handler after writing `files/uncaught.rec`. Below API 30 only uncaught exceptions are reported.
+
+Deduplication differs from iOS: Android keeps an exit-timestamp watermark, iOS remembers the last 100 acknowledged ids. If `crash-queue.json` is lost, Android reads exits again from the start, so up to 20 old reports can arrive once more. The server does not deduplicate (`app-diagnostics.ts` logs and counts each report), so they count again in crash analytics.
 
 ### Shell behaviour
 

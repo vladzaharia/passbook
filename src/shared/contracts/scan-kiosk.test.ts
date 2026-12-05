@@ -400,6 +400,8 @@ describe('kiosk shape snapshots', () => {
       'GET /scan/kiosk/live',
       'POST /scan/staff',
       'DELETE /scan/staff',
+      'POST /scan/staff/badge',
+      'POST /scan/staff/badge/pin',
       'GET /scan/device/type',
       'POST /scan/device',
       'POST /scan/kiosk/staff/lookup',

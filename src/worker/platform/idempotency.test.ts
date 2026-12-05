@@ -5,10 +5,12 @@ import { ManualClock } from './clock.ts';
 import type { AppBindings } from './context.ts';
 import { first } from './db.ts';
 import type { AppEnv } from './env.ts';
+import { ConflictError } from './errors.ts';
 import {
   IDEMPOTENCY_TTL_MS,
   type IdempotencyScope,
   idempotentJson,
+  sortedQuery,
   sweepIdempotency,
   withIdempotency,
 } from './idempotency.ts';
@@ -28,7 +30,7 @@ function setup() {
     principal: 'key:k1',
     operation: 'POST /passes',
     key: 'default',
-    request: { method: 'POST', path: '/passes', body },
+    request: { method: 'POST', path: '/passes', query: '', body },
     ...over,
   });
   return { clock, ctx, scope };
@@ -72,6 +74,36 @@ describe('withIdempotency', () => {
         body: 2,
       })),
     ).rejects.toMatchObject({ status: 422, code: 'IDEMPOTENCY_KEY_REUSED' });
+  });
+
+  it('rejects the same key with another query string as 422', async () => {
+    const { ctx, scope } = setup();
+    const at = (query: string) =>
+      scope({ key: 'query', request: { method: 'POST', path: '/passes', query, body: { a: 1 } } });
+    await withIdempotency(ctx, at('dry=1'), async () => ({ status: 200, body: 1 }));
+    await expect(
+      withIdempotency(ctx, at('dry=0'), async () => ({ status: 200, body: 2 })),
+    ).rejects.toMatchObject({ status: 422, code: 'IDEMPOTENCY_KEY_REUSED' });
+  });
+
+  it('replays when the same query pairs arrive in another order', async () => {
+    const { ctx, scope } = setup();
+    const at = (url: string) =>
+      scope({
+        key: 'query-order',
+        request: { method: 'POST', path: '/passes', query: sortedQuery(url), body: { a: 1 } },
+      });
+    let runs = 0;
+    const exec = async () => ({ status: 200, body: ++runs });
+    await withIdempotency(ctx, at('https://x.test/passes?a=1&b=2'), exec);
+    const again = await withIdempotency(ctx, at('https://x.test/passes?b=2&a=1'), exec);
+    expect(again.replayed).toBe(true);
+    expect(runs).toBe(1);
+  });
+
+  it('sortedQuery orders pairs and drops the path', () => {
+    expect(sortedQuery('https://x.test/p?b=2&a=1&a=0')).toBe('a=1&a=0&b=2');
+    expect(sortedQuery('https://x.test/p')).toBe('');
   });
 
   it('never shares a key between principals, orgs, modes or operations', async () => {
@@ -148,6 +180,77 @@ describe('withIdempotency', () => {
     clock.advance(16 * 60_000);
     const r = await withIdempotency(ctx, s, async () => ({ status: 200, body: 'second' }));
     expect(r).toMatchObject({ body: 'second', replayed: false });
+    release?.();
+    await stuck;
+  });
+
+  it('with reclaim false keeps the claim after an unexpected error, and releases it after a refusal', async () => {
+    const { ctx, scope } = setup();
+    const lost = scope({ key: 'no-reclaim-lost' });
+    await expect(
+      withIdempotency(
+        ctx,
+        lost,
+        async () => {
+          throw new Error('after commit');
+        },
+        { reclaim: false },
+      ),
+    ).rejects.toThrow('after commit');
+    let runs = 0;
+    const again = () => {
+      runs++;
+      return Promise.resolve({ status: 201, body: 'ok' });
+    };
+    await expect(withIdempotency(ctx, lost, again, { reclaim: false })).rejects.toMatchObject({
+      status: 409,
+    });
+    expect(runs).toBe(0);
+    const refused = scope({ key: 'no-reclaim-refused' });
+    await expect(
+      withIdempotency(
+        ctx,
+        refused,
+        async () => {
+          throw new ConflictError('No.', 'SOME_REFUSAL');
+        },
+        { reclaim: false },
+      ),
+    ).rejects.toMatchObject({ code: 'SOME_REFUSAL' });
+    expect(await withIdempotency(ctx, refused, again, { reclaim: false })).toMatchObject({
+      replayed: false,
+    });
+    expect(runs).toBe(1);
+  });
+
+  it('with reclaim false never re-runs a stale unsettled claim and says to retry without the key', async () => {
+    const { clock, ctx, scope } = setup();
+    const s = scope({ key: 'no-reclaim-dead' });
+    let release: (() => void) | undefined;
+    const stuck = withIdempotency(
+      ctx,
+      s,
+      () => new Promise((resolve) => (release = () => resolve({ status: 200, body: 'late' }))),
+      { reclaim: false },
+    );
+    await new Promise((r) => setTimeout(r, 20));
+    clock.advance(16 * 60_000);
+    let runs = 0;
+    await expect(
+      withIdempotency(
+        ctx,
+        s,
+        async () => {
+          runs++;
+          return { status: 200, body: 'x' };
+        },
+        { reclaim: false },
+      ),
+    ).rejects.toMatchObject({
+      status: 409,
+      message: 'The first request did not finish. Retry without the Idempotency-Key.',
+    });
+    expect(runs).toBe(0);
     release?.();
     await stuck;
   });

@@ -1,5 +1,5 @@
 import { HTTPException } from 'hono/http-exception';
-import { ZodError } from 'zod';
+import type { ZodError } from 'zod';
 import { AppError, type FieldIssue } from './errors-core.ts';
 import { isInternalCode } from './internal-codes.ts';
 
@@ -20,6 +20,8 @@ export interface Problem {
   operationId?: string;
   headVersion?: string;
   reason?: string;
+  deviceId?: string;
+  orgId?: string;
 }
 
 /** Where a `Problem.type` points: the catalog page of the code (docs/api/errors.json). */
@@ -42,6 +44,15 @@ const TITLES: Record<number, string> = {
   502: 'Bad gateway',
   503: 'Service unavailable',
 };
+
+/** Tags a ZodError raised by the router's request validation: only that one is a 422; any other is a server fault. */
+export class RequestInvalid extends Error {
+  readonly error: ZodError;
+  constructor(error: ZodError) {
+    super('Invalid request.');
+    this.error = error;
+  }
+}
 
 export function zodIssues(error: ZodError): FieldIssue[] {
   return error.issues.map((issue) => ({
@@ -68,6 +79,8 @@ export function toProblem(
   let operationId: string | undefined;
   let headVersion: string | undefined;
   let reason: string | undefined;
+  let deviceId: string | undefined;
+  let orgId: string | undefined;
 
   if (error instanceof AppError && !isInternalCode(error.code)) {
     ({
@@ -83,13 +96,15 @@ export function toProblem(
       operationId,
       headVersion,
       removedReason: reason,
+      removedDeviceId: deviceId,
+      removedOrgId: orgId,
     } = error);
     detail = error.message;
-  } else if (error instanceof ZodError) {
+  } else if (error instanceof RequestInvalid) {
     status = 422;
     code = 'VALIDATION';
     detail = 'Invalid request.';
-    issues = zodIssues(error);
+    issues = zodIssues(error.error);
   } else if (error instanceof HTTPException) {
     status = error.status;
     code = status === 404 ? 'NOT_FOUND' : status === 413 ? 'PAYLOAD_TOO_LARGE' : 'HTTP_ERROR';
@@ -111,6 +126,8 @@ export function toProblem(
     ...(operationId ? { operationId } : {}),
     ...(headVersion ? { headVersion } : {}),
     ...(reason && code === 'SCANNER_REVOKED' ? { reason } : {}),
+    ...(deviceId && code === 'SCANNER_REVOKED' ? { deviceId } : {}),
+    ...(orgId && code === 'SCANNER_REVOKED' ? { orgId } : {}),
     ...(headers ? { headers } : {}),
   };
 }

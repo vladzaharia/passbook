@@ -163,6 +163,28 @@ describe('the scanner document and its decoder worker', () => {
     expect(PERMISSIONS_POLICY).toContain('camera=()');
   });
 
+  it('the admin console gets no Turnstile origin; sign-in and invite keep it', () => {
+    for (const path of ['/admin', '/admin/orgs']) {
+      const csp = headersFor(path).get('content-security-policy') ?? [];
+      expect(csp, path).toHaveLength(1);
+      expect(csp[0], path).not.toContain('challenges.cloudflare.com');
+      expect(csp[0], path).not.toContain('passbook-turnstile');
+    }
+    const strip = (csp: string) =>
+      csp
+        .replace(/ https:\/\/challenges\.cloudflare\.com/g, '')
+        .replace(/ passbook-turnstile/g, '');
+    const global = headersFor('/')?.get('content-security-policy')?.[0] ?? '';
+    for (const path of ['/admin', '/admin/orgs']) {
+      expect(headersFor(path).get('content-security-policy')?.[0], path).toBe(strip(global));
+    }
+    for (const path of ['/login', '/invite', '/workbench']) {
+      expect(headersFor(path).get('content-security-policy')?.[0], path).toContain(
+        'challenges.cloudflare.com',
+      );
+    }
+  });
+
   it('the invitation page sends no Referer and keeps the one SPA policy', () => {
     const invite = headersFor('/invite');
     expect(invite.get('referrer-policy')).toEqual(['no-referrer']);
@@ -227,6 +249,17 @@ describe('join page CSP', () => {
         .replace('trusted-types passbook-turnstile', WORKER_TT);
     expect(strip(contentSecurityPolicy('n', { turnstile: true }))).toBe(contentSecurityPolicy('n'));
     expect(contentSecurityPolicy()).not.toContain(TURNSTILE_ORIGIN);
+  });
+});
+
+describe('marketing CSP with Turnstile (/access only)', () => {
+  const TURNSTILE_ORIGIN = 'https://challenges.cloudflare.com';
+  it('admits the widget script, frame and policy; the default keeps frame-src none', () => {
+    const csp = marketingContentSecurityPolicy({ turnstile: true });
+    expect(csp).toContain(`script-src 'self' ${TURNSTILE_ORIGIN}`);
+    expect(csp).toContain(`frame-src ${TURNSTILE_ORIGIN}`);
+    expect(csp).toContain(`trusted-types ${MARKETING_POLICY} passbook-turnstile`);
+    expect(marketingContentSecurityPolicy()).toContain("frame-src 'none'");
   });
 });
 

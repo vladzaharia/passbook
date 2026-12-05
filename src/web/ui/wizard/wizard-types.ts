@@ -9,6 +9,8 @@ export interface WizardStepDef<Id extends string = string> {
   heading?: string;
   /** What was chosen, under a done step on the rail ("Box office sync", "3 scopes"). */
   summary?: string | undefined;
+  /** Rail line under a skipped step when "Not needed" is not enough ("All organizations", "Keys generated"). */
+  skipSummary?: string;
   /** Not needed this run because of an earlier choice: hopped by Next and Back, no Review section. */
   skip?: boolean;
   /** A labelled phase of the rail ("In PassBook", "In Shopify"): a run of steps with the same group sits under one small heading. */

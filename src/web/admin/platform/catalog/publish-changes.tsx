@@ -1,11 +1,7 @@
 import { type EntitlementKey, entitlementDef } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
-import {
-  changedOptions,
-  featureLabel,
-  isOptionKey,
-  rawChange,
-} from '@/shared/entitlement-options.ts';
+import { featureLabel, isOptionKey } from '@/shared/entitlement-options.ts';
+import { changedOptions, rawChange } from '@/shared/entitlement-options-display.ts';
 import { PlanIcon } from '@/web/ui/plan-icon.tsx';
 import { formatCell } from './cell-format.ts';
 import type { MatrixPlan } from './matrix-model.ts';

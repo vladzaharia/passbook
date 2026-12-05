@@ -1,8 +1,18 @@
 import { readFileSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
 import { snapshotMail } from './helpers/mail.ts';
+import { stubTurnstile } from './helpers/turnstile.ts';
 
-const PAGES = ['/', '/door', '/blueprints', '/build', '/access', '/access/sent'];
+const PAGES = [
+  '/',
+  '/door',
+  '/blueprints',
+  '/build',
+  '/access',
+  '/access/sent',
+  '/terms',
+  '/privacy',
+];
 
 /** The text of every message that arrived after `before`. */
 const newMail = (before: Set<string>) =>
@@ -25,20 +35,27 @@ test.describe('signed out', () => {
     await expect(page).toHaveURL(/\/login/);
   });
 
-  test('no request leaves the origin on any page', async ({ page }) => {
+  test('no request leaves the origin on any page but the Turnstile widget on /access', async ({
+    page,
+  }) => {
     const base = new URL(test.info().project.use.baseURL ?? '').origin;
     const foreign: string[] = [];
+    let at = '';
+    await stubTurnstile(page);
     page.on('request', (r) => {
       const url = new URL(r.url());
-      if (url.protocol.startsWith('http') && url.origin !== base) foreign.push(r.url());
+      if (url.protocol.startsWith('http') && url.origin !== base) foreign.push(`${at} ${r.url()}`);
     });
     for (const path of PAGES) {
+      at = path;
       const res = await page.goto(path);
       expect(res?.status(), path).toBe(200);
       await expect(page.getByRole('main')).toBeVisible();
       await page.waitForLoadState('networkidle');
     }
-    expect(foreign).toEqual([]);
+    expect(foreign).toEqual([
+      '/access https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit',
+    ]);
   });
 
   test('the pages are indexable and /access/sent is not', async ({ request }) => {
@@ -59,6 +76,7 @@ test.describe('signed out', () => {
       test('sends the request and shows the sent state', async ({ page }) => {
         const org = `Northside ${motion} ${Date.now()}`;
         const before = snapshotMail();
+        await stubTurnstile(page);
         await page.goto('/access');
         await fill(page, org);
         await page.getByRole('button', { name: 'Send request' }).click();
@@ -70,6 +88,7 @@ test.describe('signed out', () => {
   }
 
   test('a failed send shows the error line and keeps the form', async ({ page }) => {
+    await stubTurnstile(page);
     await page.route('**/access', (route) =>
       route.request().method() === 'POST'
         ? route.fulfill({ status: 503, contentType: 'application/problem+json', body: '{}' })
@@ -87,6 +106,7 @@ test.describe('signed out', () => {
 
   test('invalid fields are named and nothing is sent', async ({ page }) => {
     let posted = false;
+    await stubTurnstile(page);
     page.on('request', (r) => {
       if (r.method() === 'POST') posted = true;
     });
@@ -98,15 +118,20 @@ test.describe('signed out', () => {
 
   test.describe('without script', () => {
     test.use({ javaScriptEnabled: false });
-    test('the form posts and lands on the sent page', async ({ page }) => {
+    test('a post without a token is refused and sends no mail', async ({ page }) => {
       const org = `Plain ${Date.now()}`;
       const before = snapshotMail();
       await page.goto('/access');
       await fill(page, org);
-      await page.getByRole('button', { name: 'Send request' }).click();
-      await expect(page).toHaveURL(/\/access\/sent$/);
-      await expect(page.getByRole('heading', { name: 'Request sent.' })).toBeVisible();
-      await expect.poll(() => newMail(before).some((m) => m.includes(org))).toBe(true);
+      const [res] = await Promise.all([
+        page.waitForResponse((r) => r.request().method() === 'POST'),
+        page.getByRole('button', { name: 'Send request' }).click(),
+      ]);
+      expect(res.status()).toBe(403);
+      await expect(
+        page.getByText('We could not verify this browser. Email support@passbook.mobile.'),
+      ).toBeVisible();
+      expect(newMail(before).some((m) => m.includes(org))).toBe(false);
     });
   });
 });

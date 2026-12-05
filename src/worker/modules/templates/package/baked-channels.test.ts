@@ -11,7 +11,6 @@ const DOOR = [
   'starter-boarding-pass',
   'starter-transit-ticket',
   'starter-booking',
-  'starter-poster-generic',
   'starter-permit',
 ];
 const MEMBER = [

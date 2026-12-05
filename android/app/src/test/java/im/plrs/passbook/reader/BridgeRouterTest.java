@@ -159,7 +159,7 @@ public final class BridgeRouterTest {
         ReaderContext ctx = new ReaderContext(null, null, null);
         List<BridgeHandler> stubs = List.of(new LinkRouter(ctx, null),
             new TagWriteHandler(ctx), new WebChromeHandler(ctx), new DownloadHandler(ctx),
-            new DiagnosticsHandler(ctx), new ScanEngineHandler(ctx));
+            new DiagnosticsHandler(ctx), new ScanEngineHandler(ctx, null));
         for (BridgeHandler stub : stubs) {
             assertTrue(stub.getClass().getSimpleName(), stub.features().isEmpty());
             assertTrue(stub.getClass().getSimpleName(), stub.ops().isEmpty());
