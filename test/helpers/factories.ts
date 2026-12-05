@@ -8,7 +8,10 @@ import {
 import { lifetimeFor } from '../../src/worker/modules/auth/sessions.ts';
 import { ensurePlatformIdentity } from '../../src/worker/modules/identities/repo.ts';
 import { PLATFORM_IDENTITY_ID } from '../../src/worker/modules/identities/resolver.ts';
-import { scanCodeDigest } from '../../src/worker/modules/passes/scan-code-at-rest.ts';
+import {
+  canonicalScanCode,
+  scanCodeDigest,
+} from '../../src/worker/modules/passes/scan-code-at-rest.ts';
 import { sealScanCode } from '../../src/worker/modules/passes/scan-code-seal.ts';
 import { hashPin } from '../../src/worker/modules/scan/staff-pin.ts';
 import { putVersionAsset } from '../../src/worker/modules/templates/asset-storage.ts';
@@ -417,7 +420,12 @@ export async function makePass(
   await link.seal();
   await auth.seal();
   if (options.scanCode && (await canonicalOf(options.scanCode))) {
-    const { envelope } = await sealScanCode(f.env, options.scanCode, id, options.orgId);
+    const { envelope } = await sealScanCode(
+      f.env,
+      canonicalScanCode(options.scanCode),
+      id,
+      options.orgId,
+    );
     await run(
       f.env.DB,
       `INSERT INTO pass_scan_code_seals (pass_id, org_id, mode, kek_version, iv, wrapped_dek, ciphertext)
