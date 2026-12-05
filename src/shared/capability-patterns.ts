@@ -11,6 +11,8 @@ const TOKEN = '[A-Za-z0-9_.~-]{12,}';
 export const CAPABILITY_SHAPES: [RegExp, string][] = [
   // /p/, /b/, /d/, /j/, /t/, /w/, /w/i/, /join/, /invite/ and /preview/ tokens.
   [new RegExp(`(\\/(?:preview|join|invite|p|b|d|j|t|w\\/i|w)\\/)${TOKEN}`, 'gi'), '$1[redacted]'],
+  // The developer invitation link: /invite#<kind>_<token> (the token rides in the fragment).
+  [/(\/invite#)[a-z]_[A-Za-z0-9_-]{32,}/gi, '$1[redacted]'],
   // The print claim link: /a#<token> (the print code rides in the fragment).
   [/(\/a#)[A-Za-z0-9_.~-]{6,}/gi, '$1[redacted]'],
   // The claim grant: /print-claims/<grant>/pass.pkpass and /google.
