@@ -184,17 +184,9 @@ export const checkpointCandidates = (
     db,
     `SELECT * FROM scan_retention_checkpoints WHERE at <= ? AND max_seq <= ${SEAL_MAX}
        AND prior < (SELECT count(*) FROM scan_retention_checkpoints)
-       AND (? IS NULL OR (prior, max_seq, at, id) < (?, ?, ?, ?))
+       ${from ? 'AND (prior, max_seq, at, id) < (?, ?, ?, ?)' : ''}
      ORDER BY prior DESC, max_seq DESC, at DESC, id DESC LIMIT ?`,
-    [
-      now,
-      from?.id ?? null,
-      from?.prior ?? 0,
-      from?.max_seq ?? 0,
-      from?.at ?? 0,
-      from?.id ?? '',
-      limit,
-    ],
+    [now, ...(from ? [from.prior, from.max_seq, from.at, from.id] : []), limit],
   );
 
 /** The scan id of the oldest live seal. */
