@@ -149,3 +149,24 @@ export const INCIDENT_PRESETS: readonly Preset[] = [
     note: '',
   },
 ];
+
+/** The Incidents list and the Status page line. */
+export const INCIDENT_PAGE = {
+  title: 'Incidents',
+  newIncident: 'New incident',
+  open: 'Open',
+  history: 'History',
+  zone: 'Pacific time',
+  search: 'Search incidents',
+  loadMore: 'Load more',
+  none: 'No incidents',
+  clear: 'All clear',
+  clearLine: 'No incidents open',
+  firstTitle: 'No incidents yet',
+  on: 'On',
+  openCount: (n: number) => `${n} open`,
+  statusLine: (n: number) => (n === 1 ? '1 incident open' : `${n} incidents open`),
+  view: 'View incidents',
+  updated: (time: string) => `Updated ${time}`,
+  withdrawnBy: (who: string) => `Withdrawn by ${who}`,
+} as const;
