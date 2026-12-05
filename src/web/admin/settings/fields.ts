@@ -24,6 +24,8 @@ export interface SettingField {
   wrapped?: boolean;
   /** Choice fields: the segments, in order. An unset value shows the first. */
   options?: readonly { value: string; label: string }[];
+  /** Choice fields: the segment shown while the value is unset or locked; the first by default. */
+  fallback?: string;
   /** Plan-gated: while the plan lacks this feature the control is locked and reads `Included from <plan>`. */
   includedFrom?: EntitlementKey;
   /** Key of the boolean that gates this field: hidden while it is off, the value kept. */

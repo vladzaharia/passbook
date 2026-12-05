@@ -40,6 +40,7 @@ export const ORG_FIELDS: readonly SettingField[] = [
       { value: 'foil', label: 'Foil Run' },
       { value: 'brand', label: 'Brand colours' },
     ],
+    fallback: 'foil',
     includedFrom: 'brand.liveCode',
     schema: O['branding.liveCode'],
   },

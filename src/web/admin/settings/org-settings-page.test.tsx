@@ -219,6 +219,21 @@ describe('org website', () => {
   });
 });
 
+describe('accent colour swatch', () => {
+  it('shows the struck-through empty swatch while no accent is set', async () => {
+    await setup({});
+    const picker = await screen.findByLabelText('Accent color picker');
+    expect(picker).toHaveClass('opacity-0');
+    expect(picker.nextElementSibling).toHaveClass('border-dashed');
+  });
+  it('shows the picker once an accent is set', async () => {
+    await setup({ 'branding.accent': { value: '#2563EB', source: 'org' as const } });
+    const picker = await screen.findByLabelText('Accent color picker');
+    await waitFor(() => expect(picker).not.toHaveClass('opacity-0'));
+    expect(picker.nextElementSibling).toBeNull();
+  });
+});
+
 describe('request log bodies row', () => {
   const label = 'Record request bodies in Test';
   it('is under Privacy for an organization with API access', async () => {
