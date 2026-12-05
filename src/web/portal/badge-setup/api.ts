@@ -33,3 +33,7 @@ export const badgeNotMe = (v: { staffId: string; badgeId: string }) =>
   api.post(`/api/v1/me/badges/${encodeURIComponent(v.staffId)}/not-me`, BadgeNotMeResponseSchema, {
     badgeId: v.badgeId,
   });
+
+/** Change: the current personal PIN proves it; the staff PIN does not. */
+export const changePin = (v: { staffId: string; current: string; pin: string }) =>
+  api.put(pinPath(v.staffId), SetBadgePinResponseSchema, { current: v.current, pin: v.pin });

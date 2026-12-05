@@ -1,0 +1,65 @@
+import { screen, waitFor } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { json, problem, renderApp } from '../lib/test-utils.tsx';
+
+const STAFF = '0192f3a0-7c1a-7000-8000-000000000002';
+const PASS = '0192f3a0-7c1a-7000-8000-000000000003';
+const badges = {
+  items: [
+    {
+      badgeId: '0192f3a0-7c1a-7000-8000-000000000001',
+      staffId: STAFF,
+      orgName: 'Rain City',
+      role: 'door',
+      passId: PASS,
+      pinSet: true,
+      active: true,
+      mode: 'live',
+      onboarding: { next: 'done', setupCodeExpiresAt: null, hasTag: false },
+    },
+  ],
+};
+const code = {
+  svg: '<svg xmlns="http://www.w3.org/2000/svg"/>',
+  refreshInMs: 60_000,
+  validForMs: 165_000,
+};
+
+afterEach(() => vi.unstubAllGlobals());
+
+describe('Account badges card', () => {
+  it('shows the live code and changes the PIN with the current one', async () => {
+    const put = vi.fn();
+    const user = userEvent.setup();
+    await renderApp('/account', {
+      handlers: {
+        '/api/v1/me/badges': () => json(badges),
+        '/api/v1/me/approvals': () => json({ items: [] }),
+        [`/api/v1/me/passes/${PASS}/code`]: () => json(code),
+        [`/api/v1/me/badges/${STAFF}/pin`]: (_url, init) => {
+          put(JSON.parse(String(init?.body)));
+          return json({ ok: true, dryRun: true });
+        },
+      },
+    });
+    expect(await screen.findByRole('img', { name: 'Live code' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Change PIN' }));
+    await user.type(await screen.findByLabelText('Current PIN'), '135792');
+    await user.type(screen.getByLabelText('New PIN'), '246813');
+    await user.click(screen.getAllByRole('button', { name: 'Change PIN' }).at(-1) as HTMLElement);
+    await waitFor(() => expect(put).toHaveBeenCalledWith({ current: '135792', pin: '246813' }));
+  });
+
+  it('shows no tile for a badge whose pass does not roll', async () => {
+    await renderApp('/account', {
+      handlers: {
+        '/api/v1/me/badges': () => json(badges),
+        '/api/v1/me/approvals': () => json({ items: [] }),
+        [`/api/v1/me/passes/${PASS}/code`]: () => problem(404, 'HOLDER_CODE_NOT_FOUND', 'No'),
+      },
+    });
+    await screen.findByText('Rain City');
+    await waitFor(() => expect(screen.queryByRole('region', { name: 'Live code' })).toBeNull());
+  });
+});

@@ -10,6 +10,7 @@ import { Buddy, detailError, Skeleton } from '../ui/index.ts';
 import { myPassesKey, myPassQuery } from './api.ts';
 import { browserDevice } from './device.ts';
 import { HolderPassView } from './holder-pass-view.tsx';
+import { LiveCode } from './live-code.tsx';
 import { PassDetails } from './pass-details.tsx';
 import { PassHeader } from './pass-header.tsx';
 import { type HolderState, holderPassName, holderState, type MyPass, toView } from './pass-view.ts';
@@ -95,6 +96,9 @@ export function Detail({
       details={
         // Fragments: with no tags and an empty back the details area stays empty, so no gap.
         <>
+          {state === 'active' && pass.channels?.mobile.on !== false ? (
+            <LiveCode passId={pass.id} />
+          ) : null}
           {state === 'active' && pass.channels?.nfc.on !== false ? (
             <TagsCard tags={pass.tags} orgName={pass.orgName} />
           ) : null}

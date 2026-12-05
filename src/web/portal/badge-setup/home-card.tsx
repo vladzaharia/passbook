@@ -1,9 +1,13 @@
 import { useQuery } from '@tanstack/react-query';
 import { Link } from '@tanstack/react-router';
 import { ChevronRight } from 'lucide-react';
+import { useState } from 'react';
 import { BADGE_WIZARD_COPY as COPY } from '@/shared/copy/badge-wizard.ts';
+import { HOLDER_LIVE_COPY as LIVE } from '@/shared/copy/holder-live.ts';
 import { BADGE_SETUP_COPY } from '@/shared/copy/scan-badges.ts';
-import { Badge, buttonVariants, Card, CardBody } from '../../ui/index.ts';
+import { Badge, Button, buttonVariants, Card, CardBody } from '../../ui/index.ts';
+import { ChangePinDialog } from '../badge-pin-dialog.tsx';
+import { LiveCode } from '../live-code.tsx';
 import { myBadgesQuery } from './api.ts';
 import { isFinished, type MyBadge, needsSetup } from './derive.ts';
 
@@ -40,23 +44,38 @@ export function BadgesSection() {
       <Card>
         <CardBody className="flex flex-col p-0">
           {items.map((b) => (
-            <div
-              key={b.badgeId}
-              className="flex min-h-11 items-center gap-2 border-b border-border px-4 py-2 last:border-b-0"
-            >
-              <span className="min-w-0 flex-1 truncate text-sm text-fg-strong">{b.orgName}</span>
-              <Badge tone="neutral">{COPY.role[b.role]}</Badge>
-              {isFinished(b) ? (
-                <Badge tone="accent">{COPY.ready}</Badge>
-              ) : (
-                <Link {...to(b)} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
-                  {BADGE_SETUP_COPY.setUp}
-                </Link>
-              )}
-            </div>
+            <BadgeRow key={b.badgeId} badge={b} />
           ))}
         </CardBody>
       </Card>
     </section>
+  );
+}
+
+function BadgeRow({ badge: b }: { badge: MyBadge }) {
+  const [pinOpen, setPinOpen] = useState(false);
+  return (
+    <div className="flex flex-col gap-3 border-b border-border px-4 py-2 last:border-b-0">
+      <div className="flex min-h-11 items-center gap-2">
+        <span className="min-w-0 flex-1 truncate text-sm text-fg-strong">{b.orgName}</span>
+        <Badge tone="neutral">{COPY.role[b.role]}</Badge>
+        {isFinished(b) ? (
+          <Badge tone="accent">{COPY.ready}</Badge>
+        ) : (
+          <Link {...to(b)} className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+            {BADGE_SETUP_COPY.setUp}
+          </Link>
+        )}
+      </div>
+      <LiveCode passId={b.passId} className="mb-1" />
+      {b.pinSet ? (
+        <div>
+          <Button size="sm" variant="outline" onClick={() => setPinOpen(true)}>
+            {LIVE.changePin}
+          </Button>
+          <ChangePinDialog staffId={b.staffId} open={pinOpen} onOpenChange={setPinOpen} />
+        </div>
+      ) : null}
+    </div>
   );
 }
