@@ -118,12 +118,7 @@
 }
 .kview.kiosk-slate[data-signal="neutral"] {
   background:
-    radial-gradient(
-      ellipse at 70% 40%,
-      color-mix(in oklab, var(--signal) 16%, transparent),
-      transparent 60%
-    ),
-    var(--w-neu-sheet, color-mix(in oklab, var(--signal) 8%, var(--pk-surface-page)));
+    radial-gradient(ellipse at 70% 40%, var(--w-neu-wash), transparent 60%), var(--w-neu-sheet);
 }
 @keyframes kiosk-rise {
   from {
