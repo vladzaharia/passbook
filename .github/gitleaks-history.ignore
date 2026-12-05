@@ -1,4 +1,4 @@
-# History findings that predate this scan; every file is a test fixture, snapshot or API example. Used only by secrets-history.yml.
+# Each entry was read at its commit: a generated example, a test value or a public test vector. Used only by secrets-history.yml.
 00e46e1b9218e8ec3c601fc15555d51b2cd12120:src/worker/modules/templates/package/__snapshots__/build-key-baked.test.ts.snap:generic-api-key:7
 0481708b701a41917827ac7575de2977d80b905b:src/worker/connectors/webhook-push/recipes/recipes-commerce.test.ts:generic-api-key:181
 0481708b701a41917827ac7575de2977d80b905b:src/worker/connectors/webhook-push/recipes/recipes-commerce.test.ts:generic-api-key:310
