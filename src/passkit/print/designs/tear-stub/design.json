@@ -1687,18 +1687,6 @@
           "baseline": {
             "stub": [
               {
-                "id": "stub-seat",
-                "kind": "field",
-                "label": "Seat",
-                "text": "{{pass.seat}}"
-              },
-              {
-                "id": "stub-date",
-                "kind": "field",
-                "label": "Date",
-                "text": "{{event.start|date}}"
-              },
-              {
                 "id": "stub-no",
                 "kind": "field",
                 "label": "No.",

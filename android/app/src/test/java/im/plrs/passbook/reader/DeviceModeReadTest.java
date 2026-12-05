@@ -2,6 +2,7 @@ package im.plrs.passbook.reader;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
 
 import im.plrs.passbook.reader.DeviceModeRead.Identity;
@@ -63,6 +64,21 @@ public class DeviceModeReadTest {
         assertEquals(Kind.FAILED, DeviceModeRead.parse(401, false, PROBLEM, revoked("gone", "")).kind);
         assertEquals(Kind.FAILED, DeviceModeRead.parse(401, false, PROBLEM, revoked("unpaired", "").replace("SCANNER_REVOKED", "OTHER")).kind);
         assertEquals(Kind.FAILED, DeviceModeRead.parse(401, false, PROBLEM, revoked("unpaired", "").replace(",\"deviceId\":\"d1\"", "")).kind);
+    }
+
+    @Test public void replacesIsOptionalAndMustBeAnId() {
+        assertNull(DeviceModeRead.parse(200, false, JSON, ok("kiosk")).replaces);
+        DeviceModeRead read = DeviceModeRead.parse(200, false, JSON, ok("kiosk").replace("}", ",\"replaces\":\"d0\"}"));
+        assertEquals("d0", read.replaces);
+        assertEquals("d0", read.withOrigin("https://x.example").replaces);
+        assertTrue(read.replaces(new Identity("d0", "o1", "kiosk", 3, "https://x.example")));
+        assertFalse(read.replaces(new Identity("d0", "o2", "kiosk", 3, "https://x.example")));
+        assertFalse(read.replaces(new Identity("d1", "o1", "kiosk", 3, "https://x.example")));
+        DeviceModeRead own = DeviceModeRead.parse(200, false, JSON, ok("kiosk").replace("}", ",\"replaces\":\"d1\"}"));
+        assertFalse(own.replaces(KIOSK));
+        for (String bad : new String[] { "1", "\"\"", "null", "[]" }) {
+            assertEquals(Kind.FAILED, DeviceModeRead.parse(200, false, JSON, ok("kiosk").replace("}", ",\"replaces\":" + bad + "}")).kind);
+        }
     }
 
     @Test public void anUnknownTypeIsNotAFailure() {
