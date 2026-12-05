@@ -1,4 +1,4 @@
-import { screen, waitFor, within } from '@testing-library/react';
+import { cleanup, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
@@ -14,7 +14,19 @@ interface Call {
   body: Record<string, unknown> | undefined;
 }
 
-function server(over: Partial<ScanningDevice>, pairing?: () => Response, taken = 0) {
+interface Fails {
+  create?: boolean;
+  patch?: boolean;
+  /** Holds the create until released. */
+  gate?: Promise<void>;
+}
+
+function server(
+  over: Partial<ScanningDevice>,
+  pairing?: () => Response,
+  taken = 0,
+  fails: Fails = {},
+) {
   let takenLeft = taken;
   const session = structuredClone(managedSession);
   const device = session.devices[0] as ScanningDevice;
@@ -38,8 +50,10 @@ function server(over: Partial<ScanningDevice>, pairing?: () => Response, taken =
     '/api/v1/scan-events': list,
     '/api/v1/scanning-sessions': () => json({ items: [session], nextCursor: null }),
     '/api/v1/scanning-sessions/session-1': () => json(session),
-    '/api/v1/scanning-sessions/session-1/devices': (url: URL, init?: RequestInit) => {
+    '/api/v1/scanning-sessions/session-1/devices': async (url: URL, init?: RequestInit) => {
       note(url, init);
+      await fails.gate;
+      if (fails.create) return problem(422, 'VALIDATION_FAILED', 'Not allowed');
       if (takenLeft > 0) {
         takenLeft -= 1;
         return problem(409, 'SCANNER_NAME_TAKEN', 'Name taken');
@@ -48,6 +62,8 @@ function server(over: Partial<ScanningDevice>, pairing?: () => Response, taken =
     },
     '/api/v1/scanning-sessions/session-1/devices/n1': (url: URL, init?: RequestInit) => {
       note(url, init);
+      const body = init?.body ? JSON.parse(String(init.body)) : {};
+      if (fails.patch && body.name === undefined) return problem(500, 'INTERNAL', 'Failed');
       return json(device);
     },
     '/api/v1/scanners/n1/pairing': (url: URL, init?: RequestInit) =>
@@ -86,7 +102,7 @@ describe('device sheet Replace and Restore', () => {
   it.each([
     ['not paired', { paired: false }],
     ['an admin sign-in', { signIn: 'admin' as const }],
-    ['a kiosk', { deviceRole: 'kiosk' as const }],
+    ['a kiosk with no settings', { deviceRole: 'kiosk' as const }],
   ])('hides Replace for %s', async (_n, over) => {
     const sheet = await open(server(over));
     expect(sheet.queryByRole('button', { name: 'Replace device' })).toBeNull();
@@ -173,5 +189,72 @@ describe('device sheet Replace and Restore', () => {
     expect(await screen.findByText('K7QH2')).toBeInTheDocument();
     const mint = srv.calls.find((c) => c.path === '/api/v1/scanners/device-1/pairing');
     expect(mint?.query).toBe('?restore=true');
+  });
+
+  const revoked = (srv: ReturnType<typeof server>) =>
+    srv.calls.some((c) => c.path === '/api/v1/scanners/n1/revoke');
+  const replace = async (srv: ReturnType<typeof server>) => {
+    const sheet = await open(srv);
+    const user = userEvent.setup();
+    await user.click(sheet.getByRole('button', { name: 'Replace device' }));
+    await user.click(await screen.findByRole('button', { name: 'Replace' }));
+    return user;
+  };
+
+  it('leaves no row when the create is refused', async () => {
+    const srv = server({}, undefined, 0, { create: true });
+    await replace(srv);
+    await waitFor(() =>
+      expect(srv.calls.some((c) => c.path.endsWith('/session-1/devices'))).toBe(true),
+    );
+    expect(revoked(srv)).toBe(false);
+    expect(srv.calls.some((c) => c.path.endsWith('/pairing'))).toBe(false);
+  });
+
+  it('removes the new row when the staff edit fails', async () => {
+    const srv = server({ ownership: 'shared' }, undefined, 0, { patch: true });
+    await replace(srv);
+    await waitFor(() => expect(revoked(srv)).toBe(true));
+    expect(srv.calls.some((c) => c.path === '/api/v1/scanners/n1/pairing')).toBe(false);
+  });
+
+  it('removes the new row when the pairing code cannot be made', async () => {
+    const srv = server({}, () => problem(500, 'INTERNAL', 'Failed'));
+    await replace(srv);
+    await waitFor(() => expect(revoked(srv)).toBe(true));
+  });
+
+  it('removes the new row when Close comes before it pairs', async () => {
+    const srv = server({});
+    const user = await replace(srv);
+    await screen.findByText('K7QH2');
+    await user.click(screen.getByRole('button', { name: /^(Close|Done|Cancel)/ }));
+    await waitFor(() => expect(revoked(srv)).toBe(true));
+    expect(srv.calls.some((c) => c.path === '/api/v1/scanners/device-1/revoke')).toBe(false);
+  });
+
+  it('removes a row made after the page was left', async () => {
+    let release = () => {};
+    const gate = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const srv = server({}, undefined, 0, { gate });
+    await renderApp('/admin/scanning/sessions/session-1?deviceId=device-1', {
+      session: 'admin',
+      memberships: [membershipFixture('o1', { orgName: 'Northwind', orgSlug: 'northwind' })],
+      selectedOrg: 'o1',
+      handlers: srv.handlers,
+    });
+    const user = userEvent.setup();
+    const sheet = within(await screen.findByRole('dialog', { name: /^(Configure|Device) /u }));
+    await user.click(sheet.getByRole('button', { name: 'Replace device' }));
+    await user.click(await screen.findByRole('button', { name: 'Replace' }));
+    await waitFor(() =>
+      expect(srv.calls.some((c) => c.path.endsWith('/session-1/devices'))).toBe(true),
+    );
+    cleanup();
+    release();
+    await waitFor(() => expect(revoked(srv)).toBe(true));
+    expect(srv.calls.some((c) => c.path === '/api/v1/scanners/n1/pairing')).toBe(false);
   });
 });

@@ -11,4 +11,6 @@ export const SCAN_REPLACE_COPY = {
   removed: (name: string) => `${name} was removed.`,
   couldNot: 'Could not replace the device',
   couldNotRestore: 'Could not restore the device',
+  couldNotDrop: 'Could not remove the new device',
+  couldNotName: 'Could not name the new device',
 } as const;

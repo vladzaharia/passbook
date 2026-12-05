@@ -143,14 +143,19 @@ export function ReplaceDialog({
     const id = live.current;
     live.current = null;
     if (id)
-      void revokeById(id).then(refresh, (cause: unknown) =>
-        toast.error(cause, 'Could not remove the new device'),
-      );
+      void revokeById(id).then(refresh, (cause: unknown) => toast.error(cause, COPY.couldNotDrop));
   };
   const dropRef = useRef(drop);
   dropRef.current = drop;
-  // Leaving the page without Close still drops the unpaired copy.
-  useEffect(() => () => dropRef.current(), []);
+  const alive = useRef(true);
+  // Leaving the page without Close still drops the unpaired copy, even one still being made.
+  useEffect(() => {
+    alive.current = true;
+    return () => {
+      alive.current = false;
+      dropRef.current();
+    };
+  }, []);
 
   const confirm = async () => {
     if (sending.current) return;
@@ -158,8 +163,16 @@ export function ReplaceDialog({
     try {
       const row = await ops.create(replacementName(scanner.name));
       live.current = row.id;
+      if (!alive.current) {
+        drop();
+        return;
+      }
       try {
         const pairing = await mintPairing(row.id, { replaces: scanner.id });
+        if (!alive.current) {
+          drop();
+          return;
+        }
         said.current = true;
         setPhase({ at: 'face', row, pairing });
       } catch (cause) {
@@ -184,7 +197,7 @@ export function ReplaceDialog({
     if (id)
       ops
         .rename(id, scanner.name)
-        .then(refresh, (cause: unknown) => toast.error(cause, 'Could not name the new device'));
+        .then(refresh, (cause: unknown) => toast.error(cause, COPY.couldNotName));
   };
   const close = () => {
     drop();

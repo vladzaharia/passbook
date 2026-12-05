@@ -44,6 +44,16 @@ export async function createNamed<T>(
   }
 }
 
+/** Runs a step after the row exists. If it fails the row is removed, so no copy is left behind. */
+export async function withCleanup<T>(id: string, step: () => Promise<T>): Promise<T> {
+  try {
+    return await step();
+  } catch (cause) {
+    await revokeById(id).catch(() => undefined);
+    throw cause;
+  }
+}
+
 const CREATABLE_ROLES = ['scan', 'customer', 'monitor'] as const;
 
 /** The create body for a copy of a standalone scanner or screen: only what the create API takes. */

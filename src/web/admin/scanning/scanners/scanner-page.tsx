@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { Ban, FlaskConical, KeyRound, QrCode, Repeat2, ScanQrCode, Undo2 } from 'lucide-react';
+import { Ban, FlaskConical, KeyRound, QrCode, RefreshCw, ScanQrCode, Undo2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ScannerSetup } from '@/shared/contracts/scan-setups.ts';
 import { SCAN_REPLACE_COPY } from '@/shared/copy/scan-replace.ts';
@@ -181,7 +181,7 @@ function ScannerDetail({ scanner: s, canManage }: { scanner: ScannerSetup; canMa
                 ) : null}
                 {s.status === 'paired' && movable ? (
                   <DropdownMenuItem onSelect={() => setDialog('replace')}>
-                    <Repeat2 aria-hidden />
+                    <RefreshCw aria-hidden />
                     {SCAN_REPLACE_COPY.action}
                   </DropdownMenuItem>
                 ) : null}
