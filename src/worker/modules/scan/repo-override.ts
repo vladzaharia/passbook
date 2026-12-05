@@ -1,6 +1,6 @@
 import type { AssuranceLevel, BadgeFactor } from '../../../shared/contracts/assurance.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
-import { first, run } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 
 export type OverrideState = 'open' | 'pin' | 'granted' | 'used';
 
@@ -116,6 +116,8 @@ export interface NewOverride {
   summaryHash: string;
   bindingHash: string;
   receipt: string;
+  /** The rendered summary as JSON: what the approver was shown. */
+  summary: string;
   needs: 'manager' | 'desk';
   now: number;
   ttlMs: number;
@@ -127,8 +129,8 @@ export async function insertOverride(db: D1Database, o: NewOverride): Promise<vo
     db,
     `INSERT INTO scan_overrides
        (id, org_id, mode, scanner_id, requester_staff_id, requester_auth_epoch, kind, request_hash, summary_hash,
-        binding_hash, receipt, needs, state, created_at, expires_at)
-     SELECT ?, ?, ?, ?, s.id, s.auth_epoch, ?, ?, ?, ?, ?, ?, 'open', ?, ?
+        binding_hash, receipt, summary, needs, state, created_at, expires_at)
+     SELECT ?, ?, ?, ?, s.id, s.auth_epoch, ?, ?, ?, ?, ?, ?, ?, 'open', ?, ?
      FROM scan_staff s WHERE s.id = ? AND s.org_id = ? AND s.disabled_at IS NULL`,
     [
       o.id,
@@ -140,6 +142,7 @@ export async function insertOverride(db: D1Database, o: NewOverride): Promise<vo
       o.summaryHash,
       o.bindingHash,
       o.receipt,
+      o.summary,
       o.needs,
       o.now,
       o.now + o.ttlMs,
@@ -177,6 +180,22 @@ export async function approverGrantsSince(
     [orgId, approverStaffId, since],
   );
   return row?.n ?? 0;
+}
+
+/** Grants each approver in the org has given since `since`, in one read. Approvers with none are absent. */
+export async function approverGrantCountsSince(
+  db: D1Database,
+  orgId: string,
+  since: number,
+): Promise<Map<string, number>> {
+  const rows = await all<{ staff_id: string; n: number }>(
+    db,
+    `SELECT approver_staff_id AS staff_id, count(*) AS n FROM scan_overrides
+     WHERE org_id = ? AND approver_staff_id IS NOT NULL AND granted_at >= ?
+     GROUP BY approver_staff_id`,
+    [orgId, since],
+  );
+  return new Map(rows.map((r) => [r.staff_id, r.n]));
 }
 
 /** The holder's full name for the summary; null when the pass has no owner. */
@@ -239,6 +258,8 @@ export interface OverrideReceipt {
   holderEmail: string | null;
   requester: string;
   scanCode: string | null;
+  /** The requester's device. */
+  scannerId: string;
 }
 
 export async function receiptOf(
@@ -258,10 +279,11 @@ export async function receiptOf(
     holder_email: string | null;
     requester: string;
     scan_code: string | null;
+    scanner_id: string;
   }>(
     db,
     `SELECT o.org_id, o.mode, b.id AS badge_id, b.pass_id, o.approver_staff_id AS staff_id, o.receipt,
-            o.granted_at, b.ended_at, p.owner_user_id, p.holder_email, rs.name AS requester, p.scan_code
+            o.granted_at, b.ended_at, p.owner_user_id, p.holder_email, rs.name AS requester, p.scan_code, o.scanner_id
      FROM scan_overrides o
      JOIN scan_staff_badges b ON b.id = o.approver_badge_id
      JOIN passes p ON p.id = b.pass_id
@@ -283,6 +305,7 @@ export async function receiptOf(
         holderEmail: r.holder_email,
         requester: r.requester,
         scanCode: r.scan_code,
+        scannerId: r.scanner_id,
       }
     : null;
 }

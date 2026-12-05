@@ -11,6 +11,7 @@ beforeEach(async () => {
     "Pat O'Brien",
     'Jane Doe',
     'Anjane Roe',
+    'Sam D’Arcy',
   ].entries())
     await insertHost(kit.env.DB, {
       id: `h${i}`,
@@ -32,5 +33,7 @@ describe('host picker word start', () => {
     expect(await names('Jane')).toEqual(['Jane Doe', 'Mary-Jane Lee']);
     expect(await names('Brien')).toEqual(["Pat O'Brien"]);
     expect(await names('Lee')).toEqual(['Mary-Jane Lee']);
+    expect(await names('Arcy')).toEqual(['Sam D’Arcy']);
+    expect(await names('rcy')).toEqual([]);
   });
 });
