@@ -10771,6 +10771,18 @@
             "minLength": 1,
             "maxLength": 64
           },
+          "voidedBy": {
+            "type": "string",
+            "enum": [
+              "connection"
+            ],
+            "description": "connection: voided passes whose current void was written by the connection in connectionId."
+          },
+          "voidedSince": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "With voidedBy: voids at or after this time (ms)."
+          },
           "status": {
             "type": "string",
             "enum": [
@@ -85340,6 +85352,7 @@
             "type": "string",
             "enum": [
               "void",
+              "unvoid",
               "send_email",
               "remove"
             ]
@@ -197935,6 +197948,33 @@
             "schema": {
               "type": "string",
               "enum": [
+                "connection"
+              ],
+              "description": "connection: voided passes whose current void was written by the connection in connectionId."
+            },
+            "required": false,
+            "description": "connection: voided passes whose current void was written by the connection in connectionId.",
+            "name": "voidedBy",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0,
+              "description": "With voidedBy: voids at or after this time (ms)."
+            },
+            "required": false,
+            "description": "With voidedBy: voids at or after this time (ms).",
+            "name": "voidedSince",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
                 "active",
                 "voided",
                 "removed"
@@ -203015,7 +203055,7 @@
     },
     "/api/v1/passes/bulk": {
       "post": {
-        "summary": "Void, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email)",
+        "summary": "Void, unvoid, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email)",
         "tags": [
           "passes"
         ],

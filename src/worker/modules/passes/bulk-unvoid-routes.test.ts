@@ -19,7 +19,7 @@ beforeAll(async () => {
 
 const bulk = async (
   body: object,
-  scopes = ['passes:write'],
+  scopes: NonNullable<Parameters<TenantTestAuth['apiKey']>[0]['scopes']> = ['passes:write'],
   orgId: string | null = v.kit.org.id,
 ) => {
   const headers = await auth.apiKey({ orgId, scopes });

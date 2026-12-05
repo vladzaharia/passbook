@@ -4584,7 +4584,7 @@ func newPassesResource(c *core) *PassesResource {
 	}
 }
 
-// BulkApply Void, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email) `POST /api/v1/passes/bulk`
+// BulkApply Void, unvoid, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email) `POST /api/v1/passes/bulk`
 func (r *PassesResource) BulkApply(ctx context.Context, body *PassesBulkApplyBody, opts ...RequestOption) (*PassesBulkApplyResult, error) {
 	var out PassesBulkApplyResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/bulk", body: body, idempotent: true}, &out, opts); err != nil {

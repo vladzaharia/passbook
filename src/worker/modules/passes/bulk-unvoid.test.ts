@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { first, run } from '../../platform/db.ts';
+import { first, run, type SqlValue } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { bulkPassAction } from './bulk-actions.ts';
 import { setupVoidKit } from './connection-void-fixtures.ts';
@@ -12,10 +12,10 @@ beforeAll(async () => {
 });
 
 const person = { type: 'user', id: 'u1' } as const;
-const scope = () => ({ orgId: v.kit.org.id, mode: 'live' as const });
+const scope = () => ({ orgId: v.kit.org.id, mode: 'live' as const, principal: 'session' as const });
 const unvoid = (ids: string[], voidedBy?: { connectionId: string; since?: number }) =>
   bulkPassAction(jobCtxOf(v.kit), person, { action: 'unvoid', ids, voidedBy }, scope());
-const count = async (sql: string, ...params: unknown[]) =>
+const count = async (sql: string, ...params: SqlValue[]) =>
   (await first<{ n: number }>(v.kit.env.DB, sql, params))?.n ?? 0;
 
 describe('bulk unvoid', () => {
@@ -62,7 +62,7 @@ describe('bulk unvoid', () => {
       jobCtxOf(v.kit),
       person,
       { action: 'unvoid', ids: [id] },
-      { orgId: v.kit.org.id, mode: 'test' },
+      { orgId: v.kit.org.id, mode: 'test', principal: 'session' },
     );
     expect(result.skipped).toEqual([{ id, code: 'MODE_MISMATCH' }]);
   });

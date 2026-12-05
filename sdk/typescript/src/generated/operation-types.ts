@@ -1345,6 +1345,8 @@ export type PassesListQuery = {
   templateId?: string;
   connectionId?: string;
   importId?: string;
+  voidedBy?: "connection";
+  voidedSince?: number | null;
   status?: "active" | "voided" | "removed";
   holderEmail?: string;
   holderState?: "unassigned" | "waiting" | "owned";

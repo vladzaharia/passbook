@@ -10085,6 +10085,15 @@
       ]
     },
     {
+      "code": "VOIDED_BY_NEEDS_CONNECTION",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "VOID_HOLD_NOT_FOUND",
       "statuses": [
         404
