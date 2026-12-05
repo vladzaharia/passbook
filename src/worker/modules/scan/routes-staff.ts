@@ -12,6 +12,8 @@ import { authorizedStaff, membershipFor, OrgQuery, staffAuthority } from './rout
 import { registerStaffAdmin } from './routes-staff-admin.ts';
 import { registerStaffBadgeInvite } from './routes-staff-badge-invite.ts';
 import { registerStaffBadgeReads, registerStaffBadgeWrites } from './routes-staff-badges.ts';
+import { registerStaffLink } from './routes-staff-link.ts';
+import { registerTrainingAdmin } from './routes-training-admin.ts';
 import { committedStaffOf, staffRateLimit } from './staff-admin.ts';
 import { resetUntaggedPins, unlockStaffPin } from './staff-admin-pins.ts';
 
@@ -39,6 +41,8 @@ scanStaffRoutes.use('*', async (c, next) => {
   await next();
 });
 registerStaffBadgeReads(scanStaffRoutes);
+registerStaffLink(scanStaffRoutes);
+registerTrainingAdmin(scanStaffRoutes);
 
 register(
   scanStaffRoutes,
