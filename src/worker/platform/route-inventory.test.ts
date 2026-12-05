@@ -473,6 +473,7 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'GET /api/v1/platform/idp/groups/:key/claims',
   'GET /api/v1/platform/idp/groups/:key/members',
   'GET /api/v1/platform/idp/groups/:key/rules',
+  'GET /api/v1/platform/idp/groups/platform_admin/members',
   'GET /api/v1/platform/idp/setup',
   'GET /api/v1/platform/invitations',
   'GET /api/v1/platform/orgs/:id/billing/credits',
@@ -569,9 +570,13 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   // Step-up parity: group membership and invitations decide who gets access; a key may not make them.
   'DELETE /api/v1/platform/idp/groups/:key/members/:id',
   'DELETE /api/v1/platform/idp/groups/:key/rules/:id',
+  'DELETE /api/v1/platform/idp/groups/platform_admin/members/:id',
+  'DELETE /api/v1/users/:id/platform-admin',
   'DELETE /api/v1/platform/invitations/:id',
   'POST /api/v1/platform/idp/groups/:key/rules',
   'POST /api/v1/platform/idp/groups/:key/members',
+  'POST /api/v1/platform/idp/groups/platform_admin/members',
+  'POST /api/v1/users/:id/platform-admin',
   'POST /api/v1/platform/invitations',
   'POST /api/v1/platform/invitations/:id/resend',
   // S6: the CLI kill switch ends other people's CLI tokens: a platform admin with a recent Polaris ID sign-in.

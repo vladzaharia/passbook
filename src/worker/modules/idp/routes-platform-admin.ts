@@ -1,3 +1,4 @@
+import { CursorQuerySchema } from '../../../shared/contracts/common.ts';
 import {
   AddPlatformAdminSchema,
   PlatformAdminMemberListSchema,
@@ -90,6 +91,7 @@ register(
   {
     method: 'get',
     path: '/idp/groups/platform_admin/members',
+    query: CursorQuerySchema,
     summary:
       'Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`).',
     operationId: 'polaris-groups.getPlatformIdpGroupsPlatformAdminMembers',
@@ -97,7 +99,7 @@ register(
     auth: GROUP_READ,
   },
   async (c) => {
-    const actor = platformActorOf(c, { scope: 'platform:groups' });
+    const actor = platformActorOf(c);
     return c.json({ items: await listPlatformAdmins(serviceContext(c), actor), nextCursor: null });
   },
 );
