@@ -13,7 +13,7 @@ import {
 } from 'pdf-lib';
 import { passbookLine } from './pdf-draw-parts.ts';
 import { type Pen, PT } from './pdf-kit.ts';
-import { pictogramPaths } from './staff-kit-icons.ts';
+import { iconArt } from './staff-kit-icons.ts';
 import type { KitItem } from './staff-kit-model.ts';
 
 type Poly = Extract<KitItem, { k: 'poly' }>;
@@ -67,12 +67,14 @@ export function drawItems(pen: Pen, items: readonly KitItem[]): void {
     else if (it.k === 'line') pen.line(it.x1, it.y1, it.x2, it.y2, it.color, it.w, it.dash);
     else if (it.k === 'poly') drawPoly(pen, it);
     else if (it.k === 'icon') {
-      const scale = (it.size * PT) / 24;
-      for (const d of pictogramPaths(it.name))
-        pen.page.drawSvgPath(d, {
+      const art = iconArt(it.name);
+      const scale = (it.size * PT) / art.box;
+      for (const sh of art.shapes)
+        pen.page.drawSvgPath(sh.d, {
           x: pen.px(it.x),
           y: pen.py(it.y),
           scale,
+          ...(sh.fill ? { color: pen.color(it.color) } : {}),
           borderColor: pen.color(it.color),
           borderWidth: (it.w * PT) / scale,
           borderLineCap: 1,
