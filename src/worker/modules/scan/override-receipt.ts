@@ -1,3 +1,4 @@
+import { ScanApprovalDoorbellSchema } from '../../../shared/contracts/scan-help-events.ts';
 import { overrideReceiptEmail } from '../../email/staff-badge.ts';
 import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -66,10 +67,13 @@ async function ringApprover(
     for (const scannerId of ids)
       await hub.toDevice(
         { orgId: r.orgId, mode: r.mode, scannerId, now },
-        { approval: { id: overrideId } },
+        ScanApprovalDoorbellSchema.parse({ approval: { id: overrideId } }),
         false,
       );
   } catch {
-    ctx.log.warn('scan.override_receipt', { orgId: r.orgId, code: 'OVERRIDE_RECEIPT_RING_FAILED' });
+    ctx.log.error('scan.override_receipt', {
+      orgId: r.orgId,
+      code: 'OVERRIDE_RECEIPT_RING_FAILED',
+    });
   }
 }

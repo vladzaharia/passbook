@@ -7210,6 +7210,14 @@
           "at": 1795570500000,
           "passLabel": "Day pass",
           "deviceName": "Side door phone",
+          "summary": {
+            "action": "issue",
+            "amount": 14,
+            "max": 2,
+            "reason": "Already scanned today.",
+            "holder": "Ada Example",
+            "device": "iPhone 15"
+          },
           "outcome": "granted",
           "level": "low"
         }

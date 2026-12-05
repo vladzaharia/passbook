@@ -2,8 +2,8 @@ import type { OpenAPIHono } from '@hono/zod-openapi';
 import { z } from 'zod';
 import { OkSchema } from '../../../shared/contracts/index.ts';
 import {
-  DeviceNotMeSchema,
-  ScanApprovalReceiptListSchema,
+  ScanApprovalReceiptsSchema,
+  ScanDeviceNotMeSchema,
 } from '../../../shared/contracts/scan-badges.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { register } from '../../platform/openapi.ts';
@@ -25,7 +25,8 @@ export function registerScanApproverReceiptRoutes(scanRoutes: OpenAPIHono<AppBin
       method: 'get',
       path: '/approvals/receipts',
       summary: 'The approvals my badge gave in the last 24 hours',
-      response: ScanApprovalReceiptListSchema,
+      response: ScanApprovalReceiptsSchema,
+      codes: ['KIOSK_NOT_ALLOWED', 'HELP_RESPONDER_DEVICE', 'STAFF_NOT_BOUND'],
     },
     async (c) => {
       c.header('Cache-Control', 'private, no-store');
@@ -41,9 +42,16 @@ export function registerScanApproverReceiptRoutes(scanRoutes: OpenAPIHono<AppBin
       path: '/approvals/{id}/not-me',
       summary: 'Say an approval made with my badge was not me',
       params: IdParam,
-      body: DeviceNotMeSchema,
+      body: ScanDeviceNotMeSchema,
       response: OkSchema,
-      codes: ['PIN_INVALID', 'PIN_LOCKED'],
+      codes: [
+        'KIOSK_NOT_ALLOWED',
+        'HELP_RESPONDER_DEVICE',
+        'STAFF_NOT_BOUND',
+        'BADGE_PIN_NOT_SET',
+        'PIN_INVALID',
+        'PIN_LOCKED',
+      ],
     },
     async (c) => {
       c.header('Cache-Control', 'no-store');

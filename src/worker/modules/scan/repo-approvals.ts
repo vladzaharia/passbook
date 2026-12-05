@@ -93,6 +93,9 @@ export interface StaffReceiptRow {
   at: number;
   deviceName: string;
   used: boolean;
+  expiresAt: number;
+  /** The Manager's own stored line: `action [amount] on device`. */
+  receipt: string;
   level: AssuranceLevel;
 }
 
@@ -106,10 +109,12 @@ export async function receiptsOfStaff(
     granted_at: number;
     device: string;
     used_at: number | null;
+    grant_expires_at: number;
+    receipt: string;
     decided_level: AssuranceLevel;
   }>(
     db,
-    `SELECT o.id, o.granted_at, sc.name AS device, o.used_at, o.decided_level
+    `SELECT o.id, o.granted_at, sc.name AS device, o.used_at, o.grant_expires_at, o.receipt, o.decided_level
      FROM scan_overrides o JOIN scanners sc ON sc.id = o.scanner_id
      WHERE o.org_id = ? AND o.mode = ? AND o.approver_staff_id = ? AND o.granted_at >= ?
      ORDER BY o.granted_at DESC, o.id LIMIT ?`,
@@ -120,6 +125,8 @@ export async function receiptsOfStaff(
     at: r.granted_at,
     deviceName: r.device,
     used: r.used_at !== null,
+    expiresAt: r.grant_expires_at,
+    receipt: r.receipt,
     level: r.decided_level,
   }));
 }

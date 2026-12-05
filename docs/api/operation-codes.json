@@ -8892,7 +8892,10 @@
     "UNAUTHENTICATED"
   ],
   "scan get /approvals/receipts": [
-    "SCANNER_UNAUTHENTICATED"
+    "HELP_RESPONDER_DEVICE",
+    "KIOSK_NOT_ALLOWED",
+    "SCANNER_UNAUTHENTICATED",
+    "STAFF_NOT_BOUND"
   ],
   "scan get /approvers": [
     "ACTOR_CHANGED",
@@ -9397,9 +9400,13 @@
   ],
   "scan post /approvals/{id}/not-me": [
     "APPROVAL_NOT_FOUND",
+    "BADGE_PIN_NOT_SET",
+    "HELP_RESPONDER_DEVICE",
+    "KIOSK_NOT_ALLOWED",
     "PIN_INVALID",
     "PIN_LOCKED",
-    "SCANNER_UNAUTHENTICATED"
+    "SCANNER_UNAUTHENTICATED",
+    "STAFF_NOT_BOUND"
   ],
   "scan post /batch": [
     "ACTOR_CHANGED",
