@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'vitest';
 import { ENTITLEMENT_KEYS, presetValues } from './contracts/entitlements.ts';
-import { type EntitlementValues, entitlementImpact, reducing } from './entitlement-impact.ts';
+import {
+  type EntitlementValues,
+  entitlementImpact,
+  lossNotes,
+  reducing,
+} from './entitlement-impact.ts';
 
 const kinds = (before: EntitlementValues, after: EntitlementValues) =>
   Object.fromEntries(entitlementImpact(before, after).changes.map((c) => [c.key, c.kind]));
@@ -63,5 +68,15 @@ describe('entitlementImpact', () => {
   it('treats a missing value as off, since it denies', () => {
     expect(kinds({ print: 1 }, {})).toEqual({ print: 'off' });
     expect(kinds({}, { print: 1 })).toEqual({ print: 'on' });
+  });
+});
+
+describe('lossNotes', () => {
+  it('says LiveCode returns to Foil Run when Branded LiveCode turns off, and nothing when it turns on', () => {
+    const down = entitlementImpact(presetValues('business'), presetValues('standard'));
+    expect(lossNotes(down)).toEqual(['LiveCode returns to Foil Run.']);
+    expect(
+      lossNotes(entitlementImpact(presetValues('standard'), presetValues('business'))),
+    ).toEqual([]);
   });
 });
