@@ -2,6 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { all, first } from '../../platform/db.ts';
 import { kit } from './repo-scan-retention-proof-setup-test-fixtures.ts';
 import { auditChunk, dailyRetentionAudit, startRun } from './retention-audit.ts';
+import { ANCHOR_PREFIX } from './retention-audit-anchor.ts';
 import { type AuditRun, EMPTY_TALLY, finishAudit } from './retention-audit-finish.ts';
 import {
   auditFrom,
@@ -69,6 +70,34 @@ describe('the first run ever', () => {
       'scan.retention_audit_stale',
       expect.objectContaining({ code: 'SCAN_RETENTION_STALE' }),
     );
+  });
+});
+
+const heads = async () => (await kit.env.BUCKET.list({ prefix: ANCHOR_PREFIX })).objects.length;
+
+describe('two runs from one base', () => {
+  it('the later finish stops without a verdict, and so does a redelivered last message', async () => {
+    const { after } = await fresh(1);
+    await auditFrom(after);
+    kit.clock.set(kit.clock.now() + 60_000);
+    const a = await startRun(ctx());
+    const b = await startRun(ctx());
+    expect(b.base?.id).toBe(a.base?.id);
+    errors.mockClear();
+    send.mockClear();
+    expect((await walk(a, 'run-a')).ok).toBe(true);
+    const count = await checkpoints();
+    const stored = await heads();
+    infos.mockClear();
+    expect((await walk(b, 'run-b')).ok).toBe(true);
+    expect(infos).toHaveBeenCalledWith('scan.retention_audit_superseded', { runId: 'run-b' });
+    infos.mockClear();
+    expect((await walk(a, 'run-a')).ok).toBe(true);
+    expect(infos).toHaveBeenCalledWith('scan.retention_audit_superseded', { runId: 'run-a' });
+    expect(await checkpoints()).toBe(count);
+    expect(await heads()).toBe(stored);
+    expect(errors).not.toHaveBeenCalled();
+    expect(send).not.toHaveBeenCalled();
   });
 });
 
