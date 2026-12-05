@@ -53,12 +53,7 @@ export function HoldDialog({
       }}
       onClose={() => setReason('')}
     >
-      <FormField
-        label="Reason"
-        help="The organization sees this."
-        error={check.errors.reason}
-        required
-      >
+      <FormField label="Shown to the org" error={check.errors.reason} required>
         {(props) => (
           <Textarea
             {...props}
