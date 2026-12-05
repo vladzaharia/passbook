@@ -9,6 +9,7 @@ interface Frame {
   apdu?: string;
   response?: string;
   hold?: unknown;
+  answer?: string;
   expect: 'challenge' | 'sent' | 'refused' | 'skipped' | 'held';
   nowMs?: number;
 }
@@ -34,6 +35,7 @@ const isZeroKey = (challenge: Buffer, part2: Buffer) => {
 interface Machine {
   program: boolean;
   hold: ReturnType<typeof parseTagHold>;
+  holdId: string | null;
   stored: Buffer | typeof UNJUDGED | null;
   n71: number;
   versionPending: boolean;
@@ -42,13 +44,15 @@ interface Machine {
 }
 
 /** The machine the vector `format` states, as the shells copy it. */
-function run(c: LiftCase): string[] {
+function run(c: LiftCase): { out: string[]; codes: (string | undefined)[] } {
+  const codes: (string | undefined)[] = [];
   const ms: Machine[] = c.sessions.map((s) => {
     const hold = parseTagHold(s.hold);
     const v = hold && verifyTagHold(hold, { id: hold.id, intent: c.intent, uid: s.uid }, c.nowMs);
     return {
       program: !!v?.ok && hold?.intent === 'program',
-      hold,
+      hold: v?.ok ? hold : null,
+      holdId: hold?.id ?? null,
       stored: null,
       n71: 0,
       versionPending: false,
@@ -56,7 +60,7 @@ function run(c: LiftCase): string[] {
       ended: false,
     };
   });
-  return c.frames.map((f) => {
+  const out = c.frames.map((f, i) => {
     const m = ms[f.session] as Machine;
     if (m.ended) return 'skipped';
     const refuse = () => {
@@ -65,21 +69,31 @@ function run(c: LiftCase): string[] {
     };
     if (f.apdu === undefined) {
       const nh = parseTagHold(f.hold);
-      const at = f.nowMs ?? c.nowMs;
-      const ok =
-        nh &&
-        verifyTagHold(
-          nh,
-          { id: nh.id, intent: c.intent, uid: c.sessions[f.session]?.uid ?? '' },
-          at,
-        ).ok;
+      const verdict = nh
+        ? verifyTagHold(
+            nh,
+            { id: nh.id, intent: c.intent, uid: c.sessions[f.session]?.uid ?? '' },
+            f.nowMs ?? c.nowMs,
+          )
+        : null;
       const old = m.hold;
+      const low = (x?: string) => x?.toLowerCase();
       const bindMoved =
         !!old &&
         (old.challenge !== undefined || old.part2Sha256 !== undefined) &&
-        (old.challenge !== nh?.challenge || old.part2Sha256 !== nh?.part2Sha256);
-      if (!ok || (old && old.id !== nh?.id) || bindMoved) return refuse();
+        (low(old.challenge) !== low(nh?.challenge) ||
+          low(old.part2Sha256) !== low(nh?.part2Sha256));
+      const fixed =
+        !nh ||
+        (m.holdId !== null && m.holdId !== nh.id) ||
+        bindMoved ||
+        (!!old && old.purpose !== nh.purpose);
+      if (fixed || !verdict?.ok) {
+        codes[i] = fixed ? 'HOLD_UNVERIFIED' : (verdict as { code: string }).code;
+        return refuse();
+      }
       m.hold = nh;
+      m.holdId = nh.id;
       m.program = true;
       return 'held';
     }
@@ -135,6 +149,7 @@ function run(c: LiftCase): string[] {
     m.spent = true;
     return 'sent';
   });
+  return { out, codes };
 }
 
 const NAMES = [
@@ -178,6 +193,10 @@ const NAMES = [
   'lift spent, re-fetch with a new bind is refused, the new part two is skipped',
   're-fetch whose hold has expired is refused',
   'rekey hold: Lc 21 is not a part two, sent',
+  'hold id is fixed by the first hold named, verified or not',
+  're-fetch: bind compare is case-insensitive',
+  're-fetch dropping a held bind is refused',
+  're-fetch changing the purpose is refused',
 ];
 
 describe('ev2-zero-key-lift vectors', () => {
@@ -186,11 +205,15 @@ describe('ev2-zero-key-lift vectors', () => {
     cases: LiftCase[];
   };
   it('names every case the design lists', () => {
-    expect(v.version).toBe(3);
+    expect(v.version).toBe(4);
     expect(v.cases.map((c) => c.name)).toEqual(NAMES);
   });
   for (const c of v.cases)
     it(c.name, () => {
-      expect(run(c)).toEqual(c.frames.map((f) => f.expect));
+      const got = run(c);
+      expect(got.out).toEqual(c.frames.map((f) => f.expect));
+      expect(c.frames.map((_, i) => got.codes[i] ?? null)).toEqual(
+        c.frames.map((f) => f.answer ?? null),
+      );
     });
 });
