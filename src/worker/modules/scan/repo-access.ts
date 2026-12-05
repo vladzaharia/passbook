@@ -5,6 +5,7 @@ import { type Check, exactlyOne, rowIs } from '../../platform/authority-checks.t
 import { exists, type GrantCond, notExists, tenantCheck } from '../../platform/authority-cond.ts';
 import { gt, gte, lt, lte, ne, orNull } from '../../platform/authority-expr.ts';
 import { all, first, stmt } from '../../platform/db.ts';
+import { ConflictError } from '../../platform/errors.ts';
 import type { OccZone } from './occupancy/rules.ts';
 import { RACE_GATE_WRITE } from './race-tags.ts';
 import { readScanEffectStmt } from './repo-scan-effect-snapshots.ts';
@@ -55,6 +56,15 @@ export const sessionZonesStmt = (
      WHERE l.session_id = ? ORDER BY l.sort, l.zone_id`,
     [orgId, sessionId],
   );
+
+/** A read that hit the limit may have left out an ancestor, so no decision rests on it. */
+export function assertZonesComplete(result: D1Result | undefined): void {
+  if ((result?.results?.length ?? 0) >= ACCESS_ZONE_LIMIT)
+    throw new ConflictError(
+      'This organization has too many zones to check access. Archive unused zones and try again.',
+      'ACCESS_ZONES_TRUNCATED',
+    );
+}
 
 export const zoneNodes = (result: D1Result | undefined): ZoneNode[] =>
   ((result?.results ?? []) as unknown as ZoneRaw[]).map((r) => ({

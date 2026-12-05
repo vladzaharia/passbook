@@ -9572,6 +9572,7 @@
     "SCAN_PASS_CHANGED"
   ],
   "scan post /": [
+    "ACCESS_ZONES_TRUNCATED",
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
     "APPROVAL_GRANT_INVALID",
@@ -9635,6 +9636,7 @@
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
   "scan post /actions": [
+    "ACCESS_ZONES_TRUNCATED",
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
     "APPROVAL_GRANT_INVALID",
@@ -9703,6 +9705,7 @@
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
   "scan post /approvals/override": [
+    "ACCESS_ZONES_TRUNCATED",
     "ACTOR_CHANGED",
     "ASSET_SLOT",
     "BADGE_NOT_ACCEPTED",
@@ -9744,6 +9747,7 @@
     "TAG_UNREADABLE"
   ],
   "scan post /batch": [
+    "ACCESS_ZONES_TRUNCATED",
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
     "APPROVAL_GRANT_INVALID",
@@ -9836,6 +9840,7 @@
     "STAFF_NOT_BOUND"
   ],
   "scan post /help": [
+    "ACCESS_ZONES_TRUNCATED",
     "ACTOR_CHANGED",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -9924,6 +9929,7 @@
     "TEMPLATE_RELEASE_CHANGED"
   ],
   "scan post /kiosk/batch": [
+    "ACCESS_ZONES_TRUNCATED",
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
     "APPROVAL_GRANT_INVALID",
@@ -9988,6 +9994,7 @@
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
   "scan post /kiosk/code": [
+    "ACCESS_ZONES_TRUNCATED",
     "ACTOR_CHANGED",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -10017,6 +10024,7 @@
     "UNAUTHENTICATED"
   ],
   "scan post /kiosk/confirm": [
+    "ACCESS_ZONES_TRUNCATED",
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
     "APPROVAL_GRANT_INVALID",
@@ -10091,6 +10099,7 @@
     "SCANNER_UNAUTHENTICATED"
   ],
   "scan post /kiosk/lookup": [
+    "ACCESS_ZONES_TRUNCATED",
     "ACTOR_CHANGED",
     "ASSET_SLOT",
     "AUTHORITY_DENIED",
@@ -10120,6 +10129,7 @@
     "UNAUTHENTICATED"
   ],
   "scan post /kiosk/staff/admit": [
+    "ACCESS_ZONES_TRUNCATED",
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
     "APPROVAL_GRANT_INVALID",
@@ -10244,6 +10254,7 @@
     "STAFF_REQUIRED"
   ],
   "scan post /kiosk/walk-in": [
+    "ACCESS_ZONES_TRUNCATED",
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
     "APPROVAL_GRANT_INVALID",
@@ -10348,6 +10359,7 @@
     "SCAN_TOO_MANY_OVERRIDES"
   ],
   "scan post /overrides": [
+    "ACCESS_ZONES_TRUNCATED",
     "ACTOR_CHANGED",
     "API_KEY_NO_APPROVAL",
     "APPROVAL_GRANT_INVALID",
@@ -10507,6 +10519,7 @@
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
   "scan post /resolve": [
+    "ACCESS_ZONES_TRUNCATED",
     "ACTOR_CHANGED",
     "ASSET_SLOT",
     "IDENTITY_BRAND_MISMATCH",
@@ -11228,6 +11241,7 @@
   ],
   "scan post /unpair": [],
   "scan put /draft": [
+    "ACCESS_ZONES_TRUNCATED",
     "ACTOR_CHANGED",
     "ASSET_SLOT",
     "DEVICE_REQUIRED",
