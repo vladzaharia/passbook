@@ -1,27 +1,34 @@
 import { env } from 'cloudflare:test';
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
+import {
+  SCAN_HEADS_UP_REASONS,
+  SCAN_REFUSED_REASONS,
+} from '../../../shared/contracts/scan-reasons.ts';
 import { GUEST_SENTENCES, KIT_COPY, RULE_COPY } from '../../../shared/copy/scan-practice.ts';
+import { RULE, reasonTone } from '../../../shared/staff-training/rule.ts';
 import { embedFonts } from './pdf-fonts.ts';
 import { Pen } from './pdf-kit.ts';
 import { pdfText, readPdf } from './pdf-read.ts';
 import { layoutDoorGuide, renderDoorGuide } from './staff-kit-door.ts';
+import { DECIDER_TONE } from './staff-kit-door-p2.ts';
 import { editionOf } from './staff-kit-edition.ts';
 import { doorInput } from './staff-kit-fixtures.ts';
 import { contentBottom } from './staff-kit-furniture.ts';
-import { effectiveModules, hoursToday } from './staff-kit-session.ts';
-import { gridOf, KIT_PAPER_MM } from './staff-kit-tokens.ts';
+import { hoursToday } from './staff-kit-session.ts';
+import { effectiveModules, setupSignals } from './staff-kit-signals.ts';
+import { gridOf, KIT_PAPER_MM, VERDICT_COLORS } from './staff-kit-tokens.ts';
 
-async function layout(load: 'typical' | 'max', size: 'standard' | 'large') {
+async function layout(
+  load: 'typical' | 'max',
+  size: 'standard' | 'large',
+  input = doorInput(load, size),
+) {
   const doc = await PDFDocument.create({ updateMetadata: false });
   const fonts = await embedFonts(doc, env.ASSETS, true);
   const dim = KIT_PAPER_MM.letter;
   const page = doc.addPage([dim.w * 2.8346, dim.h * 2.8346]);
-  return layoutDoorGuide(
-    new Pen(page, fonts, false, { lossy: false }, dim.h),
-    'letter',
-    doorInput(load, size),
-  );
+  return layoutDoorGuide(new Pen(page, fonts, false, { lossy: false }, dim.h), 'letter', input);
 }
 
 describe('door guide layout', () => {
@@ -58,6 +65,76 @@ describe('door guide layout', () => {
   });
 });
 
+describe('door guide content', () => {
+  const texts = (pages: Awaited<ReturnType<typeof layout>>['pages']) =>
+    pages.flatMap((p) => p.items.flatMap((i) => (i.k === 'text' ? [i.text] : [])));
+
+  it('colours decisions by the app reason classes: heads-up yellow, refused red, client grey', () => {
+    expect(RULE.find((r) => r.id === 'decide')?.tone).toBe('yellow');
+    expect(DECIDER_TONE.manager).toEqual({ tone: 'yellow', shape: 'triangle' });
+    expect(DECIDER_TONE.door.tone).toBe(reasonTone(SCAN_HEADS_UP_REASONS[0]));
+    expect(DECIDER_TONE.red.tone).toBe(reasonTone(SCAN_REFUSED_REASONS[0]));
+    expect(DECIDER_TONE.grey).toEqual({ tone: 'grey', shape: 'rounded-square' });
+  });
+
+  it('pins the verdict colours to the scanner tokens in web/scan/ui/scan.css', () => {
+    expect(VERDICT_COLORS).toEqual({
+      green: '#22c55e',
+      yellow: '#f59e0b',
+      red: '#b91c1c',
+      grey: '#334155',
+    });
+  });
+
+  it('draws accepted-pass cards in each template own colours', async () => {
+    const { pages } = await layout('typical', 'standard');
+    const fills = pages[0]?.items.flatMap((i) => (i.k === 'rect' && i.fill ? [i.fill] : [])) ?? [];
+    expect(fills).toContain('#0f766e');
+    expect(fills).toContain('#fde68a');
+  });
+
+  it('draws the template-art motif only when the motif is on', async () => {
+    const fillsOf = async (motif: string[]) => {
+      const input = doorInput('typical', 'standard');
+      input.meta.motif = motif;
+      const { pages } = await layout('typical', 'standard', input);
+      return pages[0]?.items.flatMap((i) => (i.k === 'rect' && i.fill ? [i.fill] : [])) ?? [];
+    };
+    expect(await fillsOf(['#abcdef'])).toContain('#abcdef');
+    expect(await fillsOf([])).not.toContain('#abcdef');
+  });
+
+  it('wraps a long org name instead of cutting it off', async () => {
+    const input = doorInput('typical', 'standard');
+    input.meta.orgName = 'Northwind Fitness Centre';
+    const { pages } = await layout('typical', 'standard', input);
+    const all = texts(pages);
+    expect(all.join(' ')).not.toContain('…');
+    expect(all).toContain('Northwind');
+  });
+
+  it('prints known managers as names and write-in lines only when none are known', async () => {
+    const named = texts((await layout('typical', 'standard')).pages).join('\n');
+    expect(named).toContain('Manager A');
+    expect(named).not.toContain(KIT_COPY.managerTonight);
+    const input = doorInput('typical', 'standard');
+    input.approvers = [];
+    const blank = texts((await layout('typical', 'standard', input)).pages).join('\n');
+    expect(blank).toContain(KIT_COPY.managerTonight);
+  });
+
+  it('keeps max-load content on two pages, inside the live area', async () => {
+    const { pages, ends } = await layout('max', 'large');
+    expect(pages).toHaveLength(2);
+    const bottom = contentBottom(gridOf('letter'));
+    expect(Math.max(...ends)).toBeLessThanOrEqual(bottom + 0.01);
+    const tall = (i: (typeof pages)[number]['items'][number]) =>
+      i.k === 'text' ? i.y : i.k === 'rect' ? i.box.y + i.box.h : 0;
+    for (const p of pages)
+      for (const i of p.items) expect(tall(i)).toBeLessThanOrEqual(KIT_PAPER_MM.letter.h);
+  });
+});
+
 describe('door guide render', () => {
   it('renders two pages per copy', async () => {
     const bytes = await renderDoorGuide(env.ASSETS, doorInput(), {
@@ -82,6 +159,32 @@ describe('edition and session helpers', () => {
     // 2026-12-05 03:00 UTC is Friday 19:00 in Los Angeles.
     expect(hoursToday(raw, Date.UTC(2026, 11, 5, 3), 'America/Los_Angeles')).toBe('6 pm to 11 pm');
     expect(hoursToday(null, 0, 'UTC')).toBeNull();
+  });
+
+  it('turns modules on from the session settings whatever the preset', () => {
+    const signals = setupSignals({
+      settings: {
+        checkIn: { mode: 'in_out' },
+        showPhoto: true,
+        offline: true,
+        whenOffline: 'list',
+        hardLimit: false,
+        letInAgain: 'anyone',
+        reader: 'none',
+      },
+      hours: null,
+      eventIds: [],
+    });
+    expect([...signals].sort()).toEqual([
+      'checkin_limited',
+      'offline_decide_or_list',
+      'show_photo',
+      'tracks_in_out',
+    ]);
+    const setup = { preset: 'custom', modulesOn: [], modulesOff: ['offline'] } as never;
+    const mods = effectiveModules(setup, signals);
+    expect(mods).toEqual(expect.arrayContaining(['ins_outs', 'photo_name']));
+    expect(mods).not.toContain('offline');
   });
 
   it('effectiveModules applies on and off', () => {

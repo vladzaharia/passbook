@@ -7,7 +7,13 @@ import {
 } from '../../../shared/copy/scan-practice.ts';
 import { MODULE_COPY } from '../../../shared/copy/scan-practice-modules.ts';
 import { MODULE_BY_ID } from '../../../shared/staff-training/modules.ts';
-import type { RuleRow, RuleTone } from '../../../shared/staff-training/rule.ts';
+import {
+  type ReasonKey,
+  RULE,
+  type RuleRow,
+  type RuleTone,
+  reasonTone,
+} from '../../../shared/staff-training/rule.ts';
 import {
   DECIDER_IDS,
   GUEST_SENTENCE_IDS,
@@ -70,15 +76,21 @@ function situationBlock(
   return y0 + Math.ceil(rows.length / 2) * rowH;
 }
 
-const DECIDER_TONE: Record<
-  (typeof DECIDER_IDS)[number],
-  { tone: RuleTone; shape: RuleRow['shape'] }
-> = {
-  door: { tone: 'yellow', shape: 'triangle' },
-  desk: { tone: 'yellow', shape: 'triangle' },
-  manager: { tone: 'yellow', shape: 'triangle' },
-  red: { tone: 'red', shape: 'octagon' },
-  grey: { tone: 'grey', shape: 'rounded-square' },
+type Mark = { tone: RuleTone; shape: RuleRow['shape'] };
+
+/** The tone of a reason as the app classifies it (`contracts/scan-reasons.ts`), with that tone's rule shape. */
+const markOf = (reason: ReasonKey): Mark => {
+  const tone = reasonTone(reason);
+  return { tone, shape: RULE.find((r) => r.tone === tone)?.shape ?? 'rounded-square' };
+};
+
+/** Door, desk and manager decide a heads-up; red is refused; grey is the client's own hold. */
+export const DECIDER_TONE: Record<(typeof DECIDER_IDS)[number], Mark> = {
+  door: markOf('needs_approval'),
+  desk: markOf('needs_approval'),
+  manager: markOf('needs_approval'),
+  red: markOf('not_accepted'),
+  grey: markOf('network'),
 };
 const SENTENCE_TONE: Record<
   (typeof GUEST_SENTENCE_IDS)[number],

@@ -1,8 +1,8 @@
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
-import type { KitPrintRequest, TrainingModuleId } from '../../../shared/contracts/scan-practice.ts';
+import type { KitPrintRequest } from '../../../shared/contracts/scan-practice.ts';
 import { SessionHoursSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import { KIT_COPY } from '../../../shared/copy/scan-practice.ts';
-import { PRESET_BY_ID } from '../../../shared/staff-training/presets.ts';
+import { parseColor, type Rgb } from '../../../shared/pass-view/color.ts';
 import { localDate } from '../../../shared/zoned.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -15,15 +15,15 @@ import { doorRows } from './staff-kit-copy.ts';
 import type { DoorInput } from './staff-kit-door-p1.ts';
 import { editionOf } from './staff-kit-edition.ts';
 import { accentOf } from './staff-kit-furniture.ts';
+import { effectiveModules, setupSignals } from './staff-kit-signals.ts';
 
-/** Preset modules, plus the ones switched on by hand, minus the ones switched off. */
-export function effectiveModules(setup: KitPrintRequest['setup']): TrainingModuleId[] {
-  const set = new Set<TrainingModuleId>([
-    ...PRESET_BY_ID[setup.preset].modules,
-    ...setup.modulesOn,
-  ]);
-  for (const m of setup.modulesOff) set.delete(m);
-  return [...set];
+const hex = (c: Rgb) => `#${[c.r, c.g, c.b].map((n) => n.toString(16).padStart(2, '0')).join('')}`;
+
+/** A template's own pass colours as hex; either is left out when the template sets none or an unreadable one. */
+function passColors(bg: string | null, fg: string | null): { bg?: string; fg?: string } {
+  const b = parseColor(bg);
+  const f = parseColor(fg);
+  return { ...(b ? { bg: hex(b) } : {}), ...(f ? { fg: hex(f) } : {}) };
 }
 
 const WEEKDAY = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
@@ -79,11 +79,21 @@ export async function loadDoorInput(
     approverRows(ctx.env.DB, row.org_id, settings.data.approvals === 'desk'),
   ]);
   const body = {
-    templates: [...tpl.map((t) => t.name), ...events],
+    templates: [
+      ...tpl.map((t) => ({ name: t.name, ...passColors(t.bg, t.fg) })),
+      ...events.map((name) => ({ name })),
+    ],
     anyPass: admits === null && settings.data.acceptAllTemplates === true,
     doorRows: doorRows(settings.data, undo),
     approvers,
-    modules: effectiveModules(req.setup),
+    modules: effectiveModules(
+      req.setup,
+      setupSignals({
+        settings: settings.data,
+        hours: row.hours,
+        eventIds: admits?.eventIds ?? [],
+      }),
+    ),
     setup: {
       roles: req.setup.roles,
       houseRules: req.setup.houseRules,
@@ -111,11 +121,17 @@ export async function loadDoorInput(
       accent: brand.accent,
       size: req.size,
       cover: req.cover,
+      motif: req.motif,
       paper: req.paper,
     }),
     size: req.size,
     cover: req.cover,
+    motif: req.motif === 'template_art' ? motifColors(body.templates) : [],
     eyebrow: KIT_COPY.eyebrow,
   };
   return { meta, ...body };
+}
+
+function motifColors(templates: readonly { name: string; bg?: string }[]): string[] {
+  return [...new Set(templates.flatMap((t) => (t.bg ? [t.bg] : [])))];
 }

@@ -18,6 +18,8 @@ export interface KitMeta {
   edition: string;
   size: KitSize;
   cover: KitCover;
+  /** Template art colours for the motif strip; empty for Motif None. */
+  motif: readonly string[];
   eyebrow: string;
 }
 
@@ -97,11 +99,23 @@ export function cover(page: KitPage, g: Grid, m: KitMeta, y: number): number {
     const st = { ...when, font: i === meta.length - 1 ? ('semibold' as const) : when.font };
     page.text(t, rx - metaW, base - (i + 1) * page.pen.lineHeight(st) - pt(2), st, 'right', metaW);
   });
+  let end = y + h;
   if (m.cover === 'rule') {
-    page.rect({ x: g.x, y: y + h + pt(4), w: g.w, h: pt(1.5) }, { fill: m.accent });
-    return y + h + pt(4) + pt(1.5) + pt(14);
+    page.rect({ x: g.x, y: end + pt(4), w: g.w, h: pt(1.5) }, { fill: m.accent });
+    end += pt(5.5);
   }
-  return y + h + pt(14);
+  return motifStrip(page, g, m.motif, end) + pt(14);
+}
+
+/** The accepted templates' own colours as one strip under the cover. */
+function motifStrip(page: KitPage, g: Grid, colors: readonly string[], y: number): number {
+  const shown = colors.slice(0, 6);
+  if (shown.length === 0) return y;
+  const w = g.w / shown.length;
+  shown.forEach((fill, i) => {
+    page.rect({ x: g.x + i * w, y: y + pt(4), w, h: pt(4) }, { fill });
+  });
+  return y + pt(8);
 }
 
 /** Page 2's title: "Door guide" with the accent rule. */

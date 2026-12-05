@@ -25,12 +25,19 @@ import { type Grid, pt, typeStyle } from './staff-kit-tokens.ts';
 /** Everything the Door guide prints, already resolved from the session and the org. */
 export interface DoorInput {
   meta: KitMeta;
-  templates: string[];
+  templates: KitTemplateChip[];
   anyPass: boolean;
   doorRows: DoorRow[];
   approvers: KitApproverRow[];
   modules: TrainingModuleId[];
   setup: Pick<TrainingSetup, 'roles' | 'houseRules' | 'contacts'>;
+}
+
+/** A template the door accepts, with the pass's own colours when it sets them. */
+export interface KitTemplateChip {
+  name: string;
+  bg?: string;
+  fg?: string;
 }
 
 export const MINI = { w: 40.64, h: 25.4 };
@@ -39,20 +46,34 @@ const PER_ROW = 4;
 
 const semi = (st: TextStyle): TextStyle => ({ ...st, font: 'semibold' });
 
-function mini(page: KitPage, x: number, y: number, org: string, name: string): void {
+function mini(page: KitPage, x: number, y: number, org: string, t: KitTemplateChip): void {
+  const ink = t.fg ?? COLORS.ink;
   page.rect(
     { x, y, w: MINI.w, h: MINI.h },
-    { fill: COLORS.wash, stroke: COLORS.ink, w: pt(0.75), r: 2 },
+    t.bg ? { fill: t.bg, r: 2 } : { fill: COLORS.wash, stroke: COLORS.ink, w: pt(0.75), r: 2 },
   );
   const tw = MINI.w - 6 - CODE_BOX_MM - 2;
-  const o = semi(typeStyle('caption'));
-  page.text(page.pen.wrap(org, tw, o, 1)[0] ?? '', x + 3, y + 3, o);
-  const n = { ...semi(typeStyle('body')), size: pt(9.5), lh: 1.15 };
-  const lines = page.pen.wrap(name, tw, n, 3);
+  let o = { ...semi(typeStyle('caption')), color: ink };
+  let orgLines = page.pen.wrap(org, tw, o, 2);
+  while (orgLines.some((l) => l.endsWith('…')) && o.size > pt(6)) {
+    o = { ...o, size: o.size - pt(0.5) };
+    orgLines = page.pen.wrap(org, tw, o, 2);
+  }
+  const ol = page.pen.lineHeight(o);
+  for (const [i, l] of orgLines.entries()) page.text(l, x + 3, y + 3 + i * ol, o);
+  const n = { ...semi(typeStyle('body')), size: pt(9.5), lh: 1.15, color: ink };
   const lh = page.pen.lineHeight(n);
+  const room = Math.max(1, Math.floor((MINI.h - 6 - orgLines.length * ol) / lh));
+  const lines = page.pen.wrap(t.name, tw, n, Math.min(3, room));
   for (const [i, l] of lines.entries())
     page.text(l, x + 3, y + MINI.h - 3 - (lines.length - i) * lh, n);
-  codeBox(page, x + MINI.w - 3 - CODE_BOX_MM, y + (MINI.h - CODE_BOX_MM - pt(10)) / 2, CODE_BOX_MM);
+  codeBox(
+    page,
+    x + MINI.w - 3 - CODE_BOX_MM,
+    y + (MINI.h - CODE_BOX_MM - pt(10)) / 2,
+    CODE_BOX_MM,
+    ink,
+  );
 }
 
 function pill(
@@ -88,7 +109,7 @@ function accept(page: KitPage, g: Grid, d: DoorInput, y0: number): number {
   let y = section(page, g, y0, KIT_COPY.weAccept, size);
   const names =
     d.anyPass || d.templates.length === 0
-      ? [fill(KIT_PRINT_COPY.anyPassFrom, d.meta.orgName, 'org')]
+      ? [{ name: fill(KIT_PRINT_COPY.anyPassFrom, d.meta.orgName, 'org') }]
       : d.templates.slice(0, MINI_MAX);
   const gap = (g.w - PER_ROW * MINI.w) / (PER_ROW - 1);
   names.forEach((n, i) => {
@@ -101,7 +122,10 @@ function accept(page: KitPage, g: Grid, d: DoorInput, y0: number): number {
   const body = typeStyle('body', size);
   if (!d.anyPass && more > 0) {
     const cap = typeStyle('caption', size);
-    const rest = `${fill(KIT_PRINT_COPY.more, more)}: ${d.templates.slice(MINI_MAX).join(', ')}`;
+    const rest = `${fill(KIT_PRINT_COPY.more, more)}: ${d.templates
+      .slice(MINI_MAX)
+      .map((t) => t.name)
+      .join(', ')}`;
     y += page.para(rest, g.x, y - pt(4), g.w, cap, 2);
   }
   page.text(KIT_PRINT_COPY.showsCode, g.x, y, semi(body));
@@ -210,9 +234,12 @@ function ask(page: KitPage, g: Grid, d: DoorInput, y0: number): number {
   }
   y += pt(6);
   const w = g.span(4);
-  blank(page, g.colX(0), y, KIT_COPY.managerTonight, w, size);
-  blank(page, g.colX(4), y, KIT_COPY.secondManager, w, size);
-  blank(page, g.colX(8), y, KIT_COPY.reachBy, w, size);
+  // Names are printed when they are known; write-in lines only stand in for them when they are not.
+  if (!d.approvers.some((a) => a.role === 'manager')) {
+    blank(page, g.colX(0), y, KIT_COPY.managerTonight, w, size);
+    blank(page, g.colX(4), y, KIT_COPY.secondManager, w, size);
+    blank(page, g.colX(8), y, KIT_COPY.reachBy, w, size);
+  } else blank(page, g.colX(0), y, KIT_COPY.reachBy, w, size);
   return y + page.pen.lineHeight(body) + pt(6);
 }
 

@@ -3,6 +3,9 @@ import { all, placeholders } from '../../platform/db.ts';
 export interface KitTemplateRow {
   id: string;
   name: string;
+  /** The pass's own colours, as the template stores them (`rgb(...)` or hex); null when it sets none. */
+  bg: string | null;
+  fg: string | null;
 }
 
 /** The names of the org's own or baked templates a session accepts, in the order given. */
@@ -14,8 +17,12 @@ export async function templateNames(
   if (ids.length === 0) return [];
   const rows = await all<KitTemplateRow>(
     db,
-    `SELECT id, name FROM templates WHERE (org_id = ? OR org_id IS NULL) AND status = 'active'
-       AND id IN (${placeholders(ids.length)})`,
+    `SELECT t.id, t.name, json_extract(v.pass_json, '$.backgroundColor') AS bg,
+            json_extract(v.pass_json, '$.foregroundColor') AS fg
+       FROM templates t
+       LEFT JOIN template_versions v ON v.template_id = t.id AND v.version = t.active_version
+      WHERE (t.org_id = ? OR t.org_id IS NULL) AND t.status = 'active'
+        AND t.id IN (${placeholders(ids.length)})`,
     [orgId, ...ids],
   );
   const byId = new Map(rows.map((r) => [r.id, r]));
@@ -49,7 +56,7 @@ export async function eventNames(
   ids: readonly string[],
 ): Promise<string[]> {
   if (ids.length === 0) return [];
-  const rows = await all<KitTemplateRow>(
+  const rows = await all<{ id: string; name: string }>(
     db,
     `SELECT id, name FROM scan_events WHERE org_id = ? AND id IN (${placeholders(ids.length)})`,
     [orgId, ...ids],

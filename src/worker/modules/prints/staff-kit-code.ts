@@ -7,7 +7,13 @@ import { pt, typeStyle } from './staff-kit-tokens.ts';
 export const CODE_BOX_MM = 11;
 
 /** The hatched stand-in for a code at (x, y), with its caption below. Returns the height used. */
-export function codeBox(page: KitPage, x: number, y: number, s = CODE_BOX_MM): number {
+export function codeBox(
+  page: KitPage,
+  x: number,
+  y: number,
+  s = CODE_BOX_MM,
+  ink: string = COLORS.ink,
+): number {
   const box = [
     [x, y],
     [x + s, y],
@@ -20,7 +26,7 @@ export function codeBox(page: KitPage, x: number, y: number, s = CODE_BOX_MM): n
     stroke: COLORS.ink,
     w: pt(0.75),
   });
-  const cap = typeStyle('footer');
+  const cap = { ...typeStyle('footer'), color: ink };
   page.text(KIT_PRINT_COPY.codePill, x, y + s + pt(1.5), cap, 'center', s);
   return s + pt(1.5) + page.pen.lineHeight(cap);
 }
