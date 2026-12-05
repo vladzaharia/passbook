@@ -73,9 +73,13 @@ const bound = () =>
     staff_via: string | null;
     staff_level: string | null;
     staff_step_level: string | null;
-  }>(t.db, 'SELECT staff_id, staff_via, staff_level, staff_step_level FROM scanners WHERE id = ?', [
-    scannerId,
-  ]);
+    staff_factor: string | null;
+    staff_pin_kind: string | null;
+  }>(
+    t.db,
+    'SELECT staff_id, staff_via, staff_level, staff_step_level, staff_factor, staff_pin_kind FROM scanners WHERE id = ?',
+    [scannerId],
+  );
 
 describe('POST /scan/staff/badge', () => {
   it('signs the linked person in by a scan code', async () => {
@@ -88,6 +92,8 @@ describe('POST /scan/staff/badge', () => {
       staff_id: staff.id,
       staff_via: 'badge',
       staff_level: 'low',
+      staff_factor: 'static',
+      staff_pin_kind: null,
     });
   });
 
@@ -126,6 +132,8 @@ describe('POST /scan/staff/badge/pin', () => {
       staff_id: staff.id,
       staff_via: 'badge',
       staff_level: 'high',
+      staff_factor: 'static',
+      staff_pin_kind: 'personal',
     });
     await setting('scan.levels.signIn', 'low');
   });

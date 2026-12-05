@@ -176,7 +176,7 @@ register(
   {
     method: 'get',
     path: '/{token}/barcode',
-    summary: 'Present this pass barcode',
+    summary: 'Present this pass barcode or LiveCode',
     params: PublicTokenParamSchema,
   },
   async (c) => {

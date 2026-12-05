@@ -77,7 +77,7 @@ export function registerActionRoutes(passesRoutes: ReturnType<typeof createRoute
     {
       method: 'post',
       path: '/{id}/rolling',
-      summary: 'Start rolling wallet codes on a pass whose template rolls',
+      summary: 'Start LiveCode on a pass whose template rolls',
       params: IdParamSchema,
       response: OkSchema,
     },

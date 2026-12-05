@@ -109,7 +109,7 @@ register(
   {
     method: 'get',
     path: '/passes/{id}/barcode',
-    summary: 'Present one of my passes',
+    summary: 'Present one of my passes, barcode or LiveCode',
     params: IdParamSchema,
   },
   async (c) => {
