@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { fixtures, makeOrg } from '../../../test/helpers/index.ts';
 import { all, run } from '../platform/db.ts';
 
-const MIGRATION = '0472';
+const MIGRATION = '0525';
 const HASH = 'a'.repeat(64);
 let seq = 0;
 
