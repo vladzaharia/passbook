@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { DEVICE_TYPES } from '../scan-roles.ts';
 import { IdSchema, OrgIdSchema, ProblemSchema, TimestampSchema } from './common.ts';
 import { EntitlementPresetSchema } from './entitlements/presets.ts';
+import { BrandingImageSchema, OrgBrandingSchema } from './orgs.ts';
 
 /**
  * The admin-set device type: one view on one paired credential (`columnsOf`/`typeOf` in
@@ -121,6 +122,18 @@ export const ScanDeviceTypeSchema = z
     type: DeviceTypeSchema,
     configEpoch: z.number().int().min(0),
     suspended: z.boolean(),
+    /** The device cookie's CSRF secret, as `GET /scan/session` returns it: a kiosk may not read the session, so a reloaded one boots from this. Null for a bearer terminal. */
+    csrfToken: z.string().nullable().optional(),
+    /** A kiosk only: the brand a freshly paired one gets from `POST /scan/pair`, so a reloaded kiosk shows it too. */
+    brand: z
+      .strictObject({
+        name: z.string(),
+        accent: OrgBrandingSchema.shape.accent.unwrap().nullable(),
+        logo: BrandingImageSchema.nullable(),
+      })
+      .optional(),
+    /** Only on the device that replaced another, once the old one is revoked: the shell rebinds its lock when it equals the locked `deviceId`. */
+    replaces: IdSchema.optional(),
   })
   .meta({
     description:
@@ -150,7 +163,11 @@ export const ScanTypeHeadersSchema = z.object({ 'x-scan-type': DeviceTypeSchema.
     'Not required on GET /scan/device/type or POST /scan/device, which never answer DEVICE_TYPE_CHANGED.',
 });
 
-/** `DEVICE_TYPE_CHANGED` is a header mismatch or a queued act across a switch: never retried. */
+/**
+ * `DEVICE_TYPE_CHANGED` is a header mismatch or a queued act across a switch: never retried. An act in flight
+ * across a switch answers `SCAN_CONFIG_CHANGED` first (the claim's epoch check); the replay then answers
+ * `DEVICE_TYPE_CHANGED`, so a client handles that code from the config refresh inside its replay.
+ */
 export const DEVICE_TYPE_ERROR_STATUS = {
   DEVICE_TYPE_CHANGED: 409,
   DEVICE_TYPE_UNSUPPORTED: 422,

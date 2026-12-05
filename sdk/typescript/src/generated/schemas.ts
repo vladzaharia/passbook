@@ -3435,6 +3435,8 @@ export type CreatedScanningDevice = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   settings: {
     checkIn?: {
@@ -3473,12 +3475,16 @@ export type CreatedScanningDevice = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   kiosk?: Record<string, unknown> | null;
   screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
+  readerEpoch?: number;
   reportedAt: number | null;
   paired: boolean;
   online: boolean;
@@ -7204,6 +7210,15 @@ export type PassDetail = {
   term?: {
     input: string;
     end: string | null;
+  } | null;
+  rolling?: {
+    intervalS: 60 | 300 | 600 | 1800;
+    wallets: Array<{
+      wallet: "google" | "apple" | "samsung";
+      cadenceS: number | null;
+      state: "rotating" | "refreshing" | "off" | "held" | "not_saved";
+      binding: "moved" | "second_save" | null;
+    }>;
   } | null;
   blockedUsers: Array<{
     id: string;
@@ -17388,6 +17403,9 @@ export type Problem = {
   signInUrl?: string;
   operationId?: string;
   headVersion?: string;
+  required?: "low" | "medium" | "high" | "top";
+  have?: "low" | "medium" | "high" | "top";
+  stepUp?: boolean;
 };
 
 export type PushFailedEvent = {
@@ -18385,7 +18403,7 @@ export type ScanCardAction = {
   kind: "check_in" | "add" | "take" | "set" | "use_up";
   available: boolean;
   lock: "role" | "approval" | "max" | null;
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   amount: {
     fixed: number;
   } | {
@@ -18633,7 +18651,7 @@ export type ScanFeedRow = {
   actionId: string | null;
   kind: "check_in" | "add" | "take" | "set" | "use_up" | "undo" | null;
   outcome: "ok" | "heads_up" | "refused";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   amount: number | null;
   before?: unknown;
   after?: unknown;
@@ -18664,7 +18682,7 @@ export type ScanHelpListResponse = {
     max: number | null;
     state: "open" | "claimed" | "approved" | "used" | "denied" | "handled" | "cancelled" | "expired";
     level: "normal" | "escalated";
-    needsLevel?: "low" | "medium" | "high" | "top";
+    needsLevel?: "low" | "medium" | "high" | "top" | null;
     decidedLevel?: "low" | "medium" | "high" | "top" | null;
     comingName?: string | null;
     extendedAt?: number | null;
@@ -18681,6 +18699,7 @@ export type ScanHelpListResponse = {
     grantExpiresAt: number | null;
     usedScanId: string | null;
     version: number;
+    noteCount?: number;
   }>;
   nextCursor: string | null;
 };
@@ -18705,7 +18724,7 @@ export type ScanHelpRetrieveResponse = {
   max: number | null;
   state: "open" | "claimed" | "approved" | "used" | "denied" | "handled" | "cancelled" | "expired";
   level: "normal" | "escalated";
-  needsLevel?: "low" | "medium" | "high" | "top";
+  needsLevel?: "low" | "medium" | "high" | "top" | null;
   decidedLevel?: "low" | "medium" | "high" | "top" | null;
   comingName?: string | null;
   extendedAt?: number | null;
@@ -18722,6 +18741,7 @@ export type ScanHelpRetrieveResponse = {
   grantExpiresAt: number | null;
   usedScanId: string | null;
   version: number;
+  noteCount?: number;
 };
 
 export type ScanHostsCreateParams = {
@@ -18795,7 +18815,7 @@ export type ScanOutcome = {
   };
   scanId: string | null;
   kind: "ok" | "heads_up" | "refused" | "ready";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   replay: boolean;
   action: {
     id: string;
@@ -19096,7 +19116,7 @@ export type ScanRecent = {
     scanId: string;
     at: number;
     outcome: "ok" | "heads_up" | "refused";
-    reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     actionLabel: string;
     title: string | null;
     value: {
@@ -19120,7 +19140,7 @@ export type ScanRecord = {
   id: string;
   at: number;
   outcome: "ok" | "heads_up" | "refused";
-  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+  reason: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
   kind: "check_in" | "add" | "take" | "set" | "use_up" | "undo" | null;
   actionId: string | null;
   actionLabel: string | null;
@@ -19155,6 +19175,7 @@ export type ScanRecord = {
   undoneAt: number | null;
   undoneBy: string | null;
   undoes: string | null;
+  identifyId?: string | null;
 };
 
 export type ScanRoster = {
@@ -19257,7 +19278,9 @@ export type ScanSession = {
         pin: "personal" | "staff" | null;
       };
       stepLevel?: "low" | "medium" | "high" | "top";
+      stepUntil?: number;
     };
+    cameraDefault?: "on" | "off" | null;
   } | null;
   levels?: {
     signIn: "low" | "medium" | "high" | "top";
@@ -19279,6 +19302,12 @@ export type ScanSession = {
   csrfToken: string | null;
   undoWindowMinutes: number;
   counts: ScanCounts;
+  identify?: {
+    allowed: boolean;
+    start: "check_in" | "identify";
+  };
+  noteSuggestions?: Array<string>;
+  resultFrame?: boolean;
 };
 
 export type ScanSessionOrKiosk = ScanSession | {
@@ -19460,6 +19489,9 @@ export type ScanSetupAnswer = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
+      resultFrame?: boolean | null;
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -19484,6 +19516,8 @@ export type ScanSetupAnswer = {
           arrangement?: string;
         };
         follows?: Array<string>;
+        identify?: "off" | "allowed" | "default";
+        camera?: "on" | "off";
       };
       role: "scan" | "customer" | "monitor";
     }>;
@@ -19572,6 +19606,9 @@ export type ScanSetupsCreateParams = {
     display?: {
       arrangement?: string;
     };
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   timeZone: string;
   watch?: {
@@ -19781,6 +19818,9 @@ export type ScanSetupsUpdateParams = {
     display?: {
       arrangement?: string;
     };
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   watch?: {
     scannerIds?: Array<string>;
@@ -19856,6 +19896,13 @@ export type ScanStaff = {
   badges?: number;
   badgePinSet?: boolean;
   badgeState?: "none" | "invited" | "claimed" | "pin_set" | "ready" | "code_expired" | "review";
+  link?: {
+    userId: string;
+    name: string | null;
+  } | null;
+  overridesThisHour?: number;
+  identify?: boolean;
+  cameraDefault?: "on" | "off" | null;
 };
 
 export type ScanStaffBadgesListResponse = {
@@ -19869,6 +19916,7 @@ export type ScanStaffBadgesListResponse = {
     createdAt: number;
     endedAt: number | null;
     endCause: "unlinked" | "holder_changed" | "staff_removed" | "pass_removed" | null;
+    factor?: "rolling" | "static";
     tags?: Array<{
       id: string;
       tier: "secure" | "basic";
@@ -19921,6 +19969,7 @@ export type ScanStaffBadgesRetrieveResponse = {
   createdAt: number;
   endedAt: number | null;
   endCause: "unlinked" | "holder_changed" | "staff_removed" | "pass_removed" | null;
+  factor?: "rolling" | "static";
   tags?: Array<{
     id: string;
     tier: "secure" | "basic";
@@ -19955,11 +20004,17 @@ export type ScanStaffCreateParams = {
   orgId: string;
   name: string;
   role: "door" | "desk" | "manager";
+  identify?: boolean;
+  cameraDefault?: "on" | "off" | null;
 };
 
 export type ScanStaffCreateResponse = {
   staff: ScanStaff;
   pin: string | null;
+};
+
+export type ScanStaffLinkParams = {
+  email: string;
 };
 
 export type ScanStaffListResponse = {
@@ -19977,10 +20032,190 @@ export type ScanStaffResetUntaggedResponse = {
   flagged: number;
 };
 
+export type ScanStaffTrainingListResponse = {
+  items: Array<{
+    staffId: string;
+    name: string;
+    role: "door" | "desk" | "manager";
+    disabledAt: number | null;
+    rounds: Array<{
+      round: "scanner" | "desk" | "approval" | "kiosk";
+      needed: boolean;
+      state: "not_started" | "in_progress" | "practised";
+      practisedAt: number | null;
+      signedOff: {
+        by: string;
+        byName: string | null;
+        at: number;
+      } | null;
+    }>;
+  }>;
+  hasMore?: boolean;
+  nextCursor?: string;
+};
+
+export type ScanStaffTrainingResetPracticeParams = {
+  rounds: Array<"scanner" | "desk" | "approval" | "kiosk">;
+};
+
+export type ScanStaffTrainingResetPracticeResponse = {
+  staffId: string;
+  name: string;
+  role: "door" | "desk" | "manager";
+  disabledAt: number | null;
+  rounds: Array<{
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    needed: boolean;
+    state: "not_started" | "in_progress" | "practised";
+    practisedAt: number | null;
+    signedOff: {
+      by: string;
+      byName: string | null;
+      at: number;
+    } | null;
+  }>;
+  progress: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    state: "not_started" | "in_progress" | "practised";
+    run: "round" | "chapter" | "rusty" | "one_more" | null;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    kitEdition: string | null;
+    practisedAt: number | null;
+    updatedAt: number;
+  }>;
+  signOffs: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    signedOffBy: string;
+    signedOffAt: number;
+  }>;
+};
+
+export type ScanStaffTrainingRetrieveResponse = {
+  staffId: string;
+  name: string;
+  role: "door" | "desk" | "manager";
+  disabledAt: number | null;
+  rounds: Array<{
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    needed: boolean;
+    state: "not_started" | "in_progress" | "practised";
+    practisedAt: number | null;
+    signedOff: {
+      by: string;
+      byName: string | null;
+      at: number;
+    } | null;
+  }>;
+  progress: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    state: "not_started" | "in_progress" | "practised";
+    run: "round" | "chapter" | "rusty" | "one_more" | null;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    kitEdition: string | null;
+    practisedAt: number | null;
+    updatedAt: number;
+  }>;
+  signOffs: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    signedOffBy: string;
+    signedOffAt: number;
+  }>;
+};
+
+export type ScanStaffTrainingSignOffParams = {
+  rounds: Array<"scanner" | "desk" | "approval" | "kiosk">;
+};
+
+export type ScanStaffTrainingSignOffResponse = {
+  staffId: string;
+  name: string;
+  role: "door" | "desk" | "manager";
+  disabledAt: number | null;
+  rounds: Array<{
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    needed: boolean;
+    state: "not_started" | "in_progress" | "practised";
+    practisedAt: number | null;
+    signedOff: {
+      by: string;
+      byName: string | null;
+      at: number;
+    } | null;
+  }>;
+  progress: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    state: "not_started" | "in_progress" | "practised";
+    run: "round" | "chapter" | "rusty" | "one_more" | null;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    kitEdition: string | null;
+    practisedAt: number | null;
+    updatedAt: number;
+  }>;
+  signOffs: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    signedOffBy: string;
+    signedOffAt: number;
+  }>;
+};
+
+export type ScanStaffTrainingUndoSignOffParams = {
+  rounds: Array<"scanner" | "desk" | "approval" | "kiosk">;
+};
+
+export type ScanStaffTrainingUndoSignOffResponse = {
+  staffId: string;
+  name: string;
+  role: "door" | "desk" | "manager";
+  disabledAt: number | null;
+  rounds: Array<{
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    needed: boolean;
+    state: "not_started" | "in_progress" | "practised";
+    practisedAt: number | null;
+    signedOff: {
+      by: string;
+      byName: string | null;
+      at: number;
+    } | null;
+  }>;
+  progress: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    state: "not_started" | "in_progress" | "practised";
+    run: "round" | "chapter" | "rusty" | "one_more" | null;
+    currentStep: "scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string | null;
+    chapter: "ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules" | string | null;
+    stepsDone: Array<"scanner.start" | "scanner.green" | "scanner.yellow" | "scanner.undo" | "scanner.red" | "scanner.your_call" | "scanner.m_ins_outs" | "scanner.m_wrong_door" | "scanner.m_groups" | "scanner.m_screenshots" | "scanner.m_printed" | "scanner.m_capacity" | "scanner.m_visitors" | "scanner.m_tags" | "scanner.m_badges" | "scanner.m_counter" | "scanner.m_pickup" | "scanner.not_found" | "scanner.wont_scan" | "scanner.manager" | "scanner.grey" | "scanner.your_turn" | "desk.find" | "desk.scan" | "desk.problems" | "desk.whos_in" | "desk.family" | "desk.notes" | "desk.accepted" | "desk.your_turn" | "approval.ask" | "approval.pin" | "approval.your_call" | "approval.who_decides" | "approval.your_turn" | "kiosk.set_out" | "kiosk.guest_view" | "kiosk.refusal" | "kiosk.hours" | "kiosk.help" | "kiosk.close" | "kiosk.recover" | string>;
+    kitEdition: string | null;
+    practisedAt: number | null;
+    updatedAt: number;
+  }>;
+  signOffs: Array<{
+    staffId: string;
+    round: "scanner" | "desk" | "approval" | "kiosk";
+    signedOffBy: string;
+    signedOffAt: number;
+  }>;
+};
+
 export type ScanStaffUpdateParams = {
   name?: string;
   role?: "door" | "desk" | "manager";
   disabled?: boolean;
+  identify?: boolean;
+  cameraDefault?: "on" | "off" | null;
 };
 
 export type ScanSummary = {
@@ -20096,6 +20331,8 @@ export type ScanWorkspace = {
       display?: {
         arrangement?: string;
       };
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
     };
     settings: {
       checkIn?: {
@@ -20134,12 +20371,16 @@ export type ScanWorkspace = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
+      resultFrame?: boolean | null;
     };
     kiosk?: Record<string, unknown> | null;
     screenNetwork?: Array<string> | null;
     capabilities: ScanDeviceCapabilities;
     nfcReader?: NfcReaderSettings;
     nfcReaderStatus?: NfcReaderStatus;
+    readerEpoch?: number;
     reportedAt: number | null;
     paired: boolean;
     online: boolean;
@@ -20452,6 +20693,9 @@ export type ScannerSettings = {
   display?: {
     arrangement?: string;
   };
+  identify?: "off" | "allowed" | "default";
+  camera?: "on" | "off";
+  resultFrame?: boolean | null;
 };
 
 export type ScannerStatusChangedEvent = {
@@ -20567,6 +20811,9 @@ export type ScannersCreateParams = {
     display?: {
       arrangement?: string;
     };
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   timeZone: string;
 };
@@ -20579,6 +20826,10 @@ export type ScannersCreateSamplePassResponse = {
 export type ScannersListResponse = {
   items: Array<Scanner>;
   nextCursor: string | null;
+};
+
+export type ScannersPairingCreateParams = {
+  replaces?: string;
 };
 
 export type ScannersPairingCreateResponse = {
@@ -20662,6 +20913,9 @@ export type ScannersUpdateParams = {
     display?: {
       arrangement?: string;
     };
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
 };
 
@@ -20715,6 +20969,8 @@ export type ScanningDevice = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   settings: {
     checkIn?: {
@@ -20753,12 +21009,16 @@ export type ScanningDevice = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   kiosk?: Record<string, unknown> | null;
   screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
+  readerEpoch?: number;
   reportedAt: number | null;
   paired: boolean;
   online: boolean;
@@ -20822,6 +21082,9 @@ export type ScanningSession = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -20916,6 +21179,9 @@ export type ScanningSessionDetail = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -20967,7 +21233,7 @@ export type ScanningSessionDetail = {
     outcome: "ok" | "heads_up" | "refused" | "undone";
     direction: "in" | "out" | null;
     scanId?: string | null;
-    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     staff?: string | null;
     method?: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
     undoable?: boolean;
@@ -21024,6 +21290,9 @@ export type ScanningSessionsCreateParams = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -21160,6 +21429,8 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
         arrangement?: string;
       };
       follows?: Array<string>;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
     };
     settings: {
       checkIn?: {
@@ -21198,12 +21469,16 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
+      resultFrame?: boolean | null;
     };
     kiosk?: Record<string, unknown> | null;
     screenNetwork?: Array<string> | null;
     capabilities: ScanDeviceCapabilities;
     nfcReader?: NfcReaderSettings;
     nfcReaderStatus?: NfcReaderStatus;
+    readerEpoch?: number;
     reportedAt: number | null;
     paired: boolean;
     online: boolean;
@@ -21241,6 +21516,7 @@ export type ScanningSessionsDevicesCreateParams = {
   deviceRole?: "scan" | "customer" | "monitor" | "kiosk";
   surface?: "phone" | "operator";
   input?: "auto" | "touch" | "keys";
+  nfcReader?: NfcReaderSettings;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -21258,6 +21534,8 @@ export type ScanningSessionsDevicesCreateParams = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   kiosk?: {
     entries: {
@@ -21487,6 +21765,8 @@ export type ScanningSessionsDevicesSetTypeResponse = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   settings: {
     checkIn?: {
@@ -21525,12 +21805,16 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   kiosk?: Record<string, unknown> | null;
   screenNetwork?: Array<string> | null;
   capabilities: ScanDeviceCapabilities;
   nfcReader?: NfcReaderSettings;
   nfcReaderStatus?: NfcReaderStatus;
+  readerEpoch?: number;
   reportedAt: number | null;
   paired: boolean;
   online: boolean;
@@ -21560,6 +21844,7 @@ export type ScanningSessionsDevicesUpdateParams = {
   name?: string;
   surface?: "phone" | "operator";
   input?: "auto" | "touch" | "keys";
+  nfcReader?: NfcReaderSettings;
   ownership?: "shared" | "personal";
   personalStaffId?: string | null;
   signInCeiling?: "door" | "desk" | "manager";
@@ -21577,6 +21862,8 @@ export type ScanningSessionsDevicesUpdateParams = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   revision?: number;
   kiosk?: {
@@ -21818,6 +22105,9 @@ export type ScanningSessionsSetupParams = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
+      resultFrame?: boolean | null;
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -21877,6 +22167,9 @@ export type ScanningSessionsUpdateParams = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -21925,7 +22218,7 @@ export type SessionActivity = {
     outcome: "ok" | "heads_up" | "refused" | "undone";
     direction: "in" | "out" | null;
     scanId?: string | null;
-    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
+    reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose" | null;
     staff?: string | null;
     method?: "camera" | "wedge" | "nfc" | "manual" | "auto" | null;
     undoable?: boolean;
@@ -23343,6 +23636,9 @@ export type TerminalActParams = {
     overrideId: string;
   } | {
     approveAs: string;
+  };
+  origin?: {
+    identifyId: string;
   };
 };
 

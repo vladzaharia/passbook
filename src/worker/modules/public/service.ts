@@ -82,6 +82,8 @@ export interface PublicPageModel {
   removal: { message: string | null } | null;
   /** What each channel offers this holder (the one gate). */
   channels: HolderChannels;
+  /** A rolling pass: no offline copy is offered. */
+  rolling: boolean;
 }
 
 export interface PassImage {
@@ -163,6 +165,7 @@ export async function pageModel(ctx: ServiceContext, pass: Pass): Promise<Public
     orgName: await holderOrgName(ctx.env.DB, pass.orgId, org?.name, pass.brandId),
     removal: pass.removedAt !== null ? { message: removal?.message?.trim() || null } : null,
     channels,
+    rolling,
   };
 }
 

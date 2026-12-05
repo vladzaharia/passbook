@@ -43,6 +43,9 @@ export interface ScannerRow {
   staffUntil: number | null;
   /** What the binding was made with (`0472`); null for a PIN binding. */
   staffVia: string | null;
+  /** The credential factor and PIN kind the binding was made with (`0540`); null before then. */
+  staffFactor: string | null;
+  staffPinKind: string | null;
   staffBadgeId: string | null;
   /** The pass's generations at bind (`0472`); a move ends the binding. */
   staffBadgeCredentialGeneration: number | null;
@@ -86,6 +89,8 @@ export interface Raw {
   staff_confirmed_at: number | null;
   staff_until: number | null;
   staff_via: string | null;
+  staff_factor: string | null;
+  staff_pin_kind: string | null;
   staff_badge_id: string | null;
   staff_badge_credential_generation: number | null;
   staff_badge_lifecycle_generation: number | null;
@@ -114,7 +119,7 @@ export const scannerHasScreens = async (db: D1Database, id: string): Promise<boo
 
 export const COLUMNS = `id, org_id, mode, kind, device_role, name, event_id, settings, time_zone, token_prefix, token_hash,
   csrf_secret, paired_at, expires_at, last_seen_at, contact_at, contact_prev_at, online_since, revoked_at, staff_id, staff_since, staff_auth_epoch, staff_seen_at, staff_confirmed_at, staff_until,
-  staff_via, staff_badge_id, staff_badge_credential_generation, staff_badge_lifecycle_generation, staff_level, staff_step_level, staff_step_seen_at,
+  staff_via, staff_factor, staff_pin_kind, staff_badge_id, staff_badge_credential_generation, staff_badge_lifecycle_generation, staff_level, staff_step_level, staff_step_seen_at,
   ownership, personal_staff_id, sign_in_ceiling, updated_at,
   credential_epoch, config_epoch,
   ${HAS_SCREENS_SQL} AS has_screens`;
@@ -151,6 +156,8 @@ export const toRow = (r: Raw): ScannerRow => ({
   staffConfirmedAt: r.staff_confirmed_at,
   staffUntil: r.staff_until,
   staffVia: r.staff_via,
+  staffFactor: r.staff_factor,
+  staffPinKind: r.staff_pin_kind,
   staffBadgeId: r.staff_badge_id,
   staffBadgeCredentialGeneration: r.staff_badge_credential_generation,
   staffBadgeLifecycleGeneration: r.staff_badge_lifecycle_generation,
