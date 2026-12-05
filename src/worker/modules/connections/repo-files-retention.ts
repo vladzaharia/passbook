@@ -14,7 +14,6 @@ export interface RetentionFile {
   state: string;
 }
 
-const COLUMNS = 'id, org_id, connection_id, state';
 /** The newest superseded revisions of a connection that retention keeps for removal diffs. */
 export const SUPERSEDED_KEPT = 2;
 
@@ -44,8 +43,9 @@ const scopeSql = (scope: Scope) =>
 export const unfinishedDue = (db: D1Database, now: number, after: string, limit: number) =>
   all<RetentionFile>(
     db,
-    `SELECT ${COLUMNS} FROM connection_files
-     WHERE state IN ('draft', 'pending') AND expires_at <= ? AND id > ? ORDER BY id LIMIT ?`,
+    `SELECT f.id, f.org_id, f.connection_id, f.state FROM connection_files f
+     WHERE f.state IN ('draft', 'pending') AND f.expires_at <= ? AND f.id > ?
+       AND NOT ${heldSql('f.org_id', 'f.connection_id')} ORDER BY f.id LIMIT ?`,
     [now, after, limit],
   );
 
@@ -73,9 +73,10 @@ export function supersededDue(
 export const endedBefore = (db: D1Database, before: number, after: string, limit: number) =>
   all<RetentionFile>(
     db,
-    `SELECT ${COLUMNS} FROM connection_files
-     WHERE state IN ('expired', 'discarded') AND COALESCE(expires_at, created_at) < ? AND id > ?
-     ORDER BY id LIMIT ?`,
+    `SELECT f.id, f.org_id, f.connection_id, f.state FROM connection_files f
+     WHERE f.state IN ('expired', 'discarded') AND COALESCE(f.expires_at, f.created_at) < ? AND f.id > ?
+       AND NOT ${heldSql('f.org_id', 'f.connection_id')}
+     ORDER BY f.id LIMIT ?`,
     [before, after, limit],
   );
 
@@ -116,6 +117,7 @@ export async function endUnfinished(
       undefined,
       'stale',
     ),
+    notHeld(f.id),
   ]);
   g.update('connection_files', {
     where: { id: f.id, state: f.state },
@@ -143,6 +145,7 @@ export async function deleteSuperseded(
 export async function deleteEnded(ctx: ServiceContext, f: RetentionFile): Promise<void> {
   const g = retentionGrant(ctx, f, 'clear', [
     exactlyOne('connection_files', { id: f.id, state: f.state }, undefined, 'stale'),
+    notHeld(f.id),
   ]);
   g.delete('connection_files', { where: { id: f.id, state: f.state }, require: 'one' });
   await g.commit();

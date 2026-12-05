@@ -142,6 +142,22 @@ describe('daily connection files', () => {
     expect(await Promise.all(ids.map(stateOf))).toEqual(['superseded', 'superseded', 'superseded']);
   });
 
+  it('keeps an expired draft and its objects while an org-wide retention hold stands', async () => {
+    const old = await draft();
+    await run(kit.env.DB, 'UPDATE connection_files SET expires_at = ? WHERE id = ?', [
+      kit.clock.now() - 1,
+      old.id,
+    ]);
+    await run(
+      kit.env.DB,
+      `INSERT INTO retention_holds (id, org_id, pass_id, placed_by_kind, placed_by, reason, created_at) VALUES (?, ?, NULL, 'org', ?, 'legal', ?)`,
+      [kit.ids.id(), kit.org.id, kit.actor.id, kit.clock.now()],
+    );
+    await dailyConnectionFiles(kit.sctx);
+    expect(await stateOf(old.id)).toBe('draft');
+    expect(await objects(old.id)).toBe(2);
+  });
+
   it('holds superseded revisions while a pass the connection issued is held (L3)', async () => {
     const d = await draft();
     const conn = await createUpload(kit, d.id);
