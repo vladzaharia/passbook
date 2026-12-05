@@ -19,7 +19,7 @@ import { act } from './act.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { finishedRead, isResent } from './batch-resend.ts';
 import { ONLINE_SLACK_MS, sessionAcceptsAt } from './batch-session-window.ts';
-import { loadTypeWindow } from './batch-type-window.ts';
+import { drainAdmitted, loadTypeWindow } from './batch-type-window.ts';
 import { recordRefused } from './device-type-applied.ts';
 import { deepFreeze } from './freeze.ts';
 import { requireOfflineQueue } from './offline-policy.ts';
@@ -206,7 +206,11 @@ export async function syncBatch(
     // a switch it has undergone stands, and only under a role the server can name for it.
     const covering = screen ? typeWindow.open(item.clientTs) : null;
     const fromDoor = covering?.from_type === 'scanner' || covering?.from_type === 'operator';
-    const barred = screen && door !== 'refused' && !replayed && (!screenRole || !fromDoor);
+    const barred =
+      screen &&
+      door !== 'refused' &&
+      !replayed &&
+      (!screenRole || !fromDoor || !drainAdmitted(covering, now));
     const crossed = byWindow ?? (barred ? covering : null);
     const taken =
       !barred && (door === 'refused' || sessionAcceptsAt(actor, clientTs, changes) || replayed);

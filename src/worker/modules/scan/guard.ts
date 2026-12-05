@@ -40,7 +40,6 @@ import { guardWithStaleFence, registerGuardRedo } from './guard-retry.ts';
 import { rowMatchesAuth } from './guard-row.ts';
 import { screenGate } from './guard-screen.ts';
 import { assertDeviceAdmits } from './guard-session-admits.ts';
-import { assertKioskTypeClaim } from './guard-type.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
 import { unbindStaff } from './repo-device-staff.ts';
 import { type GuardReads, scannerGuardReads, scannerScopeFrom } from './repo-guard.ts';
@@ -190,7 +189,6 @@ async function establish(
       const row = resolvedRow ?? (await getScanner(ctx.env.DB, auth.scannerId));
       if (!row || !rowMatchesAuth(row, auth)) throw unauthenticated();
       if (isKioskRole(auth.deviceRole)) {
-        assertKioskTypeClaim(c);
         gate = await kioskGate(c, ctx, auth, row, reads?.pausedAt);
       } else if (isScreenRole(auth.deviceRole)) screenGate(c, ctx, auth, row);
       const epochRow = storeRow ?? row;

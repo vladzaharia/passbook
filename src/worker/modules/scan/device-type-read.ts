@@ -12,6 +12,16 @@ import { replacedBy } from './repo-device-type.ts';
 import { orgBrandOf } from './repo-session.ts';
 import { observedScanningSession } from './scanning-workspace-observation.ts';
 
+/** A branding column that does not parse reads as unset: the type read must still answer. */
+export function brandingOf(ctx: ServiceContext, orgId: string, raw: string | undefined): unknown {
+  try {
+    return JSON.parse(raw ?? '{}');
+  } catch {
+    ctx.log.warn('scan.device_type.branding_invalid', { code: 'ORG_BRANDING_INVALID', orgId });
+    return {};
+  }
+}
+
 /**
  * `GET /scan/device/type`: the type this device is stored as, whatever it believes, so a switched device
  * learns it. The stored type, never the view: a lapsed Kiosk stays `kiosk` and `suspended` says why it is closed.
@@ -29,7 +39,7 @@ export async function readDeviceType(
   const view = typeView(type, await entitlementsOf(ctx, scanner.orgId), scanner.mode);
   const replaced = await replacedBy(ctx.env.DB, scanner.id);
   const org = type === 'kiosk' ? await orgBrandOf(ctx.env.DB, scanner.orgId) : null;
-  const stored = OrgBrandingSchema.safeParse(JSON.parse(org?.branding ?? '{}'));
+  const stored = OrgBrandingSchema.safeParse(brandingOf(ctx, scanner.orgId, org?.branding));
   return {
     ...(org
       ? {

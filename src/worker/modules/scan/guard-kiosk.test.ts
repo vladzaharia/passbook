@@ -137,6 +137,16 @@ describe('the kiosk gate: network lock', () => {
     expect(await codeOf(await send('GET', '/devices', inside))).toBe('KIOSK_NOT_ALLOWED');
   });
 
+  it('answers the network refusal before a mismatched type claim', async () => {
+    const k = await pairKiosk(kit, templateId, { network: { cidrs: ['203.0.113.0/24'] } });
+    const out = { ...k.headers, 'cf-connecting-ip': '198.51.100.7', 'x-scan-type': 'customer' };
+    expect(await codeOf(await send('POST', '/kiosk/lookup', out, {}))).toBe('KIOSK_NETWORK');
+    const inside = { ...k.headers, 'cf-connecting-ip': '203.0.113.9', 'x-scan-type': 'customer' };
+    expect(await codeOf(await send('POST', '/kiosk/lookup', inside, {}))).toBe(
+      'DEVICE_TYPE_CHANGED',
+    );
+  });
+
   it('refuses an unreadable address when a list is set, and has no lock with none', async () => {
     const locked = await pairKiosk(kit, templateId, { network: { cidrs: ['203.0.113.0/24'] } });
     expect(await codeOf(await send('GET', '/devices', locked.headers))).toBe('KIOSK_NETWORK');

@@ -16,6 +16,7 @@ import { ipAllowed } from '../../platform/ip-allow.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { markNetworkRefusal } from '../kiosk/network-refusal.ts';
 import type { ScanActor } from './actor.ts';
+import { assertKioskTypeClaim } from './guard-type.ts';
 import type { ScannerRow } from './repo-device.ts';
 import { pausedAtOf } from './repo-device-pause.ts';
 
@@ -107,6 +108,8 @@ export async function kioskGate(
       { scannerId: row.id, orgId: row.orgId, mode: row.mode },
     );
   }
+  // After the network lock, before the allow-list: a switched device still learns of the switch, an off-network one is refused as such.
+  assertKioskTypeClaim(c);
   // The router runs the first matching handler: every one of them must be allowed, not only the last.
   const patterns = patternsOf(c);
   const pattern = patterns[0];
@@ -115,11 +118,12 @@ export async function kioskGate(
     report(c, auth);
     throw new ForbiddenError('A kiosk cannot do this.', 'KIOSK_NOT_ALLOWED');
   }
-  const paused = WHEN_RUNNING.has(key)
-    ? pausedAt === undefined
-      ? await pausedAtOf(ctx.env.DB, row.orgId, row.mode, row.id)
-      : pausedAt
-    : null;
+  const paused =
+    WHEN_RUNNING.has(key) || key === DRAIN
+      ? pausedAt === undefined
+        ? await pausedAtOf(ctx.env.DB, row.orgId, row.mode, row.id)
+        : pausedAt
+      : null;
   if (paused !== null) throw new ConflictError('This kiosk is paused. Ask staff.', 'KIOSK_PAUSED');
   const staffRoute = STAFF_ROUTE.test(pattern);
   return { guestOnly: !staffRoute, staffOnly: staffRoute && !SIGN_IN_OUT.has(key) };

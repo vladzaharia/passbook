@@ -54,3 +54,12 @@ export async function loadTypeWindow(
   );
   return judge;
 }
+
+/**
+ * A screen or kiosk drains the queue it held at the switch, and only while the switch is unanswered and
+ * inside the hold the device itself keeps (`HOLD_MAX_MS` in `type-switch/switch.ts`, 24 h): the device flushes
+ * before it reports the new type, so an answered switch has no queue left. With no `contact_before` the
+ * reads have no lower bound, so none is admitted.
+ */
+export const drainAdmitted = (c: OpenTypeChange | null, now: number): boolean =>
+  c !== null && c.applied_at === null && c.contact_before !== null && now - c.at <= MAX_WINDOW_MS;
