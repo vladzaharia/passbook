@@ -2835,6 +2835,24 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanTagsWrites": {
+    "resource": "terminal.tags",
+    "method": "startWrite",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagsWritesByIdAbort": {
+    "resource": "terminal.tags",
+    "method": "cancelWrite",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanTagsWritesByIdComplete": {
+    "resource": "terminal.tags",
+    "method": "completeWrite",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanUnpair": {
     "resource": "terminal",
     "method": "unpair",

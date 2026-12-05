@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "POST /api/v1/nfc/tag-programs/{id}/result 200.binding: field removed",
+      "class": "breaking",
+      "operationId": "nfc-programs.postNfcTagProgramsByIdResult",
+      "op": "POST /api/v1/nfc/tag-programs/{id}/result",
+      "change": "200.binding: field removed",
+      "note": "The result is a union now; each variant carries its own fields."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-programs/{id}/result 200.refusal: field removed",
+      "class": "breaking",
+      "operationId": "nfc-programs.postNfcTagProgramsByIdResult",
+      "op": "POST /api/v1/nfc/tag-programs/{id}/result",
+      "change": "200.refusal: field removed",
+      "note": "The result is a union now; each variant carries its own fields."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-programs/{id}/result 200.state: field removed",
+      "class": "breaking",
+      "operationId": "nfc-programs.postNfcTagProgramsByIdResult",
+      "op": "POST /api/v1/nfc/tag-programs/{id}/result",
+      "change": "200.state: field removed",
+      "note": "The result is a union now; each variant carries its own fields."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-programs/{id}/result 200.tag: field removed",
+      "class": "breaking",
+      "operationId": "nfc-programs.postNfcTagProgramsByIdResult",
+      "op": "POST /api/v1/nfc/tag-programs/{id}/result",
+      "change": "200.tag: field removed",
+      "note": "The result is a union now; each variant carries its own fields."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs/{id}/result 200.binding: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagProgramsByIdResult",
+      "op": "POST /api/v1/scan/tag-programs/{id}/result",
+      "change": "200.binding: field removed",
+      "note": "The result is a union now; each variant carries its own fields."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs/{id}/result 200.refusal: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagProgramsByIdResult",
+      "op": "POST /api/v1/scan/tag-programs/{id}/result",
+      "change": "200.refusal: field removed",
+      "note": "The result is a union now; each variant carries its own fields."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs/{id}/result 200.state: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagProgramsByIdResult",
+      "op": "POST /api/v1/scan/tag-programs/{id}/result",
+      "change": "200.state: field removed",
+      "note": "The result is a union now; each variant carries its own fields."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs/{id}/result 200.tag: field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagProgramsByIdResult",
+      "op": "POST /api/v1/scan/tag-programs/{id}/result",
+      "change": "200.tag: field removed",
+      "note": "The result is a union now; each variant carries its own fields."
+    },
+    {
+      "key": "POST /api/v1/scan/tags/writes new operation",
+      "class": "additive",
+      "operationId": "scan.postScanTagsWrites",
+      "op": "POST /api/v1/scan/tags/writes",
+      "change": "new operation",
+      "note": "New: a scanner starts writing a pass or person record to an NFC tag."
+    },
+    {
+      "key": "POST /api/v1/scan/tags/writes/{id}/abort new operation",
+      "class": "additive",
+      "operationId": "scan.postScanTagsWritesByIdAbort",
+      "op": "POST /api/v1/scan/tags/writes/{id}/abort",
+      "change": "new operation",
+      "note": "New: a scanner abandons a tag write it started."
+    },
+    {
+      "key": "POST /api/v1/scan/tags/writes/{id}/complete new operation",
+      "class": "additive",
+      "operationId": "scan.postScanTagsWritesByIdComplete",
+      "op": "POST /api/v1/scan/tags/writes/{id}/complete",
+      "change": "new operation",
+      "note": "New: a scanner reports a tag write it finished."
+    }
+  ]
+}
