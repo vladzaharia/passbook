@@ -58,6 +58,10 @@ export const RAW_WRITE_ALLOWLIST: Record<string, RawWriteEntry> = {
     reason:
       'primary-email change and email removal behind the admin route (requireAdmin session); status changes are platform.user.* grants',
   },
+  'src/worker/modules/idp/repo-platform-admin.ts': {
+    reason:
+      "dropAdminRoleStmt removes the 'admin' value from one person's users.last_roles (a cached copy of the last sign-in's roles) in the batch that ends their platform admin grant; a grant cannot express the json_each edit, and the acting admin's authority is already the grant row it follows (changes() ties it to that revoke)",
+  },
   'src/worker/modules/channels/repo.ts': {
     reason:
       'pass_channel_copies is insert-once evidence written where a copy is delivered (bearer link or Apple device); it grants nothing and no tenant principal exists there',
