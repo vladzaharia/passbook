@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { makeUser } from '../../../../test/helpers/index.ts';
 import { withoutTrigger } from '../../../../test/helpers/triggers.ts';
 import { all, first } from '../../platform/db.ts';
-import { type StaffLinkKit, setupStaffLinkKit } from './staff-link-test-kit.ts';
+import { type StaffLinkKit, setupStaffLinkKit } from './staff-link-test-fixtures.ts';
 
 const cookieOf = (res: Response) => (res.headers.get('set-cookie') ?? '').split(';')[0] ?? '';
 

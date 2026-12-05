@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { makeOrg } from '../../../../test/helpers/index.ts';
-import { setupStaffLinkKit } from './staff-link-test-kit.ts';
+import { setupStaffLinkKit } from './staff-link-test-fixtures.ts';
 import { grantScanMembership } from './test-kit.ts';
 
 describe.each(['false', 'true'])(

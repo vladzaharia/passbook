@@ -5,7 +5,7 @@ import { all, first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { ipPrefix } from '../../platform/ip.ts';
 import { STAFF_JOIN_PER_IP } from './staff-link-join.ts';
-import { setupStaffLinkKit } from './staff-link-test-kit.ts';
+import { setupStaffLinkKit } from './staff-link-test-fixtures.ts';
 
 const code = async (res: Response) => ((await res.json()) as { code: string }).code;
 const live = (k: Awaited<ReturnType<typeof setupStaffLinkKit>>) =>

@@ -185,10 +185,7 @@ export function scopeOf(input: GrantInput): GrantScope {
       'GRANT_BAD_PRINCIPAL',
       `${input.purpose} is held by a platform admin only.`,
     );
-  if (
-    scope === 'platform' &&
-    (p.kind === 'membership' || p.kind === 'scanner' || p.kind === 'join' || p.kind === 'requester')
-  )
+  if (scope === 'platform' && ['membership', 'scanner', 'join', 'requester'].includes(p.kind))
     throw new AuthorityError(
       'GRANT_BAD_PRINCIPAL',
       'A membership, scanner, join link or requester cannot hold a platform grant.',

@@ -2843,10 +2843,28 @@
     "fix": "Drop the cursor and list again from the start.",
     "retryable": false
   },
+  "SCAN_STAFF_DEVICE_EXISTS": {
+    "title": "Staff device already set up",
+    "when": "A staff device for this person and event was set up at the same moment.",
+    "fix": "Send the request again.",
+    "retryable": true
+  },
+  "SCAN_STAFF_LINK_NONE": {
+    "title": "No staff access found",
+    "when": "The caller has no staff link to this event, or the event is not open to staff sign-in.",
+    "fix": "Ask an admin to link your account to the event's staff list.",
+    "retryable": false
+  },
   "SCAN_STAFF_NOT_FOUND": {
     "title": "Staff member not found",
     "when": "No staff member with this id exists.",
     "fix": "Check the id with the scanner's staff list.",
+    "retryable": false
+  },
+  "SCAN_STAFF_SIGN_IN_OFF": {
+    "title": "Staff sign-in off",
+    "when": "Staff sign-in is turned off for this event.",
+    "fix": "Ask an admin to turn on staff sign-in for the event.",
     "retryable": false
   },
   "SCAN_SUMMARY_SESSION_FORBIDDEN": {
@@ -3009,6 +3027,12 @@
     "title": "Staff sign-in off",
     "when": "Staff sign-in is not turned on for this scanner.",
     "fix": "Turn on staff sign-in in the scanner's settings.",
+    "retryable": false
+  },
+  "STAFF_SIGN_IN_OIDC": {
+    "title": "Polaris ID required",
+    "when": "The caller's session was not started with Polaris ID.",
+    "fix": "Sign in with Polaris ID, then retry.",
     "retryable": false
   },
   "STAFF_SIGN_IN_REQUIRED": {
