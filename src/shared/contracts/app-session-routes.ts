@@ -177,8 +177,9 @@ export const APP_ALLOWED_ROUTES: readonly string[] = [
   'GET /api/v1/scan-setups/:id',
   'PATCH /api/v1/scan-setups/:id',
   'POST /api/v1/scan-setups/admin-session',
-  // scan-staff (12)
+  // scan-staff (13)
   'GET /api/v1/scan-staff',
+  'GET /api/v1/scan-staff/:id',
   'GET /api/v1/scan-staff/training',
   'GET /api/v1/scan-staff/:id/training',
   'POST /api/v1/scan-staff/:id/unlock-pin',

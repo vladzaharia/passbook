@@ -2,6 +2,7 @@ import type { OffboardPlan } from '../../../shared/contracts/idp-access.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { liveSponsorsOfUser } from '../dev-access/repo-sponsors.ts';
 import { sandboxOfUser } from '../developer/repo.ts';
+import { keptLinkOrgs } from '../scan/repo-staff-link.ts';
 import { requireUser } from '../users/service.ts';
 import { isLiveAdmin } from './platform-admin.ts';
 import { activePlatformGrants } from './repo-role-grants.ts';
@@ -33,6 +34,13 @@ export async function offboardPlan(ctx: ServiceContext, userId: string): Promise
     platformKeysMadeBy(db, userId),
     sandboxOfUser(db, userId),
   ]);
+  const keptLinks = await keptLinkOrgs(db, userId);
+  const keptOrgs = new Map(
+    memberships
+      .filter((m) => !REVOCABLE.includes(m.org_status))
+      .map((m) => [m.org_id, m.org_name] as const),
+  );
+  for (const o of keptLinks) keptOrgs.set(o.id, o.name);
   const revoked = memberships.filter((m) => REVOCABLE.includes(m.org_status));
   const orgs = await orgInfo(
     db,
@@ -51,9 +59,7 @@ export async function offboardPlan(ctx: ServiceContext, userId: string): Promise
       membershipId: m.membership_id,
       org: { id: m.org_id, name: m.org_name },
     })),
-    kept: memberships
-      .filter((m) => !REVOCABLE.includes(m.org_status))
-      .map((m) => ({ org: { id: m.org_id, name: m.org_name } })),
+    kept: [...keptOrgs].map(([id, name]) => ({ org: { id, name } })),
     sponsorships: sponsorOrgs.map((s) => ({
       org: { id: s.org_id, name: orgs.get(s.org_id)?.name ?? '' },
     })),

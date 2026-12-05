@@ -23359,6 +23359,8 @@ type ScanStaffResetUntaggedResponse struct {
 	Flagged int64 `json:"flagged"`
 }
 
+type ScanStaffRetrieveResult = ScanStaff
+
 type ScanStaffTrainingListResponse struct {
 	Items      []ScanStaffTrainingListResponseItemsItem `json:"items"`
 	HasMore    *bool                                    `json:"hasMore,omitempty"`
