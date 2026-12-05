@@ -272,5 +272,14 @@ describe('channel apply: review fixes', () => {
       );
     expect((await eventsOf(reached)).map((e) => e.channel)).toEqual([]);
     expect((await eventsOf(missed)).map((e) => e.channel)).toEqual(['apple']);
+    const requester = await all<{ by: string | null }>(
+      t.db,
+      "SELECT json_extract(data, '$.requestedBy') AS by FROM pass_events WHERE kind = 'pass.channels_changed' AND json_extract(data, '$.runId') = ?",
+      [b],
+    );
+    expect(requester.length).toBeGreaterThan(0);
+    const requestedBy = (await t.runOf(b))?.requested_by;
+    expect(requestedBy).toBeTruthy();
+    expect(requester.every((r) => r.by === requestedBy)).toBe(true);
   });
 });
