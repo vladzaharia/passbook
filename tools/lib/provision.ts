@@ -24,7 +24,7 @@ export interface WranglerNames {
 interface WranglerShape {
   name: string;
   d1_databases?: { database_name: string }[];
-  queues?: { producers?: { queue: string }[] };
+  queues?: { producers?: { queue: string }[]; consumers?: { queue: string }[] };
   r2_buckets?: { bucket_name: string }[];
 }
 
@@ -36,7 +36,14 @@ export function namesFrom(config: WranglerShape): WranglerNames {
   return {
     worker: config.name,
     database,
-    queues: (config.queues?.producers ?? []).map((p) => p.queue),
+    // A consumer with no producer binding (the Email Sending event queue) must exist before deploy too.
+    queues: [
+      ...new Set(
+        [...(config.queues?.producers ?? []), ...(config.queues?.consumers ?? [])].map(
+          (q) => q.queue,
+        ),
+      ),
+    ],
     bucket,
   };
 }

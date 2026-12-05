@@ -35,6 +35,19 @@ const CONFIG = `{
 }`;
 
 describe('provision plan', () => {
+  it('lists a consumer-only queue once, after the producers', () => {
+    expect(
+      namesFrom({
+        name: 'wallet',
+        d1_databases: [{ database_name: 'wallet-platform' }],
+        queues: {
+          producers: [{ queue: 'a' }],
+          consumers: [{ queue: 'a' }, { queue: 'wallet-email-events' }],
+        },
+        r2_buckets: [{ bucket_name: 'wallet-passes' }],
+      }).queues,
+    ).toEqual(['a', 'wallet-email-events']);
+  });
   it('reads names from wrangler config', () => {
     expect(
       namesFrom({

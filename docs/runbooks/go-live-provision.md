@@ -29,6 +29,8 @@ node tools/provision.ts --apply
 
 Commit the D1 id it wrote to `wrangler.jsonc`.
 
+The queue `wallet-email-events` has a consumer and no producer binding; the script creates it too. Run this step before the deploy that adds it, then subscribe it to Email Sending events ([[Go-Live Secrets]] covers the sending domain): dashboard, Email Service, event subscriptions, sending domain, events `message.bounced` and `message.complained`, destination queue `wallet-email-events`. A hard bounce or a complaint then suppresses the recipient for every org (`email.suppressed_by_event`). Check one send to a bounce-simulating address in staging.
+
 ## 3. Check placeholders
 
 ```sh name=deploy-check confirm=no
