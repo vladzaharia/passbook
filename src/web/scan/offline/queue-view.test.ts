@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import type { QueueRow } from './queue-store.ts';
+import type { StoredRow } from './queue-store.ts';
 import { queueView } from './queue-view.ts';
 
-const row = (over: Partial<QueueRow> = {}): QueueRow => ({
+const row = (over: Partial<StoredRow> = {}): StoredRow => ({
   key: 'k1',
   scannerId: 's1',
-  code: 'ABCDEFGHIJKLMNOPQRSTUVWX2F',
+  tail: 'WX2F',
   method: 'camera',
   clientTs: 100,
   door: 'listed',

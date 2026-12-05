@@ -4358,6 +4358,7 @@ type CreatedScanningDevice struct {
 	Capabilities     ScanDeviceCapabilities                  `json:"capabilities"`
 	NFCReader        *NfcReaderSettings                      `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                         `json:"nfcReaderStatus,omitempty"`
+	ReaderEpoch      *int64                                  `json:"readerEpoch,omitempty"`
 	ReportedAt       *int64                                  `json:"reportedAt"`
 	Paired           bool                                    `json:"paired"`
 	Online           bool                                    `json:"online"`
@@ -8521,6 +8522,7 @@ type PassDetail struct {
 	AssetNames       []string                         `json:"assetNames"`
 	Stamps           map[string]any                   `json:"stamps,omitempty"`
 	Term             map[string]any                   `json:"term,omitempty"`
+	Rolling          map[string]any                   `json:"rolling,omitempty"`
 	BlockedUsers     []PassDetailBlockedUsersItem     `json:"blockedUsers"`
 	DownloadURL      *string                          `json:"downloadUrl"`
 	PublicURL        *string                          `json:"publicUrl"`
@@ -17358,15 +17360,6 @@ type PlatformOrgsListResponseItemsItemCounts struct {
 	Members     *int64 `json:"members,omitempty"`
 }
 
-type PlatformOrgsPersonalLabelsListItem struct {
-	OrgID string `json:"orgId"`
-	Label string `json:"label"`
-}
-
-type PlatformOrgsPersonalLabelsListQuery struct {
-	Cursor *string `json:"cursor,omitempty"`
-}
-
 type PlatformOrgsPersonalLabelsListResponse struct {
 	Items      []PlatformOrgsPersonalLabelsListResponseItemsItem `json:"items"`
 	NextCursor *string                                           `json:"nextCursor"`
@@ -23157,20 +23150,22 @@ type ScanSetupsUpdateResponseAccepts3 struct {
 }
 
 type ScanStaff struct {
-	ID               string         `json:"id"`
-	OrgID            string         `json:"orgId"`
-	Name             string         `json:"name"`
-	Role             string         `json:"role"`
-	PINSetAt         int64          `json:"pinSetAt"`
-	PINResetRequired bool           `json:"pinResetRequired"`
-	PINLockedToday   bool           `json:"pinLockedToday"`
-	Locked           bool           `json:"locked"`
-	DisabledAt       *int64         `json:"disabledAt"`
-	Today            int64          `json:"today"`
-	LastScan         map[string]any `json:"lastScan"`
-	Badges           *int64         `json:"badges,omitempty"`
-	BadgePINSet      *bool          `json:"badgePinSet,omitempty"`
-	BadgeState       *string        `json:"badgeState,omitempty"`
+	ID                string         `json:"id"`
+	OrgID             string         `json:"orgId"`
+	Name              string         `json:"name"`
+	Role              string         `json:"role"`
+	PINSetAt          int64          `json:"pinSetAt"`
+	PINResetRequired  bool           `json:"pinResetRequired"`
+	PINLockedToday    bool           `json:"pinLockedToday"`
+	Locked            bool           `json:"locked"`
+	DisabledAt        *int64         `json:"disabledAt"`
+	Today             int64          `json:"today"`
+	LastScan          map[string]any `json:"lastScan"`
+	Badges            *int64         `json:"badges,omitempty"`
+	BadgePINSet       *bool          `json:"badgePinSet,omitempty"`
+	BadgeState        *string        `json:"badgeState,omitempty"`
+	Link              map[string]any `json:"link,omitempty"`
+	OverridesThisHour *int64         `json:"overridesThisHour,omitempty"`
 }
 
 type ScanStaffBadgesListResponse struct {
@@ -23187,6 +23182,7 @@ type ScanStaffBadgesListResponseItemsItem struct {
 	CreatedAt       int64                                           `json:"createdAt"`
 	EndedAt         *int64                                          `json:"endedAt"`
 	EndCause        *string                                         `json:"endCause"`
+	Factor          *string                                         `json:"factor,omitempty"`
 	Tags            []ScanStaffBadgesListResponseItemsItemTagsItem  `json:"tags,omitempty"`
 	Onboarding      *ScanStaffBadgesListResponseItemsItemOnboarding `json:"onboarding,omitempty"`
 }
@@ -23250,6 +23246,7 @@ type ScanStaffBadgesRetrieveResponse struct {
 	CreatedAt       int64                                      `json:"createdAt"`
 	EndedAt         *int64                                     `json:"endedAt"`
 	EndCause        *string                                    `json:"endCause"`
+	Factor          *string                                    `json:"factor,omitempty"`
 	Tags            []ScanStaffBadgesRetrieveResponseTagsItem  `json:"tags,omitempty"`
 	Onboarding      *ScanStaffBadgesRetrieveResponseOnboarding `json:"onboarding,omitempty"`
 }
@@ -23305,6 +23302,10 @@ type ScanStaffCreateResponse struct {
 
 type ScanStaffCreateResult = ScanStaffCreateResponse
 
+type ScanStaffLinkParams struct {
+	Email string `json:"email"`
+}
+
 type ScanStaffListQuery struct {
 	Q      *string `json:"q,omitempty"`
 	Limit  *int64  `json:"limit,omitempty"`
@@ -23326,6 +23327,192 @@ type ScanStaffResetPinResult = ScanStaffResetPinResponse
 
 type ScanStaffResetUntaggedResponse struct {
 	Flagged int64 `json:"flagged"`
+}
+
+type ScanStaffTrainingListResponse struct {
+	Items      []ScanStaffTrainingListResponseItemsItem `json:"items"`
+	HasMore    *bool                                    `json:"hasMore,omitempty"`
+	NextCursor *string                                  `json:"nextCursor,omitempty"`
+}
+
+type ScanStaffTrainingListResponseItemsItem struct {
+	StaffID    string                                             `json:"staffId"`
+	Name       string                                             `json:"name"`
+	Role       string                                             `json:"role"`
+	DisabledAt *int64                                             `json:"disabledAt"`
+	Rounds     []ScanStaffTrainingListResponseItemsItemRoundsItem `json:"rounds"`
+}
+
+type ScanStaffTrainingListResponseItemsItemRoundsItem struct {
+	Round       string         `json:"round"`
+	Needed      bool           `json:"needed"`
+	State       string         `json:"state"`
+	PractisedAt *int64         `json:"practisedAt"`
+	SignedOff   map[string]any `json:"signedOff"`
+}
+
+type ScanStaffTrainingResetPracticeParams struct {
+	Rounds []string `json:"rounds"`
+}
+
+type ScanStaffTrainingResetPracticeResponse struct {
+	StaffID    string                                               `json:"staffId"`
+	Name       string                                               `json:"name"`
+	Role       string                                               `json:"role"`
+	DisabledAt *int64                                               `json:"disabledAt"`
+	Rounds     []ScanStaffTrainingResetPracticeResponseRoundsItem   `json:"rounds"`
+	Progress   []ScanStaffTrainingResetPracticeResponseProgressItem `json:"progress"`
+	SignOffs   []ScanStaffTrainingResetPracticeResponseSignOffsItem `json:"signOffs"`
+}
+
+type ScanStaffTrainingResetPracticeResponseProgressItem struct {
+	StaffID     string   `json:"staffId"`
+	Round       string   `json:"round"`
+	State       string   `json:"state"`
+	Run         *string  `json:"run"`
+	CurrentStep *string  `json:"currentStep"`
+	Chapter     *string  `json:"chapter"`
+	StepsDone   []string `json:"stepsDone"`
+	KitEdition  *string  `json:"kitEdition"`
+	PractisedAt *int64   `json:"practisedAt"`
+	UpdatedAt   int64    `json:"updatedAt"`
+}
+
+type ScanStaffTrainingResetPracticeResponseRoundsItem struct {
+	Round       string         `json:"round"`
+	Needed      bool           `json:"needed"`
+	State       string         `json:"state"`
+	PractisedAt *int64         `json:"practisedAt"`
+	SignedOff   map[string]any `json:"signedOff"`
+}
+
+type ScanStaffTrainingResetPracticeResponseSignOffsItem struct {
+	StaffID     string `json:"staffId"`
+	Round       string `json:"round"`
+	SignedOffBy string `json:"signedOffBy"`
+	SignedOffAt int64  `json:"signedOffAt"`
+}
+
+type ScanStaffTrainingRetrieveResponse struct {
+	StaffID    string                                          `json:"staffId"`
+	Name       string                                          `json:"name"`
+	Role       string                                          `json:"role"`
+	DisabledAt *int64                                          `json:"disabledAt"`
+	Rounds     []ScanStaffTrainingRetrieveResponseRoundsItem   `json:"rounds"`
+	Progress   []ScanStaffTrainingRetrieveResponseProgressItem `json:"progress"`
+	SignOffs   []ScanStaffTrainingRetrieveResponseSignOffsItem `json:"signOffs"`
+}
+
+type ScanStaffTrainingRetrieveResponseProgressItem struct {
+	StaffID     string   `json:"staffId"`
+	Round       string   `json:"round"`
+	State       string   `json:"state"`
+	Run         *string  `json:"run"`
+	CurrentStep *string  `json:"currentStep"`
+	Chapter     *string  `json:"chapter"`
+	StepsDone   []string `json:"stepsDone"`
+	KitEdition  *string  `json:"kitEdition"`
+	PractisedAt *int64   `json:"practisedAt"`
+	UpdatedAt   int64    `json:"updatedAt"`
+}
+
+type ScanStaffTrainingRetrieveResponseRoundsItem struct {
+	Round       string         `json:"round"`
+	Needed      bool           `json:"needed"`
+	State       string         `json:"state"`
+	PractisedAt *int64         `json:"practisedAt"`
+	SignedOff   map[string]any `json:"signedOff"`
+}
+
+type ScanStaffTrainingRetrieveResponseSignOffsItem struct {
+	StaffID     string `json:"staffId"`
+	Round       string `json:"round"`
+	SignedOffBy string `json:"signedOffBy"`
+	SignedOffAt int64  `json:"signedOffAt"`
+}
+
+type ScanStaffTrainingSignOffParams struct {
+	Rounds []string `json:"rounds"`
+}
+
+type ScanStaffTrainingSignOffResponse struct {
+	StaffID    string                                         `json:"staffId"`
+	Name       string                                         `json:"name"`
+	Role       string                                         `json:"role"`
+	DisabledAt *int64                                         `json:"disabledAt"`
+	Rounds     []ScanStaffTrainingSignOffResponseRoundsItem   `json:"rounds"`
+	Progress   []ScanStaffTrainingSignOffResponseProgressItem `json:"progress"`
+	SignOffs   []ScanStaffTrainingSignOffResponseSignOffsItem `json:"signOffs"`
+}
+
+type ScanStaffTrainingSignOffResponseProgressItem struct {
+	StaffID     string   `json:"staffId"`
+	Round       string   `json:"round"`
+	State       string   `json:"state"`
+	Run         *string  `json:"run"`
+	CurrentStep *string  `json:"currentStep"`
+	Chapter     *string  `json:"chapter"`
+	StepsDone   []string `json:"stepsDone"`
+	KitEdition  *string  `json:"kitEdition"`
+	PractisedAt *int64   `json:"practisedAt"`
+	UpdatedAt   int64    `json:"updatedAt"`
+}
+
+type ScanStaffTrainingSignOffResponseRoundsItem struct {
+	Round       string         `json:"round"`
+	Needed      bool           `json:"needed"`
+	State       string         `json:"state"`
+	PractisedAt *int64         `json:"practisedAt"`
+	SignedOff   map[string]any `json:"signedOff"`
+}
+
+type ScanStaffTrainingSignOffResponseSignOffsItem struct {
+	StaffID     string `json:"staffId"`
+	Round       string `json:"round"`
+	SignedOffBy string `json:"signedOffBy"`
+	SignedOffAt int64  `json:"signedOffAt"`
+}
+
+type ScanStaffTrainingUndoSignOffParams struct {
+	Rounds []string `json:"rounds"`
+}
+
+type ScanStaffTrainingUndoSignOffResponse struct {
+	StaffID    string                                             `json:"staffId"`
+	Name       string                                             `json:"name"`
+	Role       string                                             `json:"role"`
+	DisabledAt *int64                                             `json:"disabledAt"`
+	Rounds     []ScanStaffTrainingUndoSignOffResponseRoundsItem   `json:"rounds"`
+	Progress   []ScanStaffTrainingUndoSignOffResponseProgressItem `json:"progress"`
+	SignOffs   []ScanStaffTrainingUndoSignOffResponseSignOffsItem `json:"signOffs"`
+}
+
+type ScanStaffTrainingUndoSignOffResponseProgressItem struct {
+	StaffID     string   `json:"staffId"`
+	Round       string   `json:"round"`
+	State       string   `json:"state"`
+	Run         *string  `json:"run"`
+	CurrentStep *string  `json:"currentStep"`
+	Chapter     *string  `json:"chapter"`
+	StepsDone   []string `json:"stepsDone"`
+	KitEdition  *string  `json:"kitEdition"`
+	PractisedAt *int64   `json:"practisedAt"`
+	UpdatedAt   int64    `json:"updatedAt"`
+}
+
+type ScanStaffTrainingUndoSignOffResponseRoundsItem struct {
+	Round       string         `json:"round"`
+	Needed      bool           `json:"needed"`
+	State       string         `json:"state"`
+	PractisedAt *int64         `json:"practisedAt"`
+	SignedOff   map[string]any `json:"signedOff"`
+}
+
+type ScanStaffTrainingUndoSignOffResponseSignOffsItem struct {
+	StaffID     string `json:"staffId"`
+	Round       string `json:"round"`
+	SignedOffBy string `json:"signedOffBy"`
+	SignedOffAt int64  `json:"signedOffAt"`
 }
 
 type ScanStaffUpdateBody = ScanStaffUpdateParams
@@ -23965,6 +24152,12 @@ type ScannersListResponse struct {
 	NextCursor *string   `json:"nextCursor"`
 }
 
+type ScannersPairingCreateBody = ScannersPairingCreateParams
+
+type ScannersPairingCreateParams struct {
+	Replaces *string `json:"replaces,omitempty"`
+}
+
 type ScannersPairingCreateQuery struct {
 	Restore *string `json:"restore,omitempty"`
 }
@@ -24107,6 +24300,7 @@ type ScanningDevice struct {
 	Capabilities     ScanDeviceCapabilities           `json:"capabilities"`
 	NFCReader        *NfcReaderSettings               `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                  `json:"nfcReaderStatus,omitempty"`
+	ReaderEpoch      *int64                           `json:"readerEpoch,omitempty"`
 	ReportedAt       *int64                           `json:"reportedAt"`
 	Paired           bool                             `json:"paired"`
 	Online           bool                             `json:"online"`
@@ -24565,6 +24759,7 @@ type ScanningSessionsDevicesBulkSetTypeResponseDevicesItem struct {
 	Capabilities     ScanDeviceCapabilities                                                  `json:"capabilities"`
 	NFCReader        *NfcReaderSettings                                                      `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                                                         `json:"nfcReaderStatus,omitempty"`
+	ReaderEpoch      *int64                                                                  `json:"readerEpoch,omitempty"`
 	ReportedAt       *int64                                                                  `json:"reportedAt"`
 	Paired           bool                                                                    `json:"paired"`
 	Online           bool                                                                    `json:"online"`
@@ -24686,6 +24881,7 @@ type ScanningSessionsDevicesCreateParams struct {
 	DeviceRole      *string                                       `json:"deviceRole,omitempty"`
 	Surface         *string                                       `json:"surface,omitempty"`
 	Input           *string                                       `json:"input,omitempty"`
+	NFCReader       *NfcReaderSettings                            `json:"nfcReader,omitempty"`
 	Ownership       *string                                       `json:"ownership,omitempty"`
 	PersonalStaffID *string                                       `json:"personalStaffId,omitempty"`
 	SignInCeiling   *string                                       `json:"signInCeiling,omitempty"`
@@ -24896,6 +25092,7 @@ type ScanningSessionsDevicesSetTypeResponse struct {
 	Capabilities     ScanDeviceCapabilities                                   `json:"capabilities"`
 	NFCReader        *NfcReaderSettings                                       `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                                          `json:"nfcReaderStatus,omitempty"`
+	ReaderEpoch      *int64                                                   `json:"readerEpoch,omitempty"`
 	ReportedAt       *int64                                                   `json:"reportedAt"`
 	Paired           bool                                                     `json:"paired"`
 	Online           bool                                                     `json:"online"`
@@ -25008,6 +25205,7 @@ type ScanningSessionsDevicesUpdateParams struct {
 	Name            *string                                       `json:"name,omitempty"`
 	Surface         *string                                       `json:"surface,omitempty"`
 	Input           *string                                       `json:"input,omitempty"`
+	NFCReader       *NfcReaderSettings                            `json:"nfcReader,omitempty"`
 	Ownership       *string                                       `json:"ownership,omitempty"`
 	PersonalStaffID *string                                       `json:"personalStaffId,omitempty"`
 	SignInCeiling   *string                                       `json:"signInCeiling,omitempty"`

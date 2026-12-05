@@ -44,9 +44,10 @@ function inputMatches(
   if (keys) {
     matches.push({
       sql: `(${alias}.id = ? OR ${alias}.serial = ?
-        OR ${alias}.external_id = ? OR ${alias}.scan_code = ?
-        OR ${alias}.barcode_hash = ? OR ${alias}.lookup_hash = ?)`,
-      params: [q, q, q, keys.scanCode, keys.barcodeHash, keys.lookupHash],
+        OR ${alias}.external_id = ? OR ${alias}.lookup_hash = ?
+        OR ((${alias}.scan_code = ? OR ${alias}.barcode_hash = ?)
+          AND NOT EXISTS (SELECT 1 FROM pass_rolling pr WHERE pr.pass_id = ${alias}.id)))`,
+      params: [q, q, q, keys.lookupHash, keys.scanCode, keys.barcodeHash],
     });
   }
   return matches;

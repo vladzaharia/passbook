@@ -1,7 +1,7 @@
 import { vi } from 'vitest';
 import type { ScanDeviceCapabilities } from '../../../shared/contracts/scanning-sessions.ts';
 import { createScanApi } from '../api/scan-api.ts';
-import { createQueueStore, type QueueStore } from '../offline/queue-store.ts';
+import { createMemoryQueueStore, type QueueStore } from '../offline/queue-store.ts';
 import { createMemoryKeyValue } from '../offline/wipe.ts';
 import { requestTypeCheck, watch } from './state.ts';
 import { createTypeSwitch } from './switch.ts';
@@ -96,7 +96,7 @@ export const rows = (n: number) =>
   }));
 
 export async function queueOf(n: number) {
-  const queue = createQueueStore(createMemoryKeyValue());
+  const queue = createMemoryQueueStore(createMemoryKeyValue());
   for (const row of rows(n)) await queue.add(row);
   return queue;
 }
