@@ -15,7 +15,6 @@ export const GESTURES: readonly (readonly [string, string])[] = [
   ['POST', '/lookup'],
   ['POST', '/mark-out'],
   ['POST', '/overrides'],
-  ['POST', '/role'],
   ['POST', '/session/open-now'],
   ['POST', '/scans/:scanId/undo'],
   ['POST', '/tags/inspect'],

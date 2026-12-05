@@ -18,6 +18,8 @@ export type SessionDraft = ScannerDraft & {
   /** Zones this session checks. Absent while the server has not said (a list row). */
   zoneIds?: string[];
   customer?: SessionCustomerSettings;
+  /** The customer screen switch: on with no line typed yet. Never submitted. */
+  customerOpen?: boolean;
   /** Open only at set hours, in the time zone above. */
   hoursOn: boolean;
   hours?: WeeklyHours;
@@ -85,6 +87,10 @@ export const sessionBody = (d: SessionDraft) => ({
   // Events check in once: a session on one holds no zones.
   ...(d.zoneIds === undefined ? {} : { zoneIds: eventsOnly(d) ? [] : d.zoneIds }),
 });
+
+/** Any line or switch set, or the switch turned on: the screen is customised. */
+export const customerOn = (d: Pick<SessionDraft, 'customer' | 'customerOpen'>) =>
+  d.customerOpen ?? Object.values(d.customer ?? {}).some((v) => v !== undefined && v !== '');
 
 /** Empty lines are absent, so the defaults in `copy/scan-customer.ts` apply. */
 export function cleanCustomer(c: SessionCustomerSettings): SessionCustomerSettings {

@@ -4,6 +4,7 @@ import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
 import { DEVICE_KIND_LABELS, SCAN_SURFACE_LABELS } from '@/shared/scan-surfaces.ts';
 import { Badge, Button, Card, CardBody, StatusPill } from '@/web/ui/index.ts';
 import { RelTime, useNow } from '../../../ui/rel-time.tsx';
+import { DeviceTypeStatus } from './device-type-status.tsx';
 import { SURFACE_ICON } from './surface-picker.tsx';
 
 export function DeviceCard({
@@ -23,9 +24,7 @@ export function DeviceCard({
 }) {
   const Icon =
     SURFACE_ICON[
-      device.surface === 'auto' && !device.capabilities
-        ? 'auto'
-        : (device.effectiveSurface ?? (device.deviceRole === 'monitor' ? 'desk' : 'customer'))
+      device.effectiveSurface ?? (device.deviceRole === 'monitor' ? 'desk' : 'customer')
     ];
   const now = useNow();
   const overrides = Object.keys(device.overrides).length;
@@ -42,13 +41,9 @@ export function DeviceCard({
           <div className="min-w-0 flex-1">
             <h3 className="truncate font-semibold text-fg-strong">{device.name}</h3>
             <p className="text-xs text-fg-muted">
-              {device.surface === 'auto'
-                ? device.capabilities
-                  ? `Automatic · ${SCAN_SURFACE_LABELS[device.effectiveSurface ?? 'phone']}`
-                  : 'Automatic'
-                : device.effectiveSurface
-                  ? SCAN_SURFACE_LABELS[device.effectiveSurface]
-                  : DEVICE_KIND_LABELS[device.deviceRole]}
+              {device.effectiveSurface
+                ? SCAN_SURFACE_LABELS[device.effectiveSurface]
+                : DEVICE_KIND_LABELS[device.deviceRole]}
             </p>
           </div>
         </div>
@@ -120,6 +115,7 @@ export function DeviceCard({
             ) : null}
           </div>
         ) : null}
+        <DeviceTypeStatus device={device} />
         <Button
           variant="outline"
           size="sm"

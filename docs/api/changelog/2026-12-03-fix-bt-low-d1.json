@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "POST /api/v1/identities/{id}/renew key access removed",
+      "class": "notable",
+      "operationId": "identities.postIdentitiesByIdRenew",
+      "op": "POST /api/v1/identities/{id}/renew",
+      "change": "key access removed",
+      "note": "Renewing a certificate now needs a person with a recent sign-in; an API key gets 403 PERSON_REQUIRED, and the identities.renew SDK method is gone."
+    },
+    {
+      "key": "PATCH /api/v1/orgs/{orgId}/brands/{brandId} step-up on rename",
+      "class": "notable",
+      "operationId": "brands.patchOrgsByOrgIdBrandsByBrandId",
+      "op": "PATCH /api/v1/orgs/{orgId}/brands/{brandId}",
+      "change": "step-up on rename",
+      "note": "Renaming a brand that holds a live identity asks a session for a recent sign-in; a key also needs identities:write."
+    }
+  ]
+}

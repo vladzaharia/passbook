@@ -161,7 +161,7 @@ async function workspace(name: string): Promise<Workspace> {
     orgId,
     author: await member(orgId, ['template_author']),
     reviewer: await member(orgId, ['template_reviewer']),
-    publisher: await member(orgId, ['template_publisher']),
+    publisher: await member(orgId, ['template_reviewer']),
     operator: await member(orgId, ['pass_operator']),
   };
 }

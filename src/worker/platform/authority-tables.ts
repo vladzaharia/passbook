@@ -3,6 +3,7 @@ import { ENTITLEMENT_EXPIRY_PURPOSE } from './authority-restricted/entitlements.
 import { INSERT_ONLY_PURPOSES, RESTRICTED_TABLES } from './authority-restricted.ts';
 import { BILLING_PROVIDER_TABLES } from './authority-tables-billing-provider.ts';
 import { CATALOG_TABLES } from './authority-tables-catalog.ts';
+import { ENTITLEMENT_TABLES } from './authority-tables-entitlements.ts';
 
 /** A declared foreign key from an org-less child to a parent that carries the org (and mode). */
 export interface Edge {
@@ -49,11 +50,14 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   pass_credential_tombstones: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   // The mark a new scan code needs (0099); written with the pass update, in the publish grant.
   scan_code_rotations: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  pass_rolling: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
+  pass_rolling_marks: { org: null, edges: [edge('pass_id', 'pass_rolling', 'pass_id')] },
   pass_issuance_deliveries: { org: 'org_id', mode: 'mode', pass: 'pass_id' },
   templates: { org: 'org_id' },
   template_candidates: { org: 'org_id', mode: 'mode' },
   template_approvals: { org: null, edges: [edge('candidate_id', 'template_candidates')] },
   template_releases: { org: 'org_id', mode: 'mode' },
+  template_release_revocations: { org: 'org_id' },
   template_forks: { org: 'org_id' },
   template_fork_updates: { org: 'org_id' },
   template_version_bases: {
@@ -103,6 +107,8 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   scan_events: { org: 'org_id', mode: 'mode' },
   scan_event_templates: { org: null, edges: [edge('event_id', 'scan_events')] },
   scanners: { org: 'org_id', mode: 'mode' },
+  // Its insert trigger ends the device's help, push and kiosk handles and writes the feed row (0490): one insert, in the switch grant.
+  scanner_type_changes: { org: 'org_id', mode: 'mode' },
   // Its triggers move scanners.config_epoch: written only through a scanner of the grant's tenant.
   scanner_templates: { org: null, edges: [edge('scanner_id', 'scanners')] },
   scanning_sessions: { org: 'org_id', mode: 'mode' },
@@ -235,18 +241,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   developer_invitations: { org: 'org_id' },
   developer_invite_setups: { org: null, edges: [edge('invitation_id', 'developer_invitations')] },
   developer_sponsors: { org: 'org_id' },
-  org_entitlement_overrides: { org: 'org_id', conflict: ['org_id', 'key'] },
-  // Grants (0270): written only by the billing projection, one purchase's rows at a time.
-  org_entitlement_grants: { org: 'org_id', conflict: ['org_id', 'key', 'source', 'source_id'] },
-  // Seeded from the registry by the migration; restricted with no purpose, so nothing writes it.
-  entitlement_value_ranks: { org: null, platform: { rows: true, columns: ['rank'] } },
-  entitlement_preset_meta: {
-    org: null,
-    platform: {
-      columns: ['label', 'is_plan', 'revision', 'updated_at', 'updated_by', 'previous_values'],
-    },
-  },
-  entitlement_presets: { org: null, platform: { columns: ['value'] } },
+  ...ENTITLEMENT_TABLES,
   ...CATALOG_TABLES,
   ...BILLING_PROVIDER_TABLES,
 };
@@ -297,12 +292,11 @@ export function epochColumns(table: string): Set<string> {
 export const APPEND_ONLY_TABLES = ['audit_log'] as const;
 
 /**
- * Unguarded tables whose triggers write a guarded table. An `include` part on one would reach the guarded
- * table through the trigger, so parts refuse them. `request_log`: its insert trigger stamps the guarded
- * `developer_sandboxes` progress columns (0176). `cli_sessions`: ending a CLI token revokes its `api_keys` row
- * (0245). `connection_ops`: a dead op writes its `connection.op_failed` row to the guarded `event_feed` (0267).
- * `scan_help_requests`: its opened, escalated, resolved and expired triggers write help rows to the guarded
- * `event_feed` (0350). A test derives the list from the migrated schema.
+ * Unguarded tables whose triggers write a guarded table. An `include` part on one would reach the guarded table through the trigger, so parts refuse them.
+ * `request_log`: its insert trigger stamps the guarded `developer_sandboxes` progress columns (0176). `cli_sessions`: ending a CLI token revokes its `api_keys` row
+ * (0245). `connection_ops`: a dead op writes its `connection.op_failed` row to the guarded `event_feed` (0267). `scan_help_requests`: its opened, escalated, resolved
+ * and expired triggers write help rows to the guarded `event_feed` (0350). `scan_kiosk_status`: its offline, online, locked and refused triggers write kiosk status
+ * rows to `event_feed` (0489). A test derives the list from the migrated schema.
  */
 export const TRIGGER_WRITES_GUARDED: readonly string[] = [
   'cli_sessions',
@@ -310,6 +304,7 @@ export const TRIGGER_WRITES_GUARDED: readonly string[] = [
   'connection_ops',
   'request_log',
   'scan_help_requests',
+  'scan_kiosk_status',
 ];
 
 export {

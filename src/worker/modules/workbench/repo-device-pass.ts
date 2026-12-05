@@ -1,4 +1,6 @@
-import { all, first, run } from '../../platform/db.ts';
+import { all, batch, chunk, first, placeholders, run, stmt } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { auditStmtWhere } from '../audit/repo.ts';
 
 export type DevicePassState = 'pending' | 'active' | 'voided' | 'expired';
 export type DevicePassVoidReason =
@@ -48,9 +50,12 @@ export interface NewDevicePass {
   expiresAt: number;
   /** Pending and active passes the sandbox may hold. */
   cap: number;
+  /** At most `hourCap` passes by this user since `hourSince`. */
+  hourSince: number;
+  hourCap: number;
 }
 
-/** False when the sandbox already holds `cap` open passes: counted in the same statement that inserts. */
+/** False when the sandbox already holds `cap` open passes or the user made `hourCap` in the hour: counted in the same statement that inserts. */
 export async function insertDevicePass(db: D1Database, n: NewDevicePass): Promise<boolean> {
   const { changes } = await run(
     db,
@@ -58,7 +63,8 @@ export async function insertDevicePass(db: D1Database, n: NewDevicePass): Promis
        codes_issued, again_of, source_version, updated_at, created_at, expires_at)
      SELECT ?, ?, ?, ?, 'pending', ?, ?, ?, 1, ?, ?, ?, ?, ?
      WHERE (SELECT count(*) FROM device_passes WHERE org_id = ? AND state IN ('pending', 'active')
-       AND expires_at > ?) < ?`,
+       AND expires_at > ?) < ?
+       AND (SELECT count(*) FROM device_passes WHERE user_id = ? AND created_at >= ?) < ?`,
     [
       n.id,
       n.orgId,
@@ -75,6 +81,9 @@ export async function insertDevicePass(db: D1Database, n: NewDevicePass): Promis
       n.orgId,
       n.now,
       n.cap,
+      n.userId,
+      n.hourSince,
+      n.hourCap,
     ],
   );
   return changes > 0;
@@ -169,20 +178,54 @@ export async function endDevicePass(
   return rows[0] ?? null;
 }
 
-/** Every open pass of one developer. */
-export function endDevicePassesOf(
+/**
+ * Platform kill switch: ends every open pass of one developer. Each pass's `device_pass.voided` audit row is written
+ * in the same batch, and only while that pass is still open. Returns the passes this call ended.
+ */
+export async function endDevicePassesOf(
   db: D1Database,
+  ctx: Pick<ServiceContext, 'clock' | 'requestId' | 'via'>,
   userId: string,
+  adminId: string,
   reason: DevicePassVoidReason,
   now: number,
 ) {
-  return all<{ id: string; org_id: string; pass_id: string }>(
+  const open = await all<{ id: string; org_id: string }>(
     db,
-    `UPDATE device_passes SET state = 'voided', void_reason = ?, voided_at = ?, code_hash = NULL,
-       updated_at = MAX(updated_at + 1, ?)
-     WHERE user_id = ? AND state IN ('pending', 'active') RETURNING id, org_id, pass_id`,
-    [reason, now, now, userId],
+    `SELECT id, org_id FROM device_passes WHERE user_id = ? AND state IN ('pending', 'active')`,
+    [userId],
   );
+  const ended: { id: string; org_id: string; pass_id: string }[] = [];
+  for (const part of chunk(open, 40)) {
+    const audits = part.map((row) =>
+      auditStmtWhere(
+        db,
+        ctx,
+        {
+          orgId: row.org_id,
+          actorType: 'user',
+          actorId: adminId,
+          action: 'device_pass.voided',
+          targetType: 'device_pass',
+          targetId: row.id,
+          detail: { reason },
+        },
+        `EXISTS (SELECT 1 FROM device_passes WHERE id = ? AND state IN ('pending', 'active'))`,
+        [row.id],
+      ),
+    );
+    const update = stmt(
+      db,
+      `UPDATE device_passes SET state = 'voided', void_reason = ?, voided_at = ?, code_hash = NULL,
+         updated_at = MAX(updated_at + 1, ?)
+       WHERE user_id = ? AND state IN ('pending', 'active') AND id IN (${placeholders(part.length)})
+       RETURNING id, org_id, pass_id`,
+      [reason, now, now, userId, ...part.map((r) => r.id)],
+    );
+    const results = await batch(db, [...audits, update]);
+    ended.push(...((results.at(-1)?.results ?? []) as typeof ended));
+  }
+  return ended;
 }
 
 /** Every open pass made in one sandbox org (its developer lost access or it closed). */

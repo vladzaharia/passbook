@@ -1,7 +1,8 @@
 import { Check } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { SCAN_SURFACE_LABELS } from '@/shared/scan-surfaces.ts';
+import { ADD_SCANNER_LABEL } from '@/shared/copy/scan-setup.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
+import { runFresh } from '@/web/lib/step-up.ts';
 import { Button, Callout, Dialog, DialogContent, Select, toast } from '@/web/ui/index.ts';
 import type { Pairing } from '../pairing-face.tsx';
 import { PAIRING_POLL_MS } from '../scanner-api.ts';
@@ -9,12 +10,10 @@ import { PairSlot } from '../setup/pair-roll.tsx';
 import { useAddSessionDevice, useRevokeDeviceById, useUpdateSessionDevice } from './api.ts';
 
 type Direction = 'inherit' | 'in' | 'out' | 'both';
-type Layout = 'auto' | 'phone' | 'operator';
 interface Row {
   id: string;
   name: string;
 }
-const LAYOUTS: Layout[] = ['auto', 'phone', 'operator'];
 const DIRECTIONS: { value: Direction; label: string }[] = [
   { value: 'inherit', label: 'Session default' },
   { value: 'in', label: 'Entry only' },
@@ -22,17 +21,13 @@ const DIRECTIONS: { value: Direction; label: string }[] = [
   { value: 'both', label: 'Automatic in / out' },
 ];
 
-/** A paired device: its layout and direction, changeable now. */
+/** A paired device: its direction, changeable now. */
 function PairedRow({ sessionId, device }: { sessionId: string; device: Row }) {
   const update = useUpdateSessionDevice(sessionId, device.id);
-  const [layout, setLayout] = useState<Layout>('auto');
   const [direction, setDirection] = useState<Direction>('inherit');
-  const save = (next: { layout: Layout; direction: Direction }) => {
+  const save = (next: Direction) => {
     update.mutate(
-      {
-        surface: next.layout,
-        overrides: next.direction === 'inherit' ? {} : { direction: next.direction },
-      },
+      { overrides: next === 'inherit' ? {} : { direction: next } },
       { onError: (cause) => toast.error(cause, 'Could not save device') },
     );
   };
@@ -43,24 +38,12 @@ function PairedRow({ sessionId, device }: { sessionId: string; device: Row }) {
         <span className="truncate">{device.name}</span>
       </span>
       <Select
-        aria-label={`Layout for ${device.name}`}
-        value={layout}
-        options={LAYOUTS.map((value) => ({
-          value,
-          label: SCAN_SURFACE_LABELS[value],
-        }))}
-        onValueChange={(v) => {
-          setLayout(v as Layout);
-          save({ layout: v as Layout, direction });
-        }}
-      />
-      <Select
         aria-label={`Direction for ${device.name}`}
         value={direction}
         options={DIRECTIONS}
         onValueChange={(v) => {
           setDirection(v as Direction);
-          save({ layout, direction: v as Direction });
+          save(v as Direction);
         }}
       />
     </li>
@@ -90,10 +73,10 @@ export function PairSheet({
   const live = useRef<string | null>(null);
   const row = useRef<Row | null>(null);
 
-  const next = useCallback(async () => {
+  const mint = useCallback(async () => {
     setError('');
     try {
-      const made = await add.mutateAsync({ surface: 'auto' });
+      const made = await add.mutateAsync({ surface: 'phone' });
       if (closed.current) {
         void revoke.mutateAsync(made.id).catch(() => undefined);
         return;
@@ -105,12 +88,30 @@ export function PairSheet({
       setError(errorMessage(cause));
     }
   }, [add, revoke]);
+  // A mint needs a recent sign-in: ask first, with the mint as the retry.
+  const next = useCallback(
+    () => runFresh(mint, { label: ADD_SCANNER_LABEL }).then(() => undefined),
+    [mint],
+  );
 
+  const nextRef = useRef(next);
+  nextRef.current = next;
+  const revokeRef = useRef(revoke);
+  revokeRef.current = revoke;
   useEffect(() => {
-    if (started.current) return;
-    started.current = true;
-    void next();
-  }, [next]);
+    closed.current = false;
+    if (!started.current) {
+      started.current = true;
+      void nextRef.current();
+    }
+    // Unmount without Close (route change, sign-out) still drops the live code.
+    return () => {
+      closed.current = true;
+      const id = live.current;
+      live.current = null;
+      if (id) void revokeRef.current.mutateAsync(id).catch(() => undefined);
+    };
+  }, []);
 
   const onPaired = useCallback(
     (id: string) => {
@@ -140,7 +141,7 @@ export function PairSheet({
         size="lg"
         footer={<Button onClick={close}>{paired.length ? 'Done' : 'Close'}</Button>}
       >
-        <div className="grid gap-4">
+        <div className="wl-pair-sheet grid gap-4">
           {error ? (
             <Callout tone="danger">
               {error}{' '}

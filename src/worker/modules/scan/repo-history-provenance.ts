@@ -23,7 +23,7 @@ export function currentWalletPrivateValuesSql(walletAlias: string): string {
   ) END`;
 }
 
-/** Current holder lineage for pass-sensitive projections, after the event MAC is verified. */
+/** Current holder lineage for pass-sensitive projections, after the event shape check (unkeyed). */
 export function scanCurrentCredentialLineageSql(passAlias: string, ledgerAlias: string): string {
   const data = `${ledgerAlias}.data`;
   return `CASE WHEN json_valid(${data}) THEN

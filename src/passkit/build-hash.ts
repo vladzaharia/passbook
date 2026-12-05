@@ -1,13 +1,17 @@
+import { fail } from './plan.ts';
 import type { PassJson } from './types.ts';
 
-function canonical(value: unknown): string {
-  if (Array.isArray(value)) return `[${value.map(canonical).join(',')}]`;
+const MAX_DEPTH = 32;
+
+function canonical(value: unknown, depth = 0): string {
+  if (depth > MAX_DEPTH) fail('INVALID_PASS', `pass.json is nested deeper than ${MAX_DEPTH}`);
+  if (Array.isArray(value)) return `[${value.map((v) => canonical(v, depth + 1)).join(',')}]`;
   if (value && typeof value === 'object') {
     const record = value as Record<string, unknown>;
     return `{${Object.keys(record)
       .sort()
       .filter((k) => record[k] !== undefined)
-      .map((k) => `${JSON.stringify(k)}:${canonical(record[k])}`)
+      .map((k) => `${JSON.stringify(k)}:${canonical(record[k], depth + 1)}`)
       .join(',')}}`;
   }
   return JSON.stringify(value) ?? 'null';

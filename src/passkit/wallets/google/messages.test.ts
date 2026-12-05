@@ -186,7 +186,7 @@ describe('googleChangeMessage edge cases', () => {
   });
 
   it('lists a field once on the baked poster template', async () => {
-    const { template, registry } = await loadBaked('starter-poster-generic', { strips: false });
+    const { template, registry } = await loadBaked('starter-generic', { strips: false });
     const planned = (tier: string) =>
       planPass({
         template,

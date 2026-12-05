@@ -26,13 +26,12 @@ import {
   getProjectionCandidate,
   type ProjectionCandidate,
   projectionCandidateEnvelope,
+  type TenantScope,
 } from './repo-projection-store.ts';
 import {
-  CARD_STATE_AHEAD_MS,
   clearSamsungCardState,
   putSamsungCardState,
   samsungCardStateFresh,
-  selectSamsungCardsToRefresh,
 } from './repo-samsung-card-state.ts';
 import { validateSamsungCredentials } from './samsung-credentials.ts';
 import { probeSamsungActiveTemplate, SamsungTemplateError } from './samsung-template.ts';
@@ -61,11 +60,12 @@ const unverified = (): SamsungVerificationResult => ({
 
 async function candidateForProbe(
   ctx: ServiceContext,
+  scope: TenantScope,
   candidateId: string,
   expectedHash: string,
 ): Promise<ProjectionCandidate | null> {
   if (!IdSchema.safeParse(candidateId).success || !/^[0-9a-f]{64}$/.test(expectedHash)) return null;
-  const candidate = await getProjectionCandidate(ctx.env.DB, candidateId);
+  const candidate = await getProjectionCandidate(ctx.env.DB, scope, candidateId);
   if (
     candidate?.provider !== 'samsung' ||
     candidate.projection.provider !== 'samsung' ||
@@ -92,10 +92,11 @@ export async function recheckSamsungCard(
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
   const candidate = await candidateForProbe(
     ctx,
+    parsed.data,
     parsed.data.candidateId,
     parsed.data.candidateHash,
   );
-  if (!candidate || candidate.orgId !== parsed.data.orgId || candidate.mode !== parsed.data.mode)
+  if (!candidate)
     throw new NotFoundError(
       'Wallet projection candidate not found.',
       'WALLET_PROJECTION_NOT_FOUND',
@@ -115,13 +116,12 @@ export async function recheckSamsungCard(
  */
 export async function ensureSamsungCard(
   ctx: ServiceContext,
-  candidateId: string,
-  expectedHash: string,
+  row: TenantScope & { id: string; candidateHash: string },
   marginMs = 0,
 ): Promise<boolean> {
   ctx = snapshotWalletCredentialContext(ctx);
   await requireCredentialRefKeyset(ctx.env.DB, ctx.env);
-  const candidate = await candidateForProbe(ctx, candidateId, expectedHash);
+  const candidate = await candidateForProbe(ctx, row, row.id, row.candidateHash);
   return candidate ? ensureSamsungCardState(ctx, candidate, marginMs) : false;
 }
 
@@ -201,7 +201,7 @@ export async function refreshSamsungCardState(
     });
     if (!ineligible) return null;
   }
-  await clearSamsungCardState(ctx.env.DB, candidate.id);
+  await clearSamsungCardState(ctx.env.DB, candidate);
   return null;
 }
 
@@ -231,30 +231,5 @@ export async function ensureSamsungCardState(
   return (
     (await samsungCardFresh(ctx, candidate, marginMs)) ||
     (await refreshSamsungCardState(ctx, candidate)) !== null
-  );
-}
-
-/** The sync job's pass over compiled cards whose row is missing or about to lapse. */
-export async function refreshSamsungCardStates(
-  ctx: ServiceContext,
-  candidates: { id: string; hash: string }[],
-): Promise<number> {
-  let refreshed = 0;
-  for (const item of candidates) {
-    const candidate = await getProjectionCandidate(ctx.env.DB, item.id);
-    if (candidate?.candidateHash === item.hash && (await refreshSamsungCardState(ctx, candidate)))
-      refreshed++;
-  }
-  return refreshed;
-}
-
-/** The sync job reads every current compiled card again before its row lapses, so request paths never must. */
-export async function refreshExpiringSamsungCards(
-  ctx: ServiceContext,
-  limit: number,
-): Promise<number> {
-  return refreshSamsungCardStates(
-    ctx,
-    await selectSamsungCardsToRefresh(ctx.env.DB, ctx.clock.now(), CARD_STATE_AHEAD_MS, limit),
   );
 }

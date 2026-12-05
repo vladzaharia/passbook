@@ -3,7 +3,7 @@ import { type BindScope, baselinesForTemplate } from '../../../passkit/print/blo
 import type { RegionStock } from '../../../passkit/print/blocks/regions.ts';
 import { allowedKinds, blockCap, regionStock } from '../../../passkit/print/blocks/regions.ts';
 import type { BlockRegion } from '../../../passkit/print/blocks/schema.ts';
-import { frameFor, hasFrame, pageRect, placeSlots } from '../../../passkit/print/frames.ts';
+import { frameFor, hasFrame, layoutPage, placeSlots } from '../../../passkit/print/frames.ts';
 import { declarationsOf, drawnRegions, resolveRegion } from '../../../passkit/print/region-decl.ts';
 import { designsFor, printContext, resolveId } from '../../../passkit/print/registry.ts';
 import type { Face, Frame, PrintDesign } from '../../../passkit/print/schema.ts';
@@ -16,6 +16,7 @@ import type {
   PrintDesignSummary,
 } from '../../../shared/contracts/print-designs.ts';
 import { printSlotLabel } from '../../../shared/copy/print-slots.ts';
+import { currentBlueprintId } from '../../../shared/retired-blueprints.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 
 /** The list query once `templateId` is resolved: a class and a size, always. */
@@ -48,7 +49,12 @@ export function listDesigns(
   designs: readonly PrintDesign[] = PRINT_DESIGNS,
 ): { designs: PrintDesignSummary[]; total: number } {
   const found = designsFor(
-    { kind: q.kind, size: q.size, blueprint: q.blueprint, has: q.has ?? [] },
+    {
+      kind: q.kind,
+      size: q.size,
+      blueprint: q.blueprint === undefined ? undefined : currentBlueprintId(q.blueprint),
+      has: q.has ?? [],
+    },
     designs,
   );
   return { designs: found.map(summaryOf), total: found.length };
@@ -113,7 +119,7 @@ export function getDesign(
     for (const face of FACES) {
       const frame = frameFor(d, size, face);
       if (!frame) continue;
-      const { placed } = placeSlots(frame, pageRect(size), parts);
+      const { placed } = placeSlots(frame, layoutPage(size), parts);
       for (const region of drawnRegions(placed, frame)) {
         baseline[region] = [...(frame.baseline?.[region] ?? baseline[region] ?? [])];
         if (printed.includes(face)) {

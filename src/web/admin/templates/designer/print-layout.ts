@@ -1,8 +1,8 @@
-import { PRINT_DESIGNS, PRINT_MOTIFS } from '@/generated/print-designs.ts';
+import { PRINT_MOTIFS } from '@/generated/print-designs.ts';
 import type { BlockLists } from '@/passkit/print/blocks/schema.ts';
 import { worstContent } from '@/passkit/print/blocks/worst-case.ts';
 import { type Faces, layoutFaces } from '@/passkit/print/layout.ts';
-import { printContext, resolveId } from '@/passkit/print/registry.ts';
+import { printContext } from '@/passkit/print/registry.ts';
 import { SAMPLE_CODE, sampleContent } from '@/passkit/print/sample-content.ts';
 import type { PrintDesign, PrintMotif } from '@/passkit/print/schema.ts';
 import { formatOf, isCard } from '@/passkit/print/schema-base.ts';
@@ -10,6 +10,7 @@ import type { PaperSize } from '@/passkit/template/paper-sizes.ts';
 import { toSvg } from '@/shared/pass-view/barcode-svg.ts';
 import { drawPaperCode, symbolOnly } from '../../../paper/drawing.ts';
 import type { SceneCodeDrawing } from '../../../paper/scene-svg.tsx';
+import { peekDesign } from './print-design-load.ts';
 import type { PrintLook } from './print-look.ts';
 
 const MOTIFS: ReadonlyMap<string, PrintMotif> = new Map(
@@ -25,13 +26,12 @@ type PrintLayoutArgs = {
   design?: PrintDesign | undefined;
 };
 
-/** One design laid out with the sample's content, or the longest data a pass can bring. Null when the design is unknown; an Error when it cannot be laid out. */
+/** One design laid out with the sample's content, or the longest data a pass can bring. Null when the design is unknown or not loaded yet (`useDesigns`); an Error when it cannot be laid out. */
 export function layoutPrint(
   { designId, size, look, blocks, design: given }: PrintLayoutArgs,
   worst: boolean,
 ): Faces<SceneCodeDrawing> | Error | null {
-  const id = resolveId(designId, PRINT_DESIGNS);
-  const design = given ?? PRINT_DESIGNS.find((d) => d.id === id);
+  const design = given ?? peekDesign(designId);
   if (!design) return null;
   try {
     return layoutFaces({
@@ -40,7 +40,7 @@ export function layoutPrint(
       faces: isCard(formatOf(size)) ? look.faces : undefined,
       content: worst
         ? worstContent(Object.keys(look.fields))
-        : { ...sampleContent(), fields: look.fields },
+        : { ...sampleContent(isCard(formatOf(size)) ? 'card' : 'paper'), fields: look.fields },
       options: look.options,
       colours: look.colours,
       ink: look.ink,

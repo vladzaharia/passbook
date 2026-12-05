@@ -1,9 +1,11 @@
+import type { Actor } from '../../platform/actor.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import {
   flipToActive,
   insertPending,
   purgeRetired,
+  retireLive,
   retireStalePending,
 } from './repo-scim-tokens.ts';
 import { dropScimTokenCache } from './scim-cache.ts';
@@ -52,4 +54,21 @@ export async function dailyScimTokens(ctx: ServiceContext): Promise<void> {
   await retireStalePending(ctx.env.DB, now - PENDING_WINDOW_MS, now);
   await purgeRetired(ctx.env.DB, now - RETIRED_KEEP_MS);
   dropScimTokenCache();
+}
+
+/**
+ * Emergency revoke: retires the active token and the pending one at once, with the audit row in the same batch.
+ * An in-flight rotation then cannot flip its token: it is no longer pending. False when none was live. This
+ * isolate forgets its cached rows; others refuse the tokens within 5 s. The env secret stays inert afterwards.
+ */
+export async function retireActiveScimToken(ctx: ServiceContext, actor: Actor): Promise<boolean> {
+  const revoked = await retireLive(ctx.env.DB, ctx, ctx.clock.now(), {
+    actorType: actor.actorType,
+    actorId: actor.actorId,
+    action: 'idp.scim_token_revoked',
+    targetType: 'idp',
+    targetId: 'scim_token',
+  });
+  dropScimTokenCache();
+  return revoked;
 }

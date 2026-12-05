@@ -32,7 +32,7 @@ approval and replay-safe Save behavior can be verified.
 | Session, magic link, API key | hashed | Shown once. |
 | Download token (`/p/<token>`), bundle token (`/b/<token>`) | MAC + sealed copy | Lookup by HMAC (`h1:`); the link is shown again from an AES-GCM copy bound to id, org and purpose. A database read yields no link. The database refuses a plain value (triggers of 0059 and 0065), and migration 0070 refuses to run while one is left. A presented `h1:` value never matches, so a leaked MAC is no link. Rotatable. Never logged. |
 | Scanner asset grant | none | Stateless HMAC, one hour. See Scanner security. |
-| Manager PIN | hashed | HMAC under a key from the oldest KEK. Rate-limited. |
+| Manager PIN | hashed | HMAC under the MAC root (`MAC_KEY_VERSION`); the equality tag stays on root 1. Rate-limited. |
 | ApplePass token (`authenticationToken`) | MAC + sealed copy | Device calls compare the MAC of the presented token in constant time (own HMAC key; a stored MAC is no token). `pass.json` builds read the AES-GCM copy; stored `pass_versions.pass_json` never carries the token. Rotated by a credential transfer. Never logged. |
 | Pass serial | plain | The personalization capability (SEC-1). NFC identities must not use caller-chosen or guessable serials. |
 
@@ -44,9 +44,9 @@ from being accepted again. Rotating only the public link does not create a crede
 
 ## Scanner security
 
-- Keep the oldest KEK when rotating keys: it derives the scan PIN, asset-grant and credential
-  tombstone HMAC keys. The credential-reference keyset sentinel commits to that keyset. A missing
-  sentinel with retained references or proof provenance, or a commitment mismatch, fails closed;
+- Keep the oldest KEK when rotating keys: it derives the PIN equality tag and credential
+  tombstone HMAC keys. The PIN hash and the asset-grant key follow `MAC_KEY_VERSION`. The
+  credential-reference keyset sentinel commits to that keyset. A missing sentinel with retained references or proof provenance, or a commitment mismatch, fails closed;
   restore the original key rather than silently reinitializing it. Lazy bootstrap is allowed only
   for an empty reference store and is fenced in the same D1 transaction by the requesting actor's
   current authority.
@@ -59,8 +59,8 @@ from being accepted again. Rotating only the public link does not create a crede
   stream. A rotated keyset, or a successor release that changes the adapter, capabilities or
   audience policy, voids a grant; an identical republish keeps it. Grant URLs and logs must not expose raw credentials or proof material,
   and logs must not contain the grant itself.
-- Manager PINs are six digits, hashed under a key derived from the oldest KEK. A wrong PIN counts
-  against the manager (5 per 5 minutes) and the scanner (20 per hour); past either, 429
+- Manager PINs are six digits, hashed under a key derived from the MAC root (`MAC_KEY_VERSION`).
+  A wrong PIN counts against the manager (5 per 5 minutes) and the scanner (20 per hour); past either, 429
   `RATE_LIMITED`. A PIN sent without a manager is tested against the org's active managers: both
   limits divide by their number, an org-wide hourly counter bounds a fleet of devices, and two
   managers sharing a PIN answer as a wrong one (`PIN_INVALID`, logged `PIN_AMBIGUOUS`). The attempt

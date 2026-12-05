@@ -38,6 +38,7 @@ export const apiKeyActsCheck = (keyId: string, scannerId: string, now: number): 
 };
 
 /** No staff was derived: the device must still have no valid binding (none, expired or disabled). */
+// The kiosk CASE arms read the stored row, not the actor: they stay for a row switched to kiosk after the actor was built.
 export const noStaffBindingCheck = (scannerId: string, now: number): Check =>
   rawCheck(
     'staff',
@@ -170,7 +171,7 @@ export const dailyAmountCheck = (
   tenantCheck(
     'retention',
     `COALESCE((SELECT SUM(s.amount) FROM scans s WHERE s.org_id = {org} AND s.mode = {mode}
-       AND s.actor_key = ? AND s.action_kind IN ('add', 'take')
+       AND s.actor_key = ? AND s.action_kind IN ('add', 'take', 'set')
        AND s.outcome = 'ok' AND s.undone_by IS NULL AND s.at >= ?), 0) + ? <= ?`,
     [actorKey, since, amount, limit],
   );

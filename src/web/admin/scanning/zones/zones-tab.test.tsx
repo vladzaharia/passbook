@@ -115,7 +115,7 @@ describe('Zones tab', () => {
     expect(within(dialog).getByRole('textbox', { name: /^Key/ })).toHaveValue('front-gate-2');
     expect(within(dialog).queryByRole('spinbutton', { name: 'Capacity' })).toBeNull();
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
-    await user.click(await within(dialog).findByRole('switch', { name: 'Track who’s inside' }));
+    await user.click(await within(dialog).findByRole('switch', { name: 'Count who is inside' }));
     expect(within(dialog).getByRole('spinbutton', { name: 'Max stay' })).toHaveValue(720);
     await user.type(within(dialog).getByRole('spinbutton', { name: 'Capacity' }), '40');
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
@@ -136,7 +136,7 @@ describe('Zones tab', () => {
     });
   });
 
-  it('Hard limit waits for a capacity, goes with it, and is sent when on', async () => {
+  it('When full waits for a capacity, goes with it, and Refuse is sent as a hard limit', async () => {
     const s = setup();
     await open(s);
     const user = userEvent.setup();
@@ -144,19 +144,19 @@ describe('Zones tab', () => {
     const dialog = await screen.findByRole('dialog', { name: 'New zone' });
     await user.type(within(dialog).getByRole('textbox', { name: /^Name/ }), 'Vessel');
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
-    await user.click(await within(dialog).findByRole('switch', { name: 'Track who’s inside' }));
-    const hard = within(dialog).getByRole('switch', { name: 'Hard limit' });
-    expect(hard).toBeDisabled();
+    await user.click(await within(dialog).findByRole('switch', { name: 'Count who is inside' }));
+    expect(within(dialog).queryByRole('radio', { name: /^Refuse/ })).toBeNull();
     const capacity = within(dialog).getByRole('spinbutton', { name: 'Capacity' });
     await user.type(capacity, '90');
-    expect(hard).toBeEnabled();
-    await user.click(hard);
+    expect(within(dialog).getByRole('radio', { name: /^Warn/ })).toBeChecked();
+    await user.click(within(dialog).getByRole('radio', { name: /^Refuse/ }));
     await user.clear(capacity);
-    expect(hard).toBeDisabled();
-    expect(hard).not.toBeChecked();
+    expect(within(dialog).queryByRole('radio', { name: /^Refuse/ })).toBeNull();
     await user.type(capacity, '90');
-    await user.click(hard);
+    expect(within(dialog).getByRole('radio', { name: /^Warn/ })).toBeChecked();
+    await user.click(within(dialog).getByRole('radio', { name: /^Refuse/ }));
     await user.click(within(dialog).getByRole('button', { name: 'Next' }));
+    expect(within(dialog).getByText('Scanners can pick it at their next sync.')).toBeVisible();
     await user.click(await within(dialog).findByRole('button', { name: 'Create zone' }));
     await waitFor(() => expect(s.calls).toHaveLength(1));
     expect(s.calls[0]?.body).toMatchObject({ capacity: 90, hardLimit: true });

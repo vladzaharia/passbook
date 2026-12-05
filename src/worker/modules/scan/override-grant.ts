@@ -30,7 +30,7 @@ import {
 } from './repo-override-grant.ts';
 import { getStaff } from './repo-staff.ts';
 import { ROLE_RANK } from './rules.ts';
-import { refuseKiosk } from './staff-badge-sign-in.ts';
+import { badgeRefusal, refuseKiosk } from './staff-badge-refusals.ts';
 
 export type OverrideConfirm = z.infer<typeof OverrideConfirmSchema>;
 export type OverrideGrant = z.infer<typeof OverrideGrantSchema>;
@@ -88,11 +88,12 @@ async function confirmRead(
   const { policy } = policyRead;
   const resolved = await resolveBadgeRead(
     ctx,
-    { orgId: actor.orgId, mode: actor.mode, actorKey: `scanner:${scannerId}` },
+    { orgId: actor.orgId, mode: actor.mode, actorKey: `scanner:${scannerId}`, burnAs: actor },
     read,
     policyRead,
   );
-  if (!resolved.ok) throw overrideNotAccepted();
+  if (!resolved.ok)
+    throw resolved.code === 'BADGE_CODE_USED' ? badgeRefusal(resolved) : overrideNotAccepted();
   if (policy.overrideFactor === 'dynamic' && !DYNAMIC.includes(resolved.factor))
     throw overrideFactorRefusal();
   // A static factor needs a receipt and a "Not me" owner; a badge pass without an address or owner has neither.

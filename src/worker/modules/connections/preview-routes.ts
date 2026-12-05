@@ -8,7 +8,7 @@ import type { AppBindings } from '../../platform/context.ts';
 import { actorOf } from '../../platform/context.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { register } from '../../platform/openapi.ts';
-import { clientIp, rateLimit } from '../../platform/rate-limit.ts';
+import { clientBucket, rateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requireTenantSessionOrApiKey, tenantAuthorityOf } from '../passes/http.ts';
 import { assertLive, authorizeStoredConnection } from './access.ts';
@@ -38,7 +38,10 @@ export function registerConnectionPreviewRoute(router: OpenAPIHono<AppBindings>)
   router.use('/:id/preview', requireTenantSessionOrApiKey('connections:read'));
   router.use(
     '/:id/preview',
-    rateLimit('RL_API_KEY', (c) => `connection-preview:${actorOf(c.var.auth).id ?? clientIp(c)}`),
+    rateLimit(
+      'RL_API_KEY',
+      (c) => `connection-preview:${actorOf(c.var.auth).id ?? clientBucket(c)}`,
+    ),
   );
   register(
     router,

@@ -7,6 +7,7 @@ import { toDto } from '../operations/dto.ts';
 import { kindOf, kinds } from '../operations/kinds.ts';
 import { rowById } from '../operations/repo.ts';
 import { sweepStalledOperations } from '../operations/stalls.ts';
+import { NEW_CODES_PER_HOUR } from '../passes/new-code.ts';
 import { type ApplyKit, applyKit } from './apply-test-fixtures.ts';
 import { insertCopy } from './repo.ts';
 
@@ -354,5 +355,22 @@ describe('replace codes: operation', () => {
     await runJob(queued as never, jobCtxOf(t.kit));
     await runJob(queued as never, jobCtxOf(t.kit));
     expect((await opOf(t, body.operationId)).steps[1]).toMatchObject({ done: 1, total: 1 });
+  });
+});
+
+describe('replace codes: parallel requests', () => {
+  it('counts each new code once, so parallel replaces stay within the hourly limit', async () => {
+    const t = await passKit({ scan: true, holders: true });
+    const calls = Array.from({ length: NEW_CODES_PER_HOUR + 2 }, (_, i) =>
+      putPass(t, { channels: { apple: i % 2 === 0 ? 'off' : 'on' }, replaceCodes: true }),
+    );
+    const statuses = (await Promise.all(calls)).map((r) => r.status);
+    const ok = statuses.filter((s) => s === 200).length;
+    const counted = await t.db
+      .prepare('SELECT count FROM counters WHERE key = ?')
+      .bind(`passes:newcode:${t.ids[0]}`)
+      .first<{ count: number }>();
+    expect(counted?.count ?? 0).toBeLessThanOrEqual(NEW_CODES_PER_HOUR);
+    expect(ok).toBeGreaterThan(0);
   });
 });

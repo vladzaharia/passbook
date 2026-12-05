@@ -26,7 +26,6 @@ import {
   type ScanUndoRequestSchema,
 } from '../../../shared/contracts/scan.ts';
 import type { ScanOverrideRequestSchema } from '../../../shared/contracts/scan-occupancy.ts';
-import type { ScanRoleChange } from '../../../shared/contracts/scan-role.ts';
 import {
   RollCallCurrentSchema,
   type RollCallMarksRequestSchema,
@@ -62,12 +61,14 @@ import {
   type MarkOutRequest,
   MarkOutResultSchema,
 } from '../inside/inside-types.ts';
-import { canReload, refuseSetupUrl, ScanApiError } from './errors.ts';
+import { typeCalls } from '../type-switch/switch.ts';
+import { canReload, problemError, refuseSetupUrl, ScanApiError } from './errors.ts';
 import { badgeCalls } from './scan-api-badge.ts';
 import { diagnosticsCalls } from './scan-api-diagnostics.ts';
 import { helpCalls } from './scan-api-help.ts';
 import { personCalls } from './scan-api-person.ts';
 import { pushCalls } from './scan-api-push.ts';
+import { askStepUp } from './scan-api-step-up.ts';
 import {
   type AdminScope,
   activityPath,
@@ -77,15 +78,15 @@ import {
   rosterQuery,
   type ScanApiDeps,
   scopeQuery,
+  typedFetch,
 } from './scan-api-support.ts';
 
 export { ScanApiError } from './errors.ts';
-export type { ScanApiDeps } from './scan-api-support.ts';
 
 const BASE = '/api/v1/scan';
 
 export function createScanApi(deps: ScanApiDeps) {
-  const doFetch = deps.fetch ?? ((...args: Parameters<typeof fetch>) => fetch(...args));
+  const doFetch = typedFetch(deps);
   const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
 
   async function once(
@@ -175,7 +176,6 @@ export function createScanApi(deps: ScanApiDeps) {
       }
       // Staff changed (role, PIN or access): drop the sign-in so the PIN prompt shows.
       else if (code === 'SCAN_STAFF_CHANGED') await dropStaffSignIn();
-      // The hours closed the session: reload it, so the Closed screen shows.
       else if (code === 'SCANNING_SESSION_CLOSED') void deps.refreshConfig?.();
     }
     const { res, data } = attempt;
@@ -183,22 +183,14 @@ export function createScanApi(deps: ScanApiDeps) {
       if (call.sensitive) call.errorBody?.(data);
       const problem = problemOf(data);
       const wait = retryAfterMs(res);
-      if (problem)
-        throw new ScanApiError(
-          {
-            status: res.status,
-            code: problem.code,
-            ...(problem.title ? { title: problem.title } : {}),
-            ...(problem.detail ? { detail: problem.detail } : {}),
-            ...(problem.requestId ? { requestId: problem.requestId } : {}),
-            ...(problem.fields ? { fields: problem.fields } : {}),
-          },
-          wait,
+      if (problem?.code === 'STEP_UP_REQUIRED')
+        askStepUp(
+          problem.signInUrl,
+          call,
+          () => request(method, path, schema, body, call),
+          deps.refreshConfig,
         );
-      throw new ScanApiError(
-        { status: res.status, code: res.status >= 500 ? 'server_error' : 'request_failed' },
-        wait,
-      );
+      throw problemError(res.status, problem, wait);
     }
     if (schema === null) return undefined as z.infer<S>;
     const parsed = schema.safeParse(data);
@@ -259,7 +251,6 @@ export function createScanApi(deps: ScanApiDeps) {
     staffSignIn: (body: z.infer<typeof ScanStaffSignInSchema>) =>
       request('POST', '/staff', ScanSessionSchema, body),
     staffSignOut: () => request('DELETE', '/staff', ScanSessionSchema),
-    setRole: (body: ScanRoleChange) => request('POST', '/role', ScanSessionSchema, body),
     staffSearch: (q: string, call?: Call) =>
       request('GET', `/staff?q=${encodeURIComponent(q)}`, ScanStaffSearchSchema, undefined, call),
     roster: (cursor?: string, since?: number, call?: Call) =>
@@ -321,6 +312,7 @@ export function createScanApi(deps: ScanApiDeps) {
     ...helpCalls(request),
     ...badgeCalls(request),
     ...pushCalls(request),
+    ...typeCalls(request),
     ...diagnosticsCalls(request),
     signOutPerson: (body: z.infer<typeof SignOutRequestSchema>, call?: Call) =>
       request('POST', '/sign-out', SignOutResultSchema, body, call),

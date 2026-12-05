@@ -4,7 +4,7 @@ import { ctx, ledger, NOW, resetLedger, rows, seedCreated, seedGrant, setup } fr
 
 beforeEach(resetLedger);
 
-const ADOPT = JSON.stringify({ staff: 'g-other' });
+const ADOPT = JSON.stringify({ crew_x: 'g-other' });
 
 describe('H2 one custom group does not stop every write', () => {
   it('an owner-renamed adopted group blocks only its own target', async () => {
@@ -15,11 +15,11 @@ describe('H2 one custom group does not stop every write', () => {
     s.pocket.s.groupNames['g-other'] = 'owner_renamed';
     s.clock.now += 11 * 60_000;
     const h = await s.api.health();
-    expect(h).toMatchObject({ ok: true, unsafe: [], blocked: ['g:staff'] });
+    expect(h).toMatchObject({ ok: true, unsafe: [], blocked: ['g:crew_x'] });
     await expect(s.api.apply('u1', { remove: ['developer'] }, ctx())).resolves.toMatchObject({
       removed: ['developer'],
     });
-    await expect(s.api.apply('u1', { add: ['g:staff'] }, ctx({ ref: 'r2' }))).rejects.toThrow(
+    await expect(s.api.apply('u1', { add: ['g:crew_x'] }, ctx({ ref: 'r2' }))).rejects.toThrow(
       /^IDP_REFUSED/,
     );
   });
@@ -142,9 +142,9 @@ describe('N3 to N5', () => {
     const s = setup('v2', { ADOPT_GROUPS: ADOPT });
     s.pocket.s.groupNames['g-other'] = name;
     s.pocket.addUser('u1', { groups: [] });
-    expect((await s.api.health()).blocked).toEqual(['g:staff']);
+    expect((await s.api.health()).blocked).toEqual(['g:crew_x']);
     expect(await rows('idp_groups')).toEqual([]);
-    await expect(s.api.apply('u1', { add: ['g:staff'] }, ctx())).rejects.toThrow(/^IDP_REFUSED/);
+    await expect(s.api.apply('u1', { add: ['g:crew_x'] }, ctx())).rejects.toThrow(/^IDP_REFUSED/);
     expect(s.pocket.writes()).toHaveLength(0);
   });
 });
@@ -164,6 +164,18 @@ describe('N6 intents', () => {
     s.pocket.s.failWith = undefined;
     // the same name, but another friendly name: not the binding's
     s.pocket.addGroup('g-theirs', 'passbook_g_agency_a', 'Something else');
+    s.clock.now += 11 * 60_000;
+    await s.api.health();
+    expect(await rows('idp_groups')).toMatchObject([{ state: 'abandoned' }]);
+  });
+
+  it('a look-alike carrying a custom claim is not adopted', async () => {
+    const s = setup();
+    s.pocket.s.failWith = { match: /^POST .*user-groups$/, status: 500 };
+    await expect(s.api.createGroup('agency_a', 'Agency A', ctx())).rejects.toThrow(/^IDP_UPSTREAM/);
+    s.pocket.s.failWith = undefined;
+    s.pocket.addGroup('g-theirs', 'passbook_g_agency_a', 'Agency A');
+    s.pocket.s.meta.get('g-theirs')?.claims.push({ key: 'x', value: '1' });
     s.clock.now += 11 * 60_000;
     await s.api.health();
     expect(await rows('idp_groups')).toMatchObject([{ state: 'abandoned' }]);

@@ -191,7 +191,13 @@ export async function create(
     }
     if (input.webhookSecret && pastesSecret(def, row.config)) {
       row.webhookSecretFp = await secretFingerprint(sctx, input.webhookSecret);
-      await assertSecretFree(sctx, row.webhookSecretFp, null, { orgId: input.orgId, config });
+      await assertSecretFree(
+        sctx,
+        row.webhookSecretFp,
+        null,
+        { orgId: input.orgId, config },
+        actor,
+      );
     }
     const rules = await createOutbound(sctx, row.orgId, input);
     await insertConnection(
@@ -204,7 +210,7 @@ export async function create(
     if (rules) outbound = { enabled: rules.enabled, deleteOnVoid: rules.deleteOnVoid };
   } catch (error) {
     await dropCredentials(sctx, newCredentials);
-    return rethrowSecretReuse(sctx, error);
+    return rethrowSecretReuse(sctx, error, { actor, orgId: row.orgId, connectionId: null });
   }
   await recordAudit(sctx, {
     orgId: row.orgId,

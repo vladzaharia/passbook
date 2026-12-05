@@ -1325,6 +1325,12 @@
     "fix": "Upload the file again with POST /api/v1/pass-imports.",
     "retryable": false
   },
+  "IMPORT_FILE_TOO_LARGE": {
+    "title": "Import file too large",
+    "when": "The file is larger than 2 MB.",
+    "fix": "Split it into smaller files and upload each one.",
+    "retryable": false
+  },
   "IMPORT_FILE_GONE": {
     "title": "Import file gone",
     "when": "The file is gone.",
@@ -1354,6 +1360,12 @@
     "when": "The pass id reserved for an import row is already used by another pass.",
     "fix": "Check the import again with POST /api/v1/pass-imports/{id}/check, then commit.",
     "retryable": false
+  },
+  "IMPORT_MAPPINGS_CHANGED": {
+    "title": "Saved mappings changed",
+    "when": "Another request changed the template's saved import mappings between your read and your save.",
+    "fix": "Read the mappings again with GET /api/v1/pass-imports/mappings and repeat the save.",
+    "retryable": true
   },
   "IMPORT_MAPPINGS_FULL": {
     "title": "Too many saved mappings",
@@ -2123,6 +2135,12 @@
     "fix": "List the prints and use an id from the list.",
     "retryable": false
   },
+  "PRINT_STAFF_ISSUED": {
+    "title": "Staff-issued print",
+    "when": "A holder link tried to void or replace a print that staff issued.",
+    "fix": "Ask the organizer to replace it.",
+    "retryable": false
+  },
   "PUSH_KEY_NONE": {
     "title": "No push key",
     "when": "The identity team has no push key to remove.",
@@ -2187,12 +2205,6 @@
     "title": "Retention receipt busy",
     "when": "Another retention job is writing the organization's receipt chain.",
     "fix": "Wait a few seconds and send the request again.",
-    "retryable": false
-  },
-  "ROLE_NOT_ALLOWED": {
-    "title": "Scanner role not allowed",
-    "when": "This device cannot change its role.",
-    "fix": "Change the role from the scanner's setup in the admin console.",
     "retryable": false
   },
   "ROLL_CALL_ENDED": {
@@ -2459,6 +2471,12 @@
     "fix": "Pause the session instead, or add scanning hours.",
     "retryable": false
   },
+  "SCANNING_SESSION_ARCHIVED": {
+    "title": "Scanning session archived",
+    "when": "The session is archived and read-only.",
+    "fix": "Restore the session, then send your change again.",
+    "retryable": false
+  },
   "SCANNING_SESSION_CHANGED": {
     "title": "Scanning session changed",
     "when": "Another request changed this session while yours ran.",
@@ -2482,6 +2500,12 @@
     "when": "The session's counts could not be read.",
     "fix": "Retry with backoff.",
     "retryable": true
+  },
+  "SCANNING_SESSION_IN_USE": {
+    "title": "Scanning session in use",
+    "when": "The session is active and had activity in the last 24 hours.",
+    "fix": "Pause or end the session, then archive it.",
+    "retryable": false
   },
   "SCANNING_SESSION_MODE": {
     "title": "Session in another mode",
@@ -3569,12 +3593,6 @@
     "fix": "Use template ids from GET /api/v1/templates.",
     "retryable": false
   },
-  "UNLOCK_REQUIRED": {
-    "title": "Staff PIN required",
-    "when": "Switching back from this role needs a staff PIN.",
-    "fix": "Enter a staff PIN.",
-    "retryable": false
-  },
   "UNSAFE_URL": {
     "title": "URL not allowed",
     "when": "The URL is invalid, not https, or points to a blocked host.",
@@ -4421,6 +4439,12 @@
     "fix": "Stay in Test, or do it in admin or from your server with a key.",
     "retryable": false
   },
+  "SIGNATURE_NOT_FOUND": {
+    "title": "Signature not found",
+    "when": "The acceptance has no stored signature: none was captured, or it was deleted by retention.",
+    "fix": "List the pass's acceptances with GET /api/v1/passes/{id}/agreements and check the id.",
+    "retryable": false
+  },
   "SIMULATE_DEVICE_NOT_FOUND": {
     "title": "Simulated device not found",
     "when": "The deviceId is not a simulated device of this pass.",
@@ -4515,6 +4539,12 @@
     "title": "Org cannot feed a group",
     "when": "A personal org, sandbox or closed org cannot feed a group.",
     "fix": "Pick a standard, active org.",
+    "retryable": false
+  },
+  "IDP_GROUP_NOT_DELEGABLE": {
+    "title": "Group not open to org rules",
+    "when": "The group is adopted from Polaris ID and its owner has not marked it delegable.",
+    "fix": "Ask the Polaris ID owner to mark the group delegable.",
     "retryable": false
   },
   "GROUP_NOT_FOUND": {
@@ -5057,6 +5087,24 @@
     "fix": "Remove the field, or change the kiosk's settings under kiosk.",
     "retryable": false
   },
+  "DEVICE_TYPE_CHANGED": {
+    "title": "Device type changed",
+    "when": "The x-scan-type header names a type other than the one stored for this device, because an admin switched it.",
+    "fix": "Call GET /scan/device/type, reload the device as that type, then send new requests. Do not replay this one.",
+    "retryable": false
+  },
+  "DEVICE_TYPE_UNSUPPORTED": {
+    "title": "Type not supported by this device",
+    "when": "The device cannot act as the requested type, for example it has no input for a scanner.",
+    "fix": "Pick a type the device supports, then repeat the request.",
+    "retryable": false
+  },
+  "KIOSK_SETTINGS_REQUIRED": {
+    "title": "Kiosk settings required",
+    "when": "The device has no stored kiosk settings and the request sends none.",
+    "fix": "Send kiosk settings with the switch, then repeat the request.",
+    "retryable": false
+  },
   "KIOSK_SETTINGS_INVALID": {
     "title": "Kiosk settings invalid",
     "when": "The kiosk's stored settings no longer pass validation, so it cannot be controlled.",
@@ -5255,6 +5303,24 @@
     "fix": "Unlink it from the other staff member first.",
     "retryable": false
   },
+  "BADGE_HOLDER_MISMATCH": {
+    "title": "Pass holder does not match",
+    "when": "The pass holder is not the person the badge link was confirmed for.",
+    "fix": "Check the holder shown in the preview and link again.",
+    "retryable": false
+  },
+  "BADGE_PASS_NO_HOLDER": {
+    "title": "Pass has no holder",
+    "when": "The pass has no holder, so it cannot become a staff badge.",
+    "fix": "Add a holder to the pass, then link it.",
+    "retryable": false
+  },
+  "BADGE_PIN_ALREADY_SET": {
+    "title": "Badge PIN already set",
+    "when": "The person already has a badge PIN, so no setup code can be issued.",
+    "fix": "Reset the badge PIN to issue a new setup code.",
+    "retryable": false
+  },
   "BADGE_TAGS_CHANGED": {
     "title": "Badge tags changed",
     "when": "The tags bound to the pass or its owner differ from acceptedTags, or acceptedTags is missing while a tag is bound.",
@@ -5278,6 +5344,12 @@
     "when": "The badge cannot sign in here: it is inactive, belongs to another organization or mode, or changed since it was read.",
     "fix": "Use another badge, or relink it in the staff list.",
     "retryable": false
+  },
+  "BADGE_CODE_USED": {
+    "title": "Badge code already read",
+    "when": "The rolling code on the pass was already read, by a door scan or an earlier sign-in.",
+    "fix": "Wait for the next code on the pass and present it again.",
+    "retryable": true
   },
   "APPROVAL_LEVEL": {
     "title": "Approval level too low",
@@ -5308,6 +5380,12 @@
     "when": "The manager has used the organization's hourly override budget.",
     "fix": "Wait until the hour passes, or raise scan.overrideBudgetPerHour in the organization's settings.",
     "retryable": true
+  },
+  "BADGE_READY": {
+    "title": "Badge already set up",
+    "when": "The staff member has set a badge PIN, so there is nothing to invite them to.",
+    "fix": "No invite is needed. To start over, reset the badge PIN first.",
+    "retryable": false
   },
   "LEVEL_TOO_LOW": {
     "title": "Sign-in level too low",
@@ -5357,6 +5435,48 @@
     "fix": "Create the key from the Zapier connection in PassBook.",
     "retryable": false
   },
+  "DATA_REQUEST_DUPLICATE": {
+    "title": "Request already open",
+    "when": "An open request of this kind already exists for the same person.",
+    "fix": "Read it with GET /api/v1/data-requests and act on that one, or withdraw it first.",
+    "retryable": false
+  },
+  "DATA_REQUEST_NOT_FOUND": {
+    "title": "Request not found",
+    "when": "No data request with this id exists in the organization.",
+    "fix": "List requests with GET /api/v1/data-requests and use an id from the list.",
+    "retryable": false
+  },
+  "DATA_REQUEST_NO_PASSES": {
+    "title": "No passes match",
+    "when": "No pass in the organization matches the email, pass ids or external ids named.",
+    "fix": "Check the identifiers against GET /api/v1/passes, then send the request again.",
+    "retryable": false
+  },
+  "DATA_REQUEST_STALE": {
+    "title": "Request changed",
+    "when": "The request changed after rowVersion was read.",
+    "fix": "Read it again with GET /api/v1/data-requests/{id} and send its current rowVersion.",
+    "retryable": false
+  },
+  "DATA_REQUEST_STATE": {
+    "title": "Request not open",
+    "when": "The request is no longer in a state that allows this action.",
+    "fix": "Read it with GET /api/v1/data-requests/{id}; a closed request takes no further action.",
+    "retryable": false
+  },
+  "DATA_REQUEST_EXTENDED": {
+    "title": "Already extended",
+    "when": "The request already used its one extension.",
+    "fix": "Leave the due date as it is; a request is extended once.",
+    "retryable": false
+  },
+  "DATA_REQUEST_NO_RECEIPT": {
+    "title": "No receipt yet",
+    "when": "The erasure has not finished, so no receipt exists.",
+    "fix": "Read the request until its state is done, then fetch the receipt again.",
+    "retryable": true
+  },
   "BADGE_LINKED_ADMIN_ONLY": {
     "title": "Admin only",
     "when": "The pass is a staff badge. Its link is resent or replaced only by an organization admin who just signed in with Polaris ID, not by a key, a holder or the scanning app.",
@@ -5380,5 +5500,23 @@
     "when": "A sync or backfill is already running on this connection; one runs at a time.",
     "fix": "Wait for the run to finish, then start again. Read it with GET /api/v1/operations/{id}.",
     "retryable": true
+  },
+  "SESSION_HELD_BY_CONSOLE": {
+    "title": "Closed from the console",
+    "when": "The console closed scanning, so the door cannot open it.",
+    "fix": "Open it from the console.",
+    "retryable": false
+  },
+  "KEY_ROLE_EXCEEDS_SCOPES": {
+    "title": "Role exceeds key scopes",
+    "when": "An API key tried to give a role that holds more than the key's own scopes.",
+    "fix": "Give a role the key's scopes cover, or give it in the console.",
+    "retryable": false
+  },
+  "ROLE_SET_INVALID": {
+    "title": "Role set not allowed",
+    "when": "The roles sent hold more than one level, Admin with an add-on, or nothing.",
+    "fix": "Send one level with any add-ons, or Admin alone.",
+    "retryable": false
   }
 }

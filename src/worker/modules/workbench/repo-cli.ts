@@ -1,4 +1,13 @@
-import { all, first, run, type SqlValue } from '../../platform/db.ts';
+import {
+  all,
+  batch,
+  chunk,
+  first,
+  placeholders,
+  run,
+  type SqlValue,
+  stmt,
+} from '../../platform/db.ts';
 
 /** A CLI sign-in session (`cli_sessions`, 0245). The device and user codes are stored as digests only. */
 export interface CliSessionRow {
@@ -185,15 +194,62 @@ export const liveCliTokens = (db: D1Database, membershipId: string, now: number)
     [membershipId, now],
   );
 
-/** Ends CLI tokens by who or where: a person, an org, a person's sandbox (`orgIds`), or every one. Returns each one ended. */
-export async function endCliTokensWhere(
+export type EndedCliToken = { token_id: string; org_id: string | null };
+
+/** Builds the audit statement for one token; it writes only while `condition` still holds, in the batch. */
+export type CliEndAudit = (
+  row: EndedCliToken,
+  condition: string,
+  params: readonly SqlValue[],
+) => D1PreparedStatement;
+
+/**
+ * Ends the tokens matching `filter` and writes each one's audit row in the same batch, so no end goes
+ * unrecorded. Counted from the rows returned: `changes` would count the key each one's trigger ends too.
+ */
+async function endCliTokens(
+  db: D1Database,
+  filter: string,
+  filterParams: readonly SqlValue[],
+  reason: string,
+  now: number,
+  auditOf: CliEndAudit,
+): Promise<EndedCliToken[]> {
+  const open = `${filter} AND token_id IS NOT NULL AND token_revoked_at IS NULL`;
+  const candidates = await all<EndedCliToken>(
+    db,
+    `SELECT token_id, org_id FROM cli_sessions WHERE ${open}`,
+    filterParams,
+  );
+  const ended: EndedCliToken[] = [];
+  for (const part of chunk(candidates, 40)) {
+    const audits = part.map((row) =>
+      auditOf(row, `EXISTS (SELECT 1 FROM cli_sessions WHERE ${open} AND token_id = ?)`, [
+        ...filterParams,
+        row.token_id,
+      ]),
+    );
+    const update = stmt(
+      db,
+      `UPDATE cli_sessions SET token_revoked_at = ?, token_revoke_reason = ?
+       WHERE ${open} AND token_id IN (${placeholders(part.length)}) RETURNING token_id, org_id`,
+      [now, reason, ...filterParams, ...part.map((r) => r.token_id)],
+    );
+    const results = await batch(db, [...audits, update]);
+    ended.push(...((results.at(-1)?.results ?? []) as EndedCliToken[]));
+  }
+  return ended;
+}
+
+export function endCliTokensWhere(
   db: D1Database,
   where: { userId?: string; orgId?: string },
   reason: string,
   now: number,
-): Promise<{ token_id: string; org_id: string | null }[]> {
-  const sql = ['token_id IS NOT NULL', 'token_revoked_at IS NULL'];
-  const params: SqlValue[] = [now, reason];
+  auditOf: CliEndAudit,
+) {
+  const sql = ['1 = 1'];
+  const params: SqlValue[] = [];
   if (where.userId !== undefined) {
     sql.push('user_id = ?');
     params.push(where.userId);
@@ -202,13 +258,7 @@ export async function endCliTokensWhere(
     sql.push('org_id = ?');
     params.push(where.orgId);
   }
-  // Counted from the rows returned: `changes` would count the key each one's trigger ends too.
-  return all<{ token_id: string; org_id: string | null }>(
-    db,
-    `UPDATE cli_sessions SET token_revoked_at = ?, token_revoke_reason = ? WHERE ${sql.join(' AND ')}
-     RETURNING token_id, org_id`,
-    params,
-  );
+  return endCliTokens(db, sql.join(' AND '), params, reason, now, auditOf);
 }
 
 /** The token `id` was approved by this person. */
@@ -228,13 +278,12 @@ export const markMismatch = (db: D1Database, id: string, now: number) =>
     id,
   ]);
 
-/** Approved sessions nobody polled for: their keys are live and nobody holds them. Ends them. */
-export async function endUnclaimedCliTokens(db: D1Database, now: number) {
-  return all<{ token_id: string; org_id: string | null }>(
+export const endUnclaimedCliTokens = (db: D1Database, now: number, auditOf: CliEndAudit) =>
+  endCliTokens(
     db,
-    `UPDATE cli_sessions SET token_revoked_at = ?, token_revoke_reason = 'unclaimed'
-     WHERE state = 'approved' AND consumed_at IS NULL AND token_id IS NOT NULL AND token_revoked_at IS NULL
-       AND expires_at + 60000 < ? RETURNING token_id, org_id`,
-    [now, now],
+    "state = 'approved' AND consumed_at IS NULL AND expires_at + 60000 < ?",
+    [now],
+    'unclaimed',
+    now,
+    auditOf,
   );
-}

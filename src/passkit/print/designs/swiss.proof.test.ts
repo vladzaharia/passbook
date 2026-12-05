@@ -12,6 +12,7 @@ import { layoutScene } from '../layout.ts';
 import { inputFor, PARTS } from '../layout-fixtures.ts';
 import { SAMPLE_FIELD_KEYS, sampleContent } from '../sample-content.ts';
 import type { PrintDesign } from '../schema.ts';
+import { type DoorDotsTable, expectDoorDots, expectNoTruncation } from './proof-checks.ts';
 
 const seen = new Set<FaceFit>();
 vi.mock('../blocks/fit-face.ts', async (original) => {
@@ -28,6 +29,11 @@ vi.mock('../blocks/fit-face.ts', async (original) => {
 
 const SWISS = PRINT_DESIGNS.find((d) => d.id === 'swiss') as PrintDesign;
 const SIZES = ['cr80', 'cr80p'] as const;
+
+const SWISS_DOTS: DoorDotsTable = {
+  cr80: { back: 13, solo: 11 },
+  cr80p: { back: 13, solo: 10 },
+};
 const REGIONS = ['lead', 'details', 'info', 'foot'] as const;
 
 /** Eight heavy blocks per region at their limits; three keeps in all (the face limit). */
@@ -200,4 +206,23 @@ describe('swiss on the product sample', () => {
       }
     },
   );
+
+  it.each(SIZES)('%s: no sample face is truncated and the QR keeps its dots', (size) => {
+    for (const faces of ['both', 'front'] as const) {
+      const scene = layoutScene(input(size, faces));
+      expectNoTruncation(scene, `${size} ${faces}`);
+      expectDoorDots(SWISS_DOTS, size, scene, `${size} ${faces}`);
+    }
+  });
+});
+
+describe('swiss solo QR dots', () => {
+  it.each([
+    ['cr80', 11],
+    ['cr80p', 10],
+  ] as const)('%s solo draws the code at %i dots', (size, dots) => {
+    const frame = facesOf(SWISS).find((f) => f.size === size && f.face === 'solo');
+    const code = frame?.frame.slots?.find((s) => s.type === 'code');
+    expect(code?.type === 'code' ? code.dots : undefined).toBe(dots);
+  });
 });

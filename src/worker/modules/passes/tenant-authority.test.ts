@@ -670,43 +670,45 @@ describe('tenant pass authorization', () => {
   });
 
   it('maps every capability to exactly its granting roles and returns independent arrays', () => {
+    // RB1: Manager is Viewer plus operate, messages, scanning and members:read; Billing is org:read and billing.
     const expected: Record<OrgCapability, OrgRole[]> = {
       'org:read': [
         'org_admin',
+        'manager',
         'integration_admin',
         'template_author',
         'template_reviewer',
-        'template_publisher',
         'pass_operator',
         'read_only',
+        'billing',
       ],
       'org:manage': ['org_admin'],
-      'members:read': ['org_admin'],
+      'members:read': ['org_admin', 'manager'],
       'members:manage': ['org_admin'],
-      'integrations:read': ['org_admin', 'integration_admin', 'read_only'],
+      'integrations:read': ['org_admin', 'manager', 'integration_admin', 'read_only'],
       'integrations:manage': ['org_admin', 'integration_admin'],
-      'logs:read': ['org_admin', 'integration_admin', 'read_only'],
-      'billing:read': ['org_admin', 'read_only'],
-      'billing:manage': ['org_admin'],
+      'logs:read': ['org_admin', 'manager', 'integration_admin', 'read_only'],
+      'billing:read': ['org_admin', 'manager', 'read_only', 'billing'],
+      'billing:manage': ['org_admin', 'billing'],
       'templates:read': [
         'org_admin',
+        'manager',
         'integration_admin',
         'template_author',
         'template_reviewer',
-        'template_publisher',
         'pass_operator',
         'read_only',
       ],
       'templates:author': ['org_admin', 'template_author'],
       'templates:review': ['org_admin', 'template_reviewer'],
-      'templates:publish': ['org_admin', 'template_publisher'],
-      'passes:read': ['org_admin', 'pass_operator', 'read_only'],
-      'passes:operate': ['org_admin', 'pass_operator'],
-      'messages:read': ['org_admin', 'pass_operator', 'read_only'],
-      'messages:manage': ['org_admin', 'pass_operator'],
-      'scanning:read': ['org_admin', 'pass_operator', 'read_only'],
-      'scanning:manage': ['org_admin'],
-      'audit:read': ['org_admin', 'pass_operator', 'read_only'],
+      'templates:publish': ['org_admin', 'template_reviewer'],
+      'passes:read': ['org_admin', 'manager', 'pass_operator', 'read_only'],
+      'passes:operate': ['org_admin', 'manager', 'pass_operator'],
+      'messages:read': ['org_admin', 'manager', 'pass_operator', 'read_only'],
+      'messages:manage': ['org_admin', 'manager', 'pass_operator'],
+      'scanning:read': ['org_admin', 'manager', 'pass_operator', 'read_only'],
+      'scanning:manage': ['org_admin', 'manager'],
+      'audit:read': ['org_admin', 'manager', 'pass_operator', 'read_only'],
     };
     expect(Object.keys(expected).sort()).toEqual([...OrgCapabilitySchema.options].sort());
     for (const capability of OrgCapabilitySchema.options) {
@@ -1521,10 +1523,10 @@ describe('bulk selection and reissue authority', () => {
       operator.session.headers,
       action([foreign.id, unique()]),
     );
-    expect(foreignFirst.status).toBe(403);
-    expect(foreignFirstMissing.status).toBe(403);
-    expect(await foreignFirst.json()).toMatchObject({ code: 'FORBIDDEN' });
-    expect(await foreignFirstMissing.json()).toMatchObject({ code: 'FORBIDDEN' });
+    expect(foreignFirst.status).toBe(404);
+    expect(foreignFirstMissing.status).toBe(404);
+    expect(await foreignFirst.json()).toMatchObject({ code: 'PASS_NOT_FOUND' });
+    expect(await foreignFirstMissing.json()).toMatchObject({ code: 'PASS_NOT_FOUND' });
     expect(
       (await bulk('bulk', operator.session.headers, action([live.id, foreign.id]))).status,
     ).toBe(404);

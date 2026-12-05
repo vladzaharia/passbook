@@ -80,11 +80,12 @@ describe('platform_invitations CHECKs (provisioning rebuild)', () => {
     expect(await make({ org_invitation_id: inv, new_org: spec() }).result).toMatch(/CHECK/);
   });
 
-  it('lets personal ride on an org, not on support or a group alone', async () => {
+  it('lets personal stand alone, but not carry support alone', async () => {
     await group(f, 'g_0443');
     expect(await make({ personal: 1, new_org: spec() }).result).toBeNull();
+    expect(await make({ personal: 1 }).result).toBeNull();
+    expect(await make({ personal: 1, groups: '["g_0443"]' }).result).toBeNull();
     expect(await make({ personal: 1, support: 1 }).result).toMatch(/CHECK/);
-    expect(await make({ personal: 1, groups: '["g_0443"]' }).result).toMatch(/CHECK/);
     expect(await make({ personal: 2, developer: 1 }).result).toMatch(/CHECK/);
     expect(await make({ support: 2 }).result).toMatch(/CHECK/);
   });
@@ -295,13 +296,18 @@ describe('0443 recreated guards', () => {
 describe('0443 rows through the repo', () => {
   it('reads name, support and the org back', async () => {
     const org = await makeOrg(f, { name: 'Acme' });
-    const inv = await orgInvitation(f, org.id, EMAIL, ['read_only', 'pass_operator']);
+    const inv = await orgInvitation(f, org.id, EMAIL, ['pass_operator', 'template_author']);
     const existing = await made({ name: 'Ada', support: 1, org_invitation_id: inv });
     const row = await platformById(f.env.DB, existing, now);
     expect(row && { name: row.name, support: row.support, org: platformOrg(row) }).toEqual({
       name: 'Ada',
       support: 1,
-      org: { mode: 'existing', id: org.id, name: 'Acme', roles: ['read_only', 'pass_operator'] },
+      org: {
+        mode: 'existing',
+        id: org.id,
+        name: 'Acme',
+        roles: ['pass_operator', 'template_author'],
+      },
     });
 
     const s = slug();

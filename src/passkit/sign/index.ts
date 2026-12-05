@@ -98,14 +98,18 @@ function chainIsValid(
   return result;
 }
 
-const signingKeys = new Map<string, Promise<CryptoKey>>();
+// A rotated or retired key stops signing here after the TTL; owner a1 (blue-team low-c5).
+const SIGNING_KEY_TTL_MS = 10 * 60_000;
+const signingKeys = new Map<string, { key: Promise<CryptoKey>; until: number }>();
 
 /** Non-extractable key import, cached per isolate by certificate fingerprint. */
 async function importSigningKey(material: SigningMaterial): Promise<CryptoKey> {
   const fingerprint = hex(
     await crypto.subtle.digest('SHA-256', encoder.encode(material.privateKey)),
   );
-  let key = signingKeys.get(fingerprint);
+  const now = Date.now();
+  for (const [id, entry] of signingKeys) if (entry.until <= now) signingKeys.delete(id);
+  let key = signingKeys.get(fingerprint)?.key;
   if (!key) {
     key = crypto.subtle.importKey(
       'pkcs8',
@@ -114,7 +118,7 @@ async function importSigningKey(material: SigningMaterial): Promise<CryptoKey> {
       false,
       ['sign'],
     );
-    signingKeys.set(fingerprint, key);
+    signingKeys.set(fingerprint, { key, until: now + SIGNING_KEY_TTL_MS });
     key.catch(() => signingKeys.delete(fingerprint));
   }
   return key;

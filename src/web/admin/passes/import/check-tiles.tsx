@@ -31,7 +31,7 @@ export function CheckTiles({
 }) {
   return (
     <div className="@container">
-      <ul className={cn('wl-deal grid grid-cols-2 gap-3', !compact && '@xl:grid-cols-4')}>
+      <ul className={cn('wl-deal grid grid-cols-2 gap-2', !compact && '@xl:grid-cols-4')}>
         {TILES.map((t, i) => {
           const on = filter === t.id;
           const n = counts[t.id];
@@ -43,7 +43,7 @@ export function CheckTiles({
                 disabled={n === 0}
                 onClick={() => onFilter(on ? 'all' : t.id)}
                 className={cn(
-                  'flex w-full flex-col items-start gap-1 rounded-lg border bg-surface-raised p-4 text-left wl-colors',
+                  'flex w-full items-baseline gap-2 rounded-lg border bg-surface-raised px-3 py-2 text-left wl-colors',
                   'hover:not-disabled:border-fg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus',
                   'disabled:cursor-default',
                   on ? 'border-accent shadow-[0_0_0_1px_var(--pk-accent)]' : 'border-border',
@@ -53,7 +53,7 @@ export function CheckTiles({
                 <CountUp
                   value={n}
                   className={cn(
-                    'text-3xl font-semibold text-fg-strong',
+                    'text-xl font-semibold text-fg-strong',
                     t.id === 'errors' && n > 0 && 'text-danger',
                   )}
                 />

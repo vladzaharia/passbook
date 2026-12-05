@@ -26,7 +26,7 @@ describe('outputFailures', () => {
       { file: '/developers/big.md', body: '' },
       NOT_FOUND,
     ];
-    expect(outputFailures(files)[0]).toMatch(/^\/developers\/big: \d+ kB of HTML, over the 300 kB/);
+    expect(outputFailures(files)[0]).toMatch(/^\/developers\/big: \d+ kB of HTML, over the 360 kB/);
   });
 
   it('names a file that mentions the CLI while it is unpublished', () => {

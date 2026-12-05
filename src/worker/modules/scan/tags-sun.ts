@@ -6,10 +6,12 @@ import { bump, read as readCounter } from '../../platform/counters.ts';
 import { AppError, ConflictError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import {
+  consumeSun,
   FOLLOW_UP_MS,
   sunFollowupStmt as followupStmt,
   type SunSeen,
   type SunStored,
+  sunFreshCheck,
   sunStoredByRef,
 } from '../nfc/repo-sun.ts';
 import { recogniseTag } from '../nfc/systems/registry.ts';
@@ -24,6 +26,7 @@ import type { TagSystemId } from '../nfc/systems/types.ts';
 import { UID_SYSTEM } from '../nfc/systems/uid.ts';
 import { readableUid } from '../nfc/tag-ref.ts';
 import type { ScanActor } from './guard.ts';
+import { scanWriteGrant } from './scan-write-grant.ts';
 
 /** The tag a read names, proved by its system, in the actor's org and mode. */
 export interface ReadIdentity {
@@ -44,6 +47,8 @@ export interface SunWho {
   mode: Mode;
   actorKey: string;
   scanner?: { id: string } | null;
+  /** The actor a relayed read's counter is used up as; a read without one is refused but not burned. */
+  burnAs?: ScanActor;
 }
 
 const FAILED_WINDOW_MS = 600_000;
@@ -116,6 +121,7 @@ export function sunUse(
     slug: sun.slug,
     keyVersion: sun.keyVersion,
     ctr: sun.ctr,
+    ...(sun.uidFixed ? { uidFixed: true } : {}),
   };
   const refusal = stored ? sunStale(ctx, orgId, sun, stored) : 'TAG_SUN_ROW';
   if (!refusal) return { seen };
@@ -144,7 +150,35 @@ export async function verifiedSunId(
   if (verified.ok) return { id: { sun: verified.proof } };
   ctx.log.info('scan.tag_refused', { orgId: actor.orgId, code: verified.code });
   await noteSunFailure(ctx, actor, verified.code);
+  if (verified.burn) await burnRelayedRead(ctx, actor, verified.burn);
   return { refused: verified.reason };
+}
+
+/** A relayed read (the reader's UID is not the tag's) is a skimmed URL: use its counter up so it cannot be retried from the right place. */
+async function burnRelayedRead(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  burn: { ref: string; seen: SunSeen },
+): Promise<void> {
+  const stored = await sunStoredByRef(ctx.env.DB, actor.orgId, actor.mode, burn.ref);
+  if (!stored || sunStale(ctx, actor.orgId, { ...burn.seen, ref: burn.ref, hint: '' }, stored))
+    return;
+  const now = ctx.clock.now();
+  try {
+    const g = scanWriteGrant(ctx, actor, {
+      purpose: 'org_mode.scan.tag.sun_burn',
+      now,
+      checks: sunFreshCheck(stored.tagId, burn.seen),
+      codes: { stale: 'TAG_CHECK_FAILED' },
+      tables: ['nfc_tag_sun'],
+    });
+    consumeSun(g, stored.tagId, burn.seen, now);
+    await g.commit();
+  } catch (error) {
+    // The tap is refused either way; a lost race means the counter already moved.
+    ctx.log.warn('scan.tag_sun_burn_failed', { orgId: actor.orgId, code: 'TAG_SUN_BURN_FAILED' });
+    if (!(error instanceof AppError)) throw error;
+  }
 }
 
 /** For a batch: the follow-up scan, if any, a device's heads-up on this tag left for this read. */
@@ -168,12 +202,13 @@ export const checkFailed = () =>
 
 /**
  * Proves a read for a bind or an enrolment: a UID names a Basic tag; a SUN read is verified and names a Secure
- * one by its decrypted UID. Anything else cannot be assigned. A SUN refusal says only that the check failed.
+ * one by its decrypted UID. Anything else cannot be assigned. A SUN refusal says only that the check failed; a relayed read's counter is used up as `actor`.
  */
 export async function identifyRead(
   ctx: ServiceContext,
   scope: SunWho,
   read: TagRead,
+  actor?: ScanActor,
 ): Promise<ReadIdentity> {
   if (read.incomplete === true)
     throw new ValidationError('The tag read was cut short. Tap it again.', [], 'TAG_UNREADABLE');
@@ -188,6 +223,8 @@ export async function identifyRead(
     if (!verified.ok) {
       ctx.log.info('scan.tag_refused', { orgId: scope.orgId, code: verified.code });
       await noteSunFailure(ctx, scope, verified.code);
+      const burnAs = actor ?? scope.burnAs;
+      if (verified.burn && burnAs) await burnRelayedRead(ctx, burnAs, verified.burn);
       throw checkFailed();
     }
     const { ref, hint } = verified.proof;

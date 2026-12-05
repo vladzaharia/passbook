@@ -85,6 +85,7 @@ const GROUP_VARIABLES = [
   'OIDC_USER_GROUP',
   'OIDC_DEVELOPER_GROUP',
   'OIDC_PERSONAL_GROUP',
+  'OIDC_BETA_GROUP',
   'OIDC_ADMIN_GROUP',
   'OIDC_PLATFORM_ADMIN_GROUP',
 ] as const;
@@ -96,17 +97,19 @@ const GROUP_VARIABLES = [
  * role among them and logs `GROUP_CONFIGURED_TWICE`. If Polaris ID normalises a group's name in the
  * claim (`passbook_developers`), set the variable to that name. Unset variables grant nothing.
  *
- * The personal group adds `personal` only beside console, developer or user; alone it grants nothing.
+ * The personal group signs in on its own: it yields `user` and `personal`, beside any other role too.
+ * The beta group adds `beta` only to a person who already signs in some other way; platform admins have it implied.
  * Platform admins get everything. The admin group carries `console` (it opens the console where
  * `OIDC_CONSOLE_GROUP_REQUIRED` is on; which orgs is in-app membership). While
- * `OIDC_PLATFORM_ADMIN_SUBJECTS` is not empty, platform admin also needs `subject` on that list;
- * a group member who is not listed gets no admin (and nothing it implies).
+ * `granted` (a live `platform_admin` grant) or a `subject` on `OIDC_PLATFORM_ADMIN_SUBJECTS` is needed
+ * beside the group; a group member with neither gets no admin (and nothing it implies).
  */
 export function rolesFromGroups(
   env: object,
   groups: readonly string[],
   log?: Pick<Logger, 'warn'>,
   subject?: string,
+  granted = false,
 ): Role[] {
   const lowest = new Map<string, string>();
   for (const variable of GROUP_VARIABLES)
@@ -139,17 +142,20 @@ export function rolesFromGroups(
     return matched;
   };
   const pinned = csv(envString(env, 'OIDC_PLATFORM_ADMIN_SUBJECTS'));
-  const pinOk = pinned.length === 0 || (subject !== undefined && pinned.includes(subject));
+  const pinOk = granted || (subject !== undefined && pinned.includes(subject));
   const platform = has('OIDC_PLATFORM_ADMIN_GROUP') && pinOk;
   const developer = platform || has('OIDC_DEVELOPER_GROUP');
   const console = platform || has('OIDC_ADMIN_GROUP');
-  if (!(console || developer || has('OIDC_USER_GROUP'))) return [];
+  const personal = has('OIDC_PERSONAL_GROUP');
+  const beta = platform || has('OIDC_BETA_GROUP');
+  if (!(console || developer || personal || has('OIDC_USER_GROUP'))) return [];
   const roles: Role[] = [];
   if (platform) roles.push('admin');
   roles.push('user');
   if (developer) roles.push('developer');
   if (console) roles.push('console');
-  if (has('OIDC_PERSONAL_GROUP')) roles.push('personal');
+  if (personal) roles.push('personal');
+  if (beta) roles.push('beta');
   return roles;
 }
 

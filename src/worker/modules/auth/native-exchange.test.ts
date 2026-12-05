@@ -285,3 +285,52 @@ describe('native exchange: the account at exchange time', () => {
     expect(await sessionRows(h)).toEqual([]);
   });
 });
+
+describe('native exchange: step-up', () => {
+  const heldBy = async (who: ReturnType<typeof person>) => {
+    const jar: Jar = new Map();
+    await oidcSignIn(h, jar, who);
+    return jar.get(SID) ?? '';
+  };
+  const live = async () =>
+    (
+      await first<{ n: number }>(
+        h.env.DB,
+        'SELECT count(*) AS n FROM sessions WHERE revoked_at IS NULL',
+      )
+    )?.n;
+
+  it('the same person gets a fresh session and the old one is revoked', async () => {
+    await setup();
+    const me = person();
+    const old = await heldBy(me);
+    const { res } = await exchangeRun(h, await ready(me, { step_up: '1' }), {
+      extraCookies: { [SID]: old },
+    });
+    expect(res.status).toBe(303);
+    expect(setCookie(res, SID)).toBeDefined();
+    expect(await sessionRows(h)).toHaveLength(2);
+    expect(await live()).toBe(1);
+  });
+
+  it('another person is refused and the held session survives', async () => {
+    await setup();
+    const old = await heldBy(person());
+    const { res } = await exchangeRun(h, await ready(person(), { step_up: '1' }), {
+      extraCookies: { [SID]: old },
+    });
+    expect(res.status).toBe(403);
+    expect(await res.text()).toContain('Different account');
+    expect(setCookie(res, SID)).toBeUndefined();
+    expect(await sessionRows(h)).toHaveLength(1);
+    expect(await live()).toBe(1);
+  });
+
+  it('a sign-in without step_up may switch people', async () => {
+    await setup();
+    const old = await heldBy(person());
+    const { res } = await exchangeRun(h, await ready(person()), { extraCookies: { [SID]: old } });
+    expect(res.status).toBe(303);
+    expect(await live()).toBe(1);
+  });
+});

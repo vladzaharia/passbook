@@ -1,4 +1,5 @@
 import type { z } from 'zod';
+import type { BadgePinSchema, BadgeSignInSchema } from '../../../shared/contracts/scan-badges.ts';
 import { KioskHostResultSchema } from '../../../shared/contracts/scan-hosts.ts';
 import {
   type KioskCodeSchema,
@@ -7,8 +8,11 @@ import {
   KioskHeartbeatResultSchema,
   type KioskHeartbeatSchema,
   type KioskLookupSchema,
+  KioskPausedSchema,
   type KioskStaffAdmitSchema,
   type KioskStaffExitSchema,
+  KioskStaffSessionSchema,
+  KioskUnpairedSchema,
   KioskViewSchema,
   type KioskWalkInSchema,
 } from '../../../shared/contracts/scan-kiosk.ts';
@@ -24,6 +28,7 @@ import {
   type KioskStaffLookupSchema,
 } from '../../../shared/contracts/scan-kiosk-api.ts';
 import type { ScanApi } from '../api/scan-api.ts';
+import { badgeSend } from '../api/scan-api-badge.ts';
 import { type Call, rosterQuery } from '../api/scan-api-support.ts';
 
 type Body<S extends z.ZodType> = z.input<S>;
@@ -34,10 +39,9 @@ const seg = encodeURIComponent;
  * function: same credential, CSRF, retries and typed answers. Lookup, code and confirm never auto-retry:
  * each send can spend a guess from the device's budget or a single-use handle. Paths are relative to `/api/v1/scan`.
  */
-export function createKioskApi(
-  api: Pick<ScanApi, 'request' | 'staffSignIn' | 'staffSignOut' | 'staffNewPin'>,
-) {
+export function createKioskApi(api: Pick<ScanApi, 'request'>) {
   const { request } = api;
+  const badge = badgeSend(request);
   return {
     config: (call?: Call) => request('GET', '/kiosk/config', KioskConfigSchema, undefined, call),
     heartbeat: (body: Body<typeof KioskHeartbeatSchema>, call?: Call) =>
@@ -50,7 +54,11 @@ export function createKioskApi(
       request('POST', '/kiosk/code', KioskViewSchema, body, { ...call, retry: false }),
     confirm: (body: Body<typeof KioskConfirmSchema>, call?: Call) =>
       request('POST', '/kiosk/confirm', KioskViewSchema, body, { ...call, retry: false }),
-    hosts: (call?: Call) => request('GET', '/kiosk/hosts', KioskHostResultSchema, undefined, call),
+    hosts: (q: string, call?: Call) =>
+      request('GET', `/kiosk/hosts?q=${seg(q)}`, KioskHostResultSchema, undefined, {
+        ...call,
+        retry: false,
+      }),
     walkIn: (body: Body<typeof KioskWalkInSchema>, call?: Call) =>
       request('POST', '/kiosk/walk-in', KioskViewSchema, body, call),
     revokeHandoff: (id: string, call?: Call) =>
@@ -79,17 +87,25 @@ export function createKioskApi(
       request('POST', `/help/${seg(id)}/cancel`, KioskHelpViewSchema, {}, call),
     help: (id: string, call?: Call) =>
       request('GET', `/help/${seg(id)}`, KioskHelpViewSchema, undefined, call),
-    /** The shared staff PIN session: sign in and the 20 s menu lock. */
-    staffSignIn: api.staffSignIn,
-    staffSignOut: api.staffSignOut,
+    /** The staff PIN session on the shared route: a kiosk is answered with who is in and when it ends, never the session. */
+    staffSignIn: (body: { pin: string }, call?: Call) =>
+      request('POST', '/staff', KioskStaffSessionSchema, body, { ...call, retry: false }),
+    /** The badge on the same route family; a kiosk is answered with the projection too. `BadgePinRequired` carries the PIN step. */
+    staffBadge: (body: z.input<typeof BadgeSignInSchema>, call?: Call) =>
+      badge('/staff/badge', KioskStaffSessionSchema, body, call),
+    staffBadgePin: (body: z.input<typeof BadgePinSchema>, call?: Call) =>
+      badge('/staff/badge/pin', KioskStaffSessionSchema, body, call),
+    staffSignOut: (call?: Call) =>
+      request('DELETE', '/staff', KioskStaffSessionSchema, undefined, call),
     staffLookup: (body: Body<typeof KioskStaffLookupSchema>, call?: Call) =>
       request('POST', '/kiosk/staff/lookup', KioskStaffLookupResultSchema, body, call),
     staffAdmit: (body: Body<typeof KioskStaffAdmitSchema>, call?: Call) =>
       request('POST', '/kiosk/staff/admit', KioskViewSchema, body, call),
-    staffPause: (call?: Call) => request('POST', '/kiosk/staff/pause', null, {}, call),
-    staffResume: (call?: Call) => request('POST', '/kiosk/staff/resume', null, {}, call),
+    staffPause: (call?: Call) => request('POST', '/kiosk/staff/pause', KioskPausedSchema, {}, call),
+    staffResume: (call?: Call) =>
+      request('POST', '/kiosk/staff/resume', KioskPausedSchema, {}, call),
     staffExit: (body: Body<typeof KioskStaffExitSchema>, call?: Call) =>
-      request('POST', '/kiosk/staff/exit', null, body, call),
+      request('POST', '/kiosk/staff/exit', KioskUnpairedSchema, body, call),
   };
 }
 

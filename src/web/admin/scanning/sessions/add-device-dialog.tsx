@@ -170,7 +170,7 @@ export function AddDeviceDialog({
               <>
                 <SurfacePicker
                   value={draft.layout}
-                  onChange={(v) => v !== 'desk' && v !== 'customer' && set({ layout: v })}
+                  onChange={(v) => v !== 'customer' && set({ layout: v })}
                   staffOnly
                 />
                 <InputPinField value={draft.input} onChange={(input) => set({ input })} />
@@ -215,6 +215,7 @@ export function AddDeviceDialog({
           ? {
               title: `Pair ${made.name}`,
               icon: <QrCode aria-hidden />,
+              kind: 'reveal',
               body: (
                 <PairingFace
                   scanner={{ ...made, mode: session.mode }}
@@ -227,6 +228,7 @@ export function AddDeviceDialog({
             ? {
                 title: 'Not included',
                 icon: <ShieldCheck aria-hidden />,
+                kind: 'notice',
                 body: <QueryFailed error={gated} subject="device" />,
               }
             : undefined

@@ -48,7 +48,7 @@ export async function runGoogleWalletProviderOperation(
     if (op.kind === 'revoke') {
       providerStarted = true;
       // G5: PUT inactive, then GET to confirm. Only a confirmed revoke lets retirement settle.
-      const issued = await getGoogleBindingClass(ctx.env.DB, op.instanceId);
+      const issued = await getGoogleBindingClass(ctx.env.DB, op, op.instanceId);
       confirmed = await inactivateGoogleRuntimeObject(ctx, binding.scope, {
         ...identity,
         ...(binding.original.projection.schema === 2 ? { type } : {}),
@@ -120,7 +120,7 @@ export async function runGoogleWalletProviderOperation(
             retryable: true,
           });
         }
-        const issued = await getGoogleBindingClass(ctx.env.DB, op.instanceId);
+        const issued = await getGoogleBindingClass(ctx.env.DB, op, op.instanceId);
         if (
           typeof compiled === 'string' ||
           binding.original.projection.schema !== 2 ||
@@ -270,6 +270,9 @@ export async function runGoogleWalletProviderOperation(
       reason: failure.reason,
       retryable: failure.disposition === 'retry',
       ...(failure.retryAfterMs === null ? {} : { retryAfterMs: failure.retryAfterMs }),
+      ...(failure.rateLimitHintMs === undefined
+        ? {}
+        : { rateLimitHintMs: failure.rateLimitHintMs }),
       ...(failure.status === null ? {} : { httpStatus: failure.status }),
     });
   }

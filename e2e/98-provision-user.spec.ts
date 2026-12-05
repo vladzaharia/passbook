@@ -1,6 +1,5 @@
 import { type Browser, expect, type Page, test } from '@playwright/test';
-import { type Api, freshAdminApi, uid } from './helpers/api.ts';
-import { stateFile } from './helpers/auth.ts';
+import { type Api, freshAdminApi, recentAdminState, uid } from './helpers/api.ts';
 import { snapshotMail } from './helpers/mail.ts';
 import {
   apiSignedInAs,
@@ -73,7 +72,7 @@ async function followInvitation(
 }
 
 async function sendFromWizard(browser: Browser, address: string, name: string) {
-  const context = await browser.newContext({ storageState: stateFile('admin') });
+  const context = await browser.newContext({ storageState: await recentAdminState() });
   const page: Page = await context.newPage();
   await page.goto('/admin/users');
   await page.getByRole('button', { name: 'New user' }).click();
@@ -81,9 +80,11 @@ async function sendFromWizard(browser: Browser, address: string, name: string) {
   await dialog.getByLabel(/Email/).fill(address);
   await dialog.getByLabel('Name').fill(name);
   await dialog.getByRole('button', { name: 'Next' }).click();
-  await dialog.getByRole('switch', { name: 'Developer' }).click();
+  await dialog.getByRole('checkbox', { name: 'Developer Access', exact: true }).click();
+  await dialog.getByRole('checkbox', { name: 'Personal', exact: true }).click();
+  // No Console Access, so the wizard has no organization step: Next lands on the review.
   await dialog.getByRole('button', { name: 'Next' }).click();
-  await dialog.getByRole('button', { name: 'Next' }).click();
+  await expect(dialog.getByRole('heading', { name: 'Check and send' })).toBeVisible();
   const before = snapshotMail();
   await dialog.getByRole('button', { name: 'Send invitation' }).click();
   const done = page.getByRole('dialog', { name: 'Invitation sent' });

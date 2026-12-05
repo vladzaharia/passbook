@@ -6,11 +6,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { isApiError } from '../../lib/errors.ts';
+import { ScanApiError } from '../api/errors.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { toFail } from '../api/to-fail.ts';
 import type { ScanState } from '../machine/types.ts';
 import { keepSession, keptSession } from '../offline/shell.ts';
 import { syncBeforeOnline } from '../offline/sync-gate.ts';
+import { requestDeviceModeHint } from '../platform/device-mode-hint.ts';
 import { takePairCode, watchPairLink } from './pair-link.ts';
 
 /** A sync holds session polls this long at most. */
@@ -55,6 +57,11 @@ export interface ScanSessionHook {
 export function needsSessionRefetch(session: ScanSession, state: ScanState): boolean {
   if (!state.counts || state.counts.configRev === session.counts.configRev) return false;
   return state.loop.s === 'ready' && state.overlay === null && state.card === null && !state.block;
+}
+
+/** What the shell's device-mode read depends on: which device, and the type the server stores. */
+function identityOf(session: ScanSession): string | null {
+  return session.scanner ? `${session.scanner.id}:${session.scanner.type ?? ''}` : null;
 }
 
 export function useScanSession(
@@ -134,11 +141,24 @@ export function useScanSession(
     if (session && machine && needsSessionRefetch(session, machine)) void refetch();
   }, [session, machine, refetch]);
 
+  // The shell re-reads its device type at once when the server changed this device's identity or type.
+  const hinted = useRef<string | null>(null);
+  const seen = useRef<string | null>(null);
+  const identity = session ? identityOf(session) : null;
+  useEffect(() => {
+    if (identity === null || identity === seen.current) return;
+    const first = seen.current === null;
+    seen.current = identity;
+    if (!first && identity !== hinted.current) requestDeviceModeHint();
+  }, [identity]);
+
   const pair = useCallback(
     async (code: string) => {
       const next = await api.pair(code);
       csrf.set(next.csrfToken);
       client.setQueryData(KEY, next);
+      hinted.current = identityOf(next);
+      requestDeviceModeHint();
     },
     [api, csrf, client],
   );
@@ -152,6 +172,13 @@ export function useScanSession(
     const fail = toFail(query.error);
     if (isApiError(query.error) && query.error.code === 'SCAN_SCOPE_REQUIRED')
       phase = 'scope_required';
+    // A kiosk that left kiosk mode through the staff menu is simply unpaired: the pair screen, not an outage.
+    else if (
+      query.error instanceof ScanApiError &&
+      query.error.code === 'SCANNER_REVOKED' &&
+      query.error.reason === 'unpaired'
+    )
+      phase = 'unpaired';
     else if (
       isApiError(query.error) &&
       ['SCANNER_UNAUTHENTICATED', 'FORBIDDEN', 'IDP_SIGN_IN_REQUIRED'].includes(query.error.code)

@@ -34,8 +34,10 @@ describe('password plan', () => {
       expect(r.plan.frames[2]).toBe('1BA1B2C3D4');
       expect(r.plan.answers).toEqual({ 2: 'E5F6' });
       expect(bytes(r.plan.frames.at(-1) ?? '').slice(2)).toEqual([0, 0, 0, 4]);
-      expect(r.plan.lockFlag).toBe(false);
-      for (const f of r.plan.frames) expect(isType2FrameAllowed(f, { chip })).toBe(true);
+      expect(r.plan.lockFlag).toBe(true);
+      for (const f of r.plan.frames) expect(isType2FrameAllowed(f, { chip }, true)).toBe(true);
+      // Without a verified hold the config, key and PWD_AUTH frames are refused.
+      expect(r.plan.frames.some((f) => !isType2FrameAllowed(f, { chip }, false))).toBe(true);
     }
   });
 

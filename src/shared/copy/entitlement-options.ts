@@ -38,3 +38,26 @@ export const OPTION_FEATURE_LABEL: Readonly<Partial<Record<EntitlementKey, strin
 
 export const ALL_STYLES_TEXT = 'All';
 export const NO_OPTIONS_TEXT = 'None';
+
+/** Recipes a connector can be limited to, by `type/recipe`. */
+export const RECIPE_NAME: Readonly<Record<string, string>> = {
+  'webhook-push/custom': 'Custom sender',
+  'webhook-push/shopify-orders': 'Shopify orders',
+  'webhook-push/shopify-customers': 'Shopify customers',
+  'webhook-push/stripe-subscriptions': 'Stripe subscriptions',
+  'webhook-push/stripe-payments': 'Stripe payments',
+  'webhook-push/calcom-bookings': 'Cal.com bookings',
+  'webhook-push/woocommerce-orders': 'WooCommerce orders',
+  'webhook-push/tickettailor-tickets': 'Ticket Tailor tickets',
+  'shopify/webhook': 'Webhook',
+  'stripe/webhook': 'Webhook',
+  'woocommerce/webhook': 'Webhook',
+  'calcom/webhook': 'Webhook',
+  'tickettailor/webhook': 'Webhook',
+};
+
+/** A recipe as people read it; a recipe this build has no name for keeps its id. */
+export const recipeName = (type: string, recipe: string): string =>
+  Object.hasOwn(RECIPE_NAME, `${type}/${recipe}`)
+    ? (RECIPE_NAME[`${type}/${recipe}`] ?? recipe)
+    : recipe;

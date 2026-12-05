@@ -169,6 +169,7 @@ const GATED_TRIGGERS = [
   'template_candidates_no_delete',
   'template_approvals_no_delete',
   'template_releases_no_delete',
+  'template_release_revocations_no_delete',
   'template_version_extras_no_delete',
   'template_version_extra_sets_no_delete',
   'template_version_hashes_no_delete',

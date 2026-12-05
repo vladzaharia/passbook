@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { SIGN_IN_CARD_COPY } from '@/shared/copy/login-reasons.ts';
 import { Button } from '../ui/index.ts';
 import { goTo } from './goto.ts';
@@ -16,7 +16,13 @@ export function RedirectFace({
   onEmail: () => void;
   busy: boolean;
 }) {
-  useEffect(() => goTo(path), [path]);
+  // StrictMode runs effects twice in dev; a second assign would abort the first navigation.
+  const went = useRef<string | null>(null);
+  useEffect(() => {
+    if (went.current === path) return;
+    went.current = path;
+    goTo(path);
+  }, [path]);
   return (
     <div className="flex flex-1 flex-col justify-center gap-4">
       <div role="status">

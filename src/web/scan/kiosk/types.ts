@@ -1,9 +1,9 @@
 import type { z } from 'zod';
-import type { AgreementAcceptanceInput } from '../../../shared/contracts/scan-agreements.ts';
 import type {
   KioskConfig,
   KioskFindMeKindSchema,
   KioskView,
+  KioskWalkInSchema,
 } from '../../../shared/contracts/scan-kiosk.ts';
 import type { KioskHelpViewSchema } from '../../../shared/contracts/scan-kiosk-api.ts';
 
@@ -13,6 +13,13 @@ export type KioskInputMethod = 'camera' | 'hid' | 'nfc';
 
 /** What a request was for, so a failure goes to the right screen. */
 export type KioskSource = 'pass' | 'lookup' | 'code' | 'confirm' | 'walkin' | 'offline';
+
+/** One agreement as the guest has answered it; `signature` is a base64 PNG held only here. */
+export interface WalkInSign {
+  agreed: boolean;
+  typedName: string;
+  signature?: string;
+}
 
 export interface WalkInDraft {
   details: {
@@ -24,9 +31,26 @@ export interface WalkInDraft {
     news?: boolean;
   };
   hostId?: string;
-  acceptances: AgreementAcceptanceInput[];
+  hostName?: string;
+  /** By agreement version id. */
+  sign: Record<string, WalkInSign>;
+  /** The guest signs as a guardian for one minor. */
+  minor: { on: boolean; name: string };
   /** One key per walk-in attempt: a retry of the same details never issues twice. */
   idempotencyKey: string | null;
+}
+
+export type WalkInBody = z.input<typeof KioskWalkInSchema>;
+export interface WalkInHost {
+  id: string;
+  displayName: string;
+}
+/** The host search: nothing is listed until the guest searches. `failed`: the search could not run. */
+export interface WalkInPicker {
+  query: string;
+  results: WalkInHost[] | null;
+  busy: boolean;
+  failed: boolean;
 }
 
 /** A `kiosk_admit` raise: its handle redeems only while this request's waiting screen is up (K-D18). */
@@ -53,8 +77,12 @@ export type KioskScreen =
   | { s: 'code'; value: string; busy: boolean; failed: boolean }
   | {
       s: 'walkin';
-      step: 'form' | 'sending';
+      /** 0 is Details, then one step per agreement, then Review. */
+      i: number;
+      sending: boolean;
       draft: WalkInDraft;
+      picker: WalkInPicker | null;
+      /** The last send did not reach the server: Check in again retries under the same key. */
       failed: boolean;
     }
   | {
@@ -76,6 +104,8 @@ export type KioskScreen =
       error: string | null;
       /** "{name} · {role}", the one place a staff name shows. */
       who: { name: string; role: string } | null;
+      /** A badge read that needs the personal PIN: the pad answers it. */
+      challenge: string | null;
       touchedAt: number;
     };
 
@@ -93,6 +123,10 @@ export interface KioskState {
   lock: { misses: number; until: number | null };
   /** Offline pass scans can run from the roster. */
   rosterQualifies: boolean;
+  /** Host searches the walk-in has spent since the last idle reset or finished walk-in; closing the panel keeps them. */
+  hostSearches: number;
+  /** When the last pass scan was sent to the desk: staff may admit it for a while. */
+  lastRefusal: number | null;
 }
 
 export type KioskOpen =
@@ -118,12 +152,20 @@ export type KioskEvent = { now: number } & (
   | { type: 'codeGo' }
   | { type: 'pick'; handle: string }
   | { type: 'confirm' }
+  | { type: 'walkInEdit'; patch: Partial<WalkInDraft['details']> }
+  | { type: 'walkInSign'; versionId: string; patch: Partial<WalkInSign> }
+  | { type: 'walkInMinor'; patch: Partial<WalkInDraft['minor']> }
+  | { type: 'walkInNext' }
+  | { type: 'walkInBack' }
+  | { type: 'walkInJump'; i: number }
   | {
-      type: 'walkInEdit';
-      patch: Partial<WalkInDraft['details']>;
-      hostId?: string;
-      acceptances?: WalkInDraft['acceptances'];
+      type: 'walkInHost';
+      op:
+        | { is: 'open' | 'close' | 'search' | 'clear' }
+        | { is: 'query'; value: string }
+        | { is: 'pick'; host: WalkInHost };
     }
+  | { type: 'hostsFound'; epoch: number; q: string; results: WalkInHost[] | null }
   | { type: 'walkInGo'; key: string }
   | { type: 'view'; epoch: number; source: KioskSource; view: KioskView }
   | {
@@ -140,7 +182,8 @@ export type KioskEvent = { now: number } & (
   | { type: 'staffPin'; pin: string }
   | { type: 'staffIn'; epoch: number; who: { name: string; role: string } }
   | { type: 'staffFail'; epoch: number; error: string }
-  | { type: 'opened' }
+  | { type: 'staffChallenge'; epoch: number; challenge: string }
+  | { type: 'opened'; id?: string }
   | { type: 'done' }
 );
 
@@ -151,11 +194,13 @@ export type KioskEffect =
   | { t: 'lookup'; epoch: number; kind: KioskFindMeKind; value: string; direction: 'out' | null }
   | { t: 'code'; epoch: number; code: string }
   | { t: 'confirm'; epoch: number; handles: string[]; requestId?: string }
-  | { t: 'walkIn'; epoch: number; draft: WalkInDraft }
+  | { t: 'walkIn'; epoch: number; body: WalkInBody }
+  | { t: 'hosts'; epoch: number; q: string }
   | { t: 'helpRaise'; epoch: number; topic: 'kiosk_help' | 'kiosk_admit'; scanId?: string }
   | { t: 'helpCancel'; id: string }
   | { t: 'handoffRevoke'; id: string }
-  | { t: 'staffSignIn'; epoch: number; pin: string }
+  | { t: 'staffSignIn'; epoch: number; pin: string; challenge?: string }
+  | { t: 'staffBadge'; epoch: number; code: string; method: KioskInputMethod }
   | { t: 'staffSignOut' };
 
 /** An event as a caller sends it: the controller stamps `now` from its clock. */

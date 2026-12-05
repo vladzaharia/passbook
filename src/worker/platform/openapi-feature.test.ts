@@ -12,6 +12,7 @@ type Doc = { paths: Record<string, Record<string, { 'x-feature'?: unknown }>> };
  */
 const FEATURE_ROUTES: Record<string, unknown> = {
   'post /api/v1/templates/uploads': 'templates.uploads',
+  'post /api/v1/scan/kiosk/walk-in': { key: 'scanning.kioskWalkIn', testWaived: true },
   'post /api/v1/scanning-sessions/setup': 'scanning.devices',
   'post /api/v1/templates/{id}/scan-setup': 'scanning.devices',
   'patch /api/v1/scan-events/{id}': 'scanning.devices',
@@ -32,6 +33,8 @@ const FEATURE_ROUTES: Record<string, unknown> = {
   'post /api/v1/scanners/{id}/token': 'scanning.devices',
   'post /api/v1/scanning-sessions/{id}/devices': 'scanning.devices',
   'post /api/v1/scanners/{id}/revoke': 'scanning.devices',
+  'post /api/v1/scanning-sessions/{id}/devices/{deviceId}/type': 'scanning.devices',
+  'post /api/v1/scanning-sessions/{id}/devices/type': 'scanning.devices',
   'post /api/v1/scanning-sessions/{id}/hold': 'scanning.devices',
   // Declared with `xFeature` (documentation): the service and its grant enforce them.
   'get /api/v1/scan-display/preview': { key: 'scanning.displayCustom', testWaived: true },
@@ -60,6 +63,10 @@ const FEATURE_ROUTES: Record<string, unknown> = {
     testWaived: true,
   },
   'get /api/v1/passes/{id}/agreements': { key: 'scanning.kioskWalkIn', testWaived: true },
+  'get /api/v1/passes/{id}/agreements/{aid}/signature': {
+    key: 'scanning.kioskWalkIn',
+    testWaived: true,
+  },
   'post /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume': {
     key: 'scanning.selfCheckIn',
     testWaived: true,

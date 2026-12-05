@@ -73,15 +73,13 @@ async function world(name: string) {
     source: 'platform',
     expectedRevision: 0,
   });
-  // Live needs a Test round trip to turn On; the row is set directly, the brand's own checks stay real.
-  await withoutTrigger(m.k.env.DB, 'wallet_enrolments_enable_round_trip', () =>
-    withoutTrigger(m.k.env.DB, 'wallet_enrolments_enable_check', () =>
-      withoutTrigger(m.k.env.DB, 'wallet_enrolments_step', () =>
-        sql(
-          m.k.env.DB,
-          "UPDATE wallet_provider_accounts SET enabled_at = 1 WHERE org_id = ? AND brand_id IS NULL AND provider = 'google'",
-          [org.id],
-        ),
+  // The row is set directly, the brand's own checks stay real.
+  await withoutTrigger(m.k.env.DB, 'wallet_enrolments_enable_check', () =>
+    withoutTrigger(m.k.env.DB, 'wallet_enrolments_step', () =>
+      sql(
+        m.k.env.DB,
+        "UPDATE wallet_provider_accounts SET enabled_at = 1 WHERE org_id = ? AND brand_id IS NULL AND provider = 'google'",
+        [org.id],
       ),
     ),
   );
@@ -91,9 +89,7 @@ async function world(name: string) {
     [org.id, brandId],
   );
   await verify({ id: bc?.id ?? '', versionId: bc?.v ?? '' } as Cred);
-  await withoutTrigger(m.k.env.DB, 'wallet_enrolments_enable_round_trip', () =>
-    followOrgEnrolment(m.ctx, org.id),
-  );
+  await followOrgEnrolment(m.ctx, org.id);
   return {
     org,
     owner,

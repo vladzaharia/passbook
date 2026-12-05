@@ -63,6 +63,27 @@ export const INITIAL_RULE: RuleState = {
   on: true,
 };
 
+/** How the message is timed: relative to a date input, or to the last visit. */
+export type RuleTrigger = 'before' | 'after' | 'lastScan';
+
+export const triggerOf = (state: Pick<RuleState, 'anchor' | 'when'>): RuleTrigger =>
+  state.anchor === LAST_SCAN ? 'lastScan' : state.when;
+
+/** The rail's line under "Passes": the chosen templates' names. */
+export const passesSummary = (names: readonly string[]): string | undefined =>
+  names.length ? names.join(', ') : undefined;
+
+const MESSAGE_SUMMARY_MAX = 40;
+
+/** The rail's line under "Message": its first 40 characters. */
+export function messageSummary(message: string): string | undefined {
+  const text = message.trim().replace(/\s+/g, ' ');
+  if (!text) return undefined;
+  return text.length > MESSAGE_SUMMARY_MAX
+    ? `${text.slice(0, MESSAGE_SUMMARY_MAX).trimEnd()}…`
+    : text;
+}
+
 /** "renewsOn" -> "Renews on": the input's key, as a label. */
 export function keyLabel(key: string): string {
   const words = key

@@ -11,6 +11,8 @@ export interface SessionItem {
   id: string;
   userAgent: string | null;
   current: boolean;
+  /** False hides the revoke action: the caller's sign-in cannot end it. */
+  revocable?: boolean;
   /** How it signed in: "Polaris ID", "Email link". */
   method?: string | null;
   lastSeenAt: number;
@@ -59,7 +61,7 @@ export function SessionList({
             trailing={
               s.current ? (
                 <StatusPill status="this_device" icon={Icon} />
-              ) : (
+              ) : s.revocable === false ? null : (
                 <Button
                   variant="ghost"
                   size="sm"

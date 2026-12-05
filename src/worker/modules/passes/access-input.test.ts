@@ -49,6 +49,10 @@ describe('accessInputIssues', () => {
     expect(
       codes({ plan: 'gold', from: '2026-06-02T00:00:00Z', until: '2026-06-02T00:00:00Z' }),
     ).toEqual([['until', 'ACCESS_WINDOW']]);
+    expect(codes({ plan: 'gold', until: 'not a date' })).toEqual([['until', 'ACCESS_WINDOW']]);
+    expect(codes({ plan: 'gold', from: 'not a date' })).toEqual([['from', 'ACCESS_WINDOW']]);
+    expect(codes({ plan: 'gold', zones: 7 })).toEqual([['zones', 'ACCESS_ZONE_UNKNOWN']]);
+    expect(codes({ plan: 'gold', zones: [7] })).toEqual([['zones', 'ACCESS_ZONE_UNKNOWN']]);
     expect(codes({ plan: 'gold', visits: 2 })).toEqual([['visits', 'ACCESS_VISITS']]);
   });
 });

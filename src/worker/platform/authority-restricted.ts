@@ -1,3 +1,4 @@
+import { AuthorityError } from './authority-error.ts';
 import { billingAccountsRestricted } from './authority-restricted/billing-accounts.ts';
 import { billingCatalogRestricted } from './authority-restricted/billing-catalog.ts';
 import { billingLinkageRestricted } from './authority-restricted/billing-linkage.ts';
@@ -9,6 +10,7 @@ import { billingPurchasesRestricted } from './authority-restricted/billing-purch
 import { billingQuotesRestricted } from './authority-restricted/billing-quotes.ts';
 import { entitlementsRestricted } from './authority-restricted/entitlements.ts';
 import { nfcRestricted } from './authority-restricted/nfc.ts';
+import { scanTypeChangesRestricted } from './authority-restricted/scan-type-changes.ts';
 import type { RestrictedEntries } from './authority-restricted/types.ts';
 import { walletRestricted } from './authority-restricted/wallet.ts';
 
@@ -26,6 +28,7 @@ const AREAS: readonly RestrictedEntries[] = [
   billingLinkageRestricted,
   billingQuotesRestricted,
   billingProviderRestricted,
+  scanTypeChangesRestricted,
 ];
 
 function assemble(pick: 'restricted' | 'insertOnly'): Readonly<Record<string, readonly string[]>> {
@@ -104,3 +107,15 @@ export function upsertColumnRefusal(
     ...(options.inc ?? []),
   ]);
 }
+
+const refuse = (refused: string | null): void => {
+  if (refused) throw new AuthorityError('GRANT_SCOPE_OVERRIDE', refused);
+};
+
+/** Throws when an update sets a column only another purpose may set (`RESTRICTED_COLUMNS`). */
+export const assertUpdateColumns = (...a: Parameters<typeof updateColumnRefusal>): void =>
+  refuse(updateColumnRefusal(...a));
+
+/** The same for an upsert's conflict update. */
+export const assertUpsertColumns = (...a: Parameters<typeof upsertColumnRefusal>): void =>
+  refuse(upsertColumnRefusal(...a));

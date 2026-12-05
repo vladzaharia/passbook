@@ -2392,6 +2392,8 @@ where they differ (section 1, rows 11-05).
 
 ### 18.3 Flip on the device
 
+> Superseded: device type is set by an admin; `/scan/role` and device self-switching are removed.
+
 - Scanner menu › **Show to customer** (hidden for terminals, admin sessions, and when `ScannerSettings.customerToggle`
   is off; default on). Sheet **Which scanner is it facing?** lists this station's scanners, then the org's other
   online scanners in this mode (`GET /scan/role/options`). `POST /scan/role { role: 'customer', followScannerId }`

@@ -18,6 +18,7 @@ export function scanningSessionsFixture() {
     path: string,
     body?: unknown,
     headers?: Record<string, string>,
+    env?: ScanKit['env'],
   ) => Promise<Response>;
 
   async function setup() {
@@ -29,7 +30,7 @@ export function scanningSessionsFixture() {
       stores: { ...fake.stores, scanners: createScannerStore(kit.env, kit.clock) },
       clock: kit.clock,
     });
-    call = (method, path, body, headers = fake.admin()) =>
+    call = (method, path, body, headers = fake.admin(), env = kit.env) =>
       Promise.resolve(
         app.request(
           `https://wallet.test/api/v1${path}`,
@@ -38,7 +39,7 @@ export function scanningSessionsFixture() {
             headers: { ...headers, 'content-type': 'application/json' },
             ...(body === undefined ? {} : { body: JSON.stringify(body) }),
           },
-          kit.env,
+          env,
         ),
       );
   }
@@ -52,7 +53,7 @@ export function scanningSessionsFixture() {
     expect(response.status).toBe(201);
     return ScanningSessionDetailSchema.parse(await response.json());
   }
-  async function device(sessionId: string, name: string, surface = 'auto') {
+  async function device(sessionId: string, name: string, surface = 'phone') {
     const response = await call('POST', `/scanning-sessions/${sessionId}/devices`, {
       name,
       ...(surface === 'customer'

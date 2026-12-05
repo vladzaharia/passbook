@@ -45,6 +45,7 @@ describe('requireSession', () => {
     expect((error as { options: { to: string; search: unknown } }).options).toMatchObject({
       to: '/login',
       search: { next: '/passes/1?x=2' },
+      reloadDocument: true,
     });
   });
 
@@ -461,7 +462,7 @@ describe('canAccessAdminPath', () => {
       capabilities: ['templates:read', 'templates:review'],
     });
     const publisher = membershipFixture('org-a', {
-      roles: ['template_publisher'],
+      roles: ['template_reviewer'],
       capabilities: ['templates:read', 'templates:publish'],
     });
     const authorWithoutRead = membershipFixture('org-a', { capabilities: ['templates:author'] });

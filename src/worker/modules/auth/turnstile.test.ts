@@ -94,7 +94,7 @@ describe('verifyTurnstile', () => {
     const secret = '1x0000000000000000000000000000000AA';
     expect(
       await verifyTurnstile(
-        { ...env, TURNSTILE_SECRET: secret },
+        { TURNSTILE_SECRET: secret, PUBLIC_BASE_URL: 'http://localhost:8787' },
         't',
         null,
         log,
@@ -102,6 +102,16 @@ describe('verifyTurnstile', () => {
         TURNSTILE_ACTION,
       ),
     ).toBe(true);
+    expect(
+      await verifyTurnstile(
+        { ...env, TURNSTILE_SECRET: secret },
+        't',
+        null,
+        log,
+        test,
+        TURNSTILE_ACTION,
+      ),
+    ).toBe(false);
     expect(await verifyTurnstile(env, 't', null, log, test, TURNSTILE_ACTION)).toBe(false);
   });
 });

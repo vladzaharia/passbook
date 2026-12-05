@@ -1,4 +1,5 @@
 import { ALIASES_KEY, parseAliases } from './aliases.ts';
+import { parseCaps, type SharedCaps } from './breaker.ts';
 import { listedKeyOk } from './claims.ts';
 import { parseRenames, RENAMES_KEY } from './registry-renames.ts';
 import {
@@ -38,6 +39,8 @@ export interface Custom {
   /** The recorded name: writes need the live name to equal it. */
   name: string;
   kind: 'custom' | 'adopted';
+  /** Adopted only: the owner marked it open to org rules (`delegable: true` in `ADOPT_GROUPS`). */
+  delegable?: boolean;
   /** A delete is under way: nothing may be added to it. */
   deleting?: boolean;
 }
@@ -78,9 +81,10 @@ export interface Registry {
 export interface Settings {
   customPrefix: string;
   customLimit: number;
-  /** Adopted groups the owner listed: key to id. */
-  adopt: { key: string; id: string }[];
+  /** Adopted groups the owner listed: key to id, and whether org rules may feed it. */
+  adopt: { key: string; id: string; delegable: boolean }[];
   claimKeys: string[];
+  breaker: SharedCaps;
 }
 
 const text = (v: unknown): string => (typeof v === 'string' ? v : '');
@@ -167,7 +171,19 @@ function parseSettings(
   try {
     const raw: unknown = JSON.parse(env.ADOPT_GROUPS ?? '{}');
     if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new Error('shape');
-    for (const [key, id] of Object.entries(raw)) {
+    for (const [key, value] of Object.entries(raw)) {
+      // A bare id string, or `{ id, delegable? }`; only `delegable: true` opens the group to org rules.
+      const obj =
+        value && typeof value === 'object' && !Array.isArray(value)
+          ? (value as { id?: unknown; delegable?: unknown })
+          : null;
+      const id = obj ? obj.id : value;
+      if (
+        obj &&
+        (Object.keys(obj).some((k) => k !== 'id' && k !== 'delegable') ||
+          (obj.delegable !== undefined && typeof obj.delegable !== 'boolean'))
+      )
+        throw new Error('entry');
       if (
         !GROUP_KEY.test(key) ||
         (ROLES as readonly string[]).includes(key) ||
@@ -177,7 +193,7 @@ function parseSettings(
         adopt.some((a) => a.id === id)
       )
         throw new Error('entry');
-      adopt.push({ key, id });
+      adopt.push({ key, id, delegable: obj?.delegable === true });
     }
   } catch {
     reasons.add('env_adopt');
@@ -191,7 +207,13 @@ function parseSettings(
   } catch {
     reasons.add('env_claim_keys');
   }
-  return { customPrefix, customLimit: limit, adopt, claimKeys };
+  return {
+    customPrefix,
+    customLimit: limit,
+    adopt,
+    claimKeys,
+    breaker: parseCaps(env as unknown as Record<string, unknown>, reasons),
+  };
 }
 
 /**

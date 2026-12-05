@@ -1,4 +1,5 @@
 import type { ScanTag } from '../../../shared/contracts/nfc-tags.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { doorConfirm } from '../nfc/policy.ts';
 import { assuranceOfSystem } from '../nfc/systems/registry.ts';
@@ -62,7 +63,12 @@ export async function chooseTagPass(
       passId: chosen.pass.id,
       assurance: assuranceOfSystem(tag.system),
       type: tag.type,
-      confirm: doorConfirm(tag.type, tag.system, actor.settings.tags?.confirmBasic),
+      confirm: doorConfirm(
+        tag.type,
+        tag.system,
+        actor.settings.tags?.confirmBasic,
+        actor.role === 'door' || isKioskRole(actor.scanner?.deviceRole),
+      ),
       ...(found.sun ? { sun: found.sun } : {}),
     };
     const desk = actor.role === 'desk' || actor.role === 'manager';

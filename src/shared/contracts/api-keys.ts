@@ -7,7 +7,7 @@ import {
   pageOf,
   TimestampSchema,
 } from './common.ts';
-import { OrgRoleSchema } from './org-membership.ts';
+import { OrgRoleSchema, roleSetProblem } from './org-membership.ts';
 import { PassStyleSchema } from './templates.ts';
 
 /**
@@ -71,6 +71,8 @@ export const MINTABLE_SCOPES = [
   'connections:write',
   'webhooks:manage',
   'zapier:hooks',
+  'connections:credentials',
+  'webhooks:read',
   'brand:manage',
   'identities:write',
   'org:read',
@@ -89,6 +91,8 @@ export const MINTABLE_SCOPES = [
   'members:write',
   'billing:read',
   'billing:write',
+  'data-requests:read',
+  'data-requests:write',
   'assistant:run',
   ...MINTABLE_PLATFORM_SCOPES,
 ] as const satisfies readonly z.infer<typeof ApiScopeSchema>[];
@@ -98,6 +102,7 @@ export const CREDENTIAL_SCOPES = [
   'nfc:keys',
   'members:write',
   'identities:write',
+  'connections:credentials',
 ] as const satisfies readonly (typeof MINTABLE_SCOPES)[number][];
 /** Review and release run in Test only (a Live key may only request review): a Live key never holds these, named or through a role. */
 export const TEST_ONLY_SCOPES = [
@@ -189,7 +194,14 @@ export const CreateApiKeySchema = z.object({
   kind: ApiKeyKindSchema.optional(),
   scopes: z.array(MintableScopeSchema).default([]),
   /** Role presets in place of, or beside, `scopes`; at least one of the two is required. */
-  roles: z.array(OrgRoleSchema).max(OrgRoleSchema.options.length).default([]),
+  roles: z
+    .array(OrgRoleSchema)
+    .max(OrgRoleSchema.options.length)
+    .superRefine((roles, ctx) => {
+      const problem = roles.length ? roleSetProblem(roles) : null;
+      if (problem) ctx.addIssue({ code: 'custom', message: problem });
+    })
+    .default([]),
   ipAllow: z.array(z.string().min(1).max(60)).max(20).optional(),
   /** Limit the key to these templates and pass styles (org keys only). */
   templateIds: z.array(IdSchema).max(20).optional(),

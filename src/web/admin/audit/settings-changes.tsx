@@ -4,12 +4,8 @@ import {
   type EntitlementKey,
   type EntitlementValue,
 } from '@/shared/contracts/entitlements.ts';
-import {
-  changedOptions,
-  featureLabel,
-  isOptionKey,
-  rawChange,
-} from '@/shared/entitlement-options.ts';
+import { featureLabel, isOptionKey } from '@/shared/entitlement-options.ts';
+import { changedOptions, rawChange } from '@/shared/entitlement-options-display.ts';
 import { formatValue } from '../orgs/features/values.ts';
 import { ORG_FIELDS } from '../settings/fields-org.ts';
 import { PLATFORM_FIELDS } from '../settings/fields-platform.ts';

@@ -28,7 +28,7 @@ beforeAll(async () => {
   operator = await member(kit, ['pass_operator']);
   reader = await member(kit, ['read_only']);
   // Both capabilities from two roles of one membership.
-  publisher = await member(kit, ['pass_operator', 'template_publisher']);
+  publisher = await member(kit, ['pass_operator', 'template_reviewer']);
 }, 120_000);
 
 const tpl = () => extraTemplate(kit, `tpl-j3a-${n++}`, () => {});

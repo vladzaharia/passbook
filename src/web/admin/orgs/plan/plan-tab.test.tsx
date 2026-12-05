@@ -28,6 +28,7 @@ const COUNTS = {
   premium: 3,
   enterprise: 1,
   developer: 0,
+  personal: 0,
 } as const;
 
 type Override = { value: EntitlementValue; note?: string | null; expiresAt?: number | null };
@@ -55,8 +56,8 @@ function state(
         expiresAt: o?.expiresAt ?? null,
       };
     }),
-    // The developer preset belongs to developer orgs only; the server lists it for them alone.
-    presets: ENTITLEMENT_PRESETS.filter((p) => p !== 'developer').map((p) => ({
+    // The developer and personal presets belong to their own orgs only; the server lists them there alone.
+    presets: ENTITLEMENT_PRESETS.filter((p) => p !== 'developer' && p !== 'personal').map((p) => ({
       preset: p,
       label: LABEL[p],
       orgCount: COUNTS[p],

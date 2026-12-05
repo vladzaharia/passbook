@@ -5,6 +5,7 @@ import { bump } from '../../platform/counters.ts';
 import {
   ConflictError,
   FeatureNotIncludedError,
+  ForbiddenError,
   NotFoundError,
   RateLimitedError,
 } from '../../platform/errors.ts';
@@ -39,17 +40,26 @@ export interface PrintCaller {
 const codeOf = async (ctx: ServiceContext, pass: Pass, print: PassPrint): Promise<string> =>
   printCodeOf(ctx.env, {
     id: print.id,
-    passId: await repo.codePassIdOf(ctx.env.DB, print.id, pass.id),
+    passId: await repo.codePassIdOf(ctx.env.DB, pass.orgId, print.id, pass.id),
     orgId: pass.orgId,
     mode: pass.mode,
   });
 
 /** Spends one change of the hour's allowance; the increment is the check, so concurrent calls cannot overshoot. */
-async function spend(ctx: ServiceContext, pass: Pass, limit: number): Promise<void> {
+async function spend(ctx: ServiceContext, pass: Pass, caller: PrintCaller): Promise<void> {
   const now = ctx.clock.now();
   const window = now - (now % HOUR);
-  if ((await bump(ctx.env.DB, `prints:${pass.id}`, window)) > limit)
+  // Holder and staff spend separate allowances: a forwarded link cannot use up the staff's.
+  const key = `prints:${caller.writer.by === 'holder' ? 'holder' : 'staff'}:${pass.id}`;
+  if ((await bump(ctx.env.DB, key, window)) > caller.limit)
     throw new RateLimitedError(Math.ceil((window + HOUR - now) / 1000));
+}
+
+/** A holder's link may not end a print that staff issued; the organizer replaces it. */
+async function assertHolderMayChange(caller: PrintCaller, print: repo.StoredPrint): Promise<void> {
+  if (caller.writer.by !== 'holder') return;
+  if (print.createdBy !== 'holder')
+    throw new ForbiddenError('Ask the organizer to replace it.', 'PRINT_STAFF_ISSUED');
 }
 
 /**
@@ -76,19 +86,20 @@ export async function mintPrint(
   // The plan is set aside for what is already printed: a holder's first use returns the ticket they have.
   if (!(await existingChannels(ctx, pass)).paper.on)
     throw new ConflictError('Printing is off for this ticket.', 'PRINTING_OFF');
-  const existing = await repo.activePrint(ctx.env.DB, pass.id);
+  const existing = await repo.activePrint(ctx.env.DB, pass.orgId, pass.id);
   if (existing && !replace) {
     // The holder or staff opens the print again: it is drawn from the pass as it is now.
     await refreshActivePrint(ctx, caller.writer, pass);
-    return { ...existing, stale: false, code: await codeOf(ctx, pass, existing) };
+    return { ...repo.publicPrint(existing), stale: false, code: await codeOf(ctx, pass, existing) };
   }
+  if (replace && existing) await assertHolderMayChange(caller, existing);
   // A new print needs the plan; the holder is not told to ask PassBook.
   if ((await passChannels(ctx, pass)).effective.paper.reason === 'not_included')
     throw new FeatureNotIncludedError(
       'print',
       caller.writer.by === 'holder' ? PRINT_UNAVAILABLE : featureNotIncluded('print'),
     );
-  await spend(ctx, pass, caller.limit);
+  await spend(ctx, pass, caller);
   // A claimed print has a copy on a phone: rotate the credential before the new print exists, since the rotation voids the active one.
   const rotated = replace && existing ? await rotateIfClaimed(ctx, pass, caller.rotation) : null;
   if (rotated) {
@@ -97,7 +108,7 @@ export async function mintPrint(
     if (writer.by === 'holder') writer = linkWriter(rotated);
   }
   const id = ctx.ids.id();
-  const generation = await repo.nextGeneration(ctx.env.DB, pass.id);
+  const generation = await repo.nextGeneration(ctx.env.DB, pass.orgId, pass.id);
   const code = await printCodeOf(ctx.env, {
     id,
     passId: pass.id,
@@ -123,6 +134,7 @@ export async function mintPrint(
       paperHash: ticket ? await paperHash(ticket) : null,
     },
     replace,
+    existing?.id ?? null,
   );
   if (existing && voided > 0) await dropPrintPdfs(ctx, pass, existing.id);
   // A claim delivered between the first check and the mint: rotate now (the new print is voided with it).
@@ -138,9 +150,9 @@ export async function mintPrint(
       data: { printId: id, generation, ...(voided > 0 ? { voided } : {}) },
     },
   ]);
-  const print = await repo.printById(ctx.env.DB, pass.id, id);
+  const print = await repo.printById(ctx.env.DB, pass.orgId, pass.id, id);
   if (!print) throw new ConflictError('The print was not saved.', 'PRINT_CONFLICT');
-  return { ...print, code };
+  return { ...repo.publicPrint(print), code };
 }
 
 /** Voids the named print, or the active one when no id is given. */
@@ -152,12 +164,13 @@ export async function voidPrint(
   printId?: string,
 ): Promise<PassPrint> {
   const target = printId
-    ? await repo.printById(ctx.env.DB, pass.id, printId)
-    : await repo.activePrint(ctx.env.DB, pass.id);
+    ? await repo.printById(ctx.env.DB, pass.orgId, pass.id, printId)
+    : await repo.activePrint(ctx.env.DB, pass.orgId, pass.id);
   if (!target) throw new NotFoundError('Print not found.', 'PRINT_NOT_FOUND');
   if (target.status !== 'active')
     throw new ConflictError('This print is already voided.', 'PRINT_NOT_ACTIVE');
-  await spend(ctx, pass, caller.limit);
+  await assertHolderMayChange(caller, target);
+  await spend(ctx, pass, caller);
   // A claimed print has a copy on a phone: the rotation ends it and voids the print with it.
   if (await rotateIfClaimed(ctx, pass, caller.rotation)) await dropPrintPdfs(ctx, pass, target.id);
   else {
@@ -165,7 +178,8 @@ export async function voidPrint(
     await rotateIfDelivered(ctx, pass, target.id, caller.rotation);
     await dropPrintPdfs(ctx, pass, target.id);
   }
-  return (await repo.printById(ctx.env.DB, pass.id, target.id)) ?? target;
+  const after = (await repo.printById(ctx.env.DB, pass.orgId, pass.id, target.id)) ?? target;
+  return repo.publicPrint(after);
 }
 
 /** The pass's prints, newest first; the active one is stale when the pass now draws something else. */
@@ -173,7 +187,7 @@ export async function listPassPrints(
   ctx: ServiceContext,
   pass: Pass,
 ): Promise<{ prints: PassPrint[]; size?: string }> {
-  const prints = await repo.listPrints(ctx.env.DB, pass.id);
+  const prints = await repo.listPrints(ctx.env.DB, pass.orgId, pass.id);
   const active = prints.find((p) => p.status === 'active');
   if (!active) {
     const manifest = await repo.manifestOf(ctx.env.DB, pass.templateId, pass.templateVersion);
@@ -189,7 +203,7 @@ export async function listPassPrints(
   });
   if (!ticket) return { prints };
   const size = ticket.design.size;
-  const listed = await repo.listPrints(ctx.env.DB, pass.id, await paperHash(ticket));
+  const listed = await repo.listPrints(ctx.env.DB, pass.orgId, pass.id, await paperHash(ticket));
   return { prints: listed.map((p) => (p.status === 'active' ? { ...p, size } : p)), size };
 }
 
@@ -203,9 +217,10 @@ export async function refreshActivePrint(
   pass: Pass,
 ): Promise<PassPrint | null> {
   const ticket = await paperTicket(ctx, pass, writer.by === 'holder' ? 'holder' : 'staff');
-  const active = await repo.activePrint(ctx.env.DB, pass.id);
+  const active = await repo.activePrint(ctx.env.DB, pass.orgId, pass.id);
   if (!ticket || !active) return null;
   const hash = await paperHash(ticket);
   await writeRefresh(ctx, writer, pass.id, active.id, pass.version, hash);
-  return repo.activePrint(ctx.env.DB, pass.id, hash);
+  const refreshed = await repo.activePrint(ctx.env.DB, pass.orgId, pass.id, hash);
+  return refreshed ? repo.publicPrint(refreshed) : null;
 }

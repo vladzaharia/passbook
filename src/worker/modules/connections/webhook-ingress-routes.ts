@@ -3,7 +3,7 @@ import type { Context } from 'hono';
 import { IdParamSchema, WebhookAckSchema } from '../../../shared/contracts/index.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { guard, register } from '../../platform/openapi.ts';
-import { clientIp, rateLimit } from '../../platform/rate-limit.ts';
+import { clientBucket, rateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { receiveWebhook } from './webhooks.ts';
 
@@ -15,7 +15,7 @@ const connectionOf = (c: Context<AppBindings>): string =>
 export function registerConnectionWebhookRoutes(router: OpenAPIHono<AppBindings>): void {
   guard(
     router,
-    rateLimit('RL_WEBHOOK', (c) => `connections:${connectionOf(c)}:${clientIp(c)}`),
+    rateLimit('RL_WEBHOOK', (c) => `connections:${connectionOf(c)}:${clientBucket(c)}`),
   );
   register(
     router,

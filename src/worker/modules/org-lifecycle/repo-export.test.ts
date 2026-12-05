@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:workers';
 import { describe, expect, it } from 'vitest';
 import { all } from '../../platform/db.ts';
+import { INTERNAL_EVENT_KINDS } from '../events/repo.ts';
 import { EXPORT_ENTITIES, exportPage } from './repo-export.ts';
 import { EXPORT_EXCLUDED } from './repo-export-excluded.ts';
 import { PURGE_NOT_TENANT } from './repo-plan.ts';
@@ -86,5 +87,11 @@ describe('the export against the migrated schema', () => {
       secret.test(e.select.slice(0, e.select.indexOf(' FROM '))),
     ).map((e) => e.name);
     expect(leaks).toEqual([]);
+  });
+});
+
+describe('internal event kinds in the export filter', () => {
+  it('are plain words, safe to inline in SQL', () => {
+    for (const k of INTERNAL_EVENT_KINDS) expect(k).toMatch(/^[a-z_]+$/);
   });
 });

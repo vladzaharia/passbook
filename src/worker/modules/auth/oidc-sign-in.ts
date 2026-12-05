@@ -1,7 +1,9 @@
 import { strictEmail } from '../../../shared/email.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { recordAudit } from '../audit/service.ts';
 import { attachWaitingPassesForEmail } from '../holders/service-attach.ts';
+import { anyLiveGrant, insertFirstAdminGrant, liveGrantOf } from '../idp/repo-role-grants.ts';
 import { ensurePersonalOrg } from '../orgs/personal.ts';
 import { getPlatformSettings } from '../settings/service.ts';
 import type { PrimaryCheck } from './account-claims.ts';
@@ -16,6 +18,7 @@ import { issueMagicLink } from './magic-service.ts';
 import * as repo from './repo.ts';
 import {
   auditIdentityLinked,
+  configuredNames,
   OIDC_PROVIDER,
   type OidcClaims,
   rolesFromGroups,
@@ -81,8 +84,19 @@ export async function signInOidc(
   sign: SignInContext,
 ): Promise<SignInResult> {
   const db = ctx.env.DB;
-  const roles = rolesFromGroups(ctx.env, claims.groups, ctx.log, claims.sub);
-  if (roles.length === 0) {
+  const identity = await repo.findIdentity(db, OIDC_PROVIDER, claims.sub);
+  const granted = identity
+    ? (await liveGrantOf(db, identity.user_id, 'platform_admin')) !== null
+    : false;
+  // Bootstrap: with no pin and no live grant for anyone, the admin group alone lets this person in as the first admin.
+  const bootstrap =
+    !granted &&
+    configuredNames(ctx.env, 'OIDC_PLATFORM_ADMIN_SUBJECTS').length === 0 &&
+    rolesFromGroups(ctx.env, claims.groups, undefined, claims.sub, true).includes('admin') &&
+    !(await anyLiveGrant(db, 'platform_admin'));
+  if (
+    rolesFromGroups(ctx.env, claims.groups, ctx.log, claims.sub, granted || bootstrap).length === 0
+  ) {
     // Group names, not people: what arrived is what an operator needs to fix the mapping.
     ctx.log.warn('auth.oidc_no_access', { code: 'NO_ACCESS', groups: claims.groups.slice(0, 20) });
     throw new ForbiddenError('No access.', 'NO_ACCESS');
@@ -93,7 +107,6 @@ export async function signInOidc(
   // The setting is not enough: the provider must also assert that it verified the address.
   const trust = setting && claims.emailVerified === true;
 
-  const identity = await repo.findIdentity(db, OIDC_PROVIDER, claims.sub);
   let user = identity ? await repo.getUser(db, identity.user_id) : null;
   let linkVia: 'trusted_email' | 'new_user' = 'new_user';
   if (sign.stepUpUserId) {
@@ -148,6 +161,23 @@ export async function signInOidc(
     verified = (await repo.emailsOf(db, user.id)).some((e) => e.email === email);
   }
 
+  let held = granted;
+  if (bootstrap) {
+    const id = ctx.ids.id();
+    held = await insertFirstAdminGrant(db, { id, userId: user.id, now: ctx.clock.now() });
+    if (held)
+      await recordAudit(ctx, {
+        actorType: 'user',
+        actorId: user.id,
+        action: 'idp.platform_admin_grant',
+        targetType: 'user',
+        targetId: user.id,
+        detail: { source: 'bootstrap' },
+      });
+  }
+  if (!held) held = (await liveGrantOf(db, user.id, 'platform_admin')) !== null;
+  const roles = rolesFromGroups(ctx.env, claims.groups, undefined, claims.sub, held);
+  if (roles.length === 0) throw new ForbiddenError('No access.', 'NO_ACCESS');
   const result = await startSession(ctx, user.id, roles, 'oidc', claims.name ?? null, sign);
   // Every platform admin and personal-group holder has one personal org; a failure to make it never fails the sign-in.
   if (roles.includes('admin') || roles.includes('personal'))

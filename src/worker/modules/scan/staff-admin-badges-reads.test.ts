@@ -75,7 +75,7 @@ const tagIds = (body: unknown) =>
 
 describe('BL7 re-check: what a link reads back and who a PIN reset tells', () => {
   it('get and list show the tags the link accepted, not a tag bound later (R1)', async () => {
-    const passId = (await b.pass()).id;
+    const passId = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     const t1 = await bindTag(passId);
     const linked = await call('POST', 'badges', undefined, { passId, acceptedTags: [t1] });
     expect(linked.status).toBe(201);
@@ -104,7 +104,7 @@ describe('BL7 re-check: what a link reads back and who a PIN reset tells', () =>
       ['h', now(), staffId],
     );
     mail = [];
-    expect((await call('POST', 'badge-pin/reset', 'test')).status).toBe(200);
+    expect((await call('POST', 'badge-pin/reset', 'test', {})).status).toBe(200);
     expect(mail).toContain('live@org.test');
     expect(mail).not.toContain('test@org.test');
   });
@@ -115,7 +115,7 @@ describe('BL7 re-check: what a link reads back and who a PIN reset tells', () =>
     const notice = (orgId: string) =>
       mailBadgeNotice(b.kit.ctx, {
         orgId,
-        mode: 'test',
+        mode: 'live',
         kind: 'linked',
         staffName: 'S',
         passIds: [],

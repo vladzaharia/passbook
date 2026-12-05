@@ -123,6 +123,10 @@ type RateLimitConfig = { name: string; simple: { limit: number; period: number }
  * RL_SCAN_PAIR, RL_LOGIN, RL_API_TRY and RL_MAGIC_LINK (5 links a minute per IP, which a shard's holder
  * sign-ins pass, and every retry spends another); the limiters' refusals are covered by unit tests
  * (src/worker/modules/scan/scanners-pairing-limit.test.ts).
+ *
+ * Sign-in discovery has a limit that is not a binding: a D1 counter of 10 an hour per address and network
+ * (auth/discover.ts). A long run signs one holder-less developer in more often than that, and the capped
+ * answer is the neutral "Check your email", so e2e raises it with SIGN_IN_DISCOVER_CAP (tools/e2e-server.ts).
  */
 const E2E_RAISED = new Set(['RL_SCAN_PAIR', 'RL_LOGIN', 'RL_API_TRY', 'RL_MAGIC_LINK']);
 function e2eRatelimits(all: RateLimitConfig[] = []): RateLimitConfig[] {
@@ -369,6 +373,8 @@ export default defineConfig(({ command }) => ({
                   SCIM_BEARER_TOKEN: '',
                   SIGNER_PLATFORM_INTERMEDIATE: '',
                   ADMIN_SYNC_BUCKET_MS: '',
+                  // Declared so the e2e vars file can set it: the per-address sign-in discovery cap (auth/discover.ts).
+                  SIGN_IN_DISCOVER_CAP: '',
                   // Declared so the e2e vars file can set it (resolver-memo.ts); empty everywhere else.
                   WEBHOOK_TEST_DNS: '',
                   // Declared so the e2e vars file can set it: the mock siteverify (turnstile.ts honours it only with the test secret).

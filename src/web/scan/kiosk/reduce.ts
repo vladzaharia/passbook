@@ -1,6 +1,6 @@
 import type { KioskConfig, KioskView } from '../../../shared/contracts/scan-kiosk.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
-import type { KioskEffect, KioskScreen, KioskState } from './types.ts';
+import type { KioskEffect, KioskEvent, KioskScreen, KioskState } from './types.ts';
 
 export interface Step {
   state: KioskState;
@@ -20,6 +20,8 @@ export function initialState(config: KioskConfig | null, now: number): KioskStat
     net: { online: true, since: now },
     lock: { misses: 0, until: null },
     rosterQualifies: false,
+    hostSearches: 0,
+    lastRefusal: null,
   };
 }
 
@@ -89,7 +91,7 @@ export function tick(state: KioskState, now: number): Step {
     return toHome(s, now);
   if (s.config && idleApplies(sc)) {
     const idle = now - s.idle.lastInputAt;
-    if (idle >= s.config.idle.resetS * 1000) return toHome(s, now);
+    if (idle >= s.config.idle.resetS * 1000) return toHome({ ...s, hostSearches: 0 }, now);
     if (!s.idle.warning && idle >= s.config.idle.warnS * 1000)
       s = { ...s, idle: { ...s.idle, warning: true } };
   }
@@ -161,3 +163,12 @@ export function heartbeatScreen(state: KioskState): KioskView['screen'] | 'home'
   if (state.halt) return state.halt;
   return state.screen.s === 'view' ? state.screen.view.screen : 'home';
 }
+
+/** A new guest flow starts: the refusal before it is no longer the latest. */
+export const startsFlow = (e: KioskEvent): boolean =>
+  e.type === 'scan' ||
+  e.type === 'lookupGo' ||
+  e.type === 'codeGo' ||
+  e.type === 'confirm' ||
+  e.type === 'walkInGo' ||
+  (e.type === 'open' && (e.to === 'lookup' || e.to === 'code' || e.to === 'walkin'));

@@ -16,10 +16,12 @@ export function ScanningSessionPage({
   sessionId,
   deviceId,
   addDevice = false,
+  pair = false,
 }: {
   sessionId: string;
   deviceId?: string;
   addDevice?: boolean;
+  pair?: boolean;
 }) {
   const navigate = useNavigate();
   const scope = useOrgScope();
@@ -37,6 +39,7 @@ export function ScanningSessionPage({
         sessionId={sessionId}
         deviceId={deviceId}
         addDevice={addDevice}
+        pair={pair}
         onDuplicate={setDuplicate}
       />
       {canManage && duplicate ? (
@@ -61,11 +64,13 @@ function SessionResource({
   sessionId,
   deviceId,
   addDevice,
+  pair,
   onDuplicate,
 }: {
   sessionId: string;
   deviceId: string | undefined;
   addDevice: boolean;
+  pair: boolean;
   onDuplicate: (session: ScanningSession) => void;
 }) {
   const scope = useOrgScope();
@@ -113,6 +118,7 @@ function SessionResource({
       session={s}
       deviceId={deviceId}
       addDevice={addDevice}
+      pair={pair}
       canManage={canManage}
       onDuplicate={onDuplicate}
     />

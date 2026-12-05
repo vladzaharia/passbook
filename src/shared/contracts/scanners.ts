@@ -18,6 +18,7 @@ import {
   ScanRoleSchema,
   TimeZoneSchema,
 } from './scan.ts';
+import { BadgeStateSchema } from './scan-badge-state.ts';
 import { ScanRecordSchema } from './scanners-records.ts';
 
 export const ScannerKindSchema = z.enum(['device', 'terminal', 'display']);
@@ -70,6 +71,8 @@ export const ScannerSchema = z.object({
   /** A session device shows its session's admits (events and templates). Null: a display, every template (`acceptAllTemplates`) or nothing. */
   accepts: AdmitsSchema.nullable(),
   settings: ScannerSettingsSchema,
+  /** True when the stored settings could not be read and `settings` shows the defaults. */
+  settingsInvalid: z.boolean().optional(),
   timeZone: z.string(),
   status: z.enum(['not_paired', 'paired', 'revoked']),
   online: z.boolean(),
@@ -237,6 +240,7 @@ export const ScanStaffSchema = z.object({
   lastScan: z.object({ at: TimestampSchema, scannerName: z.string() }).nullable(),
   badges: z.number().int().optional(),
   badgePinSet: z.boolean().optional(),
+  badgeState: BadgeStateSchema.optional(),
 });
 export const CreateScanStaffSchema = z.object({
   orgId: IdSchema,

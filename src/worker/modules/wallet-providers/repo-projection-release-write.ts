@@ -81,7 +81,8 @@ export async function writeProjectionRelease(
               : `EXISTS (SELECT 1 FROM template_releases r
               WHERE r.id = ${p(input.targetReleaseId)} AND ${same} AND r.generation < ${p(input.expectedGeneration)}
                 AND r.candidate_id = c.id AND r.approval_id = ap.id AND r.candidate_hash = c.candidate_hash
-                AND r.credential_keyset_commitment = c.credential_keyset_commitment)`
+                AND r.credential_keyset_commitment = c.credential_keyset_commitment
+                AND NOT EXISTS (SELECT 1 FROM template_release_revocations x WHERE x.release_id = r.id))`
           }))`,
     ),
     check(

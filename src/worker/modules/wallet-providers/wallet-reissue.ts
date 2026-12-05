@@ -2,7 +2,10 @@ import { QUEUE_QUERY_BUDGET } from '../../jobs/query-budget.ts';
 import type { JobOf } from '../../jobs/types.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { recordAudit } from '../audit/service.ts';
+import { toDto } from '../operations/dto.ts';
 import { progressOf } from '../operations/progress.ts';
+import { rowById } from '../operations/repo.ts';
 import { tryStartOrgOperation } from '../operations/start-org.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { getWalletInstanceById } from './instance.ts';
@@ -16,6 +19,7 @@ import {
   purgeReissueSteps,
   type ReissueScope,
 } from './repo-wallet-reissue.ts';
+import { reissueStarterStill } from './wallet-reissue-starter.ts';
 
 /**
  * Queries one copy's reconcile spends, measured in wallet-reissue.test.ts (which fails if it grows past this).
@@ -47,9 +51,26 @@ export async function startWalletReissue(
     existing?: { id: string; attempt: number };
     /** A resend or retry names a chain of its own: the first chain's claimed steps would cut it short. */
     fresh?: true;
+    /** A request, not a retry: record `wallet.reissue` once the copies are counted and before the work is queued. */
+    audit?: true;
   },
 ): Promise<{ reissueId: string; instances: number; operationId: string | null }> {
   const instances = await countReissueInstances(ctx.env.DB, scope);
+  if (operation?.audit)
+    await recordAudit(ctx, {
+      orgId: scope.orgId,
+      actorType: operation.actor.type,
+      actorId: operation.actor.id,
+      action: 'wallet.reissue',
+      targetType: 'org',
+      targetId: scope.orgId,
+      detail: {
+        provider: scope.provider,
+        templateId: scope.templateId ?? null,
+        instances,
+        requested: true,
+      },
+    });
   const op =
     operation && instances > 0
       ? (operation.existing ??
@@ -63,6 +84,20 @@ export async function startWalletReissue(
           },
         })))
       : null;
+  if (operation?.audit && instances > 0 && !op)
+    await recordAudit(ctx, {
+      orgId: scope.orgId,
+      actorType: operation.actor.type,
+      actorId: operation.actor.id,
+      action: 'wallet.reissue',
+      targetType: 'org',
+      targetId: scope.orgId,
+      detail: {
+        provider: scope.provider,
+        templateId: scope.templateId ?? null,
+        refused: 'OPERATION_START_FAILED',
+      },
+    });
   // The first attempt's chain is named for the operation; a retry gets a chain (and update keys) of its own.
   const reissueId = !op
     ? ctx.ids.id()
@@ -85,6 +120,9 @@ export async function startWalletReissue(
       provider: scope.provider as WalletProvider,
       ...(scope.templateId === undefined ? {} : { templateId: scope.templateId }),
       ...(op ? { operationId: op.id, attempt: op.attempt, total: instances, done: 0 } : {}),
+      ...(operation && operation.actor.type !== 'system' && operation.actor.id
+        ? { starter: { type: operation.actor.type, id: operation.actor.id } }
+        : {}),
     });
   ctx.log.info('wallet.reissue_queued', {
     orgId: scope.orgId,
@@ -115,6 +153,28 @@ export async function handleWalletReissue(
     if (!(error instanceof AppError)) throw error;
     ctx.log.error('wallet.reissue_keyset_unavailable', { code: error.code });
     await progress.fail(new AppError('WALLET_REISSUE_KEYSET', 503, 'Credentials are unavailable.'));
+    return;
+  }
+  // The starter rides in the job, so a run with no operation row is still proved; a row that is missing fails closed.
+  let starter: { type: 'user' | 'api_key' | 'system'; id: string | null } | null =
+    job.starter ?? null;
+  if (!starter && job.operationId) {
+    const row = await rowById(db, job.operationId);
+    starter = row ? toDto(row).startedBy : { type: 'user', id: null };
+  }
+  if (starter && !(await reissueStarterStill(ctx, starter, job.orgId))) {
+    ctx.log.warn('wallet.reissue_starter_revoked', {
+      orgId: job.orgId,
+      operationId: job.operationId,
+      code: 'OPERATION_STARTER_REVOKED',
+    });
+    await progress.fail(
+      new AppError(
+        'OPERATION_STARTER_REVOKED',
+        403,
+        'Whoever started this can no longer update passes. Start a new update.',
+      ),
+    );
     return;
   }
   const ids = await listReissueInstanceIds(db, scope, job.after ?? '', REISSUE_BATCH);

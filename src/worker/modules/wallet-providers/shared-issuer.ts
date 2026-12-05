@@ -34,7 +34,7 @@ export async function sharedIssuerInfo(
   const platform = await activePlatformGoogle(ctx.env.DB, auth.mode);
   if (!platform) return { serviceAccountEmail: null };
   return {
-    serviceAccountEmail: (await readGoogleSecret(ctx, platform.id)).credentials.serviceAccountEmail,
+    serviceAccountEmail: (await readGoogleSecret(ctx, platform)).credentials.serviceAccountEmail,
   };
 }
 

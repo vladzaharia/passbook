@@ -6,13 +6,13 @@ import {
   PAPER_SIZES,
   PAPER_SPECS,
   type PaperSize,
-  paperManifestIssues,
   resolvePaper,
   supportsCode128,
 } from './paper.ts';
 import { overlaps, paperBoxes, QR_QUIET_MODULES, sheetLayout } from './paper-geometry.ts';
 import { halfFit } from './paper-geometry-sizes.ts';
 import { forAudience, regionSheet, withRegionSize } from './paper-region.ts';
+import { paperManifestIssues } from './paper-static.ts';
 
 const NEW: PaperSize[] = [
   'cr80p',

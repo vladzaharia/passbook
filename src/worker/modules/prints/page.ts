@@ -39,6 +39,8 @@ export type PrintPageModel = { orgName: string; mode: Pass['mode'] } & (
       printId: string;
       /** The pass draws something else than this print did. */
       stale: boolean;
+      /** The holder made this print, so the holder may reprint or void it; staff-issued prints are changed by staff. */
+      holderMayChange: boolean;
       /** Hash of what the page draws now; a refresh stores it on the print. */
       paperHash: string;
       /** The org's footer choice. */
@@ -78,7 +80,7 @@ export async function printPageModel(
   // A printed ticket stays viewable after a downgrade (the plan is set aside); a new one is not offered.
   if (existing.paper.on && ticket && (audience === 'staff' || ticket.design.holder)) {
     const hash = await paperHash(ticket);
-    const print = await repo.activePrint(ctx.env.DB, pass.id, hash);
+    const print = await repo.activePrint(ctx.env.DB, pass.orgId, pass.id, hash);
     model = print
       ? {
           ...base,
@@ -91,17 +93,22 @@ export async function printPageModel(
           generation: print.generation,
           printId: print.id,
           stale: print.stale,
+          holderMayChange: audience === 'holder' && print.createdBy === 'holder',
           paperHash: hash,
           mark: brand.mark,
           code: await printCodeOf(ctx.env, {
             id: print.id,
-            passId: await repo.codePassIdOf(ctx.env.DB, print.id, pass.id),
+            passId: await repo.codePassIdOf(ctx.env.DB, pass.orgId, print.id, pass.id),
             orgId: pass.orgId,
             mode: pass.mode,
           }),
         }
       : channels.effective.paper.on
-        ? { ...base, state: 'empty', again: await repo.endedForHolder(ctx.env.DB, pass.id) }
+        ? {
+            ...base,
+            state: 'empty',
+            again: await repo.endedForHolder(ctx.env.DB, pass.orgId, pass.id),
+          }
         : model;
   }
   if (snapshot) await assertPassSnapshot(ctx, snapshot);
