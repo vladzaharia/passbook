@@ -357,8 +357,6 @@ jobs:
           node-version-file: .node-version
           cache: npm
       - run: timeout 180 npm ci || timeout 420 npm ci
-      # The pass-forms overlap test drives a real browser; it fails in CI without one.
-      - run: timeout 300 npx playwright install chromium --only-shell
       - name: Unit and web coverage shard (thresholds apply after the merge)
         run: npm run coverage:node -- --shard=${{ matrix.shard }}/4 --reporter=blob --reporter=default
         env:
