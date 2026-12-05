@@ -4,7 +4,11 @@ import { pairScanner } from './pair.ts';
 import { publishTemplateVersion } from './releases.ts';
 
 type Release = Awaited<ReturnType<typeof publishTemplateVersion>>;
-type Manifest = Record<string, any>;
+type Manifest = {
+  bindings: { to?: { barcode?: unknown; prop?: string }; value?: unknown }[];
+  inputs: { required?: string[]; properties: Record<string, unknown> };
+  scan: { roles?: Record<string, string> };
+};
 
 const EMAIL_INPUT = { type: 'string', 'x-label': 'Email', maxLength: 120 };
 

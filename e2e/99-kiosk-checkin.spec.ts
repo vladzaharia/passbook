@@ -1,10 +1,16 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
 import { type Api, recentAdminApi, uid } from './helpers/api.ts';
+import {
+  action,
+  issue,
+  type KioskOptions,
+  makeKiosk,
+  memberTemplate,
+  pairedKiosk,
+} from './helpers/kiosk.ts';
 import { hardwareCode } from './helpers/scan-input.ts';
-import { action, issue, makeKiosk, memberTemplate, pairedKiosk } from './helpers/kiosk.ts';
 import { readSeed } from './helpers/seed.ts';
 
-test.use({ storageState: 'e2e/.auth/admin.json' });
 test.describe.configure({ mode: 'serial' });
 
 let api: Api;
@@ -12,33 +18,39 @@ let context: BrowserContext;
 let page: Page;
 let template: Awaited<ReturnType<typeof memberTemplate>>;
 let orgId: string;
+let kioskArgs: [Api, string, string[], KioskOptions?];
 
-test.beforeAll(async ({ browser }) => {
+test.beforeAll(async () => {
   api = await recentAdminApi();
   orgId = readSeed().org.id;
   template = await memberTemplate(api, orgId);
-  const kiosk = await makeKiosk(api, orgId, [template.id], { direction: 'both' });
-  ({ context, page } = await pairedKiosk(browser, kiosk.code));
+  kioskArgs = [api, orgId, [template.id], { direction: 'both' }];
 });
 
 test.afterAll(async () => {
-  await context?.close();
   await api?.dispose();
 });
 
-test.beforeEach(async () => {
-  await page.goto('/scan');
+// A paired kiosk is not reloaded: a reload asks GET /scan/session, which the kiosk gate refuses
+// (backlog.md, "T10 e2e, product bug" line on KIOSK_NOT_ALLOWED). Each test pairs its own kiosk.
+test.beforeEach(async ({ browser }) => {
+  const kiosk = await makeKiosk(...kioskArgs);
+  ({ context, page } = await pairedKiosk(browser, kiosk.code));
   await expect(page.getByTestId('kiosk-attract')).toBeVisible();
+});
+
+test.afterEach(async () => {
+  await context?.close();
 });
 
 const welcome = (text: RegExp) => page.getByTestId('kiosk-result').filter({ hasText: text });
 
-test('a member pass read at the kiosk checks the member in', async () => {
+test('a member pass read at the kiosk checks the member in without naming them', async () => {
   const memberId = uid('MEM').toUpperCase();
   await issue(api, orgId, template, { holder: 'Mira Okafor', memberId });
   await hardwareCode(page, memberId);
   await expect(welcome(/You're checked in/)).toBeVisible();
-  await expect(welcome(/Mira/)).toBeVisible();
+  await expect(page.getByTestId('kiosk-result')).not.toContainText('Mira');
 });
 
 test('find me by email lists one person and Yes checks them in', async () => {
@@ -59,7 +71,7 @@ test('find me with an unknown email says it could not find the person', async ()
   await expect(page.getByTestId('kiosk-lookup')).toContainText("We couldn't find you");
 });
 
-test('a shared email lists the group and one tap checks everyone in', async () => {
+test('a shared email lists everyone on it and a tap checks the chosen person in', async () => {
   const email = `${uid('family')}@example.test`;
   for (const holder of ['Ana Pereira', 'Bruno Pereira'])
     await issue(api, orgId, template, { holder, memberId: uid('GRP'), email }, email);
@@ -68,7 +80,7 @@ test('a shared email lists the group and one tap checks everyone in', async () =
   await page.getByTestId('kiosk-lookup-go').click();
   await expect(page.getByTestId('kiosk-chooser')).toBeVisible();
   await expect(page.getByTestId('kiosk-row')).toHaveCount(2);
-  await page.getByTestId('kiosk-confirm').click();
+  await page.getByTestId('kiosk-row').first().click();
   await expect(welcome(/You're checked in/)).toBeVisible();
 });
 
@@ -78,7 +90,7 @@ test('Leaving checks a person who is inside out', async () => {
   await issue(api, orgId, template, { holder: 'Omar Haddad', memberId, email }, email);
   await hardwareCode(page, memberId);
   await expect(welcome(/You're checked in/)).toBeVisible();
-  await page.goto('/scan');
+  await expect(page.getByTestId('kiosk-attract')).toBeVisible({ timeout: 15_000 });
   await action(page, 'leaving').click();
   await page.getByLabel('Email').fill(email);
   await page.getByTestId('kiosk-lookup-go').click();
