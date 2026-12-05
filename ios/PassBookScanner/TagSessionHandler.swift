@@ -9,10 +9,16 @@ final class TagSessionHandler: BridgeHandler {
     static let feature = "tagProgram"
 
     static let holdFeature = "tagHold"
+    /// The shell may lift the zero-key refusal for one server-named frame under a natively verified `blank` hold (I9b).
+    static let blankLiftFeature = "tagBlankLift"
 
     let ops: Set<String> = ["tagSession", "apdu", "tagSessionEnd", "tagSessionHold"]
-    /// `tagHold` is listed only when the shell can fetch a hold itself.
-    var features: [String] { isAvailable() ? [Self.feature] + (machine.holds == nil ? [] : [Self.holdFeature]) : [] }
+    /// `tagHold` and `tagBlankLift` are listed only when the shell can fetch a hold itself; the lift never rides Bluetooth.
+    var features: [String] {
+        guard isAvailable() else { return [] }
+        guard machine.holds != nil else { return [Self.feature] }
+        return [Self.feature, Self.holdFeature] + (machine.transport.mayLift ? [Self.blankLiftFeature] : [])
+    }
 
     private let machine: TagSessionMachine
     private let clock: TagSessionClock

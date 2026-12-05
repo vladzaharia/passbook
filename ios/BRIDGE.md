@@ -121,7 +121,11 @@ The hold id a page names is a claim. Once the tag is held the shell fetches it: 
 - `tagSessionHold` upgrades an open read session. The first hold id fixes the session; a repeat of the same id fetches again. A changed purpose, or a changed or dropped bind, is `HOLD_UNVERIFIED`; adding a bind is allowed. A refusal in a read or program session sends `tagHoldFailed`, then `tagLost`, and ends the session; a write session keeps its own behaviour.
 - Lock level is `TagLock.effective(pageLock, verdict)`: a page cannot raise it past the hold.
 - G-8, `read` intent: only `9060000000`, `90AF000000` (while the last answer was `91AF`) and `903C0000010000`, uppercase and exact. `90 71` is never allowed under `read`.
-- G-8, `program` with a `blank` hold: `9071000002000000` exactly (keyNo `00`), counted per session: one before the lift, four in all after it. A re-sent `tagSessionHold` or a re-fetch never resets the count. A `rekey` or purposeless hold has no count and no keyNo rule. The zero-key lift is not here (I9b); a zero-key part 2 stays refused.
+- G-8, `program` with a `blank` hold: `9071000002000000` exactly (keyNo `00`), counted per session: one before the lift, four in all after it. A re-sent `tagSessionHold` or a re-fetch never resets the count. A `rekey` or purposeless hold has no count and no keyNo rule.
+
+Zero-key lift (feature `tagBlankLift`, `TagSessionMachine+Lift.swift`, vectors `test/vectors/ev2-zero-key-lift.json`): a blank hold's challenge and `part2Sha256` come only from the shell's own fetch. The one AuthenticateEV2First part 2 the server built may go out when all hold: the hold is `blank` with a bind and the session is `program`; the lift is unspent and the frame is the first one sent; the monotonic deadline (fetch time + window) has not passed; the card's part 1 answer equals the hold challenge; the header is `90 AF 00 00 20`, length 37 or 38; SHA-256 over `frame[5..<37]` equals `part2Sha256`; the hold is the session's hold and its UID equals the UID the shell read; the reader is not Bluetooth. Sending spends the lift. A re-fetch of the same hold refreshes the deadline and keeps the spent flag. Any other zero-key part 2 is refused. `tagBlankLift` is advertised only with `tagHold` and never on Bluetooth.
+- Every refusal in a `read` or `program` session (allow-list, rule, count, lift, unsendable frame) answers, then sends `tagLost` and ends the session. The hold window is checked first: `HOLD_EXPIRED`. `write` sessions keep their behaviour.
+- Binds compare case-insensitively.
 
 ## Displays
 

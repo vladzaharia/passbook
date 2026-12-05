@@ -166,8 +166,7 @@ final class HoldSessionTests: XCTestCase {
         let tag = FakeTag()
         tag.answers["9060000000"] = [0x04, 0x91, 0xAF]
         await open(tag, .read)
-        var answer = await relay(["90AF000000"])
-        XCTAssertEqual(answer["refused"] as? String, "APDU_REFUSED")
+        var answer: [String: Any]
         // The answer ends 91AF, so each frame is its own op; the continuation is allowed only after it.
         for frame in ["9060000000", "90AF000000", "903C0000010000"] {
             answer = await relay([frame])
@@ -176,6 +175,16 @@ final class HoldSessionTests: XCTestCase {
         XCTAssertEqual(tag.sent, ["9060000000", "90AF000000", "903C0000010000"])
         answer = await relay(["9071000002000000"])
         XCTAssertEqual(answer["refused"] as? String, "APDU_REFUSED")
+        XCTAssertFalse(machine.isActive, "a refusal ends a read session")
+        XCTAssertEqual(events("tagLost").count, 1)
+    }
+
+    func testAContinuationWithoutItsFirstFrameIsRefusedAndEndsTheSession() async {
+        await open(FakeTag(), .read)
+        let answer = await relay(["90AF000000"])
+        XCTAssertEqual(answer["refused"] as? String, "APDU_REFUSED")
+        XCTAssertFalse(machine.isActive)
+        XCTAssertEqual(events("tagLost").count, 1)
     }
 
     // MARK: tagSessionHold
@@ -185,8 +194,6 @@ final class HoldSessionTests: XCTestCase {
         holds.purpose = .rekey
         let tag = FakeTag()
         await open(tag, .read)
-        let before = await relay(["9071000002000000"])
-        XCTAssertEqual(before["refused"] as? String, "APDU_REFUSED")
         machine.upgrade(id: "u1", session: "S1", hold: "h9", intent: .program)
         await settle()
         let event = events("tagSessionHold")[0]
@@ -271,18 +278,25 @@ final class HoldSessionTests: XCTestCase {
         holds.purpose = .blank
         let tag = FakeTag()
         await open(tag, .program)
-        var answer = await relay(["9071000002000100"])
-        XCTAssertEqual(answer["refused"] as? String, "APDU_REFUSED", "keyNo 01")
-        answer = await relay(["9071000002000000"])
+        var answer = await relay(["9071000002000000"])
         XCTAssertNil(answer["refused"])
-        answer = await relay(["9071000002000000"])
-        XCTAssertEqual(answer["refused"] as? String, "APDU_REFUSED", "one before the lift is spent")
-        XCTAssertEqual(tag.sent, ["9071000002000000"])
         // A repeated hold does not reset the count.
         machine.upgrade(id: "u1", session: "S1", hold: "h1", intent: .program)
         await settle()
         answer = await relay(["9071000002000000"])
-        XCTAssertEqual(answer["refused"] as? String, "APDU_REFUSED", "count survives a re-fetch")
+        XCTAssertEqual(answer["refused"] as? String, "APDU_REFUSED", "one before the lift is spent, across a re-fetch")
+        XCTAssertEqual(tag.sent, ["9071000002000000"])
+        XCTAssertFalse(machine.isActive)
+    }
+
+    func testBlankHoldRefusesAnyOtherKeyNoAndEndsTheSession() async {
+        holds.intent = .program
+        holds.purpose = .blank
+        await open(FakeTag(), .program)
+        let answer = await relay(["9071000002000100"])
+        XCTAssertEqual(answer["refused"] as? String, "APDU_REFUSED", "keyNo 01")
+        XCTAssertFalse(machine.isActive)
+        XCTAssertEqual(events("tagLost").count, 1)
     }
 
     func testRekeyHoldHasNoCountAndNoKeyNoRule() async {
