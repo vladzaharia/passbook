@@ -5,6 +5,7 @@ import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { LAST_REFUSAL_FRESH_MS } from '../../../../shared/kiosk-refusal.ts';
 import { formatTime } from '../../../lib/format.ts';
 import { sound } from '../../sound/player.ts';
+import { SheetButton, SheetFrame } from '../../staff-sheet/sheet-frame.tsx';
 import { StaffPin } from '../../staff-sheet/staff-pin.tsx';
 import { StaffSheet, type StaffSheetItem } from '../../staff-sheet/staff-sheet.tsx';
 import type { KioskController } from '../controller.ts';
@@ -29,7 +30,8 @@ function Menu({
   staff: KioskController['staff'];
   dispatch: Dispatch;
 }) {
-  const [step, setStep] = useState<'menu' | 'unpair'>('menu');
+  const [step, setStep] = useState<'menu' | 'unsent' | 'unpair'>('menu');
+  const [unsent, setUnsent] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [shake, setShake] = useState(0);
@@ -53,6 +55,26 @@ function Menu({
   const who = screen.who
     ? S.signedInAs.replace('{name}', screen.who.name).replace('{role}', screen.who.role)
     : '';
+  if (step === 'unsent')
+    return (
+      <SheetFrame
+        testId="kiosk-staff-unsent"
+        title={(unsent === 1 ? S.unsentTitleOne : S.unsentTitle).replace('{count}', String(unsent))}
+        onBack={() => setStep('menu')}
+        backLabel={BACK}
+      >
+        <SheetButton onClick={() => setStep('unpair')} testId="kiosk-staff-unsent-exit">
+          {S.unsentExit}
+        </SheetButton>
+        <SheetButton
+          tone="quiet"
+          onClick={() => setStep('menu')}
+          testId="kiosk-staff-unsent-keep"
+        >
+          {S.unsentKeep}
+        </SheetButton>
+      </SheetFrame>
+    );
   if (step === 'unpair')
     return (
       <StaffPin
@@ -119,10 +141,12 @@ function Menu({
       icon: <LogOut />,
       label: S.exit,
       disabled: busy,
-      onClick: () => {
-        setError(null);
-        setStep('unpair');
-      },
+      onClick: () =>
+        void run(async () => {
+          const n = await staff.unsent();
+          setUnsent(n);
+          setStep(n > 0 ? 'unsent' : 'unpair');
+        }),
     },
   );
   return (

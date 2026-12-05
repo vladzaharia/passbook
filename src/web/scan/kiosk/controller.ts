@@ -101,6 +101,7 @@ export function createKioskController(deps: KioskDeps) {
     ...(deps.offlineStores ? { stores: deps.offlineStores } : {}),
     online: () => state.net.online,
     config: () => state.config,
+    report: (code, error) => deps.report?.(code, error),
     onView(key, view) {
       const epoch = pending.get(key);
       pending.delete(key);
@@ -282,12 +283,20 @@ export function createKioskController(deps: KioskDeps) {
         // The menu may have timed out and a guest started a flow during the call: leave that alone.
         if (state.epoch === epoch) dispatch({ type: 'done' });
       },
+      /** How many check-ins are still not sent after one more try: what an exit would drop. */
+      async unsent() {
+        await offline.syncNow();
+        return (await offline.queueRows()).length;
+      },
       async exit(pin: string) {
         // Send what is queued first: the exit revokes the device token, so nothing goes up after it.
         await offline.syncNow();
         await staffCall(() => api.staffExit({ pin }));
         if (ended) return;
         ended = true;
+        // Staff confirmed the unsent check-ins go (see `unsent`); the count is the only thing logged.
+        const left = (await offline.queueRows()).length;
+        if (left > 0) deps.report?.('kiosk.exit_unsent_dropped', { count: left });
         await offline.wipe();
         deps.onExit?.();
       },

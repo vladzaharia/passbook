@@ -26,12 +26,13 @@ const base = (over: Partial<Extract<KioskState['screen'], { s: 'staff' }>> = {})
     ...over,
   }) as Extract<KioskState['screen'], { s: 'staff' }>;
 
-function show(over: Partial<KioskState> = {}, screenOver = {}) {
+function show(over: Partial<KioskState> = {}, screenOver = {}, unsent = 0) {
   const staff = {
     lookup: vi.fn(),
     admit: vi.fn(async () => undefined),
     pause: vi.fn(async () => undefined),
     resume: vi.fn(async () => undefined),
+    unsent: vi.fn(async () => unsent),
     exit: vi.fn(async () => undefined),
   };
   const dispatch = vi.fn();
@@ -152,16 +153,16 @@ describe('staff menu', () => {
 describe('unpair confirm', () => {
   it('asks for the PIN again, and unpairs with it', async () => {
     const { staff } = show();
-    fireEvent.click(screen.getByTestId('kiosk-staff-exit'));
+    await act(async () => fireEvent.click(screen.getByTestId('kiosk-staff-exit')));
     expect(screen.getByText(S.unpairTitle)).toBeTruthy();
     expect(staff.exit).not.toHaveBeenCalled();
     await act(async () => press('246135'));
     expect(staff.exit).toHaveBeenCalledWith('246135');
   });
 
-  it('Cancel goes back to the menu without a call', () => {
+  it('Cancel goes back to the menu without a call', async () => {
     const { staff } = show();
-    fireEvent.click(screen.getByTestId('kiosk-staff-exit'));
+    await act(async () => fireEvent.click(screen.getByTestId('kiosk-staff-exit')));
     fireEvent.click(screen.getByTestId('kiosk-staff-cancel'));
     expect(screen.getByTestId('kiosk-staff-menu')).toBeTruthy();
     expect(staff.exit).not.toHaveBeenCalled();
@@ -172,7 +173,7 @@ describe('unpair confirm', () => {
     staff.exit.mockRejectedValueOnce(
       new ScanApiError({ status: 400, code: 'PIN_INVALID', detail: 'x' }),
     );
-    fireEvent.click(screen.getByTestId('kiosk-staff-exit'));
+    await act(async () => fireEvent.click(screen.getByTestId('kiosk-staff-exit')));
     await act(async () => press('111111'));
     expect(screen.getByRole('alert').textContent).toBe(S.pinWrong);
     expect(screen.getByText(S.unpairTitle)).toBeTruthy();
@@ -240,5 +241,25 @@ describe('badge sign-in on the pad', () => {
     show({}, { phase: 'pin', who: null, challenge: 'ch1' });
     expect(screen.queryByText(S.badgeScan)).toBeNull();
     expect(screen.getAllByText(S.badgePinTitle).length).toBeGreaterThan(0);
+  });
+});
+
+describe('exit with unsent check-ins', () => {
+  it('asks first with the count; Cancel keeps the session', async () => {
+    const { staff } = show({}, {}, 3);
+    await act(async () => fireEvent.click(screen.getByTestId('kiosk-staff-exit')));
+    expect(screen.getByText('3 check-ins not sent. Exit anyway?')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('kiosk-staff-unsent-keep'));
+    expect(screen.getByTestId('kiosk-staff-menu')).toBeTruthy();
+    expect(staff.exit).not.toHaveBeenCalled();
+  });
+
+  it('Exit anyway goes on to the PIN', async () => {
+    const { staff } = show({}, {}, 1);
+    await act(async () => fireEvent.click(screen.getByTestId('kiosk-staff-exit')));
+    expect(screen.getByText('1 check-in not sent. Exit anyway?')).toBeTruthy();
+    fireEvent.click(screen.getByTestId('kiosk-staff-unsent-exit'));
+    await act(async () => press('246135'));
+    expect(staff.exit).toHaveBeenCalledWith('246135');
   });
 });

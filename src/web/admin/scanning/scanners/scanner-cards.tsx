@@ -97,7 +97,15 @@ export function SettingsCard({ scanner, canManage }: { scanner: ScannerDto; canM
 }
 
 /** What the device is and who is on it. */
-export function DeviceCard({ scanner, now }: { scanner: ScannerDto; now: number }) {
+export function DeviceCard({
+  scanner,
+  now,
+  zone,
+}: {
+  scanner: ScannerDto;
+  now: number;
+  zone: string;
+}) {
   return (
     <Card>
       <CardHeader title="Device" />
@@ -118,7 +126,7 @@ export function DeviceCard({ scanner, now }: { scanner: ScannerDto; now: number 
                 scanner.lastSeenAt === null ? (
                   'Never'
                 ) : (
-                  <RelTime at={scanner.lastSeenAt} now={now} />
+                  <RelTime at={scanner.lastSeenAt} now={now} zone={zone} />
                 ),
             },
             { label: 'Signed in', value: scanner.staff?.name ?? null },

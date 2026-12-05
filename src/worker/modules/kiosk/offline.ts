@@ -13,6 +13,7 @@ import { rosterFor } from '../scan/roster.ts';
 import { kioskSettingsOf } from './lookup-gate.ts';
 import { openCursor, sealCursor } from './offline-cursor.ts';
 import { countKioskOffline } from './offline-limits.ts';
+import { recordedKeys } from './repo-offline-reads.ts';
 
 type Roster = z.infer<typeof KioskRosterSchema>;
 type Batch = z.infer<typeof KioskBatchRequestSchema>;
@@ -66,20 +67,36 @@ export async function kioskBatch(
 ): Promise<z.infer<typeof KioskBatchResultSchema>> {
   requireOfflineKiosk(actor);
   await countKioskOffline(ctx, actor, 'batch');
-  const res = await syncBatch(
-    ctx,
-    actor,
-    {
-      items: body.items.map((i) => ({
-        idempotencyKey: i.idempotencyKey,
-        code: i.code,
-        method: i.method === 'hid' ? 'wedge' : i.method,
-        clientTs: i.clientTs,
-        door: body.roster ? ('listed' as const) : ('unverified' as const),
-      })),
-      ...(body.roster ? { roster: body.roster } : {}),
-    },
-    'kiosk_scan',
+  // A re-send of a read the first run recorded keeps that answer, whatever roster it carries now: only the
+  // reads not seen before go through the roster rule.
+  const again = await recordedKeys(
+    ctx.env.DB,
+    actor.actorKey,
+    body.items.map((i) => i.idempotencyKey),
   );
-  return { items: res.items.map((i) => ({ idempotencyKey: i.idempotencyKey, synced: true })) };
+  const fresh = body.items.filter((i) => !again.has(i.idempotencyKey));
+  const res =
+    fresh.length === 0
+      ? { items: [] }
+      : await syncBatch(
+          ctx,
+          actor,
+          {
+            items: fresh.map((i) => ({
+              idempotencyKey: i.idempotencyKey,
+              code: i.code,
+              method: i.method === 'hid' ? 'wedge' : i.method,
+              clientTs: i.clientTs,
+              door: body.roster ? ('listed' as const) : ('unverified' as const),
+            })),
+            ...(body.roster ? { roster: body.roster } : {}),
+          },
+          'kiosk_scan',
+        );
+  const done = new Set([...again, ...res.items.map((i) => i.idempotencyKey)]);
+  return {
+    items: body.items
+      .filter((i) => done.has(i.idempotencyKey))
+      .map((i) => ({ idempotencyKey: i.idempotencyKey, synced: true })),
+  };
 }

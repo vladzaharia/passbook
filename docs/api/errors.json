@@ -1085,6 +1085,15 @@
       ]
     },
     {
+      "code": "BADGE_PIN_NOT_SET",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "BADGE_READY",
       "statuses": [
         409
@@ -1205,6 +1214,15 @@
       "code": "BRANDING_UNREADABLE",
       "statuses": [
         500
+      ],
+      "modules": [
+        "orgs"
+      ]
+    },
+    {
+      "code": "BRAND_ASSET_INVALID",
+      "statuses": [
+        422
       ],
       "modules": [
         "orgs"
@@ -3158,6 +3176,15 @@
       "code": "HELP_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "HELP_RESPONDER_DEVICE",
+      "statuses": [
+        403
       ],
       "modules": [
         "scan"
@@ -5324,6 +5351,15 @@
       ]
     },
     {
+      "code": "NFC_READER_NOT_SUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "NOTE_CAP",
       "statuses": [
         409
@@ -5790,6 +5826,7 @@
         "org-lifecycle",
         "orgs",
         "passes",
+        "platform",
         "retention",
         "scan",
         "scan-agreements",
@@ -6440,6 +6477,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "PRACTICE_STEP_NOT_IN_ROUND",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
@@ -7140,6 +7186,15 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "ROLLING_STATIC_REFUSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
@@ -7959,6 +8014,15 @@
       ],
       "modules": [
         "scan"
+      ]
+    },
+    {
+      "code": "SCAN_LEVEL_TOP_REFUSED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "settings"
       ]
     },
     {
@@ -9826,6 +9890,15 @@
       ],
       "modules": [
         "tours"
+      ]
+    },
+    {
+      "code": "TRAINING_PROGRESS_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {

@@ -1,10 +1,12 @@
 import type { KioskConfig, KioskView } from '../../../shared/contracts/scan-kiosk.ts';
+import { isSetupUrl } from '../input/setup-url.ts';
 import { localOutcome } from '../machine/outcome.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { ScanOutcome } from '../machine/types.ts';
 import { createOfflineController, type OfflineController } from '../offline/controller.ts';
-import { createQueueStore, type QueueRow } from '../offline/queue-store.ts';
+import { type QueueRow, type QueueStore, tailOf } from '../offline/queue-store.ts';
 import { createRosterStore } from '../offline/roster.ts';
+import type { KeyValue } from '../offline/wipe.ts';
 import type { KioskApi } from './api.ts';
 import { createMemoryKioskStores, type KioskOfflineStores } from './offline-store.ts';
 import type { KioskInputMethod } from './types.ts';
@@ -32,6 +34,19 @@ const METHOD: Record<QueueRow['method'], KioskInputMethod> = {
 
 const SCOPE = 'scanner';
 
+/** The kiosk's queue over its persistent store, whose `sealQueue` seals the code at rest. */
+const kioskQueue = (kv: KeyValue<QueueRow>): QueueStore => ({
+  async add({ code, ...row }) {
+    if (isSetupUrl(code)) return;
+    await kv.set(row.key, { ...row, code });
+  },
+  remove: (key) => kv.remove(key),
+  all: async () =>
+    (await kv.all())
+      .sort((a, b) => a.clientTs - b.clientTs)
+      .map((r) => ({ ...r, tail: tailOf(r.code ?? '') })),
+});
+
 export type KioskOfflineController = OfflineController & {
   /** Clears the queue, the list and their state: staff exit, unpair, revoke. */
   wipe(): Promise<void>;
@@ -51,6 +66,8 @@ export function createKioskOffline(d: {
   online(): boolean;
   config(): KioskConfig | null;
   onView(key: string, view: KioskView): void;
+  /** A queued read dropped with no screen to tell. Classified by `code`; carries no guest data. */
+  report?(code: string, error: unknown): void;
   /** Whether a fresh list is on the device. */
   onList(fresh: boolean): void;
 }): KioskOfflineController {
@@ -72,9 +89,17 @@ export function createKioskOffline(d: {
         // Only a read that matched the list carries the list's stamp; the server takes check-ins and nothing else.
         // A kiosk never seals a read, and its endpoint takes plain codes only.
         const plain = body.items.filter((i): i is Plain => i.code !== undefined);
+        const items: { idempotencyKey: string; outcome: ReturnType<typeof localOutcome> }[] = [];
+        // A read with no code cannot be sent or checked: answering it drops it from the queue.
+        for (const i of body.items.filter((r) => r.code === undefined)) {
+          d.report?.('kiosk.queue_codeless_dropped', null);
+          items.push({
+            idempotencyKey: i.idempotencyKey,
+            outcome: localOutcome('refused', 'not_listed', null),
+          });
+        }
         const keep = plain.filter((i) => i.door === 'listed');
         const rest = plain.filter((i) => i.door !== 'listed');
-        const items: { idempotencyKey: string; outcome: ReturnType<typeof localOutcome> }[] = [];
         // A read staff answered by hand still goes up, with no stamp: the server records it refused.
         // The scanner's own endpoint is not open to a kiosk, so this is the only way it is kept.
         if (rest.length > 0) {
@@ -100,7 +125,7 @@ export function createKioskOffline(d: {
         return { items } as never;
       },
     },
-    queue: createQueueStore(stores.queue),
+    queue: kioskQueue(stores.queue),
     roster: createRosterStore(stores.roster, stores.meta),
     meta: stores.counter,
     clock: d.clock,

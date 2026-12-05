@@ -13,7 +13,7 @@ export class ScanningSessionsDevicesResource {
     return this.core.request({ method: 'POST', path: `/api/v1/scanning-sessions/${encodeURIComponent(id)}/devices/type`, body }, options);
   }
 
-  /** Clear a Lobby’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock` */
+  /** Clear a kiosk’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock` */
   clearPinLock(id: string, deviceId: string, options?: RequestOptions): Promise<ScanningSessionsDevicesClearPinLockResult> {
     return this.core.request({ method: 'POST', path: `/api/v1/scanning-sessions/${encodeURIComponent(id)}/devices/${encodeURIComponent(deviceId)}/clear-pin-lock` }, options);
   }
@@ -23,22 +23,27 @@ export class ScanningSessionsDevicesResource {
     return this.core.request({ method: 'POST', path: `/api/v1/scanning-sessions/${encodeURIComponent(id)}/devices`, body }, options);
   }
 
-  /** A Lobby’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status` */
+  /** Make a device forget its NFC reader `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/nfc-reader/forget` */
+  forgetNfcReader(id: string, deviceId: string, options?: RequestOptions): Promise<void> {
+    return this.core.request({ method: 'POST', path: `/api/v1/scanning-sessions/${encodeURIComponent(id)}/devices/${encodeURIComponent(deviceId)}/nfc-reader/forget` }, options);
+  }
+
+  /** A kiosk’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status` */
   kioskStatus(id: string, deviceId: string, options?: RequestOptions): Promise<ScanningSessionsDevicesKioskStatusResult> {
     return this.core.request({ method: 'GET', path: `/api/v1/scanning-sessions/${encodeURIComponent(id)}/devices/${encodeURIComponent(deviceId)}/kiosk-status` }, options);
   }
 
-  /** Pause a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause` */
+  /** Pause a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause` */
   pause(id: string, deviceId: string, options?: RequestOptions): Promise<ScanningSessionsDevicesPauseResult> {
     return this.core.request({ method: 'POST', path: `/api/v1/scanning-sessions/${encodeURIComponent(id)}/devices/${encodeURIComponent(deviceId)}/pause` }, options);
   }
 
-  /** Reload a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload` */
+  /** Reload a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload` */
   reload(id: string, deviceId: string, options?: RequestOptions): Promise<ScanningSessionsDevicesReloadResult> {
     return this.core.request({ method: 'POST', path: `/api/v1/scanning-sessions/${encodeURIComponent(id)}/devices/${encodeURIComponent(deviceId)}/reload` }, options);
   }
 
-  /** Resume a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume` */
+  /** Resume a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume` */
   resume(id: string, deviceId: string, options?: RequestOptions): Promise<ScanningSessionsDevicesResumeResult> {
     return this.core.request({ method: 'POST', path: `/api/v1/scanning-sessions/${encodeURIComponent(id)}/devices/${encodeURIComponent(deviceId)}/resume` }, options);
   }
@@ -72,7 +77,7 @@ export class ScanningSessionsResource {
     return this.core.request({ method: 'POST', path: `/api/v1/scanning-sessions/${encodeURIComponent(id)}/archive` }, options);
   }
 
-  /** Lobby presets `GET /api/v1/kiosk-presets` */
+  /** Kiosk presets `GET /api/v1/kiosk-presets` */
   kioskPresets(options?: RequestOptions): Promise<ScanningSessionsKioskPresetsResult> {
     return this.core.request({ method: 'GET', path: '/api/v1/kiosk-presets' }, options);
   }
