@@ -25,6 +25,12 @@ export function AcceptedPanel({
   const passes = state.status === 'ready' ? state.passes : [];
   const thisId = matchCurrent(passes, current);
   const stack = orderStack(passes, thisId);
+  // A new verdict reorders the stack: start again at its pass.
+  const [seen, setSeen] = useState(thisId);
+  if (seen !== thisId) {
+    setSeen(thisId);
+    setIndex(0);
+  }
   const at = Math.min(index, Math.max(stack.length - 1, 0));
   const pass = stack[at];
   const shown = keepForm(pass, kind);

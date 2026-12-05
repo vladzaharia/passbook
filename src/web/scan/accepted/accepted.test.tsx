@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
@@ -16,7 +16,7 @@ import {
   orderStack,
   stepIndex,
 } from './model.ts';
-import type { AcceptedSource } from './source.ts';
+import { type AcceptedSource, setAcceptedSource } from './source.ts';
 import { useAccepted } from './use-accepted.tsx';
 
 const session = (n: number) =>
@@ -43,6 +43,7 @@ function Host(p: {
   phone?: boolean;
   started?: boolean;
   verdict?: boolean;
+  scanId?: string;
   current?: { id?: string; name: string } | null;
 }) {
   const acc = useAccepted({
@@ -51,7 +52,7 @@ function Host(p: {
     handheld: p.handheld ?? true,
     phone: p.phone ?? true,
     started: p.started ?? true,
-    result: p.verdict ? { template: p.current ?? null } : null,
+    result: p.verdict ? { template: p.current ?? null, scanId: p.scanId ?? 's1' } : null,
   });
   return (
     <>
@@ -113,6 +114,45 @@ describe('Accepted passes', () => {
     expect(screen.getByTestId('accepted-panel')).toBeTruthy();
     await waitFor(() => expect(screen.getByText('This pass')).toBeTruthy());
     expect(screen.getByRole('heading', { name: 'Pass 2' })).toBeTruthy();
+  });
+
+  it('closes again when one verdict replaces another with no gap', () => {
+    const { rerender } = shell(<Host verdict scanId="a" />);
+    fireEvent.click(screen.getByTestId('accepted-open'));
+    expect(screen.getByTestId('accepted-panel')).toBeTruthy();
+    rerender(<Host verdict scanId="b" />);
+    expect(screen.queryByTestId('accepted-panel')).toBeNull();
+  });
+
+  it('starts at the new This pass when a verdict reorders the stack', async () => {
+    const { rerender } = shell(
+      <Host phone={false} verdict current={{ id: 't1', name: 'Pass 2' }} />,
+    );
+    fireEvent.click(screen.getByTestId('accepted-open'));
+    await screen.findByRole('heading', { name: 'Pass 2' });
+    fireEvent.click(screen.getByTestId('accepted-next'));
+    expect(screen.getByRole('heading', { name: 'Pass 1' })).toBeTruthy();
+    rerender(<Host phone={false} verdict scanId="b" current={{ id: 't0', name: 'Pass 1' }} />);
+    expect(screen.getByRole('heading', { name: 'Pass 1' })).toBeTruthy();
+    expect(screen.getByText('This pass')).toBeTruthy();
+  });
+
+  it('shows the surface once a source is installed after mount', async () => {
+    const Late = () => {
+      const acc = useAccepted({
+        session: session(2),
+        handheld: true,
+        phone: true,
+        started: true,
+      });
+      return <>{acc.button}</>;
+    };
+    setAcceptedSource(null);
+    shell(<Late />);
+    expect(screen.queryByTestId('accepted-open')).toBeNull();
+    act(() => setAcceptedSource(source()));
+    expect(await screen.findByTestId('accepted-open')).toBeTruthy();
+    act(() => setAcceptedSource(null));
   });
 
   it('says so and retries when the preview fails', async () => {

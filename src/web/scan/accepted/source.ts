@@ -1,3 +1,4 @@
+import { useSyncExternalStore } from 'react';
 import type { AcceptedPass } from './model.ts';
 
 /**
@@ -10,10 +11,24 @@ export interface AcceptedSource {
 }
 
 let current: AcceptedSource | null = null;
+const listeners = new Set<() => void>();
 
-/** The device API installs its source here; tests and the gallery install fixtures. */
+/** The device API installs its source here; tests and the gallery install fixtures. Mounted surfaces follow. */
 export function setAcceptedSource(source: AcceptedSource | null): void {
+  if (current === source) return;
   current = source;
+  for (const l of listeners) l();
 }
 
 export const getAcceptedSource = (): AcceptedSource | null => current;
+
+const subscribe = (l: () => void) => {
+  listeners.add(l);
+  return () => {
+    listeners.delete(l);
+  };
+};
+
+/** The installed source, re-read when one is installed later. */
+export const useAcceptedSource = (): AcceptedSource | null =>
+  useSyncExternalStore(subscribe, getAcceptedSource, getAcceptedSource);

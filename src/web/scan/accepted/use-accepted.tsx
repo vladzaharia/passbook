@@ -5,7 +5,7 @@ import { AcceptedButton, AcceptedStack } from './accepted-entry.tsx';
 import { AcceptedFrame } from './accepted-frame.tsx';
 import { AcceptedPanel } from './accepted-panel.tsx';
 import type { CurrentTemplate } from './model.ts';
-import { type AcceptedSource, getAcceptedSource } from './source.ts';
+import { type AcceptedSource, useAcceptedSource } from './source.ts';
 import { useAcceptedPasses } from './use-accepted-passes.ts';
 
 export interface AcceptedUi {
@@ -24,7 +24,7 @@ export interface AcceptedUi {
  */
 export function useAccepted({
   session,
-  source = getAcceptedSource(),
+  source: sourceProp,
   handheld,
   phone,
   started,
@@ -38,17 +38,27 @@ export function useAccepted({
   /** Scanning has started: the tablet's stack shows from then. */
   started: boolean;
   /** The scan result on screen, if any: it closes a phone's sheet, and its template reads This pass. */
-  result?: { template: CurrentTemplate | null } | null;
+  result?: {
+    template: CurrentTemplate | null;
+    scanId?: string | null | undefined;
+    kind?: string | undefined;
+    reason?: string | null | undefined;
+  } | null;
   initialOpen?: boolean;
 }): AcceptedUi {
-  const verdict = result !== null;
+  const installed = useAcceptedSource();
+  const source = sourceProp === undefined ? installed : sourceProp;
   const current = result?.template ?? null;
+  // One key per verdict, so a verdict that replaces another still counts as a new one.
+  const verdict = result
+    ? `${result.scanId ?? ''}|${result.kind ?? ''}|${result.reason ?? ''}|${current?.id ?? current?.name ?? ''}`
+    : null;
   const on = handheld && source !== null && session.templates.length > 0;
   const [open, setOpen] = useState(initialOpen);
   const { state, retry } = useAcceptedPasses(on ? source : null, open);
   // A phone's verdict fills the screen, so it closes the sheet; a tablet shows both, and the sheet marks This pass.
   useEffect(() => {
-    if (verdict && phone) setOpen(false);
+    if (verdict !== null && phone) setOpen(false);
   }, [verdict, phone]);
   if (!on) return { entry: null, layer: null };
   const count = state.status === 'ready' ? state.passes.length : session.templates.length;
