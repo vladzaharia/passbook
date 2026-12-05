@@ -46,6 +46,8 @@ interface Sheet {
   /** Rows with a usable, first-seen ID, in file order; blank cells are left out of the record. */
   rows: { ref: string; record: UpstreamRecord }[];
   hash: string;
+  /** A row had fewer cells than the ID column needs. */
+  short: boolean;
 }
 
 async function sha(bytes: Uint8Array): Promise<string> {
@@ -78,8 +80,10 @@ async function load(ctx: Ctx): Promise<Sheet> {
   const seen = new Set<string>();
   const rows: Sheet['rows'] = [];
   let noId = 0;
+  let short = 0;
   let duplicate = 0;
   for (const { cells } of parsed.rows) {
+    if (cells.length <= idAt) short++;
     const ref = (cells[idAt] ?? '').trim();
     if (!ref) {
       noId++;
@@ -98,8 +102,9 @@ async function load(ctx: Ctx): Promise<Sheet> {
     rows.push({ ref, record });
   }
   if (noId > 0) ctx.log('csv_row_no_id', { code: 'CSV_ROW_NO_ID', rows: noId });
+  if (short > 0) ctx.log('csv_row_short', { code: 'CSV_ROW_SHORT', rows: short });
   if (duplicate > 0) ctx.log('csv_row_dup_id', { code: 'CSV_ROW_DUP_ID', rows: duplicate });
-  return { header: parsed.header, rows, hash: await sha(body) };
+  return { header: parsed.header, rows, hash: await sha(body), short: short > 0 };
 }
 
 /** A published CSV sheet, polled as a whole: the file is the source, a row is a record, a linked row it lost is missing. */

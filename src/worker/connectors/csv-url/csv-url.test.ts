@@ -242,12 +242,59 @@ describe('linked refs the sheet lost', () => {
 
   it('reads a legacy cursor as rows, and a finished one reaches the gone phase once (rule 11)', async () => {
     const { ctx } = harness(sheet(3), { linked });
-    const hash = (await connector.listChanges?.(ctx, null))?.cursor.split(':').pop();
+    const hash = (await connector.listChanges?.(ctx, null))?.cursor.split(':')[3];
     const mid = await connector.listChanges?.(ctx, `1:${hash}`);
+    expect(await drain(ctx, `c1:done::${hash}`)).toMatchObject({ changes: [] });
     expect(mid?.changes.map((c) => c.ref)).toEqual(['A1', 'A2']);
     const finished = await drain(ctx, `3:${hash}`);
     expect(gone(finished)).toEqual(['A3', 'Z9']);
     expect(gone(await drain(ctx, finished.cursor))).toEqual([]);
+  });
+
+  it('decides the overlap before the rows create passes, and keeps the verdict in the cursor (M2)', async () => {
+    const live = ['A0', 'A1'];
+    const { ctx, logs } = harness('Id,Name\nQ1,x\nQ2,y', { linked: live });
+    const rows = await connector.listChanges?.(ctx, null);
+    expect(rows?.cursor).toMatch(/^c1:done::[0-9a-f]+:s$/);
+    expect(rows?.note).toMatch(/^CSV_NO_LINKED_MATCH/);
+    live.push('Q1', 'Q2'); // what auto-create adds while the rows are applied
+    expect(gone(await drain(ctx, rows?.cursor ?? null))).toEqual([]);
+    expect(logs.filter((l) => l.event === 'csv_no_linked_match')).toHaveLength(1);
+  });
+
+  it('reads a cursor of three fields as undecided and checks at the end (M2)', async () => {
+    const live = ['A0', 'A1'];
+    const { ctx } = harness('Id,Name\nQ1,x', { linked: live });
+    const hash = (await connector.listChanges?.(ctx, null))?.cursor.split(':')[3];
+    live.push('Q1');
+    expect(gone(await drain(ctx, `c1:gone::${hash}`))).toEqual(['A0', 'A1']);
+    expect((await drain(ctx, `c1:gone::${hash}:x`)).cursor).toMatch(/^c1:(done|gone)/);
+  });
+
+  it('removes nothing when a row is shorter than the ID column (L5)', async () => {
+    const { ctx, logs } = harness('Name,Id\nx,A0\ny', { linked });
+    const run = await drain(ctx, null);
+    expect(gone(run)).toEqual([]);
+    expect(run.cursor).toMatch(/^c1:done::/);
+    expect(logs).toContainEqual({
+      event: 'csv_row_short',
+      data: { code: 'CSV_ROW_SHORT', rows: 1 },
+    });
+  });
+
+  it('compares linked refs and sheet ids trimmed (L6)', async () => {
+    const { ctx } = harness(sheet(3), { linked: [' A0', 'A1 ', 'A9'] });
+    expect(gone(await drain(ctx, null))).toEqual(['A9']);
+  });
+
+  it('reports how many removals remain with each page (L3)', async () => {
+    const many = Array.from({ length: 450 }, (_, i) => `G${String(i).padStart(3, '0')}`);
+    const { ctx } = harness(sheet(2), { linked: ['A0', ...many] });
+    const rows = await connector.listChanges?.(ctx, null);
+    const first = await connector.listChanges?.(ctx, rows?.cursor ?? null);
+    expect(first?.missingTotal).toBe(450);
+    const second = await connector.listChanges?.(ctx, first?.cursor ?? null);
+    expect(second?.missingTotal).toBe(250);
   });
 
   it('never removes an id whose first, duplicated row is present (rule 12)', async () => {

@@ -9,15 +9,24 @@ export interface Cursor {
   n: number;
   /** Gone phase: the last ref emitted; the next page starts after it. Empty at the start. */
   after: string;
+  /**
+   * Overlap of the sheet's ids with the linked refs, decided on the first rows page before any pass can be
+   * created: `go` removals may run, `skip` the sheet shares no id with them, `unknown` not decided yet.
+   */
+  check: Check;
 }
 
-const START: Cursor = { phase: 'rows', n: 0, after: '' };
+export type Check = 'unknown' | 'go' | 'skip';
 
-/** `c1:rows:<n>:<hash>`, `c1:gone:<b64 after>:<hash>`, `c1:done::<hash>`. */
+const START: Cursor = { phase: 'rows', n: 0, after: '', check: 'unknown' };
+const SUFFIX: Record<Check, string> = { unknown: '', go: ':g', skip: ':s' };
+
+/** `c1:rows:<n>:<hash>`, `c1:gone:<b64 after>:<hash>`, `c1:done::<hash>`, each with a `:g` or `:s` check. */
 export function encode(c: Cursor, hash: string): string {
-  if (c.phase === 'rows') return `c1:rows:${c.n}:${hash}`;
-  if (c.phase === 'gone') return `c1:gone:${c.after ? b64(c.after) : ''}:${hash}`;
-  return `c1:done::${hash}`;
+  const end = `${hash}${SUFFIX[c.check]}`;
+  if (c.phase === 'rows') return `c1:rows:${c.n}:${end}`;
+  if (c.phase === 'gone') return `c1:gone:${c.after ? b64(c.after) : ''}:${end}`;
+  return `c1:done::${end}`;
 }
 
 /**
@@ -30,19 +39,21 @@ export function decode(cursor: string | null, hash: string): Cursor {
     const [offset, at] = parts;
     const n = Number(offset);
     return at === hash && offset !== '' && Number.isSafeInteger(n) && n >= 0
-      ? { phase: 'rows', n, after: '' }
+      ? { phase: 'rows', n, after: '', check: 'unknown' }
       : START;
   }
-  const [tag, phase, at, seen, extra] = parts;
+  const [tag, phase, at, seen, mark, extra] = parts;
   if (tag !== 'c1' || seen !== hash || extra !== undefined || at === undefined) return START;
-  if (phase === 'done') return at === '' ? { phase: 'done', n: 0, after: '' } : START;
+  if (mark !== undefined && mark !== 'g' && mark !== 's') return START;
+  const check: Check = mark === 'g' ? 'go' : mark === 's' ? 'skip' : 'unknown';
+  if (phase === 'done') return at === '' ? { phase: 'done', n: 0, after: '', check } : START;
   if (phase === 'gone') {
-    if (at === '') return { phase: 'gone', n: 0, after: '' };
+    if (at === '') return { phase: 'gone', n: 0, after: '', check };
     const after = unb64(at);
-    return after ? { phase: 'gone', n: 0, after } : START;
+    return after ? { phase: 'gone', n: 0, after, check } : START;
   }
   const n = Number(at);
   return phase === 'rows' && at !== '' && Number.isSafeInteger(n) && n >= 0
-    ? { phase: 'rows', n, after: '' }
+    ? { phase: 'rows', n, after: '', check }
     : START;
 }

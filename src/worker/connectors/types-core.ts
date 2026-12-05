@@ -222,6 +222,8 @@ export interface ConnectorDefinition<C = unknown, S = unknown>
     }[];
     cursor: string;
     hasMore: boolean;
+    /** With `missing` changes: how many linked refs are still to be reported missing, this page included. */
+    missingTotal?: number;
     /** One line for the run's detail: the listing stopped short of the end and the next run continues. */
     note?: string;
   }>;

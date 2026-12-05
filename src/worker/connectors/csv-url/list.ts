@@ -1,5 +1,5 @@
 import type { ConnectionLinkedPort, UpstreamRecord } from '../types.ts';
-import { type Cursor, decode, encode } from './cursor.ts';
+import { type Check, type Cursor, decode, encode } from './cursor.ts';
 
 export const PAGE = 200;
 const LINKED_PAGE = 500;
@@ -10,24 +10,28 @@ interface Listed {
   changes: { ref: string; record?: UpstreamRecord; missing?: boolean }[];
   cursor: string;
   hasMore: boolean;
+  note?: string;
+  /** Linked refs still to report as missing, this page included. */
+  missingTotal?: number;
 }
 
 export interface SheetRows {
   rows: { ref: string; record: UpstreamRecord }[];
   hash: string;
+  /** A row had fewer cells than the ID column needs: its ID cannot be told from a removal. */
+  short?: boolean;
 }
 
 const byCode = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
-/**
- * Linked refs the sheet does not list, sorted. Nothing when the sheet is empty or shares no ref with the
- * link set: a wrong sheet or a renamed ID column must not remove every pass.
- */
-async function goneRefs(
+const NO_MATCH_NOTE = 'CSV_NO_LINKED_MATCH: Removals paused: no linked pass matches this sheet.';
+const SHORT_NOTE = 'CSV_ROW_SHORT: Removals paused: a row is shorter than the ID column.';
+
+/** Every linked ref after `after`, in order, and how many of them the sheet lists (IDs compared trimmed). */
+async function walkLinked(
   linked: ConnectionLinkedPort,
   present: ReadonlySet<string>,
-  log: Log,
-): Promise<string[]> {
+): Promise<{ gone: string[]; shared: number; total: number }> {
   const gone: string[] = [];
   let shared = 0;
   let total = 0;
@@ -35,26 +39,41 @@ async function goneRefs(
     const page = await linked.refs(after, LINKED_PAGE);
     for (const ref of page) {
       total++;
-      if (present.has(ref)) shared++;
+      if (present.has(ref.trim())) shared++;
       else gone.push(ref);
     }
     const last = page[page.length - 1];
     if (page.length < LINKED_PAGE || last === undefined) break;
     after = last;
   }
-  if (gone.length === 0) return [];
-  if (present.size === 0) {
-    log('csv_empty_sheet', { code: 'CSV_EMPTY_SHEET', linked: total });
-    return [];
-  }
-  if (shared === 0) {
-    log('csv_no_linked_match', { code: 'CSV_NO_LINKED_MATCH', linked: total });
-    return [];
-  }
-  return gone.sort(byCode);
+  return { gone, shared, total };
 }
 
-/** Every row of the sheet, then the linked refs it lost; a finished sheet lists nothing. */
+/**
+ * Whether removals may run for this sheet version. Nothing when the sheet is empty or shares no ref with
+ * the link set: a wrong sheet or a renamed ID column must not remove every pass.
+ */
+async function overlap(
+  linked: ConnectionLinkedPort,
+  present: ReadonlySet<string>,
+  log: Log,
+): Promise<{ check: Check; walk: { gone: string[]; total: number } }> {
+  const { gone, shared, total } = await walkLinked(linked, present);
+  if (gone.length > 0 && present.size === 0) {
+    log('csv_empty_sheet', { code: 'CSV_EMPTY_SHEET', linked: total });
+    return { check: 'skip', walk: { gone: [], total } };
+  }
+  if (gone.length > 0 && shared === 0) {
+    log('csv_no_linked_match', { code: 'CSV_NO_LINKED_MATCH', linked: total });
+    return { check: 'skip', walk: { gone: [], total } };
+  }
+  return { check: 'go', walk: { gone, total } };
+}
+
+/**
+ * Every row of the sheet, then the linked refs it lost; a finished sheet lists nothing. The overlap check is
+ * decided on the first rows page, before the rows can create passes that would count as overlap.
+ */
 export async function list(
   sheet: SheetRows,
   cursor: string | null,
@@ -62,27 +81,41 @@ export async function list(
   log: Log,
 ): Promise<Listed> {
   const at: Cursor = decode(cursor, sheet.hash);
-  const out = (next: Cursor, changes: Listed['changes'], hasMore: boolean): Listed => ({
-    changes,
-    cursor: encode(next, sheet.hash),
-    hasMore,
-  });
+  const present = new Set(sheet.rows.map((r) => r.ref));
+  const removals = linked && !sheet.short ? linked : undefined;
+  const out = (
+    next: Cursor,
+    changes: Listed['changes'],
+    hasMore: boolean,
+    extra: Pick<Listed, 'note' | 'missingTotal'> = {},
+  ): Listed => ({ changes, cursor: encode(next, sheet.hash), hasMore, ...extra });
+  const finished = (check: Check) => ({ phase: 'done', n: 0, after: '', check }) as const;
   if (at.phase === 'rows') {
+    let check = at.check;
+    let note: string | undefined;
+    if (sheet.short && at.n === 0) note = SHORT_NOTE;
+    if (removals && check === 'unknown' && at.n === 0) {
+      check = (await overlap(removals, present, log)).check;
+      if (check === 'skip') note = NO_MATCH_NOTE;
+    }
     const page = sheet.rows.slice(at.n, at.n + PAGE);
     const n = at.n + page.length;
     const changes = page.map((r) => ({ ref: r.ref, record: r.record }));
-    if (n < sheet.rows.length) return out({ phase: 'rows', n, after: '' }, changes, true);
-    if (!linked) return out({ phase: 'done', n: 0, after: '' }, changes, false);
-    return out({ phase: 'gone', n: 0, after: '' }, changes, true);
+    const extra = note ? { note } : {};
+    if (n < sheet.rows.length)
+      return out({ phase: 'rows', n, after: '', check }, changes, true, extra);
+    if (!removals || check === 'skip') return out(finished(check), changes, false, extra);
+    return out({ phase: 'gone', n: 0, after: '', check }, changes, true, extra);
   }
-  if (at.phase === 'done' || !linked) return out({ phase: 'done', n: 0, after: '' }, [], false);
-  const gone = (await goneRefs(linked, new Set(sheet.rows.map((r) => r.ref)), log)).filter(
-    (ref) => ref > at.after,
-  );
+  if (at.phase === 'done' || !removals || at.check === 'skip')
+    return out(finished(at.check), [], false);
+  const walked = await overlap(removals, present, log);
+  if (at.check === 'unknown' && walked.check === 'skip') return out(finished('skip'), [], false);
+  const gone = walked.walk.gone.sort(byCode).filter((ref) => ref > at.after);
   const page = gone.slice(0, PAGE);
   const last = page[page.length - 1];
   const changes = page.map((ref) => ({ ref, missing: true }));
-  if (last === undefined || gone.length <= PAGE)
-    return out({ phase: 'done', n: 0, after: '' }, changes, false);
-  return out({ phase: 'gone', n: 0, after: last }, changes, true);
+  const extra = { missingTotal: gone.length };
+  if (last === undefined || gone.length <= PAGE) return out(finished('go'), changes, false, extra);
+  return out({ phase: 'gone', n: 0, after: last, check: 'go' }, changes, true, extra);
 }
