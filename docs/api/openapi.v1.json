@@ -4903,6 +4903,27 @@
           },
           "headVersion": {
             "type": "string"
+          },
+          "required": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "top"
+            ]
+          },
+          "have": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high",
+              "top"
+            ]
+          },
+          "stepUp": {
+            "type": "boolean"
           }
         },
         "required": [
