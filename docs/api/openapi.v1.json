@@ -239261,9 +239261,16 @@
         ],
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
           "NOT_FOUND",
+          "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
+          "TEMPLATE_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]

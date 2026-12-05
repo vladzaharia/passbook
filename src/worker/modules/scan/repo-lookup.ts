@@ -307,9 +307,15 @@ export async function candidatesByScopes(
   return candidates;
 }
 
-export async function candidateById(db: Db, orgId: string, id: string): Promise<Candidate | null> {
+export async function candidateById(
+  db: Db,
+  orgId: string,
+  id: string,
+  mode?: 'live' | 'test',
+): Promise<Candidate | null> {
   const row = await byIdStmt(db, orgId, id).first<Raw>();
-  return row ? toCandidate(row) : null;
+  const candidate = row ? toCandidate(row) : null;
+  return candidate && mode && candidate.pass.mode !== mode ? null : candidate;
 }
 
 /** The ids of a search page, as a subquery for statements that read the page's passes. */

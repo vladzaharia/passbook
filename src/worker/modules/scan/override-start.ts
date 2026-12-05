@@ -29,6 +29,9 @@ const lastInitial = (name: string): string => {
   return parts.length > 1 ? ` ${(parts[parts.length - 1] ?? '').charAt(0)}.` : '';
 };
 
+/** First name and last initial: how a person is named to someone else. */
+export const maskedName = (name: string): string => `${firstName(name)}${lastInitial(name)}`;
+
 /** Counts one use of a per-device window; past the cap it throws a rate-limit refusal. */
 export async function limitPerDevice(
   ctx: ServiceContext,
@@ -57,7 +60,7 @@ export async function summaryOf(
     amount: facts.amount,
     max: facts.max,
     reason: facts.reasonCode,
-    holder: holder ? `${firstName(holder)}${lastInitial(holder)}` : null,
+    holder: holder ? maskedName(holder) : null,
     device: actor.name,
   };
 }

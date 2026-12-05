@@ -152,6 +152,8 @@ export const REVALIDATED_COLUMNS: Record<string, readonly string[] | '*'> = {
     'staff_confirmed_at',
     'staff_until',
     'staff_via',
+    'staff_factor',
+    'staff_pin_kind',
     'staff_badge_id',
     'staff_badge_credential_generation',
     'staff_badge_lifecycle_generation',

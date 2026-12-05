@@ -32,6 +32,7 @@ import type { SessionReadAuthority } from './scanning-session-dto.ts';
 import { scanSessionCountAuthority, scanWorkspace } from './scanning-workspace.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { FORMATS, templatesOf } from './session-templates.ts';
+import { assuranceOf } from './staff-binding.ts';
 
 /**
  * Why the session read lost its authority. Only a lost credential (`scannerCredentialLost`) unpairs the
@@ -251,6 +252,7 @@ async function sessionFor(
           name: actor.staff.name,
           role: actor.staff.role,
           ...(resetRequired ? { pinResetRequired: true as const } : {}),
+          ...assuranceOf(actor.scanner, actor.staff.level, now),
         }
       : null,
     ...(staffEnded ? { staffEnded } : {}),
