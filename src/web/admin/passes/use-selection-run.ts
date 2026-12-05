@@ -1,0 +1,102 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { useRef } from 'react';
+import { FILTER_RUN_MAX, type PassFilter } from '@/shared/contracts/pass-selection.ts';
+import type { SessionResponse } from '@/shared/contracts/session.ts';
+import { errorMessage, isApiError, UserMessageError } from '../../lib/errors.ts';
+import { sessionQuery } from '../../lib/session.ts';
+import { toast } from '../../ui/index.ts';
+import { passKeys, useBulkPassAction } from './api.ts';
+import { useStartBulkRun } from './find-api.ts';
+import { canonical } from './find-query.ts';
+import { fingerprint, newKey } from './format.ts';
+
+export type BulkAction = 'void' | 'send_email' | 'remove';
+
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+
+/**
+ * The selection bar's one action runner: filter selections over the inline limit start a
+ * background run, the rest go through the inline bulk call and report done and skipped counts.
+ */
+export function useSelectionRun({
+  operable,
+  orgId,
+  ids,
+  all,
+  onClear,
+  onRun,
+}: {
+  operable: boolean;
+  orgId: string | undefined;
+  ids: string[];
+  all?: { filter: PassFilter; count: number } | undefined;
+  onClear: () => void;
+  onRun?: ((id: string) => void) | undefined;
+}) {
+  const bulk = useBulkPassAction();
+  const start = useStartBulkRun();
+  const queryClient = useQueryClient();
+  const emailKey = useRef<{ fp: string; key: string }>({ fp: '', key: newKey() });
+
+  return async function run(action: BulkAction, message?: string) {
+    if (!operable) throw new Error('Pass operation is not available in this organization.');
+    const before = queryClient.getQueryData<SessionResponse>(sessionQuery.queryKey);
+    if (!before?.authenticated) return;
+    const userId = before.user.id;
+    const stillCurrent = () => {
+      const current = queryClient.getQueryData<SessionResponse>(sessionQuery.queryKey);
+      return current?.authenticated === true && current.user.id === userId;
+    };
+    if (all && all.count > FILTER_RUN_MAX && orgId) {
+      const run = await start
+        .mutateAsync({
+          action,
+          ...(message ? { message } : {}),
+          orgId,
+          selection: { filter: all.filter, expectCount: all.count },
+        })
+        .catch(async (error: unknown) => {
+          await queryClient.invalidateQueries({ queryKey: passKeys.all });
+          throw error;
+        });
+      if (!stillCurrent()) return;
+      onRun?.(run.id);
+      onClear();
+      return;
+    }
+    const fp = fingerprint(all ? [canonical(all)] : [...ids].sort());
+    if (emailKey.current.fp !== fp) emailKey.current = { fp, key: newKey() };
+    const result = await bulk
+      .mutateAsync({
+        action,
+        ...(all ? { selection: { filter: all.filter, expectCount: all.count } } : { ids }),
+        ...(action === 'send_email' ? { key: emailKey.current.key } : {}),
+        ...(message ? { message } : {}),
+        ...(orgId ? { orgId } : {}),
+      })
+      .catch(async (error: unknown) => {
+        if (!stillCurrent()) return undefined;
+        await queryClient.invalidateQueries({ queryKey: passKeys.all });
+        if (!stillCurrent()) return undefined;
+        // Nothing ran: the count moved, and the message already says what to check.
+        if (isApiError(error) && error.code === 'SELECTION_CHANGED')
+          throw new UserMessageError(error.message);
+        throw new UserMessageError(
+          `${errorMessage(error)} Some selected passes may already have been processed. Check their status before retrying.`,
+        );
+      });
+    if (result) emailKey.current = { fp: '', key: newKey() };
+    if (!result || !stillCurrent()) return;
+    const skipped = result.skipped.length ? `, ${result.skipped.length} skipped` : '';
+    const text =
+      action === 'void'
+        ? `${plural(result.done, 'pass', 'passes')} processed for voiding`
+        : action === 'remove'
+          ? `${plural(result.done, 'pass', 'passes')} removed from Wallet`
+          : `${plural(result.done, 'email', 'emails')} queued`;
+    if (action === 'send_email') toast.info(`${text}${skipped}`);
+    else toast.success(`${text}${skipped}`);
+    if (!stillCurrent()) return;
+    onClear();
+  };
+}

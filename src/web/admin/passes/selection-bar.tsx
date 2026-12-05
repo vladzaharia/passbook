@@ -1,38 +1,20 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { PencilLine, X } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useState } from 'react';
 import { BUNDLE_MAX_PASSES } from '@/shared/contracts/bundles.ts';
-import { FILTER_RUN_MAX, type PassFilter } from '@/shared/contracts/pass-selection.ts';
+import type { PassFilter } from '@/shared/contracts/pass-selection.ts';
 import type { PassSummaryDto } from '@/shared/contracts/passes.ts';
-import type { SessionResponse } from '@/shared/contracts/session.ts';
 import { ACTION_ICON } from '../../lib/action-icons.ts';
-import { voidConfirm } from '../../lib/confirms.ts';
-import { errorMessage, isApiError, UserMessageError } from '../../lib/errors.ts';
 import { formatCount } from '../../lib/format.ts';
 import { BELOW_LG, PHONE, useMediaQuery } from '../../lib/media.ts';
-import { sessionQuery } from '../../lib/session.ts';
-import {
-  Button,
-  ConfirmDialog,
-  DropdownMenuItem,
-  IconButton,
-  MoreMenu,
-  toast,
-  useBottomBar,
-} from '../../ui/index.ts';
-import { passKeys, useBulkPassAction } from './api.ts';
+import { Button, DropdownMenuItem, IconButton, MoreMenu, useBottomBar } from '../../ui/index.ts';
 import { BulkChannelsDialog } from './bulk-channels-dialog.tsx';
 import { PrintMenuItem, useBulkPrint } from './bulk-print.tsx';
 import { BundleDialog } from './bundle-dialog.tsx';
 import { CHANGE_COPY } from './change/copy.ts';
 import { filterRefusal, filterSelection } from './change/selection.ts';
-import { RemoveDialog } from './detail/remove-dialog.tsx';
-import { useStartBulkRun } from './find-api.ts';
-import { canonical } from './find-query.ts';
-import { fingerprint, newKey } from './format.ts';
+import { SelectionDialogs } from './selection-dialogs.tsx';
 import { PhoneActions } from './selection-phone-actions.tsx';
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+import { type BulkAction, useSelectionRun } from './use-selection-run.ts';
 
 const CHANNELS_LIMIT = 100;
 const SHARE_HINT = `Up to ${BUNDLE_MAX_PASSES} passes of one organization.`;
@@ -70,13 +52,9 @@ export function SelectionBar({
   /** A filter run too big to do inline started in the background: show its progress. */
   onRun?: ((id: string) => void) | undefined;
 }) {
-  const bulk = useBulkPassAction();
-  const start = useStartBulkRun();
-  const queryClient = useQueryClient();
-  const [ask, setAsk] = useState<'void' | 'send_email' | 'remove' | null>(null);
+  const [ask, setAsk] = useState<BulkAction | null>(null);
   const [sharing, setSharing] = useState(false);
   const [channels, setChannels] = useState(false);
-  const emailKey = useRef<{ fp: string; key: string }>({ fp: '', key: newKey() });
   const barRef = useBottomBar<HTMLElement>();
   // Change, Email, Share and Void stay on the bar from lg; the rest live in More at every width, so it is one row.
   const compact = useMediaQuery(BELOW_LG);
@@ -105,69 +83,8 @@ export function SelectionBar({
       : new Set(picked.map((p) => p.templateId)).size > 20
         ? CHANGE_COPY.hint.templates
         : undefined;
+  const run = useSelectionRun({ operable, orgId, ids, all, onClear, onRun });
   if (n === 0 && !all) return null;
-
-  async function run(action: 'void' | 'send_email' | 'remove', message?: string) {
-    if (!operable) throw new Error('Pass operation is not available in this organization.');
-    const before = queryClient.getQueryData<SessionResponse>(sessionQuery.queryKey);
-    if (!before?.authenticated) return;
-    const userId = before.user.id;
-    const stillCurrent = () => {
-      const current = queryClient.getQueryData<SessionResponse>(sessionQuery.queryKey);
-      return current?.authenticated === true && current.user.id === userId;
-    };
-    if (all && all.count > FILTER_RUN_MAX && orgId) {
-      const run = await start
-        .mutateAsync({
-          action,
-          ...(message ? { message } : {}),
-          orgId,
-          selection: { filter: all.filter, expectCount: all.count },
-        })
-        .catch(async (error: unknown) => {
-          await queryClient.invalidateQueries({ queryKey: passKeys.all });
-          throw error;
-        });
-      if (!stillCurrent()) return;
-      onRun?.(run.id);
-      onClear();
-      return;
-    }
-    const fp = fingerprint(all ? [canonical(all)] : [...ids].sort());
-    if (emailKey.current.fp !== fp) emailKey.current = { fp, key: newKey() };
-    const result = await bulk
-      .mutateAsync({
-        action,
-        ...(all ? { selection: { filter: all.filter, expectCount: all.count } } : { ids }),
-        ...(action === 'send_email' ? { key: emailKey.current.key } : {}),
-        ...(message ? { message } : {}),
-        ...(orgId ? { orgId } : {}),
-      })
-      .catch(async (error: unknown) => {
-        if (!stillCurrent()) return undefined;
-        await queryClient.invalidateQueries({ queryKey: passKeys.all });
-        if (!stillCurrent()) return undefined;
-        // Nothing ran: the count moved, and the message already says what to check.
-        if (isApiError(error) && error.code === 'SELECTION_CHANGED')
-          throw new UserMessageError(error.message);
-        throw new UserMessageError(
-          `${errorMessage(error)} Some selected passes may already have been processed. Check their status before retrying.`,
-        );
-      });
-    if (result) emailKey.current = { fp: '', key: newKey() };
-    if (!result || !stillCurrent()) return;
-    const skipped = result.skipped.length ? `, ${result.skipped.length} skipped` : '';
-    const text =
-      action === 'void'
-        ? `${plural(result.done, 'pass', 'passes')} processed for voiding`
-        : action === 'remove'
-          ? `${plural(result.done, 'pass', 'passes')} removed from Wallet`
-          : `${plural(result.done, 'email', 'emails')} queued`;
-    if (action === 'send_email') toast.info(`${text}${skipped}`);
-    else toast.success(`${text}${skipped}`);
-    if (!stillCurrent()) return;
-    onClear();
-  }
 
   return (
     <section
@@ -296,30 +213,14 @@ export function SelectionBar({
           onDone={onClear}
         />
       ) : null}
-      <ConfirmDialog
-        open={operable && ask === 'void'}
-        onOpenChange={(o) => !o && setAsk(null)}
-        {...voidConfirm(changeable)}
-        destructive
-        onConfirm={() => run('void')}
-      />
-      <RemoveDialog
-        open={operable && ask === 'remove'}
-        onOpenChange={(o) => !o && setAsk(null)}
-        count={changeable}
-        onConfirm={(message) => run('remove', message)}
-      />
-      <ConfirmDialog
-        open={operable && ask === 'send_email'}
-        onOpenChange={(o) => !o && setAsk(null)}
-        title={`Email ${plural(emailable, 'holder', 'holders')}?`}
-        description={
-          emailable < n
-            ? `Email will be requested for eligible passes. ${n - emailable} without a holder will be skipped. Delivery is not guaranteed.`
-            : 'Email will be requested for eligible passes. Delivery is not guaranteed.'
-        }
-        confirmLabel="Send email"
-        onConfirm={() => run('send_email')}
+      <SelectionDialogs
+        ask={ask}
+        onClose={() => setAsk(null)}
+        open={operable}
+        changeable={changeable}
+        emailable={emailable}
+        selected={n}
+        run={run}
       />
     </section>
   );
