@@ -7,8 +7,6 @@ import {
   ScanActionKindSchema,
   ScanAdminScopeSchema,
   ScanCountsSchema,
-  ScanDirectionSchema,
-  ScanMethodSchema,
   ScannerSettingsSchema,
   ScanOutcomeSchema,
   ScanReasonSchema,
@@ -18,10 +16,12 @@ import {
   UuidV7Schema,
 } from './scan.ts';
 import { ScanTypeCountSchema } from './scan-admit.ts';
+import { ScanBatchItemSchema } from './scan-batch-item.ts';
+import * as seal from './scan-batch-seal.ts';
 import { DeviceTypeStateSchema } from './scan-device-type.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
 import { ScanWorkspaceSchema } from './scanning-sessions.ts';
-import { ScanBatchTagSchema, ScanRosterTagShape, TAG_BATCH_CODE_RE } from './tag-records.ts';
+import { ScanRosterTagShape } from './tag-records.ts';
 
 /** The device API's session, pairing, staff, lookup, recent, summary and offline shapes (SA 4.2). */
 
@@ -40,8 +40,11 @@ const SignedInStaffSchema = SessionStaffSchema.extend({
   assurance: StaffAssuranceSchema.optional(),
 });
 
+/** Before sign-in only a role that can approve is named (manager, desk); anyone else's duties stay hidden. */
+const RosterStaffSchema = SessionStaffSchema.extend({ role: ScanRoleSchema.optional() });
+
 /** `GET /scan/staff?q=`: people matching a name, when the sign-in roster was cut. */
-export const ScanStaffSearchSchema = pageOf(SessionStaffSchema);
+export const ScanStaffSearchSchema = pageOf(RosterStaffSchema);
 
 export const ScanBrandingSchema = z.strictObject({
   accent: OrgBrandingSchema.shape.accent.unwrap().nullable(),
@@ -54,6 +57,7 @@ export type PausedByRole = z.infer<typeof PausedByRoleSchema>;
 
 export const ScanSessionSchema = z.object({
   workspace: ScanWorkspaceSchema.nullable().optional(),
+  offlineSeal: seal.OfflineSealKeySchema.optional(),
   principal: z.enum(['scanner', 'admin']),
   state: z.enum(['ready', 'staff_required', 'not_open', 'closed', 'unassigned']),
   branding: ScanBrandingSchema.optional(),
@@ -97,7 +101,7 @@ export const ScanSessionSchema = z.object({
   /** Set while nobody is signed in after a remote sign-out: the first name of who ended it, and when. */
   staffEnded: z.object({ by: z.string(), at: TimestampSchema }).nullable().optional(),
   /** Only when staff sign-in is on. */
-  staffList: z.array(SessionStaffSchema).nullable(),
+  staffList: z.array(RosterStaffSchema).nullable(),
   /** The roster was cut: search it with `GET /scan/staff?q=`. */
   staffTruncated: z.boolean().optional(),
   approvals: z.boolean(),
@@ -260,6 +264,8 @@ export const ScanRosterSchema = z.object({
       state: z.enum(['in', 'out']).nullable(),
       /** `in` counts for one venue day (a daily check-in), not for good. */
       day: z.boolean().optional(),
+      /** A delta only: the pass left the session's scope, so the device deletes the hash instead of storing it. */
+      gone: z.boolean().optional(),
       /** Ordinal within this response, shared by the entries of one pass (phone code, paper code): a door admits them as one. */
       g: z
         .string()
@@ -281,30 +287,7 @@ export const ScanRosterStampSchema = z.object({
   sig: z.string().max(64),
 });
 export const ScanBatchRequestSchema = z.object({
-  items: z
-    .array(
-      z
-        .object({
-          idempotencyKey: UuidV7Schema,
-          /** For an item with `tag`: `t:<recordId>` of the record read, or `t:-` when it carried none. */
-          code: z.string().min(1).max(1024),
-          method: ScanMethodSchema,
-          clientTs: TimestampSchema,
-          direction: ScanDirectionSchema.optional(),
-          /** An offline heads-up never reached the server, so a queued override carries this, not `overrideOf`. */
-          override: z.boolean().optional(),
-          /** How the door decided: `listed` on the roster, `unverified` by staff with no list, `refused` turned away. */
-          door: z.enum(['listed', 'unverified', 'refused']).optional(),
-          /** An offline tag read: sealed evidence and the chosen pass entry. */
-          tag: ScanBatchTagSchema.optional(),
-        })
-        .refine((i) => i.tag === undefined || TAG_BATCH_CODE_RE.test(i.code), {
-          path: ['code'],
-          message: "A tag item's code is t:<recordId> or t:-.",
-        }),
-    )
-    .min(1)
-    .max(50),
+  items: z.array(ScanBatchItemSchema).min(1).max(50),
   roster: ScanRosterStampSchema.optional(),
 });
 export const ScanBatchResultSchema = z.object({
@@ -314,6 +297,7 @@ export const ScanBatchResultSchema = z.object({
       outcome: ScanOutcomeSchema,
       /** The door let this in and the server did not. */
       conflict: z.boolean().optional(),
+      unreadable: z.boolean().optional(),
     }),
   ),
 });

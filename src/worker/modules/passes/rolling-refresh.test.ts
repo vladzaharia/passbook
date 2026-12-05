@@ -2,8 +2,18 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { type Kit, setupKit } from './pass-test-fixtures.ts';
+import { advanceApple, type DueRolling } from './repo-rolling-refresh.ts';
 import { refreshRollingApple } from './rolling-refresh.ts';
 import { startRolling } from './rolling-test-fixtures.ts';
+
+const preview = vi.hoisted(() => ({ onCheck: null as null | (() => Promise<void>) }));
+vi.mock('../developer/fence.ts', async (orig) => ({
+  ...(await orig<typeof import('../developer/fence.ts')>()),
+  isPreviewOnlyOrg: async () => {
+    await preview.onCheck?.();
+    return preview.onCheck !== null;
+  },
+}));
 
 let kit: Kit;
 beforeAll(async () => {
@@ -167,6 +177,48 @@ describe('passes.rolling_refresh', () => {
       await setOrgStatus(pass.orgId, 'active');
     }
     expect(errors).not.toHaveBeenCalled();
+    expect(await state(pass.id)).toEqual(before);
+  });
+
+  it('counts a preview-only pass whose org stops being active as paused', async () => {
+    const pass = await rollingPass(tok('9'));
+    const before = await state(pass.id);
+    preview.onCheck = () => setOrgStatus(pass.orgId, 'suspended');
+    const ctx = jobCtxOf(kit);
+    const info = vi.spyOn(ctx.log, 'info');
+    try {
+      await refreshRollingApple(ctx);
+    } finally {
+      preview.onCheck = null;
+      await setOrgStatus(pass.orgId, 'active');
+    }
+    expect(await state(pass.id)).toEqual(before);
+    const line = info.mock.calls.find((c) => c[0] === 'passes.rolling_refresh')?.[1] as
+      | { due: number; paused: number; errors: number }
+      | undefined;
+    expect(line?.paused).toBeGreaterThan(0);
+    expect(line).toMatchObject({ errors: 0, paused: line?.due });
+  });
+
+  it('skips a pass whose mode is invalid and logs a stable code', async () => {
+    const pass = await rollingPass(tok('a'));
+    const before = await state(pass.id);
+    const ctx = jobCtxOf(kit);
+    const errors = vi.spyOn(ctx.log, 'error');
+    const due: DueRolling = {
+      passId: pass.id,
+      orgId: pass.orgId,
+      identityId: pass.identityId,
+      mode: 'bogus',
+      templateId: pass.templateId,
+      credentialGeneration: 1,
+      nextPushAt: before?.next_push_at ?? 0,
+    };
+    expect(await advanceApple(ctx, due, 5, 99)).toBe(false);
+    expect(errors).toHaveBeenCalledWith(
+      'passes.rolling_refresh_mode',
+      expect.objectContaining({ code: 'ROLLING_REFRESH_MODE_INVALID', passId: pass.id }),
+    );
     expect(await state(pass.id)).toEqual(before);
   });
 });

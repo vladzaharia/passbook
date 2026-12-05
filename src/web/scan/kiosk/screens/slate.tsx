@@ -85,10 +85,21 @@ export function SlateCard({
       <KioskBrand brand={brand} />
       {refused ? <div className="kview-head">{heading}</div> : null}
       <section aria-live="polite" className="kview-stage">
-        <span className="kview-badge" aria-hidden>
-          <Icon strokeWidth={2.5} />
-        </span>
-        <KioskBuddy status={buddy} />
+        {refused ? (
+          <div className="kview-carry">
+            <KioskBuddy status={buddy} />
+            <span className="kview-badge" aria-hidden>
+              <Icon strokeWidth={2.5} />
+            </span>
+          </div>
+        ) : (
+          <>
+            <span className="kview-badge" aria-hidden>
+              <Icon strokeWidth={2.5} />
+            </span>
+            <KioskBuddy status={buddy} />
+          </>
+        )}
         {refused ? null : <div className="kview-head">{heading}</div>}
       </section>
       {refused && (help || ask || kind !== 'offline') ? (

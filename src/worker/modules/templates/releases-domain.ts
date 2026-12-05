@@ -30,8 +30,12 @@ export function supported(provider: TemplateReleaseProvider): void {
     );
 }
 
-function checkScope(auth: AuthContext | undefined, scope: TemplateReleaseScope): void {
-  supported(scope.provider);
+function checkScope(
+  auth: AuthContext | undefined,
+  scope: TemplateReleaseScope,
+  anyProvider: boolean,
+): void {
+  if (!anyProvider) supported(scope.provider);
   if (modeOf(auth) !== scope.mode)
     throw new ForbiddenError(
       'The requested mode does not match the current session.',
@@ -119,8 +123,10 @@ export async function scopedTemplate(
   auth: AuthContext | undefined,
   templateId: string,
   scope: TemplateReleaseScope,
+  /** A revocation also covers the releases of the other wallet providers. */
+  anyProvider = false,
 ): Promise<TemplateRow> {
-  checkScope(auth, scope);
+  checkScope(auth, scope, anyProvider);
   return loadTemplate(ctx, auth, templateId, scope.orgId);
 }
 

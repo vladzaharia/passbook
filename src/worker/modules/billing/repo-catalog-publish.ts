@@ -5,6 +5,7 @@ import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
+import { draftIs, HOLD_CODES } from './repo-catalog-guards.ts';
 
 export interface RunRow {
   id: string;
@@ -54,17 +55,19 @@ export interface RunStart {
   now: number;
 }
 
-/** `platform.catalog.publish`: the draft turns published, its run row and the audit row land in one batch. */
+/** `platform.catalog.publish`: the draft turns published only if it is still `docJson`; its run row and the audit row land in one batch. */
 export async function writePublish(
   ctx: ServiceContext,
   actor: Actor,
   r: RunStart,
   audit: AuditEntry,
+  docJson: string,
 ): Promise<void> {
   const g = grant(ctx, {
     purpose: 'platform.catalog.publish',
     principal: actor.principal,
-    checks: actor.checks,
+    checks: [...actor.checks, draftIs(r.version, docJson)],
+    codes: HOLD_CODES,
     tables: ['catalog_versions', 'catalog_publish_runs'],
   });
   g.update('catalog_versions', {
@@ -95,7 +98,7 @@ export async function writeRun(
   await g.commit();
 }
 
-function insertRun(g: Grant, r: RunStart): void {
+export function insertRun(g: Grant, r: RunStart): void {
   g.insertSelect(
     'catalog_publish_runs',
     [

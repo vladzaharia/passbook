@@ -23,21 +23,21 @@ export const orgBrandingForActorStmt = (db: Db, auth: ScanReadAuthority) =>
 export const STAFF_ROSTER_LIMIT = 500;
 const STAFF_SEARCH_LIMIT = 50;
 
-/** One row past the limit tells the caller the roster was cut. */
+/** One row past the limit tells the caller the roster was cut. Only approvers carry a role. */
 export const staffListStmt = (db: Db, orgId: string) =>
   stmt(
     db,
-    `SELECT id, name, role FROM scan_staff
+    `SELECT id, name, CASE WHEN role IN ('manager', 'desk') THEN role END AS role FROM scan_staff
      WHERE org_id = ? AND disabled_at IS NULL ORDER BY name COLLATE NOCASE, id LIMIT ?`,
     [orgId, STAFF_ROSTER_LIMIT + 1],
   );
 
-/** People whose name contains `q`, for a roster that was cut. */
+/** People whose name contains `q`, for a roster that was cut. No role: it is shown after sign-in. */
 export const staffSearchStmt = (db: Db, orgId: string, q: string) => {
   const match = containsMatch('name', q);
   return stmt(
     db,
-    `SELECT id, name, role FROM scan_staff
+    `SELECT id, name FROM scan_staff
      WHERE org_id = ? AND disabled_at IS NULL AND ${match.sql}
      ORDER BY name COLLATE NOCASE, id LIMIT ?`,
     [orgId, ...match.params, STAFF_SEARCH_LIMIT],

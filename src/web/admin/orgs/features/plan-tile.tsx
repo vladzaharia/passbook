@@ -1,12 +1,30 @@
 import { type CSSProperties, useId } from 'react';
 import type { PresetOptionDto } from '@/shared/contracts/entitlement-admin.ts';
 import { PLAN_COPY } from '@/shared/copy/plans.ts';
+import { plural } from '@/shared/plural.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { Badge } from '@/web/ui/index.ts';
-import { type PlanView, viewOfValues } from '../../plan/limits.ts';
+import { ChoiceMark } from '@/web/ui/tile-face.tsx';
+import { type LimitRow, type PlanView, viewOfValues } from '../../plan/limits.ts';
 import { FeatureChecklist, FooterRow, LimitList } from '../../plan/plan-parts.tsx';
 import { planIcon } from './plan-icons.ts';
 import './plans.css';
+
+const BRIEF: readonly (readonly [key: string, one: string, many: string])[] = [
+  ['members', 'member', 'members'],
+  ['passes.live', 'pass', 'passes'],
+  ['scanning.devices', 'scanner', 'scanners'],
+];
+
+/** The phone's one line: "3 members · 500 passes · 2 scanners". A zero cap is left out. */
+export function planBrief(rows: readonly LimitRow[]): string {
+  return BRIEF.flatMap(([key, one, many]) => {
+    const limit = rows.find((r) => r.key === key)?.limit;
+    if (limit === undefined || limit === 0) return [];
+    if (limit === null) return [`Unlimited ${many}`];
+    return [plural(limit, one, many)];
+  }).join(' · ');
+}
 
 export interface PlanTileProps {
   plan: PresetOptionDto;
@@ -16,6 +34,8 @@ export interface PlanTileProps {
   checked: boolean;
   /** Counts picks of this tile; each one replays the icon. */
   playKey: number;
+  /** The radio group's name: one per picker, so two pickers on a page stay apart. */
+  group?: string;
   className?: string;
   style?: CSSProperties;
   onSelect: (preset: string) => void;
@@ -31,6 +51,7 @@ export function PlanTile({
   popCurrent,
   checked,
   playKey,
+  group,
   className,
   style,
   onSelect,
@@ -55,7 +76,7 @@ export function PlanTile({
         <input
           id={id}
           type="radio"
-          name="plan"
+          name={group ?? id}
           value={plan.preset}
           checked={checked}
           onChange={() => onSelect(plan.preset)}
@@ -84,10 +105,11 @@ export function PlanTile({
           <label
             id={nameId}
             htmlFor={id}
-            className="min-w-0 flex-1 cursor-pointer truncate text-base font-semibold text-fg-strong after:absolute after:inset-0 after:rounded-xl after:content-['']"
+            className="min-w-0 flex-1 cursor-pointer break-words text-base font-semibold text-fg-strong after:absolute after:inset-0 after:rounded-xl after:content-['']"
           >
             {plan.label}
           </label>
+          <ChoiceMark checked={checked} kind="radio" />
           {isCurrent ? (
             <Badge
               id={currentId}
@@ -102,10 +124,15 @@ export function PlanTile({
           ) : null}
         </div>
         <div id={factsId} className="flex flex-1 flex-col gap-4">
-          <LimitList rows={view.limits} />
-          <FeatureChecklist items={view.features} />
+          <p className="plan-brief text-sm text-fg-muted">{planBrief(view.limits)}</p>
+          <div className="plan-facts flex flex-col gap-4">
+            <LimitList rows={view.limits} />
+            <FeatureChecklist items={view.features} />
+          </div>
         </div>
-        <FooterRow level={view.footer} />
+        <div className="plan-facts">
+          <FooterRow level={view.footer} />
+        </div>
       </div>
     </div>
   );

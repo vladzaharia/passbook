@@ -25,10 +25,10 @@ export async function setupRetentionProof() {
   });
 }
 
-export async function scenario() {
-  const event = await kit.event({ templateIds: [templateId] });
-  const scanner = await kit.scanner({ eventId: event.id });
-  const pass = await kit.scanPass(templateId, { memberName: MEMBER }, { holderEmail: EMAIL });
+export async function scenario(mode: 'live' | 'test' = 'live') {
+  const event = await kit.event({ templateIds: [templateId], mode });
+  const scanner = await kit.scanner({ eventId: event.id, mode });
+  const pass = await kit.scanPass(templateId, { memberName: MEMBER }, { holderEmail: EMAIL, mode });
   const idempotencyKey = key();
   const request = {
     idempotencyKey,

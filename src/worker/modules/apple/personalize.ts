@@ -20,6 +20,7 @@ import {
   markPersonalizationPublished,
   personalizationCredentialCurrent,
 } from './repo-personalize.ts';
+import { personalizationWindowOpen } from './repo-personalize-window.ts';
 
 const text = (max: number) => z.string().max(max).optional();
 
@@ -68,7 +69,8 @@ async function requiredFields(
 
 /**
  * POST .../personalize. Wallet sends no ApplePass header here, so the pass is found by
- * (pass type, serial) alone; the serial is the capability. Stores the holder info (encrypted),
+ * (pass type, serial) alone; the serial is the capability, so the first enrolment is only taken
+ * inside the window a delivery to the holder opened. Stores the holder info (encrypted),
  * republishes the pass without personalization.json and returns the token as a detached
  * PKCS#7 signature made with the pass certificate.
  */
@@ -114,6 +116,11 @@ export async function personalize(
   if (row && row.tokenSha256 !== tokenHash)
     throw new ConflictError('This pass is already personalized.', 'ALREADY_PERSONALIZED');
   if (!row) {
+    // No oracle: outside the holder's window the serial alone enrols no one.
+    if (!(await personalizationWindowOpen(db, pass, ctx.clock.now()))) {
+      ctx.log.warn('apple.personalize_refused', { code: 'PERSONALIZATION_WINDOW_CLOSED' });
+      throw unavailable();
+    }
     const envelope = await encryptSecret(
       await loadKekRing(ctx.env),
       JSON.stringify(info),

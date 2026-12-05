@@ -44,6 +44,8 @@ export interface AppEnv
   SIGNER_PLATFORM_INTERMEDIATE?: string;
   /** KEK version the MAC keys derive from; unset means root 1 (`EVIDENCE_ROOT`). See docs/operations.md, MAC key rotation. */
   MAC_KEY_VERSION?: string;
+  /** Lowest key version whose print codes still verify; unset means no floor. Reprint moves a print to the current version. */
+  PRINT_CODE_MIN_VERSION?: string;
   /** Set only while `tokens.remac` rewrites MACs after MAC_KEY_VERSION changed: the version they were under. */
   MAC_KEY_VERSION_PREVIOUS?: string;
   /** Not a required secret: once a newer KEK holds every envelope, KEK_V1 is retired (docs/operations.md, KEK rotation). */
@@ -89,6 +91,7 @@ export const RATE_LIMITS = [
   'RL_SCAN_LOOKUP',
   'RL_SCAN_ORG',
   'RL_SCAN_DRAFT',
+  'RL_SCAN_BATCH',
   'RL_GOOGLE_CALLBACK',
   'RL_WEBHOOK_HOST',
   'RL_WEBHOOK_HOST_ORG',

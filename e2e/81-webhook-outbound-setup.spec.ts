@@ -51,7 +51,7 @@ test('Send events: pick the tile, set up both sides, and land on the endpoint', 
   const org = encodeURIComponent(readSeed().org.id);
   const url = `https://hooks.example.com/hooks/${uid('out')}`;
 
-  // The picker has the tile, in its own group, and Next goes to the endpoint step.
+  // The picker has the tile, in its own group, and Set up sending goes to the endpoint step.
   await page.goto(`/admin/o/${org}/connections/new`);
   const tile = page.getByRole('radio', { name: /Send to your server/ });
   await expect(tile).toBeVisible();
@@ -59,11 +59,9 @@ test('Send events: pick the tile, set up both sides, and land on the endpoint', 
   // The radio is drawn as the tile: its label takes the press.
   await page.getByText('Send to your server').click();
   await expect(tile).toBeChecked();
-  await next(page);
+  await page.getByRole('button', { name: 'Set up sending', exact: true }).click();
   await page.waitForURL(/\/connections\/new\?source=outbound/);
   await expect(page.getByRole('heading', { name: 'Where to send', level: 2 })).toBeVisible();
-  await expect(page.getByRole('group', { name: 'In PassBook' })).toBeVisible();
-  await expect(page.getByRole('group', { name: 'On your server' })).toBeVisible();
 
   await page.getByRole('textbox', { name: /URL/ }).fill(url);
   await page.getByRole('textbox', { name: /URL/ }).blur();
@@ -76,32 +74,19 @@ test('Send events: pick the tile, set up both sides, and land on the endpoint', 
   await check(page, 'outbound-review');
   await page.getByRole('button', { name: 'Add endpoint', exact: true }).click();
 
-  // The secret is shown once; Next waits for the copy.
-  await expect(page.getByRole('heading', { name: 'Copy the secret', level: 2 })).toBeVisible();
-  await check(page, 'outbound-secret');
-  // On a phone the bar hides its hint: a blocked Next says why in a toast.
-  await page.setViewportSize({ width: 390, height: 844 });
-  await page.getByRole('button', { name: 'Next', exact: true }).click({ force: true });
-  await expect(page.getByText('Confirm you saved it.').first()).toBeVisible();
-  if (DIR) {
-    for (const scheme of ['light', 'dark'] as const) {
-      await page.emulateMedia({ colorScheme: scheme });
-      await page.waitForTimeout(400);
-      await page.screenshot({ path: `${DIR}/outbound-blocked-next-390-${scheme}.png` });
-    }
-  }
-  await page.emulateMedia({ colorScheme: 'light' });
-  await page.setViewportSize({ width: 1440, height: 900 });
-  await page.getByRole('checkbox', { name: 'I saved the secret' }).check();
-  await next(page);
-
-  await expect(page.getByRole('heading', { name: 'Check the signature', level: 2 })).toBeVisible();
+  // The secret is shown once, behind Reveal, with the server steps below it.
+  await expect(
+    page.getByRole('heading', { name: 'Copy your signing secret', level: 1 }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Reveal Signing secret' }).click();
+  await check(page, 'outbound-reveal');
   await expect(page.getByRole('tab', { name: 'Node' })).toBeVisible();
-  await check(page, 'outbound-verify');
-  await next(page);
 
   // The receiver is a pinned host that refuses: the test reports why instead of failing silently.
-  await expect(page.getByRole('heading', { name: 'Send a test', level: 2 })).toBeVisible();
+  // Events are held until the receiver answers the signed challenge; this one cannot, and says so.
+  await page.getByRole('button', { name: 'Verify receiver' }).click();
+  await expect(page.getByText('Not verified', { exact: true })).toBeVisible({ timeout: 20_000 });
+  await check(page, 'outbound-verify-receiver');
   await page.getByRole('button', { name: 'Send test', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Send again' })).toBeVisible({ timeout: 20_000 });
   await check(page, 'outbound-test');
@@ -113,16 +98,15 @@ test('Send events: pick the tile, set up both sides, and land on the endpoint', 
   );
   await page.getByRole('button', { name: 'Send again' }).click();
   await expect(page.getByText('Delivered', { exact: true }).first()).toBeVisible();
-  await check(page, 'outbound-test-delivered');
+  await expect(page.getByRole('heading', { name: 'Webhook ready', level: 1 })).toBeVisible();
+  await check(page, 'outbound-ready');
   await page.getByRole('button', { name: 'Done', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'hooks.example.com is set up' })).toBeVisible();
-  await check(page, 'outbound-finish');
-  await page.getByRole('button', { name: 'Open endpoint' }).click();
 
   await expect(page.getByRole('heading', { level: 1, name: 'hooks.example.com' })).toBeVisible();
   const endpointId = new URL(page.url()).pathname.split('/').pop() as string;
   await expect(page.getByRole('tab', { name: 'Overview', selected: true })).toBeVisible();
-  // The stub proved nothing to PassBook: the endpoint is still untested, with the way back to setup.
+  // The stub proved nothing to PassBook: the receiver is still not verified, with the way back to setup.
+  await expect(page.getByText('Not verified', { exact: true }).first()).toBeVisible();
   await expect(page.getByRole('link', { name: 'Finish setup' })).toBeVisible();
   await check(page, 'outbound-detail-overview');
   await page.getByRole('tab', { name: 'Signing' }).click();
@@ -131,8 +115,8 @@ test('Send events: pick the tile, set up both sides, and land on the endpoint', 
 
   // The secret was shown once: setup resumes at Verify from the endpoint alone.
   await page.goto(`/admin/o/${org}/connections/webhooks/${endpointId}/setup`);
-  await expect(page.getByRole('heading', { name: 'Check the signature', level: 2 })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Set up your server', level: 1 })).toBeVisible();
+  await expect(page.getByRole('tab', { name: 'Node' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'New secret' })).toBeVisible();
   await check(page, 'outbound-resume');
 

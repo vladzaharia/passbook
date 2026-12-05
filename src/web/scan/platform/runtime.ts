@@ -1,5 +1,4 @@
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
-import { offlineModeOf } from '../../../shared/scan-offline.ts';
 import { getMode } from '../../lib/mode.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import { toFail } from '../api/to-fail.ts';
@@ -7,12 +6,10 @@ import { TAG_EXTRA_COPY } from '../assign/copy.ts';
 import { tagsPortOf } from '../assign/tags-port.ts';
 import { createCamera } from '../camera/controller.ts';
 import { createBus } from '../input/bus.ts';
-import { createInputClaims } from '../input/claim.ts';
 import type { RawRead } from '../input/types.ts';
 import { createWebNfcSource } from '../input/web-nfc-source.ts';
 import { createWedgeSource, WedgeFields } from '../input/wedge-source.ts';
 import { createDirectionPin } from '../machine/direction-pin.ts';
-import { initialState } from '../machine/initial-state.ts';
 import { createScanStore } from '../machine/store.ts';
 import type { OfflineController } from '../offline/controller.ts';
 import type { QueueView } from '../offline/queue-view.ts';
@@ -23,17 +20,21 @@ import type { Announcement } from '../ui/live-announcer.tsx';
 import { cameraDisabledFor } from './camera-disabled.ts';
 import { createCameraMode, driveCamera } from './camera-mode.ts';
 import { chipText } from './chip-text.ts';
+import { type ClaimsSlot, claimsOf } from './claims-slot.ts';
 import { consoleCamera } from './console-camera.ts';
 import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
-import { loadDevicePrefs } from './device-prefs.ts';
 import { draftPortOf } from './draft-port.ts';
 import { focusTarget } from './focus-target.ts';
 import { scanId } from './id.ts';
+import { initialRuntimeState } from './initial-runtime-state.ts';
+import { createLiveSealer } from './live-sealer.ts';
 import { openLocalStores } from './local-stores.ts';
 import { createNativeRuntime } from './native-runtime.ts';
 import { connectOffline } from './offline-runtime.ts';
 import { createReaderRuntime } from './reader-runtime.ts';
+import { createRescan } from './rescan.ts';
 import { sessionKey } from './session-key.ts';
+import { systemClock } from './system-clock.ts';
 import { createWakeLock } from './wake-lock.ts';
 
 export async function createRuntime(
@@ -41,52 +42,26 @@ export async function createRuntime(
   api: ScanApi,
   video: () => HTMLVideoElement | null,
   announce: (message: Announcement) => void,
+  slot?: ClaimsSlot,
 ) {
-  const clock = {
-    now: Date.now,
-    setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
-    clearTimeout: (h: unknown) => clearTimeout(h as ReturnType<typeof setTimeout>),
-  };
-  const {
-    db,
-    unsure,
-    stores: localStores,
-  } = await openLocalStores((text) => announce({ text, polite: true, n: Date.now() }));
+  const clock = systemClock;
+  const notice = (text: string, polite = true) => announce({ text, polite, n: Date.now() });
+  const sealer = await createLiveSealer(session);
+  const { db, unsure, stores: localStores } = await openLocalStores(notice, sealer);
   let scanner = session.scanner;
   const cameraDisabled = () => cameraDisabledFor(session, scanner);
-  try {
-    await reconcileScope(localStores, {
-      scannerId: scanner?.id ?? 'admin',
-      mode: scanner?.mode ?? getMode(),
-      eventId: session.event?.id ?? null,
-    });
-  } catch {
-    announce({
-      text: 'Local storage unavailable. Keep this page open.',
-      polite: true,
-      n: Date.now(),
-    });
-  }
-  const state = initialState(clock.now());
-  state.counts = session.counts;
-  state.posture = scanner?.settings.flow === 'choose' ? 'desk' : 'door';
-  state.prefs.sound = sound.enabled();
-  Object.assign(state.prefs, loadDevicePrefs());
-  state.reader.kind =
-    scanner?.settings.reader === 'nfc'
-      ? 'nfc'
-      : scanner?.settings.reader === 'barcode'
-        ? 'barcode'
-        : 'none';
-  state.camera = cameraDisabled() ? 'disabled' : 'off';
-  state.offline.mode = scanner ? offlineModeOf(scanner.settings) : 'stop';
+  await reconcileScope(localStores, {
+    scannerId: scanner?.id ?? 'admin',
+    mode: scanner?.mode ?? getMode(),
+    eventId: session.event?.id ?? null,
+  }).catch(() => notice('Local storage unavailable. Keep this page open.'));
+  const state = initialRuntimeState(session, scanner, clock.now(), cameraDisabled());
   let offline: OfflineController | null = null;
   if (scanner) state.unsure = await hydrateUnsure(unsure, scanner.id, clock.now());
   const fields = new WedgeFields();
   const webNfc = createWebNfcSource();
   const tagEnded = new Set<(why: 'cancelled' | 'timeout') => void>();
   const pin = createDirectionPin(clock);
-  const notice = (text: string, polite = true) => announce({ text, polite, n: Date.now() });
   const wakeLock = createWakeLock(notice);
   const tapOnly = consoleCamera(
     createCamera(
@@ -135,6 +110,7 @@ export async function createRuntime(
     stores: localStores,
     clock,
     store,
+    sealer,
     session: () => session,
   });
   const readers = createReaderRuntime({
@@ -152,14 +128,14 @@ export async function createRuntime(
   // The hardware panel's Test: every source's reads go nowhere while it is open.
   let held = false;
   // A sign-in, step-up or override sheet takes every read while it is open.
-  const claims = createInputClaims({ origins: [location.origin], clock, ids: { id: scanId } });
+  const { claims, end: endClaims } = claimsOf(slot, clock, scanId);
   let key = sessionKey(session);
   let autoStarted = false;
   const idle = ({ state: s } = store.getSnapshot()) => !s.started || s.block || document.hidden;
+  const rescan = createRescan(() => store.getSnapshot().state.unsure, clock);
   const emit = (read: RawRead) => {
-    if (held) return null;
-    if (claims.route(read)) return null;
-    if (idle()) return null;
+    if (held || claims.route(read) || idle()) return null;
+    if (rescan.take(read, bus)) return null;
     const input = bus.emit(read);
     const loop = store.getSnapshot().state.loop;
     return 'input' in loop && loop.input.id === input.id ? input.id : null;
@@ -172,7 +148,7 @@ export async function createRuntime(
   });
   const nativeRuntime = createNativeRuntime({
     session: () => session,
-    dispatch: (read) => bus.emit(read),
+    dispatch: (read) => rescan.stamp(read, bus),
     now: () => clock.now(),
     held: () => held,
     claim: (read) => claims.route(read),
@@ -289,6 +265,7 @@ export async function createRuntime(
       key = nextKey;
       native?.customerBranding(customerBrandingOf(next), customerSoundOf(next));
       pending = next;
+      void sealer.refresh(next);
       applyPending();
       offline?.rescope();
     },
@@ -309,7 +286,7 @@ export async function createRuntime(
       native?.start();
     },
     dispose() {
-      claims.dispose();
+      endClaims();
       unsubscribe();
       offline?.dispose();
       stopWedge();

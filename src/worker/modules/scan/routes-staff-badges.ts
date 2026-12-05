@@ -19,7 +19,7 @@ import { authOf, type C } from '../passes/http.ts';
 import { newSetupCode } from './badge-setup-issue.ts';
 import { resetBadgePinWithSetup } from './badge-setup-reset.ts';
 import { credentialOnce, withoutSecrets } from './credential-once.ts';
-import { OrgQuery } from './routes-staff-admin.ts';
+import { OrgQuery } from './routes-staff-access.ts';
 import { staffRateLimit } from './staff-admin.ts';
 import { getBadge, listBadges, unlinkBadge } from './staff-admin-badges.ts';
 import { linkBadge, previewBadge } from './staff-admin-badges-link.ts';

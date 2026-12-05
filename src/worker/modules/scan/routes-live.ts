@@ -7,6 +7,7 @@ import {
 import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { screenBeat } from '../kiosk/screen-beat.ts';
 import { credentialRefKeysetCommitment } from '../passes/credential-keyset.ts';
 import { openMemberPhotoFromSnapshot } from '../passes/member-photo.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
@@ -115,6 +116,20 @@ register(
       if (error instanceof NotFoundError) throw missing();
       throw error;
     }
+  },
+);
+register(
+  scanLiveRoutes,
+  'scan',
+  {
+    method: 'post',
+    path: '/beat',
+    summary: 'A customer or monitor screen reports it is there',
+    status: 204,
+  },
+  async (c) => {
+    await screenBeat(serviceContext(c), scanActorOf(c), c.req.header('cf-connecting-ip'));
+    return c.body(null, 204);
   },
 );
 register(

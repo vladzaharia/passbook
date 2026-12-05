@@ -35,3 +35,9 @@ export const AREA_LABEL: Record<string, string> = {
   audit: 'Audit',
   platform: 'Platform',
 };
+
+/** The area a scope belongs to: "passes:read" is Passes. */
+export function scopeArea(scope: string): string {
+  const key = scope.split(':')[0] ?? scope;
+  return AREA_LABEL[key] ?? key;
+}

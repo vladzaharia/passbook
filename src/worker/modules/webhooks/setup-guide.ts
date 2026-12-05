@@ -4,7 +4,7 @@ import { SetupGuideSchema } from '../../../shared/contracts/connection-setup.ts'
 export const outboundSetup = SetupGuideSchema.parse({
   direction: 'outbound',
   recipe: 'outbound',
-  version: '2026-11-27',
+  version: '2026-12-04',
   checkedAt: '2026-11-25',
   provider: { name: 'Your server', consoleUrl: null, docs: [] },
   secret: {
@@ -35,6 +35,25 @@ export const outboundSetup = SetupGuideSchema.parse({
         },
         { t: 'warn', text: 'Use the raw bytes, not re-serialized JSON.' },
         { t: 'text', text: 'Reject a timestamp more than 5 minutes off.' },
+      ],
+    },
+    {
+      id: 'challenge',
+      side: 'provider',
+      title: 'Answer the challenge',
+      parts: [
+        {
+          t: 'text',
+          text: 'PassBook sends a signed `webhook.verify` event with a `challenge` before it sends data, and every 90 days. Verify it like any request.',
+        },
+        {
+          t: 'text',
+          text: 'Reply 2xx with the header `x-passbook-challenge-response`: `v1=` and the hex HMAC-SHA256 of `challenge.<challenge>` under the secret. The SDKs have `verifyChallenge` for it.',
+        },
+        {
+          t: 'warn',
+          text: 'Answer this event only. It carries no data, and nothing is delivered until it passes.',
+        },
       ],
     },
     {

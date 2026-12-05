@@ -26,7 +26,7 @@ export interface Rig {
 /** A world, a fake Polaris ID on its env, and a job context whose log is captured. */
 export async function rig(options: FakeIdpOptions = {}): Promise<Rig> {
   const f = await world();
-  const fake = createFakeIdp({ now: () => f.clock.now(), ...options });
+  const fake = createFakeIdp({ now: () => f.clock.now(), members: false, ...options });
   installFakeIdp(f.env, fake);
   const logs: Record<string, unknown>[] = [];
   const log = createLogger(

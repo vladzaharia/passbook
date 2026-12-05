@@ -100,7 +100,7 @@ export function hostedPage(input: HostedPageInput): string {
     ? `<meta http-equiv="refresh" content="0;url=${escapeHtml(input.refresh)}">`
     : '';
   const { brand } = input;
-  const sheet = brand ? `${ORG_SHELL_CSS}\n${brandCss(brand)}` : '';
+  const sheet = brand ? `${ORG_SHELL_CSS}\n${brandCss(brand)}` : ORG_SHELL_CSS;
   const suffix = brand ? brand.name : 'PassBook';
   const card = hostedCardHtml({
     wide: input.wide,

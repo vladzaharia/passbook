@@ -2,7 +2,6 @@ import type { z } from 'zod';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
 import {
-  type CreateScanningDeviceSchema,
   type ScanDeviceOverrides,
   ScanDeviceOverridesSchema,
   type UpdateScanningDeviceSchema,
@@ -17,7 +16,6 @@ import type { TenantPassWrite } from '../passes/http.ts';
 import { getUser } from '../users/repo.ts';
 import { resolveFollows } from './device-follows.ts';
 import { hasStaffFields, staffFieldPatch } from './device-staff-fields.ts';
-import { planScanningDevice, scanningDeviceStatements } from './device-statements.ts';
 import { deviceView } from './device-view.ts';
 import { kickScreen } from './live.ts';
 import { deskChecks } from './live-features.ts';
@@ -39,11 +37,8 @@ import {
   scanningDeviceRows,
 } from './repo-scanning-devices.ts';
 import { readScannerScope } from './repo-scope.ts';
-import {
-  refuseScreenLayout,
-  refuseStaffFields,
-  refuseTypeChange,
-} from './scanning-device-guards.ts';
+import { createScanningDevice } from './scanning-device-create.ts';
+import { refuseScreenLayout, refuseTypeChange } from './scanning-device-guards.ts';
 import {
   conflictsWithAllScope,
   deviceConfigRevision,
@@ -52,10 +47,9 @@ import {
   resolveSessionScope,
 } from './scanning-session-dto.ts';
 import { loadScanningSession } from './scanning-sessions.ts';
-import { newCapture, slotChecks } from './setup-capture.ts';
-import { issuePairing, SETUP_CODES, setupConflict } from './setup-statements.ts';
 
 export { revokeScanner } from './scanning-device-revocation.ts';
+export { createScanningDevice };
 
 const DEVICE_CODES = {
   config: 'SCANNING_DEVICE_CHANGED',
@@ -63,56 +57,6 @@ const DEVICE_CODES = {
   stale: 'SCANNING_DEVICE_CHANGED',
 } as const;
 
-export async function createScanningDevice(
-  ctx: ServiceContext,
-  userId: string,
-  _mode: Mode,
-  sessionId: string,
-  input: z.infer<typeof CreateScanningDeviceSchema>,
-  origin: string,
-  authority: TenantPassWrite,
-  admin?: { userId: string; deviceKey: string },
-  ip: string | null = null,
-  /** Called right after the commit: what follows reads, and a failure there keeps a code's charge. */
-  committed: () => void = () => {},
-) {
-  refuseStaffFields(input);
-  const parent = await loadScanningSession(ctx, sessionId);
-  const capture = newCapture({
-    userId,
-    authority,
-    orgId: parent.org_id,
-    mode: parent.mode,
-    origin,
-    ip,
-  });
-  // A key makes the code in the same batch (`scanning:admin` only); a write key makes none.
-  const key = authority.kind === 'api_key';
-  const pairNow = key && authority.scope === 'scanning:admin';
-  const { plan, scope } = await planScanningDevice(ctx, parent, input, capture, admin, pairNow);
-  const g = adminGrant(
-    ctx,
-    'org_mode.scan.setup.create',
-    userId,
-    authority,
-    parent.org_id,
-    [...slotChecks(capture), ...plan.checks],
-    SETUP_CODES,
-    plan.id,
-  );
-  const made = scanningDeviceStatements(g, ctx, plan, capture);
-  try {
-    await g.commit();
-  } catch (error) {
-    setupConflict(error);
-  }
-  committed();
-  const pairing = key ? made.pairing : await issuePairing(ctx, capture, plan.input, made.id);
-  const row = await scanningDeviceRow(ctx.env.DB, parent.org_id, made.id);
-  if (!row) throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
-  const view = await deviceView(ctx, row, projectedDeviceSettings(parent, row, scope));
-  return { ...(key ? { ...view, adminName: null } : view), pairing };
-}
 export async function updateScanningDevice(
   ctx: ServiceContext,
   userId: string,
@@ -192,7 +136,13 @@ export async function updateScanningDevice(
       })
     : null;
   // The schema strips the device's own kiosk settings; they stay on every row.
-  const kept = settings ? ownDeviceKeys(device.settings, ctx.log) : {};
+  const kept = settings ? ownDeviceKeys(device, ctx.log) : {};
+  if (kept === null)
+    throw new ValidationError(
+      'This device’s settings are unreadable. Set a screen’s networks, or pair the device again.',
+      [],
+      'SCREEN_SETTINGS_INVALID',
+    );
   const now = ctx.clock.now();
   const g = adminGrant(
     ctx,
@@ -212,8 +162,8 @@ export async function updateScanningDevice(
     DEVICE_CODES,
     id,
   );
-  if (input.surface !== undefined || input.overrides !== undefined || input.input !== undefined)
-    addScanningDeviceUpdate(g, id, surface, effective, overrides, input.input);
+  if ([input.surface, input.overrides, input.input, input.nfcReader].some((v) => v !== undefined))
+    addScanningDeviceUpdate(g, id, surface, effective, overrides, input.input, input.nfcReader);
   addScannerPatch(
     g,
     id,
@@ -235,6 +185,7 @@ export async function updateScanningDevice(
       detail: {
         surface,
         input: input.input,
+        nfcReader: input.nfcReader,
         ownership: input.ownership,
         personalStaffId: input.personalStaffId,
         signInCeiling: input.signInCeiling,

@@ -46,6 +46,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'wallet_provider_instances',
   'wallet_samsung_callback_receipts',
   'wallet_google_callback_receipts',
+  // Second-save counts (0538): written only in the signed Google callback batch, like its receipts.
+  'wallet_google_badge_saves',
   'wallet_google_issuers',
   'wallet_org_cards',
   'wallet_samsung_tombstones',
@@ -54,6 +56,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_retention_proofs',
   'scan_retention_event_transitions',
   'scan_retention_delete_intents',
+  'scan_retention_seals',
+  'scan_retention_purges',
   'scan_retained_gates',
   'pass_holder_reissue_required',
   'pass_token_seals',
@@ -91,6 +95,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'scan_overrides',
   'scan_push_subscriptions',
   'scan_offline_state',
+  'scan_offline_seal_keys',
   'scan_session_changes',
   'pass_bulk_runs',
   'pass_bulk_locks',
@@ -126,6 +131,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'ai_images',
 ]);
 export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
+  'scan_retention_seals',
+  'scan_retention_purges',
   'broadcasts',
   'idempotent_requests',
   'identity_runs',
@@ -133,6 +140,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'message_rules',
   'message_rule_fires',
   'scanner_setups',
+  'scan_offline_seal_keys',
   'template_release_reissues',
   'workflow_release_snapshots',
   'wallet_provider_accounts',
@@ -143,6 +151,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
   'wallet_provider_releases',
   'wallet_samsung_callback_receipts',
   'wallet_google_callback_receipts',
+  'wallet_google_badge_saves',
   'wallet_org_cards',
   'wallet_samsung_tombstones',
   'wallet_provider_projection_evidence',
@@ -176,6 +185,7 @@ export const MODE_BEARING_TABLES: ReadonlySet<string> = new Set([
 ]);
 
 export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
+  'wallet_google_badge_saves',
   'connection_conflicts',
   'connection_field_locks',
   // Usage spans (0250) follow a pass by id with no foreign key.
@@ -190,6 +200,7 @@ export const PASS_BEARING_TABLES: ReadonlySet<string> = new Set([
   'registrations',
   'revisions',
   'pass_personalizations',
+  'pass_personalization_windows',
   'broadcast_items',
   'broadcast_targets',
   'template_rollout_failures',

@@ -179,4 +179,33 @@ describe('a session or event change within the TTL reads as a cold request (M1)'
         await run(kit.env.DB, 'UPDATE scan_events SET archived_at = NULL WHERE id = ?', [eventId]);
       }
     });
+
+  // A tombstone is final, so these run on their own sessions, not in the restore loop above.
+  it.each([
+    ['archived', 'archived_at'],
+    ['deleted', 'deleted_at'],
+  ])('a session %s after the cache warmed is refused as a cold request is', async (_n, col) => {
+    for (const [route, call] of READS.filter(([r]) => ['session', 'lookup'].includes(r))) {
+      const p = await sessionWithDevice({ eventId }, 'phone');
+      // Archiving needs an ended session; end it first and warm after, so only the tombstone changes.
+      if (col === 'archived_at') {
+        await run(kit.env.DB, "UPDATE scanning_sessions SET status = 'ended' WHERE id = ?", [
+          p.session.id,
+        ]);
+        await call(p.headers);
+        await call(p.headers);
+      } else await warm(p.headers);
+      await run(kit.env.DB, `UPDATE scanning_sessions SET ${col} = ? WHERE id = ?`, [
+        kit.clock.now(),
+        p.session.id,
+      ]);
+      const res = await call(p.headers);
+      const warmed = { status: res.status, body: bodyOf(await res.text()) };
+      resetGuardCache();
+      const coldRes = await call(p.headers);
+      const cold = { status: coldRes.status, body: bodyOf(await coldRes.text()) };
+      expect(warmed, route).toEqual(cold);
+      if (route === 'lookup') expect(cold.status).toBe(403);
+    }
+  });
 });

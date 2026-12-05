@@ -66,6 +66,16 @@ final class ReaderContext implements BridgeEmitter {
     Runnable displaysChanged = () -> { };
     /** Keeps the screen on while true; set by the activity. */
     Consumer<Boolean> keepAwake = on -> { };
+    /** Ends the page session (router reset); set by the activity. */
+    Runnable teardown = () -> { };
+    /** Shows the native error view with Reload while a failed wipe keeps the page blank; set by the activity. */
+    Runnable wipeFailed = () -> { };
+    /** A verified wipe is still owed: no page may load (review-a10 N1). */
+    BooleanSupplier wipeOwed = () -> false;
+    /** How long the screen stays awake for the active device profile. */
+    DeviceModePolicy.Awake awake = DeviceModePolicy.Awake.ARMED;
+    /** Re-applies the wake lock after {@link #awake} changed; set by the activity. */
+    Runnable awakeChanged = () -> { };
     /** Feature names the router advertises; set once the router exists. */
     Supplier<List<String>> features = List::of;
 
@@ -116,6 +126,9 @@ final class ReaderContext implements BridgeEmitter {
     }
 
     /** The foreground activity shows a document on the configured trusted origin: the gate for admin plumbing (any path). */
+    /** A locked device mode (kiosk, customer, monitor): nothing leaves the scanner: no print, share or download. */
+    boolean scanOnly() { return webHooks.scanOnly; }
+
     boolean trustedPage() { return foreground && config != null && page.trustedPage(config.origin()); }
 
     void notice(String text) { ui.notice(text); }

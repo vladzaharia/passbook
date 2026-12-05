@@ -11,7 +11,6 @@ import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
-import { enqueueCustomerClose } from './repo-outbox.ts';
 
 /** Who writes: the org's own billing manager, or a platform admin through the org close. */
 export type BillingBy =
@@ -19,7 +18,7 @@ export type BillingBy =
   | { kind: 'platform'; userId: string; sessionId: string };
 
 /** A tenant grant supplies `org_id` itself and refuses a statement that names it; a platform grant needs it named. */
-const ow = (w: { orgId: string; by: BillingBy }) =>
+export const ow = (w: { orgId: string; by: BillingBy }) =>
   w.by.kind === 'org' ? {} : { org_id: w.orgId };
 const ins = (
   w: { by: BillingBy },
@@ -47,7 +46,15 @@ export function billingGrant(
       principal: { kind: 'platform', userId: by.userId, sessionIdHash: by.sessionId },
       target: orgId,
       codes: { lineage: 'BILLING_CHANGED' },
-      tables: ['billing_accounts', 'billing_subscriptions', 'billing_purchases', 'billing_outbox'],
+      tables: [
+        'billing_accounts',
+        'billing_subscriptions',
+        'billing_purchases',
+        'billing_outbox',
+        'billing_periods',
+        'billing_statements',
+        'billing_statement_lines',
+      ],
     });
   }
   return grant(ctx, {
@@ -257,49 +264,6 @@ export async function writeDrop(ctx: ServiceContext, w: DropWrite): Promise<void
     where: { ...ow(w), revision: w.accountRevision },
     require: 'one',
   });
-  grantedAudit(g, ctx, w.audit);
-  await g.commit();
-}
-
-export interface CloseWrite {
-  orgId: string;
-  by: BillingBy;
-  activeId: string;
-  scheduledSubId: string | null;
-  activePurchaseIds: string[];
-  scheduledPurchaseIds: string[];
-  accountRevision: number;
-  now: number;
-  audit: AuditEntry;
-}
-
-/** Everything ends now, and what was scheduled goes. The account stays: it holds the history. */
-export async function writeClose(ctx: ServiceContext, w: CloseWrite): Promise<void> {
-  const g = billingGrant(ctx, w.orgId, w.by, 'close');
-  for (const id of w.scheduledPurchaseIds)
-    g.delete('billing_purchases', { where: { id, ...ow(w), status: 'scheduled' } });
-  if (w.scheduledSubId)
-    g.delete('billing_subscriptions', {
-      where: { id: w.scheduledSubId, ...ow(w), status: 'scheduled' },
-    });
-  for (const id of w.activePurchaseIds)
-    g.update('billing_purchases', {
-      set: { status: 'ended', ends_at: w.now },
-      where: { id, ...ow(w), status: 'active' },
-      require: 'one',
-    });
-  g.update('billing_subscriptions', {
-    set: { status: 'ended', ends_at: w.now },
-    where: { id: w.activeId, ...ow(w), status: 'active' },
-    require: 'one',
-  });
-  g.update('billing_accounts', {
-    set: { billable: 0, updated_at: w.now },
-    inc: ['revision'],
-    where: { ...ow(w), revision: w.accountRevision },
-    require: 'one',
-  });
-  enqueueCustomerClose(g, ctx, w, w.by.kind === 'platform');
   grantedAudit(g, ctx, w.audit);
   await g.commit();
 }

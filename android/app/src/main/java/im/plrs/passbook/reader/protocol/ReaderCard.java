@@ -144,13 +144,13 @@ public final class ReaderCard {
                 synchronized (this) {
                     if (stale(mine)) { replyEnded(id, forSession, responses); return; }
                     Intent intent = arms.intent(reader, clock.now());
-                    Options options = new Options(passThrough, chip, ccSize, false, gate);
+                    Options options = new Options(passThrough, chip, ccSize, TagLock.NONE, gate);
                     int[] values = ApduAllowList.toBytes(apdu);
                     if (values == null || !ApduAllowList.isApduAllowed(apdu, intent, options) || formatBlocked(values)) {
                         out.apdu(id, forSession, responses, true, null);
                         return;
                     }
-                    if (zeroKeyReply(values)) { endRefused(id, forSession, responses); refusedEnd = true; }
+                    if (Ev2ZeroKey.isZeroKeyReply(challenge, values)) { endRefused(id, forSession, responses); refusedEnd = true; }
                     else frame = bytes(values);
                 }
                 if (refusedEnd) { powerOffQuietly(); return; }
@@ -158,7 +158,8 @@ public final class ReaderCard {
                 synchronized (this) {
                     if (stale(mine)) { replyEnded(id, forSession, responses); return; }
                     responses.add(response);
-                    challenge = challengeOf(apdu, response);
+                    byte[] c = Ev2ZeroKey.challengeOf(apdu, response);
+                    if (c != null) challenge = c;
                     gate = ApduAllowList.observe(gate, apdu, response);
                     if (writesPage3(bytes(ApduAllowList.toBytes(apdu)))) page3Blank = false;
                 }
@@ -191,21 +192,6 @@ public final class ReaderCard {
             out.cardGone(ended);
             out.changed();
         }
-    }
-
-    /** A first keying under the public zero key: AuthenticateEV2First part two answering the challenge the card just gave. */
-    private boolean zeroKeyReply(int[] v) {
-        if (challenge == null || (v.length != 37 && v.length != 38) || v[0] != 0x90 || v[1] != 0xAF || v[4] != 0x20) return false;
-        byte[] part2 = new byte[32];
-        for (int i = 0; i < 32; i++) part2[i] = (byte) v[5 + i];
-        return Ev2ZeroKey.matches(challenge, part2);
-    }
-
-    /** Remembers E(RndB) when an AES authentication (EV2First or the native AES one) answered 91AF; any other exchange forgets it. */
-    private static byte[] challengeOf(String apdu, String response) {
-        int[] v = ApduAllowList.toBytes(apdu);
-        if (v == null || v.length < 2 || v[0] != 0x90 || (v[1] != 0x71 && v[1] != 0xAA) || response.length() != 36 || !response.endsWith("91AF")) return null;
-        return bytes(ApduAllowList.toBytes(response.substring(0, 32)));
     }
 
     /** The reply was refused: end the session, the page has had its one answer. */

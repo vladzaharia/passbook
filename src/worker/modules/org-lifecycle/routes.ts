@@ -13,6 +13,7 @@ import {
 } from '../../../shared/contracts/org-lifecycle.ts';
 import { requireAdmin, requireStrictSession } from '../../platform/auth.ts';
 import { UnauthenticatedError } from '../../platform/errors.ts';
+import { ipPrefix } from '../../platform/ip.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { ownUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
@@ -213,7 +214,13 @@ register(
   async (c) => {
     const { exportId } = c.req.valid('param');
     const { exp, sig } = c.req.valid('query');
-    const file = await openExport(serviceContext(c), exportId, exp, sig);
+    const file = await openExport(
+      serviceContext(c),
+      exportId,
+      exp,
+      sig,
+      ipPrefix(c.req.header('cf-connecting-ip')),
+    );
     return new Response(file.body, {
       headers: {
         'content-type': 'application/zip',

@@ -56,7 +56,7 @@ test('demo connection: create, test, sync creates passes, resync updates them', 
   await page.getByLabel('Holder email', { exact: true }).fill('/email');
   await page.getByRole('checkbox', { name: 'Create passes for new records' }).check();
   await page.getByRole('button', { name: 'Next' }).click();
-  await page.getByRole('button', { name: 'Create', exact: true }).click();
+  await page.getByRole('button', { name: 'Create connection', exact: true }).click();
   // Create ends on a done view; Open connection goes to the connection.
   await page.getByRole('button', { name: 'Open connection' }).click();
   await page.waitForURL(
