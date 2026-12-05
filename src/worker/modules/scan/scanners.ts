@@ -39,6 +39,7 @@ import { nameTaken } from './scanner-name.ts';
 import { checkAccepts, requireScannerSettings } from './scanner-validation.ts';
 import { loadScanner, scannerView } from './scanner-views.ts';
 import { addEnrollment } from './scanning-enrollment.ts';
+import { assertWritable } from './scanning-session-fence.ts';
 
 /** A scanner edit that lost a race answers 409 and the console refetches (no unpairing). */
 export const SCANNER_CODES = { config: 'SCANNER_CHANGED', lineage: 'SCANNER_CHANGED' } as const;
@@ -171,6 +172,7 @@ export async function updateScanner(
       'This scanner changed. Reload its settings and try again.',
       'SCANNER_CHANGED',
     );
+  if (parent) assertWritable(parent);
   const accepts = input.accepts
     ? await checkAccepts(ctx, row.orgId, row.mode, input.accepts, row.templateIds)
     : null;
