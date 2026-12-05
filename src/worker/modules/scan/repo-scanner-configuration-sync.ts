@@ -68,7 +68,10 @@ export function addSessionPropagation(
         withoutFollows(JSON.parse(device.overrides)),
       ) as Json;
       // A device's own kiosk settings are not session policy: keep them on every row, so a later switch to Kiosk finds them.
-      set.settings = JSON.stringify({ ...merged, ...ownDeviceKeys(device.settings, log) });
+      set.settings = JSON.stringify({
+        ...merged,
+        ...ownDeviceKeys({ ...device, org_id: session.org_id }, log),
+      });
     }
     if (patch.timeZone) set.time_zone = session.time_zone;
     if (patch.accepts !== undefined) set.event_id = patch.accepts.eventId;

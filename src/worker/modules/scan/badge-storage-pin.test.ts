@@ -15,6 +15,8 @@ import {
   BADGE_PIN_DEVICE_WINDOW_MS,
   BADGE_PIN_MISSES_PER_DEVICE,
   BADGE_PIN_MISSES_PER_PERSON,
+  BADGE_PIN_MISSES_PER_PERSON_DAY,
+  BADGE_PIN_PERSON_DAY_MS,
   BADGE_PIN_PERSON_WINDOW_MS,
   badgePinMisses,
   reserveBadgePinAttempt,
@@ -88,12 +90,14 @@ describe('badge PIN counters', () => {
     expect(await badgePinMisses(f.env.DB, s, T0)).toEqual({
       device: 0,
       person: 0,
+      day: 0,
       retryAfterMs: 0,
     });
     expect(await reserveBadgePinAttempt(f.env.DB, s, T0)).toEqual({
       reserved: true,
       device: 1,
       person: 1,
+      day: 1,
       retryAfterMs: 0,
     });
   });
@@ -136,6 +140,21 @@ describe('badge PIN counters', () => {
     expect(
       (await badgePinMisses(f.env.DB, subject('st1', fresh.id), T0)).retryAfterMs,
     ).toBeGreaterThan(0);
+  });
+
+  it('locks the person for the day after the daily cap, whatever the hour', async () => {
+    const day0 = Math.floor(TEST_NOW / BADGE_PIN_PERSON_DAY_MS) * BADGE_PIN_PERSON_DAY_MS + 1000;
+    const hourMs = BADGE_PIN_PERSON_WINDOW_MS;
+    const perHour = BADGE_PIN_MISSES_PER_PERSON;
+    for (let n = 0; n < BADGE_PIN_MISSES_PER_PERSON_DAY; n++) {
+      const at = day0 + Math.floor(n / perHour) * hourMs + Math.floor((n % perHour) / 4) * 300_000;
+      expect((await reserveBadgePinAttempt(f.env.DB, subject('st-day'), at)).reserved).toBe(true);
+    }
+    const next = day0 + 4 * hourMs;
+    const refused = await reserveBadgePinAttempt(f.env.DB, subject('st-day'), next);
+    expect(refused.reserved).toBe(false);
+    expect(refused.retryAfterMs).toBeGreaterThan(0);
+    expect((await reserveBadgePinAttempt(f.env.DB, subject('st-other'), next)).reserved).toBe(true);
   });
 
   it('counts per person, per device and per org', async () => {

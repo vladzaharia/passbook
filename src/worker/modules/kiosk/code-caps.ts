@@ -20,8 +20,8 @@ const hourKey = (a: ScanActor) => `kiosk:code:h:${a.orgId}:${a.mode}`;
 const dayKey = (a: ScanActor) => `kiosk:code:d:${a.orgId}:${a.mode}`;
 
 /**
- * Takes a guest code miss on the org's UTC hour and UTC day budgets (a rate limit, not a calendar day: a zone change cannot reset it) before the lookup, so parallel
- * guesses each count. A hit gives it back (`refundOrgCodeMiss`); a miss keeps it.
+ * Takes a guest code miss on the org's UTC hour and UTC day budgets (a rate limit, not a calendar day: a zone
+ * change cannot reset it) before the lookup, so parallel guesses each count. A hit gives it back (`refundOrgCodeMiss`); a miss keeps it.
  */
 export async function reserveOrgCodeMiss(
   ctx: ServiceContext,
@@ -30,10 +30,15 @@ export async function reserveOrgCodeMiss(
   const now = ctx.clock.now();
   const hourAt = now - (now % HOUR_MS);
   const dayAt = now - (now % DAY_MS);
-  const [hour, day] = [
-    await bump(ctx.env.DB, hourKey(actor), hourAt),
-    await bump(ctx.env.DB, dayKey(actor), dayAt),
-  ];
+  const hour = await bump(ctx.env.DB, hourKey(actor), hourAt);
+  let day: number;
+  try {
+    day = await bump(ctx.env.DB, dayKey(actor), dayAt);
+  } catch (error) {
+    // The hour is already counted: give it back so a failed day write costs no guess.
+    await bump(ctx.env.DB, hourKey(actor), hourAt, -1);
+    throw error;
+  }
   if (hour > ORG_CODE_MISSES_PER_HOUR || day > ORG_CODE_MISSES_PER_DAY) {
     await refundOrgCodeMiss(ctx, actor, { hourAt, dayAt });
     return { refused: true, hourAt, dayAt };
@@ -59,6 +64,8 @@ export async function refundOrgCodeMiss(
   actor: ScanActor,
   at: { hourAt: number; dayAt: number },
 ): Promise<void> {
-  await bump(ctx.env.DB, hourKey(actor), at.hourAt, -1);
-  await bump(ctx.env.DB, dayKey(actor), at.dayAt, -1);
+  await Promise.all([
+    bump(ctx.env.DB, hourKey(actor), at.hourAt, -1),
+    bump(ctx.env.DB, dayKey(actor), at.dayAt, -1),
+  ]);
 }
