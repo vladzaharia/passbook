@@ -185,7 +185,12 @@ export async function update(
     changed.add('mode');
   }
   if (input.onMissing !== undefined || input.config !== undefined || input.mode !== undefined)
-    assertOnMissing(def, patch.config ?? conn.config, mode, input.onMissing ?? conn.onMissing);
+    assertOnMissing(
+      def,
+      (patch.config ?? conn.config) as Record<string, unknown>,
+      mode,
+      input.onMissing ?? conn.onMissing,
+    );
   if (input.webhookSecret !== undefined && !def.capabilities.webhook) {
     throw new ValidationError('This connector takes no webhooks.', [
       { path: 'webhookSecret', message: 'Not supported.' },
