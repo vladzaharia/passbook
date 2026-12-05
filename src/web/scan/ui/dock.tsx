@@ -73,7 +73,7 @@ export function DoorThumbRow({
           {TAG_EXTRA_COPY.tapToRead}
         </DockButton>
       ) : null}
-      <DockButton onClick={onLookUp}>
+      <DockButton data-testid="dock-lookup" onClick={onLookUp}>
         <Search aria-hidden size={20} />
         {SCAN_COPY.actions.lookUp}
       </DockButton>
