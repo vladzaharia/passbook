@@ -8,15 +8,34 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { emailPlatformAdmins } from '../identities/alerts.ts';
 import { type CheckpointRow, checkpointById, checkpointCount } from './repo-retention-audit.ts';
 import { CHECKPOINT_STALE_MS } from './retention-audit-job.ts';
-import { checkpointFlags } from './retention-seal.ts';
+import { checkpointFlags, invalidHeadMark } from './retention-seal.ts';
 
 export const ANCHOR_PREFIX = 'retention/receipts/platform/scan-audit/';
 const TOP = 10 ** 15;
 const inverse = (v: number) => String(TOP - v).padStart(16, '0');
 
+const keyOf = (at: string, prior: string, id: string) =>
+  `${ANCHOR_PREFIX}${at}-${prior}-${id}.json`;
+
 /** Newest `at` first, then the most checkpoints before it. */
-export const anchorKey = (c: CheckpointRow): string =>
-  `${ANCHOR_PREFIX}${inverse(c.at)}-${inverse(c.prior)}-${c.id}.json`;
+export const anchorKey = (c: CheckpointRow): string => keyOf(inverse(c.at), inverse(c.prior), c.id);
+
+/** The shape `anchorKey` writes, with a UUID id. Any other key under the prefix is ignored. */
+export const HEAD_KEY = new RegExp(
+  `^${keyOf('\0a', '\0p', '\0i')
+    .replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
+    .replace('\0a', '\\d{16}')
+    .replace('\0p', '\\d{16}')
+    .replace('\0i', '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}')}$`,
+);
+
+// Head keys start with a digit. R2 orders keys by UTF-8 bytes up to 1024 of them, so this is the last key that
+// sorts before `<prefix>0`: listing after it never returns a key planted to sort first.
+const BEFORE_DIGITS = `${ANCHOR_PREFIX}/${'\u{10FFFF}'.repeat(Math.floor((1024 - ANCHOR_PREFIX.length - 1) / 4))}`;
+
+/** How far a run looks for a valid head. More planted keys than this make every run report `invalid`. */
+export const ANCHOR_PAGE = 1000;
+export const ANCHOR_PAGES = 3;
 
 const n = z.number().int();
 const STORED = z.object({
@@ -83,7 +102,7 @@ export async function firstStart(
 ): Promise<number | 'bootstrap' | null> {
   if ((await checkpointCount(ctx.env.DB)) > 0) return null;
   try {
-    if ((await readAnchor(ctx)) !== null) return null;
+    if ((await readAnchor(ctx)).head !== null) return null;
     const started = await auditStarted(ctx);
     if (started !== null) return started;
   } catch (error) {
@@ -96,22 +115,85 @@ export async function firstStart(
   return (await markAuditStarted(ctx, now)) ? 'bootstrap' : null;
 }
 
-/** The newest head, `invalid` when it does not parse or its signature fails, null when none was ever written. */
-export async function readAnchor(ctx: ServiceContext): Promise<CheckpointRow | 'invalid' | null> {
-  const listed = await ctx.env.BUCKET.list({ prefix: ANCHOR_PREFIX, limit: 1 });
-  const key = listed.objects[0]?.key;
-  if (key === undefined) return null;
+/** The checkpoint stored at a head key, or null when it does not parse, sits under another key or fails its signature. */
+async function headAt(ctx: ServiceContext, key: string): Promise<CheckpointRow | null> {
   const object = await ctx.env.BUCKET.get(key);
-  if (!object) return 'invalid';
+  if (!object) return null;
   let raw: unknown;
   try {
     raw = JSON.parse(await object.text());
   } catch {
-    return 'invalid';
+    return null; // Unparseable: the key is reported as invalid.
   }
   const parsed = STORED.safeParse(raw);
-  if (!parsed.success || anchorKey(parsed.data) !== key) return 'invalid';
-  return (await checkpointFlags(ctx.env, parsed.data)) ? parsed.data : 'invalid';
+  if (!parsed.success || anchorKey(parsed.data) !== key) return null;
+  return (await checkpointFlags(ctx.env, parsed.data)) ? parsed.data : null;
+}
+
+export interface AnchorRead {
+  /** The first valid head in list order; `invalid` when keys exist but none within the bound is valid; null when none exist. */
+  head: CheckpointRow | 'invalid' | null;
+  /** Head-shaped keys listed before the head that are not valid heads. */
+  invalid: string[];
+  /** Keys of any other shape, ignored. */
+  malformed: number;
+}
+
+/** Lists the heads newest first and takes the first valid one, within `ANCHOR_PAGES` pages. */
+export async function readAnchor(ctx: ServiceContext): Promise<AnchorRead> {
+  const invalid: string[] = [];
+  let malformed = 0;
+  let cursor: string | undefined;
+  for (let page = 0; page < ANCHOR_PAGES; page++) {
+    const listed = await ctx.env.BUCKET.list({
+      prefix: ANCHOR_PREFIX,
+      limit: ANCHOR_PAGE,
+      ...(cursor === undefined ? { startAfter: BEFORE_DIGITS } : { cursor }),
+    });
+    for (const { key } of listed.objects) {
+      if (!HEAD_KEY.test(key)) {
+        malformed++;
+        continue;
+      }
+      const head = await headAt(ctx, key);
+      if (head) return { head, invalid, malformed };
+      invalid.push(key);
+    }
+    if (!listed.truncated) break;
+    cursor = listed.cursor;
+  }
+  return { head: invalid.length + malformed > 0 ? 'invalid' : null, invalid, malformed };
+}
+
+const INVALID_PREFIX = 'retention/receipts/platform/scan-audit-invalid/';
+
+/** Logs each invalid key before the head on every run, and mails the ones not mailed before (marked in R2). */
+async function reportInvalidKeys(ctx: ServiceContext, keys: string[]): Promise<void> {
+  let unmailed = 0;
+  for (const key of keys) {
+    ctx.log.error('scan.retention_anchor_invalid_key', {
+      code: 'SCAN_RETENTION_ANCHOR',
+      reason: 'invalid',
+      key,
+    });
+    const mark = `${INVALID_PREFIX}${await invalidHeadMark(ctx.env, key)}.json`;
+    if (await ctx.env.BUCKET.head(mark)) continue;
+    unmailed++;
+    try {
+      await ctx.env.BUCKET.put(mark, '{}', { httpMetadata: { contentType: 'application/json' } });
+    } catch (error) {
+      ctx.log.error('scan.retention_anchor_write_failed', {
+        code: 'SCAN_RETENTION_ANCHOR_WRITE_FAILED',
+        error,
+      });
+    }
+  }
+  if (unmailed > 0)
+    await emailPlatformAdmins(
+      ctx,
+      SCAN_RETENTION_AUDIT_COPY.anchorSubject,
+      SCAN_RETENTION_AUDIT_COPY.anchorBody('invalid'),
+    );
 }
 
 type Broken = 'invalid' | 'missing' | 'older' | 'forked' | 'missing-head' | 'stale-head';
@@ -136,7 +218,14 @@ async function lineage(
  * finding, logged and mailed once: the run goes on from the base and its checkpoint becomes the head.
  */
 export async function checkAnchor(ctx: ServiceContext, base: CheckpointRow | null): Promise<void> {
-  const head = await readAnchor(ctx);
+  const read = await readAnchor(ctx);
+  const { head } = read;
+  if (read.malformed > 0)
+    ctx.log.warn('scan.retention_anchor_malformed', {
+      code: 'SCAN_RETENTION_ANCHOR',
+      malformed: read.malformed,
+    });
+  if (head !== 'invalid' && read.invalid.length > 0) await reportInvalidKeys(ctx, read.invalid);
   if (head === null && !base && (await checkpointCount(ctx.env.DB)) === 0) {
     ctx.log.warn('scan.retention_anchor_bootstrap', {
       code: 'SCAN_RETENTION_BOOTSTRAP',

@@ -2,7 +2,13 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { all } from '../../platform/db.ts';
 import { kit } from './repo-scan-retention-proof-setup-test-fixtures.ts';
 import { startRun } from './retention-audit.ts';
-import { ANCHOR_PREFIX, anchorKey, readAnchor } from './retention-audit-anchor.ts';
+import {
+  ANCHOR_PAGE,
+  ANCHOR_PAGES,
+  ANCHOR_PREFIX,
+  anchorKey,
+  readAnchor,
+} from './retention-audit-anchor.ts';
 import { verifiedCheckpoint } from './retention-audit-finish.ts';
 import {
   auditFrom,
@@ -35,6 +41,20 @@ const anchorError = () =>
     | { code: string; reason: string }
     | undefined;
 
+const invalidKeys = () =>
+  errors.mock.calls
+    .filter(([event]) => event === 'scan.retention_anchor_invalid_key')
+    .map(([, data]) => (data as { key: string }).key);
+
+/** Puts a head-shaped key that lists before the newest head, holding `body` of a forged newer checkpoint. */
+const plantBefore = async (body: (row: object) => string) => {
+  const newest = await verifiedCheckpoint(ctx());
+  if (!newest) throw new Error('no checkpoint');
+  const forged = { ...newest.row, id: crypto.randomUUID(), at: newest.row.at + 1 };
+  await kit.env.BUCKET.put(anchorKey(forged), body(forged));
+  return anchorKey(forged);
+};
+
 const heads = async () =>
   (await kit.env.BUCKET.list({ prefix: ANCHOR_PREFIX })).objects.map((o) => o.key);
 
@@ -62,7 +82,7 @@ const settle = async () => {
   await auditFrom(after);
   kit.clock.set(kit.clock.now() + 60_000);
   expect((await auditFrom(after)).ok).toBe(true);
-  const head = await readAnchor(ctx());
+  const { head } = await readAnchor(ctx());
   expect(head === null || head === 'invalid' ? null : head.id).toBe(
     (await verifiedCheckpoint(ctx()))?.row.id,
   );
@@ -111,14 +131,46 @@ describe('the checkpoint head outside D1', () => {
     expect(anchorError()).toBeUndefined();
   });
 
-  it('reports a head that fails its signature', async () => {
+  it('ignores keys of another shape, even ones that sort first', async () => {
     await settle();
-    const newest = await verifiedCheckpoint(ctx());
-    if (!newest) throw new Error('no checkpoint');
-    const forged = { ...newest.row, id: 'forged', at: newest.row.at + 1 };
-    await kit.env.BUCKET.put(anchorKey(forged), JSON.stringify(forged));
+    await kit.env.BUCKET.put(`${ANCHOR_PREFIX}!.json`, '{}');
+    await kit.env.BUCKET.put(`${ANCHOR_PREFIX}/x.json`, '{}');
+    await kit.env.BUCKET.put(`${ANCHOR_PREFIX}0-x.json`, '{}');
     await startRun(ctx());
-    expect(anchorError()).toMatchObject({ reason: 'invalid' });
+    expect(anchorError()).toBeUndefined();
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('keeps the real head behind a forged head that sorts first, and mails that key once', async () => {
+    await settle();
+    const key = await plantBefore((row) => JSON.stringify(row));
+    await startRun(ctx());
+    expect(anchorError()).toBeUndefined();
+    expect(invalidKeys()).toEqual([key]);
+    expect(send).toHaveBeenCalledTimes(1);
+    errors.mockClear();
+    send.mockClear();
+    await startRun(ctx());
+    expect(invalidKeys()).toEqual([key]);
+    expect(send).not.toHaveBeenCalled();
+  });
+
+  it('keeps the real head behind an unparseable head that sorts first', async () => {
+    await settle();
+    const key = await plantBefore(() => 'not json');
+    await startRun(ctx());
+    expect(anchorError()).toBeUndefined();
+    expect(invalidKeys()).toEqual([key]);
+  });
+
+  it('reports a rollback with a forged head beside the real one', async () => {
+    await settle();
+    await plantBefore((row) => JSON.stringify(row));
+    await deleteCheckpoints(await newestIds(2));
+    kit.clock.set(kit.clock.now() + 60_000);
+    const { after } = await fresh(1);
+    expect((await auditFrom(after)).ok).toBe(true);
+    expect(anchorError()).toMatchObject({ reason: 'older' });
   });
 
   it('reports checkpoints with no head, then re-puts the base', async () => {
@@ -154,6 +206,20 @@ describe('the checkpoint head outside D1', () => {
     await deleteCheckpoints(ids.map((r) => r.id));
     await startRun(ctx());
     expect(anchorError()).toMatchObject({ reason: 'missing' });
+    expect(send).toHaveBeenCalled();
+  });
+
+  // Last: the planted keys stay in the bucket.
+  it('reports invalid when more keys than it reads sort before the head', async () => {
+    await settle();
+    const keys = Array.from(
+      { length: ANCHOR_PAGE * ANCHOR_PAGES },
+      (_, i) => `${ANCHOR_PREFIX}00-${i}.json`,
+    );
+    for (let i = 0; i < keys.length; i += 200)
+      await Promise.all(keys.slice(i, i + 200).map((k) => kit.env.BUCKET.put(k, '{}')));
+    await startRun(ctx());
+    expect(anchorError()).toMatchObject({ reason: 'invalid' });
     expect(send).toHaveBeenCalled();
   });
 });

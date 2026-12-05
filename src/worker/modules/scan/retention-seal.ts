@@ -51,6 +51,10 @@ export const sealHash = (
 export const hiddenMark = async (env: object, value: unknown): Promise<string> =>
   (await sign(retentionKeyEnv(env), 'scan-retention-hidden.v1', value)).slice(0, 32);
 
+/** An invalid head key's keyed mark, so each such key is mailed once and a writer cannot mark one ahead of time. */
+export const invalidHeadMark = async (env: object, key: string): Promise<string> =>
+  (await sign(retentionKeyEnv(env), 'scan-retention-anchor-invalid.v1', key)).slice(0, 32);
+
 export const ZERO_DIGEST = '0'.repeat(64);
 const MOD = 1n << 256n;
 
