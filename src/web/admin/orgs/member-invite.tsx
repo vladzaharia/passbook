@@ -1,9 +1,9 @@
 import { useState } from 'react';
 import { InviteOrgMemberSchema, type OrgRole } from '@/shared/contracts/org-membership.ts';
 import { CheckboxField } from '@/web/ui/index.ts';
+import { RolePicker } from '@/web/ui/roles/role-picker.tsx';
 import { InviteWizard } from '../users/invite/invite-wizard.tsx';
 import { ROLE_LABELS } from './org-roles.ts';
-import { RolePicker } from './role-picker.tsx';
 import type { SendInvite } from './use-org-access.ts';
 
 /** The one Invite wizard on Members: roles, and Developer access when the plan and Polaris ID allow. Org admins see no group names. */
