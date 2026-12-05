@@ -234526,6 +234526,7 @@
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
+          "STAFF_REQUIRED",
           "STALE",
           "TAG_SUN_REPLAY",
           "TEMPLATE_CONTENT_CHANGED",

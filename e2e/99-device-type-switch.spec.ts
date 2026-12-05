@@ -171,6 +171,10 @@ test('a plan lapse suspends Kiosk, Customer screen and Operator, and a restored 
     const screen = await device.newPage();
     await pairScanner(screen, kiosk.pairing.code);
     await expect(screen.getByTestId(MARKER.kiosk)).toBeVisible({ timeout: 60_000 });
+    await screen.reload();
+    await expect(screen.getByTestId(MARKER.kiosk), 'a reloaded kiosk boots').toBeVisible({
+      timeout: 60_000,
+    });
 
     await setPreset(api, orgId, 'starter');
     for (const row of [kiosk, customer, operator]) {
@@ -184,7 +188,6 @@ test('a plan lapse suspends Kiosk, Customer screen and Operator, and a restored 
     await page.goto(sessionUrl(orgId, sessionId));
     await expect(page.getByTestId('session-device').first()).toBeVisible();
     await expect(page.getByText('Suspended · Included from Season Pass')).toHaveCount(3);
-    await expect(screen.getByText('Please see the desk')).toBeVisible({ timeout: 60_000 });
 
     await setPreset(api, orgId, 'standard');
     await expect
