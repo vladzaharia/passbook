@@ -6,9 +6,10 @@ import { isApduAllowed, transportAllows } from './reader-bridge.ts';
 
 interface Frame {
   session: number;
-  apdu: string;
-  response: string;
-  expect: 'challenge' | 'sent' | 'refused' | 'skipped';
+  apdu?: string;
+  response?: string;
+  hold?: unknown;
+  expect: 'challenge' | 'sent' | 'refused' | 'skipped' | 'held';
   nowMs?: number;
 }
 interface LiftCase {
@@ -62,12 +63,33 @@ function run(c: LiftCase): string[] {
       m.ended = true;
       return 'refused';
     };
-    const a = Buffer.from(f.apdu, 'hex');
-    const r = Buffer.from(f.response, 'hex');
+    if (f.apdu === undefined) {
+      const nh = parseTagHold(f.hold);
+      const at = f.nowMs ?? c.nowMs;
+      const ok =
+        nh &&
+        verifyTagHold(
+          nh,
+          { id: nh.id, intent: c.intent, uid: c.sessions[f.session]?.uid ?? '' },
+          at,
+        ).ok;
+      const old = m.hold;
+      const bindMoved =
+        !!old &&
+        (old.challenge !== undefined || old.part2Sha256 !== undefined) &&
+        (old.challenge !== nh?.challenge || old.part2Sha256 !== nh?.part2Sha256);
+      if (!ok || (old && old.id !== nh?.id) || bindMoved) return refuse();
+      m.hold = nh;
+      m.program = true;
+      return 'held';
+    }
+    const apdu = f.apdu;
+    const a = Buffer.from(apdu, 'hex');
+    const r = Buffer.from(f.response ?? '', 'hex');
     const more = r.length >= 2 && r[r.length - 2] === 0x91 && r[r.length - 1] === 0xaf;
-    const up = f.apdu.toUpperCase();
+    const up = apdu.toUpperCase();
     if (
-      !isApduAllowed(f.apdu, m.program ? 'program' : 'read', {
+      !isApduAllowed(apdu, m.program ? 'program' : 'read', {
         passThrough: true,
         versionPending: m.versionPending,
       })
@@ -90,7 +112,14 @@ function run(c: LiftCase): string[] {
       }
       return 'sent';
     }
-    if (a[1] !== 0xaf || (a.length !== 37 && a.length !== 38)) return 'sent';
+    if (
+      a[1] !== 0xaf ||
+      a[2] !== 0 ||
+      a[3] !== 0 ||
+      a[4] !== 0x20 ||
+      (a.length !== 37 && a.length !== 38)
+    )
+      return 'sent';
     if (m.stored === null || m.stored === UNJUDGED) return refuse();
     const part2 = a.subarray(5, 37);
     if (!isZeroKey(m.stored, part2)) return 'sent';
@@ -143,6 +172,12 @@ const NAMES = [
   'rekey hold: second 90 71 (reauth)',
   'rekey hold: keyNo 01 on 90 71 passes',
   'program hold with no purpose: second 90 71 passes',
+  'production path: read frames, pre-hold, 90 71, re-fetch with the bind, bound part two sent',
+  're-fetch resets nothing: a second 90 71 after the same body is refused',
+  're-fetch with a different id is refused',
+  'lift spent, re-fetch with a new bind is refused, the new part two is skipped',
+  're-fetch whose hold has expired is refused',
+  'rekey hold: Lc 21 is not a part two, sent',
 ];
 
 describe('ev2-zero-key-lift vectors', () => {
@@ -151,7 +186,7 @@ describe('ev2-zero-key-lift vectors', () => {
     cases: LiftCase[];
   };
   it('names every case the design lists', () => {
-    expect(v.version).toBe(2);
+    expect(v.version).toBe(3);
     expect(v.cases.map((c) => c.name)).toEqual(NAMES);
   });
   for (const c of v.cases)
