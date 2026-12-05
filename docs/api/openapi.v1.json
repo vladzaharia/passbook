@@ -152481,6 +152481,97 @@
         ]
       }
     },
+    "/api/v1/me/passes/{id}/code": {
+      "get": {
+        "summary": "The live code of one of my passes",
+        "tags": [
+          "me"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "svg": {
+                      "type": "string"
+                    },
+                    "refreshInMs": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "validForMs": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "svg",
+                    "refreshInMs",
+                    "validForMs"
+                  ]
+                },
+                "example": {
+                  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 29 29\"><path d=\"M0 0h7v7H0z\"/></svg>",
+                  "refreshInMs": 800,
+                  "validForMs": 1400
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "me.getMePassesByIdCode",
+        "x-sdk": {
+          "resource": "me.passes",
+          "method": "retrieveCode",
+          "sdk": false,
+          "reason": "Acts on the signed-in person's own account; needs a person's session."
+        },
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "BADGE_LINK_USED",
+          "CHANNEL_OFF",
+          "CSRF_ORIGIN",
+          "FORBIDDEN",
+          "HOLDER_CODE_NOT_FOUND",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/me/emails/{email}": {
       "delete": {
         "summary": "Remove an email",
@@ -291675,6 +291766,90 @@
         ]
       }
     },
+    "/p/{token}/code": {
+      "get": {
+        "summary": "The live code of this pass",
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "svg": {
+                      "type": "string"
+                    },
+                    "refreshInMs": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "validForMs": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "svg",
+                    "refreshInMs",
+                    "validForMs"
+                  ]
+                },
+                "example": {
+                  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 29 29\"><path d=\"M0 0h7v7H0z\"/></svg>",
+                  "refreshInMs": 800,
+                  "validForMs": 1400
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.getPByTokenCode",
+        "x-sdk": {
+          "resource": "public.passes",
+          "method": "retrieveCode",
+          "sdk": false,
+          "reason": "Public page or capability link; the token in the URL is the credential."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "BADGE_LINK_USED",
+          "CHANNEL_OFF",
+          "CSRF_ORIGIN",
+          "HOLDER_CODE_NOT_FOUND",
+          "LINK_NOT_FOUND",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/p/{token}": {
       "get": {
         "summary": "Pass page (server-rendered HTML)",
@@ -292530,6 +292705,100 @@
           "NOT_FOUND",
           "RATE_LIMITED",
           "TEMPLATE_NOT_FOUND",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/b/{token}/{passId}/code": {
+      "get": {
+        "summary": "The live code of one pass of the bundle",
+        "tags": [
+          "public"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "required": true,
+            "name": "token",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "passId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "svg": {
+                      "type": "string"
+                    },
+                    "refreshInMs": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "validForMs": {
+                      "type": "integer",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "svg",
+                    "refreshInMs",
+                    "validForMs"
+                  ]
+                },
+                "example": {
+                  "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 29 29\"><path d=\"M0 0h7v7H0z\"/></svg>",
+                  "refreshInMs": 800,
+                  "validForMs": 1400
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "public.getBByTokenByPassIdCode",
+        "x-sdk": {
+          "resource": "public.bundles",
+          "method": "retrievePassCode",
+          "sdk": false,
+          "reason": "Public page or capability link; the token in the URL is the credential."
+        },
+        "security": [],
+        "x-public": true,
+        "x-codes": [
+          "BADGE_LINK_USED",
+          "CHANNEL_OFF",
+          "CSRF_ORIGIN",
+          "HOLDER_CODE_NOT_FOUND",
+          "LINK_NOT_FOUND",
+          "NOT_FOUND",
+          "RATE_LIMITED",
           "VALIDATION"
         ]
       }
