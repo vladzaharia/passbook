@@ -160,7 +160,6 @@ const RETIRED: readonly Retired[] = [
     pending: [
       'admin/connections/create-wizard.tsx',
       'admin/connections/provider-wizard.tsx',
-      'admin/connections/webhooks/outbound-flow.tsx',
       'admin/scanning/setup/setup-wizard.tsx',
       'ui/index.ts',
       'ui/webhook-setup/story.tsx',

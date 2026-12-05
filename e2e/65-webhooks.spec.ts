@@ -37,23 +37,21 @@ test('webhook endpoint: create, secret once, test event, delivery, pause, replay
   await page.getByRole('button', { name: 'Next', exact: true }).click();
   await page.getByRole('button', { name: 'Add endpoint', exact: true }).click();
 
-  // The secret shows once, behind Show, and Next waits for "I saved the secret".
-  await expect(page.getByRole('heading', { name: 'Copy the secret', level: 2 })).toBeVisible();
-  await page.getByRole('button', { name: 'Show Signing secret' }).click();
+  // The secret shows once, behind Reveal, with the server's steps below it.
+  await expect(
+    page.getByRole('heading', { name: 'Copy your signing secret', level: 1 }),
+  ).toBeVisible();
+  await page.getByRole('button', { name: 'Reveal Signing secret' }).click();
   // The field shows the start of the secret (whsec_ and a token) and an ellipsis.
   const field = page.getByRole('status').filter({ hasText: /^whsec_/ });
   await expect(field).toBeVisible();
   const secret = ((await field.textContent()) ?? '').trim().split('…')[0] ?? '';
   expect(secret).toMatch(/^whsec_[\w-]{6}/);
-  await page.getByRole('checkbox', { name: 'I saved the secret' }).check();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
-  await page.getByRole('button', { name: 'Next', exact: true }).click();
 
-  // Test event: the lane reports delivered or the endpoint's answer, never a crash.
-  await expect(page.getByRole('heading', { name: 'Send a test', level: 2 })).toBeVisible();
+  // Test event: the check reports delivered or the endpoint's answer, never a crash.
   await page.getByRole('button', { name: 'Send test', exact: true }).click();
   await expect(page.getByRole('button', { name: 'Send again' })).toBeVisible({ timeout: 20_000 });
-  await page.getByRole('button', { name: 'Skip for now' }).click();
+  await page.getByRole('button', { name: /^(Done|Finish later)$/ }).click();
   await expect(page.getByRole('heading', { level: 1, name: 'hooks.example.com' })).toBeVisible();
   const endpointId = new URL(page.url()).pathname.split('/').pop() as string;
 
