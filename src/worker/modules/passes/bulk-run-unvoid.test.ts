@@ -1,4 +1,4 @@
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { makeOrg, makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
@@ -117,11 +117,20 @@ describe('bulk run: unvoid', () => {
     const runId = await startRun(c, 1);
     // The marker goes without a new version, so only the in-write check can see it.
     await run(v.kit.env.DB, 'UPDATE passes SET sync_error_code = NULL WHERE id = ?', [id]);
-    expect(await finishRun(runId)).toMatchObject({
-      done: 0,
-      skippedBy: { VOID_REASON_CHANGED: 1 },
-    });
+    const before = await getPass(v.kit.env.DB, id);
+    // A signed attempt puts its pass file in R2: a refusal on the first attempt puts at most one.
+    const puts = vi.spyOn(v.kit.env.BUCKET, 'put');
+    try {
+      expect(await finishRun(runId)).toMatchObject({
+        done: 0,
+        skippedBy: { VOID_REASON_CHANGED: 1 },
+      });
+      expect(puts.mock.calls.length).toBeLessThanOrEqual(1);
+    } finally {
+      puts.mockRestore();
+    }
     expect(await statusOf(id)).toBe('voided');
+    expect((await getPass(v.kit.env.DB, id))?.version).toBe(before?.version);
   });
 
   it('counts an active pass as done and skips removed and other-mode passes', async () => {
