@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import {
   TrainingDetailSchema,
@@ -11,6 +11,11 @@ import { getProgress, saveProgress } from './repo-training.ts';
 import { setupStaffAdminTestKit } from './staff-admin-test-fixtures.ts';
 import { emptyProgress } from './training-progress.ts';
 import { recordProgress } from './training-service.ts';
+
+vi.mock('./repo-training.ts', async (importOriginal) => {
+  const real = await importOriginal<typeof import('./repo-training.ts')>();
+  return { ...real, saveProgress: vi.fn(real.saveProgress) };
+});
 
 const kit = setupStaffAdminTestKit();
 
@@ -172,5 +177,33 @@ describe('training API', () => {
     expect(await saveProgress(db, 'other-org', emptyProgress(door.id, 'approval', 1), null)).toBe(
       false,
     );
+  });
+  it('retries once when the first write loses the version race', async () => {
+    const door = await makeScanStaff(kit.f, { orgId: kit.orgId, name: 'Casey', role: 'door' });
+    const ctx = createServiceContext(kit.env, { clock: kit.clock });
+    vi.mocked(saveProgress).mockClear();
+    vi.mocked(saveProgress).mockResolvedValueOnce(false);
+    const out = await recordProgress(ctx, actorFor(door.id), {
+      kind: 'run_start',
+      round: 'scanner',
+      run: 'round',
+    });
+    expect(out.state).toBe('in_progress');
+    expect(vi.mocked(saveProgress)).toHaveBeenCalledTimes(2);
+    expect((await getProgress(kit.env.DB, kit.orgId, door.id, 'scanner'))?.progress.state).toBe(
+      'in_progress',
+    );
+  });
+
+  it('ends in 409 when both attempts lose the race', async () => {
+    const door = await makeScanStaff(kit.f, { orgId: kit.orgId, name: 'Drew', role: 'door' });
+    const ctx = createServiceContext(kit.env, { clock: kit.clock });
+    vi.mocked(saveProgress).mockClear();
+    vi.mocked(saveProgress).mockResolvedValueOnce(false).mockResolvedValueOnce(false);
+    await expect(
+      recordProgress(ctx, actorFor(door.id), { kind: 'run_start', round: 'scanner', run: 'round' }),
+    ).rejects.toMatchObject({ code: 'TRAINING_PROGRESS_CONFLICT', status: 409 });
+    expect(vi.mocked(saveProgress)).toHaveBeenCalledTimes(2);
+    expect(await getProgress(kit.env.DB, kit.orgId, door.id, 'scanner')).toBeNull();
   });
 });

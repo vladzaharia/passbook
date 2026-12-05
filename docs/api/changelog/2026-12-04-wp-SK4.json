@@ -7,7 +7,7 @@
       "operationId": "scan-staff.getScanStaffByIdTraining",
       "op": "GET /api/v1/scan-staff/{id}/training",
       "change": "new operation",
-      "note": ""
+      "note": "Practice progress and sign-offs for one staff member."
     },
     {
       "key": "GET /api/v1/scan-staff/training new operation",
@@ -15,7 +15,7 @@
       "operationId": "scan-staff.getScanStaffTraining",
       "op": "GET /api/v1/scan-staff/training",
       "change": "new operation",
-      "note": ""
+      "note": "Staff list with practice progress; filter by not practised or not signed off."
     },
     {
       "key": "GET /api/v1/scan/practice/progress new operation",
@@ -23,7 +23,7 @@
       "operationId": "scan.getScanPracticeProgress",
       "op": "GET /api/v1/scan/practice/progress",
       "change": "new operation",
-      "note": ""
+      "note": "The signed-in staff member's own practice progress."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/reset-practice new operation",
@@ -31,7 +31,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingResetPractice",
       "op": "POST /api/v1/scan-staff/{id}/training/reset-practice",
       "change": "new operation",
-      "note": ""
+      "note": "Reset a staff member's practice progress for chosen rounds."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/sign-off new operation",
@@ -39,7 +39,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/sign-off",
       "change": "new operation",
-      "note": ""
+      "note": "Sign off chosen rounds for a staff member."
     },
     {
       "key": "POST /api/v1/scan-staff/{id}/training/undo-sign-off new operation",
@@ -47,7 +47,7 @@
       "operationId": "scan-staff.postScanStaffByIdTrainingUndoSignOff",
       "op": "POST /api/v1/scan-staff/{id}/training/undo-sign-off",
       "change": "new operation",
-      "note": ""
+      "note": "Undo a round sign-off."
     },
     {
       "key": "POST /api/v1/scan/practice/progress new operation",
@@ -55,7 +55,7 @@
       "operationId": "scan.postScanPracticeProgress",
       "op": "POST /api/v1/scan/practice/progress",
       "change": "new operation",
-      "note": ""
+      "note": "Record practice progress from a device; resends are tolerated."
     }
   ]
 }
