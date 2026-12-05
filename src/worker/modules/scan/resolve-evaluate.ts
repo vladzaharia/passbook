@@ -1,12 +1,13 @@
-import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import type { ScanCodeInput } from '../../../shared/contracts/scan.ts';
 import { TYPED_NUMBER_FLAG } from '../../../shared/copy/scan.ts';
+import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { depsOf, overrideDeps } from '../passes/deps.ts';
 import { paperOff, printRefusal } from '../prints/door.ts';
 import { accessStop, joinReads, planAccessReads } from './access.ts';
 import { passRulesOf, planAdmission } from './admission.ts';
 import type { AdmissionPreread } from './admission-types.ts';
+import { cleanCode, codeKeyOf } from './codes.ts';
 import {
   type CredentialTombstoneSnapshot,
   captureCredentialTombstoneSnapshot,
@@ -14,7 +15,6 @@ import {
   credentialTombstoneRefsForInput,
   snapshotCredentialEnv,
 } from './credential-input.ts';
-import { cleanCode, codeKeyOf } from './codes.ts';
 import type { ScanActor } from './guard.ts';
 import { occupancyAsRead, planOccupancy } from './occupancy/admission.ts';
 import { credentialTombstonesClear } from './repo-credential-tombstones.ts';
