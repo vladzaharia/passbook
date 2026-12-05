@@ -113,6 +113,51 @@ final class Ev2ZeroKeyTests: XCTestCase {
         }
     }
 
+    func testEveryFramesSequence() async throws {
+        let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        let json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: root.appendingPathComponent("test/vectors/ev2-zero-key.json"))) as? [String: Any])
+        let sequences = try XCTUnwrap(json["frames"] as? [[String: Any]])
+        XCTAssertGreaterThanOrEqual(sequences.count, 9)
+        for sequence in sequences {
+            let name = sequence["name"] as? String ?? ""
+            let steps = try XCTUnwrap(sequence["steps"] as? [[String: Any]])
+            // Steps with `batch` share the op of the step before them.
+            var ops: [[[String: Any]]] = []
+            for step in steps {
+                if step["batch"] as? Bool == true, !ops.isEmpty { ops[ops.count - 1].append(step) } else { ops.append([step]) }
+            }
+            try await session(true) { machine, tag, emitter in
+                var ended = false
+                for (index, op) in ops.enumerated() {
+                    if ended { XCTFail("\(name): steps after the session ended"); return }
+                    tag.answers = [:]
+                    for step in op { tag.answers[step["apdu"] as! String] = self.hex(step["response"] as! String) }
+                    let before = tag.sent.count
+                    machine.relay(id: "op\(index)", session: "S1", apdus: op.map { $0["apdu"] as! String })
+                    for _ in 0..<30 { await Task.yield() }
+                    let sent = Set(tag.sent[before...])
+                    let event = emitter.events.first { $0["id"] as? String == "op\(index)" }
+                    for step in op {
+                        let apdu = step["apdu"] as! String
+                        switch step["expect"] as? String {
+                        case "challenge", "sent":
+                            XCTAssertTrue(sent.contains(apdu), "\(name): \(apdu) should be sent")
+                            XCTAssertNil(event?["refused"], name)
+                        case "refused":
+                            XCTAssertFalse(sent.contains(apdu), "\(name): \(apdu) must not be sent")
+                            XCTAssertEqual(event?["refused"] as? String, "APDU_REFUSED", name)
+                            XCTAssertEqual(emitter.events.filter { $0["event"] as? String == "tagLost" }.count, 1, name)
+                            ended = true
+                        case "skipped":
+                            XCTAssertFalse(sent.contains(apdu), "\(name): \(apdu) must not be reached")
+                        default: XCTFail("\(name): unknown expect")
+                        }
+                    }
+                }
+            }
+        }
+    }
+
     func testKeyedAuthIsAllowed() async throws {
         let r = try await run(zero: false)
         XCTAssertEqual(r.sent.count, 3)
