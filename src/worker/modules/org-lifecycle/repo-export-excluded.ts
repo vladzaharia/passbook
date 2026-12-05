@@ -78,6 +78,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   join_marks: BOOKKEEPING,
   magic_links: SEALED,
   nfc_tag_admin_keys: SEALED,
+  nfc_tag_device_caps: BOOKKEEPING,
+  nfc_tag_jobs: BOOKKEEPING,
   nfc_tag_keys: SEALED,
   nfc_tag_programs: SEALED,
   nfc_tag_sun: SEALED,

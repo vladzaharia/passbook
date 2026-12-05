@@ -89,6 +89,8 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('bundles'),
   inOrg('broadcasts'),
   inOrg('message_rules'),
+  inOrg('nfc_tag_jobs'),
+  inOrg('nfc_tag_device_caps'),
   inOrg('nfc_tag_programs'),
   inOrg('nfc_tag_writes'),
   inOrg('nfc_tags'),
