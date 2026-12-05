@@ -22,7 +22,7 @@ export function createCall(env: BindingEnv, deps: Deps) {
   async function ledgered<T>(
     buckets: Bucket | Bucket[],
     m: Meta,
-    fn: (req: Req) => Promise<T>,
+    fn: (req: Req, callId: string) => Promise<T>,
   ): Promise<T> {
     const callId = crypto.randomUUID();
     const started = deps.now();
@@ -48,7 +48,7 @@ export function createCall(env: BindingEnv, deps: Deps) {
     let result: { value: T } | undefined;
     let failed: unknown;
     try {
-      result = { value: await fn(req) };
+      result = { value: await fn(req, callId) };
     } catch (error) {
       failed = error;
       if (error instanceof IdpError) {

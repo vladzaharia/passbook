@@ -6,6 +6,7 @@ import { ROLE_LABELS, ROLES } from '../orgs/org-roles.ts';
 import { isIpOrCidr, splitIps } from './cidr.ts';
 import {
   EXPIRY,
+  ONE_DAY_EXPIRY,
   offeredPlatformScopes,
   PLATFORM_WRITE_EXPIRY,
   SHORT_EXPIRY,
@@ -83,7 +84,9 @@ export function useKeyForm(
   const short = orgId === null || kind === 'personal';
   // A host's cap keeps the choices within its days; a platform write key within its own; a short-lived kind within 90.
   const expiryOptions = cap
-    ? EXPIRY.filter((o) => o.value !== 'never' && Number(o.value) <= cap.maxDays)
+    ? [ONE_DAY_EXPIRY, ...EXPIRY].filter(
+        (o) => o.value !== 'never' && Number(o.value) <= cap.maxDays,
+      )
     : platformWrite
       ? PLATFORM_WRITE_EXPIRY
       : short

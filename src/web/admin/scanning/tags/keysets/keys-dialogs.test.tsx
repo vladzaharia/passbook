@@ -47,20 +47,22 @@ describe('New keyset', () => {
       diversify: true,
     });
     const keys = await screen.findByRole('dialog', { name: 'Keys of Staff badges' });
-    expect(keys).toHaveTextContent('Copy the secret now');
+    expect(keys).toHaveTextContent('Shown once. Store it before you close this.');
     expect(within(keys).getByRole('region', { name: 'Tag settings' })).toHaveTextContent(
       '/t/abcd1234',
     );
     // Masked until shown; closed only after the admin says they saved them.
     expect(keys).not.toHaveTextContent(META);
-    await user.click(within(keys).getByRole('button', { name: 'Show Meta key' }));
+    await user.click(within(keys).getByRole('button', { name: 'Reveal Meta key' }));
     expect(within(keys).getByRole('status', { name: 'Meta key' })).toHaveTextContent(
       META.slice(0, 12),
     );
-    const done = within(keys).getByRole('button', { name: 'Done' });
-    expect(done).toBeDisabled();
-    await user.click(within(keys).getByRole('checkbox', { name: 'I saved the keys' }));
-    await user.click(done);
+    expect(within(keys).getByRole('link', { name: 'Download keys' })).toHaveAttribute(
+      'download',
+      'Staff badges-keys.txt',
+    );
+    expect(within(keys).getByText('Write a test tag')).toBeInTheDocument();
+    await user.click(within(keys).getByRole('button', { name: 'I saved it' }));
     await waitFor(() =>
       expect(screen.queryByRole('dialog', { name: 'Keys of Staff badges' })).toBeNull(),
     );
@@ -92,6 +94,31 @@ describe('New keyset', () => {
       await screen.findByText('Your keys are stored. They are not shown again.'),
     ).toBeInTheDocument();
     expect(document.body.textContent).not.toContain(FILE);
+  });
+
+  it('a shared key needs its own acknowledgement before confirmShared is sent', async () => {
+    const { user, dialog, fetchMock } = await openNew({
+      '/api/v1/nfc/keysets': (_u, init) =>
+        init?.method === 'POST' ? json(made(), 201) : json({ items: [], nextCursor: null }),
+    });
+    await user.type(within(dialog).getByRole('textbox', { name: /Name/ }), 'Shared');
+    await user.click(within(dialog).getByRole('radio', { name: /Enter supplier keys/ }));
+    await next(user, dialog, 'Enter the keys');
+    await user.type(within(dialog).getByRole('textbox', { name: /Meta key/ }), META);
+    await user.type(within(dialog).getByRole('textbox', { name: /File key/ }), FILE);
+    await user.click(within(dialog).getByRole('checkbox', { name: /Derive a key per tag/ }));
+    expect(within(dialog).getByText(/every tag can be forged/)).toBeVisible();
+    await user.click(within(dialog).getByRole('checkbox', { name: /one shared key/ }));
+    await next(user, dialog, 'Check and create');
+    await create(user, dialog);
+    await waitFor(() => expect(posted(fetchMock, '/api/v1/nfc/keysets')).toHaveLength(1));
+    expect(bodyOf(posted(fetchMock, '/api/v1/nfc/keysets')[0])).toEqual({
+      name: 'Shared',
+      diversify: false,
+      confirmShared: true,
+      metaKey: META,
+      fileKey: FILE,
+    });
   });
 
   it('asks for the meta key only when each tag has its own key', async () => {

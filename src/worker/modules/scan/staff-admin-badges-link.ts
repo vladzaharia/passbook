@@ -14,6 +14,7 @@ import { lookupHashOf } from '../passes/scan-code.ts';
 import { prepareSetup, type SetupIssue, shownOnce } from './badge-setup-issue.ts';
 import { audited } from './repo-admin-grant.ts';
 import { disownedLinkOf } from './repo-approvals.ts';
+import { getBadgePin } from './repo-badge-pin.ts';
 import { type BadgePassFacts, badgePassById, badgePassVisibleCheck } from './repo-badge-reads.ts';
 import {
   badgeHolderMatches,
@@ -192,12 +193,13 @@ export async function linkBadge(
   // The link the pass already has out (the issuance mail) is spent first: a grant cannot write this
   // org-less table, and a spend that outlives a refused link is harmless on an unlinked pass.
   await spendOutstandingLinks(ctx, passId);
-  const setup = await prepareSetup(ctx, {
-    orgId,
-    badgeId: id,
-    staffId,
-    issuedByUserId: authority.userId,
-  });
+  // A person who already has a badge PIN needs no code: none is made or stored (`setup: null`).
+  // A Test link never reads the Live PIN: it always gets a code, so nothing about Live state shows.
+  const hasPin =
+    authority.mode === 'live' && (await getBadgePin(ctx.env.DB, orgId, staffId))?.setAt != null;
+  const setup = hasPin
+    ? null
+    : await prepareSetup(ctx, { orgId, badgeId: id, staffId, issuedByUserId: authority.userId });
   const g = badgeGrant(
     ctx,
     'org_mode.scan.badge.link',
@@ -217,7 +219,7 @@ export async function linkBadge(
     passId,
     createdByUserId: authority.userId,
     now,
-    setup: setup.columns,
+    ...(setup ? { setup: setup.columns } : {}),
   });
   for (const bindingId of accepted) addStaffBadgeTag(g, { badgeId: id, bindingId, now });
   g.add(
@@ -241,12 +243,25 @@ export async function linkBadge(
   // Ended by a concurrent unlink, transfer or identity move between the commit and this read.
   if (!row)
     throw new ConflictError('The badge changed while it was saved. Reload it.', 'BADGE_LINK_LOST');
-  await mailBadgeNotice(ctx, {
-    orgId,
-    mode: authority.mode,
-    kind: 'linked',
-    staffName: staff.name,
-    passIds: [passId],
-  });
-  return { ...badgeDto(row), tags, ...shownOnce(setup) };
+  // A person with a code to type gets the invite; one who already has a PIN needs no setup, so the
+  // holder hears of the link as before. Admins always read "linked".
+  const base = { orgId, mode: authority.mode, staffName: staff.name, staffId };
+  if (setup) {
+    await mailBadgeNotice(ctx, {
+      ...base,
+      kind: 'invite',
+      passIds: [passId],
+      badgeIds: { [passId]: id },
+      admins: false,
+    });
+    await mailBadgeNotice(ctx, { ...base, kind: 'linked', passIds: [], aboutPassId: passId });
+  } else {
+    await mailBadgeNotice(ctx, { ...base, kind: 'linked', passIds: [passId] });
+  }
+  // No code: the expiry reads as now, so a client sees it as already past.
+  return {
+    ...badgeDto(row),
+    tags,
+    ...(setup ? shownOnce(setup) : { setupCode: null, setupExpiresAt: null }),
+  };
 }

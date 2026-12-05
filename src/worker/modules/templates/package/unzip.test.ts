@@ -64,6 +64,7 @@ describe('extractArchive', () => {
     expect(one('/etc/passwd')).toBe('PATH_ABSOLUTE');
     expect(one('C:/x.png')).toBe('PATH_ABSOLUTE');
     expect(one('a\\b.png')).toBe('PATH_BACKSLASH');
+    expect(one(`${'a'.repeat(256)}.png`)).toBe('PATH_TOO_LONG');
     expect(one('icon.png\0.exe')).toBe('PATH_NUL');
   });
 

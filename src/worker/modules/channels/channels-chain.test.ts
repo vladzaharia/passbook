@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { all, run } from '../../platform/db.ts';
 import { ruleKit } from '../message-rules/test-kit.ts';
 import { clearSettingsCache } from '../settings/service.ts';
+import { setWalletProvidersEnabledForTest } from '../wallet-providers/provider-policy.ts';
 
 const json = { 'content-type': 'application/json' };
 
@@ -39,6 +40,28 @@ describe('chain levels on the channel reads', () => {
     const google = body.levels.google ?? [];
     expect(google[0]).toMatchObject({ level: 'passbook', state: 'locked', reason: 'not_released' });
     expect(google[0]?.canChange).toBe(true);
+  });
+
+  it('reads an Off enrolment with a source as Off, not as needing an account', async () => {
+    const { kit, pass, channelsOf } = await setup();
+    const undo = setWalletProvidersEnabledForTest(true, 'live');
+    try {
+      const google = async () => (await channelsOf(pass.templateId)).levels.google ?? [];
+      expect((await google()).find((l) => l.level === 'org')).toMatchObject({ state: 'needs' });
+      await run(kit.env.DB, 'DROP TRIGGER wallet_provider_accounts_no_new_legacy_insert');
+      await run(
+        kit.env.DB,
+        `INSERT INTO wallet_provider_accounts (id, org_id, mode, provider, revision, credential_id, created_at, updated_at)
+         VALUES ('acct-off', ?, 'live', 'google', 1, 'cred-1', 1, 1)`,
+        [kit.org.id],
+      );
+      expect((await google()).find((l) => l.level === 'org')).toMatchObject({
+        state: 'off',
+        reason: 'off',
+      });
+    } finally {
+      undo();
+    }
   });
 
   it('marks the template level off when the template turns a channel off', async () => {

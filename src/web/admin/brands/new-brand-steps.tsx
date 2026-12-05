@@ -1,6 +1,17 @@
-import { FormField, Input, SwitchRow, WizardReview } from '@/web/ui/index.ts';
+import { Hourglass, Paintbrush, Palette, Tag } from 'lucide-react';
+import { ENTITY } from '@/web/lib/entities.ts';
+import {
+  ChoiceGroup,
+  FormField,
+  Input,
+  type ReviewConsequence,
+  SectionHead,
+  WizardReview,
+} from '@/web/ui/index.ts';
 import { ColorField } from '../orgs/color-field.tsx';
+import { InfoTip } from './info-tip.tsx';
 import type { NewBrandForm, StepId } from './new-brand-form.ts';
+import { AccentTiles } from './new-brand-swatches.tsx';
 
 const PASS_COLORS = [
   ['background', 'Background'],
@@ -30,38 +41,78 @@ export function StepLook({
           />
         )}
       </FormField>
-      <ColorField
-        label="Accent"
-        value={form.accent}
-        fallback="#0f766e"
-        empty="Default"
-        error={errors.accent}
-        onChange={form.setAccent}
-      />
-      {PASS_COLORS.map(([key, label]) => (
+      <AccentTiles pick={form.accentPick} onPick={form.pickAccent} error={errors.accent} />
+      {form.accentPick === 'custom' ? (
         <ColorField
-          key={key}
-          label={label}
-          value={form.colors[key]}
-          fallback="#ffffff"
-          empty="Template"
-          error={errors[key]}
-          onChange={(v) => form.setColor(key, v)}
+          label="Custom accent"
+          value={form.accent}
+          fallback="#0f766e"
+          empty="#RRGGBB"
+          onChange={form.setAccent}
         />
-      ))}
+      ) : null}
+      <SectionHead
+        icon={Paintbrush}
+        title="Pass colours"
+        toggle={{
+          checked: form.colorsOn,
+          onChange: form.toggleColors,
+          label: 'Set pass colours',
+        }}
+      >
+        {PASS_COLORS.map(([key, label]) => (
+          <ColorField
+            key={key}
+            label={label}
+            value={form.colors[key]}
+            fallback="#ffffff"
+            empty="Template"
+            error={errors[key]}
+            onChange={(v) => form.setColor(key, v)}
+          />
+        ))}
+      </SectionHead>
     </>
   );
 }
 
+const Identity = ENTITY.identity.icon;
+const APPLE_CHOICES = [
+  { value: 'now', label: 'Create now', icon: Identity, line: 'Apple starts setting it up.' },
+  { value: 'later', label: 'Not now', icon: Hourglass, line: 'No Apple ID yet.' },
+] as const;
+
 export function StepIdentity({ form }: { form: NewBrandForm }) {
   return (
     <>
-      <FormField label="Handle">
+      <FormField
+        label={
+          <>
+            Pass type ID
+            <InfoTip label="About the pass type ID">
+              Apple's ID for passes from this brand. It follows the brand name.
+            </InfoTip>
+          </>
+        }
+      >
         {(p) => <Input {...p} readOnly value={form.handle ?? ''} className="font-mono" />}
       </FormField>
-      <SwitchRow label="Apple ID" checked={form.apple} onCheckedChange={form.setApple} />
+      <ChoiceGroup
+        idPrefix="brand-apple"
+        label="Apple ID"
+        sections={[{ options: APPLE_CHOICES }]}
+        value={form.apple ? 'now' : 'later'}
+        onChange={(v) => form.setApple(v === 'now')}
+      />
     </>
   );
+}
+
+export function brandConsequences(form: NewBrandForm): ReviewConsequence[] {
+  return [
+    { icon: Palette, text: 'Passes using this brand take its look.' },
+    ...(form.apple ? [{ icon: Identity, text: 'Its Apple ID starts setting up.' }] : []),
+  ];
 }
 
 export function BrandReview({
@@ -71,26 +122,42 @@ export function BrandReview({
   form: NewBrandForm;
   onEdit: (step: StepId) => void;
 }) {
-  const set = PASS_COLORS.filter(([k]) => form.colors[k]).map(([k, l]) => `${l} ${form.colors[k]}`);
+  const set = PASS_COLORS.filter(([k]) => form.colorsOn && form.colors[k]).map(
+    ([k, l]) => `${l} ${form.colors[k]}`,
+  );
+  const swatch = (hex: string) => (
+    <span
+      aria-hidden
+      style={{ backgroundColor: hex }}
+      className="inline-block size-5 rounded-full border border-border-strong"
+    />
+  );
   return (
     <WizardReview<StepId>
       onEdit={onEdit}
+      consequences={brandConsequences(form)}
       sections={[
         {
           id: 'look',
-          title: 'Name and look',
-          items: [
-            { label: 'Name', value: form.name.trim() },
-            { label: 'Accent', value: form.accent || 'Default' },
-            { label: 'Pass colours', value: set.length ? set.join(', ') : 'Template' },
+          title: 'Look',
+          rows: [
+            { icon: Tag, title: form.name.trim() },
+            form.accent
+              ? { avatar: swatch(form.accent), title: form.accent, line: 'Accent', mono: true }
+              : { icon: Palette, title: 'Default accent' },
+            {
+              icon: Paintbrush,
+              title: set.length ? set.join(', ') : 'Template colours',
+              line: 'Pass colours',
+            },
           ],
         },
         {
           id: 'identity',
-          title: 'Identity',
-          items: [
-            { label: 'Handle', value: form.handle ?? '' },
-            { label: 'Apple ID', value: form.apple ? 'Create' : 'Not now' },
+          title: 'IDs',
+          rows: [
+            { icon: Tag, title: form.handle ?? '', line: 'Pass type ID', mono: true },
+            { icon: Identity, title: form.apple ? 'Create now' : 'Not now', line: 'Apple ID' },
           ],
         },
       ]}

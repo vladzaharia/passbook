@@ -12,6 +12,8 @@ import {
   type ApplyCtx,
   type BindingEnv,
   IdpError,
+  PROTECTED_MEMBER_ROLES,
+  type ProtectedMemberRole,
   SIGNUP_KINDS,
   type SignupKind,
   type Target,
@@ -269,3 +271,15 @@ export const signupBody = (groupIds: string[]) => ({
 
 export const sameSet = (a: string[], b: string[]): boolean =>
   new Set(a).size === new Set(b).size && a.every((x) => b.includes(x));
+
+/** The protected roles `setProtectedMember` may write. Unset allows both; anything unparseable allows none (fail closed). */
+export function memberWrites(env: Pick<BindingEnv, 'MEMBER_WRITES'>): ProtectedMemberRole[] {
+  if (env.MEMBER_WRITES === undefined) return [...PROTECTED_MEMBER_ROLES];
+  try {
+    const raw: unknown = JSON.parse(env.MEMBER_WRITES);
+    if (!Array.isArray(raw)) return [];
+    return PROTECTED_MEMBER_ROLES.filter((r) => raw.includes(r));
+  } catch {
+    return [];
+  }
+}

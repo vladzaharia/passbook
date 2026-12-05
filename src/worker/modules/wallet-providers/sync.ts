@@ -23,7 +23,7 @@ import { deferDirtyInstance } from './repo-instance.ts';
 import { ackCleanWalletPlaceholder, deferWalletSyncOperation } from './repo-sync-queue.ts';
 import { listUncertainOperations } from './repo-sync-uncertain.ts';
 import { walletSyncHasWork } from './repo-sync-work.ts';
-import { refreshExpiringSamsungCards } from './samsung-verification.ts';
+import { refreshExpiringSamsungCards } from './samsung-card-refresh-job.ts';
 import { runWalletProviderOperation } from './sync-operation.ts';
 import { finishWalletProviderRetirement } from './sync-operation-retirement.ts';
 import { sweepUncertainOperations } from './sync-uncertain.ts';

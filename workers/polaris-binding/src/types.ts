@@ -1,4 +1,16 @@
 import type { SetupRpc } from './setup-types.ts';
+import type { ClaimChange, ClaimOwner, ClaimView, ManagedGroup } from './types-claims.ts';
+import type { ClientFacts, SignupFacts } from './types-facts.ts';
+
+export type {
+  ClaimChange,
+  ClaimOwner,
+  ClaimType,
+  ClaimValue,
+  ClaimView,
+  ManagedGroup,
+} from './types-claims.ts';
+export type { ClientFacts, SignupFacts } from './types-facts.ts';
 
 /** Codes carried as the `CODE: ` prefix of an RPC error message (custom error fields do not cross RPC). */
 export const IDP_CODES = [
@@ -58,14 +70,28 @@ export interface BindingEnv {
   BREAKER_HOURLY_REMOVALS?: string;
   BREAKER_HOURLY_DISABLES?: string;
   BREAKER_HOURLY_DELETES?: string;
+  /** Platform admin membership changes within 10 minutes that trip `breaker_admin` and freeze. Default 3. */
+  BREAKER_BURST_ADMIN_CHANGES?: string;
+  /** JSON list of the protected roles `setProtectedMember` may write. Unset allows both; `[]` is the kill switch. */
+  MEMBER_WRITES?: string;
 }
 
 export type Layout = 'v2' | 'admin';
 
 /** Roles the binding may write. The platform admin and user groups are registry entries it only reads. */
-export const WRITABLE_ROLES = ['console', 'developer', 'support', 'personal'] as const;
+export const WRITABLE_ROLES = [
+  'console',
+  'developer',
+  'support',
+  'personal',
+  'staff',
+  'beta',
+] as const;
 export type WritableRole = (typeof WRITABLE_ROLES)[number];
 export type Role = WritableRole | 'platform_admin' | 'users';
+/** The two protected roles `setProtectedMember` alone may write. */
+export const PROTECTED_MEMBER_ROLES = ['platform_admin', 'users'] as const;
+export type ProtectedMemberRole = (typeof PROTECTED_MEMBER_ROLES)[number];
 
 export type SignupKind = 'member' | 'developer' | 'member_developer' | 'platform';
 export const SIGNUP_KINDS: readonly SignupKind[] = [
@@ -126,29 +152,12 @@ export const BUCKETS = [
   'scim_write',
   'scim_sync',
   'config_write',
+  'admin_change',
+  'admin_remove',
+  'users_change',
+  'users_change_system',
 ] as const;
 export type Bucket = (typeof BUCKETS)[number];
-
-/** The sign-up policy keys and counts Polaris ID reports. Never a mail host, address or password. */
-export interface SignupFacts {
-  allowUserSignups: 'disabled' | 'withToken' | 'open';
-  emailVerification: 'disabled' | 'optional' | 'required';
-  requireUserEmail: boolean;
-  emailsVerified: boolean;
-  defaultGroups: number;
-  /** Mail is set up: a host and a from address are present. */
-  mail: boolean;
-}
-/** The PassBook client as the page shows it. */
-export interface ClientFacts {
-  name: string;
-  id: string;
-  restricted: boolean;
-  /** Registry roles whose group the client allows. */
-  allowedRoles: string[];
-  logo: boolean;
-  callbacks: number;
-}
 
 export interface Health {
   /** True when config is safe and changes are not frozen. */
@@ -178,6 +187,8 @@ export interface Health {
   frozen: boolean;
   /** Today's starts per budget bucket against the daily budget. */
   budget: Record<string, { day: number; limit: number }>;
+  /** What this binding version offers: a newer main Worker checks before it calls. */
+  features: { protectedMembers: boolean };
 }
 
 export interface DryRun {
@@ -206,6 +217,10 @@ export interface ApplyResult {
   skipped: { role: Target; reason: SkipReason }[];
   dryRun: boolean;
 }
+export interface ProtectedMemberResult {
+  result: 'added' | 'removed' | 'already';
+  dryRun: boolean;
+}
 export type AccountClass = 'created' | 'linked' | 'external';
 export interface Lookup {
   /** Registry roles the account holds (protected ones included) and `g:<key>` for managed groups. */
@@ -231,35 +246,6 @@ export interface Snapshot {
   ended: { subject: string; role: Target }[];
 }
 
-export type ClaimType = 'text' | 'number' | 'boolean' | 'json';
-/** One managed claim value, typed. `null` in a change removes the key. */
-export interface ClaimValue {
-  type: ClaimType;
-  value: unknown;
-}
-export type ClaimChange = ClaimValue | null;
-export type ClaimOwner = { subject: string } | { group: Target };
-export interface ClaimView {
-  /** Managed keys only. */
-  claims: Record<string, ClaimValue>;
-  /** Keys other apps or the owner set, which the binding may not touch. Never listed. */
-  otherKeys: number;
-}
-export interface ManagedGroup {
-  /** The role name, or the group key. */
-  key: string;
-  kind: 'role' | 'custom' | 'adopted';
-  /** Adopted groups only: org rules may feed it. Absent means not delegable. */
-  delegable?: boolean;
-  name: string;
-  friendlyName: string | null;
-  members: number | null;
-  claims: string[];
-  /** Allowed OIDC clients other than PassBook's. */
-  otherClients: number | null;
-  /** Why this group blocks writes, such as `group_name_mismatch`. */
-  flags: string[];
-}
 export interface CallRow {
   id: number;
   callId: string;
@@ -319,6 +305,13 @@ export interface IdpRpc extends SetupRpc {
     disabled: boolean,
     ctx: WriteCtx,
   ): Promise<{ result: 'disabled' | 'enabled' | 'already'; dryRun: boolean }>;
+  /** Adds or removes a member of the platform admin or users group. Not `apply`: no signup, claim or rule reaches these groups. */
+  setProtectedMember(
+    subject: string,
+    role: ProtectedMemberRole,
+    member: boolean,
+    ctx: WriteCtx,
+  ): Promise<ProtectedMemberResult>;
   /** `since` (epoch ms) widens `ended` to every grant ended for a missing member since then. */
   snapshot(ctx: WriteCtx & { since?: number }): Promise<Snapshot>;
   freeze(reason: string, ctx: WriteCtx): Promise<'frozen' | 'already'>;

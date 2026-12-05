@@ -1,7 +1,7 @@
 import { Hono } from 'hono';
 import { MARKETING_PATHS, SITEMAP_PATHS } from '../../../shared/marketing.ts';
 import type { AppBindings } from '../../platform/context.ts';
-import { accessSentPage, homePage, marketingPage } from './pages.ts';
+import { accessPage, accessSentPage, homePage, marketingPage } from './pages.ts';
 
 /** The public site's pages (GET and HEAD), the sitemap, and the one-URL-per-page redirects. */
 export const marketingPageRoutes = new Hono<AppBindings>();
@@ -12,7 +12,7 @@ marketingPageRoutes.get(MARKETING_PATHS.blueprints, (c) =>
   marketingPage(c, MARKETING_PATHS.blueprints),
 );
 marketingPageRoutes.get(MARKETING_PATHS.build, (c) => marketingPage(c, MARKETING_PATHS.build));
-marketingPageRoutes.get(MARKETING_PATHS.access, (c) => marketingPage(c, MARKETING_PATHS.access));
+marketingPageRoutes.get(MARKETING_PATHS.access, accessPage);
 marketingPageRoutes.get(MARKETING_PATHS.accessSent, accessSentPage);
 
 // A trailing slash is the page without it.

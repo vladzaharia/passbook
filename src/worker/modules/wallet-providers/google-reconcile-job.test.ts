@@ -11,8 +11,8 @@ vi.mock('./repo-google-reconcile.ts', () => ({
     CLASSES.filter((c) => c > (p.after ?? ''))
       .slice(0, limit)
       .map((c) => ({ instanceId: `i${c}`, classIdHash: c })),
-  markInstanceDirty: async (_db: unknown, id: string) => {
-    marked.push(id);
+  markInstanceDirty: async (_db: unknown, i: { orgId: string; mode: string; id: string }) => {
+    marked.push(`${i.orgId}/${i.mode}/${i.id}`);
   },
 }));
 
@@ -38,7 +38,7 @@ describe('wallet.google_reconcile', () => {
     await handleGoogleReconcile(sent[0] as typeof job, ctx);
     // The second page was short: the walk ends.
     expect(sent).toHaveLength(1);
-    expect(marked).toEqual(CLASSES.map((c) => `i${c}`));
+    expect(marked).toEqual(CLASSES.map((c) => `o/live/i${c}`));
   });
 
   it('stops at the cap and logs a stable code', async () => {

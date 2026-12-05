@@ -5,7 +5,8 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { AppleWalletBadge } from './apple-wallet-badge.tsx';
 import { JsonViewer } from './code-block.tsx';
 import { DATE_RANGES, FilterBar, rangeStart } from './filter-bar.tsx';
-import { CopyField, middle, SecretReveal } from './secret-reveal.tsx';
+import { middle } from './reveal-panel.tsx';
+import { CopyField, SecretReveal } from './secret-reveal.tsx';
 import { TooltipProvider } from './tooltip.tsx';
 import { confirmWord, TypedConfirmDialog } from './typed-confirm-dialog.tsx';
 
@@ -116,12 +117,11 @@ describe('SecretReveal', () => {
         />,
       ),
     );
-    expect(screen.getByText('Copy the secret now. It is not shown again.')).toBeInTheDocument();
+    expect(screen.getByText('Shown once. Store it before you close this.')).toBeInTheDocument();
     expect(screen.queryByText(/wk_live/)).toBeNull();
-    await user.click(screen.getByRole('button', { name: 'Show API key' }));
-    expect(
-      screen.getByText(middle('wk_live_abcdefghijklmnopqrstuvwxyz0123456789')),
-    ).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Reveal API key' }));
+    // A long value shows its ends; the tooltip holds the whole of it.
+    expect(screen.getByText('wk_live_abcd…yz0123456789')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Copy API key' })).toBeInTheDocument();
     const done = screen.getByRole('button', { name: 'Done' });
     expect(done).toBeDisabled();

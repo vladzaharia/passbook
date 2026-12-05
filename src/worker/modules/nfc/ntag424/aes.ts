@@ -10,8 +10,16 @@ export async function cbcEncrypt(
   data: Uint8Array,
 ): Promise<Uint8Array> {
   if (data.length === 0 || data.length % BLOCK !== 0) throw new RangeError('whole blocks only');
-  const k = await crypto.subtle.importKey('raw', key, { name: 'AES-CBC' }, false, ['encrypt']);
-  const out = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-CBC', iv }, k, data));
+  const k = await crypto.subtle.importKey('raw', key as BufferSource, { name: 'AES-CBC' }, false, [
+    'encrypt',
+  ]);
+  const out = new Uint8Array(
+    await crypto.subtle.encrypt(
+      { name: 'AES-CBC', iv: iv as BufferSource },
+      k,
+      data as BufferSource,
+    ),
+  );
   return out.slice(0, data.length);
 }
 

@@ -133,7 +133,7 @@ describe('I lost my phone as an operation', () => {
     const sheet = await screen.findByRole('dialog', { name: 'Lost phone' });
     for (const label of [
       'Replace code and link',
-      'Sign out other devices',
+      'Sign out other email sign-ins',
       'Update your wallets',
       'Email the new pass',
     ])

@@ -107,6 +107,8 @@ export async function planSession(
     hold: null,
     remote_approvals: 0,
     config_epoch: 0,
+    archived_at: null,
+    deleted_at: null,
   });
   return {
     id,

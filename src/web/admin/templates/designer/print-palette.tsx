@@ -31,6 +31,7 @@ export function PrintPalette({
             description={why}
             icon={KIND_ICON[kind]}
             checked={false}
+            mark={false}
             disabled={!!why}
             onSelect={() => onAdd(kind)}
             className="min-h-0 items-center p-2.5"

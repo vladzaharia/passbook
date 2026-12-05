@@ -114,7 +114,7 @@ describe('PATCH pass-setup: input and scopes', () => {
   it('refuses a read-only key, a member without org:manage and another org’s key', async () => {
     const readOnly = await api.key({ scopes: ['org:read'] });
     expect((await patch({ brand: { accent: '#112233' } }, { headers: readOnly })).status).toBe(403);
-    const publisher = await api.member(['template_publisher']);
+    const publisher = await api.member(['template_reviewer']);
     const res = await api.call(
       'PATCH',
       base(),

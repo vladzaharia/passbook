@@ -56,6 +56,13 @@
         "default": "Standard",
         "x-widget": "select"
       },
+      "plan": {
+        "type": "string",
+        "x-label": "Plan",
+        "x-group": "Holder",
+        "x-order": 45,
+        "maxLength": 40
+      },
       "since": {
         "type": "string",
         "x-label": "Since",
@@ -261,6 +268,15 @@
     {
       "to": {
         "field": [
+          "plan-poster"
+        ]
+      },
+      "value": "{{plan}}",
+      "omitIfEmpty": true
+    },
+    {
+      "to": {
+        "field": [
           "since-poster",
           "since"
         ]
@@ -444,7 +460,10 @@
       "loyalty",
       "library",
       "student",
-      "id"
+      "id",
+      "artwork",
+      "fan club",
+      "poster"
     ],
     "title": "{{holder}}",
     "subtitle": "{{tier}}",

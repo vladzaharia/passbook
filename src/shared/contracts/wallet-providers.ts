@@ -160,11 +160,7 @@ export const WalletEnrolmentSchema = z.strictObject({
   platformAvailable: z.boolean(),
   state: z.enum(['absent', 'off', 'on', 'held', 'revoked']),
   enrolmentRevision: revision,
-  prerequisites: z.strictObject({
-    check: z.boolean(),
-    /** Null in Test mode, which needs no round trip. */
-    roundTrip: z.boolean().nullable(),
-  }),
+  prerequisites: z.strictObject({ check: z.boolean() }),
   hold: z.strictObject({ at: TimestampSchema, reason: z.string() }).nullable(),
   issuance: WalletProviderIssuanceSchema,
 });

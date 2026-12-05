@@ -1,5 +1,7 @@
 import type { Brand } from '@/shared/contracts/brands.ts';
+import { STEP_UP_ACTIONS } from '@/shared/copy/step-up-actions.ts';
 import { archiveBrandConfirm, retireAppleIdConfirm } from '@/web/lib/confirms-brands.ts';
+import { isStepUp, requestStepUp } from '@/web/lib/step-up.ts';
 import { ConfirmDialog, confirmWord, TypedConfirmDialog, toast } from '@/web/ui/index.ts';
 import { useArchiveBrand, useRetireAppleId } from './api.ts';
 
@@ -36,12 +38,25 @@ export function BrandDialogs({
           confirmLabel={retireCopy.confirmLabel}
           description={retireCopy.description}
           word={confirmWord({ title: brand.name })}
-          onConfirm={async () => {
-            await retire.mutateAsync({
-              identityId: brand.apple?.identityId ?? '',
-              confirm: brand.name,
-            });
-            toast.success('Apple ID retiring');
+          onConfirm={async function retireNow(): Promise<void> {
+            try {
+              await retire.mutateAsync({
+                identityId: brand.apple?.identityId ?? '',
+                confirm: brand.name,
+              });
+              toast.success('Apple ID retiring');
+            } catch (cause) {
+              if (!isStepUp(cause)) throw cause;
+              // The dialog closes; Confirmed offers the retire the person already typed the name for.
+              requestStepUp({
+                label: STEP_UP_ACTIONS.retireApple.label,
+                retry: {
+                  label: STEP_UP_ACTIONS.retireApple.retry,
+                  run: () =>
+                    retireNow().catch((e) => toast.error(e, STEP_UP_ACTIONS.retireApple.failed)),
+                },
+              });
+            }
           }}
         >
           <code className="block truncate font-mono text-xs text-fg-muted">

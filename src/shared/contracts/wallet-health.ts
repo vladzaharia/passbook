@@ -18,6 +18,8 @@ export const WalletHealthSchema = z.strictObject({
   uncertain: z.number().int().nonnegative(),
   /** Uncertain updates still inside the grace window: they settle by themselves. */
   uncertainWaiting: z.number().int().nonnegative(),
+  /** Samsung passes closed as never issued although a card had been served and not confirmed. */
+  unconfirmedClosed: z.number().int().nonnegative(),
   /** The provider's last save or removal report. */
   callbackAt: TimestampSchema.nullable(),
 });

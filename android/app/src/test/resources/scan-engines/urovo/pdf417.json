@@ -1,0 +1,15 @@
+{
+  "vendor": "urovo",
+  "verified": false,
+  "sender": "com.ubx.scanner",
+  "action": "android.intent.ACTION_DECODE_DATA",
+  "extras": {
+    "barcode_string": "PBPDF417|20261204|ADMIT1",
+    "barcode_type": "PDF417",
+    "length": 0
+  },
+  "expect": {
+    "value": "PBPDF417|20261204|ADMIT1",
+    "symbology": "pdf417"
+  }
+}

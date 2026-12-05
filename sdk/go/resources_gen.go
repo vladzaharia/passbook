@@ -1209,7 +1209,7 @@ func (r *PlatformSettingsResource) Retrieve(ctx context.Context, opts ...Request
 	return &out, nil
 }
 
-// Update Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide or billing.costModel `PUT /api/v1/platform/settings`
+// Update Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide, billing.costModel or a setting that weakens security `PUT /api/v1/platform/settings`
 func (r *PlatformSettingsResource) Update(ctx context.Context, body *PlatformSettingsUpdateBody, opts ...RequestOption) (*PlatformSettingsUpdateResult, error) {
 	var out PlatformSettingsUpdateResult
 	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/platform/settings", body: body}, &out, opts); err != nil {
@@ -2684,15 +2684,6 @@ func (r *IdentitiesResource) Create(ctx context.Context, body *IdentitiesCreateB
 	return &out, nil
 }
 
-// Renew Get a new certificate now (managed identities) `POST /api/v1/identities/{id}/renew`
-func (r *IdentitiesResource) Renew(ctx context.Context, id string, opts ...RequestOption) (*IdentitiesRenewResult, error) {
-	var out IdentitiesRenewResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/identities/" + pathEscape(id) + "/renew"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // Retire Retire an identity of the organization for good (Idempotency-Key) `POST /api/v1/identities/{id}/retire`
 func (r *IdentitiesResource) Retire(ctx context.Context, id string, body *IdentitiesRetireBody, opts ...RequestOption) (*IdentitiesRetireResult, error) {
 	var out IdentitiesRetireResult
@@ -2737,6 +2728,15 @@ func newScanningSessionsDevicesResource(c *core) *ScanningSessionsDevicesResourc
 	return &ScanningSessionsDevicesResource{
 		c: c,
 	}
+}
+
+// BulkSetType Switch several devices to another type (Idempotency-Key) `POST /api/v1/scanning-sessions/{id}/devices/type`
+func (r *ScanningSessionsDevicesResource) BulkSetType(ctx context.Context, id string, body *ScanningSessionsDevicesBulkSetTypeBody, opts ...RequestOption) (*ScanningSessionsDevicesBulkSetTypeResult, error) {
+	var out ScanningSessionsDevicesBulkSetTypeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/type", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // ClearPINLock Clear a kiosk’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`
@@ -2823,6 +2823,15 @@ func newScanningSessionsResource(c *core) *ScanningSessionsResource {
 	}
 }
 
+// Archive Archive a scanning session: ends it, signs its devices out and makes it read-only `POST /api/v1/scanning-sessions/{id}/archive`
+func (r *ScanningSessionsResource) Archive(ctx context.Context, id string, opts ...RequestOption) (*ScanningSessionsArchiveResult, error) {
+	var out ScanningSessionsArchiveResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/archive"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // KioskPresets Kiosk presets `GET /api/v1/kiosk-presets`
 func (r *ScanningSessionsResource) KioskPresets(ctx context.Context, opts ...RequestOption) (*ScanningSessionsKioskPresetsResult, error) {
 	var out ScanningSessionsKioskPresetsResult
@@ -2841,6 +2850,15 @@ func (r *ScanningSessionsResource) List(ctx context.Context, query *ScanningSess
 func (r *ScanningSessionsResource) OverrideHours(ctx context.Context, id string, body *ScanningSessionsOverrideHoursBody, opts ...RequestOption) (*ScanningSessionsOverrideHoursResult, error) {
 	var out ScanningSessionsOverrideHoursResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/hold", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Restore Restore an archived scanning session (it stays ended) `POST /api/v1/scanning-sessions/{id}/restore`
+func (r *ScanningSessionsResource) Restore(ctx context.Context, id string, opts ...RequestOption) (*ScanningSessionsRestoreResult, error) {
+	var out ScanningSessionsRestoreResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/restore"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -5038,13 +5056,34 @@ func (r *ScanSetupsResource) Retrieve(ctx context.Context, id string, opts ...Re
 	return &out, nil
 }
 
-type ScanStaffResource struct {
+type ScanStaffBadgesResource struct {
 	c *core
+}
+
+func newScanStaffBadgesResource(c *core) *ScanStaffBadgesResource {
+	return &ScanStaffBadgesResource{
+		c: c,
+	}
+}
+
+// SendInvite Send the badge invite again `POST /api/v1/scan-staff/{id}/badges/{badgeId}/invite`
+func (r *ScanStaffBadgesResource) SendInvite(ctx context.Context, id string, badgeId string, opts ...RequestOption) (*ScanStaffBadgesSendInviteResult, error) {
+	var out ScanStaffBadgesSendInviteResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan-staff/" + pathEscape(id) + "/badges/" + pathEscape(badgeId) + "/invite"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type ScanStaffResource struct {
+	c      *core
+	Badges *ScanStaffBadgesResource
 }
 
 func newScanStaffResource(c *core) *ScanStaffResource {
 	return &ScanStaffResource{
-		c: c,
+		c:      c,
+		Badges: newScanStaffBadgesResource(c),
 	}
 }
 

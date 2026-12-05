@@ -2,6 +2,7 @@ import { accountsApi } from './api-accounts.ts';
 import { claimsApi } from './api-claims.ts';
 import { directoryApi } from './api-directory.ts';
 import { signupApi } from './api-groups.ts';
+import { protectedApi } from './api-protected.ts';
 import { createCall } from './call.ts';
 import { groupAdminApi } from './group-admin.ts';
 import { createGate } from './health.ts';
@@ -35,6 +36,7 @@ export function createApi(env: BindingEnv, deps: Deps): IdpRpc & SetupRpc {
     health: gate.health,
     ...signupApi(shared),
     ...accountsApi(shared),
+    ...protectedApi(shared),
     ...directoryApi(shared),
     ...groupAdminApi(shared),
     ...claimsApi(shared),

@@ -306,7 +306,7 @@ export async function scopedCandidate(
   hash: string,
   rule: PinRule = 'exact',
 ): Promise<ProjectionCandidate> {
-  const candidate = await getProjectionCandidate(ctx.env.DB, id);
+  const candidate = await getProjectionCandidate(ctx.env.DB, scope, id);
   if (!candidate || !sameScope(candidate, scope)) throw missing();
   if (
     candidate.candidateHash !== hash ||
