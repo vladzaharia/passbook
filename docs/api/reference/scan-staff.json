@@ -360,6 +360,7 @@
     }
   },
   "scan-staff.getScanStaffById": {
+    "description": "Returns one staff member as the staff list shows them. An org-bound key reads only its own organization's staff.",
     "response": {
       "id": "0193a1b2-7c00-7000-8000-000000000022",
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",

@@ -18,8 +18,6 @@ export function registerStaffOne(router: ReturnType<typeof createRouter>): void 
       method: 'get',
       path: '/{id}',
       summary: 'Get one staff member',
-      description:
-        'One staff member as the staff list shows them. An org-bound API key reads only staff of its own organization.',
       auth: { scope: 'scanning:admin' },
       params: IdParamSchema,
       query: KeyOrgQuery,

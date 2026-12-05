@@ -277786,6 +277786,7 @@
           "resource": "scanStaff",
           "method": "retrieve"
         },
+        "description": "Returns one staff member as the staff list shows them. An org-bound key reads only its own organization's staff.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
