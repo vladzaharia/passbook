@@ -2,6 +2,7 @@ package im.plrs.passbook.reader.protocol;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertSame;
 import static org.junit.Assert.assertTrue;
 
 import im.plrs.passbook.reader.protocol.ApduAllowList.Intent;
@@ -121,6 +122,12 @@ public final class Ev2ZeroKeyTest {
         rig.send("a1", "90AF000020" + hex(encrypt(ZERO, concat(rndA, rotl(rndB)))) + "00");
         assertTrue(rig.out.lastRefused);
         assertEquals(0, rig.slot.sent.size());
+    }
+
+    @Test public void aNon16ByteAnswerToEitherAuthenticationStoresTheMarker() {
+        String odd = "33".repeat(17) + "91AF";
+        assertSame(Ev2ZeroKey.UNJUDGED, Ev2ZeroKey.challengeOf("9071000002000000", odd));
+        assertSame(Ev2ZeroKey.UNJUDGED, Ev2ZeroKey.challengeOf("90AA0000010000", odd));
     }
 
     /** Steps grouped into apdu ops: a step with batch true joins the op before it. */

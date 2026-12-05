@@ -42,6 +42,8 @@ final class Ev2ZeroKeyTests: XCTestCase {
         XCTAssertEqual(state, .challenge(second))
         state = Ev2ZeroKey.observe(state, apdu: [0x90, 0x71, 0, 0, 0], response: [UInt8](repeating: 0x33, count: 17) + [0x91, 0xAF])
         XCTAssertEqual(state, .unjudgeable)
+        state = Ev2ZeroKey.observe(.challenge(first), apdu: [0x90, 0xAA, 0, 0, 0], response: [UInt8](repeating: 0x33, count: 17) + [0x91, 0xAF])
+        XCTAssertEqual(state, .unjudgeable)
     }
 
     func testUnjudgeableChallengeRefusesAnyPartTwo() {

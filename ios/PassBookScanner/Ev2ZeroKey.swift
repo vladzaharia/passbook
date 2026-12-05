@@ -33,12 +33,12 @@ enum Ev2ZeroKey {
     }
 
     /// The state after an exchange. Only a `90 71` / `90 AA` answered `91AF` replaces it (a 16-byte challenge, or
-    /// the sentinel for `90 71` with any other length); every other exchange leaves it alone.
+    /// the sentinel for any other length); every other exchange leaves it alone.
     static func observe(_ pending: Pending?, apdu: [UInt8], response: [UInt8]) -> Pending? {
         guard apdu.count >= 2, apdu[0] == 0x90, apdu[1] == 0x71 || apdu[1] == 0xAA,
               response.count >= 2, response[response.count - 2] == 0x91, response[response.count - 1] == 0xAF else { return pending }
         if response.count == 18 { return .challenge(Array(response[0..<16])) }
-        return apdu[1] == 0x71 ? .unjudgeable : pending
+        return .unjudgeable
     }
 
     private static func decrypt(_ data: [UInt8]) -> [UInt8]? {
