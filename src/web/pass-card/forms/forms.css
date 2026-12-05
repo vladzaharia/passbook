@@ -12,6 +12,7 @@
   align-items: flex-start;
   gap: 28px 24px;
   color: var(--pf-ink);
+  font-family: var(--pk-font-sans);
 }
 .pf-form {
   display: flex;

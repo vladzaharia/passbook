@@ -26,6 +26,7 @@
   letter-spacing: 0.06em;
   white-space: nowrap;
   pointer-events: none;
+  box-shadow: 0 0 0 1px var(--pf-chip-ink);
 }
 .pf-marker[data-kind="none"] {
   outline: 2px dashed var(--pf-chip);
@@ -45,6 +46,7 @@
     linear-gradient(var(--pf-chip) 0 0) bottom right / 14px 3px,
     linear-gradient(var(--pf-chip) 0 0) bottom right / 3px 14px;
   background-repeat: no-repeat;
+  filter: drop-shadow(0 0 1px var(--pf-chip-ink)) drop-shadow(0 0 1px var(--pf-chip-ink));
 }
 
 /* Paper is paper: white, with a hairline so it reads on a dark page. */

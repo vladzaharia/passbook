@@ -6,41 +6,64 @@ export interface Box {
 }
 
 const GAP = 10;
+/** How far the corner brackets reach past the code. */
+export const BRACKET = 6;
 
 const hits = (a: Box, b: Box) =>
   a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
 
+export interface PlaceOptions {
+  /** What the chip must never cover: the code with its plate and brackets. Default: the box plus the brackets. */
+  keep?: Box | undefined;
+  /** A form with no code may put the chip over its own blank corner when nothing around it is free. */
+  inside?: boolean | undefined;
+}
+
 /**
- * Where the chip goes: the first spot around the box that stays inside the form and off every text box.
- * Above, below, then to the side. Never over the code itself; when nothing is free the spot with the fewest text hits wins, clamped into the form.
+ * Where the chip goes: the first spot around the code that stays inside the form, off the code's plate and off every text box.
+ * Above, below, then to the side, each aligned left, then right. When nothing is free the spot with the fewest text hits wins,
+ * but the code is never covered.
  */
 export function placeChip(
   box: Box,
   chip: { w: number; h: number },
-  bounds: { w: number; h: number },
+  bounds: Box,
   avoid: readonly Box[],
+  opts: PlaceOptions = {},
 ): { x: number; y: number } {
   const { w, h } = chip;
+  const keep = opts.keep ?? {
+    x: box.x - BRACKET,
+    y: box.y - BRACKET,
+    w: box.w + 2 * BRACKET,
+    h: box.h + 2 * BRACKET,
+  };
+  const top = keep.y - h - GAP / 2;
+  const bottom = keep.y + keep.h + GAP / 2;
   const spots = [
-    { x: box.x, y: box.y - h - GAP },
-    { x: box.x, y: box.y + box.h + GAP },
-    { x: box.x + box.w + GAP, y: box.y },
-    { x: box.x - w - GAP, y: box.y },
+    { x: box.x, y: top },
+    { x: box.x + box.w - w, y: top },
+    { x: box.x, y: bottom },
+    { x: box.x + box.w - w, y: bottom },
+    { x: keep.x + keep.w + GAP / 2, y: box.y },
+    { x: keep.x - w - GAP / 2, y: box.y },
   ];
-  const fits = (s: { x: number; y: number }) =>
-    s.x >= 0 &&
-    s.y >= 0 &&
-    s.x + w <= bounds.w &&
-    s.y + h <= bounds.h &&
-    !avoid.some((t) => hits({ x: s.x, y: s.y, w, h }, t));
-  const spot = spots.find(fits);
-  if (spot) return spot;
+  if (opts.inside) spots.push({ x: box.x + box.w - w - GAP, y: box.y + GAP });
   const clamp = (s: { x: number; y: number }) => ({
-    x: Math.min(Math.max(0, s.x), Math.max(0, bounds.w - w)),
-    y: Math.min(Math.max(0, s.y), Math.max(0, bounds.h - h)),
+    x: Math.min(Math.max(bounds.x, s.x), Math.max(bounds.x, bounds.x + bounds.w - w)),
+    y: Math.min(Math.max(bounds.y, s.y), Math.max(bounds.y, bounds.y + bounds.h - h)),
   });
+  const at = (s: { x: number; y: number }): Box => ({ x: s.x, y: s.y, w, h });
   const cost = (s: { x: number; y: number }) =>
-    avoid.reduce((n, t) => n + (hits({ x: s.x, y: s.y, w, h }, t) ? 1 : 0), 0);
+    (hits(at(s), keep) ? 1000 : 0) + avoid.filter((t) => hits(at(s), t)).length;
+  const inside = (s: { x: number; y: number }) =>
+    s.x >= bounds.x &&
+    s.y >= bounds.y &&
+    s.x + w <= bounds.x + bounds.w &&
+    s.y + h <= bounds.y + bounds.h;
+  const free = spots.find((s) => inside(s) && cost(s) === 0);
+  if (free) return free;
+  if (opts.inside) return clamp(spots[spots.length - 1] as { x: number; y: number });
   let best = clamp(spots[0] as { x: number; y: number });
   for (const s of spots) {
     const c = clamp(s);

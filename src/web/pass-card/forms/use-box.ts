@@ -5,14 +5,17 @@ export interface Measured {
   box: Box;
   /** Every run of text on the form, in stage pixels: chips stay off these. */
   avoid: Box[];
-  bounds: { w: number; h: number };
+  /** The code's own plate (the white square around it), which the chip must not cover either. */
+  keep: Box;
+  /** The screen or paper the chip has to stay inside. */
+  bounds: Box;
 }
 
 const same = (a: Box, b: Box) => a.x === b.x && a.y === b.y && a.w === b.w && a.h === b.h;
 const sameAll = (a: Measured, b: Measured) =>
   same(a.box, b.box) &&
-  a.bounds.w === b.bounds.w &&
-  a.bounds.h === b.bounds.h &&
+  same(a.keep, b.keep) &&
+  same(a.bounds, b.bounds) &&
   a.avoid.length === b.avoid.length &&
   a.avoid.every((v, i) => same(v, b.avoid[i] as Box));
 
@@ -31,6 +34,18 @@ function scopesOf(root: HTMLElement): Scope[] {
   return scopes;
 }
 
+/** The code's plate: the outermost ancestor that hugs it (within a quiet-zone's width), so the chip never lands on the white square. */
+function plateOf(target: Element): Element {
+  const t = target.getBoundingClientRect();
+  let plate = target;
+  for (let p = plate.parentElement; p && p.tagName !== 'BODY'; p = p.parentElement) {
+    const r = p.getBoundingClientRect();
+    if (r.left < t.left - 32 || r.top < t.top - 32 || r.right > t.right + 32 || r.bottom > t.bottom + 32) break;
+    plate = p;
+  }
+  return plate;
+}
+
 /** The first match of `selector` in the stage or in a frame, and the stage's text, all in the stage's own pixels (so scaled content measures true). */
 export function measure(root: HTMLElement, selector: string): Measured | null {
   const o = root.getBoundingClientRect();
@@ -46,10 +61,14 @@ export function measure(root: HTMLElement, selector: string): Measured | null {
     };
   };
   let box: Box | null = null;
+  let keep: Box | null = null;
   const avoid: Box[] = [];
   for (const { doc, frame } of scopesOf(root)) {
     const target = doc.querySelector(selector);
-    if (target && !box) box = toStage(target.getBoundingClientRect(), frame);
+    if (target && !box) {
+      box = toStage(target.getBoundingClientRect(), frame);
+      keep = toStage(plateOf(target).getBoundingClientRect(), frame);
+    }
     const node = doc as Node;
     const owner = node.nodeType === 9 ? (node as Document) : (node.ownerDocument ?? document);
     const walker = owner.createTreeWalker(
@@ -73,7 +92,22 @@ export function measure(root: HTMLElement, selector: string): Measured | null {
       if (r.w > 0 && r.h > 0) avoid.push(r);
     }
   }
-  return box ? { box, avoid, bounds: { w: o.width, h: o.height } } : null;
+  if (!box || !keep) return null;
+  const phone = root.querySelector<HTMLElement>('.pf-phone');
+  let bounds: Box = { x: 0, y: 0, w: o.width, h: o.height };
+  if (phone) {
+    // Inside the bezel: a chip never rides on the frame.
+    const p = phone.getBoundingClientRect();
+    const k = phone.offsetWidth ? p.width / phone.offsetWidth : 1;
+    const inset = (parseFloat(getComputedStyle(phone).borderTopWidth) || 0) * k + 4;
+    bounds = {
+      x: p.left - o.left + inset,
+      y: p.top - o.top + inset,
+      w: p.width - 2 * inset,
+      h: p.height - 2 * inset,
+    };
+  }
+  return { box, keep, avoid, bounds };
 }
 
 /** Re-measures when the stage, the target, a frame or a late image changes. */

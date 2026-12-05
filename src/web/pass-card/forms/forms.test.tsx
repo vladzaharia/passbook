@@ -123,35 +123,57 @@ describe('PassForms', () => {
 
 describe('placeChip', () => {
   const chip = { w: 90, h: 22 };
-  const bounds = { w: 300, h: 400 };
+  const bounds = { x: 0, y: 0, w: 300, h: 400 };
   const box = { x: 100, y: 100, w: 80, h: 80 };
-  const hits = (a: { x: number; y: number }, b: { x: number; y: number; w: number; h: number }) =>
-    a.x < b.x + b.w && b.x < a.x + chip.w && a.y < b.y + b.h && b.y < a.y + chip.h;
+  type R = { x: number; y: number; w: number; h: number };
+  const over = (at: { x: number; y: number }, b: R) =>
+    at.x < b.x + b.w && b.x < at.x + chip.w && at.y < b.y + b.h && b.y < at.y + chip.h;
+  // The code with its plate and brackets: what the shots showed the chip sitting on.
+  const plate = { x: box.x - 20, y: box.y - 20, w: box.w + 40, h: box.h + 40 };
 
-  it('goes above the box when there is room', async () => {
-    expect(placeChip(box, chip, bounds, [])).toEqual({ x: 100, y: 68 });
+  it('goes above the code, clear of its brackets, when there is room', () => {
+    const at = placeChip(box, chip, bounds, []);
+    expect(at.y + chip.h).toBeLessThan(box.y - 6);
   });
 
-  it('moves below when text is above', async () => {
+  it('stays off the plate around the code', () => {
+    const at = placeChip(box, chip, bounds, [], { keep: plate });
+    expect(over(at, plate)).toBe(false);
+  });
+
+  it('never covers the code or its brackets when text surrounds it', () => {
+    const text: R[] = [
+      { x: 0, y: 40, w: 300, h: 40 },
+      { x: 0, y: 200, w: 300, h: 40 },
+      { x: 0, y: 90, w: 90, h: 100 },
+      { x: 190, y: 90, w: 110, h: 100 },
+    ];
+    const at = placeChip(box, chip, bounds, text, { keep: plate });
+    expect(over(at, plate)).toBe(false);
+  });
+
+  it('moves below when text is above', () => {
     const text = { x: 90, y: 60, w: 200, h: 30 };
     const at = placeChip(box, chip, bounds, [text]);
     expect(at.y).toBeGreaterThan(box.y + box.h);
-    expect(hits(at, text)).toBe(false);
+    expect(over(at, text)).toBe(false);
   });
 
-  it('stays inside the form when the box is at the edge', async () => {
-    const at = placeChip({ x: 0, y: 0, w: 80, h: 80 }, chip, bounds, []);
-    expect(at.x).toBeGreaterThanOrEqual(0);
-    expect(at.y).toBeGreaterThanOrEqual(0);
-    const low = placeChip({ x: 210, y: 380, w: 80, h: 20 }, chip, bounds, []);
-    expect(low.x + chip.w).toBeLessThanOrEqual(bounds.w);
-    expect(low.y + chip.h).toBeLessThanOrEqual(bounds.h);
+  it('stays inside the frame it is given, not the stage', () => {
+    const frame = { x: 40, y: 40, w: 200, h: 300 };
+    const edge = { x: 150, y: 60, w: 80, h: 30 };
+    const at = placeChip(edge, chip, frame, [], { inside: true });
+    expect(at.x).toBeGreaterThanOrEqual(frame.x);
+    expect(at.x + chip.w).toBeLessThanOrEqual(frame.x + frame.w);
+    expect(at.y).toBeGreaterThanOrEqual(frame.y);
+    expect(at.y + chip.h).toBeLessThanOrEqual(frame.y + frame.h);
   });
 
-  it('clamps into the form when nothing is free', async () => {
+  it('a form with no code may use its own blank corner', () => {
     const wall = { x: 0, y: 0, w: 300, h: 400 };
-    const at = placeChip(box, chip, bounds, [wall]);
-    expect(at.x).toBeGreaterThanOrEqual(0);
-    expect(at.x + chip.w).toBeLessThanOrEqual(bounds.w);
+    const none = { x: 40, y: 100, w: 220, h: 80 };
+    const at = placeChip(none, chip, bounds, [wall], { inside: true });
+    expect(at.x + chip.w).toBeLessThanOrEqual(none.x + none.w);
+    expect(at.y).toBeGreaterThanOrEqual(none.y);
   });
 });
