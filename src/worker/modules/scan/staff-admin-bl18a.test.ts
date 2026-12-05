@@ -136,7 +136,7 @@ describe('overridesThisHour on staff changes', () => {
       b.kit.env,
     );
 
-  it('is on the PATCH, unlock-pin and create answers', async () => {
+  it('is on the GET, PATCH, unlock-pin and create answers', async () => {
     const orgId = b.kit.org.id;
     const m = await makeScanStaff(b.kit.fx, { orgId, role: 'manager' });
     const requester = await makeScanStaff(b.kit.fx, { orgId, role: 'door' });
@@ -148,6 +148,9 @@ describe('overridesThisHour on staff changes', () => {
     const scanner = await b.kit.scanner();
     await grantOverride(orgId, m.id, badge.id, scanner.id, requester.id, b.kit.clock.now() - 5_000);
 
+    const one = await get(`scan-staff/${m.id}`);
+    expect(one.status).toBe(200);
+    expect(((await one.json()) as { overridesThisHour: number }).overridesThisHour).toBe(1);
     const patched = await send('PATCH', `scan-staff/${m.id}`, { name: 'Renamed' });
     expect(patched.status).toBe(200);
     expect(((await patched.json()) as { overridesThisHour: number }).overridesThisHour).toBe(1);

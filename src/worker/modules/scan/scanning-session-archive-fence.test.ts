@@ -77,6 +77,10 @@ describe('every write on an archived session is fenced', () => {
       'POST /api/v1/scanning-sessions/:id/devices/:deviceId/clear-pin-lock': [
         `${base}/devices/${d.id}/clear-pin-lock`,
       ],
+      'PUT /api/v1/scanning-sessions/:id/devices/:deviceId/network': [
+        `${base}/devices/${d.id}/network`,
+        { cidrs: [] },
+      ],
     };
     const app = createApp({ stores: fake.stores });
     const mounted = new Set(
@@ -198,7 +202,7 @@ describe('a revoked device on an archived session stays revoked', () => {
     await archive(s.id);
     for (const path of ['pairing', 'pair-here'])
       await expectProblem(
-        await call('POST', `/scanners/${d.id}/${path}?restore=true`),
+        await call('POST', `/scanners/${d.id}/${path}?restore=true`, {}),
         409,
         ARCHIVED,
       );
