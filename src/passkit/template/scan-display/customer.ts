@@ -62,7 +62,7 @@ const stripWhere = (value: unknown): unknown =>
         )
       : value;
 
-/** The Door scope minus inputs, the scanner, counts, the external id and where-bearing history. */
+/** The Door scope minus inputs, the scanner, counts, the external id, the door and hours, and where-bearing history. */
 export function customerScope(
   scope: ScanDisplayScope,
   withheld: readonly string[] = [],
@@ -71,6 +71,7 @@ export function customerScope(
   const rec = (v: unknown) => (v && typeof v === 'object' && !Array.isArray(v) ? v : null);
   if (rec(out.event))
     out.event = omit(out.event as object, ['arrived', 'expected', 'capacity']) as never;
+  if (rec(out.access)) out.access = omit(out.access as object, ['zone', 'hours']) as never;
   if (rec(out.pass)) out.pass = omit(out.pass as object, ['externalId']) as never;
   if (rec(out.fields)) out.fields = omit(out.fields as object, withheld) as never;
   if (out.history !== undefined) out.history = stripWhere(out.history) as never;
