@@ -13,7 +13,11 @@ import { orgBrandOf } from './repo-session.ts';
 import { observedScanningSession } from './scanning-workspace-observation.ts';
 
 /** A branding column that does not parse reads as unset: the type read must still answer. */
-export function brandingOf(ctx: ServiceContext, orgId: string, raw: string | undefined): unknown {
+export function brandingOf(
+  ctx: ServiceContext,
+  orgId: string,
+  raw: string | null | undefined,
+): unknown {
   try {
     return JSON.parse(raw ?? '{}');
   } catch {
