@@ -18,12 +18,14 @@ import {
 let k: Kit;
 let personalSid = '';
 let ordinarySid = '';
+let personalOrgId = '';
 beforeAll(async () => {
   k = await kit();
   const personal = await ratedStatement(k);
   const ordinary = await ratedStatement(k);
   personalSid = personal.sid;
   ordinarySid = ordinary.sid;
+  personalOrgId = personal.orgId;
   const owner = await makeUser(fixtures(k.rk.kit.env, k.rk.kit.clock));
   await withoutTrigger(k.rk.kit.env.DB, 'orgs_personal_fixed', () =>
     run(k.rk.kit.env.DB, 'UPDATE orgs SET personal_user_id = ?1 WHERE id = ?2', [
@@ -73,5 +75,25 @@ describe('statements of a personal org, by a key', () => {
     expect(await ids(key())).not.toContain(personalSid);
     expect(await ids(await root(k))).toEqual(expect.arrayContaining([personalSid, ordinarySid]));
     expect((await get(k, sUrl(personalSid), await root(k))).status).toBe(200);
+  });
+});
+
+describe('credits of a personal org, by a key', () => {
+  const creditsUrl = (orgId: string, tail = '') =>
+    `/api/v1/platform/orgs/${orgId}/billing/credits${tail}`;
+  it('answers the list as for an unknown org', async () => {
+    const a = await get(k, creditsUrl(personalOrgId), key());
+    const b = await get(k, creditsUrl('no-such-org'), key());
+    expect(a.status).toBe(404);
+    expect(b.status).toBe(a.status);
+    expect(await codeOf(a.clone())).toBe(await codeOf(b.clone()));
+  });
+
+  it('answers revoke as for an unknown org', async () => {
+    const body = { reason: 'duplicate' };
+    const a = await post(k, creditsUrl(personalOrgId, '/c1/revoke'), key(), body);
+    const b = await post(k, creditsUrl('no-such-org', '/c1/revoke'), key(), body);
+    expect(a.status).toBe(b.status);
+    expect(await codeOf(a.clone())).toBe(await codeOf(b.clone()));
   });
 });
