@@ -7,6 +7,9 @@ const none: readonly string[] = [];
 export const scanTypeChangesRestricted: RestrictedEntries = {
   columns: {
     scanner_type_changes: {
+      id: none,
+      scanner_id: none,
+      session_id: none,
       from_type: none,
       to_type: none,
       at: none,

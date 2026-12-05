@@ -165,6 +165,10 @@ export const namedDayCountsStatement = (
 export const clearNamedDayStatement = (db: Db, staffId: string) =>
   stmt(db, 'DELETE FROM counters WHERE key = ?', [namedDayKey(staffId)]);
 
+/** The same clear as a part of an admin PIN reset's grant: it commits with the reset and never without it. */
+export const clearNamedDayPart = (staffId: string): GrantPart =>
+  writePart('DELETE FROM counters WHERE key = ? AND {grant}', [namedDayKey(staffId)]);
+
 /**
  * Pairing again keeps the scanner id, so it ends the device's wrong-PIN day lock. A part of the pairing
  * grant's own batch: it commits with a successful pairing and never on a refused one.

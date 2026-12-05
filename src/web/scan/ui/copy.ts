@@ -1,4 +1,5 @@
 import { PAUSED_COPY } from '../../../shared/copy/scan-paused.ts';
+import { ADD_SCANNER_LABEL } from '../../../shared/copy/scan-setup.ts';
 /** Boot and Start strings that `SCAN_COPY` does not carry (SD 5.1). Everything else reads SCAN_COPY. */
 export const UI_COPY = {
   scanPairingCode: 'Scan QR',
@@ -8,6 +9,7 @@ export const UI_COPY = {
   pairCameraNone: 'No camera found. Type the code.',
   managerSignIn: 'Manager sign-in',
   manage: 'Manage',
+  addScanner: ADD_SCANNER_LABEL,
   signOutPolaris: 'Sign out of Polaris ID',
   confirmTitle: 'Join {session}?',
   confirmLine: '{org} · {mode}',

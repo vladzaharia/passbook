@@ -207,6 +207,7 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
     admitted,
     lost,
     finalized,
+    onWin: req.onWin,
     occupancy: occ,
     access: access
       ? {
@@ -222,7 +223,6 @@ export async function commitCheckInSuccess(input: CheckInSuccessInput): Promise<
   });
   if (!statements) throw new StaleScanAuthority();
   const { finalOk, finalVisit, holder, presenceHolder } = statements;
-
   // The verified PIN's attempt comes back with the scan, in the same commit.
   if (reservation) g.include(...reservation.refundParts());
   // One transaction: the grant, then the reads that must see its writes.

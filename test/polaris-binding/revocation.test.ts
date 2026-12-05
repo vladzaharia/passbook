@@ -102,22 +102,22 @@ describe('adopted groups past the listed pages', () => {
 
   it('records it through a by-id read when the list does not show it', async () => {
     const { api, pocket, clock } = setup('v2', {
-      ADOPT_GROUPS: JSON.stringify({ staff: 'g-other' }),
+      ADOPT_GROUPS: JSON.stringify({ crew_x: 'g-other' }),
     });
     pocket.s.override = full;
     pocket.addUser('u1', { groups: [] });
     await api.health();
-    expect(await rows('idp_groups')).toMatchObject([{ key: 'staff', name: 'staff' }]);
+    expect(await rows('idp_groups')).toMatchObject([{ key: 'crew_x', name: 'staff' }]);
     pocket.s.override = undefined;
     clock.now += 11 * 60_000;
     expect((await api.health()).blocked).toEqual([]);
   });
 
   it('refuses it and logs when it cannot be found at all', async () => {
-    const { api, pocket } = setup('v2', { ADOPT_GROUPS: JSON.stringify({ staff: 'g-other' }) });
+    const { api, pocket } = setup('v2', { ADOPT_GROUPS: JSON.stringify({ crew_x: 'g-other' }) });
     pocket.s.missing.add('g-other');
     const h = await api.health();
-    expect(h.blocked).toContain('g:staff');
+    expect(h.blocked).toContain('g:crew_x');
     expect(await rows('idp_groups')).toEqual([]);
   });
 });

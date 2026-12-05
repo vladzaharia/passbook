@@ -33,6 +33,7 @@ async function made(
     name: 'Badges',
     diversify: false,
     generate: true,
+    confirmShared: true,
   });
   const keys = keyset.keys;
   if (!keys) throw new Error('No keys.');

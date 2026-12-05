@@ -152,7 +152,8 @@ describe('POST /invitations/setup', () => {
     const kinds = [...r.idp.signups.values()].map((s) => [s.kind, s.targets]);
     expect(kinds).toEqual([
       ['member_developer', ['developer', 'console', 'g:crew']],
-      ['member_developer', ['developer', 'console']],
+      // An Issuer meets a Viewer rule: a level matches every higher one.
+      ['member_developer', ['developer', 'console', 'g:crew']],
       ['developer', ['developer']],
     ]);
     const claim = await oneOf(r, 'SELECT claim_until FROM developer_invitations WHERE id = ?', [
