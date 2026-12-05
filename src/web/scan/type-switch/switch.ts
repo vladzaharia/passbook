@@ -71,7 +71,6 @@ export function bindTypeCheck(fn: (res?: Response) => void): () => void {
   };
 }
 export type TypeSwitch = ReturnType<typeof createTypeSwitch>;
-
 const defaultWipe = async (target: string) => {
   const { stores } = await openLocalStores(() => undefined, null);
   await wipeForType(target, stores);
@@ -98,7 +97,6 @@ export function createTypeSwitch(deps: TypeSwitchDeps) {
   let reportedUnknown = false;
   let rerun = false;
   let epochKey = EPOCH_KEY;
-  /** Sends the queue through `/batch`, where the server judges each read. Only `giveUp` drops what is left. */
   async function defaultFlush(giveUp: boolean): Promise<boolean> {
     const queue =
       deps.queue ??
@@ -280,8 +278,7 @@ export function createTypeSwitch(deps: TypeSwitchDeps) {
       await check();
     }
   }
-  /** `DEVICE_TYPE_CHANGED` starts a read; `STAFF_REQUIRED` and `SCREEN_ONLY` do once, until a read finds a new type. */
-  let cued = false;
+  let cued = false; // STAFF_REQUIRED and SCREEN_ONLY cue one read until a new type
   async function conflict(res?: Response): Promise<void> {
     const code = res ? (await res.json().catch(() => null))?.code : null;
     const cue = (code === 'STAFF_REQUIRED' || code === 'SCREEN_ONLY') && !cued;
