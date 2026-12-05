@@ -15,7 +15,7 @@ import { clientIp } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { authOf, type C, type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
-import { credentialOnce } from './credential-once.ts';
+import { credentialOnce, withoutSecrets } from './credential-once.ts';
 import { charged, orgOf } from './key-credentials.ts';
 import { countBadgesEver } from './repo-staff-badges.ts';
 import { STAFF_PAGE_MAX } from './repo-staff-page.ts';
@@ -292,7 +292,7 @@ export function registerStaffAdmin(router: Router): void {
                     ),
               kept,
             ),
-          redact: (v) => ({ ...v, pin: null }),
+          redact: (v) => withoutSecrets(StaffPinSchema, v, ['pin']),
         },
       );
     },
