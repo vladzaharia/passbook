@@ -111,11 +111,12 @@ describe('undo', () => {
     expect(((await late.json()) as { code: string }).code).toBe('IMPORT_UNDO_EXPIRED');
   });
 
-  it('works for a key of the org, not for a read-only key', async () => {
+  it('needs a session: a key is refused', async () => {
     const id = await imported([HEAD, 'A,1,,U-KEY'].join('\n'));
-    const read = await h.auth.apiKey({ orgId: h.kit.org.id, scopes: ['passes:read'] });
-    expect((await undo(id, read)).status).toBe(403);
-    expect((await undo(id, h.key)).status).toBe(200);
+    const refused = await undo(id, h.key);
+    expect(refused.status).toBe(403);
+    expect(await refused.json()).toMatchObject({ code: 'SESSION_REQUIRED' });
+    expect((await undo(id)).status).toBe(200);
   });
 });
 
