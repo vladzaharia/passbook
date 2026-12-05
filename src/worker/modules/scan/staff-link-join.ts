@@ -254,7 +254,10 @@ async function join(
     if (error instanceof AppError && error.code === 'SCAN_STAFF_LINK_NONE') throw none();
     // The cap trigger refuses a second live link device (a concurrent first join, or a device switched off scan).
     const info = classifyD1Error(error);
-    if (info?.kind === 'unique' && info.detail.startsWith('scanning_devices'))
+    if (
+      info?.kind === 'unique' &&
+      info.detail === 'scanning_devices.staff_user_id, scanning_devices.session_id'
+    )
       throw new ConflictError(
         'You already scan in this session on another device. Ask a manager.',
         'SCAN_STAFF_DEVICE_EXISTS',

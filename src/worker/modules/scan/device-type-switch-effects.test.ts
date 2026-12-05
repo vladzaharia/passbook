@@ -1,6 +1,11 @@
 import { beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { makeOrg, makeScanner, makeScanStaff } from '../../../../test/helpers/factories.ts';
+import {
+  makeOrg,
+  makeScanner,
+  makeScanStaff,
+  makeUser,
+} from '../../../../test/helpers/factories.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { ACTION } from './action-approval-budget-fixture.ts';
 import { HISTORY, kioskBody, typeSwitchFixture } from './device-type-switch-test-fixtures.ts';
@@ -196,6 +201,27 @@ describe('what a switch ends', () => {
     const after = await epochs(id);
     expect(after?.config_epoch).toBeGreaterThan(before?.config_epoch ?? 0);
     expect(after?.credential_epoch).toBe(before?.credential_epoch);
+  });
+
+  it('clears the staff-link person when a device leaves Scanner', async () => {
+    const id = await deviceAs('scanner', 'linked');
+    const user = await makeUser(fx.kit.fx);
+    const link = () =>
+      first<{ staff_user_id: string | null }>(
+        db(),
+        'SELECT staff_user_id FROM scanning_devices WHERE scanner_id = ?',
+        [id],
+      );
+    await run(db(), 'UPDATE scanning_devices SET staff_user_id = ? WHERE scanner_id = ?', [
+      user.id,
+      id,
+    ]);
+    expect((await switchTo(id, 'scanner')).status).toBe(200);
+    expect((await link())?.staff_user_id).toBe(user.id);
+    expect((await switchTo(id, 'operator')).status).toBe(200);
+    expect((await link())?.staff_user_id).toBe(user.id);
+    expect((await switchTo(id, 'kiosk')).status).toBe(200);
+    expect((await link())?.staff_user_id).toBeNull();
   });
 
   it('a request on a warm guard cache sees the new type', async () => {

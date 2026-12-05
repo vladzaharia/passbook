@@ -67,6 +67,19 @@ async function seed(label: string) {
   return { x, user, staff, session, hash, principal, join, scannerRow };
 }
 
+/** What a rebind writes besides its credential: assurance cleared, marks at the join. */
+const cleared = (now: number) => ({
+  staff_level: null,
+  staff_step_level: null,
+  staff_step_seen_at: null,
+  staff_badge_id: null,
+  staff_badge_credential_generation: null,
+  staff_badge_lifecycle_generation: null,
+  staff_since: now,
+  staff_seen_at: now,
+  staff_confirmed_at: now,
+});
+
 describe('staff_link actor: the refusal matrix', () => {
   it('joins for a live link, an OIDC session and a standard active org', async () => {
     const { join, scannerRow, x, user } = await seed('sl-ok');
@@ -317,7 +330,10 @@ describe('staff_link actor: the refusal matrix', () => {
         target: id,
         tables: STAFF_LINK_TABLES,
       });
-      r.update('scanners', { set: { name: 'again' }, where: { id } });
+      r.update('scanners', {
+        set: { name: 'again', ...cleared(s.x.route.clock.now()) },
+        where: { id },
+      });
       return r.commit();
     };
     expect(await refusal(rebind({ scanningSessionId: 'another-session' }))).not.toBeNull();
@@ -345,7 +361,16 @@ describe('staff_link actor: the refusal matrix', () => {
       r.update('scanners', { set, where: { id } });
       return r;
     };
-    const marks = { staff_since: now, staff_seen_at: now, staff_confirmed_at: now };
+    const times = { staff_since: now, staff_seen_at: now, staff_confirmed_at: now };
+    const nulls = {
+      staff_level: null,
+      staff_step_level: null,
+      staff_step_seen_at: null,
+      staff_badge_id: null,
+      staff_badge_credential_generation: null,
+      staff_badge_lifecycle_generation: null,
+    };
+    const marks = { ...times, ...nulls };
     const bads: Record<string, string | number | null>[] = [
       { staff_level: 3 },
       { staff_until: now + 1 },
@@ -357,7 +382,9 @@ describe('staff_link actor: the refusal matrix', () => {
     ];
     for (const bad of bads)
       expect(codeOf(() => build({ ...marks, ...bad }))).toBe('GRANT_SCOPE_OVERRIDE');
-    await build({ ...marks, staff_level: null, staff_until: null, staff_badge_id: null }).commit();
+    // A rebind that drops a column to clear keeps the old assurance.
+    expect(codeOf(() => build({ ...times, staff_level: null }))).toBe('GRANT_SCOPE_OVERRIDE');
+    await build(marks).commit();
     await run(db, "UPDATE scanners SET device_role = 'kiosk' WHERE id = ?", [id]);
     expect(await refusal(build(marks).commit())).not.toBeNull();
   });
@@ -528,7 +555,10 @@ describe('staff_link grant rules', () => {
     ).not.toBeNull();
     // Own device: allowed.
     const ok = mk(id);
-    ok.update('scanners', { set: { name: 'renamed' }, where: { id } });
+    ok.update('scanners', {
+      set: { name: 'renamed', ...cleared(s.x.route.clock.now()) },
+      where: { id },
+    });
     await ok.commit();
     expect(
       (await first<{ name: string }>(db, 'SELECT name FROM scanners WHERE id = ?', [id]))?.name,
@@ -536,7 +566,10 @@ describe('staff_link grant rules', () => {
     // A scanner this person never joined: refused in SQL.
     const stray = s.x.s.scannerId;
     const bad = mk(stray);
-    bad.update('scanners', { set: { name: 'hijack' }, where: { id: stray } });
+    bad.update('scanners', {
+      set: { name: 'hijack', ...cleared(s.x.route.clock.now()) },
+      where: { id: stray },
+    });
     expect(await refusal(bad.commit())).not.toBeNull();
     expect(
       (await first<{ name: string }>(db, 'SELECT name FROM scanners WHERE id = ?', [stray]))?.name,
@@ -556,7 +589,13 @@ describe('staff_link grant rules', () => {
     const now = s.x.route.clock.now();
     const ok = mk();
     ok.update('scanners', {
-      set: { token_prefix: 'abcd1234', token_hash: 'h', csrf_secret: 'c', expires_at: now + 1000 },
+      set: {
+        token_prefix: 'abcd1234',
+        token_hash: 'h',
+        csrf_secret: 'c',
+        expires_at: now + 1000,
+        ...cleared(now),
+      },
       where: { id },
     });
     await ok.commit();

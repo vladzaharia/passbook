@@ -62,9 +62,10 @@ function switchStatements(
   one: { require?: 'one' },
 ): GrantedStatement[] {
   const cols = columnsOf(w.to);
+  const kind = w.kind === 'display' && !isScreenRole(cols.deviceRole) ? 'device' : w.kind;
   const set: Record<string, SetValue> = {
     device_role: cols.deviceRole,
-    kind: w.kind === 'display' && !isScreenRole(cols.deviceRole) ? 'device' : w.kind,
+    kind,
     updated_at: maxNow(w.now),
     ...(w.unbind ? CLEAR_STAFF_BINDING : {}),
     ...(w.settings === undefined ? {} : { settings: w.settings }),
@@ -79,6 +80,8 @@ function switchStatements(
         surface: cols.surface,
         effective_surface: w.effectiveSurface,
         overrides: JSON.stringify(w.overrides),
+        // A device that stops being a plain scan device is no longer a person's staff-link device (the cap trigger and sign-out revocation key on it).
+        ...(cols.deviceRole === 'scan' && kind === 'device' ? {} : { staff_user_id: null }),
       },
       where: { scanner_id: w.scannerId },
       ...one,

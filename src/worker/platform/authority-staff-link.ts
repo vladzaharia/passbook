@@ -135,7 +135,20 @@ const MARKS = ['staff_since', 'staff_seen_at', 'staff_confirmed_at'];
 /** The grant's clock is read just after the credential's, so a mark may trail it by this much. */
 const MARK_SLACK_MS = 60_000;
 
-function pinBinding(values: Record<string, unknown>, now: number): void {
+const REBIND_NULLED = [
+  'staff_level',
+  'staff_step_level',
+  'staff_step_seen_at',
+  'staff_badge_id',
+  'staff_badge_credential_generation',
+  'staff_badge_lifecycle_generation',
+];
+
+function pinBinding(values: Record<string, unknown>, now: number, rebind = false): void {
+  if (rebind) {
+    const missing = [...REBIND_NULLED, ...MARKS].find((c) => !(c in values));
+    if (missing !== undefined) throw override(`A staff link rebind sets ${missing}.`);
+  }
   for (const [column, value] of Object.entries(values)) {
     if (nulled(column) && value !== null) throw override(`A staff link joins with ${column} null.`);
     if (
@@ -204,10 +217,11 @@ export function staffLinkBind(
     pinBinding(named, now);
     return false;
   }
-  only([...Object.keys(set), ...inc], SCANNER_REBIND, 'scanners');
+  if (inc.length > 0) throw override('A staff link increments no scanner column.');
+  only(Object.keys(set), SCANNER_REBIND, 'scanners');
   if (set.staff_via !== undefined && set.staff_via !== 'link')
     throw override("A staff link joins with staff_via 'link'.");
-  pinBinding(set, now);
+  pinBinding(set, now, true);
   if (named.id !== target || (set.staff_id !== undefined && set.staff_id !== p.staffId))
     throw override(
       'A staff link rebinds its own scanner: id is the target, staff_id its staff row.',

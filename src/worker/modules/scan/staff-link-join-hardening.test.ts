@@ -21,26 +21,30 @@ describe('refusals', () => {
     const k = await setupStaffLinkKit();
     const db = k.kit.env.DB;
     const seed = await k.kit.scanner();
-    const make = async (orgId: string, over: string) => {
+    const make = async (orgId: string, over: string, mode?: string) => {
       const id = k.kit.fx.ids.id();
       await run(
         db,
         `INSERT INTO scanning_sessions (id, org_id, mode, name, status, settings, time_zone, created_at, updated_at)
-         SELECT ?, ?, mode, 'Door', 'active', json_set(settings, '$.staffSignIn', json('true')), time_zone, 1, 1 FROM scanners WHERE id = ?`,
-        [id, orgId, seed.id],
+         SELECT ?, ?, COALESCE(?, mode), 'Door', 'active', json_set(settings, '$.staffSignIn', json('true')), time_zone, 1, 1 FROM scanners WHERE id = ?`,
+        [id, orgId, mode ?? null, seed.id],
       );
       if (over) await run(db, `UPDATE scanning_sessions SET ${over} WHERE id = ?`, [id]);
       return id;
     };
     const personal = await makeOrg(k.kit.fx, { personalUserId: k.user.id });
+    const sandbox = await makeOrg(k.kit.fx, { kind: 'developer' });
     const cases = [
-      k.sessionId.replace(/.$/, '0'),
+      `${k.sessionId.slice(0, -1)}${k.sessionId.endsWith('0') ? '1' : '0'}`,
       await make(k.kit.org.id, "status = 'ended', archived_at = 5"),
       await make(k.kit.org.id, 'deleted_at = 5'),
       await make(personal.id, ''),
+      await make(sandbox.id, '', 'test'),
     ];
-    const row = await makeScanStaff(k.kit.fx, { orgId: personal.id });
-    await run(db, 'UPDATE scan_staff SET user_id = ? WHERE id = ?', [k.user.id, row.id]);
+    for (const org of [personal, sandbox]) {
+      const row = await makeScanStaff(k.kit.fx, { orgId: org.id });
+      await run(db, 'UPDATE scan_staff SET user_id = ? WHERE id = ?', [k.user.id, row.id]);
+    }
     const stranger = await makeSession(k.kit.fx, { userId: (await makeUser(k.kit.fx)).id });
     const seen: string[] = [];
     const spy = vi.spyOn(console, 'info').mockImplementation((l) => void seen.push(String(l)));
@@ -171,12 +175,9 @@ describe('devices', () => {
   it('keeps one device when two first joins race', async () => {
     const k = await setupStaffLinkKit();
     const results = await Promise.all([k.join(), k.join()]);
-    const statuses = results.map((r) => r.status).sort();
-    expect(statuses[0]).toBe(200);
-    for (const r of results.filter((x) => x.status !== 200)) {
-      expect(r.status).toBe(409);
-      expect(await code(r)).toBe('SCAN_STAFF_DEVICE_EXISTS');
-    }
+    expect(results.map((r) => r.status).sort()).toEqual([200, 409]);
+    const loser = results.find((r) => r.status === 409);
+    expect(loser && (await code(loser))).toBe('SCAN_STAFF_DEVICE_EXISTS');
     expect(await live(k)).toHaveLength(1);
   });
 });
