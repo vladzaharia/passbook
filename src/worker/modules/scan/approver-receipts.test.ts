@@ -5,7 +5,8 @@ import { bk, fixture, opened, setupOverrides, templateId } from './override-test
 import { hashBadgePin } from './staff-pin-hash.ts';
 
 const rung: { scannerId?: string; body: object }[] = [];
-vi.mock('./scan-hub.ts', () => ({
+vi.mock('./live.ts', async (orig) => ({
+  ...(await orig<object>()),
   scanHub: () => ({
     toDevice: async (input: { scannerId?: string }, body: object) => {
       rung.push({ scannerId: input.scannerId, body });

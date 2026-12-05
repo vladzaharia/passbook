@@ -3,10 +3,10 @@ import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
+import { scanHub } from './live.ts';
 import { boundDeviceIds } from './repo-approvals.ts';
 import { receiptOf } from './repo-override.ts';
 import { orgNameOf } from './repo-pin-only.ts';
-import { scanHub } from './scan-hub.ts';
 
 /**
  * Tells the Manager their badge approved an override (design section 6, step 6), after the grant commits.

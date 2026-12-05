@@ -7121,5 +7121,27 @@
       "configEpoch": 3,
       "suspended": false
     }
+  },
+  "scan.getScanApprovalsReceipts": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-dc879886531a",
+          "at": 1795570500000,
+          "passLabel": "Day pass",
+          "deviceName": "Side door phone",
+          "outcome": "granted",
+          "level": "low"
+        }
+      ]
+    }
+  },
+  "scan.postScanApprovalsByIdNotMe": {
+    "request": {
+      "pin": "699644"
+    },
+    "response": {
+      "ok": true
+    }
   }
 }

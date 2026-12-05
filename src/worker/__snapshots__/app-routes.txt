@@ -2406,6 +2406,13 @@ POST /api/v1/scan/approvals/override/:id
 POST /api/v1/scan/approvals/override/:id
 POST /api/v1/scan/approvals/override/:id
 POST /api/v1/scan/approvals/override/:id
+ALL /api/v1/scan/approvals/receipts
+ALL /api/v1/scan/approvals/:id/not-me
+GET /api/v1/scan/approvals/receipts
+POST /api/v1/scan/approvals/:id/not-me
+POST /api/v1/scan/approvals/:id/not-me
+POST /api/v1/scan/approvals/:id/not-me
+POST /api/v1/scan/approvals/:id/not-me
 ALL /api/v1/scan/kiosk/config
 ALL /api/v1/scan/kiosk/heartbeat
 GET /api/v1/scan/kiosk/config

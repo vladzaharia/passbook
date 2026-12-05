@@ -8882,6 +8882,9 @@
     "SCAN_STAFF_CHANGED",
     "UNAUTHENTICATED"
   ],
+  "scan get /approvals/receipts": [
+    "SCANNER_UNAUTHENTICATED"
+  ],
   "scan get /approvers": [
     "ACTOR_CHANGED",
     "AUTHORITY_DENIED",
@@ -9382,6 +9385,12 @@
     "TAG_SUN_RATE_LIMITED",
     "TAG_UID_RANDOM",
     "TAG_UNREADABLE"
+  ],
+  "scan post /approvals/{id}/not-me": [
+    "APPROVAL_NOT_FOUND",
+    "PIN_INVALID",
+    "PIN_LOCKED",
+    "SCANNER_UNAUTHENTICATED"
   ],
   "scan post /batch": [
     "ACTOR_CHANGED",
