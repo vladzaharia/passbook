@@ -125,9 +125,17 @@ export const reducing = (impact: EntitlementImpact): number =>
 
 const LOSS_NOTE: Partial<Record<EntitlementKey, string>> = LOSS_NOTE_BRAND;
 
+/** A note that says nothing when this other feature turns off in the same move (no LiveCode, no colours). */
+const LOSS_NOTE_MOOT_WITH: Partial<Record<EntitlementKey, EntitlementKey>> = {
+  'brand.liveCode': 'passes.rolling',
+};
+
 /** What a feature that turns off leaves behind, where its setting is kept but stops showing. */
-export const lossNotes = (impact: EntitlementImpact): string[] =>
-  impact.changes.flatMap((c) => {
-    const note = c.kind === 'off' ? LOSS_NOTE[c.key] : undefined;
+export const lossNotes = (impact: EntitlementImpact): string[] => {
+  const off = new Set(impact.changes.filter((c) => c.kind === 'off').map((c) => c.key));
+  return impact.changes.flatMap((c) => {
+    const moot = LOSS_NOTE_MOOT_WITH[c.key];
+    const note = off.has(c.key) && !(moot && off.has(moot)) ? LOSS_NOTE[c.key] : undefined;
     return note ? [note] : [];
   });
+};

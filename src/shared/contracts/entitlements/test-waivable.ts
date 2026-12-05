@@ -22,7 +22,6 @@ export const TEST_WAIVABLE: readonly string[] = [
   'passes.locations',
   'passes.beacons',
   'passes.rolling',
-  'brand.liveCode',
   'templates.stylesBlocked',
   'bundles',
 ];
@@ -69,6 +68,7 @@ export const NOT_TEST_WAIVABLE: readonly string[] = [
   'members.developers',
   'roles.advanced',
   'brand.mark',
+  'brand.liveCode',
   'identity.own',
   'identity.managed',
   'audit.retentionDays',

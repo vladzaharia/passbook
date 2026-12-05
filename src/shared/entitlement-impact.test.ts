@@ -79,4 +79,10 @@ describe('lossNotes', () => {
       lossNotes(entitlementImpact(presetValues('standard'), presetValues('business'))),
     ).toEqual([]);
   });
+
+  it('says nothing about Foil Run when LiveCode itself is lost in the same move', () => {
+    const down = entitlementImpact(presetValues('business'), presetValues('starter'));
+    expect(down.changes.find((c) => c.key === 'passes.rolling')?.kind).toBe('off');
+    expect(lossNotes(down)).toEqual([]);
+  });
 });
