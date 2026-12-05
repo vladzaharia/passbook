@@ -134,6 +134,11 @@ describe('a staff link ending revokes its scanners', () => {
         void (await run(db, 'DELETE FROM users WHERE id = ?', [s.user.id])),
     ],
     [
+      'user is deactivated',
+      async (s: Awaited<ReturnType<typeof joined>>) =>
+        void (await run(db, "UPDATE users SET status = 'disabled' WHERE id = ?", [s.user.id])),
+    ],
+    [
       'org is suspended',
       async (s: Awaited<ReturnType<typeof joined>>) =>
         void (await run(db, "UPDATE orgs SET status = 'suspended' WHERE id = ?", [s.x.s.org.id])),

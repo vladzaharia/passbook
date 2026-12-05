@@ -102,6 +102,12 @@ export async function joinStaffScanningSession(
       'This scanning session needs a correction. Ask a manager.',
       'SCANNING_SESSION_SCOPE_INVALID',
     );
+  // A bound device on a session without staff sign-in fails its own reads, so there is nothing to join.
+  if (!parentSettings.staffSignIn)
+    throw new ConflictError(
+      'This scanning session does not use staff sign-in. Ask a manager.',
+      'SCAN_STAFF_SIGN_IN_OFF',
+    );
   // A staff link cannot attach templates to the device, so a restricted session fails closed.
   const settings = JSON.stringify(
     ScannerSettingsSchema.parse({
@@ -137,8 +143,8 @@ export async function joinStaffScanningSession(
             user_id: who.userId,
             disabled_at: null,
           }),
-          scannerSlot(existing ? 0 : 1),
-          ...(existing ? [] : [sessionRoomCheck(session.id, 1)]),
+          // A rebind adds no device, so neither limit moves.
+          ...(existing ? [] : [scannerSlot(1), sessionRoomCheck(session.id, 1)]),
         ],
         codes: { actor: 'SCAN_STAFF_LINK_NONE', staff: 'SCAN_STAFF_LINK_NONE' },
       });
