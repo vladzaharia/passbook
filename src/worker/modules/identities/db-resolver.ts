@@ -1,5 +1,5 @@
 import type { AppEnv } from '../../platform/env.ts';
-import { ConflictError, NotFoundError } from '../../platform/errors.ts';
+import { ConflictError, NotFoundError, UnavailableError } from '../../platform/errors.ts';
 import { createLogger } from '../../platform/log.ts';
 import { orderedCandidates, requireBrandOf } from './brand-order.ts';
 import {
