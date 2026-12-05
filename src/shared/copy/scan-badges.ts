@@ -139,7 +139,7 @@ export const BADGE_STATE_CHIP = {
 export const CREDENTIAL_CHIP_LABEL = {
   static: 'Static',
   printed: 'Printed',
-  rolling: 'Rolling',
+  rolling: 'LiveCode',
   'basic-nfc': 'Basic tag',
   'secure-nfc': 'Secure tag',
   'staff-pin': 'Staff PIN',

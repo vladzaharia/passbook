@@ -53,6 +53,7 @@ export function ViewTabs({
             id={tabId(v)}
             type="button"
             role="tab"
+            data-view={v}
             aria-selected={v === view}
             aria-controls={panelId}
             aria-keyshortcuts={`Alt+${index + 1}`}

@@ -108,13 +108,19 @@ export function ProblemsView({
                   <Button
                     size="sm"
                     variant="outline"
+                    data-testid="op-let-in"
                     iconStart={<ShieldCheck aria-hidden />}
                     onClick={() => onLetIn(item)}
                   >
                     {C.letIn}
                   </Button>
                 ) : (
-                  <Button size="sm" variant="ghost" onClick={() => onSeen(item.id)}>
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    data-testid="op-seen"
+                    onClick={() => onSeen(item.id)}
+                  >
                     {C.seen}
                   </Button>
                 )
