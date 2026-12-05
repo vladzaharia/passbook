@@ -21,7 +21,7 @@ Profile `passbook-owner` defines `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_
 
 ## Parameters
 
-Set `BOOKMARK` to the bookmark you recorded (each deploy run lists one in its run summary, "D1 bookmark before migrations"), or `RESTORE_TIMESTAMP` to an RFC3339 time within 30 days. Use one. With `BOOKMARK` also set `SINCE_MS` to the epoch milliseconds of the time the bookmark was taken (the time shown beside the bookmark); with `RESTORE_TIMESTAMP` the next block derives it.
+Set `BOOKMARK` to the bookmark you recorded (each deploy run lists one in its run summary, "D1 bookmark before migrations", or `.wrangler/d1-bookmarks.log` after a local deploy), or `RESTORE_TIMESTAMP` to an RFC3339 time within 30 days. Use one. With `BOOKMARK` also set `SINCE_MS` to the epoch milliseconds of the time the bookmark was taken (the time shown beside the bookmark); with `RESTORE_TIMESTAMP` the next block derives it.
 
 ```sh name=set-params confirm=no
 export BOOKMARK="${BOOKMARK:-}"
