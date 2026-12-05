@@ -62,6 +62,7 @@ import {
   MarkOutResultSchema,
 } from '../inside/inside-types.ts';
 import { canReload, problemError, refuseSetupUrl, ScanApiError } from './errors.ts';
+import { resendSealed } from './resend.ts';
 import { badgeCalls } from './scan-api-badge.ts';
 import { diagnosticsCalls } from './scan-api-diagnostics.ts';
 import { helpCalls } from './scan-api-help.ts';
@@ -256,6 +257,8 @@ export function createScanApi(deps: ScanApiDeps) {
       request('GET', `/roster${rosterQuery(cursor, since)}`, ScanRosterSchema, undefined, call),
     batch: (body: z.infer<typeof ScanBatchRequestSchema>, call?: Call) =>
       request('POST', '/batch', ScanBatchResultSchema, body, call),
+    resend: (item: Parameters<typeof resendSealed>[0], call?: Call) =>
+      resendSealed(item, (body) => request('POST', '/batch', ScanBatchResultSchema, body, call)),
     inside: (query: InsideQuery, call?: Call) => {
       const entries = Object.entries(query).filter(([, v]) => v !== undefined);
       const qs = new URLSearchParams(entries.map(([k, v]) => [k, String(v)])).toString();

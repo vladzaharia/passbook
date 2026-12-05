@@ -48,7 +48,7 @@ describe('setup card URL at the API', () => {
   });
 
   it('the offline queue never stores the setup URL, and keeps an ordinary code', async () => {
-    const queue = createQueueStore(createMemoryKeyValue());
+    const queue = createQueueStore(createMemoryKeyValue(), 'memory');
     const row = { scannerId: 's', method: 'manual', clientTs: 1, door: 'unverified' } as const;
     await queue.add({ ...row, key: 'k1', code: CARD });
     await queue.add({ ...row, key: 'k2', code: 'ABC123' });

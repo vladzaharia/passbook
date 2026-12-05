@@ -3,7 +3,7 @@ import { localOutcome } from '../machine/outcome.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { ScanOutcome } from '../machine/types.ts';
 import { createOfflineController, type OfflineController } from '../offline/controller.ts';
-import { createQueueStore, type QueueRow } from '../offline/queue-store.ts';
+import { createQueueStore, type QueueRow, type StoredRow } from '../offline/queue-store.ts';
 import { createRosterStore, type RosterEntry, type RosterMeta } from '../offline/roster.ts';
 import { createMemoryKeyValue } from '../offline/wipe.ts';
 import type { KioskApi } from './api.ts';
@@ -52,7 +52,7 @@ export function createKioskOffline(d: {
       roster: (cursor, since) => d.api.roster(cursor, since),
       async batch(body) {
         // A refused row never goes up: the server only takes check-ins.
-        const keep = body.items.filter((i) => i.door !== 'refused');
+        const keep = body.items.filter((i) => i.door !== 'refused' && i.code !== undefined);
         const refused = body.items.filter((i) => i.door === 'refused');
         const answered = refused.map((i) => ({
           idempotencyKey: i.idempotencyKey,
@@ -63,7 +63,7 @@ export function createKioskOffline(d: {
         const res = await d.api.batch({
           items: keep.map((i) => ({
             idempotencyKey: i.idempotencyKey,
-            code: i.code,
+            code: i.code as string,
             method: METHOD[i.method],
             clientTs: i.clientTs,
           })),
@@ -78,7 +78,7 @@ export function createKioskOffline(d: {
         return { items: [...answered, ...sent] } as never;
       },
     },
-    queue: createQueueStore(createMemoryKeyValue<QueueRow>()),
+    queue: createQueueStore(createMemoryKeyValue<StoredRow>(), 'memory'),
     roster: createRosterStore(
       createMemoryKeyValue<RosterEntry>(),
       createMemoryKeyValue<RosterMeta>(),

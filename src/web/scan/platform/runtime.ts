@@ -17,6 +17,7 @@ import { initialState } from '../machine/initial-state.ts';
 import { createScanStore } from '../machine/store.ts';
 import type { OfflineController } from '../offline/controller.ts';
 import type { QueueView } from '../offline/queue-view.ts';
+import { openSealer } from '../offline/seal.ts';
 import { hydrateUnsure } from '../offline/unsure-store.ts';
 import { reconcileScope, wipeLocal } from '../offline/wipe.ts';
 import { sound } from '../sound/player.ts';
@@ -46,11 +47,12 @@ export async function createRuntime(
     setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
     clearTimeout: (h: unknown) => clearTimeout(h as ReturnType<typeof setTimeout>),
   };
+  const sealer = await openSealer(session);
   const {
     db,
     unsure,
     stores: localStores,
-  } = await openLocalStores((text) => announce({ text, polite: true, n: Date.now() }));
+  } = await openLocalStores((text) => announce({ text, polite: true, n: Date.now() }), sealer);
   let scanner = session.scanner;
   const cameraDisabled = () => cameraDisabledFor(session, scanner);
   try {
@@ -134,6 +136,7 @@ export async function createRuntime(
     stores: localStores,
     clock,
     store,
+    sealer,
     session: () => session,
   });
   const bus = createBus({

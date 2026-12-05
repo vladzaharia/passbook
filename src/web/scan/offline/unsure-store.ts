@@ -1,5 +1,5 @@
 /**
- * Persisted "not confirmed yet" scans (AC 6.4). A row holds the code and the action: no holder data.
+ * Persisted "not confirmed yet" scans (AC 6.4). A row holds the action and the code sealed to the server: no holder data, no plaintext code.
  * Rows survive a reload for the shift; another scanner's rows never load.
  */
 
@@ -7,6 +7,7 @@ import type { UnsureRow, UnsureStorePort } from '../machine/ports.ts';
 import type { Unsure } from '../machine/types.ts';
 import { SCAN_TIMING } from '../timing.ts';
 import { collection } from './db.ts';
+import type { Sealer } from './seal.ts';
 
 /** How long a row stays: the shift. */
 export const SHIFT_MS = 12 * 60 * 60 * 1000;
@@ -21,10 +22,20 @@ export function createMemoryUnsureStore(): UnsureStorePort {
   };
 }
 
-export function createIdbUnsureStore(db: IDBDatabase): UnsureStorePort {
+/**
+ * Rows reach disk with the code sealed (D13-04). With no sealer a row that has a code is not persisted:
+ * the retry loop still holds the plaintext in memory. A row read back has `sealed` and no code.
+ */
+export function createIdbUnsureStore(db: IDBDatabase, sealer: Sealer | null): UnsureStorePort {
   const rows = collection<UnsureRow & { key: string }>(db, 'unsure');
   return {
-    put: (row) => rows.put({ ...row, key: row.entry.key }),
+    put: async (row) => {
+      const { code, ...input } = row.input;
+      if (code === undefined) return rows.put({ ...row, key: row.entry.key });
+      if (!sealer) return;
+      const sealed = await sealer.seal(code, `${row.scannerId}|${row.entry.key}`);
+      await rows.put({ ...row, input, sealed, key: row.entry.key });
+    },
     remove: (key) => rows.remove(key),
     all: async () => (await rows.all()).map(({ key: _key, ...row }) => row),
     clear: () => rows.clear(),

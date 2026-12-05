@@ -1,10 +1,13 @@
 /**
- * Reads made with no connection, waiting for `POST /batch`. A row is the code, how the door decided
- * and when: never a name or a card. It stays until the server answers that key.
+ * Reads made with no connection, waiting for `POST /batch`. A row is how the door decided and when,
+ * never a name or a card, and the code only sealed to the server (D13-04). It stays until the server
+ * answers that key.
  */
 import { isSetupUrl } from '../input/setup-url.ts';
+import type { Sealed, Sealer } from './seal.ts';
 import type { KeyValue } from './wipe.ts';
 
+/** A read to queue. The code is sealed on the way in and never stored. */
 export interface QueueRow {
   /** The idempotency key the read was made under. */
   key: string;
@@ -18,23 +21,51 @@ export interface QueueRow {
   staffId?: string;
 }
 
+/** What is kept: the sealed code and its last four characters, or `code` for a memory-only queue. */
+export type StoredRow = Omit<QueueRow, 'code'> & { tail: string; sealed?: Sealed; code?: string };
+
 export interface QueueStore {
   add(row: QueueRow): Promise<void>;
   remove(key: string): Promise<void>;
   /** Oldest first. */
-  all(): Promise<QueueRow[]>;
+  all(): Promise<StoredRow[]>;
 }
 
-export function createQueueStore(kv: KeyValue<QueueRow>): QueueStore {
+/** Offline is on and the session carries no seal key: nothing is queued. */
+export class QueueRefusedError extends Error {
+  constructor() {
+    super('No seal key for the offline queue');
+  }
+}
+
+const tailOf = (code: string) => code.trim().slice(-4).toUpperCase();
+
+/**
+ * `sealer` null refuses every add; `'memory'` is for a queue that never reaches disk (the kiosk),
+ * which keeps the code as read.
+ */
+export function createQueueStore(
+  kv: KeyValue<StoredRow>,
+  sealer: Sealer | null | 'memory',
+): QueueStore {
   return {
-    add: (row) => (isSetupUrl(row.code) ? Promise.resolve() : kv.set(row.key, row)),
+    async add({ code, ...row }) {
+      if (isSetupUrl(code)) return;
+      if (sealer === 'memory') return kv.set(row.key, { ...row, tail: tailOf(code), code });
+      if (!sealer) throw new QueueRefusedError();
+      const sealed = await sealer.seal(code, `${row.scannerId}|${row.key}`);
+      await kv.set(row.key, { ...row, tail: tailOf(code), sealed });
+    },
     remove: (key) => kv.remove(key),
     all: async () => (await kv.all()).sort((a, b) => a.clientTs - b.clientTs),
   };
 }
 
 /** What the pending badge counts: saved check-ins. A refusal that syncs is a record, not a scan to wait for. */
-export function pendingOf(rows: readonly QueueRow[]): { pending: number; oldestAt: number | null } {
+export function pendingOf(rows: readonly StoredRow[]): {
+  pending: number;
+  oldestAt: number | null;
+} {
   const waiting = rows.filter((r) => r.door !== 'refused');
   return { pending: waiting.length, oldestAt: waiting[0]?.clientTs ?? null };
 }

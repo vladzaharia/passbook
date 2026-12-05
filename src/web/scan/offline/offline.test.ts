@@ -7,7 +7,7 @@ import type { ScanOutcome } from '../machine/types.ts';
 import { createOfflineController, type OfflineEmit } from './controller.ts';
 import { decide } from './decide.ts';
 import { rosterHash } from './hash.ts';
-import { createQueueStore, pendingOf, type QueueRow } from './queue-store.ts';
+import { createQueueStore, pendingOf, type QueueRow, type StoredRow } from './queue-store.ts';
 import { createRosterStore, type RosterEntry, type RosterMeta } from './roster.ts';
 import { syncQueue } from './sync.ts';
 import { createMemoryKeyValue } from './wipe.ts';
@@ -153,7 +153,7 @@ const row = (key: string, clientTs: number, door: QueueRow['door'] = 'listed'): 
 
 describe('queue and sync', () => {
   it('lists oldest first, and counts saved check-ins, not recorded refusals', async () => {
-    const queue = createQueueStore(createMemoryKeyValue<QueueRow>());
+    const queue = createQueueStore(createMemoryKeyValue<StoredRow>(), 'memory');
     await queue.add(row('b', 20));
     await queue.add(row('a', 10));
     await queue.add(row('r', 5, 'refused'));
@@ -163,7 +163,7 @@ describe('queue and sync', () => {
   });
 
   it('sends in batches of 50, echoes the roster window and clears only answered keys', async () => {
-    const queue = createQueueStore(createMemoryKeyValue<QueueRow>());
+    const queue = createQueueStore(createMemoryKeyValue<StoredRow>(), 'memory');
     for (let i = 0; i < 120; i++) await queue.add(row(`k${String(i).padStart(3, '0')}`, i));
     const sent: string[][] = [];
     const api = {
@@ -192,7 +192,7 @@ describe('queue and sync', () => {
   });
 
   it('sends the staff id a row kept, and none when it has none', async () => {
-    const queue = createQueueStore(createMemoryKeyValue<QueueRow>());
+    const queue = createQueueStore(createMemoryKeyValue<StoredRow>(), 'memory');
     await queue.add({ ...row('with', 1), staffId: 'st1' });
     await queue.add(row('without', 2));
     const api = {
@@ -211,7 +211,7 @@ describe('queue and sync', () => {
   });
 
   it('a failed request leaves its rows for the next pass', async () => {
-    const queue = createQueueStore(createMemoryKeyValue<QueueRow>());
+    const queue = createQueueStore(createMemoryKeyValue<StoredRow>(), 'memory');
     await queue.add(row('a', 1));
     const api = { batch: vi.fn().mockRejectedValue(new Error('no network')) };
     await expect(syncQueue(api, queue, null)).rejects.toThrow();
@@ -223,7 +223,7 @@ function harness(
   mode: 'list' | 'decide',
   rosterEntries: z.input<typeof ScanRosterSchema>['entries'],
 ) {
-  const queueKv = createMemoryKeyValue<QueueRow>();
+  const queueKv = createMemoryKeyValue<StoredRow>();
   const rosterKv = createMemoryKeyValue<RosterEntry>();
   const metaKv = createMemoryKeyValue<unknown>();
   let clockNow = NOW;
@@ -266,7 +266,7 @@ function harness(
       mode,
       scannerId: 's1',
       api,
-      queue: createQueueStore(queueKv),
+      queue: createQueueStore(queueKv, 'memory'),
       roster: createRosterStore(rosterKv, metaKv as never),
       meta: metaKv as never,
       clock,
@@ -309,7 +309,7 @@ describe('controller', () => {
     const reloaded = t.make();
     await reloaded.start();
     expect(t.queues.at(-1)?.pending).toBe(1);
-    expect([...(await createQueueStore(t.queueKv).all())].map((r) => r.door)).toEqual([
+    expect([...(await createQueueStore(t.queueKv, 'memory').all())].map((r) => r.door)).toEqual([
       'listed',
       'refused',
     ]);
@@ -323,7 +323,9 @@ describe('controller', () => {
     await c.start();
     t.setOnline(false);
     await c.decide('k1', input('TICKET-0003'), false);
-    expect((await createQueueStore(t.queueKv).all())[0]).toMatchObject({ staffId: 'st1' });
+    expect((await createQueueStore(t.queueKv, 'memory').all())[0]).toMatchObject({
+      staffId: 'st1',
+    });
     const h2 = await rosterHash('TICKET-0004');
     const u = harness('list', [{ h: h2, status: 'active', state: null }]);
     const d = u.make(() => null);
@@ -331,7 +333,7 @@ describe('controller', () => {
     await d.start();
     u.setOnline(false);
     await d.decide('k1', input('TICKET-0004'), false);
-    expect((await createQueueStore(u.queueKv).all())[0]).not.toHaveProperty('staffId');
+    expect((await createQueueStore(u.queueKv, 'memory').all())[0]).not.toHaveProperty('staffId');
   });
 
   it('syncs the queue when the connection returns and counts conflicts', async () => {
@@ -359,7 +361,7 @@ describe('controller', () => {
     const c = t.make();
     await c.decide('k1', input('X'), false);
     expect(t.outcomes.at(-1)?.[1]).toMatchObject({ kind: 'system', reason: 'network' });
-    expect(await createQueueStore(t.queueKv).all()).toEqual([]);
+    expect(await createQueueStore(t.queueKv, 'memory').all()).toEqual([]);
   });
 
   it('a read with no code, or a Staff decide without the tap, is never queued unverified', async () => {
@@ -373,9 +375,11 @@ describe('controller', () => {
       true,
     );
     expect(t.outcomes.at(-1)?.[1]).toMatchObject({ kind: 'system', reason: 'network' });
-    expect(await createQueueStore(t.queueKv).all()).toEqual([]);
+    expect(await createQueueStore(t.queueKv, 'memory').all()).toEqual([]);
     await c.decide('k3', input('X'), true);
-    expect((await createQueueStore(t.queueKv).all()).map((r) => r.door)).toEqual(['unverified']);
+    expect((await createQueueStore(t.queueKv, 'memory').all()).map((r) => r.door)).toEqual([
+      'unverified',
+    ]);
   });
 
   it('sends the queue before it fetches a new list: the server dates reads no earlier than the last list', async () => {
@@ -430,7 +434,7 @@ describe('controller', () => {
     t.setScope('S:2');
     await c.decide('k1', input('TICKET-0003'), false);
     expect(t.outcomes.at(-1)?.[1]).toMatchObject({ kind: 'system', reason: 'network' });
-    expect(await createQueueStore(t.queueKv).all()).toEqual([]);
+    expect(await createQueueStore(t.queueKv, 'memory').all()).toEqual([]);
   });
 
   it('a daily check-in marked yesterday no longer holds today', async () => {

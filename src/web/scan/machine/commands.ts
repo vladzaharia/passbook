@@ -10,6 +10,7 @@ import type { MachineEvent } from './access-events.ts';
 import { type AssignCmd, isAssignCmd } from './assign-state.ts';
 import { isBundleCmd } from './bundle-peek.ts';
 import { peekBundle } from './commands-bundle.ts';
+import { sealedResend } from './commands-resend.ts';
 import { directionOf, inputBody, type Wire, wireOf, withoutPin } from './commands-wire.ts';
 import type { ActBody, ResolveBody, ScanDeps, UnsureRow } from './ports.ts';
 import type { Cmd, Draft, ScanEvent, ScanOutcome, ScanState, Unsure } from './types.ts';
@@ -308,7 +309,9 @@ export function createRunner(deps: ScanDeps, host: Host) {
       let body = bodies.get(entry.key);
       if (!body) {
         const row = (await loadPersisted()).find((r) => r.entry.key === entry.key);
-        if (row) {
+        const resend = row && sealedResend(deps, entry, row);
+        if (resend) send(entry.key, resend, answerOf(entry.key));
+        else if (row) {
           body = { wire: row.input, draft: entry.draft };
           bodies.set(entry.key, body);
         }
