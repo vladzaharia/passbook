@@ -197,8 +197,14 @@ describe('the kiosk offline queue is kept', () => {
       const tick = () => new Promise((r) => setTimeout(r, 1));
       return {
         ...m,
-        set: async (k: string, v: T) => (await tick(), m.set(k, v)),
-        get: async (k: string) => (await tick(), m.get(k)),
+        set: async (k: string, v: T) => {
+          await tick();
+          return m.set(k, v);
+        },
+        get: async (k: string) => {
+          await tick();
+          return m.get(k);
+        },
       };
     };
     const raw = idbLike<Row>();
