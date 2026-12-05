@@ -1,7 +1,7 @@
 import type { z } from 'zod';
 import { blockedByEntitlement } from '../../../shared/channels.ts';
 import type { Channel } from '../../../shared/contracts/channels.ts';
-import { entitledValue } from '../../../shared/contracts/entitlements.ts';
+import { type EntitlementKey, entitledValue } from '../../../shared/contracts/entitlements.ts';
 import type { PlatformSettingsSchema } from '../../../shared/contracts/settings.ts';
 import { DATA_CLASSES, RETENTION_CLASSES } from '../../../shared/privacy/data-classes.ts';
 import type { Entitlements } from '../../platform/entitlements.ts';
@@ -33,6 +33,8 @@ export function emailCeiling(platform: PlatformSettings, entitlements: Entitleme
 
 /** NFC tags need the plan's `nfc` at least Basic. */
 const nfcIncluded = (entitlements: Entitlements) => entitledValue('nfc', entitlements.nfc, 'basic');
+
+const brandedLiveCode = (entitlements: Entitlements) => entitlements['brand.liveCode'] === 1;
 
 /**
  * Org entries read through the platform and the plan: defaults come from the platform and values stop at its
@@ -77,6 +79,9 @@ export function inherit(
         ...(platform['nfc.tagsEnabled'] ? {} : { blockedByPlatform: true }),
         ...(nfcIncluded(entitlements) ? {} : { blockedByPlan: true }),
       };
+    // A stored `brand` is kept without the plan; LiveCode renders as Foil Run until it returns.
+    if (entry.key === 'branding.liveCode' && !brandedLiveCode(entitlements))
+      return { ...entry, blockedByPlan: true };
     return entry;
   });
 }
@@ -86,11 +91,15 @@ export function planGateIssue(
   entitlements: Entitlements,
   upserts: Record<string, unknown>,
   deletes: readonly string[] = [],
-): { key: 'nfc' } | null {
+): { key: EntitlementKey } | null {
   const tags = upserts['nfc.tags'] as { enabled?: boolean } | undefined;
   // A reset reads as the default, which is on: it turns the setting on as much as writing it does.
   const on = tags?.enabled === true || deletes.includes('nfc.tags');
-  return on && !nfcIncluded(entitlements) ? { key: 'nfc' } : null;
+  if (on && !nfcIncluded(entitlements)) return { key: 'nfc' };
+  // A reset to Foil Run needs no plan.
+  if (upserts['branding.liveCode'] === 'brand' && !brandedLiveCode(entitlements))
+    return { key: 'brand.liveCode' };
+  return null;
 }
 
 /** An org write the platform's switches or ceilings refuse, or null. */

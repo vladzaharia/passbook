@@ -152,6 +152,8 @@ export const OrgSettingsSchema = z.object({
     .string()
     .regex(/^#[0-9a-fA-F]{6}$/)
     .optional(),
+  /** LiveCode colours: Foil Run, or the brand colours (needs `brand.liveCode`). Unset: Foil Run. */
+  'branding.liveCode': z.enum(['foil', 'brand']).optional(),
   'support.email': z
     .string()
     .max(254)
