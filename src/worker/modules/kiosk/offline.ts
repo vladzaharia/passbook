@@ -8,11 +8,12 @@ import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { syncBatch } from '../scan/batch.ts';
 import type { ScanActor } from '../scan/guard.ts';
-import { offlineReadRecorded, touchRosterAt } from '../scan/repo-roster.ts';
+import { touchRosterAt } from '../scan/repo-roster.ts';
 import { rosterFor } from '../scan/roster.ts';
 import { kioskSettingsOf } from './lookup-gate.ts';
 import { openCursor, sealCursor } from './offline-cursor.ts';
 import { countKioskOffline } from './offline-limits.ts';
+import { recordedKeys } from './repo-offline-reads.ts';
 
 type Roster = z.infer<typeof KioskRosterSchema>;
 type Batch = z.infer<typeof KioskBatchRequestSchema>;
@@ -68,13 +69,12 @@ export async function kioskBatch(
   await countKioskOffline(ctx, actor, 'batch');
   // A re-send of a read the first run recorded keeps that answer, whatever roster it carries now: only the
   // reads not seen before go through the roster rule.
-  const fresh: Batch['items'] = [];
-  const again = new Set<string>();
-  for (const i of body.items) {
-    if (await offlineReadRecorded(ctx.env.DB, actor.actorKey, i.idempotencyKey))
-      again.add(i.idempotencyKey);
-    else fresh.push(i);
-  }
+  const again = await recordedKeys(
+    ctx.env.DB,
+    actor.actorKey,
+    body.items.map((i) => i.idempotencyKey),
+  );
+  const fresh = body.items.filter((i) => !again.has(i.idempotencyKey));
   const res =
     fresh.length === 0
       ? { items: [] }

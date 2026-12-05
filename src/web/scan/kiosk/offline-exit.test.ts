@@ -93,23 +93,34 @@ function boot(stores: ReturnType<typeof createMemoryKioskStores>, batchUp: boole
   return { controller, clock, server };
 }
 
-describe('staff exit while the sync cannot send', () => {
-  it('keeps the rows, and the next session of the same scanner uploads them', async () => {
+describe('staff exit', () => {
+  const row = { ...base, key: ROW_ID, code: CODE, door: 'listed' as const };
+
+  it('counts what could not be sent, then wipes and logs the count', async () => {
     const stores = createMemoryKioskStores();
     const k = boot(stores, false);
     await k.controller.start();
     await vi.waitFor(async () => expect((await stores.roster.all()).length).toBeGreaterThan(0));
-    await stores.queue.set(ROW_ID, { ...base, key: ROW_ID, code: CODE, door: 'listed' });
+    await stores.queue.set(ROW_ID, row);
+    expect(await k.controller.staff.unsent()).toBe(1);
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
     await k.controller.staff.exit('123456');
-    expect(await stores.queue.all()).toHaveLength(1);
+    expect(warn).toHaveBeenCalledWith('kiosk.exit_unsent_dropped', { count: 1 });
+    expect(await stores.queue.all()).toHaveLength(0);
+    warn.mockRestore();
     k.controller.stop();
+  });
 
-    const other = boot(stores, true);
-    await other.controller.start();
-    await vi.waitFor(() =>
-      expect(other.server.called('POST', '/scan/kiosk/batch')).toHaveLength(1),
-    );
-    await vi.waitFor(async () => expect(await stores.queue.all()).toHaveLength(0));
-    other.controller.stop();
+  it('has nothing unsent and logs nothing when the queue is empty', async () => {
+    const stores = createMemoryKioskStores();
+    const k = boot(stores, true);
+    await k.controller.start();
+    await vi.waitFor(async () => expect((await stores.roster.all()).length).toBeGreaterThan(0));
+    const warn = vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    expect(await k.controller.staff.unsent()).toBe(0);
+    await k.controller.staff.exit('123456');
+    expect(warn).not.toHaveBeenCalled();
+    warn.mockRestore();
+    k.controller.stop();
   });
 });

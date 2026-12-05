@@ -283,15 +283,23 @@ export function createKioskController(deps: KioskDeps) {
         // The menu may have timed out and a guest started a flow during the call: leave that alone.
         if (state.epoch === epoch) dispatch({ type: 'done' });
       },
+      /** How many check-ins are still not sent after one more try: what an exit would drop. */
+      async unsent() {
+        await offline.syncNow();
+        return (await offline.queueRows()).length;
+      },
       async exit(pin: string) {
         // Send what is queued first: the exit revokes the device token, so nothing goes up after it.
         await offline.syncNow();
         await staffCall(() => api.staffExit({ pin }));
         if (ended) return;
         ended = true;
-        // What the sync could not send stays sealed on the device for the next session; another scanner's
-        // pairing wipes it in `reconcile` before it can upload anything.
-        if ((await offline.queueRows()).length === 0) await offline.wipe();
+        // Staff confirmed the unsent check-ins go (see `unsent`); the count is the only thing logged.
+        const left = (await offline.queueRows()).length;
+        if (left > 0)
+          // biome-ignore lint/suspicious/noConsole: the kiosk has no client log; this is the one stable code, a count only
+          console.warn('kiosk.exit_unsent_dropped', { count: left });
+        await offline.wipe();
         deps.onExit?.();
       },
     },
