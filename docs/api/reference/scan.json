@@ -7211,5 +7211,35 @@
       "configEpoch": 3,
       "suspended": false
     }
+  },
+  "scan.getScanApprovalsReceipts": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-dc879886531a",
+          "at": 1795570500000,
+          "passLabel": "Day pass",
+          "deviceName": "Side door phone",
+          "summary": {
+            "action": "issue",
+            "amount": 14,
+            "max": 2,
+            "reason": "Already scanned today.",
+            "holder": "Ada Example",
+            "device": "iPhone 15"
+          },
+          "outcome": "granted",
+          "level": "low"
+        }
+      ]
+    }
+  },
+  "scan.postScanApprovalsByIdNotMe": {
+    "request": {
+      "pin": "699644"
+    },
+    "response": {
+      "ok": true
+    }
   }
 }

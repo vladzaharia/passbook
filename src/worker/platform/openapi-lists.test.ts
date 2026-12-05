@@ -75,6 +75,8 @@ const NOT_COLLECTIONS = new Set([
   '/api/v1/me/data-requests/orgs',
   // The holder's own approvals: the newest 100, not a page.
   '/api/v1/me/approvals',
+  // The approver's own receipts: the newest 100 of the last 24 hours, not a page.
+  '/api/v1/scan/approvals/receipts',
   // The holder's own badges: one per staff link, a handful at most, not a page.
   '/api/v1/me/badges',
 ]);
