@@ -148,7 +148,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   nfc_tag_writes: { org: 'org_id', mode: 'mode' },
   // Console tag jobs (0560): one live job per device, and what a device reports it can write.
   nfc_tag_jobs: { org: 'org_id', mode: 'mode' },
-  nfc_tag_device_caps: { org: 'org_id', mode: 'mode' },
+  nfc_tag_device_caps: { org: 'org_id', mode: 'mode', conflict: ['scanner_id'] },
   nfc_tag_admin_keys: { org: null, edges: [edge('tag_id', 'nfc_tags')] },
   // Outbound webhooks (0090): endpoints and secrets via grants, delivery bookkeeping via the raw-write allowlist, event_feed by the pass_events trigger.
   webhook_endpoints: { org: 'org_id', mode: 'mode' },
