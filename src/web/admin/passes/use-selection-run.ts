@@ -9,8 +9,9 @@ import { passKeys, useBulkPassAction } from './api.ts';
 import { useStartBulkRun } from './find-api.ts';
 import { canonical } from './find-query.ts';
 import { fingerprint, newKey } from './format.ts';
+import { UNVOID_REFUSED, unvoidSummary } from './unvoid-copy.ts';
 
-export type BulkAction = 'void' | 'send_email' | 'remove';
+export type BulkAction = 'void' | 'unvoid' | 'send_email' | 'remove';
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -81,12 +82,22 @@ export function useSelectionRun({
         // Nothing ran: the count moved, and the message already says what to check.
         if (isApiError(error) && error.code === 'SELECTION_CHANGED')
           throw new UserMessageError(error.message);
+        // Refused whole: nothing ran, so there is nothing to check.
+        const refused = isApiError(error) ? UNVOID_REFUSED[error.code] : undefined;
+        if (refused) throw new UserMessageError(refused);
         throw new UserMessageError(
           `${errorMessage(error)} Some selected passes may already have been processed. Check their status before retrying.`,
         );
       });
     if (result) emailKey.current = { fp: '', key: newKey() };
     if (!result || !stillCurrent()) return;
+    if (action === 'unvoid') {
+      const text = unvoidSummary(result.done, result.skipped);
+      if (result.skipped.length) toast.info(text);
+      else toast.success(text);
+      if (stillCurrent()) onClear();
+      return;
+    }
     const skipped = result.skipped.length ? `, ${result.skipped.length} skipped` : '';
     const text =
       action === 'void'

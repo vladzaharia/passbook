@@ -88,7 +88,7 @@ export function useBulkRun(id: string | undefined, orgId: string | undefined) {
 export function useStartBulkRun() {
   return useMutation({
     mutationFn: (body: {
-      action: 'void' | 'send_email' | 'remove';
+      action: 'void' | 'unvoid' | 'send_email' | 'remove';
       message?: string;
       orgId: string;
       selection: { filter: PassFilter; expectCount: number };

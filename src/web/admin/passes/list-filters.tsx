@@ -18,6 +18,8 @@ export const CLEARED: { [K in keyof Required<ListSearch>]: undefined } = {
   holderState: undefined,
   onDevice: undefined,
   noScanDays: undefined,
+  voidedBy: undefined,
+  voidedSince: undefined,
   m: undefined,
   orgIds: undefined,
 };
@@ -116,8 +118,25 @@ export function PassListFilters({
           },
         ]
       : []),
+    ...(search.voidedBy
+      ? [
+          {
+            id: 'voidedBy',
+            label: 'Voided by',
+            value: search.voidedBy,
+            defaultValue: ANY,
+            options: [
+              { value: ANY, label: 'Anyone' },
+              { value: 'connection', label: 'This connection' },
+            ],
+            onChange: (v: string) =>
+              onChange({ voidedBy: v === ANY ? undefined : 'connection', voidedSince: undefined }),
+          },
+        ]
+      : []),
   ];
-  // Connections and imports belong to one organization.
-  const filters = all ? defs.filter((f) => f.id !== 'connection' && f.id !== 'import') : defs;
+  // Connections, imports and what a connection voided belong to one organization.
+  const SINGLE_ORG = ['connection', 'import', 'voidedBy'];
+  const filters = all ? defs.filter((f) => !SINGLE_ORG.includes(f.id)) : defs;
   return <FilterBar maxInline={5} filters={filters} onClear={() => onChange(CLEARED)} />;
 }

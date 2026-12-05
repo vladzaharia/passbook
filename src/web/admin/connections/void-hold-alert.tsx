@@ -1,10 +1,11 @@
+import { Link } from '@tanstack/react-router';
 import { useState } from 'react';
 import type { z } from 'zod';
 import type { ConnectionDetailSchema } from '@/shared/contracts/connections.ts';
 import { voidConfirm } from '../../lib/confirms.ts';
 import { Button, Callout, ConfirmDialog, toast } from '../../ui/index.ts';
 import { useConnectionActions } from './api.ts';
-import { heldText } from './labels.ts';
+import { heldText, voidedByLink } from './labels.ts';
 
 type Held = NonNullable<z.infer<typeof ConnectionDetailSchema>['voidHold']>;
 
@@ -34,27 +35,34 @@ export function VoidHoldAlert({
         tone="warning"
         actionsAside
         actions={
-          canManage ? (
-            <>
-              <Button
-                variant="danger"
-                size="sm"
-                disabled={voidHold.isPending}
-                onClick={() => setConfirming(true)}
-              >
-                Void them
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                loading={voidHold.isPending && voidHold.variables === 'discard'}
-                disabled={voidHold.isPending}
-                onClick={() => void discard()}
-              >
-                Discard
-              </Button>
-            </>
-          ) : undefined
+          <>
+            <Button asChild variant="outline" size="sm">
+              <Link to="/admin/passes" search={voidedByLink(connection.id)}>
+                Voided passes
+              </Link>
+            </Button>
+            {canManage ? (
+              <>
+                <Button
+                  variant="danger"
+                  size="sm"
+                  disabled={voidHold.isPending}
+                  onClick={() => setConfirming(true)}
+                >
+                  Void them
+                </Button>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  loading={voidHold.isPending && voidHold.variables === 'discard'}
+                  disabled={voidHold.isPending}
+                  onClick={() => void discard()}
+                >
+                  Discard
+                </Button>
+              </>
+            ) : null}
+          </>
         }
       >
         {heldText(hold)}

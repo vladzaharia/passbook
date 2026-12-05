@@ -72,6 +72,16 @@ export function voidConfirm(count = 1): ConfirmCopy {
   };
 }
 
+/** Unvoiding passes: sync voids one again only when it next reports its record missing. */
+export function unvoidConfirm(count = 1): ConfirmCopy {
+  return {
+    title: count === 1 ? 'Unvoid pass?' : `Unvoid ${count} passes?`,
+    confirmLabel: 'Unvoid',
+    description: 'Sync voids a pass again only when it next reports the record missing.',
+    typed: false,
+  };
+}
+
 /** A holder who lost a phone: the pass is replaced and mailed to the email it was sent to. */
 export function lostPhoneConfirm(passTitle: string): ConfirmCopy {
   return {

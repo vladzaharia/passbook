@@ -1,4 +1,4 @@
-import { voidConfirm } from '../../lib/confirms.ts';
+import { unvoidConfirm, voidConfirm } from '../../lib/confirms.ts';
 import { ConfirmDialog } from '../../ui/index.ts';
 import { RemoveDialog } from './detail/remove-dialog.tsx';
 import type { BulkAction } from './use-selection-run.ts';
@@ -12,6 +12,7 @@ export function SelectionDialogs({
   open,
   changeable,
   emailable,
+  unvoidable,
   selected,
   run,
 }: {
@@ -21,6 +22,8 @@ export function SelectionDialogs({
   open: boolean;
   changeable: number;
   emailable: number;
+  /** How many passes Unvoid would touch. */
+  unvoidable: number;
   selected: number;
   run: (action: BulkAction, message?: string) => Promise<void>;
 }) {
@@ -33,6 +36,12 @@ export function SelectionDialogs({
         {...voidConfirm(changeable)}
         destructive
         onConfirm={() => run('void')}
+      />
+      <ConfirmDialog
+        open={open && ask === 'unvoid'}
+        onOpenChange={close}
+        {...unvoidConfirm(unvoidable)}
+        onConfirm={() => run('unvoid')}
       />
       <RemoveDialog
         open={open && ask === 'remove'}

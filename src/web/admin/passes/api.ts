@@ -45,6 +45,10 @@ export interface PassFilters {
   noScanDays?: 30 | 90 | undefined;
   /** Query-bar chips on inputs. */
   match?: PassMatch | undefined;
+  /** Voided passes whose current void was written by the connection in `connectionId`. */
+  voidedBy?: 'connection' | undefined;
+  /** With voidedBy: voids at or after this time (ms). */
+  voidedSince?: number | undefined;
 }
 
 /** Body of PUT /passes/{id}/connection; null ids unbind. */
@@ -93,13 +97,13 @@ export function canMutatePass(
   );
 }
 
-/** Void or email up to 100 passes of one org; each is audited on its own. */
+/** Void, unvoid, remove or email up to 100 passes of one org; each is audited on its own. */
 export function useBulkPassAction() {
   const qc = useQueryClient();
   const currentUser = () => passMutationPrincipal(qc);
   return useMutation({
     mutationFn: (body: {
-      action: 'void' | 'send_email' | 'remove';
+      action: 'void' | 'unvoid' | 'send_email' | 'remove';
       /** Either the ids, or the filter and the count the admin saw (all matching). */
       ids?: string[];
       selection?: { filter: PassFilter; expectCount: number };

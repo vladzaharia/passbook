@@ -17,6 +17,9 @@ export const passListSearchSchema = z.object({
   holderState: opt(z.enum(['unassigned', 'waiting', 'owned'])),
   onDevice: opt(z.enum(['true', 'false'])),
   noScanDays: opt(z.union([z.literal(30), z.literal(90)])),
+  /** With connectionId: voided passes whose void the connection's sync wrote. */
+  voidedBy: opt(z.literal('connection')),
+  voidedSince: opt(z.coerce.number().int().min(0)),
 });
 
 export const newPassSearchSchema = z.object({

@@ -11,7 +11,14 @@ import { allChips, chipFilter } from './find-query.ts';
 export type PassScope = { kind: 'org' } | { kind: 'all' };
 
 /** Filters that name one organization's templates, connections or imports mean nothing across organizations. */
-export const SINGLE_ORG_KEYS = ['templateId', 'connectionId', 'importId', 'match'] as const;
+export const SINGLE_ORG_KEYS = [
+  'templateId',
+  'connectionId',
+  'importId',
+  'match',
+  'voidedBy',
+  'voidedSince',
+] as const;
 
 /** The readable organization ids behind the All scope; empty elsewhere. */
 export function useAllScopeOrgIds(all: boolean): ReadonlySet<string> {
@@ -48,6 +55,8 @@ export function usePassList(rawFilters: PassFilters, passScope: PassScope = { ki
             templateId: undefined,
             connectionId: undefined,
             importId: undefined,
+            voidedBy: undefined,
+            voidedSince: undefined,
             match: undefined,
           }
         : rawFilters,
