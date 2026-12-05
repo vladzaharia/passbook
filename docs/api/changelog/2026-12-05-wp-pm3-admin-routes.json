@@ -7,7 +7,7 @@
       "operationId": "polaris-groups.deletePlatformIdpGroupsPlatformAdminMembersById",
       "op": "DELETE /api/v1/platform/idp/groups/platform_admin/members/{id}",
       "change": "new operation",
-      "note": "Remove a platform admin and end their admin sessions; needs a step-up. group=remove_external also removes an account PassBook did not add. At most 3 a caller an hour."
+      "note": "Remove a platform admin and end their sessions; needs a step-up. group=remove_external also removes one PassBook did not add. 3 an hour."
     },
     {
       "key": "DELETE /api/v1/users/{id}/platform-admin new operation",
@@ -15,7 +15,7 @@
       "operationId": "polaris-access.deleteUsersByIdPlatformAdmin",
       "op": "DELETE /api/v1/users/{id}/platform-admin",
       "change": "new operation",
-      "note": "Remove a platform admin and end their admin sessions; needs a step-up. group=remove_external also removes an account PassBook did not add. At most 3 a caller an hour."
+      "note": "Remove a platform admin and end their sessions; needs a step-up. group=remove_external also removes one PassBook did not add. 3 an hour."
     },
     {
       "key": "GET /api/v1/platform/idp/groups/platform_admin/members new operation",
