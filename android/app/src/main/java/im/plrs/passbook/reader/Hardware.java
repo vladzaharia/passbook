@@ -54,8 +54,9 @@ final class Hardware {
         new Vendor("newland", List.of("com.nlscan.android.scan", "com.nlscan.scanservice"),
             "nlscan.action.SCANNER_RESULT", "SCAN_BARCODE1", false, List.of("newland"), List.of(), null, null,
             Set.of()),
-        // Datalogic: found by manufacturer only (no package name is known); the decode wedge's intent output.
-        new Vendor("datalogic", List.of(), "com.datalogic.decodewedge.decode_action",
+        // Datalogic: found by manufacturer. The package is unconfirmed (taken from the action prefix); the sender
+        // check accepts a system app either way.
+        new Vendor("datalogic", List.of("com.datalogic.decodewedge"), "com.datalogic.decodewedge.decode_action",
             "com.datalogic.decode.intentwedge.barcode_string", false, List.of("datalogic"),
             List.of("com.datalogic.decodewedge.decode_category"), "com.datalogic.decode.intentwedge.barcode_type",
             null, Set.of()));
