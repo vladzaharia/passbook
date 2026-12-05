@@ -7,6 +7,7 @@ import { sweepEnrollments } from '../nfc/enrollment-retention.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { credentialTombstoneRef } from '../passes/credential-tombstones.ts';
 import { newScanCode, primaryBarcodeMessage } from '../passes/scan-code.ts';
+import { purgeTestScans } from '../retention/seal-purge.ts';
 import { sweepClass } from '../retention/sweep.ts';
 import { readSystemValue } from '../settings/repo.ts';
 import { getPlatformSettings } from '../settings/service.ts';
@@ -29,12 +30,7 @@ import {
   saveBackfillState,
 } from './repo-lookup-backfill.ts';
 import { deleteOverridesBefore } from './repo-override.ts';
-import {
-  deleteHelpBefore,
-  deleteNotesBefore,
-  deleteScansBefore,
-  pendingScans,
-} from './repo-scans.ts';
+import { deleteHelpBefore, deleteNotesBefore, pendingScans } from './repo-scans.ts';
 
 const DAY = 86_400_000;
 /** Spent and lapsed overrides are kept this long for the approver's receipt and "Not me", then deleted. */
@@ -237,11 +233,7 @@ export async function dailyScans(ctx: ServiceContext): Promise<void> {
   const offline = await sweepClass(ctx, 'scans', undefined, 'scan_offline', byEpoch);
   const notes = await sweepClass(ctx, 'scans', undefined, 'pass_notes', byEpoch);
   const help = await sweepClass(ctx, 'scans', undefined, 'scan_help', byEpoch);
-  const test = await deleteScansBefore(
-    ctx.env.DB,
-    'test',
-    now - settings['sandbox.purgeDays'] * DAY,
-  );
+  const test = await purgeTestScans(ctx, now - settings['sandbox.purgeDays'] * DAY);
   const testNotes = await deleteNotesBefore(
     ctx.env.DB,
     'test',

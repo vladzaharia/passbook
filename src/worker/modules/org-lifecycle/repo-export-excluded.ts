@@ -164,6 +164,10 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   scan_retention_delete_intents: BOOKKEEPING,
   scan_retention_event_transitions: BOOKKEEPING,
   scan_retention_proofs: BOOKKEEPING,
+  scan_retention_purges: BOOKKEEPING,
+  scan_retention_seals: BOOKKEEPING,
+  scan_retention_checkpoints: BOOKKEEPING,
+  scan_retention_purged: BOOKKEEPING,
   scan_session_changes: BOOKKEEPING,
   scanner_type_changes: BOOKKEEPING,
   scan_staff_badges:

@@ -69,6 +69,7 @@ import { sweepHelp } from '../modules/scan/help-expire.ts';
 import { backfillScanLookups, dailyScans, reconcileScans } from '../modules/scan/jobs.ts';
 import { minuteScanRetention } from '../modules/scan/jobs-epochs.ts';
 import { autoTapOut } from '../modules/scan/occupancy/jobs.ts';
+import { dailyRetentionAudit } from '../modules/scan/retention-audit.ts';
 import { sweepSessionHours } from '../modules/scan/session-hours-job.ts';
 import { hourlyAlertSync } from '../modules/status/alerts.ts';
 import { recordCronRun } from '../modules/status/cron.ts';
@@ -173,6 +174,8 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'alerts.recipients', run: hourlyAlertSync },
   ],
   [DAILY_CRON]: [
+    // First, so the query budget never skips the alert that the door-count audit stopped.
+    { name: 'scan.retention_audit', run: dailyRetentionAudit },
     {
       name: 'billing.linkage',
       run: async (ctx) => void (await ctx.env.JOBS.send({ kind: 'billing.linkage' })),

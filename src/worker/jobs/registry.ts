@@ -23,6 +23,7 @@ import { handleClaimedRotate } from '../modules/prints/claim-rotate.ts';
 import { handlePrintsBulk } from '../modules/prints/jobs.ts';
 import { handlePdfDrop } from '../modules/prints/pdf-drop.ts';
 import { handleRetentionNotice } from '../modules/retention/jobs.ts';
+import { handleScanRetentionAudit } from '../modules/scan/retention-audit.ts';
 import { handleBadgeNoticeTest } from '../modules/scan/staff-badge-notice-job.ts';
 import { handleForkUpdate } from '../modules/templates/fork-updates-job.ts';
 import { handleCredentialCheck } from '../modules/wallet-providers/account-check-job.ts';
@@ -57,6 +58,7 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'join.resend': handleJoinResend,
   'tags.lent_window': handleLentWindow,
   'kiosk.lookup_backfill': handleKioskLookupBackfill,
+  'scan.retention_audit': handleScanRetentionAudit,
   'kiosk.host_notice': handleKioskHostNotice,
   'passes.rolling_reseed': handleRollingReseed,
   'message_rule.check': handleMessageRuleCheck,
@@ -104,6 +106,8 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
     case 'passes.rolling_reseed':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'kiosk.lookup_backfill':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'scan.retention_audit':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'kiosk.host_notice':
       return JOB_HANDLERS[job.kind](job, ctx);
