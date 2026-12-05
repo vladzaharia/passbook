@@ -358,7 +358,7 @@ describe('refusals', () => {
     expect([res.status, await codeOf(res)]).toEqual([422, 'QUOTE_ORG_MISMATCH']);
   });
 
-  it('refuses a personal org', async () => {
+  it('answers a key naming a personal org as for an unknown org', async () => {
     const orgId = await org();
     const owner = await first<{ id: string }>(db(), 'SELECT id FROM users LIMIT 1');
     await withoutTrigger(db(), 'orgs_personal_fixed', () =>
@@ -366,7 +366,7 @@ describe('refusals', () => {
     );
     const q = await quote(null);
     const res = await accept(q.id, { orgId });
-    expect([res.status, await codeOf(res)]).toEqual([403, 'ORG_PERSONAL']);
+    expect([res.status, await codeOf(res)]).toEqual([404, 'ORG_NOT_FOUND']);
     expect(await overlays(orgId)).toBe(0);
   });
 
