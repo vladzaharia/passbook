@@ -20611,7 +20611,7 @@ class ScanHelpListItem(_Model):
     max: float | None
     state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
     level: _Literal["normal", "escalated"] | str
-    needsLevel: _Literal["low", "medium", "high", "top"] | str | None = None
+    needsLevel: _Literal["low", "medium", "high", "top", None] | str = None
     decidedLevel: _Literal["low", "medium", "high", "top", None] | str = None
     comingName: str | None = None
     extendedAt: int | None = None
@@ -20653,7 +20653,7 @@ class ScanHelpListResponseItemsItem(_Model):
     max: float | None
     state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
     level: _Literal["normal", "escalated"] | str
-    needsLevel: _Literal["low", "medium", "high", "top"] | str | None = None
+    needsLevel: _Literal["low", "medium", "high", "top", None] | str = None
     decidedLevel: _Literal["low", "medium", "high", "top", None] | str = None
     comingName: str | None = None
     extendedAt: int | None = None
@@ -20691,7 +20691,7 @@ class ScanHelpRetrieveResponse(_Model):
     max: float | None
     state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
     level: _Literal["normal", "escalated"] | str
-    needsLevel: _Literal["low", "medium", "high", "top"] | str | None = None
+    needsLevel: _Literal["low", "medium", "high", "top", None] | str = None
     decidedLevel: _Literal["low", "medium", "high", "top", None] | str = None
     comingName: str | None = None
     extendedAt: int | None = None

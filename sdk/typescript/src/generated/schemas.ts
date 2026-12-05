@@ -17362,7 +17362,7 @@ export type ScanHelpListResponse = {
     max: number | null;
     state: "open" | "claimed" | "approved" | "used" | "denied" | "handled" | "cancelled" | "expired";
     level: "normal" | "escalated";
-    needsLevel?: "low" | "medium" | "high" | "top";
+    needsLevel?: "low" | "medium" | "high" | "top" | null;
     decidedLevel?: "low" | "medium" | "high" | "top" | null;
     comingName?: string | null;
     extendedAt?: number | null;
@@ -17403,7 +17403,7 @@ export type ScanHelpRetrieveResponse = {
   max: number | null;
   state: "open" | "claimed" | "approved" | "used" | "denied" | "handled" | "cancelled" | "expired";
   level: "normal" | "escalated";
-  needsLevel?: "low" | "medium" | "high" | "top";
+  needsLevel?: "low" | "medium" | "high" | "top" | null;
   decidedLevel?: "low" | "medium" | "high" | "top" | null;
   comingName?: string | null;
   extendedAt?: number | null;
@@ -17949,6 +17949,7 @@ export type ScanSession = {
         pin: "personal" | "staff" | null;
       };
       stepLevel?: "low" | "medium" | "high" | "top";
+      stepUntil?: number;
     };
   } | null;
   levels?: {

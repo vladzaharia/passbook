@@ -16110,6 +16110,10 @@
                       "high",
                       "top"
                     ]
+                  },
+                  "stepUntil": {
+                    "type": "integer",
+                    "minimum": 0
                   }
                 },
                 "required": [
@@ -124740,12 +124744,16 @@
                   ]
                 },
                 "needsLevel": {
-                  "type": "string",
+                  "type": [
+                    "string",
+                    "null"
+                  ],
                   "enum": [
                     "low",
                     "medium",
                     "high",
-                    "top"
+                    "top",
+                    null
                   ]
                 },
                 "decidedLevel": {
@@ -125077,12 +125085,16 @@
             ]
           },
           "needsLevel": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "enum": [
               "low",
               "medium",
               "high",
-              "top"
+              "top",
+              null
             ]
           },
           "decidedLevel": {
@@ -222299,7 +222311,8 @@
                         "factor": "static",
                         "pin": "personal"
                       },
-                      "stepLevel": "low"
+                      "stepLevel": "low",
+                      "stepUntil": 1798790399999
                     }
                   },
                   "levels": {
@@ -222820,7 +222833,8 @@
                         "factor": "static",
                         "pin": "personal"
                       },
-                      "stepLevel": "low"
+                      "stepLevel": "low",
+                      "stepUntil": 1798790399999
                     }
                   },
                   "levels": {
@@ -223430,7 +223444,8 @@
                         "factor": "static",
                         "pin": "personal"
                       },
-                      "stepLevel": "low"
+                      "stepLevel": "low",
+                      "stepUntil": 1798790399999
                     }
                   },
                   "levels": {
@@ -223929,7 +223944,8 @@
                         "factor": "static",
                         "pin": "personal"
                       },
-                      "stepLevel": "low"
+                      "stepLevel": "low",
+                      "stepUntil": 1798790399999
                     }
                   },
                   "levels": {
@@ -224590,7 +224606,8 @@
                         "factor": "static",
                         "pin": "personal"
                       },
-                      "stepLevel": "low"
+                      "stepLevel": "low",
+                      "stepUntil": 1798790399999
                     }
                   },
                   "levels": {
@@ -225216,7 +225233,8 @@
                         "factor": "static",
                         "pin": "personal"
                       },
-                      "stepLevel": "low"
+                      "stepLevel": "low",
+                      "stepUntil": 1798790399999
                     }
                   },
                   "levels": {
@@ -225678,7 +225696,8 @@
                         "factor": "static",
                         "pin": "personal"
                       },
-                      "stepLevel": "low"
+                      "stepLevel": "low",
+                      "stepUntil": 1798790399999
                     }
                   },
                   "levels": {
@@ -226149,7 +226168,8 @@
                           "factor": "static",
                           "pin": "personal"
                         },
-                        "stepLevel": "low"
+                        "stepLevel": "low",
+                        "stepUntil": 1798790399999
                       }
                     },
                     "levels": {
@@ -226633,7 +226653,8 @@
                         "factor": "static",
                         "pin": "personal"
                       },
-                      "stepLevel": "low"
+                      "stepLevel": "low",
+                      "stepUntil": 1798790399999
                     }
                   },
                   "levels": {
@@ -236567,12 +236588,16 @@
                               ]
                             },
                             "needsLevel": {
-                              "type": "string",
+                              "type": [
+                                "string",
+                                "null"
+                              ],
                               "enum": [
                                 "low",
                                 "medium",
                                 "high",
-                                "top"
+                                "top",
+                                null
                               ]
                             },
                             "decidedLevel": {
@@ -236741,6 +236766,22 @@
                         "responders": {
                           "type": "integer",
                           "minimum": 0
+                        },
+                        "needsLevel": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "top",
+                            null
+                          ]
+                        },
+                        "reachable": {
+                          "type": "boolean"
                         }
                       },
                       "required": [
@@ -236831,7 +236872,9 @@
                     "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
                     "version": 3
                   },
-                  "responders": 20
+                  "responders": 20,
+                  "needsLevel": "low",
+                  "reachable": false
                 }
               }
             }
@@ -237104,12 +237147,16 @@
                             ]
                           },
                           "needsLevel": {
-                            "type": "string",
+                            "type": [
+                              "string",
+                              "null"
+                            ],
                             "enum": [
                               "low",
                               "medium",
                               "high",
-                              "top"
+                              "top",
+                              null
                             ]
                           },
                           "decidedLevel": {
@@ -237547,12 +237594,16 @@
                               ]
                             },
                             "needsLevel": {
-                              "type": "string",
+                              "type": [
+                                "string",
+                                "null"
+                              ],
                               "enum": [
                                 "low",
                                 "medium",
                                 "high",
-                                "top"
+                                "top",
+                                null
                               ]
                             },
                             "decidedLevel": {
@@ -237745,6 +237796,78 @@
                             "passLabel",
                             "photoUrl"
                           ]
+                        },
+                        "requesterName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "deviceName": {
+                          "type": [
+                            "string",
+                            "null"
+                          ]
+                        },
+                        "needsLevel": {
+                          "type": [
+                            "string",
+                            "null"
+                          ],
+                          "enum": [
+                            "low",
+                            "medium",
+                            "high",
+                            "top",
+                            null
+                          ]
+                        },
+                        "summary": {
+                          "type": [
+                            "object",
+                            "null"
+                          ],
+                          "properties": {
+                            "action": {
+                              "type": "string"
+                            },
+                            "amount": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "max": {
+                              "type": [
+                                "number",
+                                "null"
+                              ]
+                            },
+                            "reason": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "holder": {
+                              "type": [
+                                "string",
+                                "null"
+                              ]
+                            },
+                            "device": {
+                              "type": "string"
+                            }
+                          },
+                          "required": [
+                            "action",
+                            "amount",
+                            "max",
+                            "reason",
+                            "holder",
+                            "device"
+                          ],
+                          "additionalProperties": false
                         }
                       },
                       "required": [
@@ -237839,6 +237962,17 @@
                     "holder": "Ada Example",
                     "passLabel": "Day pass",
                     "photoUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+                  },
+                  "requesterName": "Sam Rivera",
+                  "deviceName": "Front desk tablet",
+                  "needsLevel": "low",
+                  "summary": {
+                    "action": "Let in again",
+                    "amount": null,
+                    "max": null,
+                    "reason": "Already scanned today.",
+                    "holder": "Ada Example",
+                    "device": "iPhone 15"
                   }
                 }
               }
@@ -238075,12 +238209,16 @@
                       ]
                     },
                     "needsLevel": {
-                      "type": "string",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
                       "enum": [
                         "low",
                         "medium",
                         "high",
-                        "top"
+                        "top",
+                        null
                       ]
                     },
                     "decidedLevel": {
@@ -238521,12 +238659,16 @@
                       ]
                     },
                     "needsLevel": {
-                      "type": "string",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
                       "enum": [
                         "low",
                         "medium",
                         "high",
-                        "top"
+                        "top",
+                        null
                       ]
                     },
                     "decidedLevel": {
@@ -239199,12 +239341,16 @@
                       ]
                     },
                     "needsLevel": {
-                      "type": "string",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
                       "enum": [
                         "low",
                         "medium",
                         "high",
-                        "top"
+                        "top",
+                        null
                       ]
                     },
                     "decidedLevel": {
@@ -239650,12 +239796,16 @@
                           ]
                         },
                         "needsLevel": {
-                          "type": "string",
+                          "type": [
+                            "string",
+                            "null"
+                          ],
                           "enum": [
                             "low",
                             "medium",
                             "high",
-                            "top"
+                            "top",
+                            null
                           ]
                         },
                         "decidedLevel": {
@@ -256969,12 +257119,16 @@
                       ]
                     },
                     "needsLevel": {
-                      "type": "string",
+                      "type": [
+                        "string",
+                        "null"
+                      ],
                       "enum": [
                         "low",
                         "medium",
                         "high",
-                        "top"
+                        "top",
+                        null
                       ]
                     },
                     "decidedLevel": {
