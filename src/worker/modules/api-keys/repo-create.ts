@@ -208,10 +208,10 @@ export async function createKey(
     codes: {
       lineage: rotating
         ? 'API_KEY_NOT_FOUND'
-        : terminalIds.length
-          ? 'API_KEY_TERMINAL_UNKNOWN'
-          : keysetId
-            ? 'API_KEY_KEYSET_UNKNOWN'
+        : keysetId
+          ? 'API_KEY_KEYSET_UNKNOWN'
+          : terminalIds.length
+            ? 'API_KEY_TERMINAL_UNKNOWN'
             : 'API_KEY_TEMPLATE_UNKNOWN',
     },
   });

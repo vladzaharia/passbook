@@ -13,6 +13,7 @@ import { assertCredentialKey, assertOrgBoundScopes, invalid } from './service-cr
 import type { ApiKeyDto } from './service-dto.ts';
 import { parseScopes, type Resources, toDto } from './service-dto.ts';
 import { newSecret } from './service-secret.ts';
+import { isStationKey, stationKeysetRequired } from './service-station.ts';
 
 const HOUR = 3_600_000;
 
@@ -70,6 +71,8 @@ export async function rotateApiKey(
     connectionOf(ctx.env.DB, old.id),
     keysetOf(ctx.env.DB, old.id),
   ]);
+  // A station key whose binding is gone is not re-minted unbound: make a new one with a keyset.
+  if (isStationKey(parseScopes(old.scopes)) && !keysetId) throw stationKeysetRequired();
   const resources: Resources = {
     templateIds: rows.filter((r) => r.kind === 'template').map((r) => r.value),
     passStyles: rows
