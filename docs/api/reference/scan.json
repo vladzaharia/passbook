@@ -7248,6 +7248,16 @@
       "type": "scanner",
       "configEpoch": 3,
       "suspended": false,
+      "csrfToken": "csrf_demo_northwind",
+      "brand": {
+        "name": "Northwind Kids",
+        "accent": "#ffc400",
+        "logo": {
+          "sha": "54cebc1d4223917aa49e0e3114adeb20b334ea8fc295484147fe001a62f57cfe",
+          "w": 480,
+          "h": 150
+        }
+      },
       "replaces": "0193a1b2-7c00-7000-8000-2f69b019196f"
     }
   },
