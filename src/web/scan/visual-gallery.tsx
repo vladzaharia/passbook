@@ -18,6 +18,7 @@ import { ClosedVisual } from './visual-closed.tsx';
 import { DESK_PRACTICE_CASES, DeskPracticeVisual } from './visual-desk-practice.tsx';
 import { DOOR_CASES, DoorVisual } from './visual-door.tsx';
 import { lookFromUrl, recentRows, TINT, withCard, withGroup, withKind } from './visual-handheld.ts';
+import { BAR_CASES, BarVisual } from './visual-input-bar.tsx';
 import { KioskVisual } from './visual-kiosk.tsx';
 import { VisualLookup } from './visual-lookup.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
@@ -297,6 +298,8 @@ export function ScanVisualGallery() {
     );
   if (surface === 'door')
     return <DoorVisual scenario={DOOR_CASES.find((c) => c === params.get('case')) ?? 'ready'} />;
+  if (surface === 'bar')
+    return <BarVisual scenario={BAR_CASES.find((c) => c === params.get('case')) ?? 'all'} />;
   if (surface === 'offline')
     return (
       <OfflineVisual
