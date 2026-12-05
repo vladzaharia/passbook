@@ -12556,6 +12556,9 @@ class PassesActivityListItem(_Model):
     actorType: _Literal["user", "api_key", "system", "connection", "device", "holder", "scanner", None] | str
     actorId: str | None
     data: _Dict[str, _Any]
+    factor: _Literal["static", "printed", "rolling", "basic-nfc", "secure-nfc", "staff-pin", "polaris"] | str | None = None
+    pinKind: _Literal["staff", "personal", None] | str = None
+    unverified: bool | None = None
     at: int
 
 class PassesActivityListResponse(_Model):
@@ -12571,6 +12574,9 @@ class PassesActivityListResponseItemsItem(_Model):
     actorType: _Literal["user", "api_key", "system", "connection", "device", "holder", "scanner", None] | str
     actorId: str | None
     data: _Dict[str, _Any]
+    factor: _Literal["static", "printed", "rolling", "basic-nfc", "secure-nfc", "staff-pin", "polaris"] | str | None = None
+    pinKind: _Literal["staff", "personal", None] | str = None
+    unverified: bool | None = None
     at: int
 
 class PassesAgreementsListResponse(_Model):
