@@ -60,7 +60,7 @@ function ServerSteps({
     },
     {
       id: 'test',
-      title: 'Send a test',
+      title: 'Test delivery',
       where: 'In PassBook',
       parts: [],
       check: {
@@ -87,12 +87,16 @@ function ServerSteps({
     },
   ];
   return (
-    <Instructions
-      label="Steps on your server"
-      steps={steps}
-      storageKey={`wallet-outbound-setup:${endpointId}`}
-      zone={zone}
-    />
+    <>
+      <h2 className="sr-only">Set up your server</h2>
+      <h3 className="sr-only">Steps on your server</h3>
+      <Instructions
+        label="Steps on your server"
+        steps={steps}
+        storageKey={`wallet-outbound-setup:${endpointId}`}
+        zone={zone}
+      />
+    </>
   );
 }
 

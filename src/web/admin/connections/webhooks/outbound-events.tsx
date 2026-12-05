@@ -14,7 +14,7 @@ import {
 import { useState } from 'react';
 import { SUBSCRIBABLE_EVENT_TYPES, WEBHOOK_MAX_TEMPLATES } from '@/shared/contracts/webhooks.ts';
 import { pluralize } from '../../../lib/format.ts';
-import { CheckboxField, ChoiceGroup, SectionHead } from '../../../ui/index.ts';
+import { CheckboxField, ChoiceGroup } from '../../../ui/index.ts';
 import { EVENT_GROUP, EVENT_GROUPS, EVENT_LABEL } from '../../../ui/webhooks/labels.ts';
 import type { TemplateChoices } from './event-fields.tsx';
 import { EVENT_SETS, setOf } from './event-sets.ts';
@@ -207,15 +207,13 @@ export function OutboundEvents({
   const pickTemplates = templates.canList || form.templateIds.length > 0;
   return (
     <div className="flex flex-col gap-5">
-      <SectionHead icon={Send} title="Events" id="outbound-events-head">
-        <EventPicks form={form} onChange={onChange} errors={errors} />
-      </SectionHead>
+      <EventPicks form={form} onChange={onChange} errors={errors} />
       {pickTemplates ? (
         <section aria-labelledby="outbound-templates-head" className="flex flex-col gap-2">
           <div className="flex items-center gap-1">
-            <h4 id="outbound-templates-head" className="text-sm font-semibold text-fg-strong">
+            <h3 id="outbound-templates-head" className="text-sm font-semibold text-fg-strong">
               Templates
-            </h4>
+            </h3>
             <InfoTip label="About templates">
               Only passes made from these templates send events. Up to {WEBHOOK_MAX_TEMPLATES}.
             </InfoTip>
