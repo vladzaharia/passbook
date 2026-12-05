@@ -117111,6 +117111,17 @@
           "nextCursor"
         ]
       },
+      "ScannersPairingCreateParams": {
+        "type": "object",
+        "properties": {
+          "replaces": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64,
+            "description": "The device this one replaces."
+          }
+        }
+      },
       "ScannersPairingCreateResponse": {
         "type": "object",
         "properties": {
@@ -246224,6 +246235,11 @@
                     },
                     "suspended": {
                       "type": "boolean"
+                    },
+                    "replaces": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
                     }
                   },
                   "required": [
@@ -246241,7 +246257,8 @@
                   "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
                   "type": "scanner",
                   "configEpoch": 3,
-                  "suspended": false
+                  "suspended": false,
+                  "replaces": "0193a1b2-7c00-7000-8000-2f69b019196f"
                 }
               }
             }
@@ -251964,6 +251981,19 @@
             "in": "query"
           }
         ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ScannersPairingCreateParams"
+              },
+              "example": {
+                "replaces": "0193a1b2-7c00-7000-8000-4e508a9639d6"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Success",

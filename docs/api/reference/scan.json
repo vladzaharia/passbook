@@ -7247,7 +7247,8 @@
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
       "type": "scanner",
       "configEpoch": 3,
-      "suspended": false
+      "suspended": false,
+      "replaces": "0193a1b2-7c00-7000-8000-2f69b019196f"
     }
   },
   "scan.getScanKioskRoster": {
