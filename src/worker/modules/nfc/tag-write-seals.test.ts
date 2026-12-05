@@ -89,6 +89,21 @@ describe('seal retention', () => {
     const rows = await sealed();
     expect(rows.map((r) => r.id)).toEqual([again.id, first1.id]);
   });
+
+  it('keeps the earlier completed seal and its own when a completion reports no lock', async () => {
+    const p = await k.f.pass();
+    const uid = k.uidOf();
+    const earlier = await attempt(mgr, p.pass.id, uid, false);
+    expect(
+      (await k.complete(mgr, earlier.id, k.ntag(uid, { ndef: earlier.payload }), 'password'))
+        .status,
+    ).toBe(200);
+    // The device may have written the PWD before it reported that no lock was applied.
+    const later = await attempt(mgr, p.pass.id, uid, false);
+    const done = await k.complete(mgr, later.id, k.ntag(uid, { ndef: later.payload }), 'none');
+    expect(done.status, await done.clone().text()).toBe(200);
+    expect((await sealed()).map((r) => r.id)).toEqual([later.id, earlier.id]);
+  });
 });
 
 describe('previous passwords', () => {
