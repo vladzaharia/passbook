@@ -5339,6 +5339,12 @@
     "fix": "Wait for the next code on the pass and present it again.",
     "retryable": true
   },
+  "ROLLING_STATIC_REFUSED": {
+    "title": "Old code",
+    "when": "The scan code of a pass with rolling codes on was read at the door or for a badge sign-in. Only the live code, or the print code, is accepted.",
+    "fix": "Show the live code from the pass, or the printed code.",
+    "retryable": true
+  },
   "APPROVAL_LEVEL": {
     "title": "Approval level too low",
     "when": "The approver's sign-in level is below what the action needs.",

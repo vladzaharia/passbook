@@ -62,7 +62,7 @@ async function entriesOf(
     paper: boolean;
     delta: boolean;
     group: () => string;
-    /** A rolling pass's roster hash: it lists beside the scan code, and offline reads it as static. */
+    /** A rolling pass's roster hash: it lists instead of the scan code, and offline reads it as static. */
     rolling: string | null;
   },
   ended: readonly string[],
@@ -74,7 +74,8 @@ async function entriesOf(
         ? 'voided'
         : 'active';
   const hashes = new Set<string>();
-  if (row.scan_code) hashes.add(short(await sha256Hex(row.scan_code)));
+  // A rolling pass lists its live handle, not its static code: the door refuses that code, so offline does too (BL12b).
+  if (row.scan_code && !opts.rolling) hashes.add(short(await sha256Hex(row.scan_code)));
   if (opts.rolling) hashes.add(opts.rolling);
   // Paper that is not effectively on is left off, so offline never admits what the online door refuses.
   if (row.print_hash && opts.paper) hashes.add(row.print_hash);

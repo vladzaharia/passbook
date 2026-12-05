@@ -37,6 +37,7 @@ const DECLARED: Record<string, { status: number; module: string }> = {
   MONEY_SCOPE_REQUIRED: { status: 403, module: 'platform' },
   PASSKEY_REQUIRED: { status: 403, module: 'sign-in' },
   IDP_EMAIL_NOT_PRIMARY: { status: 403, module: 'sign-in' },
+  ROLLING_STATIC_REFUSED: { status: 403, module: 'scan' },
   STAFF_NAME_REQUIRED: { status: 409, module: 'scan' },
   TEMPLATE_REVIEW_REQUIRED: { status: 409, module: 'templates' },
   VALIDATION: { status: 422, module: 'platform' },

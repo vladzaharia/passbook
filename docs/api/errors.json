@@ -6942,6 +6942,15 @@
       ]
     },
     {
+      "code": "ROLLING_STATIC_REFUSED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "ROLL_CALL_ENDED",
       "statuses": [
         409
