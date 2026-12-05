@@ -126,3 +126,31 @@ describe('scanner verdict glyph marks', () => {
     expect(css.match(/--scan-(ok|heads|refused|system)(-on)?:/g)?.length).toBe(8);
   });
 });
+
+describe('scanner state tokens', () => {
+  const STATES = [
+    ['ok', 'ok'],
+    ['warn', 'caution'],
+    ['bad', 'error'],
+    ['neu', 'neutral'],
+    ['dec', 'decide'],
+    ['off', 'offline'],
+  ] as const;
+  for (const [name, env] of THEMES.slice(0, 2)) {
+    const tokens = resolveTheme(rules, env);
+    for (const [w, lc] of STATES) {
+      it(`reads text-on at 4.5:1 on the ${w} sheet and aliases --lc-${lc} (${name})`, () => {
+        const get = (token: string) => {
+          const v = tokens.get(token);
+          if (!v) throw new Error(`${token} is not defined in ${name}`);
+          return v;
+        };
+        expect(ratio(hex(get(`--w-${w}-on`)), hex(get(`--w-${w}-sheet`)))).toBeGreaterThanOrEqual(
+          4.5,
+        );
+        expect(ratio(hex(get(`--w-${w}-frame`)), hex(get('--w-neu-sheet')))).toBeGreaterThan(1);
+        expect(get(`--lc-${lc}`)).toBe(get(`--w-${w}-frame`));
+      });
+    }
+  }
+});
