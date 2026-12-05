@@ -31,7 +31,10 @@ const drift = () =>
 
 describe('the retention trigger check', () => {
   it('matches what the migrations create; a migration that changes a trigger updates the map', async () => {
-    expect(await liveSchemaHashes(kit.env.DB)).toEqual(RETENTION_SCHEMA);
+    expect(
+      await liveSchemaHashes(kit.env.DB),
+      'Re-take RETENTION_SCHEMA from this diff only for an intended schema change in a migration; the reviewer confirms it.',
+    ).toEqual(RETENTION_SCHEMA);
     expect(Object.keys(RETENTION_SCHEMA)).toContain(GUARD);
     expect(Object.keys(RETENTION_SCHEMA)).toContain('scan_retention_seals');
     expect(Object.keys(RETENTION_SCHEMA)).toContain('sqlite_autoindex_scan_retention_seals_1');
