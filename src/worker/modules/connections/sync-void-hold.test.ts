@@ -161,6 +161,23 @@ describe('void blast radius', () => {
     const held = await applyVoidHold(kit.sctx, conn, refs(45, 60));
     expect(held?.code).toBe('CONNECTION_VOID_HOLD');
   });
+
+  it('reads the policy the connection acts on: a void policy that cannot fire holds nothing', async () => {
+    const dto = await setup(60);
+    const conn = await getConnection(kit.env.DB, dto.id);
+    if (!conn) throw new Error('Missing connection');
+    const feed = {
+      ...conn,
+      connectorType: 'http-json',
+      mode: 'poll' as const,
+      config: { list: { listing: 'feed', path: '/m' } },
+      voidWhen: [{ from: '/x', op: 'present' as const }],
+    };
+    expect(await applyVoidHold(kit.sctx, feed, [], 60)).toBeNull();
+    expect(await applyVoidHold(kit.sctx, conn, [], 60)).toMatchObject({
+      code: 'CONNECTION_VOID_HOLD',
+    });
+  });
 });
 
 describe('void hold in the admin read API', () => {
