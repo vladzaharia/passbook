@@ -26,7 +26,7 @@ export const RECONCILE_QUERY_CAP = 300;
 export const DRY_DEFER_MS = 86_400_000;
 const SWEEP_LIMIT = 20;
 
-type Gate = Pick<RunEnv, 'dry' | 'blocked'>;
+type Gate = Pick<RunEnv, 'dry' | 'blocked' | 'members'>;
 
 /** Why a run may not start: paused, judged unsafe (`setupBlock` names what Set up cannot fix), or no answer. */
 export type GateResult =
@@ -55,7 +55,12 @@ export async function openGate(ctx: ServiceContext, rpc: IdpRpc, job: string): P
         return { ok: false, why: 'unsafe', setupBlock: health.setupBlock, frozen: health.frozen };
       return { ok: false, why: 'frozen' };
     }
-    return { ok: true, dry: health.mode !== 'live', blocked: new Set(health.blocked) };
+    return {
+      ok: true,
+      dry: health.mode !== 'live',
+      blocked: new Set(health.blocked),
+      members: health.features.protectedMembers === true,
+    };
   } catch (error) {
     ctx.log.warn(`${job}.unavailable`, { code: idpCodeOf(error) ?? 'IDP_UNAVAILABLE' });
     return { ok: false, why: 'unavailable' };
@@ -158,6 +163,7 @@ export async function drainIdp(
       runId: ctx.ids.id(),
       dry: gate.dry,
       blocked: gate.blocked,
+      members: gate.members,
       renew,
     };
     await adminRemovalStep(env);

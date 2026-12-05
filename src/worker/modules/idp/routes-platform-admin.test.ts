@@ -3,9 +3,11 @@ import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { makeApiKey, makeSession } from '../../../../test/helpers/index.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { createJobContext } from '../../platform/service-context.ts';
+import { mayPublish } from '../channels/repo-replace.ts';
 import { person } from './access-test-fixtures.ts';
 import { drainIdp } from './jobs.ts';
 import { admin, f, installOpsRig, rig, start } from './ops-test-fixtures.ts';
+import { isLiveAdmin } from './platform-admin.ts';
 import { liveAdminGrant } from './repo-platform-admin.ts';
 
 installOpsRig();
@@ -486,5 +488,86 @@ describe('grant details', () => {
     const two = await page('?cursor=100');
     expect(two.items.length).toBeGreaterThanOrEqual(total - 100);
     expect(two.nextCursor).toBeNull();
+  });
+});
+
+describe('revoked admin authority', () => {
+  const rolesOf = async (id: string) =>
+    (
+      await first<{ last_roles: string }>(
+        rig.h.env.DB,
+        'SELECT last_roles FROM users WHERE id = ?',
+        [id],
+      )
+    )?.last_roles ?? '';
+  const asAdmin = (id: string) =>
+    run(rig.h.env.DB, 'UPDATE users SET last_roles = \'["admin","user"]\' WHERE id = ?', [id]);
+  const ctxOf = () => createJobContext(rig.h.env, 'idp.test', { clock: rig.h.clock });
+
+  it('drops admin from last_roles: no live admin, no publishing', async () => {
+    const c = await caller();
+    const t = await candidate();
+    await start(grantUrl(t.id), 'POST', c.headers);
+    await asAdmin(t.id);
+    expect(await mayPublish(rig.h.env.DB, 'org-x', t.id)).toBe(true);
+    await start(grantUrl(t.id), 'DELETE', c.headers);
+    const roles = await rolesOf(t.id);
+    expect(roles).not.toContain('admin');
+    expect(await isLiveAdmin(ctxOf(), t.id, roles)).toBe(false);
+    expect(await mayPublish(rig.h.env.DB, 'org-x', t.id)).toBe(false);
+  });
+
+  it('does the same for a seeded admin removed with remove_external', async () => {
+    const c = await caller();
+    const t = await candidate();
+    await run(
+      rig.h.env.DB,
+      "INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at) VALUES (?, ?, 'platform_admin', ?, 0)",
+      [f().ids.id(), t.id, c.user.id],
+    );
+    rig.idp.accounts.get(t.subject)?.roles.add('platform_admin');
+    await asAdmin(t.id);
+    await start(`${grantUrl(t.id)}?group=remove_external`, 'DELETE', c.headers);
+    const roles = await rolesOf(t.id);
+    expect(roles).not.toContain('admin');
+    expect(await isLiveAdmin(ctxOf(), t.id, roles)).toBe(false);
+    expect(await mayPublish(rig.h.env.DB, 'org-x', t.id)).toBe(false);
+  });
+});
+
+describe('drain guards', () => {
+  const drain = () => drainIdp(createJobContext(rig.h.env, 'idp.test', { clock: rig.h.clock }));
+  async function owed() {
+    await run(
+      rig.h.env.DB,
+      "UPDATE platform_role_grants SET idp_group = 'removed' WHERE revoked_at IS NOT NULL AND idp_group = 'added'",
+    );
+    const c = await caller();
+    const t = await candidate();
+    await start(grantUrl(t.id), 'POST', c.headers);
+    rig.idp.frozen = true;
+    await start(grantUrl(t.id), 'DELETE', c.headers);
+    rig.idp.frozen = false;
+    rig.h.clock.advance(11 * 60_000);
+    return t;
+  }
+
+  it('does nothing against a binding without protected members', async () => {
+    const t = await owed();
+    const health = rig.idp.health.bind(rig.idp);
+    rig.idp.health = async () => ({ ...(await health()), features: { protectedMembers: false } });
+    await drain();
+    expect(inGroup(t.subject)).toBe(true);
+  });
+
+  it('stops retrying a refused removal and leaves the person pending', async () => {
+    const t = await owed();
+    rig.idp.failNext('IDP_REFUSED', 'setProtectedMember');
+    await drain();
+    const writes = rig.idp.writes;
+    rig.h.clock.advance(11 * 60_000);
+    await drain();
+    expect(rig.idp.writes).toBe(writes);
+    expect(inGroup(t.subject)).toBe(true);
   });
 });

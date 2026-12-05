@@ -20,6 +20,7 @@ import { idpCodeOf } from './errors.ts';
 import { needBinding } from './ops-start.ts';
 import {
   adminEmails,
+  dropAdminRoleStmt,
   insertAdminGrantStmt,
   liveAdminGrant,
   markGroup,
@@ -223,6 +224,7 @@ export async function removePlatformAdmin(
         'changes() > 0',
         [],
       ),
+      dropAdminRoleStmt(db, userId),
     ]);
     ended = (result?.meta.changes ?? 0) > 0;
     if (!ended && (await liveAdminGrant(db, userId))) throw refused(COPY.last, 'IDP_ADMIN_LAST');

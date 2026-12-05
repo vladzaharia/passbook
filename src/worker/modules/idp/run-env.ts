@@ -14,6 +14,8 @@ export interface RunEnv {
   dry: boolean;
   /** Custom targets the binding refuses on their own (renamed or gone). */
   blocked: ReadonlySet<string>;
+  /** The binding can add and remove protected members. */
+  members?: boolean;
   /** Keeps the `idp-sync` lease alive; called after each subject. */
   renew: () => Promise<void>;
   /** The run's one delegable sweep (`heldRuleTargets`), and whether its failure was logged. */

@@ -143,3 +143,13 @@ export const revokeUnlessLastStmt = (
            AND EXISTS (SELECT 1 FROM auth_identities i WHERE i.user_id = o.user_id AND i.provider = 'pocketid'))`,
     [g.now, g.by, g.userId, g.userId],
   );
+
+/** Drops `admin` from the last sign-in's roles, which several readers still trust; batch it after the revoke's audit row. */
+export const dropAdminRoleStmt = (db: D1Database, userId: string) =>
+  stmt(
+    db,
+    `UPDATE users SET last_roles = COALESCE((SELECT json_group_array(value) FROM json_each(users.last_roles)
+       WHERE value <> 'admin'), '[]')
+     WHERE id = ? AND json_valid(last_roles) AND changes() > 0`,
+    [userId],
+  );
