@@ -44,7 +44,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   org_memberships: { org: 'org_id' },
   org_invitations: { org: 'org_id' },
   api_keys: { org: 'org_id', mode: 'mode' },
-  users: { org: null, platform: { columns: ['status'] } },
+  users: { org: null, platform: { columns: ['status', 'last_roles'] } },
   sessions: { org: null, platform: { columns: ['revoked_at'] } },
   passes: { org: 'org_id', mode: 'mode', pass: 'id' },
   pass_assets: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },

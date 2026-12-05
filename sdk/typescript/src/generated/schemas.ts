@@ -10273,6 +10273,17 @@ export type PassesVersionsDiffResponse = {
   }>;
 };
 
+export type PlatformAdminsListResponse = {
+  items: Array<{
+    subject: string;
+    userId: string | null;
+    source: "passbook" | "polaris_id";
+    createdAt: number | null;
+    pending: boolean;
+  }>;
+  nextCursor: string | null;
+};
+
 export type PlatformAlertsSendTestResponse = {
   ok: true;
 };

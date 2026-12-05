@@ -16,10 +16,11 @@
       "users:8266aca028f4"
     ],
     "src/worker/modules/auth/repo.ts": [
-      "users:21bde5076000",
       "users:60e8f7814206",
       "users:ab5c6955ad57",
-      "users:c3b10ce30da0"
+      "users:c3b10ce30da0",
+      "users:cfbcbbaead9b",
+      "users:ef2c89319800"
     ],
     "src/worker/modules/channels/repo.ts": [
       "pass_channel_copies:fd7ca700e78a"
