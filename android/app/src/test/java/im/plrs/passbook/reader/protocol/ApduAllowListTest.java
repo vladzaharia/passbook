@@ -72,6 +72,7 @@ public class ApduAllowListTest {
             JSONArray steps = seq.getJSONArray("steps");
             for (int s = 0; s < steps.length(); s++) {
                 JSONObject step = steps.getJSONObject(s);
+                if (step.has("probe")) { gate = ApduAllowList.probe(gate, step.getString("probe")); continue; }
                 boolean got = ApduAllowList.isApduAllowed(step.getString("apdu"), Intent.WRITE, new Options(true, "unknown", null, false, gate));
                 assertEquals(seq.getString("name") + " step " + (s + 1), step.getBoolean("allowed"), got);
                 if (step.getBoolean("allowed")) gate = ApduAllowList.observe(gate, step.getString("apdu"), step.getString("resp"));

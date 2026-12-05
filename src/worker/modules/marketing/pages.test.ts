@@ -199,14 +199,16 @@ describe('home', () => {
 });
 
 describe('sitemap', () => {
-  it('lists the five pages and not /access/sent', async () => {
+  it('lists the site pages and not /access/sent', async () => {
     const res = await call('/sitemap.xml');
     expect(res.status).toBe(200);
     expect(res.headers.get('content-type')).toContain('application/xml');
     const xml = await res.text();
     const locs = [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
     expect(locs).toEqual(
-      ['/', '/door', '/blueprints', '/build', '/pricing', '/access'].map((p) => `${ORIGIN}${p}`),
+      ['/', '/door', '/blueprints', '/build', '/pricing', '/access', '/terms', '/privacy'].map(
+        (p) => `${ORIGIN}${p}`,
+      ),
     );
   });
 });

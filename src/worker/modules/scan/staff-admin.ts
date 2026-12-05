@@ -12,7 +12,7 @@ import {
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIsActive } from '../orgs/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
-import { orgStaffBadgeStates } from './badge-onboarding.ts';
+import { pageStaffBadgeStates } from './badge-onboarding.ts';
 import { HOUR_MS } from './override-caps.ts';
 import { adminGrant } from './repo-admin-grant.ts';
 import { approverGrantCountsSince } from './repo-override.ts';
@@ -143,7 +143,7 @@ export async function listStaff(
   // Badge states ride the zones' trip: nothing is added after the roster.
   const result = await staffViews(ctx, session, authority, page, async () => {
     const [states, overrides] = await Promise.all([
-      orgStaffBadgeStates(ctx.env.DB, orgId, mode, ctx.clock.now()),
+      pageStaffBadgeStates(ctx.env.DB, orgId, mode, page, ctx.clock.now()),
       overridesThisHour(ctx, orgId),
     ]);
     return { states, overrides };

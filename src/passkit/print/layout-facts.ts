@@ -36,14 +36,14 @@ export function entriesOf(ctx: FaceCtx, bind: Binding | undefined, role: string)
 export const drawFacts: Draw = (ctx, p) => {
   const s = p.slot as SlotOf<'facts'>;
   const entries = entriesOf(ctx, s.bind, 'facts')
-    .slice(0, s.max ?? DEFAULT_MAX)
     .flatMap((e) => {
       const [label, ...rest] = e.includes('\n') ? e.split('\n') : [undefined, e];
       const value = guarded(ctx, s.id, rest.join(' ').trim());
       const head = label === undefined ? undefined : guarded(ctx, s.id, label.trim());
       // A refused label would leave its value under no heading: the entry goes.
       return value && (label === undefined || head) ? [{ label: head, value }] : [];
-    });
+    })
+    .slice(0, s.max ?? DEFAULT_MAX);
   if (entries.length === 0) return undefined;
   const gap = GAP_MM[ctx.stock];
   if (s.rules) return drawRuledFacts(ctx, p.rect, s, entries, gap, s.size ?? BODY_PT[ctx.stock]);

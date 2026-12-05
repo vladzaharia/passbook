@@ -34,6 +34,7 @@ import {
   matchLabel,
   PaletteItem,
 } from '../command-palette.tsx';
+import { useTours } from '../tour/tour-host.tsx';
 import { paletteActions } from './palette-actions.ts';
 import { ACTION_KEYWORDS, chip } from './palette-helpers.ts';
 import { workbenchItems, workbenchWords } from './palette-workbench.ts';
@@ -111,6 +112,7 @@ export function AdminPalette({
   ).flat();
   const orgName = new Map(memberships.map((item) => [item.orgId, item.orgName]));
   const go = (to: string, search?: Record<string, string>) => () => void navigate({ to, search });
+  const tours = useTours();
   const here = (rest: string) => (orgId ? orgPath(orgId, rest) : rest);
 
   useEffect(() => {
@@ -290,6 +292,7 @@ export function AdminPalette({
                 },
                 onRetry: () => scope.refetch(),
                 setPref,
+                startTour: tours?.start,
               }),
               (i) => ACTION_KEYWORDS[i.id] ?? (i.id.startsWith('theme') ? ['appearance'] : []),
             ),
