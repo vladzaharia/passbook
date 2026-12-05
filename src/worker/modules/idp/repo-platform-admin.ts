@@ -1,4 +1,8 @@
+import type { Actor } from '../../platform/actor.ts';
+import { grant } from '../../platform/authority.ts';
 import { all, chunk, first, placeholders, run, stmt } from '../../platform/db.ts';
+import { ConflictError } from '../../platform/errors.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
 
 export type GroupMark = 'added' | 'removed' | null;
 
@@ -144,12 +148,43 @@ export const revokeUnlessLastStmt = (
     [g.now, g.by, g.userId, g.userId],
   );
 
-/** Drops `admin` from the last sign-in's roles, which several readers still trust; batch it after the revoke's audit row. */
-export const dropAdminRoleStmt = (db: D1Database, userId: string, afterRevoke = true) =>
-  stmt(
-    db,
-    `UPDATE users SET last_roles = COALESCE((SELECT json_group_array(value) FROM json_each(users.last_roles)
-       WHERE value <> 'admin'), '[]')
-     WHERE id = ? AND json_valid(last_roles)${afterRevoke ? ' AND changes() > 0' : ''}`,
-    [userId],
-  );
+/**
+ * Drops `admin` from the last sign-in's roles, which several readers still trust, under the acting admin's grant. The
+ * new list is computed from a read and written only while `last_roles` still holds it, so a sign-in in between wins and
+ * the read repeats. Call it only after the revoke has ended the grant.
+ */
+export async function dropAdminRole(
+  ctx: ServiceContext,
+  actor: Actor,
+  userId: string,
+): Promise<void> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const row = await first<{ last_roles: string }>(
+      ctx.env.DB,
+      'SELECT last_roles FROM users WHERE id = ?',
+      [userId],
+    );
+    let roles: unknown;
+    try {
+      roles = JSON.parse(row?.last_roles ?? '[]');
+    } catch {
+      return;
+    }
+    if (!row || !Array.isArray(roles) || !roles.includes('admin')) return;
+    const g = grant(ctx, {
+      purpose: 'platform.user.admin_role_drop',
+      principal: actor.principal,
+      checks: actor.checks,
+      target: userId,
+      tables: ['users'],
+    });
+    g.update('users', {
+      set: { last_roles: JSON.stringify(roles.filter((r) => r !== 'admin')) },
+      where: { id: userId, last_roles: row.last_roles },
+      returning: ['id'],
+    });
+    const [result] = await g.commit();
+    if ((result?.results.length ?? 0) > 0) return;
+  }
+  throw new ConflictError('The roles changed while the admin role was dropped. Try again.');
+}

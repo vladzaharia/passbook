@@ -180,8 +180,7 @@ const UPDATED_AT_PREDICATE = /\bWHERE\b[^;`]*?\bupdated_at\s*=\s*\?/is;
 // 36: the provision accept (repo-provision-accept.ts, provision-user design 6) joins or makes an org for a platform invitee who
 // holds no membership yet, so no grant principal exists; the invitation secret and a strong session are the authority.
 // 37: passes.rolling_reseed (BL11) swaps a rolling seed onto the current master as a platform job with no tenant principal.
-// 38: idp/repo-platform-admin.ts (PM3) drops the revoked admin's cached 'admin' role from users.last_roles in the revoke batch; no grant expression edits a JSON list.
-export const RAW_WRITE_ALLOWLIST_LIMIT = 38;
+export const RAW_WRITE_ALLOWLIST_LIMIT = 37;
 const REPLACE = /\bOR\s+REPLACE\b|\bREPLACE\s+INTO\b/i;
 
 const TENANT_TABLES = new Set([

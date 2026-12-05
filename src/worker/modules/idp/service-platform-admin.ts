@@ -20,7 +20,7 @@ import { idpCodeOf } from './errors.ts';
 import { needBinding } from './ops-start.ts';
 import {
   adminEmails,
-  dropAdminRoleStmt,
+  dropAdminRole,
   insertAdminGrantStmt,
   liveAdminGrant,
   markGroup,
@@ -224,9 +224,9 @@ export async function removePlatformAdmin(
         'changes() > 0',
         [],
       ),
-      dropAdminRoleStmt(db, userId),
     ]);
     ended = (result?.meta.changes ?? 0) > 0;
+    if (ended) await dropAdminRole(ctx, actor, userId);
     if (!ended && (await liveAdminGrant(db, userId))) throw refused(COPY.last, 'IDP_ADMIN_LAST');
   }
   if (ended) {
@@ -247,7 +247,7 @@ export async function removePlatformAdmin(
     );
   }
   // Group-only admin (no PassBook grant): the sign-in roles still name admin.
-  if (external && !live) await batch(db, [dropAdminRoleStmt(db, userId, false)]);
+  if (external && !live) await dropAdminRole(ctx, actor, userId);
   const [subject] = subjects;
   // An external removal that cannot finish stays owed on the ended grant, so the drain retries it.
   if (external && live && ended && live.idp_group !== 'added')

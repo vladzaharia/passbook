@@ -81,9 +81,6 @@
       "org_memberships:35bad208c71d",
       "org_memberships:433f77c699a7"
     ],
-    "src/worker/modules/idp/repo-platform-admin.ts": [
-      "users:9816fcf3006c"
-    ],
     "src/worker/modules/keys/repo-reseal.ts": [
       "connection_webhook_retention:9e64df609945",
       "connection_webhook_retention:9e64df609945@use",

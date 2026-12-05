@@ -206,6 +206,7 @@ describe('restricted columns', () => {
         ...Object.fromEntries(history.map((c) => [c, []])),
         ...Object.fromEntries(answer.map((c) => [c, applied])),
       },
+      users: { last_roles: ['platform.user.admin_role_drop'] },
     });
     const refuse = (purpose: string, col: string) =>
       restrictedColumnRefusal('catalog_versions', purpose, [col]);
