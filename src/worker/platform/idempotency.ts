@@ -1,7 +1,7 @@
 import type { Context } from 'hono';
 import type { AuthContext } from './auth.ts';
 import type { AppBindings } from './context.ts';
-import { BadRequestError, ConflictError, ValidationError } from './errors.ts';
+import { AppError, BadRequestError, ConflictError, ValidationError } from './errors.ts';
 import { sha256Hex } from './ids.ts';
 import {
   claimRequest,
@@ -25,8 +25,8 @@ export interface IdempotencyScope {
   /** Names the route, e.g. `POST /passes`; the same key on another route never collides. */
   operation: string;
   key: string;
-  /** Method, path, body and principal are hashed; pass the parsed body. */
-  request: { method: string; path: string; body: unknown };
+  /** Method, path, query, body and principal are hashed; pass the parsed body. */
+  request: { method: string; path: string; query: string; body: unknown };
 }
 
 export interface StoredResponse {
@@ -47,7 +47,12 @@ export function principalOf(auth: AuthContext): string {
  * holders' shared reservation. POST /passes stores its client key unprefixed in the same table, so it
  * alone refuses them (`assertKeyNotReserved`); every other route namespaces the client key.
  */
-export const RESERVED_KEY_PREFIXES = ['broadcast-create:', 'bulk-send:', 'rollout-tell:'] as const;
+export const RESERVED_KEY_PREFIXES = [
+  'broadcast-create:',
+  'bulk-send:',
+  'rollout-tell:',
+  'kiosk:',
+] as const;
 
 /** 422 `IDEMPOTENCY_KEY_RESERVED` for a client key that starts with an internal prefix (except `allowed`). */
 export function assertKeyNotReserved(key: string): void {
@@ -93,10 +98,22 @@ export async function withIdempotency(
   ctx: ServiceContext,
   scope: IdempotencyScope,
   execute: () => Promise<StoredResponse>,
+  /**
+   * `reclaim: false` keeps an unsettled claim for good: a call that mints a secret must not run twice.
+   * A refusal (an `AppError`) still releases the key; any other error may have come after the commit, so the claim stays.
+   * `keep` says the work has committed: then even a refusal leaves the claim, so a retry cannot repeat it.
+   */
+  { reclaim = true, keep }: { reclaim?: boolean; keep?: () => boolean } = {},
 ): Promise<StoredResponse & { replayed: boolean }> {
   const db = ctx.env.DB;
   const hash = await sha256Hex(
-    canonical([scope.request.method, scope.request.path, scope.request.body, scope.principal]),
+    canonical([
+      scope.request.method,
+      scope.request.path,
+      scope.request.query,
+      scope.request.body,
+      scope.principal,
+    ]),
   );
   const id: IdempotencyId = [scope.orgId, scope.mode, scope.principal, scope.operation, scope.key];
   for (let attempt = 0; attempt < 2; attempt++) {
@@ -106,7 +123,8 @@ export async function withIdempotency(
       try {
         result = await execute();
       } catch (error) {
-        await dropUnsettled(db, id, { hash });
+        if ((reclaim || error instanceof AppError) && !keep?.())
+          await dropUnsettled(db, id, { hash });
         throw error;
       }
       await settleRequest(db, id, result.status, JSON.stringify(result.body ?? null));
@@ -122,11 +140,23 @@ export async function withIdempotency(
       );
     if (row.status !== null)
       return { status: row.status, body: JSON.parse(row.body ?? 'null'), replayed: true };
-    if (now - row.created_at < IN_PROGRESS_MS)
+    if (!reclaim && now - row.created_at >= IN_PROGRESS_MS)
+      throw new ConflictError(
+        'The first request did not finish. Retry without the Idempotency-Key.',
+        'IDEMPOTENCY_IN_PROGRESS',
+      );
+    if (!reclaim || now - row.created_at < IN_PROGRESS_MS)
       throw new ConflictError('The first request is still running.', 'IDEMPOTENCY_IN_PROGRESS');
     await dropUnsettled(db, id, { createdAt: row.created_at });
   }
   throw new ConflictError('The first request is still running.', 'IDEMPOTENCY_IN_PROGRESS');
+}
+
+/** The query string with its pairs sorted, so the same query in another order is the same request. */
+export function sortedQuery(url: string): string {
+  const params = new URL(url).searchParams;
+  params.sort();
+  return params.toString();
 }
 
 /**
@@ -153,7 +183,12 @@ export async function idempotentJson<T>(
       ...scope,
       key,
       operation: `${c.req.method} ${c.req.routePath}`,
-      request: { method: c.req.method, path: c.req.path, body: scope.body },
+      request: {
+        method: c.req.method,
+        path: c.req.path,
+        query: sortedQuery(c.req.url),
+        body: scope.body,
+      },
     },
     async () => {
       full = await execute();

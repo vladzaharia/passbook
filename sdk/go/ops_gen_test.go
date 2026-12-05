@@ -723,6 +723,20 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"connections.zapierHooks.delete", "DELETE", "/api/v1/connections/id1/zapier-hooks/id2", false,
+		"", "",
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return nil, c.Connections.ZapierHooks.Delete(ctx, "id1", "id2")
+		},
+	},
+	{
+		"connections.retrieveZapierKey", "GET", "/api/v1/connections/id1/zapier-key", false,
+		"", `{"id":"x","prefix":"x","createdAt":0,"lastUsedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Connections.RetrieveZapierKey(ctx, "id1")
+		},
+	},
+	{
 		"connections.createZapierKey", "POST", "/api/v1/connections/id1/zapier-key", false,
 		"", `{"id":"x","orgId":"x","name":"x","prefix":"x","scopes":["passes:read"],"createdBy":"x","createdAt":0,"lastUsedAt":0,"expiresAt":0,"revokedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -755,6 +769,78 @@ var generatedOps = []opCase{
 		"", `{"items":[{"key":"x","label":"x","required":false,"scope":"x"}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Connectors.Objects.List(ctx, "id1")
+		},
+	},
+	{
+		"dataRequests.list", "GET", "/api/v1/data-requests", false,
+		"", `{"items":[{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x","startsAt":0}],"nextCursor":"x"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.DataRequests.List(ctx, nil)
+		},
+	},
+	{
+		"dataRequests.create", "POST", "/api/v1/data-requests", false,
+		`{"kind":"export","verifiedBy":"in_person"}`, `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x","startsAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b DataRequestsCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.DataRequests.Create(ctx, &b)
+		},
+	},
+	{
+		"dataRequests.retrieve", "GET", "/api/v1/data-requests/id1", false,
+		"", `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x","startsAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.DataRequests.Retrieve(ctx, "id1")
+		},
+	},
+	{
+		"dataRequests.approve", "POST", "/api/v1/data-requests/id1/approve", false,
+		`{"rowVersion":0}`, `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x","startsAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b DataRequestsApproveBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.DataRequests.Approve(ctx, "id1", &b)
+		},
+	},
+	{
+		"dataRequests.decline", "POST", "/api/v1/data-requests/id1/decline", false,
+		`{"reason":"legal_obligation","message":"x"}`, `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x","startsAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b DataRequestsDeclineBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.DataRequests.Decline(ctx, "id1", &b)
+		},
+	},
+	{
+		"dataRequests.extend", "POST", "/api/v1/data-requests/id1/extend", false,
+		`{"message":"x"}`, `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x","startsAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b DataRequestsExtendBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.DataRequests.Extend(ctx, "id1", &b)
+		},
+	},
+	{
+		"dataRequests.retrieveReceipt", "GET", "/api/v1/data-requests/id1/receipt", false,
+		"", `{"receipt":{"id":"x","cls":"x","kind":"sweep","ranAt":0,"cutoffAt":0,"policyDays":0,"deleted":0,"anonymised":0,"verified":false,"orgId":"x","seq":0,"prevMac":"x","mac":"x","refsDigest":"x","requestId":"x"}}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.DataRequests.RetrieveReceipt(ctx, "id1")
+		},
+	},
+	{
+		"dataRequests.withdraw", "POST", "/api/v1/data-requests/id1/withdraw", false,
+		"", `{"id":"x","kind":"export","state":"open","createdAt":0,"dueAt":0,"overdue":false,"extended":false,"passCount":0,"contactEmail":"x","note":"x","response":"x","declineReason":"legal_obligation","closedAt":0,"rowVersion":0,"verifiedBy":"in_person","phase":"passes","erasedCounts":{"passes":0,"objects":0,"scrubbedRows":0},"receiptId":"x","startsAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.DataRequests.Withdraw(ctx, "id1")
 		},
 	},
 	{
@@ -1589,6 +1675,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"orgs.roles.list", "GET", "/api/v1/orgs/id1/roles", false,
+		"", `{"orgId":"x","levels":[{"role":"org_admin","label":"x","summary":"x","rank":0,"capabilities":["org:read"],"requiresAdvanced":false,"available":false,"includedFrom":{"id":"x","name":"x"}}],"addOns":[{"role":"org_admin","label":"x","summary":"x","rank":0,"capabilities":["org:read"],"requiresAdvanced":false,"available":false,"includedFrom":{"id":"x","name":"x"}}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Orgs.Roles.List(ctx, "id1")
+		},
+	},
+	{
 		"platform.orgs.setStatus", "POST", "/api/v1/orgs/id1/status", false,
 		`{"status":"active"}`, `{"id":"x","slug":"x","name":"x","status":"active","createdAt":0,"counts":{"passes":0,"templates":0,"connections":0,"apiKeys":0},"countsCapped":false}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -1736,6 +1829,17 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"printDesigns.checkFit", "POST", "/api/v1/orgs/id1/print-designs/fit", false,
+		`{"design":"x","size":"letter"}`, `{"faces":[{"face":"front","fit":[{"slot":"x","block":"x","event":"x","face":"x","size":"x"}]}],"issues":[{"severity":"error","code":"x","message":"x"}]}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b PrintDesignsCheckFitBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.PrintDesigns.CheckFit(ctx, "id1", &b)
+		},
+	},
+	{
 		"printDesigns.downloadPreviewPdf", "POST", "/api/v1/orgs/id1/print-designs/preview", false,
 		`{"design":"x","size":"letter"}`, "",
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -1748,7 +1852,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"printDesigns.retrieve", "GET", "/api/v1/orgs/id1/print-designs/id2", false,
-		"", `{"id":"x","aliases":["x"],"name":"x","signature":false,"kinds":["admission"],"blueprints":["x"],"only":false,"needs":["photo"],"sizes":["letter"],"offers":["x"],"options":[{"id":"x","values":["x"],"default":"x"}],"mono":"native","rank":0,"defaultFor":[{"kind":"admission","format":"x"}],"slots":[{"id":"x","type":"x","face":"front","bind":{},"editable":false}],"baseline":{}}`,
+		"", `{"id":"x","aliases":["x"],"name":"x","signature":false,"kinds":["admission"],"blueprints":["x"],"only":false,"needs":["photo"],"sizes":["letter"],"offers":["x"],"options":[{"id":"x","values":["x"],"default":"x"}],"mono":"native","rank":0,"defaultFor":[{"kind":"admission","format":"x"}],"slots":[{"id":"x","type":"x","face":"front","bind":{},"label":"x","order":0,"locked":false,"hideable":false,"editable":false}],"offered":[{"id":"x","type":"x"}],"baseline":{},"regionFaces":{},"regionRules":{}}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.PrintDesigns.Retrieve(ctx, "id1", "id2", nil)
 		},
@@ -1773,7 +1877,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"walletHealth.list", "GET", "/api/v1/orgs/id1/wallet-health", false,
-		"", `{"items":[{"provider":"google","mode":"live","tone":"ok","lastSuccessAt":0,"queued":0,"failed24h":0,"uncertain":0,"uncertainWaiting":0,"callbackAt":0}]}`,
+		"", `{"items":[{"provider":"google","mode":"live","tone":"ok","lastSuccessAt":0,"queued":0,"failed24h":0,"uncertain":0,"uncertainWaiting":0,"unconfirmedClosed":0,"callbackAt":0}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.WalletHealth.List(ctx, "id1")
 		},
@@ -1916,7 +2020,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"passes.create", "POST", "/api/v1/passes", true,
-		`{"templateId":"x","input":{}}`, `{"id":"x","orgId":"x","templateId":"x","templateVersion":"x","identityId":"x","serial":"x","title":"x","subtitle":"x","externalId":"x","status":"active","version":0,"connectionId":"x","syncErrorCode":"x","holderEmail":"x","holderState":"unassigned","ownerUserId":"x","modifiedAt":0,"createdAt":0,"reissueRequired":false,"ownerName":"x","ownerEmail":"x","personalization":{},"fieldSources":{},"passJson":{},"assetBaseUrl":"x","assetNames":["x"],"blockedUsers":[{"id":"x","name":"x"}],"downloadUrl":"x","publicUrl":"x","registrations":0,"lastRefreshedAt":0,"versions":[{"version":0,"templateVersion":"x","cause":"create","actorType":"x","actorId":"x","createdAt":0,"purged":false}],"deliveries":[{"id":"x","kind":"push","state":"pending","attempts":0,"errorCode":"x","createdAt":0,"finishedAt":0}],"warnings":[{"severity":"error","code":"x","message":"x"}]}`,
+		`{"templateId":"x","input":{}}`, `{"id":"x","orgId":"x","templateId":"x","templateVersion":"x","identityId":"x","serial":"x","title":"x","subtitle":"x","externalId":"x","status":"active","version":0,"connectionId":"x","syncErrorCode":"x","holderEmail":"x","holderState":"unassigned","ownerUserId":"x","modifiedAt":0,"createdAt":0,"reissueRequired":false,"ownerName":"x","ownerEmail":"x","personalization":{},"personalized":false,"fieldSources":{},"passJson":{},"assetBaseUrl":"x","assetNames":["x"],"blockedUsers":[{"id":"x","name":"x"}],"downloadUrl":"x","publicUrl":"x","registrations":0,"lastRefreshedAt":0,"versions":[{"version":0,"templateVersion":"x","cause":"create","actorType":"x","actorId":"x","createdAt":0,"purged":false}],"deliveries":[{"id":"x","kind":"push","state":"pending","attempts":0,"errorCode":"x","createdAt":0,"finishedAt":0}],"warnings":[{"severity":"error","code":"x","message":"x"}]}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b PassesCreateBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -2046,14 +2150,14 @@ var generatedOps = []opCase{
 	},
 	{
 		"passes.retrieve", "GET", "/api/v1/passes/id1", false,
-		"", `{"id":"x","orgId":"x","templateId":"x","templateVersion":"x","identityId":"x","serial":"x","title":"x","subtitle":"x","externalId":"x","status":"active","version":0,"connectionId":"x","syncErrorCode":"x","holderEmail":"x","holderState":"unassigned","ownerUserId":"x","modifiedAt":0,"createdAt":0,"reissueRequired":false,"ownerName":"x","ownerEmail":"x","personalization":{},"fieldSources":{},"passJson":{},"assetBaseUrl":"x","assetNames":["x"],"blockedUsers":[{"id":"x","name":"x"}],"downloadUrl":"x","publicUrl":"x","registrations":0,"lastRefreshedAt":0,"versions":[{"version":0,"templateVersion":"x","cause":"create","actorType":"x","actorId":"x","createdAt":0,"purged":false}],"deliveries":[{"id":"x","kind":"push","state":"pending","attempts":0,"errorCode":"x","createdAt":0,"finishedAt":0}],"warnings":[{"severity":"error","code":"x","message":"x"}]}`,
+		"", `{"id":"x","orgId":"x","templateId":"x","templateVersion":"x","identityId":"x","serial":"x","title":"x","subtitle":"x","externalId":"x","status":"active","version":0,"connectionId":"x","syncErrorCode":"x","holderEmail":"x","holderState":"unassigned","ownerUserId":"x","modifiedAt":0,"createdAt":0,"reissueRequired":false,"ownerName":"x","ownerEmail":"x","personalization":{},"personalized":false,"fieldSources":{},"passJson":{},"assetBaseUrl":"x","assetNames":["x"],"blockedUsers":[{"id":"x","name":"x"}],"downloadUrl":"x","publicUrl":"x","registrations":0,"lastRefreshedAt":0,"versions":[{"version":0,"templateVersion":"x","cause":"create","actorType":"x","actorId":"x","createdAt":0,"purged":false}],"deliveries":[{"id":"x","kind":"push","state":"pending","attempts":0,"errorCode":"x","createdAt":0,"finishedAt":0}],"warnings":[{"severity":"error","code":"x","message":"x"}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Passes.Retrieve(ctx, "id1")
 		},
 	},
 	{
 		"passes.update", "PATCH", "/api/v1/passes/id1", false,
-		`{}`, `{"id":"x","orgId":"x","templateId":"x","templateVersion":"x","identityId":"x","serial":"x","title":"x","subtitle":"x","externalId":"x","status":"active","version":0,"connectionId":"x","syncErrorCode":"x","holderEmail":"x","holderState":"unassigned","ownerUserId":"x","modifiedAt":0,"createdAt":0,"reissueRequired":false,"ownerName":"x","ownerEmail":"x","personalization":{},"fieldSources":{},"passJson":{},"assetBaseUrl":"x","assetNames":["x"],"blockedUsers":[{"id":"x","name":"x"}],"downloadUrl":"x","publicUrl":"x","registrations":0,"lastRefreshedAt":0,"versions":[{"version":0,"templateVersion":"x","cause":"create","actorType":"x","actorId":"x","createdAt":0,"purged":false}],"deliveries":[{"id":"x","kind":"push","state":"pending","attempts":0,"errorCode":"x","createdAt":0,"finishedAt":0}],"warnings":[{"severity":"error","code":"x","message":"x"}]}`,
+		`{}`, `{"id":"x","orgId":"x","templateId":"x","templateVersion":"x","identityId":"x","serial":"x","title":"x","subtitle":"x","externalId":"x","status":"active","version":0,"connectionId":"x","syncErrorCode":"x","holderEmail":"x","holderState":"unassigned","ownerUserId":"x","modifiedAt":0,"createdAt":0,"reissueRequired":false,"ownerName":"x","ownerEmail":"x","personalization":{},"personalized":false,"fieldSources":{},"passJson":{},"assetBaseUrl":"x","assetNames":["x"],"blockedUsers":[{"id":"x","name":"x"}],"downloadUrl":"x","publicUrl":"x","registrations":0,"lastRefreshedAt":0,"versions":[{"version":0,"templateVersion":"x","cause":"create","actorType":"x","actorId":"x","createdAt":0,"purged":false}],"deliveries":[{"id":"x","kind":"push","state":"pending","attempts":0,"errorCode":"x","createdAt":0,"finishedAt":0}],"warnings":[{"severity":"error","code":"x","message":"x"}]}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b PassesUpdateBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -2074,6 +2178,13 @@ var generatedOps = []opCase{
 		"", `{"items":[{"id":"x","agreementId":"x","versionId":"x","version":0,"kind":"agreement","title":"x","acceptedAt":0,"signerRole":"self","typedName":"x","minorName":"x","hasSignature":false,"current":false}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Passes.Agreements.List(ctx, "id1")
+		},
+	},
+	{
+		"passes.agreements.downloadSignature", "GET", "/api/v1/passes/id1/agreements/id2/signature", false,
+		"", "",
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return downloaded(c.Passes.Agreements.DownloadSignature(ctx, "id1", "id2"))
 		},
 	},
 	{
@@ -2135,7 +2246,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"passes.connection.update", "PUT", "/api/v1/passes/id1/connection", false,
-		`{"connectionId":"x","externalRef":"x"}`, `{"id":"x","orgId":"x","templateId":"x","templateVersion":"x","identityId":"x","serial":"x","title":"x","subtitle":"x","externalId":"x","status":"active","version":0,"connectionId":"x","syncErrorCode":"x","holderEmail":"x","holderState":"unassigned","ownerUserId":"x","modifiedAt":0,"createdAt":0,"reissueRequired":false,"ownerName":"x","ownerEmail":"x","personalization":{},"fieldSources":{},"passJson":{},"assetBaseUrl":"x","assetNames":["x"],"blockedUsers":[{"id":"x","name":"x"}],"downloadUrl":"x","publicUrl":"x","registrations":0,"lastRefreshedAt":0,"versions":[{"version":0,"templateVersion":"x","cause":"create","actorType":"x","actorId":"x","createdAt":0,"purged":false}],"deliveries":[{"id":"x","kind":"push","state":"pending","attempts":0,"errorCode":"x","createdAt":0,"finishedAt":0}],"warnings":[{"severity":"error","code":"x","message":"x"}]}`,
+		`{"connectionId":"x","externalRef":"x"}`, `{"id":"x","orgId":"x","templateId":"x","templateVersion":"x","identityId":"x","serial":"x","title":"x","subtitle":"x","externalId":"x","status":"active","version":0,"connectionId":"x","syncErrorCode":"x","holderEmail":"x","holderState":"unassigned","ownerUserId":"x","modifiedAt":0,"createdAt":0,"reissueRequired":false,"ownerName":"x","ownerEmail":"x","personalization":{},"personalized":false,"fieldSources":{},"passJson":{},"assetBaseUrl":"x","assetNames":["x"],"blockedUsers":[{"id":"x","name":"x"}],"downloadUrl":"x","publicUrl":"x","registrations":0,"lastRefreshedAt":0,"versions":[{"version":0,"templateVersion":"x","cause":"create","actorType":"x","actorId":"x","createdAt":0,"purged":false}],"deliveries":[{"id":"x","kind":"push","state":"pending","attempts":0,"errorCode":"x","createdAt":0,"finishedAt":0}],"warnings":[{"severity":"error","code":"x","message":"x"}]}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b PassesConnectionUpdateBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -2298,7 +2409,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"passes.renew", "POST", "/api/v1/passes/id1/renew", false,
-		`{}`, `{"id":"x","orgId":"x","templateId":"x","templateVersion":"x","identityId":"x","serial":"x","title":"x","subtitle":"x","externalId":"x","status":"active","version":0,"connectionId":"x","syncErrorCode":"x","holderEmail":"x","holderState":"unassigned","ownerUserId":"x","modifiedAt":0,"createdAt":0,"reissueRequired":false,"ownerName":"x","ownerEmail":"x","personalization":{},"fieldSources":{},"passJson":{},"assetBaseUrl":"x","assetNames":["x"],"blockedUsers":[{"id":"x","name":"x"}],"downloadUrl":"x","publicUrl":"x","registrations":0,"lastRefreshedAt":0,"versions":[{"version":0,"templateVersion":"x","cause":"create","actorType":"x","actorId":"x","createdAt":0,"purged":false}],"deliveries":[{"id":"x","kind":"push","state":"pending","attempts":0,"errorCode":"x","createdAt":0,"finishedAt":0}],"warnings":[{"severity":"error","code":"x","message":"x"}]}`,
+		`{}`, `{"id":"x","orgId":"x","templateId":"x","templateVersion":"x","identityId":"x","serial":"x","title":"x","subtitle":"x","externalId":"x","status":"active","version":0,"connectionId":"x","syncErrorCode":"x","holderEmail":"x","holderState":"unassigned","ownerUserId":"x","modifiedAt":0,"createdAt":0,"reissueRequired":false,"ownerName":"x","ownerEmail":"x","personalization":{},"personalized":false,"fieldSources":{},"passJson":{},"assetBaseUrl":"x","assetNames":["x"],"blockedUsers":[{"id":"x","name":"x"}],"downloadUrl":"x","publicUrl":"x","registrations":0,"lastRefreshedAt":0,"versions":[{"version":0,"templateVersion":"x","cause":"create","actorType":"x","actorId":"x","createdAt":0,"purged":false}],"deliveries":[{"id":"x","kind":"push","state":"pending","attempts":0,"errorCode":"x","createdAt":0,"finishedAt":0}],"warnings":[{"severity":"error","code":"x","message":"x"}]}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b PassesRenewBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -2326,6 +2437,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"passes.startRolling", "POST", "/api/v1/passes/id1/rolling", false,
+		"", `{"ok":true}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Passes.StartRolling(ctx, "id1")
+		},
+	},
+	{
 		"passes.rotateLink", "POST", "/api/v1/passes/id1/rotate-link", false,
 		"", `{"downloadUrl":"x","publicUrl":"x"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -2345,7 +2463,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"passes.stamps.apply", "POST", "/api/v1/passes/id1/stamps", false,
-		`{"action":"add"}`, `{"id":"x","orgId":"x","templateId":"x","templateVersion":"x","identityId":"x","serial":"x","title":"x","subtitle":"x","externalId":"x","status":"active","version":0,"connectionId":"x","syncErrorCode":"x","holderEmail":"x","holderState":"unassigned","ownerUserId":"x","modifiedAt":0,"createdAt":0,"reissueRequired":false,"ownerName":"x","ownerEmail":"x","personalization":{},"fieldSources":{},"passJson":{},"assetBaseUrl":"x","assetNames":["x"],"blockedUsers":[{"id":"x","name":"x"}],"downloadUrl":"x","publicUrl":"x","registrations":0,"lastRefreshedAt":0,"versions":[{"version":0,"templateVersion":"x","cause":"create","actorType":"x","actorId":"x","createdAt":0,"purged":false}],"deliveries":[{"id":"x","kind":"push","state":"pending","attempts":0,"errorCode":"x","createdAt":0,"finishedAt":0}],"warnings":[{"severity":"error","code":"x","message":"x"}]}`,
+		`{"action":"add"}`, `{"id":"x","orgId":"x","templateId":"x","templateVersion":"x","identityId":"x","serial":"x","title":"x","subtitle":"x","externalId":"x","status":"active","version":0,"connectionId":"x","syncErrorCode":"x","holderEmail":"x","holderState":"unassigned","ownerUserId":"x","modifiedAt":0,"createdAt":0,"reissueRequired":false,"ownerName":"x","ownerEmail":"x","personalization":{},"personalized":false,"fieldSources":{},"passJson":{},"assetBaseUrl":"x","assetNames":["x"],"blockedUsers":[{"id":"x","name":"x"}],"downloadUrl":"x","publicUrl":"x","registrations":0,"lastRefreshedAt":0,"versions":[{"version":0,"templateVersion":"x","cause":"create","actorType":"x","actorId":"x","createdAt":0,"purged":false}],"deliveries":[{"id":"x","kind":"push","state":"pending","attempts":0,"errorCode":"x","createdAt":0,"finishedAt":0}],"warnings":[{"severity":"error","code":"x","message":"x"}]}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b PassesStampsApplyBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -2363,7 +2481,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"passes.versions.retrieve", "GET", "/api/v1/passes/id1/versions/2", false,
-		"", `{"id":"x","orgId":"x","templateId":"x","templateVersion":"x","identityId":"x","serial":"x","title":"x","subtitle":"x","externalId":"x","status":"active","version":0,"connectionId":"x","syncErrorCode":"x","holderEmail":"x","holderState":"unassigned","ownerUserId":"x","modifiedAt":0,"createdAt":0,"reissueRequired":false,"ownerName":"x","ownerEmail":"x","personalization":{},"fieldSources":{},"passJson":{},"assetBaseUrl":"x","assetNames":["x"],"blockedUsers":[{"id":"x","name":"x"}],"downloadUrl":"x","publicUrl":"x","registrations":0,"lastRefreshedAt":0,"versions":[{"version":0,"templateVersion":"x","cause":"create","actorType":"x","actorId":"x","createdAt":0,"purged":false}],"deliveries":[{"id":"x","kind":"push","state":"pending","attempts":0,"errorCode":"x","createdAt":0,"finishedAt":0}],"warnings":[{"severity":"error","code":"x","message":"x"}]}`,
+		"", `{"id":"x","orgId":"x","templateId":"x","templateVersion":"x","identityId":"x","serial":"x","title":"x","subtitle":"x","externalId":"x","status":"active","version":0,"connectionId":"x","syncErrorCode":"x","holderEmail":"x","holderState":"unassigned","ownerUserId":"x","modifiedAt":0,"createdAt":0,"reissueRequired":false,"ownerName":"x","ownerEmail":"x","personalization":{},"personalized":false,"fieldSources":{},"passJson":{},"assetBaseUrl":"x","assetNames":["x"],"blockedUsers":[{"id":"x","name":"x"}],"downloadUrl":"x","publicUrl":"x","registrations":0,"lastRefreshedAt":0,"versions":[{"version":0,"templateVersion":"x","cause":"create","actorType":"x","actorId":"x","createdAt":0,"purged":false}],"deliveries":[{"id":"x","kind":"push","state":"pending","attempts":0,"errorCode":"x","createdAt":0,"finishedAt":0}],"warnings":[{"severity":"error","code":"x","message":"x"}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Passes.Versions.Retrieve(ctx, "id1", int64(2))
 		},
@@ -2672,28 +2790,10 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"platform.catalog.publishVersion", "POST", "/api/v1/platform/catalog/versions/1/publish", false,
-		`{"movePrices":"none","noticeDays":0}`, `{"runId":"x","version":0,"kind":"publish","status":"running","movePrices":"none","noticeDays":0,"presetsTotal":0,"presetsDone":0,"current":"x","orgsMoved":0,"notices":0,"errorCode":"x","startedAt":0,"finishedAt":0}`,
-		func(ctx context.Context, c *Client, body []byte) (any, error) {
-			var b PlatformCatalogPublishVersionBody
-			if err := json.Unmarshal(body, &b); err != nil {
-				return nil, err
-			}
-			return c.Platform.Catalog.PublishVersion(ctx, int64(1), &b)
-		},
-	},
-	{
 		"platform.catalog.publishStatus", "GET", "/api/v1/platform/catalog/versions/1/publish-status", false,
 		"", `{"runId":"x","version":0,"kind":"publish","status":"running","movePrices":"none","noticeDays":0,"presetsTotal":0,"presetsDone":0,"current":"x","orgsMoved":0,"notices":0,"errorCode":"x","startedAt":0,"finishedAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Catalog.PublishStatus(ctx, int64(1))
-		},
-	},
-	{
-		"platform.catalog.retireVersion", "POST", "/api/v1/platform/catalog/versions/1/retire", false,
-		"", `{"runId":"x","version":0,"kind":"publish","status":"running","movePrices":"none","noticeDays":0,"presetsTotal":0,"presetsDone":0,"current":"x","orgsMoved":0,"notices":0,"errorCode":"x","startedAt":0,"finishedAt":0}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Platform.Catalog.RetireVersion(ctx, int64(1))
 		},
 	},
 	{
@@ -2870,7 +2970,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.invitations.list", "GET", "/api/v1/platform/invitations", false,
-		"", `{"items":[{"id":"x","email":"x","groups":["x"],"developer":false,"personal":false,"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
+		"", `{"items":[{"id":"x","email":"x","name":"x","groups":["x"],"developer":false,"support":false,"personal":false,"org":{"mode":"existing","id":"x","name":"x","roles":["org_admin"]},"state":"pending","createdAt":0,"expiresAt":0,"acceptedAt":0,"revokedAt":0,"createdBy":{"kind":"user","id":"x","name":"x"}}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Invitations.List(ctx, nil).All(ctx)
 		},
@@ -3427,6 +3527,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanStaff.badges.sendInvite", "POST", "/api/v1/scan-staff/id1/badges/id2/invite", false,
+		"", `{"invitedAt":0}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanStaff.Badges.SendInvite(ctx, "id1", "id2")
+		},
+	},
+	{
 		"scanStaff.resetPin", "POST", "/api/v1/scan-staff/id1/reset-pin", false,
 		"", `{"pin":"x"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
@@ -3625,6 +3732,13 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanningSessions.archive", "POST", "/api/v1/scanning-sessions/id1/archive", false,
+		"", `{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0,"devices":[{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x"}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.Archive(ctx, "id1")
+		},
+	},
+	{
 		"scanningSessions.devices.create", "POST", "/api/v1/scanning-sessions/id1/devices", false,
 		`{}`, `{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x","pairing":{"code":"x","url":"x","expiresAt":0}}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -3647,8 +3761,15 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanningSessions.devices.clearPinLock", "POST", "/api/v1/scanning-sessions/id1/devices/id2/clear-pin-lock", false,
+		"", `{"scannerId":"x","pinLocked":false,"pinLockScope":"device"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.Devices.ClearPINLock(ctx, "id1", "id2")
+		},
+	},
+	{
 		"scanningSessions.devices.kioskStatus", "GET", "/api/v1/scanning-sessions/id1/devices/id2/kiosk-status", false,
-		"", `{"screen":"welcome","at":0,"battery":{"pct":0,"charging":false},"camera":"unknown","nfcReader":{"state":"none","model":"acr1555u","transport":"usb","pinned":false,"pinnedBy":"device","label":"x","firmware":"x","battery":{"percent":0,"low":false,"charging":false},"code":"READER_NOT_FOUND","reportedAt":0},"today":{"pass":0,"findMe":0,"code":0,"walkIn":0,"group":0,"leaving":0},"help":{"opened":0,"medianAnswerS":0},"misses":{"today":0,"locked":false}}`,
+		"", `{"screen":"welcome","at":0,"battery":{"pct":0,"charging":false},"camera":"unknown","nfcReader":{"state":"none","model":"acr1555u","transport":"usb","pinned":false,"pinnedBy":"device","label":"x","firmware":"x","battery":{"percent":0,"low":false,"charging":false},"code":"READER_NOT_FOUND","reportedAt":0},"today":{"pass":0,"findMe":0,"code":0,"walkIn":0,"group":0,"leaving":0},"help":{"opened":0,"medianAnswerS":0},"misses":{"today":0,"locked":false},"pinLocked":false,"pinLockScope":"device"}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.ScanningSessions.Devices.KioskStatus(ctx, "id1", "id2")
 		},
@@ -3675,6 +3796,17 @@ var generatedOps = []opCase{
 		},
 	},
 	{
+		"scanningSessions.devices.setType", "POST", "/api/v1/scanning-sessions/id1/devices/id2/type", false,
+		`{"type":"scanner","revision":0}`, `{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","typeStatus":{"state":"pending","requestedAt":0,"appliedAt":0,"reason":"unknown-type"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x","resolved":{"type":"scanner","shows":"scanner","reason":"plan"},"warnings":[{"code":"kiosk-settings-required"}],"refusal":{"code":"DEVICE_TYPE_UNSUPPORTED"}}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ScanningSessionsDevicesSetTypeBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.ScanningSessions.Devices.SetType(ctx, "id1", "id2", &b)
+		},
+	},
+	{
 		"scanningSessions.overrideHours", "POST", "/api/v1/scanning-sessions/id1/hold", false,
 		`{"action":"close"}`, `{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0,"devices":[{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x"}]}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
@@ -3683,6 +3815,13 @@ var generatedOps = []opCase{
 				return nil, err
 			}
 			return c.ScanningSessions.OverrideHours(ctx, "id1", &b)
+		},
+	},
+	{
+		"scanningSessions.restore", "POST", "/api/v1/scanning-sessions/id1/restore", false,
+		"", `{"id":"x","orgId":"x","orgName":"x","mode":"live","name":"x","status":"active","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","remoteApprovals":false,"createdAt":0,"updatedAt":0,"deviceCount":0,"onlineCount":0,"today":0,"devices":[{"id":"x","sessionId":"x","name":"x","deviceRole":"scan","surface":"auto","effectiveSurface":"phone","type":"scanner","view":{"type":"scanner"},"overrides":{},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"capabilities":{"width":0,"height":0,"touch":false,"camera":"unknown","keyboard":false,"nativeBarcode":false,"surfaces":["phone"],"preferred":"phone"},"reportedAt":0,"paired":false,"online":false,"revoked":false,"lastSeenAt":0,"updatedAt":0,"configRevision":0,"signIn":"paired","adminName":"x"}]}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.ScanningSessions.Restore(ctx, "id1")
 		},
 	},
 	{
@@ -3846,6 +3985,17 @@ var generatedOps = []opCase{
 		"", `{}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Templates.RetrieveInputSchema(ctx, "id1")
+		},
+	},
+	{
+		"templates.applyOps", "POST", "/api/v1/templates/id1/ops", false,
+		`{"baseVersion":"x","ops":[{}]}`, `{"saved":false,"version":"x","created":false,"displayOnly":false,"report":{"ok":false,"issues":[{"severity":"error","code":"x","message":"x"}]},"assets":[{"name":"x","slot":"x","scale":1,"size":0,"sha1":"x","crc32":0}],"passJson":{},"template":null}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b TemplatesApplyOpsBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Templates.ApplyOps(ctx, "id1", &b, nil)
 		},
 	},
 	{
@@ -4115,14 +4265,14 @@ var generatedOps = []opCase{
 	},
 	{
 		"webhookEndpoints.list", "GET", "/api/v1/webhook-endpoints", false,
-		"", `{"items":[{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"createdAt":0}],"nextCursor":null}`,
+		"", `{"items":[{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","disabledReason":"revoked","verifiedAt":0,"createdAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.WebhookEndpoints.List(ctx, nil).All(ctx)
 		},
 	},
 	{
 		"webhookEndpoints.create", "POST", "/api/v1/webhook-endpoints", false,
-		`{"url":"x","eventTypes":["pass.issued"]}`, `{"endpoint":{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"createdAt":0},"secret":"x"}`,
+		`{"url":"x","eventTypes":["pass.issued"]}`, `{"endpoint":{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","disabledReason":"revoked","verifiedAt":0,"createdAt":0},"secret":"x"}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b WebhookEndpointsCreateBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -4133,7 +4283,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"webhookEndpoints.ensureCapture", "POST", "/api/v1/webhook-endpoints/capture", false,
-		`{}`, `{"endpoint":{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"createdAt":0},"secret":"x"}`,
+		`{}`, `{"endpoint":{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","disabledReason":"revoked","verifiedAt":0,"createdAt":0},"secret":"x"}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b WebhookEndpointsEnsureCaptureBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -4151,14 +4301,14 @@ var generatedOps = []opCase{
 	},
 	{
 		"webhookEndpoints.retrieve", "GET", "/api/v1/webhook-endpoints/id1", false,
-		"", `{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"createdAt":0}`,
+		"", `{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","disabledReason":"revoked","verifiedAt":0,"createdAt":0}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.WebhookEndpoints.Retrieve(ctx, "id1")
 		},
 	},
 	{
 		"webhookEndpoints.update", "PATCH", "/api/v1/webhook-endpoints/id1", false,
-		`{}`, `{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"createdAt":0}`,
+		`{}`, `{"id":"x","orgId":"x","mode":"live","url":"x","urlMasked":"x","description":"x","eventTypes":["pass.issued"],"templateIds":["x"],"apiVersion":"2026-12-01","status":"active","target":"url","failingSince":0,"disabledAt":0,"lastSuccessAt":0,"lastFailureAt":0,"lastStatus":0,"secretCreatedAt":0,"previousSecretExpiresAt":0,"ownerConnectionId":"x","disabledReason":"revoked","verifiedAt":0,"createdAt":0}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b WebhookEndpointsUpdateBody
 			if err := json.Unmarshal(body, &b); err != nil {
@@ -4261,6 +4411,45 @@ var generatedOps = []opCase{
 		"", `{"items":[{"id":"x","type":"pass.issued","ok":false,"status":0,"errorCode":"x","durationMs":0,"at":0}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.WebhookEndpoints.Tests.List(ctx, "id1")
+		},
+	},
+	{
+		"webhookEndpoints.verify", "POST", "/api/v1/webhook-endpoints/id1/verify", false,
+		"", `{"verified":false,"reason":"UNREACHABLE"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.WebhookEndpoints.Verify(ctx, "id1")
+		},
+	},
+	{
+		"zapier.hooks.create", "POST", "/api/v1/zapier/hooks", false,
+		`{"hookUrl":"x","event":"pass.issued"}`, `{"id":"x","event":"pass.issued","createdAt":0}`,
+		func(ctx context.Context, c *Client, body []byte) (any, error) {
+			var b ZapierHooksCreateBody
+			if err := json.Unmarshal(body, &b); err != nil {
+				return nil, err
+			}
+			return c.Zapier.Hooks.Create(ctx, &b)
+		},
+	},
+	{
+		"zapier.hooks.delete", "DELETE", "/api/v1/zapier/hooks/id1", false,
+		"", "",
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return nil, c.Zapier.Hooks.Delete(ctx, "id1")
+		},
+	},
+	{
+		"zapier.retrieveCurrent", "GET", "/api/v1/zapier/me", false,
+		"", `{"orgId":"x","orgName":"x","connectionId":"x","mode":"live"}`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Zapier.RetrieveCurrent(ctx)
+		},
+	},
+	{
+		"zapier.samples.retrieve", "GET", "/api/v1/zapier/samples/id1", false,
+		"", `[{"id":"x","type":"pass.issued","apiVersion":"2026-12-01","createdAt":0,"orgId":"x","mode":"live","pass":{"id":"x","externalId":"x","templateId":"x"},"data":{}}]`,
+		func(ctx context.Context, c *Client, _ []byte) (any, error) {
+			return c.Zapier.Samples.Retrieve(ctx, "id1")
 		},
 	},
 }

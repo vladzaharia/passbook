@@ -16,6 +16,7 @@ import {
   makeUser,
   type SessionFixture,
 } from '../../../../test/helpers/index.ts';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import { MODE_HEADER } from '../../../shared/contracts/common.ts';
 import type { OrgRole } from '../../../shared/contracts/org-membership.ts';
 import { createApp } from '../../app.ts';
@@ -193,7 +194,7 @@ beforeAll(async () => {
 });
 beforeEach(async () => {
   await run(env.DB, 'DELETE FROM settings');
-  await run(env.DB, 'DELETE FROM audit_log');
+  await editAuditLog(env.DB, 'DELETE FROM audit_log');
   clearSettingsCache(env.DB);
   fx = fixtures(appEnv);
   const admin = await makeUser(fx);
@@ -559,33 +560,32 @@ describe('organization settings authorization', () => {
     expect(await adminWrite.json()).not.toHaveProperty('oidc');
   });
 
-  it.each([
-    'integration_admin',
-    'template_author',
-    'template_reviewer',
-    'template_publisher',
-    'read_only',
-  ] as const)('allows %s to read but not manage settings', async (role) => {
-    const org = await makeOrg(fx);
-    await addMembership(org.id, tenantUser.userId, [role]);
-    const scope = `org:${org.id}`;
-    const before = await orgEffects(org.id);
-    expect((await call('GET', `?scope=${scope}`, undefined, tenantUser.headers)).status).toBe(200);
-    expect(
-      (
-        await call(
-          'PUT',
-          '',
-          {
-            scope,
-            values: { 'branding.accent': '#abcdef' },
-          },
-          tenantUser.headers,
-        )
-      ).status,
-    ).toBe(403);
-    expect(await orgEffects(org.id)).toEqual(before);
-  });
+  it.each(['integration_admin', 'template_author', 'template_reviewer', 'read_only'] as const)(
+    'allows %s to read but not manage settings',
+    async (role) => {
+      const org = await makeOrg(fx);
+      await addMembership(org.id, tenantUser.userId, [role]);
+      const scope = `org:${org.id}`;
+      const before = await orgEffects(org.id);
+      expect((await call('GET', `?scope=${scope}`, undefined, tenantUser.headers)).status).toBe(
+        200,
+      );
+      expect(
+        (
+          await call(
+            'PUT',
+            '',
+            {
+              scope,
+              values: { 'branding.accent': '#abcdef' },
+            },
+            tenantUser.headers,
+          )
+        ).status,
+      ).toBe(403);
+      expect(await orgEffects(org.id)).toEqual(before);
+    },
+  );
 
   it.each([
     ['org_admin', 'unknown_role'],

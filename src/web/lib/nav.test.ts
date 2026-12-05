@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { adminNavGroups, firstAllowedPath, isActivePath, sectionLabel } from './nav.ts';
 import { ALL, PLATFORM } from './scope.ts';
 import { membershipFixture } from './test-utils.tsx';
@@ -12,7 +12,16 @@ describe('admin navigation per scope', () => {
       ['Overview'],
       ['Passes', 'Templates', 'Blueprints', 'Connections'],
       ['Messages', 'Scanning', 'Test inbox'],
-      ['Brand and channels', 'Members', 'API keys', 'Audit log', 'Retention', 'Plan', 'Settings'],
+      [
+        'Brand and channels',
+        'Members',
+        'API keys',
+        'Audit log',
+        'Retention',
+        'Data requests',
+        'Plan',
+        'Settings',
+      ],
     ]);
     expect(adminNavGroups(org, false, membershipFixture('o1'))[1]?.[0]?.to).toBe(
       '/admin/o/o1/passes',
@@ -59,7 +68,7 @@ describe('admin navigation per scope', () => {
       ['Overview'],
       ['Passes'],
       ['Test inbox'],
-      ['Brand and channels', 'Retention', 'Plan', 'Settings'],
+      ['Brand and channels', 'Retention', 'Data requests', 'Plan', 'Settings'],
     ]);
     const scanner = membershipFixture('o1', { capabilities: ['scanning:read'] });
     expect(firstAllowedPath(org, false, scanner)).toBe('/admin/o/o1/scanning');
@@ -104,5 +113,15 @@ describe('the All scope navigation', () => {
   it('opens Passes first and labels the section', () => {
     expect(firstAllowedPath(ALL, false, undefined, two)).toBe('/admin/all/passes');
     expect(sectionLabel('/admin/all/passes')).toBe('Passes');
+  });
+});
+
+describe('native app navigation', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('shows only Scanning in the app', () => {
+    vi.stubGlobal('navigator', { userAgent: 'Mozilla/5.0 PassBookStaff/1.0.0 (ios)' });
+    expect(labels(adminNavGroups(org, true, membershipFixture('o1')))).toEqual([['Scanning']]);
+    expect(adminNavGroups(PLATFORM, true)).toEqual([]);
   });
 });

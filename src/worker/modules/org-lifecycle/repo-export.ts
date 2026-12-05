@@ -1,4 +1,5 @@
 import { all } from '../../platform/db.ts';
+import { INTERNAL_EVENT_KINDS } from '../events/repo.ts';
 
 /**
  * One NDJSON file of the archive. `select` binds the org as `?1`, the last rowid as `?2` and the page size as
@@ -267,7 +268,13 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
     'pass_notes',
     'id, mode, pass_id, body, author_name, author_staff_id, scanner_id, created_at',
   ),
-  inOrg('pass_events', 'id, mode, pass_id, kind, device, actor_type, actor_id, data, at'),
+  // Internal kinds (not in `EVENT_KINDS`) stay out, as in the events API and the feed.
+  inOrg(
+    'pass_events',
+    'id, mode, pass_id, kind, device, actor_type, actor_id, data, at',
+    'pass_events',
+    ` AND kind NOT IN (${INTERNAL_EVENT_KINDS.map((k) => `'${k}'`).join(', ')})`,
+  ),
   inOrg(
     'audit_log',
     'id, at, actor_type, actor_id, action, target_type, target_id, request_id, detail',

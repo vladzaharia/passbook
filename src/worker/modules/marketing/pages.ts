@@ -1,6 +1,7 @@
 import type { Context } from 'hono';
 import { getCookie } from 'hono/cookie';
 import { MARKETING_ASSETS, MARKETING_PATHS } from '../../../shared/marketing.ts';
+import { TURNSTILE_ACCESS_ACTION } from '../../../shared/turnstile.ts';
 import { resolveSessionIfInScope } from '../../platform/app-session-scope.ts';
 import { SESSION_COOKIE } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
@@ -21,7 +22,7 @@ const PAGE_MARKS = ['/assets/marketing-', '/src/web/marketing/pages/'];
  * The built page for an address, or null when the build has none. A missing file would come back
  * as the app's shell (the asset layer's SPA fallback), which must not be served as a site page.
  */
-async function builtPage(
+export async function builtPage(
   c: Ctx,
   address: Address,
 ): Promise<{ html: string; etag: string | null } | null> {
@@ -34,16 +35,17 @@ async function builtPage(
     : null;
 }
 
-function pageResponse(
+export function pageResponse(
   c: Ctx,
   page: { html: string | ReadableStream; etag: string | null },
   headers: Record<string, string>,
+  options: { turnstile?: boolean } = {},
 ): Response {
   const out = new Response(c.req.method === 'HEAD' ? null : page.html, {
     status: 200,
     headers: {
       'content-type': 'text/html; charset=utf-8',
-      'content-security-policy': marketingContentSecurityPolicy(),
+      'content-security-policy': marketingContentSecurityPolicy(options),
       'x-robots-tag': 'index, follow',
       ...headers,
     },
@@ -54,13 +56,33 @@ function pageResponse(
 }
 
 /** A page the build lacks is a 404, never the app shell the asset layer falls back to. */
-const notBuilt = async (c: Ctx) => asBrowserPage(c, notFoundHandler(c));
+export const notBuilt = async (c: Ctx) => asBrowserPage(c, notFoundHandler(c));
 
 /** /door, /blueprints, /build and /access: public, cached for five minutes. */
 export async function marketingPage(c: Ctx, address: Address): Promise<Response> {
   const page = await builtPage(c, address);
   if (!page) return await notBuilt(c);
   return pageResponse(c, page, { 'cache-control': 'public, max-age=300, no-transform' });
+}
+
+/** /access: the form page with the Turnstile widget's site key and action, and the CSP that admits it. */
+export async function accessPage(c: Ctx): Promise<Response> {
+  const page = await builtPage(c, MARKETING_PATHS.access);
+  if (!page) return await notBuilt(c);
+  const rewritten = new HTMLRewriter()
+    .on('#acc-turnstile', {
+      element: (el) => {
+        el.setAttribute('data-sitekey', c.env.TURNSTILE_SITE_KEY);
+        el.setAttribute('data-action', TURNSTILE_ACCESS_ACTION);
+      },
+    })
+    .transform(new Response(page.html));
+  return pageResponse(
+    c,
+    { html: rewritten.body ?? '', etag: page.etag },
+    { 'cache-control': 'public, max-age=300, no-transform' },
+    { turnstile: true },
+  );
 }
 
 /**

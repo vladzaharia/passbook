@@ -22,6 +22,7 @@ import {
   type WebhookReplaySchema,
   WebhookSecretSchema,
   WebhookTestResultSchema,
+  WebhookVerifyResultSchema,
 } from '@/shared/contracts/webhooks.ts';
 import { WorkbenchSummarySchema } from '@/shared/contracts/workbench-read.ts';
 import { useToolApi, useToolKey, useToolMode } from '../../../lib/tool-api.tsx';
@@ -53,13 +54,15 @@ export const webhookKeys = {
 
 const refresh = (qc: QueryClient) => qc.invalidateQueries({ queryKey: webhookKeys.all });
 
+/** `owner` is `none` (your own endpoints, the default) or the Zapier connection that made them. */
 export function useWebhookEndpoints(orgId: string | undefined, enabled: boolean) {
   const api = useToolApi();
   const mode = useToolMode();
   const toolKey = useToolKey();
   return useQuery({
     queryKey: [...webhookKeys.list(orgId, mode), ...toolKey],
-    queryFn: ({ signal }) => api.get(BASE, WebhookEndpointListSchema, { query: { orgId }, signal }),
+    queryFn: ({ signal }) =>
+      api.get(BASE, WebhookEndpointListSchema, { query: { orgId, owner: 'none' }, signal }),
     enabled: Boolean(orgId) && enabled,
     // Health moves on its own (a failing endpoint is disabled by a timer).
     refetchInterval: 30_000,
@@ -160,6 +163,11 @@ export function useEndpointActions(id: string) {
       onSuccess: done,
     }),
     remove: useMutation({ mutationFn: () => api.delete(`${BASE}/${id}`), onSuccess: done }),
+    /** The receiver proves it holds the secret; until it does, no event is delivered to it. */
+    verify: useMutation({
+      mutationFn: () => api.post(`${BASE}/${id}/verify`, WebhookVerifyResultSchema),
+      onSuccess: done,
+    }),
     test: useMutation({
       mutationFn: () => api.post(`${BASE}/${id}/test`, WebhookTestResultSchema),
       // A test can move the endpoint's last success or failure.

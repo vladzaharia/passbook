@@ -263,6 +263,12 @@
     "fix": "Check the resource in Apple Developer, then send the request again.",
     "retryable": false
   },
+  "ASC_FROZEN": {
+    "title": "Apple provisioner revoking frozen",
+    "when": "Two certificate revokes in 7 days froze revoking on the Apple provisioner.",
+    "fix": "Ask the owner to check the revoke ledger and thaw the provisioner.",
+    "retryable": false
+  },
   "ASC_NOT_FOUND": {
     "title": "Apple resource not found",
     "when": "Apple has no such resource.",
@@ -364,36 +370,6 @@
     "when": "The org's plan or billing account changed between the request starting and its write.",
     "fix": "Read the org's billing with GET /api/v1/orgs/{id}/billing, then send the request again.",
     "retryable": true
-  },
-  "BILLING_PROVIDER_CONFLICT": {
-    "title": "Billing provider conflict",
-    "when": "The billing provider holds a different record for this request.",
-    "fix": "Wait for the next reconciliation, or contact support with the request id.",
-    "retryable": false
-  },
-  "BILLING_PROVIDER_NOT_FOUND": {
-    "title": "Billing provider not found",
-    "when": "No billing provider with that name exists.",
-    "fix": "Use a provider name from the billing settings.",
-    "retryable": false
-  },
-  "BILLING_PROVIDER_REJECTED": {
-    "title": "Billing provider rejected",
-    "when": "The billing provider refused the request permanently.",
-    "fix": "Fix the request or the customer's billing record, then send it again.",
-    "retryable": false
-  },
-  "BILLING_PROVIDER_UNAVAILABLE": {
-    "title": "Billing provider unavailable",
-    "when": "The billing provider did not answer.",
-    "fix": "Send the request again in a few minutes.",
-    "retryable": true
-  },
-  "BILLING_WEBHOOK_SIGNATURE": {
-    "title": "Webhook signature invalid",
-    "when": "The billing provider's webhook signature did not verify.",
-    "fix": "Check the webhook signing secret and send the event again.",
-    "retryable": false
   },
   "BLOCK_NOT_FOUND": {
     "title": "Block not found",
@@ -623,6 +599,12 @@
     "fix": "Edit or publish the open draft, shown in the message.",
     "retryable": false
   },
+  "CATALOG_PUBLISH_HELD": {
+    "title": "Publish on hold",
+    "when": "The version is held for 24 hours because its publish turns a gate on or up; it cannot be edited while held.",
+    "fix": "Wait for the hold to run, or cancel it in the Console, then edit the draft.",
+    "retryable": false
+  },
   "CATALOG_NOT_DRAFT": {
     "title": "Version is published",
     "when": "Published catalog versions are immutable.",
@@ -767,12 +749,6 @@
     "fix": "Retry with backoff; if it persists, send the requestId to support.",
     "retryable": true
   },
-  "CREDIT_CONFLICT": {
-    "title": "Credit changed",
-    "when": "The credit was changed by another request while you revoked it.",
-    "fix": "Reload the credit and retry if it is still active.",
-    "retryable": true
-  },
   "CREDIT_CURRENCY": {
     "title": "Credit currency mismatch",
     "when": "The credit currency differs from the organization's billing currency.",
@@ -783,18 +759,6 @@
     "title": "Credit expiry out of range",
     "when": "expiresAt is under 24 hours or over 5 years from now.",
     "fix": "Send an expiresAt between 24 hours and 5 years ahead, or null for never.",
-    "retryable": false
-  },
-  "CREDIT_NOT_FOUND": {
-    "title": "Credit not found",
-    "when": "No credit with that id exists in the organization.",
-    "fix": "Check the credit id and the organization in the path.",
-    "retryable": false
-  },
-  "CREDIT_REVOKED": {
-    "title": "Credit already revoked",
-    "when": "The credit was revoked earlier and its balance is zero.",
-    "fix": "Nothing to do; issue a new credit if one is needed.",
     "retryable": false
   },
   "CSRF_ORIGIN": {
@@ -929,18 +893,6 @@
     "fix": "Send a new externalId, or PATCH the existing pass.",
     "retryable": false
   },
-  "INVOICE_NOT_READY": {
-    "title": "Invoice not ready",
-    "when": "The invoice has not been prepared for manual collection yet.",
-    "fix": "Try again in a minute.",
-    "retryable": true
-  },
-  "INVOICE_NUMBER_TAKEN": {
-    "title": "Invoice number taken",
-    "when": "Another statement already uses that invoice number.",
-    "fix": "Send a different number.",
-    "retryable": false
-  },
   "LINKAGE_ALREADY_DECIDED": {
     "title": "Finding already decided",
     "when": "The linkage finding was already combined or dismissed.",
@@ -981,12 +933,6 @@
     "title": "Money scope required",
     "when": "The route moves money and the key lacks the scope for it: platform:billing.money on a Platform key, billing:write on an org key.",
     "fix": "Mint a key that names the scope, then send the request again.",
-    "retryable": false
-  },
-  "ONE_OFF_MISMATCH": {
-    "title": "Price changed",
-    "when": "The total you accepted for a one-off charge no longer matches the current price.",
-    "fix": "Review the new total and confirm it again.",
     "retryable": false
   },
   "OVERAGE_CAP_REACHED": {
@@ -1273,8 +1219,8 @@
   },
   "IDENTITY_REISSUE_PENDING": {
     "title": "Reissue pending",
-    "when": "The identity's passes are not reissued yet and 72 hours have not passed since the renewal.",
-    "fix": "Reissue the identity's passes or wait 72 hours, then send the request again.",
+    "when": "Fewer than 7 days have passed since the renewal.",
+    "fix": "Wait until 7 days after the renewal, then send the request again.",
     "retryable": true
   },
   "IDENTITY_RETIRED": {
@@ -1385,6 +1331,12 @@
     "fix": "Upload the file again with POST /api/v1/pass-imports.",
     "retryable": false
   },
+  "IMPORT_FILE_TOO_LARGE": {
+    "title": "Import file too large",
+    "when": "The file is larger than 2 MB.",
+    "fix": "Split it into smaller files and upload each one.",
+    "retryable": false
+  },
   "IMPORT_FILE_GONE": {
     "title": "Import file gone",
     "when": "The file is gone.",
@@ -1414,6 +1366,12 @@
     "when": "The pass id reserved for an import row is already used by another pass.",
     "fix": "Check the import again with POST /api/v1/pass-imports/{id}/check, then commit.",
     "retryable": false
+  },
+  "IMPORT_MAPPINGS_CHANGED": {
+    "title": "Saved mappings changed",
+    "when": "Another request changed the template's saved import mappings between your read and your save.",
+    "fix": "Read the mappings again with GET /api/v1/pass-imports/mappings and repeat the save.",
+    "retryable": true
   },
   "IMPORT_MAPPINGS_FULL": {
     "title": "Too many saved mappings",
@@ -2051,12 +2009,6 @@
     "fix": "Try again shortly.",
     "retryable": true
   },
-  "PAYMENT_AMOUNT_MISMATCH": {
-    "title": "Amount differs from the total",
-    "when": "The payment amount is not the statement total.",
-    "fix": "Send the statement total as the amount.",
-    "retryable": false
-  },
   "PHOTO_PASS_INACTIVE": {
     "title": "Pass not active",
     "when": "A photo cannot be added to an inactive pass.",
@@ -2189,10 +2141,10 @@
     "fix": "List the prints and use an id from the list.",
     "retryable": false
   },
-  "PROVIDER_REMOTE_STATE": {
-    "title": "Collected by the provider",
-    "when": "The payment provider collects this invoice, so it is recorded there.",
-    "fix": "Record the change with the provider.",
+  "PRINT_STAFF_ISSUED": {
+    "title": "Staff-issued print",
+    "when": "A holder link tried to void or replace a print that staff issued.",
+    "fix": "Ask the organizer to replace it.",
     "retryable": false
   },
   "PUSH_KEY_NONE": {
@@ -2204,7 +2156,7 @@
   "RATE_LIMITED": {
     "title": "Rate limited",
     "when": "The key went over its request limit.",
-    "fix": "Wait for Retry-After seconds, then retry. Back off on repeats.",
+    "fix": "Wait for Retry-After seconds, then retry. Back off on repeats. For a guest code, ask an org admin when the daily cap is reached.",
     "retryable": true
   },
   "RECEIPT_NOT_FOUND": {
@@ -2217,12 +2169,6 @@
     "title": "Recipient is not the holder",
     "when": "The email is not the holder's address on the pass or bundle.",
     "fix": "Send to the holder's email, or change it with PATCH /api/v1/passes/{id}.",
-    "retryable": false
-  },
-  "REFUND_EXCEEDS_PAYMENT": {
-    "title": "Refund exceeds the payment",
-    "when": "The refund and earlier refunds are more than the payment.",
-    "fix": "Send an amount up to what is left to refund.",
     "retryable": false
   },
   "REPLAY_NOT_QUEUED": {
@@ -2267,10 +2213,22 @@
     "fix": "Wait a few seconds and send the request again.",
     "retryable": false
   },
-  "ROLE_NOT_ALLOWED": {
-    "title": "Scanner role not allowed",
-    "when": "This device cannot change its role.",
-    "fix": "Change the role from the scanner's setup in the admin console.",
+  "ROLLING_INVALID": {
+    "title": "Rolling setting invalid",
+    "when": "The template's scan.rolling setting is not valid, so the pass cannot roll its code.",
+    "fix": "Set scan.rolling.interval to 60, 300, 600 or 1800 seconds in the template, then send the request again.",
+    "retryable": false
+  },
+  "ROLLING_NEEDS_SCAN_CODE": {
+    "title": "Barcode is not the scan code",
+    "when": "The template rolls its code, but its barcode message is not the scan code.",
+    "fix": "Make {{pass.scanCode}} the template's barcode message, then send the request again.",
+    "retryable": false
+  },
+  "ROLLING_NOT_CONFIGURED": {
+    "title": "Template does not roll",
+    "when": "The pass's template does not declare scan.rolling.",
+    "fix": "Use a pass whose template declares scan.rolling.",
     "retryable": false
   },
   "ROLL_CALL_ENDED": {
@@ -2537,6 +2495,12 @@
     "fix": "Pause the session instead, or add scanning hours.",
     "retryable": false
   },
+  "SCANNING_SESSION_ARCHIVED": {
+    "title": "Scanning session archived",
+    "when": "The session is archived and read-only.",
+    "fix": "Restore the session, then send your change again.",
+    "retryable": false
+  },
   "SCANNING_SESSION_CHANGED": {
     "title": "Scanning session changed",
     "when": "Another request changed this session while yours ran.",
@@ -2560,6 +2524,12 @@
     "when": "The session's counts could not be read.",
     "fix": "Retry with backoff.",
     "retryable": true
+  },
+  "SCANNING_SESSION_IN_USE": {
+    "title": "Scanning session in use",
+    "when": "The session is active and had activity in the last 24 hours.",
+    "fix": "Pause or end the session, then archive it.",
+    "retryable": false
   },
   "SCANNING_SESSION_MODE": {
     "title": "Session in another mode",
@@ -3082,30 +3052,6 @@
     "when": "A stamps change needs the card redrawn.",
     "fix": "Make the change in the template designer and publish a new version.",
     "retryable": false
-  },
-  "STATEMENT_CONFLICT": {
-    "title": "Statement changed",
-    "when": "The statement changed after the revision you sent, or has no billing account to issue to.",
-    "fix": "Retrieve the statement, review it, and send its current revision.",
-    "retryable": true
-  },
-  "STATEMENT_DATE_RANGE": {
-    "title": "Date out of range",
-    "when": "The date is outside what the statement allows.",
-    "fix": "Send a date inside the range in the message.",
-    "retryable": false
-  },
-  "STATEMENT_NOT_FOUND": {
-    "title": "Statement not found",
-    "when": "No statement with that id exists.",
-    "fix": "List statements and use an id from the result.",
-    "retryable": false
-  },
-  "STATEMENT_RERATED": {
-    "title": "Figures changed",
-    "when": "Re-rating on current data changed the total, so the statement was not approved.",
-    "fix": "Retrieve the statement, review the new total, and approve its new revision.",
-    "retryable": true
   },
   "STEP_UP_REQUIRED": {
     "title": "Confirm it's you",
@@ -3669,12 +3615,6 @@
     "title": "Unknown template",
     "when": "A template id does not exist or belongs to another organization.",
     "fix": "Use template ids from GET /api/v1/templates.",
-    "retryable": false
-  },
-  "UNLOCK_REQUIRED": {
-    "title": "Staff PIN required",
-    "when": "Switching back from this role needs a staff PIN.",
-    "fix": "Enter a staff PIN.",
     "retryable": false
   },
   "UNSAFE_URL": {
@@ -4523,6 +4463,12 @@
     "fix": "Stay in Test, or do it in admin or from your server with a key.",
     "retryable": false
   },
+  "SIGNATURE_NOT_FOUND": {
+    "title": "Signature not found",
+    "when": "The acceptance has no stored signature: none was captured, or it was deleted by retention.",
+    "fix": "List the pass's acceptances with GET /api/v1/passes/{id}/agreements and check the id.",
+    "retryable": false
+  },
   "SIMULATE_DEVICE_NOT_FOUND": {
     "title": "Simulated device not found",
     "when": "The deviceId is not a simulated device of this pass.",
@@ -4617,6 +4563,12 @@
     "title": "Org cannot feed a group",
     "when": "A personal org, sandbox or closed org cannot feed a group.",
     "fix": "Pick a standard, active org.",
+    "retryable": false
+  },
+  "IDP_GROUP_NOT_DELEGABLE": {
+    "title": "Group not open to org rules",
+    "when": "The group is adopted from Polaris ID and its owner has not marked it delegable.",
+    "fix": "Ask the Polaris ID owner to mark the group delegable.",
     "retryable": false
   },
   "GROUP_NOT_FOUND": {
@@ -4895,12 +4847,6 @@
     "fix": "Choose a plan for this organization type.",
     "retryable": false
   },
-  "PLAN_QUOTED": {
-    "title": "Plan is set by a quote",
-    "when": "The plan is quoted, such as Enterprise, and cannot be set directly.",
-    "fix": "Send the organization a quote and set the plan when it accepts.",
-    "retryable": false
-  },
   "CATALOG_INVALID": {
     "title": "Draft breaks catalog rules",
     "when": "The draft has errors, so it cannot be published.",
@@ -5165,6 +5111,24 @@
     "fix": "Remove the field, or change the kiosk's settings under kiosk.",
     "retryable": false
   },
+  "DEVICE_TYPE_CHANGED": {
+    "title": "Device type changed",
+    "when": "The x-scan-type header names a type other than the one stored for this device, because an admin switched it.",
+    "fix": "Call GET /scan/device/type, reload the device as that type, then send new requests. Do not replay this one.",
+    "retryable": false
+  },
+  "DEVICE_TYPE_UNSUPPORTED": {
+    "title": "Type not supported by this device",
+    "when": "The device cannot act as the requested type, for example it has no input for a scanner.",
+    "fix": "Pick a type the device supports, then repeat the request.",
+    "retryable": false
+  },
+  "KIOSK_SETTINGS_REQUIRED": {
+    "title": "Kiosk settings required",
+    "when": "The device has no stored kiosk settings and the request sends none.",
+    "fix": "Send kiosk settings with the switch, then repeat the request.",
+    "retryable": false
+  },
   "KIOSK_SETTINGS_INVALID": {
     "title": "Kiosk settings invalid",
     "when": "The kiosk's stored settings no longer pass validation, so it cannot be controlled.",
@@ -5315,12 +5279,6 @@
     "fix": "Use the web console for this.",
     "retryable": false
   },
-  "SUBSCRIPTION_NOT_FOUND": {
-    "title": "No subscription in the period",
-    "when": "The organization had no subscription during the period being closed.",
-    "fix": "Check the period's dates and the organization's plan history, then send the request again.",
-    "retryable": false
-  },
   "KIOSK_NETWORK": {
     "title": "Kiosk network",
     "when": "The kiosk's request came from outside the network it is locked to.",
@@ -5369,6 +5327,24 @@
     "fix": "Unlink it from the other staff member first.",
     "retryable": false
   },
+  "BADGE_HOLDER_MISMATCH": {
+    "title": "Pass holder does not match",
+    "when": "The pass holder is not the person the badge link was confirmed for.",
+    "fix": "Check the holder shown in the preview and link again.",
+    "retryable": false
+  },
+  "BADGE_PASS_NO_HOLDER": {
+    "title": "Pass has no holder",
+    "when": "The pass has no holder, so it cannot become a staff badge.",
+    "fix": "Add a holder to the pass, then link it.",
+    "retryable": false
+  },
+  "BADGE_PIN_ALREADY_SET": {
+    "title": "Badge PIN already set",
+    "when": "The person already has a badge PIN, so no setup code can be issued.",
+    "fix": "Reset the badge PIN to issue a new setup code.",
+    "retryable": false
+  },
   "BADGE_TAGS_CHANGED": {
     "title": "Badge tags changed",
     "when": "The tags bound to the pass or its owner differ from acceptedTags, or acceptedTags is missing while a tag is bound.",
@@ -5379,6 +5355,72 @@
     "title": "Too many badges",
     "when": "The staff member already has 3 active badges.",
     "fix": "Unlink one with DELETE /api/v1/scan-staff/{id}/badges/{badgeId}.",
+    "retryable": false
+  },
+  "BADGE_CHALLENGE_INVALID": {
+    "title": "PIN challenge not valid",
+    "when": "The challenge is unknown, expired, already used or belongs to another scanner or staff member.",
+    "fix": "Read the badge again for a new challenge.",
+    "retryable": false
+  },
+  "BADGE_NOT_ACCEPTED": {
+    "title": "Badge not accepted",
+    "when": "The badge cannot sign in here: it is inactive, belongs to another organization or mode, or changed since it was read.",
+    "fix": "Use another badge, or relink it in the staff list.",
+    "retryable": false
+  },
+  "BADGE_CODE_USED": {
+    "title": "Badge code already read",
+    "when": "The rolling code on the pass was already read, by a door scan or an earlier sign-in.",
+    "fix": "Wait for the next code on the pass and present it again.",
+    "retryable": true
+  },
+  "APPROVAL_LEVEL": {
+    "title": "Approval level too low",
+    "when": "The approver's sign-in level is below what the action needs.",
+    "fix": "Use an in-person override: a manager presents a badge at the device.",
+    "retryable": false
+  },
+  "APPROVAL_NOT_FOUND": {
+    "title": "Approval not found",
+    "when": "No approval with this id belongs to the signed-in person.",
+    "fix": "List approvals at GET /api/v1/me/approvals and use an id from it.",
+    "retryable": false
+  },
+  "BADGE_PASS_DISOWNED": {
+    "title": "Badge reported as not theirs",
+    "when": "The holder reported an approval made with this pass as not theirs, and the pass still has the same code.",
+    "fix": "Rotate the pass code, then link the pass again.",
+    "retryable": false
+  },
+  "OVERRIDE_FACTOR": {
+    "title": "Badge too weak for an override",
+    "when": "The organization requires a rolling code or a secure tag for overrides, or the hourly allowance for static badges is used up.",
+    "fix": "Present a rolling code or a secure tag.",
+    "retryable": false
+  },
+  "OVERRIDE_LIMIT": {
+    "title": "Too many overrides",
+    "when": "The manager has used the organization's hourly override budget.",
+    "fix": "Wait until the hour passes, or raise scan.overrideBudgetPerHour in the organization's settings.",
+    "retryable": true
+  },
+  "BADGE_READY": {
+    "title": "Badge already set up",
+    "when": "The staff member has set a badge PIN, so there is nothing to invite them to.",
+    "fix": "No invite is needed. To start over, reset the badge PIN first.",
+    "retryable": false
+  },
+  "LEVEL_TOO_LOW": {
+    "title": "Sign-in level too low",
+    "when": "The session's assurance level is below what this action needs.",
+    "fix": "Confirm with the PIN or a badge read at POST /api/v1/scan/staff/step-up, then repeat the action.",
+    "retryable": false
+  },
+  "PIN_LOCKED": {
+    "title": "PIN locked",
+    "when": "Too many wrong PIN attempts.",
+    "fix": "Ask a manager to unlock the PIN, or wait for the lock to end.",
     "retryable": false
   },
   "BADGE_NOT_FOUND": {
@@ -5393,10 +5435,112 @@
     "fix": "List the staff member's badges, then link again if it is missing.",
     "retryable": true
   },
-  "PRESET_MOVE_FAILED": {
-    "title": "Preset move failed",
-    "when": "No organization moved to the new preset.",
-    "fix": "Resume the publish.",
+  "WEBHOOK_ENDPOINT_OWNED": {
+    "title": "Webhook endpoint managed by Zapier",
+    "when": "The endpoint belongs to a Zapier connection, so it cannot be changed here.",
+    "fix": "Turn the Zap off in Zapier, or remove the hook from the connection in the admin.",
+    "retryable": false
+  },
+  "ZAPIER_HOOK_HOST": {
+    "title": "Not a Zapier hook",
+    "when": "The hook URL is not on a Zapier hook host.",
+    "fix": "Send the target URL Zapier gave your Zap.",
+    "retryable": false
+  },
+  "ZAPIER_HOOK_LIMIT": {
+    "title": "Hook limit reached",
+    "when": "This connection already has 100 hooks.",
+    "fix": "Turn off a Zap you no longer use, then try again.",
+    "retryable": false
+  },
+  "ZAPIER_KEY_UNBOUND": {
+    "title": "Key not bound to Zapier",
+    "when": "The key is not bound to a Zapier connection.",
+    "fix": "Create the key from the Zapier connection in PassBook.",
+    "retryable": false
+  },
+  "DATA_REQUEST_DUPLICATE": {
+    "title": "Request already open",
+    "when": "An open request of this kind already exists for the same person.",
+    "fix": "Read it with GET /api/v1/data-requests and act on that one, or withdraw it first.",
+    "retryable": false
+  },
+  "DATA_REQUEST_NOT_FOUND": {
+    "title": "Request not found",
+    "when": "No data request with this id exists in the organization.",
+    "fix": "List requests with GET /api/v1/data-requests and use an id from the list.",
+    "retryable": false
+  },
+  "DATA_REQUEST_NO_PASSES": {
+    "title": "No passes match",
+    "when": "No pass in the organization matches the email, pass ids or external ids named.",
+    "fix": "Check the identifiers against GET /api/v1/passes, then send the request again.",
+    "retryable": false
+  },
+  "DATA_REQUEST_STALE": {
+    "title": "Request changed",
+    "when": "The request changed after rowVersion was read.",
+    "fix": "Read it again with GET /api/v1/data-requests/{id} and send its current rowVersion.",
+    "retryable": false
+  },
+  "DATA_REQUEST_STATE": {
+    "title": "Request not open",
+    "when": "The request is no longer in a state that allows this action.",
+    "fix": "Read it with GET /api/v1/data-requests/{id}; a closed request takes no further action.",
+    "retryable": false
+  },
+  "DATA_REQUEST_EXTENDED": {
+    "title": "Already extended",
+    "when": "The request already used its one extension.",
+    "fix": "Leave the due date as it is; a request is extended once.",
+    "retryable": false
+  },
+  "DATA_REQUEST_NO_RECEIPT": {
+    "title": "No receipt yet",
+    "when": "The erasure has not finished, so no receipt exists.",
+    "fix": "Read the request until its state is done, then fetch the receipt again.",
     "retryable": true
+  },
+  "BADGE_LINKED_ADMIN_ONLY": {
+    "title": "Admin only",
+    "when": "The pass is a staff badge. Its link is resent or replaced only by an organization admin who just signed in with Polaris ID, not by a key, a holder or the scanning app.",
+    "fix": "Ask an organization admin to resend the pass from the admin console.",
+    "retryable": false
+  },
+  "BADGE_LINK_USED": {
+    "title": "Link already used",
+    "when": "The pass is a staff badge and its link was already opened once. Each link works one time.",
+    "fix": "Ask an organization admin for a new link.",
+    "retryable": false
+  },
+  "CONNECTION_KEY_NOT_FOUND": {
+    "title": "Connection has no key",
+    "when": "The connection has no key of its own to show.",
+    "fix": "Create the connection's key first, then read it again.",
+    "retryable": false
+  },
+  "CONNECTION_SYNC_RUNNING": {
+    "title": "Sync already running",
+    "when": "A sync or backfill is already running on this connection; one runs at a time.",
+    "fix": "Wait for the run to finish, then start again. Read it with GET /api/v1/operations/{id}.",
+    "retryable": true
+  },
+  "SESSION_HELD_BY_CONSOLE": {
+    "title": "Closed from the console",
+    "when": "The console closed scanning, so the door cannot open it.",
+    "fix": "Open it from the console.",
+    "retryable": false
+  },
+  "KEY_ROLE_EXCEEDS_SCOPES": {
+    "title": "Role exceeds key scopes",
+    "when": "An API key tried to give a role that holds more than the key's own scopes.",
+    "fix": "Give a role the key's scopes cover, or give it in the console.",
+    "retryable": false
+  },
+  "ROLE_SET_INVALID": {
+    "title": "Role set not allowed",
+    "when": "The roles sent hold more than one level, Admin with an add-on, or nothing.",
+    "fix": "Send one level with any add-ons, or Admin alone.",
+    "retryable": false
   }
 }

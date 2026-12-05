@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EVENT_MANIFEST } from '../../../passkit/template/paper-fixtures.ts';
-import { paperManifestIssues } from '../../../passkit/template/paper-issues.ts';
+import { paperManifestIssues } from '../../../passkit/template/paper-static.ts';
 import { missingPrintArt, printFiles } from './paper.ts';
 
 const assets = [{ name: 'print-front.png' }, { name: 'print-back.png' }];

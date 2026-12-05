@@ -10,6 +10,10 @@ export interface FlowRow {
   retried: number;
   /** When a step-up flow started (ms); null for an ordinary sign-in. */
   step_up_started_at: number | null;
+  /** The user signed in when a step-up started; null for a sign-in or a step-up with no session. */
+  step_up_user_id: string | null;
+  /** How that session was made (`oidc`, `magic_link`, ...). */
+  step_up_amr: string | null;
   /** The native app flow this round trip belongs to; null for a web sign-in. */
   native_id: string | null;
 }
@@ -25,13 +29,15 @@ export async function insertFlow(
     expiresAt: number;
     retried?: boolean;
     stepUpStartedAt?: number;
+    stepUpUserId?: string;
+    stepUpAmr?: string;
     nativeId?: string;
   },
 ): Promise<void> {
   await run(
     db,
-    `INSERT INTO oidc_flows (state_hash, nonce, code_verifier, redirect_path, browser_binding_hash, expires_at, retried, step_up_started_at, native_id)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO oidc_flows (state_hash, nonce, code_verifier, redirect_path, browser_binding_hash, expires_at, retried, step_up_started_at, step_up_user_id, step_up_amr, native_id)
+     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       flow.stateHash,
       flow.nonce,
@@ -41,6 +47,8 @@ export async function insertFlow(
       flow.expiresAt,
       flow.retried ? 1 : 0,
       flow.stepUpStartedAt ?? null,
+      flow.stepUpUserId ?? null,
+      flow.stepUpAmr ?? null,
       flow.nativeId ?? null,
     ],
   );
@@ -51,6 +59,6 @@ export const consumeFlow = (db: Db, stateHash: string, bindingHash: string, now:
   first<FlowRow>(
     db,
     `DELETE FROM oidc_flows WHERE state_hash = ? AND browser_binding_hash = ? AND expires_at > ?
-     RETURNING nonce, code_verifier, redirect_path, retried, step_up_started_at, native_id`,
+     RETURNING nonce, code_verifier, redirect_path, retried, step_up_started_at, step_up_user_id, step_up_amr, native_id`,
     [stateHash, bindingHash, now],
   );

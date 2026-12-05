@@ -2,8 +2,8 @@ import { Check } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { PHONE, useMediaQuery } from '../../../lib/media.ts';
 import { getBarcodeEngine, loadBarcodeEngine } from '../../../pass-card/barcode-engine.ts';
-import { qrDataUri } from '../../../portal/holder-qr.tsx';
 import { AppleWalletBadge, Button, CopyButton, Skeleton, Sparks } from '../../../ui/index.ts';
+import { qrDataUri } from '../../../ui/qr-tile.tsx';
 import type { TryPhase, useOnPhone } from './try-flow.ts';
 
 /** The iPhone branch: a touch screen of phone width, not just a narrow window. */
@@ -90,6 +90,10 @@ export function Stage({ phase, watch }: { phase: TryPhase; watch: Watch }) {
       </div>
     );
   return (
-    <Waiting publicUrl={phase.pass.publicUrl} downloadUrl={phase.pass.downloadUrl} watch={watch} />
+    <Waiting
+      publicUrl={phase.pass.publicUrl ?? ''}
+      downloadUrl={phase.pass.downloadUrl ?? ''}
+      watch={watch}
+    />
   );
 }

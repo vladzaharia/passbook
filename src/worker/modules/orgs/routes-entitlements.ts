@@ -22,7 +22,7 @@ import { requestActor } from '../audit/http.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { requireNotPersonal, requireNotPersonalFor } from './personal-guard.ts';
 import { listPresets, setPreset } from './presets-service.ts';
-import { orgExists } from './repo-entitlements.ts';
+import { orgEntitlementsRow, orgExists } from './repo-entitlements.ts';
 import { orgsOnPreset } from './repo-presets.ts';
 import { readOrgEntitlements, setOrgEntitlements } from './service-entitlements.ts';
 import { readOwnEntitlements } from './service-own-entitlements.ts';
@@ -93,6 +93,16 @@ register(
   },
 );
 
+// An override or a move to another preset sets what an org gets outside its plan: a key needs the money scope and
+// a session a fresh sign-in.
+const setsEntitlements = async (c: Context<AppBindings>) => {
+  const { overrides, preset } = await peekBody(c);
+  if (overrides !== null && typeof overrides === 'object' && Object.keys(overrides).length > 0)
+    return true;
+  const stored = await orgEntitlementsRow(c.env.DB, c.req.param('id') ?? '');
+  return typeof preset === 'string' && preset !== stored?.preset;
+};
+
 register(
   platformEntitlementsRoutes,
   'entitlements',
@@ -103,7 +113,7 @@ register(
     params: OrgEntitlementsParamsSchema,
     body: SetOrgEntitlementsSchema,
     response: OrgEntitlementsSchema,
-    auth: { platform: 'platform:orgs', key: true },
+    auth: { platform: 'platform:orgs', key: true, money: { when: setsEntitlements } },
   },
   async (c) => {
     await requireNotPersonal(c.env.DB, c.req.valid('param').id);

@@ -20,6 +20,10 @@ const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const RULES: Rule[] = [
+  // The message an org sends when it declines or extends a data request (modules/data-requests/service.ts).
+  [/^data-requests\./, /(^|\.)response$/, 'Kept for tax law.'],
+  [/^data-requests\./, /(^|\.)receipt\.verified$/, true],
+  [/^me\.postMeDataRequests$/, /(^|\.)note$/, 'I no longer use this venue.'],
   // A print design is named by its slug; an option's values and default are the design's own words (contracts/print-designs.ts).
   [/^print-designs\./, /(^|\.)options\[\d+\]\.id$/, 'band'],
   [/^print-designs\./, /(^|\.)slots\[\d+\]\.id$/, 'title'],
@@ -28,7 +32,31 @@ const RULES: Rule[] = [
   [/^print-designs\./, /(^|\.)slots\[\d+\]\.bind$/, { role: 'title' }],
   [/^print-designs\./, /(^|\.)(designs\[\d+\]\.)?id$/, 'daypass-bold'],
   [/^print-designs\./, /(^|\.)design$/, 'daypass-bold'],
+  // A block's `fromHash` is the 16-hex digest of its baseline copy (passkit/print/blocks/baseline.ts).
+  [/^print-designs\./, /(^|\.)fromHash$/, '0123456789abcdef'],
   [/^print-designs\./, /(^|\.)options\.\w+$/, 'thin'],
+  // A fit event names a block and a slot of the design, and what fitting did (passkit/print/blocks/fit-face.ts).
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.block$/, 'notes'],
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.event$/, 'shrunk'],
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.face$/, 'front'],
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.size$/, 'cr80'],
+  [/^print-designs\.postOrgsByOrgIdPrintDesignsFit$/, /(^|\.)fit\[\d+\]\.(to|region|rows)$/, OMIT],
+  // A save-time block issue carries a PAPER_BLOCK_* code (passkit/template/paper-block-issues.ts).
+  [
+    /^print-designs\.postOrgsByOrgIdPrintDesignsFit$/,
+    /(^|\.)issues\[\d+\]\.code$/,
+    'PAPER_BLOCK_KEEP',
+  ],
+  [
+    /^print-designs\.postOrgsByOrgIdPrintDesignsFit$/,
+    /(^|\.)issues\[\d+\]\.message$/,
+    'Terms did not fit and cannot be cut.',
+  ],
+  [
+    /^print-designs\.postOrgsByOrgIdPrintDesignsFit$/,
+    /(^|\.)issues\[\d+\]\.path$/,
+    'paper.blocks.regions.details.blocks[0]',
+  ],
   [/^print-designs\./, /(^|\.)blueprints\[\d+\]$/, 'starter-day-pass'],
   // A bulk print part names its paper size by id (contracts/prints.ts).
   [/^passes\.getPassesBulkPrintByJobId$/, /(^|\.)parts\[\d+\]\.size$/, 'cr80'],
@@ -66,8 +94,21 @@ const RULES: Rule[] = [
   [/^scans?\./, /\.tag\.passes\[\d+\]\.reason$/, null],
   [/^scans?\./, /\.members\[\d+\]\.reason$/, null],
   [/^scans?\./, /\.members\[\d+\]\.refusedReason$/, OMIT],
+  // A batch item carries a plain code or a sealed one, never both.
+  [/^scan\.postScanBatch$/, /^\.?items\[\d+\]\.sealed$|(^|\.)sealed$/, OMIT],
   // A help request carries a request hash and a scan reason only when it answers a refused or locked act (scan/help-raise-facts.ts).
   [/^scan(ners)?\.\w+ScanHelp/, /(^|\.)(requestHash|reasonCode)$/, null],
+  // An override summary names a reason only for a held scan; its challenge is the override's id.
+  [/^scan\.postScanApprovalsOverride$/, /^\.summary\.reason$/, null],
+  [/^scan\.postScanApprovalsOverride$/, /^\.challenge$/, IDS.zone],
+  // An approval the holder sees: what was approved, who asked (scan/approvals-list.ts).
+  [/^me\.getMeApprovals$/, /\.items\[\d+\]\.summary$/, 'Refund approved'],
+  [/^me\.getMeApprovals$/, /\.items\[\d+\]\.requester$/, 'Sam K.'],
+  [/^me\.getMeApprovalsById$/, /^\.summary$/, 'Refund approved'],
+  [/^me\.getMeApprovalsById$/, /^\.requester$/, 'Sam K.'],
+  // The role catalogue: the first level, Admin (shared/copy/org-roles.ts).
+  [/^orgs\.getOrgsByIdRoles$/, /^\.levels\[0\]\.summary$/, 'Everything, including members.'],
+  [/^orgs\.getOrgsByIdRoles$/, /^\.addOns\[0\]\.summary$/, 'Create and edit templates.'],
   // A check-in moves no value: a scan record's `value` is for value actions (add, take, set).
   [/^scans?\./, /\.items\[\d+\]\.value$/, null],
   [ANY, /\.byReason\[\d+\]\.reason$/, nth(['already_done', 'expired', 'no_balance'])],

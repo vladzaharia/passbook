@@ -269,3 +269,18 @@ export function stopOutcome(
 export async function undoWindowMinutes(ctx: ServiceContext): Promise<number> {
   return (await getPlatformSettings(ctx))['scan.undoWindowMinutes'];
 }
+
+/**
+ * What a batch may carry out of the server: the verdict and nothing of the holder. A queued read
+ * never sees a card, a value or a screen, so a stolen device learns no more by syncing than by scanning.
+ */
+export const bare = (o: ScanOutcome): ScanOutcome => ({
+  ...o,
+  card: null,
+  display: null,
+  value: null,
+  access: null,
+  admit: null,
+  tag: null,
+  occupancy: null,
+});

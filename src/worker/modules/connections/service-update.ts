@@ -203,7 +203,8 @@ export async function update(
       input.webhookSecret !== undefined && pastesSecret(def, conn.config)
         ? await secretFingerprint(sctx, input.webhookSecret)
         : null;
-    if (patch.webhookSecretFp) await assertSecretFree(sctx, patch.webhookSecretFp, conn.id, conn);
+    if (patch.webhookSecretFp)
+      await assertSecretFree(sctx, patch.webhookSecretFp, conn.id, conn, actor);
     changed.add('webhookSecret');
   }
 
@@ -265,7 +266,7 @@ export async function update(
   } catch (error) {
     // A reported failure can still follow a committed update; preserve any linked credentials.
     await dropCredentials(sctx, [...newCredentials, ...staleCredentials]);
-    return rethrowSecretReuse(sctx, error);
+    return rethrowSecretReuse(sctx, error, { actor, orgId: conn.orgId, connectionId: conn.id });
   }
   await dropCredentials(sctx, staleCredentials);
   await recordAudit(sctx, {
@@ -290,11 +291,17 @@ export async function update(
       await startRelist(sctx, actor, fresh, authority);
     } catch (error) {
       // The edit is saved; the next Sync now lists from the start.
-      sctx.log.error('connection.relist_failed', {
-        orgId: conn.orgId,
-        connectionId: id,
-        code: error instanceof AppError ? error.code : 'RELIST_FAILED',
-      });
+      const code = error instanceof AppError ? error.code : 'RELIST_FAILED';
+      // A running sync or backfill holds the connection's one run: expected, not a fault.
+      const busy = code === 'CONNECTION_SYNC_RUNNING';
+      sctx.log[busy ? 'info' : 'error'](
+        busy ? 'connection.relist_deferred' : 'connection.relist_failed',
+        {
+          orgId: conn.orgId,
+          connectionId: id,
+          code,
+        },
+      );
     }
   }
   return { ...(await dtoOf(sctx, fresh)), ...(generated ? { webhookSecret: generated } : {}) };

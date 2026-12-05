@@ -1,9 +1,13 @@
 // 0112 on a live Samsung instance: the unretired-instance rules and the credential_version_id pins.
-import { beforeAll, describe, expect, it } from 'vitest';
+
+import { env } from 'cloudflare:workers';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { withoutTrigger } from '../../../../test/helpers/index.ts';
 import { first, run } from '../../platform/db.ts';
+import { createServiceContext, type ServiceContext } from '../../platform/service-context.ts';
 import { setupSamsungCallbacks } from './callbacks-test-fixtures.ts';
 import { setWalletProvidersEnabledForTest } from './provider-policy.ts';
+import { warnUnretiredCredentialPins } from './repo-credential-pins.ts';
 import {
   credential,
   db,
@@ -204,5 +208,40 @@ describe('credential_version_id pins', () => {
         [pinned],
       ),
     ).toEqual({ v: own.versionId });
+  });
+});
+
+describe('revoking a source with instances pinned to it', () => {
+  it('counts only instances that still depend on the pin', async () => {
+    const { a, instanceId } = await seed();
+    const own = await credential({ orgId: a.orgId, provider: 'samsung' });
+    await setSource(a, own);
+    await insertOp(instanceId, own.versionId);
+    await run(
+      db(),
+      `UPDATE wallet_provider_instances SET desired_operation_id = (
+         SELECT id FROM wallet_provider_instance_operations WHERE instance_id = ? AND credential_version_id = ?)
+       WHERE id = ?`,
+      [instanceId, own.versionId, instanceId],
+    );
+    const warn = vi.fn();
+    const ctx = { ...createServiceContext(env), log: { warn } } as unknown as ServiceContext;
+    await warnUnretiredCredentialPins(ctx, own.id);
+    expect(warn).toHaveBeenCalledWith(
+      'wallet.credential_revoked_with_pins',
+      expect.objectContaining({
+        code: 'WALLET_CREDENTIAL_REVOKED_WITH_PINS',
+        orgId: a.orgId,
+        count: 1,
+      }),
+    );
+    warn.mockClear();
+    for (const lifecycle of ['revoking', 'revoked'])
+      await run(db(), 'UPDATE wallet_provider_instances SET lifecycle = ? WHERE id = ?', [
+        lifecycle,
+        instanceId,
+      ]);
+    await warnUnretiredCredentialPins(ctx, own.id);
+    expect(warn).not.toHaveBeenCalled();
   });
 });

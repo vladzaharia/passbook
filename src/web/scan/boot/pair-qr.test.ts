@@ -24,6 +24,6 @@ describe('parsePairQr', () => {
       expect(parsePairQr(junk), junk).toBeNull();
   });
   it('signs a manager in through Polaris ID and returns to the scanner', () => {
-    expect(MANAGER_SIGN_IN_HREF).toBe('/auth/oidc/start?next=/scan');
+    expect(MANAGER_SIGN_IN_HREF).toBe('/login?next=/scan');
   });
 });

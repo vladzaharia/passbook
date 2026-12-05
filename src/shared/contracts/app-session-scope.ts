@@ -40,6 +40,12 @@ export const APP_NEVER_GROUPS: readonly string[] = [
  * A group with allowed routes (passes, holders, events, status, templates, roll-calls, nfc, me) is denied except
  * for those routes; a new route in it is refused until someone decides.
  */
+/** Denied one route at a time: a sibling under the same path stays unreviewed until it is named. */
+export const APP_DENIED_ROUTES: readonly string[] = [
+  'POST /api/v1/scanning-sessions/:id/archive',
+  'POST /api/v1/scanning-sessions/:id/restore',
+];
+
 export const APP_DENIED_GROUPS: readonly string[] = [
   ...APP_NEVER_GROUPS,
   '/api/v1/assistant',
@@ -47,6 +53,7 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   '/api/v1/broadcasts',
   '/api/v1/bundles',
   '/api/v1/connectors',
+  '/api/v1/data-requests',
   '/api/v1/delivery',
   '/api/v1/docs',
   '/api/v1/events',
@@ -72,9 +79,11 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   // Default deny, pending the native stream's class (kiosk, scan hosts, device credential and tag program routes).
   '/api/v1/kiosk-presets',
   '/api/v1/scan-hosts',
+  '/api/v1/scan',
   '/api/v1/scan/device/diagnostics',
   '/api/v1/scan/kiosk',
   '/api/v1/scan/tag-programs',
+  '/api/v1/scanning-sessions/:id/devices/:deviceId/clear-pin-lock',
   '/api/v1/scanning-sessions/:id/devices/:deviceId/kiosk-status',
   '/api/v1/scanning-sessions/:id/devices/:deviceId/pause',
   '/api/v1/scanning-sessions/:id/devices/:deviceId/reload',
@@ -86,6 +95,7 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   '/api/v1/template-reviews',
   '/api/v1/templates',
   '/api/v1/test-inbox',
+  '/api/v1/zapier',
   '/auth',
   // Pages, wallet and holder surfaces, hooks and the site: no console data, and an app session has no use for them.
   '/',
@@ -100,14 +110,18 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   '/d',
   '/developers',
   '/door',
+  '/h',
   '/health',
   '/hooks',
   '/j',
   '/p',
   '/preview',
+  '/privacy',
   '/scan/sw.js',
   '/sitemap.xml',
   '/t',
+  '/terms',
+  '/u',
   '/w',
   '/wallet',
 ];

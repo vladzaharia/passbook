@@ -1,0 +1,29 @@
+{
+  "date": "2026-12-03",
+  "changes": [
+    {
+      "key": "GET /api/v1/session 200|1.ssoEnabled: field added",
+      "class": "additive",
+      "operationId": "session.getSession",
+      "op": "GET /api/v1/session",
+      "change": "200|1.ssoEnabled: field added",
+      "note": "Signed-out session answer carries ssoEnabled."
+    },
+    {
+      "key": "GET /auth/sign-in/continue new operation",
+      "class": "additive",
+      "operationId": "auth.getAuthSignInContinue",
+      "op": "GET /auth/sign-in/continue",
+      "change": "new operation",
+      "note": "Sends a signed-in session to its sign-in provider, or a signed-out caller to the sign-in page."
+    },
+    {
+      "key": "POST /auth/sign-in new operation",
+      "class": "additive",
+      "operationId": "auth.postAuthSignIn",
+      "op": "POST /auth/sign-in",
+      "change": "new operation",
+      "note": "Email-first sign-in: answers email, redirect or choose."
+    }
+  ]
+}

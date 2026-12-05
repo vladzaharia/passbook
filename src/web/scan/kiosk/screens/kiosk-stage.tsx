@@ -7,11 +7,14 @@ import { entriesOf, offlineDesk } from '../reduce.ts';
 import type { KioskState } from '../types.ts';
 import { Attract } from './attract.tsx';
 import { GuestPanel, panelOpen } from './guest-panel.tsx';
+import { HelpCard } from './help-card.tsx';
 import { IdleWarning } from './idle-warning.tsx';
 import type { Brand } from './kiosk-chrome.tsx';
 import { OpenedCard, ResultCard } from './kiosk-greeting-card.tsx';
 import { KIOSK_PANELS, type KioskPanels } from './panels.ts';
 import { SlateCard } from './slate.tsx';
+import { StaffHotspot } from './staff-hotspot.tsx';
+import { StaffPanel } from './staff-panel.tsx';
 import { useBurnIn } from './use-burn-in.ts';
 import { nfcWired, useKioskInput } from './use-kiosk-input.ts';
 import './kiosk-screens.css';
@@ -51,7 +54,10 @@ export function KioskStage({
   panels = KIOSK_PANELS,
 }: {
   state: KioskState;
-  controller: Pick<KioskController, 'dispatch' | 'read'>;
+  controller: Pick<KioskController, 'dispatch' | 'read'> & {
+    staff?: KioskController['staff'];
+    askAdmit?: KioskController['askAdmit'];
+  };
   brand: Brand;
   accent?: CSSProperties | undefined;
   panels?: KioskPanels;
@@ -71,14 +77,17 @@ export function KioskStage({
     scr.s === 'view' ||
     scr.s === 'opened' ||
     scr.s === 'lookup' ||
-    scr.s === 'code';
+    scr.s === 'code' ||
+    scr.s === 'walkin';
   // Offline past the grace, with no roster to scan from, the guest is sent to the desk: input is off.
   const desk = offlineDesk(state) && !state.rosterQualifies;
   const readable = state.halt !== 'paused' && onScreen && entriesOf(state).pass && !desk;
   const nfc = readable && Boolean(state.config?.nfcReader.use) && nfcWired();
   const refused =
     scr.s === 'view' && (scr.view.screen === 'see_desk' || scr.view.screen === 'locked');
-  useKioskInput(controller, video, readable, useCallback(setCamera, []), refused);
+  // The staff pad reads a badge too (K2g), until a read asks for its PIN.
+  const badgeReadable = scr.s === 'staff' && scr.phase === 'pin' && scr.challenge === null;
+  useKioskInput(controller, video, readable || badgeReadable, useCallback(setCamera, []), refused);
   const cfg = state.config;
   const opens = cfg ? opensLine(cfg.hours, cfg.timeZone, state.now) : null;
   const [lockedTitle = '', ...lockedRest] = KIOSK_COPY.findMe.locked.split('. ');
@@ -106,10 +115,19 @@ export function KioskStage({
         />
       );
     if (scr.s === 'opened') return <OpenedCard brand={brand} />;
+    if (scr.s === 'help')
+      return (
+        <HelpCard
+          screen={scr}
+          brand={brand}
+          unstaffedText={cfg?.help.unstaffedText ?? ''}
+          dispatch={dispatch}
+        />
+      );
     if (scr.s === 'view') {
       const v = scr.view;
       if (v.screen === 'welcome' || v.screen === 'goodbye')
-        return <ResultCard view={v} brand={brand} dispatch={dispatch} />;
+        return <ResultCard view={v} brand={brand} dispatch={dispatch} now={state.now} />;
       const title =
         v.screen === 'closed'
           ? KIOSK_COPY.state.closed
@@ -136,6 +154,14 @@ export function KioskStage({
             brand={brand}
             dispatch={dispatch}
             panels={panels}
+            onAsk={
+              v.screen === 'see_desk' &&
+              scr.via === 'pass' &&
+              state.lastRefusal !== null &&
+              state.net.online
+                ? controller.askAdmit
+                : undefined
+            }
           />
         );
     }
@@ -169,7 +195,7 @@ export function KioskStage({
       className="kiosk"
       data-testid="kiosk-root"
       data-screen={scr.s}
-      data-panel={!state.halt && panelOpen(state) ? '' : undefined}
+      data-panel={(!state.halt || scr.s === 'staff') && panelOpen(state) ? '' : undefined}
       data-dim={dimmed(state) ? dimKind(state) : undefined}
       style={accent}
       onPointerDown={() => dispatch({ type: 'touch' })}
@@ -177,7 +203,13 @@ export function KioskStage({
       <div className="kiosk-shift" style={{ translate: `${drift.x}px ${drift.y}px` }}>
         {body}
       </div>
-      {!state.halt ? <GuestPanel state={state} dispatch={dispatch} panels={panels} /> : null}
+      {!state.halt ? (
+        <GuestPanel state={state} dispatch={dispatch} panels={panels} orgName={brand.name} />
+      ) : null}
+      {scr.s === 'staff' && controller.staff ? (
+        <StaffPanel state={state} screen={scr} staff={controller.staff} dispatch={dispatch} />
+      ) : null}
+      {controller.staff && scr.s !== 'staff' ? <StaffHotspot dispatch={dispatch} /> : null}
       <div
         ref={(p) => {
           park.current = p;

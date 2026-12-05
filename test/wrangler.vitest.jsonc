@@ -16,6 +16,7 @@
     "OIDC_ADMIN_GROUP": "wallet_org_admins",
     "OIDC_DEVELOPER_GROUP": "passbook_developers",
     "OIDC_PERSONAL_GROUP": "passbook_personal",
+    "OIDC_BETA_GROUP": "passbook_beta",
     "OIDC_CONSOLE_GROUP_REQUIRED": "false",
     "OIDC_USER_GROUP": "wallet_users",
     "PLATFORM_PASS_TYPE_ID": "pass.im.plrs.wallet",
@@ -109,6 +110,7 @@
     { "name": "RL_SCAN_LOOKUP", "namespace_id": "2012", "simple": { "limit": 20, "period": 60 } },
     { "name": "RL_SCAN_ORG", "namespace_id": "2013", "simple": { "limit": 3000, "period": 60 } },
     { "name": "RL_SCAN_DRAFT", "namespace_id": "2026", "simple": { "limit": 300, "period": 60 } },
+    { "name": "RL_SCAN_BATCH", "namespace_id": "2049", "simple": { "limit": 1200, "period": 60 } },
     {
       "name": "RL_GOOGLE_CALLBACK",
       "namespace_id": "2014",
@@ -185,7 +187,8 @@
     { "name": "RL_CLI_START", "namespace_id": "2034", "simple": { "limit": 5, "period": 60 } },
     { "name": "RL_CLI_POLL", "namespace_id": "2035", "simple": { "limit": 30, "period": 60 } },
     { "name": "RL_AI_RUN", "namespace_id": "2036", "simple": { "limit": 10, "period": 60 } },
-    { "name": "RL_PRINT_CLAIM", "namespace_id": "2047", "simple": { "limit": 120, "period": 60 } }
+    { "name": "RL_PRINT_CLAIM", "namespace_id": "2047", "simple": { "limit": 120, "period": 60 } },
+    { "name": "RL_IDP_OPS", "namespace_id": "2048", "simple": { "limit": 20, "period": 60 } }
   ],
   "analytics_engine_datasets": [{ "binding": "EVENTS", "dataset": "wallet_vitest_events" }],
   "version_metadata": { "binding": "CF_VERSION" }

@@ -1,5 +1,5 @@
 import { all, first } from '../../platform/db.ts';
-import { madeByLiveKey } from './repo-key-creator.ts';
+import { platformInviteStands } from './repo-key-creator.ts';
 
 /** The PassBook user behind a Polaris ID subject, with what the desired state needs of them. */
 export interface IdentityRow {
@@ -73,13 +73,21 @@ export const sponsorOrgs = async (db: D1Database, userId: string): Promise<strin
     )
   ).map((r) => r.org_id);
 
+const LEVEL_RANK = `CASE %V% WHEN 'read_only' THEN 1 WHEN 'pass_operator' THEN 2 WHEN 'manager' THEN 3 WHEN 'org_admin' THEN 4 ELSE 0 END`;
+const rank = (v: string) => LEVEL_RANK.replace('%V%', v);
+
+/** A rule role is met by that role, by any higher level when it is a level, and by org_admin (Admin holds every capability). */
+const ruleMet = (held: string) =>
+  `EXISTS (SELECT 1 FROM json_each(${held}) hr, json_each(r.org_roles) rr
+     WHERE hr.value = rr.value OR hr.value = 'org_admin' OR (${rank('rr.value')} > 0 AND ${rank('hr.value')} >= ${rank('rr.value')}))`;
+
 export interface RuleSource {
   rule_id: string;
   group_key: string;
   org_id: string;
 }
 
-/** Live org rules the user meets: a live membership in a standard org with a listed role (any role when none is listed). */
+/** Live org rules the user meets: a live membership in a standard org holding a listed role or a higher level (any role when none is listed). */
 export const ruleSources = (db: D1Database, userId: string) =>
   all<RuleSource>(
     db,
@@ -89,7 +97,7 @@ export const ruleSources = (db: D1Database, userId: string) =>
      JOIN org_memberships m ON m.org_id = r.org_id AND m.user_id = ? AND m.revoked_at IS NULL
      JOIN orgs o ON o.id = r.org_id AND o.status IN ('active', 'suspended') AND o.personal_user_id IS NULL AND o.kind = 'standard'
      WHERE r.ended_at IS NULL
-       AND (r.org_roles IS NULL OR EXISTS (SELECT 1 FROM json_each(m.roles) mr WHERE mr.value IN (SELECT value FROM json_each(r.org_roles))))
+       AND (r.org_roles IS NULL OR ${ruleMet('m.roles')})
      ORDER BY r.group_key, r.org_id`,
     [userId],
   );
@@ -103,7 +111,7 @@ export const ruleSourcesForRoles = (db: D1Database, orgId: string, rolesJson: st
      JOIN idp_groups g ON g.key = r.group_key AND g.deleted_at IS NULL
      JOIN orgs o ON o.id = r.org_id AND o.status IN ('active', 'suspended') AND o.personal_user_id IS NULL AND o.kind = 'standard'
      WHERE r.org_id = ? AND r.ended_at IS NULL
-       AND (r.org_roles IS NULL OR EXISTS (SELECT 1 FROM json_each(?) ir WHERE ir.value IN (SELECT value FROM json_each(r.org_roles))))
+       AND (r.org_roles IS NULL OR ${ruleMet('?')})
      ORDER BY r.group_key`,
     [orgId, rolesJson],
   );
@@ -133,6 +141,8 @@ export interface ClaimSource {
   /** Platform invitations: the chosen group keys and whether developer is chosen. */
   groups: string | null;
   developer: number | null;
+  /** Platform invitations: 1 when it brings an org (console until the membership explains it). Support is never claimed. */
+  org: number | null;
 }
 
 /**
@@ -140,14 +150,15 @@ export interface ClaimSource {
  * or accepted). An accepted invitation moves its reason to the membership, sponsorship or group row.
  */
 export const claimSources = (db: D1Database, subject: string, now: number) => {
-  const byLive = madeByLiveKey('pi', now);
+  const byLive = platformInviteStands('pi', now);
   return all<ClaimSource>(
     db,
     `SELECT c.id,
        CASE WHEN c.org_invitation_id IS NOT NULL THEN 'member'
             WHEN c.developer_invitation_id IS NOT NULL THEN 'developer' ELSE 'platform' END AS invitation,
        COALESCE(oi.org_id, po.org_id) AS org_id, COALESCE(oi.roles, po.roles) AS org_roles,
-       pi.groups, pi.developer
+       pi.groups, pi.developer,
+       CASE WHEN pi.org_invitation_id IS NOT NULL OR pi.new_org IS NOT NULL THEN 1 ELSE 0 END AS org
      FROM idp_invite_claims c
      LEFT JOIN org_invitations oi ON oi.id = c.org_invitation_id
        AND oi.revoked_at IS NULL AND oi.accepted_at IS NULL AND oi.expires_at > ?

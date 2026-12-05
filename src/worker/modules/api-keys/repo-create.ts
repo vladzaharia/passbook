@@ -7,6 +7,7 @@ import {
   type TenantScope,
 } from '../../platform/api-scopes.ts';
 import { grant } from '../../platform/authority.ts';
+import { grantedBatchWith } from '../../platform/authority-batch.ts';
 import { type Check, exactlyOne, rowIs } from '../../platform/authority-checks.ts';
 import { first } from '../../platform/db.ts';
 import { withinLimit } from '../../platform/entitlements.ts';
@@ -69,7 +70,14 @@ export async function createKey(
   audit: AuditEntry,
   extras: Partial<KeyExtras> = {},
 ): Promise<void> {
-  const { terminalIds = [], templateIds = [], passStyles = [], replaces, connectionId } = extras;
+  const {
+    terminalIds = [],
+    templateIds = [],
+    passStyles = [],
+    replaces,
+    connectionId,
+    before = [],
+  } = extras;
   const rotating = replaces !== undefined;
   // The grant supplies org_id and mode of a tenant key: the creator's org and request mode.
   const { columns, values } = keyInsert(key);
@@ -101,7 +109,7 @@ export async function createKey(
     g.insertSelect('api_keys', platformColumns, platformValues);
     g.add(grantedAudit(g, ctx, audit));
     if (rotating) retireOld(g, replaces);
-    await g.commit();
+    await grantedBatchWith(ctx.env.DB, [g], [], before);
     return;
   }
   const explicit = JSON.parse(key.scopes) as TenantScope[];
@@ -227,5 +235,5 @@ export async function createKey(
     });
   g.add(grantedAudit(g, ctx, audit));
   if (rotating) retireOld(g, replaces);
-  await g.commit();
+  await grantedBatchWith(ctx.env.DB, [g], [], before);
 }

@@ -1,11 +1,11 @@
 import type { BadgeFactor } from '../../../shared/contracts/assurance.ts';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import { type BadgePolicy, BadgeReadSchema } from '../../../shared/contracts/scan-badges.ts';
-import { validityOf } from '../../../shared/pass-view/validity.ts';
-import { classifyRollingRead, type RollingRead } from '../../../shared/rolling-code.ts';
+import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { printCodeRef } from '../prints/codes.ts';
 import { type BadgeCommit, type BadgeSunUse, badgeCommit } from './badge-commit.ts';
+import { passActive } from './badge-pass-active.ts';
 import {
   type BadgeRefusal,
   type BadgeScope,
@@ -17,7 +17,6 @@ import {
 import { cleanCode, codeKeyOf } from './codes.ts';
 import { tagReadOf } from './evaluate-tag.ts';
 import {
-  type BadgePassFacts,
   badgePassById,
   badgePassByPrintRef,
   badgePassByScanCode,
@@ -26,6 +25,7 @@ import {
   staffFacts,
 } from './repo-badge-reads.ts';
 import { findActiveBadgeByPass } from './repo-staff-badges.ts';
+import { type RollingParsed, verifyRollingRead } from './rolling-verify.ts';
 
 export type { BadgeRefusal, BadgeRefusalCause, BadgeScope } from './badge-resolve-tag.ts';
 
@@ -54,16 +54,31 @@ export interface BadgePolicyRead {
 }
 
 /**
- * BL11 STUB. A verified rolling code (channels G, A, S) is a `rolling` factor once BL11 lands the seed,
- * key versions and verify; until then every rolling read is refused. Keep this signature: BL11/BL12
- * replace the body with handle lookup, `verifyRollingValue` and the D12 mark rule.
+ * A rolling code (channels G, S, A) is a `rolling` factor when it verifies as a credential (D4, D10, D12): the
+ * handle names a live pass in the device's org and mode, the value fits the channel's windows and its step is
+ * above the pass's mark. The step is raised in the commit, so the same step cannot be used again.
  */
-function resolveRolling(
-  _ctx: ServiceContext,
-  _scope: BadgeScope,
-  _read: Extract<RollingRead, { kind: 'rolling' }>,
-): Target | BadgeRefusal {
-  return notAccepted('rolling_unavailable');
+async function resolveRolling(
+  ctx: ServiceContext,
+  scope: BadgeScope,
+  read: RollingParsed,
+): Promise<Target | BadgeRefusal> {
+  const verdict = await verifyRollingRead(ctx, scope, read, 'credential', ctx.clock.now());
+  if (!verdict.ok) {
+    if (verdict.reason === 'used') {
+      // The link first (L1): a pass with no badge gives no hint that its code was just read.
+      const link = await findActiveBadgeByPass(ctx.env.DB, scope.orgId, verdict.passId, scope.mode);
+      return link ? refuse('BADGE_CODE_USED', 'rolling_used') : notAccepted('not_linked');
+    }
+    if (verdict.reason === 'expired') return notAccepted('rolling_expired');
+    return notAccepted(verdict.reason === 'portal' ? 'portal_code' : 'not_found');
+  }
+  return {
+    factor: 'rolling',
+    passId: verdict.passId,
+    sun: null,
+    rolling: { handleRef: verdict.handleRef, channel: verdict.channel, step: verdict.step },
+  };
 }
 
 /**
@@ -107,22 +122,6 @@ function tagTarget(
   if (!read) return notAccepted('tag_refused');
   if ('code' in read) return codeTarget(ctx, scope, read.code);
   return tagIdentityTarget(ctx, scope, tag, 'sun' in read);
-}
-
-/** D3: not F8-visible (voided, removed, deleted, quarantined, mid-transfer, template or connection gone), voided or expired. */
-function passActive(ctx: ServiceContext, orgId: string, facts: BadgePassFacts): boolean {
-  if (!facts.visible) return false;
-  let passJson: { voided?: unknown; expirationDate?: unknown } = {};
-  if (facts.passJson !== null) {
-    try {
-      passJson = JSON.parse(facts.passJson) as typeof passJson;
-    } catch (error) {
-      // A pass.json that does not parse cannot show it is valid: inert.
-      ctx.log.warn('scan.badge_pass_json', { orgId, code: 'PASS_JSON_INVALID', error });
-      return false;
-    }
-  }
-  return validityOf(passJson, ctx.clock.now()).status === 'active';
 }
 
 /**
@@ -209,5 +208,5 @@ async function classify(
   };
   return target.factor === 'secure-nfc'
     ? { ...base, factor: target.factor, commit: badgeCommit(fence, target.sun) }
-    : { ...base, factor: target.factor, commit: badgeCommit(fence, null) };
+    : { ...base, factor: target.factor, commit: badgeCommit(fence, null, target.rolling ?? null) };
 }

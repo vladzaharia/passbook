@@ -24,16 +24,16 @@ describe('kiosk api', () => {
       'GET /scan/kiosk/live': () => ({ cursor: null, events: [] }),
       'POST /scan/kiosk/staff/lookup': () => ({ items: [] }),
       'POST /scan/kiosk/staff/admit': view,
-      'POST /scan/kiosk/staff/pause': () => undefined,
-      'POST /scan/kiosk/staff/resume': () => undefined,
-      'POST /scan/kiosk/staff/exit': () => undefined,
+      'POST /scan/kiosk/staff/pause': () => ({ paused: true }),
+      'POST /scan/kiosk/staff/resume': () => ({ paused: false }),
+      'POST /scan/kiosk/staff/exit': () => ({ unpaired: true }),
       'POST /scan/help': help,
       'POST /scan/help/{id}/cancel': help,
       'GET /scan/help/{id}': help,
     });
     const a = s.api;
     await a.config();
-    await a.hosts();
+    await a.hosts('ad');
     await a.walkIn({
       details: { firstName: 'A', lastName: 'B', email: 'a@b.co' },
       acceptances: [],
@@ -51,6 +51,8 @@ describe('kiosk api', () => {
     await a.roster();
     await a.live('c1');
     await a.staffSignIn({ pin: '123456' });
+    await a.staffBadge({ read: { code: 'B1', method: 'wedge' } });
+    await a.staffBadgePin({ challenge: 'ch1', pin: '246810' });
     await a.staffSignOut();
     await a.staffLookup({ q: 'ad' });
     await a.staffAdmit({ lastRefusal: true });

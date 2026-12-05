@@ -1,3 +1,4 @@
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import { first, run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
 
@@ -26,7 +27,7 @@ type Binding = {
 };
 
 export async function resetStaffAdminFixture(env: AppEnv) {
-  await run(env.DB, 'DELETE FROM audit_log');
+  await editAuditLog(env.DB, 'DELETE FROM audit_log');
   await run(env.DB, 'DELETE FROM counters');
 }
 

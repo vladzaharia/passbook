@@ -98,14 +98,17 @@ export const OrgListQuerySchema = PageQuerySchema.extend({
   sandboxes: z.enum(['hide', 'show', 'only']).optional(),
 });
 
+/** Presets that belong to one kind of org and are never chosen: sandboxes (developer) and personal orgs (personal). */
+export const ORG_BOUND_PRESETS = ['developer', 'personal'] as const;
+
 export const CreateOrgSchema = z.object({
   slug: z.string().regex(/^[a-z0-9][a-z0-9-]{1,63}$/),
   name: PlainLineSchema(120),
   defaultIdentityId: IdSchema.nullable().optional(),
   branding: OrgBrandingSchema.optional(),
   /** The org's Features (entitlements); `standard` when omitted. */
-  // The developer preset is for sandboxes, which are made through /developer/sandbox only.
-  preset: EntitlementPresetSchema.exclude(['developer']).optional(),
+  // The developer preset is for sandboxes, which are made through /developer/sandbox only; personal is for personal orgs.
+  preset: EntitlementPresetSchema.exclude(ORG_BOUND_PRESETS).optional(),
   /** Join the new org as its admin, with the invitation and membership made in the same batch. On when omitted. */
   addMe: z.boolean().optional(),
 });
@@ -138,4 +141,35 @@ export const EmailPreviewQuerySchema = z.object({
     .union([z.literal(''), OrgSettingsSchema.shape['support.email'].unwrap()])
     .optional(),
   supportUrl: z.union([z.literal(''), OrgSettingsSchema.shape['support.url'].unwrap()]).optional(),
+});
+
+/** A security notice to an org's admins, mailed as written. `sent` is the admins reached, `failed` those not. */
+export const SecurityNoticeSchema = z.object({
+  subject: z
+    .string()
+    .trim()
+    .min(1)
+    .max(150)
+    // biome-ignore lint/suspicious/noControlCharactersInRegex: a subject is one line
+    .regex(/^[^\u0000-\u001f\u007f-\u009f\u2028\u2029]+$/, 'One line.'),
+  body: z.string().trim().min(1).max(5000),
+});
+export const SecurityNoticeResultSchema = z.object({
+  sent: z.number().int(),
+  failed: z.number().int(),
+});
+
+export const REVOKE_LOOKBACK_MS = 90 * 24 * 60 * 60 * 1000;
+export const RevokeCredentialsSchema = z.object({ since: TimestampSchema });
+export const RevokeCredentialsResultSchema = z.object({
+  keys: z.number().int(),
+  scanners: z.number().int(),
+  invitations: z.number().int(),
+  developerInvitations: z.number().int(),
+  memberships: z.number().int(),
+  staff: z.number().int(),
+  sessions: z.number().int(),
+  endpoints: z.number().int(),
+  /** Connections changed since then: their credentials are rotated by hand. */
+  connections: z.array(z.object({ id: IdSchema, name: z.string() })),
 });

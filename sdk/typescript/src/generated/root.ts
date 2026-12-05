@@ -11,6 +11,7 @@ import { BroadcastsResource } from './resources/broadcasts.ts';
 import { BundlesResource } from './resources/bundles.ts';
 import { ConnectionsResource } from './resources/connections.ts';
 import { ConnectorsResource } from './resources/connectors.ts';
+import { DataRequestsResource } from './resources/data-requests.ts';
 import { DeliveriesResource } from './resources/deliveries.ts';
 import { EventsResource } from './resources/events.ts';
 import { HoldersResource } from './resources/holders.ts';
@@ -53,6 +54,7 @@ import { TemplateImportsResource } from './resources/template-imports.ts';
 import { BlueprintsResource } from './resources/blueprints.ts';
 import { TestEmailsResource } from './resources/test-emails.ts';
 import { WebhookEndpointsResource } from './resources/webhook-endpoints.ts';
+import { ZapierResource } from './resources/zapier.ts';
 
 /** Every resource, named as in docs/api/sdk-names.json. */
 export class Resources {
@@ -67,6 +69,7 @@ export class Resources {
   readonly bundles: BundlesResource;
   readonly connections: ConnectionsResource;
   readonly connectors: ConnectorsResource;
+  readonly dataRequests: DataRequestsResource;
   readonly deliveries: DeliveriesResource;
   readonly events: EventsResource;
   readonly holders: HoldersResource;
@@ -109,6 +112,7 @@ export class Resources {
   readonly blueprints: BlueprintsResource;
   readonly testEmails: TestEmailsResource;
   readonly webhookEndpoints: WebhookEndpointsResource;
+  readonly zapier: ZapierResource;
   constructor(core: Core) {
     this.apiKeys = new ApiKeysResource(core);
     this.assistantRuns = new AssistantRunsResource(core);
@@ -121,6 +125,7 @@ export class Resources {
     this.bundles = new BundlesResource(core);
     this.connections = new ConnectionsResource(core);
     this.connectors = new ConnectorsResource(core);
+    this.dataRequests = new DataRequestsResource(core);
     this.deliveries = new DeliveriesResource(core);
     this.events = new EventsResource(core);
     this.holders = new HoldersResource(core);
@@ -163,5 +168,6 @@ export class Resources {
     this.blueprints = new BlueprintsResource(core);
     this.testEmails = new TestEmailsResource(core);
     this.webhookEndpoints = new WebhookEndpointsResource(core);
+    this.zapier = new ZapierResource(core);
   }
 }

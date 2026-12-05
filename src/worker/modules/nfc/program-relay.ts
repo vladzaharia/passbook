@@ -96,7 +96,7 @@ export async function keyProgramAuthority(
   if (!auth.orgId || auth.mode !== 'live') throw refuseRelay(ctx, auth.orgId ?? null, 'key');
   if (transport !== null && !transportAllows('program', transport))
     throw refuseRelay(ctx, auth.orgId, 'transport');
-  const authority = await tenantAuthorityOf(ctx, auth, auth.orgId, 'scanning:manage');
+  const authority = await tenantAuthorityOf(ctx, auth, auth.orgId, 'org:manage');
   const relay: ProgramRelay = { platform: 'api', transport: transport ?? '' };
   return {
     orgId: auth.orgId,

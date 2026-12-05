@@ -11,7 +11,6 @@ import {
   UnavailableError,
 } from '../../platform/errors.ts';
 import { principalOf } from '../../platform/idempotency.ts';
-import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { toDto } from '../operations/dto.ts';
@@ -23,6 +22,7 @@ import { bindingActorOf } from './actor.ts';
 import { idpClient, idpConfigured } from './client.ts';
 import { desiredState } from './desired.ts';
 import { IDP_UNAVAILABLE_MESSAGE } from './errors.ts';
+import { limitIdpOps } from './ops-limit.ts';
 import { restoreTarget } from './ops-runs.ts';
 import { latchedAt } from './repo-scim.ts';
 import { statesOfUser } from './repo-state.ts';
@@ -30,7 +30,7 @@ import { BREAKER_KEY, BREAKER_LATCH_MS } from './scim-effects.ts';
 import { setupTarget } from './setup-run.ts';
 import { ensureSignup, unverifiedError } from './setup-signup.ts';
 import { rotateTarget } from './setup-token.ts';
-import type { WritableRole } from './types.ts';
+import type { ManagedRole } from './types.ts';
 
 /** Who starts an operation: the actor, and the principal an idempotency key is scoped to. */
 export interface Caller {
@@ -136,7 +136,7 @@ export async function startIdpOp(
 }
 
 export const limited = (ctx: ServiceContext, { actor }: Caller) =>
-  enforceRateLimit(ctx.env, 'RL_REFRESH', `RL_REFRESH:idp-ops:${actor.actorId}`);
+  limitIdpOps(ctx.env, actor.actorId);
 
 export function needBinding(ctx: ServiceContext): void {
   if (!idpConfigured(ctx.env))
@@ -167,7 +167,7 @@ export async function startRestore(
   ctx: ServiceContext,
   caller: Caller,
   userId: string,
-  role: WritableRole,
+  role: ManagedRole,
   idempotencyKey: string | undefined,
 ): Promise<OperationDto> {
   const target = restoreTarget(userId, role);

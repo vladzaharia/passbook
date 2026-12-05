@@ -347,3 +347,17 @@ describe('the preview', () => {
     expect(calls.some((c) => c.url.includes('/developer/logs'))).toBe(false);
   });
 });
+
+describe('text carried over from the bar while the palette opens', () => {
+  it('keeps a key typed into the palette before the carried text arrived', async () => {
+    stubFetch();
+    vi.resetModules();
+    const { SearchPalette } = await import('./palette.tsx');
+    const user = userEvent.setup({ delay: null });
+    const view = render(<SearchPalette open onOpenChange={() => {}} />);
+    const box = await screen.findByRole('combobox');
+    await user.type(box, '1');
+    view.rerender(<SearchPalette open onOpenChange={() => {}} seed="0" />);
+    await waitFor(() => expect(box).toHaveValue('01'));
+  });
+});

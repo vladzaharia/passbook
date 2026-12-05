@@ -3,7 +3,7 @@ import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { makeOrg } from '../../../../test/helpers/index.ts';
 import { PassDetailSchema, PassListSchema } from '../../../shared/contracts/index.ts';
 import { createApp } from '../../app.ts';
-import { all, first } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 import { activeRelease, type TemplateRelease } from '../templates/releases.ts';
 import { approveAppleRelease } from './apple-release-test-fixtures.ts';
 import { ICON_PNG, type Kit, setupKit } from './pass-test-fixtures.ts';
@@ -66,8 +66,8 @@ describe('authentication', () => {
     expect((await api('/passes')).status).toBe(401);
     await expectProblem(
       await api(`/passes/${pass.id}`, { headers: auth.user() }),
-      403,
-      'FORBIDDEN',
+      404,
+      'PASS_NOT_FOUND',
     );
     const wrongScope = await auth.apiKey({ orgId: kit.org.id, scopes: ['templates:read'] });
     await expectProblem(
@@ -99,7 +99,7 @@ describe('create and read', () => {
       releaseId: release.id,
     });
     expect(body.publicUrl).toMatch(/\/p\/.+/);
-    expect(body.downloadUrl.endsWith('/pass.pkpass')).toBe(true);
+    expect(body.downloadUrl?.endsWith('/pass.pkpass')).toBe(true);
     expect(body.versions).toHaveLength(1);
     expect(body.passJson).toMatchObject({ organizationName: 'Test Gym' });
     expect(JSON.stringify(body)).not.toContain('authenticationToken');
@@ -254,6 +254,52 @@ describe('update', () => {
       404,
       'PASS_NOT_FOUND',
     );
+  });
+});
+
+describe('personalization reset', () => {
+  it('is for a session only, and rotates the credential to the same holder', async () => {
+    const created = (await (
+      await create(auth.admin(), { holderEmail: 'holder@example.test' })
+    ).json()) as { id: string };
+    const key = await auth.apiKey({ orgId: kit.org.id, scopes: ['passes:write'] });
+    const path = `/passes/${created.id}/personalization/reset`;
+    expect([401, 403]).toContain((await api(path, { method: 'POST', headers: key })).status);
+    await run(
+      kit.env.DB,
+      `INSERT INTO pass_personalizations (pass_id, token_sha256, kek_version, iv, wrapped_dek, ciphertext, created_at) VALUES (?, 'x', 1, x'00', x'00', x'00', 1)`,
+      [created.id],
+    );
+    const before = await first<{ credential_generation: number; serial: string }>(
+      kit.env.DB,
+      'SELECT credential_generation, serial FROM passes WHERE id = ?',
+      [created.id],
+    );
+    expect((await api(path, { method: 'POST', headers: auth.admin() })).status).toBe(200);
+    expect(
+      await first(kit.env.DB, 'SELECT 1 FROM pass_personalizations WHERE pass_id = ?', [
+        created.id,
+      ]),
+    ).toBeNull();
+    const after = await first<{ credential_generation: number; serial: string }>(
+      kit.env.DB,
+      'SELECT credential_generation, serial FROM passes WHERE id = ?',
+      [created.id],
+    );
+    expect(after?.credential_generation).toBeGreaterThan(before?.credential_generation ?? 0);
+    expect(after?.serial).not.toBe(before?.serial);
+    const transfer = await first<{ target_holder_email: string; state: string }>(
+      kit.env.DB,
+      'SELECT target_holder_email, state FROM pass_credential_transfers WHERE pass_id = ?',
+      [created.id],
+    );
+    expect(transfer?.target_holder_email).toBe('holder@example.test');
+    const audit = await first(
+      kit.env.DB,
+      "SELECT 1 FROM audit_log WHERE action = 'pass.personalization_reset' AND target_id = ?",
+      [created.id],
+    );
+    expect(audit).not.toBeNull();
   });
 });
 

@@ -16,6 +16,7 @@ function runIn(
   regions: Record<string, unknown[]>,
   images?: string[],
   size: 'cr80' | 'letter' = 'cr80',
+  orgSite?: string | null,
 ) {
   const got: string[] = [];
   const report = (kind: string) => (code: string, _m: string, path: string) =>
@@ -24,6 +25,7 @@ function runIn(
     {
       size,
       images,
+      ...(orgSite === undefined ? {} : { orgSite }),
       extras: {
         blocks: {
           regions: Object.fromEntries(
@@ -42,12 +44,13 @@ function runIn(
   );
   return got;
 }
+const kinds = (got: string[]) => got.filter((g) => !g.includes('PAPER_BLOCK_FIT'));
 const code = (o: object = {}) => ({ id: 'qr', kind: 'code', link: 'org-site', ...o });
 const image = (slot: string) => ({ id: 'im', kind: 'image', slot });
 
 describe('media kind checks', () => {
   it('accepts an org-site code and a shipped image', () => {
-    expect(run([code(), image('print-image-1')], ['print-image-1'])).toEqual([]);
+    expect(kinds(run([code(), image('print-image-1')], ['print-image-1']))).toEqual([]);
   });
   it('refuses a field link with a stable code', () => {
     expect(run([code({ link: { field: 'ticket' } })])).toEqual([
@@ -88,15 +91,45 @@ describe('media kind checks', () => {
     ).toBe(true);
     const keep = (id: string) => ({ id, kind: 'note', text: 'x', keep: true });
     expect(
+      runIn({ details: [keep('a'), keep('b')], info: [keep('c'), keep('d')] }).filter((g) =>
+        g.startsWith('error:PAPER_BLOCK:'),
+      ),
+    ).toHaveLength(1);
+    expect(
       runIn({ details: [keep('a'), keep('b')], info: [keep('c'), keep('d')] }).some((g) =>
         g.includes('PAPER_BLOCK_KEEP'),
       ),
-    ).toBe(true);
+    ).toBe(false);
   });
   it('refuses a stored code on a face with no room for one', () => {
-    expect(runIn({ details: [code()] }, undefined, 'letter')).toEqual([]);
+    expect(kinds(runIn({ details: [code()] }, undefined, 'letter'))).toEqual([]);
     expect(
       runIn({ cutout: [code()] }, undefined, 'letter').some((g) => g.includes('PAPER_BLOCK_CODE')),
     ).toBe(true);
+  });
+  it('T3: a list for a region the design does not draw is a warning, not an error', () => {
+    const n = [{ id: 'n', kind: 'note', text: 'n' }];
+    const got = runIn(
+      { lead: n, details: n, stub: n, info: n, foot: n, cutout: n },
+      undefined,
+      'cr80',
+    );
+    expect(got.filter((g) => g.startsWith('error:'))).toEqual([]);
+    expect(got.some((g) => /^warn:PAPER_BLOCK_REGION:paper\.blocks\.regions\.\w+$/.test(g))).toBe(
+      true,
+    );
+  });
+  it('an org-site code with no org site is a warning, kept or not', () => {
+    const at = 'paper.blocks.regions.details.blocks.0';
+    for (const o of [{ keep: true }, {}]) {
+      const got = runIn({ details: [code(o)] }, undefined, 'cr80', null);
+      expect(got).toContain(`warn:PAPER_BLOCK_CODE:${at}`);
+      expect(got.some((g) => g.startsWith('error:PAPER_BLOCK_CODE'))).toBe(false);
+    }
+  });
+  it('an org site, or no org at all, adds nothing', () => {
+    const blocks = { details: [code({ keep: true })] };
+    const none = runIn(blocks);
+    expect(runIn(blocks, undefined, 'cr80', 'https://x.test')).toEqual(none);
   });
 });

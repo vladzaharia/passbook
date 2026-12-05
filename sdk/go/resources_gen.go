@@ -940,24 +940,6 @@ func (r *PlatformCatalogResource) PublishStatus(ctx context.Context, id int64, o
 	return &out, nil
 }
 
-// PublishVersion Publish a draft and move the plans; send it again to resume a failed run `POST /api/v1/platform/catalog/versions/{id}/publish`
-func (r *PlatformCatalogResource) PublishVersion(ctx context.Context, id int64, body *PlatformCatalogPublishVersionBody, opts ...RequestOption) (*PlatformCatalogPublishVersionResult, error) {
-	var out PlatformCatalogPublishVersionResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/catalog/versions/" + pathEscape(id) + "/publish", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// RetireVersion Retire an older published version `POST /api/v1/platform/catalog/versions/{id}/retire`
-func (r *PlatformCatalogResource) RetireVersion(ctx context.Context, id int64, opts ...RequestOption) (*PlatformCatalogRetireVersionResult, error) {
-	var out PlatformCatalogRetireVersionResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/catalog/versions/" + pathEscape(id) + "/retire"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // RetrieveVersion One catalog version with every row and the per-plan entitlement values `GET /api/v1/platform/catalog/versions/{id}`
 func (r *PlatformCatalogResource) RetrieveVersion(ctx context.Context, id int64, opts ...RequestOption) (*PlatformCatalogRetrieveVersionResult, error) {
 	var out PlatformCatalogRetrieveVersionResult
@@ -1076,7 +1058,7 @@ func (r *PlatformIdpSetupResource) Retrieve(ctx context.Context, opts ...Request
 	return &out, nil
 }
 
-// Start Set up Polaris ID: sign-up policy (this can change who may sign up and require verified email, locking out unverified accounts), groups, the PassBook app and the SCIM connection. A Platform key may only preview, or run named items other than `signup_settings` without `acceptUnverified`. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`). `POST /api/v1/platform/idp/setup`
+// Start Set up Polaris ID: sign-up policy (this can change who may sign up and require verified email, locking out unverified accounts), groups, the PassBook app and the SCIM connection. A Platform key may only preview, or run named items other than `signup_settings` without `acceptUnverified`; it never renames a group, so the `groups` step is left to a person while a rename is planned. A dry run unless `dryRun` is false; a dry run writes nothing. Stops at the first blocked item. Answers 202 with an operation (`idp.setup`). `POST /api/v1/platform/idp/setup`
 func (r *PlatformIdpSetupResource) Start(ctx context.Context, body *PlatformIdpSetupStartBody, opts ...RequestOption) (*PlatformIdpSetupStartResult, error) {
 	var out PlatformIdpSetupStartResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/platform/idp/setup", body: body}, &out, opts); err != nil {
@@ -1159,7 +1141,7 @@ func newPlatformGroupsMembersResource(c *core) *PlatformGroupsMembersResource {
 	}
 }
 
-// List List a group's manual members `GET /api/v1/platform/idp/groups/{key}/members`
+// List List a group's members `GET /api/v1/platform/idp/groups/{key}/members`
 func (r *PlatformGroupsMembersResource) List(ctx context.Context, key string, query *PlatformGroupsMembersListQuery, opts ...RequestOption) *Pager[PlatformGroupsMembersListItem] {
 	return newPager[PlatformGroupsMembersListItem](r.c, call{method: "GET", path: "/api/v1/platform/idp/groups/" + pathEscape(key) + "/members", query: queryValues(query)}, "cursor", opts)
 }
@@ -1334,7 +1316,7 @@ func (r *PlatformSettingsResource) Retrieve(ctx context.Context, opts ...Request
 	return &out, nil
 }
 
-// Update Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide or billing.costModel `PUT /api/v1/platform/settings`
+// Update Update the platform settings: a platform admin session (a sign-in setting, auth.*, oidc.*, billing.quoteGuide or billing.costModel, needs a recent sign-in; break-glass included) or a Platform key with platform:settings that never names auth.*, oidc.*, billing.quoteGuide, billing.costModel or a setting that weakens security `PUT /api/v1/platform/settings`
 func (r *PlatformSettingsResource) Update(ctx context.Context, body *PlatformSettingsUpdateBody, opts ...RequestOption) (*PlatformSettingsUpdateResult, error) {
 	var out PlatformSettingsUpdateResult
 	if err := r.c.do(ctx, call{method: "PUT", path: "/api/v1/platform/settings", body: body}, &out, opts); err != nil {
@@ -2243,6 +2225,21 @@ func (r *ConnectionsWebhookFailuresResource) Resolve(ctx context.Context, id str
 	return &out, nil
 }
 
+type ConnectionsZapierHooksResource struct {
+	c *core
+}
+
+func newConnectionsZapierHooksResource(c *core) *ConnectionsZapierHooksResource {
+	return &ConnectionsZapierHooksResource{
+		c: c,
+	}
+}
+
+// Delete Remove one hook of a Zapier connection; its Zap stops getting events `DELETE /api/v1/connections/{id}/zapier-hooks/{hookId}`
+func (r *ConnectionsZapierHooksResource) Delete(ctx context.Context, id string, hookId string, opts ...RequestOption) error {
+	return r.c.do(ctx, call{method: "DELETE", path: "/api/v1/connections/" + pathEscape(id) + "/zapier-hooks/" + pathEscape(hookId)}, nil, opts)
+}
+
 type ConnectionsResource struct {
 	c               *core
 	Uploads         *ConnectionsUploadsResource
@@ -2255,6 +2252,7 @@ type ConnectionsResource struct {
 	Setup           *ConnectionsSetupResource
 	WebhookArrivals *ConnectionsWebhookArrivalsResource
 	WebhookFailures *ConnectionsWebhookFailuresResource
+	ZapierHooks     *ConnectionsZapierHooksResource
 }
 
 func newConnectionsResource(c *core) *ConnectionsResource {
@@ -2270,6 +2268,7 @@ func newConnectionsResource(c *core) *ConnectionsResource {
 		Setup:           newConnectionsSetupResource(c),
 		WebhookArrivals: newConnectionsWebhookArrivalsResource(c),
 		WebhookFailures: newConnectionsWebhookFailuresResource(c),
+		ZapierHooks:     newConnectionsZapierHooksResource(c),
 	}
 }
 
@@ -2363,6 +2362,15 @@ func (r *ConnectionsResource) Retrieve(ctx context.Context, id string, opts ...R
 func (r *ConnectionsResource) RetrieveSummary(ctx context.Context, opts ...RequestOption) (*ConnectionsRetrieveSummaryResult, error) {
 	var out ConnectionsRetrieveSummaryResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connections/summary"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveZapierKey A Zapier connection's key in the caller's mode, never its secret `GET /api/v1/connections/{id}/zapier-key`
+func (r *ConnectionsResource) RetrieveZapierKey(ctx context.Context, id string, opts ...RequestOption) (*ConnectionsRetrieveZapierKeyResult, error) {
+	var out ConnectionsRetrieveZapierKeyResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connections/" + pathEscape(id) + "/zapier-key"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -2510,6 +2518,88 @@ func (r *ConnectorsResource) List(ctx context.Context, query *ConnectorsListQuer
 func (r *ConnectorsResource) Retrieve(ctx context.Context, type_ string, opts ...RequestOption) (*ConnectorsRetrieveResult, error) {
 	var out ConnectorsRetrieveResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/connectors/" + pathEscape(type_)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type DataRequestsResource struct {
+	c *core
+}
+
+func newDataRequestsResource(c *core) *DataRequestsResource {
+	return &DataRequestsResource{
+		c: c,
+	}
+}
+
+// Approve Approve a data request: erasure starts, an export is written `POST /api/v1/data-requests/{id}/approve`
+func (r *DataRequestsResource) Approve(ctx context.Context, id string, body *DataRequestsApproveBody, opts ...RequestOption) (*DataRequestsApproveResult, error) {
+	var out DataRequestsApproveResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/data-requests/" + pathEscape(id) + "/approve", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Create File a data request for a person `POST /api/v1/data-requests`
+func (r *DataRequestsResource) Create(ctx context.Context, body *DataRequestsCreateBody, opts ...RequestOption) (*DataRequestsCreateResult, error) {
+	var out DataRequestsCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/data-requests", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Decline Decline an open data request with a reason `POST /api/v1/data-requests/{id}/decline`
+func (r *DataRequestsResource) Decline(ctx context.Context, id string, body *DataRequestsDeclineBody, opts ...RequestOption) (*DataRequestsDeclineResult, error) {
+	var out DataRequestsDeclineResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/data-requests/" + pathEscape(id) + "/decline", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Extend Extend the due date, once `POST /api/v1/data-requests/{id}/extend`
+func (r *DataRequestsResource) Extend(ctx context.Context, id string, body *DataRequestsExtendBody, opts ...RequestOption) (*DataRequestsExtendResult, error) {
+	var out DataRequestsExtendResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/data-requests/" + pathEscape(id) + "/extend", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// List List data requests `GET /api/v1/data-requests`
+func (r *DataRequestsResource) List(ctx context.Context, query *DataRequestsListQuery, opts ...RequestOption) (*DataRequestsListResult, error) {
+	var out DataRequestsListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/data-requests", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve Read a data request `GET /api/v1/data-requests/{id}`
+func (r *DataRequestsResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*DataRequestsRetrieveResult, error) {
+	var out DataRequestsRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/data-requests/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RetrieveReceipt The retention receipt of an erased request `GET /api/v1/data-requests/{id}/receipt`
+func (r *DataRequestsResource) RetrieveReceipt(ctx context.Context, id string, opts ...RequestOption) (*DataRequestsRetrieveReceiptResult, error) {
+	var out DataRequestsRetrieveReceiptResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/data-requests/" + pathEscape(id) + "/receipt"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Withdraw Withdraw an open data request, or an erasure still inside its grace `POST /api/v1/data-requests/{id}/withdraw`
+func (r *DataRequestsResource) Withdraw(ctx context.Context, id string, opts ...RequestOption) (*DataRequestsWithdrawResult, error) {
+	var out DataRequestsWithdrawResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/data-requests/" + pathEscape(id) + "/withdraw"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -2756,6 +2846,15 @@ func newScanningSessionsDevicesResource(c *core) *ScanningSessionsDevicesResourc
 	}
 }
 
+// ClearPINLock Clear a kiosk’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`
+func (r *ScanningSessionsDevicesResource) ClearPINLock(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesClearPinLockResult, error) {
+	var out ScanningSessionsDevicesClearPinLockResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/clear-pin-lock"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Create Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`
 func (r *ScanningSessionsDevicesResource) Create(ctx context.Context, id string, body *ScanningSessionsDevicesCreateBody, opts ...RequestOption) (*ScanningSessionsDevicesCreateResult, error) {
 	var out ScanningSessionsDevicesCreateResult
@@ -2801,6 +2900,15 @@ func (r *ScanningSessionsDevicesResource) Resume(ctx context.Context, id string,
 	return &out, nil
 }
 
+// SetType Switch a device to another type `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type`
+func (r *ScanningSessionsDevicesResource) SetType(ctx context.Context, id string, deviceId string, body *ScanningSessionsDevicesSetTypeBody, opts ...RequestOption) (*ScanningSessionsDevicesSetTypeResult, error) {
+	var out ScanningSessionsDevicesSetTypeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/type", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Update Configure one device `PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}`
 func (r *ScanningSessionsDevicesResource) Update(ctx context.Context, id string, deviceId string, body *ScanningSessionsDevicesUpdateBody, opts ...RequestOption) (*ScanningSessionsDevicesUpdateResult, error) {
 	var out ScanningSessionsDevicesUpdateResult
@@ -2822,6 +2930,15 @@ func newScanningSessionsResource(c *core) *ScanningSessionsResource {
 	}
 }
 
+// Archive Archive a scanning session: ends it, signs its devices out and makes it read-only `POST /api/v1/scanning-sessions/{id}/archive`
+func (r *ScanningSessionsResource) Archive(ctx context.Context, id string, opts ...RequestOption) (*ScanningSessionsArchiveResult, error) {
+	var out ScanningSessionsArchiveResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/archive"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // KioskPresets Kiosk presets `GET /api/v1/kiosk-presets`
 func (r *ScanningSessionsResource) KioskPresets(ctx context.Context, opts ...RequestOption) (*ScanningSessionsKioskPresetsResult, error) {
 	var out ScanningSessionsKioskPresetsResult
@@ -2840,6 +2957,15 @@ func (r *ScanningSessionsResource) List(ctx context.Context, query *ScanningSess
 func (r *ScanningSessionsResource) OverrideHours(ctx context.Context, id string, body *ScanningSessionsOverrideHoursBody, opts ...RequestOption) (*ScanningSessionsOverrideHoursResult, error) {
 	var out ScanningSessionsOverrideHoursResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/hold", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Restore Restore an archived scanning session (it stays ended) `POST /api/v1/scanning-sessions/{id}/restore`
+func (r *ScanningSessionsResource) Restore(ctx context.Context, id string, opts ...RequestOption) (*ScanningSessionsRestoreResult, error) {
+	var out ScanningSessionsRestoreResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/restore"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -3560,10 +3686,30 @@ func (r *OrgsPlanResource) Retrieve(ctx context.Context, id string, opts ...Requ
 	return &out, nil
 }
 
+type OrgsRolesResource struct {
+	c *core
+}
+
+func newOrgsRolesResource(c *core) *OrgsRolesResource {
+	return &OrgsRolesResource{
+		c: c,
+	}
+}
+
+// List List the organization roles: levels and add-ons, with what the plan allows `GET /api/v1/orgs/{id}/roles`
+func (r *OrgsRolesResource) List(ctx context.Context, id string, opts ...RequestOption) (*OrgsRolesListResult, error) {
+	var out OrgsRolesListResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/orgs/" + pathEscape(id) + "/roles"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type OrgsResource struct {
 	c            *core
 	Entitlements *OrgsEntitlementsResource
 	Plan         *OrgsPlanResource
+	Roles        *OrgsRolesResource
 }
 
 func newOrgsResource(c *core) *OrgsResource {
@@ -3571,6 +3717,7 @@ func newOrgsResource(c *core) *OrgsResource {
 		c:            c,
 		Entitlements: newOrgsEntitlementsResource(c),
 		Plan:         newOrgsPlanResource(c),
+		Roles:        newOrgsRolesResource(c),
 	}
 }
 
@@ -3817,6 +3964,15 @@ func newPrintDesignsResource(c *core) *PrintDesignsResource {
 	return &PrintDesignsResource{
 		c: c,
 	}
+}
+
+// CheckFit What fitting and the save checks say about blocks on a design, without saving `POST /api/v1/orgs/{orgId}/print-designs/fit`
+func (r *PrintDesignsResource) CheckFit(ctx context.Context, orgId string, body *PrintDesignsCheckFitBody, opts ...RequestOption) (*PrintDesignsCheckFitResult, error) {
+	var out PrintDesignsCheckFitResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/orgs/" + pathEscape(orgId) + "/print-designs/fit", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
 }
 
 // DownloadCalibrationPDF The card printer calibration card as a PDF `GET /api/v1/orgs/{orgId}/print-designs/calibration.pdf`
@@ -4079,6 +4235,11 @@ func newPassesAgreementsResource(c *core) *PassesAgreementsResource {
 	return &PassesAgreementsResource{
 		c: c,
 	}
+}
+
+// DownloadSignature The signature image of one accepted agreement `GET /api/v1/passes/{id}/agreements/{aid}/signature`
+func (r *PassesAgreementsResource) DownloadSignature(ctx context.Context, id string, aid string, opts ...RequestOption) (*http.Response, error) {
+	return r.c.download(ctx, call{method: "GET", path: "/api/v1/passes/" + pathEscape(id) + "/agreements/" + pathEscape(aid) + "/signature"}, opts)
 }
 
 // List The agreements a pass has accepted, newest first `GET /api/v1/passes/{id}/agreements`
@@ -4568,7 +4729,7 @@ func (r *PassesResource) RotateGuestCode(ctx context.Context, id string, opts ..
 	return &out, nil
 }
 
-// RotateLink Rotate the download link `POST /api/v1/passes/{id}/rotate-link`
+// RotateLink Rotate the download link and email it to the holder `POST /api/v1/passes/{id}/rotate-link`
 func (r *PassesResource) RotateLink(ctx context.Context, id string, opts ...RequestOption) (*PassesRotateLinkResult, error) {
 	var out PassesRotateLinkResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/" + pathEscape(id) + "/rotate-link"}, &out, opts); err != nil {
@@ -4590,6 +4751,15 @@ func (r *PassesResource) SendEmail(ctx context.Context, id string, body *PassesS
 func (r *PassesResource) Simulate(ctx context.Context, id string, body *PassesSimulateBody, opts ...RequestOption) (*PassesSimulateResult, error) {
 	var out PassesSimulateResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/" + pathEscape(id) + "/simulate", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// StartRolling Start rolling wallet codes on a pass whose template rolls `POST /api/v1/passes/{id}/rolling`
+func (r *PassesResource) StartRolling(ctx context.Context, id string, opts ...RequestOption) (*PassesStartRollingResult, error) {
+	var out PassesStartRollingResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/" + pathEscape(id) + "/rolling"}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -5023,13 +5193,34 @@ func (r *ScanSetupsResource) Retrieve(ctx context.Context, id string, opts ...Re
 	return &out, nil
 }
 
-type ScanStaffResource struct {
+type ScanStaffBadgesResource struct {
 	c *core
+}
+
+func newScanStaffBadgesResource(c *core) *ScanStaffBadgesResource {
+	return &ScanStaffBadgesResource{
+		c: c,
+	}
+}
+
+// SendInvite Send the badge invite again `POST /api/v1/scan-staff/{id}/badges/{badgeId}/invite`
+func (r *ScanStaffBadgesResource) SendInvite(ctx context.Context, id string, badgeId string, opts ...RequestOption) (*ScanStaffBadgesSendInviteResult, error) {
+	var out ScanStaffBadgesSendInviteResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan-staff/" + pathEscape(id) + "/badges/" + pathEscape(badgeId) + "/invite"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type ScanStaffResource struct {
+	c      *core
+	Badges *ScanStaffBadgesResource
 }
 
 func newScanStaffResource(c *core) *ScanStaffResource {
 	return &ScanStaffResource{
-		c: c,
+		c:      c,
+		Badges: newScanStaffBadgesResource(c),
 	}
 }
 
@@ -5496,6 +5687,15 @@ func newTemplatesResource(c *core) *TemplatesResource {
 	}
 }
 
+// ApplyOps Apply designer ops to the newest version; dryRun only validates and builds `POST /api/v1/templates/{id}/ops`
+func (r *TemplatesResource) ApplyOps(ctx context.Context, id string, body *TemplatesApplyOpsBody, query *TemplatesApplyOpsQuery, opts ...RequestOption) (*TemplatesApplyOpsResult, error) {
+	var out TemplatesApplyOpsResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/templates/" + pathEscape(id) + "/ops", query: queryValues(query), body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // DownloadPackage The active version or unpublished draft as an uploadable zip `GET /api/v1/templates/{id}/package`
 func (r *TemplatesResource) DownloadPackage(ctx context.Context, id string, opts ...RequestOption) (*http.Response, error) {
 	return r.c.download(ctx, call{method: "GET", path: "/api/v1/templates/" + pathEscape(id) + "/package"}, opts)
@@ -5852,6 +6052,79 @@ func (r *WebhookEndpointsResource) Update(ctx context.Context, id string, body *
 	return &out, nil
 }
 
+// Verify Ask the receiver to prove it holds the signing secret (a signed webhook.verify challenge) `POST /api/v1/webhook-endpoints/{id}/verify`
+func (r *WebhookEndpointsResource) Verify(ctx context.Context, id string, opts ...RequestOption) (*WebhookEndpointsVerifyResult, error) {
+	var out WebhookEndpointsVerifyResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/webhook-endpoints/" + pathEscape(id) + "/verify"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type ZapierHooksResource struct {
+	c *core
+}
+
+func newZapierHooksResource(c *core) *ZapierHooksResource {
+	return &ZapierHooksResource{
+		c: c,
+	}
+}
+
+// Create Subscribe a Zap: an endpoint this connection owns `POST /api/v1/zapier/hooks`
+func (r *ZapierHooksResource) Create(ctx context.Context, body *ZapierHooksCreateBody, opts ...RequestOption) (*ZapierHooksCreateResult, error) {
+	var out ZapierHooksCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/zapier/hooks", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Delete Unsubscribe a Zap (204 for an id this connection does not own) `DELETE /api/v1/zapier/hooks/{id}`
+func (r *ZapierHooksResource) Delete(ctx context.Context, id string, opts ...RequestOption) error {
+	return r.c.do(ctx, call{method: "DELETE", path: "/api/v1/zapier/hooks/" + pathEscape(id)}, nil, opts)
+}
+
+type ZapierSamplesResource struct {
+	c *core
+}
+
+func newZapierSamplesResource(c *core) *ZapierSamplesResource {
+	return &ZapierSamplesResource{
+		c: c,
+	}
+}
+
+// Retrieve A sample event, as the Zap trigger reads it (perform-list and sample data) `GET /api/v1/zapier/samples/{event}`
+func (r *ZapierSamplesResource) Retrieve(ctx context.Context, event string, opts ...RequestOption) (ZapierSamplesRetrieveResult, error) {
+	var out ZapierSamplesRetrieveResult
+	err := r.c.do(ctx, call{method: "GET", path: "/api/v1/zapier/samples/" + pathEscape(event)}, &out, opts)
+	return out, err
+}
+
+type ZapierResource struct {
+	c       *core
+	Hooks   *ZapierHooksResource
+	Samples *ZapierSamplesResource
+}
+
+func newZapierResource(c *core) *ZapierResource {
+	return &ZapierResource{
+		c:       c,
+		Hooks:   newZapierHooksResource(c),
+		Samples: newZapierSamplesResource(c),
+	}
+}
+
+// RetrieveCurrent The organization, mode and connection of this Zapier key `GET /api/v1/zapier/me`
+func (r *ZapierResource) RetrieveCurrent(ctx context.Context, opts ...RequestOption) (*ZapierRetrieveCurrentResult, error) {
+	var out ZapierRetrieveCurrentResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/zapier/me"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 // Resources are every resource, named as in docs/api/sdk-names.json.
 type Resources struct {
 	APIKeys              *ApiKeysResource
@@ -5865,6 +6138,7 @@ type Resources struct {
 	Bundles              *BundlesResource
 	Connections          *ConnectionsResource
 	Connectors           *ConnectorsResource
+	DataRequests         *DataRequestsResource
 	Deliveries           *DeliveriesResource
 	Events               *EventsResource
 	Holders              *HoldersResource
@@ -5907,6 +6181,7 @@ type Resources struct {
 	Blueprints           *BlueprintsResource
 	TestEmails           *TestEmailsResource
 	WebhookEndpoints     *WebhookEndpointsResource
+	Zapier               *ZapierResource
 }
 
 func newResources(c *core) Resources {
@@ -5922,6 +6197,7 @@ func newResources(c *core) Resources {
 		Bundles:              newBundlesResource(c),
 		Connections:          newConnectionsResource(c),
 		Connectors:           newConnectorsResource(c),
+		DataRequests:         newDataRequestsResource(c),
 		Deliveries:           newDeliveriesResource(c),
 		Events:               newEventsResource(c),
 		Holders:              newHoldersResource(c),
@@ -5964,5 +6240,6 @@ func newResources(c *core) Resources {
 		Blueprints:           newBlueprintsResource(c),
 		TestEmails:           newTestEmailsResource(c),
 		WebhookEndpoints:     newWebhookEndpointsResource(c),
+		Zapier:               newZapierResource(c),
 	}
 }

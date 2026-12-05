@@ -9,6 +9,7 @@ import { PERSONAL_ORG_COPY } from '../../../shared/copy/personal-org.ts';
 import { INVITE_PATH, INVITE_PREFIX } from '../../../shared/invitation-link.ts';
 import type { Actor } from '../../platform/actor.ts';
 import type { AuthContext } from '../../platform/auth.ts';
+import { rawCheck } from '../../platform/authority-checks.ts';
 import type { Principal } from '../../platform/authority-principal.ts';
 import { baseUrl } from '../../platform/env.ts';
 import {
@@ -28,7 +29,7 @@ import { resolveInvite } from '../idp/invitations/resolve.ts';
 import { withdrawForMember } from '../idp/invitations/withdraw.ts';
 import { platformAdminSessionParams, platformAdminSessionSql } from '../passes/repo-authority.ts';
 import { memberDto, parseRoles } from './access.ts';
-import { auditOf, keyRoleGuard, orgActorOf } from './actor.ts';
+import { auditOf, keyGrantGuard, keyRoleGuard, orgActorOf } from './actor.ts';
 import { invitationEmail } from './invitation-email.ts';
 import { checkInviteAllowed } from './invitation-limits.ts';
 import {
@@ -63,11 +64,8 @@ export async function assertNotPersonal(ctx: ServiceContext, orgId: string): Pro
 /** Platform-admin bypass, re-verified against the live admin session inside each statement; a key has none. */
 export const adminFenceOf = (ctx: ServiceContext, auth: AuthContext): repo.AdminFence =>
   auth.kind === 'session' && auth.roles.includes('admin')
-    ? {
-        sql: `1 AND ${platformAdminSessionSql}`,
-        params: platformAdminSessionParams(auth, ctx.clock.now()),
-      }
-    : { sql: '0', params: [] };
+    ? rawCheck('actor', platformAdminSessionSql, platformAdminSessionParams(auth, ctx.clock.now()))
+    : null;
 /** Whether the caller manages the org; anything but a refusal still throws. */
 export async function isOrgManager(
   ctx: ServiceContext,
@@ -200,7 +198,7 @@ export async function inviteOrgMember(
   await assertNotPreviewOnly(ctx.env.DB, orgId);
   const parsed = InviteOrgMemberSchema.safeParse(input);
   if (!parsed.success) throw new ValidationError();
-  keyRoleGuard(actor, parsed.data.roles);
+  keyGrantGuard(actor, parsed.data.roles);
   await assertRolesEntitled(ctx, orgId, parsed.data.roles);
   await checkInviteAllowed(ctx, { actorId: actor.rateKey, orgId, email: parsed.data.email });
   const now = ctx.clock.now();

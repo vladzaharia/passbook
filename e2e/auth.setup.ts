@@ -1,3 +1,4 @@
+import { rmSync } from 'node:fs';
 import { test as setup } from '@playwright/test';
 import { e2eReleaseMismatch } from '../tools/lib/e2e-release.ts';
 import { apiAs } from './helpers/api.ts';
@@ -13,6 +14,7 @@ for (const [role, landing] of [
   ['developer', '/'],
 ] as [Role, string][]) {
   setup(`sign in as ${role}`, async ({ page }) => {
+    if (role === 'admin') rmSync('e2e/.auth/admin-recent.json', { force: true });
     await signInAs(page, role, landing);
     await saveState(page, role);
   });

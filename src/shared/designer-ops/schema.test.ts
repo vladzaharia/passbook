@@ -57,6 +57,7 @@ const EXAMPLES: Record<Op['op'], Op> = {
     },
   },
   'scan-lookup': { op: 'scan-lookup', input: 'tier' },
+  'scan-rolling': { op: 'scan-rolling', interval: 300 },
   list: { op: 'list', key: 'locations', items: [{ latitude: 1, longitude: 2 }] },
   paper: { op: 'paper', patch: { size: 'a4', barcode: 'qr', design: 'ledger', punch: null } },
   'paper-slot': { op: 'paper-slot', slot: 'venue', edit: { hide: true } },
@@ -70,6 +71,9 @@ const EXAMPLES: Record<Op['op'], Op> = {
   'paper-block-remove': { op: 'paper-block-remove', id: 'note-1' },
   'paper-block-nudge': { op: 'paper-block-nudge', id: 'note-1', delta: -1 },
   'paper-block-set': { op: 'paper-block-set', id: 'note-1', patch: { keep: true, title: null } },
+  'paper-block-move': { op: 'paper-block-move', id: 'note-1', region: 'info', index: 0 },
+  'paper-block-duplicate': { op: 'paper-block-duplicate', id: 'note-1' },
+  'paper-region-reset': { op: 'paper-region-reset', region: 'info', to: 'baseline' },
   image: { op: 'image', slot: 'icon', asset },
   brand: { op: 'brand', part: 'logo', own: true },
   'stamps-add': { op: 'stamps-add', art: { filled: asset } },
@@ -150,7 +154,7 @@ describe('designer ops schemas', () => {
 
   it('keeps the full schema stable (hash only; the model sees AssistantOpSchema)', () => {
     const json = JSON.stringify(z.toJSONSchema(OpSchema));
-    expect(createHash('sha256').update(json).digest('hex').slice(0, 16)).toBe('d955fe25384c4fae');
+    expect(createHash('sha256').update(json).digest('hex').slice(0, 16)).toBe('6dbdb1d442edf778');
   });
 
   it('stays pure: no web imports, DOM or window', () => {

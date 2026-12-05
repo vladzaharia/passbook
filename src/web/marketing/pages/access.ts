@@ -1,5 +1,6 @@
 import { ACCESS_COPY } from '@/shared/copy/access.ts';
 import { strictEmail } from '@/shared/email.ts';
+import { loadTurnstile, TURNSTILE_BASE_OPTIONS } from '@/web/lib/turnstile-script.ts';
 import { draw, star, startBuddy, svg } from '../buddy/index.ts';
 import '../styles/page-access.css';
 import { trustedHtml } from '../trusted-html.ts';
@@ -16,7 +17,50 @@ const sendError = byId('acc-send-e');
 const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 startBuddy();
-// The page works as a plain form post without script; with script the checks run here.
+
+// The widget's token: single use, so it is cleared after a post and the widget reset.
+const widget = byId('acc-turnstile');
+let token = '';
+let widgetId = '';
+let waiters: ((value: string) => void)[] = [];
+const TOKEN_WAIT_MS = 5000;
+function setToken(value: string) {
+  token = value;
+  if (value) for (const wake of waiters.splice(0)) wake(value);
+}
+/** The token, or '' when none arrives in time: a quick submit waits for the widget instead of failing. */
+function awaitToken(): Promise<string> {
+  if (token) return Promise.resolve(token);
+  return new Promise((resolve) => {
+    const wake = (value: string) => {
+      clearTimeout(timer);
+      resolve(value);
+    };
+    const timer = setTimeout(() => {
+      waiters = waiters.filter((w) => w !== wake);
+      resolve('');
+    }, TOKEN_WAIT_MS);
+    waiters.push(wake);
+  });
+}
+if (!form.hidden)
+  void loadTurnstile().then(
+    (api) => {
+      widgetId = api.render(widget, {
+        ...TURNSTILE_BASE_OPTIONS,
+        sitekey: widget.dataset.sitekey,
+        action: widget.dataset.action,
+        callback: setToken,
+        'expired-callback': () => setToken(''),
+        'error-callback': () => {
+          setToken('');
+          api.reset(widgetId);
+        },
+      });
+    },
+    () => undefined,
+  );
+// Without script the form still posts, but the Worker refuses it: the failure page gives the address.
 form.noValidate = true;
 
 const rules: Record<string, (v: string) => string> = {
@@ -113,6 +157,7 @@ function showNotSent(line: string) {
 /** The line to show when the request was not sent, from the answer's status. */
 async function refusal(res: Response): Promise<string> {
   if (res.status === 429) return ACCESS_COPY.tooMany;
+  if (res.status === 403) return ACCESS_COPY.verify;
   if (res.status === 422) {
     const problem = (await res.json().catch(() => null)) as { detail?: unknown } | null;
     if (typeof problem?.detail === 'string' && problem.detail) return problem.detail;
@@ -129,14 +174,25 @@ function post(): Promise<string | null> {
     const v = data.get(k);
     body[k] = typeof v === 'string' ? v.trim() : '';
   }
-  return fetch('/access', {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify(body),
-  }).then(
-    (res) => (res.status === 204 ? null : refusal(res)),
-    () => ACCESS_COPY.unavailable,
-  );
+  return awaitToken().then((value) => {
+    if (!value) return ACCESS_COPY.verify;
+    body.turnstileToken = value;
+    setToken('');
+    return fetch('/access', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(body),
+    }).then(
+      (res) => {
+        if (res.status !== 204 && widgetId) window.turnstile?.reset(widgetId);
+        return res.status === 204 ? null : refusal(res);
+      },
+      () => {
+        if (widgetId) window.turnstile?.reset(widgetId);
+        return ACCESS_COPY.unavailable;
+      },
+    );
+  });
 }
 
 let submitting = false;

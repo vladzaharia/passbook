@@ -7,15 +7,17 @@ const env = {
   OIDC_DEVELOPER_GROUP: 'passbook_developers',
   OIDC_USER_GROUP: 'wallet_users',
   OIDC_PERSONAL_GROUP: 'passbook_personal',
+  OIDC_BETA_GROUP: 'passbook_beta',
 };
 
 describe('rolesFromGroups', () => {
   it('maps each configured group to its roles', () => {
-    expect(rolesFromGroups(env, ['wallet_admins'])).toEqual([
+    expect(rolesFromGroups(env, ['wallet_admins'], undefined, undefined, true)).toEqual([
       'admin',
       'user',
       'developer',
       'console',
+      'beta',
     ]);
     expect(rolesFromGroups(env, ['wallet_org_admins'])).toEqual(['user', 'console']);
     expect(rolesFromGroups(env, ['passbook_developers'])).toEqual(['user', 'developer']);
@@ -66,7 +68,7 @@ describe('rolesFromGroups', () => {
       configured: 'passbook_developers',
     });
     warn.mockClear();
-    expect(rolesFromGroups(env, ['wallet_admins'], { warn })).toHaveLength(4);
+    expect(rolesFromGroups(env, ['wallet_admins'], { warn }, undefined, true)).toHaveLength(5);
     expect(warn).not.toHaveBeenCalled();
   });
 
@@ -80,7 +82,13 @@ describe('rolesFromGroups', () => {
 
     it('each alias grants its own variable role and no other', () => {
       for (const name of ['wallet_admins', 'passbook_platform_admins'])
-        expect(rolesFromGroups(both, [name])).toEqual(['admin', 'user', 'developer', 'console']);
+        expect(rolesFromGroups(both, [name], undefined, undefined, true)).toEqual([
+          'admin',
+          'user',
+          'developer',
+          'console',
+          'beta',
+        ]);
       for (const name of ['wallet_org_admins', 'passbook_console'])
         expect(rolesFromGroups(both, [name])).toEqual(['user', 'console']);
       for (const name of ['wallet_users', 'passbook_users'])
@@ -117,11 +125,34 @@ describe('rolesFromGroups', () => {
   describe('OIDC_PLATFORM_ADMIN_SUBJECTS', () => {
     const pinned = { ...env, OIDC_PLATFORM_ADMIN_SUBJECTS: 'sub-a, sub-b' };
 
-    it('empty or unset keeps the group-only behaviour', () => {
-      expect(rolesFromGroups(env, ['wallet_admins'], undefined, 'anyone')).toContain('admin');
+    it('a live grant makes a group member admin; no pin is needed', () => {
+      expect(rolesFromGroups(env, ['wallet_admins'], undefined, 'anyone', true)).toContain('admin');
+      expect(
+        rolesFromGroups(
+          { ...env, OIDC_PLATFORM_ADMIN_SUBJECTS: '' },
+          ['wallet_admins'],
+          undefined,
+          's',
+          true,
+        ),
+      ).toContain('admin');
+      expect(rolesFromGroups(pinned, ['wallet_admins'], undefined, 'sub-z', true)).toContain(
+        'admin',
+      );
+    });
+
+    it('the group alone is not admin: an empty pin and no grant grant nothing', () => {
+      expect(rolesFromGroups(env, ['wallet_admins'], undefined, 'anyone')).toEqual([]);
       expect(
         rolesFromGroups({ ...env, OIDC_PLATFORM_ADMIN_SUBJECTS: '' }, ['wallet_admins']),
-      ).toContain('admin');
+      ).toEqual([]);
+      expect(rolesFromGroups(env, ['wallet_admins', 'wallet_users'], undefined, 'x')).toEqual([
+        'user',
+      ]);
+    });
+
+    it('a grant without the group is not admin', () => {
+      expect(rolesFromGroups(env, ['wallet_users'], undefined, 'x', true)).toEqual(['user']);
     });
 
     it('a listed subject in the group is admin', () => {
@@ -130,6 +161,7 @@ describe('rolesFromGroups', () => {
         'user',
         'developer',
         'console',
+        'beta',
       ]);
     });
 
@@ -166,9 +198,42 @@ describe('rolesFromGroups', () => {
     });
   });
 
+  describe('beta group', () => {
+    it('never signs in alone', () => {
+      expect(rolesFromGroups(env, ['passbook_beta'])).toEqual([]);
+    });
+
+    it('adds beta beside any group that signs in', () => {
+      expect(rolesFromGroups(env, ['wallet_users', 'passbook_beta'])).toEqual(['user', 'beta']);
+      expect(rolesFromGroups(env, ['passbook_developers', 'passbook_beta'])).toEqual([
+        'user',
+        'developer',
+        'beta',
+      ]);
+      expect(rolesFromGroups(env, ['passbook_personal', 'passbook_beta'])).toEqual([
+        'user',
+        'personal',
+        'beta',
+      ]);
+    });
+
+    it('is implied by a granted platform admin without the group', () => {
+      expect(rolesFromGroups(env, ['wallet_admins'], undefined, undefined, true)).toContain('beta');
+      expect(rolesFromGroups(env, ['wallet_admins'], undefined, 'nobody')).toEqual([]);
+    });
+
+    it('matches exactly and is off when unset', () => {
+      expect(rolesFromGroups(env, ['wallet_users', 'Passbook_Beta'])).toEqual(['user']);
+      expect(
+        rolesFromGroups({ ...env, OIDC_BETA_GROUP: undefined }, ['wallet_users', 'passbook_beta']),
+      ).toEqual(['user']);
+    });
+  });
+
   describe('personal group', () => {
-    it('alone gives no roles', () => {
-      expect(rolesFromGroups(env, ['passbook_personal'])).toEqual([]);
+    it('alone signs in as user and personal', () => {
+      expect(rolesFromGroups(env, ['passbook_personal'])).toEqual(['user', 'personal']);
+      expect(rolesFromGroups(env, [])).toEqual([]);
     });
 
     it('adds personal beside developer, console or user', () => {
@@ -189,11 +254,12 @@ describe('rolesFromGroups', () => {
     });
 
     it('is not needed by platform admins and adds nothing without the group', () => {
-      expect(rolesFromGroups(env, ['wallet_admins'])).toEqual([
+      expect(rolesFromGroups(env, ['wallet_admins'], undefined, undefined, true)).toEqual([
         'admin',
         'user',
         'developer',
         'console',
+        'beta',
       ]);
       expect(rolesFromGroups(env, ['passbook_developers'])).not.toContain('personal');
     });

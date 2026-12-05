@@ -1,5 +1,6 @@
 import { fakeRateLimiter } from '../../../../test/helpers/fakes.ts';
 import { makeApiKey, makeOrg, makeSession, makeUser } from '../../../../test/helpers/index.ts';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import type { OrgRole } from '../../../shared/contracts/org-membership.ts';
 import { createApp } from '../../app.ts';
@@ -42,9 +43,20 @@ export interface Api {
   otherOrg(): Promise<string>;
 }
 
-export async function setupApi(): Promise<Api> {
+/** `shareApp`: build the app once instead of per request, for a test that sends hundreds of requests. */
+export async function setupApi(options: { shareApp?: boolean } = {}): Promise<Api> {
   const rig = await setupRig();
   const { env, clock, fx } = rig.kit;
+  const buildApp = () =>
+    createApp({
+      stores: {
+        ...denyAllStores,
+        sessions: createSessionStore(env, clock),
+        apiKeys: createApiKeyStore(env, clock),
+      },
+      clock,
+    });
+  const shared = options.shareApp ? buildApp() : undefined;
   const api: Api = {
     rig,
     resetLimits() {
@@ -55,14 +67,7 @@ export async function setupApi(): Promise<Api> {
       });
     },
     async call(method, path, body, headers = {}) {
-      const app = createApp({
-        stores: {
-          ...denyAllStores,
-          sessions: createSessionStore(env, clock),
-          apiKeys: createApiKeyStore(env, clock),
-        },
-        clock,
-      });
+      const app = shared ?? buildApp();
       const pending: Promise<unknown>[] = [];
       const executionCtx = {
         waitUntil: (p: Promise<unknown>) => void pending.push(p),
@@ -147,5 +152,5 @@ export const rowCount = async (
 
 export const wipe = async (rig: Rig) => {
   await run(rig.db, 'DELETE FROM webhook_endpoints');
-  await run(rig.db, "DELETE FROM audit_log WHERE action LIKE 'webhook.%'");
+  await editAuditLog(rig.db, "DELETE FROM audit_log WHERE action LIKE 'webhook.%'");
 };

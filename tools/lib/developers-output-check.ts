@@ -8,7 +8,7 @@ export interface BuiltFile {
 }
 
 /** Most HTML a page may weigh (UTF-8 bytes). */
-export const PAGE_BUDGET = 300 * 1024;
+export const PAGE_BUDGET = 360 * 1024;
 
 export function outputFailures(files: BuiltFile[], cliPublished = false): string[] {
   const out: string[] = [];

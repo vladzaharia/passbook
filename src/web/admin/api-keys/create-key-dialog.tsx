@@ -96,6 +96,7 @@ export function CreateKeyDialog({
           ? {
               title: 'Copy your key',
               icon: <KeyRound aria-hidden />,
+              kind: 'reveal',
               body: (
                 <KeyDisclosure
                   created={created}

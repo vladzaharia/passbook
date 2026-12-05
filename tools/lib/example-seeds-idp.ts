@@ -28,6 +28,7 @@ const INVITATION = {
   revokedAt: null,
   acceptedAt: null,
 };
+const PLATFORM_INVITEE = { email: 'priya@example.com', name: 'Priya Nair' };
 /** The org's people: Sam runs it, Priya runs the front desk. */
 const PEOPLE: Record<string, [name: string, email: string]> = {
   [IDS.user as string]: ['Sam Rivera', 'sam@example.com'],
@@ -342,6 +343,15 @@ export const IDP_SEEDS: Record<string, unknown> = {
   },
   'identities.postIdentitiesByIdRevokeCertificate response': { ...IDENTITY_RUN, kind: 'revoke' },
   'identities.postIdentitiesByIdRenew response': IDENTITY_RUN,
+  // Priya is invited to the platform by name: the name and the email are hers.
+  'platform-invitations.postPlatformInvitations request': {
+    ...PLATFORM_INVITEE,
+    groups: ['northwind'],
+    developer: false,
+  },
+  'platform-invitations.postPlatformInvitations response': PLATFORM_INVITEE,
+  'platform-invitations.getPlatformInvitations response': { items: [PLATFORM_INVITEE] },
+  'platform-invitations.postPlatformInvitationsByIdResend response': PLATFORM_INVITEE,
   'organization-memberships.postOrgsByIdInvitations request': {
     email: INVITATION.email,
     roles: INVITATION.roles,

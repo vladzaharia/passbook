@@ -51,6 +51,10 @@ import {
   ScanTemplateRefSchema,
 } from '../../shared/contracts/scan.ts';
 import {
+  ScanSessionOrKioskSchema,
+  ScanWorkspaceOrKioskSchema,
+} from '../../shared/contracts/scan-kiosk-views.ts';
+import {
   ScanBatchResultSchema,
   ScanBrandingSchema,
   ScanLookupRowSchema,
@@ -109,6 +113,7 @@ import {
   WebhookEndpointListSchema,
   WebhookEndpointSchema,
   WebhookTestResultSchema,
+  WebhookVerifyResultSchema,
 } from '../../shared/contracts/webhooks.ts';
 
 /**
@@ -126,6 +131,8 @@ const names = {
   ScanPrevious: ScanPreviousSchema,
   ScanTemplateRef: ScanTemplateRefSchema,
   ScanSession: ScanSessionSchema,
+  ScanSessionOrKiosk: ScanSessionOrKioskSchema,
+  ScanWorkspaceOrKiosk: ScanWorkspaceOrKioskSchema,
   ScanBranding: ScanBrandingSchema,
   ScanSummary: ScanSummarySchema,
   ScanRoster: ScanRosterSchema,
@@ -187,6 +194,7 @@ const names = {
   WebhookDeliveryPage: WebhookDeliveryListSchema,
   WebhookDeliveryDetail: WebhookDeliveryDetailSchema,
   WebhookTestResult: WebhookTestResultSchema,
+  WebhookVerifyResult: WebhookVerifyResultSchema,
   WebhookTestAttemptPage: WebhookTestAttemptListSchema,
   WebhookCapture: WebhookCaptureSchema,
   WebhookCapturePage: WebhookCaptureListSchema,

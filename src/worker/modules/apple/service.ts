@@ -1,3 +1,4 @@
+import { periodFor, stepFor } from '../../../shared/rolling-code.ts';
 import { writeEvent } from '../../platform/analytics.ts';
 import { MAC_PREFIX, tokenMatches } from '../../platform/capability-token.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -17,18 +18,19 @@ import type { Pass } from '../passes/repo.ts';
 import { getPassBySerial } from '../passes/repo-read-pass.ts';
 import { recordAppleEvents } from './events.ts';
 import { attachLogLines } from './log-events.ts';
+import { sealRegistrationTokens } from './push-token-seal.ts';
 import {
   addRegistration,
-  currentSerials,
   identityByPassType,
   registrationExists,
   registrationsSince,
   removeRegistration,
-  serialsSince,
-  updatePushToken,
 } from './repo.ts';
 import { type AppleCredential, appleCredentialCurrent } from './repo-credential.ts';
 import { bumpLogCounter, GLOBAL_LOG_KEY, insertLogs } from './repo-logs.ts';
+import { updatePushToken } from './repo-push-seal.ts';
+import { currentSerials, serialsSince } from './repo-serials.ts';
+import { takeOverBadgePass } from './takeover.ts';
 
 const MAX_SERIALS = 200;
 const MAX_LOG_LINES = 100;
@@ -113,11 +115,18 @@ export async function registerDevice(
     throw new BadRequestError('Invalid push token.', 'PUSH_TOKEN_INVALID');
   const db = ctx.env.DB;
   const now = ctx.clock.now();
+  const pushToken = await sealRegistrationTokens(
+    ctx.env,
+    input.deviceId,
+    pass.identityId,
+    pass.id,
+    input.pushToken,
+  );
   if (await registrationExists(db, input.deviceId, pass)) {
     const updated = await updatePushToken(db, {
       deviceId: input.deviceId,
       pass,
-      pushToken: input.pushToken,
+      pushToken: pushToken.registration,
     });
     if (updated) {
       await assertAppleCredential(ctx, pass);
@@ -140,14 +149,22 @@ export async function registerDevice(
     });
     throw new RateLimitedError(3600);
   }
+  let added: Awaited<ReturnType<typeof addRegistration>>;
   try {
-    const created = await addRegistration(db, {
+    added = await addRegistration(ctx, {
       deviceId: input.deviceId,
       pass,
-      pushToken: input.pushToken,
+      pushToken,
       now,
     });
-    if (!created) throw unauthorized();
+    if (added.raced)
+      throw new AppError(
+        'APPLE_REGISTRATION_RACE',
+        503,
+        'Another device registered this pass at the same time. Try again.',
+        { headers: { 'retry-after': '5' } },
+      );
+    if (!added.created) throw unauthorized();
   } catch (error) {
     // The pass is at the cap: the trigger aborts the batch.
     if (classifyD1Error(error)?.kind === 'abort') {
@@ -161,6 +178,7 @@ export async function registerDevice(
     throw error;
   }
   await recordCopy(ctx, pass, 'apple');
+  await takeOverBadgePass(ctx, pass, added.superseded);
   writeEvent(ctx.env, {
     event: 'pass.registered',
     orgId: pass.orgId,
@@ -245,6 +263,7 @@ export async function updatedSerials(
     identity.id,
     Number(input.since ?? '0'),
     MAX_SERIALS,
+    stepFor(ctx.clock.now(), periodFor('A', 1800)),
   );
   if (rows.length === 0) return null;
   await recordAppleEvents(

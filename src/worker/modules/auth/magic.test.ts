@@ -8,6 +8,8 @@ import {
   makeTemplate,
   makeUser,
 } from '../../../../test/helpers/index.ts';
+import { EMAIL_CHANGE_SUBJECT } from '../../../shared/copy/account.ts';
+import { bump as bumpCounter } from '../../platform/counters.ts';
 import { keyedDigest } from '../../platform/crypto.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
@@ -109,6 +111,27 @@ describe('a strong session', () => {
     const jar: Jar = new Map();
     await consumeForm(await linkFor(user.primaryEmail, jar), jar);
     expect(await session(jar)).toMatchObject({ amr: 'magic_link', roles: ['user'] });
+  });
+
+  it('writes no ip_prefix on the holder auth.sign_in audit row', async () => {
+    const user = await makeUser(f());
+    const jar: Jar = new Map();
+    const token = await linkFor(user.primaryEmail, jar);
+    await h.call('/auth/magic/consume', {
+      method: 'POST',
+      body: new URLSearchParams({ token }),
+      headers: {
+        'content-type': 'application/x-www-form-urlencoded',
+        'cf-connecting-ip': '203.0.113.7',
+      },
+      cookies: jar,
+    });
+    const rows = await all<{ ip_prefix: string | null }>(
+      h.env.DB,
+      "SELECT ip_prefix FROM audit_log WHERE action = 'auth.sign_in' AND actor_id = ?",
+      [user.id],
+    );
+    expect(rows).toEqual([{ ip_prefix: null }]);
   });
 });
 
@@ -275,6 +298,66 @@ describe('request', () => {
     expect(h.mail).toHaveLength(0);
     for (let i = 0; i < 3; i++) expect((await requestLink(await knownEmail())).status).toBe(202);
     expect(h.mail).toHaveLength(2);
+  });
+
+  const dayStartOf = () => h.clock.now() - (h.clock.now() % 86_400_000);
+  const orgCount = async (orgId: string) =>
+    (
+      await first<{ count: number }>(h.env.DB, 'SELECT count FROM counters WHERE key = ?', [
+        `magic:org:${orgId}`,
+      ])
+    )?.count ?? 0;
+
+  it('caps the daily budget per org of the pass that made the address known', async () => {
+    const org = await makeOrg(f());
+    const email = addr();
+    await makePass(f(), { orgId: org.id, template: makeTemplate().resolved, holderEmail: email });
+    await bumpCounter(h.env.DB, `magic:org:${org.id}`, dayStartOf(), 200);
+    expect((await requestLink(email)).status).toBe(202);
+    expect(h.mail).toHaveLength(0);
+    expect((await requestLink(await knownEmail())).status).toBe(202);
+    expect(h.mail).toHaveLength(1);
+  });
+
+  it('charges the oldest pass org and sends while under the cap', async () => {
+    const [first1, second] = [await makeOrg(f()), await makeOrg(f())];
+    const email = addr();
+    const tpl = makeTemplate().resolved;
+    // One clock for both passes: `f()` starts a new clock each call, which left the two created_at equal
+    // and the order to the random part of the ids.
+    const onClock = fixtures(h.env, h.clock);
+    await makePass(onClock, { orgId: first1.id, template: tpl, holderEmail: email });
+    h.clock.advance(1000);
+    await makePass(onClock, { orgId: second.id, template: tpl, holderEmail: email });
+    expect((await requestLink(email)).status).toBe(202);
+    expect(h.mail).toHaveLength(1);
+    expect(await orgCount(first1.id)).toBe(1);
+    expect(await orgCount(second.id)).toBe(0);
+  });
+
+  it('charges the inviting org when only a pending invitation made the address known', async () => {
+    const org = await makeOrg(f());
+    const email = addr();
+    const now = h.clock.now();
+    await run(
+      h.env.DB,
+      `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at)
+       VALUES (?, ?, ?, '["read_only"]', ?, ?, ?)`,
+      [`inv-${org.id}`, org.id, email, `th-${org.id}`, now, now + 86_400_000],
+    );
+    await bumpCounter(h.env.DB, `magic:org:${org.id}`, dayStartOf(), 200);
+    expect((await requestLink(email)).status).toBe(202);
+    expect(h.mail).toHaveLength(0);
+  });
+
+  it('caps sends per address per day', async () => {
+    const email = await knownEmail();
+    const emailKey = await keyedDigest(h.env, 'counter.magic-email.v1', email);
+    await bumpCounter(h.env.DB, `magic:emaild:${emailKey}`, dayStartOf(), 10);
+    expect((await requestLink(email)).status).toBe(202);
+    expect(h.mail).toHaveLength(0);
+    expect((await requestLink(await knownEmail())).status).toBe(202);
+    expect(h.mail).toHaveLength(1);
   });
 
   it('keeps an earlier link live when another request arrives', async () => {
@@ -626,6 +709,8 @@ describe('code', () => {
       }
       h.clock.advance(61 * 60_000);
     }
+    // The per-address daily send cap is a separate control; clear it to reach the ceiling.
+    await run(h.env.DB, "DELETE FROM counters WHERE key LIKE 'magic:emaild:%'");
     const owner: Jar = new Map();
     await requestLink(email, owner);
     expect((await consumeCode(email, codeOf(h.mail.at(-1)), owner)).status).toBe(400);
@@ -668,7 +753,7 @@ describe('verify email', () => {
     await consumeForm(tokenOf(h.mail[0]), jar);
     h.mail.length = 0;
     const s = await session(jar);
-    return { jar, csrf: s.csrfToken, userId: s.user.id };
+    return { jar, csrf: s.csrfToken, userId: s.user.id, requester: email };
   }
   const add = (jar: Jar, csrf: string | null, email: string) =>
     h.call('/api/v1/me/emails', {
@@ -678,6 +763,10 @@ describe('verify email', () => {
       headers: csrf ? { 'x-csrf-token': csrf } : {},
     });
 
+  // Each add also mails the account's other addresses a change notice; the link is the other mail.
+  const links = () => h.mail.filter((m) => m.subject === 'Confirm your email');
+  const notices = () => h.mail.filter((m) => m.subject === EMAIL_CHANGE_SUBJECT);
+
   it('requires the CSRF token', async () => {
     const { jar } = await signedIn();
     await expectProblem(await add(jar, null, addr()), 403, 'CSRF_TOKEN');
@@ -686,17 +775,19 @@ describe('verify email', () => {
   });
 
   it('adds the address only after the link is confirmed, and attaches waiting passes', async () => {
-    const { jar, csrf, userId } = await signedIn();
+    const { jar, csrf, userId, requester } = await signedIn();
     const email = addr();
     const pass = await waitingPass(email);
     expect((await add(jar, csrf, email)).status).toBe(202);
-    expect(h.mail).toHaveLength(1);
-    expect(h.mail[0]?.subject).toBe('Confirm your email');
-    expect(h.mail[0]?.text).toContain('account of');
-    expect(codeOf(h.mail[0])).toBe('');
+    expect(h.mail).toHaveLength(2);
+    expect(links()).toHaveLength(1);
+    expect(links()[0]?.to).toBe(email);
+    expect(links()[0]?.text).toContain('account of');
+    expect(codeOf(links()[0])).toBe('');
+    expect(notices().map((m) => m.to)).toEqual([requester]);
     expect(await first(h.env.DB, 'SELECT 1 FROM user_emails WHERE email = ?', [email])).toBeNull();
     expect(await ownerOf(pass.id)).toBeFalsy();
-    const res = await consumeForm(tokenOf(h.mail[0]), jar);
+    const res = await consumeForm(tokenOf(links()[0]), jar);
     expect(res.status).toBe(303);
     expect(res.headers.get('location')).toBe(`/account?verified=${encodeURIComponent(email)}`);
     const row = await first<{ user_id: string; verified_via: string }>(
@@ -712,7 +803,7 @@ describe('verify email', () => {
     const { jar, csrf } = await signedIn();
     const requester = (await session(jar)).user.primaryEmail;
     await add(jar, csrf, addr());
-    const page = await h.call(`/auth/magic?t=${tokenOf(h.mail[0])}`);
+    const page = await h.call(`/auth/magic?t=${tokenOf(links()[0])}`);
     expect(await page.text()).toContain(requester);
   });
 
@@ -720,7 +811,7 @@ describe('verify email', () => {
     const { jar, csrf } = await signedIn();
     const email = addr();
     await add(jar, csrf, email);
-    const token = tokenOf(h.mail[0]);
+    const token = tokenOf(links()[0]);
     h.mail.length = 0;
     const anon = await consumeForm(token, new Map());
     expect(anon.status).toBe(403);
@@ -733,17 +824,23 @@ describe('verify email', () => {
   });
 
   it('stays silent for an address owned by another account', async () => {
-    const { jar, csrf } = await signedIn();
+    const { jar, csrf, requester } = await signedIn();
     const other = await makeUser(f());
     expect((await add(jar, csrf, other.primaryEmail)).status).toBe(202);
-    expect(h.mail).toHaveLength(0);
+    // Nothing reaches the owning account; only the requester's own address hears of the attempt.
+    expect(links()).toHaveLength(0);
+    expect(h.mail.some((m) => m.to === other.primaryEmail)).toBe(false);
+    expect(h.mail.map((m) => m.to)).toEqual([requester]);
   });
 
   it('caps verification mails per address like public sign-in', async () => {
     const { jar, csrf } = await signedIn();
     const email = addr();
     for (let i = 0; i < 8; i++) expect((await add(jar, csrf, email)).status).toBe(202);
-    expect(h.mail).toHaveLength(5);
+    expect(links()).toHaveLength(5);
+    // The requester's change notice is not capped: one per request.
+    expect(notices()).toHaveLength(8);
+    expect(h.mail).toHaveLength(13);
   });
 
   it('refuses at confirmation when the address was taken meanwhile', async () => {
@@ -751,7 +848,7 @@ describe('verify email', () => {
     const email = addr();
     await add(jar, csrf, email);
     await makeUser(f(), { primaryEmail: email });
-    const res = await consumeForm(tokenOf(h.mail[0]), jar);
+    const res = await consumeForm(tokenOf(links()[0]), jar);
     expect(res.status).toBe(403);
     expect(await res.text()).toContain('Email in use');
   });

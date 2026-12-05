@@ -4,6 +4,8 @@ import type {
   ScanCodeInput,
   ScanInput,
 } from '../../../shared/contracts/scan.ts';
+import type { Grant } from '../../platform/authority.ts';
+import type { GrantCond } from '../../platform/authority-cond.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scopeSessionId } from './actor.ts';
@@ -11,7 +13,7 @@ import { barcodeHashOfCode, cleanCode } from './codes.ts';
 import type { ScanActor } from './guard.ts';
 import { failPendingActionClaimStmt } from './repo-act-claim.ts';
 import type { Candidate } from './repo-lookup.ts';
-import { type Claim, pristineClaimFence } from './repo-scans.ts';
+import { type Claim, pristineClaimFence, type ScanVia } from './repo-scans.ts';
 
 type ActBody = z.infer<typeof ScanActRequestSchema>;
 /** `approval` is the PIN form; `redeem` is the id of an approved help request (`approvalOf` splits the two). */
@@ -19,8 +21,16 @@ export type ActRequest = Omit<ActBody, 'input' | 'approval'> & {
   input: ScanCodeInput;
   approval?: Extract<NonNullable<ActBody['approval']>, { pin: string }> | undefined;
   redeem?: string | undefined;
+  /** The id of a granted in-person override (BL6): spent in the action's own batch. */
+  override?: string | undefined;
   /** The staff id Approve as names (`never` mode, Desk-level acts). */
   approveAs?: string | undefined;
+  /** Set by a kiosk path only; the request body cannot carry it. */
+  via?: ScanVia | undefined;
+  /** Server-side only: rows that commit with the check-in's own batch, only while the scan won. */
+  onWin?: ((g: Grant, scanId: string, won: GrantCond[]) => void) | undefined;
+  /** The chosen host of a walk-in (K6b); rides the ledger row into `pass.scanned`. */
+  hostId?: string | undefined;
 };
 /** As sent: a tag read becomes an `ActRequest` once it has chosen its pass. */
 export type ActRequestInput = Omit<ActRequest, 'input'> & { input: ScanInput | ScanCodeInput };
@@ -84,6 +94,7 @@ export function claimOf(
     requestHash,
     method: req.input.method,
     tagId: actor.tag?.tagId ?? null,
+    ...(req.via ? { via: req.via } : {}),
     clientTs: req.clientTs,
     now: ctx.clock.now(),
   };

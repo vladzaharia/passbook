@@ -8,7 +8,11 @@ export const WRITE_KEY_PURPOSES: ReadonlySet<string> = new Set([
   'org_mode.scan.session.create',
   'org_mode.scan.session.update',
   'org_mode.scan.session.hold',
+  'org_mode.scan.session.archive',
+  'org_mode.scan.session.restore',
   'org_mode.scan.device.update',
+  'org_mode.scan.device.pause',
+  'org_mode.scan.device.pin_clear',
   'org_mode.scan.event.assign',
   'org_mode.scan.scanner.update',
   'org_mode.scan.scanner.revoke',
@@ -31,4 +35,5 @@ export const ADMIN_KEY_PURPOSES: ReadonlySet<string> = new Set([
   'org.scan.staff.create',
   'org.scan.staff.update',
   'org.scan.staff.pin_reset',
+  'org_mode.scan.badge.invite',
 ]);

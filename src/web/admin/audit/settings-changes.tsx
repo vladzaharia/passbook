@@ -4,7 +4,8 @@ import {
   type EntitlementKey,
   type EntitlementValue,
 } from '@/shared/contracts/entitlements.ts';
-import { ENTITLEMENT_LABEL } from '@/shared/copy/entitlements.ts';
+import { featureLabel, isOptionKey } from '@/shared/entitlement-options.ts';
+import { changedOptions, rawChange } from '@/shared/entitlement-options-display.ts';
 import { formatValue } from '../orgs/features/values.ts';
 import { ORG_FIELDS } from '../settings/fields-org.ts';
 import { PLATFORM_FIELDS } from '../settings/fields-platform.ts';
@@ -41,18 +42,38 @@ export function settingChanges(detail: unknown): Change[] | undefined {
           : [],
       )
     : Object.entries(changes);
-  const list = pairs.map(([key, v]) => {
+  const list = pairs.flatMap(([key, v]) => {
     const pair =
       typeof v === 'object' && v !== null ? (v as { from?: unknown; to?: unknown }) : null;
     // A feature (org.entitlements_update) reads in its own words: On, a level's name, No limit.
     const feature = LABEL.has(key) ? undefined : ENTITLEMENT_KEYS.find((k) => k === key);
     const text = (x: unknown) => (feature ? formatValue(feature, x as EntitlementValue) : show(x));
-    return {
-      key,
-      label: feature ? ENTITLEMENT_LABEL[feature as EntitlementKey] : (LABEL.get(key) ?? key),
-      from: pair ? text(pair.from) : text(v),
-      to: pair ? text(pair.to) : text(v),
-    };
+    // A split feature (NFC, connectors) reads one line per option that changed, else as a whole.
+    const options =
+      feature && pair
+        ? changedOptions(feature, pair.from as EntitlementValue, pair.to as EntitlementValue)
+        : [];
+    if (options.length > 0)
+      return options.map((o) => ({
+        key: o.line.id,
+        label: o.line.label,
+        from: o.from,
+        to: o.to,
+      }));
+    // No line moved: the raw entries both sides, nothing when the values mean the same.
+    const raw =
+      feature && pair && isOptionKey(feature)
+        ? rawChange(feature, pair.from as EntitlementValue, pair.to as EntitlementValue)
+        : undefined;
+    if (feature && pair && isOptionKey(feature) && !raw) return [];
+    return [
+      {
+        key,
+        label: feature ? featureLabel(feature as EntitlementKey) : (LABEL.get(key) ?? key),
+        from: raw ? raw.from : pair ? text(pair.from) : text(v),
+        to: raw ? raw.to : pair ? text(pair.to) : text(v),
+      },
+    ];
   });
   return list.length > 0 ? list : undefined;
 }

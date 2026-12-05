@@ -77,6 +77,7 @@ export const ISSUE_COPY: Record<string, string> = {
   custom_group_on_client: 'A custom group can sign in to the app.',
   client_not_found: 'Sign in to PassBook with Polaris ID once.',
   snapshot_failed: 'The last group read failed.',
+  no_platform_admin: 'No platform admin is granted. The next admin group sign-in becomes one.',
   env_layout: `The Polaris ID version setting is invalid.${DEPLOY}`,
   env_key: `The API key is missing.${DEPLOY}`,
   env_client: `The app id is missing.${DEPLOY}`,
@@ -87,8 +88,9 @@ export const ISSUE_COPY: Record<string, string> = {
   group_protected: `A protected group is misconfigured.${DEPLOY}`,
   env_custom_prefix: `The custom group prefix is invalid.${DEPLOY}`,
   env_custom_limit: `The custom group limit is invalid.${DEPLOY}`,
-  env_adopt: `The adopt setting is invalid.${DEPLOY}`,
+  env_adopt: `The adopt setting is invalid. Each entry is an id or { id, delegable }.${DEPLOY}`,
   env_claim_keys: `The claim keys are invalid.${DEPLOY}`,
+  env_breaker: `A breaker cap is invalid.${DEPLOY}`,
 };
 
 /** One issue's sentence: the code's text with the role named by its label. */

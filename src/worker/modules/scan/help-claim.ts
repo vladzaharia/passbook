@@ -1,3 +1,4 @@
+import type { AssuranceLevel } from '../../../shared/contracts/assurance.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import type { ScanHelpRequest } from '../../../shared/contracts/scan-help.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
@@ -20,6 +21,8 @@ export interface Responder {
   userId: string | null;
   scannerId: string | null;
   role: ScanRole;
+  /** The responder's binding level now (badge sign-in, or a live step-up); null for a PIN sign-in or an admin. */
+  level: AssuranceLevel | null;
 }
 
 /**
@@ -34,12 +37,24 @@ export function responderOf(actor: ScanActor): Responder {
     // An admin who joined this device (never a web session: it has no device) answers as themselves.
     if (actor.actor.type !== 'user' || !actor.role || !actor.tenantAuthority)
       throw helpError('HELP_RESPONDER_DEVICE', 'Only a staff device can answer.');
-    return { staffId: null, userId: actor.actor.id, scannerId: device.id, role: actor.role };
+    return {
+      staffId: null,
+      userId: actor.actor.id,
+      scannerId: device.id,
+      role: actor.role,
+      level: null,
+    };
   }
   if (actor.principal !== 'scanner')
     throw helpError('HELP_RESPONDER_DEVICE', 'Only a staff device can answer.');
   if (!actor.staff || !actor.role) throw helpError('STAFF_NOT_BOUND', 'Sign in to answer.');
-  return { staffId: actor.staff.id, userId: null, scannerId: device.id, role: actor.role };
+  return {
+    staffId: actor.staff.id,
+    userId: null,
+    scannerId: device.id,
+    role: actor.role,
+    level: actor.staff.level,
+  };
 }
 
 /** A request of this actor's session, in its org and mode; anything else is not found. */

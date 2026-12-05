@@ -11,6 +11,7 @@ import { type Kit, setupKit } from './pass-test-fixtures.ts';
 import { applyRemoval } from './remove-build.ts';
 import type { Pass } from './repo.ts';
 import { currentPassJson, getPass } from './repo-read-pass.ts';
+import { startRolling } from './rolling-test-fixtures.ts';
 import { setupTenantTestAuth, type TenantTestAuth } from './tenant-test-fixtures.ts';
 
 const ORIGIN = 'https://wallet.test';
@@ -173,6 +174,41 @@ describe('POST /passes/{id}/remove and /restore', () => {
     expect((await getPass(kit.env.DB, pass.id))?.removedAt).toBeNull();
   });
 
+  it('reaches the device for a rolling pass', async () => {
+    const pass = await kit.pass();
+    await startRolling(kit, pass);
+    const apple = { authorization: `ApplePass ${deviceToken(pass)}` };
+    await app.request(
+      `${ORIGIN}/wallet/v1/devices/rm-roll/registrations/${TYPE}/${pass.serial}`,
+      {
+        method: 'POST',
+        headers: { ...apple, 'content-type': 'application/json' },
+        body: JSON.stringify({ pushToken: 'd'.repeat(64) }),
+      },
+      kit.env,
+    );
+    kit.clock.advance(1000);
+    expect((await post(`/${pass.id}/remove`)).status).toBe(200);
+    kit.clock.advance(1000);
+    await app.request(`${ORIGIN}/wallet/v1/devices/rm-roll/registrations/${TYPE}`, {}, kit.env);
+    const fetched = await app.request(
+      `${ORIGIN}/wallet/v1/passes/${TYPE}/${pass.serial}`,
+      { headers: apple },
+      kit.env,
+    );
+    expect(fetched.status).toBe(200);
+    const devices = PassDevicesSchema.parse(
+      await (
+        await app.request(
+          `${ORIGIN}/api/v1/passes/${pass.id}/devices`,
+          { headers: auth.admin() },
+          kit.env,
+        )
+      ).json(),
+    );
+    expect(devices.removal).toMatchObject({ total: 1, done: 1 });
+  });
+
   it('keeps a removed pass removed through later publishes, and restores a voided pass as voided', async () => {
     const pass = await kit.pass();
     await post(`/${pass.id}/void`);
@@ -223,7 +259,7 @@ describe('POST /passes/{id}/remove and /restore', () => {
     const pass = await kit.pass();
     const other = await makeOrg(kit.fx, { name: 'Elsewhere' });
     expect((await post(`/${pass.id}/remove`, {}, {})).status).toBe(401);
-    await expectProblem(await post(`/${pass.id}/remove`, {}, auth.user()), 403, 'FORBIDDEN');
+    await expectProblem(await post(`/${pass.id}/remove`, {}, auth.user()), 404, 'PASS_NOT_FOUND');
     expect(
       (
         await post(
@@ -256,8 +292,8 @@ describe('POST /passes/{id}/remove and /restore', () => {
     const other = await makeOrg(kit.fx, { name: 'Membership required' });
     const pass = await kit.pass({ orgId: other.id });
 
-    await expectProblem(await post(`/${pass.id}/remove`), 403, 'FORBIDDEN');
-    await expectProblem(await post(`/${pass.id}/restore`), 403, 'FORBIDDEN');
+    await expectProblem(await post(`/${pass.id}/remove`), 404, 'PASS_NOT_FOUND');
+    await expectProblem(await post(`/${pass.id}/restore`), 404, 'PASS_NOT_FOUND');
     expect((await getPass(kit.env.DB, pass.id))?.removedAt).toBeNull();
 
     await auth.addOrg(other.id);

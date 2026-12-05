@@ -1,5 +1,8 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { all, first, run } from '../../platform/db.ts';
+import { createServiceContext } from '../../platform/service-context.ts';
+import { setDevicePaused } from './device-pause.ts';
+import type { ScanActor } from './guard.ts';
 import { kit, makeHelpSession, setupActionFixture } from './help-raise-test-fixtures.ts';
 
 const rings = vi.hoisted(() => [] as { scannerId?: string; body: object }[]);
@@ -168,6 +171,19 @@ describe('remote kiosk pause and resume (D26)', () => {
     const test = await makeHelpSession({ staffRole: 'manager', mode: 'test' });
     expect((await w.post(test.first.headers, w.kiosk.id, 'pause')).status).toBe(404);
     expect((await w.post(w.s.first.headers, 'nope', 'pause')).status).toBe(404);
+    expect(await pausedAt(w.kiosk.id)).toBeNull();
+  });
+
+  it('only a staff device answers: a till key or a kiosk is not a responder', async () => {
+    const w = await world();
+    const ctx = createServiceContext(kit.env, { clock: kit.clock });
+    for (const actor of [
+      { scanner: { id: 's1', deviceRole: 'scan' }, apiKeyId: 'key-1' },
+      { scanner: { id: 'k1', deviceRole: 'kiosk' }, principal: 'scanner' },
+    ])
+      await expect(
+        setDevicePaused(ctx, actor as unknown as ScanActor, w.kiosk.id, true),
+      ).rejects.toMatchObject({ code: 'HELP_RESPONDER_DEVICE' });
     expect(await pausedAt(w.kiosk.id)).toBeNull();
   });
 

@@ -47,6 +47,7 @@ import {
 import { comeBack, returnTarget } from './outbound-return.ts';
 import { OutboundFinish, OutboundVerifyStep } from './outbound-server.tsx';
 import { OutboundReview, OutboundStepEvents, OutboundStepWhere } from './outbound-steps.tsx';
+import { VerifyReceiver } from './verify-receiver.tsx';
 
 type Created = z.infer<typeof WebhookEndpointCreatedSchema>;
 
@@ -299,6 +300,7 @@ export function OutboundFlow({
             ) : null}
             {id === 'test' ? (
               <div className="flex max-w-xl min-w-0 flex-col gap-4">
+                {canManage ? <VerifyReceiver endpointId={created.endpoint.id} /> : null}
                 <LiveCheck
                   mode="send"
                   host={host}

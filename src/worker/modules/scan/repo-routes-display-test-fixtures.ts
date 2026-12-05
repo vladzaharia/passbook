@@ -1,8 +1,9 @@
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import type { PassJson } from '../../../passkit/types.ts';
 import { first, run } from '../../platform/db.ts';
 
 export function clearPreviewAudit(db: D1Database) {
-  return run(db, 'DELETE FROM audit_log');
+  return editAuditLog(db, 'DELETE FROM audit_log');
 }
 
 export function previewPassIdentity(db: D1Database, passId: string) {

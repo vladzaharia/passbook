@@ -139,10 +139,13 @@ export const PassDetailSchema = PassSummarySchema.extend({
   ownerName: z.string().nullable(),
   ownerEmail: z.string().nullable(),
   personalization: z.record(z.string(), JsonSchema),
+  /** The holder personalized the pass in Apple Wallet; an admin can reset it. */
+  personalized: z.boolean(),
   fieldSources: z.record(z.string(), FieldSourceSchema),
   /** Signed pass.json of the current version, for rendering. */
   passJson: z.record(z.string(), z.unknown()),
-  assetBaseUrl: z.string(),
+  /** Null for a linked staff badge pass: the image base embeds its link token. */
+  assetBaseUrl: z.string().nullable(),
   /** Image files the pass can load: template files plus per-pass overrides. */
   assetNames: z.array(z.string()),
   /** A stamp card's count against its own template version; null for any other pass. */
@@ -151,8 +154,9 @@ export const PassDetailSchema = PassSummarySchema.extend({
   term: PassTermSchema.nullable().optional(),
   /** Users removed this pass from their account; hook B skips them until cleared. */
   blockedUsers: z.array(z.object({ id: IdSchema, name: z.string().nullable() })),
-  downloadUrl: z.string(),
-  publicUrl: z.string(),
+  /** Null for a linked staff badge pass: an admin gets a link only by rotating it. */
+  downloadUrl: z.string().nullable(),
+  publicUrl: z.string().nullable(),
   /** A test pass of a developer org: a preview only, shown with the TEST PREVIEW band on every channel. */
   testPreview: z.boolean().default(false),
   /** What each delivery channel offers this pass, with its source, reason and retirement. */

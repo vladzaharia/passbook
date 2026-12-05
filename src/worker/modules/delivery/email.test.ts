@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { linkToken, saveOrgSettings } from '../../../../test/helpers/index.ts';
-import { run } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { putPassAsset } from '../passes/asset-service.ts';
 import { type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
@@ -64,7 +64,8 @@ describe('pass email buddy (email.buddy)', () => {
     expect(on.html).toContain(`src="${top}"`);
     expect(on.html).toContain('-legs-2x.png');
     // The words stay the org's: the plain-text part is the same with or without the buddy.
-    expect(on.text.replace(/\/p\/[\w-]+/g, '/p/T')).toBe(off.text.replace(/\/p\/[\w-]+/g, '/p/T'));
+    const words = (text: string) => text.replace(/\/[pu]\/[\w.-]+/g, '/p/T');
+    expect(words(on.text)).toBe(words(off.text));
 
     await saveOrgSettings(kit.ctx.env.DB, kit.org.id, { 'email.buddy': null }, kit.ctx.clock.now());
     expect((await sendOne()).html).not.toContain('/email/buddy-');
@@ -133,5 +134,27 @@ describe("the pass's icon and logo", () => {
       resolve.mockRestore();
       warn.mockRestore();
     }
+  });
+});
+
+describe('pass email personalization window', () => {
+  it('opens only when the pass is attached', async () => {
+    const window = (id: string) =>
+      first<{ closes_at: number }>(
+        kit.env.DB,
+        'SELECT closes_at FROM pass_personalization_windows WHERE pass_id = ?',
+        [id],
+      );
+    const pass = await kit.pass();
+    await sendOne(pass);
+    expect(await window(pass.id)).toBeNull();
+    const { outboxId } = await enqueuePassEmail(job(), {
+      passId: pass.id,
+      to: `holder-${++sends}@example.com`,
+      attach: true,
+      expected: pass,
+    });
+    await handleEmailSend({ kind: 'email.send', outboxId }, job());
+    expect(await window(pass.id)).not.toBeNull();
   });
 });

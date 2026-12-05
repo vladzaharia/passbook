@@ -10,7 +10,7 @@ import type {
 } from './contracts/scan-device-type.ts';
 import type { EntitlementValues } from './entitlement-impact.ts';
 import { DEVICE_TYPES, type DeviceType } from './scan-roles.ts';
-import { CONSOLE_MIN_WIDTH } from './scan-surfaces.ts';
+import { CONSOLE_MIN_HEIGHT, CONSOLE_MIN_WIDTH } from './scan-surfaces.ts';
 
 /** The plan key each type needs (decision §3). Kiosk walk-in is a feature of a Kiosk, not a type. */
 export const DEVICE_TYPE_KEY: Record<DeviceType, DeviceTypeKey | null> = {
@@ -38,7 +38,7 @@ export const LAPSED_TYPE: Partial<
 function includedFrom(key: DeviceTypeKey): EntitlementPreset | null {
   const presets = entitlementDef(key).presets;
   for (const id of ENTITLEMENT_PRESETS) {
-    if (id === 'legacy' || id === 'developer') continue;
+    if (id === 'legacy' || id === 'developer' || id === 'personal') continue;
     if (entitledValue(key, presets[id])) return id;
   }
   return null;
@@ -73,7 +73,10 @@ function capabilityOption(
   capabilities: ScanDeviceCapabilities | null,
 ): DeviceTypeOption {
   if (type === 'operator') {
-    if (capabilities && capabilities.width < CONSOLE_MIN_WIDTH)
+    if (
+      capabilities &&
+      (capabilities.width < CONSOLE_MIN_WIDTH || capabilities.height < CONSOLE_MIN_HEIGHT)
+    )
       return { type, allowed: true, fallback: 'scanner', reason: 'operator-too-small' };
     return capabilities
       ? { type, allowed: true }

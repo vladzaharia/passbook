@@ -6,6 +6,7 @@ import {
   type ActionPreflightReadPlan,
   prepareCheckInReads,
 } from './act-preflight.ts';
+import { type SpecReads, specStats } from './act-spec-reads.ts';
 import {
   type PendingDisplayHistorySource,
   planPendingDisplayHistorySource,
@@ -30,12 +31,19 @@ export interface ActionReads {
   bind(actor: ScanActor, found: Found): void;
 }
 
+const needsDisplayReads = (found: Found) => {
+  const needs = displayNeedsFor(found);
+  return needs.history.length > 0 || needs.ledger.length > 0;
+};
+
 /** Capture all pass and history reads with admission, including chooser and refusal paths. */
 export function planActionReads(
   ctx: ServiceContext,
   actor: ScanActor,
   req: ActRequest,
   scanId: string,
+  /** Reads the claim batch took for the pass the credential names: used when they still hold. */
+  spec: SpecReads | null = null,
 ): ActionReads {
   const histories = new Map<string | null, PreloadedDisplayHistory>();
   let source: PendingDisplayHistorySource | null = null;
@@ -55,7 +63,16 @@ export function planActionReads(
     async prepare(found) {
       const picked = pickFor(actor, found, req);
       const action = picked === 'choose' ? undefined : picked;
-      const plan = action ? prepareCheckInReads(ctx, actor, found, action) : null;
+      // A hit answers from the claim's reads. Anything that differs (or a read this plan adds) is a miss.
+      const speculated =
+        action && spec && !needsDisplayReads(found)
+          ? await spec.preflight(ctx, actor, found, action)
+          : null;
+      if (action && spec) {
+        if (speculated) specStats.hit++;
+        else specStats.miss++;
+      }
+      const plan = speculated ?? (action ? prepareCheckInReads(ctx, actor, found, action) : null);
       if (action && !plan) throw new StaleScanAuthority();
       reads.plan = plan;
       reads.passFence = null;

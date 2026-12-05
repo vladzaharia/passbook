@@ -17,10 +17,13 @@ export function hitStatements(
     stmt(
       db,
       `SELECT revoked_at, credential_epoch, config_epoch, staff_id, staff_since, staff_auth_epoch,
-         staff_seen_at, staff_confirmed_at, staff_until, paused_at, token_hash, csrf_secret,
+         staff_seen_at, staff_confirmed_at, staff_until, paused_at, staff_via, staff_badge_id,
+         staff_badge_credential_generation, staff_badge_lifecycle_generation, staff_level, staff_step_level,
+         staff_step_seen_at, token_hash, csrf_secret,
          ${HAS_SCREENS_SQL} AS has_screens,
          (SELECT status FROM orgs WHERE orgs.id=scanners.org_id) AS org_status,
-         (SELECT config_epoch || ':' || status || ':' || updated_at FROM scanning_sessions WHERE id = ?2) AS session_mark,
+         (SELECT config_epoch || ':' || status || ':' || updated_at || ':' || COALESCE(archived_at, '') || ':' || COALESCE(deleted_at, '')
+            FROM scanning_sessions WHERE id = ?2) AS session_mark,
          (SELECT group_concat(id || ':' || config_epoch || ':' || COALESCE(archived_at, ''), '|')
             FROM (SELECT id, config_epoch, archived_at FROM scan_events
                   WHERE id IN (SELECT value FROM json_each(?3)) ORDER BY id)) AS events_mark,

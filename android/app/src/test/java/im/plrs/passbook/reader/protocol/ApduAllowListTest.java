@@ -28,13 +28,31 @@ public class ApduAllowListTest {
         vectors = new JSONObject(new String(Files.readAllBytes(dir.resolve("test/vectors/reader-allow-list.json")), StandardCharsets.UTF_8));
     }
 
+    private static TagLock level(String name) {
+        TagLock l = TagLock.of(name);
+        assertEquals("unknown lock " + name, name, l.name().toLowerCase(java.util.Locale.ROOT));
+        return l;
+    }
+
+    /** A missing level is NONE; a mistyped one fails instead of diverging from the TypeScript runner. */
+    private static TagLock lock(JSONObject v) throws org.json.JSONException { return v.has("lock") ? level(v.getString("lock")) : TagLock.NONE; }
+
+    @Test public void everyEffectiveLockVector() throws Exception {
+        JSONArray list = vectors.getJSONArray("effective");
+        assertEquals(6, list.length());
+        for (int i = 0; i < list.length(); i++) {
+            JSONArray v = list.getJSONArray(i);
+            assertEquals(v.toString(), level(v.getString(2)), TagLock.effective(v.getBoolean(0), level(v.getString(1))));
+        }
+    }
+
     @Test public void everyApduVector() throws Exception {
         JSONArray list = vectors.getJSONArray("apdu");
         assertTrue(list.length() > 0);
         for (int i = 0; i < list.length(); i++) {
             JSONObject v = list.getJSONObject(i);
             Options options = new Options(v.optBoolean("passThrough", true), v.optString("chip", "unknown"),
-                v.has("ccSize") ? v.getInt("ccSize") : null, v.optBoolean("lock"), null);
+                v.has("ccSize") ? v.getInt("ccSize") : null, lock(v), null);
             assertEquals("apdu " + v, v.getBoolean("allowed"),
                 ApduAllowList.isApduAllowed(v.getString("apdu"), Intent.of(v.getString("intent")), options));
         }
@@ -45,7 +63,7 @@ public class ApduAllowListTest {
         for (int i = 0; i < list.length(); i++) {
             JSONObject v = list.getJSONObject(i);
             assertEquals("frame " + v, v.getBoolean("allowed"),
-                ApduAllowList.isType2FrameAllowed(v.getString("frame"), v.getString("chip"), null, v.optBoolean("lock")));
+                ApduAllowList.isType2FrameAllowed(v.getString("frame"), v.getString("chip"), null, lock(v)));
         }
     }
 
@@ -72,7 +90,8 @@ public class ApduAllowListTest {
             JSONArray steps = seq.getJSONArray("steps");
             for (int s = 0; s < steps.length(); s++) {
                 JSONObject step = steps.getJSONObject(s);
-                boolean got = ApduAllowList.isApduAllowed(step.getString("apdu"), Intent.WRITE, new Options(true, "unknown", null, false, gate));
+                if (step.has("probe")) { gate = ApduAllowList.probe(gate, step.getString("probe")); continue; }
+                boolean got = ApduAllowList.isApduAllowed(step.getString("apdu"), Intent.WRITE, new Options(true, "unknown", null, TagLock.NONE, gate));
                 assertEquals(seq.getString("name") + " step " + (s + 1), step.getBoolean("allowed"), got);
                 if (step.getBoolean("allowed")) gate = ApduAllowList.observe(gate, step.getString("apdu"), step.getString("resp"));
             }

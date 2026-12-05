@@ -1,6 +1,7 @@
 import { KioskStatusSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import {
   KioskDeviceParamsSchema,
+  KioskPinLockSchema,
   KioskPresetListSchema,
 } from '../../../shared/contracts/scan-kiosk-admin.ts';
 import { ScanDevicePauseSchema } from '../../../shared/contracts/scan-session.ts';
@@ -9,9 +10,11 @@ import { NotFoundError, UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { authOf, type C, tenantAuthorityOf } from '../passes/http.ts';
+import { assertWritable } from '../scan/scanning-session-fence.ts';
 import { loadScanningSession } from '../scan/scanning-sessions.ts';
 import { sessionAuthority } from '../scan/target-authority.ts';
 import { kioskOf, reloadKiosk, setKioskPaused } from './control.ts';
+import { clearKioskPinLock } from './pin-lock.ts';
 import { KIOSK_PRESETS } from './presets.ts';
 import { kioskStatus } from './status.ts';
 
@@ -31,9 +34,11 @@ async function caller(c: C, id: string, capability: 'scanning:read' | 'scanning:
     if (auth.orgId !== row.org_id)
       throw new NotFoundError('Scanning session not found.', 'SCANNING_SESSION_NOT_FOUND');
     const authority = await tenantAuthorityOf(ctx, auth, row.org_id, capability);
+    if (capability === 'scanning:manage') assertWritable(row);
     return { ctx, row, actorId: auth.keyId, authority };
   }
   const authority = await sessionAuthority(ctx, auth, row.org_id, capability);
+  if (capability === 'scanning:manage') assertWritable(row);
   return { ctx, row, actorId: currentUserId(c), authority };
 }
 
@@ -62,6 +67,24 @@ export function registerKioskAdmin(router: Router): void {
     const w = await caller(c, id, 'scanning:manage');
     return c.json(await reloadKiosk(w.ctx, w.actorId, w.row.id, deviceId, w.authority));
   });
+  register(
+    router,
+    'scanners',
+    {
+      method: 'post',
+      path: '/{id}/devices/{deviceId}/clear-pin-lock',
+      summary: 'Clear a kiosk’s PIN lock',
+      // Like pausing, it needs no plan: a locked kiosk is always the admin's to free.
+      auth: { scope: WRITE.scope, capability: WRITE.capability },
+      params: KioskDeviceParamsSchema,
+      response: KioskPinLockSchema,
+    },
+    async (c) => {
+      const { id, deviceId } = c.req.valid('param');
+      const w = await caller(c, id, 'scanning:manage');
+      return c.json(await clearKioskPinLock(w.ctx, w.actorId, w.row.id, deviceId, w.authority));
+    },
+  );
   register(
     router,
     'scanners',

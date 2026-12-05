@@ -127,7 +127,7 @@ function stamp(
 }
 
 /**
- * Plan a pass's historical display from bounded, signed event proofs. The returned statements
+ * Plan a pass's historical display from bounded, shape-checked event records (unkeyed). The returned statements
  * must run alongside the caller's final actor/pass/gate authority in one D1 batch; no history
  * leaves this module until finalize validates that transaction: the authority holds, the counts
  * and newest scans still match what was read, and the pass is still the one it was read for.

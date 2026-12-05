@@ -11,10 +11,15 @@ const root = resolve(import.meta.dirname, '..');
 /** Each group is a one-line reason and the test files or globs behind it. */
 export const GROUPS: { reason: string; paths: string[] }[] = [
   {
+    reason: 'The iOS generated contract-ops list must match the native contracts',
+    paths: ['src/shared/contracts/native-contract-ops.test.ts'],
+  },
+  {
     reason: 'Route table, OpenAPI snapshot, operation lists and guard inventories list every route',
     paths: [
       'src/worker/app-routes.test.ts',
       'src/worker/platform/openapi-snapshot.test.ts',
+      'src/worker/platform/openapi-secret-keys.test.ts',
       'src/worker/platform/openapi-lists.test.ts',
       'src/worker/platform/openapi-guard-parity.test.ts',
       'src/worker/platform/openapi-feature.test.ts',
@@ -26,6 +31,7 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
       'src/worker/modules/feature-limits-coverage.test.ts',
       'src/worker/modules/workbench/inventory.test.ts',
       'src/worker/modules/scan/routes-key-parity.test.ts',
+      'src/worker/modules/scan/scanning-session-archive-fence.test.ts',
       'test/polaris-binding/route-table.test.ts',
     ],
   },
@@ -50,6 +56,18 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
       'tools/lib/migration-numbers.test.ts',
       'tools/lib/migration-order.test.ts',
       'tools/lib/migrations-frozen.test.ts',
+    ],
+  },
+  {
+    reason:
+      'Every outlet of a pass link, file or wallet save is listed against the linked-badge guard',
+    paths: ['src/worker/modules/passes/linked-inventory.test.ts'],
+  },
+  {
+    reason: 'A rolling pass shows its static scan code on no holder route, page, mail or log',
+    paths: [
+      'src/worker/modules/public/rolling-holder.test.ts',
+      'src/worker/modules/bundles/rolling-public.test.ts',
     ],
   },
   {

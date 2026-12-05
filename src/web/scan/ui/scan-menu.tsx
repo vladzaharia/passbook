@@ -9,8 +9,8 @@ import {
   Hand,
   LayoutDashboard,
   LogOut,
-  MonitorSmartphone,
   Nfc,
+  QrCode,
   Sun,
   Timer,
   Unplug,
@@ -18,7 +18,7 @@ import {
   UserRoundX,
   Volume2,
 } from 'lucide-react';
-import { lazy, type ReactNode, Suspense, useState } from 'react';
+import type { ReactNode } from 'react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
 import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
@@ -33,15 +33,10 @@ import {
   DropdownMenuTrigger,
   useIgnoreOpeningGesture,
 } from '../../ui/dropdown-menu.tsx';
-import type { ScanApi } from '../api/scan-api.ts';
 import { PUSH_COPY } from '../push/copy.ts';
 import type { PushControl } from '../push/use-push.ts';
 import { MenuTrigger } from './capsule.tsx';
 import { UI_COPY } from './copy.ts';
-
-const FlipSheet = lazy(() =>
-  import('../role/flip-sheet.tsx').then((m) => ({ default: m.FlipSheet })),
-);
 
 export type CameraChoice = 'back' | 'back-wide' | 'front';
 
@@ -113,13 +108,13 @@ export interface ScanMenuProps {
   canSwitchStaff?: boolean;
   onSwitchStaff?: () => void;
   /** A paired phone can face a customer; absent for terminals and admin sessions. */
-  flip?: { api: ScanApi; refetch: () => Promise<void> };
   /** Assign tag: absent when this scanner cannot assign; disabled offline. */
   tags?: { offline: boolean; onSelect: () => void } | null;
   /** Web Push on this device; absent when the browser or platform has none. */
   push?: PushControl | null;
   /** Manager PIN or admin principal: opens the admin scanning pages. */
   onManage?: () => void;
+  onAddScanner?: () => void;
   /** An admin session exists: ends it. */
   onPolarisSignOut?: () => void;
   onShift: () => void;
@@ -133,155 +128,144 @@ export interface ScanMenuProps {
 
 /** One list: an action sheet on a phone, a dropdown from 640 px (the kit's menu does both). */
 export function ScanMenu(p: ScanMenuProps) {
-  const [flipOpen, setFlipOpen] = useState(false);
   return (
-    <>
-      <DropdownMenu
-        {...(p.open === undefined ? {} : { open: p.open })}
-        onOpenChange={p.onOpenChange}
+    <DropdownMenu {...(p.open === undefined ? {} : { open: p.open })} onOpenChange={p.onOpenChange}>
+      <DropdownMenuTrigger asChild>
+        <MenuTrigger />
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align="end"
+        className="z-[60] min-w-72 [&_[role=menuitem]]:min-h-11 [&_[role=menuitem]]:text-base"
       >
-        <DropdownMenuTrigger asChild>
-          <MenuTrigger />
-        </DropdownMenuTrigger>
-        <DropdownMenuContent
-          align="end"
-          className="z-[60] min-w-72 [&_[role=menuitem]]:min-h-11 [&_[role=menuitem]]:text-base"
-        >
-          <DropdownMenuItem onSelect={p.onShift}>
-            <Activity aria-hidden />
-            This shift
+        <DropdownMenuItem onSelect={p.onShift}>
+          <Activity aria-hidden />
+          This shift
+        </DropdownMenuItem>
+        {p.tags ? (
+          <DropdownMenuItem
+            disabled={p.tags.offline}
+            onSelect={p.tags.onSelect}
+            data-testid="scan-menu-assign-tag"
+          >
+            <Nfc aria-hidden />
+            {SCAN_TAG_COPY.menu.assign}
+            {p.tags.offline ? (
+              <span className="ms-auto text-xs text-fg-muted">{SCAN_TAG_COPY.menu.offline}</span>
+            ) : null}
           </DropdownMenuItem>
-          {p.tags ? (
-            <DropdownMenuItem
-              disabled={p.tags.offline}
-              onSelect={p.tags.onSelect}
-              data-testid="scan-menu-assign-tag"
-            >
-              <Nfc aria-hidden />
-              {SCAN_TAG_COPY.menu.assign}
-              {p.tags.offline ? (
-                <span className="ms-auto text-xs text-fg-muted">{SCAN_TAG_COPY.menu.offline}</span>
-              ) : null}
-            </DropdownMenuItem>
+        ) : null}
+        <CheckItem icon={<Volume2 aria-hidden />} checked={p.sound} onCheckedChange={p.onSound}>
+          Sound
+          {p.handheld && !p.handheld.canBuzz ? (
+            <span className="block text-sm text-fg-muted">
+              {SCAN_HANDHELD_COPY.menu.noVibration}
+            </span>
           ) : null}
-          <CheckItem icon={<Volume2 aria-hidden />} checked={p.sound} onCheckedChange={p.onSound}>
-            Sound
-            {p.handheld && !p.handheld.canBuzz ? (
-              <span className="block text-sm text-fg-muted">
-                {SCAN_HANDHELD_COPY.menu.noVibration}
-              </span>
+        </CheckItem>
+        <CheckItem
+          icon={<Hand aria-hidden />}
+          checked={p.holdResults}
+          onCheckedChange={p.onHoldResults}
+        >
+          Keep results until tapped
+        </CheckItem>
+        {p.push ? (
+          <CheckItem
+            icon={<BellRing aria-hidden />}
+            checked={p.push.on}
+            onCheckedChange={p.push.onToggle}
+            disabled={p.push.busy || p.push.denied}
+          >
+            {PUSH_COPY.menu}
+            {p.push.denied ? (
+              <span className="block text-sm text-fg-muted">{PUSH_COPY.denied}</span>
             ) : null}
           </CheckItem>
-          <CheckItem
-            icon={<Hand aria-hidden />}
-            checked={p.holdResults}
-            onCheckedChange={p.onHoldResults}
-          >
-            Keep results until tapped
-          </CheckItem>
-          {p.push ? (
+        ) : null}
+        {p.handheld ? (
+          <>
             <CheckItem
-              icon={<BellRing aria-hidden />}
-              checked={p.push.on}
-              onCheckedChange={p.push.onToggle}
-              disabled={p.push.busy || p.push.denied}
+              icon={<Sun aria-hidden />}
+              checked={p.handheld.sunlight}
+              onCheckedChange={p.handheld.onSunlight}
             >
-              {PUSH_COPY.menu}
-              {p.push.denied ? (
-                <span className="block text-sm text-fg-muted">{PUSH_COPY.denied}</span>
-              ) : null}
+              {SCAN_HANDHELD_COPY.menu.sunlight}
             </CheckItem>
-          ) : null}
-          {p.handheld ? (
-            <>
-              <CheckItem
-                icon={<Sun aria-hidden />}
-                checked={p.handheld.sunlight}
-                onCheckedChange={p.handheld.onSunlight}
-              >
-                {SCAN_HANDHELD_COPY.menu.sunlight}
-              </CheckItem>
-              <CheckItem
-                icon={<ArrowLeftRight aria-hidden />}
-                checked={p.handheld.leftHand}
-                onCheckedChange={p.handheld.onLeftHand}
-              >
-                {SCAN_HANDHELD_COPY.menu.leftHand}
-              </CheckItem>
-            </>
-          ) : null}
-          <DropdownMenuSeparator />
-          {p.cameraAvailable !== false ? (
-            <>
-              <DropdownMenuLabel>Camera</DropdownMenuLabel>
-              <DropdownMenuRadioGroup
-                value={p.camera}
-                onValueChange={(v) => p.onCamera(v as CameraChoice)}
-              >
-                <DropdownMenuRadioItem value="back">Back</DropdownMenuRadioItem>
-                {p.hasWide !== false ? (
-                  <DropdownMenuRadioItem value="back-wide">Back wide</DropdownMenuRadioItem>
-                ) : null}
-                <DropdownMenuRadioItem value="front">Front</DropdownMenuRadioItem>
-              </DropdownMenuRadioGroup>
-            </>
-          ) : null}
-          {p.hasReader && p.cameraAvailable !== false ? (
-            <>
-              <CheckItem
-                icon={<CameraOff aria-hidden />}
-                checked={p.cameraOff ?? false}
-                onCheckedChange={(v) => p.onCameraOff?.(v)}
-              >
-                Camera off
-              </CheckItem>
-              <DropdownMenuItem onSelect={p.onReaderTips}>
-                <BookOpen aria-hidden />
-                Reader tips
-              </DropdownMenuItem>
-            </>
-          ) : null}
-          <DropdownMenuSeparator />
-          {p.canSwitchStaff ? (
-            <DropdownMenuItem onSelect={p.onSwitchStaff}>
-              <UserRoundCog aria-hidden />
-              Switch staff
+            <CheckItem
+              icon={<ArrowLeftRight aria-hidden />}
+              checked={p.handheld.leftHand}
+              onCheckedChange={p.handheld.onLeftHand}
+            >
+              {SCAN_HANDHELD_COPY.menu.leftHand}
+            </CheckItem>
+          </>
+        ) : null}
+        <DropdownMenuSeparator />
+        {p.cameraAvailable !== false ? (
+          <>
+            <DropdownMenuLabel>Camera</DropdownMenuLabel>
+            <DropdownMenuRadioGroup
+              value={p.camera}
+              onValueChange={(v) => p.onCamera(v as CameraChoice)}
+            >
+              <DropdownMenuRadioItem value="back">Back</DropdownMenuRadioItem>
+              {p.hasWide !== false ? (
+                <DropdownMenuRadioItem value="back-wide">Back wide</DropdownMenuRadioItem>
+              ) : null}
+              <DropdownMenuRadioItem value="front">Front</DropdownMenuRadioItem>
+            </DropdownMenuRadioGroup>
+          </>
+        ) : null}
+        {p.hasReader && p.cameraAvailable !== false ? (
+          <>
+            <CheckItem
+              icon={<CameraOff aria-hidden />}
+              checked={p.cameraOff ?? false}
+              onCheckedChange={(v) => p.onCameraOff?.(v)}
+            >
+              Camera off
+            </CheckItem>
+            <DropdownMenuItem onSelect={p.onReaderTips}>
+              <BookOpen aria-hidden />
+              Reader tips
             </DropdownMenuItem>
-          ) : null}
-          {p.flip ? (
-            <DropdownMenuItem onSelect={() => setFlipOpen(true)}>
-              <MonitorSmartphone aria-hidden />
-              {SCAN_COPY.changeMode.menu}
-            </DropdownMenuItem>
-          ) : null}
-          <DropdownMenuItem onSelect={p.onEndShift}>
-            <Timer aria-hidden />
-            {SCAN_COPY.actions.endShift}
+          </>
+        ) : null}
+        <DropdownMenuSeparator />
+        {p.canSwitchStaff ? (
+          <DropdownMenuItem onSelect={p.onSwitchStaff}>
+            <UserRoundCog aria-hidden />
+            Switch staff
           </DropdownMenuItem>
-          {p.onManage ? (
-            <DropdownMenuItem onSelect={p.onManage} data-testid="scan-menu-manage">
-              <LayoutDashboard aria-hidden />
-              {UI_COPY.manage}
-            </DropdownMenuItem>
-          ) : null}
-          {p.onPolarisSignOut ? (
-            <DropdownMenuItem onSelect={p.onPolarisSignOut} data-testid="scan-menu-polaris-out">
-              <UserRoundX aria-hidden />
-              {UI_COPY.signOutPolaris}
-            </DropdownMenuItem>
-          ) : null}
-          <DropdownMenuSeparator />
-          <DropdownMenuItem destructive onSelect={p.onLeave}>
-            {p.leave === 'unpair' ? <Unplug aria-hidden /> : <LogOut aria-hidden />}
-            {p.leave === 'unpair' ? 'Unpair this device' : 'Stop scanning as admin'}
+        ) : null}
+        <DropdownMenuItem onSelect={p.onEndShift}>
+          <Timer aria-hidden />
+          {SCAN_COPY.actions.endShift}
+        </DropdownMenuItem>
+        {p.onAddScanner ? (
+          <DropdownMenuItem onSelect={p.onAddScanner} data-testid="scan-menu-add-scanner">
+            <QrCode aria-hidden />
+            {UI_COPY.addScanner}
           </DropdownMenuItem>
-        </DropdownMenuContent>
-      </DropdownMenu>
-      {p.flip && flipOpen ? (
-        <Suspense fallback={null}>
-          <FlipSheet open {...p.flip} onClose={() => setFlipOpen(false)} />
-        </Suspense>
-      ) : null}
-    </>
+        ) : null}
+        {p.onManage ? (
+          <DropdownMenuItem onSelect={p.onManage} data-testid="scan-menu-manage">
+            <LayoutDashboard aria-hidden />
+            {UI_COPY.manage}
+          </DropdownMenuItem>
+        ) : null}
+        {p.onPolarisSignOut ? (
+          <DropdownMenuItem onSelect={p.onPolarisSignOut} data-testid="scan-menu-polaris-out">
+            <UserRoundX aria-hidden />
+            {UI_COPY.signOutPolaris}
+          </DropdownMenuItem>
+        ) : null}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem destructive onSelect={p.onLeave}>
+          {p.leave === 'unpair' ? <Unplug aria-hidden /> : <LogOut aria-hidden />}
+          {p.leave === 'unpair' ? 'Unpair this device' : 'Stop scanning as admin'}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }

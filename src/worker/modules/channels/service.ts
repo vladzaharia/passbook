@@ -20,7 +20,7 @@ import { entitlementsIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { getOrgSettings, getPlatformSettings, type OrgSettings } from '../settings/service.ts';
-import { walletProviderDisabledReason } from '../wallet-providers/provider-policy.ts';
+import { walletProviderGate } from '../wallet-providers/provider-policy.ts';
 import { type ChainCan, passChains, templateChains } from './chain.ts';
 import { passReplaceable } from './replaceable.ts';
 import * as repo from './repo.ts';
@@ -48,7 +48,7 @@ export async function levels(
   if (!platformSettings['nfc.tagsEnabled']) platform.nfc = 'tags_off';
   const blocked: Per<ChannelReason> = {};
   for (const p of ['google', 'samsung'] as const) {
-    const reason = await walletProviderDisabledReason(
+    const { reason, off } = await walletProviderGate(
       ctx.env.DB,
       p,
       orgId,
@@ -56,7 +56,8 @@ export async function levels(
       isEntitled(entitlements, `wallet.${p}`),
     );
     if (reason === 'not_released') platform[p] = reason;
-    else if (reason === 'not_enrolled') blocked[p] = reason;
+    // An enrolment that exists but is Off reads Off (`off`), not "needs an account" (`not_enrolled`).
+    else if (reason === 'not_enrolled') blocked[p] = off ? 'off' : reason;
   }
   for (const c of org['channels.blocked']) blocked[c] = 'blocked';
   if (!org['nfc.tags'].enabled) blocked.nfc = 'tags_off';

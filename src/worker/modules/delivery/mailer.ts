@@ -1,3 +1,4 @@
+import { LEGAL_LINKS_TEXT } from '../../../shared/copy/legal-links.ts';
 import type { AppEnv } from '../../platform/env.ts';
 
 export interface MailAttachment {
@@ -16,10 +17,12 @@ export interface MailMessage {
   replyTo?: string;
   headers?: Record<string, string>;
   attachments?: MailAttachment[];
+  /** The org the mail is for: its suppressions apply, with the platform's. Absent, only the platform's. */
+  orgId?: string;
 }
 
 export interface Mailer {
-  send(message: MailMessage): Promise<{ messageId: string }>;
+  send(message: MailMessage): Promise<{ messageId: string; suppressed?: true }>;
 }
 
 // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control characters is the point
@@ -36,7 +39,7 @@ export function createEmailBindingMailer(env: AppEnv): Mailer {
         to: message.to,
         subject: oneLine(message.subject),
         html: message.html,
-        text: message.text,
+        text: `${message.text}\n\n${LEGAL_LINKS_TEXT.join('\n')}`,
         ...(message.replyTo ? { replyTo: message.replyTo } : {}),
         ...(message.headers ? { headers: message.headers } : {}),
         ...(message.attachments?.length

@@ -1,3 +1,4 @@
+import { RectangleEllipsis } from 'lucide-react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { Button } from '../../ui/button.tsx';
 import { AskHelp } from '../help/ask-help.tsx';
@@ -39,6 +40,7 @@ export function DeskApproval({
   return (
     <>
       <Button data-testid="scan-manager-pin" onClick={() => setPin(true)}>
+        <RectangleEllipsis aria-hidden size={18} />
         {desk.code ? SCAN_COPY.managerCode.action : SCAN_COPY.actions.managerPin}
       </Button>
       {desk.help ? <AskHelp help={desk.help} onPin={() => setPin(true)} /> : null}

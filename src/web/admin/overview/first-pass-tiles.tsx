@@ -10,9 +10,14 @@ import { FIRST_PASS_SLUGS } from './first-pass-state.ts';
 
 const slugOf = (b: TemplateSummaryDto) => b.id.replace(/^.*starter-/, '');
 
-/** Six blueprints: the usual starts first, then the gallery's order. */
+const usual = (b: TemplateSummaryDto) =>
+  (FIRST_PASS_SLUGS as readonly string[]).includes(slugOf(b));
+
+/** Six blueprints, one per family: the usual starts first, then the gallery's order. A usual start stands for its family. */
 export function pickTiles(items: readonly TemplateSummaryDto[]): TemplateSummaryDto[] {
-  const all = entriesOf(items).map((e) => e.variants[0]?.blueprint);
+  const all = entriesOf(items).map(
+    (e) => (e.variants.find((v) => usual(v.blueprint)) ?? e.variants[0])?.blueprint,
+  );
   const list = all.filter((b): b is TemplateSummaryDto => b !== undefined);
   const first = FIRST_PASS_SLUGS.flatMap((s) => list.filter((b) => slugOf(b) === s));
   return [...first, ...list.filter((b) => !first.includes(b))].slice(0, 6);
@@ -103,6 +108,7 @@ function Deal({ tiles, orgId }: { tiles: TemplateSummaryDto[]; orgId: string }) 
   const onReady = useRef(() => setCount((n) => n + 1)).current;
   return (
     <ul
+      data-tour="first-pass-tiles"
       className={cn(
         'm-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 xl:grid-cols-6',
         ready ? 'wl-deal' : 'invisible',

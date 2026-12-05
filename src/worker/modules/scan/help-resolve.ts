@@ -19,6 +19,7 @@ import {
   responderOf,
 } from './help-claim.ts';
 import { requireApprovalsReach } from './help-gate.ts';
+import { levelRefusal, requireNetworkedLevel } from './help-level.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
 import { APPROVAL_HOUR_MS, APPROVALS_PER_HOUR } from './repo-approvers.ts';
 import { type HelpRow, helpById, helpOf, helpStaff, remoteApprovalsOn } from './repo-help.ts';
@@ -165,6 +166,11 @@ export async function resolveHelp(
     throw helpError('HELP_FORBIDDEN', 'This session does not allow remote approval.');
   const approving = body.outcome === 'approved';
   if (approving) await assertUnderCap(ctx, actor, who);
+  if (approving && !(await requireNetworkedLevel(ctx, actor, who))) {
+    // The request stays open; the requester's device is told an in-person override is the way.
+    await ringHelp(ctx, actor, { scannerId: row.requester_scanner_id }, { id, state: 'in_person' });
+    throw levelRefusal();
+  }
   const now = ctx.clock.now();
   const epoch = captured?.auth ?? null;
   const denyReason = body.outcome === 'denied' ? (body.denyReason ?? 'other') : null;
@@ -244,16 +250,18 @@ export async function cancelHelp(
   if (actor.principal !== 'scanner' || actor.scanner?.id !== row.requester_scanner_id)
     throw helpError('HELP_NOT_YOURS', 'This is not your request.');
   if (row.state === 'cancelled') return helpOf(row);
-  assertLive(row);
+  if (row.state !== 'approved' || row.topic !== 'kiosk_admit') assertLive(row);
   const done = await transitionHelp(
     ctx.env.DB,
     {
       orgId: row.org_id,
       mode: row.mode,
       id,
-      from: ['open', 'claimed'],
+      // An approved `kiosk_admit` grant is withdrawn too (K-D18).
+      from: row.topic === 'kiosk_admit' ? ['open', 'claimed', 'approved'] : ['open', 'claimed'],
       version: row.version,
-      now: ctx.clock.now(),
+      // A grant outlives the request's expiry; the version check keeps the withdrawal safe.
+      now: row.state === 'approved' ? null : ctx.clock.now(),
     },
     { state: 'cancelled', decided_at: ctx.clock.now(), resolved_by: 'requester' },
   );

@@ -5,6 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createScanApi } from '../api/scan-api.ts';
 import { fixtureState, states } from '../machine/fixtures.test-support.ts';
 import { registerSync } from '../offline/sync-gate.ts';
+import * as hint from '../platform/device-mode-hint.ts';
 import { resetPairLink } from './pair-link.ts';
 import { sessionFixture } from './session.test-support.ts';
 import { createCsrfHolder, needsSessionRefetch, useScanSession } from './use-scan-session.ts';
@@ -179,6 +180,27 @@ describe('useScanSession (against a stub server)', () => {
     await waitFor(() => expect(result.current.phase).toBe('blocked'));
     expect(result.current.block).toBe('revoked');
   });
+
+  it('a device unpaired from the kiosk staff menu is unpaired, not blocked', async () => {
+    const fetchFn = vi.fn(async () =>
+      json({ code: 'SCANNER_REVOKED', title: 'Gone', status: 401, reason: 'unpaired' }, 401),
+    );
+    const holder = createCsrfHolder();
+    const api = createScanApi({ fetch: fetchFn as unknown as typeof fetch, csrf: holder.get });
+    const { result } = renderHook(() => useScanSession(api, holder), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.phase).toBe('unpaired'));
+    expect(result.current.block).toBeNull();
+  });
+
+  it('a device removed by an admin stays blocked', async () => {
+    const fetchFn = vi.fn(async () =>
+      json({ code: 'SCANNER_REVOKED', title: 'Gone', status: 401, reason: 'removed' }, 401),
+    );
+    const holder = createCsrfHolder();
+    const api = createScanApi({ fetch: fetchFn as unknown as typeof fetch, csrf: holder.get });
+    const { result } = renderHook(() => useScanSession(api, holder), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.phase).toBe('blocked'));
+  });
 });
 
 describe('needsSessionRefetch (configRev)', () => {
@@ -197,5 +219,54 @@ describe('needsSessionRefetch (configRev)', () => {
       false,
     );
     expect(needsSessionRefetch(session, { ...states.verdict('ok'), counts: changed })).toBe(false);
+  });
+});
+
+describe('device mode hint', () => {
+  const typed = (type: string) => {
+    const base = sessionFixture();
+    return { ...base, scanner: base.scanner && { ...base.scanner, type } };
+  };
+
+  it('is requested once after pair, not again for the session it loads', async () => {
+    const ask = vi.spyOn(hint, 'requestDeviceModeHint');
+    let paired = false;
+    const fetchFn = vi.fn(async (url: string) => {
+      if (url.endsWith('/pair')) {
+        paired = true;
+        return json(sessionFixture());
+      }
+      return paired
+        ? json(sessionFixture())
+        : json({ code: 'SCANNER_UNAUTHENTICATED', title: 'No', status: 401 }, 401);
+    });
+    const holder = createCsrfHolder();
+    const api = createScanApi({ fetch: fetchFn as unknown as typeof fetch, csrf: holder.get });
+    const { result } = renderHook(() => useScanSession(api, holder), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.phase).toBe('unpaired'));
+    expect(ask).not.toHaveBeenCalled();
+    await act(async () => {
+      await result.current.pair('ABCD-EFGH-JKLM');
+    });
+    await waitFor(() => expect(result.current.phase).toBe('ready'));
+    await result.current.refetch();
+    expect(ask).toHaveBeenCalledTimes(1);
+  });
+
+  it('is requested once when the server changes the type in place, not on a plain refetch', async () => {
+    const ask = vi.spyOn(hint, 'requestDeviceModeHint');
+    let type = 'scanner';
+    const fetchFn = vi.fn(async () => json(typed(type)));
+    const holder = createCsrfHolder();
+    const api = createScanApi({ fetch: fetchFn as unknown as typeof fetch, csrf: holder.get });
+    const { result } = renderHook(() => useScanSession(api, holder), { wrapper: wrapper() });
+    await waitFor(() => expect(result.current.phase).toBe('ready'));
+    await act(() => result.current.refetch());
+    expect(ask).not.toHaveBeenCalled();
+    type = 'operator';
+    await act(() => result.current.refetch());
+    await waitFor(() => expect(ask).toHaveBeenCalledTimes(1));
+    await act(() => result.current.refetch());
+    expect(ask).toHaveBeenCalledTimes(1);
   });
 });

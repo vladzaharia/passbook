@@ -1,4 +1,6 @@
 import { batch, first, run, stmt } from '../../platform/db.ts';
+import { auditStmtWhere } from '../audit/repo.ts';
+import type { AuditEntry } from '../audit/types.ts';
 
 /** SCIM receiver bearer tokens. Only the SHA-256 (hex) of a token is stored. */
 export interface ScimTokenRow {
@@ -84,5 +86,46 @@ export const retireStalePending = (db: D1Database, before: number, now: number) 
     [now, before],
   );
 
+/** Removes old retired rows but keeps the latest activated one, the marker that makes the env secret inert. */
 export const purgeRetired = (db: D1Database, before: number) =>
-  run(db, "DELETE FROM idp_scim_tokens WHERE state = 'retired' AND retired_at < ?", [before]);
+  run(
+    db,
+    `DELETE FROM idp_scim_tokens WHERE state = 'retired' AND retired_at < ? AND id NOT IN (
+       SELECT id FROM idp_scim_tokens WHERE activated_at IS NOT NULL ORDER BY activated_at DESC LIMIT 1)`,
+    [before],
+  );
+
+/**
+ * Retires every live token (active and pending, by state: a token minted meanwhile is included) and writes the
+ * audit row in one batch; the row lands only if a live token existed. Returns whether it did.
+ */
+export async function retireLive(
+  db: D1Database,
+  ctx: Parameters<typeof auditStmtWhere>[1],
+  now: number,
+  audit: AuditEntry,
+): Promise<boolean> {
+  // The audit row goes first, while a live token still exists to match; the update then retires every one.
+  const results = await batch(db, [
+    auditStmtWhere(
+      db,
+      ctx,
+      audit,
+      "EXISTS (SELECT 1 FROM idp_scim_tokens WHERE state IN ('active', 'pending'))",
+      [],
+    ),
+    stmt(
+      db,
+      "UPDATE idp_scim_tokens SET state = 'retired', retired_at = ? WHERE state IN ('active', 'pending')",
+      [now],
+    ),
+  ]);
+  return (results[1]?.meta.changes ?? 0) > 0;
+}
+
+/** True once any token has been made active: from then on the `SCIM_BEARER_TOKEN` secret is never valid again. */
+export const everActivated = async (db: D1Database): Promise<boolean> =>
+  (await first<{ n: number }>(
+    db,
+    'SELECT 1 AS n FROM idp_scim_tokens WHERE activated_at IS NOT NULL LIMIT 1',
+  )) !== null;

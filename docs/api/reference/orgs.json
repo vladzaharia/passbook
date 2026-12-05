@@ -315,5 +315,36 @@
       ],
       "nextCursor": "c1.4812"
     }
+  },
+  "orgs.postPlatformOrgsByIdSecurityNotice": {
+    "request": {
+      "subject": "Your Northwind Climbing pass",
+      "body": "We contained the incident at 10:00. Rotate your API keys today."
+    },
+    "response": {
+      "sent": 4,
+      "failed": 28
+    }
+  },
+  "orgs.postOrgsByIdCredentialsRevoke": {
+    "request": {
+      "since": 1794362400000
+    },
+    "response": {
+      "keys": 39,
+      "scanners": 27,
+      "invitations": 38,
+      "developerInvitations": 36,
+      "memberships": 2,
+      "staff": 34,
+      "sessions": 34,
+      "endpoints": 13,
+      "connections": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-000000000051",
+          "name": "Booking sheet"
+        }
+      ]
+    }
   }
 }

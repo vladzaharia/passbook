@@ -55,7 +55,7 @@ export const TAG_COPY = {
     rowDisabled: {
       offline: 'Offline · seen {ago}',
       noTags: "Can't read tags",
-      requestsOff: 'Admin requests off',
+      requestsOff: 'Console requests off',
       busy: 'Busy with another tag request',
       testScanner: 'Test scanner',
       liveScanner: 'Live scanner',
@@ -66,15 +66,11 @@ export const TAG_COPY = {
     noScanner: 'No scanner can take this',
     pairScanner: 'Pair a scanner',
     send: 'Send to scanner',
-    wait: 'Tap the tag on {scanner}',
-    waitIos: 'Staff tap Read tag on {scanner}, then hold the tag near it.',
-    steps: ['Sent', 'On screen', 'Tag read'],
     slow: 'Waiting for {scanner} to open it. Its result card may be up.',
     expires: 'Expires in {time}',
     done: 'Tag assigned',
     assign: 'Assign',
     again: 'Assign another',
-    sendAgain: 'Send again',
     back: 'Back',
     cancelledThere: 'Cancelled on {scanner}.',
     timeout: {
@@ -170,7 +166,7 @@ export const TAG_COPY = {
       help: 'Staff assign tags from the ⋯ menu.',
     },
     requests: {
-      label: 'Admin requests',
+      label: 'Console requests',
       help: 'Admins can send tag requests to this scanner from a pass.',
     },
     readerTags: { label: 'Tags', help: 'A USB reader that types tag IDs.' },

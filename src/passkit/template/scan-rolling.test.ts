@@ -21,6 +21,24 @@ const actions = [{ id: 'check_in', label: 'Check in', kind: 'check_in' }];
 const codes = (m: TemplateManifest) => scanIssues(m).map((i) => `${i.severity}:${i.code}`);
 const rolling = (r: unknown, bindings?: unknown[]) => make({ actions, rolling: r }, bindings);
 
+describe('scan.rolling static code', () => {
+  const at = (to: object) => ({ to, value: '{{pass.scanCode}}' });
+  it.each([
+    ['a field', { field: 'secondary', key: 'c', prop: 'value' }],
+    ['altText', { barcode: 0, prop: 'altText' }],
+    ['nfc', { path: '/nfc/message' }],
+    ['userInfo', { path: '/userInfo/code' }],
+  ])('refuses the scan code in %s', (_, to) => {
+    expect(codes(rolling({ interval: 300 }, [CODE, at(to)]))).toEqual([
+      'error:SCAN_ROLLING_STATIC_BOUND',
+    ]);
+  });
+
+  it('allows the scan code only in the barcode message', () => {
+    expect(codes(rolling({ interval: 300 }))).toEqual([]);
+  });
+});
+
 describe('scan.rolling', () => {
   it.each([60, 300, 600, 1800])('accepts %i seconds', (interval) => {
     const m = rolling({ interval });
@@ -50,7 +68,10 @@ describe('scan.rolling', () => {
     const other = [{ to: { barcode: 0, prop: 'message' }, value: '{{name}}' }];
     expect(codes(rolling({ interval: 300 }, other))).toEqual(['error:SCAN_ROLLING_BARCODE']);
     const altText = [{ to: { barcode: 0, prop: 'altText' }, value: '{{pass.scanCode}}' }];
-    expect(codes(rolling({ interval: 300 }, altText))).toEqual(['error:SCAN_ROLLING_BARCODE']);
+    expect(codes(rolling({ interval: 300 }, altText))).toEqual([
+      'error:SCAN_ROLLING_BARCODE',
+      'error:SCAN_ROLLING_STATIC_BOUND',
+    ]);
   });
 
   it('refuses a conditional, composite or second-barcode binding', () => {

@@ -19,7 +19,7 @@ export type Reason =
   | { kind: 'platform_grant' }
   | { kind: 'org_rule'; ruleId: string; orgId: string }
   | { kind: 'group_member'; memberId: string; source: 'manual' | 'invitation' }
-  | { kind: 'claim'; claimId: string; invitation: ClaimSource['invitation'] };
+  | { kind: 'claim'; claimId: string; invitation: ClaimSource['invitation']; via?: 'org_rule' };
 
 export interface Desired {
   subject: string;
@@ -31,6 +31,8 @@ export interface Desired {
    */
   skip: 'platform_admin' | 'disabled' | null;
   targets: Map<Target, Reason[]>;
+  /** The Polaris ID `users` group: an active PassBook user, or a subject with an open invitation claim. */
+  users: boolean;
 }
 
 const asGroup = (key: string): GroupTarget => `g:${key}`;
@@ -54,10 +56,11 @@ function add(targets: Map<Target, Reason[]>, target: Target, reason: Reason): vo
 /**
  * What a Polaris ID subject should hold, from D1 alone (design 1 section 3.2, design 2 section 2.2):
  * - console: a live membership in an active or suspended org (never a personal org; developer sandboxes count),
- *   or an open claim on a member invitation, or on a developer invitation paired with an open member one;
+ *   or an open claim on a member invitation, on a developer invitation paired with an open member one, or on a
+ *   platform invitation that brings an org;
  * - developer: a live sponsorship, a live platform grant, or an open claim on a developer or platform invitation
  *   that asks for it;
- * - support: a live platform grant;
+ * - support: a live platform grant only (a platform invitation's support is granted at its accept, never claimed);
  * - `g:<key>`: a live org rule the user meets (standard orgs only), a live manual or invitation membership, or an
  *   open claim that names the group (a platform invitation's groups, or the org rules of the invited roles).
  * A disabled user and a platform admin want nothing. Open setups add no reason: their subject is unknown until
@@ -67,12 +70,15 @@ function add(targets: Map<Target, Reason[]>, target: Target, reason: Reason): vo
 export async function desiredState(db: D1Database, subject: string, now: number): Promise<Desired> {
   const identity = await identityOfSubject(db, subject);
   const targets = new Map<Target, Reason[]>();
+  let users = false;
   const out = (skip: Desired['skip']): Desired => ({
     subject,
     userId: identity?.user_id ?? null,
     skip,
     targets: skip ? new Map() : targets,
+    users: !skip && (identity?.status === 'active' || users),
   });
+
   if (identity?.status === 'disabled') return out('disabled');
   if (identity && isPlatformAdmin(identity.last_roles)) return out('platform_admin');
 
@@ -89,16 +95,19 @@ export async function desiredState(db: D1Database, subject: string, now: number)
   for (const m of await memberSources(db, subject))
     add(targets, asGroup(m.group_key), { kind: 'group_member', memberId: m.id, source: m.source });
 
-  for (const c of await claimSources(db, subject, now)) {
+  const claims = await claimSources(db, subject, now);
+  users = claims.length > 0;
+  for (const c of claims) {
     const reason: Reason = { kind: 'claim', claimId: c.id, invitation: c.invitation };
     if (c.invitation === 'member') add(targets, 'console', reason);
     if (c.invitation === 'developer') add(targets, 'developer', reason);
     if (c.invitation === 'platform' && c.developer === 1) add(targets, 'developer', reason);
+    if (c.invitation === 'platform' && c.org === 1) add(targets, 'console', reason);
     // A paired developer invitation also carries its member invitation: console and the rules of its roles.
     if (c.invitation === 'developer' && c.org_id) add(targets, 'console', reason);
     if (c.org_id && c.org_roles)
       for (const r of await ruleSourcesForRoles(db, c.org_id, c.org_roles))
-        add(targets, asGroup(r.group_key), reason);
+        add(targets, asGroup(r.group_key), { ...reason, via: 'org_rule' });
     if (c.groups) {
       const keys: string[] = JSON.parse(c.groups);
       for (const key of await liveGroupKeys(db, keys)) add(targets, asGroup(key), reason);

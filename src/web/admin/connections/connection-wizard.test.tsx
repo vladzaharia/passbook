@@ -134,7 +134,9 @@ function wizard(
 
 type User = ReturnType<typeof userEvent.setup>;
 const next = (user: User) =>
-  user.click(screen.getByRole('button', { name: /^(Next|Create( without mappings)?)$/ }));
+  user.click(
+    screen.getByRole('button', { name: /^(Next|Create connection|Create without mappings)$/ }),
+  );
 
 async function toConfig(user: User, connector = /REST API/) {
   await user.click(await screen.findByRole('radio', { name: connector }));
@@ -302,7 +304,9 @@ describe('create connection wizard', () => {
       if (shared) {
         expect(await screen.findByText('Shared source template')).toBeVisible();
       } else {
-        expect(await screen.findByText('No mappings')).toBeVisible();
+        expect(
+          await screen.findByRole('button', { name: 'Create without mappings' }),
+        ).toBeVisible();
         expect(screen.queryByText('Private source template')).not.toBeInTheDocument();
       }
     },
@@ -485,12 +489,8 @@ describe('create connection wizard', () => {
     await next(user);
     await next(user);
     await next(user);
-    expect(await screen.findByText('No mappings')).toBeInTheDocument();
-    expect(screen.getByText(/Passes cannot be created without mappings/)).toBeVisible();
-    expect(screen.getByRole('button', { name: /^Create/ })).toHaveAttribute(
-      'aria-disabled',
-      'true',
-    );
+    await user.click(await screen.findByRole('button', { name: 'Create without mappings' }));
+    expect((await screen.findAllByText(/template and mappings/)).length).toBeGreaterThan(0);
   });
 
   it('warns on Mapping that nothing is mapped, and labels Create to match', async () => {
@@ -653,8 +653,33 @@ describe('create connection wizard', () => {
     await user.type(await screen.findByLabelText(/^Name/), 'Upstream');
     await user.type(screen.getByLabelText(/Base URL/), 'https://10.0.0.1');
     for (let i = 0; i < 6; i++) await next(user);
-    expect(await screen.findByText('Fix the highlighted fields on Connect.')).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: 'Edit connect' }));
+    // The wizard returns to the step that owns the field.
     expect(await screen.findByText('Host is not allowed.')).toBeInTheDocument();
+  });
+});
+
+describe('create connection wizard, locked connector', () => {
+  it('shows Included from Admit One for Zapier on Stub and blocks Next', async () => {
+    const user = userEvent.setup();
+    const ZAPIER = {
+      ...CONNECTOR,
+      type: 'zapier',
+      displayName: 'Zapier',
+      description: 'Zaps get your events.',
+      entitled: false,
+      capabilities: { poll: false, delta: false, webhook: false, import: false, snapshot: false },
+    };
+    localStorage.removeItem('wallet-org-filter');
+    await renderApp('/admin/connections/new', {
+      session: 'admin',
+      memberships: [membership],
+      handlers: {
+        ...wizard([]),
+        '/api/v1/connectors': () => json({ items: [HTTP, ZAPIER], nextCursor: null }),
+      },
+    });
+    await user.click(await screen.findByRole('radio', { name: /Zapier/ }));
+    expect(await screen.findByText('Included from Admit One')).toBeVisible();
+    expect(screen.getByRole('button', { name: 'Next' })).toHaveAttribute('aria-disabled', 'true');
   });
 });

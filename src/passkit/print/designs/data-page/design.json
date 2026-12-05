@@ -1,0 +1,1528 @@
+{
+  "id": "data-page",
+  "name": "Data Page",
+  "fits": {
+    "kinds": ["badge", "credential", "membership", "stay", "booking", "permit"]
+  },
+  "rank": 50,
+  "punch": true,
+  "mono": "native",
+  "formats": {
+    "card-landscape": {
+      "codeFace": "back",
+      "front": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "rule-a",
+            "type": "motif",
+            "motif": "ruled-paper",
+            "box": {
+              "l": 0,
+              "t": 10.372,
+              "w": 85.6,
+              "h": 43.608
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 0.7
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-a",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 0,
+              "t": 10.372,
+              "w": 85.6,
+              "h": 43.608
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "clear": "text",
+            "ink": "mono"
+          },
+          {
+            "id": "band",
+            "type": "fill",
+            "role": "ink",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "h": 12.8
+            }
+          },
+          {
+            "id": "strip",
+            "type": "fill",
+            "role": "accent",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 12.8,
+              "r": 0,
+              "h": 1.2
+            }
+          },
+          {
+            "id": "logo",
+            "type": "logo",
+            "box": {
+              "l": 4,
+              "t": 3,
+              "w": 7,
+              "h": 7
+            },
+            "plate": "paper"
+          },
+          {
+            "id": "title",
+            "type": "text",
+            "bind": {
+              "role": "title"
+            },
+            "font": "bold",
+            "size": [8, 7],
+            "colour": "paper",
+            "lines": 2,
+            "box": {
+              "l": 56,
+              "t": 3,
+              "w": 25.6,
+              "h": 7
+            },
+            "case": "upper",
+            "ls": 0.06,
+            "valign": "middle",
+            "align": "right"
+          },
+          {
+            "id": "hero",
+            "type": "text",
+            "bind": {
+              "role": "holder"
+            },
+            "font": "bold",
+            "size": [22, 13],
+            "colour": "ink",
+            "lines": 2,
+            "box": {
+              "l": 4,
+              "t": 15.4,
+              "w": 77.6,
+              "h": 19.2
+            },
+            "ls": -0.01,
+            "valign": "middle"
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 36.2,
+                "w": 34,
+                "h": 14
+              },
+              {
+                "l": 42,
+                "t": 36.2,
+                "w": 39.6,
+                "h": 14
+              }
+            ],
+            "base": 8,
+            "max": 10,
+            "gap": 3.4
+          }
+        ],
+        "regions": {
+          "details": "none",
+          "stub": "none",
+          "info": "none",
+          "foot": "none",
+          "cutout": "none"
+        },
+        "baselineFrom": {
+          "part": "baseline-identity",
+          "drop": ["holder"]
+        },
+        "baseline": {
+          "lead": [
+            {
+              "id": "facts",
+              "kind": "columns",
+              "source": "fields"
+            }
+          ]
+        }
+      },
+      "back": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "rule-left",
+            "type": "motif",
+            "motif": "ruled-paper",
+            "box": {
+              "l": 0,
+              "t": 11.85,
+              "w": 2.854,
+              "h": 42.13
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 0.7
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "rule-right",
+            "type": "motif",
+            "motif": "ruled-paper",
+            "box": {
+              "l": 39.476,
+              "t": 13.918,
+              "w": 46.124,
+              "h": 40.062
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 0.7
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-right",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 39.476,
+              "t": 13.918,
+              "w": 46.124,
+              "h": 40.062
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "clear": "text",
+            "ink": "mono"
+          },
+          {
+            "id": "rule-tile",
+            "type": "motif",
+            "motif": "ruled",
+            "box": {
+              "l": 2.904,
+              "t": 13.632,
+              "w": 36.522,
+              "h": 37.454
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 0.12
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "rule-foot",
+            "type": "motif",
+            "motif": "ruled-paper",
+            "box": {
+              "l": 2.904,
+              "t": 51.186,
+              "w": 36.522,
+              "h": 9.314
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 0.7
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-foot",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 2.904,
+              "t": 51.186,
+              "w": 36.522,
+              "h": 9.314
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "clear": "text",
+            "ink": "mono"
+          },
+          {
+            "id": "band",
+            "type": "fill",
+            "role": "ink",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "h": 12.8
+            }
+          },
+          {
+            "id": "strip",
+            "type": "fill",
+            "role": "accent",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 12.8,
+              "r": 0,
+              "h": 1.2
+            }
+          },
+          {
+            "id": "logo",
+            "type": "logo",
+            "box": {
+              "l": 4,
+              "t": 3,
+              "w": 7,
+              "h": 7
+            },
+            "plate": "paper"
+          },
+          {
+            "id": "kicker",
+            "type": "text",
+            "bind": {
+              "role": "brand"
+            },
+            "font": "bold",
+            "size": [8, 7],
+            "colour": "paper",
+            "lines": 2,
+            "box": {
+              "l": 56,
+              "t": 3,
+              "w": 25.6,
+              "h": 7
+            },
+            "case": "upper",
+            "ls": 0.06,
+            "valign": "middle",
+            "align": "right"
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "l": 3,
+              "t": 14.66,
+              "w": 36.33,
+              "h": 36.33
+            },
+            "dots": 13,
+            "ground": "well"
+          },
+          {
+            "id": "typed",
+            "type": "typed",
+            "lines": 2,
+            "size": 8,
+            "box": {
+              "l": 42,
+              "t": 17,
+              "w": 36,
+              "h": 9.5
+            }
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 42,
+                "t": 45.2,
+                "w": 19.4,
+                "h": 5
+              },
+              {
+                "l": 62.2,
+                "t": 45.2,
+                "w": 19.4,
+                "h": 5
+              }
+            ],
+            "base": 8,
+            "max": 10,
+            "gap": 2,
+            "overflow": "info"
+          },
+          {
+            "id": "r-info",
+            "type": "region",
+            "region": "info",
+            "boxes": [
+              {
+                "l": 42,
+                "t": 28.4,
+                "w": 39.6,
+                "h": 7
+              }
+            ],
+            "base": 10,
+            "max": 10,
+            "gap": 2,
+            "overflow": "drop"
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 42,
+                "t": 36.4,
+                "w": 39.6,
+                "h": 8.6
+              }
+            ],
+            "base": 8,
+            "max": 8,
+            "gap": 2
+          }
+        ],
+        "regions": {
+          "lead": "none",
+          "stub": "details",
+          "cutout": "none"
+        },
+        "baselineFrom": {
+          "part": "baseline-identity",
+          "drop": ["fields", "company", "zone", "host"]
+        }
+      },
+      "solo": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "rule-left",
+            "type": "motif",
+            "motif": "ruled-paper",
+            "box": {
+              "l": 0,
+              "t": 11.74,
+              "w": 48.922,
+              "h": 42.24
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 0.7
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-left",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 0,
+              "t": 11.74,
+              "w": 48.922,
+              "h": 42.24
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "clear": "text",
+            "ink": "mono"
+          },
+          {
+            "id": "rule-right",
+            "type": "motif",
+            "motif": "ruled-paper",
+            "box": {
+              "l": 82.75,
+              "t": 11.79,
+              "w": 2.85,
+              "h": 42.19
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 0.7
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "rule-tile",
+            "type": "motif",
+            "motif": "ruled",
+            "box": {
+              "l": 48.972,
+              "t": 12.9,
+              "w": 33.728,
+              "h": 35.328
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 0.12
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "rule-foot",
+            "type": "motif",
+            "motif": "ruled-paper",
+            "box": {
+              "l": 48.972,
+              "t": 48.328,
+              "w": 33.728,
+              "h": 5.85
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 0.7
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-foot",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 48.972,
+              "t": 48.328,
+              "w": 33.728,
+              "h": 5.85
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "clear": "text",
+            "ink": "mono"
+          },
+          {
+            "id": "band",
+            "type": "fill",
+            "role": "ink",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "h": 12.8
+            }
+          },
+          {
+            "id": "strip",
+            "type": "fill",
+            "role": "accent",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 12.8,
+              "r": 0,
+              "h": 1.2
+            }
+          },
+          {
+            "id": "logo",
+            "type": "logo",
+            "box": {
+              "l": 4,
+              "t": 3,
+              "w": 7,
+              "h": 7
+            },
+            "plate": "paper"
+          },
+          {
+            "id": "title",
+            "type": "text",
+            "bind": {
+              "role": "title"
+            },
+            "font": "medium",
+            "size": [8, 6],
+            "colour": "ink",
+            "lines": 1,
+            "box": {
+              "l": 4,
+              "t": 14.6,
+              "w": 42.0719868,
+              "h": 3.2
+            },
+            "case": "upper",
+            "ls": 0.08
+          },
+          {
+            "id": "hero",
+            "type": "text",
+            "bind": {
+              "role": "holder"
+            },
+            "font": "bold",
+            "size": [17, 10],
+            "colour": "ink",
+            "lines": 1,
+            "box": {
+              "l": 4,
+              "t": 17.9,
+              "w": 42.0719868,
+              "h": 6.4
+            },
+            "ls": -0.01
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "l": 49.0719868,
+              "t": 14.6,
+              "w": 33.5280132,
+              "h": 33.5280132
+            },
+            "ground": "well",
+            "dots": 12
+          },
+          {
+            "id": "typed",
+            "type": "typed",
+            "lines": 2,
+            "size": 8,
+            "box": {
+              "l": 4,
+              "t": 41.6,
+              "w": 36,
+              "h": 9.3
+            }
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 24.6,
+                "w": 20.0359934,
+                "h": 5.4
+              },
+              {
+                "l": 26.0359934,
+                "t": 24.6,
+                "w": 20.0359934,
+                "h": 5.4
+              }
+            ],
+            "base": 8,
+            "max": 8,
+            "gap": 2
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 35.4,
+                "w": 42.0719868,
+                "h": 5
+              }
+            ],
+            "base": 6,
+            "max": 6,
+            "gap": 2
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 30.4,
+                "w": 20.0359934,
+                "h": 5
+              },
+              {
+                "l": 26.0359934,
+                "t": 30.4,
+                "w": 20.0359934,
+                "h": 5
+              }
+            ],
+            "base": 6,
+            "max": 8,
+            "gap": 2,
+            "overflow": "drop"
+          }
+        ],
+        "regions": {
+          "stub": "details",
+          "info": "details",
+          "cutout": "none"
+        },
+        "baselineFrom": {
+          "part": "baseline-identity",
+          "drop": ["holder", "host", "fields", "contact", "company", "zone"]
+        }
+      }
+    },
+    "card-portrait": {
+      "codeFace": "back",
+      "front": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "rule-a",
+            "type": "motif",
+            "motif": "ruled-paper",
+            "box": {
+              "l": 0,
+              "t": 13.78,
+              "w": 54,
+              "h": 71.82
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.52,
+              "angle": 0,
+              "opacity": 0.7
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-a",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 0,
+              "t": 13.78,
+              "w": 54,
+              "h": 71.82
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.52,
+              "angle": 0,
+              "opacity": 1
+            },
+            "clear": "text",
+            "ink": "mono"
+          },
+          {
+            "id": "band",
+            "type": "fill",
+            "role": "ink",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "h": 12.8
+            }
+          },
+          {
+            "id": "strip",
+            "type": "fill",
+            "role": "accent",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 12.8,
+              "r": 0,
+              "h": 1.2
+            }
+          },
+          {
+            "id": "logo",
+            "type": "logo",
+            "box": {
+              "l": 4,
+              "t": 3,
+              "w": 7,
+              "h": 7
+            },
+            "plate": "paper"
+          },
+          {
+            "id": "title",
+            "type": "text",
+            "bind": {
+              "role": "title"
+            },
+            "font": "medium",
+            "size": [8, 6],
+            "colour": "ink",
+            "lines": 1,
+            "box": {
+              "l": 4,
+              "t": 19.4,
+              "w": 46,
+              "h": 3.2
+            },
+            "case": "upper",
+            "ls": 0.08
+          },
+          {
+            "id": "hero",
+            "type": "text",
+            "bind": {
+              "role": "holder"
+            },
+            "font": "bold",
+            "size": [30, 13],
+            "colour": "ink",
+            "lines": 3,
+            "box": {
+              "l": 4,
+              "t": 24,
+              "w": 46,
+              "h": 30.4
+            },
+            "ls": -0.01
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 56.4,
+                "w": 46,
+                "h": 13.4
+              },
+              {
+                "l": 4,
+                "t": 70.2,
+                "w": 46,
+                "h": 11.8
+              }
+            ],
+            "base": 8,
+            "max": 10,
+            "gap": 2
+          }
+        ],
+        "regions": {
+          "details": "none",
+          "stub": "none",
+          "info": "none",
+          "foot": "none",
+          "cutout": "none"
+        },
+        "baselineFrom": {
+          "part": "baseline-identity",
+          "drop": ["holder"]
+        },
+        "baseline": {
+          "lead": [
+            {
+              "id": "facts",
+              "kind": "columns",
+              "source": "fields"
+            }
+          ]
+        }
+      },
+      "back": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "rule-left",
+            "type": "motif",
+            "motif": "ruled-paper",
+            "box": {
+              "l": 0,
+              "t": 11.982,
+              "w": 7.292,
+              "h": 73.618
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 0.7
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-left",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 0,
+              "t": 11.982,
+              "w": 7.292,
+              "h": 73.618
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "clear": "text",
+            "ink": "mono"
+          },
+          {
+            "id": "rule-right",
+            "type": "motif",
+            "motif": "ruled-paper",
+            "box": {
+              "l": 46.708,
+              "t": 11.982,
+              "w": 7.292,
+              "h": 73.618
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 0.7
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-right",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 46.708,
+              "t": 11.982,
+              "w": 7.292,
+              "h": 73.618
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "clear": "text",
+            "ink": "mono"
+          },
+          {
+            "id": "rule-tile",
+            "type": "motif",
+            "motif": "ruled",
+            "box": {
+              "l": 7.342,
+              "t": 11.106,
+              "w": 39.316,
+              "h": 42.452
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 0.12
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "rule-foot",
+            "type": "motif",
+            "motif": "ruled-paper",
+            "box": {
+              "l": 7.342,
+              "t": 53.658,
+              "w": 39.316,
+              "h": 38.518
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 0.7
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-foot",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 7.342,
+              "t": 53.658,
+              "w": 39.316,
+              "h": 38.518
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "clear": "text",
+            "ink": "mono"
+          },
+          {
+            "id": "band",
+            "type": "fill",
+            "role": "ink",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "h": 12.8
+            }
+          },
+          {
+            "id": "strip",
+            "type": "fill",
+            "role": "accent",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 12.8,
+              "r": 0,
+              "h": 1.2
+            }
+          },
+          {
+            "id": "logo",
+            "type": "logo",
+            "box": {
+              "l": 4,
+              "t": 3,
+              "w": 7,
+              "h": 7
+            },
+            "plate": "paper"
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "l": 4,
+              "t": 14.2,
+              "w": 46,
+              "h": 39.4
+            },
+            "dots": 14,
+            "ground": "well"
+          },
+          {
+            "id": "typed",
+            "type": "typed",
+            "lines": 2,
+            "size": 8,
+            "box": {
+              "l": 4,
+              "t": 55,
+              "w": 46,
+              "h": 9.5
+            }
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 76.8,
+                "w": 46,
+                "h": 5.4
+              }
+            ],
+            "base": 7,
+            "max": 7,
+            "gap": 2,
+            "align": ["left"]
+          },
+          {
+            "id": "r-info",
+            "type": "region",
+            "region": "info",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 70.8,
+                "w": 46,
+                "h": 5
+              }
+            ],
+            "base": 8,
+            "max": 10,
+            "gap": 2,
+            "align": ["left"],
+            "overflow": "drop"
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 65,
+                "w": 23,
+                "h": 5
+              },
+              {
+                "l": 27,
+                "t": 65,
+                "w": 23,
+                "h": 5
+              }
+            ],
+            "base": 8,
+            "max": 10,
+            "gap": 2,
+            "align": ["left"],
+            "overflow": "info"
+          }
+        ],
+        "regions": {
+          "lead": "none",
+          "stub": "details",
+          "cutout": "none"
+        },
+        "baselineFrom": {
+          "part": "baseline-identity",
+          "drop": ["fields", "company", "zone", "host"]
+        }
+      },
+      "solo": {
+        "slots": [
+          {
+            "id": "bg",
+            "type": "fill",
+            "role": "paper",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "b": 0
+            }
+          },
+          {
+            "id": "rule-left",
+            "type": "motif",
+            "motif": "ruled-paper",
+            "box": {
+              "l": 0,
+              "t": 11.686,
+              "w": 11.483,
+              "h": 73.914
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 0.7
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-left",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 0,
+              "t": 11.686,
+              "w": 11.483,
+              "h": 73.914
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "clear": "text",
+            "ink": "mono"
+          },
+          {
+            "id": "rule-right",
+            "type": "motif",
+            "motif": "ruled-paper",
+            "box": {
+              "l": 42.517,
+              "t": 11.686,
+              "w": 11.483,
+              "h": 73.914
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 0.7
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-right",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 42.517,
+              "t": 11.686,
+              "w": 11.483,
+              "h": 73.914
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "clear": "text",
+            "ink": "mono"
+          },
+          {
+            "id": "rule-tile",
+            "type": "motif",
+            "motif": "ruled",
+            "box": {
+              "l": 11.533,
+              "t": 12.512,
+              "w": 30.934,
+              "h": 54.722
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 0.12
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "rule-foot",
+            "type": "motif",
+            "motif": "ruled-paper",
+            "box": {
+              "l": 11.533,
+              "t": 67.334,
+              "w": 30.934,
+              "h": 19.658
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 0.7
+            },
+            "mono": "stroke",
+            "ink": "colour"
+          },
+          {
+            "id": "mono-rule-foot",
+            "type": "motif",
+            "motif": "ruled-dot",
+            "box": {
+              "l": 11.533,
+              "t": 67.334,
+              "w": 30.934,
+              "h": 19.658
+            },
+            "bleed": true,
+            "repeat": {
+              "gap": 2.8,
+              "angle": 0,
+              "opacity": 1
+            },
+            "clear": "text",
+            "ink": "mono"
+          },
+          {
+            "id": "band",
+            "type": "fill",
+            "role": "ink",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 0,
+              "r": 0,
+              "h": 12.8
+            }
+          },
+          {
+            "id": "strip",
+            "type": "fill",
+            "role": "accent",
+            "bleed": true,
+            "box": {
+              "l": 0,
+              "t": 12.8,
+              "r": 0,
+              "h": 1.2
+            }
+          },
+          {
+            "id": "logo",
+            "type": "logo",
+            "box": {
+              "l": 4,
+              "t": 3,
+              "w": 7,
+              "h": 7
+            },
+            "plate": "paper"
+          },
+          {
+            "id": "kicker",
+            "type": "text",
+            "bind": {
+              "role": "brand"
+            },
+            "font": "bold",
+            "size": [8, 6],
+            "colour": "ink",
+            "lines": 1,
+            "box": {
+              "l": 4,
+              "t": 14.4,
+              "w": 46,
+              "h": 3.2
+            },
+            "align": "center",
+            "case": "upper",
+            "ls": 0.06
+          },
+          {
+            "id": "hero",
+            "type": "text",
+            "bind": {
+              "role": "holder"
+            },
+            "font": "bold",
+            "size": [17, 10],
+            "colour": "ink",
+            "lines": 1,
+            "box": {
+              "l": 4,
+              "t": 17.7,
+              "w": 46,
+              "h": 6
+            },
+            "ls": -0.01,
+            "align": "center"
+          },
+          {
+            "id": "r-lead",
+            "type": "region",
+            "region": "lead",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 24.1,
+                "w": 23,
+                "h": 5.2
+              },
+              {
+                "l": 27,
+                "t": 24.1,
+                "w": 23,
+                "h": 5.2
+              }
+            ],
+            "base": 8,
+            "max": 8,
+            "gap": 2,
+            "align": ["center"]
+          },
+          {
+            "id": "r-details",
+            "type": "region",
+            "region": "details",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 29.7,
+                "w": 23,
+                "h": 5
+              },
+              {
+                "l": 27,
+                "t": 29.7,
+                "w": 23,
+                "h": 5
+              }
+            ],
+            "base": 6,
+            "max": 8,
+            "gap": 2,
+            "align": ["center"],
+            "overflow": "drop"
+          },
+          {
+            "id": "code",
+            "type": "code",
+            "symbology": "qr",
+            "box": {
+              "l": 4,
+              "t": 36.4,
+              "w": 46,
+              "h": 30.734012099999998
+            },
+            "dots": 11,
+            "ground": "well"
+          },
+          {
+            "id": "typed",
+            "type": "typed",
+            "lines": 2,
+            "size": 8,
+            "box": {
+              "l": 9,
+              "t": 67.5,
+              "w": 36,
+              "h": 9.3
+            }
+          },
+          {
+            "id": "r-foot",
+            "type": "region",
+            "region": "foot",
+            "boxes": [
+              {
+                "l": 4,
+                "t": 77.6,
+                "w": 46,
+                "h": 5
+              }
+            ],
+            "base": 6,
+            "max": 6,
+            "gap": 2,
+            "align": ["center"]
+          }
+        ],
+        "regions": {
+          "stub": "details",
+          "info": "details",
+          "cutout": "none"
+        },
+        "baselineFrom": {
+          "part": "baseline-identity",
+          "drop": ["holder", "host", "fields", "contact", "company", "zone"]
+        }
+      }
+    }
+  }
+}

@@ -38,6 +38,28 @@ describe('signing on the endpoint page', () => {
     );
   });
 
+  it('asks the receiver to verify and shows why it did not', async () => {
+    const calls: Calls[] = [];
+    await open(
+      '/admin/connections/webhooks/we1?tab=signing',
+      calls,
+      hooks(calls, undefined, {
+        '/api/v1/webhook-endpoints/we1/verify': () =>
+          json({ verified: false, reason: 'BAD_STATUS' }),
+      }),
+    );
+    await userEvent.click(await screen.findByRole('button', { name: 'Verify receiver' }));
+    expect(await screen.findByText('Not verified')).toBeVisible();
+    expect(screen.getByText(/answered the webhook.verify challenge with an error/)).toBeVisible();
+  });
+
+  it('shows a verified receiver', async () => {
+    const calls: Calls[] = [];
+    await open('/admin/connections/webhooks/we1?tab=signing', calls);
+    await userEvent.click(await screen.findByRole('button', { name: 'Verify receiver' }));
+    expect(await screen.findByText('Verified')).toBeVisible();
+  });
+
   it('names the time an old secret still signs, only while it does', async () => {
     const calls: Calls[] = [];
     await open(
@@ -66,7 +88,7 @@ describe('signing on the endpoint page', () => {
     await user.click(await screen.findByRole('button', { name: 'Rotate secret' }));
     await user.click(await screen.findByRole('button', { name: 'Rotate' }));
     const dialog = await screen.findByRole('dialog', { name: 'New signing secret' });
-    expect(within(dialog).getByText('Copy the secret now. It is not shown again.')).toBeVisible();
+    expect(within(dialog).getByText('Shown once. Store it before you close this.')).toBeVisible();
     expect(within(dialog).getByRole('button', { name: 'Copy signing secret' })).toBeVisible();
     expect(within(dialog).getByRole('button', { name: 'Done' })).toBeDisabled();
   });

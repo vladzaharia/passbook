@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowUpRight, KeyRound } from 'lucide-react';
 import { lazy, type ReactNode, Suspense } from 'react';
-import { POLARIS_ID_COPY } from '@/shared/copy/auth-page.ts';
+import { AUTH_PAGE_COPY } from '@/shared/copy/auth-page.ts';
 import { wbLabel } from '@/shared/copy/workbench-shell.ts';
 import { WB_EMPTY, WB_STATES } from '@/shared/copy/workbench-states.ts';
 import { MARKETING_PATHS } from '@/shared/marketing.ts';
@@ -75,7 +75,7 @@ export function SignInState({ next }: { next: string }) {
       title={WB_STATES.signedOut.title}
       action={
         <Button asChild iconStart={<KeyRound aria-hidden />}>
-          <a href={`/auth/oidc/start?next=${encodeURIComponent(next)}`}>{POLARIS_ID_COPY.signIn}</a>
+          <a href={`/login?next=${encodeURIComponent(next)}`}>{AUTH_PAGE_COPY.signIn}</a>
         </Button>
       }
     />

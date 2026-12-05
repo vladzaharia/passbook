@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { editAuditLog } from '../../../../test/helpers/triggers.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
@@ -107,6 +108,44 @@ describe('break-glass sign-in', () => {
     expect(ids).toHaveLength(1);
   });
 
+  it('never adopts another user that holds the break-glass address', async () => {
+    h = await enabled();
+    const db = h.env.DB;
+    const original = await first<{ user_id: string }>(
+      db,
+      "SELECT user_id FROM auth_identities WHERE provider = 'breakglass'",
+    );
+    await run(db, "DELETE FROM auth_identities WHERE provider = 'breakglass'");
+    if (original)
+      await run(db, "UPDATE users SET primary_email = 'bg-aside@example.org' WHERE id = ?", [
+        original.user_id,
+      ]);
+    await run(
+      db,
+      "INSERT INTO users (id, name, primary_email, created_at) VALUES ('squatter', 'Squatter', 'breakglass@wallet.invalid', 0)",
+    );
+    try {
+      const jar: Jar = new Map();
+      expect((await submit(TOKEN, jar)).status).toBe(403);
+      expect((await session(jar)).authenticated).toBe(false);
+      expect(
+        await all(db, "SELECT 1 FROM auth_identities WHERE user_id = 'squatter'"),
+      ).toHaveLength(0);
+    } finally {
+      await run(db, "DELETE FROM users WHERE id = 'squatter'");
+      if (original) {
+        await run(db, "UPDATE users SET primary_email = 'breakglass@wallet.invalid' WHERE id = ?", [
+          original.user_id,
+        ]);
+        await run(
+          db,
+          "INSERT INTO auth_identities (provider, subject, user_id, created_at) VALUES ('breakglass', 'breakglass', ?, 0)",
+          [original.user_id],
+        );
+      }
+    }
+  });
+
   it('is refused once an admin disables the break-glass user', async () => {
     h = await enabled();
     await submit(TOKEN, new Map());
@@ -158,7 +197,7 @@ describe('break-glass audit and status', () => {
     return status.components.find((c) => c.id === 'breakglass');
   };
   const clean = async () => {
-    await run(h.env.DB, "DELETE FROM audit_log WHERE action LIKE 'auth.breakglass%'");
+    await editAuditLog(h.env.DB, "DELETE FROM audit_log WHERE action LIKE 'auth.breakglass%'");
     await run(h.env.DB, "DELETE FROM counters WHERE key LIKE '%breakglass%'");
   };
 
@@ -316,7 +355,7 @@ describe('use of a dead session', () => {
 
   it('writes session.refused with a reason, capped per session an hour', async () => {
     h = await enabled();
-    await run(h.env.DB, "DELETE FROM audit_log WHERE action = 'session.refused'");
+    await editAuditLog(h.env.DB, "DELETE FROM audit_log WHERE action = 'session.refused'");
     const jar: Jar = new Map();
     await submit(TOKEN, jar);
     expect(await rows()).toHaveLength(0);
@@ -329,7 +368,7 @@ describe('use of a dead session', () => {
 
   it('names a break-glass session that outlived break-glass', async () => {
     h = await enabled();
-    await run(h.env.DB, "DELETE FROM audit_log WHERE action = 'session.refused'");
+    await editAuditLog(h.env.DB, "DELETE FROM audit_log WHERE action = 'session.refused'");
     const jar: Jar = new Map();
     await submit(TOKEN, jar);
     (h.env as { BREAKGLASS_TOKEN_SHA256?: string }).BREAKGLASS_TOKEN_SHA256 = 'off';

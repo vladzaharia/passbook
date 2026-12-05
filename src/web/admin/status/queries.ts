@@ -1,5 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
+import { OkSchema } from '@/shared/contracts/common.ts';
 import {
   type ComponentStatusSchema,
   IncidentListSchema,
@@ -47,6 +48,15 @@ export function useRecheck() {
       client.setQueryData(['status'], data);
       void client.invalidateQueries({ queryKey: ['status', 'workflows'], exact: true });
     },
+  });
+}
+
+/** A step-up answer opens the shared dialog; the person clicks again after signing in. */
+export function useSendTestAlert() {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post('/api/v1/platform/alerts/test', OkSchema),
+    onSuccess: () => client.invalidateQueries({ queryKey: ['status'] }),
   });
 }
 

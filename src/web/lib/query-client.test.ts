@@ -39,6 +39,7 @@ describe('mode changes', () => {
       authenticated: false,
       turnstileSiteKey: 'test',
       oidcEnabled: true,
+      ssoEnabled: true,
       magicLinkEnabled: true,
     } as const;
     const memberships: { items: OrgMembership[] } = {

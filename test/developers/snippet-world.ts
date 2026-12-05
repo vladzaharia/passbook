@@ -46,6 +46,8 @@ const SCOPES = [
   'nfc:write',
   'wallet:read',
   'billing:read',
+  'data-requests:read',
+  'data-requests:write',
 ];
 
 /** A sandbox key holds no key minting, terminal scope or scanning setup (SANDBOX_KEY_SCOPES). */
@@ -154,20 +156,19 @@ export async function snippetWorld(kit: BlueprintKit, options: { kind?: 'develop
         org.id,
         credentialPrefix,
         await sha256Hex(credentialSecret),
-        JSON.stringify([
-          'scanning:admin',
-          'nfc:keys',
-          'members:read',
-          'members:write',
-          'identities:write',
-        ]),
+        // A key gives only roles within its scopes: those after identities:write cover the examples' roles.
+        JSON.stringify(
+          `scanning:admin nfc:keys members:read members:write identities:write
+           org:read connections:read templates:read passes:read passes:write messages:write scans:read
+           audit:read logs:read billing:read`.split(/\s+/),
+        ),
         owner.userId,
         kit.clock.now(),
         kit.clock.now() + 30 * 86_400_000,
       ],
     );
   const CREDENTIAL_PATH =
-    /^\/api\/v1\/(?:scanners\/[^/]+\/(?:pairing|token)|scan-staff(?:\/.*)?|nfc\/keysets(?:\/.*)?|identities\/[^/]+\/retire|orgs\/[^/]+\/(?:identities\/apple|wallet-accounts\/google\/(?:managed|[^/]+\/retire))|orgs\/[^/]+\/(?:developer(?:-invitations|s)|memberships|invitations)(?:\/.*)?)$/;
+    /^\/api\/v1\/(?:scanners\/[^/]+\/(?:pairing|token)|scan-staff(?:\/.*)?|nfc\/keysets(?:\/.*)?|identities\/[^/]+\/retire|passes\/[^/]+\/agreements\/[^/]+\/signature|orgs\/[^/]+\/(?:identities\/apple|wallet-accounts\/google\/(?:managed|[^/]+\/retire))|orgs\/[^/]+\/(?:developer(?:-invitations|s)|memberships|invitations)(?:\/.*)?)$/;
   const app = createApp({
     stores: {
       ...denyAllStores,

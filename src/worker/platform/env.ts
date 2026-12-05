@@ -24,6 +24,11 @@ export interface AppEnv
   CF_ACCOUNT_ID?: string;
   /** Pass assistant provider key (secret). Absent: the assistant is unavailable. */
   ANTHROPIC_API_KEY?: string;
+  /**
+   * Optional secret: JSON `{"serviceAccountEmail","privateKeyPem"}` of a rotator service account that holds keyAdmin
+   * on the Wallet service account. Unset: key create and delete use the Wallet service account's own key.
+   */
+  GOOGLE_KEY_ROTATOR_CREDENTIALS?: string;
   /** SHA-256 of the break-glass token. Unset turns the route off. */
   BREAKGLASS_TOKEN_SHA256?: string;
   /** Web Push (VAPID) key pair, base64url: the 65-byte public point and the 32-byte private scalar. Either unset turns scan push off. */
@@ -84,6 +89,7 @@ export const RATE_LIMITS = [
   'RL_SCAN_LOOKUP',
   'RL_SCAN_ORG',
   'RL_SCAN_DRAFT',
+  'RL_SCAN_BATCH',
   'RL_GOOGLE_CALLBACK',
   'RL_WEBHOOK_HOST',
   'RL_WEBHOOK_HOST_ORG',
@@ -101,6 +107,7 @@ export const RATE_LIMITS = [
   'RL_CLI_POLL',
   'RL_AI_RUN',
   'RL_PRINT_CLAIM',
+  'RL_IDP_OPS',
 ] as const satisfies readonly RateLimitName[];
 
 /**

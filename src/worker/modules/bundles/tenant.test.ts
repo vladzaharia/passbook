@@ -44,6 +44,8 @@ const call = async (
     kit.env,
   );
 
+const mailOf = (name: string) => `${name.toLowerCase().replaceAll(' ', '-')}@example.test`;
+
 async function create(
   headers: Record<string, string>,
   passId: string,
@@ -54,7 +56,7 @@ async function create(
     orgId,
     name,
     passIds: [passId],
-    holderEmail: `${name.toLowerCase().replaceAll(' ', '-')}@example.test`,
+    holderEmail: mailOf(name),
   });
   expect(response.status).toBe(201);
   return BundleSchema.parse(await response.json());
@@ -230,7 +232,7 @@ describe('bundle tenant authorization', () => {
 
   it('rolls back all bundle rows if a selected pass changes before creation commits', async () => {
     const operator = await eventMember(kit, kit.org.id, ['pass_operator']);
-    const pass = await kit.pass();
+    const pass = await kit.pass({ holderEmail: 'stale-pass@example.test' });
     const response = await raceBatch(
       () =>
         run(kit.env.DB, 'UPDATE passes SET link_generation = link_generation + 1 WHERE id = ?', [
@@ -390,7 +392,7 @@ describe('bundle tenant authorization', () => {
 
   it('does not enqueue, count, emit or audit when the session is revoked at the outbox batch', async () => {
     const operator = await eventMember(kit, kit.org.id, ['pass_operator']);
-    const pass = await kit.pass();
+    const pass = await kit.pass({ holderEmail: mailOf('Mail race') });
     const bundle = await create(operator.session.headers, pass.id, 'Mail race');
     const before = await mailEffects(pass.id, bundle.id);
     const response = await raceBatch(
@@ -426,7 +428,7 @@ describe('bundle tenant authorization', () => {
     'does not enqueue or audit when the bundle is %s at the outbox commit',
     async (change) => {
       const operator = await eventMember(kit, kit.org.id, ['pass_operator']);
-      const pass = await kit.pass();
+      const pass = await kit.pass({ holderEmail: mailOf(`Bundle ${change} race`) });
       const bundle = await create(operator.session.headers, pass.id, `Bundle ${change} race`);
       const before = await mailEffects(pass.id, bundle.id);
       const response = await raceBatch(
@@ -454,7 +456,7 @@ describe('bundle tenant authorization', () => {
       orgId: kit.org.id,
       name: 'Holder mail race',
       passIds: [pass.id, later.id],
-      holderEmail: 'bundle-holder@example.test',
+      holderEmail: 'previous-holder@example.test',
     });
     expect(created.status).toBe(201);
     const bundle = BundleSchema.parse(await created.json());
@@ -476,7 +478,7 @@ describe('bundle tenant authorization', () => {
 
   it('queues one email and one audit for an authorized send', async () => {
     const operator = await eventMember(kit, kit.org.id, ['pass_operator']);
-    const pass = await kit.pass();
+    const pass = await kit.pass({ holderEmail: mailOf('Authorized mail') });
     const bundle = await create(operator.session.headers, pass.id, 'Authorized mail');
     const response = await call('POST', `/${bundle.id}/send-email`, operator.session.headers, {});
     expect(response.status).toBe(202);
@@ -484,6 +486,31 @@ describe('bundle tenant authorization', () => {
     expect(effects.outbox).toHaveLength(1);
     expect(effects.events).toHaveLength(1);
     expect(effects.audit).toHaveLength(1);
+  });
+
+  it('mails a non-holder address only for org_admin; an operator gets RECIPIENT_NOT_HOLDER', async () => {
+    const operator = await eventMember(kit, kit.org.id, ['pass_operator']);
+    const admin = await eventMember(kit, kit.org.id, ['org_admin']);
+    const pass = await kit.pass({ holderEmail: 'real-holder@example.test' });
+    const body = (name: string) => ({
+      orgId: kit.org.id,
+      name,
+      passIds: [pass.id],
+      holderEmail: 'elsewhere@example.test',
+      sendEmail: true,
+    });
+    await expectProblem(
+      await call('POST', '', operator.session.headers, body('Operator elsewhere')),
+      422,
+      'RECIPIENT_NOT_HOLDER',
+    );
+    const made = await call('POST', '', admin.session.headers, body('Admin elsewhere'));
+    expect(made.status).toBe(201);
+    const bundle = BundleSchema.parse(await made.json());
+    const sendTo = (headers: Record<string, string>) =>
+      call('POST', `/${bundle.id}/send-email`, headers, { to: 'other@example.test' });
+    await expectProblem(await sendTo(operator.session.headers), 422, 'RECIPIENT_NOT_HOLDER');
+    expect((await sendTo(admin.session.headers)).status).toBe(202);
   });
 
   it('queues an authorized org-scoped API key send to the bundle holder', async () => {
@@ -504,7 +531,7 @@ describe('bundle tenant authorization', () => {
 
   it('keeps the created bundle but never sends when the session is revoked before create-time email', async () => {
     const operator = await eventMember(kit, kit.org.id, ['pass_operator']);
-    const pass = await kit.pass();
+    const pass = await kit.pass({ holderEmail: 'create-email-race@example.test' });
     const db = kit.env.DB;
     const batch = db.batch.bind(db);
     let batches = 0;

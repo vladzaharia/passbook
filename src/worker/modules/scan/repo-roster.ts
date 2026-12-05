@@ -57,7 +57,8 @@ export const rosterPage = (
            : `AND (p.modified_at >= ?
             OR EXISTS (SELECT 1 FROM scan_gates c WHERE c.pass_id = p.id AND c.kind = 'check_in' AND c.last_at >= ?)
             OR EXISTS (SELECT 1 FROM pass_channels ch WHERE ch.pass_id = p.id AND ch.set_at >= ?)
-            OR EXISTS (SELECT 1 FROM pass_prints x WHERE x.pass_id = p.id AND (x.created_at >= ? OR x.voided_at >= ?)))`
+            OR EXISTS (SELECT 1 FROM pass_prints x WHERE x.pass_id = p.id AND (x.created_at >= ? OR x.voided_at >= ?))
+            OR EXISTS (SELECT 1 FROM pass_rolling r WHERE r.pass_id = p.id AND COALESCE(r.rotated_at, r.created_at) >= ?))`
        }
      ORDER BY p.id LIMIT ?`,
     [
@@ -68,7 +69,7 @@ export const rosterPage = (
       JSON.stringify(scope.templateIds),
       ...(scope.since === null
         ? []
-        : [scope.since, scope.since, scope.since, scope.since, scope.since]),
+        : [scope.since, scope.since, scope.since, scope.since, scope.since, scope.since]),
       limit,
     ],
   );
@@ -83,6 +84,19 @@ export const voidedPrintsSince = (
     db,
     `SELECT pass_id, roster_hash FROM pass_prints
      WHERE status = 'voided' AND voided_at >= ? AND pass_id IN (SELECT value FROM json_each(?))`,
+    [since, JSON.stringify(passIds)],
+  );
+
+/** Scan codes a New code rotated out at or after `since`: the device drops their hashes. */
+export const rotatedCodesSince = (
+  db: D1Database,
+  passIds: readonly string[],
+  since: number,
+): Promise<VoidedPrint[]> =>
+  all<VoidedPrint>(
+    db,
+    `SELECT pass_id, old_roster_hash AS roster_hash FROM scan_code_rotations
+     WHERE old_roster_hash IS NOT NULL AND rotated_at >= ? AND pass_id IN (SELECT value FROM json_each(?))`,
     [since, JSON.stringify(passIds)],
   );
 
@@ -124,6 +138,8 @@ export interface OfflineRead {
   clientTs: number;
   recordedTs: number;
   syncedAt: number;
+  /** The door's claim of who made the read; never an attribution. */
+  claimedStaffId: string | null;
 }
 
 /** One row per uploaded read. A second upload of the same key keeps the first row. */
@@ -131,8 +147,8 @@ export const recordOfflineRead = (db: D1Database, r: OfflineRead) =>
   run(
     db,
     `INSERT OR IGNORE INTO scan_offline_reads (id, pass_id, actor_key, idempotency_key, org_id, mode, session_id,
-       scanner_id, door, scan_id, outcome, reason, conflict, late, client_ts, recorded_ts, synced_at)
-     VALUES (?, (SELECT pass_id FROM scans WHERE id = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+       scanner_id, door, scan_id, outcome, reason, conflict, late, client_ts, recorded_ts, synced_at, claimed_staff_id)
+     VALUES (?, (SELECT pass_id FROM scans WHERE id = ?), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       r.id,
       r.scanId,
@@ -151,6 +167,7 @@ export const recordOfflineRead = (db: D1Database, r: OfflineRead) =>
       r.clientTs,
       r.recordedTs,
       r.syncedAt,
+      r.claimedStaffId,
     ],
   );
 

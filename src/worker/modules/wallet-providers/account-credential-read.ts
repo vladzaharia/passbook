@@ -45,6 +45,8 @@ export async function readConfiguredWalletProviderCredentials(
     | { accountRevision: number; authorityEpoch?: never }
     | { authorityEpoch: number; accountRevision?: never }
   ),
+  /** A rollback verifies an approved release against a wallet that may be off or held; nothing is sent. */
+  options: { enrolmentClosedOk?: boolean } = {},
 ): Promise<WalletProviderCredentialSnapshot | null> {
   ctx = snapshotWalletCredentialContext(ctx);
   const parsed = WalletProviderScopeSchema.safeParse(scope);
@@ -77,11 +79,12 @@ export async function readConfiguredWalletProviderCredentials(
   // The one enrolment gate (provider-policy.ts): a new-model row issues only while On and not held. A brand
   // enrolment also needs the org's, so a disabled org enrolment is never masked by an enabled brand one.
   if (
-    !walletEnrolmentIssues(row) ||
-    (row.brand_id &&
-      !walletEnrolmentIssues(
-        await findEnrolmentGateRow(ctx.env.DB, row.provider, row.org_id, row.mode, null),
-      ))
+    !options.enrolmentClosedOk &&
+    (!walletEnrolmentIssues(row) ||
+      (row.brand_id &&
+        !walletEnrolmentIssues(
+          await findEnrolmentGateRow(ctx.env.DB, row.provider, row.org_id, row.mode, null),
+        )))
   ) {
     return null;
   }
@@ -218,11 +221,13 @@ export async function readSamsungPromotedRefreshCredentials(
   ) {
     return null;
   }
+  // Only a revoke or retirement may use a revoked pinned version; a refresh sends under the
+  // current active source, and fails while that source is revoked: the target ends failed and the
+  // operation rejected, with no automatic reschedule.
   const stored = row
     ? await applyEnrolmentSource(ctx, enrolmentOf(row), await openAccount(ctx, row), {
-        versionId: await findOperationPin(ctx.env.DB, pinned.instanceId, {
-          version: pinned.operationVersion,
-        }),
+        current: true,
+        activeOnly: true,
       })
     : null;
   return row && stored ? credentialSnapshot(row, stored) : null;

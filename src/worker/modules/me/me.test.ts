@@ -473,7 +473,9 @@ describe('emails', () => {
     for (let i = 0; i < 10; i++) expect((await add(i)).status).toBe(202);
     const over = await add(10);
     expect(over.status).toBe(429);
-    expect(h.mail).toHaveLength(10);
+    expect(
+      h.mail.filter((m) => m.subject !== 'Your PassBook email addresses changed'),
+    ).toHaveLength(10);
   });
 
   it('cannot remove an address belonging to someone else', async () => {
@@ -565,6 +567,11 @@ describe('bundle', () => {
     expect(first1.status).toBe(200);
     expect(first1.headers.get('content-type')).toBe('application/vnd.apple.pkpasses');
     expect(first1.headers.get('x-bundle-parts')).toBe('2');
+    expect(
+      await first(h.env.DB, 'SELECT 1 FROM pass_personalization_windows WHERE pass_id = ?', [
+        ids[0],
+      ]),
+    ).not.toBeNull();
     const names1 = entries(new Uint8Array(await first1.arrayBuffer()));
     expect(names1).toHaveLength(10);
     const second = await get('/api/v1/me/passes.pkpasses?part=2', session.headers);

@@ -345,7 +345,7 @@ describe('loaners', () => {
     expect(row?.end_cause).toBe('expired');
   });
 
-  it('a pass that is not on a guest plan gives a loaner no window end', async () => {
+  it('a pass that is not on a guest plan gives a loaner the 30-day default end', async () => {
     const type = await addType(f, { use: 'visitor', scopes: 'pass' });
     const member = await f.kit.scanTemplate('Member', {
       ...guest,
@@ -357,6 +357,6 @@ describe('loaners', () => {
     const s = await f.desk({ templateIds: [member] });
     const { card } = await f.pass({ template: member, input: { memberName: 'Ann', tier: 'gold' } });
     const body = await json(await f.bind(s, { card, typeId: type }));
-    expect(await expiry(body.bindingId)).toBeNull();
+    expect(await expiry(body.bindingId)).toBe(f.kit.clock.now() + 30 * 24 * HOUR);
   });
 });

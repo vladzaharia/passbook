@@ -38,7 +38,7 @@ import type { PdfImages, Sheet } from './pdf-sheet.ts';
 export { type ImageSource, MAX_DISTINCT_IMAGES };
 
 /** Part of every cache fingerprint: bump it when the drawing changes. */
-export const PDF_RENDER_VERSION = 'pt4-13';
+export const PDF_RENDER_VERSION = 'pt4-16';
 
 /** One ticket of a PDF: its design, words, print code and images. */
 export interface PrintSheet {

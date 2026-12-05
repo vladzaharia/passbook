@@ -17,7 +17,7 @@ import { viaToken } from '../../platform/auth-workbench.ts';
 import { TRY_TOKEN_PREFIX } from '../../platform/browser-signals.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { ForbiddenError, UnauthenticatedError } from '../../platform/errors.ts';
-import { appSessionScope, StepUpRequiredError } from '../../platform/errors-denial.ts';
+import { appSessionScope, PersonRequiredError } from '../../platform/errors-denial.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { declareKeyAccess } from '../../platform/openapi-security.ts';
 import { type ServiceContext, serviceContext } from '../../platform/service-context.ts';
@@ -35,7 +35,7 @@ import {
 } from './badge-settings.ts';
 import { orgIdOfScope } from './registry.ts';
 import { listSettings, settingsImpact, settingsRevision, updateSettings } from './service.ts';
-import { changesQuoteGuide, changesSignIn } from './sign-in-settings.ts';
+import { changesQuoteGuide, changesSignIn, weakensSecurity } from './sign-in-settings.ts';
 
 export const ScopedSettingsListSchema = SettingsListSchema.extend({
   oidc: SettingsListSchema.shape.oidc.optional(),
@@ -74,10 +74,15 @@ settingsRoutes.put(
   '/',
   requireStepUp(STEP_UP_SECONDS, async (c) => {
     const { scope, values } = await peekBody(c);
-    if (scope === 'platform') return changesSignIn(values) || changesQuoteGuide(values);
+    if (scope === 'platform')
+      return changesSignIn(values) || changesQuoteGuide(values) || weakensSecurity(values);
     // The badge switch both ways, and any weakened level or override rule (contracts/assurance.ts).
     // Decided first, so its revision is always recorded for the write's fence.
-    return (await badgeNeedsStepUp(c, scope, values)) || changesApprovalPin(values);
+    return (
+      (await badgeNeedsStepUp(c, scope, values)) ||
+      changesApprovalPin(values) ||
+      weakensSecurity(values)
+    );
   }),
   // A key never sets the approval PIN mode: the person who owns the org does, with a fresh sign-in (D29).
   async (c, next) => {
@@ -87,7 +92,7 @@ settingsRoutes.put(
       c.var.auth?.kind === 'api_key' &&
       (changesApprovalPin(values) || (await badgeNeedsStepUp(c, scope, values)))
     )
-      throw new StepUpRequiredError('/auth/oidc/start?prompt=login&max_age=0');
+      throw new PersonRequiredError();
     await next();
   },
 );

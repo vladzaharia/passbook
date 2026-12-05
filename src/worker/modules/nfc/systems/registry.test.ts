@@ -13,7 +13,7 @@ describe('tag systems registry', () => {
     expect(systemById('uid')).toMatchObject({ assurance: 'basic', ready: true });
     expect(systemById('sun')).toMatchObject({ assurance: 'secure', ready: true });
     expect(systemById('desfire')).toBeUndefined();
-    expect(assuranceOfSystem('desfire')).toBe('secure');
+    expect(assuranceOfSystem('desfire')).toBe('basic');
   });
 
   it('a fixed UID is Basic, lower-cased', () => {

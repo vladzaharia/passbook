@@ -206,10 +206,11 @@ describe('change roles', () => {
     ).rejects.toMatchObject({ code: 'ORG_PERSONAL_SINGLE_MEMBER' });
   });
 
-  it('takes Organization admin and Read only alone', () => {
+  it('takes Admin alone and one level at most', () => {
     for (const roles of [
       ['org_admin', 'pass_operator'],
-      ['read_only', 'template_author'],
+      ['org_admin', 'template_author'],
+      ['read_only', 'pass_operator'],
     ])
       expect(ChangeOrgMemberRolesSchema.safeParse({ roles }).success).toBe(false);
     expect(ChangeOrgMemberRolesSchema.safeParse({ roles: ['org_admin'] }).success).toBe(true);

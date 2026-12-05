@@ -19,7 +19,9 @@ export const IDP_CODES = [
 export type IdpCode = (typeof IDP_CODES)[number];
 
 export const WRITABLE_ROLES = ['console', 'developer', 'support', 'personal'] as const;
-export type WritableRole = (typeof WRITABLE_ROLES)[number];
+/** The binding also writes staff and beta (#1030); PassBook manages them from R4b, so the runtime list leaves them out. */
+export type ManagedRole = (typeof WRITABLE_ROLES)[number];
+export type WritableRole = ManagedRole | 'staff' | 'beta';
 export type Role = WritableRole | 'platform_admin' | 'users';
 
 export type SignupKind = 'member' | 'developer' | 'member_developer' | 'platform';
@@ -65,7 +67,10 @@ export interface IdpHealth {
   signup: SignupFacts | null;
   /** PassBook's sign-in app as the binding last read it; null when unread. */
   client: ClientFacts | null;
+  features: { protectedMembers: boolean };
 }
+
+export type ProtectedMemberRole = 'platform_admin' | 'users';
 
 export interface SignupFacts {
   allowUserSignups: 'disabled' | 'withToken' | 'open';
@@ -133,6 +138,8 @@ export interface ManagedGroup {
   /** The role name, or the group key. */
   key: string;
   kind: 'role' | 'custom' | 'adopted';
+  /** Adopted groups only: org rules may feed it. Absent (an older binding) means not delegable. */
+  delegable?: boolean;
   name: string;
   friendlyName: string | null;
   members: number | null;
@@ -190,6 +197,9 @@ export interface SignupResult {
   dryRun: boolean;
 }
 
+/** `rename` lets `placeRoleGroups` rename a legacy group in place to its configured new name; without it no group is renamed. */
+export type PlaceCtx = SetupCtx & { rename?: boolean };
+
 /** What `placeRoleGroups` did, or would do, per configured role. */
 export type RolePlacement = 'already' | 'recorded' | 'created' | 'adopted' | 'missing' | 'in_use';
 export interface PlaceResult {
@@ -198,6 +208,17 @@ export interface PlaceResult {
 }
 /** `adopt`: an existing group would be recorded (protected) or adopted (writable); `create`: a writable group would be made. */
 export type RoleState = 'configured' | 'placed' | 'create' | 'adopt' | 'in_use' | 'missing';
+/** `rename`: the old group takes the new name in place; `keep`: both exist and nothing is merged; `blocked`: `reason` says why. */
+export type GroupAction = 'done' | 'create' | 'use' | 'rename' | 'keep' | 'missing' | 'blocked';
+export interface GroupPlanRow {
+  role: string;
+  name: string;
+  action: GroupAction;
+  /** The old name, for `rename`, `keep` and a blocked rename. */
+  from?: string;
+  /** `rename_ldap`, `rename_shared:<n>`, `rename_recorded`, `rename_unadoptable`, `in_use`. */
+  reason?: string;
+}
 export interface SetupStatus {
   client: {
     found: boolean;
@@ -216,6 +237,8 @@ export interface SetupStatus {
     darkLogo: boolean;
   };
   roles: Record<string, RoleState>;
+  /** One row per role with the real group name and what setup does with it. Absent from an older binding. */
+  groupPlan?: GroupPlanRow[];
   scim: {
     exists: boolean;
     endpointOk: boolean;
@@ -264,6 +287,12 @@ export interface IdpRpc {
     disabled: boolean,
     ctx: WriteCtx,
   ): Promise<{ result: 'disabled' | 'enabled' | 'already'; dryRun: boolean }>;
+  setProtectedMember(
+    subject: string,
+    role: ProtectedMemberRole,
+    member: boolean,
+    ctx: WriteCtx,
+  ): Promise<{ result: 'added' | 'removed' | 'already'; dryRun: boolean }>;
   /** `since` (epoch ms) widens `ended` to every grant ended for a missing member since then. */
   snapshot(ctx: WriteCtx & { since?: number }): Promise<IdpSnapshot>;
   freeze(reason: string, ctx: WriteCtx): Promise<'frozen' | 'already'>;
@@ -272,7 +301,7 @@ export interface IdpRpc {
   // Setup: none takes a Polaris ID id, name, URL or endpoint; the only caller value is a fresh SCIM token.
   /** Reads the PassBook client, its SCIM connection and the unplaced role groups. Hashes are SHA-256 hex of candidate SCIM tokens. */
   setupStatus(opts?: { tokenHashes?: string[] }): Promise<SetupStatus>;
-  placeRoleGroups(ctx: SetupCtx): Promise<PlaceResult>;
+  placeRoleGroups(ctx: PlaceCtx): Promise<PlaceResult>;
   allowClientGroups(
     ctx: SetupCtx,
   ): Promise<{ result: 'already' | 'allowed'; added: number; dryRun: boolean }>;

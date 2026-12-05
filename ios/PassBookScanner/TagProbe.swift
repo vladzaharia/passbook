@@ -64,13 +64,43 @@ enum TagProbe {
     }
 
     /// Type 2 chips answer `GET_VERSION` (`60`, a read-list command); the chip name comes from that answer only.
+    /// A Type 4 tag answers the native `GetVersion` (`90 60 00 00 00`): NTAG 424 DNA is `ntag424`, and any other
+    /// NXP (vendor 04) answer, or a failed probe, is `desfire`. Both are Secure tier: a Basic write never touches them.
     private static func chip(of tag: NFCTag, _ done: @escaping @Sendable (String?) -> Void) {
-        guard case .miFare(let miFare) = tag, miFare.mifareFamily == .ultralight else { done(nil); return }
-        nonisolated(unsafe) let ultralight = miFare
-        ultralight.sendMiFareCommand(commandPacket: Data([0x60])) { response, error in
-            guard error == nil, response.count == 8 else { done(nil); return }
-            let chip = Type2Chip.fromVersion(TagRecordParser.hex(response))
-            done(chip == .unknown ? nil : chip.rawValue)
+        let getVersion = Data([0x90, 0x60, 0x00, 0x00, 0x00])
+        switch tag {
+        case .miFare(let miFare) where miFare.mifareFamily == .ultralight:
+            nonisolated(unsafe) let ultralight = miFare
+            ultralight.sendMiFareCommand(commandPacket: Data([0x60])) { response, error in
+                guard error == nil, response.count == 8 else { done(nil); return }
+                let chip = Type2Chip.fromVersion(TagRecordParser.hex(response))
+                done(chip == .unknown ? nil : chip.rawValue)
+            }
+        case .miFare(let miFare) where miFare.mifareFamily == .desfire:
+            nonisolated(unsafe) let desfire = miFare
+            desfire.sendMiFareCommand(commandPacket: getVersion) { response, error in
+                done(secureChip(error == nil ? response : Data()))
+            }
+        case .iso7816(let card):
+            guard let apdu = NFCISO7816APDU(data: getVersion) else { done(nil); return }
+            nonisolated(unsafe) let iso = card
+            iso.sendCommand(apdu: apdu) { response, sw1, sw2, error in
+                done(isSecure(error: error != nil, response: response, sw1: sw1, sw2: sw2) ? secureChip(response) : nil)
+            }
+        default:
+            done(nil)
         }
+    }
+
+    /// A failed or timed out probe is secure (fail closed), and so is any NXP vendor (04) answer; another answer, such as
+    /// `6D00`, is a Type 4 tag outside the DESFire family. Same rule as `Type4.probe`.
+    static func isSecure(error: Bool, response: Data, sw1: UInt8, sw2: UInt8) -> Bool {
+        error || Type4.probe(Type4Gate(), resp: ApduAllowList.hex([UInt8](response) + [sw1, sw2])).secure
+    }
+
+    /// The first `GetVersion` frame: vendor 04 (NXP), hardware type 04 and subtype 02 are NTAG 424 DNA.
+    static func secureChip(_ response: Data) -> String {
+        let b = [UInt8](response)
+        return b.count >= 4 && b[0] == 0x04 && b[1] == 0x04 && b[2] == 0x02 ? "ntag424" : "desfire"
     }
 }

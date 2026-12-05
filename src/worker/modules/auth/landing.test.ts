@@ -58,11 +58,13 @@ describe('landing after Polaris ID', () => {
   });
 
   it('sends admins to the console and holders to My passes when there is no next', async () => {
-    const admin = await oidcSignIn(h, new Map(), person(['wallet_admins']));
+    const adminPerson = person(['wallet_admins']);
+    const admin = await oidcSignIn(h, new Map(), adminPerson);
     expect(admin.res.headers.get('location')).toBe('/admin');
     const holder = await oidcSignIn(h, new Map(), person(['wallet_users']));
     expect(holder.res.headers.get('location')).toBe('/');
-    const asked = await oidcSignIn(h, new Map(), person(['wallet_admins']), { next: '/' });
+    // Only the first admin is granted by the group alone; the same person returns.
+    const asked = await oidcSignIn(h, new Map(), adminPerson, { next: '/' });
     expect(asked.res.headers.get('location')).toBe('/');
   });
 
@@ -97,7 +99,9 @@ describe('landing after Polaris ID', () => {
       tamperCallback: (u) => u.searchParams.set('error', 'access_denied'),
     });
     expect(res.status).toBe(400);
-    expect(hrefs(await res.text())).toContain(loginNext('/passes/3'));
+    expect(hrefs(await res.text())).toContain(
+      `/login?use=email&next=${encodeURIComponent('/passes/3')}`,
+    );
   });
 
   it('keeps next through the no-access page', async () => {
@@ -107,12 +111,12 @@ describe('landing after Polaris ID', () => {
     );
     const html = await (await h.call(res.headers.get('location') ?? '')).text();
     const links = hrefs(html);
-    expect(links).toContain(`/login?focus=email&next=${encodeURIComponent('/admin/passes')}`);
+    expect(links).toContain(`/login?use=email&next=${encodeURIComponent('/admin/passes')}`);
     expect(links).toContain(
       `/auth/oidc/start?prompt=login&next=${encodeURIComponent('/admin/passes')}`,
     );
     const unsafe = hrefs(await (await h.call('/auth/no-access?next=//evil.example')).text());
-    expect(unsafe).toContain('/login?focus=email');
+    expect(unsafe).toContain('/login?use=email');
     expect(unsafe.some((l) => l.includes('evil'))).toBe(false);
   });
 });

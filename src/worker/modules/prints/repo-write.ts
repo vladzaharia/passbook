@@ -2,6 +2,8 @@ import { grant } from '../../platform/authority.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import { entitled } from '../../platform/authority-entitled.ts';
 import type { Principal } from '../../platform/authority-principal.ts';
+import { classifyD1Error } from '../../platform/db.ts';
+import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
@@ -90,6 +92,9 @@ export interface NewPrint {
   generation: number;
   /** The pass version the print is made from. */
   passVersion: number;
+  /** The template the pass was on when the print was made, with its version. */
+  templateId: string;
+  templateVersion: string;
   /** Hash of the drawing the print is made from; null when the ticket could not be drawn. */
   paperHash: string | null;
 }
@@ -104,13 +109,20 @@ export async function writeMint(
   passId: string,
   print: NewPrint,
   replace: boolean,
+  /** The print the caller checked; a replace voids only that one (a holder's only their own). */
+  existingId: string | null = null,
 ): Promise<number> {
   const g = newGrant(ctx, w, passId, [entitled('print', undefined, { testWaived: true })]);
   const now = ctx.clock.now();
   const voided = replace
     ? g.update('pass_prints', {
         set: { status: 'voided', voided_at: now, void_cause: 'replaced' },
-        where: { pass_id: passId, status: 'active' },
+        where: {
+          pass_id: passId,
+          status: 'active',
+          ...(existingId ? { id: existingId } : {}),
+          ...(w.by === 'holder' ? { created_by: 'holder' } : {}),
+        },
         returning: ['id'],
       })
     : null;
@@ -124,6 +136,8 @@ export async function writeMint(
       'roster_hash',
       'generation',
       'pass_version',
+      'template_id',
+      'template_version',
       'paper_hash',
       'status',
       'created_by',
@@ -137,6 +151,8 @@ export async function writeMint(
       print.rosterHash,
       print.generation,
       print.passVersion,
+      print.templateId,
+      print.templateVersion,
       print.paperHash,
       'active',
       w.by,
@@ -146,7 +162,13 @@ export async function writeMint(
   g.audit(
     auditRow(ctx, w, passId, 'pass.print', { printId: print.id, generation: print.generation }),
   );
-  const results = await g.commit();
+  // A print that changed since the check is not voided, so the new one meets the one-active index and the batch rolls back.
+  const results = await g.commit().catch((error: unknown) => {
+    const unique = classifyD1Error(error);
+    if (unique?.kind === 'unique' && unique.detail.startsWith('pass_prints.pass_id'))
+      throw new ConflictError('The print changed. Try again.', 'PRINT_CONFLICT');
+    throw error;
+  });
   return voided ? (results[g.indexOf(voided)]?.results?.length ?? 0) : 0;
 }
 

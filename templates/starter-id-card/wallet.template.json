@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "name": "ID card",
-  "description": "Photo, name, number and a scannable code.",
+  "description": "Poster ID on iOS 27, a classic ID card before it. Photo, name, number and a scannable code.",
   "wallets": {
     "schema": 1,
     "google": {
@@ -15,6 +15,40 @@
   "channels": {
     "paper": "off",
     "nfc": "on"
+  },
+  "art": {
+    "v": 1,
+    "layers": [
+      {
+        "kind": "photo",
+        "box": {
+          "x": 0,
+          "y": 0,
+          "w": 358,
+          "h": 304
+        },
+        "mask": {
+          "kind": "rect",
+          "fade": {
+            "bottom": 120
+          }
+        },
+        "anchor": {
+          "x": 0.5,
+          "y": 0.12
+        },
+        "detail": {
+          "order": "over",
+          "opacity": 0.45
+        },
+        "treatment": "natural",
+        "ink": "label",
+        "fallback": {
+          "kind": "initials",
+          "input": "name"
+        }
+      }
+    ]
   },
   "blueprint": true,
   "inputs": {
@@ -41,9 +75,7 @@
         "x-order": 20,
         "maxLength": 64,
         "minLength": 1,
-        "x-search": true,
-        "pattern": "^[0-9A-Z \\-.$/+%]+$",
-        "x-help": "Capitals, digits and - . $ / + % only. It is the code a library or campus reader scans."
+        "x-search": true
       },
       "role": {
         "type": "string",
@@ -51,8 +83,11 @@
         "x-group": "Card",
         "x-order": 30,
         "enum": [
+          "Member",
           "Student",
           "Staff",
+          "Volunteer",
+          "Contractor",
           "Borrower"
         ],
         "x-widget": "select",
@@ -60,7 +95,7 @@
       },
       "unit": {
         "type": "string",
-        "x-label": "Year or department",
+        "x-label": "Year, team or department",
         "x-group": "Card",
         "x-order": 40,
         "maxLength": 40
@@ -109,6 +144,15 @@
         "x-order": 902,
         "x-widget": "url",
         "x-placeholder": "https://"
+      },
+      "phone": {
+        "type": "string",
+        "pattern": "^\\+[0-9]{7,15}$",
+        "x-pattern-message": "Enter a number with country code, like +14155550100.",
+        "x-label": "Lost card phone",
+        "x-group": "Links",
+        "x-order": 903,
+        "maxLength": 16
       }
     }
   },
@@ -122,32 +166,47 @@
   "bindings": [
     {
       "to": {
-        "field": "role"
+        "field": [
+          "role-poster",
+          "role"
+        ]
       },
       "value": "{{role}}"
     },
     {
       "to": {
-        "field": "holder"
+        "field": [
+          "holder-poster",
+          "holder"
+        ]
       },
       "value": "{{name}}"
     },
     {
       "to": {
-        "field": "number"
+        "field": [
+          "number-poster",
+          "number"
+        ]
       },
       "value": "{{idNumber}}"
     },
     {
       "to": {
-        "field": "unit"
+        "field": [
+          "unit-poster",
+          "unit"
+        ]
       },
       "value": "{{unit}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "until"
+        "field": [
+          "until-poster",
+          "until"
+        ]
       },
       "value": "{{validUntil}}",
       "omitIfEmpty": true
@@ -160,9 +219,11 @@
     },
     {
       "to": {
-        "field": "note"
+        "field": [
+          "note-poster",
+          "note"
+        ]
       },
-      "value": "{{note}}",
       "remove": {
         "input": "note",
         "empty": true
@@ -170,14 +231,29 @@
     },
     {
       "to": {
-        "field": "site"
+        "field": [
+          "note-poster",
+          "note"
+        ]
+      },
+      "value": "{{note}}"
+    },
+    {
+      "to": {
+        "field": [
+          "site-poster",
+          "site"
+        ]
       },
       "value": "{{website}}",
       "omitIfEmpty": true
     },
     {
       "to": {
-        "field": "site",
+        "field": [
+          "site-poster",
+          "site"
+        ],
         "prop": "attributedValue"
       },
       "value": "<a href=\"{{website|html}}\">{{website|html}}</a>",
@@ -188,7 +264,7 @@
         "barcode": "*",
         "prop": "message"
       },
-      "value": "{{idNumber}}"
+      "value": "{{pass.scanCode}}"
     },
     {
       "to": {
@@ -196,6 +272,17 @@
         "prop": "altText"
       },
       "value": "{{idNumber}}"
+    },
+    {
+      "to": {
+        "action": "support",
+        "prop": "url"
+      },
+      "value": "tel:{{phone}}",
+      "remove": {
+        "input": "phone",
+        "empty": true
+      }
     },
     {
       "to": {
@@ -219,7 +306,8 @@
       "badge",
       "staff ID",
       "student card",
-      "photo ID"
+      "photo ID",
+      "poster"
     ]
   },
   "behaviors": [

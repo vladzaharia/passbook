@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { ROSTER_MAX_ENTRIES } from '../scan-offline.ts';
 import { IdSchema, PlainLineSchema, TimestampSchema } from './common.ts';
 import { UuidV7Schema } from './scan.ts';
+import { BadgePinSchema, BadgeSignInSchema } from './scan-badge-step-up.ts';
 import { ScanHelpStateSchema } from './scan-help.ts';
 import { KioskHostResultSchema } from './scan-hosts.ts';
 import {
@@ -11,8 +12,11 @@ import {
   KioskHeartbeatResultSchema,
   KioskHeartbeatSchema,
   KioskLookupSchema,
+  KioskPausedSchema,
   KioskStaffAdmitSchema,
   KioskStaffExitSchema,
+  KioskStaffSessionSchema,
+  KioskUnpairedSchema,
   KioskViewSchema,
   KioskWalkInSchema,
 } from './scan-kiosk.ts';
@@ -136,10 +140,13 @@ export const KIOSK_ALLOWED_ENDPOINTS: readonly KioskEndpoint[] = [
   ep('GET', '/scan/kiosk/roster', 'refuse', null, KioskRosterSchema),
   ep('POST', '/scan/kiosk/batch', 'refuse', KioskBatchRequestSchema, KioskBatchResultSchema),
   ep('GET', '/scan/kiosk/live', 'answer', null, KioskLiveSnapshotSchema),
-  ep('POST', '/scan/staff', 'answer', null, null),
-  ep('DELETE', '/scan/staff', 'answer', null, null),
+  ep('POST', '/scan/staff', 'answer', null, KioskStaffSessionSchema),
+  ep('DELETE', '/scan/staff', 'answer', null, KioskStaffSessionSchema),
+  // Badge sign-in is the kiosk's second way into the staff menu (K2g); step-up and override stay off.
+  ep('POST', '/scan/staff/badge', 'answer', BadgeSignInSchema, KioskStaffSessionSchema),
+  ep('POST', '/scan/staff/badge/pin', 'answer', BadgePinSchema, KioskStaffSessionSchema),
   ep('GET', '/scan/device/type', 'answer', null, null),
-  ep('POST', '/scan/device', 'answer', null, null),
+  ep('POST', '/scan/device', 'answer', null, KioskStaffSessionSchema),
   ep(
     'POST',
     '/scan/kiosk/staff/lookup',
@@ -148,9 +155,9 @@ export const KIOSK_ALLOWED_ENDPOINTS: readonly KioskEndpoint[] = [
     KioskStaffLookupResultSchema,
   ),
   ep('POST', '/scan/kiosk/staff/admit', 'answer', KioskStaffAdmitSchema, KioskViewSchema),
-  ep('POST', '/scan/kiosk/staff/pause', 'answer', null, null),
-  ep('POST', '/scan/kiosk/staff/resume', 'answer', null, null),
-  ep('POST', '/scan/kiosk/staff/exit', 'answer', KioskStaffExitSchema, null),
+  ep('POST', '/scan/kiosk/staff/pause', 'answer', null, KioskPausedSchema),
+  ep('POST', '/scan/kiosk/staff/resume', 'answer', null, KioskPausedSchema),
+  ep('POST', '/scan/kiosk/staff/exit', 'answer', KioskStaffExitSchema, KioskUnpairedSchema),
   ep('POST', '/scan/help', 'refuse', KioskHelpRaiseSchema, KioskHelpViewSchema),
   ep('POST', '/scan/help/{id}/cancel', 'answer', null, KioskHelpViewSchema),
   ep('GET', '/scan/help/{id}', 'answer', null, KioskHelpViewSchema),

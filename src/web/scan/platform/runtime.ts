@@ -7,11 +7,9 @@ import { TAG_EXTRA_COPY } from '../assign/copy.ts';
 import { tagsPortOf } from '../assign/tags-port.ts';
 import { createCamera } from '../camera/controller.ts';
 import { createBus } from '../input/bus.ts';
-import { createInputClaims } from '../input/claim.ts';
 import type { RawRead } from '../input/types.ts';
 import { createWebNfcSource } from '../input/web-nfc-source.ts';
 import { createWedgeSource, WedgeFields } from '../input/wedge-source.ts';
-import { decodeActive } from '../machine/derive.ts';
 import { createDirectionPin } from '../machine/direction-pin.ts';
 import { initialState } from '../machine/initial-state.ts';
 import { createScanStore } from '../machine/store.ts';
@@ -21,8 +19,11 @@ import { hydrateUnsure } from '../offline/unsure-store.ts';
 import { reconcileScope, wipeLocal } from '../offline/wipe.ts';
 import { sound } from '../sound/player.ts';
 import type { Announcement } from '../ui/live-announcer.tsx';
+import { browserClock } from './browser-clock.ts';
 import { cameraDisabledFor } from './camera-disabled.ts';
+import { createCameraMode, driveCamera } from './camera-mode.ts';
 import { chipText } from './chip-text.ts';
+import { type ClaimsSlot, claimsOf } from './claims-slot.ts';
 import { consoleCamera } from './console-camera.ts';
 import { customerBrandingOf, customerSoundOf } from './customer-branding.ts';
 import { loadDevicePrefs } from './device-prefs.ts';
@@ -32,6 +33,7 @@ import { scanId } from './id.ts';
 import { openLocalStores } from './local-stores.ts';
 import { createNativeRuntime } from './native-runtime.ts';
 import { connectOffline } from './offline-runtime.ts';
+import { createReaderRuntime } from './reader-runtime.ts';
 import { sessionKey } from './session-key.ts';
 import { createWakeLock } from './wake-lock.ts';
 
@@ -40,12 +42,9 @@ export async function createRuntime(
   api: ScanApi,
   video: () => HTMLVideoElement | null,
   announce: (message: Announcement) => void,
+  slot?: ClaimsSlot,
 ) {
-  const clock = {
-    now: Date.now,
-    setTimeout: (fn: () => void, ms: number) => setTimeout(fn, ms),
-    clearTimeout: (h: unknown) => clearTimeout(h as ReturnType<typeof setTimeout>),
-  };
+  const clock = browserClock();
   const {
     db,
     unsure,
@@ -136,6 +135,12 @@ export async function createRuntime(
     store,
     session: () => session,
   });
+  const readers = createReaderRuntime({
+    clock,
+    notice,
+    role: () => scanner?.deviceRole,
+    externalReady: () => native?.readers?.externalReady() ?? false,
+  });
   const bus = createBus({
     dispatch: store.dispatch,
     clock,
@@ -145,7 +150,7 @@ export async function createRuntime(
   // The hardware panel's Test: every source's reads go nowhere while it is open.
   let held = false;
   // A sign-in, step-up or override sheet takes every read while it is open.
-  const claims = createInputClaims({ origins: [location.origin], clock, ids: { id: scanId } });
+  const { claims, end: endClaims } = claimsOf(slot, clock, scanId);
   let key = sessionKey(session);
   let autoStarted = false;
   const idle = ({ state: s } = store.getSnapshot()) => !s.started || s.block || document.hidden;
@@ -157,18 +162,12 @@ export async function createRuntime(
     const loop = store.getSnapshot().state.loop;
     return 'input' in loop && loop.input.id === input.id ? input.id : null;
   };
-  const syncCameraMode = () => {
-    const current = store.getSnapshot().state;
-    if (cameraDisabled()) {
-      if (current.camera !== 'disabled') {
-        camera.stop();
-        store.dispatch({ type: 'camera', status: 'disabled' });
-      }
-    } else if (current.camera === 'disabled') {
-      store.dispatch({ type: 'camera', status: 'off' });
-      if (current.started) camera.start();
-    }
-  };
+  const syncCameraMode = createCameraMode({
+    disabled: cameraDisabled,
+    state: () => store.getSnapshot().state,
+    dispatch: store.dispatch,
+    camera,
+  });
   const nativeRuntime = createNativeRuntime({
     session: () => session,
     dispatch: (read) => bus.emit(read),
@@ -185,6 +184,7 @@ export async function createRuntime(
     diagnostics: (body) => api.appDiagnostics(body),
     tagEnded,
     fail: (key) => store.dispatch({ type: 'fail', key, error: 'timeout' }),
+    readers: readers.native,
   });
   const native = nativeRuntime.native;
   const stopWedge = createWedgeSource({
@@ -193,8 +193,10 @@ export async function createRuntime(
     eventTime: true,
     onFocus: (focused) => store.dispatch({ type: 'focus', focused }),
     onBadLayout: (badLayout) => store.dispatch({ type: 'reader', reader: { badLayout } }),
+    keyboardTag: readers.keyboardTag,
   }).start((read) => emit(read));
   const stopWebNfc = webNfc.start((read) => emit(read));
+  const stopReaders = readers.source.start((read) => emit(read));
   const onOnline = () => {
     store.dispatch({ type: 'online', online: navigator.onLine });
     if (navigator.onLine) offline?.kick();
@@ -225,7 +227,9 @@ export async function createRuntime(
     if (!next?.scanner || current.loop.s !== 'ready' || current.overlay) return;
     pending = null;
     session = next;
+    const advertised = readers.native.advertise();
     scanner = next.scanner;
+    if (advertised !== readers.native.advertise()) native?.rehello();
     store.configure(scanner.settings, next.counts);
     syncCameraMode();
     tapOnly.turn(() => wakeLock.requestQuiet());
@@ -233,12 +237,7 @@ export async function createRuntime(
   const unsubscribe = store.subscribe(() => {
     applyPending();
     const s = store.getSnapshot().state;
-    // Keep initialization progressing while session/count updates arrive before the first frame.
-    const warming =
-      s.camera === 'starting' && decodeActive({ ...s, camera: 'live' }, !document.hidden);
-    if (warming || decodeActive(s, !document.hidden)) camera.resume();
-    else camera.pause();
-    if (s.block) camera.stop();
+    driveCamera(camera, s);
     nativeRuntime.sync(s);
   });
   return {
@@ -258,6 +257,8 @@ export async function createRuntime(
     },
     camera,
     tapCamera: tapOnly.tap,
+    /** A resize or fold moved the surface: close or reopen the camera as the new one needs. */
+    turnCamera: () => tapOnly.turn(() => wakeLock.requestQuiet()),
     closeCamera: tapOnly.close,
     readNfc() {
       native?.readNfc();
@@ -275,6 +276,7 @@ export async function createRuntime(
       held = on;
     },
     webNfc,
+    ...readers.view,
     onTagEnded(listener: (why: 'cancelled' | 'timeout') => void) {
       tagEnded.add(listener);
       return () => void tagEnded.delete(listener);
@@ -305,11 +307,12 @@ export async function createRuntime(
       native?.start();
     },
     dispose() {
-      claims.dispose();
+      endClaims();
       unsubscribe();
       offline?.dispose();
       stopWedge();
       stopWebNfc();
+      stopReaders();
       nativeRuntime.dispose();
       camera.stop();
       wakeLock.release();

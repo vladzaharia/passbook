@@ -58,22 +58,37 @@ export async function startOidcAs(page: Page, role: Role, next = '/', extra = ''
     .toBe(true);
 }
 
-export async function signInAs(page: Page, role: Role, next = '/') {
+/**
+ * Signs in and, unless `tour` is set, leaves the console tour dismissed so no welcome covers the
+ * page. The browser's copy of a person's progress is the record until the server's row exists.
+ */
+export async function signInAs(page: Page, role: Role, next = '/', opts: { tour?: boolean } = {}) {
   await startOidcAs(page, role, next);
   // /admin opens a scope (/admin/platform or /admin/o/<org>) rather than staying put.
   const landed = (path: string) =>
     path === next || (next === '/admin' && /^\/admin\/(platform|o\/[^/]+)(\/|$)/.test(path));
   await page.waitForURL((u) => u.origin === e2eOrigin && landed(u.pathname));
+  if (!opts.tour) await dismissTour(page);
+}
+
+async function dismissTour(page: Page) {
+  const res = await page.request.get('/api/v1/session');
+  const id = ((await res.json()) as { user?: { id?: string } }).user?.id;
+  if (!id) return;
+  await page.evaluate((person) => {
+    const row = {
+      tourId: 'console',
+      status: 'dismissed',
+      step: 0,
+      version: 1,
+      updatedAt: Date.now(),
+    };
+    localStorage.setItem(`wl-tours:${person}`, JSON.stringify({ console: row }));
+    localStorage.setItem(`wl-tours-pointer:${person}`, '1');
+  }, id);
 }
 
 export async function saveState(page: Page, role: Role) {
   mkdirSync(dirname(stateFile(role)), { recursive: true });
   await page.context().storageState({ path: stateFile(role) });
-}
-
-/** Signs the admin in again just now, for actions that need a recent sign-in. A new sign-in ends the old session, so the stored state follows. */
-export async function stepUpAdmin(page: Page) {
-  await startOidcAs(page, 'admin', '/admin', 'prompt=login&max_age=0&');
-  await page.waitForURL(/\/admin/);
-  await saveState(page, 'admin');
 }

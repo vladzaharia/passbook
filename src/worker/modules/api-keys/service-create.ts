@@ -5,6 +5,7 @@ import type { ApiKeyKind } from '../../platform/api-key-token.ts';
 import { CREDENTIAL_SCOPES, effectiveScopes } from '../../platform/api-scopes.ts';
 import { ForbiddenError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import { ipListTooBroad, parseCidr } from '../../platform/ip-allow.ts';
+import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import { orgIsActive } from '../orgs/repo.ts';
@@ -47,12 +48,12 @@ export function assertCredentialKey(
   if (!scopes.some((s) => (CREDENTIAL_SCOPES as readonly string[]).includes(s))) return;
   if (kind === 'platform' || mode !== 'live')
     throw new ValidationError(
-      'Credential scopes (scanning:admin, nfc:keys, members:write, identities:write) are for live keys of one organization.',
+      'Credential scopes (scanning:admin, nfc:keys, members:write, identities:write, connections:credentials) are for live keys of one organization.',
       [
         {
           path: 'scopes',
           message:
-            'Credential scopes (scanning:admin, nfc:keys, members:write, identities:write) are for live keys of one organization.',
+            'Credential scopes (scanning:admin, nfc:keys, members:write, identities:write, connections:credentials) are for live keys of one organization.',
         },
       ],
       'API_KEY_CREDENTIAL_LIVE_ORG',
@@ -183,6 +184,7 @@ export async function createApiKey(
   authority: ApiKeyAuthority,
   raw: z.input<typeof CreateApiKeySchema>,
   cli?: CliMint,
+  settle?: Settle<ApiKeyDto & { secret: string }>,
 ): Promise<ApiKeyDto & { secret: string }> {
   const given: z.infer<typeof CreateApiKeySchema> = {
     ...raw,
@@ -306,8 +308,14 @@ export async function createApiKey(
       ...(cli ? { origin: 'cli' } : {}),
     },
   };
-  await createKey(ctx, row, authority, audit, { terminalIds, templateIds, passStyles });
-  return { ...toDto(row, { templateIds, passStyles }), secret };
+  const minted = { ...toDto(row, { templateIds, passStyles }), secret };
+  await createKey(ctx, row, authority, audit, {
+    terminalIds,
+    templateIds,
+    passStyles,
+    before: settle ? [settle(minted)] : [],
+  });
+  return minted;
 }
 
 export { assertAuditScope, assertLiveOnlyScopes, assertTestOnlyScopes, invalid };

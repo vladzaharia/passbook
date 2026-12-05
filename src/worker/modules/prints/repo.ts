@@ -12,13 +12,19 @@ interface Row {
   voided_at: number | null;
   void_cause: string | null;
   claimed_at: number | null;
+  created_by: string;
 }
 
 const COLUMNS =
-  'id, pass_id, generation, status, pass_version, paper_hash, created_at, voided_at, void_cause, claimed_at';
+  'id, pass_id, generation, status, pass_version, paper_hash, created_at, voided_at, void_cause, claimed_at, created_by';
+
+/** A print as stored; `createdBy` is the user or key id, or `holder`. Never sent out: see `publicPrint`. */
+export type StoredPrint = PassPrint & { createdBy: string };
+
+export const publicPrint = ({ createdBy: _createdBy, ...print }: StoredPrint): PassPrint => print;
 
 /** Stale: active, made from a known drawing, and the pass now draws something else. `hash` is the current drawing's. */
-const toPrint = (r: Row, hash: string | null): PassPrint => ({
+const toPrint = (r: Row, hash: string | null): StoredPrint => ({
   id: r.id,
   passId: r.pass_id,
   generation: r.generation,
@@ -29,20 +35,22 @@ const toPrint = (r: Row, hash: string | null): PassPrint => ({
   voidedAt: r.voided_at,
   voidCause: r.void_cause,
   claimedAt: r.claimed_at,
+  createdBy: r.created_by,
 });
 
 /** A pass's prints, newest first. Never carries a code or its hash. */
 export async function listPrints(
   db: D1Database,
+  orgId: string,
   passId: string,
   hash: string | null = null,
 ): Promise<PassPrint[]> {
   const rows = await all<Row>(
     db,
-    `SELECT ${COLUMNS} FROM pass_prints WHERE pass_id = ? ORDER BY generation DESC LIMIT 200`,
-    [passId],
+    `SELECT ${COLUMNS} FROM pass_prints WHERE org_id = ? AND pass_id = ? ORDER BY generation DESC LIMIT 200`,
+    [orgId, passId],
   );
-  return rows.map((r) => toPrint(r, hash));
+  return rows.map((r) => publicPrint(toPrint(r, hash)));
 }
 
 /**
@@ -51,40 +59,43 @@ export async function listPrints(
  */
 export async function codePassIdOf(
   db: D1Database,
+  orgId: string,
   printId: string,
   passId: string,
 ): Promise<string> {
   const row = await first<{ code_pass_id: string | null }>(
     db,
-    'SELECT code_pass_id FROM pass_prints WHERE id = ?',
-    [printId],
+    'SELECT code_pass_id FROM pass_prints WHERE org_id = ? AND id = ?',
+    [orgId, printId],
   );
   return row?.code_pass_id ?? passId;
 }
 
 export async function activePrint(
   db: D1Database,
+  orgId: string,
   passId: string,
   hash: string | null = null,
-): Promise<PassPrint | null> {
+): Promise<StoredPrint | null> {
   const r = await first<Row>(
     db,
-    `SELECT ${COLUMNS} FROM pass_prints WHERE pass_id = ? AND status = 'active'`,
-    [passId],
+    `SELECT ${COLUMNS} FROM pass_prints WHERE org_id = ? AND pass_id = ? AND status = 'active'`,
+    [orgId, passId],
   );
   return r ? toPrint(r, hash) : null;
 }
 
 export async function printById(
   db: D1Database,
+  orgId: string,
   passId: string,
   id: string,
   hash: string | null = null,
-): Promise<PassPrint | null> {
+): Promise<StoredPrint | null> {
   const r = await first<Row>(
     db,
-    `SELECT ${COLUMNS} FROM pass_prints WHERE pass_id = ? AND id = ?`,
-    [passId, id],
+    `SELECT ${COLUMNS} FROM pass_prints WHERE org_id = ? AND pass_id = ? AND id = ?`,
+    [orgId, passId, id],
   );
   return r ? toPrint(r, hash) : null;
 }
@@ -93,22 +104,30 @@ export async function printById(
  * Whether the pass's newest print ended without a reprint or a void by someone: the pass was voided, or the
  * credential moved (transfer, new code), so it needs a new print for the same holder. `holder_change` stays out.
  */
-export async function endedForHolder(db: D1Database, passId: string): Promise<boolean> {
+export async function endedForHolder(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+): Promise<boolean> {
   const r = await first<{ void_cause: string | null }>(
     db,
-    'SELECT void_cause FROM pass_prints WHERE pass_id = ? ORDER BY generation DESC LIMIT 1',
-    [passId],
+    'SELECT void_cause FROM pass_prints WHERE org_id = ? AND pass_id = ? ORDER BY generation DESC LIMIT 1',
+    [orgId, passId],
   );
   return (
     r?.void_cause === 'pass_voided' || r?.void_cause === 'transfer' || r?.void_cause === 'new_code'
   );
 }
 
-export async function nextGeneration(db: D1Database, passId: string): Promise<number> {
+export async function nextGeneration(
+  db: D1Database,
+  orgId: string,
+  passId: string,
+): Promise<number> {
   const r = await first<{ g: number | null }>(
     db,
-    'SELECT MAX(generation) AS g FROM pass_prints WHERE pass_id = ?',
-    [passId],
+    'SELECT MAX(generation) AS g FROM pass_prints WHERE org_id = ? AND pass_id = ?',
+    [orgId, passId],
   );
   return (r?.g ?? 0) + 1;
 }

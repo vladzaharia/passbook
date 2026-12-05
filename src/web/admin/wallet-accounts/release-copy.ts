@@ -59,7 +59,6 @@ export const BLOCK_WORDS: Record<WalletReleaseBlock, string> = {
   source: 'No source picked',
   verified: 'Credentials not verified',
   check: 'Check has not passed',
-  round_trip: 'No Test pass saved',
   hold: 'Held by PassBook',
   revoked: 'Revoked',
   legacy: 'Legacy account with no source',
@@ -79,6 +78,10 @@ export const RELEASE_COPY = {
   dryRun: 'Run dry run',
   apply: 'Apply',
   runAgain: 'Run the dry run again',
+  stepUp: {
+    dryRun: { label: 'Running the dry run', retry: 'Run dry run' },
+    apply: { label: 'Turning accounts on', retry: 'Turn on' },
+  },
   wouldOnceReleased: 'These turn on once it is released.',
   changed:
     'The ready list changed since the dry run, or part of it was already applied. Run the dry run again.',

@@ -1,4 +1,5 @@
 import { all, batch, chunk, stmt } from '../../platform/db.ts';
+import { signatureKey } from '../kiosk/signature-store.ts';
 import {
   clearScanRetentionDeleteStmt,
   stageScanRetentionDeleteStmt,
@@ -6,6 +7,7 @@ import {
 import type { PreparedScanRetentionDelete } from '../scan/scan-retention-proof.ts';
 import { providerRetirementCompleteSql } from '../wallet-providers/repo-sync-retention.ts';
 import { voidedKey } from './file.ts';
+import { passArtPrefix } from './pass-art-prefix.ts';
 import { matchesCredentialRefKeyset } from './repo-credential-keyset.ts';
 import { assetsFromResult, listAssetsStmt } from './repo-history-assets.ts';
 import { mapPass, type Pass } from './repo-map.ts';
@@ -56,11 +58,18 @@ export async function deletePassRows(
   // The keyset row is an immutable singleton: once it matches, it matches for the statements below.
   if (!(await matchesCredentialRefKeyset(db, credentialKeysetCommitment)))
     return { deleted: false, objectKeys: [], deviceIds: [] };
-  const [versionRows, assetRows, deviceRows, photoRow] = await batch(db, [
+  const [versionRows, assetRows, deviceRows, photoRow, signatureRows] = await batch(db, [
     stmt(db, 'SELECT object_key, version FROM pass_versions WHERE pass_id = ?', [pass.id]),
     listAssetsStmt(db, pass.id),
     stmt(db, 'SELECT device_id, identity_id FROM registrations WHERE pass_id = ?', [pass.id]),
     memberPhotoStmt(db, pass.orgId, pass.id),
+    // The acceptances cascade with the pass (K-D10); their live signature objects go with it.
+    stmt(
+      db,
+      `SELECT id, signature_object FROM scan_agreement_acceptances
+        WHERE pass_id = ? AND signature_key IS NOT NULL AND signature_deleted_at IS NULL`,
+      [pass.id],
+    ),
   ]);
   const versions = (versionRows?.results ?? []) as { object_key: string | null; version: number }[];
   const assets = assetsFromResult(assetRows);
@@ -74,6 +83,12 @@ export async function deletePassRows(
     keys.add(voidedKey(pass.id, v.version));
   }
   for (const a of assets) keys.add(a.r2Key);
+  keys.add(passArtPrefix(pass.orgId, pass.id));
+  for (const r of (signatureRows?.results ?? []) as {
+    id: string;
+    signature_object: string | null;
+  }[])
+    if (r.signature_object) keys.add(signatureKey(pass.orgId, r.id, r.signature_object));
   const results = await batch(db, [
     stageScanRetentionDeleteStmt(db, pass.id, retention),
     stmt(
@@ -120,8 +135,23 @@ export async function deletePassRows(
   };
 }
 
+/**
+ * Deletes the objects; a key ending in `/` is a prefix, and every object under it goes. A prefix needs
+ * three non-empty segments (`pass-art/<org>/<pass>/`), so a short one never empties a whole area.
+ */
 export async function deleteObjects(bucket: R2Bucket, keys: string[]): Promise<void> {
-  for (const part of chunk(keys, 500)) await bucket.delete(part);
+  const exact = keys.filter((k) => !k.endsWith('/'));
+  for (const prefix of keys.filter((k) => k.endsWith('/'))) {
+    if (prefix.split('/').filter(Boolean).length < 3)
+      throw new Error(`Refusing to delete under a short prefix: ${prefix.split('/')[0]}/`);
+    let cursor: string | undefined;
+    do {
+      const page = await bucket.list({ prefix, cursor });
+      exact.push(...page.objects.map((o) => o.key));
+      cursor = page.truncated ? page.cursor : undefined;
+    } while (cursor);
+  }
+  for (const part of chunk(exact, 500)) await bucket.delete(part);
 }
 
 /** Soft-deleted passes past the grace period that can be removed now, after the cursor, oldest id first. */

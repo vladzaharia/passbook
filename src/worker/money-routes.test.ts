@@ -40,6 +40,7 @@ const MONEY_CLASS: Record<string, 'money' | 'none'> = {
   'POST /api/v1/orgs/:id/billing/close': 'money',
   'PUT /api/v1/orgs/:id/billing/overage-cap': 'money',
   'POST /api/v1/platform/catalog/versions/:id/publish': 'money',
+  'POST /api/v1/platform/catalog/versions/:id/publish/cancel': 'money',
   'POST /api/v1/platform/catalog/versions/:id/retire': 'money',
   'POST /api/v1/platform/orgs/:id/billing/event-passes/:pid/start': 'money',
   'POST /api/v1/orgs/:id/billing/event-passes': 'money',

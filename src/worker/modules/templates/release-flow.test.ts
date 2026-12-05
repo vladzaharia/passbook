@@ -404,7 +404,7 @@ describe('release in one call', () => {
     const org = await makeOrg(f);
     const author = await member(org.id, ['template_author']);
     const reviewer = await member(org.id, ['template_reviewer']);
-    const publisher = await member(org.id, ['template_publisher']);
+    const publisher = await member(org.id, ['template_reviewer']);
     const t = await uploaded('Other Flow', org, author);
     const body = { orgId: org.id, version: t.version, modes: ['live'], expected: { live: 0 } };
     await ok(await send(`/${t.templateId}/review-requests`, body, author));
@@ -484,7 +484,7 @@ describe('release in one call', () => {
   it('keeps the dry run for a publisher who cannot review', async () => {
     const org = await makeOrg(f);
     const author = await member(org.id, ['template_author']);
-    const publisher = await member(org.id, ['template_publisher']);
+    const publisher = await member(org.id, ['template_reviewer']);
     const t = await uploaded('Publisher Plan', org, author);
     const dry = await send(
       `/${t.templateId}/release`,

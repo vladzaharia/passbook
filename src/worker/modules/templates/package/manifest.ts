@@ -1,7 +1,7 @@
 import { Validator } from '@cfworker/json-schema';
 import type { BehaviorRegistry } from '../../../../passkit/behaviors/registry.ts';
 import { messagingIssues } from '../../../../passkit/template/messaging.ts';
-import { paperManifestIssues } from '../../../../passkit/template/paper.ts';
+import { paperManifestIssues } from '../../../../passkit/template/paper-static.ts';
 import { reservedInputIssues } from '../../../../passkit/template/reserved.ts';
 import { scanManifestIssues } from '../../../../passkit/template/scan.ts';
 import { stampsIssues } from '../../../../passkit/template/stamps.ts';
@@ -179,6 +179,8 @@ export interface ManifestOptions {
   behaviors?: BehaviorRegistry;
   /** Package file names, for the scan screen's image checks. */
   assetNames?: string[];
+  /** The org's site for `link: org-site` codes: undefined skips the check, null means none. */
+  orgSite?: string | null;
 }
 
 /** Shape, schema keywords, target resolution, behaviors and sample-vs-schema. */
@@ -275,6 +277,7 @@ export function validateManifest(
       ...(options.assetNames
         ? { images: options.assetNames.flatMap((n) => [n, n.replace(/\.png$/, '')]) }
         : {}),
+      ...(options.orgSite === undefined ? {} : { orgSite: options.orgSite }),
     }),
   );
 

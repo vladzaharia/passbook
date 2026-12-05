@@ -11,7 +11,7 @@ import {
   settleKioskMiss,
 } from './device-lock.ts';
 import { guestCodeDigest } from './guest-code.ts';
-import { issueHandles } from './handles.ts';
+import { cancelAdmitOnAct, issueHandles } from './handles.ts';
 import { admissibleOrNot, greetName, logCandidateFailure, serialTail } from './lookup.ts';
 import { withFloor } from './lookup-floor.ts';
 import { kioskSettingsOf, requireSelfCheckIn } from './lookup-gate.ts';
@@ -48,6 +48,7 @@ async function passOfCode(ctx: ServiceContext, actor: ScanActor, code: string) {
 export function kioskCode(ctx: ServiceContext, actor: ScanActor, body: Body): Promise<View> {
   return withFloor(ctx, async () => {
     await requireSelfCheckIn(ctx, actor);
+    await cancelAdmitOnAct(ctx, actor);
     if (!kioskSettingsOf(actor)?.entries.code) return SEE_DESK;
     if ((await kioskLockState(ctx, actor)).state !== 'open') return LOCKED;
     await countKioskLookup(ctx, actor);

@@ -1,6 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { makeScanStaff } from '../../../../test/helpers/index.ts';
 import { first, run } from '../../platform/db.ts';
+import { specStats } from './act-spec-reads.ts';
 import { beforeBatch } from './batch-interceptor-test-support.ts';
 import { setupTillKit } from './guard-api-key-test-fixtures.ts';
 import { resetGuardCache } from './guard-cache.ts';
@@ -252,9 +253,15 @@ describe.each([false, true])(
     it.each(rows)('%s', async (name, setup, main) => {
       const pass = await kit.scanPass(t.templateId);
       const ready = await setup();
+      const before = { ...specStats };
       const shown = await answer(ready, codeOf(pass), warm);
       await ready.restore?.(kit.env.DB);
       expect([name, shown]).toEqual([name, main]);
+      // An answer of the read-first path needs no second look: its speculative reads were used.
+      if (shown.startsWith('200 ok') && !ready.replay && ready.jump === undefined) {
+        expect(specStats.miss - before.miss, name).toBe(0);
+        expect(specStats.hit - before.hit, name).toBeGreaterThanOrEqual(1);
+      }
       // A warm configuration change is answered by a real scan under the new configuration.
       if (shown.startsWith('200 ok') || ready.replay) return;
       expect(

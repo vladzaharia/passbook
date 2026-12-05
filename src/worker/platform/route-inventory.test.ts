@@ -33,6 +33,14 @@ const PUBLIC = [
   'GET /access/',
   'GET /access/sent',
   'GET /access/sent/',
+  'GET /terms',
+  'GET /terms/',
+  'GET /terms/:date',
+  'GET /terms/:date/',
+  'GET /privacy',
+  'GET /privacy/',
+  'GET /privacy/:date',
+  'GET /privacy/:date/',
   'GET /sitemap.xml',
   'GET /api/v1/session',
   'DELETE /wallet/v1/devices/:deviceId/registrations/:passTypeId/:serial',
@@ -54,6 +62,9 @@ const PUBLIC = [
   'GET /auth/oidc/callback',
   'GET /auth/oidc/client-metadata.json',
   'GET /auth/oidc/start',
+  'GET /auth/sign-in/continue',
+  // The step-up window's last page: no session read, it reports an attempt id to its opener, which re-checks the session.
+  'GET /auth/step-up/done',
   'GET /b/:token',
   'GET /b/:token/:passId',
   'GET /b/:token/:passId/',
@@ -72,15 +83,20 @@ const PUBLIC = [
   'GET /health',
   'GET /j/:token',
   'GET /j/:token/card/:name',
+  // Holder mail's unsubscribe page: the signed token is the credential; the GET only asks, the POST suppresses.
+  'GET /u/:token',
+  'POST /u/:token',
   'GET /p/:token',
   'GET /p/:token/',
   'GET /p/:token/assets/:name',
   'GET /p/:token/barcode',
   'GET /p/:token/pass.pkpass',
+  'POST /p/:token/pass.pkpass',
   'GET /p/:token/print',
   'GET /p/:token/print/pdf',
   'GET /p/:token/print/art/:name',
   'GET /p/:token/wallet/:provider',
+  'POST /p/:token/wallet/:provider',
   'GET /p/save.js',
   'GET /p/sw.js',
   'GET /p/wallet/samsung/:offer',
@@ -94,6 +110,7 @@ const PUBLIC = [
   'POST /auth/magic/consume',
   'POST /auth/magic/request',
   'POST /auth/magic/resend',
+  'POST /auth/sign-in',
   'POST /hooks/billing/:provider',
   'POST /hooks/connections/:id',
   // The vendor sends the browser back: the handler reads the session cookie, binds the one-time state to that session and re-checks integrations:manage.
@@ -132,6 +149,7 @@ const SCANNER = [
   'GET /api/v1/scan/activity',
   'GET /api/v1/scan/approvers',
   'GET /api/v1/scan/branding/logo',
+  'GET /api/v1/scan/device/type',
   'GET /api/v1/scan/devices',
   'GET /api/v1/scan/help',
   'GET /api/v1/scan/push',
@@ -150,16 +168,28 @@ const SCANNER = [
   'GET /api/v1/scan/staff',
   'GET /api/v1/scan/stats',
   // Kiosk screens: the kiosk scanner's own token (requireScanActor), like the rest of /scan.
+  'GET /api/v1/scan/kiosk/config',
+  'GET /api/v1/scan/kiosk/live',
+  'GET /api/v1/scan/kiosk/roster',
   'GET /api/v1/scan/kiosk/hosts',
   'GET /api/v1/scan/summary',
   'GET /api/v1/scan/tag-enrollments/pending',
+  'POST /api/v1/scan',
   'POST /api/v1/scan/actions',
   'POST /api/v1/scan/batch',
   'POST /api/v1/scan/device',
+  'POST /api/v1/scan/kiosk/batch',
   'POST /api/v1/scan/kiosk/code',
+  'POST /api/v1/scan/kiosk/handoff/:id/revoke',
   'POST /api/v1/scan/kiosk/confirm',
+  'POST /api/v1/scan/kiosk/walk-in',
+  'POST /api/v1/scan/kiosk/heartbeat',
   'POST /api/v1/scan/kiosk/lookup',
+  'POST /api/v1/scan/kiosk/staff/admit',
+  'POST /api/v1/scan/kiosk/staff/exit',
   'POST /api/v1/scan/kiosk/staff/lookup',
+  'POST /api/v1/scan/kiosk/staff/pause',
+  'POST /api/v1/scan/kiosk/staff/resume',
   'POST /api/v1/scan/device/diagnostics',
   'POST /api/v1/scan/lookup',
   'POST /api/v1/scan/mark-out',
@@ -175,18 +205,22 @@ const SCANNER = [
   'POST /api/v1/scan/help/:id/claim',
   'POST /api/v1/scan/help/:id/release',
   'POST /api/v1/scan/help/:id/resolve',
+  'POST /api/v1/scan/approvals/override',
+  'POST /api/v1/scan/approvals/override/:id',
   'POST /api/v1/scan/pair/preview',
   'POST /api/v1/scan/resolve',
   'POST /api/v1/scan/roll-call',
   'POST /api/v1/scan/roll-call/:id/end',
   'POST /api/v1/scan/roll-call/:id/marks',
-  'POST /api/v1/scan/role',
   'POST /api/v1/scan/scans/:scanId/undo',
   'POST /api/v1/scan/session/open-now',
   'POST /api/v1/scan/sign-out',
   'POST /api/v1/scan/staff',
+  'POST /api/v1/scan/staff/badge',
+  'POST /api/v1/scan/staff/badge/pin',
   'POST /api/v1/scan/staff/extend',
   'POST /api/v1/scan/staff/pin',
+  'POST /api/v1/scan/staff/step-up',
   'POST /api/v1/scan/tag-enrollments/:id/complete',
   'POST /api/v1/scan/tag-enrollments/:id/decline',
   'POST /api/v1/scan/tags/bind',
@@ -278,10 +312,18 @@ function signInLevels(): Record<string, SignInLevel> {
 
 /** Routes an email-link session may call (holder features). Every other session route needs a strong sign-in. */
 const HOLDER_ROUTES = [
+  'GET /api/v1/me/data-requests',
+  'GET /api/v1/me/data-requests/:id/export',
+  'GET /api/v1/me/data-requests/orgs',
+  'POST /api/v1/me/data-requests',
+  'POST /api/v1/me/data-requests/:id/withdraw',
   'DELETE /api/v1/me/emails/:email',
   'DELETE /api/v1/me/passes/:id',
   'DELETE /api/v1/me/sessions/:id',
   'GET /api/v1/developer/access',
+  'GET /api/v1/me/approvals',
+  'GET /api/v1/me/approvals/:id',
+  'GET /api/v1/me/badges',
   'GET /api/v1/me/emails',
   'GET /api/v1/me/pass-removals/:id',
   'GET /api/v1/me/passes',
@@ -291,6 +333,8 @@ const HOLDER_ROUTES = [
   'GET /api/v1/me/sessions',
   'GET /api/v1/orgs/memberships/me',
   'GET /api/v1/scanner-apps',
+  'POST /api/v1/me/approvals/:id/not-me',
+  'POST /api/v1/me/badges/:staffId/not-me',
   'POST /api/v1/me/emails',
   'POST /api/v1/me/emails/:email/primary',
   'POST /api/v1/me/passes/:id/lost-phone',
@@ -299,6 +343,7 @@ const HOLDER_ROUTES = [
   'POST /api/v1/me/passes/:id/resend',
   'POST /api/v1/me/sessions/revoke-all',
   'POST /api/v1/me/tags/:id/lost',
+  'PUT /api/v1/me/badges/:staffId/pin',
 ];
 
 /**
@@ -468,7 +513,6 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'PATCH /api/v1/users/:id/claims',
   'POST /api/v1/identities',
   'POST /api/v1/identities/:id/apns-check',
-  'POST /api/v1/identities/:id/renew',
   'POST /api/v1/identities/:id/rotate',
   'POST /api/v1/orgs',
   'POST /api/v1/platform/billing/linkage/:id/combine',
@@ -489,8 +533,6 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'POST /api/v1/platform/billing/statements/:sid/void',
   'POST /api/v1/platform/billing/statements/:sid/write-off',
   'POST /api/v1/platform/catalog/versions',
-  'POST /api/v1/platform/catalog/versions/:id/publish',
-  'POST /api/v1/platform/catalog/versions/:id/retire',
   'POST /api/v1/platform/catalog/versions/:id/validate',
   'POST /api/v1/platform/idp/groups',
   'POST /api/v1/platform/idp/groups/ensure',
@@ -547,6 +589,8 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/platform/invitations/:id/resend',
   // S6: the CLI kill switch ends other people's CLI tokens: a platform admin with a recent Polaris ID sign-in.
   'POST /api/v1/platform/cli-tokens/revoke',
+  // Sends a test alert out; needs a signed-in platform admin with step-up.
+  'POST /api/v1/platform/alerts/test',
   // P3: PassBook's own Apple signing identities: adding one or choosing the default decides who signs passes.
   'POST /api/v1/platform/apple/identities',
   'POST /api/v1/platform/apple/identities/:id/default',
@@ -564,14 +608,26 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'DELETE /api/v1/users/:id/emails/:email',
   // P2: restores a role the Polaris ID owner paused.
   'DELETE /api/v1/users/:id/holds/:role',
+  // E6-04: a new certificate is a signing decision; a person with a recent sign-in asks for it.
+  'POST /api/v1/identities/:id/renew',
   // P3: irreversible, every pass the certificate signed stops updating.
   'POST /api/v1/identities/:id/revoke-certificate',
   // AI: the budget view names the monthly spend and the kill switch; Platform keys are refused (budget.test.ts).
   'GET /api/v1/platform/assistant/budget',
+  // D17-10: a publish that raises a gate waits 24 h; publish, retire, cancel and the hold views are a person's.
+  'GET /api/v1/platform/catalog/versions/:id/impact',
+  'GET /api/v1/platform/catalog/versions/:id/publish-hold',
+  'POST /api/v1/platform/catalog/versions/:id/publish',
+  'POST /api/v1/platform/catalog/versions/:id/publish/cancel',
+  'POST /api/v1/platform/catalog/versions/:id/retire',
   // P1: the emergency stop, lifted only in Polaris ID.
   'POST /api/v1/platform/idp/freeze',
   // P1: clearing the breaker is a decision about what tripped it.
   'POST /api/v1/platform/idp/scim-breaker/clear',
+  // P1: emergency revoke of the SCIM token; rotating gives Polaris ID the next one.
+  'POST /api/v1/platform/idp/scim-token/revoke',
+  // A notice to a tenant's admins goes out in PassBook's name.
+  'POST /api/v1/platform/orgs/:id/security-notice',
   // P3: releasing a legal hold lets a purge run.
   'POST /api/v1/platform/orgs/:orgId/retention/holds/:holdId/release',
   // P2/P3: PLATFORM_ADMIN_PURPOSES, SQL-fenced to a platform session.
@@ -582,6 +638,8 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/platform/wallet-credentials/:id/revoke',
   // P2/P3: PLATFORM_ADMIN_PURPOSES (migration resolve).
   'POST /api/v1/platform/wallet-credentials/migrate/resolve',
+  // D19b-10: revokes a suspended org's credentials; a key may not clean up after a key.
+  'POST /api/v1/orgs/:id/credentials/revoke',
   // P4: moves a person's sign-in identity.
   'POST /api/v1/users/:id/emails',
   // P4: moves a person's sign-in identity.

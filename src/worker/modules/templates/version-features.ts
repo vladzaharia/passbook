@@ -3,7 +3,12 @@
 import { PASS_STYLES, type PassStyle } from '../../../passkit/types.ts';
 
 export interface VersionFeature {
-  key: 'passes.locations' | 'passes.beacons' | 'templates.stylesBlocked';
+  key:
+    | 'passes.locations'
+    | 'passes.beacons'
+    | 'templates.stylesBlocked'
+    | 'nfc.wallet'
+    | 'passes.rolling';
   want?: PassStyle;
 }
 
@@ -46,5 +51,9 @@ export function versionFeatures(version: {
   };
   add('passes.locations', 'venue-locations');
   add('passes.beacons', 'beacons');
+  const nfc = manifest.nfc;
+  if (isObject(nfc) && nfc.enabled === true) out.push({ key: 'nfc.wallet' });
+  if (isObject(manifest.scan) && isObject(manifest.scan.rolling))
+    out.push({ key: 'passes.rolling' });
   return out;
 }

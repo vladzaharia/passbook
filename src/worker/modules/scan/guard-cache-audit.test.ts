@@ -49,7 +49,7 @@ beforeAll(async () => {
     actions: [{ id: 'check_in', label: 'Check in', kind: 'check_in', repeat: 'always' }],
   });
   const event = await kit.event({ templateIds: [tpl] });
-  await sessionWithDevice({ eventId: event.id }, 'auto');
+  await sessionWithDevice({ eventId: event.id }, 'phone');
   const device = await first<{ scanner_id: string }>(
     kit.env.DB,
     'SELECT scanner_id FROM scanning_devices LIMIT 1',
@@ -117,7 +117,16 @@ describe('guard cache: every cached field is guarded by an epoch or is a display
   it('never lists a decision or key field as a display label', () => {
     const decisions: Record<string, string[]> = {
       scanners: ['has_screens', 'token_hash', 'csrf_secret', 'revoked_at'],
-      scanning_sessions: ['updated_at', 'config_epoch', 'status', 'accepts', 'hours', 'hold'],
+      scanning_sessions: [
+        'updated_at',
+        'config_epoch',
+        'status',
+        'accepts',
+        'hours',
+        'hold',
+        'archived_at',
+        'deleted_at',
+      ],
       scan_events: ['config_epoch', 'archived_at'],
     };
     const held: string[] = [];
@@ -132,7 +141,7 @@ describe('guard cache: every cached field is guarded by an epoch or is a display
       expect.arrayContaining(['token_hash', 'csrf_secret', 'has_screens']),
     );
     expect(REVALIDATED_COLUMNS.scanning_sessions).toEqual(
-      expect.arrayContaining(['config_epoch', 'status', 'updated_at']),
+      expect.arrayContaining(['config_epoch', 'status', 'updated_at', 'archived_at', 'deleted_at']),
     );
     expect(REVALIDATED_COLUMNS.scan_events).toEqual(
       expect.arrayContaining(['config_epoch', 'archived_at']),

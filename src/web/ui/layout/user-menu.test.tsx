@@ -56,13 +56,15 @@ describe('account menu', () => {
     expect(items(menu)).toEqual([
       'My passes',
       'Account',
-      'Admin',
+      'Console',
       'Workbench',
       'Developers',
+      'Terms',
+      'Privacy',
       'Sign out',
     ]);
     expect(within(menu).getByText('test@example.com')).toBeInTheDocument();
-    expect(within(menu).getByRole('menuitem', { name: 'Admin' })).toHaveAttribute(
+    expect(within(menu).getByRole('menuitem', { name: 'Console' })).toHaveAttribute(
       'aria-current',
       'page',
     );
@@ -75,14 +77,14 @@ describe('account menu', () => {
       '/developers',
     );
     expect(within(menu).getAllByRole('menuitemradio')).toHaveLength(3);
-    expect(within(menu).getAllByRole('separator')).toHaveLength(3);
+    expect(within(menu).getAllByRole('separator')).toHaveLength(4);
   });
 
   it('gives a holder the holder spaces and the theme', async () => {
     const user = userEvent.setup();
     await renderApp('/', { session: 'user' });
     const menu = await openMenu(user);
-    expect(items(menu)).toEqual(['My passes', 'Account', 'Sign out']);
+    expect(items(menu)).toEqual(['My passes', 'Account', 'Terms', 'Privacy', 'Sign out']);
     expect(within(menu).getByRole('menuitem', { name: 'My passes' })).toHaveAttribute(
       'aria-current',
       'page',
@@ -95,7 +97,15 @@ describe('account menu', () => {
     await renderApp('/', { session: 'user', memberships: [membershipFixture('o1')] });
     await waitFor(async () => {
       const menu = await openMenu(user);
-      expect(items(menu)).toEqual(['My passes', 'Account', 'Admin', 'Workbench', 'Sign out']);
+      expect(items(menu)).toEqual([
+        'My passes',
+        'Account',
+        'Console',
+        'Workbench',
+        'Terms',
+        'Privacy',
+        'Sign out',
+      ]);
     });
   });
 
@@ -107,23 +117,34 @@ describe('account menu', () => {
       memberships: [membershipFixture('o1')],
     });
     const menu = await openMenu(user);
-    expect(items(menu)).toEqual(['My passes', 'Account', 'Sign out']);
+    expect(items(menu)).toEqual(['My passes', 'Account', 'Terms', 'Privacy', 'Sign out']);
   });
 
   it('gives a break-glass session Admin and not Developers', async () => {
     const user = userEvent.setup();
     await renderApp('/', { session: 'admin', amr: 'breakglass' });
     const menu = await openMenu(user);
-    expect(items(menu)).toEqual(['My passes', 'Account', 'Admin', 'Sign out']);
+    expect(items(menu)).toEqual([
+      'My passes',
+      'Account',
+      'Console',
+      'Terms',
+      'Privacy',
+      'Sign out',
+    ]);
   });
 
   it('offers Sign in in place of the avatar when signed out', async () => {
-    await renderApp('/nope', { session: 'anon' });
+    const { router } = await renderApp('/nope', { session: 'anon' });
     await screen.findByRole('heading', { name: 'Page not found', level: 1 });
     // The card's band is the page's header: no bar around it, one Sign in.
     const links = await screen.findAllByRole('link', { name: 'Sign in' });
     expect(links).toHaveLength(1);
     expect(links[0]).toHaveAttribute('href', '/login');
+    // A full page load, not a client route: /login carries Turnstile and its own CSP.
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(undefined);
+    await userEvent.setup().click(links[0] as HTMLElement);
+    expect(navigate).toHaveBeenCalledWith(expect.objectContaining({ reloadDocument: true }));
     expect(document.querySelector('[data-menubar]')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Account menu' })).toBeNull();
   });

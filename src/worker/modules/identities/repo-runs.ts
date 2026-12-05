@@ -1,4 +1,7 @@
-import { all, first, run } from '../../platform/db.ts';
+import { all, batch, first, run, stmt } from '../../platform/db.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { auditStmtWhere } from '../audit/repo.ts';
+import type { AuditEntry } from '../audit/types.ts';
 
 export type RunKind = 'provision' | 'rotate' | 'revoke';
 export type RunState = 'queued' | 'running' | 'waiting' | 'succeeded' | 'failed' | 'cancelled';
@@ -80,11 +83,13 @@ export interface NewRun {
   createdBy: string | null;
   ref: Record<string, unknown>;
   now: number;
+  /** Audit row committed in the same batch, only when the insert created the run. */
+  audit?: { ctx: Pick<ServiceContext, 'clock' | 'requestId' | 'via'>; entry: AuditEntry };
 }
 
 /** False when an open run for the same target and kind already holds the unique index. */
 export async function insertRun(db: D1Database, r: NewRun): Promise<boolean> {
-  const { changes } = await run(
+  const insert = stmt(
     db,
     `INSERT OR IGNORE INTO identity_runs
        (id, org_id, brand_id, provider, kind, target_type, target_id, state, external_ref, created_by, created_at, updated_at)
@@ -103,7 +108,21 @@ export async function insertRun(db: D1Database, r: NewRun): Promise<boolean> {
       r.now,
     ],
   );
-  return changes === 1;
+  const results = await batch(db, [
+    insert,
+    ...(r.audit
+      ? [
+          auditStmtWhere(
+            db,
+            r.audit.ctx,
+            r.audit.entry,
+            'EXISTS (SELECT 1 FROM identity_runs WHERE id = ?)',
+            [r.id],
+          ),
+        ]
+      : []),
+  ]);
+  return (results[0]?.meta.changes ?? 0) === 1;
 }
 
 /** Enters a step. False when the run is no longer open (cancelled or finished elsewhere). */
@@ -117,13 +136,21 @@ export async function enterStep(db: D1Database, id: string, step: string, now: n
   return changes === 1;
 }
 
-export async function parkRun(db: D1Database, id: string, waitingFor: string, now: number) {
-  await run(
+/** With `attempt`, only the holder of that claim may park the run. False when no row changed. */
+export async function parkRun(
+  db: D1Database,
+  id: string,
+  waitingFor: string,
+  now: number,
+  attempt?: number,
+) {
+  const { changes } = await run(
     db,
     `UPDATE identity_runs SET state = 'waiting', waiting_for = ?, updated_at = ?
-     WHERE id = ? AND state IN ${OPEN_STATES}`,
-    [waitingFor, now, id],
+     WHERE id = ? AND state IN ${OPEN_STATES}${attempt === undefined ? '' : ' AND attempt = ?'}`,
+    attempt === undefined ? [waitingFor, now, id] : [waitingFor, now, id, attempt],
   );
+  return changes === 1;
 }
 
 /** Merges `patch` into the run's `external_ref` (RFC 7396), so a retried step never loses earlier facts. */
@@ -133,30 +160,59 @@ export async function patchRunRef(
   patch: Record<string, unknown>,
   now: number,
   pubkeySha256?: string,
+  attempt?: number,
 ) {
   await run(
     db,
     `UPDATE identity_runs
      SET external_ref = json_patch(COALESCE(external_ref, '{}'), ?), updated_at = ?,
          csr_pubkey_sha256 = COALESCE(?, csr_pubkey_sha256)
-     WHERE id = ?`,
-    [JSON.stringify(patch), now, pubkeySha256 ?? null, id],
+     WHERE id = ?${attempt === undefined ? '' : ' AND attempt = ?'}`,
+    attempt === undefined
+      ? [JSON.stringify(patch), now, pubkeySha256 ?? null, id]
+      : [JSON.stringify(patch), now, pubkeySha256 ?? null, id, attempt],
   );
 }
 
+/** False when the run was not open for this claim, so the caller no longer owns it. */
 export async function finishRun(
   db: D1Database,
   id: string,
   state: 'succeeded' | 'failed',
   errorCode: string | null,
   now: number,
+  attempt?: number,
 ) {
-  await run(
+  const { changes } = await run(
     db,
     `UPDATE identity_runs SET state = ?, error_code = ?, waiting_for = NULL, updated_at = ?, finished_at = ?
-     WHERE id = ? AND state IN ${OPEN_STATES}`,
-    [state, errorCode, now, now, id],
+     WHERE id = ? AND state IN ${OPEN_STATES}${attempt === undefined ? '' : ' AND attempt = ?'}`,
+    attempt === undefined
+      ? [state, errorCode, now, now, id]
+      : [state, errorCode, now, now, id, attempt],
   );
+  return changes === 1;
+}
+
+/** Closes a run `failed` and writes `entry` in the same batch, only when this call closed it. */
+export async function failRunAudited(
+  db: D1Database,
+  ctx: Pick<ServiceContext, 'clock' | 'requestId' | 'via'>,
+  id: string,
+  errorCode: string,
+  entry: AuditEntry,
+): Promise<void> {
+  const now = ctx.clock.now();
+  await batch(db, [
+    stmt(
+      db,
+      `UPDATE identity_runs SET state = 'failed', error_code = ?, waiting_for = NULL, updated_at = ?, finished_at = ?
+       WHERE id = ? AND state IN ${OPEN_STATES}`,
+      [errorCode, now, now, id],
+    ),
+    // Immediately follows the UPDATE whose changes() it observes.
+    auditStmtWhere(db, ctx, entry, 'changes() = 1', []),
+  ]);
 }
 
 /** Which (org, brand) holds a handle: undefined when free, `orgId` null for a platform-reserved one. */

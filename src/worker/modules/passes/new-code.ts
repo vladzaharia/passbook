@@ -1,4 +1,4 @@
-import { bump, read } from '../../platform/counters.ts';
+import { bump } from '../../platform/counters.ts';
 import { ConflictError, RateLimitedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { rotateIfClaimed, rotateIfDelivered } from '../prints/claim-rotate.ts';
@@ -10,18 +10,36 @@ import { publishPass } from './publish.ts';
 import type { ScopeArg } from './scope.ts';
 import type { Actor } from './service.ts';
 
-/** Refuses when the pass is at its New code limit for this hour; also counted by "replace codes". */
-export async function assertNewCodeAllowed(ctx: ServiceContext, passId: string): Promise<void> {
-  const now = ctx.clock.now();
-  const window = now - (now % HOUR);
-  if ((await read(ctx.env.DB, `passes:newcode:${passId}`, window)) >= NEW_CODES_PER_HOUR)
-    throw new RateLimitedError(Math.ceil((window + HOUR - now) / 1000));
+/** Subtracts a reserved count; a failing refund is logged so it never hides the error being handled. */
+export async function refundCounter(
+  ctx: ServiceContext,
+  key: string,
+  window: number,
+): Promise<void> {
+  try {
+    await bump(ctx.env.DB, key, window, -1);
+  } catch (error) {
+    ctx.log.error('counter.refund_failed', { code: 'COUNTER_REFUND_FAILED', error });
+  }
 }
 
-/** Counts a New code issued outside `newPassCode` (a channel replace) against the same hourly limit. */
-export async function countNewCode(ctx: ServiceContext, passId: string): Promise<void> {
+/**
+ * Counts one New code against the pass's hourly limit before the work (a channel replace uses it too),
+ * so parallel requests cannot all pass a check. Throws when over the limit; the returned function
+ * gives the count back when nothing was changed.
+ */
+export async function reserveNewCode(
+  ctx: ServiceContext,
+  passId: string,
+): Promise<() => Promise<void>> {
   const now = ctx.clock.now();
-  await bump(ctx.env.DB, `passes:newcode:${passId}`, now - (now % HOUR));
+  const window = now - (now % HOUR);
+  const key = `passes:newcode:${passId}`;
+  if ((await bump(ctx.env.DB, key, window)) > NEW_CODES_PER_HOUR) {
+    await refundCounter(ctx, key, window);
+    throw new RateLimitedError(Math.ceil((window + HOUR - now) / 1000));
+  }
+  return () => refundCounter(ctx, key, window);
 }
 
 const causeOf = (actor: Actor) => (actor.type === 'api_key' ? 'api' : 'admin');
@@ -43,15 +61,34 @@ export async function newPassCode(
   const pass = await getPassForWrite(ctx.env.DB, passId, scope);
   if (pass.removedAt !== null || pass.status !== 'active')
     throw new ConflictError('Only an active pass can get a new code.', 'PASS_NOT_ACTIVE');
-  const now = ctx.clock.now();
-  const window = now - (now % HOUR);
-  const key = `passes:newcode:${pass.id}`;
-  if ((await read(ctx.env.DB, key, window)) >= NEW_CODES_PER_HOUR)
-    throw new RateLimitedError(Math.ceil((window + HOUR - now) / 1000));
+  const refund = await reserveNewCode(ctx, pass.id);
+  const tx = { committed: false };
+  try {
+    await issueNewCode(ctx, actor, pass, scope, tx, authority);
+  } catch (err) {
+    // After the change committed the count stands: refunding would leave it uncounted.
+    if (!tx.committed) await refund();
+    throw err;
+  }
+  // The rotation ended the pass's prints; their PDFs go with them.
+  await dropPrintPdfs(ctx, pass);
+}
+
+async function issueNewCode(
+  ctx: ServiceContext,
+  actor: Actor,
+  pass: Awaited<ReturnType<typeof getPassForWrite>>,
+  scope: ScopeArg,
+  tx: { committed: boolean },
+  authority?: TenantPassWrite,
+): Promise<void> {
+  const passId = pass.id;
   // A claimed print put a copy on a phone: a new code alone would update it, so the whole credential rotates.
   const rotation = authority ? { authority, actor } : undefined;
-  if (!(await rotateIfClaimed(ctx, pass, rotation))) {
-    const printed = await activePrint(ctx.env.DB, pass.id);
+  if (await rotateIfClaimed(ctx, pass, rotation)) {
+    tx.committed = true;
+  } else {
+    const printed = await activePrint(ctx.env.DB, pass.orgId, pass.id);
     await publishPass(ctx, {
       passId,
       orgScope: scope,
@@ -66,9 +103,7 @@ export async function newPassCode(
           'PASS_CONFLICT',
         ),
     });
+    tx.committed = true;
     await rotateIfDelivered(ctx, pass, printed?.id, rotation);
   }
-  await bump(ctx.env.DB, key, window);
-  // The rotation ended the pass's prints; their PDFs go with them.
-  await dropPrintPdfs(ctx, pass);
 }

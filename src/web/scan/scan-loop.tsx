@@ -22,6 +22,7 @@ import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useVerdictHaptic } from './platform/use-verdict-haptic.ts';
 import { deskOf, resultOf, useApprovedBy } from './result/desk.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
+import { useHoldBadge } from './result/use-hold-badge.ts';
 import { CameraLayer } from './ui/camera-layer.tsx';
 import { NextChip, SyncChip, syncChipOf, TestChip } from './ui/chips.tsx';
 import { DoorDock } from './ui/door-dock.tsx';
@@ -30,6 +31,7 @@ import { modeLabel } from './ui/mode-label.ts';
 import type { CameraChoice } from './ui/scan-menu.tsx';
 import { ScanOverlays, type ScanPanel } from './ui/scan-overlays.tsx';
 import { setSessionZone } from './ui/session-time.ts';
+import { StepUpPill } from './ui/step-up-pill.tsx';
 import { dockStrip } from './ui/strip-of.ts';
 import { useAccessUi } from './ui/use-access-ui.tsx';
 import { useOfflineSince } from './ui/use-offline-since.ts';
@@ -83,13 +85,16 @@ export function ScanLoop({
   const logoUrl = scanBrandLogoUrl(branding, session);
   const counts = s.counts ?? session.counts;
   const flags = useLoopFlags(runtime, session, s, phone);
-  const { nativeCapabilities, duoLayout, operator, operatorPane, handheld } = flags;
+  const { layout, duoLayout, operator, operatorPane, handheld } = flags;
   const { auto, workspace, readerUsable } = flags;
   const last = s.recent[0];
   const approving = handheld && l.s === 'applying' ? (l.retry ?? null) : null;
   const result: ScanOutcome | null = resultOf(l, counts) ?? approving;
   const asking = useHoldHelp(s, session, api, dispatch);
-  const { desk, approvedBy } = useApprovedBy(l, deskOf(l, session, dispatch, asking));
+  const badge = useHoldBadge(s, session, api, runtime.claims, dispatch);
+  const zone = scanner?.timeZone ?? session.event?.timeZone;
+  const held = deskOf(l, session, dispatch, asking, badge, zone);
+  const { desk, approvedBy } = useApprovedBy(l, held);
   useVerdictHaptic(l.s === 'verdict' ? l.outcome : null);
   useSessionRefetch(session, s, refetch);
   const open = (next: boolean) => {
@@ -144,13 +149,14 @@ export function ScanLoop({
       {sync ? <SyncChip state={sync} /> : null}
       {access.chips}
       {tags.chip}
+      <StepUpPill staff={session.staff} />
     </>
   );
   const appView = (
     <ScanAppView
       branding={branding}
       surface={duoLayout ? 'duo' : operator ? 'operator' : 'phone'}
-      layout={nativeCapabilities?.layout}
+      layout={layout}
       sidebar={
         operatorPane ? <LazyOperatorPanel api={api} runtime={runtime} session={session} /> : null
       }

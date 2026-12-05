@@ -27,14 +27,19 @@ export const DEFAULT_SETTINGS: ScannerSettings = {
   dailyAmount: null,
 };
 
-export function parseSettings(raw: string): ScannerSettings {
+/** Null when the blob does not parse or fails the schema. */
+function readSettings(raw: string): ScannerSettings | null {
   try {
     const parsed = ScannerSettingsSchema.safeParse(JSON.parse(raw));
     if (parsed.success) return parsed.data;
   } catch {
     // A blob that does not parse reads as the defaults; the guard applies its own strict posture.
   }
-  return DEFAULT_SETTINGS;
+  return null;
+}
+
+export function parseSettings(raw: string): ScannerSettings {
+  return readSettings(raw) ?? DEFAULT_SETTINGS;
 }
 
 /** The console shows each device's effective appearance and audience, role defaults applied. */
@@ -105,6 +110,7 @@ const bound = (row: ConsoleScannerRow, now: number): boolean => {
 };
 
 export function scannerDto(row: ConsoleScannerRow, now: number, today: number): ScannerDto {
+  const stored = readSettings(row.settings);
   return {
     id: row.id,
     orgId: row.orgId,
@@ -120,7 +126,8 @@ export function scannerDto(row: ConsoleScannerRow, now: number, today: number): 
       : row.templateIds.length > 0
         ? { templateIds: row.templateIds }
         : null,
-    settings: withRoleDefaults(parseSettings(row.settings), row.deviceRole),
+    settings: withRoleDefaults(stored ?? DEFAULT_SETTINGS, row.deviceRole),
+    ...(stored ? {} : { settingsInvalid: true }),
     timeZone: row.timeZone,
     status: statusOf(row),
     online: row.lastSeenAt !== null && now - row.lastSeenAt <= ONLINE_MS && row.revokedAt === null,

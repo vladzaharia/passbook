@@ -1,4 +1,5 @@
 import { WorkflowEntrypoint, type WorkflowEvent, type WorkflowStep } from 'cloudflare:workers';
+import type { ListWindow } from '../connectors/types.ts';
 import { continuationId, type SyncChain } from '../modules/connections/sync-chain.ts';
 import { executeSync, type StepLike } from '../modules/connections/sync-runner.ts';
 import type { AppEnv } from '../platform/env.ts';
@@ -11,7 +12,7 @@ export interface ConnectionSyncParams {
   generation: number;
   /** Credential reference keyset captured before the enqueue was committed. */
   credentialKeysetCommitment: string;
-  trigger: 'schedule' | 'webhook' | 'admin';
+  trigger: 'schedule' | 'webhook' | 'admin' | 'backfill';
   /** connection_runs id; defaults to the instance id. */
   runId?: string;
   /** Set on a continuation instance (id `<runId>-c<seq>`) started by a hand-off. */
@@ -19,6 +20,8 @@ export interface ConnectionSyncParams {
   /** The operation that shows this run; absent for scheduled and webhook runs. */
   operationId?: string;
   operationAttempt?: number;
+  /** A backfill's range, carried to every pull of the run. */
+  window?: ListWindow;
 }
 
 /** Instance id: sync-<connectionId>-<next_run_at>. Owner: connections module. */

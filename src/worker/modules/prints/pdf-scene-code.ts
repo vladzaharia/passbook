@@ -35,11 +35,12 @@ export const snap = (mm: number): number => Math.round(mm / GRID_MM) * GRID_MM;
  */
 export function drawSceneCode(pen: Pen, item: SceneCode<SceneDrawing>): void {
   const { drawing: d } = item;
-  const [vx = 0, vy = 0, , vh = 1] = d.viewBox.split(' ').map(Number);
+  const [vx = 0, vy = 0, vw = 1, vh = 1] = d.viewBox.split(' ').map(Number);
   const ox = snap(item.x);
   const oy = snap(item.y);
-  // One whole-dot module; each edge sits at the origin plus k modules. Code 128 bars stretch to the box in y.
-  const mod = Math.max(GRID_MM, snap(item.module));
+  // mm per drawing unit: the symbol's viewBox spans the box, so a module is whatever number of units the
+  // encoder used (4 for a QR, 2 for a Code 128 bar). Code 128 bars stretch to the box in y.
+  const mod = item.w / vw;
   const square = !isBarDrawing(d);
   const u = (v: number) => ox + (v - vx) * mod;
   const w = (v: number) => (square ? oy + (v - vy) * mod : snap(oy + ((v - vy) / vh) * item.h));
@@ -70,7 +71,7 @@ export function drawSceneCode(pen: Pen, item: SceneCode<SceneDrawing>): void {
     );
   }
   const [x1, y1] = [snap(ox + item.w), snap(oy + item.h)];
-  pen.fillBox({ x: ox, y: oy, w: x1 - ox, h: y1 - oy }, '#FFFFFF');
+  if (!item.clear) pen.fillBox({ x: ox, y: oy, w: x1 - ox, h: y1 - oy }, '#FFFFFF');
   pen.ops(
     beginMarkedContent(CODE_TAG),
     pushGraphicsState(),

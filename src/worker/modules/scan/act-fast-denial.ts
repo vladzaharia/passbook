@@ -13,7 +13,7 @@ export const GRANT_DENIED: ReadonlySet<string> = new Set([
 
 /**
  * The refusals a stale cache entry can cause: config and credential epochs, org status, scope. Staff
- * and actor bindings are never cached (re-read on every hit), so those denials are the real answer.
+ * and actor bindings are re-read on every hit that decides on them, so those denials are the real answer.
  */
 export const CACHE_CAUSED: ReadonlySet<string> = new Set(
   [...GRANT_DENIED].filter((code) => code !== 'SCAN_STAFF_CHANGED' && code !== 'ACTOR_CHANGED'),

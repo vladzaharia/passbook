@@ -8,9 +8,10 @@ import {
 } from './scan-surfaces.ts';
 
 describe('reportedCapabilities', () => {
-  const at = (width: number) =>
+  const at = (width: number, height = 800) =>
     reportedCapabilities({
       width,
+      height,
       surfaces: ['phone'],
       preferred: 'phone',
     } as unknown as ReportedScanDeviceCapabilities).preferred;
@@ -20,6 +21,11 @@ describe('reportedCapabilities', () => {
     expect(at(640)).toBe('operator');
     expect(at(899)).toBe('operator');
     expect(at(900)).toBe('operator');
+  });
+
+  it('keeps a landscape phone on the Handheld under CONSOLE_MIN_HEIGHT', () => {
+    expect(at(844, 479)).toBe('phone');
+    expect(at(844, 480)).toBe('operator');
   });
 });
 

@@ -45,7 +45,11 @@ export const EVENT_SETS: readonly {
       'help_request.expired',
     ],
   },
-  { id: 'devices', label: 'Device status', types: ['scanner.status_changed'] },
+  {
+    id: 'devices',
+    label: 'Device status',
+    types: ['scanner.status_changed', 'scanner.type_changed'],
+  },
   { id: 'printing', label: 'Printing', types: ['pass.printed', 'pass.print_voided'] },
 ];
 

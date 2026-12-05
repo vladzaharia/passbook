@@ -4,6 +4,7 @@ import type { TemplateRegistry } from '../../../passkit/template/registry.ts';
 import type { AppEnv } from '../../platform/env.ts';
 import { type ApnsTransport, createApnsTransport } from '../delivery/apns.ts';
 import { createEmailBindingMailer, type Mailer } from '../delivery/mailer.ts';
+import { withSuppression } from '../delivery/suppression.ts';
 import { createIdentityResolver, type IdentityResolver } from '../identities/resolver.ts';
 import { createTemplateRegistry } from '../templates/registry.ts';
 
@@ -27,7 +28,7 @@ export function depsOf(env: AppEnv): Deps {
       registry: createTemplateRegistry(env),
       identities: createIdentityResolver(env),
       apns: createApnsTransport(env),
-      mailer: createEmailBindingMailer(env),
+      mailer: withSuppression(env, createEmailBindingMailer(env)),
       behaviors: createBehaviorRegistry([...behaviorPlugins]),
     };
     cache.set(env, base);

@@ -485,6 +485,16 @@ const FIELD: Record<string, Maker> = {
   requestBody: t('{"limit":25}'),
   responseBody: t('{"items":[],"nextCursor":null}'),
   orgSlug: t(ORG_SLUG),
+  setupCode: t('7KCM-4XHF'),
+  kid: t('k7Qm2xVd9LpA'),
+  spki: t(
+    'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w==',
+  ),
+  epk: t(
+    'BKm3Yt8vQe1HxZc5UoPr7NdWj2LsAf9GbT4iVy6RhXk0CqMnE3zDwS8uJlO1aF5pBg7YtKc2HvNr9XeQmZ4sLd6TjW0iUoAyP3bGfCx8Vn1k=',
+  ),
+  iv: t('c2VhbGl2MTIzNDU2'),
+  ct: t('c2VhbGVkLWNvZGUtZXhhbXBsZS1jaXBoZXJ0ZXh0'),
   period: t('2026-11'),
   publicKey: t(
     'BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM',
@@ -767,7 +777,8 @@ function str(ctx: Ctx, s: Json, key: string, path: string, kind: string): string
           ? '#ffc400'
           : '#112a4a';
   if (s.pattern === '^[0-9]{2}$') return '42';
-  if (key === 'maskedEmail') return 's\u2022\u2022\u2022@e\u2022\u2022\u2022.com';
+  if (key === 'maskedEmail' || key === 'holderEmailMasked')
+    return 's\u2022\u2022\u2022@e\u2022\u2022\u2022.com';
   if (key === 'actionId' || key === 'defaultActionId' || key === 'idempotencyKey')
     return contextString(key, kind, path, ctx) as string;
   if (f === 'date-time')

@@ -32,6 +32,14 @@ export interface EndpointRow {
   /** When the current signing secret was made, and until when a rotated one still signs. */
   secretCreatedAt: number | null;
   previousSecretExpiresAt: number | null;
+  /** The Zapier connection that owns it (its url and owner never change); null for the org's own. */
+  ownerConnectionId: string | null;
+  /** Why it is disabled: `revoked` (the connection's key ended), `plan`, or `failures`. */
+  disabledReason: 'revoked' | 'plan' | 'failures' | null;
+  /** The last time the receiver proved it holds the secret; null until then and after a URL change. */
+  verifiedAt: number | null;
+  /** The last failed challenge made at delivery time. */
+  verifyFailedAt: number | null;
   createdBy: string | null;
   createdAt: number;
   updatedAt: number;
@@ -56,14 +64,18 @@ interface Raw {
   last_status?: number | null;
   secret_created_at?: number | null;
   previous_secret_expires_at?: number | null;
+  owner_connection_id: string | null;
+  disabled_reason: 'revoked' | 'plan' | 'failures' | null;
+  verified_at: number | null;
+  verify_failed_at: number | null;
   created_by: string | null;
   created_at: number;
   updated_at: number;
 }
 
 const COLUMNS = `id, org_id, mode, url, description, event_types, template_ids, api_version, status,
-  target, disabled_at, failing_since, consecutive_failures, last_success_at, last_failure_at, created_by,
-  created_at, updated_at`;
+  target, disabled_at, failing_since, consecutive_failures, last_success_at, last_failure_at,
+  owner_connection_id, disabled_reason, verified_at, verify_failed_at, created_by, created_at, updated_at`;
 
 /** Newest attempted delivery by the primary key (endpoint_id, event_seq): no scan of the backlog. */
 const WITH_STATUS = `${COLUMNS}, (SELECT d.last_status FROM webhook_deliveries d
@@ -94,6 +106,10 @@ function endpointOf(r: Raw): EndpointRow {
     lastStatus: r.last_status ?? null,
     secretCreatedAt: r.secret_created_at ?? null,
     previousSecretExpiresAt: r.previous_secret_expires_at ?? null,
+    ownerConnectionId: r.owner_connection_id,
+    disabledReason: r.disabled_reason,
+    verifiedAt: r.verified_at,
+    verifyFailedAt: r.verify_failed_at,
     createdBy: r.created_by,
     createdAt: r.created_at,
     updatedAt: r.updated_at,
@@ -114,13 +130,18 @@ export async function getEndpoint(
   return row ? endpointOf(row) : null;
 }
 
-/** At most 10 rows (the table's cap trigger), oldest first. */
-export async function listEndpoints(db: D1Database, fence: FeedFence): Promise<EndpointRow[]> {
+/** The org's own endpoints (`none`, at most the plan's cap), or one connection's (at most 100), oldest first. */
+export async function listEndpoints(
+  db: D1Database,
+  fence: FeedFence,
+  owner: 'none' | string = 'none',
+): Promise<EndpointRow[]> {
   const rows = await all<Raw>(
     db,
     `SELECT ${WITH_STATUS} FROM webhook_endpoints WHERE org_id = ? AND mode = ?
-     ORDER BY created_at, id LIMIT 10`,
-    [fence.orgId, fence.mode],
+       AND owner_connection_id ${owner === 'none' ? 'IS NULL' : '= ?'}
+     ORDER BY created_at, id LIMIT ${owner === 'none' ? 10 : 100}`,
+    owner === 'none' ? [fence.orgId, fence.mode] : [fence.orgId, fence.mode, owner],
   );
   return rows.map(endpointOf);
 }
@@ -200,6 +221,8 @@ export interface EndpointChanges {
   eventTypes?: readonly string[];
   templateIds?: readonly string[] | null;
   apiVersion?: WebhookApiVersion;
+  /** The URL changed: the receiver must prove the secret again. */
+  unverify?: boolean;
   /** A manager resumes (`active`) or pauses; the counters reset on a resume. */
   status?: 'active' | 'paused';
 }
@@ -218,9 +241,14 @@ export function updateEndpoint(
   if (c.templateIds !== undefined)
     set.template_ids = c.templateIds ? JSON.stringify(c.templateIds) : null;
   if (c.apiVersion !== undefined) set.api_version = c.apiVersion;
+  if (c.unverify) {
+    set.verified_at = null;
+    set.verify_failed_at = null;
+  }
   if (c.status !== undefined) {
     set.status = c.status;
     set.disabled_at = null;
+    set.disabled_reason = null;
     if (c.status === 'active') {
       set.consecutive_failures = 0;
       set.failing_since = null;
@@ -228,6 +256,17 @@ export function updateEndpoint(
   }
   // `require: 'one'`: an endpoint outside the tenant aborts the batch (authority_denied:lineage), audit included.
   return g.update('webhook_endpoints', { where: { id }, set, require: 'one', returning: ['id'] });
+}
+
+/** The receiver at `url` passed a challenge a manager asked for; a URL changed meanwhile matches nothing. */
+export function markVerified(g: Grant, id: string, url: string, now: number): GrantedStatement {
+  assertOrgModeGrant(g);
+  return g.update('webhook_endpoints', {
+    where: { id, url },
+    set: { verified_at: now, verify_failed_at: null },
+    require: 'one',
+    returning: ['id'],
+  });
 }
 
 /** Deliveries, attempts and secrets go by cascade. */

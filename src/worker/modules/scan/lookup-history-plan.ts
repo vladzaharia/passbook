@@ -1,5 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
-import { chunk } from '../../platform/db.ts';
+import { chunk, type SqlValue } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import {
   type HistoryRaw,
@@ -9,8 +9,12 @@ import {
 } from './history-row.ts';
 import { privateValues } from './history-row-evidence.ts';
 import { validCredentialKeysetCommitment } from './repo-credential-tombstones.ts';
-import { type LookupHistoryProof, lookupHistoryPageStmt } from './repo-lookup-history.ts';
-import { verifyScanEventProvenance } from './scan-event-proof.ts';
+import {
+  historyPageScans,
+  type LookupHistoryProof,
+  lookupHistoryPageStmt,
+} from './repo-lookup-history.ts';
+import { checkScanEventShape } from './scan-event-proof.ts';
 
 export interface HistoryOrgScope {
   orgId: string;
@@ -36,7 +40,7 @@ async function proven(ctx: ServiceContext, raw: HistoryRaw): Promise<LookupHisto
     typeof raw.current_lifecycle_generation !== 'number' ||
     !Number.isSafeInteger(raw.current_lifecycle_generation) ||
     raw.current_lifecycle_generation < 0 ||
-    !(await verifyScanEventProvenance(ctx.env, row.ledger, scan))
+    !(await checkScanEventShape(ctx.env, row.ledger, scan))
   )
     return null;
   return Object.freeze({
@@ -49,6 +53,35 @@ async function proven(ctx: ServiceContext, raw: HistoryRaw): Promise<LookupHisto
       lifecycleGeneration: raw.current_lifecycle_generation,
     }),
   });
+}
+
+async function proofsOf(
+  ctx: ServiceContext,
+  captured: HistoryOrgScope,
+  requested: ReadonlySet<string>,
+  results: readonly ReadResult[],
+): Promise<Map<string, LookupHistoryProof>> {
+  const proofs = new Map<string, LookupHistoryProof>();
+  const seen = new Set<string>();
+  for (const result of results) {
+    if (!result.results || result.success === false) return new Map();
+    const rows = result.results as unknown as HistoryRaw[];
+    for (const raw of rows)
+      if (
+        !requested.has(raw.id) ||
+        seen.has(raw.id) ||
+        raw.org_id !== captured.orgId ||
+        raw.mode !== captured.mode
+      )
+        return new Map();
+    for (const raw of rows) seen.add(raw.id);
+    const verified = await Promise.all(rows.map((raw) => proven(ctx, raw)));
+    rows.forEach((raw, index) => {
+      const proof = verified[index];
+      if (proof) proofs.set(raw.id, proof);
+    });
+  }
+  return proofs;
 }
 
 /**
@@ -78,27 +111,34 @@ export function planHistoryProofSnapshotsForOrg(
     async finish(results) {
       if (consumed || results.length !== stmts.length) return new Map();
       consumed = true;
-      const proofs = new Map<string, LookupHistoryProof>();
-      const seen = new Set<string>();
-      for (const result of results) {
-        if (!result.results || result.success === false) return new Map();
-        const rows = result.results as unknown as HistoryRaw[];
-        for (const raw of rows)
-          if (
-            !requested.has(raw.id) ||
-            seen.has(raw.id) ||
-            raw.org_id !== captured.orgId ||
-            raw.mode !== captured.mode
-          )
-            return new Map();
-        for (const raw of rows) seen.add(raw.id);
-        const verified = await Promise.all(rows.map((raw) => proven(ctx, raw)));
-        rows.forEach((raw, index) => {
-          const proof = verified[index];
-          if (proof) proofs.set(raw.id, proof);
-        });
-      }
-      return proofs;
+      return proofsOf(ctx, captured, requested, results);
     },
+  };
+}
+
+/**
+ * The same read for the last scans of a search page, in the batch that reads the page itself: the
+ * ids are a subquery of it, so no round trip waits on them. `finish` takes the ids the page returned
+ * and proves nothing about a scan outside them.
+ */
+export function planHistoryProofsOfPage(
+  ctx: ServiceContext,
+  scope: HistoryOrgScope,
+  page: { sql: string; params: readonly SqlValue[] },
+): {
+  stmts: D1PreparedStatement[];
+  finish(
+    result: ReadResult | undefined,
+    scanIds: readonly string[],
+  ): Promise<Map<string, LookupHistoryProof>>;
+} {
+  const captured = { ...scope };
+  const stmts = validCredentialKeysetCommitment(captured.credentialKeysetCommitment)
+    ? [lookupHistoryPageStmt(ctx.env.DB, captured, historyPageScans(page), ctx.clock.now())]
+    : [];
+  return {
+    stmts,
+    finish: async (result, scanIds) =>
+      result && stmts.length ? proofsOf(ctx, captured, new Set(scanIds), [result]) : new Map(),
   };
 }

@@ -1,4 +1,5 @@
-import { isMonitorRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import type { OrgCapability } from '../../../shared/contracts/org-membership.ts';
+import { isKioskRole, isMonitorRole, isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import {
   type Check,
   exactlyOne,
@@ -54,10 +55,15 @@ export function scanPrincipal(actor: ScanActor): Principal {
   };
 }
 
-/** An admin acts through its membership's roles: they must still grant the capability the guard admitted it for. */
-export const scanCapabilityChecks = (actor: ScanActor): Check[] =>
+/**
+ * An admin acts through its membership's roles: they must still grant the capability the guard admitted it
+ * for, or `required` when the operation pins its own.
+ */
+export const scanCapabilityChecks = (actor: ScanActor, required?: OrgCapability): Check[] =>
   actor.principal === 'admin' && actor.tenantAuthority
-    ? capabilityChecks(actor.tenantAuthority)
+    ? capabilityChecks(
+        required ? { ...actor.tenantAuthority, capability: required } : actor.tenantAuthority,
+      )
     : [];
 
 export interface ScanChecksInput {
@@ -148,7 +154,13 @@ export function scanActorChecks(actor: ScanActor, input: ScanChecksInput): Check
         );
       }
       // No staff was derived: the device must still have no valid binding (none, expired or disabled).
-      else if (
+      // A kiosk is exempt (K-D4): its own acts run as the device (`kioskPrincipal`), whoever is signed
+      // in, and read nothing from the binding; a person's act on it carries that person and is checked above.
+      else if (isKioskRole(scanner.deviceRole)) {
+        // A staff-null kiosk act runs as the guest device: no role yet, or the configured one, never a person's.
+        if (actor.role !== null && actor.role !== actor.settings.roleWithoutSignIn)
+          throw epochsMissing();
+      } else if (
         !(
           (read.stafflessMonitor && isMonitorRole(scanner.deviceRole)) ||
           (read.deviceSocket && isStaffDeviceRole(scanner.deviceRole))

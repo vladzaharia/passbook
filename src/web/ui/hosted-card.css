@@ -173,8 +173,8 @@
   border: 0;
   box-shadow: none;
 }
-:where(.hosted)[data-size="sheet"] .card h2,
-:where(.hosted)[data-size="dialog"] .card h2 {
+:where(.hosted)[data-size="sheet"] h2,
+:where(.hosted)[data-size="dialog"] h2 {
   margin: 0;
   font-size: var(--pk-font-size-base);
   line-height: var(--pk-line-height-base);
@@ -187,6 +187,28 @@
 :where(.hosted)[data-size="dialog"] .scene .wl-art {
   width: 96px;
   height: 72px;
+}
+/* The title sits in the band beside the art: one row, the title level with the buddy. */
+:where(.hosted)[data-size="sheet"] .band,
+:where(.hosted)[data-size="dialog"] .band {
+  align-items: center;
+  padding-inline: 1.5rem calc(1.5rem - 14px);
+}
+:where(.hosted)[data-size="sheet"] .brand,
+:where(.hosted)[data-size="dialog"] .brand {
+  height: auto;
+  min-width: 0;
+  padding-top: 0.5rem;
+}
+:where(.hosted)[data-size="sheet"] .body:not(:has(h2)) .lede,
+:where(.hosted)[data-size="dialog"] .body:not(:has(h2)) .lede {
+  margin-top: 0;
+}
+/* The prop is 2/3 of the 96 px buddy: the pair stays inside the band's right inset. */
+:where(.hosted)[data-size="sheet"] .scene .wl-buddy-prop .wl-art,
+:where(.hosted)[data-size="dialog"] .scene .wl-buddy-prop .wl-art {
+  width: 64px;
+  height: 48px;
 }
 /* Lockout and error: the line says it, the field is disabled and dimmed. */
 :where(.hosted) .lede[data-error] {

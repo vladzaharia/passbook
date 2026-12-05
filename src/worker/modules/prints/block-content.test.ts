@@ -5,7 +5,8 @@ import { CAP_URL, CODE, EXTRAS, inputFor } from '../../../passkit/print/layout-f
 import type { SceneItem, SceneText } from '../../../passkit/print/scene.ts';
 import { resolvePaper } from '../../../passkit/template/paper.ts';
 import { blockListsOf } from '../../../passkit/template/paper-blocks.ts';
-import { type PaperContent, paperContent } from '../../../passkit/template/paper-content.ts';
+import type { PaperContent } from '../../../passkit/template/paper-content.ts';
+import { paperContent } from '../../../passkit/template/paper-content-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../../passkit/template/paper-fixtures.ts';
 import { layoutContent } from './pdf-spec-input.ts';
 
@@ -24,6 +25,7 @@ const content = {
   venue: 'Hall',
   holder: 'Ada Lovelace',
   seat: { seat: '12' },
+  bound: { 'role:holder': 'Ada Lovelace', 'role:venue': 'Hall', 'role:seat': '12' },
   zone: 'UTC',
 } as unknown as PaperContent;
 
@@ -38,7 +40,7 @@ const draw = (text: string) => {
 };
 
 describe('block text through layoutContent', () => {
-  it('reads holder, event and pass values no slot binds', () => {
+  it('reads the holder, event and pass values the binder kept', () => {
     const { text } = draw('{{holder.name}} at {{event.venue}}, seat {{pass.seat}}');
     expect(text).toContain('Ada Lovelace at Hall, seat 12');
   });
@@ -89,5 +91,14 @@ describe('data-reading kinds through paperContent', () => {
   });
   it('terms print the template terms', () => {
     expect(drawn([{ id: 't', kind: 'terms' }])).toContain('No refunds.');
+  });
+});
+
+describe('layoutContent carries which times are plain dates', () => {
+  const dated = (start: string, validUntil: string) =>
+    layoutContent({ ...content, start, validUntil } as PaperContent, 'America/Los_Angeles');
+  it('flags a plain date, never a midnight UTC instant', () => {
+    expect(dated('2030-01-01', '2030-02-01').dateOnly).toEqual(['start', 'validUntil']);
+    expect(dated('2030-01-01T00:00:00Z', '2030-02-01T00:00:00Z').dateOnly).toBeUndefined();
   });
 });

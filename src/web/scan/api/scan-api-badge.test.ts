@@ -1,4 +1,5 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { dismissStepUp, stepUpState } from '../../lib/step-up.ts';
 import { sessionFixture } from '../boot/session.test-support.ts';
 import { createScanApi } from './scan-api.ts';
 
@@ -77,5 +78,21 @@ describe('badge calls', () => {
     await expect(api.badgeSignIn({ read })).rejects.toMatchObject({ code: 'SCAN_CONFIG_CHANGED' });
     expect(calls).toHaveLength(1);
     expect(refresh).not.toHaveBeenCalled();
+  });
+});
+
+describe('badge calls: platform step-up', () => {
+  afterEach(dismissStepUp);
+
+  it('STEP_UP_REQUIRED on an override opens the sheet and is never replayed', async () => {
+    const { api, calls } = setup(() =>
+      json({ code: 'STEP_UP_REQUIRED', signInUrl: '/auth/oidc/start?prompt=login&max_age=0' }, 403),
+    );
+    await expect(api.overrideStart({ read } as never)).rejects.toMatchObject({
+      code: 'STEP_UP_REQUIRED',
+    });
+    expect(calls).toHaveLength(1);
+    expect(stepUpState().phase).toBe('asked');
+    expect(stepUpState().retry).toBeUndefined();
   });
 });

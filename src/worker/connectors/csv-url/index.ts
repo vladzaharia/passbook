@@ -118,7 +118,10 @@ const definition: ConnectorDefinition<Config, unknown> = {
   category: 'files',
   objects: RECORDS_OBJECT,
   order: 20,
-  capabilities: declareCapabilities({ read: { fetch: true, list: true }, auth: 'none' }),
+  capabilities: declareCapabilities({
+    read: { fetch: true, list: true, objects: ['records'] },
+    auth: 'none',
+  }),
   webhookReferenceMode: 'refs-only',
   configSchema: config,
   outputFields: {},

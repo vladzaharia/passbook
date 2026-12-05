@@ -5,6 +5,7 @@ import { depsOf, overrideDeps } from '../passes/deps.ts';
 import { paperOff, printRefusal } from '../prints/door.ts';
 import { accessStop, joinReads, planAccessReads } from './access.ts';
 import { passRulesOf, planAdmission } from './admission.ts';
+import type { AdmissionPreread } from './admission-types.ts';
 import {
   type CredentialTombstoneSnapshot,
   captureCredentialTombstoneSnapshot,
@@ -38,6 +39,8 @@ import { tagCheck, tagTypeHolds } from './tag-confirm.ts';
 export interface EvaluationReadPlan {
   stmts: D1PreparedStatement[];
   finish(results: readonly D1Result[]): Promise<void>;
+  /** The admission's history and presence, when the claim batch already read them. */
+  admission?: AdmissionPreread;
 }
 
 export interface EvaluationOptions {

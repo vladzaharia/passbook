@@ -1,4 +1,5 @@
 import { all, first } from '../../platform/db.ts';
+import { notBadgeLinked } from '../passes/repo-linked.ts';
 import { NO_PENDING_TRANSFER } from './repo.ts';
 
 type Db = D1Database;
@@ -10,6 +11,8 @@ export interface BundleRow {
   template_id: string;
   template_version: string;
   identity_id: string;
+  serial: string;
+  auth_token: string;
   object_key: string;
   object_size: number | null;
   version: number;
@@ -47,7 +50,7 @@ const notExpired = (a: string) => `COALESCE(NOT (
  */
 const eligible = (a: string) => `${a}.owner_user_id = ? AND ${a}.status = 'active'
   AND ${a}.deleted_at IS NULL AND ${a}.removed_at IS NULL AND ${a}.test_data_quarantined = 0
-  AND ${transferFree(a)} AND ${notInWallet(a)}
+  AND ${transferFree(a)} AND ${notInWallet(a)} AND ${notBadgeLinked(a)}
   AND COALESCE(json_extract(${passJson(a)}, '$.voided'), 0) = 0
   AND ${notExpired(a)}
   AND EXISTS (SELECT 1 FROM orgs AS og WHERE og.id = ${a}.org_id AND og.status = 'active')`;
@@ -75,7 +78,7 @@ export const listBundlePasses = (
 ) =>
   all<BundleRow>(
     db,
-    `SELECT p.id, p.org_id, p.mode, p.template_id, p.template_version, p.identity_id, p.object_key, p.object_size, p.version, p.revision,
+    `SELECT p.id, p.org_id, p.mode, p.template_id, p.template_version, p.identity_id, p.serial, p.auth_token, p.object_key, p.object_size, p.version, p.revision,
        p.credential_generation, p.lifecycle_generation, p.link_generation
      FROM passes AS p ${ACTIVE_ORG}
      WHERE ${BUNDLE_WHERE} AND p.id <= ? ${range.after === null ? '' : 'AND p.id > ?'}

@@ -57,7 +57,8 @@ export function PassInspector({
       <section className="wb-pass-stage" aria-label={WB_PASSES.stage.label(title)}>
         <PassPreviewPanel
           passJson={full.passJson}
-          assetBaseUrl={full.assetBaseUrl}
+          assetBaseUrl={full.assetBaseUrl ?? ''}
+          assetUrls={full.assetBaseUrl === null ? {} : undefined}
           assetNames={full.assetNames}
           testBand={full.testPreview}
           dim={full.status !== 'active'}

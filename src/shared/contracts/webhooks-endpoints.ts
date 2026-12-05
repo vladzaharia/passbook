@@ -39,6 +39,12 @@ export const WebhookEndpointSchema = z.object({
   secretCreatedAt: TimestampSchema.nullable(),
   /** A rotated secret that still signs until this time; null when none was rotated. */
   previousSecretExpiresAt: TimestampSchema.nullable(),
+  /** The Zapier connection that owns this endpoint, which only that connection's Zaps change; null for your own. */
+  ownerConnectionId: IdSchema.nullable(),
+  /** Why a disabled endpoint stopped: its key was revoked, the plan dropped it, or it kept failing. */
+  disabledReason: z.enum(['revoked', 'plan', 'failures']).nullable(),
+  /** When the receiver last proved it holds the secret; null until then. Deliveries wait for it. */
+  verifiedAt: TimestampSchema.nullable(),
   createdAt: TimestampSchema,
 });
 export type WebhookEndpointDto = z.infer<typeof WebhookEndpointSchema>;
@@ -74,6 +80,11 @@ export const WebhookEndpointListSchema = pageOf(WebhookEndpointSchema);
 export const WebhookEndpointCreatedSchema = z.object({
   endpoint: WebhookEndpointSchema,
   secret: z.string(),
+});
+
+export const WebhookVerifyResultSchema = z.object({
+  verified: z.boolean(),
+  reason: z.enum(['UNREACHABLE', 'BAD_STATUS', 'BAD_RESPONSE', 'URL_CHANGED']).nullable(),
 });
 
 export const WebhookTestResultSchema = z.object({

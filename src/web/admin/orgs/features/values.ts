@@ -6,6 +6,7 @@ import {
 } from '@/shared/contracts/entitlements.ts';
 import { ENTITLEMENT_LEVEL_LABEL } from '@/shared/copy/entitlements.ts';
 import type { EntitlementValues } from '@/shared/entitlement-impact.ts';
+import { optionSummary } from '@/shared/entitlement-options-display.ts';
 import { formatCount } from '@/web/lib/format.ts';
 
 /** The Features tab's sections; every registry key is in exactly one (a test holds it). */
@@ -49,6 +50,7 @@ export const FEATURE_GROUPS: readonly { title: string; keys: readonly Entitlemen
       'passes.issuePaused',
       'passes.locations',
       'passes.beacons',
+      'passes.rolling',
       'templates',
       'templates.uploads',
       'bundles',
@@ -76,6 +78,8 @@ export const FEATURE_GROUPS: readonly { title: string; keys: readonly Entitlemen
 /** How a value reads: On and Off, a level's name, a count or No limit, a list's entries. */
 export function formatValue(key: EntitlementKey, value: EntitlementValue | undefined): string {
   if (value === undefined) return 'Off';
+  const options = optionSummary(key, value);
+  if (options !== undefined) return options;
   const def = entitlementDef(key);
   switch (def.kind) {
     case 'flag':

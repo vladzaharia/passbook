@@ -25,10 +25,11 @@ import { seedEndpoint } from '../webhooks/webhooks-test-fixtures.ts';
 import { type ResealRaw, selectReseal } from './repo-reseal.ts';
 import { resealEnvelopes } from './reseal.ts';
 import { RESEAL_DONE } from './reseal-request.ts';
-import { PLACES } from './rewrap-tables.ts';
+import { RESEALED_PLACES } from './rewrap-tables.ts';
 import { seedGoogleMessage } from './rotation-message-test-fixtures.ts';
 import { seedOAuthHistory } from './rotation-oauth-test-fixtures.ts';
 import { seedPushSubscription } from './rotation-push-test-fixtures.ts';
+import { seedSealPlaces } from './rotation-seals-test-fixtures.ts';
 import { type Samsung, seedEnvelopes, seedTransfer } from './rotation-test-fixtures.ts';
 
 const kek = (byte: number) => btoa(String.fromCharCode(...new Uint8Array(32).fill(byte)));
@@ -45,7 +46,8 @@ const envelopeOf = (r: ResealRaw): Envelope => ({
 /** Every place's rows (envelope and AAD), and every captured email's bodies. */
 async function snapshot(db: D1Database) {
   const places = new Map<string, ResealRaw[]>();
-  for (const { table } of PLACES) places.set(table, await selectReseal(db, table, null, 1000));
+  for (const { table } of RESEALED_PLACES)
+    places.set(table, await selectReseal(db, table, null, 1000));
   const captures = await all<{ id: string; org_id: string; html: string; text: string | null }>(
     db,
     "SELECT id, org_id, html, text FROM captured_emails WHERE html GLOB 'enc1:*' ORDER BY id",
@@ -97,6 +99,7 @@ async function seedAll(t: Samsung) {
   seeded.plain.push(...(await seedGoogleMessage(t, kek1)));
   seeded.plain.push(await seedPushSubscription(t, kek1, seeded.staff.id));
   seeded.plain.push(await seedOAuthHistory(t, kek1));
+  await seedSealPlaces(t, kek1);
   const flowId = kit.ctx.ids.id();
   const flow = await encryptSecret(
     await loadKekRing({ KEK_V1: kek1 }),
@@ -123,7 +126,7 @@ describe('keys.reseal over every envelope place', () => {
     const ring1 = await loadKekRing({ KEK_V1: env.KEK_V1 });
     const before = await snapshot(db);
     const plain = new Map<string, string>();
-    for (const place of PLACES) {
+    for (const place of RESEALED_PLACES) {
       const rows = before.places.get(place.table) ?? [];
       expect(rows.length, place.table).toBeGreaterThan(0);
       for (const r of rows)
@@ -143,7 +146,7 @@ describe('keys.reseal over every envelope place', () => {
 
     const after = await snapshot(db);
     const ring2 = await loadKekRing({ KEK_V2: kek(2) });
-    for (const place of PLACES) {
+    for (const place of RESEALED_PLACES) {
       const old = new Map((before.places.get(place.table) ?? []).map((r) => [r.pk, r]));
       const rows = after.places.get(place.table) ?? [];
       expect(rows.map((r) => r.pk).sort(), place.table).toEqual([...old.keys()].sort());

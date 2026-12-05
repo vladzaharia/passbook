@@ -1,6 +1,7 @@
 import { mkdirSync } from 'node:fs';
-import { expect, type Page, test } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
 import { apiAs, uid } from './helpers/api.ts';
+import { test } from './helpers/recent-test.ts';
 
 // Set MT3_SHOTS to a folder to save the visual sweep: 3 widths x 2 themes per screen.
 const SHOTS = process.env.MT3_SHOTS;
@@ -31,7 +32,6 @@ async function sweep(
 }
 
 test.describe('org plan tab', () => {
-  test.use({ storageState: 'e2e/.auth/admin.json' });
   test.describe.configure({ mode: 'serial' });
 
   test('a platform admin previews a preset, applies it, overrides a feature; audit records both', async ({

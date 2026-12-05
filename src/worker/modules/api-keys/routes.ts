@@ -143,19 +143,19 @@ register(
   },
   async (c) => {
     const ctx = serviceContext(c);
-    // Under a Workbench token: Test, Test data scopes, 30 days at most (`workbench-cap.ts`).
+    // Under a Workbench token: Test, Test data scopes, 24 hours at most (`workbench-cap.ts`).
     const modeSent = (await peekBody(c)).mode !== undefined;
     const input = keyUnderToken(c.var.auth, c.req.valid('json'), modeSent, ctx.clock.now());
     // A member makes their own personal key with any role; every other key needs `integrations:manage`.
     const capability = input.kind === 'personal' ? 'org:read' : 'integrations:manage';
     const authority = await authorizeApiKeys(ctx, c.var.auth, input.orgId, capability);
-    return idempotentSecret(
+    return idempotentSecret<Awaited<ReturnType<typeof createApiKey>>>(
       c,
       ctx,
       input.orgId,
       input,
       201,
-      () => createApiKey(ctx, authority, input),
+      (settle) => createApiKey(ctx, authority, input, undefined, settle),
       ({ secret: _secret, ...stored }) => stored,
     );
   },

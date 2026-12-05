@@ -1,11 +1,9 @@
+import { Keyboard, Tablet, Tags } from 'lucide-react';
 import type { Mode } from '@/shared/contracts/common.ts';
-import { TAG_COPY } from '@/shared/copy/tags.ts';
-import { Callout, FormField, SegmentedControl, Select, SkeletonRows } from '@/web/ui/index.ts';
+import { ChoiceGroup, FormField, Select, SkeletonRows } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
 import { type AssignMethod, SparePanel, TypePanel } from './assign-manual.tsx';
-import type { Enrollment } from './enroll-api.ts';
-import { EnrollArt } from './enroll-art.tsx';
-import { endedOutcome, WaitingFace } from './enroll-face.tsx';
+import { ASSIGN_LABEL, ASSIGN_METHODS } from './assign-words.ts';
 import { ScannerPicker } from './scanner-picker.tsx';
 import { type WorksWith, WorksWithChoice } from './works-with.tsx';
 
@@ -83,16 +81,20 @@ export function TagStep({
           onChange={(scope) => set({ scope })}
         />
       )}
-      <SegmentedControl
-        block
-        label={TAG_COPY.assign}
+      <ChoiceGroup
+        label={ASSIGN_LABEL}
+        idPrefix="assign-method"
         value={draft.method}
-        onValueChange={(method) => set({ method })}
-        options={(['scanner', 'type', 'spare'] as const).map((value) => ({
-          value,
-          label: TAG_COPY.assignShort[value],
-          title: TAG_COPY.assignMenu[value],
-        }))}
+        onChange={(method) => set({ method })}
+        sections={[
+          {
+            options: [
+              { value: 'scanner', icon: Tablet, ...ASSIGN_METHODS.scanner },
+              { value: 'type', icon: Keyboard, ...ASSIGN_METHODS.type },
+              { value: 'spare', icon: Tags, ...ASSIGN_METHODS.spare },
+            ],
+          },
+        ]}
       />
       {draft.method === 'scanner' ? (
         <ScannerPicker orgId={orgId} mode={mode} value={draft.scannerId} onChange={onScanner} />
@@ -107,48 +109,6 @@ export function TagStep({
           onChange={(spareId) => set({ spareId })}
         />
       )}
-    </div>
-  );
-}
-
-/** The request's life: waiting for the tap, or why it ended (its buttons are the footer's). */
-export function TapStep({
-  enrollment,
-  scannerName,
-  summary,
-  voided,
-}: {
-  enrollment: Enrollment | undefined;
-  scannerName: string;
-  summary: string;
-  voided: boolean;
-}) {
-  const ended = enrollment ? endedOutcome(enrollment, scannerName) : null;
-  if (voided) return <Refused tone="danger" title={TAG_COPY.dialog.voided} />;
-  if (ended) return <Refused tone={ended.tone} title={ended.title} sub={ended.sub} />;
-  return enrollment ? (
-    <WaitingFace enrollment={enrollment} scanner={scannerName} ios={false} summary={summary} />
-  ) : (
-    <EnrollArt stage="waiting" />
-  );
-}
-
-function Refused({
-  tone,
-  title,
-  sub,
-}: {
-  tone: 'warning' | 'danger';
-  title: string;
-  sub?: string | undefined;
-}) {
-  return (
-    <div className="wl-enroll-face flex flex-col gap-4">
-      <EnrollArt stage="refused" />
-      <Callout tone={tone}>
-        <span className="block font-medium text-fg-strong">{title}</span>
-        {sub ? <span className="block">{sub}</span> : null}
-      </Callout>
     </div>
   );
 }

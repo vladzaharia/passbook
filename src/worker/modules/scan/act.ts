@@ -29,7 +29,9 @@ import {
   staleScanAuthority,
 } from './act-claim-lifecycle.ts';
 import { FastClaimDenied, finalRefusal, GRANT_DENIED } from './act-fast-denial.ts';
+import { readInitial } from './act-initial-reads.ts';
 import { overrideEvidenceStmt, StaleScanAuthority } from './act-override.ts';
+import { planSpecReads } from './act-spec-reads.ts';
 import { passRaced, ScanAttemptRaced, staleActorRefusal } from './act-stale-refusal.ts';
 import { recordTagStop } from './act-tag-stop.ts';
 import { narrowForCandidates } from './admits.ts';
@@ -44,10 +46,9 @@ import { refuseKeyApproval } from './guard-api-key.ts';
 import { notAcceptedOutcome, unknownOutcome } from './outcome.ts';
 import { isOverrideOnceViolation } from './override-scope.ts';
 import { replayScanByKeyStmt, replayScanFromResult } from './repo-act-authority.ts';
-import { credentialTombstonesClearStmt } from './repo-credential-tombstones.ts';
-import { scanAuthorizedStmt, scanReadAuthority } from './repo-read-authority.ts';
 import { approverForRequest } from './repo-staff.ts';
 import { findCandidates, planCandidateReads } from './resolve-candidates.ts';
+import { verifyDoorRolling } from './rolling-door.ts';
 import { afterReads, capturingContext } from './scan-capture.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
@@ -117,21 +118,7 @@ async function actOnce(
     let undoWindow = 0;
     if (fast) req = { ...request, input: direct };
     else {
-      const authority = scanReadAuthority(actor, { now: ctx.clock.now() });
-      initial = await ctx.env.DB.batch<{ authorized?: unknown }>([
-        replayScanByKeyStmt(ctx.env.DB, actor.actorKey, request.idempotencyKey),
-        platformSettingsStmt(ctx.env.DB),
-        scanAuthorizedStmt(ctx.env.DB, authority),
-        credentialTombstonesClearStmt(
-          ctx.env.DB,
-          actor.orgId,
-          actor.mode,
-          captured.credentialTombstoneRefs,
-          captured.credentialKeysetCommitment,
-        ),
-        entitlementRowsStmt(ctx.env.DB, actor.orgId),
-        ...(tag?.stmts ?? []),
-      ]);
+      initial = await readInitial(ctx, actor, request, captured, tag);
       const settings = initial[1];
       if (!settings || (initial[2]?.results?.[0] as { authorized?: unknown })?.authorized !== 1) {
         // After a refused grant the change landed between the guard and now: it is that refusal.
@@ -195,6 +182,11 @@ async function actOnce(
     };
     const overrideQuery = overrideEvidenceStmt(ctx, actor, req);
     const g = claimGrant(ctx, actor, claim);
+    // A fast claim, on a credential of its own, reads the preflight of the pass it names in the same trip.
+    const spec =
+      fast && plan.matchInput && !req.overrideOf && !req.approval && !actor.tag
+        ? planSpecReads(ctx, actor, plan.matchInput, plan.now)
+        : null;
     const claimed = claimOnGrant(g, claim);
     tagSeenOnGrant(g, claim);
     sunSeenOnGrant(g, claim);
@@ -219,16 +211,10 @@ async function actOnce(
               ]
             : []),
           replayScanByKeyStmt(ctx.env.DB, actor.actorKey, req.idempotencyKey),
-          credentialTombstonesClearStmt(
-            ctx.env.DB,
-            actor.orgId,
-            actor.mode,
-            captured.credentialTombstoneRefs,
-            captured.credentialKeysetCommitment,
-          ),
           ...(fast
             ? [platformSettingsStmt(ctx.env.DB), entitlementRowsStmt(ctx.env.DB, actor.orgId)]
             : []),
+          ...(spec?.stmts ?? []),
         ]),
       );
     } catch (error) {
@@ -252,24 +238,29 @@ async function actOnce(
     const acquired = (done.writes[g.indexOf(claimed)]?.results ?? [])[0] as
       | { id?: unknown; at?: unknown }
       | undefined;
-    const candidates = plan.finish(results.slice(0, plan.stmts.length));
+    const found = plan.finish(results.slice(0, plan.stmts.length));
+    const candidates = plan.rolling
+      ? await verifyDoorRolling(ctx, actor, plan.rolling, results, found)
+      : found;
     if (plan.capacityStmt) rememberHistoryCapacities(candidates, results[plan.stmts.length]);
     const overrideIndex = plan.stmts.length + (plan.capacityStmt ? 1 : 0);
     const collisionIndex = overrideIndex + (overrideQuery ? 1 : 0) + (req.approval ? 1 : 0);
     if (fast) {
-      const settings = results[collisionIndex + 2];
+      const settings = results[collisionIndex + 1];
       if (!settings) return await settingsMissing(ctx, actor, req, hash, acquired);
       undoWindow = decodePlatformSettings(settings)['scan.undoWindowMinutes'];
       seedEntitlements(
         ctx,
         actor.orgId,
-        (results[collisionIndex + 3]?.results ?? []) as { key: string; value: string }[],
+        (results[collisionIndex + 2]?.results ?? []) as { key: string; value: string }[],
       );
     }
+    spec?.load(results.slice(collisionIndex + 3));
     if (!acquired) {
       return await replayOrReopenClaim(ctx, actor, req, hash, captured, undoWindow, {
         row: replayScanFromResult(results[collisionIndex]),
-        credentialsClear: !!results[collisionIndex + 1]?.results?.length,
+        // The candidate plan's own tombstone clear answers it; the keyset placeholder precedes it.
+        credentialsClear: !!results[plan.clearIndex]?.results?.length,
       });
     }
     if (
@@ -290,6 +281,7 @@ async function actOnce(
       undoWindow,
       overrideQuery ? results[overrideIndex] : undefined,
       req.approval ? results[overrideIndex + (overrideQuery ? 1 : 0)] : undefined,
+      spec,
     );
   } catch (error) {
     if (error instanceof FastClaimDenied) throw error;

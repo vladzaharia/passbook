@@ -150,7 +150,7 @@ function racing(between: () => Promise<void>): AppEnv {
 
 describe('BL7 M1: the link fence', () => {
   it('the grant refuses a tag bound after the pre-check, writing no link and no tag rows', async () => {
-    const passId = (await b.pass()).id;
+    const passId = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     const t1 = await bindTag(passId);
     const env = racing(async () => {
       await bindTag(passId);
@@ -164,7 +164,7 @@ describe('BL7 M1: the link fence', () => {
   });
 
   it('the grant refuses a pass voided after the pre-check (L1)', async () => {
-    const passId = (await b.pass()).id;
+    const passId = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     const env = racing(async () => {
       await setPass(b.kit, passId, "status = 'voided'", []);
     });
@@ -190,7 +190,7 @@ describe('BL7 M1: the link fence', () => {
   });
 
   it('refuses an empty accept list while tags exist, and a foreign binding id', async () => {
-    const passId = (await b.pass()).id;
+    const passId = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     const t1 = await bindTag(passId);
     expect(await code(await link(passId, []))).toBe('BADGE_TAGS_CHANGED');
     const foreignPass = (await b.foreignPass()).id;
@@ -202,7 +202,7 @@ describe('BL7 M1: the link fence', () => {
   });
 
   it('takes a repeated id once', async () => {
-    const passId = (await b.pass()).id;
+    const passId = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     const t1 = await bindTag(passId);
     const res = await link(passId, [t1, t1]);
     expect(res.status).toBe(201);
@@ -210,7 +210,7 @@ describe('BL7 M1: the link fence', () => {
   });
 
   it('a tag bound between unlink and re-link must be accepted again', async () => {
-    const passId = (await b.pass()).id;
+    const passId = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     const t1 = await bindTag(passId);
     const first = (await (await link(passId, [t1])).json()) as { id: string };
     expect((await call('DELETE', `${staffId}/badges/${first.id}`, session())).status).toBe(200);
@@ -224,7 +224,7 @@ describe('BL7 M1: the link fence', () => {
 
 describe('BL7 M1: preview, visibility and notices', () => {
   it('preview needs org:manage in the staff member’s org', async () => {
-    const passId = (await b.pass()).id;
+    const passId = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     const operator = (await makeUser(b.kit.fx)).id;
     await grantScanMembership(b.kit.fx, b.kit.org.id, operator, ['pass_operator']);
     const path = `${staffId}/badges/preview?passId=${passId}`;
@@ -249,7 +249,7 @@ describe('BL7 M1: preview, visibility and notices', () => {
   });
 
   it('a voided pass and a pass in the other mode are not found (L1)', async () => {
-    const voided = (await b.pass()).id;
+    const voided = (await b.pass({ holderEmail: 'holder@org.test' })).id;
     await setPass(b.kit, voided, "status = 'voided'", []);
     expect(await code(await link(voided, []))).toBe('PASS_NOT_FOUND');
     const preview = await call('GET', `${staffId}/badges/preview?passId=${voided}`, session());
@@ -271,14 +271,40 @@ describe('BL7 M1: preview, visibility and notices', () => {
     expect(await linkCount()).toBe(1);
   });
 
-  it('a test-mode link mails the admins, not the holder (L3)', async () => {
+  it('a test-mode link mails nobody real: the notices go to the test inbox (L3)', async () => {
+    const jobs: { kind: string; passId?: string }[] = [];
+    b.kit.env.JOBS = {
+      send: async (job: { kind: string; passId?: string }) => void jobs.push(job),
+    } as unknown as AppEnv['JOBS'];
     const passId = (await b.pass({ mode: 'test', holderEmail: 'holder@org.test' })).id;
     const res = await call('POST', `${staffId}/badges`, session(adminId, 'test'), {
       passId,
       acceptedTags: [],
     });
     expect(res.status).toBe(201);
-    expect(mail.map((m) => m.to)).toContain(boss);
-    expect(mail.map((m) => m.to)).not.toContain('holder@org.test');
+    expect(mail).toHaveLength(0);
+    expect(
+      jobs.filter((j) => j.kind === 'badge.notice_test' && j.passId === passId).length,
+    ).toBeGreaterThan(0);
+  });
+
+  it('a test-mode link ignores the Live PIN: it gets a code and an invite (L3)', async () => {
+    const jobs: { kind: string; notice?: { kind: string } }[] = [];
+    b.kit.env.JOBS = {
+      send: async (job: { kind: string }) => void jobs.push(job),
+    } as unknown as AppEnv['JOBS'];
+    await b.kit.env.DB.prepare(
+      'UPDATE scan_staff SET badge_pin_hash = ?, badge_pin_set_at = 1, badge_pin_mac_version = 1 WHERE id = ?',
+    )
+      .bind('h', staffId)
+      .run();
+    const passId = (await b.pass({ mode: 'test', holderEmail: 'holder@org.test' })).id;
+    const res = await call('POST', `${staffId}/badges`, session(adminId, 'test'), {
+      passId,
+      acceptedTags: [],
+    });
+    expect(res.status).toBe(201);
+    expect(((await res.json()) as { setupCode: string | null }).setupCode).toBeTruthy();
+    expect(jobs.some((j) => j.notice?.kind === 'invite')).toBe(true);
   });
 });

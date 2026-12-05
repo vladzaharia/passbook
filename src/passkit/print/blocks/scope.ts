@@ -16,6 +16,7 @@ import {
 } from '../../template/scan-display/text.ts';
 import type { Json } from '../../types.ts';
 import type { LayoutContent } from '../layout-types.ts';
+import { roleOfPath } from './scope-roles.ts';
 
 export const PRINT_ROOTS: ReadonlySet<string> = new Set([
   'holder',
@@ -59,10 +60,16 @@ export function textProblem(text: string): string | null {
       if (KNOWN_ROOTS.has(split.root) && !PRINT_ROOTS.has(split.root))
         return `${split.root} is not available on paper.`;
       // `fields[x]` picks its key from an input at render: no save-time key check could see it.
-      if (split.root === 'fields' && split.rest.some((t) => t.startsWith('[')))
+      if (
+        split.root === 'fields' &&
+        (split.rest.length !== 1 || split.rest.some((t) => t.startsWith('[')))
+      )
         return 'fields takes a plain key.';
       if (split.root === 'pass' && !PRINT_PASS_KEYS.has(split.rest[0] ?? ''))
         return `pass.${split.rest[0] ?? ''} is not available on paper.`;
+      // Past the root checks, a path no role supplies would draw empty on every pass.
+      if (split.root !== 'fields' && roleOfPath(split.root, split.rest) === undefined)
+        return `${part.path} is not available on paper.`;
     }
     if (
       part.filter !== undefined &&
@@ -90,10 +97,15 @@ const present = (o: Record<string, Json | undefined>): Record<string, Json> =>
 
 /** What a block can read: the pass's display values, never its codes. Dates are ISO, so a filter can format them. */
 export function printScope(c: LayoutContent): ScanDisplayScope {
-  const role = (name: string) => c.scope?.[name] ?? flat(c.roles[name]);
+  // Only the credential guard's roles: no side channel that skips the guard.
+  const role = (name: string) => flat(c.roles[name]);
   const when = (name: string): Json | undefined => {
     const at = c.times?.[name];
-    return at === undefined ? role(name) : new Date(at).toISOString();
+    if (at === undefined) return role(name);
+    const iso = new Date(at).toISOString();
+    // A plain date (the content builder says so) is that day in every zone; any other value is an
+    // instant that formats in the org zone, midnight UTC included.
+    return c.dateOnly?.includes(name) ? iso.slice(0, 10) : iso;
   };
   return {
     holder: present({ name: role('holder') }),

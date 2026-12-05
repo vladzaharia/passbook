@@ -16,6 +16,7 @@ import { getScanner, scannerEpochsOf } from './repo-device.ts';
 import { releaseClaims } from './repo-help-transition.ts';
 import { deleteSubscription } from './repo-push.ts';
 import { scanPolicy } from './rules.ts';
+import { CLEAR_STAFF_BINDING } from './staff-binding-clear.ts';
 
 const PURPOSE = 'org_mode.scan.staff.remote_sign_out';
 const CODES = { config: 'SCAN_STAFF_CHANGED', lineage: 'SCAN_STAFF_CHANGED' } as const;
@@ -65,11 +66,7 @@ async function end(
   g.update('scanners', {
     tag: RACE_STAFF_UNBIND,
     set: {
-      staff_id: null,
-      staff_since: null,
-      staff_seen_at: null,
-      staff_confirmed_at: null,
-      staff_until: null,
+      ...CLEAR_STAFF_BINDING,
       staff_ended_by: by.name,
       staff_ended_at: now,
       updated_at: maxNow(now),

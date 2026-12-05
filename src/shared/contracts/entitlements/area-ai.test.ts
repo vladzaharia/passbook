@@ -15,6 +15,7 @@ it('ai.credits is a finite limit on every plan column, in registry order', () =>
     enterprise: 3000,
     legacy: 1000,
     developer: 100,
+    personal: 200,
   });
   for (const v of Object.values(def.presets)) expect(v).not.toBeNull();
   expect(ENTITLEMENT_LABEL['ai.credits']).toBe('Assistant credits');

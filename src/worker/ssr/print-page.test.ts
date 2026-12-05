@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DERIVED_PAPER, type PaperDesign } from '../../passkit/template/paper.ts';
-import { paperContent } from '../../passkit/template/paper-content.ts';
+import { paperContent } from '../../passkit/template/paper-content-static.ts';
 import { EVENT_MANIFEST, EVENT_PASS } from '../../passkit/template/paper-fixtures.ts';
 import type { BrandMark } from '../../shared/contracts/orgs.ts';
 import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
@@ -31,6 +31,7 @@ const ready = (d: PaperDesign, mark: BrandMark = 'full'): PrintPageModel => ({
   printedAt: Date.UTC(2026, 10, 19, 1, 2),
   files: { logo: 'logo@3x.png', art: 'artwork@3x.png' },
   stale: false,
+  holderMayChange: true,
   paperHash: 'a'.repeat(64),
 });
 
@@ -48,6 +49,14 @@ describe('print page document', () => {
     expect(html).toContain('@media print{');
     expect(html).toMatch(/\.pp-actions[^{]*\{display:none!important\}/);
     expect(html).toContain('window.print()');
+  });
+
+  it('hides reprint and void from the holder on a staff-issued print', () => {
+    const model = { ...ready(design()), holderMayChange: false } as PrintPageModel;
+    const html = renderPrintPage({ ...props, model });
+    expect(html).toContain('data-act="print"');
+    expect(html).not.toContain('data-act="reprint"');
+    expect(html).not.toContain('data-act="void"');
   });
 
   it('offers print, reprint and void to the holder, and print alone to staff', () => {
@@ -176,6 +185,12 @@ describe('print page for a holder', () => {
     expect(page(ready(design()))).toContain('data-act="print" data-drawn="holder"');
     const staff = renderPrintPage({ ...props, audience: 'staff', model: ready(design()) });
     expect(staff).toContain('data-act="print" data-drawn="staff"');
+  });
+
+  it('shows the server message in the error callout, falling back to the generic copy', () => {
+    const html = page(ready(design()));
+    expect(html).toContain("typeof b.detail==='string'");
+    expect(html).toContain('data-error');
   });
 
   it('says when the print predates the pass, and when the earlier print ended', () => {

@@ -27,12 +27,20 @@ export function approvalOf<A extends object>(
   approval: Extract<A, { pin: string }> | undefined;
   redeem: string | undefined;
   approveAs: string | undefined;
+  override: string | undefined;
 } {
-  const none = { approval: undefined, redeem: undefined, approveAs: undefined };
+  const none = {
+    approval: undefined,
+    redeem: undefined,
+    approveAs: undefined,
+    override: undefined,
+  };
   if (!approval) return none;
   if ('pin' in approval) return { ...none, approval: approval as Extract<A, { pin: string }> };
   if ('requestId' in approval && typeof approval.requestId === 'string')
     return { ...none, redeem: approval.requestId };
+  if ('overrideId' in approval && typeof approval.overrideId === 'string')
+    return { ...none, override: approval.overrideId };
   if (allow.approveAs && 'approveAs' in approval && typeof approval.approveAs === 'string')
     return { ...none, approveAs: approval.approveAs };
   throw new AppError('APPROVE_AS_NOT_ALLOWED', 403, 'Approve as is off here. Enter a PIN.');
@@ -72,7 +80,7 @@ export async function verifyApproval(
   try {
     // The named day counters are read in the same batch (no extra trip); a spent day refuses before the PIN is checked.
     const day = staffId
-      ? [namedDayCountsStatement(db, staffId, scannerId, dayWindowOf(ctx.clock.now()))]
+      ? [namedDayCountsStatement(db, staffId, scannerId, dayWindowOf(ctx.clock.now()), actor.mode)]
       : [];
     const all = await db.batch([
       approverStatement(db, orgId, staffId),
@@ -87,13 +95,15 @@ export async function verifyApproval(
         (all.at(-1)?.results ?? []) as { key: string; count: number }[],
         scannerId,
         staffId,
+        actor.mode,
       );
     return staffId
       ? await reservation.verify(results.slice(1), pinStaffFromResult(results[0]), pin, true)
       : await reservation.verifyAny(results.slice(1), pinStaffListFromResult(results[0]), pin);
   } catch (error) {
     // A named approval counts against the person's day like a named sign-in does.
-    if (staffId && known) await countNamedMiss(ctx, { orgId, scannerId, staffId }, error);
+    if (staffId && known)
+      await countNamedMiss(ctx, { orgId, scannerId, staffId, mode: actor.mode }, error);
     throw error;
   } finally {
     await reservation.refund();

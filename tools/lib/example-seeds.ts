@@ -339,6 +339,7 @@ export const SEEDS: Record<string, unknown> = {
   'scan.postScanActions request': { ...scanRequest, actionId: 'admit' },
   'scan.putScanDraft request': { ref: IDS.idem, actionId: 'pay', amount: 12 },
   'scan.postScanScansByScanIdUndo request': { idempotencyKey: IDS.idem, scope },
+  'scan.postScanStaffBadgePin request': { challenge: uuid('badge-challenge') },
   'webhooks.postWebhookEndpoints request': {
     url: WEBHOOK_ENDPOINT.url,
     description: WEBHOOK_ENDPOINT.description,
@@ -1035,6 +1036,10 @@ export const SEEDS: Record<string, unknown> = {
     code: 'P7QK2XJ4MZ3TBWHN5RVC6DLE4A',
   },
   'scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus response': { screen: 'welcome' },
+  'scan.getScanKioskConfig response': {
+    name: 'Front kiosk',
+    help: { unstaffedText: 'Ask the desk when it is staffed.' },
+  },
   'scanners.getKioskPresets response': {
     items: [
       'gym_front_door',
@@ -1152,6 +1157,16 @@ export const SEEDS: Record<string, unknown> = {
   'scan-zones.patchScanZonesById request': { capacity: 150 },
   'scan-zones.patchScanZonesById response': { ...ZONE, capacity: 150 },
   'scan-zones.postScanZonesByIdArchive response': { ...ZONE, archivedAt: T.now },
+  'scanners.postScanningSessionsByIdArchive response': {
+    ...SESSION,
+    status: 'ended',
+    archivedAt: T.now,
+  },
+  'scanners.postScanningSessionsByIdRestore response': {
+    ...SESSION,
+    status: 'ended',
+    archivedAt: null,
+  },
   'scanners.postScanningSessionsByIdHold request': { action: 'close', revision: 3 },
   'scanners.postScanningSessionsByIdHold response': {
     ...SESSION,
@@ -1159,6 +1174,13 @@ export const SEEDS: Record<string, unknown> = {
     updatedAt: T.now,
   },
   'scanners.patchScanningSessionsByIdDevicesByDeviceId request': { name: 'Front desk tablet' },
+  'scanners.postScanningSessionsByIdDevicesByDeviceIdType request': {
+    type: 'operator',
+    revision: T.now,
+  },
+  'scanners.postScanningSessionsByIdDevicesByDeviceIdType response': { warnings: [] },
+  'scanners.postScanningSessionsByIdDevicesType request': { type: 'operator' },
+  'scanners.postScanningSessionsByIdDevicesType response': { dryRun: false, devices: [] },
   'scanners.postScanningSessionsByIdDevices request': { name: 'Side door phone', surface: 'auto' },
   'scanners.patchScanningSessionsById request': { name: 'Evening shift' },
   'scanners.patchScannersById request': { name: 'Front desk' },
@@ -1178,6 +1200,24 @@ export const SEEDS: Record<string, unknown> = {
     brand: { accent: '#ffc400', mark: 'full' },
   },
   'message-rules.getMessageRulesByIdRuns response': { items: [RULE_RUN], nextCursor: null },
+  'scan.postScanKioskWalkIn request': {
+    details: {
+      firstName: 'Maya',
+      lastName: 'Okafor',
+      email: 'maya@example.com',
+      phone: '+1 206 555 0142',
+      company: 'Northwind Studio',
+      news: false,
+    },
+    acceptances: [
+      {
+        versionId: uuid('kiosk-walk-in-version'),
+        signerRole: 'self',
+        typedName: 'Maya Okafor',
+      },
+    ],
+    idempotencyKey: IDS.idem,
+  },
   'message-rules.postMessageRulesByIdTest request': { passId: IDS.pass },
   'message-rules.postMessageRulesByIdTest response': {
     ...RULE_RUN,

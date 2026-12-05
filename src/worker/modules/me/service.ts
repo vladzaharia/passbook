@@ -2,7 +2,6 @@ import type { z } from 'zod';
 import type { Personalization } from '../../../passkit/types.ts';
 import type { OrgBrand } from '../../../shared/contracts/brand.ts';
 import type { MyPassSchema, MyTag } from '../../../shared/contracts/index.ts';
-import { revealToken } from '../../platform/capability-token.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { AppError, ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -10,6 +9,9 @@ import { type HolderChannels, holderChannels, holderChannelsMany } from '../chan
 import { voidedAt } from '../events/repo-voided.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { assetNamesOf } from '../passes/detail.ts';
+import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
+import { passLinkToken } from '../passes/pass-links.ts';
+import { holderProjection } from '../passes/rolling-holder.ts';
 import { canPresent } from '../public/presentation.ts';
 import { supportContacts } from '../public/service.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
@@ -76,20 +78,27 @@ async function toPass(
     orgBrandOf(ctx, orgId, brandId),
 ): Promise<MyPassDto> {
   // A stored link that cannot be shown (logged by the reveal) lists without links: rotate it.
-  const plainToken = await revealToken(
-    ctx.env,
-    'pass',
-    row.id,
-    row.org_id,
-    row.download_token,
+  // Null for a linked badge pass too: the page and image links embed the link token.
+  const plainToken = await passLinkToken(
+    ctx,
+    { id: row.id, orgId: row.org_id, downloadToken: row.download_token },
+    'view',
   ).catch((error: unknown) => {
     if (error instanceof AppError && error.code.startsWith('TOKEN_SEAL_')) return null;
     throw error;
   });
   const base = plainToken === null ? null : `${baseUrl(ctx.env)}/p/${plainToken}`;
   const brand = row.brand_id ? await brandOf(row.org_id, row.brand_id) : null;
-  const passJson = parsePassJson(ctx, row);
+  const passJson = holderProjection(parsePassJson(ctx, row), row.scan_code, row.rolling === 1, {
+    log: ctx.log,
+    orgId: row.org_id,
+  });
   const readOnly = row.read_only === 1;
+  const { linked } = await guardLinkedOutlet(
+    ctx,
+    { id: row.id, linkGeneration: row.link_generation },
+    'withhold',
+  );
   const { effective: channels, holderPrint } = known ?? (await holderChannels(ctx, gateKey(row)));
   const presentationEligible =
     row.org_status === 'active' &&
@@ -130,6 +139,7 @@ async function toPass(
     subtitle: row.display_subtitle,
     templateName: row.template_name,
     orgName: brand?.name ?? row.org_name,
+    orgId: row.org_id,
     brand: brand
       ? {
           name: brand.name,
@@ -144,7 +154,8 @@ async function toPass(
     removalMessage: row.removal_message,
     lastRefreshedAt: row.last_refreshed_at,
     refreshRequestedAt: row.refresh_requested_at,
-    downloadUrl: base === null || readOnly || !channels.apple.on ? null : `${base}/pass.pkpass`,
+    downloadUrl:
+      base === null || readOnly || !channels.apple.on || linked ? null : `${base}/pass.pkpass`,
     pageUrl: base,
     presentationEligible,
     channels,

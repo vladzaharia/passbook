@@ -1,8 +1,10 @@
 import { CircleCheck, CircleDashed } from 'lucide-react';
 import { useState } from 'react';
 import type { WalletCredential, WalletEnrolment } from '@/shared/contracts/wallet-providers.ts';
+import { STEP_UP_ACTIONS } from '@/shared/copy/step-up-actions.ts';
 import { reissueWalletPassesConfirm } from '@/web/lib/confirms-wallet.ts';
 import { useMode } from '@/web/lib/mode.ts';
+import { isStepUp, requestStepUp } from '@/web/lib/step-up.ts';
 import {
   Button,
   Callout,
@@ -79,7 +81,12 @@ export function OrgProviderCard({
       await work();
       if (done) toast.success(done);
     } catch (cause) {
-      toast.error(safeError(cause), 'Could not save');
+      if (!isStepUp(cause)) toast.error(safeError(cause), 'Could not save');
+      else
+        requestStepUp({
+          label: STEP_UP_ACTIONS.saveAccount.label,
+          retry: { label: STEP_UP_ACTIONS.saveAccount.retry, run: () => run(work, done) },
+        });
     } finally {
       setBusy(false);
     }

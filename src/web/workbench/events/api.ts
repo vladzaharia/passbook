@@ -16,7 +16,6 @@ import {
   WebhookTestResultSchema,
 } from '@/shared/contracts/webhooks.ts';
 import { EventDeliveriesSchema } from '@/shared/contracts/workbench-read.ts';
-import { ApiError } from '../../lib/errors.ts';
 import type { ToolApi } from '../../lib/tool-api.tsx';
 
 const EVENTS = '/api/v1/events';
@@ -79,11 +78,3 @@ export function eventsApi(api: ToolApi, orgId: string) {
   };
 }
 export type EventsApi = ReturnType<typeof eventsApi>;
-
-/** The sign-in URL when the server asked for a recent sign-in (possibly empty), else null. */
-export function stepUpOf(e: unknown): string | null {
-  return e instanceof ApiError &&
-    (e.code === 'STEP_UP_REQUIRED' || e.code === 'IDP_SIGN_IN_REQUIRED')
-    ? (e.signInUrl ?? '')
-    : null;
-}

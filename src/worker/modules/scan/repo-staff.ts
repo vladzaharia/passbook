@@ -5,6 +5,7 @@ import { coalesceTo, maxNow, type SetValue } from '../../platform/authority-expr
 import { stmt } from '../../platform/db.ts';
 import { withinLimit } from '../../platform/entitlements.ts';
 import { RACE_APPROVAL_READ, RACE_STAFF_PIN_ROTATE } from './race-tags.ts';
+import { CLEAR_STAFF_BINDING } from './staff-binding-clear.ts';
 
 type Db = D1Database;
 
@@ -20,7 +21,7 @@ export interface ScanStaffRow {
   disabledAt: number | null;
   updatedAt: number;
   /** Trigger-owned; read in the same row as the PIN hash and role (non-enumerable). */
-  authEpoch?: number;
+  authEpoch: number;
   /** Trigger input: a badge unlink or forced sign-out moves it (non-enumerable). */
   authBump?: number;
 }
@@ -51,7 +52,7 @@ export const toStaff = (r: StaffRaw): ScanStaffRow =>
       pinResetRequired: r.pin_reset_required === 1,
       updatedAt: r.updated_at,
       disabledAt: r.disabled_at,
-    } satisfies ScanStaffRow,
+    } satisfies Omit<ScanStaffRow, 'authEpoch' | 'authBump'>,
     {
       authEpoch: { value: r.auth_epoch, enumerable: false },
       authBump: { value: r.auth_bump ?? 0, enumerable: false },
@@ -222,12 +223,7 @@ export const addStaffPinRotate = (
 export const addUnbindStaffEverywhere = (g: Grant, id: string, now: number): GrantedStatement =>
   g.update('scanners', {
     set: {
-      staff_id: null,
-      staff_since: null,
-      staff_seen_at: null,
-      staff_auth_epoch: 0,
-      staff_confirmed_at: null,
-      staff_until: null,
+      ...CLEAR_STAFF_BINDING,
       updated_at: maxNow(now),
     },
     where: { staff_id: id },

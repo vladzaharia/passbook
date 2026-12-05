@@ -2,12 +2,21 @@ import { PAPER_SPECS, type PaperSize } from '../../../passkit/template/paper-siz
 import type { JobOf } from '../../jobs/types.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { toDto } from '../operations/dto.ts';
 import { progressOf } from '../operations/progress.ts';
+import { rowById } from '../operations/repo.ts';
 import { orgBrandOf } from '../orgs/brand.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
+import { reissueStarterStill } from '../wallet-providers/wallet-reissue-starter.ts';
 import { partFaces, partLabel, type StoredPart, splitByBudget } from './bulk-parts.ts';
-import { imagesOfTicket, renderPart, type Ticket } from './bulk-render.ts';
+import {
+  imagesOfTicket,
+  type PartPlan,
+  planPart,
+  renderPlanned,
+  type Ticket,
+} from './bulk-render.ts';
 import { readStoredBulk, writeBulkStatus } from './bulk-status.ts';
 import { printPageModel } from './page.ts';
 import { type ImageCache, loadImages } from './pdf-images.ts';
@@ -28,6 +37,32 @@ export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceCo
   const stored = await readStoredBulk(bucket, job.orgId, job.jobId);
   if (stored?.state !== 'pending') return;
   const progress = progressOf(ctx, job.operationId, job.attempt ?? 1);
+  // Whoever started the job must still hold the right; a missing operation row fails closed.
+  if (job.operationId) {
+    const row = await rowById(ctx.env.DB, job.operationId);
+    const starter = row ? toDto(row).startedBy : { type: 'user' as const, id: null };
+    if (!(await reissueStarterStill(ctx, starter, job.orgId))) {
+      ctx.log.warn('prints.bulk_starter_revoked', {
+        orgId: job.orgId,
+        operationId: job.operationId,
+        code: 'OPERATION_STARTER_REVOKED',
+      });
+      await writeBulkStatus(bucket, job.orgId, job.jobId, {
+        ...stored,
+        state: 'failed',
+        count: 0,
+        at: ctx.clock.now(),
+      });
+      await progress.fail(
+        new AppError(
+          'OPERATION_STARTER_REVOKED',
+          403,
+          'Whoever started this can no longer print. Start a new print.',
+        ),
+      );
+      return;
+    }
+  }
   const pages = progress.step('pages');
   pages.total(job.passIds.length);
   const tickets: Ticket[] = [];
@@ -100,9 +135,13 @@ export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceCo
   let lossy = false;
   for (const group of groupsOf(tickets)) {
     const runs = splitByBudget(group.tickets, imagesOfTicket);
+    // A card's fronts and backs share one layout per run.
+    const plans = new Map<number, PartPlan>();
     for (const face of partFaces(job.face, group.faced)) {
       for (const [k, run] of runs.entries()) {
-        const drawn = await renderPart(ctx, run, { face, zone });
+        const plan = plans.get(k) ?? (await planPart(ctx, run, zone));
+        plans.set(k, plan);
+        const drawn = await renderPlanned(ctx, run, plan, face);
         lossy ||= drawn.lossy;
         const part = parts.length + 1;
         await putPdf(bucket, bulkPartKey(job.orgId, job.jobId, part), drawn.bytes);
@@ -114,6 +153,7 @@ export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceCo
           count: run.length,
           pages: drawn.perTicket.reduce((a, b) => a + b, 0),
           perTicket: drawn.perTicket,
+          ...(drawn.fit ? { fit: drawn.fit } : {}),
         });
       }
     }

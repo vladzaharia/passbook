@@ -1,5 +1,6 @@
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import type { AuditEntry } from '../audit/types.ts';
 import { PLATFORM_SLOTS, type PlatformSlot, platformTarget } from './provision-platform.ts';
 import { getManagedState, identityCertByPassType } from './repo-provision.ts';
 import { findOpenRun, finishRun, insertRun, type RunKind, type RunRow } from './repo-runs.ts';
@@ -29,6 +30,8 @@ async function startRun(
     brandId?: string | null;
     createdBy: string | null;
     ref?: Record<string, unknown>;
+    /** Audit entry written in the run-insert batch, only when this call creates the run. */
+    audit?: (runId: string) => AuditEntry;
   },
 ): Promise<StartedRun> {
   const db = ctx.env.DB;
@@ -43,6 +46,7 @@ async function startRun(
     createdBy: input.createdBy,
     ref: input.ref ?? {},
     now: ctx.clock.now(),
+    audit: input.audit ? { ctx, entry: input.audit(id) } : undefined,
   });
   if (!inserted) {
     const open = await findOpenRun(db, input.targetType, input.targetId, input.kind);
@@ -134,7 +138,13 @@ export async function startRotation(
 /** Revokes one superseded certificate through the workflow, so Apple sees a run id and the ledger names it. */
 export function startRevocation(
   ctx: ServiceContext,
-  input: { identityId: string; orgId: string | null; certId: string; createdBy: string | null },
+  input: {
+    identityId: string;
+    orgId: string | null;
+    certId: string;
+    createdBy: string | null;
+    audit?: (runId: string) => AuditEntry;
+  },
 ): Promise<StartedRun> {
   return startRun(ctx, {
     kind: 'revoke',
@@ -143,5 +153,6 @@ export function startRevocation(
     orgId: input.orgId,
     createdBy: input.createdBy,
     ref: { certId: input.certId },
+    audit: input.audit,
   });
 }

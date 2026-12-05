@@ -20,28 +20,8 @@ import { printLook } from './print-look.ts';
 import { editsOf } from './print-look-edits.ts';
 import { PrintSampleButton } from './print-sample.tsx';
 import { PrintSection } from './print-section.tsx';
-import { PrintSlots } from './print-slots.tsx';
 
 beforeAll(installDomShims);
-
-describe('slots by face', () => {
-  const slots = [
-    { id: 'title', type: 'text', face: 'front' as const, bind: { role: 'name' }, editable: true },
-    { id: 'serial', type: 'typed', face: 'front' as const, bind: null, editable: true },
-    { id: 'code', type: 'code', face: 'back' as const, bind: null, editable: true },
-    { id: 'note', type: 'text', face: 'back' as const, bind: null, editable: true },
-  ];
-
-  it('groups Front and Back and never edits a code or typed slot', () => {
-    render(<PrintSlots slots={slots} edits={{}} onEdit={vi.fn()} />);
-    expect(screen.getByRole('heading', { name: 'Front' })).toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Back' })).toBeInTheDocument();
-    expect(screen.getAllByText('Locked')).toHaveLength(2);
-    expect(screen.queryByRole('switch', { name: 'Show serial' })).toBeNull();
-    expect(screen.queryByRole('switch', { name: 'Show code' })).toBeNull();
-    expect(screen.getByRole('switch', { name: 'Show title' })).toBeInTheDocument();
-  });
-});
 
 describe('preview edits', () => {
   it('draws literal text and expressions as fields of their own', () => {
@@ -110,8 +90,8 @@ describe('print section', () => {
   });
 });
 
-describe('customise wizard', () => {
-  it('walks design, options, content and colours to a review', async () => {
+describe('choose design wizard', () => {
+  it('walks design and size to a review', async () => {
     const user = userEvent.setup();
     const p = printLook({}, null, null);
     renderTags(
@@ -122,29 +102,29 @@ describe('customise wizard', () => {
         templateId="t1"
         size="cr80"
         paper={{}}
-        saved={DERIVED_PAPER}
         manifest={{}}
         passJson={null}
         look={p}
-        kind="admission"
         card
-        hasBrand={false}
         onEdit={vi.fn()}
-        onSlot={vi.fn()}
+        onSize={vi.fn()}
       />,
       { '/api/v1/orgs/o1/print-designs': () => json({ designs: [], total: 0 }) },
     );
     await screen.findByRole('dialog');
-    const steps = [
-      ['Options', 'Set options'],
-      ['Content', 'Edit content'],
-      ['Colours', 'Colours and art'],
-      ['Review', 'Review'],
-    ] as const;
-    for (const [step, heading] of steps) {
-      const [rail] = screen.getAllByRole('button', { name: step });
-      await user.click(rail as HTMLElement);
-      expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument();
-    }
+    expect(screen.queryByRole('button', { name: 'Colours' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Content' })).toBeNull();
+    const buttons = () => screen.getAllByRole('button').map((b) => b.textContent);
+    expect(buttons()).toContain('Next');
+    expect(buttons()).not.toContain('Use design');
+    expect(screen.queryByText('Done')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByRole('heading', { name: 'Size and faces' })).toBeInTheDocument();
+    expect(buttons()).toContain('Back');
+    expect(buttons()).not.toContain('Use design');
+    await user.click(screen.getByRole('button', { name: 'Next' }));
+    expect(await screen.findByRole('heading', { name: 'Check and apply' })).toBeInTheDocument();
+    expect(buttons()).toContain('Use design');
+    expect(buttons()).not.toContain('Next');
   });
 });

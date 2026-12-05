@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DERIVED_PAPER, type PaperKind, resolvePaper } from './paper.ts';
 import { blueprintPass, SCAN_CODE } from './paper-blueprint-fixtures.ts';
-import { paperContent } from './paper-content.ts';
+import { paperContent } from './paper-content-static.ts';
 import { paperDate, paperZoneInfo, paperZoneOf } from './paper-format.ts';
 import { paperInk } from './paper-ink.ts';
 
@@ -229,6 +229,8 @@ describe('ink', () => {
 
 describe('times with their zone', () => {
   it('prints the zone abbreviation on every time', () => {
+    expect(paperDate('2027-02-13', 'Pacific/Auckland', 'timeZone')).toBe('');
+    expect(paperDate('2027-02-13', 'America/Los_Angeles', 'stamp')).toBe('13 Feb 2027');
     expect(paperDate('2027-02-13T19:30:00+13:00', 'Pacific/Auckland', 'timeZone')).toBe(
       '7:30 pm NZDT',
     );

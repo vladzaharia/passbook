@@ -200,6 +200,8 @@ export const OrgSettingsSchema = z.object({
     .max(500)
     .refine(isHttpsUrl, 'Use an https URL without credentials.')
     .optional(),
+  /** A holder's own erasure request starts at once. Off: an admin approves it first. */
+  'privacy.erasureAutoApprove': z.boolean().default(true),
   /** Staff sign-in with a PIN alone on paired scanners. Turned off by the server after repeated wrong PINs; an admin turns it on. */
   'scan.pinOnly': z.boolean().default(true),
   /** Staff badge sign-in and approvals. Turning it on or off needs a fresh Polaris ID step-up. */
