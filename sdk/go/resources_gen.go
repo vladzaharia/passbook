@@ -5228,15 +5228,6 @@ func (r *ScanStaffResource) Create(ctx context.Context, body *ScanStaffCreateBod
 	return &out, nil
 }
 
-// Get Get one staff member `GET /api/v1/scan-staff/{id}`
-func (r *ScanStaffResource) Get(ctx context.Context, id string, opts ...RequestOption) (*ScanStaffGetResult, error) {
-	var out ScanStaffGetResult
-	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scan-staff/" + pathEscape(id)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 // List List an organization’s staff `GET /api/v1/scan-staff`
 func (r *ScanStaffResource) List(ctx context.Context, query *ScanStaffListQuery, opts ...RequestOption) *Pager[ScanStaff] {
 	return newPager[ScanStaff](r.c, call{method: "GET", path: "/api/v1/scan-staff", query: queryValues(query)}, "cursor", opts)
@@ -5246,6 +5237,15 @@ func (r *ScanStaffResource) List(ctx context.Context, query *ScanStaffListQuery,
 func (r *ScanStaffResource) ResetPIN(ctx context.Context, id string, opts ...RequestOption) (*ScanStaffResetPinResult, error) {
 	var out ScanStaffResetPinResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan-staff/" + pathEscape(id) + "/reset-pin"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve Get one staff member `GET /api/v1/scan-staff/{id}`
+func (r *ScanStaffResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ScanStaffRetrieveResult, error) {
+	var out ScanStaffRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scan-staff/" + pathEscape(id)}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil

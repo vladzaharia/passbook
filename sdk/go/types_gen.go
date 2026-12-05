@@ -23301,8 +23301,6 @@ type ScanStaffCreateResponse struct {
 
 type ScanStaffCreateResult = ScanStaffCreateResponse
 
-type ScanStaffGetResult = ScanStaff
-
 type ScanStaffLinkParams struct {
 	Email string `json:"email"`
 }
@@ -23329,6 +23327,8 @@ type ScanStaffResetPinResult = ScanStaffResetPinResponse
 type ScanStaffResetUntaggedResponse struct {
 	Flagged int64 `json:"flagged"`
 }
+
+type ScanStaffRetrieveResult = ScanStaff
 
 type ScanStaffTrainingListResponse struct {
 	Items      []ScanStaffTrainingListResponseItemsItem `json:"items"`

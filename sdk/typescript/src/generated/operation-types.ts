@@ -2333,8 +2333,8 @@ export type ScanStaffCreateBody = ScanStaffCreateParams;
 /** Response of `scanStaff.create`. */
 export type ScanStaffCreateResult = ScanStaffCreateResponse;
 
-/** Response of `scanStaff.get`. */
-export type ScanStaffGetResult = ScanStaff;
+/** Response of `scanStaff.retrieve`. */
+export type ScanStaffRetrieveResult = ScanStaff;
 
 /** Request body of `scanStaff.update`. */
 export type ScanStaffUpdateBody = ScanStaffUpdateParams;

@@ -2373,7 +2373,7 @@
   },
   "scan-staff.getScanStaffById": {
     "resource": "scanStaff",
-    "method": "get"
+    "method": "retrieve"
   },
   "scan-staff.patchScanStaffById": {
     "resource": "scanStaff",

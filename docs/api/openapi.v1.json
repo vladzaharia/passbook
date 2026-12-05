@@ -277784,7 +277784,7 @@
         "operationId": "scan-staff.getScanStaffById",
         "x-sdk": {
           "resource": "scanStaff",
-          "method": "get"
+          "method": "retrieve"
         },
         "x-sign-in": "idp",
         "x-codes": [

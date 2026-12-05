@@ -4861,14 +4861,6 @@ class ScanStaffResource:
         """Create a staff member and reveal their PIN once `POST /api/v1/scan-staff`"""
         return self._core.request("POST", "/api/v1/scan-staff", body=body, result=m.ScanStaffCreateResult, **opts)
 
-    def get(
-        self,
-        id: str,
-        **opts: _Unpack[RequestOptions],
-    ) -> m.ScanStaffGetResult:
-        """Get one staff member `GET /api/v1/scan-staff/{id}`"""
-        return self._core.request("GET", f"/api/v1/scan-staff/{_p(id)}", result=m.ScanStaffGetResult, **opts)
-
     def list(
         self,
         *,
@@ -4887,6 +4879,14 @@ class ScanStaffResource:
     ) -> m.ScanStaffResetPinResult:
         """Replace a staff PIN and reveal it once `POST /api/v1/scan-staff/{id}/reset-pin`"""
         return self._core.request("POST", f"/api/v1/scan-staff/{_p(id)}/reset-pin", result=m.ScanStaffResetPinResult, **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanStaffRetrieveResult:
+        """Get one staff member `GET /api/v1/scan-staff/{id}`"""
+        return self._core.request("GET", f"/api/v1/scan-staff/{_p(id)}", result=m.ScanStaffRetrieveResult, **opts)
 
     def update(
         self,
