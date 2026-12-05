@@ -5,10 +5,11 @@ import { peekBody, requireStepUp, STEP_UP_SECONDS } from '../../platform/sign-in
 import { assertOrg, passScopeOf, svc } from './http.ts';
 import { badgeLinkOrgOf } from './repo-linked.ts';
 
-/** A person session voiding or removing more passes than this in one call is asked to sign in again. */
+/** A person session voiding, unvoiding or removing more passes than this in one call is asked to sign in again. */
 export const BULK_STEP_UP_OVER = 25;
 
-const asked = (action: unknown): boolean => action === 'void' || action === 'remove';
+const asked = (action: unknown): boolean =>
+  action === 'void' || action === 'unvoid' || action === 'remove';
 const countOf = (v: unknown): number => (Array.isArray(v) ? v.length : Number(v));
 
 /** `POST /passes/bulk`: ids, or a filter selection with the count the admin saw. */

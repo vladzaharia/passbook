@@ -22,7 +22,7 @@ import { softDeletePassGranted } from './repo-pass-grants.ts';
 import { captureConnectionTransferPending, connectionForPass } from './repo-read-connection.ts';
 import { getPass, pendingPushId, retentionBlock } from './repo-read-pass.ts';
 import type { ScopeArg } from './scope.ts';
-import { setPassStatus } from './service-status.ts';
+import { type StatusExtras, setPassStatus } from './service-status.ts';
 import { stampMovePlan } from './stamps-keep.ts';
 
 /** Workstream d owns this module; e, f and others call these. Keep the signatures. */
@@ -238,11 +238,9 @@ async function setStatus(
   status: 'active' | 'voided',
   scope: ScopeArg,
   authority?: TenantPassWrite,
-  runWrite?: RunWrite,
+  extras: StatusExtras = {},
 ) {
-  const result = await setPassStatus(ctx, actor, passId, status, scope, authority, {
-    ...(runWrite ? { runWrite } : {}),
-  });
+  const result = await setPassStatus(ctx, actor, passId, status, scope, authority, extras);
   return currentSummary(ctx, result.pass, authority);
 }
 
@@ -253,14 +251,15 @@ export const voidPass = (
   scope: ScopeArg,
   authority?: TenantPassWrite,
   runWrite?: RunWrite,
-) => setStatus(ctx, actor, id, 'voided', scope, authority, runWrite);
+) => setStatus(ctx, actor, id, 'voided', scope, authority, runWrite ? { runWrite } : {});
 export const unvoidPass = (
   ctx: ServiceContext,
   actor: Actor,
   id: string,
   scope: ScopeArg,
   authority?: TenantPassWrite,
-) => setStatus(ctx, actor, id, 'active', scope, authority);
+  extras?: StatusExtras,
+) => setStatus(ctx, actor, id, 'active', scope, authority, extras);
 
 /**
  * Voids and pushes, then soft-deletes. The voided pass stays available to registered devices
