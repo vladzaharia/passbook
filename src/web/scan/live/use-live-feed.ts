@@ -62,7 +62,7 @@ export function useLiveFeed(session: ScanSession, refetch: () => Promise<void>) 
         setDrafts((previous) => settledDrafts(nextDrafts(previous, message, at), known.current));
         return;
       }
-      if ('resolved' in parsed.data || 'enroll' in parsed.data) return;
+      if ('resolved' in parsed.data || 'enroll' in parsed.data || 'tagJob' in parsed.data) return;
       const snapshot = parsed.data;
       cursor = snapshot.cursor;
       setDrafts((previous) => settledDrafts(previous, snapshot.rows));
