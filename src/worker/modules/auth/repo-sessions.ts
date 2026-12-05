@@ -1,5 +1,5 @@
 import type { Amr, Role } from '../../platform/auth.ts';
-import { all, first, run } from '../../platform/db.ts';
+import { all, batch, first, run, stmt } from '../../platform/db.ts';
 
 type Db = D1Database;
 
@@ -100,19 +100,25 @@ export async function revokeSession(db: Db, idHash: string, now: number): Promis
   return changes > 0;
 }
 
-/** Revokes a user's live sessions, optionally keeping one. Returns the count. */
+/**
+ * Revokes a user's live sessions, optionally keeping one, and ends the sign-in of their linked staff rows
+ * in the same batch (a staff sign-in outlives no sign-out everywhere). Returns the count.
+ */
 export async function revokeUserSessions(
   db: Db,
   userId: string,
   now: number,
   exceptIdHash?: string,
 ): Promise<number> {
-  const { changes } = await run(
-    db,
-    `UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL AND id_hash IS NOT ?`,
-    [now, userId, exceptIdHash ?? null],
-  );
-  return changes;
+  const [revoked] = await batch(db, [
+    stmt(
+      db,
+      `UPDATE sessions SET revoked_at = ? WHERE user_id = ? AND revoked_at IS NULL AND id_hash IS NOT ?`,
+      [now, userId, exceptIdHash ?? null],
+    ),
+    stmt(db, 'UPDATE scan_staff SET auth_bump = auth_bump + 1 WHERE user_id = ?', [userId]),
+  ]);
+  return revoked?.meta.changes ?? 0;
 }
 
 /**

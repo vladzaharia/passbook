@@ -22,7 +22,8 @@ export type BindingEndReason =
   | 'disabled'
   | 'pin_changed'
   | 'auth_epoch'
-  | 'badge_ended';
+  | 'badge_ended'
+  | 'unlinked';
 
 /** Why a bind or unbind was refused rather than applied; the codes keep the staff-sign-in contract. */
 export const STAFF_CODES = { config: 'SCAN_STAFF_CHANGED', lineage: 'SCAN_STAFF_CHANGED' } as const;
