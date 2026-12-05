@@ -24,6 +24,7 @@
         <package android:name="com.ubx.datawedge" />
         <package android:name="com.nlscan.android.scan" />
         <package android:name="com.nlscan.scanservice" />
+        <package android:name="com.datalogic.decodewedge" />
     </queries>
     <application android:label="@string/app_name" android:icon="@drawable/ic_reader"
         android:theme="@style/ReaderTheme" android:allowBackup="false"

@@ -35,26 +35,21 @@ async function openSignIn() {
 }
 
 describe('Add device plan gate', () => {
-  it('holds Next while the gate shows and releases it on Back', async () => {
-    const { user, dialog } = await openSignIn();
-    await user.click(within(dialog).getByRole('combobox', { name: 'Owner' }));
-    await user.click(await screen.findByRole('option', { name: /Personal/ }));
-    expect(await within(dialog).findByText(/Included from/)).toBeInTheDocument();
-    expect(within(dialog).getByRole('button', { name: 'Next' })).toHaveAttribute(
+  it('shows Personal as not included and leaves Next alone', async () => {
+    const { dialog } = await openSignIn();
+    const personal = within(dialog).getByRole('radio', { name: /Personal/ });
+    expect(personal).toHaveAttribute('aria-disabled', 'true');
+    expect(within(dialog).getByText(/Included from/)).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Next' })).not.toHaveAttribute(
       'aria-disabled',
       'true',
     );
-    await user.click(within(dialog).getByRole('button', { name: 'Next' }));
-    expect(within(dialog).getByText(/Included from/)).toBeInTheDocument();
-    const backs = within(dialog).getAllByRole('button', { name: 'Back' });
-    await user.click(backs[backs.length - 1] as HTMLElement);
-    expect(within(dialog).queryByText(/Included from/)).toBeNull();
   });
-  it('shows no gate for an entitled org', async () => {
+  it('lets an entitled org pick Personal', async () => {
     entitled = true;
     const { user, dialog } = await openSignIn();
-    await user.click(within(dialog).getByRole('combobox', { name: 'Owner' }));
-    await user.click(await screen.findByRole('option', { name: /Personal/ }));
+    await user.click(within(dialog).getByRole('radio', { name: /Personal/ }));
     expect(within(dialog).queryByText(/Included from/)).toBeNull();
+    expect(within(dialog).getByRole('combobox', { name: /Person/ })).toBeInTheDocument();
   });
 });
