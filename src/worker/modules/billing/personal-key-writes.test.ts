@@ -17,7 +17,7 @@ it('answers a credit on a personal org as on an unknown org', async () => {
   const made = await makeApiKey(fx, {
     orgId: null,
     kind: 'platform',
-    scopes: ['platform:billing', 'billing:write'],
+    scopes: ['platform:billing', 'platform:billing.money'],
     expiresAt: h.clock.now() + 30 * 86_400_000,
     ipAllow: ['198.51.100.0/24'],
   });
