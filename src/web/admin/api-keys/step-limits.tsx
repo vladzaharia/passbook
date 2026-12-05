@@ -1,5 +1,9 @@
+import { Link } from '@tanstack/react-router';
 import { CalendarClock, Gauge, Network } from 'lucide-react';
+import { entitledValue, entitlementDef } from '@/shared/contracts/entitlements/registry.ts';
+import { PRESET_LABEL } from '@/shared/copy/entitlements/text.ts';
 import { formatDayIn } from '@/web/lib/format.ts';
+import { firstPlan } from '@/web/ui/included-gate.tsx';
 import { ChoiceGroup, LimitMeter, SectionHead, SegmentedControl } from '@/web/ui/index.ts';
 import { useOrgPlan } from '../plan/queries.ts';
 import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
@@ -20,6 +24,13 @@ const MODE_FACT = {
   capped: 'Test passes. Their emails stay in the Test inbox.',
 } as const;
 
+/** Whether the org's plan has the IP allowlist; unknown while the plan loads, so the section stays open. */
+function ipAllowOn(preset: string | null | undefined): boolean {
+  if (!preset) return true;
+  const values = entitlementDef('api.ipAllow').presets as Record<string, unknown>;
+  return entitledValue('api.ipAllow', values[preset] as never);
+}
+
 /** Allowed IPs, expiry, rate and the key's mode: chosen for a platform key, the console's for an organization's. */
 export function StepLimits({
   form,
@@ -34,6 +45,8 @@ export function StepLimits({
   const zone = useOrgTimeZone(orgId ?? undefined);
   const now = Date.now();
   const keys = plan.data?.limits.find((l) => l.key === 'api.keys');
+  const gated = orgId !== null && plan.data !== undefined && !ipAllowOn(plan.data.preset);
+  const from = gated ? firstPlan('api.ipAllow') : undefined;
   const chooseMode = orgId === null && !form.onPlatform;
   const modeName = form.keyMode === 'test' ? 'Test' : 'Live';
   return (
@@ -55,18 +68,33 @@ export function StepLimits({
         icon={Network}
         title="IP allowlist"
         id="key-ips"
-        {...(orgId === null
+        {...(orgId === null || gated
           ? {}
           : { toggle: { checked: form.ipOn, onChange: form.changeIpOn, label: 'Limit to IPs' } })}
       >
-        <IpChips
-          value={form.ips}
-          onChange={form.setIps}
-          draft={form.draft}
-          onDraft={form.setDraft}
-          required={orgId === null}
-          error={errors.ipAllow ?? (form.draft ? form.errors.limits?.ipAllow : undefined)}
-        />
+        {gated ? (
+          <div className="flex min-h-11 items-center justify-between gap-3 rounded-lg border border-border bg-surface-sunken px-3 py-2 text-sm">
+            <span className="min-w-0 text-fg-muted">
+              Included from {from?.name ?? PRESET_LABEL.premium}
+            </span>
+            <Link
+              to="/admin/o/$orgId/plan"
+              params={{ orgId: orgId ?? '' }}
+              className="shrink-0 cursor-pointer font-medium text-accent hover:underline"
+            >
+              Compare plans
+            </Link>
+          </div>
+        ) : (
+          <IpChips
+            value={form.ips}
+            onChange={form.setIps}
+            draft={form.draft}
+            onDraft={form.setDraft}
+            required={orgId === null}
+            error={errors.ipAllow ?? (form.draft ? form.errors.limits?.ipAllow : undefined)}
+          />
+        )}
       </SectionHead>
       <SectionHead icon={CalendarClock} title="Expiry" id="key-expiry">
         <ChoiceGroup

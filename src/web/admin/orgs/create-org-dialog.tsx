@@ -1,17 +1,18 @@
 import { useNavigate } from '@tanstack/react-router';
-import { Building2, Info, ShieldCheck } from 'lucide-react';
+import { Building2, Info, Link2, ShieldCheck } from 'lucide-react';
 import { useState } from 'react';
 import type { z } from 'zod';
+import { parseEntitlementValue } from '@/shared/contracts/entitlements.ts';
 import { type CreateOrgSchema, ORG_BOUND_PRESETS } from '@/shared/contracts/orgs.ts';
 import { PRESET_LABEL } from '@/shared/copy/entitlements.ts';
 import { PLAN_COPY } from '@/shared/copy/plans.ts';
 import { planFacts } from '@/shared/plan-facts.ts';
 import {
   Button,
+  ChoiceGroup,
   FormField,
   Input,
   SkeletonRows,
-  SwitchRow,
   useWizard,
   WizardDialog,
   WizardReview,
@@ -19,10 +20,10 @@ import {
 import { useMediaQuery } from '../../lib/media.ts';
 import { markCreated } from '../../ui/created-callout.tsx';
 import { PlanIcon } from '../../ui/plan-icon.tsx';
-import { InfoTip } from '../api-keys/info-tip.tsx';
 import { PlanCompareSheet } from './features/plan-compare-sheet.tsx';
 import { PlanPicker } from './features/plan-picker.tsx';
 import { usePresets } from './features/preset-queries.ts';
+import { InfoTip } from './info-tip.tsx';
 import { useCreateOrg } from './queries.ts';
 
 export function slugify(name: string): string {
@@ -46,7 +47,9 @@ const limit = (n: number | null, noun: string) =>
 /** The plan's two headline caps, from its values. */
 function planLine(values: Parameters<typeof planFacts>[0]): string {
   const f = planFacts(values);
-  return `${limit(f.passes, 'passes')} \u00b7 ${limit(f.templates, 'templates')}`;
+  const seats = parseEntitlementValue('members', values.members);
+  const people = seats === null || typeof seats === 'number' ? seats : 0;
+  return `${limit(f.passes, 'passes')} \u00b7 ${limit(f.templates, 'templates')} \u00b7 ${limit(people, 'people')}`;
 }
 
 const SLUG = /^[a-z0-9][a-z0-9-]{1,63}$/;
@@ -149,12 +152,12 @@ export function CreateOrgDialog({
               />
             )}
           </FormField>
-          <div className="relative">
-            <FormField label="Slug" required error={w.errors.slug}>
-              {(p) => (
+          <FormField label="Slug" required error={w.errors.slug}>
+            {(p) => (
+              <div className="flex items-center gap-1">
                 <Input
                   {...p}
-                  className="font-mono"
+                  className="min-w-0 flex-1 font-mono"
                   autoComplete="off"
                   autoCapitalize="off"
                   spellCheck={false}
@@ -165,13 +168,19 @@ export function CreateOrgDialog({
                     w.clearServer('slug');
                   }}
                 />
-              )}
-            </FormField>
-            <span className="absolute top-0 right-0">
-              <InfoTip label="About the slug">Used in links and typed to delete.</InfoTip>
-            </span>
-          </div>
-          <SwitchRow label="Add me as admin" checked={addMe} onCheckedChange={setAddMe} />
+                <InfoTip label="About the slug">Used in links and typed to delete.</InfoTip>
+              </div>
+            )}
+          </FormField>
+          <ChoiceGroup
+            idPrefix="org-admin"
+            label="Admin"
+            hideLabel
+            multiple
+            value={addMe ? ['me'] : []}
+            onChange={(next) => setAddMe(next.length > 0)}
+            sections={[{ options: [{ value: 'me', label: 'Make me an admin' }] }]}
+          />
         </>
       ) : null}
       {w.id === 'plan' ? (
@@ -207,13 +216,16 @@ export function CreateOrgDialog({
                     text: `${name.trim()} opens with the ${plan?.label ?? PRESET_LABEL[preset as PlanId]} plan.`,
                   },
                 ]),
-            ...(addMe ? [{ icon: ShieldCheck, text: 'You are its admin.' }] : []),
+            ...(addMe ? [{ icon: ShieldCheck, text: 'You are added as its admin.' }] : []),
           ]}
           sections={[
             {
               id: 'basics',
               title: 'Organization',
-              rows: [{ icon: Building2, title: name.trim(), meta: slug, mono: false }],
+              rows: [
+                { icon: Building2, title: name.trim() },
+                { icon: Link2, title: slug, mono: true },
+              ],
             },
             {
               id: 'plan' as const,

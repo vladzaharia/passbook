@@ -104,6 +104,7 @@ export function StepAccess({
               {
                 value: 'custom',
                 label: 'Custom',
+                line: 'Pick scopes one by one.',
                 ...(form.scopes.length && current === 'custom'
                   ? { tag: { text: `${form.scopes.length} picked` } }
                   : {}),

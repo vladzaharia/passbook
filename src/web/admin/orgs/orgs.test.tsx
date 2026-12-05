@@ -287,7 +287,7 @@ describe('orgs list', () => {
     });
     const ui = userEvent.setup();
     const dialog = await screen.findByRole('dialog', { name: 'New organization' });
-    await ui.click(within(dialog).getByRole('switch', { name: 'Add me as admin' }));
+    await ui.click(within(dialog).getByRole('checkbox', { name: /Make me an admin/ }));
     await ui.keyboard('{Escape}');
     expect(await screen.findByText('Discard unsaved changes?')).toBeVisible();
   });

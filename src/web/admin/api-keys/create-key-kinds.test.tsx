@@ -1,6 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
+import { planFixture } from '@/web/admin/plan/plan-fixtures.ts';
 import { json, membershipFixture, renderApp } from '@/web/lib/test-utils.tsx';
 import { createKey, next, toReview } from './wizard-test-utils.ts';
 
@@ -22,11 +23,12 @@ const created = (over: Record<string, unknown> = {}) => ({
   ...over,
 });
 
-async function openOrgDialog(onPost: (body: Record<string, unknown>) => unknown) {
+async function openOrgDialog(onPost: (body: Record<string, unknown>) => unknown, preset?: string) {
   await renderApp('/admin/o/o1/api-keys', {
     session: 'admin',
     memberships: [membershipFixture('o1', { orgName: 'North' })],
     handlers: {
+      ...(preset ? { '/api/v1/orgs/o1/plan': () => json({ ...planFixture(), preset }) } : {}),
       '/api/v1/api-keys': (_u, init) => {
         if (init?.method !== 'POST') return json({ items: [], nextCursor: null, revokedCount: 0 });
         return json(onPost(JSON.parse(String(init.body))), 201);
@@ -68,6 +70,24 @@ describe('key type, role and expiry', () => {
     await waitFor(() => expect(body.kind).toBe('personal'));
     expect(body.expiresAt).toBeGreaterThan(Date.now() + 29 * DAY);
     expect(body.expiresAt).toBeLessThan(Date.now() + 31 * DAY);
+  });
+
+  it('the IP allowlist is Included from Backstage on a lower plan, and a switch on Backstage', async () => {
+    const low = await openOrgDialog(() => created(), 'standard');
+    await next(low.user, low.dialog);
+    await next(low.user, low.dialog);
+    expect(await within(low.dialog).findByText(/Included from Backstage/)).toBeInTheDocument();
+    expect(within(low.dialog).queryByRole('switch', { name: 'Limit to IPs' })).toBeNull();
+  });
+
+  it('a plan with the IP allowlist offers the switch', async () => {
+    const high = await openOrgDialog(() => created(), 'business');
+    await next(high.user, high.dialog);
+    await next(high.user, high.dialog);
+    expect(
+      await within(high.dialog).findByRole('switch', { name: 'Limit to IPs' }),
+    ).toBeInTheDocument();
+    expect(within(high.dialog).queryByText(/Included from/)).toBeNull();
   });
 
   it('a role replaces the scope list and is sent as roles', async () => {

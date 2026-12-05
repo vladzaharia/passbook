@@ -44,7 +44,10 @@ export function CreateKeyDialog({
   const summaries = keySummaries(form, zone, preset?.label);
   // A revealed secret never outlives its org: switching org drops it.
   // biome-ignore lint/correctness/useExhaustiveDependencies: the org id is the trigger
-  useEffect(() => setCreated(undefined), [orgId]);
+  useEffect(() => {
+    setCreated(undefined);
+    create.reset();
+  }, [orgId]);
   const w = useWizard({
     open,
     steps: STEPS.map((s) => ({ ...s, summary: summaries[s.id] })),
@@ -82,6 +85,7 @@ export function CreateKeyDialog({
       onClose={() => {
         form.reset();
         setCreated(undefined);
+        create.reset();
       }}
       result={
         created
@@ -89,7 +93,13 @@ export function CreateKeyDialog({
               title: 'Copy your key',
               icon: <KeyRound aria-hidden />,
               kind: 'reveal',
-              body: <KeyDisclosure created={created} principal={principal} />,
+              body: (
+                <KeyDisclosure
+                  created={created}
+                  principal={principal}
+                  orgName={orgId === null ? undefined : orgName}
+                />
+              ),
               onDone: () => onOpenChange(false),
             }
           : undefined

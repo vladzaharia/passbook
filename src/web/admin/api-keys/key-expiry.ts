@@ -7,10 +7,5 @@ export function expiresAt(days: string, cap?: number, now = Date.now()): number 
   return cap === undefined ? at : Math.min(at, now + cap * DAY - 60_000);
 }
 
-/** The first read route a key's scopes allow, for its test call. */
-export function testRoute(scopes: readonly string[]): string {
-  if (scopes.includes('passes:read')) return '/api/v1/passes';
-  if (scopes.includes('scans:read')) return '/api/v1/scans';
-  if (scopes.includes('platform:read')) return '/api/v1/platform/orgs';
-  return '/api/v1/passes';
-}
+/** The route a key's test call reads: it answers for every key, whatever its scopes or role. */
+export const TEST_ROUTE = '/api/v1/api-keys/me';

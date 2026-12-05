@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { expiresAt, testRoute } from './key-expiry.ts';
+import { expiresAt, TEST_ROUTE } from './key-expiry.ts';
 
 describe('expiresAt', () => {
   it('is null for never', () => expect(expiresAt('never', undefined, 0)).toBeNull());
@@ -8,11 +8,7 @@ describe('expiresAt', () => {
     expect(expiresAt('90', 30, 0)).toBe(30 * 86_400_000 - 60_000));
 });
 
-describe('testRoute', () => {
-  it('takes the first read route the scopes allow', () => {
-    expect(testRoute(['scans:read', 'passes:read'])).toBe('/api/v1/passes');
-    expect(testRoute(['scans:read'])).toBe('/api/v1/scans');
-    expect(testRoute(['platform:read'])).toBe('/api/v1/platform/orgs');
-    expect(testRoute(['passes:write'])).toBe('/api/v1/passes');
-  });
+describe('TEST_ROUTE', () => {
+  it('is the key self route, open to any key', () =>
+    expect(TEST_ROUTE).toBe('/api/v1/api-keys/me'));
 });

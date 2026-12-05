@@ -116,7 +116,7 @@ describe('api keys page', () => {
 
   it('creates a key and shows the secret once', async () => {
     let body: Record<string, unknown> = {};
-    await renderApp('/admin/api-keys', {
+    const { queryClient } = await renderApp('/admin/api-keys', {
       session: 'admin',
       handlers: {
         '/api/v1/api-keys': (_u, init) => {
@@ -186,8 +186,21 @@ describe('api keys page', () => {
     expect(secret).toHaveTextContent('wlt_abc123_SECRETVALUE');
     await user.click(within(reveal).getByRole('button', { name: 'Copy API key' }));
     await waitFor(() => expect(writeText).toHaveBeenCalledWith('wlt_abc123_SECRETVALUE'));
+    // The Store step holds the name; the secret shows once.
+    expect(within(reveal).getByDisplayValue('PASSBOOK_API_KEY')).toBeInTheDocument();
+    expect(within(reveal).getAllByText(/SECRETVALUE/)).toHaveLength(1);
+    expect(within(reveal).getByText(/\/api\/v1\/api-keys\/me/)).toBeInTheDocument();
+    expect(within(reveal).getByText('Waiting for the first call')).toBeInTheDocument();
+    const holds = () =>
+      queryClient
+        .getMutationCache()
+        .getAll()
+        .some((m) => JSON.stringify(m.state.data ?? null).includes('SECRETVALUE'));
+    expect(holds()).toBe(true);
     await user.click(screen.getByRole('button', { name: 'I saved it' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    // Leaving the reveal drops the secret from the mutation cache too.
+    await waitFor(() => expect(holds()).toBe(false));
   });
 
   it("lists an organization's keys at its own address, with no key context picker", async () => {
