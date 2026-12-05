@@ -14,7 +14,7 @@ import { reportDenied } from '../../platform/denied.ts';
 import { ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import { ipAllowed } from '../../platform/ip-allow.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { markNetworkRefusal, withKioskRefusal } from '../kiosk/network-refusal.ts';
+import { markNetworkRefusal } from '../kiosk/network-refusal.ts';
 import type { ScanActor } from './actor.ts';
 import type { ScannerRow } from './repo-device.ts';
 import { pausedAtOf } from './repo-device-pause.ts';
@@ -62,8 +62,6 @@ export function kioskRole(actor: ScanActor, gate: KioskGate): void {
   if (gate.staffOnly && !actor.staff)
     throw new ForbiddenError('Sign in to scan.', 'STAFF_REQUIRED');
 }
-
-export { withKioskRefusal };
 
 const report = (c: Context<AppBindings>, auth: ScannerAuth) => reportDenied(c, 'FORBIDDEN', auth);
 
