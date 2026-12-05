@@ -48,7 +48,8 @@ final class GuidedAccessLock: DeviceLocking {
     func request() async -> Bool {
         if isOn(), asamEntered { return true }
         let accepted = await withCheckedContinuation { continuation in session(true) { continuation.resume(returning: $0) } }
-        asamEntered = accepted
+        // A refusal while the session is on (the OS lagged at launch) leaves it ours to end; off, nothing is ours.
+        asamEntered = accepted || isOn()
         wasOn = isOn()
         return accepted
     }
