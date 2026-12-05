@@ -173108,6 +173108,7 @@
           "MISSING_SCOPE",
           "PRESET_MOVING",
           "PRESET_NOT_FOUND",
+          "PRESET_RAISE_SESSION_ONLY",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
