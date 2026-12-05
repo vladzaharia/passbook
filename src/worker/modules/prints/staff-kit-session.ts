@@ -82,7 +82,8 @@ export async function loadDoorInput(
     eventNames(ctx.env.DB, row.org_id, admits?.eventIds ?? []),
     approverRows(ctx.env.DB, row.org_id, settings.data.approvals === 'desk'),
     dataSignals(ctx.env.DB, row.org_id, row.mode, row.id, accepted),
-    acceptedForms(ctx, row.org_id, row.mode, accepted),
+    // An event takes any pass of the org its filter matches, so its forms are every template's.
+    acceptedForms(ctx, row.org_id, row.mode, (admits?.eventIds.length ?? 0) > 0 ? null : accepted),
   ]);
   const body = {
     templates: [

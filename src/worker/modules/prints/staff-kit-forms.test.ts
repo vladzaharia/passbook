@@ -67,8 +67,8 @@ describe('accepted forms under the channel policy', () => {
     expect(got.printDesign).toBe(false);
   });
 
-  it('names every form when no template is accepted', async () => {
-    expect((await forms([])).forms).toEqual(['wallet', 'page', 'card', 'paper']);
+  it('names no form when no template is accepted', async () => {
+    expect(await forms([])).toEqual({ forms: [], printDesign: false, pickup: false });
   });
 });
 

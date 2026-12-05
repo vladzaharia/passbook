@@ -6,7 +6,7 @@ import { GUIDE_SITUATION_IDS } from '../../../shared/staff-training/situations.t
 import { embedFonts } from './pdf-fonts.ts';
 import { Pen } from './pdf-kit.ts';
 import { layoutDoorGuide } from './staff-kit-door.ts';
-import { orgFit } from './staff-kit-door-p1.ts';
+import { orgFit } from './staff-kit-door-accept.ts';
 import { pickSituations, situationRows } from './staff-kit-door-p2.ts';
 import { doorInput, worst } from './staff-kit-fixtures.ts';
 import { contentBottom, footer } from './staff-kit-furniture.ts';

@@ -13,6 +13,7 @@ export const KIT_PRINT_COPY = {
   yes: 'Yes',
   showsCode: 'These show a code. Scan the code.',
   anyPassFrom: 'Any pass from {org}',
+  noneAccepted: 'No passes accepted at this door.',
   forms: [
     { id: 'wallet', label: 'Wallet', icon: 'wallet' },
     { id: 'page', label: 'Pass page', icon: 'smartphone' },

@@ -10,6 +10,7 @@ import { RULE, reasonTone } from '../../../shared/staff-training/rule.ts';
 import { embedFonts } from './pdf-fonts.ts';
 import { Pen } from './pdf-kit.ts';
 import { pdfText, readPdf } from './pdf-read.ts';
+import { KIT_PRINT_COPY } from './staff-kit-copy.ts';
 import { layoutDoorGuide, renderDoorGuide } from './staff-kit-door.ts';
 import { DECIDER_TONE } from './staff-kit-door-p2.ts';
 import { doorEdition, editionOf } from './staff-kit-edition.ts';
@@ -75,6 +76,22 @@ describe('door guide content', () => {
     expect(DECIDER_TONE.door.tone).toBe(reasonTone(SCAN_HEADS_UP_REASONS[0]));
     expect(DECIDER_TONE.red.tone).toBe(reasonTone(SCAN_REFUSED_REASONS[0]));
     expect(DECIDER_TONE.grey).toEqual({ tone: 'grey', shape: 'rounded-square' });
+  });
+
+  it('prints the empty line and no form chips when the door accepts no pass', async () => {
+    const all = texts(
+      (
+        await layout('typical', 'standard', {
+          ...doorInput('typical', 'standard'),
+          templates: [],
+          forms: [],
+        })
+      ).pages,
+    );
+    expect(all).toContain(KIT_PRINT_COPY.noneAccepted);
+    for (const f of [...KIT_PRINT_COPY.forms, KIT_PRINT_COPY.emailForm])
+      expect(all).not.toContain(f.label);
+    expect(all).not.toContain(KIT_PRINT_COPY.showsCode);
   });
 
   it('draws accepted-pass cards in each template own colours', async () => {

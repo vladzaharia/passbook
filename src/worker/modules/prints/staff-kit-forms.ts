@@ -22,7 +22,7 @@ const stock = (size: string | null): 'card' | 'paper' =>
 
 /**
  * The forms the accepted templates come in, after the platform, plan, org and template channel policy
- * (`null`: every active template of the org). With no template to read, every form is named.
+ * (`null`: every active template of the org). With no template to read, no form is named.
  */
 export async function acceptedForms(
   ctx: ServiceContext,
@@ -31,7 +31,7 @@ export async function acceptedForms(
   templateIds: readonly string[] | null,
 ): Promise<AcceptedForms> {
   const rows = await formTemplates(ctx.env.DB, orgId, templateIds);
-  if (rows.length === 0) return { forms: [...KIT_FORMS], printDesign: false, pickup: false };
+  if (rows.length === 0) return { forms: [], printDesign: false, pickup: false };
   const on = new Set<KitForm>();
   let printDesign = false;
   let pickup = false;
