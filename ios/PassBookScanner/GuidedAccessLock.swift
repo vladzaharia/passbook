@@ -38,7 +38,7 @@ final class GuidedAccessLock: DeviceLocking {
     /// transition from on to off: an OS that lags right after our request must not erase it.
     func statusChanged() {
         let on = isOn()
-        if wasOn, !on { asamEntered = false }
+        if wasOn, !on { asamEntered = false; enteredBeforeLaunch = false }
         wasOn = on
     }
 
@@ -52,7 +52,7 @@ final class GuidedAccessLock: DeviceLocking {
         if isOn(), asamEntered { return true }
         let accepted = await withCheckedContinuation { continuation in session(true) { continuation.resume(returning: $0) } }
         // A refusal while the session is on claims it only when the launch clear erased our own flag (the OS lagged).
-        if accepted { asamEntered = true } else if isOn(), enteredBeforeLaunch { asamEntered = true; enteredBeforeLaunch = false } else { asamEntered = false }
+        if accepted { asamEntered = true; enteredBeforeLaunch = false } else if isOn(), enteredBeforeLaunch { asamEntered = true; enteredBeforeLaunch = false } else { asamEntered = false }
         wasOn = isOn()
         return accepted
     }
@@ -63,6 +63,6 @@ final class GuidedAccessLock: DeviceLocking {
         // The flag outlives the call until the OS answers, so a kill in between still relaunches knowing it.
         let ended = await withCheckedContinuation { continuation in session(false) { continuation.resume(returning: $0) } }
         // A refused end keeps the flag, so the next start or release tries again instead of reading as staff Guided Access.
-        if ended || !isOn() { asamEntered = false; wasOn = false } else { Log.bridge.error("guidedAccess.endRefused") }
+        if ended || !isOn() { asamEntered = false; enteredBeforeLaunch = false; wasOn = false } else { Log.bridge.error("guidedAccess.endRefused") }
     }
 }

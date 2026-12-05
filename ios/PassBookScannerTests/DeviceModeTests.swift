@@ -756,4 +756,20 @@ final class GuidedAccessLockTests: XCTestCase {
         await l.end()
         XCTAssertEqual(os.requests, [true, true, true])
     }
+
+    func testAStaleFlagDoesNotClaimStaffGuidedAccessAfterASessionOfOurs() async {
+        let os = OS()
+        let key = "mobile.passbook.deviceMode.asamEntered"
+        defaults.set(true, forKey: key)  // ASAM dropped at a reboot; the flag is stale
+        let l = lock(os)
+        XCTAssertFalse(defaults.bool(forKey: key))
+        _ = await l.request()  // accepted: ours, and the stale memory goes
+        await l.end()
+        os.on = true  // staff start Guided Access
+        l.statusChanged()
+        os.accepts = false
+        _ = await l.request()
+        XCTAssertFalse(defaults.bool(forKey: key))
+        XCTAssertEqual(l.state.lock, .guided)
+    }
 }
