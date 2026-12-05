@@ -119,25 +119,17 @@ export const rotatedCodesSince = (
     [since, JSON.stringify(passIds)],
   );
 
-/** The scan a key already produced, so a replay after the session closed returns its first answer. */
-export const offlineReadScan = async (db: D1Database, actorKey: string, key: string) =>
-  (
+/** The offline record of a key, if any: whether it exists, and the scan its first run produced (a replay after the session closed returns that answer). A record with no scan means the first run stopped before it. */
+export const offlineReadOf = async (db: D1Database, actorKey: string, key: string) => {
+  const row = (
     await all<{ scan_id: string | null }>(
       db,
       'SELECT scan_id FROM scan_offline_reads WHERE actor_key = ? AND idempotency_key = ?',
       [actorKey, key],
     )
-  )[0]?.scan_id ?? null;
-
-/** Whether the key's read was recorded: a replay with no row is one whose first run stopped before it. */
-export const offlineReadRecorded = async (db: D1Database, actorKey: string, key: string) =>
-  (
-    await all<{ one: 1 }>(
-      db,
-      'SELECT 1 AS one FROM scan_offline_reads WHERE actor_key = ? AND idempotency_key = ?',
-      [actorKey, key],
-    )
-  ).length > 0;
+  )[0];
+  return { recorded: row !== undefined, scanId: row?.scan_id ?? null };
+};
 
 export interface OfflineRead {
   id: string;

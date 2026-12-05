@@ -36,19 +36,16 @@ final class BarcodeHandler implements BridgeHandler {
                 Log.w("PassBook", "scan.broadcast_rate_limited");
                 return;
             }
+            String sender = Build.VERSION.SDK_INT >= 34 ? getSentFromPackage() : null;
             try {
-                if (Build.VERSION.SDK_INT >= 34 && getSentFromPackage() == null) {
-                    Log.i("PassBook", "scan.broadcast_unattributed");
-                }
                 if (intent.getAction().equals(ctx.config.barcodeAction())) {
+                    if (!senderAllowed(sender, Hardware.vendorPackages())) return;
                     barcode(intent.getStringExtra(ctx.config.barcodeExtra()));
                     return;
                 }
                 for (Hardware.Vendor vendor : hardware.vendorsPresent()) {
                     if (!vendor.action().equals(intent.getAction())) continue;
-                    // API 34 names the sender; a known vendor's service is the only one that may send its action.
-                    if (Build.VERSION.SDK_INT >= 34 && getSentFromPackage() != null && !vendor.packages().isEmpty()
-                        && !vendor.packages().contains(getSentFromPackage())) continue;
+                    if (!senderAllowed(sender, vendor.packages())) continue;
                     engineRead(vendor, intent);
                 }
             } catch (RuntimeException malformed) {
@@ -56,6 +53,20 @@ final class BarcodeHandler implements BridgeHandler {
             }
         }
     };
+    /** API 34 names the sender: a listed package or a system app may send; see {@link BroadcastSenderPolicy}. */
+    private boolean senderAllowed(String sender, List<String> packages) {
+        boolean ok = BroadcastSenderPolicy.allows(Build.VERSION.SDK_INT, sender, packages, this::isSystemApp);
+        if (!ok) Log.w("PassBook", "scan.broadcast_sender_refused");
+        return ok;
+    }
+
+    private boolean isSystemApp(String pkg) {
+        try {
+            int flags = ctx.activity.getPackageManager().getApplicationInfo(pkg, 0).flags;
+            return (flags & (android.content.pm.ApplicationInfo.FLAG_SYSTEM | android.content.pm.ApplicationInfo.FLAG_UPDATED_SYSTEM_APP)) != 0;
+        } catch (android.content.pm.PackageManager.NameNotFoundException unknown) { return false; }
+    }
+
     private final BroadcastReceiver dataWedgeResult = new BroadcastReceiver() {
         @Override public void onReceive(Context context, Intent intent) {
             if (!DATAWEDGE_COMMAND.equals(intent.getStringExtra("COMMAND_IDENTIFIER"))) return;

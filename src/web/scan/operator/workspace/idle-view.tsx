@@ -1,10 +1,12 @@
 import { Undo2 } from 'lucide-react';
+import { useContext } from 'react';
 import { reasonHeadline } from '../../../../shared/copy/scan-headline.ts';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
 import { formatAgo } from '../../../lib/format.ts';
 import { Buddy } from '../../../ui/art/buddy.tsx';
 import { Button } from '../../../ui/button.tsx';
 import { CountUp } from '../../../ui/count-up.tsx';
+import { DeskViewContext } from '../../practice-ui/desk-signal.tsx';
 import { sessionTime } from '../../ui/session-time.ts';
 import { type ActivityItem, nameOf, toneOf, verdictOf, viewOf } from '../lists/activity-model.ts';
 import { PersonAvatar } from '../lists/person-avatar.tsx';
@@ -61,6 +63,7 @@ export function IdleView({
   const tone = last ? toneOf(last) : 'ok';
   const closed = !facts.chip.open;
   const touch = useCurrentInputMode() === 'touch';
+  const { offer } = useContext(DeskViewContext);
   return (
     <div className="op-idle">
       {closed ? (
@@ -159,6 +162,7 @@ export function IdleView({
           </span>
         </button>
       </div>
+      {offer}
       {touch ? null : <FiveKeys learned={learned} onHelp={onHelp} />}
     </div>
   );

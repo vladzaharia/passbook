@@ -159,8 +159,15 @@ export function createKioskController(deps: KioskDeps) {
       return config;
     } catch (error) {
       deps.report?.('kiosk.config_failed', error);
+      lapsed(error);
       return null;
     }
+  }
+
+  /** The plan no longer includes Kiosk: the screen is the closed slate until a call succeeds again. */
+  function lapsed(error: unknown): void {
+    if (error instanceof ScanApiError && error.code === 'FEATURE_NOT_INCLUDED')
+      dispatch({ type: 'halt', halt: 'suspended' });
   }
 
   /** Doubles the wait per failure, up to `cap`. */
@@ -185,6 +192,7 @@ export function createKioskController(deps: KioskDeps) {
     } catch (error) {
       beatFails = struggling(error) ? beatFails + 1 : 0;
       deps.report?.('kiosk.heartbeat_failed', error);
+      lapsed(error);
       if (unreachable(error)) setOnline(false);
     }
     if (!stopped)
@@ -212,6 +220,7 @@ export function createKioskController(deps: KioskDeps) {
     } catch (error) {
       pollFails = struggling(error) ? pollFails + 1 : 0;
       deps.report?.('kiosk.poll_failed', error);
+      lapsed(error);
       if (unreachable(error)) setOnline(false);
     }
     if (!stopped)

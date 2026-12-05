@@ -19,7 +19,7 @@ export function OutboundPage({
   const canManage = Boolean(membership?.capabilities.includes('integrations:manage'));
   return (
     <OutboundFlow
-      key={run}
+      key={`${orgId}:${run}`}
       onAnother={() => setRun((n) => n + 1)}
       orgId={orgId}
       canManage={canManage}
