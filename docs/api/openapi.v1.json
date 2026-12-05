@@ -264946,7 +264946,7 @@
                   },
                   "holder": "Ada Example",
                   "timeZone": "America/Los_Angeles",
-                  "now": "now",
+                  "now": "2026-12-05T18:00:00.000Z",
                   "templates": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-0000000000b1",
@@ -265005,8 +265005,8 @@
                         },
                         "mark": "full",
                         "assets": {
-                          "logo": "logo",
-                          "art": "art"
+                          "logo": "/api/v1/scan/accepted-passes/tpl/assets/logo.png?v=1",
+                          "art": "/api/v1/scan/accepted-passes/tpl/assets/logo.png?v=1"
                         }
                       },
                       "paper": {
@@ -265022,8 +265022,8 @@
                         },
                         "mark": "full",
                         "assets": {
-                          "logo": "logo",
-                          "art": "art"
+                          "logo": "/api/v1/scan/accepted-passes/tpl/assets/logo.png?v=1",
+                          "art": "/api/v1/scan/accepted-passes/tpl/assets/logo.png?v=1"
                         }
                       }
                     }
