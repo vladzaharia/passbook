@@ -1,6 +1,7 @@
 import { expect, type Page, test } from '@playwright/test';
 import { type Api, recentAdminApi } from './helpers/api.ts';
 import {
+  addBadgeToWallet,
   expireSetupCode,
   type LinkedBadge,
   linkBadge,
@@ -47,7 +48,12 @@ test('the invite mail links the setup route and carries no code', async ({ page 
   expect(mail).toContain(`/account/badges/setup?badge=${badge.badgeId}`);
   expect(mail).not.toContain(badge.setupCode);
   expect(mail).not.toContain(badge.setupCode.replace('-', ''));
-  await page.goto('/login');
+  await signInHolder(page, badge.email);
+  const link = mail.match(/https?:\/\/[^\s"'<>]+\/account\/badges\/setup\?badge=[\w-]+/)?.[0];
+  expect(link).toBeTruthy();
+  const url = new URL(link ?? '');
+  await page.goto(`${url.pathname}${url.search}`);
+  await expect(page.getByRole('heading', { name: 'Type the code' })).toBeVisible();
 });
 
 test('a typed code and a new PIN set the badge, and Done says what is missing', async ({
@@ -74,6 +80,47 @@ test('a typed code and a new PIN set the badge, and Done says what is missing', 
   await expect(page.getByRole('button', { name: 'Fix' })).toHaveCount(1);
   await page.getByRole('button', { name: 'Done' }).click();
   await page.waitForURL((u) => u.pathname === '/');
+  await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Badge setup' })).toHaveCount(0);
+});
+
+test('adding the pass to Wallet completes every step and Done says the badge is ready', async ({
+  page,
+}) => {
+  const badge = await linked(page);
+  await page.goto(setupPath(badge.badgeId));
+  await typeCode(page, badge.setupCode);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await setPin(page, '482916');
+  await expect(page.getByRole('heading', { name: 'Add to Wallet' })).toBeVisible();
+  await addBadgeToWallet(admin, badge);
+  await page.reload();
+  // PIN and Wallet are met, so a return lands on Done.
+  await expect(page.getByRole('heading', { name: 'Badge ready' })).toBeVisible();
+  // The app step is Fix-able from Done; opening it counts it as seen.
+  await page.getByRole('button', { name: 'Fix' }).click();
+  await expect(page.getByRole('heading', { name: 'Get the app' })).toBeVisible();
+  await page.getByRole('button', { name: 'Next' }).click();
+  await expect(page.getByRole('heading', { name: 'Badge ready' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Fix' })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Done' }).click();
+  await page.waitForURL((u) => u.pathname === '/');
+  await expect(page.getByRole('button', { name: 'Account menu' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Badge setup' })).toHaveCount(0);
+});
+
+test('a return after the PIN and before Wallet resumes at the Wallet step', async ({ page }) => {
+  const badge = await linked(page);
+  await page.goto(setupPath(badge.badgeId));
+  await typeCode(page, badge.setupCode);
+  await page.getByRole('button', { name: 'Next' }).click();
+  await setPin(page, '482916');
+  await expect(page.getByRole('heading', { name: 'Add to Wallet' })).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Add to Wallet' })).toBeVisible();
+  await addBadgeToWallet(admin, badge);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: 'Badge ready' })).toBeVisible();
 });
 
 test('the card QR fragment prefills the code and skips its step', async ({ page }) => {
@@ -140,12 +187,13 @@ test('an expired code is refused, and New code from the admin works', async ({ p
   await expect(page.getByRole('heading', { name: 'Add to Wallet' })).toBeVisible();
 });
 
-test('Not me tells the admins and puts the badge in review', async ({ page }) => {
+test('Not me tells the admins and puts the badge in review', async ({ page, browser }) => {
   const badge = await linked(page);
   await page.goto(`${setupPath(badge.badgeId)}#setupCode=${badge.setupCode}`);
   await setPin(page, '482916');
   await page.getByRole('button', { name: 'Skip' }).click();
   await page.getByRole('button', { name: 'Skip' }).click();
+  const before = snapshotMail();
   await page.getByRole('button', { name: 'Not me' }).click();
   await page.getByRole('alertdialog').getByRole('button', { name: 'Not me', exact: true }).click();
   await expect(page.getByText('We told your admins.')).toBeVisible();
@@ -153,4 +201,18 @@ test('Not me tells the admins and puts the badge in review', async ({ page }) =>
     `/api/v1/scan-staff/${badge.staffId}/badges/${badge.badgeId}?orgId=${badge.orgId}`,
   );
   expect(detail.onboarding.review).toBe(true);
+  // The admins are mailed, naming the person.
+  const alert = await nextMailMatching(before, new RegExp(`${badge.staffName}.*not theirs`, 's'));
+  expect(alert).toContain(badge.staffName);
+  // The Console staff row carries the Review chip.
+  const adminCtx = await browser.newContext({ storageState: 'e2e/.auth/admin.json' });
+  try {
+    const adminPage = await adminCtx.newPage();
+    await adminPage.goto(`/admin/scanning?orgId=${badge.orgId}&tab=staff`);
+    await adminPage.getByPlaceholder('Search staff').fill(badge.staffName);
+    const chip = adminPage.getByRole('button', { name: `Badge: ${badge.staffName}` });
+    await expect(chip).toHaveText('Review');
+  } finally {
+    await adminCtx.close();
+  }
 });

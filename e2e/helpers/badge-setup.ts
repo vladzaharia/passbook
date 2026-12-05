@@ -1,5 +1,6 @@
 import type { Page } from '@playwright/test';
-import { type Api, createPass, uid } from './api.ts';
+import { unzipSync } from 'fflate';
+import { type Api, BASE, createPass, uid } from './api.ts';
 import { localSql } from './wallets.ts';
 
 export type BadgeMode = 'live' | 'test';
@@ -7,6 +8,7 @@ export type BadgeMode = 'live' | 'test';
 export interface LinkedBadge {
   orgId: string;
   staffId: string;
+  staffName: string;
   badgeId: string;
   passId: string;
   email: string;
@@ -34,10 +36,11 @@ export async function linkBadge(
 ): Promise<LinkedBadge> {
   const email = `${uid('badge')}@example.test`;
   const pass = await createPass(admin, orgId, { holder: uid('Badge Holder'), email, mode });
+  const staffName = uid('Badge Staff');
   const staff = await admin.send(
     'POST',
     '/api/v1/scan-staff',
-    { orgId, name: uid('Badge Staff'), role: 'door' },
+    { orgId, name: staffName, role: 'door' },
     { 'x-passbook-mode': mode },
   );
   const link = await admin.send(
@@ -49,6 +52,7 @@ export async function linkBadge(
   return {
     orgId,
     staffId: staff.staff.id,
+    staffName,
     badgeId: link.id,
     passId: pass.id,
     email,
@@ -102,4 +106,36 @@ export async function setPin(page: Page, pin: string) {
   await page.getByLabel('Badge PIN').fill(pin);
   await page.getByLabel('Again').fill(pin);
   await page.getByRole('button', { name: 'Set PIN' }).click();
+}
+
+/** The phone adds the badge pass to Wallet: a stub device registers on the pass's own web service. */
+export async function addBadgeToWallet(admin: Api, badge: LinkedBadge): Promise<void> {
+  // A linked badge pass has no standing link; rotating one is the admin's way to get it.
+  const link = await admin.send<{ downloadUrl: string }>(
+    'POST',
+    `/api/v1/passes/${badge.passId}/rotate-link`,
+    undefined,
+    { 'x-passbook-mode': badge.mode },
+  );
+  // The link opens a confirm page; the pass itself is the POST, as the Add to Wallet button sends it.
+  const res = await admin.ctx.post(link.downloadUrl, {
+    headers: { origin: new URL(BASE).origin },
+  });
+  if (!res.ok()) throw new Error(`POST ${link.downloadUrl} -> ${res.status()}`);
+  const files = unzipSync(new Uint8Array(await res.body()));
+  const pass = JSON.parse(new TextDecoder().decode(files['pass.json'])) as {
+    authenticationToken: string;
+    serialNumber: string;
+    passTypeIdentifier: string;
+    webServiceURL: string;
+  };
+  const device = `stub-${uid('d')}`;
+  const registered = await admin.ctx.post(
+    `${pass.webServiceURL}/v1/devices/${device}/registrations/${pass.passTypeIdentifier}/${pass.serialNumber}`,
+    {
+      headers: { authorization: `ApplePass ${pass.authenticationToken}` },
+      data: { pushToken: 'ab'.repeat(32) },
+    },
+  );
+  if (registered.status() !== 201) throw new Error(`register -> ${registered.status()}`);
 }
