@@ -8,11 +8,12 @@ import {
 } from '../../../shared/copy/scan-practice.ts';
 import { SCANNER_STEP_VARIANTS } from '../../../shared/copy/scan-practice-steps.ts';
 import type { PersonaId } from '../../../shared/staff-training/personas.ts';
+import type { Platform } from '../operator/keys.ts';
 import type { PracticeSnapshot } from '../practice/store.ts';
 import type { CallAnswer } from '../practice/types.ts';
 import { fill } from '../ui/copy.ts';
 import { COACH_EXTRA_COPY } from './copy.ts';
-import { DESK_ICON } from './desk-copy.ts';
+import { DESK_CALL_LINES, DESK_VERBS, type DeskInput, platformKeys } from './desk-copy.ts';
 
 export interface CoachView {
   stepId: PracticeStepId;
@@ -55,6 +56,7 @@ const VERDICT_SHAPE: Partial<Record<PracticeStepId, string>> = {
   'scanner.red': 'verdict-no',
   'scanner.your_call': 'verdict-decide',
   'scanner.grey': 'verdict-hold',
+  'desk.problems': 'verdict-decide',
 };
 
 const WORDS = { ...OTHER_STEP_COPY, ...SCANNER_STEP_COPY } as Record<
@@ -79,8 +81,19 @@ function happenedOf(before: StepBefore | null): CoachView['happened'] {
         RULE_COPY.decide.action,
       ],
     };
+  if (before.id === 'desk.problems' && before.answer)
+    return { shape, lines: [DESK_CALL_LINES[before.answer], copy.happened] };
   return { shape, lines: [copy.happened] };
 }
+
+const deskVerb = (
+  id: PracticeStepId,
+  input: DeskInput,
+  platform?: Platform,
+): string | undefined => {
+  const text = DESK_VERBS[id]?.[input];
+  return text && input === 'keys' ? platformKeys(text, platform) : text;
+};
 
 /** What the coach shows now, from the machine's snapshot. `scenario` fills Your call. */
 export function coachView(
@@ -88,6 +101,8 @@ export function coachView(
   scenario: string,
   undoMinutes: number,
   before: StepBefore | null = null,
+  input: DeskInput = 'keys',
+  platform?: Platform,
 ): CoachView | null {
   const step = snap.step;
   if (!step || snap.run.status !== 'running') return null;
@@ -98,16 +113,16 @@ export function coachView(
     stepId: step.id,
     kind: step.kind,
     counter:
-      step.kind === 'turn' && turn !== null
+      step.kind === 'turn' && turn !== null && step.id !== 'desk.your_turn'
         ? fill(COACH_COPY.yourTurnLeft, { n: String(turn) })
         : fill(COACH_COPY.stepOf, { n: String(snap.stepNumber), total: String(snap.stepCount) }),
     title: words.title,
-    instruction: fill(words.instruction, {
+    instruction: fill(deskVerb(step.id, input, platform) ?? words.instruction, {
       scenario,
       n: String(turn ?? undoMinutes),
       action: COACH_EXTRA_COPY.checkIn,
     }),
-    icon: ACTION_ICON[step.id] ?? DESK_ICON[step.id] ?? step.icon,
+    icon: ACTION_ICON[step.id] ?? step.icon,
     beats: snap.beats,
     passes: step.passes.map((id) => ({ id, name: PERSONA_COPY[id] })),
     next: step.kind === 'read',

@@ -1,6 +1,7 @@
 import { useContext } from 'react';
 import './desk-practice.css';
 import { DeskViewContext } from '../../practice-ui/desk-signal.tsx';
+import { useCurrentInputMode } from './input-mode.ts';
 
 /**
  * The practice coach, one instance at a time: under the list, or under the record when the record
@@ -14,7 +15,8 @@ export function DeskCoachSlot({
   recordFront: boolean;
 }) {
   const { coach } = useContext(DeskViewContext);
-  return coach && (where === 'record') === recordFront ? (
-    <div className="op-coach-slot">{coach}</div>
+  const node = coach(useCurrentInputMode());
+  return node && (where === 'record') === recordFront ? (
+    <div className="op-coach-slot">{node}</div>
   ) : null;
 }
