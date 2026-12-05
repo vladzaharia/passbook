@@ -97,6 +97,7 @@ test('a walk-in gives details, accepts the terms, signs the waiver and is checke
   // Review, then check in.
   await expect(page.getByTestId('kiosk-walkin-review')).toBeVisible();
   await page.getByTestId('kiosk-walkin-go').click();
+  // The phone handoff QR is not asserted: the walk-in handoff fails to mint (backlog.md, "K14 e2e, 2026-12-05" line on KIOSK_HANDOFF_FAILED).
   await expect(welcome(/You're checked in/)).toBeVisible();
   await page.getByTestId('kiosk-done').click();
   await expect(page.getByTestId('kiosk-attract')).toBeVisible();
