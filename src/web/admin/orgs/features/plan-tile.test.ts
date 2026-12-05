@@ -1,24 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import type { LimitRow } from '../../plan/limits.ts';
+import { presetValues } from '@/shared/contracts/entitlements.ts';
+import { viewOfValues } from '../../plan/limits.ts';
 import { planBrief } from './plan-tile.tsx';
 
-const row = (key: string, label: string, limit: number | null) =>
-  ({ key, label, limit, used: null, state: 'ok' }) as unknown as LimitRow;
-
 describe('planBrief', () => {
-  it('joins the headline limits in one line', () => {
-    expect(planBrief([row('members', 'Users', 3), row('passes.live', 'Passes', 500)])).toBe(
-      '3 users · 500 passes',
+  it('reads the headline limits with real labels and singular counts', () => {
+    expect(planBrief(viewOfValues(presetValues('trial')).limits)).toBe(
+      '2 members · 50 passes · 1 scanner',
     );
   });
 
-  it('leaves out a zero cap and other rows, and says Unlimited for no cap', () => {
-    expect(
-      planBrief([
-        row('scanning.devices', 'Scanners', 0),
-        row('api.keys', 'API keys', 4),
-        row('members', 'Users', null),
-      ]),
-    ).toBe('Unlimited users');
+  it('says Unlimited for no cap and leaves a zero cap out', () => {
+    const brief = planBrief([
+      { key: 'members', label: 'Members', limit: null, used: null, state: 'ok' },
+      { key: 'scanning.devices', label: 'Scanner devices', limit: 0, used: null, state: 'ok' },
+    ]);
+    expect(brief).toBe('Unlimited members');
   });
 });

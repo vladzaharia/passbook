@@ -11,7 +11,7 @@ import {
 import { optionLines, readOption, recipeText } from '@/shared/entitlement-options.ts';
 import { planFacts } from '@/shared/plan-facts.ts';
 import { cn } from '@/web/lib/cn.ts';
-import { formatCount, formatDateTime } from '@/web/lib/format.ts';
+import { formatCount, formatDateTimeIn } from '@/web/lib/format.ts';
 import { Badge, Sheet, SheetContent } from '@/web/ui/index.ts';
 import { planIcon } from './plan-icons.ts';
 
@@ -206,7 +206,7 @@ export function PlanCompareSheet({
         <Places />
         {updatedAt === null ? null : (
           <p className="mt-6 border-t border-border px-3 pt-3 text-xs text-fg-muted">
-            {PLAN_COPY.updated(formatDateTime(updatedAt))}
+            {PLAN_COPY.updated(formatDateTimeIn(updatedAt, 'America/Los_Angeles'))}
           </p>
         )}
       </SheetContent>

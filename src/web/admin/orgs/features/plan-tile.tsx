@@ -10,16 +10,20 @@ import { FeatureChecklist, FooterRow, LimitList } from '../../plan/plan-parts.ts
 import { planIcon } from './plan-icons.ts';
 import './plans.css';
 
-/** The phone's one line: "3 users · 500 passes · 2 scanners". Rows with no cap or a zero cap are left out. */
+const BRIEF: readonly (readonly [key: string, one: string, many: string])[] = [
+  ['members', 'member', 'members'],
+  ['passes.live', 'pass', 'passes'],
+  ['scanning.devices', 'scanner', 'scanners'],
+];
+
+/** The phone's one line: "3 members · 500 passes · 2 scanners". A zero cap is left out. */
 export function planBrief(rows: readonly LimitRow[]): string {
-  return rows
-    .filter((r) => ['passes.live', 'scanning.devices', 'members'].includes(r.key) && r.limit !== 0)
-    .map((r) =>
-      r.limit === null
-        ? `Unlimited ${r.label.toLowerCase()}`
-        : `${formatCount(r.limit)} ${r.label.toLowerCase()}`,
-    )
-    .join(' · ');
+  return BRIEF.flatMap(([key, one, many]) => {
+    const limit = rows.find((r) => r.key === key)?.limit;
+    if (limit === undefined || limit === 0) return [];
+    if (limit === null) return [`Unlimited ${many}`];
+    return [`${formatCount(limit)} ${limit === 1 ? one : many}`];
+  }).join(' · ');
 }
 
 export interface PlanTileProps {
@@ -30,6 +34,8 @@ export interface PlanTileProps {
   checked: boolean;
   /** Counts picks of this tile; each one replays the icon. */
   playKey: number;
+  /** The radio group's name: one per picker, so two pickers on a page stay apart. */
+  group?: string;
   className?: string;
   style?: CSSProperties;
   onSelect: (preset: string) => void;
@@ -45,6 +51,7 @@ export function PlanTile({
   popCurrent,
   checked,
   playKey,
+  group,
   className,
   style,
   onSelect,
@@ -69,7 +76,7 @@ export function PlanTile({
         <input
           id={id}
           type="radio"
-          name="plan"
+          name={group ?? id}
           value={plan.preset}
           checked={checked}
           onChange={() => onSelect(plan.preset)}
@@ -98,7 +105,7 @@ export function PlanTile({
           <label
             id={nameId}
             htmlFor={id}
-            className="min-w-0 flex-1 cursor-pointer truncate text-base font-semibold text-fg-strong after:absolute after:inset-0 after:rounded-xl after:content-['']"
+            className="min-w-0 flex-1 cursor-pointer break-words text-base font-semibold text-fg-strong after:absolute after:inset-0 after:rounded-xl after:content-['']"
           >
             {plan.label}
           </label>

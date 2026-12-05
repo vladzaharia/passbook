@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { linesOf, lowersLimit } from './publish-changes.tsx';
+import { cutsOf, linesOf } from './publish-changes.tsx';
 
 const cell = (key: string, before: unknown, after: unknown) =>
   ({ path: `planValues.p1.${key}`, before, after }) as never;
@@ -32,15 +32,38 @@ describe('linesOf', () => {
   });
 });
 
-describe('lowersLimit', () => {
-  it('is true when a limit goes down or loses its unlimited value', () => {
-    expect(lowersLimit([cell('passes.live', 100, 50)])).toBe(true);
-    expect(lowersLimit([cell('passes.live', null, 50)])).toBe(true);
+describe('cutsOf', () => {
+  it('flags a smaller limit', () => {
+    expect(cutsOf([cell('nfc.tags', 100, 50)])).toEqual({
+      limits: true,
+      features: false,
+      caps: [],
+    });
   });
 
-  it('is false for a raise, a new value or a non-limit change', () => {
-    expect(lowersLimit([cell('passes.live', 50, 100)])).toBe(false);
-    expect(lowersLimit([cell('passes.live', undefined, 50)])).toBe(false);
-    expect(lowersLimit([cell('nfc', 'secure', 'basic')])).toBe(false);
+  it('names a cap that replaces no limit, with no notice', () => {
+    expect(cutsOf([cell('nfc.tags', null, 50)])).toEqual({
+      limits: false,
+      features: false,
+      caps: ['nfc.tags'],
+    });
+  });
+
+  it('flags a flag turned off and a level lowered', () => {
+    expect(cutsOf([cell('nfc.lending', 1, 0)]).features).toBe(true);
+    expect(cutsOf([cell('nfc', 'secure', 'basic')]).features).toBe(true);
+  });
+
+  it('ignores raises, new values and a limit made unlimited', () => {
+    expect(cutsOf([cell('nfc.tags', 50, 100)])).toEqual({
+      limits: false,
+      features: false,
+      caps: [],
+    });
+    expect(cutsOf([cell('nfc.tags', 50, null)]).limits).toBe(false);
+    expect(cutsOf([cell('nfc.tags', undefined, 50)]).caps).toEqual([]);
+    expect(cutsOf([cell('nfc.lending', 0, 1), cell('nfc', 'basic', 'secure')]).features).toBe(
+      false,
+    );
   });
 });

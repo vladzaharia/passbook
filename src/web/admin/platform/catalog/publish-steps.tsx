@@ -1,5 +1,7 @@
-import { CalendarClock, Globe, Lock, TrendingDown } from 'lucide-react';
+import { CalendarClock, Gauge, Globe, Lock, ToggleLeft, TrendingDown, Users } from 'lucide-react';
 import type { PublishCatalog } from '@/shared/contracts/catalog-publish.ts';
+import { featureLabel } from '@/shared/entitlement-options.ts';
+import { pluralize } from '@/web/lib/format.ts';
 import {
   ChoiceGroup,
   FormField,
@@ -9,8 +11,9 @@ import {
   type WizardReviewSection,
 } from '@/web/ui/index.ts';
 import { PlanIcon } from '@/web/ui/plan-icon.tsx';
+import { InfoTip } from './info-tip.tsx';
 import type { MatrixPlan } from './matrix-model.ts';
-import { groupChanges, lowersLimit, PublishChanges } from './publish-changes.tsx';
+import { cutsOf, groupChanges, PublishChanges } from './publish-changes.tsx';
 import type { CatalogDiff } from './publish-queries.ts';
 
 export type PublishStepId = 'changes' | 'prices' | 'review';
@@ -33,8 +36,18 @@ export interface PublishOptions {
 }
 
 const MOVE = [
-  { value: 'none', label: 'Keep current prices', icon: Lock },
-  { value: 'next_period', label: 'Move at next period', icon: CalendarClock },
+  {
+    value: 'none',
+    label: 'Keep current prices',
+    line: 'Subscriptions stay on the version they were sold on.',
+    icon: Lock,
+  },
+  {
+    value: 'next_period',
+    label: 'Move at next period',
+    line: 'Saved with the version. Subscriptions are not moved yet.',
+    icon: CalendarClock,
+  },
 ] as const;
 
 export const MOVE_LABEL: Record<PublishCatalog['movePrices'], string> = {
@@ -42,7 +55,7 @@ export const MOVE_LABEL: Record<PublishCatalog['movePrices'], string> = {
   next_period: 'Move at next period',
 };
 
-export const word = (n: number, one: string): string => `${n} ${one}${n === 1 ? '' : 's'}`;
+export const word = pluralize;
 
 export function StepChanges({
   diff,
@@ -87,10 +100,12 @@ export function StepPrices({
   options,
   onChange,
   noticeError,
+  onCommit,
 }: {
   options: PublishOptions;
   onChange: (next: PublishOptions) => void;
   noticeError: string | undefined;
+  onCommit?: () => void;
 }) {
   return (
     <div className="flex flex-col gap-4">
@@ -100,8 +115,17 @@ export function StepPrices({
         sections={[{ options: MOVE }]}
         value={options.movePrices}
         onChange={(v) => onChange({ ...options, movePrices: v })}
+        onCommit={onCommit}
       />
-      <FormField label="Notice" error={noticeError}>
+      <FormField
+        label={
+          <>
+            Notice
+            <InfoTip text="Whole days before a lower limit or a removed feature reaches an organization already on the plan." />
+          </>
+        }
+        error={noticeError}
+      >
         {(c) => (
           <NumberField
             {...c}
@@ -145,17 +169,33 @@ export function reviewSections(
   ];
 }
 
-/** Follows the choice, and the limits this version lowers. */
+/** What the publish does, as the server does it: nothing here is a promise the job does not keep. */
 export function reviewConsequences(
   changes: readonly CatalogDiff['changes'][number][],
   options: PublishOptions,
 ): ReviewConsequence[] {
+  const cuts = cutsOf(changes);
+  const days = options.noticeDays ?? 0;
+  const when =
+    days === 0
+      ? 'apply now.'
+      : `wait ${pluralize(days, 'day')}, then start at each organization's next period.`;
   return [
+    { icon: Users, text: 'Organizations on these plans get the new limits now.' },
+    { icon: Globe, text: 'New sign-ups and quotes use this version.' },
     options.movePrices === 'none'
       ? { icon: Lock, text: 'Current subscriptions keep their prices.' }
-      : { icon: CalendarClock, text: "Prices move at each organization's next period." },
-    ...(lowersLimit(changes)
-      ? [{ icon: TrendingDown, text: "Lower limits apply at each organization's next period." }]
+      : {
+          icon: CalendarClock,
+          text: 'Current subscriptions keep their prices until they change plan.',
+        },
+    ...(cuts.limits ? [{ icon: TrendingDown, text: `Lower limits ${when}` }] : []),
+    ...(cuts.features
+      ? [{ icon: ToggleLeft, text: `Removed features and lower levels ${when}` }]
       : []),
+    ...cuts.caps.map((key) => ({
+      icon: Gauge,
+      text: `${featureLabel(key)}: a new cap applies now.`,
+    })),
   ];
 }
