@@ -284,7 +284,7 @@ const ctxOf = (o: AllowOptions) => ({ chip: o.chip ?? 'unknown', ccSize: o.ccSiz
  * `read`: UID and ATS reads (`FF CA`), `FF B0` read binary, `FF 00 00 00` pass-through with a read
  * command (only when `passThrough`), ISO `00 A4` select and `00 B0` read binary. `program` adds the NTAG 424
  * native wraps; under a verified pre-hold (purpose `blank` or `rekey`, this UID, no challenge yet) the shell allows one
- * `90 71 00 00 02 00 00 00` (keyNo 00) and counts `90 71` per hold id (`blank-keying.md` §0). `read` allows only the
+ * `90 71 00 00 02 00 00 00` (keyNo 00); for a `blank` hold only, `90 71` is counted per session: one before the lift, four in all after; `rekey` and purposeless holds have no count (`blank-keying.md` §0). `read` allows only the
  * keyless frames of `reader-allow-key.ts`. `write` adds Type 2 writes (`reader-allow-write.ts`) and Type 4 update binary (`reader-allow-type4.ts`). Escapes (`6B`), key loads, MIFARE auth, storage writes and every other `FF` are never relayed.
  */
 export function isApduAllowed(hex: string, intent: ReaderIntent, options: AllowOptions): boolean {

@@ -63,10 +63,12 @@ function run(c: LiftCase): { out: string[]; codes: (string | undefined)[] } {
   const out = c.frames.map((f, i) => {
     const m = ms[f.session] as Machine;
     if (m.ended) return 'skipped';
-    const refuse = () => {
+    const refuse = (code?: string) => {
       m.ended = true;
+      if (f.apdu !== undefined || code) codes[i] = code ?? 'APDU_REFUSED';
       return 'refused';
     };
+    if (m.hold && (f.nowMs ?? c.nowMs) >= m.hold.expiresAt) return refuse('HOLD_EXPIRED');
     if (f.apdu === undefined) {
       const nh = parseTagHold(f.hold);
       const verdict = nh
@@ -89,8 +91,7 @@ function run(c: LiftCase): { out: string[]; codes: (string | undefined)[] } {
         bindMoved ||
         (!!old && old.purpose !== nh.purpose);
       if (fixed || !verdict?.ok) {
-        codes[i] = fixed ? 'HOLD_UNVERIFIED' : (verdict as { code: string }).code;
-        return refuse();
+        return refuse(fixed ? 'HOLD_UNVERIFIED' : (verdict as { code: string }).code);
       }
       m.hold = nh;
       m.holdId = nh.id;
@@ -197,6 +198,8 @@ const NAMES = [
   're-fetch: bind compare is case-insensitive',
   're-fetch dropping a held bind is refused',
   're-fetch changing the purpose is refused',
+  'a 90 71 at the deadline is refused HOLD_EXPIRED',
+  'an allowed APDU after the deadline is refused HOLD_EXPIRED',
 ];
 
 describe('ev2-zero-key-lift vectors', () => {
@@ -205,7 +208,7 @@ describe('ev2-zero-key-lift vectors', () => {
     cases: LiftCase[];
   };
   it('names every case the design lists', () => {
-    expect(v.version).toBe(4);
+    expect(v.version).toBe(5);
     expect(v.cases.map((c) => c.name)).toEqual(NAMES);
   });
   for (const c of v.cases)
