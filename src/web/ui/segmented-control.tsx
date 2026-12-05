@@ -7,6 +7,7 @@ import { Tooltip } from './tooltip.tsx';
 // Geometry shared with the SSR side toggle (.pc-seg), so both are one size.
 import '../pass-card/stage-seg.css';
 import '../styles/hatch.css';
+import './segmented-tone.css';
 
 export interface SegmentOption<V extends string = string> {
   value: V;
@@ -35,6 +36,10 @@ export interface SegmentedControlProps<V extends string = string> {
   /** Stretch segments to fill the row. */
   block?: boolean;
   className?: string;
+  /** `warn`: the choice weakens a policy; the thumb and its label turn amber. */
+  tone?: 'warn';
+  /** The saved value while another is chosen: a dot under it. */
+  marked?: V | undefined;
   /** The id of a message about the whole group (an error). */
   'aria-describedby'?: string;
 }
@@ -53,6 +58,8 @@ export function SegmentedControl<V extends string>({
   onValueChange,
   block,
   className,
+  tone,
+  marked,
   'aria-describedby': describedBy,
 }: SegmentedControlProps<V>) {
   const group = useRef<HTMLDivElement>(null);
@@ -86,6 +93,7 @@ export function SegmentedControl<V extends string>({
       role="radiogroup"
       aria-label={label}
       aria-describedby={describedBy}
+      data-tone={tone}
       onKeyDown={move}
       className={cn(
         'wl-seg relative inline-flex border-border bg-surface-sunken',
@@ -134,6 +142,9 @@ export function SegmentedControl<V extends string>({
                 />
               ) : null}
               {o.label}
+              {marked === o.value && !checked ? (
+                <span aria-hidden className="wl-seg-mark" data-testid="seg-mark" />
+              ) : null}
               {described ? (
                 <span id={reasonId} className="sr-only">
                   {described}

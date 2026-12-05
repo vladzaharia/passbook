@@ -73,6 +73,8 @@ export const SENTENCES: Record<Family, Record<string, readonly string[]>> = {
     'report.detail': ['EXC_BAD_ACCESS SIGSEGV'],
     // scan/practice-kit.ts: why a practice scan was held back.
     'scan.reason': ['Pass was voided at the desk.'],
+    // A responder's help detail: why the scan was held (the override summary's `reason`).
+    'summary.reason': ['Already scanned today.'],
     'event.note': [
       'Doors open 30 minutes early for members.',
       'Youth league night: no outside shoes past the mat line.',

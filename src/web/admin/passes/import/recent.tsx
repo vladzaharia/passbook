@@ -1,4 +1,5 @@
 import { IMPORT_COPY as C } from '@/shared/copy/imports.ts';
+import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { formatCount } from '../../../lib/format.ts';
 import {
   Badge,
@@ -19,6 +20,7 @@ import { stateBadge } from './state-tone.ts';
 export function RecentImports({ orgId }: { orgId: string }) {
   const recent = useRecentImports(orgId);
   const now = useNow();
+  const zone = useOrgTimeZone(orgId);
   const items = recent.data?.items ?? [];
   return (
     <Card>
@@ -52,7 +54,7 @@ export function RecentImports({ orgId }: { orgId: string }) {
                   </RowLink>
                   <p className="text-xs text-fg-muted">
                     {imp.counts ? `${formatCount(imp.counts.rows)} rows · ` : ''}
-                    <RelTime at={imp.createdAt} now={now} />
+                    <RelTime at={imp.createdAt} now={now} zone={zone} />
                   </p>
                 </div>
                 <Badge tone={stateBadge(imp).tone}>{stateBadge(imp).label}</Badge>

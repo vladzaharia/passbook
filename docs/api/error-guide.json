@@ -179,6 +179,12 @@
     "fix": "Make the key from the Zapier connection.",
     "retryable": false
   },
+  "BADGE_PIN_NOT_SET": {
+    "title": "Badge PIN not set",
+    "when": "The staff member has no badge PIN yet, so a Not me report cannot be confirmed.",
+    "fix": "Set the badge PIN in the portal, then send the request again.",
+    "retryable": false
+  },
   "CONNECTION_KEY_CHANGED": {
     "title": "Zapier key changed",
     "when": "The connection's key was replaced while a new key was being made.",
@@ -387,6 +393,12 @@
     "title": "Blueprint not scannable",
     "when": "Scan setup was requested on a blueprint instead of a template.",
     "fix": "Create a template from the blueprint with POST /api/v1/templates/{id}/use, then set up scanning on it.",
+    "retryable": false
+  },
+  "BRAND_ASSET_INVALID": {
+    "title": "Upload is not valid base64",
+    "when": "The brand-asset upload carries image data that is not valid base64.",
+    "fix": "Encode the PNG as standard base64 and send it again.",
     "retryable": false
   },
   "BRAND_ASSET_NOT_FOUND": {
@@ -897,6 +909,12 @@
     "title": "externalId in use",
     "when": "Another pass of this template has that externalId.",
     "fix": "Send a new externalId, or PATCH the existing pass.",
+    "retryable": false
+  },
+  "HELP_RESPONDER_DEVICE": {
+    "title": "Device cannot approve",
+    "when": "The device is a help responder and does not take approval receipts.",
+    "fix": "Use a signed-in Scanner or Operator device, then send the request again.",
     "retryable": false
   },
   "LINKAGE_ALREADY_DECIDED": {
@@ -2493,6 +2511,12 @@
     "title": "Scanners to follow not allowed",
     "when": "A customer screen was given a scanner that is not a live scanner of its session, or its stored scanners no longer parse.",
     "fix": "Pick live scanners from the same session, after the session exists.",
+    "retryable": false
+  },
+  "NFC_READER_NOT_SUPPORTED": {
+    "title": "Device cannot have an NFC reader",
+    "when": "The device is not a Staff device or a kiosk, so it does not use an external NFC reader.",
+    "fix": "Use a Staff device or a kiosk.",
     "retryable": false
   },
   "SCANNING_DEVICE_NOT_FOUND": {
@@ -5393,6 +5417,12 @@
     "fix": "Wait for the next code on the pass and present it again.",
     "retryable": true
   },
+  "ROLLING_STATIC_REFUSED": {
+    "title": "Old code",
+    "when": "The scan code of a pass with rolling codes on was read at the door or for a badge sign-in. Only the live code, or the print code, is accepted.",
+    "fix": "Show the live code from the pass, or the printed code.",
+    "retryable": true
+  },
   "APPROVAL_LEVEL": {
     "title": "Approval level too low",
     "when": "The approver's sign-in level is below what the action needs.",
@@ -5415,6 +5445,12 @@
     "title": "Badge too weak for an override",
     "when": "The organization requires a rolling code or a secure tag for overrides, or the hourly allowance for static badges is used up.",
     "fix": "Present a rolling code or a secure tag.",
+    "retryable": false
+  },
+  "SCAN_LEVEL_TOP_REFUSED": {
+    "title": "Top is admin only",
+    "when": "A staff sign-in or approval minimum was set to top.",
+    "fix": "Choose low, medium or high.",
     "retryable": false
   },
   "OVERRIDE_LIMIT": {
@@ -5722,5 +5758,17 @@
     "when": "The tag read is not the tag its link names; it may be a copy.",
     "fix": "Use another tag, or check the link at the desk.",
     "retryable": false
+  },
+  "PRACTICE_STEP_NOT_IN_ROUND": {
+    "title": "Step not in this round",
+    "when": "The step id sent is not one of the steps of the practice round named in the request.",
+    "fix": "Send a step id from that round's step list.",
+    "retryable": false
+  },
+  "TRAINING_PROGRESS_CONFLICT": {
+    "title": "Practice progress changed",
+    "when": "The staff member's practice progress was written by another request at the same time.",
+    "fix": "Read the progress again, then retry.",
+    "retryable": true
   }
 }
