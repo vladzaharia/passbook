@@ -68,9 +68,10 @@ export function usePractice(
     return () => {
       window.removeEventListener('online', online);
       document.removeEventListener('visibilitychange', left);
-      store.dispatch({ type: 'interrupt', reason: 'left_screen' });
     };
   }, [sync, store]);
+  // Only leaving the screen ends the run, not a new `sync`.
+  useEffect(() => () => void store.dispatch({ type: 'interrupt', reason: 'left_screen' }), [store]);
   useEffect(() => {
     const id = setInterval(() => store.dispatch({ type: 'tick', now: now() }), 5000);
     return () => clearInterval(id);

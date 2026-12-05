@@ -7,6 +7,8 @@ export interface QueuedUpdate {
   /** Sort key: send order. */
   seq: number;
   at: number;
+  /** The staff member the row was made for; only that person's session sends it. */
+  staffId?: string;
   update: PracticeProgressUpdate;
 }
 
@@ -42,6 +44,8 @@ export function createProgressSync(deps: {
   kv: KeyValue<QueuedUpdate>;
   now: () => number;
   retryable?: (err: unknown) => boolean;
+  /** The signed-in staff member. Rows of another person wait for their owner to sign in again. */
+  staffId?: () => string | undefined;
 }): ProgressSync {
   const retryable = deps.retryable ?? isRetryable;
   const ready = deps.kv.all().then((rows) => rows.reduce((m, r) => Math.max(m, r.seq), 0));
@@ -52,18 +56,30 @@ export function createProgressSync(deps: {
 
   async function enqueue(update: PracticeProgressUpdate): Promise<void> {
     seq = Math.max(seq, await ready);
-    const key = JSON.stringify(update);
-    const rows = await deps.kv.all();
-    if (rows.some((r) => JSON.stringify(r.update) === key)) return;
+    const staffId = deps.staffId?.();
+    // Only a repeat that is harmless to merge is dropped; a second run_start or chapter_reset is a new event.
+    if (update.kind === 'step_done' || update.kind === 'call_answered') {
+      const key = JSON.stringify(update);
+      const rows = await deps.kv.all();
+      if (rows.some((r) => r.staffId === staffId && JSON.stringify(r.update) === key)) return;
+    }
     seq += 1;
-    await deps.kv.set(String(seq), { seq, at: deps.now(), update });
+    await deps.kv.set(String(seq), { seq, at: deps.now(), staffId, update });
     dirty = true;
   }
 
   /** One pass over the queue; false when it stopped on a failure that a later flush may fix. */
   async function pass(): Promise<boolean> {
     const rows = (await deps.kv.all()).sort((a, b) => a.seq - b.seq);
+    const who = deps.staffId?.();
     for (const row of rows) {
+      if (row.staffId !== who) {
+        // Kept for its owner. A row with no owner on record can never match a signed-in person: dropped.
+        if (row.staffId !== undefined) continue;
+        logPracticeCode('scan.practice_update_orphaned', { kind: row.update.kind });
+        await deps.kv.remove(String(row.seq));
+        continue;
+      }
       try {
         await deps.api.sendUpdate(row.update);
       } catch (err) {

@@ -108,4 +108,40 @@ describe('progress sync', () => {
     expect(sent).toEqual([u(2)]);
     log.mockRestore();
   });
+  it('keeps a second run_start queued behind the first', async () => {
+    const { state, sync } = setup();
+    state.fail = { status: 503 };
+    const start: PracticeProgressUpdate = { kind: 'run_start', round: 'scanner', run: 'round' };
+    await sync.send(start);
+    await sync.send(start);
+    expect(await sync.pending()).toBe(2);
+  });
+  it('sends a row only for the staff member it was made for', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const sent: PracticeProgressUpdate[] = [];
+    const who = { id: 'a' as string | undefined };
+    const state = { fail: false };
+    const sync = createProgressSync({
+      kv: createMemoryKeyValue<QueuedUpdate>(),
+      now: () => 5,
+      staffId: () => who.id,
+      api: {
+        sendUpdate: async (x) => {
+          if (state.fail) throw { status: 401 };
+          sent.push(x);
+        },
+      },
+    });
+    state.fail = true;
+    await sync.send(u(1));
+    state.fail = false;
+    who.id = 'b';
+    await sync.send(u(2));
+    expect(sent).toEqual([u(2)]);
+    expect(await sync.pending()).toBe(1);
+    who.id = 'a';
+    await sync.flush();
+    expect(sent).toEqual([u(2), u(1)]);
+    log.mockRestore();
+  });
 });
