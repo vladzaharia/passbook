@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
-import { PRESET_COPY } from '../../../shared/copy/scan-practice.ts';
+import { COACH_COPY, PRESET_COPY } from '../../../shared/copy/scan-practice.ts';
 import { getMode } from '../../lib/mode.ts';
 import type { ScanApi } from '../api/scan-api.ts';
 import type { ScanState } from '../machine/types.ts';
@@ -15,6 +15,8 @@ import { Coach } from './coach.tsx';
 import type { CoachMenuAction } from './coach-menu.tsx';
 import { useShowMe } from './coach-ring.tsx';
 import { COACH_EXTRA_COPY } from './copy.ts';
+import { DESK_COPY, DESK_HAS_ACCEPTED } from './desk-copy.ts';
+import { createDeskBridge, NO_SIGNAL } from './desk-signal.tsx';
 import { Finish } from './finish.tsx';
 import { FirstRealNote } from './first-real-note.tsx';
 import { Intro } from './intro.tsx';
@@ -37,6 +39,7 @@ export function usePracticeLayer({
   s,
   now,
   store: persistent,
+  round = 'scanner',
 }: {
   api: ScanApi;
   session: ScanSession;
@@ -44,6 +47,8 @@ export function usePracticeLayer({
   now: () => number;
   /** The scanner's persistent key-value store (`runtime.rollCallQueue`, the `meta` store). */
   store: KeyValue;
+  /** The Desk (operator console) runs its own round; the handheld runs Scanner practice. */
+  round?: 'scanner' | 'desk';
 }) {
   const mode = session.scanner?.mode ?? getMode();
   const kit = useKit();
@@ -66,10 +71,7 @@ export function usePracticeLayer({
     () => createSeenNotes(namespacedKeyValue<SeenNote>(persistent, 'seen'), staffId),
     [persistent, staffId],
   );
-  const progress = useMemo(
-    () => ({ load: () => calls.getProgress('scanner'), round: 'scanner' as const }),
-    [calls],
-  );
+  const progress = useMemo(() => ({ load: () => calls.getProgress(round), round }), [calls, round]);
   const inKit = useCallback((code: string) => kitHas(kit, code), [kit]);
   const { snapshot: snap, store } = usePractice({
     sync,
@@ -86,7 +88,10 @@ export function usePracticeLayer({
   const onCall = useCallback((offered: boolean) => {
     letInOffered.current = offered;
   }, []);
-  usePracticeBridge(store, s, now, session.staff?.id, mode === 'test', onCall);
+  const desk = useMemo(() => createDeskBridge(store, now), [store, now]);
+  usePracticeBridge(store, s, now, session.staff?.id, mode === 'test', onCall, desk.setBase);
+  // On a Live session, or without a kit, the Desk's own actions reach nothing.
+  const signal = mode === 'test' && kit && round === 'desk' ? desk.signal : NO_SIGNAL;
   const status = snap.run.status;
   useEffect(() => {
     if (status === 'finished') setFinished(true);
@@ -100,8 +105,18 @@ export function usePracticeLayer({
     last.current = stepId ? { id: stepId, answer, noLetIn: !letInOffered.current } : null;
     setBefore(was && stepId && was.id !== stepId && status === 'running' ? was : null);
   }, [stepId, answer, status]);
+  // The Accepted passes wallet stack is not built yet: chapter 7 is recorded skipped, not done.
+  useEffect(() => {
+    if (
+      round === 'desk' &&
+      !DESK_HAS_ACCEPTED &&
+      stepId === 'desk.accepted' &&
+      status === 'running'
+    )
+      store.dispatch({ type: 'skip', now: now() });
+  }, [round, stepId, status, store, now]);
   const view = kit
-    ? coachView(snap, PRESET_COPY[presetOf(kit)].scanner, UNDO_MINUTES, before)
+    ? coachView(snap, PRESET_COPY[presetOf(kit)][round], UNDO_MINUTES, before)
     : null;
   const busy = s.loop.s === 'verdict' || s.loop.s === 'checking' || Boolean(s.overlay || s.block);
   const menu = (a: CoachMenuAction) => {
@@ -112,7 +127,7 @@ export function usePracticeLayer({
   };
   const start = (resume: boolean) => {
     setSheet(null);
-    store.startRun({ round: 'scanner', run: 'round', resume });
+    store.startRun({ round, run: 'round', resume });
   };
   useShowMe(view?.beats.find((b) => !b.done)?.action ?? null);
   const paused = status === 'paused' && Boolean(kit);
@@ -121,7 +136,7 @@ export function usePracticeLayer({
       <Coach
         view={view}
         kit={kit}
-        compact={busy}
+        compact={busy || snap.run.busy}
         onNext={() => store.dispatch({ type: 'exit', exit: 'next', now: now() })}
         onMenu={menu}
       />
@@ -140,7 +155,8 @@ export function usePracticeLayer({
       <>
         {sheet === 'intro' ? (
           <Intro
-            stepIds={stepsFor('round', 'scanner')}
+            round={round}
+            stepIds={stepsFor('round', round)}
             onStart={() => start(false)}
             onClose={() => setSheet(null)}
             onNoPrintout={() => setSheet('noprintout')}
@@ -149,15 +165,36 @@ export function usePracticeLayer({
         {sheet === 'noprintout' ? <NoPrintout kit={kit} onClose={() => setSheet('intro')} /> : null}
         {finished ? (
           <Finish
+            round={round}
             onDone={() => setFinished(false)}
             onOneMore={() => {
               setFinished(false);
-              store.startRun({ round: 'scanner', run: 'one_more' });
+              store.startRun({ round, run: 'one_more' });
             }}
           />
         ) : null}
       </>
     ),
+    signal,
+    offer:
+      round === 'desk' && mode === 'test' && kit ? (
+        <StartExtra
+          snap={snap}
+          ready
+          label={DESK_COPY.offer}
+          className="op-practice-offer"
+          onOffer={() => setSheet('intro')}
+          onContinue={() => start(true)}
+        />
+      ) : null,
+    menuItem:
+      kit || mode !== 'test'
+        ? {
+            label: round === 'desk' ? DESK_COPY.offer : COACH_COPY.round,
+            ...(mode === 'test' ? {} : { note: COACH_COPY.needsTestScanner }),
+            onSelect: () => setSheet('intro'),
+          }
+        : null,
     startExtra: (
       <StartExtra
         snap={snap}

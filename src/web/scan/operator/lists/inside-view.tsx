@@ -5,6 +5,7 @@ import { flagged } from '../../inside/inside-model.ts';
 import type { InsideRow } from '../../inside/inside-types.ts';
 import type { useInside } from '../../inside/use-inside.ts';
 import { stayText } from '../../machine/access-view.ts';
+import { useDeskSignal } from '../../practice-ui/desk-signal.tsx';
 import { fill } from '../../ui/copy.ts';
 import { ACCESS_COPY } from '../../ui/copy-access.ts';
 import { sessionTime } from '../../ui/session-time.ts';
@@ -163,6 +164,7 @@ export function InsideView({
   counts?: boolean;
 }) {
   const roving = useRoving();
+  const signal = useDeskSignal();
   const { state } = inside;
   const zones = useZones(inside, null);
   const stale = !online || state.error;
@@ -232,7 +234,9 @@ export function InsideView({
               roving={roving}
               timeZone={timeZone}
               onOpen={onOpen}
-              onMark={(r) => void inside.markOut(r)}
+              onMark={(r) =>
+                void inside.markOut(r).then((done) => done && signal.emit('marked_out'))
+              }
             />
           ))}
         </ul>

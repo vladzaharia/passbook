@@ -1,5 +1,10 @@
 import { Camera } from 'lucide-react';
-import { COACH_COPY, ROUND_COPY, SCANNER_STEP_COPY } from '../../../shared/copy/scan-practice.ts';
+import {
+  COACH_COPY,
+  OTHER_STEP_COPY,
+  ROUND_COPY,
+  SCANNER_STEP_COPY,
+} from '../../../shared/copy/scan-practice.ts';
 import { PHONE, useMediaQuery } from '../../lib/media.ts';
 import { Button } from '../../ui/button.tsx';
 import { fill } from '../ui/copy.ts';
@@ -8,6 +13,7 @@ import { COACH_EXTRA_COPY } from './copy.ts';
 import './practice-sheets.css';
 
 export interface IntroProps {
+  round?: 'scanner' | 'desk';
   stepIds: readonly string[];
   onStart: () => void;
   onClose: () => void;
@@ -15,15 +21,16 @@ export interface IntroProps {
 }
 
 /** The offer (§3.2): what the round is, then Start practice. Not now keeps the real Start card. */
-export function Intro({ stepIds, onStart, onClose, onNoPrintout }: IntroProps) {
-  const words = SCANNER_STEP_COPY as Record<string, { title: string }>;
-  const r = ROUND_COPY.scanner;
+export function Intro({ round = 'scanner', stepIds, onStart, onClose, onNoPrintout }: IntroProps) {
+  const words = { ...OTHER_STEP_COPY, ...SCANNER_STEP_COPY } as Record<string, { title: string }>;
+  const r = ROUND_COPY[round];
+  const name = round === 'desk' ? r.name : COACH_COPY.round;
   const phone = useMediaQuery(PHONE);
   return (
     <SheetFrame
-      label={COACH_COPY.round}
+      label={name}
       onClose={onClose}
-      header={phone ? <h2 className="scan-practice-title">{COACH_COPY.round}</h2> : null}
+      header={phone ? <h2 className="scan-practice-title">{name}</h2> : null}
       footer={
         <div className="scan-practice-foot">
           <Button size="lg" className="w-full" data-testid="practice-start" onClick={onStart}>

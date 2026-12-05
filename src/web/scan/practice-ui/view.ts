@@ -12,6 +12,7 @@ import type { PracticeSnapshot } from '../practice/store.ts';
 import type { CallAnswer } from '../practice/types.ts';
 import { fill } from '../ui/copy.ts';
 import { COACH_EXTRA_COPY } from './copy.ts';
+import { DESK_ICON } from './desk-copy.ts';
 
 export interface CoachView {
   stepId: PracticeStepId;
@@ -106,7 +107,7 @@ export function coachView(
       n: String(turn ?? undoMinutes),
       action: COACH_EXTRA_COPY.checkIn,
     }),
-    icon: ACTION_ICON[step.id] ?? step.icon,
+    icon: ACTION_ICON[step.id] ?? DESK_ICON[step.id] ?? step.icon,
     beats: snap.beats,
     passes: step.passes.map((id) => ({ id, name: PERSONA_COPY[id] })),
     next: step.kind === 'read',

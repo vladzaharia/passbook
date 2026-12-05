@@ -6,6 +6,7 @@ import {
   BookOpen,
   CameraOff,
   Check,
+  GraduationCap,
   Hand,
   LayoutDashboard,
   LogOut,
@@ -110,6 +111,8 @@ export interface ScanMenuProps {
   /** A paired phone can face a customer; absent for terminals and admin sessions. */
   /** Assign tag: absent when this scanner cannot assign; disabled offline. */
   tags?: { offline: boolean; onSelect: () => void } | null;
+  /** Replay practice; disabled with its reason on a Live session. */
+  practice?: { label: string; note?: string; onSelect: () => void } | null;
   /** Web Push on this device; absent when the browser or platform has none. */
   push?: PushControl | null;
   /** Manager PIN or admin principal: opens the admin scanning pages. */
@@ -151,6 +154,19 @@ export function ScanMenu(p: ScanMenuProps) {
             {SCAN_TAG_COPY.menu.assign}
             {p.tags.offline ? (
               <span className="ms-auto text-xs text-fg-muted">{SCAN_TAG_COPY.menu.offline}</span>
+            ) : null}
+          </DropdownMenuItem>
+        ) : null}
+        {p.practice ? (
+          <DropdownMenuItem
+            disabled={Boolean(p.practice.note)}
+            onSelect={p.practice.onSelect}
+            data-testid="scan-menu-practice"
+          >
+            <GraduationCap aria-hidden />
+            {p.practice.label}
+            {p.practice.note ? (
+              <span className="ms-auto text-xs text-fg-muted">{p.practice.note}</span>
             ) : null}
           </DropdownMenuItem>
         ) : null}
