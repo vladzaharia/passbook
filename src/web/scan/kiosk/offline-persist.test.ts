@@ -192,14 +192,21 @@ describe('the kiosk offline queue is kept', () => {
     expect(await raw.all()).toHaveLength(0);
   });
 
-  it('drops a row that has no code instead of failing the read of the rest', async () => {
+  it('skips a scanner-sealed row and keeps it, drops one with neither code nor seal', async () => {
     const { sealQueue } = await import('./offline-seal.ts');
     const { createMemoryKeyValue } = await import('../offline/wipe.ts');
     const raw = createMemoryKeyValue<import('../offline/queue-store.ts').QueueRow>();
     const q = sealQueue(raw, createMemoryKeyValue<CryptoKey>());
-    await raw.set('x', { key: 'x', scannerId: 'sc1', clientTs: 1, door: 'listed' } as never);
-    expect(await q.all()).toEqual([]);
-    expect(await raw.all()).toHaveLength(0);
+    const base = { scannerId: 'sc1', clientTs: 1, door: 'listed' } as const;
+    await raw.set('sealed', { ...base, key: 'sealed', sealed: { kid: 'k' } } as never);
+    await raw.set('bare', { ...base, key: 'bare' } as never);
+    const mine = { ...base, key: 'mine', code: CODE, method: 'camera' } as const;
+    await q.set('mine', mine);
+    expect(await q.all()).toEqual([mine]);
+    expect(await q.get('sealed')).toBeUndefined();
+    expect(await q.get('bare')).toBeUndefined();
+    const left = (await raw.all()).map((r) => r.key).sort();
+    expect(left).toEqual(['mine', 'sealed']);
   });
 
   it('opens rows staff queued unsealed, even a URL code, and shares one key between reads', async () => {
