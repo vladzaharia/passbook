@@ -16,6 +16,7 @@ export const scanTypeChangesRestricted: RestrictedEntries = {
       actor_user_id: none,
       epoch_before: none,
       contact_before: none,
+      reached_at: none,
       applied_at: [APPLIED],
       applied_ok: [APPLIED],
       applied_reason: [APPLIED],

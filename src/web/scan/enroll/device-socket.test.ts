@@ -155,4 +155,28 @@ describe('device socket', () => {
       [{ kind: 'helpState', id: 'h1' }],
     ]);
   });
+
+  it('turns a tag job ring, take-over and cancel into nudges and ignores a malformed one', () => {
+    const h = harness();
+    const onNudge = vi.fn();
+    const info = vi.spyOn(console, 'info').mockImplementation(() => undefined);
+    connectDeviceSocket({ url: 'u', onNudge, onOpen: vi.fn(), ...h.deps });
+    const s = h.sockets[0];
+    const id = '01900000-0000-7000-8000-000000000001';
+    s?.onmessage?.({ data: JSON.stringify({ tagJob: { id, expiresAt: 9 } }) });
+    s?.onmessage?.({ data: JSON.stringify({ tagJob: { id, expiresAt: 9, takeOver: true } }) });
+    s?.onmessage?.({ data: JSON.stringify({ tagJob: { id, cancelled: true } }) });
+    s?.onmessage?.({
+      data: JSON.stringify({ tagJob: { id, expiresAt: 9, cancelled: true } }),
+    });
+    s?.onmessage?.({ data: JSON.stringify({ tagJob: { id: 5 } }) });
+    expect(onNudge.mock.calls).toEqual([
+      [{ kind: 'tagJob', id, expiresAt: 9, takeOver: false }],
+      [{ kind: 'tagJob', id, expiresAt: 9, takeOver: true }],
+      [{ kind: 'tagJobCancelled', id }],
+      [{ kind: 'tagJobCancelled', id }],
+    ]);
+    expect(info).toHaveBeenCalledWith('scan.tag_job.message_ignored');
+    info.mockRestore();
+  });
 });

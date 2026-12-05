@@ -16,7 +16,11 @@ import { rosterFor } from './roster.ts';
 /** Offline check-in, device API: `/api/v1/scan/roster` and `/batch`. A paired door only; no API key reaches them. */
 export function registerScanOfflineRoutes(scanRoutes: OpenAPIHono<AppBindings>): void {
   scanRoutes.use('/roster', requireScanActor({ capability: 'passes:operate' }));
-  scanRoutes.use('/batch', requireScanActor({ capability: 'passes:operate' }));
+  // A screen switched from a door still drains its queue: `syncBatch` judges each read and bars a person-less door.
+  scanRoutes.use(
+    '/batch',
+    requireScanActor({ capability: 'passes:operate', screens: true, staffOptional: true }),
+  );
 
   register(
     scanRoutes,

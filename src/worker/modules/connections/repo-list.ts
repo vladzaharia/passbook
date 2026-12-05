@@ -5,7 +5,7 @@ import { type ConnectionSql, toRow } from './repo-row.ts';
 export async function listConnections(
   db: D1Database,
   q: {
-    orgId?: string | undefined;
+    orgId: string;
     health?: Health | 'awaiting' | undefined;
     q?: string | undefined;
     cursor?: string | undefined;
@@ -20,10 +20,8 @@ export async function listConnections(
     where.push(match.sql);
     params.push(...match.params);
   }
-  if (q.orgId !== undefined) {
-    where.push('org_id = ?');
-    params.push(q.orgId);
-  }
+  where.push('org_id = ?');
+  params.push(q.orgId);
   if (q.health) {
     // `awaiting` is not stored: it is an unknown webhook connection with no verified delivery yet.
     const awaiting = `mode IN ('webhook', 'hybrid') AND NOT EXISTS (
@@ -41,7 +39,7 @@ export async function listConnections(
   }
   const rows = await all<ConnectionSql>(
     db,
-    `SELECT * FROM connections ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY id DESC LIMIT ?`,
+    `SELECT * FROM connections WHERE ${where.join(' AND ')} ORDER BY id DESC LIMIT ?`,
     [...params, q.limit],
   );
   return rows.map(toRow);

@@ -101,7 +101,7 @@ Work on your own branch from the foundation commit, in your own directories, wit
 | n8-sc | scanner: server, console | `modules/scan/{routes-pair,routes-scanners,routes-events,routes-staff,routes-scans,pairing,scanners,events,staff-admin,feed,live,dto-console,repo-scanners,repo-staff,repo-events,repo-target}.ts`, `modules/scan/{routes-help-admin,help-admin}.ts`, `modules/scan/scan-hub.ts` |
 | n8-ds | scanner: display | `src/passkit/template/scan-display/**` except `schema.ts` and `icons.ts`, `modules/scan/{display,repo-history,routes-display}.ts` |
 | n8-pt | scanner: passes, templates, NFC server | `modules/nfc/**`, `src/passkit/template/scan.ts`, `src/shared/pass-view/validity.ts`, `migrations/00NN_templates_build_key.sql` (next free number; `0018` is taken), `modules/nfc/{tag-writes,repo-tag-writes,routes-tag-writes}*.ts` |
-| n8-cc | scanner: client core | `src/web/scan/{main.tsx,machine,input,camera,platform,api,offline,dev}/**` (not the n8-p0 files), `src/web/scan/boot/{use-scan-session,pair-link}.ts`, `src/web/scan/help/{use-help,help-store,help-api}.ts`, `src/web/scan/push/**`, `src/web/scan/platform/native-shell*.ts`, `src/web/scan/input/tag-write/**`, `src/web/scan/enroll/**`, `src/web/scan/tag-job/*.ts` |
+| n8-cc | scanner: client core | `src/web/scan/{main.tsx,machine,input,camera,platform,api,offline,dev}/**` (not the n8-p0 files), `src/web/scan/boot/{use-scan-session,pair-link}.ts`, `src/web/scan/boot/use-badge-*.ts`, `src/web/scan/help/{use-help,help-store,help-api}.ts`, `src/web/scan/push/**`, `src/web/scan/platform/native-shell*.ts`, `src/web/scan/input/tag-write/**`, `src/web/scan/enroll/**`, `src/web/scan/tag-job/*.ts` |
 | n8-ui | scanner: screens | `src/web/scan/{app.tsx,ui,result,display,lookup,desk}/**`, `src/web/scan/boot/*.tsx`, `src/web/scan/help/**` except the n8-cc files, `src/web/scan/scan-loop.tsx`, `src/web/scan/tags/**`, `src/web/scan/tag-job/ui/**` |
 | n8-bu | scanner: buddy, sound | `src/web/scan/{buddy,sound}/**`, the scanner's `ui/art` additions |
 | op | operator console (OP-1 shell and keys, OP-2 lists; OP-3 to OP-8 follow) | `src/web/scan/operator/**` except `operator-panel.tsx` and `operator.css` (the handheld panel), `src/web/scan/visual-operator.tsx`, `src/shared/copy/scan-operator.ts` |
@@ -129,7 +129,7 @@ Work on your own branch from the foundation commit, in your own directories, wit
 | n8-p0 (badges) | badge sign-in contracts, frozen like the rest of n8-p0 | `src/shared/contracts/{scan-badges,assurance}.ts`, `src/shared/rolling-code.ts`, `src/shared/copy/scan-badges.ts` |
 | n8-sv (badges) | badge sign-in, step-up, overrides | `modules/scan/{badge-*,staff-badge-*,staff-step-up,override-*,routes-staff-badge,routes-override,repo-staff-badges,repo-badge-*,repo-rolling-marks}.ts` |
 | n8-sc (badges) | badge links, admin | `modules/scan/staff-admin-badges.ts` |
-| d (rolling) | rolling codes in passes | `modules/passes/rolling-*.ts` |
+| d (rolling) | rolling codes in passes | `modules/passes/rolling-*.ts`, `src/shared/contracts/holder-code.ts` |
 | e (badges) | personal badge PIN, portal | `modules/me/*badges*.ts` |
 
 `modules/events` was built by the foundation (`migrations/0010_events.sql`, `recordPassEvent`, mode plumbing, scan codes) and passes to n1 after it. The streams' specs are in `docs/design/next-wave.md`; the scanner's are in `docs/design/scanner/` (start with `scanner-plan.md`).

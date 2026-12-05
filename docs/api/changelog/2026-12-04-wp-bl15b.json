@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "GET /api/v1/me/passes 200.items[].rolling: field added",
+      "class": "additive",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].rolling: field added",
+      "note": "Reports what each wallet does with a rolling pass code: rotating, refreshing, off, held or not saved."
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.rolling: field added",
+      "class": "additive",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.rolling: field added",
+      "note": "Reports what each wallet does with a rolling pass code: rotating, refreshing, off, held or not saved."
+    },
+    {
+      "key": "GET /api/v1/passes/{id} 200.rolling: field added",
+      "class": "additive",
+      "operationId": "passes.getPassesById",
+      "op": "GET /api/v1/passes/{id}",
+      "change": "200.rolling: field added",
+      "note": "Reports what each wallet does with a rolling pass code: rotating, refreshing, off, held or not saved."
+    },
+    {
+      "key": "GET /api/v1/passes/{id}/versions/{version} 200.rolling: field added",
+      "class": "additive",
+      "operationId": "passes.getPassesByIdVersionsByVersion",
+      "op": "GET /api/v1/passes/{id}/versions/{version}",
+      "change": "200.rolling: field added",
+      "note": "Reports what each wallet does with a rolling pass code: rotating, refreshing, off, held or not saved."
+    },
+    {
+      "key": "PATCH /api/v1/passes/{id} 200.rolling: field added",
+      "class": "additive",
+      "operationId": "passes.patchPassesById",
+      "op": "PATCH /api/v1/passes/{id}",
+      "change": "200.rolling: field added",
+      "note": "Reports what each wallet does with a rolling pass code: rotating, refreshing, off, held or not saved."
+    },
+    {
+      "key": "POST /api/v1/passes 201.rolling: field added",
+      "class": "additive",
+      "operationId": "passes.postPasses",
+      "op": "POST /api/v1/passes",
+      "change": "201.rolling: field added",
+      "note": "Reports what each wallet does with a rolling pass code: rotating, refreshing, off, held or not saved."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/renew 200.rolling: field added",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdRenew",
+      "op": "POST /api/v1/passes/{id}/renew",
+      "change": "200.rolling: field added",
+      "note": "Reports what each wallet does with a rolling pass code: rotating, refreshing, off, held or not saved."
+    },
+    {
+      "key": "POST /api/v1/passes/{id}/stamps 200.rolling: field added",
+      "class": "additive",
+      "operationId": "passes.postPassesByIdStamps",
+      "op": "POST /api/v1/passes/{id}/stamps",
+      "change": "200.rolling: field added",
+      "note": "Reports what each wallet does with a rolling pass code: rotating, refreshing, off, held or not saved."
+    },
+    {
+      "key": "PUT /api/v1/passes/{id}/connection 200.rolling: field added",
+      "class": "additive",
+      "operationId": "passes.putPassesByIdConnection",
+      "op": "PUT /api/v1/passes/{id}/connection",
+      "change": "200.rolling: field added",
+      "note": "Reports what each wallet does with a rolling pass code: rotating, refreshing, off, held or not saved."
+    }
+  ]
+}

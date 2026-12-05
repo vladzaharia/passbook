@@ -63,13 +63,13 @@ describe.each(COMBOS)('axe at %i, %s theme', (width, theme) => {
       'https://hooks.example.com/x',
     );
     expect((await axe(document.body)).violations).toEqual([]);
-    for (const step of ['Choose events', 'Review']) {
-      await user.click(screen.getByRole('button', { name: 'Next' }));
+    for (const step of ['Choose events', 'Check and add']) {
+      await user.click(await screen.findByRole('button', { name: 'Next' }));
       await screen.findByRole('heading', { name: step });
       expect((await axe(document.body)).violations).toEqual([]);
     }
-    await user.click(screen.getByRole('button', { name: 'Add endpoint' }));
-    await screen.findByRole('heading', { name: 'Copy the secret' });
+    await user.click(await screen.findByRole('button', { name: 'Add endpoint' }));
+    await screen.findByRole('heading', { name: 'Copy your signing secret' });
     expect((await axe(document.body)).violations).toEqual([]);
   });
 

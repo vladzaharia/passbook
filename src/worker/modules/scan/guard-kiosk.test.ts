@@ -66,7 +66,9 @@ describe('the kiosk gate: default deny', () => {
         k.headers,
       );
       const code = await codeOf(res);
-      if (allowed.has(key)) expect([key, code]).not.toEqual([key, 'KIOSK_NOT_ALLOWED']);
+      // The one route outside the list: a device switched from Scanner drains its queue here (batch-kiosk-drain.test.ts).
+      if (key === 'POST /scan/batch') expect([key, code]).not.toEqual([key, 'KIOSK_NOT_ALLOWED']);
+      else if (allowed.has(key)) expect([key, code]).not.toEqual([key, 'KIOSK_NOT_ALLOWED']);
       else expect([key, res.status, code]).toEqual([key, 403, 'KIOSK_NOT_ALLOWED']);
     }
     expect(seen).toContain('GET /scan/help');
@@ -101,6 +103,20 @@ describe('the kiosk gate: default deny', () => {
   });
 });
 
+describe('the kiosk gate: switched device', () => {
+  it('answers a screen that still claims its old type with 409 DEVICE_TYPE_CHANGED, not 403', async () => {
+    const k = await boundKiosk();
+    const res = await send('POST', '/actions', { ...k.headers, 'x-scan-type': 'customer' }, {});
+    expect([res.status, await codeOf(res)]).toEqual([409, 'DEVICE_TYPE_CHANGED']);
+  });
+
+  it('lets a device that claims kiosk reach the kiosk gate', async () => {
+    const k = await boundKiosk();
+    const res = await send('POST', '/actions', { ...k.headers, 'x-scan-type': 'kiosk' }, {});
+    expect(await codeOf(res)).toBe('KIOSK_NOT_ALLOWED');
+  });
+});
+
 describe('the kiosk gate: network lock', () => {
   it('refuses outside the range before any allowed route, and answers inside it', async () => {
     const k = await pairKiosk(kit, templateId, { network: { cidrs: ['203.0.113.0/24'] } });
@@ -119,6 +135,16 @@ describe('the kiosk gate: network lock', () => {
     });
     expect(ok.status).toBe(200);
     expect(await codeOf(await send('GET', '/devices', inside))).toBe('KIOSK_NOT_ALLOWED');
+  });
+
+  it('answers the network refusal before a mismatched type claim', async () => {
+    const k = await pairKiosk(kit, templateId, { network: { cidrs: ['203.0.113.0/24'] } });
+    const out = { ...k.headers, 'cf-connecting-ip': '198.51.100.7', 'x-scan-type': 'customer' };
+    expect(await codeOf(await send('POST', '/kiosk/lookup', out, {}))).toBe('KIOSK_NETWORK');
+    const inside = { ...k.headers, 'cf-connecting-ip': '203.0.113.9', 'x-scan-type': 'customer' };
+    expect(await codeOf(await send('POST', '/kiosk/lookup', inside, {}))).toBe(
+      'DEVICE_TYPE_CHANGED',
+    );
   });
 
   it('refuses an unreadable address when a list is set, and has no lock with none', async () => {
