@@ -35,4 +35,19 @@ describe('kiosk_admit bounds', () => {
     );
     expect(after).toMatchObject({ state: 'cancelled', ...before });
   });
+
+  it('the remote approval needs a Manager when the kiosk override role is Manager', async () => {
+    const needs = async (id: string) =>
+      (
+        await first<{ needs: string }>(
+          kit.env.DB,
+          'SELECT needs FROM scan_help_requests WHERE id = ?',
+          [id],
+        )
+      )?.needs;
+    const plain = await held({}, 'desk');
+    const strict = await held({ kioskOverrideRole: 'manager' }, 'desk');
+    expect(await needs(plain.id)).toBe('desk');
+    expect(await needs(strict.id)).toBe('manager');
+  });
 });
