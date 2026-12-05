@@ -1,5 +1,7 @@
 import type { LucideIcon } from 'lucide-react';
 import {
+  Archive,
+  ArchiveRestore,
   FileSignature,
   Lock,
   MonitorPause,
@@ -23,6 +25,8 @@ export const KIOSK_ACTIONS = {
   'scan.kiosk.reload': a('Kiosk reloaded', RefreshCw, 'info'),
   'scan.kiosk.admit': a('Guest admitted from the kiosk', UserCheck, 'info'),
   'scan.kiosk.unpair': a('Kiosk unpaired at the device', Unplug, 'warning'),
+  'scanning.session_archive': a('Scanning session archived', Archive, 'neutral'),
+  'scanning.session_restore': a('Scanning session restored', ArchiveRestore, 'info'),
   'scanning.device_type_change': a('Device type changed', Settings2, 'info'),
   'scan.kiosk.pin_lock_clear': a('Kiosk PIN lock lifted', Lock, 'info'),
   'scan_agreement.signature.read': a('Agreement signature viewed', FileSignature, 'neutral'),

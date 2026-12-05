@@ -1,6 +1,6 @@
 import { mkdirSync } from 'node:fs';
 import { expect, type Page, test } from '@playwright/test';
-import { apiAs, createPass } from './helpers/api.ts';
+import { apiAs, createPass, recentAdminApi } from './helpers/api.ts';
 import { readSeed } from './helpers/seed.ts';
 
 // Set RETUI_SHOTS to a folder to save the visual sweep: 3 widths x 2 themes per screen.
@@ -77,7 +77,8 @@ test.describe('retention console', () => {
 
   test('a setting change opens with old and new values', async ({ page }) => {
     const org = readSeed().org;
-    const api = await apiAs('admin');
+    // A retention.* change asks a sign-in under STEP_UP_SECONDS old; the shared session ages past it in a long shard.
+    const api = await recentAdminApi();
     try {
       const scope = `org:${org.id}`;
       const current = await api.get<{ configRevision?: number }>(`/api/v1/settings?scope=${scope}`);

@@ -18,7 +18,7 @@ import {
   setup,
 } from './projection-v2-test-fixtures.ts';
 import { findAccount } from './repo-accounts.ts';
-import { getProjectionCandidate } from './repo-projection-store.ts';
+import { systemProjectionCandidate } from './repo-projection-store.ts';
 
 installV2Env();
 
@@ -41,7 +41,7 @@ describe('projection approvals and the account epoch', () => {
   it('keeps an unapproved candidate, its approval and its release across a same-identity rotation', async () => {
     const kit = await setup();
     const candidate = await candidateOf(kit, request((await pinsOf(kit)).approvedOmissions));
-    const stored = await getProjectionCandidate(S.env.DB, candidate.id);
+    const stored = await systemProjectionCandidate(S.env.DB, candidate.id);
     expect(stored?.accountEpoch).toBe(await epochOf(kit));
     const epoch = await epochOf(kit);
     const revision = await revisionOf(kit);

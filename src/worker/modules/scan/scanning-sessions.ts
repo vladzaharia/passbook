@@ -3,8 +3,8 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import {
   type CreateScanningSessionSchema,
   ScanningSessionSettingsSchema,
-  type UpdateScanningSessionSchema,
 } from '../../../shared/contracts/scanning-sessions.ts';
+import type { UpdateScanningSessionSchema } from '../../../shared/contracts/scanning-sessions-lifecycle.ts';
 import { rowIs } from '../../platform/authority-checks.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
@@ -65,7 +65,7 @@ export async function loadScanningSession(
   orgId: string | null = null,
 ) {
   const row = await scanningSessionRow(ctx.env.DB, orgId, id);
-  if (!row || (mode !== undefined && row.mode !== mode))
+  if (!row || row.deleted_at !== null || (mode !== undefined && row.mode !== mode))
     throw new NotFoundError('Scanning session not found.', 'SCANNING_SESSION_NOT_FOUND');
   return row;
 }
@@ -221,6 +221,7 @@ export async function applyScanningSessionUpdate(
     row.org_id,
     [
       sessionEpoch(id, row.config_epoch),
+      rowIs('scanning_sessions', id, { archived_at: null }, 'stale'),
       ...(input.revision === undefined
         ? []
         : [rowIs('scanning_sessions', id, { updated_at: input.revision }, 'stale')]),
@@ -236,6 +237,7 @@ export async function applyScanningSessionUpdate(
     SESSION_CODES,
     id,
   );
+  const timing = timingPatch(row, input, now);
   addScanningSessionUpdate(
     g,
     id,
@@ -248,7 +250,7 @@ export async function applyScanningSessionUpdate(
       ...(accepted === undefined ? {} : { accepts: next.accepts }),
       ...(settings ? { settings: next.settings } : {}),
       ...remoteApprovalPatch(input),
-      ...timingPatch(row, input, now),
+      ...timing,
     },
     now,
   );
@@ -286,7 +288,7 @@ export async function applyScanningSessionUpdate(
       detail: { status: next.status },
     }),
   );
-  addHoursAudit(g, ctx, row, actorId, input.hours);
+  addHoursAudit(g, ctx, row, actorId, authority, input.hours, timing.hours);
   try {
     await g.commit();
   } catch (error) {

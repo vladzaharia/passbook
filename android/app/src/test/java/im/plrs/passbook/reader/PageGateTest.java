@@ -45,4 +45,40 @@ public final class PageGateTest {
         gate.reset();
         assertFalse(gate.open());
     }
+
+    @Test public void trustedPageIsAnyPathOnTheConfiguredTrustedOrigin() {
+        PageGate gate = new PageGate("");
+        assertFalse(gate.trustedPage());
+        gate.pageStarted("https://passbook.mobile/admin/x");
+        assertTrue(gate.trustedPage());
+        assertTrue(gate.trustedPage("https://passbook.mobile"));
+        assertFalse(gate.trustedPage("https://wallet.plrs.im"));
+        assertFalse(gate.trustedPage(null));
+        gate.pageStarted("https://evil.example/admin");
+        assertFalse(gate.trustedPage());
+        gate.pageStarted("https://passbook.mobile/admin");
+        gate.reset();
+        assertFalse(gate.trustedPage());
+        assertFalse(new PageGate("").scanPage("https://10.0.2.2:8443/scan"));
+        PageGate dev = new PageGate(DEV);
+        dev.pageStarted(DEV + "/admin");
+        assertTrue(dev.trustedPage(DEV));
+    }
+
+    @Test public void liveUrlMustAlsoBeTheScanner() {
+        PageGate gate = new PageGate(DEV);
+        String[] url = {"https://passbook.mobile/admin"};
+        gate.live(() -> url[0]);
+        gate.pageStarted("https://passbook.mobile/scan");
+        assertFalse("navigation to /scan started but the old page is still live", gate.open());
+        url[0] = "https://passbook.mobile/scan";
+        assertTrue(gate.open());
+        url[0] = "https://evil.example/scan";
+        assertFalse(gate.open());
+        url[0] = null;
+        assertFalse(gate.open());
+        url[0] = "https://passbook.mobile/scan/desk";
+        gate.pageStarted("https://passbook.mobile/admin");
+        assertFalse("the recorded start is not the scanner", gate.open());
+    }
 }

@@ -296,5 +296,6 @@ export const orgPrefixes = (orgId: string): string[] => [
   `uploads/connection-sync/${orgId}/`,
   `exports/${orgId}/`,
   `member-photos/${orgId}/`,
+  `pass-art/${orgId}/`,
   `assistant-images/${orgId}/`,
 ];

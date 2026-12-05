@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { all, first, run } from '../../platform/db.ts';
 import { runOrgPurge } from '../../workflows/org-purge.ts';
-import { serialsSince } from '../apple/repo.ts';
+import { serialsSince } from '../apple/repo-serials.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { removePass } from '../passes/remove.ts';
 import { type RetentionKit, retentionKit } from '../retention/retention-test-fixtures.ts';

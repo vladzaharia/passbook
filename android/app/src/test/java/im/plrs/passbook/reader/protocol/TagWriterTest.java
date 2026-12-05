@@ -235,12 +235,28 @@ public class TagWriterTest {
         assertEquals(Verdict.GONE, TagWriter.write(new FakePort(), records(), false, () -> Window.GONE).verdict());
     }
 
+    @Test public void isoDepTagWithoutLinkIsRefused() {
+        assertTrue(TagWriter.refusesBasicWrite(null, "isodep", null));
+        assertTrue(TagWriter.refusesBasicWrite(null, "isodep", "type4"));
+        assertTrue(TagWriter.refusesBasicWrite(null, "nfca", "type4"));
+        assertTrue(!TagWriter.refusesBasicWrite(null, "ndef", "type3"));
+        assertTrue(!TagWriter.refusesBasicWrite(f -> bytes("6D00"), "isodep", null));
+        assertTrue(TagWriter.refusesBasicWrite(f -> bytes("0404023000110591AF"), "isodep", null));
+    }
+
     @Test public void ntag4xxGetVersionIsSecureTier() throws Exception {
         assertTrue(TagWriter.isSecureVersion(bytes("04040230001105")));
         assertTrue(!TagWriter.isSecureVersion(bytes("6A82")));
-        assertTrue(!TagWriter.isSecureVersion(null));
+        assertTrue(TagWriter.isSecureVersion(null));
+        assertTrue(TagWriter.isSecureVersion(new byte[0]));
+        assertTrue(TagWriter.isSecureVersion(bytes("04")));
+        assertTrue(TagWriter.isSecureVersion(bytes("91CA")));
+        assertTrue(!TagWriter.isSecureVersion(bytes("9000")));
         assertTrue(TagWriter.isSecureTier(f -> bytes("0404023000110591AF")));
         assertTrue(!TagWriter.isSecureTier(f -> bytes("6D00")));
-        assertTrue(!TagWriter.isSecureTier(f -> { throw new IOException("gone"); }));
+        assertTrue(TagWriter.isSecureTier(f -> { throw new IOException("gone"); }));
+        assertTrue(TagWriter.isSecureTier(f -> { throw new IllegalStateException("timeout"); }));
+        assertTrue(TagWriter.isSecureTier(f -> bytes("0401013300350591AF")));
+        assertTrue(!TagWriter.isSecureTier(f -> bytes("0201010000000591AF")));
     }
 }

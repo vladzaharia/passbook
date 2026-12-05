@@ -82,7 +82,10 @@ final class ReaderContext implements BridgeEmitter {
     @Override public boolean feature(String name) { return out.feature(name); }
     @Override public boolean isReady() { return out.isReady(); }
 
-    void setWeb(WebSurface surface) { web = surface; out = surface; }
+    /** Runs when a WebView surface is attached, before it loads: set up listeners and scripts that must see the first page. */
+    volatile Runnable webAttached = () -> { };
+
+    void setWeb(WebSurface surface) { web = surface; out = surface; page.live(surface.view::getUrl); webAttached.run(); }
 
     /** Registers the launcher behind {@link #startAux}. Call from {@code onCreate}, before the activity is STARTED. */
     void bindActivity(ComponentActivity host) {
@@ -111,6 +114,9 @@ final class ReaderContext implements BridgeEmitter {
         }
         return false;
     }
+
+    /** The foreground activity shows a document on the configured trusted origin: the gate for admin plumbing (any path). */
+    boolean trustedPage() { return foreground && config != null && page.trustedPage(config.origin()); }
 
     void notice(String text) { ui.notice(text); }
 

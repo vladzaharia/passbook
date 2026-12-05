@@ -1,7 +1,7 @@
-import { Clock, ShieldPlus } from 'lucide-react';
+import { KeyRound, RefreshCw, ShieldPlus } from 'lucide-react';
 import { useState } from 'react';
-import { OptionTile, useWizard, WizardDialog, WizardReview } from '@/web/ui/index.ts';
-import { type Slot, useStartPlatformSlot } from './platform-queries.ts';
+import { ChoiceGroup, useWizard, WizardDialog, WizardReview } from '@/web/ui/index.ts';
+import { type Slot, useSetupRun, useStartPlatformSlot } from './platform-queries.ts';
 import { PlatformRun } from './platform-run.tsx';
 
 const STEPS = [
@@ -9,6 +9,15 @@ const STEPS = [
   { id: 'review', title: 'Review', heading: 'Check and set up' },
 ] as const;
 type StepId = (typeof STEPS)[number]['id'];
+
+const READY_NEXT: Record<Slot, readonly { title: string; line: string }[]> = {
+  root: [
+    { title: 'Make it ready', line: 'Push and a device test come first.' },
+    { title: 'Make it the default', line: 'New passes sign with it.' },
+  ],
+  // The server provisions the device test slot for device tests only; it can never be the default.
+  devtest: [{ title: 'Use it for device tests', line: 'Workbench device tests sign with it.' }],
+};
 
 export const SLOTS: Record<Slot, { label: string; id: string }> = {
   root: { label: 'Root', id: 'pass.mobile.passbook' },
@@ -29,6 +38,7 @@ export function PlatformSetupWizard({
   const start = useStartPlatformSlot();
   const [picked, setPicked] = useState<Slot | undefined>();
   const [runId, setRunId] = useState<string>();
+  const run = useSetupRun(runId ?? null).data;
   const slot = picked ?? (slots.length === 1 ? slots[0] : undefined);
   const w = useWizard<StepId>({
     open,
@@ -43,6 +53,8 @@ export function PlatformSetupWizard({
       if (slot) setRunId((await start.mutateAsync(slot)).id);
     },
   });
+  const ready = run?.state === 'succeeded';
+  const failed = run?.state === 'failed' || run?.state === 'cancelled';
   return (
     <WizardDialog
       open={open}
@@ -59,8 +71,11 @@ export function PlatformSetupWizard({
       result={
         runId
           ? {
-              title: 'Setting up',
+              title: ready ? 'Identity ready' : failed ? 'Setup failed' : 'Setting up',
               icon: <ShieldPlus aria-hidden />,
+              ...(ready || failed ? {} : { line: 'Apple takes a few minutes.' }),
+              ...(ready ? {} : { kind: 'notice' as const }),
+              ...(ready && slot ? { next: READY_NEXT[slot] } : {}),
               body: <PlatformRun runId={runId} />,
               onDone: () => onOpenChange(false),
             }
@@ -68,27 +83,24 @@ export function PlatformSetupWizard({
       }
     >
       {w.id === 'slot' ? (
-        <fieldset className="flex min-w-0 flex-col">
-          <legend className="mb-2 text-sm font-medium text-fg">Slot</legend>
-          <div className="grid gap-3 @md:grid-cols-2">
-            {slots.map((s) => (
-              <OptionTile
-                key={s}
-                name="platform-slot"
-                value={s}
-                label={SLOTS[s].label}
-                description={<span className="break-all font-mono text-xs">{SLOTS[s].id}</span>}
-                checked={slot === s}
-                onSelect={(v) => setPicked(v as Slot)}
-              />
-            ))}
-          </div>
-          {w.errors.slot ? (
-            <p role="alert" className="mt-1 text-xs text-danger">
-              {w.errors.slot}
-            </p>
-          ) : null}
-        </fieldset>
+        <ChoiceGroup<Slot>
+          label="Slot"
+          idPrefix="platform-slot"
+          error={w.errors.slot}
+          value={slot}
+          onChange={setPicked}
+          onCommit={w.next}
+          sections={[
+            {
+              options: slots.map((s) => ({
+                value: s,
+                label: SLOTS[s].label,
+                line: SLOTS[s].id,
+                icon: ShieldPlus,
+              })),
+            },
+          ]}
+        />
       ) : null}
       {w.id === 'review' && slot ? (
         <WizardReview<StepId>
@@ -97,13 +109,13 @@ export function PlatformSetupWizard({
             {
               id: 'slot',
               title: 'Slot',
-              items: [
-                { label: 'Slot', value: SLOTS[slot].label },
-                { label: 'Pass type ID', value: SLOTS[slot].id, mono: true },
-              ],
+              rows: [{ icon: ShieldPlus, title: SLOTS[slot].label, line: SLOTS[slot].id }],
             },
           ]}
-          consequences={[{ icon: Clock, text: 'Apple takes a few minutes.' }]}
+          consequences={[
+            { icon: KeyRound, text: "PassBook makes the certificate in Apple's account." },
+            { icon: RefreshCw, text: 'It renews itself before it expires.' },
+          ]}
         />
       ) : null}
     </WizardDialog>

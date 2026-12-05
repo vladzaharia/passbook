@@ -13,8 +13,8 @@ import {
   orphanKeys,
   platformGoogleCredentials,
   recordKey,
-  resumeRun,
   setKeyState,
+  systemResumeRun,
 } from './repo-google-managed.ts';
 import { iamToken, keyAlert } from './sa-key-access.ts';
 import { startKeyRotation } from './sa-key-rotation.ts';
@@ -32,7 +32,7 @@ export const MAX_SA_KEYS = 2;
 export async function runKeyInventory(ctx: ServiceContext): Promise<void> {
   const seen = new Set<string>();
   for (const cred of await platformGoogleCredentials(ctx.env.DB)) {
-    const { credentials } = await readGoogleSecret(ctx, cred.id);
+    const { credentials } = await readGoogleSecret(ctx, cred);
     const email = credentials.serviceAccountEmail;
     if (seen.has(email)) continue;
     seen.add(email);
@@ -103,7 +103,11 @@ async function removeOrphans(ctx: ServiceContext): Promise<void> {
   const now = ctx.clock.now();
   for (const orphan of await orphanKeys(ctx.env.DB, now - DAY)) {
     try {
-      const { credentials } = await readGoogleSecret(ctx, orphan.credential_id);
+      const { credentials } = await readGoogleSecret(ctx, {
+        id: orphan.credential_id,
+        org_id: orphan.credential_org_id,
+        mode: orphan.credential_mode,
+      });
       await deleteServiceAccountKey(
         managedDeps().iam(ctx.env),
         await iamToken(ctx, credentials),
@@ -138,11 +142,11 @@ export async function dailyGoogleKeys(ctx: ServiceContext): Promise<void> {
     }
   }
   for (const run of await cooledRotationRuns(ctx.env.DB, now))
-    if (await resumeRun(ctx.env.DB, run.id, now))
+    if (await systemResumeRun(ctx.env.DB, run.id, now))
       await ctx.env.JOBS.send({ kind: 'wallet.google_key_rotate', runId: run.id });
   // A run whose job died keeps `running` behind a lease: once the lease is over, queue it again.
   for (const run of await expiredLeaseRuns(ctx.env.DB, now))
-    if (await resumeRun(ctx.env.DB, run.id, now))
+    if (await systemResumeRun(ctx.env.DB, run.id, now))
       await ctx.env.JOBS.send({
         kind: run.kind === 'rotate' ? 'wallet.google_key_rotate' : 'wallet.google_issuer',
         runId: run.id,
