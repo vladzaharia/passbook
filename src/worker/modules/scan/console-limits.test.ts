@@ -4,9 +4,11 @@ import { CreateScannerSchema, CreateScanStaffSchema } from '../../../shared/cont
 import { first, run } from '../../platform/db.ts';
 import { createSessionStore } from '../auth/sessions.ts';
 import { type TenantPassWrite, tenantAuthorityOf } from '../passes/http.ts';
+import { switchDeviceType } from './device-type-switch.ts';
+import { scanningDeviceRow } from './repo-scanning-devices.ts';
 import { getStaff } from './repo-staff.ts';
 import { createScanner, updateScanner } from './scanners.ts';
-import { updateScanningDevice } from './scanning-devices.ts';
+import { deviceConfigRevision } from './scanning-device-revision.ts';
 import { createSetup } from './setups.ts';
 import { createStaff, updateStaff } from './staff-admin.ts';
 import { type ScanKit, setupScanKit } from './test-kit.ts';
@@ -93,15 +95,19 @@ const setDesk = (value: 0 | 1) =>
     [kit.org.id, String(value)],
   );
 
-const setSurface = (id: string, mode: 'live' | 'test', surface: 'phone' | 'operator') =>
-  updateScanningDevice(
+/** The Console layout is the Operator type: it changes on the type route (`switchDeviceType`). */
+async function setType(id: string, mode: 'live' | 'test', type: 'scanner' | 'operator') {
+  const row = await scanningDeviceRow(kit.env.DB, kit.org.id, id);
+  if (!row) throw new Error('Missing device.');
+  return switchDeviceType(
     kit.ctx,
     'admin-1',
     id,
     id,
-    { surface },
+    { type, revision: deviceConfigRevision(row) },
     mode === 'test' ? ({ ...authority, mode: 'test' } as TenantPassWrite) : authority,
   );
+}
 
 const storedSurface = async (id: string) =>
   (
@@ -116,20 +122,21 @@ describe('scanning.desk', () => {
   it('refuses the Console layout on Live without the plan, and leaves Handheld alone', async () => {
     const door = await makeScanner();
     await setDesk(0);
-    expect(await refusedWhen(() => setSurface(door.id, 'live', 'operator'))).toMatchObject({
+    expect(await refusedWhen(() => setType(door.id, 'live', 'operator'))).toMatchObject({
       status: 403,
       code: 'FEATURE_NOT_INCLUDED',
     });
-    expect(await refusedWhen(() => setSurface(door.id, 'live', 'phone'))).toBeNull();
+    expect(await storedSurface(door.id)).toBe('phone');
+    expect(await refusedWhen(() => setType(door.id, 'live', 'scanner'))).toBeNull();
     await setDesk(1);
-    expect(await refusedWhen(() => setSurface(door.id, 'live', 'operator'))).toBeNull();
+    expect(await refusedWhen(() => setType(door.id, 'live', 'operator'))).toBeNull();
     expect(await storedSurface(door.id)).toBe('operator');
   });
 
   it('a downgrade keeps the Console a device already has', async () => {
     await setDesk(1);
     const desk = await makeScanner();
-    await setSurface(desk.id, 'live', 'operator');
+    await setType(desk.id, 'live', 'operator');
     await setDesk(0);
     expect(
       await refusedWhen(() =>
@@ -165,7 +172,7 @@ describe('scanning.desk', () => {
   it('is waived in Test where the route opts in', async () => {
     const door = await makeScanner({}, 'test');
     await setDesk(0);
-    expect(await refusedWhen(() => setSurface(door.id, 'test', 'operator'))).toBeNull();
+    expect(await refusedWhen(() => setType(door.id, 'test', 'operator'))).toBeNull();
     expect(await storedSurface(door.id)).toBe('operator');
   });
 });

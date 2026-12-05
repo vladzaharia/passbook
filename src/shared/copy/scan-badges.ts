@@ -23,7 +23,9 @@ export const SCAN_BADGE_COPY = {
   pinWeak: 'Pick a PIN that is not a run or a repeat.',
   badgesOn: 'Staff PIN alone becomes Medium. Actions set to High need a badge and PIN.',
   lowerWarning: 'Low lets a photo of a badge sign in and approve.',
-  rollingCadence: 'Google: every {google}. Apple: every 30 min, works up to 90 min.',
+  /** Fill {window} from `rollingWorksUpToS` in `shared/rolling-code.ts`. */
+  rollingCadence:
+    'Google: every {google}, works up to {window}. Apple: every 30 min, works up to 90 min.',
   linkedNotice: 'Your pass {name} can now sign in to scanning at {org}.',
   stepUp: 'Confirm with Polaris ID',
 } as const;
@@ -95,6 +97,11 @@ export const BADGE_SETUP_COPY = {
   expires: 'Expires',
   firstSignIn: 'First sign-in',
   otherPhone: 'Other phone',
+  readySubject: 'Badge ready',
+  readyLine:
+    '{name} set a badge PIN. Their badge is ready. Check Activity if this was not expected.',
+  pinResetLine: 'An admin at {org} reset your badge PIN. Set a new one to sign in at High.',
+  notMeBadge: 'Badge: {pass}.',
   notMeSubject: 'Staff badge PIN reported as not theirs at {org}',
   notMeLine: '{name} says the PIN set on their badge was not theirs. Review the badge.',
 } as const;

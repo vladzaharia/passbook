@@ -296,11 +296,11 @@ beforeEach(async () => {
   org = await makeOrg(f);
   otherOrg = await makeOrg(f);
   own = {
-    author: await member(org.id, ['template_author', 'template_publisher']),
+    author: await member(org.id, ['template_author', 'template_reviewer']),
     reviewer: await member(org.id, ['template_reviewer']),
   };
   other = {
-    author: await member(otherOrg.id, ['template_author', 'template_publisher']),
+    author: await member(otherOrg.id, ['template_author', 'template_reviewer']),
     reviewer: await member(otherOrg.id, ['template_reviewer']),
   };
 });

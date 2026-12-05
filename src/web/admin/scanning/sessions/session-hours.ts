@@ -25,6 +25,15 @@ export function hoursProblem(on: boolean, hours: WeeklyHours | undefined): strin
   return Object.values(weekProblems(hours))[0] ?? null;
 }
 
+/** Some span ends before it starts: it runs into the next day. */
+export const runsPastMidnight = (hours: WeeklyHours | undefined) =>
+  DAYS.some((d) =>
+    (hours?.[d] ?? []).some((text) => {
+      const [from = '', to = ''] = text.split('-');
+      return to !== '24:00' && to < from;
+    }),
+  );
+
 /** What the server takes: only a valid, switched-on week; null clears the hours. */
 export const hoursBody = (
   on: boolean,

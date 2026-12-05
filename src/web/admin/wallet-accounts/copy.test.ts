@@ -26,7 +26,6 @@ describe('wallet accounts copy', () => {
           "check": "The account check has not passed.",
           "held": "Held by PassBook: abuse",
           "revoked": "Revoked.",
-          "roundTrip": "Save a pass from Test mode first.",
           "source": "Pick a source first.",
         },
       }

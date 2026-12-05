@@ -22,6 +22,8 @@ const LOCALE = /^[A-Za-z]{2,3}(?:[-_][A-Za-z0-9]{2,8}){0,3}$/;
 const IMAGE = new RegExp(`^(${SLOT_NAMES.join('|')})(?:@([23])x)?\\.png$`);
 const IGNORED = new Set(['.DS_Store', 'manifest.json', 'signature', 'Thumbs.db']);
 
+const MAX_PATH_BYTES = 255;
+
 export class PathError extends Error {
   readonly code: string;
   constructor(code: string, message: string) {
@@ -33,6 +35,8 @@ export class PathError extends Error {
 
 /** Normalises one archive path. Returns null for entries to drop silently (directories, junk). */
 export function cleanPath(raw: string, prefix: string | null): string | null {
+  if (new TextEncoder().encode(raw).length > MAX_PATH_BYTES)
+    throw new PathError('PATH_TOO_LONG', 'Archive path is longer than 255 bytes.');
   if (raw.includes('\0')) throw new PathError('PATH_NUL', 'Archive path contains a NUL byte.');
   if (raw.includes('\\')) throw new PathError('PATH_BACKSLASH', `Backslash in path ${raw}.`);
   if (raw.startsWith('/') || /^[A-Za-z]:/.test(raw))

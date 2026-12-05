@@ -2,10 +2,10 @@ import { Eye, EyeOff } from 'lucide-react';
 import { type ReactNode, useId, useState } from 'react';
 import { cn } from '../lib/cn.ts';
 import { Button } from './button.tsx';
-import { Callout } from './callout.tsx';
 import { CheckboxField } from './checkbox.tsx';
 import { CopyButton } from './copy-button.tsx';
 import { IconButton } from './icon-button.tsx';
+import { middle, RevealPanel } from './reveal-panel.tsx';
 import { Tooltip } from './tooltip.tsx';
 
 export interface SecretField {
@@ -15,13 +15,8 @@ export interface SecretField {
   secret?: boolean;
   /** The copy button's name when "Copy <label>" reads wrong: "Copy endpoint URL". */
   copyLabel?: string;
-  /** Catches the foil sheen (default true); one sheen per reveal reads best. */
+  /** A CopyField catches the foil sheen (default true); in a reveal only the first secret does. */
   sheen?: boolean;
-}
-
-/** "abcdefghij…uvwxyz" for long values; the full value is in the tooltip. */
-export function middle(value: string, keep = 12): string {
-  return value.length > keep * 2 + 1 ? `${value.slice(0, keep)}…${value.slice(-keep)}` : value;
 }
 
 /** A labelled value with Show and Copy in their own columns. */
@@ -70,8 +65,8 @@ export function CopyField({ label, value, secret = true, copyLabel, sheen = true
 }
 
 /**
- * A secret shown once: a warning, labelled masked fields with Copy, and "I saved the secret"
- * gating Done. The body turns in once and each value catches one foil sheen.
+ * A secret shown once, through `RevealPanel` (an adapter for one release): the fields in order,
+ * masked ones with Reveal, every one with Copy, and "I saved the secret" gating Done.
  */
 export function SecretReveal({
   fields,
@@ -92,11 +87,17 @@ export function SecretReveal({
 }) {
   const [saved, setSaved] = useState(false);
   return (
-    <div className={cn('wl-turn flex flex-col gap-4', className)}>
-      <Callout tone="warning">Copy the secret now. It is not shown again.</Callout>
-      {fields.map((f) => (
-        <CopyField key={f.label} {...f} />
-      ))}
+    <RevealPanel
+      onceNote
+      values={fields.map((f) => ({
+        kind: 'secret',
+        label: f.label,
+        value: f.value,
+        masked: f.secret !== false,
+        ...(f.copyLabel ? { copyLabel: f.copyLabel } : {}),
+      }))}
+      className={className}
+    >
       {children}
       <div className="flex flex-wrap items-center justify-between gap-3">
         <CheckboxField
@@ -108,6 +109,6 @@ export function SecretReveal({
           {doneLabel}
         </Button>
       </div>
-    </div>
+    </RevealPanel>
   );
 }

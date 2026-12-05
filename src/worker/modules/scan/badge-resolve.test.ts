@@ -3,6 +3,7 @@ import { makeUser } from '../../../../test/helpers/index.ts';
 import { formatRollingCode } from '../../../shared/rolling-code.ts';
 import { run } from '../../platform/db.ts';
 import { nextUid, type ResolveKit, resolveKit, tagRead } from './badge-resolve-test-fixtures.ts';
+import { seedRolling } from './rolling-test-fixtures.ts';
 import { enrolledSunTag, sunKeyset, sunTap } from './sun-test-fixtures.ts';
 import { codeOf, setPass } from './test-kit.ts';
 
@@ -101,12 +102,44 @@ describe('each read kind', () => {
     expect(await resolve({ ...read, method: 'nfc' })).toMatchObject({ ok: true, factor: 'static' });
   });
 
-  it('a rolling G code is refused until BL11 verifies it', async () => {
+  it('a rolling G code of no pass is not found', async () => {
     const read = { code: formatRollingCode('G', HANDLE, '12345678'), method: 'camera' };
     expect(await resolve(read)).toEqual({
       ok: false,
       code: 'BADGE_NOT_ACCEPTED',
-      cause: 'rolling_unavailable',
+      cause: 'not_found',
+    });
+  });
+
+  it('a live rolling G code is a rolling factor; the same step again is used', async () => {
+    const { pass } = await linked();
+    const seeded = await seedRolling(bk.kit, pass);
+    const read = { code: await seeded.code('G'), method: 'camera' };
+    expect(await resolve(read)).toMatchObject({ ok: true, factor: 'rolling', passId: pass.id });
+    await run(
+      bk.kit.env.DB,
+      'INSERT INTO pass_rolling_marks (pass_id, channel, step) VALUES (?, ?, ?)',
+      [pass.id, 'G', seeded.stepAt('G', bk.kit.clock.now())],
+    );
+    expect(await resolve(read)).toEqual({
+      ok: false,
+      code: 'BADGE_CODE_USED',
+      cause: 'rolling_used',
+    });
+  });
+
+  it('a spent step of a pass with no badge link gives no hint', async () => {
+    const pass = await bk.pass();
+    const seeded = await seedRolling(bk.kit, pass);
+    await run(
+      bk.kit.env.DB,
+      'INSERT INTO pass_rolling_marks (pass_id, channel, step) VALUES (?, ?, ?)',
+      [pass.id, 'G', seeded.stepAt('G', bk.kit.clock.now())],
+    );
+    expect(await resolve({ code: await seeded.code('G'), method: 'camera' })).toMatchObject({
+      ok: false,
+      code: 'BADGE_NOT_ACCEPTED',
+      cause: 'not_linked',
     });
   });
 });

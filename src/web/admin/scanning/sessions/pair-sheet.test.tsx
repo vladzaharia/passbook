@@ -2,6 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { dismissStepUp, setStepUpSession, stepUpState } from '@/web/lib/step-up.ts';
 import { installDomShims, json, stubFetch } from '@/web/lib/test-utils.tsx';
 import { pairing } from '../setup/test-fixtures.ts';
 import { PairSheet } from './pair-sheet.tsx';
@@ -49,7 +50,11 @@ function open(onClose = vi.fn()) {
 }
 
 beforeEach(() => installDomShims());
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  setStepUpSession(null);
+  dismissStepUp();
+});
 
 describe('PairSheet', () => {
   it('rolls to the next code when a device pairs, with one unpaired row at a time', async () => {
@@ -72,5 +77,32 @@ describe('PairSheet', () => {
     await waitFor(() => expect(calls).toContain('revoke 1'));
     expect(onClose).toHaveBeenCalled();
     expect(calls.filter((c) => c.startsWith('create'))).toHaveLength(1);
+  });
+
+  it('revokes the live code when unmounted without Close', async () => {
+    const calls = setup({});
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const view = render(
+      <QueryClientProvider client={client}>
+        <PairSheet sessionId="session-1" onClose={vi.fn()} pollMs={20} />
+      </QueryClientProvider>,
+    );
+    await screen.findByText('ABCDE-FGHJK');
+    view.unmount();
+    await waitFor(() => expect(calls).toContain('revoke 1'));
+  });
+
+  it('asks for a fresh sign-in before minting when the session is stale', async () => {
+    const calls = setup({});
+    setStepUpSession({
+      read: () =>
+        ({ authenticated: true, authTime: Date.now() - 3_600_000 }) as unknown as ReturnType<
+          NonNullable<Parameters<typeof setStepUpSession>[0]>['read']
+        >,
+      refetch: () => Promise.reject(new Error('unused')),
+    });
+    open();
+    await waitFor(() => expect(stepUpState().phase).toBe('asked'));
+    expect(calls).toEqual([]);
   });
 });

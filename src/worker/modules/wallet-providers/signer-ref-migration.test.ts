@@ -33,7 +33,7 @@ const signers = (credentialId: string) =>
 describe('0346 signer backfill', () => {
   it('gives every version of a signer-referenced credential its signer, and leaves an own key NULL', async () => {
     if (!backfill) throw new Error('0346 backfill statement');
-    const secret = (await readGoogleSecret(m.ctx, m.platform.id)).credentials;
+    const secret = (await readGoogleSecret(m.ctx, m.platform)).credentials;
     const save = async (orgName: string, issuerId: string) => {
       const org = await m.org(orgName);
       const first = await saveSystemCredential(

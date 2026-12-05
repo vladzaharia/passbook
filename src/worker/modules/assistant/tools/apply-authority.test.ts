@@ -13,12 +13,7 @@ beforeAll(async () => {
   t = await toolKit();
 });
 
-const ALL = [
-  'template_author',
-  'template_reviewer',
-  'template_publisher',
-  'pass_operator',
-] as const;
+const ALL = ['template_author', 'template_reviewer', 'pass_operator'] as const;
 const draft = {
   base: { blueprintId: STORE },
   ops: [{ op: 'meta', name: 'Gym' }],

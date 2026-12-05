@@ -112,40 +112,33 @@ export async function verifySunTap(
     if (keyset.mode !== mode)
       return refuse('TAG_SUN_MODE', mode === 'live' ? 'test_pass' : 'live_pass');
     // A relayed URL is a bearer credential: the tag the reader touched must be the one that signed it.
-    // A random-ID tag reports a fresh UID per read, so `uidRandom` is exempt; a typed UID has no URL.
-    // Residual: a phone emulating the tag reports a random or absent UID and skips this check (register D08-02).
-    if (
-      read.uid !== undefined &&
-      read.uidRandom !== true &&
-      read.source !== 'keyboard' &&
-      read.uid.toLowerCase() !== verified.read.uid.toLowerCase()
-    ) {
-      const { ref } = await tagRef(ctx.env, orgId, mode, verified.read.uid);
+    // A random-ID tag reports a fresh UID per read, so `uidRandom` is exempt.
+    const { ref, hint } = await tagRef(ctx.env, orgId, mode, verified.read.uid);
+    const seen = {
+      keysetId: keyset.id,
+      slug: keyset.slug,
+      keyVersion: key.version,
+      ctr: verified.read.counter,
+    };
+    const reported = read.uid !== undefined && read.uidRandom !== true;
+    const mismatch = reported && read.uid?.toLowerCase() !== verified.read.uid.toLowerCase();
+    // A tag programmed here, or first read with its fixed ID, is a fixed-ID tag for good: a read that names no ID, or a random one, is a relay (register D08-02).
+    // Not covered: a tag not yet read with its ID, inspect/preview reads (they consume nothing), a full UID clone.
+    const stored = reported ? null : await sunStoredByRef(ctx.env.DB, orgId, mode, ref);
+    if (mismatch || stored?.uidFixed)
       return {
         ok: false,
         code: 'TAG_SUN_UID_MISMATCH',
         reason: 'tag_invalid',
-        burn: {
-          ref,
-          seen: {
-            keysetId: keyset.id,
-            slug: keyset.slug,
-            keyVersion: key.version,
-            ctr: verified.read.counter,
-          },
-        },
+        burn: { ref, seen },
       };
-    }
-    const { ref, hint } = await tagRef(ctx.env, orgId, mode, verified.read.uid);
     return {
       ok: true,
       proof: {
         ref,
         hint,
-        keysetId: keyset.id,
-        slug: keyset.slug,
-        keyVersion: key.version,
-        ctr: verified.read.counter,
+        ...seen,
+        uidFixed: reported,
         active: key.active,
       },
     };

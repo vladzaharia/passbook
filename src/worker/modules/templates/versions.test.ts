@@ -623,9 +623,9 @@ describe('POST /templates/{id}/versions', () => {
   it('separates authoring from publish capability, and masks another tenant', async () => {
     const t = await seed(orgId, 'Capability Draft');
     const author = await member(orgId, ['template_author']);
-    const publisher = await member(orgId, ['template_publisher']);
+    const publisher = await member(orgId, ['template_reviewer']);
     const reader = await member(orgId, ['read_only']);
-    const foreign = await member(otherOrgId, ['template_author', 'template_publisher']);
+    const foreign = await member(otherOrgId, ['template_author', 'template_reviewer']);
     const body = draft({ assets: same(t.assets), manifest: manifest('Capability Draft Changed') });
     await expectProblem(await save(t.id, body, reader.headers), 403, 'FORBIDDEN');
     await expectProblem(await save(t.id, body, publisher.headers), 403, 'FORBIDDEN');

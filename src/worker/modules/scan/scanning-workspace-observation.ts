@@ -106,6 +106,8 @@ const observedSessionSchema = z.object({
     created_at: TimestampSchema,
     updated_at: TimestampSchema,
     config_epoch: z.number().int(),
+    archived_at: TimestampSchema.nullable().default(null),
+    deleted_at: TimestampSchema.nullable().default(null),
   }),
   device: z.object({
     scanner_id: IdSchema,

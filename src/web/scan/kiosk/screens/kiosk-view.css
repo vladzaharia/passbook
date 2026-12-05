@@ -213,6 +213,18 @@
   align-content: center;
 }
 
+.kview:has(.khand) {
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+}
+.kview:has(.khand) .khand {
+  grid-row: 4;
+  grid-column: 1;
+  justify-self: center;
+}
+.kview:has(.khand) .kview-actions {
+  grid-row: 5;
+}
+
 /* Landscape: card left, the verdict actions right. */
 @media (min-aspect-ratio: 1 / 1) {
   .kview:not([data-calm]):has(.kpass) {
@@ -233,5 +245,20 @@
     grid-column: 2;
     align-self: center;
     width: 100%;
+  }
+  .kview:has(.khand):not([data-calm]) {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+  .kview:has(.khand) .kview-stage {
+    grid-row: 3 / span 2;
+  }
+  .kview:has(.khand) .khand {
+    grid-row: 3;
+    grid-column: 2;
+    align-self: end;
+  }
+  .kview:has(.khand) .kview-actions {
+    grid-row: 4;
+    align-self: start;
   }
 }

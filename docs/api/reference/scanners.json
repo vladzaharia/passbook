@@ -565,7 +565,8 @@
           "updatedAt": 1795399200000,
           "deviceCount": 1,
           "onlineCount": 1,
-          "today": 142
+          "today": 142,
+          "archivedAt": null
         }
       ],
       "nextCursor": "c1.4812"
@@ -632,6 +633,7 @@
       "deviceCount": 1,
       "onlineCount": 1,
       "today": 142,
+      "archivedAt": null,
       "devices": [
         {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -640,6 +642,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -842,6 +852,7 @@
       "deviceCount": 1,
       "onlineCount": 1,
       "today": 142,
+      "archivedAt": null,
       "devices": [
         {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -850,6 +861,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -1056,6 +1075,7 @@
       "deviceCount": 1,
       "onlineCount": 1,
       "today": 142,
+      "archivedAt": null,
       "devices": [
         {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -1064,6 +1084,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -1214,6 +1242,14 @@
       "deviceRole": "scan",
       "surface": "auto",
       "effectiveSurface": "phone",
+      "type": "scanner",
+      "view": {
+        "type": "scanner",
+        "suspended": {
+          "key": "scanning.desk",
+          "includedFrom": "standard"
+        }
+      },
       "overrides": {},
       "settings": {
         "checkIn": {
@@ -1363,6 +1399,14 @@
       "deviceRole": "scan",
       "surface": "auto",
       "effectiveSurface": "phone",
+      "type": "scanner",
+      "view": {
+        "type": "scanner",
+        "suspended": {
+          "key": "scanning.desk",
+          "includedFrom": "standard"
+        }
+      },
       "overrides": {},
       "settings": {
         "checkIn": {
@@ -1868,6 +1912,7 @@
       "deviceCount": 1,
       "onlineCount": 1,
       "today": 142,
+      "archivedAt": null,
       "devices": [
         {
           "id": "0193a1b2-7c00-7000-8000-000000000012",
@@ -1876,6 +1921,14 @@
           "deviceRole": "scan",
           "surface": "auto",
           "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
           "overrides": {},
           "settings": {
             "checkIn": {
@@ -3058,6 +3111,14 @@
       "deviceRole": "scan",
       "surface": "auto",
       "effectiveSurface": "phone",
+      "type": "scanner",
+      "view": {
+        "type": "scanner",
+        "suspended": {
+          "key": "scanning.desk",
+          "includedFrom": "standard"
+        }
+      },
       "typeStatus": {
         "state": "applied",
         "requestedAt": 1795570500000,
@@ -3222,6 +3283,449 @@
         "reason": "plan",
         "plan": "scanning.desk"
       }
+    }
+  },
+  "scanners.postScanningSessionsByIdArchive": {
+    "description": "Ends the session if it is still running, signs its devices out, cancels its open help and makes it read-only. An active session in use within the last day is refused. A repeat changes nothing.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000091",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "orgName": "Northwind Climbing",
+      "mode": "live",
+      "name": "Evening shift",
+      "status": "ended",
+      "accepts": {
+        "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+        "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+      },
+      "settings": {
+        "checkIn": {
+          "mode": "daily"
+        },
+        "direction": "in",
+        "showPhoto": false,
+        "acceptAllTemplates": false,
+        "flow": "auto",
+        "defaultActionId": "admit",
+        "roleWithoutSignIn": "door",
+        "staffSignIn": false,
+        "letInAgain": "anyone",
+        "reader": "barcode",
+        "lookup": false,
+        "offline": false,
+        "whenOffline": "stop",
+        "dailyAmount": 30,
+        "hardLimit": false,
+        "approvals": "managers",
+        "tags": {
+          "assign": "desk",
+          "assignAll": "desk",
+          "level": "off",
+          "types": ["generic"],
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
+        },
+        "appearance": "system",
+        "monitorAudience": "public",
+        "sound": false,
+        "customer": {
+          "welcome": "Welcome to Northwind",
+          "refusedLine": "Please see the front desk",
+          "greet": false,
+          "showReady": false,
+          "showDraft": false
+        }
+      },
+      "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
+      "timeZone": "America/Los_Angeles",
+      "hold": null,
+      "remoteApprovals": false,
+      "createdAt": 1794362400000,
+      "updatedAt": 1795399200000,
+      "deviceCount": 1,
+      "onlineCount": 1,
+      "today": 142,
+      "archivedAt": 1795572000000,
+      "devices": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-000000000012",
+          "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+          "name": "Front desk tablet",
+          "deviceRole": "scan",
+          "surface": "auto",
+          "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
+          "overrides": {},
+          "settings": {
+            "checkIn": {
+              "mode": "daily"
+            },
+            "direction": "in",
+            "showPhoto": false,
+            "acceptAllTemplates": false,
+            "flow": "auto",
+            "defaultActionId": "admit",
+            "roleWithoutSignIn": "door",
+            "staffSignIn": false,
+            "letInAgain": "anyone",
+            "reader": "barcode",
+            "lookup": false,
+            "offline": false,
+            "whenOffline": "stop",
+            "dailyAmount": 30,
+            "hardLimit": false,
+            "approvals": "managers",
+            "tags": {
+              "assign": "desk",
+              "assignAll": "desk",
+              "level": "off",
+              "types": ["generic"],
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
+            },
+            "appearance": "system",
+            "monitorAudience": "public",
+            "sound": false
+          },
+          "capabilities": {
+            "width": 320,
+            "height": 100,
+            "touch": false,
+            "camera": "available",
+            "keyboard": false,
+            "nativeBarcode": false,
+            "native": {
+              "platform": "ios",
+              "appVersion": "1.4.2",
+              "camera": {
+                "available": false,
+                "permission": "prompt"
+              },
+              "keyboard": {
+                "supported": false,
+                "connected": false,
+                "connectionObservable": false
+              },
+              "nfc": {
+                "available": false,
+                "reading": false,
+                "continuous": false,
+                "formats": ["ndef"]
+              },
+              "haptics": false,
+              "lock": "manual",
+              "vas": {
+                "deviceSupported": false,
+                "available": false,
+                "reader": "proximityReader",
+                "reason": ""
+              },
+              "externalReader": {
+                "mode": "keyboard",
+                "connected": false
+              },
+              "customerDisplay": {
+                "supported": false,
+                "available": false,
+                "active": true
+              },
+              "layout": {
+                "posture": "folded",
+                "division": {
+                  "x": 38,
+                  "y": 19,
+                  "width": 320,
+                  "height": 100
+                }
+              }
+            },
+            "hardware": [
+              {
+                "kind": "camera",
+                "count": 12,
+                "builtIn": false,
+                "connected": false,
+                "state": "active"
+              }
+            ],
+            "nfcReader": {
+              "state": "ready",
+              "model": "acr1555u",
+              "transport": "usb",
+              "pinned": false,
+              "pinnedBy": "device",
+              "label": "Front desk",
+              "firmware": "1.3.1",
+              "battery": {
+                "percent": 4,
+                "low": false,
+                "charging": false
+              },
+              "code": "READER_NOT_FOUND"
+            },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
+            },
+            "draftFailures": 1,
+            "surfaces": ["phone"],
+            "preferred": "phone"
+          },
+          "reportedAt": 1795570500000,
+          "paired": true,
+          "online": true,
+          "revoked": false,
+          "lastSeenAt": 1795570500000,
+          "updatedAt": 1795399200000,
+          "configRevision": 3,
+          "signIn": "paired",
+          "adminName": "Sam Rivera"
+        }
+      ]
+    }
+  },
+  "scanners.postScanningSessionsByIdRestore": {
+    "description": "Makes an archived session editable again. It stays ended and its devices stay signed out. A repeat changes nothing.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000091",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "orgName": "Northwind Climbing",
+      "mode": "live",
+      "name": "Evening shift",
+      "status": "ended",
+      "accepts": {
+        "templateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+        "eventIds": ["0193a1b2-7c00-7000-8000-0000000000e1"]
+      },
+      "settings": {
+        "checkIn": {
+          "mode": "daily"
+        },
+        "direction": "in",
+        "showPhoto": false,
+        "acceptAllTemplates": false,
+        "flow": "auto",
+        "defaultActionId": "admit",
+        "roleWithoutSignIn": "door",
+        "staffSignIn": false,
+        "letInAgain": "anyone",
+        "reader": "barcode",
+        "lookup": false,
+        "offline": false,
+        "whenOffline": "stop",
+        "dailyAmount": 30,
+        "hardLimit": false,
+        "approvals": "managers",
+        "tags": {
+          "assign": "desk",
+          "assignAll": "desk",
+          "level": "off",
+          "types": ["generic"],
+          "confirmBasic": "staff",
+          "chooseSeconds": 0,
+          "offlineRecordMaxAge": 30
+        },
+        "appearance": "system",
+        "monitorAudience": "public",
+        "sound": false,
+        "customer": {
+          "welcome": "Welcome to Northwind",
+          "refusedLine": "Please see the front desk",
+          "greet": false,
+          "showReady": false,
+          "showDraft": false
+        }
+      },
+      "zoneIds": ["0193a1b2-7c00-7000-8000-000000000081"],
+      "timeZone": "America/Los_Angeles",
+      "hold": null,
+      "remoteApprovals": false,
+      "createdAt": 1794362400000,
+      "updatedAt": 1795399200000,
+      "deviceCount": 1,
+      "onlineCount": 1,
+      "today": 142,
+      "archivedAt": null,
+      "devices": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-000000000012",
+          "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+          "name": "Front desk tablet",
+          "deviceRole": "scan",
+          "surface": "auto",
+          "effectiveSurface": "phone",
+          "type": "scanner",
+          "view": {
+            "type": "scanner",
+            "suspended": {
+              "key": "scanning.desk",
+              "includedFrom": "standard"
+            }
+          },
+          "overrides": {},
+          "settings": {
+            "checkIn": {
+              "mode": "daily"
+            },
+            "direction": "in",
+            "showPhoto": false,
+            "acceptAllTemplates": false,
+            "flow": "auto",
+            "defaultActionId": "admit",
+            "roleWithoutSignIn": "door",
+            "staffSignIn": false,
+            "letInAgain": "anyone",
+            "reader": "barcode",
+            "lookup": false,
+            "offline": false,
+            "whenOffline": "stop",
+            "dailyAmount": 30,
+            "hardLimit": false,
+            "approvals": "managers",
+            "tags": {
+              "assign": "desk",
+              "assignAll": "desk",
+              "level": "off",
+              "types": ["generic"],
+              "confirmBasic": "staff",
+              "chooseSeconds": 0,
+              "offlineRecordMaxAge": 30
+            },
+            "appearance": "system",
+            "monitorAudience": "public",
+            "sound": false
+          },
+          "capabilities": {
+            "width": 320,
+            "height": 100,
+            "touch": false,
+            "camera": "available",
+            "keyboard": false,
+            "nativeBarcode": false,
+            "native": {
+              "platform": "ios",
+              "appVersion": "1.4.2",
+              "camera": {
+                "available": false,
+                "permission": "prompt"
+              },
+              "keyboard": {
+                "supported": false,
+                "connected": false,
+                "connectionObservable": false
+              },
+              "nfc": {
+                "available": false,
+                "reading": false,
+                "continuous": false,
+                "formats": ["ndef"]
+              },
+              "haptics": false,
+              "lock": "manual",
+              "vas": {
+                "deviceSupported": false,
+                "available": false,
+                "reader": "proximityReader",
+                "reason": ""
+              },
+              "externalReader": {
+                "mode": "keyboard",
+                "connected": false
+              },
+              "customerDisplay": {
+                "supported": false,
+                "available": false,
+                "active": true
+              },
+              "layout": {
+                "posture": "folded",
+                "division": {
+                  "x": 38,
+                  "y": 19,
+                  "width": 320,
+                  "height": 100
+                }
+              }
+            },
+            "hardware": [
+              {
+                "kind": "camera",
+                "count": 12,
+                "builtIn": false,
+                "connected": false,
+                "state": "active"
+              }
+            ],
+            "nfcReader": {
+              "state": "ready",
+              "model": "acr1555u",
+              "transport": "usb",
+              "pinned": false,
+              "pinnedBy": "device",
+              "label": "Front desk",
+              "firmware": "1.3.1",
+              "battery": {
+                "percent": 4,
+                "low": false,
+                "charging": false
+              },
+              "code": "READER_NOT_FOUND"
+            },
+            "displays": [
+              {
+                "id": "main",
+                "kind": "inner",
+                "width": 320,
+                "height": 100
+              }
+            ],
+            "arrangement": {
+              "key": "tier",
+              "source": "device"
+            },
+            "draftFailures": 1,
+            "surfaces": ["phone"],
+            "preferred": "phone"
+          },
+          "reportedAt": 1795570500000,
+          "paired": true,
+          "online": true,
+          "revoked": false,
+          "lastSeenAt": 1795570500000,
+          "updatedAt": 1795399200000,
+          "configRevision": 3,
+          "signIn": "paired",
+          "adminName": "Sam Rivera"
+        }
+      ]
+    }
+  },
+  "scanners.postScanningSessionsByIdDevicesType": {
+    "description": "Switches up to 50 devices of a session to one type in place, all or nothing. A refused batch names each refused device. Add dryRun to see each device's warnings and refusal without changing any.",
+    "request": {
+      "deviceIds": ["0193a1b2-7c00-7000-8000-000000000012"],
+      "type": "operator"
+    },
+    "response": {
+      "dryRun": false,
+      "devices": []
     }
   }
 }

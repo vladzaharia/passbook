@@ -1,0 +1,68 @@
+import { loadKekRing } from '../../platform/crypto.ts';
+import { AppError } from '../../platform/errors.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import type { ScanActor } from './guard.ts';
+import type { Candidate } from './repo-lookup.ts';
+import { raiseMark, rollingRowOf, rollingSeedCheck } from './repo-rolling-marks.ts';
+import type { RollingDoorRead } from './resolve-candidates.ts';
+import { type RollingParsed, verifyAgainstRow, verifyRollingRead } from './rolling-verify.ts';
+import { scanWriteGrant } from './scan-write-grant.ts';
+
+/**
+ * A door read of a rolling code (`access` purpose, any channel): its pass verified against the sealed row read
+ * in the claim's own batch, or no candidate. A verified read raises the channel's mark in one fenced
+ * statement, so the same step no longer signs a badge in or approves anything (D12).
+ */
+export async function verifyDoorRolling(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  door: RollingDoorRead,
+  results: readonly D1Result[],
+  candidates: Candidate[] | null,
+): Promise<Candidate[] | null> {
+  if (!candidates) return candidates;
+  const row = rollingRowOf(results[door.rowIndex], actor.orgId);
+  if (!row) return [];
+  const ring = await loadKekRing(ctx.env);
+  const verdict = await verifyAgainstRow(
+    ctx.env,
+    ring,
+    row,
+    door.read,
+    'access',
+    actor.gateAt ?? ctx.clock.now(),
+  );
+  if (!verdict.ok) return [];
+  try {
+    const g = scanWriteGrant(ctx, actor, {
+      purpose: 'org_mode.scan.rolling_mark',
+      now: ctx.clock.now(),
+      tables: ['pass_rolling_marks'],
+      checks: [rollingSeedCheck(verdict.passId, verdict.handleRef)],
+    });
+    raiseMark(g, verdict.passId, verdict.channel, verdict.step);
+    await g.commit();
+  } catch (error) {
+    if (!(error instanceof AppError)) throw error;
+    ctx.log.info('scan.rolling_refused', { orgId: actor.orgId, code: error.code });
+    return [];
+  }
+  return candidates.filter((c) => c.pass.id === verdict.passId);
+}
+
+/** A queued rolling read at sync: does its value hold at the time the door read it (D14)? No mark is raised here. */
+export async function rollingHoldsAt(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  read: RollingParsed,
+  at: number,
+): Promise<boolean> {
+  const verdict = await verifyRollingRead(
+    ctx,
+    { orgId: actor.orgId, mode: actor.mode },
+    read,
+    'access',
+    at,
+  );
+  return verdict.ok;
+}

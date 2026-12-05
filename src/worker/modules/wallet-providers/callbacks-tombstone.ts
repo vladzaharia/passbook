@@ -34,12 +34,11 @@ export async function persistSamsungTombstone(
   if (op?.kind !== 'revoke' || op.state !== 'succeeded') return false;
   const original = await getProjectionRetirementMetadata(
     ctx.env.DB,
+    scope,
     op.identityProjectionReleaseId,
   );
   if (
     original?.provider !== 'samsung' ||
-    original.orgId !== scope.orgId ||
-    original.mode !== scope.mode ||
     original.accountId !== op.accountId ||
     original.id !== op.projectionReleaseId
   )

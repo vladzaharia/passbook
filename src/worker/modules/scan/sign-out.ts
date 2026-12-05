@@ -50,7 +50,7 @@ async function lentBindingOf(
 }> {
   const db = ctx.env.DB;
   await ensureCredentialRefKeyset(db, ctx.env);
-  const identity = await identifyRead(ctx, actor, read);
+  const identity = await identifyRead(ctx, actor, read, actor);
   const tag = await tagByRef(db, actor.orgId, actor.mode, identity.ref);
   await assertReadMatches(ctx, actor, identity, tag);
   if (!tag) throw notFound();

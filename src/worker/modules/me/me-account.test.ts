@@ -9,6 +9,7 @@ import {
   makeUser,
 } from '../../../../test/helpers/index.ts';
 import { all, run } from '../../platform/db.ts';
+import { sha256Hex } from '../../platform/ids.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
 import { PLATFORM_IDENTITY_ID } from '../identities/resolver.ts';
 
@@ -124,5 +125,59 @@ describe('make primary', () => {
       });
     await expectProblem(await post(other.primaryEmail), 404, 'EMAIL_NOT_FOUND');
     expect((await post('nope')).status).toBe(422);
+  });
+});
+
+describe('email change notices and weak-session limits', () => {
+  const addVerified = (userId: string, email: string) =>
+    run(
+      h.env.DB,
+      "INSERT INTO user_emails (email, user_id, verified_via, verified_at) VALUES (?, ?, 'magic_link', 0)",
+      [email, userId],
+    );
+
+  it('mails the other verified addresses when the primary moves', async () => {
+    const { user, session } = await setup();
+    const extra = `extra-${Math.random().toString(36).slice(2)}@example.test`;
+    await addVerified(user.id, extra);
+    h.mail.length = 0;
+    const res = await h.call(`/api/v1/me/emails/${encodeURIComponent(extra)}/primary`, {
+      method: 'POST',
+      headers: session.headers,
+    });
+    expect(res.status).toBe(200);
+    const notices = h.mail.filter((m) => m.subject === 'Your PassBook email addresses changed');
+    expect(notices.map((m) => m.to)).not.toContain(extra);
+    expect(notices.length).toBeGreaterThan(0);
+    expect(notices[0]?.text).toContain(extra);
+  });
+
+  it('an email session ends only email sessions; a Polaris ID session survives', async () => {
+    const { user } = await setup();
+    const session = await makeSession(f(), { userId: user.id, amr: 'magic_link' });
+    const strong = await makeSession(f(), { userId: user.id, amr: 'oidc', roles: ['admin'] });
+    await makeSession(f(), { userId: user.id, amr: 'magic_link' });
+    await expectProblem(
+      await h.call(`/api/v1/me/sessions/${await sha256Hex(strong.cookieValue)}`, {
+        method: 'DELETE',
+        headers: session.headers,
+      }),
+      404,
+      'SESSION_NOT_FOUND',
+    );
+    const res = await h.call('/api/v1/me/sessions/revoke-all', {
+      method: 'POST',
+      headers: session.headers,
+    });
+    expect(res.status).toBe(200);
+    const rows = await all<{ amr: string; revoked_at: number | null }>(
+      h.env.DB,
+      'SELECT amr, revoked_at FROM sessions WHERE user_id = ?',
+      [user.id],
+    );
+    expect(rows.filter((r) => r.amr === 'oidc').every((r) => r.revoked_at === null)).toBe(true);
+    expect(rows.filter((r) => r.amr === 'magic_link').every((r) => r.revoked_at !== null)).toBe(
+      true,
+    );
   });
 });

@@ -12,6 +12,7 @@
           "failed24h": 0,
           "uncertain": 4,
           "uncertainWaiting": 1,
+          "unconfirmedClosed": 0,
           "callbackAt": 1795568400000
         }
       ]

@@ -304,5 +304,16 @@
       "setupCode": "7KCM-4XHF",
       "setupExpiresAt": 1795570500000
     }
+  },
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdInvite": {
+    "description": "Sends the staff member their badge invite email again.",
+    "response": {
+      "invitedAt": 1795570500000
+    }
+  },
+  "scan-staff.postScanStaffByIdBadgesByBadgeIdReviewDismiss": {
+    "response": {
+      "ok": true
+    }
   }
 }

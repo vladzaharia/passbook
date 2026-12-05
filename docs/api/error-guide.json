@@ -2453,6 +2453,12 @@
     "fix": "Pick live scanners from the same session, after the session exists.",
     "retryable": false
   },
+  "NFC_READER_NOT_SUPPORTED": {
+    "title": "Device cannot have an NFC reader",
+    "when": "The device is not a Staff device or a kiosk, so it does not use an external NFC reader.",
+    "fix": "Use a Staff device or a kiosk.",
+    "retryable": false
+  },
   "SCANNING_DEVICE_NOT_FOUND": {
     "title": "Scanning device not found",
     "when": "No device with this id exists in this mode and organization.",
@@ -2469,6 +2475,12 @@
     "title": "No scanning hours ahead",
     "when": "The session has no scheduled opening in the next 8 days.",
     "fix": "Pause the session instead, or add scanning hours.",
+    "retryable": false
+  },
+  "SCANNING_SESSION_ARCHIVED": {
+    "title": "Scanning session archived",
+    "when": "The session is archived and read-only.",
+    "fix": "Restore the session, then send your change again.",
     "retryable": false
   },
   "SCANNING_SESSION_CHANGED": {
@@ -2494,6 +2506,12 @@
     "when": "The session's counts could not be read.",
     "fix": "Retry with backoff.",
     "retryable": true
+  },
+  "SCANNING_SESSION_IN_USE": {
+    "title": "Scanning session in use",
+    "when": "The session is active and had activity in the last 24 hours.",
+    "fix": "Pause or end the session, then archive it.",
+    "retryable": false
   },
   "SCANNING_SESSION_MODE": {
     "title": "Session in another mode",
@@ -5333,6 +5351,12 @@
     "fix": "Use another badge, or relink it in the staff list.",
     "retryable": false
   },
+  "BADGE_CODE_USED": {
+    "title": "Badge code already read",
+    "when": "The rolling code on the pass was already read, by a door scan or an earlier sign-in.",
+    "fix": "Wait for the next code on the pass and present it again.",
+    "retryable": true
+  },
   "APPROVAL_LEVEL": {
     "title": "Approval level too low",
     "when": "The approver's sign-in level is below what the action needs.",
@@ -5362,6 +5386,12 @@
     "when": "The manager has used the organization's hourly override budget.",
     "fix": "Wait until the hour passes, or raise scan.overrideBudgetPerHour in the organization's settings.",
     "retryable": true
+  },
+  "BADGE_READY": {
+    "title": "Badge already set up",
+    "when": "The staff member has set a badge PIN, so there is nothing to invite them to.",
+    "fix": "No invite is needed. To start over, reset the badge PIN first.",
+    "retryable": false
   },
   "LEVEL_TOO_LOW": {
     "title": "Sign-in level too low",
@@ -5481,6 +5511,18 @@
     "title": "Closed from the console",
     "when": "The console closed scanning, so the door cannot open it.",
     "fix": "Open it from the console.",
+    "retryable": false
+  },
+  "KEY_ROLE_EXCEEDS_SCOPES": {
+    "title": "Role exceeds key scopes",
+    "when": "An API key tried to give a role that holds more than the key's own scopes.",
+    "fix": "Give a role the key's scopes cover, or give it in the console.",
+    "retryable": false
+  },
+  "ROLE_SET_INVALID": {
+    "title": "Role set not allowed",
+    "when": "The roles sent hold more than one level, Admin with an add-on, or nothing.",
+    "fix": "Send one level with any add-ons, or Admin alone.",
     "retryable": false
   }
 }

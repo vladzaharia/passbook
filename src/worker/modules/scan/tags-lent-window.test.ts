@@ -75,6 +75,14 @@ describe('a guest pass window that changes', () => {
     expect(await expiry(bindingId)).toBe(earlier);
   });
 
+  it('a binding that already lapsed is not revived by a later window', async () => {
+    const { pass, bindingId } = await lent();
+    const before = await expiry(bindingId);
+    f.kit.clock.set(TEST_NOW + 3 * HOUR);
+    await move(pass, f.kit.clock.now() + 5 * HOUR);
+    expect(await expiry(bindingId)).toBe(before);
+  });
+
   /** A job context whose queue records what it is sent. */
   const recording = () => {
     const sent: { kind?: string }[] = [];

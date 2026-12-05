@@ -18,6 +18,7 @@ import { getUser } from '../users/repo.ts';
 import { resolveFollows } from './device-follows.ts';
 import { hasStaffFields, staffFieldPatch } from './device-staff-fields.ts';
 import { planScanningDevice, scanningDeviceStatements } from './device-statements.ts';
+import { deviceView } from './device-view.ts';
 import { kickScreen } from './live.ts';
 import { deskChecks } from './live-features.ts';
 import { ownDeviceKeys } from './own-device-keys.ts';
@@ -38,11 +39,14 @@ import {
   scanningDeviceRows,
 } from './repo-scanning-devices.ts';
 import { readScannerScope } from './repo-scope.ts';
-import { refuseScreenLayout, refuseStaffFields } from './scanning-device-guards.ts';
+import {
+  refuseScreenLayout,
+  refuseStaffFields,
+  refuseTypeChange,
+} from './scanning-device-guards.ts';
 import {
   conflictsWithAllScope,
   deviceConfigRevision,
-  deviceDto,
   effectiveSessionSettings,
   projectedDeviceSettings,
   resolveSessionScope,
@@ -106,7 +110,7 @@ export async function createScanningDevice(
   const pairing = key ? made.pairing : await issuePairing(ctx, capture, plan.input, made.id);
   const row = await scanningDeviceRow(ctx.env.DB, parent.org_id, made.id);
   if (!row) throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
-  const view = deviceDto(row, ctx.clock.now(), projectedDeviceSettings(parent, row, scope));
+  const view = await deviceView(ctx, row, projectedDeviceSettings(parent, row, scope));
   return { ...(key ? { ...view, adminName: null } : view), pairing };
 }
 export async function updateScanningDevice(
@@ -122,6 +126,7 @@ export async function updateScanningDevice(
   if (!device || device.session_id !== sessionId || device.revoked_at !== null)
     throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
   refuseScreenLayout(device.device_role, input);
+  refuseTypeChange(device, input);
   const staff = hasStaffFields(input)
     ? await staffFieldPatch(ctx.env.DB, device, input)
     : { patch: {}, checks: [] };
@@ -198,8 +203,7 @@ export async function updateScanningDevice(
     [
       scannerEpoch(id, device.scanner_epoch),
       sessionEpoch(parent.id, parent.config_epoch),
-      // Only choosing the Console layout is gated: one already set keeps it after a downgrade.
-      ...deskChecks(input.surface === 'operator' && device.surface !== 'operator'),
+      ...deskChecks(input.surface === 'operator'),
       ...staff.checks,
       ...(input.revision === undefined
         ? []
@@ -261,9 +265,9 @@ export async function updateScanningDevice(
   const nextSettings = projectedDeviceSettings(parent, next, scope);
   const scannerScope = await readScannerScope(ctx.env.DB, scanner, null);
   const conflict = await conflictsWithAllScope(ctx, scanner, scope, nextSettings);
-  const view = deviceDto(
+  const view = await deviceView(
+    ctx,
     next,
-    ctx.clock.now(),
     !scannerScope.valid || conflict ? { ...nextSettings, acceptAllTemplates: false } : nextSettings,
   );
   // Keys get ids, not the admin's name.

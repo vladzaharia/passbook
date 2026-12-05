@@ -74,19 +74,19 @@
       "note": "A device carries readerEpoch, which moves when its paired NFC reader is forgotten."
     },
     {
-      "key": "POST /api/v1/scan/staff/badge 200.workspace.device.readerEpoch: field added",
+      "key": "POST /api/v1/scan/staff/badge 200|0.workspace.device.readerEpoch: field added",
       "class": "additive",
       "operationId": "scan.postScanStaffBadge",
       "op": "POST /api/v1/scan/staff/badge",
-      "change": "200.workspace.device.readerEpoch: field added",
+      "change": "200|0.workspace.device.readerEpoch: field added",
       "note": "A device carries readerEpoch, which moves when its paired NFC reader is forgotten."
     },
     {
-      "key": "POST /api/v1/scan/staff/badge/pin 200.workspace.device.readerEpoch: field added",
+      "key": "POST /api/v1/scan/staff/badge/pin 200|0.workspace.device.readerEpoch: field added",
       "class": "additive",
       "operationId": "scan.postScanStaffBadgePin",
       "op": "POST /api/v1/scan/staff/badge/pin",
-      "change": "200.workspace.device.readerEpoch: field added",
+      "change": "200|0.workspace.device.readerEpoch: field added",
       "note": "A device carries readerEpoch, which moves when its paired NFC reader is forgotten."
     },
     {
@@ -122,6 +122,14 @@
       "note": "A device carries readerEpoch, which moves when its paired NFC reader is forgotten."
     },
     {
+      "key": "POST /api/v1/scanning-sessions/{id}/archive 200.devices[].readerEpoch: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdArchive",
+      "op": "POST /api/v1/scanning-sessions/{id}/archive",
+      "change": "200.devices[].readerEpoch: field added",
+      "note": "A device carries readerEpoch, which moves when its paired NFC reader is forgotten."
+    },
+    {
       "key": "POST /api/v1/scanning-sessions/{id}/devices 201.readerEpoch: field added",
       "class": "additive",
       "operationId": "scanners.postScanningSessionsByIdDevices",
@@ -154,10 +162,26 @@
       "note": "A device carries readerEpoch, which moves when its paired NFC reader is forgotten."
     },
     {
+      "key": "POST /api/v1/scanning-sessions/{id}/devices/type 200.devices[].readerEpoch: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdDevicesType",
+      "op": "POST /api/v1/scanning-sessions/{id}/devices/type",
+      "change": "200.devices[].readerEpoch: field added",
+      "note": "A device carries readerEpoch, which moves when its paired NFC reader is forgotten."
+    },
+    {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].readerEpoch: field added",
       "class": "additive",
       "operationId": "scanners.postScanningSessionsByIdHold",
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
+      "change": "200.devices[].readerEpoch: field added",
+      "note": "A device carries readerEpoch, which moves when its paired NFC reader is forgotten."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/restore 200.devices[].readerEpoch: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdRestore",
+      "op": "POST /api/v1/scanning-sessions/{id}/restore",
       "change": "200.devices[].readerEpoch: field added",
       "note": "A device carries readerEpoch, which moves when its paired NFC reader is forgotten."
     }

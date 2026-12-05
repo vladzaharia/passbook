@@ -23,6 +23,7 @@ const ops = [
   { op: 'openWindow', id: 'a', kind: 'admin', path: '/admin' },
   { op: 'crashReportsAck', ids: ['c1'] },
   { op: 'lockTask', id: 'a', on: true },
+  { op: 'deviceMode', id: 'a' },
 ];
 const events = [
   { event: 'signInEnded', id: 'a', outcome: 'failed', code: 'STATE_MISMATCH' },
@@ -30,16 +31,29 @@ const events = [
   { event: 'insets', top: 24, right: 0, bottom: 16, left: 0, ime: 0 },
   { event: 'crashReports', reports: [report] },
   { event: 'lockTask', id: 'a', on: true, ok: false, code: 'NOT_PERMITTED' },
+  {
+    event: 'deviceMode',
+    type: 'kiosk',
+    configEpoch: 3,
+    suspended: false,
+    lock: 'asam',
+    lockSupport: 'auto',
+    ok: true,
+  },
+  { event: 'lockChanged', lock: 'none', lockSupport: 'manual' },
+  { event: 'power', pct: 80, charging: true },
 ];
 
 describe('native shell contract', () => {
-  it('names five features', () => {
+  it('names seven features', () => {
     expect(NATIVE_SHELL_FEATURES).toEqual([
       'nativeSignIn',
       'shell',
       'insets',
       'crashReports',
       'lockTask',
+      'deviceMode',
+      'power',
     ]);
   });
 
