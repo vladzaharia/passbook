@@ -348,6 +348,7 @@
     }
   },
   "orgs.getOrgsByIdRoles": {
+    "description": "Levels come highest first; add-ons have rank 0, and Admin takes none. `available` says whether the plan lets the org assign the role now; a role with `requiresAdvanced` needs the `roles.advanced` feature, and `includedFrom` names the first plan that has it.",
     "response": {
       "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
       "levels": [

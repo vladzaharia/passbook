@@ -151817,6 +151817,7 @@
           "resource": "orgs.roles",
           "method": "list"
         },
+        "description": "Levels come highest first; add-ons have rank 0, and Admin takes none. `available` says whether the plan lets the org assign the role now; a role with `requiresAdvanced` needs the `roles.advanced` feature, and `includedFrom` names the first plan that has it.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
