@@ -299,6 +299,12 @@ describe('guard rails', () => {
       appEnv,
     );
 
+  it('refuses the slug of a baked template org', async () => {
+    const refused = await call('POST', '', { slug: 'henrys', name: 'Henrys' });
+    expect(refused.status).toBe(400);
+    expect(((await refused.json()) as { code: string }).code).toBe('ORG_SLUG_RESERVED');
+  });
+
   it('refuses a manual slug in the personal- namespace, on create and on rename', async () => {
     const refused = await call('POST', '', { slug: 'personal-squat', name: 'Squat' });
     expect(refused.status).toBe(400);
