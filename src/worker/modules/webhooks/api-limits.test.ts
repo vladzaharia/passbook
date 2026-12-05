@@ -5,6 +5,7 @@ import { type Api, auditOf, BASE, rowCount, setupApi, wipe } from './api-test-fi
 import { drain, type Net, statesOf, stubNet } from './deliver-test-fixtures.ts';
 import { dispatchLane } from './dispatch.ts';
 import { clearResolverMemo } from './resolver-memo.ts';
+import { markVerified } from './webhooks-test-fixtures.ts';
 
 let api: Api;
 let net: Net;
@@ -195,6 +196,8 @@ describe('replay limits', () => {
     const host = 'https://shared.example.com';
     const a = await A.create(`${host}/a`);
     const b = await B.create(`${host}/b`);
+    await markVerified(api.rig.db, a);
+    await markVerified(api.rig.db, b);
     for (let i = 0; i < 6; i++) await api.rig.kit.pass({ orgId: A.orgId });
     await api.rig.kit.pass({ orgId: B.orgId });
     // The host allows 4 a minute overall and each org 3.

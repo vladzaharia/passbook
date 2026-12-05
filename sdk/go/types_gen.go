@@ -4354,7 +4354,6 @@ type CreatedScanningDevice struct {
 	Overrides        CreatedScanningDeviceOverrides          `json:"overrides"`
 	Settings         CreatedScanningDeviceSettings           `json:"settings"`
 	Kiosk            map[string]any                          `json:"kiosk,omitempty"`
-	ScreenNetwork    []string                                `json:"screenNetwork,omitempty"`
 	Capabilities     ScanDeviceCapabilities                  `json:"capabilities"`
 	NFCReader        *NfcReaderSettings                      `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                         `json:"nfcReaderStatus,omitempty"`
@@ -7239,7 +7238,6 @@ type NfcTagProgramsCompleteParams struct {
 	Scope        *NfcTagProgramsCompleteParamsScope   `json:"scope,omitempty"`
 	Responses    []string                             `json:"responses"`
 	Readback     NfcTagProgramsCompleteParamsReadback `json:"readback"`
-	Prove        []string                             `json:"prove,omitempty"`
 	Bind         *NfcTagProgramsCompleteParamsBind    `json:"bind,omitempty"`
 	EnrollmentID *string                              `json:"enrollmentId,omitempty"`
 }
@@ -7277,30 +7275,11 @@ type NfcTagProgramsCompleteParamsScope struct {
 	TimeZone    string   `json:"timeZone"`
 }
 
-type NfcTagProgramsCompleteResponse = any
-
-type NfcTagProgramsCompleteResponse1 struct {
+type NfcTagProgramsCompleteResponse struct {
 	State   string         `json:"state"`
 	Tag     map[string]any `json:"tag"`
 	Binding map[string]any `json:"binding"`
 	Refusal *string        `json:"refusal"`
-}
-
-type NfcTagProgramsCompleteResponse2 struct {
-	Next   string   `json:"next"`
-	Apdus  []string `json:"apdus"`
-	StopOn string   `json:"stopOn"`
-}
-
-type NfcTagProgramsCompleteResponse3 struct {
-	Next  string   `json:"next"`
-	Apdus []string `json:"apdus"`
-}
-
-type NfcTagProgramsCompleteResponse4 struct {
-	Next   string   `json:"next"`
-	Apdus  []string `json:"apdus"`
-	StopOn string   `json:"stopOn"`
 }
 
 type NfcTagProgramsCompleteResult = NfcTagProgramsCompleteResponse
@@ -21004,10 +20983,9 @@ type PrintDesignsRetrieveResult = PrintDesignsRetrieveResponse
 type PrintJobsCreateBody = PrintJobsCreateParams
 
 type PrintJobsCreateParams struct {
-	Ids    []string `json:"ids"`
-	OrgID  string   `json:"orgId"`
-	Face   *string  `json:"face,omitempty"`
-	OldKey *bool    `json:"oldKey,omitempty"`
+	Ids   []string `json:"ids"`
+	OrgID string   `json:"orgId"`
+	Face  *string  `json:"face,omitempty"`
 }
 
 type PrintJobsCreateResponse struct {
@@ -24101,7 +24079,6 @@ type ScanningDevice struct {
 	Overrides        ScanningDeviceOverrides          `json:"overrides"`
 	Settings         ScanningDeviceSettings           `json:"settings"`
 	Kiosk            map[string]any                   `json:"kiosk,omitempty"`
-	ScreenNetwork    []string                         `json:"screenNetwork,omitempty"`
 	Capabilities     ScanDeviceCapabilities           `json:"capabilities"`
 	NFCReader        *NfcReaderSettings               `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                  `json:"nfcReaderStatus,omitempty"`
@@ -24559,7 +24536,6 @@ type ScanningSessionsDevicesBulkSetTypeResponseDevicesItem struct {
 	Overrides        ScanningSessionsDevicesBulkSetTypeResponseDevicesItemOverrides          `json:"overrides"`
 	Settings         ScanningSessionsDevicesBulkSetTypeResponseDevicesItemSettings           `json:"settings"`
 	Kiosk            map[string]any                                                          `json:"kiosk,omitempty"`
-	ScreenNetwork    []string                                                                `json:"screenNetwork,omitempty"`
 	Capabilities     ScanDeviceCapabilities                                                  `json:"capabilities"`
 	NFCReader        *NfcReaderSettings                                                      `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                                                         `json:"nfcReaderStatus,omitempty"`
@@ -24807,20 +24783,6 @@ type ScanningSessionsDevicesResumeResponse struct {
 
 type ScanningSessionsDevicesResumeResult = ScanningSessionsDevicesResumeResponse
 
-type ScanningSessionsDevicesSetNetworkBody = ScanningSessionsDevicesSetNetworkParams
-
-type ScanningSessionsDevicesSetNetworkParams struct {
-	Cidrs    []string `json:"cidrs"`
-	Revision *int64   `json:"revision,omitempty"`
-	Previous []string `json:"previous,omitempty"`
-}
-
-type ScanningSessionsDevicesSetNetworkResponse struct {
-	Cidrs []string `json:"cidrs"`
-}
-
-type ScanningSessionsDevicesSetNetworkResult = ScanningSessionsDevicesSetNetworkResponse
-
 type ScanningSessionsDevicesSetTypeBody = ScanningSessionsDevicesSetTypeParams
 
 type ScanningSessionsDevicesSetTypeParams struct {
@@ -24890,7 +24852,6 @@ type ScanningSessionsDevicesSetTypeResponse struct {
 	Overrides        ScanningSessionsDevicesSetTypeResponseOverrides          `json:"overrides"`
 	Settings         ScanningSessionsDevicesSetTypeResponseSettings           `json:"settings"`
 	Kiosk            map[string]any                                           `json:"kiosk,omitempty"`
-	ScreenNetwork    []string                                                 `json:"screenNetwork,omitempty"`
 	Capabilities     ScanDeviceCapabilities                                   `json:"capabilities"`
 	NFCReader        *NfcReaderSettings                                       `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                                          `json:"nfcReaderStatus,omitempty"`

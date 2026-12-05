@@ -98,7 +98,11 @@ export const PUBLIC: readonly Allowed[] = [
       types: ['object'],
     },
   ),
-  once('idempotencyKey', ['scan.postScanBatch'], 'echo of the client own batch item key'),
+  once(
+    'idempotencyKey',
+    ['scan.postScanBatch', 'scan.postScanKioskBatch'],
+    'echo of the client own batch item key',
+  ),
   once(
     'platformKeys',
     ['polaris-access.postUsersByIdOffboard'],

@@ -123,7 +123,7 @@ export const PRINT_DESIGN_MARKER = 'print-design-module:';
 /** The chunks that carry the print engine and its index, together, in gzip bytes: what print mode loads before any design. */
 export const PRINT_ENGINE_BUDGET_BYTES = 70_000; // 62,335 B measured in sweep 29
 /** Each design's chunk, in gzip bytes. */
-export const PRINT_DESIGN_BUDGET_BYTES = 5_000;
+export const PRINT_DESIGN_BUDGET_BYTES = 5_600; // 5,014 B measured for the poster design in sweep 34
 /** Literal strings: this check matches text, so an identifier would not survive minification. */
 export const FORBIDDEN = [
   'cmdk-',

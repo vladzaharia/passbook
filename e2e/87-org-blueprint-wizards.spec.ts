@@ -74,7 +74,7 @@ test('New organization: Basics, Plan, Review, then the org opens', async ({ page
   await dialog.getByRole('button', { name: 'Next' }).click();
 
   await expect(dialog.getByRole('heading', { name: 'Check and create' })).toBeVisible();
-  await expect(dialog.getByRole('region', { name: 'Basics' }).getByText(name)).toBeVisible();
+  await expect(dialog.getByRole('region', { name: 'Organization' }).getByText(name)).toBeVisible();
   await expect(dialog.getByRole('region', { name: 'Plan' }).getByText('All Access')).toBeVisible();
   await look(page, 'org-3-review');
   await dialog.getByRole('button', { name: 'Create organization' }).click();

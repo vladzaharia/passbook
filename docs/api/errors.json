@@ -2168,16 +2168,6 @@
       ]
     },
     {
-      "code": "CREDENTIAL_STALE",
-      "statuses": [
-        403,
-        409
-      ],
-      "modules": [
-        "apple"
-      ]
-    },
-    {
       "code": "CREDIT_CONFLICT",
       "statuses": [
         409

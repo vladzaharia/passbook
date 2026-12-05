@@ -116905,7 +116905,8 @@
                   "enum": [
                     "developer",
                     "support",
-                    "personal"
+                    "personal",
+                    "beta"
                   ]
                 }
               },
@@ -147573,7 +147574,6 @@
           "BUNDLE_EMPTY",
           "BUNDLE_SNAPSHOT_INVALID",
           "BUNDLE_TOO_LARGE",
-          "CREDENTIAL_STALE",
           "FORBIDDEN",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
@@ -159313,6 +159313,7 @@
           "resource": "orgs.roles",
           "method": "list"
         },
+        "description": "Levels come highest first; add-ons have rank 0, and Admin takes none. `available` says whether the plan lets the org assign the role now; a role with `requiresAdvanced` needs the `roles.advanced` feature, and `includedFrom` names the first plan that has it.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -196254,6 +196255,7 @@
                   "blockedUsers": [],
                   "downloadUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ/pass.pkpass",
                   "publicUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+                  "personalized": false,
                   "email": {
                     "outcome": "queued",
                     "cap": "org"
@@ -243805,9 +243807,6 @@
                   "tech": "a",
                   "source": "native"
                 },
-                "prove": [
-                  "prove"
-                ],
                 "bind": {
                   "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                   "scope": "pass"
@@ -254777,7 +254776,7 @@
         "operationId": "scan.getScanKioskRoster",
         "x-sdk": {
           "resource": "terminal.kiosk",
-          "method": "roster",
+          "method": "retrieveRoster",
           "sdk": false,
           "reason": "Scanner device protocol; needs a paired scanner session."
         },
@@ -261440,7 +261439,7 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 2,
+              "minLength": 3,
               "maxLength": 40
             },
             "required": true,
@@ -266785,6 +266784,7 @@
           "resource": "scanningSessions.devices",
           "method": "setNetwork"
         },
+        "description": "Replaces the networks a customer or monitor screen may attach from. Send the CIDR ranges and, as previous, the list you last read; an empty list allows any network.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -285282,9 +285282,6 @@
                   "tech": "a",
                   "source": "native"
                 },
-                "prove": [
-                  "prove"
-                ],
                 "bind": {
                   "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                   "scope": "pass"
@@ -286674,7 +286671,6 @@
         "x-codes": [
           "BADGE_LINK_USED",
           "CHANNEL_OFF",
-          "CREDENTIAL_STALE",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -287064,7 +287060,6 @@
           "BADGE_LINK_USED",
           "BUNDLE_EMPTY",
           "BUNDLE_TOO_LARGE",
-          "CREDENTIAL_STALE",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -287133,7 +287128,6 @@
         "x-codes": [
           "BADGE_LINK_USED",
           "CHANNEL_OFF",
-          "CREDENTIAL_STALE",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",
@@ -288073,7 +288067,6 @@
         "x-codes": [
           "BADGE_LINK_USED",
           "CHANNEL_OFF",
-          "CREDENTIAL_STALE",
           "IDENTITY_BRAND_MISMATCH",
           "IDENTITY_EXPIRED",
           "IDENTITY_NOT_CONFIGURED",

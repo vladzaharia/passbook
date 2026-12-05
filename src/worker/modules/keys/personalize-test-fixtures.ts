@@ -1,6 +1,7 @@
 import { persistTemplate } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { run } from '../../platform/db.ts';
+import { openPersonalizationWindow } from '../apple/repo-personalize-window.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { approveAppleRelease } from '../passes/apple-release-test-fixtures.ts';
 import { createPassRow } from '../passes/create.ts';
@@ -59,6 +60,8 @@ export async function personalizeThroughRoute(t: Samsung): Promise<{ id: string;
     execution: { kind: 'system' },
     actor: { type: 'system', id: null },
   });
+  // A holder delivery opens the window the personalize route requires.
+  await openPersonalizationWindow(kit.ctx, pass);
   const response = await createApp({ clock: kit.clock }).request(
     `https://wallet.test/wallet/v1/passes/pass.im.plrs.wallet/${pass.serial}/personalize`,
     {

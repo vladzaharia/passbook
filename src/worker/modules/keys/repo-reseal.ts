@@ -261,3 +261,16 @@ export function selectSignatures(
     [after ?? '', limit],
   );
 }
+
+/** The object an acceptance's signature is in now, or null when the row is gone or has none. */
+export async function signatureObjectOf(
+  db: D1Database,
+  orgId: string,
+  id: string,
+): Promise<string | null> {
+  const row = await db
+    .prepare('SELECT signature_object FROM scan_agreement_acceptances WHERE id = ? AND org_id = ?')
+    .bind(id, orgId)
+    .first<{ signature_object: string | null }>();
+  return row?.signature_object ?? null;
+}

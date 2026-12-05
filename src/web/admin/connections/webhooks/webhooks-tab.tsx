@@ -58,7 +58,7 @@ export function WebhooksTab() {
             {e.description ? (
               <span className="block truncate text-xs text-fg-muted">{e.description}</span>
             ) : null}
-            {canManage && endpointState(e) === 'untested' ? (
+            {canManage && ['untested', 'unverified'].includes(endpointState(e)) ? (
               <Link
                 to="/admin/connections/webhooks/$endpointId/setup"
                 params={{ endpointId: e.id }}

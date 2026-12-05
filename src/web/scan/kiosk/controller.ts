@@ -41,10 +41,14 @@ const unreachable = (error: unknown): boolean =>
  */
 export function createKioskController(deps: KioskDeps) {
   const { clock } = deps;
-  let exited = false;
-  // The guard tells once per run of failures and re-arms after a call succeeds.
+  // Set synchronously by the first end of the kiosk (a gone answer or a staff exit); never re-armed.
+  let ended = false;
+  // The guard re-arms after a success; a gone answer is terminal here, so the controller ignores it after `ended`.
   const api = guardKioskApi(deps.api, () => {
+    if (ended) return;
+    ended = true;
     // Unpaired or revoked: the credentials are gone, so nothing can go up; the device keeps nothing.
+    stopAll();
     void offline.wipe().finally(() => deps.onExit?.());
   });
   const newId = deps.newId ?? scanId;
@@ -282,8 +286,8 @@ export function createKioskController(deps: KioskDeps) {
         // Send what is queued first: the exit revokes the device token, so nothing goes up after it.
         await offline.syncNow();
         await staffCall(() => api.staffExit({ pin }));
-        if (exited) return;
-        exited = true;
+        if (ended) return;
+        ended = true;
         await offline.wipe();
         deps.onExit?.();
       },
@@ -294,17 +298,19 @@ export function createKioskController(deps: KioskDeps) {
       const typed = sc.s === 'lookup' || sc.s === 'code' || (sc.s === 'walkin' && !sc.sending);
       if (sc.s === 'staff' || typed) dispatch({ type: 'done' });
     },
-    stop() {
-      stopped = true;
-      // What the screen on show had opened on the server (a handoff, a help request, a staff sign-in) ends with it.
-      for (const fx of cleanupOf(state.screen)) void runEffect(fx, env);
-      abort.abort();
-      for (const t of [deadline, beat, poll]) if (t !== null) clock.clearTimeout(t);
-      watch.flush = undefined;
-      watch.pending = undefined;
-      offline.dispose();
-    },
+    stop: stopAll,
   };
+
+  function stopAll() {
+    stopped = true;
+    // What the screen on show had opened on the server (a handoff, a help request, a staff sign-in) ends with it.
+    for (const fx of cleanupOf(state.screen)) void runEffect(fx, env);
+    abort.abort();
+    for (const t of [deadline, beat, poll]) if (t !== null) clock.clearTimeout(t);
+    watch.flush = undefined;
+    watch.pending = undefined;
+    offline.dispose();
+  }
 }
 
 export type KioskController = ReturnType<typeof createKioskController>;

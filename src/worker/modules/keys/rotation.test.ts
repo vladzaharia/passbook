@@ -438,8 +438,19 @@ async function expectEverythingOpens(r: Rotated) {
     true,
   );
   expect(await pinMatches(kit.env, seeded.staff.id, '000000', staff?.pin_hash ?? '')).toBe(false);
-  // Retired credentials stay refused, and no authority epoch moved.
-  expect(await r.epochs()).toEqual({ ...r.epochsBefore, walletAuthority: expect.anything() });
+  // Retired credentials stay refused, and no authority epoch moved, except that the rolling reseed moves the
+  // reseeded pass's version once so its Apple devices fetch the new code (#1004), and row_version with it.
+  const reseeded = await first<{ r: number }>(db, 'SELECT rowid AS r FROM passes WHERE id = ?', [
+    seeded.plain.find((p) => p.table === 'pass_rolling')?.id,
+  ]);
+  const passes = (r.epochsBefore.passes as { r: number; row_version: number }[]).map((p) =>
+    p.r === reseeded?.r ? { ...p, row_version: p.row_version + 1 } : p,
+  );
+  expect(await r.epochs()).toEqual({
+    ...r.epochsBefore,
+    passes,
+    walletAuthority: expect.anything(),
+  });
   expect(await checkKeys(r.jobCtx())).toMatchObject({ state: 'verified' });
   // Nothing else in the database holds a packed envelope that the rewrap does not see.
   expect(await packedEnvelopeColumns(db)).toEqual([]);

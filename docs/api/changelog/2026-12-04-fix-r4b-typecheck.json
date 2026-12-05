@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "POST /api/v1/users/{id}/offboard 202.plan.grants[]: enum value \"beta\" added",
+      "class": "notable",
+      "operationId": "polaris-access.postUsersByIdOffboard",
+      "op": "POST /api/v1/users/{id}/offboard",
+      "change": "202.plan.grants[]: enum value \"beta\" added",
+      "note": "An offboard plan lists a beta grant among the grants it revokes."
+    }
+  ]
+}
