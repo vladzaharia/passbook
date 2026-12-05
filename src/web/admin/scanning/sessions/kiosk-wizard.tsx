@@ -234,7 +234,7 @@ export function KioskWizard({
               .map((a) => a.title)}
             timeZone={session.timeZone}
             addsToSession={addsPass !== null}
-            sessionHours={hoursSentence(session.hours)}
+            sessionHours={hoursSentence(session.hours) || 'Any time'}
             onEdit={w.go}
           />
         );
