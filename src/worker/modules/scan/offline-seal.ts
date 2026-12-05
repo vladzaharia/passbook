@@ -39,8 +39,8 @@ const bytes = (v: unknown): Uint8Array =>
 export async function sealKeyFor(
   ctx: ServiceContext,
   scanner: KeyScanner,
+  have: { kid: string; spki: string } | null,
 ): Promise<{ kid: string; spki: string } | null> {
-  const have = await getSealKey(ctx.env.DB, scanner.id);
   if (have) return { kid: have.kid, spki: have.spki };
   const pair = (await crypto.subtle.generateKey(ECDH, true, ['deriveBits'])) as CryptoKeyPair;
   const spki = toBase64(
@@ -53,12 +53,13 @@ export async function sealKeyFor(
     credentialAad(scanner.id, scanner.orgId, KIND),
   );
   const kid = ctx.ids.token(12);
-  await insertSealKey(ctx.env.DB, scanner, {
+  const made = await insertSealKey(ctx.env.DB, scanner, {
     kid,
     spki,
     envelope,
     now: ctx.clock.now(),
   });
+  if (made) return made;
   const row = await getSealKey(ctx.env.DB, scanner.id);
   return row ? { kid: row.kid, spki: row.spki } : null;
 }

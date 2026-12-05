@@ -241,6 +241,8 @@ test('Shopify: the panel clock survives a resize; a failed check and a pause sho
 }) => {
   test.setTimeout(180_000);
   await page.setViewportSize({ width: 1440, height: 900 });
+  // Installed before the panel mounts: its 3 and 15 minute timers are made on the fake clock.
+  await page.clock.install();
   await createThrough(page, 'shopify-orders', `E2E Chip ${uid('c')}`);
   for (let i = 0; i < 5; i++) await next(page);
   await page.getByRole('button', { name: /^Create/ }).click();
@@ -253,7 +255,6 @@ test('Shopify: the panel clock survives a resize; a failed check and a pause sho
   await next(page);
   await expect(page.getByRole('heading', { name: 'Send a test', level: 2 })).toBeVisible();
 
-  await page.clock.install();
   const widths = [
     [834, 1112],
     [390, 844],
