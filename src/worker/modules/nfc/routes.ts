@@ -27,6 +27,7 @@ import { registerEnrollmentRoutes } from './routes-enrollments.ts';
 import { registerKeysetRoutes } from './routes-keysets.ts';
 import { registerTagMoreRoutes } from './routes-more.ts';
 import { registerKeyProgramRoutes } from './routes-programs.ts';
+import { registerTagJobRoutes } from './routes-tag-jobs.ts';
 import { registerTagTypeRoutes } from './routes-types.ts';
 import {
   reportTagLost,
@@ -245,6 +246,7 @@ for (const [action, summary, act] of [
   );
 
 registerEnrollmentRoutes(nfcRoutes);
+registerTagJobRoutes(nfcRoutes);
 registerTagMoreRoutes(nfcRoutes);
 registerTagTypeRoutes(nfcRoutes);
 registerKeysetRoutes(nfcRoutes);
