@@ -1,5 +1,9 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { makeOrg, makeUser } from '../../../../test/helpers/index.ts';
+import { setupAppAuth } from '../../platform/app-session-test-fixtures.ts';
+import { setupKit } from '../passes/pass-test-fixtures.ts';
 import { scanningSessionsFixture } from '../scan/scanning-sessions-test-fixtures.ts';
+import { grantScanMembership } from '../scan/test-kit.ts';
 
 const fixture = scanningSessionsFixture();
 beforeAll(fixture.setup);
@@ -60,5 +64,50 @@ describe('POST /scanning-sessions/{id}/staff-kit/door-guide', () => {
     } finally {
       env.RL_TEMPLATE_UPLOAD = original;
     }
+  });
+});
+
+describe('door guide refusals', () => {
+  const path = (id: string) => `/scanning-sessions/${id}/staff-kit/door-guide`;
+  const codeOf = async (res: Response) =>
+    ((await res.json().catch(() => ({}))) as { code?: string }).code;
+
+  it("refuses an admin of another org the session's guide", async () => {
+    const session = await fixture.parent('Kit foreign');
+    const other = await makeOrg(fixture.kit.fx);
+    const user = await makeUser(fixture.kit.fx);
+    await grantScanMembership(fixture.kit.fx, other.id, user.id, ['org_admin']);
+    const res = await fixture.call(
+      'POST',
+      path(session.id),
+      request,
+      fixture.fake.session({ userId: user.id, roles: ['user'] }),
+    );
+    expect([403, 404]).toContain(res.status);
+    expect(res.headers.get('content-type')).not.toBe('application/pdf');
+  });
+
+  it('refuses an API key', async () => {
+    const session = await fixture.parent('Kit key');
+    const res = await fixture.call(
+      'POST',
+      path(session.id),
+      request,
+      fixture.fake.apiKey({ orgId: fixture.kit.org.id, scopes: ['scans:read'] }),
+    );
+    expect(res.status).toBe(401);
+  });
+
+  it('refuses an app session with APP_SESSION_SCOPE', async () => {
+    const kit = await setupKit();
+    const auth = await setupAppAuth(kit);
+    const res = await auth.callJson(
+      'POST',
+      `/api/v1${path('00000000-0000-7000-8000-000000000001')}`,
+      await auth.session('app'),
+      request,
+    );
+    expect(res.status).toBe(403);
+    expect(await codeOf(res)).toBe('APP_SESSION_SCOPE');
   });
 });
