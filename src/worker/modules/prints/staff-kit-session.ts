@@ -10,11 +10,11 @@ import { orgBrandOf } from '../orgs/brand.ts';
 import { storedAdmits } from '../scan/admits.ts';
 import { undoWindowMinutes } from '../scan/outcome.ts';
 import type { ScanningSessionRow } from '../scan/repo-scanning-sessions.ts';
+import { approverRows, eventNames, templateNames } from './repo-staff-kit.ts';
 import { doorRows } from './staff-kit-copy.ts';
 import type { DoorInput } from './staff-kit-door-p1.ts';
 import { editionOf } from './staff-kit-edition.ts';
 import { accentOf } from './staff-kit-furniture.ts';
-import { approverRows, eventNames, templateNames } from './staff-kit-repo.ts';
 
 /** Preset modules, plus the ones switched on by hand, minus the ones switched off. */
 export function effectiveModules(setup: KitPrintRequest['setup']): TrainingModuleId[] {

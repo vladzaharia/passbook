@@ -7,6 +7,7 @@ import {
 } from '../../../shared/copy/scan-practice.ts';
 import { RULE } from '../../../shared/staff-training/rule.ts';
 import { COLORS, type TextStyle } from './pdf-kit.ts';
+import type { KitApproverRow } from './repo-staff-kit.ts';
 import { CODE_BOX_MM, codeBox } from './staff-kit-code.ts';
 import { type DoorRow, fill, KIT_PRINT_COPY } from './staff-kit-copy.ts';
 import {
@@ -18,7 +19,6 @@ import {
   section,
 } from './staff-kit-furniture.ts';
 import type { KitPage } from './staff-kit-model.ts';
-import type { KitApproverRow } from './staff-kit-repo.ts';
 import { verdictTag } from './staff-kit-tag.ts';
 import { type Grid, pt, typeStyle } from './staff-kit-tokens.ts';
 
