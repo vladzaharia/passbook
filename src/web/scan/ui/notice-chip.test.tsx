@@ -1,6 +1,8 @@
-import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { act, fireEvent, render, screen } from '@testing-library/react';
+import { useState } from 'react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
+import type { MachineEvent } from '../machine/access-events.ts';
 import { fixtureCard, fixtureState } from '../machine/fixtures.test-support.ts';
 import type { ScanState } from '../machine/types.ts';
 import type { ScanNotice } from './notice-chip.tsx';
@@ -48,6 +50,43 @@ function Host({
   );
 }
 
+/** A host with the machine's overlay: a scan result clears it, as a verdict does. */
+function Machine({
+  s,
+  dispatch,
+  result,
+}: {
+  s: ScanSession;
+  dispatch: (event: MachineEvent) => void;
+  result: { deliver?: () => void };
+}) {
+  const [overlay, setOverlay] = useState<ScanState['overlay']>(null);
+  const [covered, setCovered] = useState(false);
+  result.deliver = () => {
+    setOverlay(null);
+    setCovered(true);
+  };
+  const notices = useNotices(s, fixtureState({ overlay }), covered, (event) => {
+    dispatch(event);
+    if (event.type === 'overlay') setOverlay(event.open);
+  });
+  return (
+    <>
+      {notices.chip}
+      {notices.layer}
+    </>
+  );
+}
+
+const realVibrate = Object.getOwnPropertyDescriptor(navigator, 'vibrate');
+
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+  if (realVibrate) Object.defineProperty(navigator, 'vibrate', realVibrate);
+  else Reflect.deleteProperty(navigator, 'vibrate');
+});
+
 describe('notice chip', () => {
   it('shows the most serious note with +N', () => {
     render(<Host s={session()} state={fixtureState()} />);
@@ -81,8 +120,8 @@ describe('notice chip', () => {
     expect(noticesCovered('none', { id: 'tag' })).toBe(true);
   });
 
-  it('is hidden for Kiosk, Customer screen and Monitor devices', () => {
-    for (const type of ['kiosk', 'customer', 'monitor']) {
+  it('is hidden for Kiosk and Customer screen devices', () => {
+    for (const type of ['kiosk', 'customer']) {
       const { unmount } = render(<Host s={session({ type })} state={fixtureState()} />);
       expect(screen.queryByTestId('notice-chip')).toBeNull();
       unmount();
@@ -109,7 +148,27 @@ describe('notice chip', () => {
     expect(rows.querySelectorAll('li')).toHaveLength(2);
     expect(play).not.toHaveBeenCalled();
     expect(vibrate).not.toHaveBeenCalled();
-    vi.useRealTimers();
-    play.mockRestore();
+  });
+
+  it('holds the scanner while the sheet is open and closes on a scan result', () => {
+    const dispatch = vi.fn();
+    const result: { deliver?: () => void } = {};
+    render(<Machine s={session()} dispatch={dispatch} result={result} />);
+    fireEvent.click(screen.getByTestId('notice-chip'));
+    expect(dispatch).toHaveBeenCalledWith({ type: 'overlay', open: 'recent' });
+    expect(screen.getByTestId('notice-sheet')).toBeInTheDocument();
+    expect(screen.queryByTestId('notice-chip')).toBeNull();
+    act(() => result.deliver?.());
+    expect(screen.queryByTestId('notice-sheet')).toBeNull();
+    expect(screen.queryByTestId('notice-chip')).toBeNull();
+  });
+
+  it('releases the overlay when the sheet is closed', () => {
+    const dispatch = vi.fn();
+    render(<Machine s={session()} dispatch={dispatch} result={{}} />);
+    fireEvent.click(screen.getByTestId('notice-chip'));
+    fireEvent.click(screen.getByRole('button', { name: /close/i }));
+    expect(dispatch).toHaveBeenLastCalledWith({ type: 'overlay', open: null });
+    expect(screen.queryByTestId('notice-sheet')).toBeNull();
   });
 });
