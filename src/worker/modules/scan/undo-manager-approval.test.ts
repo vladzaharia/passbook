@@ -115,6 +115,12 @@ describe('undo commit authority', () => {
     );
     if (!event) throw new Error('Missing undo event');
     expect(JSON.parse(event.data)).toMatchObject({ approvedBy: manager.id });
+    const audit = await first<{ detail: string }>(
+      kit.env.DB,
+      "SELECT detail FROM audit_log WHERE target_id=? AND action='scan.undo'",
+      [s.targetId],
+    );
+    expect(JSON.parse(audit?.detail ?? '{}')).toMatchObject({ approvedBy: manager.id });
     expect(event.data).not.toContain(JSON.stringify(newPin));
     expect(event.data).not.toContain(newHash);
     expect((await undo(kit.ctx, s.actor, s.targetId, req)).outcome).toMatchObject({
