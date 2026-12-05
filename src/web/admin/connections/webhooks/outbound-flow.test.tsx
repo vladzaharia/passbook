@@ -62,7 +62,7 @@ describe('every way in lands in the wizard, on the outbound path', () => {
       }),
     );
     await user.click(await screen.findByRole('radio', { name: /Send to your server/ }));
-    await user.click(screen.getByRole('button', { name: 'Next' }));
+    await user.click(screen.getByRole('button', { name: 'Set up sending' }));
     expect(await screen.findByRole('heading', { name: 'Where to send', level: 2 })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Back' }));
     expect(await screen.findByRole('radio', { name: /Send to your server/ })).toBeVisible();
@@ -102,6 +102,28 @@ describe('an endpoint that was never tested', () => {
     const state = { endpoints: [endpoint({ lastSuccessAt: null, lastStatus: null })] };
     await open('/admin/connections/webhooks/we1', calls, hooks(calls, state));
     expect(await screen.findByRole('link', { name: 'Finish setup' })).toBeVisible();
+  });
+});
+
+describe('an endpoint whose receiver is not verified', () => {
+  it('says Not verified and links to Finish setup from the list and the page', async () => {
+    const calls: Calls[] = [];
+    const state = { endpoints: [endpoint({ verifiedAt: null })] };
+    await open('/admin/connections?tab=webhooks', calls, hooks(calls, state));
+    expect(await screen.findByText('Not verified')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Finish setup' })).toHaveAttribute(
+      'href',
+      expect.stringContaining('/webhooks/we1/setup'),
+    );
+  });
+
+  it('leads the page with it, not with failing deliveries', async () => {
+    const calls: Calls[] = [];
+    const state = { endpoints: [endpoint({ verifiedAt: null })] };
+    await open('/admin/connections/webhooks/we1', calls, hooks(calls, state));
+    expect(await screen.findByRole('link', { name: 'Finish setup' })).toBeVisible();
+    expect(screen.getByText(/answers the verify challenge/)).toBeVisible();
+    expect(screen.queryByText('Deliveries are failing')).toBeNull();
   });
 });
 

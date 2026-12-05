@@ -385,6 +385,14 @@
     "resource": "platform.catalog",
     "method": "diffVersion"
   },
+  "catalog.getPlatformCatalogVersionsByIdImpact": {
+    "resource": "platform.catalog",
+    "method": "retrieveImpact"
+  },
+  "catalog.getPlatformCatalogVersionsByIdPublishHold": {
+    "resource": "platform.catalog",
+    "method": "publishHold"
+  },
   "catalog.patchPlatformCatalogVersionsById": {
     "resource": "platform.catalog",
     "method": "updateVersion"
@@ -404,6 +412,10 @@
   "catalog.postPlatformCatalogVersionsByIdPublish": {
     "resource": "platform.catalog",
     "method": "publishVersion"
+  },
+  "catalog.postPlatformCatalogVersionsByIdPublishCancel": {
+    "resource": "platform.catalog",
+    "method": "cancelPublish"
   },
   "catalog.postPlatformCatalogVersionsByIdRetire": {
     "resource": "platform.catalog",
@@ -1229,6 +1241,10 @@
     "resource": "messageRules",
     "method": "sendTest"
   },
+  "webhooks.postWebhookEndpointsByIdVerify": {
+    "resource": "webhookEndpoints",
+    "method": "verify"
+  },
   "message-rules.postMessageRulesPreview": {
     "resource": "messageRules",
     "method": "countDue"
@@ -1493,6 +1509,10 @@
     "resource": "platform.orgs",
     "method": "list"
   },
+  "orgs.getOrgsByIdRoles": {
+    "resource": "orgs.roles",
+    "method": "list"
+  },
   "orgs.getOrgsById": {
     "resource": "platform.orgs",
     "method": "retrieve"
@@ -1524,6 +1544,10 @@
   "orgs.postOrgs": {
     "resource": "platform.orgs",
     "method": "create"
+  },
+  "orgs.postOrgsByIdCredentialsRevoke": {
+    "resource": "platform.orgs",
+    "method": "revokeCredentials"
   },
   "orgs.postOrgsByIdStatus": {
     "resource": "platform.orgs",
@@ -1745,6 +1769,10 @@
     "resource": "passes",
     "method": "rotateCode"
   },
+  "passes.postPassesByIdPersonalizationReset": {
+    "resource": "passes.personalization",
+    "method": "reset"
+  },
   "passes.postPassesByIdPrintDrawn": {
     "resource": "passes.prints",
     "method": "markDrawn"
@@ -1776,6 +1804,10 @@
   "passes.postPassesByIdRestore": {
     "resource": "passes",
     "method": "restore"
+  },
+  "passes.postPassesByIdRolling": {
+    "resource": "passes",
+    "method": "startRolling"
   },
   "passes.postPassesByIdRotateLink": {
     "resource": "passes",
@@ -3718,6 +3750,18 @@
   "billing.postPlatformOrgsByIdBillingOverlay": {
     "resource": "platform.orgs.billing",
     "method": "acceptOverlay"
+  },
+  "scan.getScanKioskRoster": {
+    "resource": "terminal.kiosk",
+    "method": "retrieveRoster",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskBatch": {
+    "resource": "terminal.kiosk",
+    "method": "syncBatch",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
   },
   "scan.postScanKioskCode": {
     "resource": "terminal.kiosk",

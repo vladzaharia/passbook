@@ -23,7 +23,7 @@ final class ApduAllowListTests: XCTestCase {
             options.passThrough = c["passThrough"] as? Bool ?? true
             options.chip = (c["chip"] as? String).flatMap(Type2Chip.init(rawValue:)) ?? .unknown
             options.ccSize = c["ccSize"] as? Int
-            options.lock = c["lock"] as? Bool ?? false
+            options.lock = try lockLevel(c["lock"])
             let want = c["allowed"] as! Bool
             XCTAssertEqual(ApduAllowList.isAllowed(c["apdu"] as! String, intent: intent, options: options), want, "\(c)")
             if want { allowed += 1 } else { refused += 1 }
@@ -35,8 +35,22 @@ final class ApduAllowListTests: XCTestCase {
     func testType2FrameVectors() throws {
         for c in try list("frames") {
             let chip = try XCTUnwrap(Type2Chip(rawValue: c["chip"] as! String))
-            XCTAssertEqual(ApduAllowList.isType2FrameAllowed(c["frame"] as! String, chip: chip, lock: c["lock"] as? Bool ?? false),
+            XCTAssertEqual(ApduAllowList.isType2FrameAllowed(c["frame"] as! String, chip: chip, lock: try lockLevel(c["lock"])),
                            c["allowed"] as? Bool, "\(c)")
+        }
+    }
+
+    /// A missing level is `none`; a mistyped one fails instead of diverging from the TypeScript runner.
+    private func lockLevel(_ raw: Any?) throws -> TagLock {
+        guard let raw else { return .none }
+        return try XCTUnwrap(TagLock(rawValue: raw as? String ?? ""), "unknown lock \(raw)")
+    }
+
+    func testEffectiveLockVectors() throws {
+        let rows = try XCTUnwrap(vectors()["effective"] as? [[Any]])
+        XCTAssertEqual(rows.count, 6)
+        for r in rows {
+            XCTAssertEqual(TagLock.effective(pageLock: r[0] as! Bool, verdict: try lockLevel(r[1])), try lockLevel(r[2]), "\(r)")
         }
     }
 
@@ -50,6 +64,7 @@ final class ApduAllowListTests: XCTestCase {
         for seq in try list("type4") {
             var gate = Type4Gate()
             for (index, step) in (seq["steps"] as! [[String: Any]]).enumerated() {
+                if let probe = step["probe"] as? String { gate = Type4.probe(gate, resp: probe); continue }
                 var options = ApduAllowList.Options()
                 options.type4 = gate
                 let apdu = step["apdu"] as! String
@@ -58,6 +73,18 @@ final class ApduAllowListTests: XCTestCase {
                 if got { gate = Type4.observe(gate, apdu: apdu, resp: step["resp"] as! String) }
             }
         }
+    }
+
+    func testTagProbeSecureRuleMatchesTheVectors() {
+        let version = Data([0x04, 0x04, 0x02, 0x30, 0x00, 0x11, 0x05])
+        XCTAssertTrue(TagProbe.isSecure(error: false, response: version, sw1: 0x91, sw2: 0xAF))
+        XCTAssertTrue(TagProbe.isSecure(error: false, response: Data([0x04, 0x01, 0x01, 0x33]), sw1: 0x91, sw2: 0xAF))
+        XCTAssertTrue(TagProbe.isSecure(error: true, response: Data(), sw1: 0, sw2: 0))
+        XCTAssertFalse(TagProbe.isSecure(error: false, response: Data(), sw1: 0x6D, sw2: 0x00))
+        XCTAssertFalse(TagProbe.isSecure(error: false, response: Data([0x02, 0x01, 0x01, 0x00, 0x00, 0x00, 0x05]), sw1: 0x91, sw2: 0xAF))
+        // SW1 91 on anything but a full 7-byte version frame plus 91AF stays secure.
+        XCTAssertTrue(TagProbe.isSecure(error: false, response: Data([0x02, 0x01, 0x01, 0x00]), sw1: 0x91, sw2: 0xAF))
+        XCTAssertTrue(TagProbe.isSecure(error: false, response: Data([0x00]), sw1: 0x91, sw2: 0xCA))
     }
 
     func testIdVectorsKeepTheCanonicalOrder() throws {

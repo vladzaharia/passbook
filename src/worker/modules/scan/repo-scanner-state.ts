@@ -31,6 +31,7 @@ export const addScannerRevoke = (
   id: string,
   now: number,
   reason?: string,
+  opts: { require?: boolean } = {},
 ): GrantedStatement =>
   g.update('scanners', {
     set: {
@@ -42,5 +43,5 @@ export const addScannerRevoke = (
       ...CLEAR_STAFF_BINDING,
     },
     where: { id, revoked_at: null },
-    require: 'one',
+    ...(opts.require === false ? {} : { require: 'one' as const }),
   });

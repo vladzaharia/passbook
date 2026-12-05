@@ -11264,6 +11264,9 @@
             "type": "object",
             "additionalProperties": {}
           },
+          "personalized": {
+            "type": "boolean"
+          },
           "fieldSources": {
             "type": "object",
             "additionalProperties": {
@@ -11918,6 +11921,7 @@
           "ownerName",
           "ownerEmail",
           "personalization",
+          "personalized",
           "fieldSources",
           "passJson",
           "assetBaseUrl",
@@ -13518,6 +13522,13 @@
               null
             ]
           },
+          "verifiedAt": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          },
           "createdAt": {
             "type": "integer",
             "minimum": 0
@@ -13544,6 +13555,7 @@
           "previousSecretExpiresAt",
           "ownerConnectionId",
           "disabledReason",
+          "verifiedAt",
           "createdAt"
         ]
       },
@@ -13599,6 +13611,31 @@
           "durationMs",
           "errorCode",
           "captureId"
+        ]
+      },
+      "WebhookVerifyResult": {
+        "type": "object",
+        "properties": {
+          "verified": {
+            "type": "boolean"
+          },
+          "reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "UNREACHABLE",
+              "BAD_STATUS",
+              "BAD_RESPONSE",
+              "URL_CHANGED",
+              null
+            ]
+          }
+        },
+        "required": [
+          "verified",
+          "reason"
         ]
       },
       "CaptureEndpointCreated": {
@@ -15698,6 +15735,23 @@
           "workspace": {
             "$ref": "#/components/schemas/ScanWorkspace"
           },
+          "offlineSeal": {
+            "type": "object",
+            "properties": {
+              "kid": {
+                "type": "string",
+                "description": "Id of the seal key."
+              },
+              "spki": {
+                "type": "string",
+                "description": "The key, P-256 SPKI DER, base64."
+              }
+            },
+            "required": [
+              "kid",
+              "spki"
+            ]
+          },
           "principal": {
             "type": "string",
             "enum": [
@@ -16208,8 +16262,7 @@
               },
               "required": [
                 "id",
-                "name",
-                "role"
+                "name"
               ]
             }
           },
@@ -23402,6 +23455,9 @@
                 "day": {
                   "type": "boolean"
                 },
+                "gone": {
+                  "type": "boolean"
+                },
                 "g": {
                   "type": "string",
                   "pattern": "^[0-9]{1,6}$"
@@ -23552,6 +23608,9 @@
                   "$ref": "#/components/schemas/ScanOutcome"
                 },
                 "conflict": {
+                  "type": "boolean"
+                },
+                "unreadable": {
                   "type": "boolean"
                 }
               },
@@ -29153,6 +29212,13 @@
             "type": "boolean",
             "default": false
           },
+          "claimedStaffName": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "default": null
+          },
           "actor": {
             "type": "object",
             "properties": {
@@ -30261,6 +30327,209 @@
           "footer",
           "rateTier",
           "subscription"
+        ]
+      },
+      "OrgsRolesListResponse": {
+        "type": "object",
+        "properties": {
+          "orgId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "levels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "org_admin",
+                    "manager",
+                    "pass_operator",
+                    "read_only",
+                    "integration_admin",
+                    "template_author",
+                    "template_reviewer",
+                    "billing"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "rank": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                "capabilities": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "org:read",
+                      "org:manage",
+                      "members:read",
+                      "members:manage",
+                      "integrations:read",
+                      "integrations:manage",
+                      "templates:read",
+                      "templates:author",
+                      "templates:review",
+                      "templates:publish",
+                      "passes:read",
+                      "passes:operate",
+                      "messages:read",
+                      "messages:manage",
+                      "scanning:read",
+                      "scanning:manage",
+                      "audit:read",
+                      "logs:read",
+                      "billing:read",
+                      "billing:manage"
+                    ]
+                  }
+                },
+                "requiresAdvanced": {
+                  "type": "boolean"
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "includedFrom": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                }
+              },
+              "required": [
+                "role",
+                "label",
+                "summary",
+                "rank",
+                "capabilities",
+                "requiresAdvanced",
+                "available",
+                "includedFrom"
+              ]
+            }
+          },
+          "addOns": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "org_admin",
+                    "manager",
+                    "pass_operator",
+                    "read_only",
+                    "integration_admin",
+                    "template_author",
+                    "template_reviewer",
+                    "billing"
+                  ]
+                },
+                "label": {
+                  "type": "string"
+                },
+                "summary": {
+                  "type": "string"
+                },
+                "rank": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 4
+                },
+                "capabilities": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "org:read",
+                      "org:manage",
+                      "members:read",
+                      "members:manage",
+                      "integrations:read",
+                      "integrations:manage",
+                      "templates:read",
+                      "templates:author",
+                      "templates:review",
+                      "templates:publish",
+                      "passes:read",
+                      "passes:operate",
+                      "messages:read",
+                      "messages:manage",
+                      "scanning:read",
+                      "scanning:manage",
+                      "audit:read",
+                      "logs:read",
+                      "billing:read",
+                      "billing:manage"
+                    ]
+                  }
+                },
+                "requiresAdvanced": {
+                  "type": "boolean"
+                },
+                "available": {
+                  "type": "boolean"
+                },
+                "includedFrom": {
+                  "type": [
+                    "object",
+                    "null"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "name": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name"
+                  ]
+                }
+              },
+              "required": [
+                "role",
+                "label",
+                "summary",
+                "rank",
+                "capabilities",
+                "requiresAdvanced",
+                "available",
+                "includedFrom"
+              ]
+            }
+          }
+        },
+        "required": [
+          "orgId",
+          "levels",
+          "addOns"
         ]
       },
       "BillingRetrieveResponse": {
@@ -37835,6 +38104,24 @@
               ]
             }
           },
+          "offered": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "type"
+              ]
+            }
+          },
           "baseline": {
             "type": "object",
             "properties": {
@@ -42793,6 +43080,7 @@
           "rank",
           "defaultFor",
           "slots",
+          "offered",
           "baseline",
           "regionFaces",
           "regionRules"
@@ -45420,6 +45708,78 @@
           "createdAt",
           "counts",
           "countsCapped"
+        ]
+      },
+      "PlatformOrgsRevokeCredentialsParams": {
+        "type": "object",
+        "properties": {
+          "since": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "since"
+        ]
+      },
+      "PlatformOrgsRevokeCredentialsResponse": {
+        "type": "object",
+        "properties": {
+          "keys": {
+            "type": "integer"
+          },
+          "scanners": {
+            "type": "integer"
+          },
+          "invitations": {
+            "type": "integer"
+          },
+          "developerInvitations": {
+            "type": "integer"
+          },
+          "memberships": {
+            "type": "integer"
+          },
+          "staff": {
+            "type": "integer"
+          },
+          "sessions": {
+            "type": "integer"
+          },
+          "endpoints": {
+            "type": "integer"
+          },
+          "connections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ]
+            }
+          }
+        },
+        "required": [
+          "keys",
+          "scanners",
+          "invitations",
+          "developerInvitations",
+          "memberships",
+          "staff",
+          "sessions",
+          "endpoints",
+          "connections"
         ]
       },
       "BrandPassImagesUploadParams": {
@@ -50319,88 +50679,155 @@
         ]
       },
       "PlatformCatalogPublishVersionResponse": {
-        "type": "object",
-        "properties": {
-          "runId": {
-            "type": "string"
-          },
-          "version": {
-            "type": "integer"
-          },
-          "kind": {
-            "type": "string",
-            "enum": [
-              "publish",
-              "retire"
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "runId": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "publish",
+                  "retire"
+                ]
+              },
+              "status": {
+                "type": "string",
+                "enum": [
+                  "running",
+                  "done",
+                  "failed"
+                ]
+              },
+              "movePrices": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "next_period"
+                ]
+              },
+              "noticeDays": {
+                "type": "integer"
+              },
+              "presetsTotal": {
+                "type": "integer"
+              },
+              "presetsDone": {
+                "type": "integer"
+              },
+              "current": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "orgsMoved": {
+                "type": "integer"
+              },
+              "notices": {
+                "type": "integer"
+              },
+              "errorCode": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "startedAt": {
+                "type": "integer"
+              },
+              "finishedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "runId",
+              "version",
+              "kind",
+              "status",
+              "movePrices",
+              "noticeDays",
+              "presetsTotal",
+              "presetsDone",
+              "current",
+              "orgsMoved",
+              "notices",
+              "errorCode",
+              "startedAt",
+              "finishedAt"
             ]
           },
-          "status": {
-            "type": "string",
-            "enum": [
-              "running",
-              "done",
-              "failed"
-            ]
-          },
-          "movePrices": {
-            "type": "string",
-            "enum": [
-              "none",
-              "next_period"
-            ]
-          },
-          "noticeDays": {
-            "type": "integer"
-          },
-          "presetsTotal": {
-            "type": "integer"
-          },
-          "presetsDone": {
-            "type": "integer"
-          },
-          "current": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "orgsMoved": {
-            "type": "integer"
-          },
-          "notices": {
-            "type": "integer"
-          },
-          "errorCode": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "startedAt": {
-            "type": "integer"
-          },
-          "finishedAt": {
-            "type": [
-              "integer",
-              "null"
+          {
+            "type": "object",
+            "properties": {
+              "held": {
+                "type": "boolean",
+                "enum": [
+                  true
+                ]
+              },
+              "holdId": {
+                "type": "string"
+              },
+              "version": {
+                "type": "integer"
+              },
+              "movePrices": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "next_period"
+                ]
+              },
+              "noticeDays": {
+                "type": "integer"
+              },
+              "raises": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "scheduledFor": {
+                "type": "integer"
+              },
+              "createdAt": {
+                "type": "integer"
+              },
+              "cancelledAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              },
+              "startedAt": {
+                "type": [
+                  "integer",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "held",
+              "holdId",
+              "version",
+              "movePrices",
+              "noticeDays",
+              "raises",
+              "scheduledFor",
+              "createdAt",
+              "cancelledAt",
+              "startedAt"
             ]
           }
-        },
-        "required": [
-          "runId",
-          "version",
-          "kind",
-          "status",
-          "movePrices",
-          "noticeDays",
-          "presetsTotal",
-          "presetsDone",
-          "current",
-          "orgsMoved",
-          "notices",
-          "errorCode",
-          "startedAt",
-          "finishedAt"
         ]
       },
       "PlatformCatalogRetireVersionResponse": {
@@ -50571,6 +50998,185 @@
           "errorCode",
           "startedAt",
           "finishedAt"
+        ]
+      },
+      "PlatformCatalogCancelPublishResponse": {
+        "type": "object",
+        "properties": {
+          "held": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "holdId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "movePrices": {
+            "type": "string",
+            "enum": [
+              "none",
+              "next_period"
+            ]
+          },
+          "noticeDays": {
+            "type": "integer"
+          },
+          "raises": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scheduledFor": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "integer"
+          },
+          "cancelledAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "startedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "held",
+          "holdId",
+          "version",
+          "movePrices",
+          "noticeDays",
+          "raises",
+          "scheduledFor",
+          "createdAt",
+          "cancelledAt",
+          "startedAt"
+        ]
+      },
+      "PlatformCatalogPublishHoldResponse": {
+        "type": "object",
+        "properties": {
+          "held": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "holdId": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "movePrices": {
+            "type": "string",
+            "enum": [
+              "none",
+              "next_period"
+            ]
+          },
+          "noticeDays": {
+            "type": "integer"
+          },
+          "raises": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "scheduledFor": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "integer"
+          },
+          "cancelledAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "startedAt": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "held",
+          "holdId",
+          "version",
+          "movePrices",
+          "noticeDays",
+          "raises",
+          "scheduledFor",
+          "createdAt",
+          "cancelledAt",
+          "startedAt"
+        ]
+      },
+      "PlatformCatalogRetrieveImpactResponse": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer"
+          },
+          "raises": {
+            "type": "integer"
+          },
+          "holdHours": {
+            "type": "integer"
+          },
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "key": {
+                  "type": "string"
+                },
+                "preset": {
+                  "type": "string"
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "off",
+                    "down",
+                    "on",
+                    "up",
+                    "changed"
+                  ]
+                },
+                "orgs": {
+                  "type": "integer"
+                }
+              },
+              "required": [
+                "key",
+                "preset",
+                "kind",
+                "orgs"
+              ]
+            }
+          }
+        },
+        "required": [
+          "version",
+          "raises",
+          "holdHours",
+          "changes"
         ]
       },
       "PlatformOrgsBillingSetPlanParams": {
@@ -62739,7 +63345,8 @@
                   "type": "string",
                   "enum": [
                     "manual",
-                    "invitation"
+                    "invitation",
+                    "derived"
                   ]
                 },
                 "createdAt": {
@@ -62823,7 +63430,8 @@
             "type": "string",
             "enum": [
               "manual",
-              "invitation"
+              "invitation",
+              "derived"
             ]
           },
           "createdAt": {
@@ -76485,7 +77093,35 @@
           "changes"
         ]
       },
+      "PassesPersonalizationResetResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
       "PassesRotateCodeResponse": {
+        "type": "object",
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "ok"
+        ]
+      },
+      "PassesStartRollingResponse": {
         "type": "object",
         "properties": {
           "ok": {
@@ -109270,6 +109906,9 @@
                     "personal"
                   ]
                 }
+              },
+              "usersGroup": {
+                "type": "boolean"
               },
               "external": {
                 "type": "array",
@@ -142221,6 +142860,11 @@
                               "hasTag"
                             ],
                             "additionalProperties": false
+                          },
+                          "timeZone": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
                           }
                         },
                         "required": [
@@ -142257,7 +142901,8 @@
                         "next": "done",
                         "setupCodeExpiresAt": 1795570500000,
                         "hasTag": true
-                      }
+                      },
+                      "timeZone": "America/Los_Angeles"
                     }
                   ]
                 }
@@ -151361,6 +152006,117 @@
         ]
       }
     },
+    "/api/v1/orgs/{id}/roles": {
+      "get": {
+        "security": [
+          {
+            "apiKey": [
+              "org:read"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "summary": "List the organization roles: levels and add-ons, with what the plan allows",
+        "tags": [
+          "orgs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgsRolesListResponse"
+                },
+                "example": {
+                  "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+                  "levels": [
+                    {
+                      "role": "org_admin",
+                      "label": "Northwind Climbing",
+                      "summary": "Everything, including members.",
+                      "rank": 4,
+                      "capabilities": [
+                        "org:read"
+                      ],
+                      "requiresAdvanced": false,
+                      "available": false,
+                      "includedFrom": {
+                        "id": "0193a1b2-7c00-7000-8000-8e225e6afef4",
+                        "name": "Northwind Climbing"
+                      }
+                    }
+                  ],
+                  "addOns": [
+                    {
+                      "role": "org_admin",
+                      "label": "Northwind Climbing",
+                      "summary": "Create and edit templates.",
+                      "rank": 4,
+                      "capabilities": [
+                        "org:read"
+                      ],
+                      "requiresAdvanced": false,
+                      "available": false,
+                      "includedFrom": {
+                        "id": "0193a1b2-7c00-7000-8000-f74ad31b3e5a",
+                        "name": "Northwind Climbing"
+                      }
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "orgs.getOrgsByIdRoles",
+        "x-sdk": {
+          "resource": "orgs.roles",
+          "method": "list"
+        },
+        "description": "Levels come highest first; add-ons have rank 0, and Admin takes none. `available` says whether the plan lets the org assign the role now; a role with `requiresAdvanced` needs the `roles.advanced` feature, and `includedFrom` names the first plan that has it.",
+        "x-sign-in": "idp",
+        "x-codes": [
+          "API_KEY_MISSING",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/orgs/{id}/billing": {
       "get": {
         "security": [
@@ -154314,6 +155070,12 @@
                       "locked": false,
                       "hideable": false,
                       "editable": true
+                    }
+                  ],
+                  "offered": [
+                    {
+                      "id": "daypass-bold",
+                      "type": "generic"
                     }
                   ],
                   "baseline": {
@@ -159815,6 +160577,7 @@
           "ORG_SLUG_RESERVED",
           "ORG_SLUG_TAKEN",
           "ORG_STATUS_ALONE",
+          "ORG_SUSPENDED",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "SETTINGS_CHANGED",
@@ -159927,9 +160690,109 @@
           "ORG_CONFLICT",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
+          "ORG_SUSPENDED",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
           "STUB_ONE_PER_ADMIN",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/orgs/{id}/credentials/revoke": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:orgs",
+        "summary": "Revoke the access a suspended organization gained since a time",
+        "tags": [
+          "orgs"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PlatformOrgsRevokeCredentialsParams"
+              },
+              "example": {
+                "since": 1794362400000
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformOrgsRevokeCredentialsResponse"
+                },
+                "example": {
+                  "keys": 39,
+                  "scanners": 27,
+                  "invitations": 38,
+                  "developerInvitations": 36,
+                  "memberships": 2,
+                  "staff": 34,
+                  "sessions": 34,
+                  "endpoints": 13,
+                  "connections": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-000000000051",
+                      "name": "Booking sheet"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "orgs.postOrgsByIdCredentialsRevoke",
+        "x-sdk": {
+          "resource": "platform.orgs",
+          "method": "revokeCredentials"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_NOT_FOUND",
+          "ORG_NOT_SUSPENDED",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -164594,6 +165457,7 @@
           "CATALOG_NOT_FOUND",
           "CATALOG_PATCH_INVALID",
           "CATALOG_PATCH_UNKNOWN",
+          "CATALOG_PUBLISH_HELD",
           "CATALOG_VERSION_CONFLICT",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
@@ -164792,16 +165656,12 @@
       "post": {
         "security": [
           {
-            "apiKey": [
-              "platform:catalog"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:catalog",
-        "summary": "Publish a draft and move the plans; send it again to resume a failed run",
+        "summary": "Publish a draft and move the plans, or hold it 24 h when it turns a gate on or up; send it again to resume a failed run",
         "tags": [
           "catalog"
         ],
@@ -164883,14 +165743,13 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "CATALOG_INVALID",
           "CATALOG_NOT_DRAFT",
           "CATALOG_NOT_FOUND",
+          "CATALOG_PUBLISH_HELD",
           "CATALOG_PUBLISH_RUNNING",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MISSING_SCOPE",
           "MONEY_SCOPE_REQUIRED",
           "NOT_FOUND",
@@ -164905,14 +165764,10 @@
       "post": {
         "security": [
           {
-            "apiKey": [
-              "platform:catalog"
-            ]
-          },
-          {
             "session": []
           }
         ],
+        "x-human-only": true,
         "x-platform-scope": "platform:catalog",
         "summary": "Retire an older published version",
         "tags": [
@@ -164982,7 +165837,6 @@
           "conditional": false
         },
         "x-codes": [
-          "API_KEY_MISSING",
           "CATALOG_CURRENT",
           "CATALOG_NOT_FOUND",
           "CATALOG_NOT_PUBLISHED",
@@ -164990,7 +165844,6 @@
           "CATALOG_RETIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
-          "INVALID_API_KEY",
           "MISSING_SCOPE",
           "MONEY_SCOPE_REQUIRED",
           "NOT_FOUND",
@@ -165086,6 +165939,246 @@
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/catalog/versions/{id}/publish/cancel": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:catalog",
+        "summary": "Cancel a held publish; the version stays a draft",
+        "tags": [
+          "catalog"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformCatalogCancelPublishResponse"
+                },
+                "example": {
+                  "held": true,
+                  "holdId": "0193a1b2-7c00-7000-8000-272628aff039",
+                  "version": 3,
+                  "movePrices": "next_period",
+                  "noticeDays": 39,
+                  "raises": [
+                    "raise"
+                  ],
+                  "scheduledFor": 22,
+                  "createdAt": 1794362400000,
+                  "cancelledAt": 1795570500000,
+                  "startedAt": 1794362400000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "catalog.postPlatformCatalogVersionsByIdPublishCancel",
+        "x-sdk": {
+          "resource": "platform.catalog",
+          "method": "cancelPublish"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-money": {
+          "conditional": false
+        },
+        "x-codes": [
+          "CATALOG_HOLD_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/catalog/versions/{id}/publish-hold": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:catalog",
+        "summary": "The newest publish hold of a version",
+        "tags": [
+          "catalog"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformCatalogPublishHoldResponse"
+                },
+                "example": {
+                  "held": true,
+                  "holdId": "0193a1b2-7c00-7000-8000-8c52145d4dea",
+                  "version": 3,
+                  "movePrices": "next_period",
+                  "noticeDays": 39,
+                  "raises": [
+                    "raise"
+                  ],
+                  "scheduledFor": 22,
+                  "createdAt": 1794362400000,
+                  "cancelledAt": 1795570500000,
+                  "startedAt": 1794362400000
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "catalog.getPlatformCatalogVersionsByIdPublishHold",
+        "x-sdk": {
+          "resource": "platform.catalog",
+          "method": "publishHold"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CATALOG_HOLD_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/platform/catalog/versions/{id}/impact": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "x-platform-scope": "platform:catalog",
+        "summary": "Per plan and gate, what publishing the version turns on, up, down or off",
+        "tags": [
+          "catalog"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlatformCatalogRetrieveImpactResponse"
+                },
+                "example": {
+                  "version": 3,
+                  "raises": 6,
+                  "holdHours": 4,
+                  "changes": [
+                    {
+                      "key": "tier",
+                      "preset": "standard",
+                      "kind": "off",
+                      "orgs": 12
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "catalog.getPlatformCatalogVersionsByIdImpact",
+        "x-sdk": {
+          "resource": "platform.catalog",
+          "method": "retrieveImpact"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CATALOG_NOT_FOUND",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "RATE_LIMITED",
           "UNAUTHENTICATED",
@@ -170568,7 +171661,7 @@
           }
         ],
         "x-platform-scope": "platform:groups",
-        "summary": "List a group's manual members",
+        "summary": "List a group's members",
         "tags": [
           "polaris-groups"
         ],
@@ -174232,6 +175325,13 @@
           "method": "update"
         },
         "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": true
+        },
+        "x-money": {
+          "conditional": true
+        },
         "x-codes": [
           "API_KEY_MISSING",
           "ENTITLEMENTS_CHANGED",
@@ -174240,10 +175340,12 @@
           "IDP_SIGN_IN_REQUIRED",
           "INVALID_API_KEY",
           "MISSING_SCOPE",
+          "MONEY_SCOPE_REQUIRED",
           "NOT_FOUND",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
           "RATE_LIMITED",
+          "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
           "VALIDATION"
         ]
@@ -174473,7 +175575,7 @@
           }
         ],
         "x-platform-scope": "platform:orgs",
-        "summary": "Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue)",
+        "summary": "Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue). A change that raises a feature for an organization needs a signed-in platform admin",
         "tags": [
           "entitlements"
         ],
@@ -174550,6 +175652,7 @@
           "MISSING_SCOPE",
           "PRESET_MOVING",
           "PRESET_NOT_FOUND",
+          "PRESET_RAISE_SESSION_ONLY",
           "RATE_LIMITED",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
@@ -185277,6 +186380,7 @@
                   "blockedUsers": [],
                   "downloadUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ/pass.pkpass",
                   "publicUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
+                  "personalized": false,
                   "email": {
                     "outcome": "queued",
                     "cap": "org"
@@ -186082,6 +187186,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
@@ -186407,6 +187512,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
@@ -186651,6 +187757,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
@@ -187253,6 +188360,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
@@ -187500,6 +188608,122 @@
         ]
       }
     },
+    "/api/v1/passes/{id}/personalization/reset": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Discard the Apple personalization and send the holder a new pass (Idempotency-Key supported)",
+        "tags": [
+          "passes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PassesPersonalizationResetResponse"
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "passes.postPassesByIdPersonalizationReset",
+        "x-sdk": {
+          "resource": "passes.personalization",
+          "method": "reset"
+        },
+        "x-sign-in": "idp",
+        "x-step-up": {
+          "maxAgeSec": 600,
+          "conditional": false
+        },
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "HOLDER_TRANSFER_PENDING",
+          "IDEMPOTENCY_IN_PROGRESS",
+          "IDEMPOTENCY_KEY_INVALID",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_INPUT",
+          "LINEAGE_CHANGED",
+          "MODE_MISMATCH",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "ORG_FORBIDDEN",
+          "PASS_CONFLICT",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
+          "PASS_NOT_FOUND",
+          "PASS_TRANSFER_NOT_FOUND",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
+          "STAMPS_ABOVE_MAX",
+          "STEP_UP_REQUIRED",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TOKEN_SEAL_MISMATCH",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WALLET_PROJECTION_UNSUPPORTED",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/passes/{id}/new-code": {
       "post": {
         "summary": "Mint a new scan code; the old code stops working",
@@ -187605,6 +188829,127 @@
           "SCAN_STAFF_CHANGED",
           "STALE",
           "STAMPS_ABOVE_MAX",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_CONFLICT",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TOKEN_SEAL_MISMATCH",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "VERSION_CONFLICT",
+          "WALLET_PROJECTION_UNSUPPORTED",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/passes/{id}/rolling": {
+      "post": {
+        "summary": "Start rolling wallet codes on a pass whose template rolls",
+        "tags": [
+          "passes"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PassesStartRollingResponse"
+                },
+                "example": {
+                  "ok": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "passes.postPassesByIdRolling",
+        "x-sdk": {
+          "resource": "passes",
+          "method": "startRolling"
+        },
+        "description": "Switches the pass to a rolling wallet code and reissues it. The template must declare scan.rolling with the scan code as its barcode. A repeat changes nothing.",
+        "security": [
+          {
+            "apiKey": [
+              "passes:write"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "API_KEY_MISSING",
+          "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "INVALID_INPUT",
+          "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
+          "MODE_MISMATCH",
+          "NEW_CODE_UNSUPPORTED",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
+          "PASS_CONFLICT",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
+          "PASS_NOT_ACTIVE",
+          "PASS_NOT_FOUND",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "ROLLING_INVALID",
+          "ROLLING_NEEDS_SCAN_CODE",
+          "ROLLING_NOT_CONFIGURED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "STALE",
           "TEMPLATE_CONTENT_CHANGED",
           "TEMPLATE_NOT_FOUND",
           "TEMPLATE_PROVIDER_UNSUPPORTED",
@@ -189360,6 +190705,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
@@ -189597,6 +190943,7 @@
                     "attendee": "Ada Example",
                     "ticketId": "NW-1001"
                   },
+                  "personalized": false,
                   "fieldSources": {
                     "eventName": "manual",
                     "venueName": "manual",
@@ -209251,6 +210598,7 @@
                       "previousSecretExpiresAt": null,
                       "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                       "disabledReason": "revoked",
+                      "verifiedAt": 1795570500000,
                       "createdAt": 1794362400000
                     }
                   ],
@@ -209383,6 +210731,7 @@
                     "previousSecretExpiresAt": null,
                     "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                     "disabledReason": "revoked",
+                    "verifiedAt": 1795570500000,
                     "createdAt": 1795572000000
                   },
                   "secret": "whsec_demo_northwind_37b294"
@@ -209642,6 +210991,7 @@
                   "previousSecretExpiresAt": null,
                   "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                   "disabledReason": "revoked",
+                  "verifiedAt": 1795570500000,
                   "createdAt": 1794362400000
                 }
               }
@@ -209767,6 +211117,7 @@
                   "previousSecretExpiresAt": null,
                   "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                   "disabledReason": "revoked",
+                  "verifiedAt": 1795570500000,
                   "createdAt": 1794362400000
                 }
               }
@@ -210163,6 +211514,102 @@
         ]
       }
     },
+    "/api/v1/webhook-endpoints/{id}/verify": {
+      "post": {
+        "summary": "Ask the receiver to prove it holds the signing secret (a signed webhook.verify challenge)",
+        "tags": [
+          "webhooks"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookVerifyResult"
+                },
+                "example": {
+                  "verified": false,
+                  "reason": null
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "webhooks.postWebhookEndpointsByIdVerify",
+        "x-sdk": {
+          "resource": "webhookEndpoints",
+          "method": "verify"
+        },
+        "description": "Sends a signed `webhook.verify` event with a random `challenge`. The receiver proves it holds the signing secret by answering 2xx with the header `x-passbook-challenge-response: v1=<hex HMAC-SHA256 of `challenge.<challenge>` under the secret>`. Until it passes, no event data is delivered; it repeats every 90 days and after a URL change.",
+        "security": [
+          {
+            "apiKey": [
+              "webhooks:manage"
+            ]
+          },
+          {
+            "session": []
+          }
+        ],
+        "x-sign-in": "idp",
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "API_KEY_MISSING",
+          "AUTHORITY_DENIED",
+          "CONSOLE_ACCESS_REQUIRED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "INVALID_API_KEY",
+          "LINEAGE_CHANGED",
+          "MISSING_SCOPE",
+          "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_ENDPOINT_LIMIT",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "SECRET_UNAVAILABLE",
+          "STALE",
+          "TEMPLATE_RELEASE_CHANGED",
+          "UNAUTHENTICATED",
+          "UNSAFE_URL",
+          "VALIDATION",
+          "WEBHOOK_ENDPOINT_LIMIT",
+          "WEBHOOK_ENDPOINT_NOT_FOUND",
+          "WEBHOOK_ENDPOINT_OWNED",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
     "/api/v1/webhook-endpoints/capture": {
       "post": {
         "summary": "Get the sandbox's capture endpoint, making it if it has none (secret shown once)",
@@ -210218,6 +211665,7 @@
                     "previousSecretExpiresAt": null,
                     "ownerConnectionId": "0193a1b2-7c00-7000-8000-000000000051",
                     "disabledReason": "revoked",
+                    "verifiedAt": 1795570500000,
                     "createdAt": 1795572000000
                   },
                   "secret": "whsec_demo_northwind_37b294"
@@ -215748,6 +217196,7 @@
                     "removes": [
                       "console"
                     ],
+                    "usersGroup": false,
                     "external": [
                       "console"
                     ],
@@ -215860,6 +217309,7 @@
           "ORG_CONFLICT",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
+          "ORG_SUSPENDED",
           "RATE_LIMITED",
           "SELF_DISABLE",
           "STEP_UP_REQUIRED",
@@ -216236,6 +217686,7 @@
           "ORG_CONFLICT",
           "ORG_NOT_FOUND",
           "ORG_PERSONAL",
+          "ORG_SUSPENDED",
           "RATE_LIMITED",
           "SELF_DISABLE",
           "STUB_ONE_PER_ADMIN",
@@ -221858,6 +223309,10 @@
                       "adminName": "Sam Rivera"
                     }
                   },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+                  },
                   "principal": "scanner",
                   "state": "ready",
                   "branding": {
@@ -222378,6 +223833,10 @@
                       "signIn": "paired",
                       "adminName": "Sam Rivera"
                     }
+                  },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
                   },
                   "principal": "scanner",
                   "state": "ready",
@@ -222989,6 +224448,10 @@
                       "adminName": "Sam Rivera"
                     }
                   },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+                  },
                   "principal": "scanner",
                   "state": "ready",
                   "branding": {
@@ -223487,6 +224950,10 @@
                       "signIn": "paired",
                       "adminName": "Sam Rivera"
                     }
+                  },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
                   },
                   "principal": "scanner",
                   "state": "ready",
@@ -224149,6 +225616,10 @@
                       "adminName": "Sam Rivera"
                     }
                   },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+                  },
                   "principal": "scanner",
                   "state": "ready",
                   "branding": {
@@ -224389,7 +225860,7 @@
           {
             "schema": {
               "type": "string",
-              "minLength": 1,
+              "minLength": 2,
               "maxLength": 80
             },
             "required": true,
@@ -224438,8 +225909,7 @@
                         },
                         "required": [
                           "id",
-                          "name",
-                          "role"
+                          "name"
                         ]
                       }
                     },
@@ -224774,6 +226244,10 @@
                       "signIn": "paired",
                       "adminName": "Sam Rivera"
                     }
+                  },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
                   },
                   "principal": "scanner",
                   "state": "ready",
@@ -225236,6 +226710,10 @@
                       "signIn": "paired",
                       "adminName": "Sam Rivera"
                     }
+                  },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
                   },
                   "principal": "scanner",
                   "state": "ready",
@@ -225707,6 +227185,10 @@
                         "signIn": "paired",
                         "adminName": "Sam Rivera"
                       }
+                    },
+                    "offlineSeal": {
+                      "kid": "k7Qm2xVd9LpA",
+                      "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
                     },
                     "principal": "scanner",
                     "state": "ready",
@@ -226191,6 +227673,10 @@
                       "signIn": "paired",
                       "adminName": "Sam Rivera"
                     }
+                  },
+                  "offlineSeal": {
+                    "kid": "k7Qm2xVd9LpA",
+                    "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
                   },
                   "principal": "scanner",
                   "state": "ready",
@@ -233974,6 +235460,7 @@
                       "status": "active",
                       "state": "in",
                       "day": false,
+                      "gone": false,
                       "g": "1"
                     }
                   ],
@@ -234077,6 +235564,41 @@
                           "minLength": 1,
                           "maxLength": 1024
                         },
+                        "sealed": {
+                          "type": "object",
+                          "properties": {
+                            "kid": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 64,
+                              "description": "Id of the seal key the code was sealed to."
+                            },
+                            "epk": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 128,
+                              "description": "The door's ephemeral P-256 public key, raw uncompressed (65 bytes)."
+                            },
+                            "iv": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 32,
+                              "description": "AES-GCM iv (12 bytes)."
+                            },
+                            "ct": {
+                              "type": "string",
+                              "minLength": 1,
+                              "maxLength": 5600,
+                              "description": "AES-GCM ciphertext of the code, with its tag."
+                            }
+                          },
+                          "required": [
+                            "kid",
+                            "epk",
+                            "iv",
+                            "ct"
+                          ]
+                        },
                         "method": {
                           "type": "string",
                           "enum": [
@@ -234096,6 +235618,11 @@
                             "in",
                             "out"
                           ]
+                        },
+                        "staffId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 64
                         },
                         "override": {
                           "type": "boolean"
@@ -234133,7 +235660,6 @@
                       },
                       "required": [
                         "idempotencyKey",
-                        "code",
                         "method",
                         "clientTs"
                       ]
@@ -234175,8 +235701,7 @@
                     "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
                     "method": "camera",
                     "clientTs": 18,
-                    "direction": "in",
-                    "override": false
+                    "direction": "in"
                   }
                 ],
                 "roster": {
@@ -234459,7 +235984,8 @@
                           }
                         }
                       },
-                      "conflict": false
+                      "conflict": false,
+                      "unreadable": false
                     }
                   ]
                 }
@@ -241911,6 +243437,403 @@
           "MODE_MISMATCH",
           "NEW_CODE_UNSUPPORTED",
           "NOT_FOUND",
+          "ORG_ACCESS_CHANGED",
+          "ORG_NOT_FOUND",
+          "PASS_CONFLICT",
+          "PASS_INPUT_INVALID",
+          "PASS_INVALID",
+          "PASS_NOT_FOUND",
+          "PIN_ALONE_NOT_SELF",
+          "PIN_INVALID",
+          "PIN_MANAGER_REQUIRED",
+          "RATE_LIMITED",
+          "RETENTION_CHANGED",
+          "SANDBOX_TEST_ONLY",
+          "SCANNER_REPAIR",
+          "SCANNER_UNAUTHENTICATED",
+          "SCAN_CONFIG_CHANGED",
+          "SCAN_IN_PROGRESS",
+          "SCAN_OVERRIDE_TAKEN",
+          "SCAN_PASS_CHANGED",
+          "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
+          "STALE",
+          "TAG_SUN_REPLAY",
+          "TEMPLATE_CONTENT_CHANGED",
+          "TEMPLATE_NOT_FOUND",
+          "TEMPLATE_PROVIDER_UNSUPPORTED",
+          "TEMPLATE_RELEASE_CHANGED",
+          "TEMPLATE_RELEASE_CONFLICT",
+          "TEMPLATE_RELEASE_REQUIRED",
+          "TEMPLATE_VERSION_CONTENT_CONFLICT",
+          "TOKEN_SEAL_MISMATCH",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "VERSION_CONFLICT",
+          "WALLET_PROJECTION_UNSUPPORTED"
+        ]
+      }
+    },
+    "/api/v1/scan/kiosk/roster": {
+      "get": {
+        "summary": "Kiosk: the offline check-in list",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 128
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": [
+                "integer",
+                "null"
+              ],
+              "minimum": 0
+            },
+            "required": false,
+            "name": "since",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "entries": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "h": {
+                            "type": "string",
+                            "pattern": "^[0-9a-f]{32}$"
+                          },
+                          "status": {
+                            "type": "string",
+                            "enum": [
+                              "active",
+                              "voided",
+                              "removed"
+                            ]
+                          },
+                          "state": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "enum": [
+                              "in",
+                              "out",
+                              null
+                            ]
+                          },
+                          "day": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "h",
+                          "status",
+                          "state"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 50000
+                    },
+                    "cursor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "maxLength": 128
+                    },
+                    "asOf": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "validUntil": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "sig": {
+                      "type": "string",
+                      "maxLength": 64
+                    }
+                  },
+                  "required": [
+                    "entries",
+                    "cursor",
+                    "asOf",
+                    "validUntil"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "entries": [
+                    {
+                      "h": "60b3de0c71978be13cc004e3fc023546",
+                      "status": "active",
+                      "state": "in",
+                      "day": false
+                    }
+                  ],
+                  "cursor": "c1.4812",
+                  "asOf": 1795570500000,
+                  "validUntil": 1798790399999,
+                  "sig": "2bd2696064b55af28816fc2e99ee4b1090adbe06e5f233350866c2b23de6f835"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanKioskRoster",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "retrieveRoster",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "CONFLICT",
+          "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "KIOSK_ONLY",
+          "OFFLINE_OFF",
+          "OFFLINE_TOO_BIG",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/scan/kiosk/batch": {
+      "post": {
+        "summary": "Kiosk: upload check-ins queued offline",
+        "tags": [
+          "scan"
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "idempotencyKey": {
+                          "type": "string",
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                        },
+                        "code": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 1024
+                        },
+                        "method": {
+                          "type": "string",
+                          "enum": [
+                            "camera",
+                            "hid",
+                            "nfc"
+                          ]
+                        },
+                        "clientTs": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      },
+                      "required": [
+                        "idempotencyKey",
+                        "code",
+                        "method",
+                        "clientTs"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 50
+                  },
+                  "roster": {
+                    "type": "object",
+                    "properties": {
+                      "asOf": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "validUntil": {
+                        "type": "integer",
+                        "minimum": 0
+                      },
+                      "sig": {
+                        "type": "string",
+                        "maxLength": 64
+                      }
+                    },
+                    "required": [
+                      "asOf",
+                      "validUntil",
+                      "sig"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "items"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "items": [
+                  {
+                    "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+                    "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+                    "method": "camera",
+                    "clientTs": 18
+                  }
+                ],
+                "roster": {
+                  "asOf": 1795570500000,
+                  "validUntil": 1798790399999,
+                  "sig": "afab2ba9737861afeedb66045985853b5a12aa4c1ccd5347a987a7932f284ad0"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "idempotencyKey": {
+                            "type": "string",
+                            "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-7[0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$"
+                          },
+                          "synced": {
+                            "type": "boolean"
+                          }
+                        },
+                        "required": [
+                          "idempotencyKey",
+                          "synced"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [
+                    {
+                      "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+                      "synced": false
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.postScanKioskBatch",
+        "x-sdk": {
+          "resource": "terminal.kiosk",
+          "method": "syncBatch",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "ACTOR_CHANGED",
+          "API_KEY_NO_APPROVAL",
+          "APPROVAL_GRANT_INVALID",
+          "ASSET_NOT_FOUND",
+          "ASSET_SLOT",
+          "AUTHORITY_DENIED",
+          "CONFLICT",
+          "DELIVERY_STALE",
+          "EMAIL_INVALID",
+          "EMAIL_OUTCOME_UNKNOWN",
+          "EMAIL_RATE_LIMITED",
+          "FEATURE_LIMIT_REACHED",
+          "FEATURE_NOT_INCLUDED",
+          "FORBIDDEN",
+          "IDEMPOTENCY_KEY_REUSED",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "INVALID_API_KEY",
+          "INVALID_INPUT",
+          "KIOSK_ONLY",
+          "LINEAGE_CHANGED",
+          "MODE_MISMATCH",
+          "NEW_CODE_UNSUPPORTED",
+          "NOT_FOUND",
+          "OFFLINE_OFF",
           "ORG_ACCESS_CHANGED",
           "ORG_NOT_FOUND",
           "PASS_CONFLICT",
@@ -262662,6 +264585,7 @@
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "SCAN_CONFIG_CHANGED",
+          "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_NOT_FOUND",
           "UNAUTHENTICATED",
@@ -266198,6 +268122,7 @@
                       "passState": "voided",
                       "unverified": false,
                       "late": false,
+                      "claimedStaffName": "Sam Rivera",
                       "actor": {
                         "type": "scanner",
                         "id": "0193a1b2-7c00-7000-8000-000000000011"
@@ -266545,6 +268470,7 @@
                   "passState": "voided",
                   "unverified": false,
                   "late": false,
+                  "claimedStaffName": "Sam Rivera",
                   "actor": {
                     "type": "scanner",
                     "id": "0193a1b2-7c00-7000-8000-000000000011"

@@ -50,13 +50,18 @@ async function offerable(ctx: ServiceContext, passId: string): Promise<PassSnaps
 }
 
 /** The kill switch on, and a pass whose template draws a claim code (see `claimEligible`) with the paper channel on. */
-async function mayClaim(ctx: ServiceContext, pass: Pass): Promise<boolean> {
+async function mayClaim(ctx: ServiceContext, pass: Pass, printId: string): Promise<boolean> {
   if (!(await claimsEnabled(ctx))) return false;
-  const manifest = await repo.manifestOf(ctx.env.DB, pass.templateId, pass.templateVersion);
+  // The claim slot is the one the print was drawn under; whether the credential can be rotated is the pass's version now, the one a rotation runs against.
+  // A version label belongs to its template: the print's pair is used only while the pass is still on that template (an identity move or an older print uses the pass's own pair).
+  const recorded = await claims.printTemplateVersion(ctx.env.DB, pass.orgId, printId);
+  const printed =
+    recorded?.templateId === pass.templateId ? recorded.version : pass.templateVersion;
+  const manifest = await repo.manifestOf(ctx.env.DB, pass.templateId, printed);
   const paper = resolvePaper(manifest?.paper);
   const eligible = await claimEligible(
     ctx,
-    pass,
+    { templateId: pass.templateId, templateVersion: pass.templateVersion },
     { add: paper.add, holder: holderMayPrint(manifest) },
     specDesignOf(paper),
   );
@@ -91,7 +96,7 @@ export async function claimPrint(ctx: ServiceContext, code: string): Promise<Pri
   const ref = await printCodeGlobalRef(ctx.env, code);
   const print = ref ? await claims.claimablePrint(ctx.env.DB, ref) : null;
   const pass = print ? (await offerable(ctx, print.passId))?.pass : undefined;
-  if (!print || !pass || !(await mayClaim(ctx, pass))) throw claimRefused();
+  if (!print || !pass || !(await mayClaim(ctx, pass, print.id))) throw claimRefused();
   // A valid code whose claim is spent: the only refusal that says why, and only after every other check passed.
   if (print.claimedAt !== null) throw new ConflictError(PRINT_CLAIM_COPY.used, 'PRINT_CLAIM_USED');
   const { effective } = await holderChannels(ctx, pass);
@@ -164,7 +169,7 @@ export async function markDelivered(ctx: ServiceContext, grant: string): Promise
   if (await claims.markDelivered(ctx.env.DB, hash, now)) return;
   await claims.markDeliveredLate(ctx.env.DB, hash, now);
   const print = await claims.grantPrint(ctx.env.DB, hash);
-  if (print) await queueClaimedRotate(ctx, print.passId, print.printId);
+  if (print) await queueClaimedRotate(ctx, print.orgId, print.passId, print.printId);
   else ctx.log.error('prints.claim_late_unrotated', { code: 'PRINT_CLAIM_LATE_NO_PRINT' });
   throw claimRefused();
 }

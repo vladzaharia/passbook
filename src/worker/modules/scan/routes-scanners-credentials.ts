@@ -20,7 +20,7 @@ import { authOf, type C, tenantAuthorityOf } from '../passes/http.ts';
 import { credentialOnce, withoutSecrets } from './credential-once.ts';
 import { charged } from './key-credentials.ts';
 import { withoutNames } from './key-names.ts';
-import { createPairing, pairingState } from './pairing.ts';
+import { createPairing, type Pairing, pairingState } from './pairing.ts';
 import { replaceTerminalToken } from './pairing-token.ts';
 import { loadScanner } from './scanner-views.ts';
 import { createScanner } from './scanners.ts';
@@ -100,27 +100,33 @@ export function registerScannerCredentials(router: Router): void {
         authority.kind === 'api_key' &&
         authority.scope === 'scanning:admin' &&
         input.kind === 'device';
-      return credentialOnce(c, ctx, {
+      return credentialOnce<Awaited<ReturnType<typeof createScanner>>>(c, ctx, {
         orgId: input.orgId,
         body: input,
         status: 201,
-        execute: async () =>
-          charged(ctx, authority, code ? 1 : 0, async (committed) => {
-            const made = await createScanner(
-              ctx,
-              actorId,
-              modeOf(auth),
-              input,
-              origin,
-              authority,
-              ipPrefix(clientIp(c)),
-              committed,
-            );
-            return scopedScanningView(
-              auth.kind === 'api_key' ? withoutNames(made) : made,
-              input.orgId,
-            );
-          }),
+        execute: async (_settle, kept) =>
+          charged(
+            ctx,
+            authority,
+            code ? 1 : 0,
+            async (committed) => {
+              const made = await createScanner(
+                ctx,
+                actorId,
+                modeOf(auth),
+                input,
+                origin,
+                authority,
+                ipPrefix(clientIp(c)),
+                committed,
+              );
+              return scopedScanningView(
+                auth.kind === 'api_key' ? withoutNames(made) : made,
+                input.orgId,
+              );
+            },
+            kept,
+          ),
         redact: (v) => withoutSecrets(CreatedScannerSchema, v, ['pairing']),
       });
     },
@@ -146,13 +152,29 @@ export function registerScannerCredentials(router: Router): void {
       if (restore && serviceContext(c).client === 'app') throw appSessionScope();
       const t = await target(c, c.req.valid('param').id, 'scanning:manage');
       const origin = new URL(c.req.url).origin;
-      return credentialOnce(c, t.ctx, {
+      return credentialOnce<Pairing>(c, t.ctx, {
         orgId: t.row.orgId,
         body: { restore, replaces },
         status: 200,
-        execute: () =>
-          charged(t.ctx, t.authority, 1, () =>
-            createPairing(t.ctx, t.actorId, t.row, origin, t.authority, restore, t.ip, replaces),
+        execute: (settle, kept) =>
+          charged(
+            t.ctx,
+            t.authority,
+            1,
+            (committed) =>
+              createPairing(
+                t.ctx,
+                t.actorId,
+                t.row,
+                origin,
+                t.authority,
+                restore,
+                t.ip,
+                replaces,
+                settle,
+                committed,
+              ),
+            kept,
           ),
         redact: (p) => ({ code: null, url: null, expiresAt: p.expiresAt }),
       });
@@ -190,13 +212,27 @@ export function registerScannerCredentials(router: Router): void {
       const t = await target(c, c.req.valid('param').id, 'scanning:manage');
       const restore = restoreOf(c.req.valid('query'));
       c.header('cache-control', 'no-store');
-      return credentialOnce(c, t.ctx, {
+      return credentialOnce<Awaited<ReturnType<typeof replaceTerminalToken>>>(c, t.ctx, {
         orgId: t.row.orgId,
         body: { restore },
         status: 200,
-        execute: () =>
-          charged(t.ctx, t.authority, 1, () =>
-            replaceTerminalToken(t.ctx, t.actorId, t.row, t.authority, restore, t.ip),
+        execute: (settle, kept) =>
+          charged(
+            t.ctx,
+            t.authority,
+            1,
+            (committed) =>
+              replaceTerminalToken(
+                t.ctx,
+                t.actorId,
+                t.row,
+                t.authority,
+                restore,
+                t.ip,
+                settle,
+                committed,
+              ),
+            kept,
           ),
         redact: (r) => ({ token: null, expiresAt: r.expiresAt }),
       });

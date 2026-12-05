@@ -15,9 +15,15 @@ final class ShellViews {
     private final View launch;
     private final View error;
     private final TextView message;
+    private final View.OnLongClickListener open;
+    private final java.util.function.BooleanSupplier locked;
 
-    /** @param settings runs on a long press of the error overlay: the way to repoint a verifier that will not load */
-    ShellViews(Activity activity, View web, Runnable reload, Runnable settings) {
+    /**
+     * @param settings runs on a long press of the error overlay: the way to repoint a verifier that will not load
+     * @param locked true on a locked device: the long press does nothing there (review-a10 H1)
+     */
+    ShellViews(Activity activity, View web, Runnable reload, Runnable settings, java.util.function.BooleanSupplier locked) {
+        this.locked = locked;
         root = new FrameLayout(activity);
         root.setBackgroundColor(activity.getColor(R.color.surface));
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
@@ -47,7 +53,7 @@ final class ShellViews {
         retry.setText(R.string.reload); retry.setMinHeight((int) (48 * activity.getResources().getDisplayMetrics().density));
         retry.setOnClickListener(view -> reload.run());
         column.addView(message); column.addView(retry);
-        View.OnLongClickListener open = view -> { settings.run(); return true; };
+        open = view -> { if (locked.getAsBoolean()) return false; settings.run(); return true; };
         column.setOnLongClickListener(open); message.setOnLongClickListener(open); retry.setOnLongClickListener(open);
         error = column;
         root.addView(error, new FrameLayout.LayoutParams(-1, -1));
@@ -67,6 +73,8 @@ final class ShellViews {
 
     void showError(String text) {
         message.setText(text);
+        error.setContentDescription(locked.getAsBoolean() ? "Verifier unavailable."
+            : "Verifier unavailable. Press and hold for reader settings.");
         error.setVisibility(View.VISIBLE);
         launch.setVisibility(View.GONE);
     }

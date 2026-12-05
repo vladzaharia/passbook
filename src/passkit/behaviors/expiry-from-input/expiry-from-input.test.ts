@@ -24,6 +24,12 @@ describe('expiry-from-input', () => {
     );
   });
 
+  it('a plain date input becomes the instant at 00:00Z; prints treat it as an instant unless the field is declared date-only', () => {
+    expect(run({ ends: '2031-01-01' }, { input: 'ends' }).expirationDate).toBe(
+      '2031-01-01T00:00:00Z',
+    );
+  });
+
   it('applies the offset and normalizes zones', () => {
     const pass = run({ ends: '2031-01-01T10:00:00+01:00' }, { input: 'ends', offsetMinutes: 60 });
     expect(pass.expirationDate).toBe('2031-01-01T10:00:00Z');

@@ -44,7 +44,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe('useLoopFlags handheld', () => {
   it.each([
     [390, 844],
-    [800, 600],
+    [639, 900],
     [844, 390],
   ])('keeps the handheld behaviour at %i x %i', (width, height) => {
     const { flags } = flagsAt(width, height);
@@ -52,8 +52,12 @@ describe('useLoopFlags handheld', () => {
     expect(flags.handheld).toBe(true);
   });
 
-  it('is the Console, not the handheld, from 900 x 480', () => {
-    const { flags } = flagsAt(1180, 820);
+  it.each([
+    [640, 480],
+    [800, 600],
+    [1180, 820],
+  ])('is the Console, not the handheld, at %i x %i', (width, height) => {
+    const { flags } = flagsAt(width, height);
     expect(flags.operator).toBe(true);
     expect(flags.handheld).toBe(false);
   });

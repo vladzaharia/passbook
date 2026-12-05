@@ -1,8 +1,11 @@
 import { useState } from 'react';
-import { Button } from '@/web/ui/index.ts';
+import { CATALOG_HOLD_COPY } from '@/shared/copy/catalog-hold.ts';
+import { isStepUp } from '@/web/lib/step-up.ts';
+import { Button, toast } from '@/web/ui/index.ts';
 import type { MatrixPlan } from './matrix-model.ts';
 import { PublishDialog } from './publish-dialog.tsx';
-import { usePublishStatus } from './publish-queries.ts';
+import { HeldDialog } from './publish-impact.tsx';
+import { useCancelHold, usePublishHold, usePublishStatus } from './publish-queries.ts';
 
 /** Publish in the header of a draft: enabled once everything is saved and the stored draft has no error. */
 export function PublishSlot({
@@ -17,11 +20,16 @@ export function PublishSlot({
   dirty: boolean;
 }) {
   const [open, setOpen] = useState(false);
+  const { data: hold } = usePublishHold(version);
+  // A held publish has its own button; a second wizard would only end in a 409. The dialog stays mounted to show the hold it just made.
+  const held = hold && hold.cancelledAt === null && hold.startedAt === null;
   return (
     <>
-      <Button disabled={blocked || dirty} onClick={() => setOpen(true)}>
-        Publish
-      </Button>
+      {held ? null : (
+        <Button disabled={blocked || dirty} onClick={() => setOpen(true)}>
+          Publish
+        </Button>
+      )}
       <PublishDialog version={version} plans={plans} open={open} onOpenChange={setOpen} />
     </>
   );
@@ -41,6 +49,38 @@ export function ResumeSlot({ version, plans }: { version: number; plans: readonl
         {run.status === 'failed' ? 'Resume publish' : 'Publishing…'}
       </Button>
       <PublishDialog resume version={version} plans={plans} open={open} onOpenChange={setOpen} />
+    </>
+  );
+}
+
+/** A publish on hold: the button that opens when it applies and cancels it. Nothing once it applied or was cancelled. */
+export function HoldSlot({ version }: { version: number }) {
+  const [open, setOpen] = useState(false);
+  const { data: hold } = usePublishHold(version);
+  const cancel = useCancelHold(version);
+  if (!hold || hold.cancelledAt !== null || hold.startedAt !== null) return null;
+  return (
+    <>
+      <Button variant="outline" onClick={() => setOpen(true)}>
+        {CATALOG_HOLD_COPY.title}
+      </Button>
+      <HeldDialog
+        open={open}
+        onClose={() => setOpen(false)}
+        scheduledFor={hold.scheduledFor}
+        cancelling={cancel.isPending}
+        onCancel={() =>
+          cancel.mutate(undefined, {
+            onSuccess: () => {
+              toast.success(CATALOG_HOLD_COPY.cancelled);
+              setOpen(false);
+            },
+            onError: (cause) => {
+              if (!isStepUp(cause)) toast.error(cause, 'Could not cancel');
+            },
+          })
+        }
+      />
     </>
   );
 }

@@ -34,6 +34,8 @@ Check the stored capture from a terminal. It needs `jq` and `openssl`.
 
 {{show verify-capture}}
 
+A new endpoint, one whose URL changed, and every endpoint every 90 days first gets a signed `webhook.verify` delivery with a `challenge`. Answer `200` with `x-passbook-challenge-response: v1=<hex>`, the HMAC-SHA256 of `challenge.<challenge>` under your secret. Until you do, PassBook holds the events and sends you nothing else. The SDKs do it in one call: `verifyChallenge` (TypeScript), `verify_challenge` (Python), `VerifyChallenge` (Go). Press Verify receiver on the endpoint's Signing tab to check it now.
+
 > **Warning:** Verify the raw body. A body you parsed and serialized again never verifies.
 
 In your handler, reject a timestamp more than 5 minutes off and dedupe on the event `id`: a delivery can arrive more than once. Answer `2xx` fast and do the work after. This handler needs no SDK.

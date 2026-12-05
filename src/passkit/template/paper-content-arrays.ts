@@ -1,4 +1,4 @@
-import { CALENDAR_ZONE, isCalendarMidnight, resolveOrgTimeZone } from '../../shared/time-zone.ts';
+import { isDateOnly, resolveOrgTimeZone } from '../../shared/time-zone.ts';
 import { paperZoneFor } from './paper-format.ts';
 
 /** The array roles of a design (sessions, stops, days, mrz), derived from pass fields the credential guard cleared. */
@@ -44,13 +44,11 @@ const listOf = (value: string | undefined): string[] | undefined => {
 /** The calendar day of an instant, `YYYY-MM-DD`, in the zone it prints in (never the UTC day). */
 function localDate(iso: string | undefined, c: Dates, orgZone: string | null | undefined) {
   if (!iso) return undefined;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(iso)) return iso;
+  if (isDateOnly(iso)) return iso;
   const at = new Date(iso);
   if (Number.isNaN(at.getTime())) return undefined;
-  // A date stored at midnight UTC is a calendar day, not an instant.
-  const timeZone = isCalendarMidnight(iso)
-    ? CALENDAR_ZONE
-    : (paperZoneFor(c, iso) ?? resolveOrgTimeZone(orgZone));
+  // A time of day or an offset makes it an instant (midnight UTC included); only a plain date is a day.
+  const timeZone = paperZoneFor(c, iso) ?? resolveOrgTimeZone(orgZone);
   const parts = new Intl.DateTimeFormat('en-CA', {
     timeZone,
     year: 'numeric',

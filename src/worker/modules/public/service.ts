@@ -22,6 +22,7 @@ import { memberPhotoAsset } from '../passes/repo-member-photo.ts';
 import { getOrg } from '../passes/repo-read-issuance.ts';
 import { getPassByDownloadToken } from '../passes/repo-read-pass.ts';
 import { getRemoval } from '../passes/repo-remove.ts';
+import { holderProjection, isRollingPass } from '../passes/rolling-holder.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { canPresent } from './presentation.ts';
 import { currentPublicGeneration, getPassAsset, passJsonAtVersion } from './repo.ts';
@@ -152,8 +153,12 @@ export async function pageModel(ctx: ServiceContext, pass: Pass): Promise<Public
     delete passJson.barcode;
     delete passJson.barcodes;
   }
+  const rolling = (await isRollingPass(ctx.env.DB, [pass.id])).has(pass.id);
   return {
-    passJson,
+    passJson: holderProjection(passJson, pass.scanCode, rolling, {
+      log: ctx.log,
+      orgId: pass.orgId,
+    }),
     assets,
     orgName: await holderOrgName(ctx.env.DB, pass.orgId, org?.name, pass.brandId),
     removal: pass.removedAt !== null ? { message: removal?.message?.trim() || null } : null,

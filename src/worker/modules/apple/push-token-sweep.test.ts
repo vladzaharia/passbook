@@ -71,7 +71,7 @@ describe('legacy sweep', () => {
     )
       .bind('upsert-dev', pass.identityId, token)
       .run();
-    await addRegistration(kit.env.DB, {
+    await addRegistration(kit.ctx, {
       deviceId: 'upsert-dev',
       pass,
       pushToken: await sealRegistrationTokens(

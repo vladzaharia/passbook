@@ -33,6 +33,14 @@ const PUBLIC = [
   'GET /access/',
   'GET /access/sent',
   'GET /access/sent/',
+  'GET /terms',
+  'GET /terms/',
+  'GET /terms/:date',
+  'GET /terms/:date/',
+  'GET /privacy',
+  'GET /privacy/',
+  'GET /privacy/:date',
+  'GET /privacy/:date/',
   'GET /sitemap.xml',
   'GET /api/v1/session',
   'DELETE /wallet/v1/devices/:deviceId/registrations/:passTypeId/:serial',
@@ -162,6 +170,7 @@ const SCANNER = [
   // Kiosk screens: the kiosk scanner's own token (requireScanActor), like the rest of /scan.
   'GET /api/v1/scan/kiosk/config',
   'GET /api/v1/scan/kiosk/live',
+  'GET /api/v1/scan/kiosk/roster',
   'GET /api/v1/scan/kiosk/hosts',
   'GET /api/v1/scan/summary',
   'GET /api/v1/scan/tag-enrollments/pending',
@@ -169,6 +178,7 @@ const SCANNER = [
   'POST /api/v1/scan/actions',
   'POST /api/v1/scan/batch',
   'POST /api/v1/scan/device',
+  'POST /api/v1/scan/kiosk/batch',
   'POST /api/v1/scan/kiosk/code',
   'POST /api/v1/scan/kiosk/handoff/:id/revoke',
   'POST /api/v1/scan/kiosk/confirm',
@@ -511,8 +521,6 @@ const PLATFORM_KEY_ROUTES: string[] = [
   'POST /api/v1/platform/billing/quotes/:id/send',
   'POST /api/v1/platform/billing/quotes/estimate',
   'POST /api/v1/platform/catalog/versions',
-  'POST /api/v1/platform/catalog/versions/:id/publish',
-  'POST /api/v1/platform/catalog/versions/:id/retire',
   'POST /api/v1/platform/catalog/versions/:id/validate',
   'POST /api/v1/platform/idp/groups',
   'POST /api/v1/platform/idp/groups/ensure',
@@ -593,6 +601,12 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/identities/:id/revoke-certificate',
   // AI: the budget view names the monthly spend and the kill switch; Platform keys are refused (budget.test.ts).
   'GET /api/v1/platform/assistant/budget',
+  // D17-10: a publish that raises a gate waits 24 h; publish, retire, cancel and the hold views are a person's.
+  'GET /api/v1/platform/catalog/versions/:id/impact',
+  'GET /api/v1/platform/catalog/versions/:id/publish-hold',
+  'POST /api/v1/platform/catalog/versions/:id/publish',
+  'POST /api/v1/platform/catalog/versions/:id/publish/cancel',
+  'POST /api/v1/platform/catalog/versions/:id/retire',
   // P1: the emergency stop, lifted only in Polaris ID.
   'POST /api/v1/platform/idp/freeze',
   // P1: clearing the breaker is a decision about what tripped it.
@@ -611,6 +625,8 @@ const PERSON_ONLY_PLATFORM_ROUTES: string[] = [
   'POST /api/v1/platform/wallet-credentials/:id/revoke',
   // P2/P3: PLATFORM_ADMIN_PURPOSES (migration resolve).
   'POST /api/v1/platform/wallet-credentials/migrate/resolve',
+  // D19b-10: revokes a suspended org's credentials; a key may not clean up after a key.
+  'POST /api/v1/orgs/:id/credentials/revoke',
   // P4: moves a person's sign-in identity.
   'POST /api/v1/users/:id/emails',
   // P4: moves a person's sign-in identity.

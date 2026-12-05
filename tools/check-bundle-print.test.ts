@@ -75,7 +75,7 @@ describe('check-bundle: print registry', () => {
     const out = printRegistryAssets((u) => files[u] ?? '', Object.keys(files));
     expect(Object.keys(out.designs)).toEqual(['ledger', 'rail']);
     expect(out.errors).toHaveLength(1);
-    expect(out.errors[0]).toMatch(/print design rail gzip \d+ B exceeds budget 5000 B/);
+    expect(out.errors[0]).toMatch(/print design rail gzip \d+ B exceeds budget 5600 B/);
   });
 
   it('fails a design inside the engine chunk or an entry', () => {

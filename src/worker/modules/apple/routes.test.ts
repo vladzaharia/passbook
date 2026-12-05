@@ -10,7 +10,8 @@ import { getPass } from '../passes/repo-read-pass.ts';
 import { updatePass } from '../passes/service.ts';
 import { dailyApple } from './jobs.ts';
 import { pushTokenMac } from './push-token-seal.ts';
-import { anyRegisteredDevice, passesBySerials } from './repo.ts';
+import { anyRegisteredDevice } from './repo.ts';
+import { passesBySerials } from './repo-serials.ts';
 import { passRateKey } from './routes.ts';
 
 const ORIGIN = 'https://wallet.test';

@@ -49,7 +49,9 @@ function handlers(
 
 type User = ReturnType<typeof userEvent.setup>;
 const next = (user: User) =>
-  user.click(screen.getByRole('button', { name: /^(Next|Create( without mappings)?)$/ }));
+  user.click(
+    screen.getByRole('button', { name: /^(Next|Create connection|Create without mappings)$/ }),
+  );
 
 async function toUpload(user: User, h: ReturnType<typeof handlers>) {
   await renderApp('/admin/connections/new', {

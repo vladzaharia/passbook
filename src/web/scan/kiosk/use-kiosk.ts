@@ -3,6 +3,7 @@ import type { ScanApi } from '../api/scan-api.ts';
 import { createKioskApi } from './api.ts';
 import { createKioskController, type KioskController } from './controller.ts';
 import { readBattery } from './heartbeat.ts';
+import { createKioskStores } from './offline-store.ts';
 
 const clock = {
   now: Date.now,
@@ -22,6 +23,7 @@ export function useKiosk(
       api: createKioskApi(api),
       clock,
       scannerId,
+      offlineStores: createKioskStores(),
       battery: readBattery,
       onExit,
     });

@@ -42,6 +42,7 @@ export function connectOffline(a: {
     online: () => navigator.onLine,
     scope: () => offlineScopeOf(a.session()),
     timeZone: () => a.session().scanner?.timeZone ?? DEFAULT_TIME_ZONE,
+    staffId: () => a.session().staff?.id ?? null,
     counts: () => store.getSnapshot().state.counts,
     emit: {
       outcome: (key, outcome) => store.dispatch({ type: 'offline', key, outcome }),

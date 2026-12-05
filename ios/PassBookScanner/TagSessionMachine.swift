@@ -148,8 +148,8 @@ final class TagSessionMachine: TagSessionEvents {
     private let newSessionId: () -> String
     private let onActiveChange: (Bool) -> Void
     var current: Active?
-    /// Whether the server's hold allows the permanent lock. The device-credential hold fetch does not exist yet, so nothing does.
-    var holdAllowsLock: (String) -> Bool = { _ in false }
+    /// The lock level the server's hold allows. The device-credential hold fetch does not exist yet, so nothing does.
+    var holdAllowsLock: (String) -> TagLock = { _ in .none }
 
     var isActive: Bool { current != nil }
 
@@ -197,6 +197,8 @@ final class TagSessionMachine: TagSessionEvents {
         guard let active = current, active.tag == nil else { return }
         if windowClosed(active) { expire(active); return }
         active.tag = tag
+        // The gate stays secure unless the probe named a Type 4 tag outside the DESFire family (no chip).
+        if tag.read.type == "type4" { active.gate.secure = Self.secureChips.contains(tag.read.chip ?? "") }
         active.sessionId = newSessionId()
         // A hold bounds a write or program from the first tap; a read keeps its sheet timeout until it ends.
         if active.request.intent != .read, let sheet = active.timers.first { sheet.cancel() }

@@ -123,7 +123,7 @@ describe('choose design wizard', () => {
     expect(buttons()).toContain('Back');
     expect(buttons()).not.toContain('Use design');
     await user.click(screen.getByRole('button', { name: 'Next' }));
-    expect(await screen.findByRole('heading', { name: 'Review' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Check and apply' })).toBeInTheDocument();
     expect(buttons()).toContain('Use design');
     expect(buttons()).not.toContain('Next');
   });

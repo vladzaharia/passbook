@@ -43,6 +43,8 @@ export const ScanRecordSchema = z.object({
   passState: z.enum(['voided', 'expired', 'suspended']).nullable().default(null),
   unverified: z.boolean().default(false),
   late: z.boolean().default(false), // A back-dated offline read: it counts at the time it synced.
+  /** An offline read: who the door says made it. Unverified, never the attributed staff. */
+  claimedStaffName: z.string().nullable().default(null),
   actor: z.object({ type: z.enum(['scanner', 'user']), id: z.string() }),
   undoneAt: TimestampSchema.nullable(),
   undoneBy: z.string().nullable(),

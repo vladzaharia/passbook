@@ -35,6 +35,8 @@ export interface OperationKindDef {
   tokenActs?: boolean;
   /** The active-subject key: one active operation per subject. */
   dedupe?: (subject: Record<string, string>) => string;
+  /** The org's suspension leaves it running: it is the cleanup of the org itself. */
+  keepOnSuspend?: boolean;
   /** A running row with no heartbeat this long has stalled. */
   stallMs: number;
   title: string;

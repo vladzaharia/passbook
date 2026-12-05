@@ -10,7 +10,13 @@ import { getPass } from '../passes/repo-read-pass.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 import { reissueStarterStill } from '../wallet-providers/wallet-reissue-starter.ts';
 import { partFaces, partLabel, type StoredPart, splitByBudget } from './bulk-parts.ts';
-import { imagesOfTicket, renderPart, type Ticket } from './bulk-render.ts';
+import {
+  imagesOfTicket,
+  type PartPlan,
+  planPart,
+  renderPlanned,
+  type Ticket,
+} from './bulk-render.ts';
 import { readStoredBulk, writeBulkStatus } from './bulk-status.ts';
 import { printPageModel } from './page.ts';
 import { type ImageCache, loadImages } from './pdf-images.ts';
@@ -129,9 +135,13 @@ export async function handlePrintsBulk(job: JobOf<'prints.bulk'>, ctx: ServiceCo
   let lossy = false;
   for (const group of groupsOf(tickets)) {
     const runs = splitByBudget(group.tickets, imagesOfTicket);
+    // A card's fronts and backs share one layout per run.
+    const plans = new Map<number, PartPlan>();
     for (const face of partFaces(job.face, group.faced)) {
       for (const [k, run] of runs.entries()) {
-        const drawn = await renderPart(ctx, run, { face, zone });
+        const plan = plans.get(k) ?? (await planPart(ctx, run, zone));
+        plans.set(k, plan);
+        const drawn = await renderPlanned(ctx, run, plan, face);
         lossy ||= drawn.lossy;
         const part = parts.length + 1;
         await putPdf(bucket, bulkPartKey(job.orgId, job.jobId, part), drawn.bytes);

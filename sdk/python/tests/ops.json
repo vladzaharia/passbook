@@ -8083,6 +8083,62 @@
   }
  },
  {
+  "id": "orgs.getOrgsByIdRoles",
+  "call": "orgs.roles.list",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/orgs/{id}/roles",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "orgId": "x",
+   "levels": [
+    {
+     "role": "org_admin",
+     "label": "x",
+     "summary": "x",
+     "rank": 0,
+     "capabilities": [
+      "org:read"
+     ],
+     "requiresAdvanced": false,
+     "available": false,
+     "includedFrom": {
+      "id": "x",
+      "name": "x"
+     }
+    }
+   ],
+   "addOns": [
+    {
+     "role": "org_admin",
+     "label": "x",
+     "summary": "x",
+     "rank": 0,
+     "capabilities": [
+      "org:read"
+     ],
+     "requiresAdvanced": false,
+     "available": false,
+     "includedFrom": {
+      "id": "x",
+      "name": "x"
+     }
+    }
+   ]
+  }
+ },
+ {
   "id": "orgs.postOrgsByIdStatus",
   "call": "platform.orgs.set_status",
   "published": false,
@@ -9216,6 +9272,12 @@
      "editable": false
     }
    ],
+   "offered": [
+    {
+     "id": "x",
+     "type": "x"
+    }
+   ],
    "baseline": {},
    "regionFaces": {},
    "regionRules": {}
@@ -10216,6 +10278,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -10659,6 +10722,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -10748,6 +10812,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -11166,6 +11231,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -11826,6 +11892,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -11936,6 +12003,28 @@
   }
  },
  {
+  "id": "passes.postPassesByIdRolling",
+  "call": "passes.start_rolling",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/passes/{id}/rolling",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "ok": true
+  }
+ },
+ {
   "id": "passes.postPassesByIdRotateLink",
   "call": "passes.rotate_link",
   "published": true,
@@ -12028,6 +12117,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -12160,6 +12250,7 @@
    "ownerName": "x",
    "ownerEmail": "x",
    "personalization": {},
+   "personalized": false,
    "fieldSources": {},
    "passJson": {},
    "assetBaseUrl": "x",
@@ -14169,85 +14260,11 @@
   }
  },
  {
-  "id": "catalog.postPlatformCatalogVersionsByIdPublish",
-  "call": "platform.catalog.publish_version",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/catalog/versions/{id}/publish",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": true
-   }
-  ],
-  "query": [],
-  "body": {
-   "movePrices": "none",
-   "noticeDays": 0
-  },
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "runId": "x",
-   "version": 0,
-   "kind": "publish",
-   "status": "running",
-   "movePrices": "none",
-   "noticeDays": 0,
-   "presetsTotal": 0,
-   "presetsDone": 0,
-   "current": "x",
-   "orgsMoved": 0,
-   "notices": 0,
-   "errorCode": "x",
-   "startedAt": 0,
-   "finishedAt": 0
-  }
- },
- {
   "id": "catalog.getPlatformCatalogVersionsByIdPublishStatus",
   "call": "platform.catalog.publish_status",
   "published": false,
   "http": "GET",
   "path": "/api/v1/platform/catalog/versions/{id}/publish-status",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": true
-   }
-  ],
-  "query": [],
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "runId": "x",
-   "version": 0,
-   "kind": "publish",
-   "status": "running",
-   "movePrices": "none",
-   "noticeDays": 0,
-   "presetsTotal": 0,
-   "presetsDone": 0,
-   "current": "x",
-   "orgsMoved": 0,
-   "notices": 0,
-   "errorCode": "x",
-   "startedAt": 0,
-   "finishedAt": 0
-  }
- },
- {
-  "id": "catalog.postPlatformCatalogVersionsByIdRetire",
-  "call": "platform.catalog.retire_version",
-  "published": false,
-  "http": "POST",
-  "path": "/api/v1/platform/catalog/versions/{id}/retire",
   "pathParams": [
    {
     "name": "id",
@@ -22685,6 +22702,7 @@
      "previousSecretExpiresAt": 0,
      "ownerConnectionId": "x",
      "disabledReason": "revoked",
+     "verifiedAt": 0,
      "createdAt": 0
     }
    ],
@@ -22735,6 +22753,7 @@
     "previousSecretExpiresAt": 0,
     "ownerConnectionId": "x",
     "disabledReason": "revoked",
+    "verifiedAt": 0,
     "createdAt": 0
    },
    "secret": "x"
@@ -22779,6 +22798,7 @@
     "previousSecretExpiresAt": 0,
     "ownerConnectionId": "x",
     "disabledReason": "revoked",
+    "verifiedAt": 0,
     "createdAt": 0
    },
    "secret": "x"
@@ -22894,6 +22914,7 @@
    "previousSecretExpiresAt": 0,
    "ownerConnectionId": "x",
    "disabledReason": "revoked",
+   "verifiedAt": 0,
    "createdAt": 0
   }
  },
@@ -22941,6 +22962,7 @@
    "previousSecretExpiresAt": 0,
    "ownerConnectionId": "x",
    "disabledReason": "revoked",
+   "verifiedAt": 0,
    "createdAt": 0
   }
  },
@@ -23329,6 +23351,29 @@
      "at": 0
     }
    ]
+  }
+ },
+ {
+  "id": "webhooks.postWebhookEndpointsByIdVerify",
+  "call": "webhook_endpoints.verify",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/webhook-endpoints/{id}/verify",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "verified": false,
+   "reason": "UNREACHABLE"
   }
  },
  {

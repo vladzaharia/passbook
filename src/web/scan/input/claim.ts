@@ -4,7 +4,8 @@
  * wedge, Web NFC, native bridge, external reader) delivers to it and never to the door. Acquire is
  * exclusive; the sheet releases on close, on result and on unmount. A read after release is a door
  * scan again (design §2 D5), except for a short quiet window that swallows the same badge read
- * twice (a held card, a double-fired source), so the finished sign-in does not become a door scan.
+ * again (a held card, a double-fired source), so the finished sign-in does not become a door scan.
+ * Each swallowed repeat restarts the window, so a badge held in front of the camera stays quiet.
  * `reset` ends a claim from outside (sign-out, device change, dispose): a claim never outlives its
  * sheet.
  */
@@ -68,10 +69,19 @@ export function createInputClaims(deps: {
 }) {
   let holder: { intent: InputIntent; consumer: BadgeConsumer } | null = null;
   // The salt is per acquire and lives only with the claim and its quiet window.
-  let quiet: { timer: unknown; print: number; salt: string } | null = null;
+  type Quiet = { timer: unknown; print: number; salt: string };
+  let quiet: Quiet | null = null;
   const endQuiet = () => {
     if (quiet) deps.clock.clearTimeout(quiet.timer);
     quiet = null;
+  };
+  /** A window of its own: a timer from an earlier window can never end this one. */
+  const quietFor = (print: number, salt: string) => {
+    const q: Quiet = { print, salt, timer: null };
+    q.timer = deps.clock.setTimeout(() => {
+      if (quiet === q) quiet = null;
+    }, BADGE_QUIET_MS);
+    return q;
   };
   const printOf = (read: BadgeRead, salt: string) => fingerprint(salt + JSON.stringify(read));
   let last: number | null = null;
@@ -105,13 +115,7 @@ export function createInputClaims(deps: {
         last = null;
         if (print === null) return;
         endQuiet();
-        quiet = {
-          print,
-          salt: mySalt,
-          timer: deps.clock.setTimeout(() => {
-            quiet = null;
-          }, BADGE_QUIET_MS),
-        };
+        quiet = quietFor(print, mySalt);
       };
     },
     held: (): boolean => holder !== null,
@@ -132,7 +136,10 @@ export function createInputClaims(deps: {
       if (!to) {
         if (!quiet) return false;
         const read = badgeReadOf(raw, deps.origins);
-        return read !== null && printOf(read, quiet.salt) === quiet.print;
+        if (read === null || printOf(read, quiet.salt) !== quiet.print) return false;
+        deps.clock.clearTimeout(quiet.timer);
+        quiet = quietFor(quiet.print, quiet.salt);
+        return true;
       }
       const read = badgeReadOf(raw, deps.origins);
       if (read) to.read(read);

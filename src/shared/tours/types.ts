@@ -12,6 +12,18 @@ export interface TourStep {
   body: string;
   /** A path the step lives on, relative to the tour's scope root; the engine goes there first. */
   route?: string;
+  /**
+   * `dialog`: the step lives inside an open kit Dialog, so the tour stays up over it. By default
+   * the tour hides while any dialog it did not open is up.
+   */
+  within?: 'dialog';
+}
+
+/** A titled run of steps; `from` and `to` are inclusive step indexes. Not shown yet. */
+export interface TourChapter {
+  title: string;
+  from: number;
+  to: number;
 }
 
 export interface TourDefinition {
@@ -27,4 +39,5 @@ export interface TourDefinition {
   /** `welcome`: offered by the welcome dialog. `chip`: offered by the page's Tour chip. */
   offer: 'welcome' | 'chip';
   steps: readonly TourStep[];
+  chapters?: readonly TourChapter[];
 }
