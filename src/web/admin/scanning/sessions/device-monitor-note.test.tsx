@@ -29,13 +29,18 @@ async function open(screenNetwork: string[] | null) {
 describe('monitor Staff note', () => {
   it('adds the initials sentence while there is no network lock', async () => {
     const dialog = await open([]);
-    expect(within(dialog).getByText(new RegExp(SCAN_MONITOR_NO_LOCK_NOTE, 'u'))).toBeInTheDocument();
+    expect(
+      within(dialog).getByText(new RegExp(SCAN_MONITOR_NO_LOCK_NOTE, 'u')),
+    ).toBeInTheDocument();
     expect(within(dialog).getByText(new RegExp(SCAN_MONITOR_STAFF_NOTE, 'u'))).toBeInTheDocument();
   });
 
-  it.each([[['203.0.113.0/24']], [null]])('keeps only the always-true line for %j', async (list) => {
-    const dialog = await open(list);
-    expect(within(dialog).getByText(SCAN_MONITOR_STAFF_NOTE)).toBeInTheDocument();
-    expect(within(dialog).queryByText(new RegExp(SCAN_MONITOR_NO_LOCK_NOTE, 'u'))).toBeNull();
-  });
+  it.each([[['203.0.113.0/24']], [null]])(
+    'keeps only the always-true line for %j',
+    async (list) => {
+      const dialog = await open(list);
+      expect(within(dialog).getByText(SCAN_MONITOR_STAFF_NOTE)).toBeInTheDocument();
+      expect(within(dialog).queryByText(new RegExp(SCAN_MONITOR_NO_LOCK_NOTE, 'u'))).toBeNull();
+    },
+  );
 });
