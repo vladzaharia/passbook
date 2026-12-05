@@ -148,7 +148,7 @@ export async function createRuntime(
   });
   const nativeRuntime = createNativeRuntime({
     session: () => session,
-    dispatch: (read) => rescan.take(read, bus) ?? bus.emit(read),
+    dispatch: (read) => rescan.stamp(read, bus),
     now: () => clock.now(),
     held: () => held,
     claim: (read) => claims.route(read),

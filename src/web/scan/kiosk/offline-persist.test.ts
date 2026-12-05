@@ -192,6 +192,16 @@ describe('the kiosk offline queue is kept', () => {
     expect(await raw.all()).toHaveLength(0);
   });
 
+  it('drops a row that has no code instead of failing the read of the rest', async () => {
+    const { sealQueue } = await import('./offline-seal.ts');
+    const { createMemoryKeyValue } = await import('../offline/wipe.ts');
+    const raw = createMemoryKeyValue<import('../offline/queue-store.ts').QueueRow>();
+    const q = sealQueue(raw, createMemoryKeyValue<CryptoKey>());
+    await raw.set('x', { key: 'x', scannerId: 'sc1', clientTs: 1, door: 'listed' } as never);
+    expect(await q.all()).toEqual([]);
+    expect(await raw.all()).toHaveLength(0);
+  });
+
   it('opens rows staff queued unsealed, even a URL code, and shares one key between reads', async () => {
     const { sealQueue } = await import('./offline-seal.ts');
     const { createMemoryKeyValue } = await import('../offline/wipe.ts');

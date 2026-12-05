@@ -46,6 +46,11 @@ export function sealQueue(
     return { ...row, code: `${PREFIX}${b64(iv)}.${b64(ct)}` };
   };
   const open = async (row: QueueRow): Promise<QueueRow | null> => {
+    // A row with no code (a scanner-format row in the shared store) cannot be sent: drop it.
+    if (typeof row.code !== 'string') {
+      await rows.remove(row.key);
+      return null;
+    }
     // A row the staff scanner queued in the shared store was never sealed: it goes up as it is.
     if (!row.code.startsWith(PREFIX)) return row;
     const [iv, ct] = row.code.slice(PREFIX.length).split('.');

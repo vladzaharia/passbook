@@ -66,6 +66,7 @@ export function createNativeRuntime(d: Deps) {
       d.notice('Not scanning right now. Resume, then scan again.', false);
       return { error: true };
     }
+    // The state the read arrives in: a rescan's hash delays the stamp by milliseconds, which the drop reason ignores.
     const before = d.snapshot().state;
     const answer = (input: ScanInput): ReadResult => {
       if (liveIds(d.snapshot().state).has(input.id)) return { track: input.id };

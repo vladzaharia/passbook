@@ -100,7 +100,10 @@ export function connectNativeReader(
   const settle = createNativeSettle(send, settles);
   const answerRead = (nativeId: string, pending: ReadResult | Promise<ReadResult>) => {
     if (pending instanceof Promise) {
-      void pending.then((r) => answerRead(nativeId, r));
+      void pending.then(
+        (r) => answerRead(nativeId, r),
+        () => sendResult(nativeId, 'error'),
+      );
       return;
     }
     const result = pending;
