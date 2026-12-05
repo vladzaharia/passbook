@@ -9,14 +9,16 @@ async function announce(
   mark: StatusMark,
   scope: { orgId: string; mode: Mode; scannerId?: string },
   since: number,
-): Promise<void> {
+): Promise<boolean> {
   try {
     await claimMark(ctx.env.DB, mark, scope, ctx.clock.now(), since);
+    return true;
   } catch {
     ctx.log.error('kiosk.status_event.failed', {
       orgId: scope.orgId,
       code: 'KIOSK_STATUS_EVENT_FAILED',
     });
+    return false;
   }
 }
 

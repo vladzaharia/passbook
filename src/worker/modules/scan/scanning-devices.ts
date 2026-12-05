@@ -192,7 +192,7 @@ export async function updateScanningDevice(
       })
     : null;
   // The schema strips the device's own kiosk settings; they stay on every row.
-  const kept = settings ? ownDeviceKeys(device.settings, ctx.log) : {};
+  const kept = settings ? ownDeviceKeys(device, ctx.log) : {};
   if (kept === null)
     throw new ValidationError(
       'This device’s settings are unreadable. Correct its networks first.',

@@ -14016,7 +14016,7 @@ export type PlatformUsersOffboardResponse = {
         name: string;
       };
     }>;
-    grants: Array<"developer" | "support" | "personal">;
+    grants: Array<"developer" | "support" | "personal" | "beta">;
     personalKeys: number;
     platformKeys: Array<string>;
     sessions: number;

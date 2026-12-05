@@ -116899,7 +116899,8 @@
                   "enum": [
                     "developer",
                     "support",
-                    "personal"
+                    "personal",
+                    "beta"
                   ]
                 }
               },

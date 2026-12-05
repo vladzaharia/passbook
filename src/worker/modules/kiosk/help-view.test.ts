@@ -74,6 +74,29 @@ describe('help views for a kiosk device', () => {
     expect(routed.onTheWay).toBe(true);
   });
 
+  it('promises nothing while the platform event feed is off, as the feed emits nothing (K-D20)', async () => {
+    await run(
+      kit.env.DB,
+      `INSERT OR REPLACE INTO settings (scope, key, value, updated_at) VALUES ('platform', 'events.feed', '"off"', 1)`,
+    );
+    try {
+      const k = await (await quiet(await makeHelpSession())).device('kiosk');
+      await run(
+        kit.env.DB,
+        `INSERT OR IGNORE INTO webhook_endpoints (id, org_id, mode, url, event_types, api_version, created_at, updated_at)
+         VALUES (?, ?, 'live', 'https://example.test/h2', '["help_request.opened"]', 'v1', 1, 1)`,
+        [key(), kit.org.id],
+      );
+      const view = (await (await bare(k.headers)).json()) as { onTheWay: boolean };
+      expect(view.onTheWay).toBe(false);
+    } finally {
+      await run(
+        kit.env.DB,
+        `DELETE FROM settings WHERE scope = 'platform' AND key = 'events.feed'`,
+      );
+    }
+  });
+
   it('counts only an online Desk or Manager device signed in, not Door scanners, kiosks or a stale device (K-D20)', async () => {
     const s = await makeHelpSession({ staffRole: 'door' });
     const door = await s.device('scan');
