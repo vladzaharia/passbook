@@ -176,7 +176,7 @@ Org names and the sender name reject controls, line separators and bidi marks at
 - A Polaris ID session for a non-admin lasts 7 days idle and 30 days absolute, an admin's 1 h and 12 h. After a role change in Polaris ID, revoke the person's sessions to apply it at once.
 - `OIDC_REQUIRE_AMR` ships empty. Set it to `phr` once Polaris ID 2.19.3 or later is confirmed to emit `amr`, and keep emailed login codes off in Polaris ID. See `docs/operations.md`.
 - Platform API keys made before 0142 have no expiry or IP list. They keep working and log `API_KEY_PLATFORM_UNBOUNDED` on each use; the console shows "No expiry". Revoke and reissue them. New platform keys need an IP list and an expiry of 30 days or less (90 with `platform:read` alone).
-- A platform key cannot act in a personal organization, and only its owner exports it. A platform admin may still close or reopen one.
+- A platform key cannot change or export a personal organization; only its owner exports it. A platform admin may still close or reopen one.
 - An org export link lasts 1 hour and works once. Pass and bundle links go to another address only when an org admin sends them.
 - Deploy and apply new D1 migrations yourself. Agents never deploy or use `--remote`.
 
