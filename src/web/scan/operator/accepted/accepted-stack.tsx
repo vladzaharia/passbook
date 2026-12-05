@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { ACCEPTED_COPY } from './accepted-copy.ts';
+import { ACCEPTED_COPY } from '../../accepted/copy.ts';
 
 /**
  * The wallet stack: the cards peek out behind one bar. The bar opens the panel on the record's own

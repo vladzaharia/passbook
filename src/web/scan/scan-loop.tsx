@@ -4,6 +4,7 @@ import { SCAN_COPY } from '../../shared/copy/scan.ts';
 import { PHONE, useMediaQuery } from '../lib/media.ts';
 import { getMode } from '../lib/mode.ts';
 import { Buddy } from '../ui/art/buddy.tsx';
+import { useAccepted } from './accepted/use-accepted.tsx';
 import type { ScanApi } from './api/scan-api.ts';
 import { ScanAppView } from './app.tsx';
 import { useTagUi } from './assign/use-tag-ui.tsx';
@@ -128,6 +129,7 @@ export function ScanLoop({
     store: runtime.rollCallQueue,
     round: workspace ? 'desk' : 'scanner',
   });
+  const acc = useAccepted({ session, handheld, phone, started: s.started, verdict: !!result });
   const lastUndo = last?.scanId && last.undoable && (last.outcome.undoUntil ?? 0) > now;
   const menu = (
     <LoopMenu
@@ -145,6 +147,7 @@ export function ScanLoop({
       }}
       {...{ readerUsable, cameraChoice, setCameraChoice, setCameraError, showPanel }}
       practice={practice.menuItem}
+      onAccepted={acc.entry?.open}
     />
   );
   const cardNode = loopCard({
@@ -165,7 +168,8 @@ export function ScanLoop({
     </>
   );
   const screen = loopScreen(session, s.started || auto);
-  const screenOf = screen.s === 'start' ? { ...screen, extra: practice.startExtra } : screen;
+  const screenOf =
+    screen.s === 'start' ? { ...screen, extra: practice.startExtra, ...acc.start } : screen;
   const appView = (
     <ScanAppView
       branding={branding}
@@ -244,6 +248,7 @@ export function ScanLoop({
               approving={approving !== null}
               handheld={handheld}
               direction={access.direction}
+              accepted={acc.button}
             />
           )}
         </>
@@ -291,6 +296,7 @@ export function ScanLoop({
       )}
       {access.layer}
       {practice.layer}
+      {acc.layer}
       {tags.layer}
       <ScanOverlays
         allowPeople={scanner?.settings.lookup ?? true}

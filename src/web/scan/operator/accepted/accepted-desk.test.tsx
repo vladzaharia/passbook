@@ -1,13 +1,14 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
 import '../../../lib/test-utils.tsx';
+import type { CurrentTemplate } from '../../accepted/model.ts';
+import { setAcceptedSource } from '../../accepted/source.ts';
 import { sessionFixture } from '../../boot/session.test-support.ts';
 import { DeskSignalContext, NO_SIGNAL } from '../../practice-ui/desk-signal.tsx';
 import { InputModeContext } from '../workspace/input-mode.ts';
 import { AcceptedDesk } from './accepted-desk.tsx';
-import type { CurrentTemplate } from './accepted-model.ts';
-import { AcceptedSourceContext, previewSource } from './use-accepted-passes.ts';
+import { fixtureSource, installAccepted } from './fixture-source.ts';
 
 const tpl = (id: string, name: string) => ({
   id,
@@ -16,21 +17,32 @@ const tpl = (id: string, name: string) => ({
   formats: [],
   actions: [],
 });
-const session = (names: string[] = ['Day pass', 'Member', 'Guest']) =>
+const NAMES = ['Day pass', 'Member', 'Guest'];
+const session = (names: string[] = NAMES) =>
   sessionFixture({ templates: names.map((n, i) => tpl(`t${i}`, n)) }) as ScanSession;
 
-function mount(
+beforeEach(() => installAccepted(NAMES));
+afterEach(() => setAcceptedSource(null));
+
+function view(
   over: { current?: CurrentTemplate | null; mode?: 'keys' | 'touch'; names?: string[] } = {},
 ) {
   const emit = vi.fn();
-  const view = render(
+  if (over.names) installAccepted(over.names);
+  const out = render(
     <DeskSignalContext.Provider value={{ ...NO_SIGNAL, emit }}>
       <InputModeContext.Provider value={over.mode ?? 'keys'}>
         <AcceptedDesk session={session(over.names)} current={over.current ?? null} />
       </InputModeContext.Provider>
     </DeskSignalContext.Provider>,
   );
-  return { emit, ...view };
+  return { emit, ...out };
+}
+/** Mounts and waits for the stack: the feed loads first. */
+async function mount(over: Parameters<typeof view>[0] = {}) {
+  const v = view(over);
+  await screen.findByRole('button', { name: /Accepted passes/ });
+  return v;
 }
 const stack = () => screen.getByRole('button', { name: /Accepted passes/ });
 const panel = () => screen.queryByTestId('op-accepted-panel');
@@ -38,10 +50,11 @@ const open = async () => {
   fireEvent.click(stack());
   await screen.findByTestId('op-accepted-panel');
 };
+const tab = (k: string) => screen.getByTestId(`accepted-tab-${k}`);
 
 describe('the accepted passes stack', () => {
   it('counts the passes and opens the first one in the panel', async () => {
-    mount();
+    await mount();
     expect(stack()).toHaveTextContent('Accepted passes · 3');
     await open();
     expect(screen.getByRole('heading', { name: 'Day pass' })).toBeInTheDocument();
@@ -51,48 +64,44 @@ describe('the accepted passes stack', () => {
   });
 
   it('lifts the record template to the front as This pass', async () => {
-    mount({ current: { name: 'guest' } });
+    await mount({ current: { name: 'guest' } });
     expect(stack()).toHaveTextContent('This pass');
     await open();
     expect(screen.getByRole('heading', { name: 'Guest' })).toBeInTheDocument();
-    expect(screen.getByTestId('op-accepted-panel')).toHaveTextContent('This pass');
-    expect(screen.getByText('1 of 3')).toBeInTheDocument();
+    expect(panel()).toHaveTextContent('This pass');
+    expect(screen.getByRole('img', { name: '1 of 3' })).toBeInTheDocument();
   });
 
   it('steps with the arrows, round the ends, and keeps the form', async () => {
-    mount();
+    await mount();
     await open();
-    fireEvent.click(screen.getByRole('radio', { name: 'In the email' }));
-    fireEvent.click(screen.getByTestId('op-accepted-prev'));
+    fireEvent.click(tab('email'));
+    fireEvent.click(screen.getByTestId('accepted-prev'));
     expect(screen.getByRole('heading', { name: 'Guest' })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: 'In the email' })).toBeChecked();
-    fireEvent.click(screen.getByTestId('op-accepted-next'));
+    expect(tab('email')).toHaveAttribute('aria-selected', 'true');
+    fireEvent.click(screen.getByTestId('accepted-next'));
     expect(screen.getByRole('heading', { name: 'Day pass' })).toBeInTheDocument();
   });
 
-  it('shows only the forms a scanner can draw, and the email says no code here', async () => {
-    mount();
+  it('shows the forms the preview has, and the email draws', async () => {
+    await mount();
     await open();
-    expect(screen.getAllByRole('radio').map((r) => r.textContent)).toEqual([
-      'Wallet',
-      'Email',
-      'Page',
-    ]);
-    fireEvent.click(screen.getByRole('radio', { name: 'In the email' }));
+    expect(screen.getAllByRole('tab').length).toBeGreaterThanOrEqual(3);
+    fireEvent.click(tab('email'));
     await waitFor(() => expect(document.querySelector('[data-kind="email"]')).not.toBeNull());
   });
 
   it('has no arrows for a single pass', async () => {
-    mount({ names: ['Day pass'] });
+    await mount({ names: ['Day pass'] });
     await open();
-    expect(screen.queryByTestId('op-accepted-next')).toBeNull();
+    expect(screen.queryByTestId('accepted-next')).toBeNull();
   });
 
   it('tells the practice layer: open, Email shown, closed', async () => {
-    const { emit } = mount({ mode: 'touch' });
+    const { emit } = await mount({ mode: 'touch' });
     await open();
     expect(emit).toHaveBeenLastCalledWith('panel_open', 'open_accepted');
-    fireEvent.click(screen.getByRole('radio', { name: 'In the email' }));
+    fireEvent.click(tab('email'));
     expect(emit).toHaveBeenLastCalledWith('form_shown', 'show_form');
     fireEvent.click(screen.getByTestId('op-accepted-close'));
     expect(emit).toHaveBeenLastCalledWith('panel_closed', 'close_panel');
@@ -102,7 +111,7 @@ describe('the accepted passes stack', () => {
   });
 
   it('Esc closes the panel and nothing else sees it', async () => {
-    const { emit } = mount();
+    const { emit } = await mount();
     const later = vi.fn();
     window.addEventListener('keydown', (e) => later(e.defaultPrevented));
     await open();
@@ -115,7 +124,7 @@ describe('the accepted passes stack', () => {
   });
 
   it('Esc with a typed field leaves the field its Esc', async () => {
-    mount();
+    await mount();
     await open();
     const input = document.createElement('input');
     input.value = 'Maya';
@@ -126,19 +135,24 @@ describe('the accepted passes stack', () => {
   });
 
   it('the stack bar closes an open panel', async () => {
-    mount();
+    await mount();
     await open();
     fireEvent.click(stack());
     expect(panel()).toBeNull();
   });
 
-  it('falls back to a sample Day pass when the device lists no template', () => {
-    mount({ names: [] });
-    expect(stack()).toHaveTextContent('Accepted passes · 1');
+  it('is hidden with no source or no template', () => {
+    setAcceptedSource(null);
+    view();
+    expect(screen.queryByTestId('op-accepted-stack')).toBeNull();
+    expect(screen.queryByTestId('op-accepted-strip')).toBeNull();
+    installAccepted(NAMES);
+    view({ names: [] });
+    expect(screen.queryByTestId('op-accepted-stack')).toBeNull();
   });
 
   it('a pointer open leaves focus where it was; a keyboard open moves it into the panel', async () => {
-    mount();
+    await mount();
     const search = document.createElement('input');
     search.setAttribute('data-operator-search', '');
     document.body.append(search);
@@ -154,7 +168,7 @@ describe('the accepted passes stack', () => {
   });
 
   it('Esc in an empty note field goes to the field; in the empty search field it closes the panel', async () => {
-    mount();
+    await mount();
     await open();
     const note = document.createElement('textarea');
     document.body.append(note);
@@ -170,31 +184,29 @@ describe('the accepted passes stack', () => {
   });
 
   it('shows a quiet strip while the feed loads, then the stack', async () => {
-    let done: (p: ReturnType<typeof previewSource>) => void = () => undefined;
-    const source: typeof previewSource = (s, n) =>
-      new Promise((r) => {
-        done = () => r(previewSource(s, n) as never);
-      }) as never;
-    render(
-      <AcceptedSourceContext.Provider value={source}>
-        <AcceptedDesk session={session()} current={null} />
-      </AcceptedSourceContext.Provider>,
-    );
+    let done: () => void = () => undefined;
+    setAcceptedSource({
+      load: (s) =>
+        new Promise((r) => {
+          done = () => r(fixtureSource(NAMES).load(s));
+        }),
+    });
+    view();
     expect(screen.getByTestId('op-accepted-strip')).toHaveTextContent('loading');
     expect(screen.queryByRole('button', { name: /Accepted passes/ })).toBeNull();
-    act(() => done([] as never));
-    await waitFor(() => expect(screen.queryByTestId('op-accepted-strip')).toBeNull());
+    act(() => done());
+    await screen.findByRole('button', { name: /Accepted passes/ });
+    expect(screen.queryByTestId('op-accepted-strip')).toBeNull();
     expect(stack()).toHaveTextContent('Accepted passes · 3');
   });
 
-  it('shows a quiet strip when the feed fails', async () => {
-    render(
-      <AcceptedSourceContext.Provider value={() => Promise.reject(new Error('down'))}>
-        <AcceptedDesk session={session()} current={null} />
-      </AcceptedSourceContext.Provider>,
-    );
-    await waitFor(() =>
-      expect(screen.getByTestId('op-accepted-strip')).toHaveTextContent('not loaded'),
-    );
+  it('shows a quiet strip when the feed fails, and a press tries again', async () => {
+    installAccepted(NAMES, true);
+    view();
+    const strip = await screen.findByTestId('op-accepted-strip');
+    await waitFor(() => expect(strip).toHaveTextContent('not loaded'));
+    installAccepted(NAMES);
+    fireEvent.click(strip);
+    await screen.findByRole('button', { name: /Accepted passes/ });
   });
 });

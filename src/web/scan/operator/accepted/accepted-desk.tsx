@@ -1,16 +1,18 @@
 import type { ScanSession } from '../../../../shared/contracts/scan-session.ts';
+import { type CurrentTemplate, matchCurrent } from '../../accepted/model.ts';
+import { getAcceptedSource } from '../../accepted/source.ts';
+import { useAcceptedPasses } from '../../accepted/use-accepted-passes.ts';
 import { useCurrentInputMode } from '../workspace/input-mode.ts';
-import type { CurrentTemplate } from './accepted-model.ts';
-import { AcceptedPanel } from './accepted-panel.tsx';
+import { AcceptedDeskPanel } from './accepted-panel.tsx';
 import { AcceptedStack } from './accepted-stack.tsx';
 import { AcceptedStrip } from './accepted-strip.tsx';
 import { useAccepted } from './use-accepted.ts';
-import { useAcceptedPasses } from './use-accepted-passes.ts';
 import './accepted.css';
 
-const NONE: never[] = [];
-
-/** The Desk's accepted passes: the wallet stack at the corner of the body, and its panel above it. */
+/**
+ * The Desk's accepted passes: the wallet stack at the corner of the body, and its panel above it.
+ * Hidden while the app has no source (until the SK22 feed lands) or the device lists no template.
+ */
 export function AcceptedDesk({
   session,
   current,
@@ -18,32 +20,33 @@ export function AcceptedDesk({
   session: ScanSession;
   current: CurrentTemplate | null;
 }) {
-  const state = useAcceptedPasses(session);
+  const source = getAcceptedSource();
+  const on = source !== null && session.templates.length > 0;
+  const { state, retry } = useAcceptedPasses(on ? source : null, true);
   const keys = useCurrentInputMode() === 'keys';
-  const a = useAccepted({ passes: state.status === 'ready' ? state.passes : NONE, current, keys });
-  if (state.status !== 'ready') return <AcceptedStrip failed={state.status === 'error'} />;
-  if (!a.pass) return null;
-  const at = a.ordered.indexOf(a.pass);
+  const a = useAccepted({ keys });
+  if (!on || state.status === 'idle') return null;
+  if (state.status === 'loading') return <AcceptedStrip failed={false} onRetry={retry} />;
+  if (state.status === 'error') return <AcceptedStrip failed onRetry={retry} />;
+  const count = state.passes.length;
+  if (count === 0) return null;
   return (
     <>
       {a.open ? (
-        <AcceptedPanel
-          pass={a.pass}
-          position={at + 1}
-          total={a.ordered.length}
-          isThis={a.pass.id === a.thisId}
-          kind={a.kind}
-          onKind={a.choose}
-          onStep={a.step}
+        <AcceptedDeskPanel
+          state={state}
+          onRetry={retry}
+          current={current}
+          onForm={a.form}
           onClose={a.close}
           focusIn={a.focusIn}
         />
       ) : null}
       <AcceptedStack
-        count={a.ordered.length}
-        hasThis={a.thisId !== null}
+        count={count}
+        hasThis={matchCurrent(state.passes, current) !== null}
         open={a.open}
-        onOpen={(el, byKey) => (a.open ? a.close() : a.show(0, el, byKey))}
+        onOpen={(el, byKey) => (a.open ? a.close() : a.show(el, byKey))}
       />
     </>
   );

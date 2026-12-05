@@ -128,35 +128,19 @@
     width: 400px;
   }
 }
+/* The shell's own header: the title and the close button; the shared body carries the rest. */
 .op-accepted-head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
   gap: 8px;
 }
 .op-accepted-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-}
-.op-accepted-title h2 {
   margin: 0;
-  overflow: hidden;
-  font-size: 16px;
-  font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-.op-accepted-nav {
-  display: flex;
-  align-items: center;
-  gap: 2px;
-  color: var(--op-muted);
   font-size: 13px;
-  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  color: var(--op-muted);
 }
-.op-accepted-nav button,
 .op-accepted-x {
   display: grid;
   place-items: center;
@@ -165,34 +149,18 @@
   border: 0;
   border-radius: 8px;
   background: transparent;
-  color: inherit;
   cursor: pointer;
 }
-.op-accepted-nav button:hover,
 .op-accepted-x:hover {
   background: var(--op-hover);
 }
-.op-accepted-x {
-  color: var(--pk-text-default);
-}
-.op-app[data-input="touch"] :is(.op-accepted-nav button, .op-accepted-x) {
+.op-app[data-input="touch"] .op-accepted-x {
   width: var(--op-hit);
   height: var(--op-hit);
 }
 .op-accepted svg {
   width: 18px;
   height: 18px;
-}
-.op-accepted-body {
-  display: flex;
-  justify-content: center;
-  min-height: 0;
-  overflow: auto;
-  border-radius: 10px;
-  background: var(--op-inset);
-}
-.op-accepted-wait {
-  height: 240px;
 }
 .op-accepted .pf-root {
   margin: 0 auto;

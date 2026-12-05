@@ -36,6 +36,7 @@ export function LoopMenu(p: {
   setCameraError: (message: string) => void;
   showPanel: (panel: ScanPanel) => void;
   practice?: ScanMenuProps['practice'];
+  onAccepted?: (() => void) | undefined;
 }) {
   const { s, session, api, runtime, dispatch, refetch } = p;
   const setPref = (key: 'sunlight' | 'leftHand', value: boolean) => {
@@ -92,6 +93,7 @@ export function LoopMenu(p: {
         if (!off && s.started) runtime.camera.start();
       }}
       onReaderTips={() => p.showPanel('tips')}
+      onAccepted={p.onAccepted}
       onShift={() => p.showPanel('shift')}
       onEndShift={() => p.showPanel('end')}
       onManage={access.manage ? () => window.location.assign(access.manageHref) : undefined}

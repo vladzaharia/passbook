@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { ACCEPTED_COPY } from '../operator/accepted/accepted-copy.ts';
 
 /** The scanner control a step points at, by its action. */
 export const RING_TARGET: Record<string, string> = {
@@ -22,7 +21,7 @@ export const RING_TARGET: Record<string, string> = {
   check_in_family: '[data-testid="dock-group"]',
   mark_out: '[data-testid="dock-tap-out"], [data-testid="op-mark-out"]',
   open_accepted: '[data-testid="op-accepted-stack"] .op-accepted-bar',
-  show_form: `.op-accepted [role="radio"][aria-label="${ACCEPTED_COPY.formTitle.email}"]`,
+  show_form: '.op-accepted [data-testid="accepted-tab-email"]',
   close_panel: '[data-testid="op-accepted-close"]',
 };
 

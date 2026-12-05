@@ -108,6 +108,15 @@ export function setup(
   const base = sessionFixture();
   const session = {
     ...base,
+    templates: base.templates.length
+      ? base.templates
+      : ['Members', 'Day pass'].map((name, i) => ({
+          id: `t${i}`,
+          name,
+          style: 'generic',
+          formats: [],
+          actions: [],
+        })),
     counts: fixtureCounts(),
     scanner: base.scanner && {
       ...base.scanner,

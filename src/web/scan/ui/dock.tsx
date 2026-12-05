@@ -53,10 +53,13 @@ export function DoorThumbRow({
   inside,
   tapToRead,
   direction,
+  accepted,
 }: {
   onLookUp: () => void;
   /** A Both scanner on a handheld: the direction button (one tap goes Auto, In, Out). */
   direction?: ReactNode;
+  /** The Accepted passes button, between Look up and the torch. */
+  accepted?: ReactNode;
   /** iPhone and iPad: the system reader opens per tap. */
   tapToRead?: () => void;
   onTorch?: () => void;
@@ -85,6 +88,7 @@ export function DoorThumbRow({
         </DockButton>
       ) : null}
       {direction}
+      {accepted}
       {canTorch ? (
         <DockButton
           shape="square"

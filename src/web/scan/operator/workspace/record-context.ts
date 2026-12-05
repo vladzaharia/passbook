@@ -1,6 +1,6 @@
+import type { CurrentTemplate } from '../../accepted/model.ts';
 import type { MachineEvent } from '../../machine/access-events.ts';
 import type { ScanOutcome } from '../../machine/types.ts';
-import type { CurrentTemplate } from '../accepted/accepted-model.ts';
 import type { RecordContext } from '../record/record.tsx';
 import type { useOperator } from '../use-operator.ts';
 import { focusSearch } from './focus.ts';
