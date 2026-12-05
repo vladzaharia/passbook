@@ -147,3 +147,18 @@ describe('the lock across a device type switch', () => {
     expect((await settingsOf(id)).network).toEqual({ cidrs: LAN });
   });
 });
+
+describe('the lock across a settings save', () => {
+  it('a device override and a session settings edit keep the lock', async () => {
+    const id = await deviceAs('monitor', 'lock-survives');
+    expect((await put(id, { cidrs: LAN })).status).toBe(200);
+    const edited = await fx.call('PATCH', path(id), { overrides: { monitorAudience: 'staff' } });
+    expect(edited.status, await edited.clone().text()).toBe(200);
+    expect((await settingsOf(id)).network).toEqual({ cidrs: LAN });
+    const session = await fx.call('PATCH', `/scanning-sessions/${t.sessionId}`, {
+      settings: { monitorAudience: 'staff' },
+    });
+    expect(session.status, await session.clone().text()).toBeLessThan(300);
+    expect((await settingsOf(id)).network).toEqual({ cidrs: LAN });
+  });
+});

@@ -1,6 +1,7 @@
 import { QrCode, RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { ScanInputPin, ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
+import { SCAN_MONITOR_NO_LOCK_NOTE, SCAN_MONITOR_STAFF_NOTE } from '@/shared/copy/scan-setup.ts';
 import { type StoredSurface, surfaceFor, wireSurface } from '@/shared/scan-surfaces.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { DiscardDialog } from '@/web/ui/alert-dialog.tsx';
@@ -280,6 +281,13 @@ export function DeviceSheet({
                     </Button>
                   </div>
                   <DeviceOverrides value={overrides} onChange={setOverrides} session={session} />
+                  {device.deviceRole === 'monitor' &&
+                  (overrides.monitorAudience ?? session.settings.monitorAudience) === 'staff' ? (
+                    <p className="text-sm text-fg-muted">
+                      {SCAN_MONITOR_STAFF_NOTE}
+                      {device.screenNetwork?.length === 0 ? ` ${SCAN_MONITOR_NO_LOCK_NOTE}` : ''}
+                    </p>
+                  ) : null}
                 </section>
               ) : (
                 <DeviceFollows
