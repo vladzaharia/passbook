@@ -1263,9 +1263,7 @@ __all__ = [
     "PassImportsSendEmailsParams",
     "PassImportsSendEmailsResponse",
     "PassImportsSendEmailsResult",
-    "PassImportsUndoBody",
     "PassImportsUndoParams",
-    "PassImportsUndoResult",
     "PassInstalledEvent",
     "PassInstalledEventConnection",
     "PassInstalledEventData",
@@ -5154,7 +5152,7 @@ class BroadcastsUpdateParamsTargetScan2(_Model):
 class BulkRun(_Model):
     id: str
     orgId: str
-    action: _Literal["void", "send_email", "remove"] | str
+    action: _Literal["void", "unvoid", "send_email", "remove"] | str
     state: _Literal["queued", "running", "done", "stopped", "failed"] | str
     total: int
     done: int
@@ -5166,7 +5164,7 @@ class BulkRun(_Model):
     code: str | None
 
 class BulkRunsStartParams(_Model):
-    action: _Literal["void", "send_email", "remove"] | str
+    action: _Literal["void", "unvoid", "send_email", "remove"] | str
     message: str | None = None
     orgId: str | None = None
     selection: BulkRunsStartParamsSelection
@@ -10894,6 +10892,8 @@ class PassFilter(_Model):
     templateId: str | None = None
     connectionId: str | None = None
     importId: str | None = None
+    voidedBy: _Literal["connection"] | str | None = None
+    voidedSince: int | None = None
     status: _Literal["active", "voided", "removed"] | str | None = None
     holderEmail: str | None = None
     holderState: _Literal["unassigned", "waiting", "owned"] | str | None = None
@@ -12716,7 +12716,7 @@ class PassesAssetsUploadResponse(_Model):
     createdAt: int
 
 class PassesBulkApplyParams(_Model):
-    action: _Literal["void", "send_email", "remove"] | str
+    action: _Literal["void", "unvoid", "send_email", "remove"] | str
     message: str | None = None
     orgId: str | None = None
     ids: _List[str] | None = None
@@ -28114,10 +28114,6 @@ PassImportsRowsListResult = PassImportsRowsListResponse
 PassImportsSendEmailsBody = PassImportsSendEmailsParams
 
 PassImportsSendEmailsResult = PassImportsSendEmailsResponse
-
-PassImportsUndoBody = PassImportsUndoParams
-
-PassImportsUndoResult = PassImportUndo
 
 PassViewsListResult = PassViews
 

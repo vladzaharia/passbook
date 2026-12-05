@@ -7,6 +7,7 @@ import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { authOf } from '../passes/http.ts';
 import { loadScanningSession } from '../scan/scanning-sessions.ts';
+import { assertWritable } from '../scan/scanning-session-fence.ts';
 import { sessionAuthority } from '../scan/target-authority.ts';
 import { renderDoorGuide } from './staff-kit-door.ts';
 import { renderPracticePack } from './staff-kit-practice.ts';
@@ -37,6 +38,7 @@ export function registerStaffKitRoutes(router: ReturnType<typeof createRouter>):
         throw new ValidationError('Print the Door guide or the Practice pack, one at a time.');
       const row = await loadScanningSession(ctx, c.req.valid('param').id, modeOf(auth));
       await sessionAuthority(ctx, auth, row.org_id, 'scanning:read');
+      assertWritable(row);
       await enforceRateLimit(ctx.env, 'RL_TEMPLATE_UPLOAD', `staff-kit:org:${row.org_id}`);
       const greyscale = req.greyscale === true;
       const bytes = pack

@@ -1,3 +1,4 @@
+import { STAFF_HOLD_MS, STAFF_SHEET_IDLE_MS } from '../staff-sheet/idle.ts';
 import { SCAN_TIMING } from '../timing.ts';
 
 /** Kiosk timings, in ms (flows.md sections 1, 6, 10; motion.md). Time itself is injected, never read here. */
@@ -15,9 +16,9 @@ export const KIOSK_TIMING = {
   /** "Opened on your phone", then home. */
   OPENED_HOLD: 3000,
   /** The staff menu locks after this long without a tap. */
-  MENU_LOCK: 20_000,
+  MENU_LOCK: STAFF_SHEET_IDLE_MS,
   /** Hold the top-left corner this long to open the staff PIN pad. */
-  STAFF_HOLD: 2000,
+  STAFF_HOLD: STAFF_HOLD_MS,
   HEARTBEAT: 30_000,
   /** After this long offline the attract screen says "Please see the desk". */
   OFFLINE_AFTER: 10_000,
