@@ -9264,6 +9264,12 @@
      "editable": false
     }
    ],
+   "offered": [
+    {
+     "id": "x",
+     "type": "x"
+    }
+   ],
    "baseline": {},
    "regionFaces": {},
    "regionRules": {}
@@ -11981,6 +11987,28 @@
    "ownerUserId": "x",
    "modifiedAt": 0,
    "createdAt": 0
+  }
+ },
+ {
+  "id": "passes.postPassesByIdRolling",
+  "call": "passes.start_rolling",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/passes/{id}/rolling",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "ok": true
   }
  },
  {

@@ -35,7 +35,7 @@ import {
   setState,
 } from './repo-identity-move.ts';
 import { keptReason } from './repo-identity-move-candidates.ts';
-import { readRepoint, readState } from './repo-identity-move-state.ts';
+import { readState } from './repo-identity-move-state.ts';
 import {
   arm,
   claimReminder,
@@ -261,7 +261,7 @@ export async function voidDue(
         sourceRef: voidRef(row.id),
         // The external id and everything the pass owns move in the void's own batch.
         ...(old.externalId === null ? {} : { externalId: null }),
-        commit: moveVoidCommit(ctx, row, { old, made, plan: await readRepoint(db, old.id) }),
+        commit: await moveVoidCommit(ctx, row, old, made),
       });
     } else if (!(old && (await voidedByMove(db, row)))) {
       // Someone else revoked the old pass: the replacement is revoked with it.

@@ -41,7 +41,8 @@ const paeth = (a: number, b: number, c: number) => {
 
 export { PngError };
 
-export function decodePng(bytes: Uint8Array): Rgba {
+/** `maxPixels` is 1 MP for stamp art; poster artwork (1074x1344) passes 1.5 MP. */
+export function decodePng(bytes: Uint8Array, maxPixels = 1_000_000): Rgba {
   if (bytes.length < 33 || SIG.some((b, i) => bytes[i] !== b)) throw new PngError('Not a PNG.');
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
   const width = view.getUint32(16);
@@ -52,7 +53,8 @@ export function decodePng(bytes: Uint8Array): Rgba {
   if (!channels || depth !== 8 || bytes[28] !== 0)
     throw new PngError('Use an 8-bit, non-interlaced PNG.');
   assertPngDimensions(width, height);
-  if (width * height > 1_000_000) throw new PngError('Stamp art is larger than 1 megapixel.');
+  if (width * height > maxPixels)
+    throw new PngError(`The image is larger than ${maxPixels / 1e6} megapixels.`);
   const idat: Uint8Array[] = [];
   let plte: Uint8Array | null = null;
   let trns: Uint8Array | null = null;
@@ -177,6 +179,36 @@ export function encodePng(img: Rgba, level: 6 | 9 = 6): Uint8Array {
     new Uint8Array(SIG),
     chunk('IHDR', header),
     chunk('IDAT', zlibSync(out, { level })),
+    chunk('IEND', new Uint8Array(0)),
+  ];
+  const bytes = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let o = 0;
+  for (const p of parts) {
+    bytes.set(p, o);
+    o += p.length;
+  }
+  return bytes;
+}
+
+/** A paletted PNG: one index byte per pixel, unfiltered (filters only hurt indexed rows). */
+export function encodePalettePng(
+  img: { width: number; height: number; indices: Uint8Array; palette: Uint8Array },
+  level: 6 | 9 = 9,
+): Uint8Array {
+  const { width, height, indices, palette } = img;
+  const raw = new Uint8Array((width + 1) * height);
+  for (let y = 0; y < height; y++)
+    raw.set(indices.subarray(y * width, (y + 1) * width), y * (width + 1) + 1);
+  const header = new Uint8Array(13);
+  const hv = new DataView(header.buffer);
+  hv.setUint32(0, width);
+  hv.setUint32(4, height);
+  header.set([8, 3, 0, 0, 0], 8);
+  const parts = [
+    new Uint8Array(SIG),
+    chunk('IHDR', header),
+    chunk('PLTE', palette),
+    chunk('IDAT', zlibSync(raw, { level })),
     chunk('IEND', new Uint8Array(0)),
   ];
   const bytes = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));

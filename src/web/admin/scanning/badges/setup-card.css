@@ -1,0 +1,192 @@
+/* The printed setup card: one 3.5 x 4.75 in card with cut marks on a Letter page. */
+@page bo-card {
+  size: letter;
+  margin: 0;
+}
+.bo-print {
+  display: none;
+}
+.bo-card {
+  --bo-ink: #0e1726;
+  --bo-muted: #55606f;
+  --bo-rule: #d5dae1;
+  --bo-accent: #0b6e4f;
+  position: relative;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 0.12in;
+  width: 3.5in;
+  height: 4.75in;
+  padding: 0.26in 0.26in 0.2in;
+  border: 1px solid var(--bo-rule);
+  border-radius: 0.14in;
+  background: #fff;
+  color: var(--bo-ink);
+  font-size: 9pt;
+  line-height: 1.3;
+}
+.bo-card[data-mode="test"] {
+  --bo-accent: #a34d00;
+  background: repeating-linear-gradient(135deg, #fff 0 10px, #fff7ed 10px 20px);
+}
+.bo-card__head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.1in;
+  padding-bottom: 0.08in;
+  border-bottom: 2px solid var(--bo-accent);
+}
+.bo-card__org {
+  min-width: 0;
+  overflow: hidden;
+  font-weight: 700;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bo-card__kind {
+  flex-shrink: 0;
+  color: var(--bo-accent);
+  font-size: 7pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.bo-card__name {
+  font-size: 15pt;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.bo-card__body {
+  display: grid;
+  grid-template-columns: 1.35in 1fr;
+  align-items: center;
+  gap: 0.16in;
+}
+.bo-card__qr {
+  display: block;
+  width: 1.35in;
+  height: 1.35in;
+  image-rendering: pixelated;
+}
+.bo-card__code {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 15pt;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+.bo-card__expires {
+  margin-top: 0.04in;
+  color: var(--bo-muted);
+  font-size: 7.5pt;
+}
+.bo-card__test {
+  display: inline-block;
+  margin-top: 0.06in;
+  padding: 1px 6px;
+  border: 1px solid var(--bo-accent);
+  border-radius: 999px;
+  color: var(--bo-accent);
+  font-size: 7pt;
+  font-weight: 700;
+}
+.bo-card__steps {
+  display: grid;
+  gap: 0.05in;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: bo-step;
+}
+.bo-card__steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.08in;
+  counter-increment: bo-step;
+}
+.bo-card__steps li::before {
+  content: counter(bo-step);
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 0.18in;
+  height: 0.18in;
+  border-radius: 50%;
+  background: var(--bo-ink);
+  color: #fff;
+  font-size: 7pt;
+  font-weight: 700;
+}
+.bo-card__foot {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.1in;
+  margin-top: auto;
+  padding-top: 0.08in;
+  border-top: 1px dashed var(--bo-rule);
+  color: var(--bo-muted);
+  font-size: 7pt;
+}
+.bo-card__foot strong {
+  color: var(--bo-ink);
+}
+/* Cut marks sit outside the card edge. */
+.bo-cut {
+  position: absolute;
+  width: 0.22in;
+  height: 0.22in;
+  border-color: #000;
+  border-style: solid;
+  border-width: 0;
+}
+.bo-cut--tl {
+  top: -0.3in;
+  left: -0.3in;
+  border-right-width: 0.5px;
+  border-bottom-width: 0.5px;
+}
+.bo-cut--tr {
+  top: -0.3in;
+  right: -0.3in;
+  border-left-width: 0.5px;
+  border-bottom-width: 0.5px;
+}
+.bo-cut--bl {
+  bottom: -0.3in;
+  left: -0.3in;
+  border-right-width: 0.5px;
+  border-top-width: 0.5px;
+}
+.bo-cut--br {
+  bottom: -0.3in;
+  right: -0.3in;
+  border-left-width: 0.5px;
+  border-top-width: 0.5px;
+}
+
+@media print {
+  body.bo-printing * {
+    visibility: hidden;
+  }
+  body.bo-printing .bo-print,
+  body.bo-printing .bo-print * {
+    visibility: visible;
+  }
+  body.bo-printing .bo-print {
+    page: bo-card;
+    position: fixed;
+    inset: 0;
+    display: flex;
+    justify-content: center;
+    padding-top: 1in;
+    background: #fff;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body.bo-printing .bo-card {
+    border-color: transparent;
+  }
+}

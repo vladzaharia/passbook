@@ -9941,6 +9941,10 @@ export type PassesStampsApplyParams = {
   action: "redeem";
 };
 
+export type PassesStartRollingResponse = {
+  ok: true;
+};
+
 export type PassesUpdateParams = {
   input?: Record<string, unknown>;
   templateVersion?: string;
@@ -13350,6 +13354,25 @@ export type PlatformOrgsRetrieveResponse = {
   } | null;
 };
 
+export type PlatformOrgsRevokeCredentialsParams = {
+  since: number;
+};
+
+export type PlatformOrgsRevokeCredentialsResponse = {
+  keys: number;
+  scanners: number;
+  invitations: number;
+  developerInvitations: number;
+  memberships: number;
+  staff: number;
+  sessions: number;
+  endpoints: number;
+  connections: Array<{
+    id: string;
+    name: string;
+  }>;
+};
+
 export type PlatformOrgsSecurityNoticeCreateParams = {
   subject: string;
   body: string;
@@ -15529,6 +15552,10 @@ export type PrintDesignsRetrieveResponse = {
     locked: boolean;
     hideable: boolean;
     editable: boolean;
+  }>;
+  offered: Array<{
+    id: string;
+    type: string;
   }>;
   baseline: {
     lead?: Array<{

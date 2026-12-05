@@ -107,6 +107,12 @@ export function kindContent(c: Kinded): KindParts {
     facts: [],
     info: {},
   };
+  // A validity is a calendar date only when it says so: a plain date, or the value of a field the pass
+  // declares date-only. An instant, even at 00:00Z, stays one and prints in the org zone.
+  for (const key of ['validFrom', 'validUntil'] as const) {
+    const v = parts[key];
+    if (v && c.dateFields?.has(v)) parts[key] = v.slice(0, 10);
+  }
   const drop = (key: keyof KindParts) => {
     if (parts[key] === undefined) delete parts[key];
   };

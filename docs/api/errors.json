@@ -5794,6 +5794,15 @@
       ]
     },
     {
+      "code": "ORG_NOT_SUSPENDED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "orgs"
+      ]
+    },
+    {
       "code": "ORG_PERSONAL",
       "statuses": [
         403
@@ -7037,6 +7046,15 @@
       ]
     },
     {
+      "code": "ROLLING_CODE_MISSING",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
       "code": "ROLLING_INVALID",
       "statuses": [
         400
@@ -7058,6 +7076,15 @@
       "code": "ROLLING_NOT_CONFIGURED",
       "statuses": [
         400
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "ROLLING_WALLET_UNAVAILABLE",
+      "statuses": [
+        409
       ],
       "modules": [
         "passes"

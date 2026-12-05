@@ -40,7 +40,8 @@ export async function tourOfUser(
 }
 
 /**
- * Writes progress unless the stored row has a newer version. Returns true when this write created the row or
+ * Writes progress unless the stored row has a newer version. An `offered` write only creates a row: it never
+ * replaces another status. Returns true when this write created the row or
  * changed its status, so only one of two concurrent writes counts the change.
  */
 export async function upsertTour(
@@ -56,6 +57,7 @@ export async function upsertTour(
     [userId, tourId, status, step, version, updatedAt],
   );
   if (created.changes > 0) return true;
+  if (status === 'offered') return false;
   const set =
     'SET status = ?, step = ?, version = ?, updated_at = ? WHERE user_id = ? AND tour_id = ? AND version <= ?';
   const args = [status, step, version, updatedAt, userId, tourId, version] as const;
