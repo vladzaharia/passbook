@@ -146,6 +146,8 @@ const SCANNER = [
   'DELETE /api/v1/scan/passes/:passId/notes/:noteId',
   'DELETE /api/v1/scan/push',
   'DELETE /api/v1/scan/staff',
+  'GET /api/v1/scan/accepted-passes',
+  'GET /api/v1/scan/accepted-passes/:templateId/assets/:name',
   'GET /api/v1/scan/activity',
   'GET /api/v1/scan/approvers',
   'GET /api/v1/scan/branding/logo',

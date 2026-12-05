@@ -32,6 +32,7 @@ import { withParentHint } from './occupancy/parent-hint.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import { actTag, resolveTag } from './resolve-tag.ts';
+import { registerScanAcceptedRoutes } from './routes-accepted.ts';
 import { registerScanApproverReceiptRoutes } from './routes-approver-receipts.ts';
 import { registerScanApproverRoutes } from './routes-approvers.ts';
 import { registerScanAssetRoute } from './routes-assets.ts';
@@ -114,6 +115,7 @@ registerScanApproverRoutes(scanRoutes);
 registerScanTrainingRoutes(scanRoutes);
 registerScanPushRoutes(scanRoutes);
 registerScanSessionInfoRoutes(scanRoutes);
+registerScanAcceptedRoutes(scanRoutes);
 
 register(
   scanRoutes,

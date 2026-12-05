@@ -617,6 +617,8 @@
   "scan.deleteScanPassesByPassIdNotesByNoteId",
   "scan.deleteScanPush",
   "scan.deleteScanStaff",
+  "scan.getScanAcceptedPasses",
+  "scan.getScanAcceptedPassesByTemplateIdAssetsByName",
   "scan.getScanActivity",
   "scan.getScanApprovalsReceipts",
   "scan.getScanApprovers",

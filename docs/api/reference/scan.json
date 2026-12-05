@@ -7461,5 +7461,33 @@
       "practisedAt": 1795570500000,
       "updatedAt": 1795399200000
     }
+  },
+  "scan.getScanAcceptedPasses": {
+    "response": {
+      "mode": "live",
+      "templates": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "name": "Day pass",
+          "style": "generic",
+          "colors": {
+            "background": "rgb(31, 41, 55)",
+            "foreground": "rgb(255, 255, 255)",
+            "label": "Day pass"
+          },
+          "view": {
+            "tier": null
+          },
+          "assetBase": "/api/v1/scan/accepted-passes/0193a1b2-7c00-7000-8000-0000000000b1/assets",
+          "prints": [
+            {
+              "kind": "card",
+              "designId": "aurora",
+              "size": "cr80"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

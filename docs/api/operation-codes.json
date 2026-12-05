@@ -9209,6 +9209,27 @@
     "SCAN_LIVE_ORIGIN",
     "SCREEN_REQUIRED"
   ],
+  "scan get /accepted-passes": [
+    "FORBIDDEN",
+    "IDENTITY_BRAND_MISMATCH",
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "SCANNER_UNAUTHENTICATED",
+    "TEMPLATE_NOT_FOUND"
+  ],
+  "scan get /accepted-passes/{templateId}/assets/{name}": [
+    "ASSET_NOT_FOUND",
+    "FORBIDDEN",
+    "IDENTITY_BRAND_MISMATCH",
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "SCANNER_UNAUTHENTICATED",
+    "TEMPLATE_NOT_FOUND"
+  ],
   "scan get /activity": [
     "ACTOR_CHANGED",
     "INVALID_API_KEY",

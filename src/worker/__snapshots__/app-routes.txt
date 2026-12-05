@@ -2327,6 +2327,7 @@ ALL /api/v1/scan/branding/logo
 ALL /api/v1/scan/device
 ALL /api/v1/scan/device/type
 ALL /api/v1/scan/session/open-now
+ALL /api/v1/scan/accepted-passes/*
 ALL /api/v1/scan/staff
 ALL /api/v1/scan/staff/pin
 ALL /api/v1/scan/staff/badge
@@ -2623,6 +2624,9 @@ GET /api/v1/scan/devices
 POST /api/v1/scan/device
 POST /api/v1/scan/device
 POST /api/v1/scan/device
+GET /api/v1/scan/accepted-passes
+GET /api/v1/scan/accepted-passes/:templateId/assets/:name
+GET /api/v1/scan/accepted-passes/:templateId/assets/:name
 POST /api/v1/scan/resolve
 POST /api/v1/scan/resolve
 POST /api/v1/scan/resolve

@@ -263058,6 +263058,257 @@
         ]
       }
     },
+    "/api/v1/scan/accepted-passes": {
+      "get": {
+        "summary": "Passes this session accepts, drawn from sample data",
+        "tags": [
+          "scan"
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "mode": {
+                      "type": "string",
+                      "enum": [
+                        "live",
+                        "test"
+                      ]
+                    },
+                    "templates": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "name": {
+                            "type": "string"
+                          },
+                          "style": {
+                            "type": "string"
+                          },
+                          "colors": {
+                            "type": "object",
+                            "properties": {
+                              "background": {
+                                "type": "string"
+                              },
+                              "foreground": {
+                                "type": "string"
+                              },
+                              "label": {
+                                "type": "string"
+                              }
+                            },
+                            "required": [
+                              "background",
+                              "foreground",
+                              "label"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "view": {
+                            "type": "object",
+                            "additionalProperties": {}
+                          },
+                          "assetBase": {
+                            "type": "string"
+                          },
+                          "prints": {
+                            "type": "array",
+                            "items": {
+                              "type": "object",
+                              "properties": {
+                                "kind": {
+                                  "type": "string",
+                                  "enum": [
+                                    "card",
+                                    "paper"
+                                  ]
+                                },
+                                "designId": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 100
+                                },
+                                "size": {
+                                  "type": "string",
+                                  "minLength": 1,
+                                  "maxLength": 40
+                                }
+                              },
+                              "required": [
+                                "kind",
+                                "designId",
+                                "size"
+                              ],
+                              "additionalProperties": false
+                            },
+                            "maxItems": 2
+                          }
+                        },
+                        "required": [
+                          "id",
+                          "name",
+                          "style",
+                          "colors",
+                          "view",
+                          "assetBase",
+                          "prints"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 100
+                    }
+                  },
+                  "required": [
+                    "mode",
+                    "templates"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "mode": "live",
+                  "templates": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "name": "Day pass",
+                      "style": "generic",
+                      "colors": {
+                        "background": "rgb(31, 41, 55)",
+                        "foreground": "rgb(255, 255, 255)",
+                        "label": "Day pass"
+                      },
+                      "view": {
+                        "tier": null
+                      },
+                      "assetBase": "/api/v1/scan/accepted-passes/0193a1b2-7c00-7000-8000-0000000000b1/assets",
+                      "prints": [
+                        {
+                          "kind": "card",
+                          "designId": "aurora",
+                          "size": "cr80"
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanAcceptedPasses",
+        "x-sdk": {
+          "resource": "terminal.acceptedPasses",
+          "method": "list",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED"
+        ]
+      }
+    },
+    "/api/v1/scan/accepted-passes/{templateId}/assets/{name}": {
+      "get": {
+        "summary": "Image of an accepted pass sample",
+        "tags": [
+          "scan"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "templateId",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string"
+            },
+            "required": true,
+            "name": "name",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan.getScanAcceptedPassesByTemplateIdAssetsByName",
+        "x-sdk": {
+          "resource": "terminal.acceptedPasses",
+          "method": "download",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
+        "security": [
+          {
+            "scanner": []
+          }
+        ],
+        "x-codes": [
+          "ASSET_NOT_FOUND",
+          "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
+          "NOT_FOUND",
+          "RATE_LIMITED",
+          "SCANNER_UNAUTHENTICATED",
+          "TEMPLATE_NOT_FOUND",
+          "UNAUTHENTICATED",
+          "VALIDATION"
+        ]
+      }
+    },
     "/api/v1/scan/resolve": {
       "post": {
         "summary": "Read a code",

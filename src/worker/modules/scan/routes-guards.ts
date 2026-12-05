@@ -38,6 +38,8 @@ export function mountScanGuards(router: OpenAPIHono<AppBindings>): void {
     }),
   );
   router.use('/session/open-now', operateActor);
+  // Sample passes and their images: a staff device's own sheet; screens and kiosks stay refused.
+  router.use('/accepted-passes/*', readActor);
   router.use('/staff', requireScanActor({ capability: 'scanning:manage', staffOptional: true }));
   router.use(
     '/staff/pin',
