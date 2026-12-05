@@ -117,6 +117,7 @@ export async function makeKiosk(
     name: uid('Kiosk session'),
     timeZone: 'UTC',
     accepts: { templateIds },
+    settings: { staffSignIn: true },
   });
   const device = await api.send('POST', `/api/v1/scanning-sessions/${session.id}/devices`, {
     deviceRole: 'kiosk',
