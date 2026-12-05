@@ -4,6 +4,7 @@ import { all, first, run } from '../../platform/db.ts';
 import { type Api, auditOf, BASE, rowCount, setupApi, wipe } from './api-test-fixtures.ts';
 import { deliveryOf, drain, type Net, statesOf, stubNet } from './deliver-test-fixtures.ts';
 import { clearResolverMemo } from './resolver-memo.ts';
+import { markVerified } from './webhooks-test-fixtures.ts';
 
 let api: Api;
 let net: Net;
@@ -31,6 +32,7 @@ async function scene(url = 'https://hooks.example.com/r/s3cr3t-zz') {
   const made = (await api.call('POST', BASE, { orgId, url, eventTypes: ['pass.issued'] }, admin))
     .json as { endpoint: { id: string } };
   const endpointId = made.endpoint.id;
+  await markVerified(api.rig.db, endpointId);
   const passes = async (n: number, gapMs = MIN) => {
     const out = [];
     for (let i = 0; i < n; i++) {

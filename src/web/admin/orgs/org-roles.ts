@@ -1,15 +1,7 @@
 import { isOrgLevel, type OrgRole } from '@/shared/contracts/org-membership.ts';
+import { ROLE_LABELS } from '@/shared/copy/org-roles.ts';
 
-export const ROLE_LABELS: Record<OrgRole, string> = {
-  org_admin: 'Admin',
-  manager: 'Manager',
-  pass_operator: 'Issuer',
-  read_only: 'Viewer',
-  template_author: 'Designer',
-  template_reviewer: 'Approver',
-  integration_admin: 'Integrations',
-  billing: 'Billing',
-};
+export { ROLE_LABELS };
 export const ROLES = Object.keys(ROLE_LABELS) as OrgRole[];
 
 /** Admin stands alone: it covers the rest. */

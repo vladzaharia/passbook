@@ -144,7 +144,7 @@ public final class ReaderCard {
                 synchronized (this) {
                     if (stale(mine)) { replyEnded(id, forSession, responses); return; }
                     Intent intent = arms.intent(reader, clock.now());
-                    Options options = new Options(passThrough, chip, ccSize, false, gate);
+                    Options options = new Options(passThrough, chip, ccSize, TagLock.NONE, gate);
                     int[] values = ApduAllowList.toBytes(apdu);
                     if (values == null || !ApduAllowList.isApduAllowed(apdu, intent, options) || formatBlocked(values)) {
                         out.apdu(id, forSession, responses, true, null);

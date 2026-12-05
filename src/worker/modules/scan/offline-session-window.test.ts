@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sessionAcceptsAt } from './batch.ts';
+import { sessionAcceptsAt } from './batch-session-window.ts';
 import type { ScanActor } from './guard.ts';
 
 const actor = (status: 'active' | 'paused' | 'ended', whenOffline: 'list' | 'stop' = 'list') =>

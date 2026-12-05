@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { LEGAL_LINKS } from '../../shared/copy/legal-links.ts';
 import {
   BADGE_NOTICE_KINDS,
   badgeAdminEmail,
@@ -25,8 +26,12 @@ const admin = {
 const SETUP = `${BASE}/account/badges/setup?badge=badge-1`;
 const REVIEW = `${BASE}/admin/o/org-1/scanning?tab=staff&staffId=staff-1`;
 
+// The shell's Terms and Privacy footer is the same in every mail; the checks are about the body's links.
+const LEGAL = new Set<string>(LEGAL_LINKS.map((l) => l.url));
 const urlsOf = (s: string) =>
-  [...s.matchAll(/https?:\/\/[^\s"'<>)]+/g)].map((m) => (m[0] ?? '').replaceAll('&amp;', '&'));
+  [...s.matchAll(/https?:\/\/[^\s"'<>)]+/g)]
+    .map((m) => (m[0] ?? '').replaceAll('&amp;', '&'))
+    .filter((u) => !LEGAL.has(u));
 
 describe('staff badge mail', () => {
   for (const kind of BADGE_NOTICE_KINDS) {

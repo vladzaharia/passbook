@@ -1,4 +1,4 @@
-/** The staff sign-in screen of the visual gallery (`?visual=1&surface=staff&by=pin|name`). */
+/** The staff sign-in screen of the visual gallery (`?visual=1&surface=staff&by=pin|name|badge…`). */
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
 import { ApiError } from '../lib/errors.ts';
 import type { ScanApi } from './api/scan-api.ts';
@@ -6,6 +6,7 @@ import { sessionFixture } from './boot/session.test-support.ts';
 import { StaffPinReset } from './boot/staff-pin-reset.tsx';
 import { StaffStart } from './boot/staff-start.tsx';
 import { ScanShell } from './ui/scan-shell.tsx';
+import { BadgeVisual, isBadgeVisual } from './visual-badge.tsx';
 
 const api = {
   staffSignIn: async (input: { pin: string }) => {
@@ -22,6 +23,7 @@ const api = {
 } as unknown as ScanApi;
 
 export function StaffVisual({ by }: { by: string }) {
+  if (isBadgeVisual(by)) return <BadgeVisual by={by} />;
   const session = sessionFixture({
     state: 'staff_required',
     branding: { accent: '#0f766e', logo: null },

@@ -22,7 +22,7 @@ import { requestActor } from '../audit/http.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { requireNotPersonal, requireNotPersonalFor } from './personal-guard.ts';
 import { listPresets, setPreset } from './presets-service.ts';
-import { orgExists } from './repo-entitlements.ts';
+import { orgEntitlementsRow, orgExists } from './repo-entitlements.ts';
 import { orgsOnPreset } from './repo-presets.ts';
 import { readOrgEntitlements, setOrgEntitlements } from './service-entitlements.ts';
 import { readOwnEntitlements } from './service-own-entitlements.ts';
@@ -93,6 +93,16 @@ register(
   },
 );
 
+// An override or a move to another preset sets what an org gets outside its plan: a key needs the money scope and
+// a session a fresh sign-in.
+const setsEntitlements = async (c: Context<AppBindings>) => {
+  const { overrides, preset } = await peekBody(c);
+  if (overrides !== null && typeof overrides === 'object' && Object.keys(overrides).length > 0)
+    return true;
+  const stored = await orgEntitlementsRow(c.env.DB, c.req.param('id') ?? '');
+  return typeof preset === 'string' && preset !== stored?.preset;
+};
+
 register(
   platformEntitlementsRoutes,
   'entitlements',
@@ -103,7 +113,7 @@ register(
     params: OrgEntitlementsParamsSchema,
     body: SetOrgEntitlementsSchema,
     response: OrgEntitlementsSchema,
-    auth: { platform: 'platform:orgs', key: true },
+    auth: { platform: 'platform:orgs', key: true, money: { when: setsEntitlements } },
   },
   async (c) => {
     await requireNotPersonal(c.env.DB, c.req.valid('param').id);
@@ -139,7 +149,7 @@ register(
     method: 'put',
     path: '/entitlement-presets',
     summary:
-      'Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue)',
+      'Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue). A change that raises a feature for an organization needs a signed-in platform admin',
     body: SetEntitlementPresetSchema,
     response: SetEntitlementPresetResultSchema,
     auth: {
@@ -147,6 +157,7 @@ register(
       key: true,
       stepUp: { maxAgeSec: STEP_UP_SECONDS, when: presetReachesOrgs },
     },
+    codes: ['PRESET_RAISE_SESSION_ONLY'],
   },
   async (c) =>
     c.json(

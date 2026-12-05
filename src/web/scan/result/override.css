@@ -1,0 +1,121 @@
+/* Badge override (BL17b): the server's summary, the badge-read row and the receipt. */
+.scan-ovr-sum {
+  display: grid;
+  gap: 10px;
+  width: 100%;
+}
+.scan-ovr-title {
+  margin: 0;
+  color: var(--sd-strong);
+  font: 650 22px / 28px var(--pk-font-sans);
+  letter-spacing: -0.01em;
+  text-wrap: balance;
+}
+.scan-ovr-kv {
+  display: grid;
+  margin: 0;
+  border-radius: 14px;
+  background: var(--sd-inset);
+}
+.scan-ovr-kv > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  font: 500 15px / 20px var(--pk-font-sans);
+}
+.scan-ovr-kv > div + div {
+  border-block-start: 1px solid var(--sd-line);
+}
+.scan-ovr-kv dt {
+  color: var(--sd-muted);
+}
+.scan-ovr-kv dd {
+  margin: 0;
+  color: var(--sd-strong);
+  font-weight: 600;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+.scan-ovr-show {
+  margin: 0;
+  color: var(--sd-strong);
+  font: 650 18px / 24px var(--pk-font-sans);
+  text-align: center;
+}
+.scan-ovr-read {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--sd-inset);
+  color: var(--sd-strong);
+  font: 600 15px / 20px var(--pk-font-sans);
+}
+.scan-ovr-read > span {
+  flex: 1;
+}
+.scan-ovr-ok {
+  color: var(--sd-accent);
+}
+.scan-ovr-hint {
+  margin: 0;
+  color: var(--sd-muted);
+  font: 500 15px / 20px var(--pk-font-sans);
+  text-align: center;
+}
+.scan-ovr-done {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.scan-ovr-tick {
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 20px;
+  background: var(--sd-accent);
+  color: var(--scan-accent-on, #fff);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .scan-ovr-tick {
+    animation: scan-ovr-pop 360ms var(--wl-ease-out) both;
+  }
+}
+@keyframes scan-ovr-pop {
+  from {
+    opacity: 0;
+    scale: 0.6;
+  }
+}
+.scan-ovr-receipt {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--sd-inset);
+  color: var(--sd-strong);
+  font: 500 16px / 22px var(--pk-font-sans);
+}
+.scan-ovr-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 8px;
+  padding-block-start: 12px;
+}
+/* Handheld: Use badge, or a refused badge's line, takes its own row over the other buttons (D12). */
+@media (max-width: 639px) {
+  :root:has(.scan-dock-row > :is(.scan-ovr-lead, .scan-badge-note:not([hidden]))) {
+    --scan-dock-h: 226px;
+  }
+  .scan-dock-row:has(> :is(.scan-ovr-lead, .scan-badge-note:not([hidden]))) {
+    flex-wrap: wrap;
+    height: auto;
+  }
+  .scan-dock-row > :is(.scan-ovr-lead, .scan-badge-note) {
+    flex: 1 0 100%;
+  }
+}

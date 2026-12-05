@@ -139,6 +139,8 @@ export const PassDetailSchema = PassSummarySchema.extend({
   ownerName: z.string().nullable(),
   ownerEmail: z.string().nullable(),
   personalization: z.record(z.string(), JsonSchema),
+  /** The holder personalized the pass in Apple Wallet; an admin can reset it. */
+  personalized: z.boolean(),
   fieldSources: z.record(z.string(), FieldSourceSchema),
   /** Signed pass.json of the current version, for rendering. */
   passJson: z.record(z.string(), z.unknown()),

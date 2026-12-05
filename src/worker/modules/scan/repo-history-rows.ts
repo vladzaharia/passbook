@@ -12,6 +12,11 @@ import {
 import { usedReleaseIdSql } from './repo-pass-release-sql.ts';
 import { type ScanReadAuthority, scanAuthorizedStmt, scanRead } from './repo-read-authority.ts';
 
+/** The staff an offline door claims made the read, by name; only staff of the scan's own org. */
+export const CLAIMED_STAFF_NAME_SQL = `(SELECT cs.name FROM scan_offline_reads r
+      JOIN scan_staff cs ON cs.id = r.claimed_staff_id AND cs.org_id = s.org_id
+      WHERE r.scan_id = s.id AND r.org_id = s.org_id AND r.claimed_staff_id IS NOT NULL LIMIT 1)`;
+
 /** Scan, names and the unavailable-pass facts of one history row; `page.scan_id` names the scan. */
 export const HISTORY_COLUMNS = `s.id, s.org_id, s.mode, s.at, s.outcome, s.reason, s.action_id,
     s.action_kind, s.direction, s.pass_id, s.template_id, t.name AS template_name,
@@ -22,6 +27,7 @@ export const HISTORY_COLUMNS = `s.id, s.org_id, s.mode, s.at, s.outcome, s.reaso
     CASE WHEN s.action_kind = 'set' THEN NULL ELSE s.amount END AS amount,
     s.before_value, s.after_value, s.override_of, s.offline, s.pass_state,
     EXISTS (SELECT 1 FROM scan_offline_reads r WHERE r.scan_id = s.id AND r.org_id = s.org_id AND r.late = 1) AS late,
+    ${CLAIMED_STAFF_NAME_SQL} AS claimed_staff_name,
     s.actor_type, s.actor_id, s.undone_at,
     u.id AS undone_by, undo_target.id AS undoes,
     (SELECT COUNT(*) FROM scan_group_members g WHERE g.group_scan_id = s.id AND g.org_id = s.org_id) AS group_size,

@@ -105,7 +105,7 @@ describe('tag-write vectors', () => {
       const frames = [...(c.frames ?? []), ...(c.readBack?.reads ?? []), c.blank?.frame ?? ''];
       for (const f of frames.filter(Boolean))
         expect(
-          isType2FrameAllowed(f, { chip: c.chip }, c.lockFlag ?? false),
+          isType2FrameAllowed(f, { chip: c.chip }, c.lockFlag ? 'permanent' : 'none'),
           `${c.name} ${f}`,
         ).toBe(true);
     }
@@ -276,9 +276,9 @@ describe('read-back and runner', () => {
 
   it('allows page 2 only as exactly 00 00 FF FF with the lock flag', () => {
     const chip = { chip: 'ntag213' as const };
-    expect(isType2FrameAllowed('A2020000FFFF', chip, true)).toBe(true);
-    expect(isType2FrameAllowed('A2020000FFFF', chip, false)).toBe(false);
+    expect(isType2FrameAllowed('A2020000FFFF', chip, 'permanent')).toBe(true);
+    expect(isType2FrameAllowed('A2020000FFFF', chip, 'none')).toBe(false);
     for (const f of ['A2020000FF00', 'A20200000008', 'A2020000FFFE', 'A2020100FFFF'])
-      expect(isType2FrameAllowed(f, chip, true), f).toBe(false);
+      expect(isType2FrameAllowed(f, chip, 'permanent'), f).toBe(false);
   });
 });

@@ -53,8 +53,10 @@ async function offerable(ctx: ServiceContext, passId: string): Promise<PassSnaps
 async function mayClaim(ctx: ServiceContext, pass: Pass, printId: string): Promise<boolean> {
   if (!(await claimsEnabled(ctx))) return false;
   // The claim slot is the one the print was drawn under; whether the credential can be rotated is the pass's version now, the one a rotation runs against.
+  // A version label belongs to its template: the print's pair is used only while the pass is still on that template (an identity move or an older print uses the pass's own pair).
+  const recorded = await claims.printTemplateVersion(ctx.env.DB, pass.orgId, printId);
   const printed =
-    (await claims.printTemplateVersion(ctx.env.DB, pass.orgId, printId)) ?? pass.templateVersion;
+    recorded?.templateId === pass.templateId ? recorded.version : pass.templateVersion;
   const manifest = await repo.manifestOf(ctx.env.DB, pass.templateId, printed);
   const paper = resolvePaper(manifest?.paper);
   const eligible = await claimEligible(

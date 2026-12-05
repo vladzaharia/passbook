@@ -11,6 +11,16 @@ export const SCAN_BADGE_ACTIONS = {
     icon: KeyRound,
     tone: 'warning',
   },
+  'scan.badge_sign_in_refused': {
+    label: 'Badge sign-in refused',
+    icon: ShieldAlert,
+    tone: 'warning',
+  },
+  'scan.badge_step_up_refused': {
+    label: 'Badge step-up refused',
+    icon: ShieldAlert,
+    tone: 'warning',
+  },
   'scan.approval.disowned': {
     label: 'Approval reported as not theirs',
     icon: ShieldAlert,

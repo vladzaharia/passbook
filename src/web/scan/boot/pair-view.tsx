@@ -1,5 +1,6 @@
 import { KeyRound, ScanLine, ShieldCheck } from 'lucide-react';
 import { type FormEvent, type Ref, useEffect, useId, useRef, useState } from 'react';
+import { LEGAL_LINKS_TEXT } from '../../../shared/copy/legal-links.ts';
 import { SCAN_COPY, scanLine } from '../../../shared/copy/scan.ts';
 import { Button, buttonVariants } from '../../ui/button.tsx';
 import { CodeField } from '../../ui/code-field.tsx';
@@ -132,6 +133,11 @@ export function PairView({
             {UI_COPY.managerSignIn}
           </a>
         </div>
+      )}
+      {scanning ? null : (
+        <p className="scan-card-line text-center" data-testid="pair-legal">
+          {LEGAL_LINKS_TEXT.join(' | ').replaceAll('https://', '')}
+        </p>
       )}
     </StageCard>
   );

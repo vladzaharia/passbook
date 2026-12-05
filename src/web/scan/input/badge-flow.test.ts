@@ -90,6 +90,7 @@ describe('badge flow: sign in', () => {
     t.present();
     await t.flush();
     expect(t.timers.find((x) => x.live)?.ms).toBe(4_000);
+    expect(t.untils).toEqual([5_000]);
     t.fire();
     expect(t.results).toEqual([{ kind: 'timeout' }]);
     expect(t.claims.held()).toBe(false);

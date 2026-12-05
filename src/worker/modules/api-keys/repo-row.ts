@@ -54,4 +54,6 @@ export interface KeyExtras {
   passStyles: readonly string[];
   /** The connection a rotated Zapier key stays bound to (a new one is made by `mintConnectionKey`). */
   connectionId: string;
+  /** Statements that commit first in the key's batch, e.g. the settled idempotent answer. */
+  before: readonly D1PreparedStatement[];
 }

@@ -51,10 +51,13 @@ final class WebChromeHandler implements BridgeHandler {
         if (callback != null) callback.onReceiveValue(null);
     }
 
+    /** The chooser opens only on a trusted page and never on a locked device (review-a10 N4). */
+    static boolean chooserAllowed(boolean launcherReady, boolean trustedPage, boolean scanOnly) { return launcherReady && trustedPage && !scanOnly; }
+
     /** Entry point for the file chooser. */
     boolean chooseFile(WebView web, ValueCallback<Uri[]> callback, WebChromeClient.FileChooserParams params) {
         cancelChooser();
-        if (launcher == null || !ctx.trustedPage()) { callback.onReceiveValue(null); return true; }
+        if (!chooserAllowed(launcher != null, ctx.trustedPage(), ctx.scanOnly())) { callback.onReceiveValue(null); return true; }
         pending = callback;
         try { launcher.launch(params.createIntent()); }
         catch (ActivityNotFoundException | SecurityException exception) {
