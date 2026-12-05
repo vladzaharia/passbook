@@ -5680,5 +5680,23 @@
     "when": "No organization moved to the new preset.",
     "fix": "Resume the publish.",
     "retryable": true
+  },
+  "SCREEN_NETWORK": {
+    "title": "Screen network",
+    "when": "The customer screen's request came from outside the network it is locked to, or its network lock could not be read.",
+    "fix": "Use the screen on its configured network, or correct the lock in its settings.",
+    "retryable": false
+  },
+  "SCREEN_SETTINGS_INVALID": {
+    "title": "Screen settings unreadable",
+    "when": "The device's stored screen network settings could not be read, so it cannot switch to a kiosk.",
+    "fix": "Save the screen's network settings again, then repeat the switch.",
+    "retryable": false
+  },
+  "TAG_MISMATCH": {
+    "title": "Tag doesn't match",
+    "when": "The tag read is not the tag its link names; it may be a copy.",
+    "fix": "Use another tag, or check the link at the desk.",
+    "retryable": false
   }
 }
