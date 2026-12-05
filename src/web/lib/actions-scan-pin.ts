@@ -1,8 +1,8 @@
 import { Lock, type LucideIcon, ShieldX } from 'lucide-react';
 import { KIOSK_HOST_ACTIONS } from './actions-kiosk-hosts.ts';
 import { SCAN_BADGE_ACTIONS } from './actions-scan-badges.ts';
-import { SCAN_TRAINING_ACTIONS } from './actions-scan-training.ts';
 import { SCAN_REACH_ACTIONS } from './actions-scan-reach.ts';
+import { SCAN_TRAINING_ACTIONS } from './actions-scan-training.ts';
 import type { Tone } from './status.ts';
 
 const a = (label: string, icon: LucideIcon, tone: Tone) => ({ label, icon, tone });

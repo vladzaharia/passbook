@@ -35,7 +35,8 @@ const pushUnique = (steps: readonly string[], step: string) =>
 
 /**
  * The progress after one thing happened in practice. `currentStep` is the last step the person reached;
- * the client resumes from it. A finished round stays Practised through later runs and chapters.
+ * the client resumes from it. A finished round stays Practised through later runs and chapters. The client
+ * resends queued updates after a lost response, so repeating the latest update changes nothing but `updatedAt`.
  */
 export function applyUpdate(
   prev: PracticeProgress,
@@ -83,7 +84,7 @@ export function applyUpdate(
         currentStep: null,
         chapter: null,
         stepsDone: [],
-        practisedAt: now,
+        practisedAt: prev.practisedAt ?? now,
       };
   }
 }

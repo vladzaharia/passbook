@@ -9002,6 +9002,10 @@
     "SCAN_STAFF_CHANGED",
     "UNAUTHENTICATED"
   ],
+  "scan get /practice/progress": [
+    "SCANNER_UNAUTHENTICATED",
+    "STAFF_NOT_BOUND"
+  ],
   "scan get /push": [
     "FORBIDDEN",
     "SCANNER_UNAUTHENTICATED"
@@ -10087,6 +10091,10 @@
     "VERSION_CONFLICT",
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
+  "scan post /practice/progress": [
+    "SCANNER_UNAUTHENTICATED",
+    "STAFF_NOT_BOUND"
+  ],
   "scan post /resolve": [
     "ACTOR_CHANGED",
     "ASSET_SLOT",
@@ -11045,6 +11053,16 @@
     "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
+  "scan-staff get /training": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "SCAN_STAFF_CURSOR",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "scan-staff get /{id}/badges": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
@@ -11070,6 +11088,16 @@
   ],
   "scan-staff get /{id}/badges/{badgeId}": [
     "BADGE_NOT_FOUND",
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
+    "SCAN_STAFF_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-staff get /{id}/training": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "NOT_FOUND",

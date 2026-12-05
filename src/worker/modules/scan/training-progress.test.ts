@@ -24,6 +24,23 @@ describe('practice progress', () => {
     expect(p).toMatchObject({ stepsDone: [], currentStep: null, chapter: 'ins_outs' });
   });
 
+  it('tolerates a resent update', () => {
+    const updates = [
+      { kind: 'run_start', round: 'scanner', run: 'round' },
+      { kind: 'step_done', round: 'scanner', step: 'scanner.green' },
+      { kind: 'call_answered', round: 'scanner', step: 'scanner.your_call' },
+      { kind: 'round_complete', round: 'scanner' },
+    ] as const;
+    let once = emptyProgress('s1', 'scanner', 0);
+    let twice = once;
+    updates.forEach((u, i) => {
+      once = applyUpdate(once, u, i + 1);
+      twice = applyUpdate(applyUpdate(twice, u, i + 1), u, i + 10);
+      expect({ ...twice, updatedAt: 0 }).toEqual({ ...once, updatedAt: 0 });
+    });
+    expect(twice.practisedAt).toBe(4);
+  });
+
   it('needs the rounds of the role ceiling', () => {
     expect(neededRounds('door')).toEqual(['scanner']);
     expect(neededRounds('manager')).toEqual(['scanner', 'desk', 'approval']);
