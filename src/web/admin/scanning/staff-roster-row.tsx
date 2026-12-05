@@ -1,5 +1,4 @@
 // biome-ignore-all lint/a11y/useSemanticElements lint/a11y/useFocusableInteractive lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: a CSS-grid table needs ARIA roles, not table elements
-import { Link2 } from 'lucide-react';
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import type { BadgePolicy } from '@/shared/contracts/scan-badges.ts';
 import { BadgeStateChip } from '@/web/ui/badge-state-chip.tsx';
@@ -11,23 +10,10 @@ import { BADGE_ADMIN_COPY as C } from './badges/badge-copy.ts';
 import { staffLevel } from './badges/badge-level-column.tsx';
 import { isLocked, presenceOf } from './staff-derive.ts';
 import type { ScanStaff } from './staff-dialogs.tsx';
+import { linkIcon, linkPart } from './staff-link.tsx';
 import { StaffTodayCell } from './staff-pin-cells.tsx';
 import { type StaffDialog, StaffRowActions } from './staff-row-actions.tsx';
 import './staff-roster.css';
-
-/** The linked name only when it adds something; the same name shows a small link icon. */
-function linkPart(person: ScanStaff) {
-  if (!person.link) return null;
-  const name = person.link.name;
-  if (name && name === person.name)
-    return <Link2 role="img" aria-label={C.linkedPerson} className="shrink-0" />;
-  return (
-    <>
-      <Link2 aria-hidden className="shrink-0" />
-      <span className="truncate">{name ?? C.anonLink}</span>
-    </>
-  );
-}
 
 function metaOf(
   person: ScanStaff,
@@ -108,6 +94,7 @@ export function StaffRosterRow({
           name={person.name}
           role={person.role}
           presence={presenceOf(person, now)}
+          nameAfter={linkIcon(person)}
           meta={meta.text ?? meta.node}
           metaTone={meta.warn ? 'warn' : meta.quiet ? 'quiet' : undefined}
         />

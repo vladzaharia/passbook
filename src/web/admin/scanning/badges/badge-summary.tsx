@@ -1,96 +1,80 @@
-import { KeyRound } from 'lucide-react';
 import type { BadgePolicy } from '@/shared/contracts/scan-badges.ts';
-import { CredentialChip } from '@/web/ui/credential-chip.tsx';
+import { BadgeStateChip } from '@/web/ui/badge-state-chip.tsx';
 import { HourMeter } from '@/web/ui/hour-meter.tsx';
-import { Badge } from '@/web/ui/index.ts';
+import { TestBadge } from '@/web/ui/index.ts';
 import { LevelGlyph } from '@/web/ui/level-glyph.tsx';
 import { RelTime } from '@/web/ui/rel-time.tsx';
-import { StaffIdentity } from '@/web/ui/staff-identity.tsx';
-import { presenceOf } from '../staff-derive.ts';
 import type { ScanStaff } from '../staff-dialogs.tsx';
 import type { StaffBadge } from './badge-api.ts';
+import { BadgeCard } from './badge-card.tsx';
 import { BADGE_ADMIN_COPY as C } from './badge-copy.ts';
+import { BadgeLadder } from './badge-ladder.tsx';
 import { staffLevel } from './badge-level-column.tsx';
+import { badgeSteps } from './badge-steps.ts';
+import { BadgeTrack } from './badge-track.tsx';
 
-/** The pass factor (Rolling or Static) then the tags a badge accepts, as credential chips. */
-function badgeKinds(badge: StaffBadge) {
-  const tiers = new Set((badge.tags ?? []).map((t) => t.tier));
-  return [
-    ...(badge.factor ? [badge.factor] : []),
-    ...(tiers.has('secure') ? (['secure-nfc'] as const) : []),
-    ...(tiers.has('basic') ? (['basic-nfc'] as const) : []),
-  ];
-}
-
-function Block({ label, children }: { label: string; children: React.ReactNode }) {
-  return (
-    <div className="grid gap-2 rounded-lg border border-border p-3">
-      <div className="text-fg-muted text-xs uppercase tracking-wide">{label}</div>
-      {children}
-    </div>
-  );
-}
-
-/** Who the person is, then pass, badge PIN, level, overrides and today's scans for one badge. */
+/** The badge card and setup track, sign-in level and ladder, overrides this hour, and today's scans. */
 export function BadgeSummary({
   badge,
+  org,
   staff,
   policy,
   now,
   zone,
 }: {
   badge: StaffBadge;
+  org: string;
   staff: ScanStaff;
   policy: BadgePolicy | undefined;
   now: number;
   zone: string;
 }) {
-  const pinSet = Boolean(badge.onboarding?.pinSetAt ?? staff.badgePinSet);
-  const kinds = badgeKinds(badge);
+  const level = policy ? staffLevel(staff, policy) : undefined;
   return (
-    <div className="grid gap-3">
-      <StaffIdentity big name={staff.name} role={staff.role} presence={presenceOf(staff, now)} />
-      <Block label={C.pass}>
-        <div className="flex flex-wrap items-center gap-1.5 text-fg-strong text-sm">
-          <span className="truncate">{badge.templateName ?? C.badgeTitle}</span>
-          {kinds.map((kind) => (
-            <CredentialChip key={kind} compact kind={kind} />
-          ))}
+    <>
+      <div className="wl-bblk">
+        <h4>
+          {C.badge}
+          {badge.mode === 'test' ? <TestBadge /> : null}
+          <BadgeStateChip state={badge.onboarding?.state} className="wl-bsec-chip" />
+        </h4>
+        <BadgeCard
+          badge={badge}
+          org={org}
+          pinSet={Boolean(badge.onboarding?.pinSetAt ?? staff.badgePinSet)}
+        />
+        <BadgeTrack steps={badgeSteps(badge, zone, true)} />
+      </div>
+      {policy && level ? (
+        <div className="wl-bblk">
+          <h4>
+            {C.headSignIn}
+            <LevelGlyph big level={level} />
+          </h4>
+          <BadgeLadder level={level} approve={policy.levels.approve} />
         </div>
-        <div className="flex items-center gap-2 text-sm">
-          <span className="text-fg-muted">{C.badgePin}</span>
-          {pinSet ? (
-            <Badge tone="success">
-              <KeyRound aria-hidden />
-              {C.pinSet}
-            </Badge>
-          ) : (
-            <span className="text-fg-muted">{C.noPin}</span>
-          )}
-        </div>
-      </Block>
-      {policy ? (
-        <Block label={C.level}>
-          <LevelGlyph big level={staffLevel(staff, policy)} />
-        </Block>
       ) : null}
       {policy && staff.overridesThisHour !== undefined ? (
-        <Block label={C.thisHour}>
+        <div className="wl-bblk">
+          <h4>{C.headOverrides}</h4>
           <HourMeter big used={staff.overridesThisHour} limit={policy.overrideBudgetPerHour} />
-        </Block>
+        </div>
       ) : null}
-      <Block label={C.headToday}>
-        {staff.today > 0 && staff.lastScan ? (
-          <div className="flex items-baseline justify-between gap-3 text-sm">
-            <b className="text-fg-strong tabular-nums">{staff.today}</b>
-            <span className="text-fg-muted">
-              {C.lastScan} <RelTime at={staff.lastScan.at} now={now} zone={zone} />
-            </span>
+      <div className="wl-bblk">
+        <h4>{C.headToday}</h4>
+        <div className="wl-bstats">
+          <div>
+            <span>{C.scans}</span>
+            <b>{staff.today}</b>
           </div>
-        ) : (
-          <span className="text-fg-muted text-sm">{C.noScans}</span>
-        )}
-      </Block>
-    </div>
+          <div>
+            <span>{C.lastScan}</span>
+            <b data-sm="">
+              {staff.lastScan ? <RelTime at={staff.lastScan.at} now={now} zone={zone} /> : C.never}
+            </b>
+          </div>
+        </div>
+      </div>
+    </>
   );
 }

@@ -2,7 +2,7 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { BadgeStateChip } from '@/web/ui/badge-state-chip.tsx';
 import { onboarding, staffBadge } from './badge-fixtures.ts';
-import { badgeSteps } from './badge-panel.tsx';
+import { badgeSteps } from './badge-steps.ts';
 import { firstName, setupCardUrl } from './setup-card.tsx';
 
 const LA = 'America/Los_Angeles';

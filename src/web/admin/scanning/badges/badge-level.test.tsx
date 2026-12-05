@@ -31,6 +31,7 @@ describe('staff level', () => {
     render(
       <BadgeSummary
         badge={badge}
+        org="Henry's"
         staff={ready}
         policy={policy(true)}
         now={NOW}
@@ -38,8 +39,11 @@ describe('staff level', () => {
       />,
     );
     expect(screen.getByText('Crew badge')).toBeInTheDocument();
-    expect(screen.getByTestId('cred-secure-nfc')).toBeInTheDocument();
-    expect(screen.getByText(C.pinSet)).toBeInTheDocument();
+    expect(screen.getByTestId('cred-pin')).toBeInTheDocument();
+    expect(
+      screen.getByRole('img', { name: 'Signs in at High. Approve needs High.' }),
+    ).toBeInTheDocument();
+    expect(screen.getByRole('list', { name: C.setupSteps }).children).toHaveLength(5);
     expect(screen.getByRole('img', { name: /Sign-in level/ })).toHaveAttribute(
       'data-level',
       'high',
@@ -50,6 +54,7 @@ describe('staff level', () => {
     const { rerender } = render(
       <BadgeSummary
         badge={staffBadge({ factor: 'rolling' })}
+        org="Henry's"
         staff={{ ...person(), overridesThisHour: 5 }}
         policy={policy(true)}
         now={NOW}
@@ -63,6 +68,7 @@ describe('staff level', () => {
     rerender(
       <BadgeSummary
         badge={staffBadge({ factor: 'static' })}
+        org="Henry's"
         staff={{ ...person(), overridesThisHour: policy(true).overrideBudgetPerHour }}
         policy={policy(true)}
         now={NOW}
@@ -73,17 +79,18 @@ describe('staff level', () => {
     expect(screen.getByRole('meter')).toHaveAttribute('data-tone', 'full');
   });
 
-  it('says when no badge PIN is set and hides the level without a policy', () => {
+  it('shows no PIN chip when no badge PIN is set and hides the level without a policy', () => {
     render(
       <BadgeSummary
         badge={staffBadge()}
+        org="Henry's"
         staff={person()}
         policy={undefined}
         now={NOW}
         zone="America/Los_Angeles"
       />,
     );
-    expect(screen.getByText(C.noPin)).toBeInTheDocument();
+    expect(screen.queryByTestId('cred-pin')).not.toBeInTheDocument();
     expect(screen.queryByRole('img', { name: /Sign-in level/ })).not.toBeInTheDocument();
   });
 });

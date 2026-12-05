@@ -29,6 +29,7 @@ export function StaffIdentity({
   presence,
   meta,
   metaTone,
+  nameAfter,
   big = false,
   className,
 }: {
@@ -37,6 +38,8 @@ export function StaffIdentity({
   presence?: StaffPresence | undefined;
   meta?: ReactNode;
   metaTone?: 'warn' | 'quiet' | undefined;
+  /** Inline after the name, before the role pill (the linked-person icon). */
+  nameAfter?: ReactNode;
   big?: boolean;
   className?: string;
 }) {
@@ -59,6 +62,7 @@ export function StaffIdentity({
       <div className="wl-si-tx">
         <div className="wl-si-nm">
           <b title={name}>{name}</b>
+          {nameAfter}
           <span className="wl-si-role">
             <Icon aria-hidden />
             {label}

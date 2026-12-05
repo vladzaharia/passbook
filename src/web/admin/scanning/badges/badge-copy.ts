@@ -1,4 +1,4 @@
-import { formatDateTimeIn, formatZoneAbbr } from '@/web/lib/format.ts';
+import { formatDateTimeIn, formatShortDateIn, formatZoneAbbr } from '@/web/lib/format.ts';
 
 /** Console-only words for badge onboarding; shared words live in `BADGE_SETUP_COPY`. */
 export const BADGE_ADMIN_COPY = {
@@ -26,6 +26,11 @@ export const BADGE_ADMIN_COPY = {
   unlink: 'Unlink',
   unlinked: 'Badge unlinked',
   badgeTitle: 'Staff badge',
+  setupSteps: 'Badge setup',
+  ladderLabel: (at: string, approve: string) => `Signs in at ${at}. Approve needs ${approve}.`,
+  scans: 'Scans',
+  never: 'Never',
+  reviewOpen: 'Not me reported',
   invited: 'Invited',
   pinSet: 'PIN set',
   inWallet: 'In Wallet',
@@ -73,3 +78,6 @@ export const BADGE_ADMIN_COPY = {
 /** A badge time in the org zone, with the zone named: "Dec 9, 5:00 PM PST". */
 export const orgTime = (ms: number, timeZone: string): string =>
   `${formatDateTimeIn(ms, timeZone)} ${formatZoneAbbr(ms, timeZone)}`;
+
+/** A short date in the org zone for the step track: "Dec 4". */
+export const orgDay = (ms: number, timeZone: string): string => formatShortDateIn(ms, timeZone);
