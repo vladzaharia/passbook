@@ -5,6 +5,7 @@ import { PHONE, useMediaQuery } from '../lib/media.ts';
 import type { FormsData } from '../pass-forms/index.ts';
 import { Buddy } from '../ui/art/buddy.tsx';
 import fixture from './accepted/forms-fixture.json' with { type: 'json' };
+import { formsOf } from './accepted/model.ts';
 import { type AcceptedSource, setAcceptedSource } from './accepted/source.ts';
 import { useAccepted } from './accepted/use-accepted.tsx';
 import { ScanAppView } from './app.tsx';
@@ -26,10 +27,11 @@ const forms = (): FormsData =>
     v && typeof v === 'object' && '$date' in v ? new Date(v.$date) : v,
   );
 
-const fixtureSource = (fail = false): AcceptedSource => ({
-  forms: async () => {
+const fixtureSource = (names: string[], fail: boolean): AcceptedSource => ({
+  load: async () => {
     if (fail) throw new Error('offline');
-    return forms();
+    const data = forms();
+    return names.map((name, i) => ({ id: `t${i}`, name, forms: formsOf(data), data }));
   },
 });
 
@@ -47,7 +49,7 @@ export function AcceptedVisual({ scenario }: { scenario: AcceptedCase }) {
   const session = {
     templates: names.map((name, i) => ({ id: `t${i}`, name })),
   } as unknown as ScanSession;
-  useState(() => setAcceptedSource(fixtureSource(scenario === 'error')));
+  useState(() => setAcceptedSource(fixtureSource(names, scenario === 'error')));
   const acc = useAccepted({
     session,
     handheld: true,

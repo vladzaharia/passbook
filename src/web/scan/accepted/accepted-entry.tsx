@@ -2,7 +2,7 @@ import { ChevronRight, Wallet } from 'lucide-react';
 import { DockButton } from '../ui/dock.tsx';
 import { ACCEPTED_COPY } from './copy.ts';
 
-const label = (n: number) => ACCEPTED_COPY.count.replace('{n}', String(n));
+const label = ACCEPTED_COPY.count;
 
 /** The handheld thumb row's square wallet button, between Look up and Torch. */
 export function AcceptedButton({ onOpen }: { onOpen: () => void }) {

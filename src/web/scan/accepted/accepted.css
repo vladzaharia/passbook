@@ -225,9 +225,8 @@
 .scan-acc-tabs {
   display: flex;
   flex: none;
+  flex-wrap: wrap;
   gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
 }
 .scan-acc-tabs > button {
   display: inline-flex;
@@ -282,7 +281,7 @@
   border: 0;
   border-radius: 22px;
   background: var(--pk-accent);
-  color: var(--pk-accent-fg, #fff);
+  color: var(--pk-accent-on);
   font: 600 15px / 1 var(--pk-font-sans);
   cursor: pointer;
 }

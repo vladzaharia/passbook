@@ -1,13 +1,23 @@
-/** Words for Accepted passes on the scan app (staff-training spec 3.8). */
+import type { FormKind } from '../../pass-forms/index.ts';
+
+/** Words for Accepted passes on every staff surface (staff-training spec 3.8). */
 export const ACCEPTED_COPY = {
   title: 'Accepted passes',
-  count: 'Accepted passes · {n}',
+  thisPass: 'This pass',
   prev: 'Previous pass',
   next: 'Next pass',
-  forms: 'Forms',
-  loading: 'Loading',
-  failed: 'Could not load the pass. Try again.',
+  forms: 'Form',
+  loading: 'Accepted passes · loading',
+  failed: 'Accepted passes · not loaded',
   retry: 'Try again',
   close: 'Close',
-  position: '{i} of {n}',
+  count: (n: number) => `Accepted passes · ${n}`,
+  position: (i: number, n: number) => `${i} of ${n}`,
+  formTitle: {
+    wallet: 'In the wallet',
+    email: 'In the email',
+    page: 'On the pass page',
+    card: 'Printed card',
+    paper: 'Paper',
+  } satisfies Record<FormKind, string>,
 } as const;

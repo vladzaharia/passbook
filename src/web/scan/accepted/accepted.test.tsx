@@ -1,12 +1,21 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
-import { describe, expect, it, vi } from 'vitest';
+import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import '../../lib/test-utils.tsx';
 import { formsFixture } from '../../pass-forms/fixtures.ts';
+import type { FormsData } from '../../pass-forms/index.ts';
 import { DoorThumbRow } from '../ui/dock.tsx';
 import { StartPanel } from '../ui/start-panel.tsx';
+import {
+  type AcceptedPass,
+  formsOf,
+  keepForm,
+  matchCurrent,
+  orderStack,
+  stepIndex,
+} from './model.ts';
 import type { AcceptedSource } from './source.ts';
 import { useAccepted } from './use-accepted.tsx';
 
@@ -14,7 +23,18 @@ const session = (n: number) =>
   ({
     templates: Array.from({ length: n }, (_, i) => ({ id: `t${i}`, name: `Pass ${i + 1}` })),
   }) as unknown as ScanSession;
-const source = (forms = vi.fn(() => formsFixture())): AcceptedSource => ({ forms });
+let shared: Promise<FormsData> | undefined;
+const passes = async (n: number): Promise<AcceptedPass[]> => {
+  shared ??= formsFixture();
+  const data = await shared;
+  return Array.from({ length: n }, (_, i) => ({
+    id: `t${i}`,
+    name: `Pass ${i + 1}`,
+    forms: formsOf(data),
+    data,
+  }));
+};
+const source = (load = vi.fn(() => passes(2))): AcceptedSource => ({ load });
 
 function Host(p: {
   n?: number;
@@ -52,7 +72,7 @@ describe('Accepted passes', () => {
   });
 
   it('opens a sheet from the thumb row button, loads once and draws the form', async () => {
-    const forms = vi.fn(() => formsFixture());
+    const forms = vi.fn(() => passes(2));
     shell(<Host source={source(forms)} />);
     fireEvent.click(screen.getByRole('button', { name: 'Accepted passes' }));
     expect(screen.getByTestId('accepted-panel')).toBeTruthy();
@@ -63,7 +83,7 @@ describe('Accepted passes', () => {
     expect(screen.getAllByRole('tab').length).toBeGreaterThanOrEqual(3);
     fireEvent.click(screen.getByTestId('accepted-next'));
     expect(screen.getByRole('heading', { name: 'Pass 2' })).toBeTruthy();
-    await waitFor(() => expect(forms).toHaveBeenCalledTimes(2));
+    expect(forms).toHaveBeenCalledTimes(1);
   });
 
   it('shows the stack from 640 px, once scanning has started', () => {
@@ -89,7 +109,7 @@ describe('Accepted passes', () => {
     const forms = vi
       .fn()
       .mockRejectedValueOnce(new Error('x'))
-      .mockImplementation(() => formsFixture());
+      .mockImplementation(() => passes(2));
     shell(<Host source={source(forms)} />);
     fireEvent.click(screen.getByTestId('accepted-open'));
     await screen.findByRole('alert');
@@ -105,6 +125,28 @@ describe('Accepted passes', () => {
       expect(screen.getByTestId('accepted-tab-wallet')).toHaveProperty('disabled', false),
     );
     expect((await axe(container)).violations).toEqual([]);
+  });
+});
+
+describe('model', () => {
+  let list: AcceptedPass[] = [];
+  beforeAll(async () => {
+    list = await passes(3);
+  });
+  it('matches the record by id first, by name only without an id', () => {
+    expect(matchCurrent(list, { id: 't1', name: 'x' })).toBe('t1');
+    expect(matchCurrent(list, { id: 'nope', name: 'Pass 1' })).toBeNull();
+    expect(matchCurrent(list, { name: ' pass 3 ' })).toBe('t2');
+    expect(matchCurrent(list, null)).toBeNull();
+  });
+  it('leads with this pass and wraps steps', () => {
+    expect(orderStack(list, 't2').map((p) => p.id)).toEqual(['t2', 't0', 't1']);
+    expect(stepIndex(0, 3, -1)).toBe(2);
+    expect(stepIndex(2, 3, 1)).toBe(0);
+  });
+  it('keeps the form when the next pass has it', () => {
+    expect(keepForm(list[0], 'email')).toBe('email');
+    expect(keepForm(list[0], 'card')).toBe(list[0]?.forms.includes('card') ? 'card' : 'wallet');
   });
 });
 

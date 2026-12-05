@@ -1,42 +1,39 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useEffect, useState } from 'react';
-import { FORMS_COPY, type FormKind, type FormsData, PassForms } from '../../pass-forms/index.ts';
+import { useState } from 'react';
+import { FORMS_COPY, type FormKind, PassForms } from '../../pass-forms/index.ts';
 import { ACCEPTED_COPY } from './copy.ts';
 import { FormIcon } from './form-icon.tsx';
-import type { AcceptedTemplate } from './source.ts';
+import { type CurrentTemplate, keepForm, matchCurrent, orderStack, stepIndex } from './model.ts';
+import type { AcceptedState } from './use-accepted-passes.ts';
 
-export type FormsState = { s: 'loading' } | { s: 'error' } | { s: 'ready'; data: FormsData };
-
-const KINDS: readonly FormKind[] = ['wallet', 'email', 'page', 'card', 'paper'];
-const present = (d: FormsData): FormKind[] =>
-  KINDS.filter((k) => (k !== 'card' || d.card) && (k !== 'paper' || d.paper));
-
-/** The panel's body: the template, ‹ › between templates, one tab per form it comes in, the form drawn. */
+/**
+ * The shared body of every Accepted passes surface: the template, ‹ › between templates, one tab per
+ * form it comes in, the form drawn. Each surface brings its own shell and passes the state in.
+ */
 export function AcceptedPanel({
-  templates,
-  index,
-  onIndex,
   state,
   onRetry,
-  thisPass,
+  current,
 }: {
-  templates: readonly AcceptedTemplate[];
-  index: number;
-  onIndex: (i: number) => void;
-  state: FormsState;
+  state: AcceptedState;
   onRetry: () => void;
-  /** Id of the template the open record is on: it reads This pass. */
-  thisPass?: string | undefined;
+  /** The open record's template: its pass leads the stack and reads This pass. */
+  current?: CurrentTemplate | null | undefined;
 }) {
-  const [form, setForm] = useState<FormKind>('wallet');
-  const t = templates[index];
-  const kinds = state.s === 'ready' ? present(state.data) : [];
-  const shown = kinds.includes(form) ? form : (kinds[0] ?? form);
-  useEffect(() => {
-    if (kinds.length > 0 && !kinds.includes(form)) setForm(kinds[0] as FormKind);
-  }, [kinds, form]);
-  const step = (d: number) => onIndex((index + d + templates.length) % templates.length);
-  const many = templates.length > 1;
+  const [index, setIndex] = useState(0);
+  const [kind, setKind] = useState<FormKind>('wallet');
+  const passes = state.status === 'ready' ? state.passes : [];
+  const thisId = matchCurrent(passes, current);
+  const stack = orderStack(passes, thisId);
+  const at = Math.min(index, Math.max(stack.length - 1, 0));
+  const pass = stack[at];
+  const shown = keepForm(pass, kind);
+  const many = stack.length > 1;
+  const go = (by: 1 | -1) => {
+    const next = stepIndex(at, stack.length, by);
+    setIndex(next);
+    setKind(keepForm(stack[next], kind));
+  };
   return (
     <div className="scan-acc" data-testid="accepted-panel">
       <div className="scan-acc-head">
@@ -46,14 +43,16 @@ export function AcceptedPanel({
             className="scan-acc-nav"
             aria-label={ACCEPTED_COPY.prev}
             data-testid="accepted-prev"
-            onClick={() => step(-1)}
+            onClick={() => go(-1)}
           >
             <ChevronLeft aria-hidden size={22} />
           </button>
         ) : null}
         <div className="scan-acc-name">
-          <h2 dir="auto">{t?.name}</h2>
-          {thisPass && t?.id === thisPass ? <span className="scan-acc-this">This pass</span> : null}
+          <h2 dir="auto">{pass?.name ?? ' '}</h2>
+          {pass && pass.id === thisId ? (
+            <span className="scan-acc-this">{ACCEPTED_COPY.thisPass}</span>
+          ) : null}
         </div>
         {many ? (
           <button
@@ -61,21 +60,25 @@ export function AcceptedPanel({
             className="scan-acc-nav"
             aria-label={ACCEPTED_COPY.next}
             data-testid="accepted-next"
-            onClick={() => step(1)}
+            onClick={() => go(1)}
           >
             <ChevronRight aria-hidden size={22} />
           </button>
         ) : null}
       </div>
       {many ? (
-        <div className="scan-acc-pips" role="img" aria-label={pos(index, templates.length)}>
-          {templates.map((x, i) => (
-            <span key={x.id} data-on={i === index || undefined} />
+        <div
+          className="scan-acc-pips"
+          role="img"
+          aria-label={ACCEPTED_COPY.position(at + 1, stack.length)}
+        >
+          {stack.map((x, i) => (
+            <span key={x.id} data-on={i === at || undefined} />
           ))}
         </div>
       ) : null}
       <div className="scan-acc-tabs" role="tablist" aria-label={ACCEPTED_COPY.forms}>
-        {(kinds.length ? kinds : KINDS.slice(0, 3)).map((k) => (
+        {(pass?.forms ?? (['wallet', 'email', 'page', 'card', 'paper'] as const)).map((k) => (
           <button
             key={k}
             type="button"
@@ -83,9 +86,10 @@ export function AcceptedPanel({
             id={`acc-tab-${k}`}
             aria-selected={k === shown}
             aria-controls="acc-body"
-            disabled={state.s !== 'ready'}
+            title={ACCEPTED_COPY.formTitle[k]}
+            disabled={!pass}
             data-testid={`accepted-tab-${k}`}
-            onClick={() => setForm(k)}
+            onClick={() => setKind(k)}
           >
             <FormIcon kind={k} size={18} />
             {FORMS_COPY.label[k]}
@@ -98,9 +102,9 @@ export function AcceptedPanel({
         role="tabpanel"
         aria-labelledby={`acc-tab-${shown}`}
       >
-        {state.s === 'ready' ? (
-          <PassForms key={`${t?.id}-${shown}`} data={state.data} forms={[shown]} />
-        ) : state.s === 'error' ? (
+        {pass ? (
+          <PassForms key={`${pass.id}-${shown}`} data={pass.data} forms={[shown]} />
+        ) : state.status === 'error' ? (
           <div className="scan-acc-fail" role="alert">
             <p>{ACCEPTED_COPY.failed}</p>
             <button type="button" className="scan-acc-retry" onClick={onRetry}>
@@ -114,6 +118,3 @@ export function AcceptedPanel({
     </div>
   );
 }
-
-const pos = (i: number, n: number) =>
-  ACCEPTED_COPY.position.replace('{i}', String(i + 1)).replace('{n}', String(n));

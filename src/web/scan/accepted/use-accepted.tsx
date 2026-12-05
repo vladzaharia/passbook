@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { AcceptedButton, AcceptedStack } from './accepted-entry.tsx';
 import { AcceptedFrame } from './accepted-frame.tsx';
-import { AcceptedPanel, type FormsState } from './accepted-panel.tsx';
-import { type AcceptedSource, type AcceptedTemplate, getAcceptedSource } from './source.ts';
+import { AcceptedPanel } from './accepted-panel.tsx';
+import type { CurrentTemplate } from './model.ts';
+import { type AcceptedSource, getAcceptedSource } from './source.ts';
+import { useAcceptedPasses } from './use-accepted-passes.ts';
 
 export interface AcceptedUi {
   /** Null where the surface is hidden: no source, no templates, or not a handheld or tablet. */
@@ -17,7 +19,7 @@ export interface AcceptedUi {
 }
 
 /**
- * Accepted passes on the handheld and tablet: the templates the session takes, each drawn in its forms
+ * Accepted passes on the handheld and tablet: the templates the device accepts, each drawn in its forms
  * from preview data. A verdict closes the sheet and shows at once; the camera never stops.
  */
 export function useAccepted({
@@ -27,6 +29,7 @@ export function useAccepted({
   phone,
   started,
   verdict,
+  current,
   initialOpen = false,
 }: {
   session: ScanSession;
@@ -37,57 +40,30 @@ export function useAccepted({
   started: boolean;
   /** True while a scan result is on screen. */
   verdict: boolean;
+  current?: CurrentTemplate | null;
   initialOpen?: boolean;
 }): AcceptedUi {
-  const templates: AcceptedTemplate[] = session.templates.map((t) => ({ id: t.id, name: t.name }));
-  const on = handheld && source !== null && templates.length > 0;
+  const on = handheld && source !== null && session.templates.length > 0;
   const [open, setOpen] = useState(initialOpen);
-  const [index, setIndex] = useState(0);
-  const [states, setStates] = useState<Record<string, FormsState>>({});
-  const tries = useRef(new Set<string>());
-  const id = templates[Math.min(index, templates.length - 1)]?.id;
-  const load = useCallback(
-    (templateId: string) => {
-      if (!source) return;
-      setStates((m) => ({ ...m, [templateId]: { s: 'loading' } }));
-      source.forms(templateId).then(
-        (data) => setStates((m) => ({ ...m, [templateId]: { s: 'ready', data } })),
-        () => setStates((m) => ({ ...m, [templateId]: { s: 'error' } })),
-      );
-    },
-    [source],
-  );
-  useEffect(() => {
-    if (!open || !id || tries.current.has(id)) return;
-    tries.current.add(id);
-    load(id);
-  }, [open, id, load]);
+  const { state, retry } = useAcceptedPasses(on ? source : null, open);
   useEffect(() => {
     if (verdict) setOpen(false);
   }, [verdict]);
   if (!on) return { entry: null, layer: null };
-  const state: FormsState = (id && states[id]) || { s: 'loading' };
-  const sheet = open ? (
-    <AcceptedFrame onClose={() => setOpen(false)}>
-      <AcceptedPanel
-        templates={templates}
-        index={index}
-        onIndex={setIndex}
-        state={state}
-        onRetry={() => id && load(id)}
-      />
-    </AcceptedFrame>
-  ) : null;
+  const count = state.status === 'ready' ? state.passes.length : session.templates.length;
+  const show = () => setOpen(true);
   return {
-    entry: { count: templates.length, open: () => setOpen(true) },
-    button: phone ? <AcceptedButton onOpen={() => setOpen(true)} /> : undefined,
-    start: { onAccepted: () => setOpen(true) },
+    entry: { count, open: show },
+    button: phone ? <AcceptedButton onOpen={show} /> : undefined,
+    start: { onAccepted: show },
     layer: (
       <>
-        {!phone && started ? (
-          <AcceptedStack count={templates.length} onOpen={() => setOpen(true)} />
+        {!phone && started ? <AcceptedStack count={count} onOpen={show} /> : null}
+        {open ? (
+          <AcceptedFrame onClose={() => setOpen(false)}>
+            <AcceptedPanel state={state} onRetry={retry} current={current} />
+          </AcceptedFrame>
         ) : null}
-        {sheet}
       </>
     ),
   };
