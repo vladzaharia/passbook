@@ -1,28 +1,9 @@
 import { z } from 'zod';
-import { IdSchema, JsonSchema } from './common.ts';
+import { IdSchema, JsonSchema, withinJsonDepth } from './common.ts';
 import { AssetEntrySchema, TemplateDetailSchema, ValidationReportSchema } from './templates.ts';
 
 const NameSchema = z.string().min(1).max(200);
 const VersionNameSchema = z.string().min(1).max(64);
-
-const MAX_JSON_DEPTH = 32;
-
-/** Nesting of arrays and objects in a JSON value, counted without recursion; stops past `limit`. */
-function exceedsDepth(value: unknown, limit: number): boolean {
-  const stack: [unknown, number][] = [[value, 1]];
-  for (let top = stack.pop(); top; top = stack.pop()) {
-    const [v, depth] = top;
-    if (v === null || typeof v !== 'object') continue;
-    if (depth > limit) return true;
-    for (const child of Object.values(v)) stack.push([child, depth + 1]);
-  }
-  return false;
-}
-
-const withinDepth = (value: unknown, ctx: z.RefinementCtx) => {
-  if (exceedsDepth(value, MAX_JSON_DEPTH))
-    ctx.addIssue({ code: 'custom', message: `Nest at most ${MAX_JSON_DEPTH} levels deep.` });
-};
 
 /** A file of the new version: an existing one by content hash, or a PNG sent as base64. */
 export const VersionAssetInputSchema = z.union([
@@ -31,8 +12,8 @@ export const VersionAssetInputSchema = z.union([
 ]);
 
 export const SaveVersionSchema = z.object({
-  passJson: z.record(z.string(), z.unknown()).superRefine(withinDepth),
-  manifest: z.record(z.string(), JsonSchema).superRefine(withinDepth),
+  passJson: z.record(z.string(), z.unknown()).superRefine(withinJsonDepth),
+  manifest: z.record(z.string(), JsonSchema).superRefine(withinJsonDepth),
   assets: z.array(VersionAssetInputSchema).max(60).default([]),
   /** Validate and build only; nothing is stored. */
   dryRun: z.boolean().default(false),

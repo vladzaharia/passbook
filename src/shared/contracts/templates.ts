@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { IdSchema, JsonSchema, pageOf, TimestampSchema } from './common.ts';
+import { IdSchema, JsonSchema, pageOf, TimestampSchema, withinJsonDepth } from './common.ts';
 import { TemplateReleaseStateSchema } from './template-release-flow.ts';
 
 export const PassStyleSchema = z.enum([
@@ -189,12 +189,14 @@ export const CloneTemplateSchema = z.object({
 });
 export const ShareTemplateSchema = z.object({ shared: z.boolean() });
 export const UpdateTemplateSchema = z.object({ orgId: IdSchema.nullable() });
-export const UpdateManifestSchema = z.object({ manifest: z.record(z.string(), JsonSchema) });
+export const UpdateManifestSchema = z.object({
+  manifest: z.record(z.string(), JsonSchema).superRefine(withinJsonDepth),
+});
 export const PreviewRequestSchema = z.object({
   version: z.string().optional(),
   /** Preview as this org's pass: its name, colours, logo and icon. */
   orgId: IdSchema.optional(),
-  input: z.record(z.string(), JsonSchema).optional(),
+  input: z.record(z.string(), JsonSchema).superRefine(withinJsonDepth).optional(),
   locale: z.string().max(35).optional(),
 });
 export const PreviewResponseSchema = z.object({
