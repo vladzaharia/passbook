@@ -1,6 +1,8 @@
 ---
 tags: runbook, release, android, apps
 confirm: true
+env:
+  ANDROID_READER_CERT_SHA256: 6326e93c1ba6ae7339d9bef3e0f44c645cc6293e9a3c1d7fb0a63cfd10871d8a
 ---
 # Release Android Reader
 
@@ -13,6 +15,7 @@ Use to ship a new PassBook Reader. Tag `android-vX.Y.Z` from `main`: the `Androi
 - `gh` and `git` signed in with push rights.
 - Repo secrets `ANDROID_READER_KEYSTORE_B64` and `ANDROID_READER_SIGNING_PASSWORD` exist. Play first-time setup: [[Play Console Setup]].
 - `main` is green.
+- Android SDK build-tools 35.0.0 (`apksigner`) and a JDK on this machine.
 
 ## Parameters
 
@@ -41,3 +44,13 @@ Lists the release assets: APK, AAB and checksums.
 ```sh name=verify-release confirm=no
 : "${ANDROID_VERSION:?run the params block first}" && gh release view "android-v$ANDROID_VERSION" --json assets --jq '.assets[].name'
 ```
+
+## 4. Verify the signer
+
+Downloads the release APK and checks its signing certificate against the SHA-256 pinned in this note's `env:`, not against anything in the release. The pin is the SHA-256 of the signing certificate in the public release `android-v0.2.4` (read with `apksigner verify --print-certs`; the repo variable `ANDROID_READER_CERT_SHA256` is not set). It changes only when the signing key does: update it here in the same change.
+
+```sh name=verify-signer confirm=no
+: "${ANDROID_VERSION:?run the params block first}" && export VERIFY_DIR="$(mktemp -d)" && gh release download "android-v$ANDROID_VERSION" --pattern '*.apk' --dir "$VERIFY_DIR" && "${ANDROID_HOME:-$HOME/Library/Android/sdk}/build-tools/35.0.0/apksigner" verify --print-certs "$VERIFY_DIR/passbook-reader-$ANDROID_VERSION.apk" | tee "$VERIFY_DIR/certs.txt" && grep -qi "certificate SHA-256 digest: $ANDROID_READER_CERT_SHA256" "$VERIFY_DIR/certs.txt" && echo "signer matches the pinned certificate"
+```
+
+Success prints the certificate lines, then `signer matches the pinned certificate`. A mismatch ends silently after the certificate lines: do not publish the feed.
