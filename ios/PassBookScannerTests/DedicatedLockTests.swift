@@ -82,10 +82,13 @@ final class DedicatedPolicyTests: XCTestCase {
 @MainActor
 final class DedicatedControllerTests: XCTestCase {
     private var clock = Date(timeIntervalSince1970: 5000)
+    /// The controller holds its platform unowned.
+    private var keep: Platform?
 
     private func make(_ identity: LockedIdentity? = nil, read next: ModeRead, dedicated: Bool = true)
         -> (DeviceModeController, Store, Reader, OSLock, Platform) {
         let store = Store(identity), reader = Reader(next), lock = OSLock(), platform = Platform()
+        keep = platform
         let controller = DeviceModeController(store: store, reader: reader, lock: lock, platform: platform,
                                               dedicated: { dedicated }, now: { self.clock })
         return (controller, store, reader, lock, platform)
