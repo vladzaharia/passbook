@@ -34,9 +34,11 @@ def main():
     key = Path(environment.get("PASSBOOK_ANDROID_KEYSTORE", secrets_dir / "release.p12"))
     if not key.is_file():
         raise RuntimeError("Restore the existing Android signing key before releasing.")
-    if not environment.get("PASSBOOK_SIGNING_PASSWORD"):
-        password_file = secrets_dir / "store-password"
-        environment["PASSBOOK_SIGNING_PASSWORD"] = password_file.read_text().strip()
+    # The password goes only to the signing tools, never to Gradle (no dependency verification) or node.
+    password = environment.pop("PASSBOOK_SIGNING_PASSWORD", "")
+    if not password:
+        password = (secrets_dir / "store-password").read_text().strip()
+    signing = {**environment, "PASSBOOK_SIGNING_PASSWORD": password}
     gradle = (ROOT / "app/build.gradle").read_text()
     version = re.search(r"versionName '([^']+)'", gradle).group(1)
     tag = environment.get("ANDROID_RELEASE_TAG")
@@ -49,12 +51,12 @@ def main():
     unsigned = ROOT / "app/build/outputs/apk/release/app-release-unsigned.apk"
     run([tools / "zipalign", "-c", "-P", "16", "4", unsigned], env=environment)
     run([tools / "apksigner", "sign", "--ks", key, "--ks-key-alias", "passbook-reader",
-         "--ks-pass", "env:PASSBOOK_SIGNING_PASSWORD", "--out", apk, unsigned], env=environment)
+         "--ks-pass", "env:PASSBOOK_SIGNING_PASSWORD", "--out", apk, unsigned], env=signing)
     bundle = DIST / f"passbook-reader-{version}.aab"
     jarsigner = Path(environment["JAVA_HOME"]) / "bin/jarsigner" if environment.get("JAVA_HOME") else "jarsigner"
     run([jarsigner, "-keystore", key, "-storetype", "PKCS12", "-storepass:env", "PASSBOOK_SIGNING_PASSWORD",
          "-signedjar", bundle, ROOT / "app/build/outputs/bundle/release/app-release.aab", "passbook-reader"],
-        env=environment, stdout=subprocess.DEVNULL)
+        env=signing, stdout=subprocess.DEVNULL)
     run([jarsigner, "-verify", bundle], env=environment, stdout=subprocess.DEVNULL)
     verified = run([tools / "apksigner", "verify", "--verbose", "--print-certs", apk], capture_output=True, text=True, env=environment)
     (DIST / "signature.txt").write_text(verified.stdout)

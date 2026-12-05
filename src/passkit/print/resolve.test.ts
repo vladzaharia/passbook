@@ -52,6 +52,39 @@ describe('resolveDesigns', () => {
     expect(out?.formats.page?.front?.slots?.[0]?.id).toBe('p');
   });
 
+  it('a child that omits a region keeps the base part blocks and merges omitTo', () => {
+    const region = (r: string) => ({
+      id: `r-${r}`,
+      type: 'region',
+      region: r,
+      boxes: [{ l: 1, t: 1, w: 10, h: 10 }],
+      base: 7,
+      max: 7,
+    });
+    const base = parse({
+      id: 'base',
+      formats: {
+        half: {
+          front: {
+            slots: [region('info')],
+            baselineFrom: { part: 'baseline-journeys' },
+            omitTo: { foot: 'details' },
+          },
+        },
+      },
+    });
+    const child = parse({
+      id: 'child',
+      extends: 'base',
+      formats: { half: { front: { regions: { info: 'omit' }, omitTo: { info: 'details' } } } },
+    });
+    const { designs } = resolveDesigns([child, base]);
+    const front = designs[0]?.formats.half?.front;
+    expect(front?.baselineFrom?.skip).toBeUndefined();
+    expect(front?.omitTo).toEqual({ foot: 'details', info: 'details' });
+    expect(front?.slots?.some((s) => s.type === 'region' && s.region === 'info')).toBe(false);
+  });
+
   it('does not let a base size frame shadow a redrawn front', () => {
     const base = parse({
       id: 'base',
