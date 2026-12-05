@@ -4,6 +4,7 @@ import type {
   DeviceTypeSwitchResultSchema,
 } from '../../../shared/contracts/scan-device-type-switch.ts';
 import { KioskDeviceSettingsSchema } from '../../../shared/contracts/scan-kiosk.ts';
+import { screenNetworkOf } from '../../../shared/contracts/scan-screen-network.ts';
 import { ScanDeviceOverridesSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import { featureNotIncluded } from '../../../shared/copy/entitlements.ts';
 import { isArrangementKey } from '../../../shared/scan-arrangements.ts';
@@ -118,6 +119,12 @@ export async function switchDeviceType(
   const checked = async (): Promise<DeviceTypeResolved> => {
     const r = await refuse();
     if (to === 'kiosk') {
+      if (screenNetworkOf(JSON.stringify(storedSettings)) === null)
+        throw new ValidationError(
+          'Correct this screen’s networks first.',
+          [],
+          'SCREEN_SETTINGS_INVALID',
+        );
       if (input.kiosk === undefined && !storedKiosk.success)
         throw storedSettings.kiosk === undefined
           ? new ValidationError('Add kiosk settings first.', [], 'KIOSK_SETTINGS_REQUIRED')
@@ -217,6 +224,7 @@ const REFUSALS = [
   'DEVICE_TYPE_UNSUPPORTED',
   'KIOSK_SETTINGS_REQUIRED',
   'KIOSK_SETTINGS_INVALID',
+  'SCREEN_SETTINGS_INVALID',
   'FEATURE_NOT_INCLUDED',
   'SCANNING_DEVICE_CHANGED',
 ] as const;

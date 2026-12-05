@@ -105,6 +105,11 @@ describe('the lock across a device type switch', () => {
     const res = await switchTo(id, 'kiosk', { kiosk: kioskBody });
     expect(res.status).toBe(422);
     expect(((await res.json()) as { code?: string }).code).toBe('SCREEN_SETTINGS_INVALID');
+    const dry = await switchTo(id, 'kiosk', { kiosk: kioskBody, dryRun: true });
+    expect(dry.status).toBe(200);
+    expect(((await dry.json()) as { refusal?: { code?: string } }).refusal?.code).toBe(
+      'SCREEN_SETTINGS_INVALID',
+    );
   });
 
   it('a kiosk list moves to a monitor and back, and never over a list the target has', async () => {

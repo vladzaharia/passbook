@@ -4,7 +4,6 @@ import {
   screenNetworkOf,
 } from '../../../shared/contracts/scan-screen-network.ts';
 import { isScreenRole } from '../../../shared/scan-roles.ts';
-import { ValidationError } from '../../platform/errors.ts';
 
 /**
  * A network list follows the device across a type switch (D07-05): a screen's `settings.network` and a
@@ -18,14 +17,7 @@ export function carryNetwork(
   kioskNext: KioskDeviceSettings | undefined,
   kioskGiven: boolean,
 ): Record<string, unknown> | undefined {
-  const screenStored = screenNetworkOf(JSON.stringify(stored));
-  if (to === 'kiosk' && screenStored === null)
-    throw new ValidationError(
-      'Correct this screen’s networks first.',
-      [],
-      'SCREEN_SETTINGS_INVALID',
-    );
-  const screen = screenStored?.cidrs ?? [];
+  const screen = screenNetworkOf(JSON.stringify(stored))?.cidrs ?? [];
   if (
     to === 'kiosk' &&
     !kioskGiven &&
