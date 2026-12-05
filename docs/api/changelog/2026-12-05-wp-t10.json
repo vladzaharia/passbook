@@ -8,6 +8,14 @@
       "op": "GET /api/v1/scan/device/type",
       "change": "200|0.csrfToken: field added",
       "note": "A cookie-signed device gets its csrfToken here, so a device switched to Kiosk can boot from the type read."
+    },
+    {
+      "key": "GET /api/v1/scan/device/type 200|0.brand: field added",
+      "class": "additive",
+      "operationId": "scan.getScanDeviceType",
+      "op": "GET /api/v1/scan/device/type",
+      "change": "200|0.brand: field added",
+      "note": "A Kiosk device gets its org name, accent and logo with the type read, so a reloaded Kiosk shows the same brand as a fresh pair."
     }
   ]
 }
