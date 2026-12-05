@@ -2,6 +2,7 @@ import { QueryClient } from '@tanstack/react-query';
 import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import type { SignInMethod } from '@/shared/spaces.ts';
 import type { OrgMembership } from '../../../shared/contracts/org-membership.ts';
 import { managedSession } from '../../admin/scanning/sessions/test-fixtures.ts';
 import { CoreProviders } from '../../lib/core-providers.tsx';
@@ -71,21 +72,25 @@ function setup({
   path = '/scan',
   membershipResponse,
   cachedMemberships,
+  access = () => json({ orgs: [] }),
+  amr = 'oidc',
 }: {
   role?: SessionKind;
   memberships?: OrgMembership[];
   path?: string;
   membershipResponse?: () => Response | Promise<Response>;
   cachedMemberships?: OrgMembership[];
+  access?: () => Response;
+  amr?: SignInMethod;
 } = {}) {
   history.replaceState(null, '', path);
-  let identity = sessionFixture(role);
+  const accessResponse = access;
+  let identity = sessionFixture(role, amr);
   let respondToMemberships = membershipResponse ?? (() => json({ items: memberships }));
   const fetch = stubFetch({
     '/api/v1/session': () => json(identity),
     '/api/v1/scan/session': () => problem(401, 'SCANNER_UNAUTHENTICATED', 'Pair this scanner.'),
-    // Staff access is covered in staff-scope.test.tsx; here the account has none to offer.
-    '/api/v1/scan/me/access': () => problem(403, 'STAFF_SIGN_IN_OIDC', 'Sign in with Polaris ID.'),
+    '/api/v1/scan/me/access': () => accessResponse(),
     '/api/v1/orgs/memberships/me': () => respondToMemberships(),
     '/api/v1/scanning-sessions': () => json({ items: [managedSession], nextCursor: null }),
     '/api/v1/scanning-sessions/session-1': () => json(managedSession),
@@ -114,9 +119,7 @@ function setup({
 }
 
 async function expectBootScreen() {
-  await waitFor(() =>
-    expect(screen.getByRole('heading', { level: 1 })).not.toHaveTextContent('Loading scanner…'),
-  );
+  await waitFor(() => expect(screen.queryByText('Loading scanner…')).toBeNull());
 }
 
 afterEach(() => {
@@ -191,7 +194,13 @@ describe('admin scanner entry', () => {
         expect(requests(s.fetch, '/api/v1/orgs/memberships/me').length).toBeGreaterThan(0);
       }
       await expectBootScreen();
-      if (!direct) await screen.findByTestId('scan-pair');
+      if (!direct) {
+        // A Polaris ID sign-in with no staff link sees the empty state first, then the pairing code.
+        if (role !== 'anon') {
+          await userEvent.click(await screen.findByRole('button', { name: 'Use pairing code' }));
+        }
+        await screen.findByTestId('scan-pair');
+      }
       expectNoAdminEntry(s.fetch);
     },
   );
@@ -278,7 +287,7 @@ describe('admin scanner entry', () => {
       expect(s.client.getQueryState(membershipKey)?.fetchStatus).toBe('fetching'),
     );
     expect(s.client.getQueryData(membershipKey)).toEqual({ items: [manager] });
-    await screen.findByTestId('scan-pair');
+    await screen.findByTestId('scan-checking');
     expectNoAdminEntry(s.fetch);
 
     await act(async () => {

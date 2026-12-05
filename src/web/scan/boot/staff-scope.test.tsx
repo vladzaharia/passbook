@@ -5,6 +5,7 @@ import { createRef } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { StaffAccess } from '../../../shared/contracts/scan-staff-access.ts';
 import { CoreProviders } from '../../lib/core-providers.tsx';
+import { ApiError } from '../../lib/errors.ts';
 import { json, problem, sessionFixture, stubFetch } from '../../lib/test-utils.tsx';
 import { StaffScopeSheet, StaffStart } from './staff-scope.tsx';
 
@@ -32,7 +33,10 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-function setup(access: StaffAccess | Response, { join = () => json({}), skipEmpty = false } = {}) {
+function setup(
+  access: StaffAccess | Response,
+  { join = () => json({}), autoStart = true, autoDone = false } = {},
+) {
   const joins: string[] = [];
   const fetch = stubFetch({
     '/api/v1/scan/me/access': () => (access instanceof Response ? access : json(access)),
@@ -45,14 +49,14 @@ function setup(access: StaffAccess | Response, { join = () => json({}), skipEmpt
   const onCancel = vi.fn();
   const onUnavailable = vi.fn();
   const autoStarted = createRef<boolean>() as { current: boolean };
-  autoStarted.current = false;
+  autoStarted.current = autoDone;
   const client = new QueryClient({ defaultOptions: { queries: { retry: false, gcTime: 0 } } });
   render(
     <CoreProviders queryClient={client}>
       <StaffStart
         userId="u1"
         join={joinStaff}
-        skipEmpty={skipEmpty}
+        autoStart={autoStart}
         autoStarted={autoStarted}
         onCancel={onCancel}
         onUnavailable={onUnavailable}
@@ -71,9 +75,34 @@ describe('StaffStart', () => {
     expect(s.joins).toEqual([]);
   });
 
-  it('counts an organization with no open event as no access', async () => {
+  it('says no open events for a linked organization with none', async () => {
     setup({ orgs: [org(O1, 'Henry', [])] });
-    expect(await screen.findByText(/No scanning access/)).toBeInTheDocument();
+    expect(await screen.findByText('No open events. Ask a manager to start one.')).toBeVisible();
+  });
+
+  it('does not start by itself when a manager opened the sheet', async () => {
+    const s = setup({ orgs: [org(O1, 'Henry', [ev(S1, 'Front door')])] }, { autoStart: false });
+    expect(await screen.findByRole('button', { name: 'Start' })).toBeEnabled();
+    expect(s.joins).toEqual([]);
+  });
+
+  it('does not rejoin once the page has started and the person signed out', async () => {
+    const s = setup({ orgs: [org(O1, 'Henry', [ev(S1, 'Front door')])] }, { autoDone: true });
+    expect(await screen.findByRole('button', { name: 'Start' })).toBeEnabled();
+    expect(s.joins).toEqual([]);
+  });
+
+  it('shows the mapped refusal and a Polaris ID link when the join needs it', async () => {
+    const s = setup({ orgs: [org(O1, 'Henry', [ev(S1, 'A'), ev(S2, 'B')])] }, { autoStart: false });
+    s.joinStaff.mockRejectedValueOnce(
+      new ApiError({ status: 403, code: 'STAFF_SIGN_IN_OIDC', detail: 'x' }),
+    );
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('combobox', { name: /Event/ }));
+    await user.click(screen.getByRole('option', { name: 'A' }));
+    await user.click(screen.getByRole('button', { name: 'Start' }));
+    expect(await screen.findByText('Sign in with Polaris ID to scan.')).toBeVisible();
+    expect(screen.getByRole('link', { name: 'Sign in with Polaris ID' })).toBeVisible();
   });
 
   it('starts at once with one organization and one event', async () => {
@@ -108,11 +137,6 @@ describe('StaffStart', () => {
 
   it('hands over to the pairing screen for a non-Polaris sign-in', async () => {
     const s = setup(problem(403, 'IDP_SIGN_IN_REQUIRED', 'Polaris ID needed.'));
-    await waitFor(() => expect(s.onUnavailable).toHaveBeenCalled());
-  });
-
-  it('skips the empty state when the person can scan as admin', async () => {
-    const s = setup({ orgs: [] }, { skipEmpty: true });
     await waitFor(() => expect(s.onUnavailable).toHaveBeenCalled());
   });
 });

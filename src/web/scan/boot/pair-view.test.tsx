@@ -60,4 +60,12 @@ describe('PairView', () => {
     render(<PairView onPair={vi.fn()} onAdmin={vi.fn()} />);
     expect(screen.queryByRole('link', { name: 'Sign in with Polaris ID' })).toBeNull();
   });
+
+  it('offers Scan as staff beside Scan as Admin and calls it', () => {
+    const onStaff = vi.fn();
+    render(<PairView onPair={vi.fn()} onAdmin={vi.fn()} onStaff={onStaff} hasPolarisSession />);
+    fireEvent.click(screen.getByRole('button', { name: 'Scan as staff' }));
+    expect(onStaff).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Scan as Admin' })).toBeInTheDocument();
+  });
 });

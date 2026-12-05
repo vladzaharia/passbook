@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../lib/errors.ts';
+import { sessionFixture } from '../../lib/test-utils.tsx';
 import { joinStaff, staffJoinMessage, staffOrgs } from './staff-join.ts';
 
 const fail = (status: number, code: string) => new ApiError({ status, code, detail: 'x' });
@@ -12,10 +13,11 @@ describe('staffJoinMessage', () => {
     [409, 'SCANNING_SESSION_PAUSED', /paused/],
     [409, 'SCAN_STAFF_SIGN_IN_OFF', /pairing code/],
     [409, 'SCAN_STAFF_DEVICE_EXISTS', /another device/],
+    [429, 'RATE_LIMITED', /Too many/],
   ])('maps %s %s to one sentence', (status, code, text) => {
     const message = staffJoinMessage(fail(status, code));
     expect(message).toMatch(text);
-    expect(message.split('. ').length).toBeLessThanOrEqual(2);
+    expect(message.split(/[.!?] /).length).toBeLessThanOrEqual(2);
   });
 
   it('falls back to the shared message', () => {
@@ -31,6 +33,22 @@ describe('staffOrgs', () => {
 });
 
 describe('joinStaff', () => {
+  it('shows the signed-out sentence when the sign-in ended', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(
+        async () =>
+          new Response(JSON.stringify(sessionFixture('anon')), {
+            status: 200,
+            headers: { 'content-type': 'application/json' },
+          }),
+      ),
+    );
+    const error = await joinStaff('s1').catch((e: unknown) => e);
+    expect(staffJoinMessage(error)).toBe('Sign in with Polaris ID again.');
+    vi.unstubAllGlobals();
+  });
+
   it('posts the session id and device key with the csrf token', async () => {
     const calls: { url: string; init: RequestInit | undefined }[] = [];
     vi.stubGlobal(
@@ -59,7 +77,10 @@ describe('joinStaff', () => {
     );
     await expect(joinStaff('s1')).rejects.toBeDefined();
     const post = calls.find((c) => c.url.includes('join-staff'));
-    expect(JSON.parse(String(post?.init?.body))).toMatchObject({ sessionId: 's1' });
+    expect(JSON.parse(String(post?.init?.body))).toMatchObject({
+      sessionId: 's1',
+      deviceKey: expect.stringMatching(/^[0-9a-f-]{36}$/),
+    });
     expect(new Headers(post?.init?.headers).get('x-csrf-token')).toBe('tok');
     vi.unstubAllGlobals();
   });

@@ -1,14 +1,23 @@
 import { useQuery } from '@tanstack/react-query';
 import { type RefObject, useEffect, useState } from 'react';
 import type { StaffAccess } from '../../../shared/contracts/scan-staff-access.ts';
+import { TRY_AGAIN_COPY } from '../../../shared/copy/scan-ended.ts';
 import { isApiError } from '../../lib/errors.ts';
-import { Button } from '../../ui/button.tsx';
+import { Button, buttonVariants } from '../../ui/button.tsx';
 import { Callout } from '../../ui/callout.tsx';
 import { FormField } from '../../ui/field.tsx';
 import { Select } from '../../ui/select.tsx';
 import { UI_COPY } from '../ui/copy.ts';
+import { StageChecking } from '../ui/stage.tsx';
 import { StageCard } from '../ui/stage-card.tsx';
-import { sessionLabel, staffAccessQuery, staffJoinMessage, staffOrgs } from './staff-join.ts';
+import { POLARIS_SIGN_IN_HREF } from './pair-qr.ts';
+import {
+  needsPolarisSignIn,
+  sessionLabel,
+  staffAccessQuery,
+  staffJoinMessage,
+  staffOrgs,
+} from './staff-join.ts';
 
 type Org = StaffAccess['orgs'][number];
 
@@ -17,12 +26,18 @@ export function StaffScopeSheet({
   orgs,
   busy,
   error,
+  signIn = false,
+  linked = false,
   onJoin,
   onCancel,
 }: {
   orgs: readonly Org[];
   busy: boolean;
   error?: string | null;
+  /** The refusal is fixed by a Polaris ID sign-in: offer it. */
+  signIn?: boolean;
+  /** The account is linked, so an empty list means no open event rather than no access. */
+  linked?: boolean;
   onJoin: (sessionId: string) => void;
   onCancel: () => void;
 }) {
@@ -39,8 +54,8 @@ export function StaffScopeSheet({
   if (orgs.length === 0)
     return (
       <StageCard state="staff-scope" title={copy.title} testId="scan-staff-scope">
-        <Callout>{copy.empty}</Callout>
-        <Button variant="secondary" size="lg" className="w-full" onClick={onCancel}>
+        <Callout>{linked ? copy.noEvents : copy.empty}</Callout>
+        <Button variant="ghost" size="lg" className="w-full" onClick={onCancel}>
           {copy.usePairing}
         </Button>
       </StageCard>
@@ -60,7 +75,7 @@ export function StaffScopeSheet({
                 {...p}
                 value={orgId}
                 disabled={busy}
-                placeholder={UI_COPY.organization}
+                placeholder={copy.chooseOrganization}
                 onValueChange={(id) => {
                   setOrgId(id);
                   setPicked('');
@@ -92,6 +107,14 @@ export function StaffScopeSheet({
       >
         {copy.join}
       </Button>
+      {signIn ? (
+        <a
+          className={`${buttonVariants({ variant: 'secondary', size: 'lg' })} w-full`}
+          href={POLARIS_SIGN_IN_HREF}
+        >
+          {UI_COPY.polarisSignIn}
+        </a>
+      ) : null}
       <Button variant="ghost" size="lg" className="w-full" disabled={busy} onClick={onCancel}>
         {copy.usePairing}
       </Button>
@@ -101,68 +124,77 @@ export function StaffScopeSheet({
 
 /**
  * Loads the person's staff access and starts scanning: one organization with one event starts at
- * once, several show the sheet. `onUnavailable` runs when the account is not a Polaris ID sign-in,
- * so the pairing screen shows instead.
+ * once (`autoStart`), several show the sheet. `onUnavailable` runs when the account is not a
+ * Polaris ID sign-in, so the pairing screen shows instead.
  */
 export function StaffStart({
   userId,
   join,
   onCancel,
   onUnavailable,
-  skipEmpty = false,
+  autoStart = true,
   autoStarted,
 }: {
   userId: string;
   join: (sessionId: string) => Promise<void>;
   onCancel: () => void;
   onUnavailable: () => void;
-  /** Admins with no staff link go straight to the pairing screen, not an empty state. */
-  skipEmpty?: boolean;
+  /** A manager chose this sheet: nothing starts without a pick. */
+  autoStart?: boolean;
   /** Held by the page: a scanner that signed out must not rejoin by itself. */
   autoStarted: RefObject<boolean>;
 }) {
   const access = useQuery(staffAccessQuery(userId));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [signIn, setSignIn] = useState(false);
   const start = (sessionId: string) => {
     setBusy(true);
     setError('');
+    setSignIn(false);
     join(sessionId)
-      .catch((e) => setError(staffJoinMessage(e)))
+      .catch((e) => {
+        setError(staffJoinMessage(e));
+        setSignIn(needsPolarisSignIn(e));
+      })
       .finally(() => setBusy(false));
   };
   const orgs = access.data ? staffOrgs(access.data) : null;
   const only = orgs?.length === 1 && orgs[0]?.sessions.length === 1 ? orgs[0].sessions[0] : null;
   const refused = isApiError(access.error) && [401, 403].includes(access.error.status);
   useEffect(() => {
-    if (refused || (skipEmpty && orgs?.length === 0)) onUnavailable();
-  }, [refused, skipEmpty, orgs, onUnavailable]);
+    if (refused) onUnavailable();
+  }, [refused, onUnavailable]);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: start is stable enough; the ref guards a second run
   useEffect(() => {
-    if (only && !autoStarted.current) {
+    if (autoStart && only && !autoStarted.current) {
       autoStarted.current = true;
       start(only.id);
     }
-  });
+  }, [autoStart, only]);
   if (access.isError && !refused)
     return (
       <StageCard state="staff-scope" title={UI_COPY.staffScope.title} testId="scan-staff-scope">
         <Callout tone="danger">{staffJoinMessage(access.error)}</Callout>
         <Button size="lg" className="w-full" onClick={() => void access.refetch()}>
-          Try again
+          {TRY_AGAIN_COPY}
         </Button>
         <Button variant="ghost" size="lg" className="w-full" onClick={onCancel}>
           {UI_COPY.staffScope.usePairing}
         </Button>
       </StageCard>
     );
-  if (!orgs || refused || (skipEmpty && orgs.length === 0))
-    return (
-      <StageCard state="staff-scope" title={UI_COPY.staffScope.title} testId="scan-staff-scope">
-        <Callout>{UI_COPY.staffScope.loading}</Callout>
-      </StageCard>
-    );
+  if (!orgs || refused) return <StageChecking />;
   // The one event is joining: the sheet stays (disabled) so a refusal shows its line and a way out.
   return (
-    <StaffScopeSheet orgs={orgs} busy={busy} error={error} onJoin={start} onCancel={onCancel} />
+    <StaffScopeSheet
+      orgs={orgs}
+      busy={busy}
+      error={error}
+      signIn={signIn}
+      linked={(access.data?.orgs.length ?? 0) > 0}
+      onJoin={start}
+      onCancel={onCancel}
+    />
   );
 }

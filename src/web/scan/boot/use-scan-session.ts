@@ -192,6 +192,7 @@ export function useScanSession(
       const next = await joinStaff(sessionId);
       csrf.set(next.csrfToken);
       client.setQueryData(KEY, next);
+      setKiosk(null);
       hinted.current = identityOf(next);
       requestDeviceModeHint();
     },
