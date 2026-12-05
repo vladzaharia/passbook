@@ -123,3 +123,63 @@ describe('region omit (6E5)', () => {
     expect(ev.map((e) => e.block)).toEqual(['address', 'bring', 'help']);
   });
 });
+
+describe('omitTo and the size check', () => {
+  const stubOf = (d: PrintDesign) =>
+    (d.formats.strip as unknown as { sizes: Record<string, Frame> }).sizes.stub as Frame;
+  const bodies = (d: PrintDesign) => added(d).filter((c) => c.startsWith('PRINT_REGION_OMIT'));
+
+  it('omitTo to a region the frame draws is accepted', () => {
+    const d = omit('strip', 'stub', 'info');
+    stubOf(d).omitTo = { info: 'lead' };
+    expect(bodies(d)).toEqual([]);
+  });
+
+  it('omitTo to a region the frame does not draw fails', () => {
+    const d = omit('strip', 'stub', 'info');
+    stubOf(d).omitTo = { info: 'cutout' };
+    expect(added(d).join()).toContain('PRINT_REGION_OMIT');
+  });
+
+  it('omitTo to an omitted region fails', () => {
+    const d = omit('strip', 'stub', 'info');
+    const f = stubOf(d);
+    f.slots = (f.slots ?? []).filter((s) => !(s.type === 'region' && s.region === 'lead'));
+    f.regions = { ...f.regions, lead: 'omit' };
+    f.omitTo = { info: 'lead' };
+    expect(added(d).join()).toContain('PRINT_REGION_OMIT');
+  });
+
+  it('an omitTo cycle fails', () => {
+    const d = omit('strip', 'stub', 'info');
+    const f = stubOf(d);
+    f.slots = (f.slots ?? []).filter((s) => !(s.type === 'region' && s.region === 'lead'));
+    f.regions = { ...f.regions, lead: 'omit' };
+    f.omitTo = { info: 'lead', lead: 'info' };
+    expect(
+      checkDesign(d)
+        .map((i) => i.detail)
+        .join(),
+    ).toContain('cycle');
+  });
+
+  it('omitTo for a region the frame does not omit fails', () => {
+    const d = omit('strip', 'stub', 'info');
+    stubOf(d).omitTo = { foot: 'lead' };
+    expect(added(d).join()).toContain('PRINT_REGION_OMIT');
+  });
+
+  it('an omitted region whose list differs from another size fires PRINT_REGION_SIZES', () => {
+    const d = omit('strip', 'stub', 'info');
+    const strip = d.formats.strip as unknown as { front: Frame; sizes: Record<string, Frame> };
+    const set = (f: Frame, text: string) => {
+      f.baseline = {
+        ...f.baseline,
+        info: [B({ id: 'i', kind: 'note', text })],
+      } as Frame['baseline'];
+    };
+    set(strip.front, 'a');
+    set(stubOf(d), 'b');
+    expect(added(d).join()).toContain('PRINT_REGION_SIZES');
+  });
+});

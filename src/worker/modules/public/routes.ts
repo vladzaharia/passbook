@@ -1,10 +1,7 @@
-import type { Context } from 'hono';
 import { PublicAssetParamSchema, PublicTokenParamSchema } from '../../../shared/contracts/index.ts';
 import { passDevice } from '../../../shared/device.ts';
 import { normalize } from '../../../shared/pass-view/index.ts';
 import { stateWordOption } from '../../../shared/state-word.ts';
-import { writeEvent } from '../../platform/analytics.ts';
-import type { AppBindings } from '../../platform/context.ts';
 import { sameOriginOnly } from '../../platform/csrf.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { AppError } from '../../platform/errors.ts';
@@ -22,7 +19,6 @@ import {
   presentationHeaders,
   renderPresentationPage,
 } from '../../ssr/presentation-page.tsx';
-import { openPersonalizationWindow } from '../apple/repo-personalize-window.ts';
 import { appleFileGate, recordCopy } from '../channels/gate.ts';
 import { codesReplacedNotice } from '../channels/service.ts';
 import { recordPassEvent } from '../events/record.ts';
@@ -30,12 +26,10 @@ import { orgBrandOf } from '../orgs/brand.ts';
 import { gateLiveView } from '../passes/holder-code.ts';
 import { svc } from '../passes/http.ts';
 import { linkedConfirmPage } from '../passes/linked-confirm.ts';
-import { spendLinkUse } from '../passes/linked-delivery.ts';
-import type { Pass } from '../passes/repo-map.ts';
-import { serveCurrentPassFile } from '../passes/timed-variant.ts';
 import { holderPrintRoutes } from '../prints/routes-holder.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
 import { walletIssuanceByProvider } from '../wallet-providers/provider-policy.ts';
+import { downloadPass } from './download-pass.ts';
 import { holderZone } from './holder-zone.ts';
 import { canPresent, presentationForPass } from './presentation.ts';
 import { registerPublicCode } from './routes-code.ts';
@@ -237,55 +231,6 @@ register(
     return (await linkedConfirmPage(ctx, c, pass, 'Add to Wallet')) ?? downloadPass(c, pass);
   },
 );
-
-/** The pass file, with the link's use spent for a staff badge pass. */
-async function downloadPass(c: Context<AppBindings>, pass: Pass): Promise<Response> {
-  const ctx = svc(c);
-  // A staff badge pass downloads once per link; a download that delivers nothing gives the use back.
-  const giveBack = await spendLinkUse(ctx, pass, 'download');
-  const snapshot = await capturePassSnapshot(ctx, pass).catch(async (error) => {
-    await giveBack();
-    throw error;
-  });
-  const response = await serveCurrentPassFile(ctx, pass, c.req.raw).catch(async (error) => {
-    await giveBack();
-    throw error;
-  });
-  try {
-    await assertPassSnapshot(ctx, snapshot);
-  } catch (error) {
-    await response.body?.cancel();
-    await giveBack();
-    throw error;
-  }
-  if (response.status !== 200) await giveBack();
-  if (response.status === 200) {
-    await recordCopy(ctx, pass, 'apple');
-    await openPersonalizationWindow(ctx, pass);
-    writeEvent(c.env, {
-      event: 'pass.downloaded',
-      orgId: pass.orgId,
-      templateId: pass.templateId,
-      identityId: pass.identityId,
-      mode: pass.mode,
-    });
-    await recordPassEvent(svc(c), {
-      orgId: pass.orgId,
-      passId: pass.id,
-      mode: pass.mode,
-      kind: 'pass.downloaded',
-      actor: { type: 'holder', id: null },
-    });
-  }
-  try {
-    await assertPassSnapshot(ctx, snapshot);
-  } catch (error) {
-    await response.body?.cancel();
-    await giveBack();
-    throw error;
-  }
-  return response;
-}
 
 publicRoutes.post('/:token/pass.pkpass', sameOriginOnly, async (c) => {
   const ctx = svc(c);

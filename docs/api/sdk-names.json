@@ -2371,6 +2371,10 @@
     "resource": "scanStaff",
     "method": "list"
   },
+  "scan-staff.getScanStaffById": {
+    "resource": "scanStaff",
+    "method": "retrieve"
+  },
   "scan-staff.patchScanStaffById": {
     "resource": "scanStaff",
     "method": "update"

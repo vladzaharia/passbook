@@ -10,7 +10,8 @@ import {
   CLIENT_TS_SLACK_MS,
   offlineModeOf,
 } from '../../../shared/scan-offline.ts';
-import { AppError, RateLimitedError } from '../../platform/errors.ts';
+import { isKioskRole, isScreenRole } from '../../../shared/scan-roles.ts';
+import { AppError, ForbiddenError, RateLimitedError } from '../../platform/errors.ts';
 import { safeEqualBytes } from '../../platform/ids.ts';
 import { checkRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -18,7 +19,7 @@ import { act } from './act.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { finishedRead, isResent } from './batch-resend.ts';
 import { ONLINE_SLACK_MS, sessionAcceptsAt } from './batch-session-window.ts';
-import { loadTypeWindow } from './batch-type-window.ts';
+import { drainAdmitted, loadTypeWindow } from './batch-type-window.ts';
 import { recordRefused } from './device-type-applied.ts';
 import { deepFreeze } from './freeze.ts';
 import { requireOfflineQueue } from './offline-policy.ts';
@@ -138,6 +139,17 @@ export async function syncBatch(
     ONLINE_SLACK_MS,
     floor,
   );
+  // A kiosk reaching `/batch` (not its own `/kiosk/batch`) is a door's queue drained after a switch: it is judged like a screen's.
+  const screen =
+    !!actor.scanner &&
+    (isScreenRole(actor.scanner.deviceRole) || (!via && isKioskRole(actor.scanner.deviceRole)));
+  // A screen has no signed-in person: the role the door runs under without one, if its settings name one.
+  const screenRole = screen ? (actor.role ?? actor.settings.roleWithoutSignIn ?? null) : null;
+  if (screen && actor.scanner) {
+    actor.role = screenRole;
+    // The reads were made at a door: they are judged as one, and only those a switch window covers stand.
+    actor.scanner = { ...actor.scanner, deviceRole: 'scan' };
+  } else if (actor.role === null) throw new ForbiddenError('Sign in to scan.', 'STAFF_REQUIRED');
   // The same key the guard charged, so a key's upload spends its own budget and not the terminal's.
   const batchKey = `b:${actor.apiKeyId ? `k:${actor.apiKeyId}:` : ''}${actor.actorKey}`;
   const claimed = new Map<string, boolean>();
@@ -189,8 +201,19 @@ export async function syncBatch(
         ? null
         : (landed ?? (await scanByKey(ctx.env.DB, actor.actorKey, item.idempotencyKey)));
     const replayed = door !== 'refused' && (read.scanId !== null || claim?.state === 'done');
-    const crossed = door === 'refused' || replayed ? null : typeWindow(item.clientTs);
-    const taken = door === 'refused' || sessionAcceptsAt(actor, clientTs, changes) || replayed;
+    const byWindow = door === 'refused' || replayed ? null : typeWindow(item.clientTs);
+    // A screen (Customer, Monitor) drains what it queued as a door, never more: only a read inside the window of
+    // a switch it has undergone stands, and only under a role the server can name for it.
+    const covering = screen ? typeWindow.open(item.clientTs) : null;
+    const fromDoor = covering?.from_type === 'scanner' || covering?.from_type === 'operator';
+    const barred =
+      screen &&
+      door !== 'refused' &&
+      !replayed &&
+      (!screenRole || !fromDoor || !drainAdmitted(covering, now));
+    const crossed = byWindow ?? (barred ? covering : null);
+    const taken =
+      !barred && (door === 'refused' || sessionAcceptsAt(actor, clientTs, changes) || replayed);
     if (door === 'refused' || code === null) outcome = bare(unknownOutcome().outcome);
     else if (
       rolled.kind === 'rolling' &&
@@ -202,7 +225,7 @@ export async function syncBatch(
     )
       // The value does not hold at the time it was read: recorded, never acted on.
       outcome = { ...bare(unknownOutcome().outcome), reason: 'rolling_failed', at: clientTs };
-    else if (crossed || expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
+    else if (crossed || barred || expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
       outcome = endedOutcome(item.clientTs);
     else {
       // The daily gate is the day the door read the code, not the day it synced.

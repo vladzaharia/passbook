@@ -895,6 +895,7 @@ POST /api/v1/platform/idp/reconcile
 POST /api/v1/platform/idp/reconcile
 POST /api/v1/platform/idp/reconcile
 POST /api/v1/platform/idp/reconcile
+POST /api/v1/platform/idp/reconcile
 POST /api/v1/platform/idp/scim-breaker/clear
 POST /api/v1/platform/idp/scim-breaker/clear
 ALL /api/v1/platform/*
@@ -905,6 +906,8 @@ POST /api/v1/platform/idp/setup
 POST /api/v1/platform/idp/setup
 POST /api/v1/platform/idp/setup
 POST /api/v1/platform/idp/setup
+POST /api/v1/platform/idp/setup
+POST /api/v1/platform/idp/scim-token/rotate
 POST /api/v1/platform/idp/scim-token/rotate
 POST /api/v1/platform/idp/scim-token/rotate
 POST /api/v1/platform/idp/scim-token/rotate
@@ -1803,6 +1806,7 @@ POST /api/v1/connections/:id/preview
 POST /api/v1/connections/:id/preview
 POST /api/v1/connections/:id/preview
 POST /api/v1/connections/:id/preview
+POST /api/v1/connections/:id/preview
 ALL /api/v1/connections/*
 POST /api/v1/connections/:id/webhook-secret
 POST /api/v1/connections/:id/webhook-secret
@@ -1984,6 +1988,7 @@ POST /api/v1/webhook-endpoints/:id/secret
 POST /api/v1/webhook-endpoints/:id/secret
 POST /api/v1/webhook-endpoints/:id/secret
 POST /api/v1/webhook-endpoints/:id/secret
+POST /api/v1/webhook-endpoints/:id/test
 POST /api/v1/webhook-endpoints/:id/test
 POST /api/v1/webhook-endpoints/:id/test
 POST /api/v1/webhook-endpoints/:id/test
@@ -2172,6 +2177,7 @@ POST /api/v1/users/:id/roles
 POST /api/v1/users/:id/roles/:role/remove-external
 POST /api/v1/users/:id/roles/:role/remove-external
 POST /api/v1/users/:id/roles/:role/remove-external
+POST /api/v1/users/:id/offboard
 POST /api/v1/users/:id/offboard
 POST /api/v1/users/:id/offboard
 POST /api/v1/users/:id/offboard
@@ -2692,6 +2698,7 @@ POST /api/v1/scanners/:id/pairing
 POST /api/v1/scanners/:id/pairing
 POST /api/v1/scanners/:id/pairing
 POST /api/v1/scanners/:id/pairing
+POST /api/v1/scanners/:id/pairing
 GET /api/v1/scanners/:id/pairing
 GET /api/v1/scanners/:id/pairing
 GET /api/v1/scanners/:id/pairing
@@ -2891,6 +2898,15 @@ POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
+ALL /api/v1/scan-staff/training
+ALL /api/v1/scan-staff/training
+GET /api/v1/scan-staff/training
+GET /api/v1/scan-staff/training
+GET /api/v1/scan-staff/training
+GET /api/v1/scan-staff/:id
+GET /api/v1/scan-staff/:id
+GET /api/v1/scan-staff/:id
+GET /api/v1/scan-staff/:id
 POST /api/v1/scan-staff/:id/badges
 POST /api/v1/scan-staff/:id/badges
 POST /api/v1/scan-staff/:id/badges
@@ -2901,6 +2917,7 @@ DELETE /api/v1/scan-staff/:id/badges/:badgeId
 DELETE /api/v1/scan-staff/:id/badges/:badgeId
 DELETE /api/v1/scan-staff/:id/badges/:badgeId
 DELETE /api/v1/scan-staff/:id/badges/:badgeId
+POST /api/v1/scan-staff/:id/badge-pin/reset
 POST /api/v1/scan-staff/:id/badge-pin/reset
 POST /api/v1/scan-staff/:id/badge-pin/reset
 POST /api/v1/scan-staff/:id/badge-pin/reset
@@ -2938,9 +2955,6 @@ PUT /api/v1/scan-staff/:id/link
 DELETE /api/v1/scan-staff/:id/link
 DELETE /api/v1/scan-staff/:id/link
 DELETE /api/v1/scan-staff/:id/link
-GET /api/v1/scan-staff/training
-GET /api/v1/scan-staff/training
-GET /api/v1/scan-staff/training
 GET /api/v1/scan-staff/:id/training
 GET /api/v1/scan-staff/:id/training
 GET /api/v1/scan-staff/:id/training
@@ -3284,6 +3298,7 @@ GET /brand/:orgId/:brandId/:file
 ALL /p/*
 ALL /p/*
 GET /p/sw.js
+GET /p/live.js
 GET /p/save.js
 GET /p/:token/
 ALL /p/:token/assets/*
