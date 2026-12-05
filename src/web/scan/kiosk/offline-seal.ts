@@ -9,7 +9,7 @@ const unb64 = (s: string): Uint8Array<ArrayBuffer> =>
 
 /**
  * Seals the scan code of each queued read at rest with a non-extractable key kept beside it in
- * `meta`. A wipe of `meta` makes the rows unreadable; a sealed row that does not open is dropped; a row never sealed (staff's) passes through.
+ * `meta`. A wipe of `meta` makes the rows unreadable; a sealed row that does not open is dropped; a row never sealed (staff's) passes through; a row the scanner sealed under its own key is skipped and kept.
  */
 export function sealQueue(
   rows: KeyValue<QueueRow>,
@@ -47,6 +47,12 @@ export function sealQueue(
     return { ...row, code: `${PREFIX}${b64(iv)}.${b64(ct)}` };
   };
   const open = async (row: QueueRow): Promise<QueueRow | null> => {
+    // No code: a scanner-sealed row (`sealed`) is a real read the kiosk cannot open, so it stays for the
+    // scanner; a row with neither is unusable and goes.
+    if (typeof row.code !== 'string') {
+      if (!('sealed' in row && row.sealed)) await rows.remove(row.key);
+      return null;
+    }
     // A row the staff scanner queued in the shared store was never sealed: it goes up as it is.
     if (!row.code.startsWith(PREFIX)) return row;
     const [iv, ct] = row.code.slice(PREFIX.length).split('.');

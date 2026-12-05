@@ -17,6 +17,9 @@ export interface Normalized {
 const MAX_BYTES = 1024;
 // biome-ignore lint/suspicious/noControlCharactersInRegex: stripping control characters is the point
 const CONTROLS = /[\u0000-\u001f\u007f]/g;
+// NDEF text is refused, not cleaned, when it has C0, DEL, C1, U+2028 or U+2029 (iOS and Android do the same).
+// biome-ignore lint/suspicious/noControlCharactersInRegex: matching control characters is the point
+const NDEF_REFUSED = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
 const bytes = (text: string) => new TextEncoder().encode(text).length;
 
 function ownLink(code: string, origins: readonly string[]): URL | null {
@@ -49,12 +52,8 @@ export function normalizeRead(raw: RawRead, origins: readonly string[]): Normali
   if (isSetupUrl(raw.tag?.ndef?.value ?? raw.code ?? ''))
     return { sig: 'setup', local: 'not_found' };
   if (raw.tag) {
-    const tag: TagRead = {
-      ...raw.tag,
-      ...(raw.tag.ndef
-        ? { ndef: { ...raw.tag.ndef, value: raw.tag.ndef.value.replace(CONTROLS, '') } }
-        : {}),
-    };
+    const { ndef, ...rest } = raw.tag;
+    const tag: TagRead = ndef && !NDEF_REFUSED.test(ndef.value) ? { ...rest, ndef } : rest;
     if (!tag.uid && !tag.ndef) return { tag, sig: 't:none', local: 'not_found' };
     return { tag, sig: tagSignature(tag) };
   }

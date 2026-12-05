@@ -1,10 +1,12 @@
 import type { KioskConfig, KioskView } from '../../../shared/contracts/scan-kiosk.ts';
+import { isSetupUrl } from '../input/setup-url.ts';
 import { localOutcome } from '../machine/outcome.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { ScanOutcome } from '../machine/types.ts';
 import { createOfflineController, type OfflineController } from '../offline/controller.ts';
-import { createQueueStore, type QueueRow } from '../offline/queue-store.ts';
+import { type QueueRow, type QueueStore, tailOf } from '../offline/queue-store.ts';
 import { createRosterStore } from '../offline/roster.ts';
+import type { KeyValue } from '../offline/wipe.ts';
 import type { KioskApi } from './api.ts';
 import { createMemoryKioskStores, type KioskOfflineStores } from './offline-store.ts';
 import type { KioskInputMethod } from './types.ts';
@@ -31,6 +33,19 @@ const METHOD: Record<QueueRow['method'], KioskInputMethod> = {
 };
 
 const SCOPE = 'scanner';
+
+/** The kiosk's queue over its persistent store, whose `sealQueue` seals the code at rest. */
+const kioskQueue = (kv: KeyValue<QueueRow>): QueueStore => ({
+  async add({ code, ...row }) {
+    if (isSetupUrl(code)) return;
+    await kv.set(row.key, { ...row, code });
+  },
+  remove: (key) => kv.remove(key),
+  all: async () =>
+    (await kv.all())
+      .sort((a, b) => a.clientTs - b.clientTs)
+      .map((r) => ({ ...r, tail: tailOf(r.code) })),
+});
 
 export type KioskOfflineController = OfflineController & {
   /** Clears the queue, the list and their state: staff exit, unpair, revoke. */
@@ -110,7 +125,7 @@ export function createKioskOffline(d: {
         return { items } as never;
       },
     },
-    queue: createQueueStore(stores.queue),
+    queue: kioskQueue(stores.queue),
     roster: createRosterStore(stores.roster, stores.meta),
     meta: stores.counter,
     clock: d.clock,
