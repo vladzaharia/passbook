@@ -29,4 +29,16 @@ describe('parseLinks', () => {
       ['mailto', 'mailto:a@b.test', 'Mail'],
     ]);
   });
+
+  it('tries the next href in the same tag when the first does not parse', () => {
+    expect(
+      parseLinks('<a data-href=x href="https://y.test">t</a>', '').map((l) => [l.url, l.text]),
+    ).toEqual([['https://y.test', 't']]);
+  });
+
+  it('reads an uppercase tag when the value holds a character that lowercases longer', () => {
+    expect(
+      parseLinks('<A HREF="https://y.test/\u0130">t</A>', '').map((l) => [l.url, l.text]),
+    ).toEqual([['https://y.test/\u0130', 't']]);
+  });
 });

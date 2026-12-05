@@ -45,24 +45,15 @@ function nextIndex(n: number, hit: (i: number) => boolean): Int32Array {
 function anchorsOf(input: string): { url: string; text: string }[] {
   const s = input.slice(0, MAX_ATTRIBUTED_CHARS);
   const n = s.length;
-  const lower = s.toLowerCase().length === n ? s.toLowerCase() : s;
+  const lower = s.replace(/[A-Z]/g, (c) => c.toLowerCase());
   const gt = nextIndex(n, (i) => s[i] === '>');
   const href = nextIndex(n, (i) => lower.startsWith('href', i));
   const close = nextIndex(n, (i) => lower.startsWith('</a>', i));
   const lineBreak = nextIndex(n, (i) => LINE_BREAK.test(s[i] ?? ''));
+  const failed = new Uint8Array(n + 1);
   const out: { url: string; text: string }[] = [];
-  let failedHref = -1;
-  for (let i = 0; i < n; ) {
-    if (!(lower[i] === '<' && lower[i + 1] === 'a' && SPACE.test(s[i + 2] ?? ''))) {
-      i++;
-      continue;
-    }
-    const tagEnd = gt[i + 3] ?? n;
-    const h = href[i + 3] ?? n;
-    if (h >= tagEnd || h === failedHref) {
-      i = h >= tagEnd ? Math.max(i + 1, tagEnd) : i + 1;
-      continue;
-    }
+  /** The anchor an `href` at `h` makes, or null when it does not parse. */
+  const readAt = (h: number) => {
     let k = h + 4;
     while (k < n && SPACE.test(s[k] ?? '')) k++;
     let ok = s[k] === '=';
@@ -80,13 +71,28 @@ function anchorsOf(input: string): { url: string; text: string }[] {
       afterTag >= n ||
       textEnd >= n ||
       (lineBreak[afterTag + 1] ?? n) < textEnd
-    ) {
-      failedHref = h;
+    )
+      return null;
+    return { url: s.slice(valueStart, valueEnd), text: s.slice(afterTag + 1, textEnd), textEnd };
+  };
+  for (let i = 0; i < n; ) {
+    if (!(lower[i] === '<' && lower[i + 1] === 'a' && SPACE.test(s[i + 2] ?? ''))) {
       i++;
       continue;
     }
-    out.push({ url: s.slice(valueStart, valueEnd), text: s.slice(afterTag + 1, textEnd) });
-    i = textEnd + 4;
+    const tagEnd = gt[i + 3] ?? n;
+    let found: ReturnType<typeof readAt> = null;
+    for (let h = href[i + 3] ?? n; h < tagEnd && !found; h = href[h + 1] ?? n) {
+      if (failed[h]) continue;
+      found = readAt(h);
+      if (!found) failed[h] = 1;
+    }
+    if (!found) {
+      i++;
+      continue;
+    }
+    out.push({ url: found.url, text: found.text });
+    i = found.textEnd + 4;
   }
   return out;
 }
