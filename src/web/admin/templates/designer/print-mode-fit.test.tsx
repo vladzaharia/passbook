@@ -37,6 +37,7 @@ const detail = {
   rank: 0,
   defaultFor: [],
   slots: [],
+  offered: [],
   baseline: { details: [{ id: 'plain', kind: 'note', text: 'Doors at 7.' }] as Block[] },
   regionFaces: { details: 'back' },
   regionRules: { details: { allow: ['note', 'heading'], cap: 8 } },

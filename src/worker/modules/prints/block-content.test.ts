@@ -93,3 +93,12 @@ describe('data-reading kinds through paperContent', () => {
     expect(drawn([{ id: 't', kind: 'terms' }])).toContain('No refunds.');
   });
 });
+
+describe('layoutContent carries which times are plain dates', () => {
+  const dated = (start: string, validUntil: string) =>
+    layoutContent({ ...content, start, validUntil } as PaperContent, 'America/Los_Angeles');
+  it('flags a plain date, never a midnight UTC instant', () => {
+    expect(dated('2030-01-01', '2030-02-01').dateOnly).toEqual(['start', 'validUntil']);
+    expect(dated('2030-01-01T00:00:00Z', '2030-02-01T00:00:00Z').dateOnly).toBeUndefined();
+  });
+});

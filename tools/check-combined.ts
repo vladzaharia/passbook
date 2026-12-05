@@ -64,6 +64,13 @@ export const GROUPS: { reason: string; paths: string[] }[] = [
     paths: ['src/worker/modules/passes/linked-inventory.test.ts'],
   },
   {
+    reason: 'A rolling pass shows its static scan code on no holder route, page, mail or log',
+    paths: [
+      'src/worker/modules/public/rolling-holder.test.ts',
+      'src/worker/modules/bundles/rolling-public.test.ts',
+    ],
+  },
+  {
     reason: 'Developer docs snippets, guides and the reference sandbox cover every operation',
     paths: ['test/developers/*.test.ts', 'tools/gen-reference-examples.test.ts'],
   },

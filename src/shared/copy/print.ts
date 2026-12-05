@@ -101,7 +101,7 @@ export const PRINT_COPY = {
 export const PAPER_COPY = {
   before: 'Before you go',
   beforePickup: 'Your order',
-  oneTicket: (noun: string, once: boolean) => [
+  oneTicket: (noun: string, once: boolean): [string, string] => [
     `One ${noun}`,
     `This print and your phone ${noun} are the same ${noun}. ${once ? 'Either one gets you in once.' : 'Use either one.'}`,
   ],
