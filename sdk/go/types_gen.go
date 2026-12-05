@@ -4344,6 +4344,7 @@ type CreatedScanningDevice struct {
 	Capabilities     ScanDeviceCapabilities                  `json:"capabilities"`
 	NFCReader        *NfcReaderSettings                      `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                         `json:"nfcReaderStatus,omitempty"`
+	ReaderEpoch      *int64                                  `json:"readerEpoch,omitempty"`
 	ReportedAt       *int64                                  `json:"reportedAt"`
 	Paired           bool                                    `json:"paired"`
 	Online           bool                                    `json:"online"`
@@ -22831,6 +22832,7 @@ type ScanningDevice struct {
 	Capabilities     ScanDeviceCapabilities           `json:"capabilities"`
 	NFCReader        *NfcReaderSettings               `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                  `json:"nfcReaderStatus,omitempty"`
+	ReaderEpoch      *int64                           `json:"readerEpoch,omitempty"`
 	ReportedAt       *int64                           `json:"reportedAt"`
 	Paired           bool                             `json:"paired"`
 	Online           bool                             `json:"online"`
@@ -23288,6 +23290,7 @@ type ScanningSessionsDevicesBulkSetTypeResponseDevicesItem struct {
 	Capabilities     ScanDeviceCapabilities                                                  `json:"capabilities"`
 	NFCReader        *NfcReaderSettings                                                      `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                                                         `json:"nfcReaderStatus,omitempty"`
+	ReaderEpoch      *int64                                                                  `json:"readerEpoch,omitempty"`
 	ReportedAt       *int64                                                                  `json:"reportedAt"`
 	Paired           bool                                                                    `json:"paired"`
 	Online           bool                                                                    `json:"online"`
@@ -23409,6 +23412,7 @@ type ScanningSessionsDevicesCreateParams struct {
 	DeviceRole      *string                                       `json:"deviceRole,omitempty"`
 	Surface         *string                                       `json:"surface,omitempty"`
 	Input           *string                                       `json:"input,omitempty"`
+	NFCReader       *NfcReaderSettings                            `json:"nfcReader,omitempty"`
 	Ownership       *string                                       `json:"ownership,omitempty"`
 	PersonalStaffID *string                                       `json:"personalStaffId,omitempty"`
 	SignInCeiling   *string                                       `json:"signInCeiling,omitempty"`
@@ -23604,6 +23608,7 @@ type ScanningSessionsDevicesSetTypeResponse struct {
 	Capabilities     ScanDeviceCapabilities                                   `json:"capabilities"`
 	NFCReader        *NfcReaderSettings                                       `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                                          `json:"nfcReaderStatus,omitempty"`
+	ReaderEpoch      *int64                                                   `json:"readerEpoch,omitempty"`
 	ReportedAt       *int64                                                   `json:"reportedAt"`
 	Paired           bool                                                     `json:"paired"`
 	Online           bool                                                     `json:"online"`
@@ -23716,6 +23721,7 @@ type ScanningSessionsDevicesUpdateParams struct {
 	Name            *string                                       `json:"name,omitempty"`
 	Surface         *string                                       `json:"surface,omitempty"`
 	Input           *string                                       `json:"input,omitempty"`
+	NFCReader       *NfcReaderSettings                            `json:"nfcReader,omitempty"`
 	Ownership       *string                                       `json:"ownership,omitempty"`
 	PersonalStaffID *string                                       `json:"personalStaffId,omitempty"`
 	SignInCeiling   *string                                       `json:"signInCeiling,omitempty"`

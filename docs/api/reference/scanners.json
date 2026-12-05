@@ -2432,6 +2432,9 @@
       "at": 1795570500000
     }
   },
+  "scanners.postScanningSessionsByIdDevicesByDeviceIdNfcReaderForget": {
+    "description": "Makes a Staff device or kiosk drop its paired NFC reader on its next check-in. Repeating it is safe."
+  },
   "scanners.postScanningSessionsByIdDevicesByDeviceIdReload": {
     "description": "Makes a kiosk reload its settings on its next check-in.",
     "response": {

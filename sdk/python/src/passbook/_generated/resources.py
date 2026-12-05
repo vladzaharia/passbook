@@ -2609,6 +2609,15 @@ class ScanningSessionsDevicesResource:
         """Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices", body=body, result=m.ScanningSessionsDevicesCreateResult, **opts)
 
+    def forget_nfc_reader(
+        self,
+        id: str,
+        device_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> None:
+        """Make a device forget its NFC reader `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/nfc-reader/forget`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/nfc-reader/forget", **opts)
+
     def kiosk_status(
         self,
         id: str,

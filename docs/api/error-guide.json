@@ -2489,6 +2489,12 @@
     "fix": "Pick live scanners from the same session, after the session exists.",
     "retryable": false
   },
+  "NFC_READER_NOT_SUPPORTED": {
+    "title": "Device cannot have an NFC reader",
+    "when": "The device is not a Staff device or a kiosk, so it does not use an external NFC reader.",
+    "fix": "Use a Staff device or a kiosk.",
+    "retryable": false
+  },
   "SCANNING_DEVICE_NOT_FOUND": {
     "title": "Scanning device not found",
     "when": "No device with this id exists in this mode and organization.",

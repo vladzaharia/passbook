@@ -5270,6 +5270,15 @@
       ]
     },
     {
+      "code": "NFC_READER_NOT_SUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "NOTE_CAP",
       "statuses": [
         409
