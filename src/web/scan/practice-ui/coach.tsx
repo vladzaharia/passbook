@@ -3,6 +3,7 @@ import { COACH_COPY } from '../../../shared/copy/scan-practice.ts';
 import { fill } from '../ui/copy.ts';
 import { CoachMenu, type CoachMenuAction } from './coach-menu.tsx';
 import { COACH_EXTRA_COPY } from './copy.ts';
+import { DESK_LEAVE } from './desk-copy.ts';
 import { GuideRef } from './guide-ref.tsx';
 import type { PracticeKit } from './kit.ts';
 import { Pictogram } from './pictogram.tsx';
@@ -16,10 +17,12 @@ export interface CoachProps {
   compact: boolean;
   onNext: () => void;
   onMenu: (a: CoachMenuAction) => void;
+  /** The Desk's Your call: leave the row alone. */
+  onLeave?: () => void;
 }
 
 /** The coach (§3.2): one card above the dock, on the real scanner. Beats tick on the real check. */
-export function Coach({ view, kit, compact, onNext, onMenu }: CoachProps) {
+export function Coach({ view, kit, compact, onNext, onMenu, onLeave }: CoachProps) {
   const live = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (live.current)
@@ -67,6 +70,16 @@ export function Coach({ view, kit, compact, onNext, onMenu }: CoachProps) {
       {view.next ? (
         <button type="button" className="scan-coach-btn" onClick={onNext} data-testid="coach-next">
           {COACH_COPY.next}
+        </button>
+      ) : null}
+      {onLeave && view.call ? (
+        <button
+          type="button"
+          className="scan-coach-btn"
+          onClick={onLeave}
+          data-testid="coach-leave"
+        >
+          {DESK_LEAVE}
         </button>
       ) : null}
       <div ref={live} className="sr-only-live" role="status" aria-live="polite" />

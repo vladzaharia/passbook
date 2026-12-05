@@ -105,6 +105,7 @@ function Row({
       <button
         type="button"
         className="op-row-btn"
+        data-testid="op-mark-out"
         data-roving
         tabIndex={-1}
         disabled={stale}

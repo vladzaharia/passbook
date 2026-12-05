@@ -122,7 +122,7 @@ export function OperatorWorkspace(props: WorkspaceProps) {
     ? (ui.front === 'record' && recordOpen) || camera.open || Boolean(scanCard)
     : recordOpen;
   const covered = compact && front;
-  useDeskExits({ recordOpen, view });
+  useDeskExits({ recordOpen: op.recordCommitted, view });
   const coachOnRecord = compact && front;
   op.frontRef.current = front ? 'record' : 'list';
   useTierFocus(measured ? tier : null, front ? 'record' : 'list', input.mode === 'touch');

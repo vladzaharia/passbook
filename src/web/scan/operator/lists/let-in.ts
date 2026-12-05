@@ -40,7 +40,7 @@ export function useProblemActions(api: ScanApi, who: string | null, refresh: () 
     api,
     (row) => {
       settle(row.id, 'let_in');
-      signal.answer('let_in');
+      signal.answer('let_in', row.passId);
       refresh();
     },
     (row) =>
@@ -52,10 +52,7 @@ export function useProblemActions(api: ScanApi, who: string | null, refresh: () 
   );
   return {
     settled,
-    seen: (id: string) => {
-      settle(id, 'seen');
-      signal.answer('not_let_in');
-    },
+    seen: (id: string) => settle(id, 'seen'),
     letIn: (item: ActivityItem) => desk.letIn(liveRowOf(item)),
     sheet: desk.sheet,
   };

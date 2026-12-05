@@ -1,4 +1,4 @@
-import { act, renderHook } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
@@ -8,6 +8,7 @@ import { initialState } from '../machine/initial-state.ts';
 import { createMemoryKeyValue } from '../offline/wipe.ts';
 import { useDeskExits } from '../operator/workspace/use-desk-exits.ts';
 import { createPracticeStore } from '../practice/store.ts';
+import { Coach } from './coach.tsx';
 import {
   createDeskBridge,
   DeskSignalContext,
@@ -15,7 +16,10 @@ import {
   useDeskBusy,
   useDeskSignal,
 } from './desk-signal.tsx';
+import { FIXTURE_KIT } from './fixtures.test-support.ts';
+import { kitHas, personaOf } from './kit.ts';
 import { usePracticeLayer } from './practice-layer.tsx';
+import { coachView } from './view.ts';
 
 const newStore = (mode: 'test' | 'live' = 'test') => {
   const t = { now: 1_000 };
@@ -29,11 +33,24 @@ const newStore = (mode: 'test' | 'live' = 'test') => {
 };
 const done = (store: ReturnType<typeof newStore>['store']) => store.getSnapshot().run.stepsDone;
 
-describe.each(['keys', 'touch'] as const)('Desk practice round, %s', () => {
-  it('walks the chapters from the Desk own signals and records chapter 7 skipped', () => {
+const KIT = { ...FIXTURE_KIT, passIds: { p9: 'pass-avery', p2: 'pass-jordan', p1: 'pass-taylor' } };
+const AT = (id: string) => {
+  const { store, t } = newStore();
+  store.startRun({ round: 'desk', run: 'round' });
+  while (store.getSnapshot().step?.id !== id) store.dispatch({ type: 'skip', now: t.now });
+  return store;
+};
+
+describe('Desk practice round', () => {
+  it('has seven chapters until SK14 and finishes without chapter 7', () => {
     const { store, t } = newStore();
-    const { signal } = createDeskBridge(store, () => t.now);
     store.startRun({ round: 'desk', run: 'round' });
+    expect(store.getSnapshot().stepCount).toBe(7);
+    const { signal } = createDeskBridge(
+      store,
+      () => t.now,
+      () => KIT,
+    );
     // 1 Find someone: open the record, check in, undo (the last two come from the scan machine).
     signal.emit('record_open');
     store.dispatch({ type: 'exit', exit: 'checked_in', now: t.now });
@@ -45,7 +62,7 @@ describe.each(['keys', 'touch'] as const)('Desk practice round, %s', () => {
     signal.emit('reader_open');
     expect(done(store)).toContain('desk.scan');
     // 3 Problems: the answer is the choice made on the real row.
-    signal.answer('let_in');
+    signal.answer('let_in', 'pass-avery');
     expect(done(store)).toContain('desk.problems');
     expect(store.getSnapshot().run.lastAnswer).toBe('let_in');
     // 4 Who is in: open the list, mark out.
@@ -57,15 +74,64 @@ describe.each(['keys', 'touch'] as const)('Desk practice round, %s', () => {
     expect(done(store)).toContain('desk.family');
     signal.emit('note_saved');
     expect(done(store)).toContain('desk.notes');
-    // 7 Accepted passes has no panel yet: skipped, not done.
-    store.dispatch({ type: 'skip', now: t.now });
-    const run = store.getSnapshot().run;
-    expect(run.skipped).toContain('desk.accepted');
-    expect(run.stepsDone).not.toContain('desk.accepted');
-    // 8 Your turn counts four practice scans.
+    // 7 Your turn counts four practice scans.
     for (let i = 0; i < 4; i++) store.scanned('practice-p1');
     expect(store.getSnapshot().run.status).toBe('finished');
     expect(done(store)).toContain('desk.your_turn');
+    expect(done(store)).not.toContain('desk.accepted');
+  });
+
+  it('records a call only from the Avery row, never from another Problems row', () => {
+    const { t } = newStore();
+    const at = AT('desk.problems');
+    const bridge = createDeskBridge(
+      at,
+      () => t.now,
+      () => KIT,
+    );
+    for (const other of ['real-pass-9', 'pass-jordan', null]) {
+      bridge.signal.answer('let_in', other);
+      bridge.signal.answer('not_let_in', other);
+    }
+    expect(at.getSnapshot().run.lastAnswer).toBeNull();
+    expect(at.getSnapshot().step?.id).toBe('desk.problems');
+    bridge.signal.answer('let_in', 'pass-avery');
+    expect(at.getSnapshot().run.lastAnswer).toBe('let_in');
+    // Without a kit nothing is practice.
+    const bare = AT('desk.problems');
+    createDeskBridge(bare, () => t.now).signal.answer('let_in', 'pass-avery');
+    expect(bare.getSnapshot().run.lastAnswer).toBeNull();
+  });
+
+  it('Leave it answers not-let-in from the coach, and only on a call step', () => {
+    const leave = vi.fn();
+    const call = coachView(AT('desk.problems').getSnapshot(), 'S.', 5, null, 'touch');
+    if (!call) throw new Error('no view');
+    const { rerender } = render(
+      <Coach
+        view={call}
+        kit={FIXTURE_KIT}
+        compact={false}
+        onNext={vi.fn()}
+        onMenu={vi.fn()}
+        onLeave={leave}
+      />,
+    );
+    fireEvent.click(screen.getByTestId('coach-leave'));
+    expect(leave).toHaveBeenCalledTimes(1);
+    const find = coachView(AT('desk.find').getSnapshot(), '', 5, null, 'touch');
+    if (!find) throw new Error('no view');
+    rerender(
+      <Coach
+        view={find}
+        kit={FIXTURE_KIT}
+        compact={false}
+        onNext={vi.fn()}
+        onMenu={vi.fn()}
+        onLeave={leave}
+      />,
+    );
+    expect(screen.queryByTestId('coach-leave')).toBeNull();
   });
 
   it('does not advance on the wrong exit and answers only a call step', () => {
@@ -73,8 +139,27 @@ describe.each(['keys', 'touch'] as const)('Desk practice round, %s', () => {
     const { signal } = createDeskBridge(store, () => t.now);
     store.startRun({ round: 'desk', run: 'round' });
     signal.emit('note_saved');
-    signal.answer('not_let_in');
+    signal.answer('not_let_in', null);
     expect(done(store)).toEqual([]);
+  });
+});
+
+describe('Desk kit passes', () => {
+  it('match by code and by pass id, so opening a kit pass by hand does not end the run', () => {
+    expect(kitHas(KIT, 'practice-p5')).toBe(true);
+    expect(kitHas(KIT, 'pass-avery')).toBe(true);
+    expect(kitHas(KIT, 'pass-real')).toBe(false);
+    expect(personaOf(KIT, 'pass-avery')).toBe('p9');
+    expect(personaOf(KIT, null)).toBeNull();
+    const byId = createPracticeStore({
+      sync: { send: async () => undefined },
+      now: () => 1,
+      mode: 'test',
+      inKit: (ref) => kitHas(KIT, ref),
+    });
+    byId.startRun({ round: 'desk', run: 'round' });
+    byId.scanned('pass-taylor');
+    expect(byId.getSnapshot().run.endedBy).toBeNull();
   });
 });
 
@@ -158,7 +243,7 @@ describe('the Desk practice layer', () => {
     );
   };
 
-  it('does nothing on a Live session: no signal, no coach, no offer, a disabled menu item', async () => {
+  it('does nothing on a Live session: no signal, no coach, no offer, no menu item', async () => {
     const { result } = setup('live');
     await act(async () => {
       await Promise.resolve();
@@ -167,7 +252,8 @@ describe('the Desk practice layer', () => {
     expect(result.current.coach).toBeNull();
     expect(result.current.offer).toBeNull();
     expect(result.current.chip).toBeNull();
-    expect(result.current.menuItem?.note).toBe('Practice needs a test scanner.');
+    expect(result.current.menuItem).toBeNull();
+    expect(result.current.replay).toBeNull();
   });
 
   it('hides the offer and the menu item while the kit is not served', async () => {
