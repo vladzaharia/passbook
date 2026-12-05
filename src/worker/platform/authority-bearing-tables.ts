@@ -46,7 +46,7 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'wallet_provider_instances',
   'wallet_samsung_callback_receipts',
   'wallet_google_callback_receipts',
-  // Second-save counts (0514): written only in the signed Google callback batch, like its receipts.
+  // Second-save counts (0540): written only in the signed Google callback batch, like its receipts.
   'wallet_google_badge_saves',
   'wallet_google_issuers',
   'wallet_org_cards',
