@@ -34,26 +34,37 @@ const oneLine = (value: string) => value.replace(HEADER_UNSAFE, ' ').replace(/ {
 export function createEmailBindingMailer(env: AppEnv): Mailer {
   return {
     async send(message) {
-      const result = await env.EMAIL.send({
-        from: { name: oneLine(message.fromName ?? 'PassBook'), email: env.EMAIL_FROM },
-        to: message.to,
-        subject: oneLine(message.subject),
-        html: message.html,
-        text: `${message.text}\n\n${LEGAL_LINKS_TEXT.join('\n')}`,
-        ...(message.replyTo ? { replyTo: message.replyTo } : {}),
-        ...(message.headers ? { headers: message.headers } : {}),
-        ...(message.attachments?.length
-          ? {
-              attachments: message.attachments.map((a) => ({
-                disposition: 'attachment' as const,
-                filename: a.filename,
-                type: a.type,
-                content: a.content,
-              })),
-            }
-          : {}),
-      });
-      return { messageId: result.messageId };
+      try {
+        return await sendOnce(env, message);
+      } catch (error) {
+        // The provider's own suppression list refused the recipient: the same outcome as ours.
+        if ((error as { code?: unknown } | null)?.code === 'E_RECIPIENT_SUPPRESSED')
+          return { messageId: '', suppressed: true };
+        throw error;
+      }
     },
   };
+}
+
+async function sendOnce(env: AppEnv, message: MailMessage): Promise<{ messageId: string }> {
+  const result = await env.EMAIL.send({
+    from: { name: oneLine(message.fromName ?? 'PassBook'), email: env.EMAIL_FROM },
+    to: message.to,
+    subject: oneLine(message.subject),
+    html: message.html,
+    text: `${message.text}\n\n${LEGAL_LINKS_TEXT.join('\n')}`,
+    ...(message.replyTo ? { replyTo: message.replyTo } : {}),
+    ...(message.headers ? { headers: message.headers } : {}),
+    ...(message.attachments?.length
+      ? {
+          attachments: message.attachments.map((a) => ({
+            disposition: 'attachment' as const,
+            filename: a.filename,
+            type: a.type,
+            content: a.content,
+          })),
+        }
+      : {}),
+  });
+  return { messageId: result.messageId };
 }

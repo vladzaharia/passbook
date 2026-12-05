@@ -24,4 +24,39 @@ describe('createEmailBindingMailer', () => {
     expect(sent[0]?.subject).toBe('Your A B pass Bcc: x@y.z');
     expect(sent[0]?.from.name).toBe('Acme Bcc: x');
   });
+
+  it('maps the provider suppressed-recipient error to the suppressed outcome', async () => {
+    const env = {
+      EMAIL_FROM: 'passes@example.test',
+      EMAIL: {
+        send: async () => {
+          throw Object.assign(new Error('suppressed'), { code: 'E_RECIPIENT_SUPPRESSED' });
+        },
+      },
+    } as unknown as AppEnv;
+    const mail = { to: 'a@example.test', subject: 's', html: 'x', text: 'x' };
+    expect(await createEmailBindingMailer(env).send(mail)).toEqual({
+      messageId: '',
+      suppressed: true,
+    });
+  });
+
+  it('rethrows any other provider error', async () => {
+    const env = {
+      EMAIL_FROM: 'passes@example.test',
+      EMAIL: {
+        send: async () => {
+          throw Object.assign(new Error('down'), { code: 'E_INTERNAL' });
+        },
+      },
+    } as unknown as AppEnv;
+    await expect(
+      createEmailBindingMailer(env).send({
+        to: 'a@example.test',
+        subject: 's',
+        html: 'x',
+        text: 'x',
+      }),
+    ).rejects.toThrow('down');
+  });
 });

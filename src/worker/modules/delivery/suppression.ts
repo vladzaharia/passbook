@@ -40,7 +40,10 @@ export function withSuppression(env: AppEnv, inner: Mailer): Mailer {
         noteSuppressed(env, message.orgId ?? null, scope);
         return { messageId: '', suppressed: true };
       }
-      return inner.send(message);
+      const result = await inner.send(message);
+      // The provider's own list refused it: count it like ours.
+      if (result.suppressed) noteSuppressed(env, message.orgId ?? null, 'platform');
+      return result;
     },
   };
 }
