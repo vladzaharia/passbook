@@ -28868,6 +28868,10 @@
               "code_expired",
               "review"
             ]
+          },
+          "overridesThisHour": {
+            "type": "integer",
+            "minimum": 0
           }
         },
         "required": [
@@ -125826,6 +125830,13 @@
                     null
                   ]
                 },
+                "factor": {
+                  "type": "string",
+                  "enum": [
+                    "rolling",
+                    "static"
+                  ]
+                },
                 "tags": {
                   "type": "array",
                   "items": {
@@ -126055,6 +126066,13 @@
               "staff_removed",
               "pass_removed",
               null
+            ]
+          },
+          "factor": {
+            "type": "string",
+            "enum": [
+              "rolling",
+              "static"
             ]
           },
           "tags": {
@@ -218689,6 +218707,7 @@
           "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
+          "SCAN_LEVEL_TOP_REFUSED",
           "SETTINGS_CHANGED",
           "STEP_UP_REQUIRED",
           "UNAUTHENTICATED",
@@ -261389,6 +261408,13 @@
                         null
                       ]
                     },
+                    "factor": {
+                      "type": "string",
+                      "enum": [
+                        "rolling",
+                        "static"
+                      ]
+                    },
                     "tags": {
                       "type": "array",
                       "items": {
@@ -261575,6 +261601,7 @@
                   "createdAt": 1794362400000,
                   "endedAt": null,
                   "endCause": null,
+                  "factor": "rolling",
                   "tags": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-000000000082",
@@ -261721,6 +261748,7 @@
                       "createdAt": 1794362400000,
                       "endedAt": null,
                       "endCause": null,
+                      "factor": "rolling",
                       "tags": [
                         {
                           "id": "0193a1b2-7c00-7000-8000-000000000082",
@@ -261903,6 +261931,13 @@
                         null
                       ]
                     },
+                    "factor": {
+                      "type": "string",
+                      "enum": [
+                        "rolling",
+                        "static"
+                      ]
+                    },
                     "tags": {
                       "type": "array",
                       "items": {
@@ -262073,6 +262108,7 @@
                   "createdAt": 1794362400000,
                   "endedAt": null,
                   "endCause": null,
+                  "factor": "rolling",
                   "tags": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-000000000082",
@@ -262195,6 +262231,7 @@
                   "createdAt": 1794362400000,
                   "endedAt": null,
                   "endCause": null,
+                  "factor": "rolling",
                   "tags": [
                     {
                       "id": "0193a1b2-7c00-7000-8000-000000000082",

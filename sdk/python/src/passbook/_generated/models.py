@@ -21520,6 +21520,7 @@ class ScanStaff(_Model):
     badges: int | None = None
     badgePinSet: bool | None = None
     badgeState: _Literal["none", "invited", "claimed", "pin_set", "ready", "code_expired", "review"] | str | None = None
+    overridesThisHour: int | None = None
 
 class ScanStaffBadgesListResponse(_Model):
     items: _List[ScanStaffBadgesListResponseItemsItem]
@@ -21534,6 +21535,7 @@ class ScanStaffBadgesListResponseItemsItem(_Model):
     createdAt: int
     endedAt: int | None
     endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
+    factor: _Literal["rolling", "static"] | str | None = None
     tags: _List[ScanStaffBadgesListResponseItemsItemTagsItem] | None = None
     onboarding: ScanStaffBadgesListResponseItemsItemOnboarding | None = None
 
@@ -21589,6 +21591,7 @@ class ScanStaffBadgesRetrieveResponse(_Model):
     createdAt: int
     endedAt: int | None
     endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
+    factor: _Literal["rolling", "static"] | str | None = None
     tags: _List[ScanStaffBadgesRetrieveResponseTagsItem] | None = None
     onboarding: ScanStaffBadgesRetrieveResponseOnboarding | None = None
 

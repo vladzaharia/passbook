@@ -21789,20 +21789,21 @@ type ScanSetupsUpdateResponseAccepts3 struct {
 }
 
 type ScanStaff struct {
-	ID               string         `json:"id"`
-	OrgID            string         `json:"orgId"`
-	Name             string         `json:"name"`
-	Role             string         `json:"role"`
-	PINSetAt         int64          `json:"pinSetAt"`
-	PINResetRequired bool           `json:"pinResetRequired"`
-	PINLockedToday   bool           `json:"pinLockedToday"`
-	Locked           bool           `json:"locked"`
-	DisabledAt       *int64         `json:"disabledAt"`
-	Today            int64          `json:"today"`
-	LastScan         map[string]any `json:"lastScan"`
-	Badges           *int64         `json:"badges,omitempty"`
-	BadgePINSet      *bool          `json:"badgePinSet,omitempty"`
-	BadgeState       *string        `json:"badgeState,omitempty"`
+	ID                string         `json:"id"`
+	OrgID             string         `json:"orgId"`
+	Name              string         `json:"name"`
+	Role              string         `json:"role"`
+	PINSetAt          int64          `json:"pinSetAt"`
+	PINResetRequired  bool           `json:"pinResetRequired"`
+	PINLockedToday    bool           `json:"pinLockedToday"`
+	Locked            bool           `json:"locked"`
+	DisabledAt        *int64         `json:"disabledAt"`
+	Today             int64          `json:"today"`
+	LastScan          map[string]any `json:"lastScan"`
+	Badges            *int64         `json:"badges,omitempty"`
+	BadgePINSet       *bool          `json:"badgePinSet,omitempty"`
+	BadgeState        *string        `json:"badgeState,omitempty"`
+	OverridesThisHour *int64         `json:"overridesThisHour,omitempty"`
 }
 
 type ScanStaffBadgesListResponse struct {
@@ -21819,6 +21820,7 @@ type ScanStaffBadgesListResponseItemsItem struct {
 	CreatedAt       int64                                           `json:"createdAt"`
 	EndedAt         *int64                                          `json:"endedAt"`
 	EndCause        *string                                         `json:"endCause"`
+	Factor          *string                                         `json:"factor,omitempty"`
 	Tags            []ScanStaffBadgesListResponseItemsItemTagsItem  `json:"tags,omitempty"`
 	Onboarding      *ScanStaffBadgesListResponseItemsItemOnboarding `json:"onboarding,omitempty"`
 }
@@ -21882,6 +21884,7 @@ type ScanStaffBadgesRetrieveResponse struct {
 	CreatedAt       int64                                      `json:"createdAt"`
 	EndedAt         *int64                                     `json:"endedAt"`
 	EndCause        *string                                    `json:"endCause"`
+	Factor          *string                                    `json:"factor,omitempty"`
 	Tags            []ScanStaffBadgesRetrieveResponseTagsItem  `json:"tags,omitempty"`
 	Onboarding      *ScanStaffBadgesRetrieveResponseOnboarding `json:"onboarding,omitempty"`
 }
