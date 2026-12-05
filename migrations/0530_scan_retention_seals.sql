@@ -112,6 +112,14 @@ BEGIN
   SELECT RAISE(ABORT, 'scan retention checkpoint is append only');
 END;
 
+-- A developer org holds no Live row, whoever writes it (0156). Created last, so they fire before the checks above.
+CREATE TRIGGER scan_retention_seals_developer_no_live BEFORE INSERT ON scan_retention_seals
+WHEN NEW.mode = 'live' AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = NEW.org_id AND o.kind = 'developer')
+BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;
+CREATE TRIGGER scan_retention_purges_developer_no_live BEFORE INSERT ON scan_retention_purges
+WHEN NEW.mode = 'live' AND EXISTS (SELECT 1 FROM orgs o WHERE o.id = NEW.org_id AND o.kind = 'developer')
+BEGIN SELECT RAISE(ABORT, 'a developer org holds no Live data'); END;
+
 -- Proofs written before the seals existed are sealed in a fixed order, so the sequence starts gapless.
 INSERT INTO scan_retention_seals (scan_id, org_id, mode, proof_mac)
 SELECT scan_id, org_id, mode, mac FROM scan_retention_proofs ORDER BY scan_id;
