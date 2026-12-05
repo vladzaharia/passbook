@@ -3435,6 +3435,8 @@ export type CreatedScanningDevice = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   settings: {
     checkIn?: {
@@ -3473,6 +3475,9 @@ export type CreatedScanningDevice = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   kiosk?: Record<string, unknown> | null;
   screenNetwork?: Array<string> | null;
@@ -4968,6 +4973,7 @@ export type MembershipsListResponse = {
     accessPaused?: boolean;
   }>;
   nextCursor: string | null;
+  idpRoles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
 };
 
 export type MembershipsRevokeResponse = {
@@ -5541,6 +5547,15 @@ export type NfcBindingsDeleteResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
+  } | null;
 };
 
 export type NfcBindingsUpdateParams = {
@@ -5583,6 +5598,15 @@ export type NfcBindingsUpdateResponse = {
     expiresAt?: number | null;
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+  } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
   } | null;
 };
 
@@ -5705,11 +5729,13 @@ export type NfcKeysetsCreateParams = {
   name: string;
   diversify?: boolean;
   confirmShared?: true;
+  pageKeying?: boolean;
   generate: true;
 } | {
   name: string;
   diversify?: boolean;
   confirmShared?: true;
+  pageKeying?: boolean;
   metaKey: string;
   fileKey: string;
 } | {
@@ -5726,6 +5752,7 @@ export type NfcKeysetsCreateResponse = {
   perTag: boolean;
   createdAt: number;
   disabledAt: number | null;
+  pageKeying?: boolean;
   keys: {
     metaKey: string;
     fileKey: string;
@@ -5748,6 +5775,7 @@ export type NfcKeysetsDisableResponse = {
   perTag: boolean;
   createdAt: number;
   disabledAt: number | null;
+  pageKeying?: boolean;
   versions: Array<{
     version: number;
     state: "active" | "retiring" | "retired";
@@ -5786,6 +5814,7 @@ export type NfcKeysetsListResponse = {
     perTag: boolean;
     createdAt: number;
     disabledAt: number | null;
+    pageKeying?: boolean;
     versions: Array<{
       version: number;
       state: "active" | "retiring" | "retired";
@@ -5813,6 +5842,7 @@ export type NfcKeysetsReenrollResponse = {
     perTag: boolean;
     createdAt: number;
     disabledAt: number | null;
+    pageKeying?: boolean;
     versions: Array<{
       version: number;
       state: "active" | "retiring" | "retired";
@@ -5832,6 +5862,7 @@ export type NfcKeysetsRetireKeyResponse = {
   perTag: boolean;
   createdAt: number;
   disabledAt: number | null;
+  pageKeying?: boolean;
   versions: Array<{
     version: number;
     state: "active" | "retiring" | "retired";
@@ -5850,6 +5881,7 @@ export type NfcKeysetsRevokeKeyResponse = {
   perTag: boolean;
   createdAt: number;
   disabledAt: number | null;
+  pageKeying?: boolean;
   versions: Array<{
     version: number;
     state: "active" | "retiring" | "retired";
@@ -5877,6 +5909,7 @@ export type NfcKeysetsRotateResponse = {
   perTag: boolean;
   createdAt: number;
   disabledAt: number | null;
+  pageKeying?: boolean;
   keys: {
     metaKey: string;
     fileKey: string;
@@ -5916,7 +5949,7 @@ export type NfcReaderStatus = {
 
 export type NfcTagJobsCancelResponse = {
   id: string;
-  kind: "write" | "spares" | "rekey";
+  kind: "write" | "spares" | "rekey" | "key";
   state: "pending" | "active" | "done" | "cancelled" | "expired" | "failed";
   mode: "live" | "test";
   deviceId: string;
@@ -5924,6 +5957,7 @@ export type NfcTagJobsCancelResponse = {
   passId: string | null;
   passTitle: string | null;
   tagId: string | null;
+  keysetId?: string | null;
   binding: "pass" | "user" | null;
   lock: "none" | "password" | "permanent";
   targetCount: number;
@@ -5936,12 +5970,12 @@ export type NfcTagJobsCancelResponse = {
   lastDeviceAt: number | null;
   endedAt: number | null;
   endedBy: "creator" | "device" | "system" | null;
-  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
   lastItem: {
     via: "write" | "program" | "link";
     state: "started" | "completed" | "aborted" | "expired";
     reason: "moved" | "cancelled" | "failed" | null;
-    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
     at: number;
   } | null;
   takeOver: boolean;
@@ -5949,17 +5983,18 @@ export type NfcTagJobsCancelResponse = {
 
 export type NfcTagJobsCreateParams = {
   deviceId: string;
-  kind: "write" | "spares" | "rekey";
+  kind: "write" | "spares" | "rekey" | "key";
   passId?: string;
   binding?: "pass" | "user";
   count?: number;
   tagId?: string;
+  keysetId?: string;
   lock?: "none" | "password" | "permanent";
 };
 
 export type NfcTagJobsCreateResponse = {
   id: string;
-  kind: "write" | "spares" | "rekey";
+  kind: "write" | "spares" | "rekey" | "key";
   state: "pending" | "active" | "done" | "cancelled" | "expired" | "failed";
   mode: "live" | "test";
   deviceId: string;
@@ -5967,6 +6002,7 @@ export type NfcTagJobsCreateResponse = {
   passId: string | null;
   passTitle: string | null;
   tagId: string | null;
+  keysetId?: string | null;
   binding: "pass" | "user" | null;
   lock: "none" | "password" | "permanent";
   targetCount: number;
@@ -5979,12 +6015,12 @@ export type NfcTagJobsCreateResponse = {
   lastDeviceAt: number | null;
   endedAt: number | null;
   endedBy: "creator" | "device" | "system" | null;
-  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
   lastItem: {
     via: "write" | "program" | "link";
     state: "started" | "completed" | "aborted" | "expired";
     reason: "moved" | "cancelled" | "failed" | null;
-    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
     at: number;
   } | null;
   takeOver: boolean;
@@ -5992,7 +6028,7 @@ export type NfcTagJobsCreateResponse = {
 
 export type NfcTagJobsRetrieveResponse = {
   id: string;
-  kind: "write" | "spares" | "rekey";
+  kind: "write" | "spares" | "rekey" | "key";
   state: "pending" | "active" | "done" | "cancelled" | "expired" | "failed";
   mode: "live" | "test";
   deviceId: string;
@@ -6000,6 +6036,7 @@ export type NfcTagJobsRetrieveResponse = {
   passId: string | null;
   passTitle: string | null;
   tagId: string | null;
+  keysetId?: string | null;
   binding: "pass" | "user" | null;
   lock: "none" | "password" | "permanent";
   targetCount: number;
@@ -6012,12 +6049,12 @@ export type NfcTagJobsRetrieveResponse = {
   lastDeviceAt: number | null;
   endedAt: number | null;
   endedBy: "creator" | "device" | "system" | null;
-  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
   lastItem: {
     via: "write" | "program" | "link";
     state: "started" | "completed" | "aborted" | "expired";
     reason: "moved" | "cancelled" | "failed" | null;
-    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
     at: number;
   } | null;
   takeOver: boolean;
@@ -6025,7 +6062,7 @@ export type NfcTagJobsRetrieveResponse = {
 
 export type NfcTagJobsTakeOverResponse = {
   id: string;
-  kind: "write" | "spares" | "rekey";
+  kind: "write" | "spares" | "rekey" | "key";
   state: "pending" | "active" | "done" | "cancelled" | "expired" | "failed";
   mode: "live" | "test";
   deviceId: string;
@@ -6033,6 +6070,7 @@ export type NfcTagJobsTakeOverResponse = {
   passId: string | null;
   passTitle: string | null;
   tagId: string | null;
+  keysetId?: string | null;
   binding: "pass" | "user" | null;
   lock: "none" | "password" | "permanent";
   targetCount: number;
@@ -6045,12 +6083,12 @@ export type NfcTagJobsTakeOverResponse = {
   lastDeviceAt: number | null;
   endedAt: number | null;
   endedBy: "creator" | "device" | "system" | null;
-  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
   lastItem: {
     via: "write" | "program" | "link";
     state: "started" | "completed" | "aborted" | "expired";
     reason: "moved" | "cancelled" | "failed" | null;
-    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
     at: number;
   } | null;
   takeOver: boolean;
@@ -6380,6 +6418,15 @@ export type NfcTagsAssignResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
+  } | null;
 };
 
 export type NfcTagsListForPassResponse = {
@@ -6418,6 +6465,15 @@ export type NfcTagsListForPassResponse = {
       expiresAt?: number | null;
       endedAt: number | null;
       endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+    } | null;
+    keyedBy?: {
+      via: "device" | "station" | "supplier";
+      scannerId?: string;
+      scannerName?: string;
+      transport?: "builtin" | "usb";
+      jobId?: string;
+      creatorId?: string;
+      at: number;
     } | null;
   }>;
   nextCursor: string | null;
@@ -6459,6 +6515,15 @@ export type NfcTagsListForUserResponse = {
       expiresAt?: number | null;
       endedAt: number | null;
       endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+    } | null;
+    keyedBy?: {
+      via: "device" | "station" | "supplier";
+      scannerId?: string;
+      scannerName?: string;
+      transport?: "builtin" | "usb";
+      jobId?: string;
+      creatorId?: string;
+      at: number;
     } | null;
     orgId: string;
     orgName: string;
@@ -6529,6 +6594,15 @@ export type NfcTagsListResponse = {
       endedAt: number | null;
       endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
     } | null;
+    keyedBy?: {
+      via: "device" | "station" | "supplier";
+      scannerId?: string;
+      scannerName?: string;
+      transport?: "builtin" | "usb";
+      jobId?: string;
+      creatorId?: string;
+      at: number;
+    } | null;
   }>;
   nextCursor: string | null;
 };
@@ -6574,6 +6648,15 @@ export type NfcTagsRebindResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
+  } | null;
 };
 
 export type NfcTagsReportLostResponse = {
@@ -6611,6 +6694,15 @@ export type NfcTagsReportLostResponse = {
     expiresAt?: number | null;
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+  } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
   } | null;
 };
 
@@ -6650,6 +6742,15 @@ export type NfcTagsRestoreResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
+  } | null;
 };
 
 export type NfcTagsRetireResponse = {
@@ -6688,6 +6789,15 @@ export type NfcTagsRetireResponse = {
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
   } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
+  } | null;
 };
 
 export type NfcTagsRetrieveResponse = {
@@ -6725,6 +6835,15 @@ export type NfcTagsRetrieveResponse = {
     expiresAt?: number | null;
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+  } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
   } | null;
 };
 
@@ -6768,6 +6887,15 @@ export type NfcTagsUpdateResponse = {
     expiresAt?: number | null;
     endedAt: number | null;
     endCause: "admin" | "staff" | "undo" | "lost" | "replaced" | "moved" | "holder_changed" | "pass_deleted" | "no_passes" | "offboard" | "visitor_out" | "pass_ended" | "tag_retired" | "channel_off" | "expired" | "type_changed" | null;
+  } | null;
+  keyedBy?: {
+    via: "device" | "station" | "supplier";
+    scannerId?: string;
+    scannerName?: string;
+    transport?: "builtin" | "usb";
+    jobId?: string;
+    creatorId?: string;
+    at: number;
   } | null;
 };
 
@@ -7099,7 +7227,7 @@ export type OrgsEntitlementsRetrieveResponse = {
   preset: string | null;
   label: string | null;
   items: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     value: number | string | Array<string> | null;
     source: "preset" | "override";
   }>;
@@ -7111,12 +7239,12 @@ export type OrgsPlanRetrieveResponse = {
   preset: string | null;
   label: string | null;
   limits: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     limit: number | null;
     used: number | null;
   }>;
   meters: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     meter: "passes_issued" | "emails" | "ai_credits";
     limit: number | null;
     used: number;
@@ -14551,7 +14679,7 @@ export type PlatformOrgsEntitlementsRetrieveResponse = {
   revision: number;
   updatedAt: number | null;
   items: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     value: number | string | Array<string> | null;
     presetValue: number | string | Array<string> | null;
     source: "preset" | "override";
@@ -14583,7 +14711,7 @@ export type PlatformOrgsEntitlementsUpdateResponse = {
   revision: number;
   updatedAt: number | null;
   items: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     value: number | string | Array<string> | null;
     presetValue: number | string | Array<string> | null;
     source: "preset" | "override";
@@ -14681,12 +14809,12 @@ export type PlatformOrgsPlanRetrieveResponse = {
   preset: string | null;
   label: string | null;
   limits: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     limit: number | null;
     used: number | null;
   }>;
   meters: Array<{
-    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
+    key: "templates" | "templates.uploads" | "templates.stylesBlocked" | "wallet.google" | "wallet.samsung" | "email.perDay" | "brand.mark" | "brand.liveCode" | "domains" | "audit.retentionDays" | "audit.export" | "reports.full" | "print" | "passes.locations" | "passes.beacons" | "passes.rolling" | "join.perDay" | "passes.changesPerDay" | "passes.live" | "passes.test" | "passes.issuedPerMonth" | "email.perMonth" | "passes.issuePaused" | "messages.perDay" | "messages.scheduled" | "messages.rules" | "scanning.devices" | "scanning.staff" | "scanning.zones" | "scanning.desk" | "scanning.selfCheckIn" | "scanning.kioskWalkIn" | "scanning.rules" | "scanning.approvals" | "scanning.display" | "scanning.displayCustom" | "scans.retentionDays" | "nfc" | "nfc.tags" | "nfc.lending" | "nfc.wallet" | "members" | "members.developers" | "roles.advanced" | "api" | "api.rateTier" | "api.orgRate" | "api.keys" | "api.ipAllow" | "webhooks" | "webhooks.endpoints" | "identity.own" | "identity.managed" | "bundles" | "connections" | "connectors" | "ai.credits";
     meter: "passes_issued" | "emails" | "ai_credits";
     limit: number | null;
     used: number;
@@ -17540,6 +17668,9 @@ export type Problem = {
   signInUrl?: string;
   operationId?: string;
   headVersion?: string;
+  required?: "low" | "medium" | "high" | "top";
+  have?: "low" | "medium" | "high" | "top";
+  stepUp?: boolean;
 };
 
 export type PushFailedEvent = {
@@ -18833,6 +18964,7 @@ export type ScanHelpListResponse = {
     grantExpiresAt: number | null;
     usedScanId: string | null;
     version: number;
+    noteCount?: number;
   }>;
   nextCursor: string | null;
 };
@@ -18874,6 +19006,7 @@ export type ScanHelpRetrieveResponse = {
   grantExpiresAt: number | null;
   usedScanId: string | null;
   version: number;
+  noteCount?: number;
 };
 
 export type ScanHostsCreateParams = {
@@ -19307,6 +19440,7 @@ export type ScanRecord = {
   undoneAt: number | null;
   undoneBy: string | null;
   undoes: string | null;
+  identifyId?: string | null;
 };
 
 export type ScanRoster = {
@@ -19411,6 +19545,7 @@ export type ScanSession = {
       stepLevel?: "low" | "medium" | "high" | "top";
       stepUntil?: number;
     };
+    cameraDefault?: "on" | "off" | null;
   } | null;
   levels?: {
     signIn: "low" | "medium" | "high" | "top";
@@ -19432,6 +19567,12 @@ export type ScanSession = {
   csrfToken: string | null;
   undoWindowMinutes: number;
   counts: ScanCounts;
+  identify?: {
+    allowed: boolean;
+    start: "check_in" | "identify";
+  };
+  noteSuggestions?: Array<string>;
+  resultFrame?: boolean;
 };
 
 export type ScanSessionOrKiosk = ScanSession | {
@@ -19613,6 +19754,9 @@ export type ScanSetupAnswer = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
+      resultFrame?: boolean | null;
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -19637,6 +19781,8 @@ export type ScanSetupAnswer = {
           arrangement?: string;
         };
         follows?: Array<string>;
+        identify?: "off" | "allowed" | "default";
+        camera?: "on" | "off";
       };
       role: "scan" | "customer" | "monitor";
     }>;
@@ -19725,6 +19871,9 @@ export type ScanSetupsCreateParams = {
     display?: {
       arrangement?: string;
     };
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   timeZone: string;
   watch?: {
@@ -19934,6 +20083,9 @@ export type ScanSetupsUpdateParams = {
     display?: {
       arrangement?: string;
     };
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   watch?: {
     scannerIds?: Array<string>;
@@ -20014,6 +20166,8 @@ export type ScanStaff = {
     name: string | null;
   } | null;
   overridesThisHour?: number;
+  identify?: boolean;
+  cameraDefault?: "on" | "off" | null;
 };
 
 export type ScanStaffBadgesListResponse = {
@@ -20115,6 +20269,8 @@ export type ScanStaffCreateParams = {
   orgId: string;
   name: string;
   role: "door" | "desk" | "manager";
+  identify?: boolean;
+  cameraDefault?: "on" | "off" | null;
 };
 
 export type ScanStaffCreateResponse = {
@@ -20323,6 +20479,8 @@ export type ScanStaffUpdateParams = {
   name?: string;
   role?: "door" | "desk" | "manager";
   disabled?: boolean;
+  identify?: boolean;
+  cameraDefault?: "on" | "off" | null;
 };
 
 export type ScanSummary = {
@@ -20438,6 +20596,8 @@ export type ScanWorkspace = {
       display?: {
         arrangement?: string;
       };
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
     };
     settings: {
       checkIn?: {
@@ -20476,6 +20636,9 @@ export type ScanWorkspace = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
+      resultFrame?: boolean | null;
     };
     kiosk?: Record<string, unknown> | null;
     screenNetwork?: Array<string> | null;
@@ -20795,6 +20958,9 @@ export type ScannerSettings = {
   display?: {
     arrangement?: string;
   };
+  identify?: "off" | "allowed" | "default";
+  camera?: "on" | "off";
+  resultFrame?: boolean | null;
 };
 
 export type ScannerStatusChangedEvent = {
@@ -20910,6 +21076,9 @@ export type ScannersCreateParams = {
     display?: {
       arrangement?: string;
     };
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   timeZone: string;
 };
@@ -21009,6 +21178,9 @@ export type ScannersUpdateParams = {
     display?: {
       arrangement?: string;
     };
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
 };
 
@@ -21062,6 +21234,8 @@ export type ScanningDevice = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   settings: {
     checkIn?: {
@@ -21100,6 +21274,9 @@ export type ScanningDevice = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   kiosk?: Record<string, unknown> | null;
   screenNetwork?: Array<string> | null;
@@ -21170,6 +21347,9 @@ export type ScanningSession = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -21264,6 +21444,9 @@ export type ScanningSessionDetail = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -21372,6 +21555,9 @@ export type ScanningSessionsCreateParams = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -21508,6 +21694,8 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
         arrangement?: string;
       };
       follows?: Array<string>;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
     };
     settings: {
       checkIn?: {
@@ -21546,6 +21734,9 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
+      resultFrame?: boolean | null;
     };
     kiosk?: Record<string, unknown> | null;
     screenNetwork?: Array<string> | null;
@@ -21608,6 +21799,8 @@ export type ScanningSessionsDevicesCreateParams = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   kiosk?: {
     entries: {
@@ -21837,6 +22030,8 @@ export type ScanningSessionsDevicesSetTypeResponse = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   settings: {
     checkIn?: {
@@ -21875,6 +22070,9 @@ export type ScanningSessionsDevicesSetTypeResponse = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
   };
   kiosk?: Record<string, unknown> | null;
   screenNetwork?: Array<string> | null;
@@ -21929,6 +22127,8 @@ export type ScanningSessionsDevicesUpdateParams = {
       arrangement?: string;
     };
     follows?: Array<string>;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
   };
   revision?: number;
   kiosk?: {
@@ -22170,6 +22370,9 @@ export type ScanningSessionsSetupParams = {
       appearance?: "system" | "light" | "dark";
       monitorAudience?: "public" | "staff";
       sound?: boolean;
+      identify?: "off" | "allowed" | "default";
+      camera?: "on" | "off";
+      resultFrame?: boolean | null;
       customer?: {
         welcome?: string;
         refusedLine?: string;
@@ -22229,6 +22432,9 @@ export type ScanningSessionsUpdateParams = {
     appearance?: "system" | "light" | "dark";
     monitorAudience?: "public" | "staff";
     sound?: boolean;
+    identify?: "off" | "allowed" | "default";
+    camera?: "on" | "off";
+    resultFrame?: boolean | null;
     customer?: {
       welcome?: string;
       refusedLine?: string;
@@ -23695,6 +23901,9 @@ export type TerminalActParams = {
     overrideId: string;
   } | {
     approveAs: string;
+  };
+  origin?: {
+    identifyId: string;
   };
 };
 

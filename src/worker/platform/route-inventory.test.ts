@@ -99,6 +99,7 @@ const PUBLIC = [
   'GET /p/:token/print/art/:name',
   'GET /p/:token/wallet/:provider',
   'POST /p/:token/wallet/:provider',
+  'GET /p/live.js',
   'GET /p/save.js',
   'GET /p/sw.js',
   'GET /p/wallet/samsung/:offer',

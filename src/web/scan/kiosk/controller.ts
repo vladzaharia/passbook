@@ -8,6 +8,7 @@ import type { KioskApi } from './api.ts';
 import { type EffectEnv, runEffect } from './effects.ts';
 import { guardKioskApi } from './guard.ts';
 import { heartbeatBody, type KioskCameraState, type KioskHeartbeat } from './heartbeat.ts';
+import { heartbeatHalt } from './heartbeat-halt.ts';
 import { createKioskOffline, rosterQualifies } from './offline.ts';
 import type { KioskOfflineStores } from './offline-store.ts';
 import { cleanupOf, initialState, nextDeadline } from './reduce.ts';
@@ -159,8 +160,15 @@ export function createKioskController(deps: KioskDeps) {
       return config;
     } catch (error) {
       deps.report?.('kiosk.config_failed', error);
+      lapsed(error);
       return null;
     }
+  }
+
+  /** The plan no longer includes Kiosk: the screen is the closed slate until a call succeeds again. */
+  function lapsed(error: unknown): void {
+    if (error instanceof ScanApiError && error.code === 'FEATURE_NOT_INCLUDED')
+      dispatch({ type: 'halt', halt: 'suspended' });
   }
 
   /** Doubles the wait per failure, up to `cap`. */
@@ -179,12 +187,13 @@ export function createKioskController(deps: KioskDeps) {
       if (seq === haltSeq)
         dispatch({
           type: 'halt',
-          halt: res.paused ? 'paused' : state.halt === 'closed' ? 'closed' : null,
+          halt: heartbeatHalt(res, state.halt),
         });
       if (res.configEpoch !== state.config?.configEpoch) await loadConfig();
     } catch (error) {
       beatFails = struggling(error) ? beatFails + 1 : 0;
       deps.report?.('kiosk.heartbeat_failed', error);
+      lapsed(error);
       if (unreachable(error)) setOnline(false);
     }
     if (!stopped)
@@ -212,6 +221,7 @@ export function createKioskController(deps: KioskDeps) {
     } catch (error) {
       pollFails = struggling(error) ? pollFails + 1 : 0;
       deps.report?.('kiosk.poll_failed', error);
+      lapsed(error);
       if (unreachable(error)) setOnline(false);
     }
     if (!stopped)

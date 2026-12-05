@@ -4,7 +4,7 @@ import { orgIsDeveloper } from '../orgs/repo-entitlements.ts';
 
 /**
  * A developer org's key holds the sandbox ceiling: never key minting, a terminal's scope or scanning setup. Mint
- * and rotation both call this (the trigger in 0183 is the second line). The refusal names the scopes.
+ * and rotation both call this (the `api_keys_developer_scope_ceiling` triggers are the second line). The refusal names the scopes.
  */
 export async function assertSandboxCeiling(
   db: D1Database,
