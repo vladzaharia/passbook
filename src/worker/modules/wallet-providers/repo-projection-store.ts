@@ -61,7 +61,28 @@ function decode(row: StoredCandidate): ProjectionCandidate | null {
     return null;
   }
 }
+export interface TenantScope {
+  orgId: string;
+  mode: Mode;
+}
+
+/** The candidate `id` inside the org and mode of `scope`; another tenant's or mode's id reads as null. */
 export async function getProjectionCandidate(
+  db: D1Database,
+  scope: TenantScope,
+  id: string,
+): Promise<ProjectionCandidate | null> {
+  const row = await first<StoredCandidate>(
+    db,
+    `SELECT ${candidateColumns} FROM template_candidates WHERE id = ? AND org_id = ? AND mode = ?
+      AND provider IN ('google','samsung') AND credential_keyset_commitment = ${pinnedKeysetSql}`,
+    [id, scope.orgId, scope.mode],
+  );
+  return row ? decode(row) : null;
+}
+
+/** System helper: no tenant in hand (a job payload, the sync job's list). Never reach from a route. */
+export async function systemProjectionCandidate(
   db: D1Database,
   id: string,
 ): Promise<ProjectionCandidate | null> {

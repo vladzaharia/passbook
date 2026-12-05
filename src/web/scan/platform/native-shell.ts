@@ -18,6 +18,7 @@ export const PAGE_SHELL_FEATURES: readonly NativeShellFeature[] = [
   'shell',
   'crashReports',
   'lockTask',
+  'deviceMode',
 ];
 
 export type ShellCode =
@@ -146,6 +147,12 @@ export function createNativeShell(send: (message: object) => void, hooks: Native
     openWindow: (kind: 'admin' | 'customer', path: string) =>
       run('shell', { op: 'openWindow', kind, path }),
     lockTask: (on: boolean) => run('lockTask', { op: 'lockTask', on }),
+    /** Asks the shell to re-read its device type now; it answers with a `deviceMode` event echoing the id. False when not advertised. */
+    deviceModeHint(): boolean {
+      if (!features.has('deviceMode')) return false;
+      send({ op: 'deviceMode', id: `shell-${++seq}` });
+      return true;
+    },
     crashReportsAck(ids: string[]) {
       if (!features.has('crashReports') || ids.length === 0) return;
       send({ op: 'crashReportsAck', ids: ids.slice(0, 20) });

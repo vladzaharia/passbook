@@ -203,6 +203,10 @@ export const JobSchema = z.discriminatedUnion('kind', [
     total: z.number().int().nonnegative().optional(),
     done: z.number().int().nonnegative().optional(),
     skipped: z.number().int().nonnegative().optional(),
+    /** Who started the run, re-proved before each page; absent for a system start. Carried here so no operation row is needed. */
+    starter: z
+      .object({ type: z.enum(['user', 'api_key']), id: z.string().min(1).max(64) })
+      .optional(),
   }),
   /** A claim found a release's wallet art missing: cut and store it again, as publication did. */
   z.object({ kind: z.literal('wallet.google_art'), candidateId: z.string().min(1).max(64) }),

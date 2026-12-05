@@ -5,6 +5,7 @@ import { ManualClock } from './clock.ts';
 import type { AppBindings } from './context.ts';
 import { first } from './db.ts';
 import type { AppEnv } from './env.ts';
+import { ConflictError } from './errors.ts';
 import {
   IDEMPOTENCY_TTL_MS,
   type IdempotencyScope,
@@ -179,6 +180,77 @@ describe('withIdempotency', () => {
     clock.advance(16 * 60_000);
     const r = await withIdempotency(ctx, s, async () => ({ status: 200, body: 'second' }));
     expect(r).toMatchObject({ body: 'second', replayed: false });
+    release?.();
+    await stuck;
+  });
+
+  it('with reclaim false keeps the claim after an unexpected error, and releases it after a refusal', async () => {
+    const { ctx, scope } = setup();
+    const lost = scope({ key: 'no-reclaim-lost' });
+    await expect(
+      withIdempotency(
+        ctx,
+        lost,
+        async () => {
+          throw new Error('after commit');
+        },
+        { reclaim: false },
+      ),
+    ).rejects.toThrow('after commit');
+    let runs = 0;
+    const again = () => {
+      runs++;
+      return Promise.resolve({ status: 201, body: 'ok' });
+    };
+    await expect(withIdempotency(ctx, lost, again, { reclaim: false })).rejects.toMatchObject({
+      status: 409,
+    });
+    expect(runs).toBe(0);
+    const refused = scope({ key: 'no-reclaim-refused' });
+    await expect(
+      withIdempotency(
+        ctx,
+        refused,
+        async () => {
+          throw new ConflictError('No.', 'SOME_REFUSAL');
+        },
+        { reclaim: false },
+      ),
+    ).rejects.toMatchObject({ code: 'SOME_REFUSAL' });
+    expect(await withIdempotency(ctx, refused, again, { reclaim: false })).toMatchObject({
+      replayed: false,
+    });
+    expect(runs).toBe(1);
+  });
+
+  it('with reclaim false never re-runs a stale unsettled claim and says to retry without the key', async () => {
+    const { clock, ctx, scope } = setup();
+    const s = scope({ key: 'no-reclaim-dead' });
+    let release: (() => void) | undefined;
+    const stuck = withIdempotency(
+      ctx,
+      s,
+      () => new Promise((resolve) => (release = () => resolve({ status: 200, body: 'late' }))),
+      { reclaim: false },
+    );
+    await new Promise((r) => setTimeout(r, 20));
+    clock.advance(16 * 60_000);
+    let runs = 0;
+    await expect(
+      withIdempotency(
+        ctx,
+        s,
+        async () => {
+          runs++;
+          return { status: 200, body: 'x' };
+        },
+        { reclaim: false },
+      ),
+    ).rejects.toMatchObject({
+      status: 409,
+      message: 'The first request did not finish. Retry without the Idempotency-Key.',
+    });
+    expect(runs).toBe(0);
     release?.();
     await stuck;
   });

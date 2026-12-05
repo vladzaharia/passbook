@@ -20,6 +20,7 @@ import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { credentialOnce, withoutSecrets } from './credential-once.ts';
 import { charged } from './key-credentials.ts';
 import { createScanningDevice } from './scanning-devices.ts';
+import { assertWritable } from './scanning-session-fence.ts';
 import { loadScanningSession } from './scanning-sessions.ts';
 import { sessionAuthority } from './target-authority.ts';
 
@@ -67,6 +68,7 @@ export function registerSessionDevices(router: Router): void {
         auth.kind === 'api_key'
           ? await tenantAuthorityOf(ctx, auth, row.org_id, 'scanning:manage')
           : await sessionAuthority(ctx, auth, row.org_id, 'scanning:manage');
+      assertWritable(row);
       const actorId = auth.kind === 'api_key' ? auth.keyId : currentUserId(c);
       const input = c.req.valid('json');
       const origin = new URL(c.req.url).origin;

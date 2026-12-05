@@ -31,7 +31,7 @@ async function samsungUpdateReady(
 ): Promise<boolean> {
   const release = await getRelease(ctx.env.DB, op.projectionReleaseId);
   const candidate = release?.candidateId
-    ? await getProjectionCandidate(ctx.env.DB, release.candidateId)
+    ? await getProjectionCandidate(ctx.env.DB, op, release.candidateId)
     : null;
   if (candidate?.provider !== 'samsung') return false;
   return ensureSamsungCardState(ctx, candidate);

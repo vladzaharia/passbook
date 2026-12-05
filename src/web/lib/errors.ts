@@ -1,5 +1,10 @@
+import { z } from 'zod';
 import { ProblemSchema } from '@/shared/contracts/common.ts';
 import { FORBIDDEN_MESSAGE, STATE_COPY } from '@/shared/copy/states.ts';
+
+const RefusedDevicesSchema = z.object({
+  devices: z.array(z.object({ id: z.string(), code: z.string() })),
+});
 
 export interface ApiErrorInit {
   status: number;
@@ -19,6 +24,8 @@ export interface ApiErrorInit {
   /** OVER_NEW_LIMIT: the new plan's cap and what the organization has to hold. */
   limit?: number;
   need?: number;
+  /** A refused bulk device switch: which devices, and why. */
+  devices?: readonly { id: string; code: string }[];
 }
 
 export class ApiError extends Error {
@@ -40,6 +47,7 @@ export class ApiError extends Error {
   readonly feature: string | undefined;
   readonly limit: number | undefined;
   readonly need: number | undefined;
+  readonly devices: readonly { id: string; code: string }[];
 
   constructor(init: ApiErrorInit) {
     super(init.detail ?? init.title ?? init.code);
@@ -56,6 +64,7 @@ export class ApiError extends Error {
     this.feature = init.feature;
     this.limit = init.limit;
     this.need = init.need;
+    this.devices = init.devices ?? [];
   }
 
   get isForbidden(): boolean {
@@ -87,6 +96,11 @@ export function isApiError(error: unknown): error is ApiError {
   return error instanceof ApiError;
 }
 
+function refusedDevices(body: unknown): { devices?: { id: string; code: string }[] } {
+  const found = RefusedDevicesSchema.safeParse(body);
+  return found.success ? { devices: found.data.devices } : {};
+}
+
 /** Maps a non-2xx response body (problem+json or anything else) to an ApiError. */
 export function problemToError(status: number, body: unknown, retryAfter?: number): ApiError {
   const parsed = ProblemSchema.safeParse(body);
@@ -109,6 +123,7 @@ export function problemToError(status: number, body: unknown, retryAfter?: numbe
       ...(p.feature ? { feature: p.feature } : {}),
       ...(p.limit === undefined ? {} : { limit: p.limit }),
       ...(p.need === undefined ? {} : { need: p.need }),
+      ...refusedDevices(body),
       ...(retryAfter !== undefined ? { retryAfter } : {}),
     });
   }

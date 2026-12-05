@@ -171,7 +171,7 @@ export const dailyAmountCheck = (
   tenantCheck(
     'retention',
     `COALESCE((SELECT SUM(s.amount) FROM scans s WHERE s.org_id = {org} AND s.mode = {mode}
-       AND s.actor_key = ? AND s.action_kind IN ('add', 'take')
+       AND s.actor_key = ? AND s.action_kind IN ('add', 'take', 'set')
        AND s.outcome = 'ok' AND s.undone_by IS NULL AND s.at >= ?), 0) + ? <= ?`,
     [actorKey, since, amount, limit],
   );

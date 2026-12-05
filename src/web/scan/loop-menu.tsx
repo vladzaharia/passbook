@@ -4,6 +4,7 @@ import { errorMessage } from '../lib/errors.ts';
 import { endSession, leaveSignedOut } from '../lib/session.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import type { useTagUi } from './assign/use-tag-ui.tsx';
+import { useManageGrant } from './boot/use-manage-grant.ts';
 import { usePlatformSession } from './boot/use-platform-session.ts';
 import { ScanHardware } from './hardware/hardware-control.tsx';
 import type { MachineEvent } from './machine/access-events.ts';
@@ -42,10 +43,16 @@ export function LoopMenu(p: {
   };
   const push = usePush(api, session.principal === 'scanner' && Boolean(session.staff));
   const platform = usePlatformSession();
+  const orgId = session.workspace?.session.orgId;
+  const manageGrant = useManageGrant(orgId, session.principal === 'admin' || Boolean(platform));
   const access = menuAccess({
     principal: session.principal,
     staffRole: session.staff?.role,
     hasPolarisSession: Boolean(platform),
+    manageGrant,
+    workspace: session.workspace
+      ? { orgId: session.workspace.session.orgId, sessionId: session.workspace.session.id }
+      : null,
   });
   const menu = (
     <ScanMenu
@@ -86,6 +93,11 @@ export function LoopMenu(p: {
       onShift={() => p.showPanel('shift')}
       onEndShift={() => p.showPanel('end')}
       onManage={access.manage ? () => window.location.assign(access.manageHref) : undefined}
+      onAddScanner={
+        access.addScanner && access.addScannerHref
+          ? () => window.location.assign(access.addScannerHref as string)
+          : undefined
+      }
       onPolarisSignOut={
         access.polarisSignOut
           ? () =>

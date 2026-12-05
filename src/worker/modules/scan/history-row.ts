@@ -239,7 +239,7 @@ export const toHistoryRow = (r: HistoryRaw): HistoryRow => ({
   raw: r,
 });
 
-/** The scan as the event MAC names it. Null until the recorded Wallet and template versions exist. */
+/** The scan as the event record names it. Null until the recorded Wallet and template versions exist. */
 export function scanReferenceOf(
   raw: HistoryRaw,
 ): (ScanEventReference & { undoneBy: string | null }) | null {
