@@ -8,6 +8,5 @@ const result = await pb.printJobs.create({
   ],
   orgId: '0193a1b2-7c00-7000-8000-0000000000a1',
   face: 'front',
-  oldKey: false,
 });
 console.log(result);
