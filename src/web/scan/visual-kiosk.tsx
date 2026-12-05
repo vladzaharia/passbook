@@ -217,7 +217,14 @@ const controller = {
   dispatch: noop,
   read: noop,
   askAdmit: () => true,
-  staff: { lookup: done, admit: done, pause: done, resume: done, exit: done } as never,
+  staff: {
+    lookup: done,
+    admit: done,
+    pause: done,
+    resume: done,
+    exit: done,
+    unsent: async () => 3,
+  } as never,
 };
 
 const ALL = { lookup: true, code: true, walkin: true, help: true };
