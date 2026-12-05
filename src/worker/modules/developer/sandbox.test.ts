@@ -387,7 +387,7 @@ describe('a developer org never holds Live', () => {
     expect(tables.length).toBeGreaterThan(50);
     // SQLite fires the newest trigger first, so a table whose later migration adds its own insert checks may refuse
     // with that message; its guard trigger must still exist and the row must still be refused.
-    const othersFirst = new Set(['wallet_samsung_tombstones', 'api_keys']);
+    const othersFirst = new Set(['wallet_samsung_tombstones']);
     // The request log refuses a Live row in every org (0237), so it has no developer-only guard.
     const guardedEverywhere = new Set(['request_log']);
     for (const { name } of tables) {
