@@ -127,21 +127,16 @@ describe('http-json removals through the sync engine', () => {
 
   it('rule 11: an error on page 2 keeps the cursor and its start, and the resumed pass removes', async () => {
     size = 2;
-    const { id, passes } = await connect('flag', ids(5));
+    const { id, passes } = await connect('void', ids(5));
+    await sync(id, ids(5));
     await sync(id, ids(4));
-    await sync(id, ids(4));
-    await sync(id, ids(4));
-    expect(missingIds(passes)).toEqual(['m-4']);
-    kit.seams.missing.length = 0;
-    await run(kit.env.DB, 'UPDATE passes SET sync_error_code = NULL WHERE id = ?', [
-      passes.get('m-4') ?? '',
-    ]);
-    await sync(id, ids(4));
+    expect(kit.seams.missing).toEqual([]);
     fail = (page) => page === 2;
     await sync(id, ids(4));
     const mid = await state(id);
     expect(mid.p).toMatchObject({ n: 2 });
     expect(mid.f).toBeTypeOf('number');
+    expect(kit.seams.missing).toEqual([]);
     fail = null;
     await sync(id, ids(4));
     expect(missingIds(passes)).toEqual(['m-4']);
@@ -178,9 +173,10 @@ describe('http-json removals through the sync engine', () => {
     } as never);
     expect(await state(id)).toEqual({ p: null });
     size = 1000;
-    await sync(id, ids(2));
+    await service.update(kit.sctx, kit.actor, id, { config: listConfig() } as never);
     await sync(id, ids(2));
     expect(kit.seams.missing).toEqual([]);
+    expect((await state(id)).g).toBeTypeOf('number');
     await sync(id, ids(2));
     expect(kit.seams.missing).toEqual([{ passId: passes.get('m-2'), mode: 'void' }]);
   });
