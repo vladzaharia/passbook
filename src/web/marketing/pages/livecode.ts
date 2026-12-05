@@ -11,7 +11,10 @@ export function mountLiveCode(): void {
   const stage = root.querySelector<HTMLElement>('[data-lc-stage]');
   if (!stage) return;
   const load = () => void import('./livecode-mark.ts').then((m) => m.drawLiveCode(stage));
-  if (!('IntersectionObserver' in window)) return load();
+  if (!('IntersectionObserver' in window)) {
+    load();
+    return;
+  }
   const io = new IntersectionObserver(
     (es) => {
       if (!es.some((e) => e.isIntersecting)) return;

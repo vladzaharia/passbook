@@ -6,9 +6,10 @@ import { LIVE_CODE_MARKETING } from './livecode-copy.ts';
 
 const cell = (on: boolean): Cell => ({ kind: on ? 'yes' : 'no' });
 const cells = (on: (f: ReturnType<typeof planFacts>) => boolean): Record<LadderPlanId, Cell> =>
-  Object.fromEntries(
-    LADDER.map((id) => [id, cell(on(planFacts(presetValues(id))))]),
-  ) as Record<LadderPlanId, Cell>;
+  Object.fromEntries(LADDER.map((id) => [id, cell(on(planFacts(presetValues(id))))])) as Record<
+    LadderPlanId,
+    Cell
+  >;
 
 /** The LiveCode rows, read from each plan's entitlements so an edit to a plan shows without a copy change. */
 export const liveCodeRows = (): PricingRow[] => [
