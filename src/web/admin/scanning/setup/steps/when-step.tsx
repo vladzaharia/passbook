@@ -8,7 +8,7 @@ import {
   FormField,
   IconButton,
   Input,
-  RadioGroup,
+  SegmentedControl,
   SwitchRow,
   WeekGrid,
 } from '@/web/ui/index.ts';
@@ -94,14 +94,15 @@ export function WhenStep({ draft, set }: StepProps) {
   const patch = (p: Partial<HoursDraft>) => set({ hours: { ...h, ...p } } satisfies Partial<Draft>);
   return (
     <div className="grid gap-6">
-      <RadioGroup
-        legend="Open"
+      <SegmentedControl
+        label="Open"
+        block
         value={h.mode}
-        onValueChange={(mode) => patch({ mode: mode === 'set' ? 'set' : 'always' })}
         options={[
           { value: 'always', label: 'Always open' },
           { value: 'set', label: 'Set hours' },
         ]}
+        onValueChange={(mode) => patch({ mode: mode === 'set' ? 'set' : 'always' })}
       />
       <DependentSettings open={h.mode === 'set'} className="gap-6">
         {h.split ? (

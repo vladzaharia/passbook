@@ -1,12 +1,11 @@
 import { type AssuranceLevel, AssuranceLevelSchema } from '../../../shared/contracts/assurance.ts';
-import { first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
 import { minimumFor } from './badge-level.ts';
 import type { ScanActor } from './guard.ts';
 import { sessionMinimum } from './help-level.ts';
 import { maskedName, summaryOf } from './override-start.ts';
-import type { HelpRow } from './repo-help.ts';
+import { type HelpRow, requesterDeviceName } from './repo-help.ts';
 import { candidateById } from './repo-lookup.ts';
 import { getStaff } from './repo-staff.ts';
 import { tagCardPhoto } from './tags-card.ts';
@@ -24,15 +23,11 @@ export async function helpDetail(
 ) {
   const db = ctx.env.DB;
   const [device, staff, candidate] = await Promise.all([
-    first<{ name: string }>(
-      db,
-      'SELECT name FROM scanners WHERE id = ? AND org_id = ? AND mode = ?',
-      [row.requester_scanner_id, row.org_id, row.mode],
-    ),
+    requesterDeviceName(db, row),
     row.requester_staff_id ? getStaff(db, row.org_id, row.requester_staff_id) : null,
     row.pass_id ? candidateById(db, row.org_id, row.pass_id, row.mode) : null,
   ]);
-  const deviceName = device?.name ?? null;
+  const deviceName = device ?? null;
   const summary = await summaryOf(
     ctx,
     { ...actor, name: deviceName ?? actor.name },

@@ -64,7 +64,7 @@ test('New organization: Basics, Plan, Review, then the org opens', async ({ page
   await dialog.getByRole('button', { name: 'Next' }).click({ force: true });
   await expect(dialog.getByText('Required.')).toBeVisible();
   await dialog.getByLabel('Name').fill(name);
-  await expect(dialog.getByLabel('Slug')).not.toHaveValue('');
+  await expect(dialog.getByRole('textbox', { name: 'Slug' })).not.toHaveValue('');
   await dialog.getByRole('button', { name: 'Next' }).click();
 
   await expect(dialog.getByRole('heading', { name: 'Pick a plan' })).toBeVisible();
@@ -139,6 +139,13 @@ test('Use blueprint: logo, Edit from Review, Open designer', async ({ page }) =>
   await page.getByRole('button', { name: 'Next' }).click();
   await expect(page.getByRole('heading', { name: 'Pick the look' })).toBeVisible();
 
+  // An earlier spec gives the shared org a logo; then the step shows it until this template overrides it.
+  const override = page
+    .getByRole('region', { name: 'Logo' })
+    .getByRole('button', { name: /^Override/ });
+  // The org's brand arrives after the step opens; the switch shows once it has.
+  await expect(page.getByRole('switch', { name: 'Use for all passes' })).toBeVisible();
+  if (await override.isVisible()) await override.click();
   await page.locator('input[type=file]').setInputFiles({
     name: 'brand.png',
     mimeType: 'image/png',

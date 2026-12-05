@@ -507,7 +507,8 @@ describe('idp_drift and idp_target_state', () => {
         }),
       );
     expect(await drift({ kind: 'bogus' })).toMatch(/CHECK/);
-    for (const target of ['personal', 'staff', 'beta']) expect(await drift({ target }), target).toBeNull();
+    for (const target of ['personal', 'staff', 'beta'])
+      expect(await drift({ target }), target).toBeNull();
     for (const target of ['admin', 'g:', 'g:A', 'g:a', 'g:ab-c', `g:${'a'.repeat(41)}`])
       expect(await drift({ target }), target).toMatch(/CHECK/);
     expect(await drift({ resolved_at: now })).toMatch(/CHECK/);

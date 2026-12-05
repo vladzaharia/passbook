@@ -5817,7 +5817,6 @@
         "tech": "a",
         "source": "native"
       },
-      "prove": ["prove"],
       "bind": {
         "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
         "scope": "pass"
@@ -7394,6 +7393,73 @@
         "endCause": null
       },
       "refusal": "PASS_NOT_FOUND"
+    }
+  },
+  "scan.getScanApprovalsReceipts": {
+    "response": {
+      "items": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-dc879886531a",
+          "at": 1795570500000,
+          "passLabel": "Day pass",
+          "deviceName": "Side door phone",
+          "summary": {
+            "action": "issue",
+            "amount": 14,
+            "max": 2,
+            "reason": "Already scanned today.",
+            "holder": "Ada Example",
+            "device": "iPhone 15"
+          },
+          "outcome": "granted",
+          "level": "low"
+        }
+      ]
+    }
+  },
+  "scan.postScanApprovalsByIdNotMe": {
+    "request": {
+      "pin": "699644"
+    },
+    "response": {
+      "ok": true
+    }
+  },
+  "scan.getScanPracticeProgress": {
+    "response": {
+      "items": [
+        {
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "round": "scanner",
+          "state": "not_started",
+          "run": "round",
+          "currentStep": "scanner.start",
+          "chapter": "ins_outs",
+          "stepsDone": ["scanner.start"],
+          "kitEdition": "2026-12",
+          "practisedAt": 1795570500000,
+          "updatedAt": 1795399200000
+        }
+      ]
+    }
+  },
+  "scan.postScanPracticeProgress": {
+    "request": {
+      "kind": "step_done",
+      "round": "scanner",
+      "step": "scanner.start"
+    },
+    "response": {
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+      "round": "scanner",
+      "state": "not_started",
+      "run": "round",
+      "currentStep": "scanner.start",
+      "chapter": "ins_outs",
+      "stepsDone": ["scanner.start"],
+      "kitEdition": "2026-12",
+      "practisedAt": 1795570500000,
+      "updatedAt": 1795399200000
     }
   }
 }

@@ -1,8 +1,11 @@
-import type { Grant, GrantedStatement } from '../../platform/authority.ts';
+import { type Grant, type GrantedStatement, grant } from '../../platform/authority.ts';
+import type { Check } from '../../platform/authority-checks.ts';
+import { exists } from '../../platform/authority-cond.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
+import type { Principal } from '../../platform/authority-principal.ts';
 import { all, first } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditStmt } from '../audit/repo.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
 
 type Db = D1Database;
 
@@ -78,39 +81,58 @@ export const addStaffLinkSet = (
     require: 'one',
   });
 
+/** Every staff row linked to the user, by org, in the orgs offboarding acts on (active or suspended). */
+export async function linksOfUser(db: Db, userId: string): Promise<Map<string, string[]>> {
+  const rows = await all<{ id: string; org_id: string }>(
+    db,
+    `SELECT s.id, s.org_id FROM scan_staff s JOIN orgs o ON o.id = s.org_id
+     WHERE s.user_id = ? AND o.status IN ('active', 'suspended') ORDER BY s.org_id, s.id`,
+    [userId],
+  );
+  const out = new Map<string, string[]>();
+  for (const r of rows) out.set(r.org_id, [...(out.get(r.org_id) ?? []), r.id]);
+  return out;
+}
+
 /**
- * Ends every live link of a user, in every org: offboarding must not leave `staff` to return on re-enable.
- * Each link ended leaves one `scan_staff.unlink` audit row, with the reason.
+ * Ends the user's links on these staff rows of one org, under the manager's grant: offboarding must not leave
+ * `staff` to return on re-enable. Each link ended leaves one `scan_staff.unlink` audit row, with the reason.
  */
 export async function clearLinksOfUser(
-  ctx: Pick<ServiceContext, 'env' | 'clock' | 'requestId' | 'via'>,
+  ctx: ServiceContext,
+  manager: { principal: Principal; checks: Check[] },
+  orgId: string,
+  staffIds: readonly string[],
   userId: string,
   actorId: string,
 ): Promise<void> {
-  const db = ctx.env.DB;
-  const rows = await all<{ id: string; org_id: string }>(
-    db,
-    'SELECT id, org_id FROM scan_staff WHERE user_id = ?',
-    [userId],
-  );
-  if (rows.length === 0) return;
+  if (staffIds.length === 0) return;
+  const g = grant(ctx, {
+    purpose: 'org.scan.staff.unlink',
+    principal: manager.principal,
+    checks: manager.checks,
+    tables: ['scan_staff'],
+  });
   const now = ctx.clock.now();
-  await db.batch([
-    ...rows.map((r) =>
-      auditStmt(db, ctx, {
-        orgId: r.org_id,
-        actorType: 'user',
-        actorId,
-        action: 'scan_staff.unlink',
-        targetType: 'scan_staff',
-        targetId: r.id,
-        detail: { userId, reason: 'offboard' },
-      }),
-    ),
-    db
-      .prepare(
-        'UPDATE scan_staff SET user_id = NULL, updated_at = MAX(updated_at, ?) WHERE user_id = ?',
-      )
-      .bind(now, userId),
-  ]);
+  for (const id of staffIds) {
+    const linked = { id, user_id: userId };
+    g.add(
+      grantedAudit(
+        g,
+        ctx,
+        {
+          orgId,
+          actorType: 'user',
+          actorId,
+          action: 'scan_staff.unlink',
+          targetType: 'scan_staff',
+          targetId: id,
+          detail: { userId, reason: 'offboard' },
+        },
+        [exists('scan_staff', linked)],
+      ),
+    );
+    g.update('scan_staff', { set: { user_id: null, updated_at: maxNow(now) }, where: linked });
+  }
+  await g.commit();
 }

@@ -168,6 +168,7 @@ const PLATFORM_ADMIN_PURPOSES: readonly string[] = [
 const INACTIVE_OK_PLATFORM: readonly string[] = [
   'org.member.revoke',
   'org.developer.remove',
+  'org.scan.staff.unlink',
   'org.org.credentials_revoke',
 ];
 

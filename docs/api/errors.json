@@ -390,6 +390,15 @@
       ]
     },
     {
+      "code": "API_KEY_KEYSET_REQUIRED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
       "code": "API_KEY_MISSING",
       "statuses": [
         401
@@ -1068,6 +1077,15 @@
     },
     {
       "code": "BADGE_PIN_ALREADY_SET",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "BADGE_PIN_NOT_SET",
       "statuses": [
         409
       ],
@@ -3158,6 +3176,15 @@
       "code": "HELP_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "HELP_RESPONDER_DEVICE",
+      "statuses": [
+        403
       ],
       "modules": [
         "scan"
@@ -5799,6 +5826,7 @@
         "org-lifecycle",
         "orgs",
         "passes",
+        "platform",
         "retention",
         "scan",
         "scan-agreements",
@@ -6449,6 +6477,15 @@
       ],
       "modules": [
         "platform"
+      ]
+    },
+    {
+      "code": "PRACTICE_STEP_NOT_IN_ROUND",
+      "statuses": [
+        400
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
@@ -7149,6 +7186,15 @@
       ],
       "modules": [
         "passes"
+      ]
+    },
+    {
+      "code": "ROLLING_STATIC_REFUSED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
@@ -9844,6 +9890,15 @@
       ],
       "modules": [
         "tours"
+      ]
+    },
+    {
+      "code": "TRAINING_PROGRESS_CONFLICT",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
       ]
     },
     {
