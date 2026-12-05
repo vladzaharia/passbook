@@ -74,15 +74,7 @@ test('one paired device moves through every type from the Console without re-pai
   }
 });
 
-// Product bug: a customer screen switched to Kiosk is stranded. Its session reads now fail with 403
-// KIOSK_NOT_ALLOWED (guard.ts:203 runs kioskGate, guard-kiosk.ts:111, before assertTypeFence's 409
-// DEVICE_TYPE_CHANGED), and the client only re-reads /device/type on that 409, on a session type change
-// or on phase 'error' (use-type-watch.ts, scan-app.tsx:90). Remove test.fail when fixed.
 test('a customer screen switched to Kiosk becomes the Kiosk', async ({ browser }) => {
-  test.fail(
-    true,
-    'Customer to Kiosk strands the device: guard.ts:203 answers 403 before the 409 fence',
-  );
   const api = await recentAdminApi();
   const device = await browser.newContext({
     viewport: { width: 1280, height: 800 },

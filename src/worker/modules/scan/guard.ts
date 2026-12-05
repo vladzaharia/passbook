@@ -43,6 +43,7 @@ import {
 import { pinResetExempt, pinResetRequired } from './guard-pin-reset.ts';
 import { registerGuardRedo } from './guard-retry.ts';
 import { assertDeviceAdmits } from './guard-session-admits.ts';
+import { assertKioskTypeClaim } from './guard-type.ts';
 import { getScanner, scannerEpochsOf } from './repo-device.ts';
 import { unbindStaff } from './repo-device-staff.ts';
 import { type GuardReads, scannerGuardReads, scannerScopeFrom } from './repo-guard.ts';
@@ -200,7 +201,10 @@ async function establish(
         (auth.transport === 'bearer') !== (row.kind === 'terminal')
       )
         throw unauthenticated();
-      if (isKioskRole(auth.deviceRole)) gate = await kioskGate(c, ctx, auth, row, reads?.pausedAt);
+      if (isKioskRole(auth.deviceRole)) {
+        assertKioskTypeClaim(c);
+        gate = await kioskGate(c, ctx, auth, row, reads?.pausedAt);
+      }
       const epochRow = storeRow ?? row;
       scannerEpochs = scannerEpochsOf(epochRow);
       const terminal = auth.transport === 'bearer';

@@ -101,6 +101,20 @@ describe('the kiosk gate: default deny', () => {
   });
 });
 
+describe('the kiosk gate: switched device', () => {
+  it('answers a screen that still claims its old type with 409 DEVICE_TYPE_CHANGED, not 403', async () => {
+    const k = await boundKiosk();
+    const res = await send('POST', '/actions', { ...k.headers, 'x-scan-type': 'customer' }, {});
+    expect([res.status, await codeOf(res)]).toEqual([409, 'DEVICE_TYPE_CHANGED']);
+  });
+
+  it('lets a device that claims kiosk reach the kiosk gate', async () => {
+    const k = await boundKiosk();
+    const res = await send('POST', '/actions', { ...k.headers, 'x-scan-type': 'kiosk' }, {});
+    expect(await codeOf(res)).toBe('KIOSK_NOT_ALLOWED');
+  });
+});
+
 describe('the kiosk gate: network lock', () => {
   it('refuses outside the range before any allowed route, and answers inside it', async () => {
     const k = await pairKiosk(kit, templateId, { network: { cidrs: ['203.0.113.0/24'] } });
