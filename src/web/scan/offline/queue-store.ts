@@ -64,7 +64,11 @@ export function createQueueStore(kv: KeyValue<StoredRow>, sealer: Sealer | null)
     async all() {
       const rows = await kv.all();
       const plain = rows.filter((r) => r.code !== undefined);
-      await Promise.all(plain.map((r) => kv.remove(r.key).catch(() => undefined)));
+      await Promise.all(
+        plain.map((r) =>
+          kv.remove(r.key).catch(() => console.error('scan.offline_plain_row_remove_failed')),
+        ),
+      );
       return byTime(rows.filter((r) => r.code === undefined));
     },
   };
