@@ -78,6 +78,8 @@ export async function applyVoidHold(
     missing?: boolean;
     record?: UpstreamRecord | undefined;
   }[],
+  /** Refs still to be reported missing, when the connector counts them past this page. */
+  missingTotal?: number,
 ): Promise<Failure | null> {
   if (conn.onMissing !== 'void' && conn.voidWhen.length === 0) return null;
   const refs = changes
@@ -88,5 +90,5 @@ export async function applyVoidHold(
     )
     .map((c) => c.ref);
   const live = refs.length ? await listPassesByRefs(sctx.env.DB, conn.orgId, conn.id, refs) : null;
-  return voidHoldFailure(sctx, conn, live ? live.size : 0);
+  return voidHoldFailure(sctx, conn, Math.max(live ? live.size : 0, missingTotal ?? 0));
 }

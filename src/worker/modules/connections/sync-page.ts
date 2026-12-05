@@ -63,7 +63,11 @@ export async function fetchListPage(
     const page = await prep.def.listChanges(prep.cc, p.cursor, p.window);
     // Slices apply one after another and the guard sees only a slice, so a page of removals is checked whole.
     if (page.changes.some((c) => c.missing)) {
-      const held = await applyVoidHold(sctx, conn, page.changes);
+      if (!prep.def.capabilities.read?.missingFromSnapshot) {
+        const failure: Failure = { code: 'CONFIG', httpStatus: null, retryAfterMs: null };
+        return { ok: false, result: stopped(failure, false, p.cursor) };
+      }
+      const held = await applyVoidHold(sctx, conn, page.changes, page.missingTotal);
       if (held) return { ok: false, result: stopped(held, false, p.cursor) };
     }
     const requests: number[] = [];
