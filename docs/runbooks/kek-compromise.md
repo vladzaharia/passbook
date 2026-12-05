@@ -86,16 +86,26 @@ npx wrangler secret delete ROLLING_RESEED
 
 ### Root 1 labels
 
-Every label outside `ROTATABLE_LABELS` in `src/worker/platform/crypto.ts` derives from root 1, whatever `MAC_KEY_VERSION` says. Changing a label's version suffix (`.v1` to `.v2`) derives a new key, so every value MACed under the old label stops verifying and is not recomputed.
+Every label outside `ROTATABLE_LABELS` in `src/worker/platform/crypto.ts` derives from root 1, whatever `MAC_KEY_VERSION` says. Changing a label's name (for example `.v1` to `.v2`) derives a new key, so stored values made under the old name stop matching and are not recomputed. Labels marked "explicit version" take the key version stored with the row or print, not the label's default root.
 
-| Labels | Bumping the version does |
+| Labels | Changing the name does |
 | --- | --- |
-| `pass-credential-tombstone-v1`, `retention-receipt.v1`, `retention-receipt-anchor.v1`, `scan-action-reference.v1`, `scan-pass-personalization.v1`, `scan-pass-json.v1`, and the scan retention and event projection purposes | Breaks retained evidence: tombstones, retention proofs and action references fail closed. |
-| `pass-rolling-master.v1`, `join-attach-lookup-v1`, `join.device.v1` | Invalidates rolling codes, attach lookups and join device cookies; passes need a reseed or a new join. |
-| `scan-pin-tag.v1`, `scan-roster.v1`, `scan-live-attachment-binding.v1`, `badge-setup:v1` | Staff PIN tags, rosters, live attachments and badge setup links stop matching; reset the PINs and re-pair. |
-| `apple-push-token.v1`, `device-pass-push-token.v1`, `holder-suppression.v1`, `unsubscribe-link.v1`, `data-request.*.v1` | Stored digests stop matching: push tokens re-register, suppressions and data-request references no longer find their rows, old unsubscribe links fail. |
-| `connection.webhook.*`, `connection-probe-token.v1`, `webhook.cursor.v2`, `kiosk-lookup.v1`, `kiosk-host-notice.v1`, `developer-preview.v1`, `audit.*.v1` | Webhook item references, cursors, kiosk lookups, preview links and audit digests no longer match earlier values. |
-| `counter.*` | Rate-limit buckets reset. Nothing else is lost. |
+| `pass-credential-tombstone-v1`, `retention-receipt.v1`, `retention-receipt-anchor.v1`, `scan-retention-pass-ref.v1`, `scan-retention-event-digest.v1`, `scan-retention-snapshot.v1`, `scan-retention-proof.v1`, `scan-action-reference.v1`, `scan-pass-personalization.v1`, `scan-pass-json.v1` | Retained evidence stops verifying: tombstones, retention receipts and proofs, action references and personalization proofs fail closed. |
+| `connection.webhook.item-ref.v1`, `connection.webhook.event-ref.v1`, `connection.webhook.legacy-duplicate.v1`, `connection.webhook.legacy-cleanup.v1`, `connection.webhook-secret-fp.v1`, `connection-probe-token.v1` | Webhook item and event references, duplicate and cleanup keys, secret fingerprints and probe tokens no longer match stored values; a pasted secret is no longer recognized as already used. |
+| `scan-history-title.v1`, `scan-history-scanner-name.v1`, `scan-history-action-label.v1` | Scan history values no longer match their earlier projections. |
+| `scan-roster.v1`, `scan-live-attachment-binding.v1`, `kiosk-roster-cursor.v1` | Issued roster stamps, live attachment bindings and kiosk roster cursors stop verifying; devices fetch new ones. |
+| `scan-pin-tag.v1` | Staff PIN tags stop matching; reset the PINs. |
+| `badge-setup:v1`, `pass-rolling-master.v1`, `pass-print-code-v2`, `pass-print-ref-v2`, `pass-print-global-v2` (explicit version) | Badge setup links, rolling pass codes and printed codes stop verifying under every key version. Rolling seeds need `passes.rolling_reseed`, prints a reprint. |
+| `join-attach-lookup-v1`, `join.device.v1`, `device-pass-auth.v1` | Attach lookup digits change for transfers in flight, join device cookies stop matching their ledger rows, device pass tokens stop verifying until the pass is rebuilt. |
+| `apple-push-token.v1`, `device-pass-push-token.v1` | Stored push token digests no longer match a device's token until it registers again. |
+| `holder-suppression.v1`, `unsubscribe-link.v1`, `counter.pass-email.v1` | Holder suppressions and platform and org suppression keys no longer find their rows, so suppressed mailboxes are mailed again; issued unsubscribe links stop verifying. |
+| `data-request.subject.v1`, `data-request.pass.v1`, `data-request.fence.v1` | Duplicate detection, pass references and owner fences no longer match open data requests. |
+| `guest-code.v1`, `kiosk-lookup.v1` | Stored guest code and kiosk lookup digests are not found. |
+| `nfc-tag-ref-v1`, `nfc-tag-write-ref-v1`, `nfc-tag-write-ref-hash-v1`, `nfc-idem.v1` | Stored tag references stop resolving, links already written to tags carry refs that no longer resolve, and keyset retries no longer match their stored request hash. |
+| `audit.idp-subject.v1`, `audit.user-email.v1` | New audit digests differ from earlier ones for the same subject or email. |
+| `webhook.cursor.v1`, `webhook.cursor.v2` | Feed cursors stop opening; consumers restart the feed. |
+| `developer-preview.v1`, `org-export-link.v1`, `cli-user-code.v1`, `cli-token.v1` | Preview links, org export links, pending CLI sign-in codes and CLI tokens stop verifying; issue new ones. |
+| `kiosk-host-notice.v1`, `counter.sign-in-discover.v2`, `counter.magic-email.v1`, `counter.magic-ip.v1`, `counter.oidc-sub.v1`, `counter.magic-fail.v1`, `counter.magic-fail-addr.v1` | Rate-limit buckets reset. Nothing else is lost. |
 
 ## 7. Remove V1
 
