@@ -7643,5 +7643,38 @@
       "expiresAt": 1798790399999,
       "takeOver": false
     }
+  },
+  "scan.getScanTagsWritesByIdHold": {
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000043",
+      "intent": "write",
+      "uid": "04A3B2C1D5E680",
+      "chip": "northwind",
+      "lock": "password",
+      "expiresAt": 1798790399999,
+      "state": "started",
+      "purpose": "rekey",
+      "challenge": "c04aa53a15455baf1defe570b257b38d",
+      "part2Sha256": "fdf399e774bfa76b731aeb56a88457f50eba7ebca8635e6b5df8c7d68c16633a"
+    }
+  },
+  "scan.getScanMeAccess": {
+    "response": {
+      "orgs": [
+        {
+          "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+          "orgName": "Northwind Climbing",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "sessions": [
+            {
+              "id": "0193a1b2-7c00-7000-8000-000000000091",
+              "name": "Evening shift",
+              "mode": "live",
+              "timeZone": "America/Los_Angeles"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

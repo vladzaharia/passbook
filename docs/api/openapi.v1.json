@@ -252875,8 +252875,17 @@
                     "purpose": {
                       "type": "string",
                       "enum": [
-                        "rekey"
+                        "rekey",
+                        "blank"
                       ]
+                    },
+                    "challenge": {
+                      "type": "string",
+                      "pattern": "^[0-9a-fA-F]{32}$"
+                    },
+                    "part2Sha256": {
+                      "type": "string",
+                      "pattern": "^[0-9a-fA-F]{64}$"
                     }
                   },
                   "required": [
@@ -252897,7 +252906,9 @@
                   "lock": "password",
                   "expiresAt": 1798790399999,
                   "state": "started",
-                  "purpose": "rekey"
+                  "purpose": "rekey",
+                  "challenge": "c04aa53a15455baf1defe570b257b38d",
+                  "part2Sha256": "fdf399e774bfa76b731aeb56a88457f50eba7ebca8635e6b5df8c7d68c16633a"
                 }
               }
             }
