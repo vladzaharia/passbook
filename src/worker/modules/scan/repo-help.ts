@@ -325,3 +325,16 @@ export const openHelpForAction = (
        AND h.state IN ('open','claimed','approved')`,
     [at.orgId, at.mode, at.scannerId, at.requestHash],
   );
+
+/** The name of the device that raised the request, within its org and mode. */
+export async function requesterDeviceName(
+  db: D1Database,
+  row: Pick<HelpRow, 'requester_scanner_id' | 'org_id' | 'mode'>,
+): Promise<string | null> {
+  const found = await first<{ name: string }>(
+    db,
+    'SELECT name FROM scanners WHERE id = ? AND org_id = ? AND mode = ?',
+    [row.requester_scanner_id, row.org_id, row.mode],
+  );
+  return found?.name ?? null;
+}

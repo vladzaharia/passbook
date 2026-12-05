@@ -39,6 +39,7 @@ export const APP_NEVER_GROUPS: readonly string[] = [
 export const APP_DENIED_ROUTES: readonly string[] = [
   'POST /api/v1/scanning-sessions/:id/archive',
   'POST /api/v1/scanning-sessions/:id/restore',
+  // Linking staff to a person decides who may sign in as them: Console only.
   'PUT /api/v1/scan-staff/:id/link',
   'DELETE /api/v1/scan-staff/:id/link',
 ];
