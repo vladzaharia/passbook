@@ -3,7 +3,7 @@ import { localOutcome } from '../machine/outcome.ts';
 import type { ClockPort } from '../machine/ports.ts';
 import type { ScanOutcome } from '../machine/types.ts';
 import { createOfflineController, type OfflineController } from '../offline/controller.ts';
-import { createQueueStore, type QueueRow, type StoredRow } from '../offline/queue-store.ts';
+import { createMemoryQueueStore, type QueueRow } from '../offline/queue-store.ts';
 import { createRosterStore, type RosterEntry, type RosterMeta } from '../offline/roster.ts';
 import { createMemoryKeyValue } from '../offline/wipe.ts';
 import type { KioskApi } from './api.ts';
@@ -78,7 +78,7 @@ export function createKioskOffline(d: {
         return { items: [...answered, ...sent] } as never;
       },
     },
-    queue: createQueueStore(createMemoryKeyValue<StoredRow>(), 'memory'),
+    queue: createMemoryQueueStore(),
     roster: createRosterStore(
       createMemoryKeyValue<RosterEntry>(),
       createMemoryKeyValue<RosterMeta>(),

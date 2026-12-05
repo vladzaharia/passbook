@@ -5,7 +5,7 @@
  */
 import { isSetupUrl } from '../input/setup-url.ts';
 import type { Sealed, Sealer } from './seal.ts';
-import type { KeyValue } from './wipe.ts';
+import { createMemoryKeyValue, type KeyValue } from './wipe.ts';
 
 /** A read to queue. The code is sealed on the way in and never stored. */
 export interface QueueRow {
@@ -42,18 +42,17 @@ export class QueueRefusedError extends Error {
 const tailOf = (code: string) =>
   code.trim().length >= 12 ? code.trim().slice(-4).toUpperCase() : '';
 
+/** `all` newest-last by read time, as both stores return it. */
+const byTime = (rows: StoredRow[]) => rows.sort((a, b) => a.clientTs - b.clientTs);
+
 /**
- * `sealer` null refuses every add; `'memory'` is for a queue that never reaches disk (the kiosk),
- * which keeps the code as read.
+ * The queue on disk. `sealer` null refuses every add. A row with a plaintext `code` (from a build that
+ * stored one) is deleted when read, never sent.
  */
-export function createQueueStore(
-  kv: KeyValue<StoredRow>,
-  sealer: Sealer | null | 'memory',
-): QueueStore {
+export function createQueueStore(kv: KeyValue<StoredRow>, sealer: Sealer | null): QueueStore {
   return {
     async add({ code, ...row }) {
       if (isSetupUrl(code)) return;
-      if (sealer === 'memory') return kv.set(row.key, { ...row, tail: tailOf(code), code });
       if (!sealer) throw new QueueRefusedError();
       // Any seal failure refuses the read the same way: the door says it needs a connection.
       const sealed = await sealer.seal(code, `${row.scannerId}|${row.key}`).catch(() => {
@@ -62,7 +61,26 @@ export function createQueueStore(
       await kv.set(row.key, { ...row, tail: tailOf(code), sealed });
     },
     remove: (key) => kv.remove(key),
-    all: async () => (await kv.all()).sort((a, b) => a.clientTs - b.clientTs),
+    async all() {
+      const rows = await kv.all();
+      const plain = rows.filter((r) => r.code !== undefined);
+      await Promise.all(plain.map((r) => kv.remove(r.key).catch(() => undefined)));
+      return byTime(rows.filter((r) => r.code === undefined));
+    },
+  };
+}
+
+/** A queue that never reaches disk (the kiosk): it owns its map and keeps the code as read. */
+export function createMemoryQueueStore(
+  kv: KeyValue<StoredRow> = createMemoryKeyValue<StoredRow>(),
+): QueueStore {
+  return {
+    async add({ code, ...row }) {
+      if (isSetupUrl(code)) return;
+      await kv.set(row.key, { ...row, tail: tailOf(code), code });
+    },
+    remove: (key) => kv.remove(key),
+    all: async () => byTime(await kv.all()),
   };
 }
 

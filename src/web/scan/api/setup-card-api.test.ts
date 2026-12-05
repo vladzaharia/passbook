@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { createQueueStore } from '../offline/queue-store.ts';
-import { createMemoryKeyValue } from '../offline/wipe.ts';
+import { createMemoryQueueStore } from '../offline/queue-store.ts';
 import { createScanApi, ScanApiError } from './scan-api.ts';
 
 const FRAGMENT = 'K7M2Q9XPR4TWH6VC';
@@ -48,7 +47,7 @@ describe('setup card URL at the API', () => {
   });
 
   it('the offline queue never stores the setup URL, and keeps an ordinary code', async () => {
-    const queue = createQueueStore(createMemoryKeyValue(), 'memory');
+    const queue = createMemoryQueueStore();
     const row = { scannerId: 's', method: 'manual', clientTs: 1, door: 'unverified' } as const;
     await queue.add({ ...row, key: 'k1', code: CARD });
     await queue.add({ ...row, key: 'k2', code: 'ABC123' });
