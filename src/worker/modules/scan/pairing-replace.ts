@@ -1,13 +1,13 @@
 import type { Grant } from '../../platform/authority.ts';
+import { rowIs } from '../../platform/authority-checks.ts';
 import { NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { rowIs } from '../../platform/authority-checks.ts';
 import { audited } from './repo-admin-grant.ts';
 import { addScannerRevoke } from './repo-scanner-state.ts';
-import { addAdminDeviceRelease } from './repo-scanning-devices.ts';
-import { setupMeta } from './repo-setups.ts';
 import { type ConsoleScannerRow, getConsoleScanner } from './repo-scanners.ts';
 import type { PairTarget } from './repo-scanners-pair.ts';
+import { addAdminDeviceRelease } from './repo-scanning-devices.ts';
+import { setupMeta } from './repo-setups.ts';
 
 /**
  * The device a code may replace: any paired-or-unpaired device or display of the same org and mode
