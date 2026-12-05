@@ -207,6 +207,8 @@ const RULES: Rule[] = [
   [/TagProgramsByIdReauth$/, /(^|\.)apdus\[\d+\]$/, 'd2d2d2d2d2d2d2d2'],
   [/TagProgramsByIdResult$/, /(^|\.)responses\[\d+\]$/, 'e1e1e1e1e1e1e1e1'],
   [/TagProgramsByIdResult$/, /(^|\.)apdus\[\d+\]$/, 'e2e2e2e2e2e2e2e2'],
+  // `prove` is sent only on the repeat that commits a rekey; the plain result leaves it out.
+  [/TagProgramsByIdResult$/, /(^|\.)prove$/, OMIT],
   [/TagProgramsByIdAbort$/, /(^|\.)responses\[\d+\]$/, 'f1f1f1f1f1f1f1f1'],
   [/TagProgramsByIdAbort$/, /(^|\.)apdus\[\d+\]$/, 'f2f2f2f2f2f2f2f2'],
   [/TagPrograms/, /(^|\.)version$/, '04040404040404040404040404040404040404040404040404040404'],

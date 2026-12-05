@@ -43,6 +43,7 @@ export const scopeCapability: Record<TenantScope, OrgCapability> = {
   // Credentials (PINs, pairing codes, tag keys): only an org admin names these on a key.
   'scanning:admin': 'org:manage',
   'nfc:keys': 'org:manage',
+  'nfc:program': 'org:manage',
   'nfc:read': 'passes:read',
   'nfc:write': 'passes:operate',
   'connections:read': 'integrations:read',

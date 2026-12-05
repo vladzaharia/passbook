@@ -6,7 +6,7 @@ import { type RetentionKit, retentionKit } from '../retention/retention-test-fix
 import { dailyOrgLifecycle } from './jobs.ts';
 import { fakeStep, populateOrg } from './lifecycle-test-fixtures.ts';
 import { purgeDue } from './repo.ts';
-import { PURGE_KEEP } from './repo-plan.ts';
+import { PURGE_KEEP } from './repo-plan-keep.ts';
 import { closeOrg, reopenOrg } from './service.ts';
 
 const DAY = 86_400_000;

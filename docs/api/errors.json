@@ -390,6 +390,15 @@
       ]
     },
     {
+      "code": "API_KEY_KEYSET_REQUIRED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "api-keys"
+      ]
+    },
+    {
       "code": "API_KEY_MISSING",
       "statuses": [
         401

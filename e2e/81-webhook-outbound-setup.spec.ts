@@ -51,7 +51,7 @@ test('Send events: pick the tile, set up both sides, and land on the endpoint', 
   const org = encodeURIComponent(readSeed().org.id);
   const url = `https://hooks.example.com/hooks/${uid('out')}`;
 
-  // The picker has the tile, in its own group, and Next goes to the endpoint step.
+  // The picker has the tile, in its own group, and Set up sending goes to the endpoint step.
   await page.goto(`/admin/o/${org}/connections/new`);
   const tile = page.getByRole('radio', { name: /Send to your server/ });
   await expect(tile).toBeVisible();
@@ -59,7 +59,7 @@ test('Send events: pick the tile, set up both sides, and land on the endpoint', 
   // The radio is drawn as the tile: its label takes the press.
   await page.getByText('Send to your server').click();
   await expect(tile).toBeChecked();
-  await next(page);
+  await page.getByRole('button', { name: 'Set up sending', exact: true }).click();
   await page.waitForURL(/\/connections\/new\?source=outbound/);
   await expect(page.getByRole('heading', { name: 'Where to send', level: 2 })).toBeVisible();
 

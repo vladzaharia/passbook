@@ -161,10 +161,16 @@ export async function startProgram(
     if (used) throw programError('TAG_PROGRAM_FAILED');
     // A rekey body never takes over a blank row, nor a blank body a rekey's.
     if (open && open.purpose !== req.purpose) throw programError('TAG_PROGRAM_FAILED');
+    // A station key names no other keyset than its own, and a body without one gets it.
+    if (a.keysetId && (req.keysetId ?? a.keysetId) !== a.keysetId)
+      throw programError('KEYSET_NOT_PROGRAMMABLE');
+    if (a.keysetId && (open ?? target) && (open ?? target)?.keysetId !== a.keysetId)
+      throw programError('KEYSET_NOT_PROGRAMMABLE');
     const keysetId =
       open?.keysetId ??
       target?.keysetId ??
       req.keysetId ??
+      a.keysetId ??
       (await onlyProgrammableKeyset(db, a.orgId, a.mode));
     const keyset = keysetId ? await programKeyset(db, a.orgId, a.mode, keysetId) : null;
     if (!keyset?.perTag || (!rekey && !keyset.programmable) || keyset.disabled)

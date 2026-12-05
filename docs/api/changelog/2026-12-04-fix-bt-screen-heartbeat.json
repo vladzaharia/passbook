@@ -7,7 +7,7 @@
       "operationId": "scan.deleteScanStaff",
       "op": "DELETE /api/v1/scan/staff",
       "change": "200|0.workspace.device.screenNetwork: field added",
-      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+      "note": "screenNetwork lists the networks a customer or monitor screen may attach from: empty allows any, null means unreadable and the screen is refused."
     },
     {
       "key": "GET /api/v1/scan/session 200.workspace.device.screenNetwork: field added",
@@ -15,7 +15,7 @@
       "operationId": "scan.getScanSession",
       "op": "GET /api/v1/scan/session",
       "change": "200.workspace.device.screenNetwork: field added",
-      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+      "note": "screenNetwork lists the networks a customer or monitor screen may attach from: empty allows any, null means unreadable and the screen is refused."
     },
     {
       "key": "GET /api/v1/scanning-sessions/{id} 200.devices[].screenNetwork: field added",
@@ -23,7 +23,7 @@
       "operationId": "scanners.getScanningSessionsById",
       "op": "GET /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].screenNetwork: field added",
-      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+      "note": "screenNetwork lists the networks a customer or monitor screen may attach from: empty allows any, null means unreadable and the screen is refused."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id} 200.devices[].screenNetwork: field added",
@@ -31,7 +31,7 @@
       "operationId": "scanners.patchScanningSessionsById",
       "op": "PATCH /api/v1/scanning-sessions/{id}",
       "change": "200.devices[].screenNetwork: field added",
-      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+      "note": "screenNetwork lists the networks a customer or monitor screen may attach from: empty allows any, null means unreadable and the screen is refused."
     },
     {
       "key": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId} 200.screenNetwork: field added",
@@ -39,7 +39,7 @@
       "operationId": "scanners.patchScanningSessionsByIdDevicesByDeviceId",
       "op": "PATCH /api/v1/scanning-sessions/{id}/devices/{deviceId}",
       "change": "200.screenNetwork: field added",
-      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+      "note": "screenNetwork lists the networks a customer or monitor screen may attach from: empty allows any, null means unreadable and the screen is refused."
     },
     {
       "key": "POST /api/v1/scan/device 200|0.device.screenNetwork: field added",
@@ -47,7 +47,7 @@
       "operationId": "scan.postScanDevice",
       "op": "POST /api/v1/scan/device",
       "change": "200|0.device.screenNetwork: field added",
-      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+      "note": "screenNetwork lists the networks a customer or monitor screen may attach from: empty allows any, null means unreadable and the screen is refused."
     },
     {
       "key": "POST /api/v1/scan/live/beat new operation",
@@ -63,7 +63,7 @@
       "operationId": "scan.postScanPair",
       "op": "POST /api/v1/scan/pair",
       "change": "200.workspace.device.screenNetwork: field added",
-      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+      "note": "screenNetwork lists the networks a customer or monitor screen may attach from: empty allows any, null means unreadable and the screen is refused."
     },
     {
       "key": "POST /api/v1/scan/staff 200|0.workspace.device.screenNetwork: field added",
@@ -71,7 +71,7 @@
       "operationId": "scan.postScanStaff",
       "op": "POST /api/v1/scan/staff",
       "change": "200|0.workspace.device.screenNetwork: field added",
-      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+      "note": "screenNetwork lists the networks a customer or monitor screen may attach from: empty allows any, null means unreadable and the screen is refused."
     },
     {
       "key": "POST /api/v1/scan/staff/extend 200.workspace.device.screenNetwork: field added",
@@ -79,7 +79,7 @@
       "operationId": "scan.postScanStaffExtend",
       "op": "POST /api/v1/scan/staff/extend",
       "change": "200.workspace.device.screenNetwork: field added",
-      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+      "note": "screenNetwork lists the networks a customer or monitor screen may attach from: empty allows any, null means unreadable and the screen is refused."
     },
     {
       "key": "POST /api/v1/scan/staff/pin 200.session.workspace.device.screenNetwork: field added",
@@ -87,7 +87,7 @@
       "operationId": "scan.postScanStaffPin",
       "op": "POST /api/v1/scan/staff/pin",
       "change": "200.session.workspace.device.screenNetwork: field added",
-      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+      "note": "screenNetwork lists the networks a customer or monitor screen may attach from: empty allows any, null means unreadable and the screen is refused."
     },
     {
       "key": "POST /api/v1/scan/staff/step-up 200.workspace.device.screenNetwork: field added",
@@ -95,7 +95,7 @@
       "operationId": "scan.postScanStaffStepUp",
       "op": "POST /api/v1/scan/staff/step-up",
       "change": "200.workspace.device.screenNetwork: field added",
-      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+      "note": "screenNetwork lists the networks a customer or monitor screen may attach from: empty allows any, null means unreadable and the screen is refused."
     },
     {
       "key": "POST /api/v1/scanning-sessions 201.devices[].screenNetwork: field added",
@@ -103,7 +103,7 @@
       "operationId": "scanners.postScanningSessions",
       "op": "POST /api/v1/scanning-sessions",
       "change": "201.devices[].screenNetwork: field added",
-      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+      "note": "screenNetwork lists the networks a customer or monitor screen may attach from: empty allows any, null means unreadable and the screen is refused."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices 201.screenNetwork: field added",
@@ -111,7 +111,7 @@
       "operationId": "scanners.postScanningSessionsByIdDevices",
       "op": "POST /api/v1/scanning-sessions/{id}/devices",
       "change": "201.screenNetwork: field added",
-      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+      "note": "screenNetwork lists the networks a customer or monitor screen may attach from: empty allows any, null means unreadable and the screen is refused."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type 200.screenNetwork: field added",
@@ -119,7 +119,7 @@
       "operationId": "scanners.postScanningSessionsByIdDevicesByDeviceIdType",
       "op": "POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/type",
       "change": "200.screenNetwork: field added",
-      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+      "note": "screenNetwork lists the networks a customer or monitor screen may attach from: empty allows any, null means unreadable and the screen is refused."
     },
     {
       "key": "POST /api/v1/scanning-sessions/{id}/hold 200.devices[].screenNetwork: field added",
@@ -127,7 +127,7 @@
       "operationId": "scanners.postScanningSessionsByIdHold",
       "op": "POST /api/v1/scanning-sessions/{id}/hold",
       "change": "200.devices[].screenNetwork: field added",
-      "note": "A customer or monitor screen device carries its allowed networks in screenNetwork; empty allows any network, null means the stored list is unreadable and the screen is refused until a list is saved."
+      "note": "screenNetwork lists the networks a customer or monitor screen may attach from: empty allows any, null means unreadable and the screen is refused."
     },
     {
       "key": "PUT /api/v1/scanning-sessions/{id}/devices/{deviceId}/network new operation",
@@ -135,7 +135,7 @@
       "operationId": "scanners.putScanningSessionsByIdDevicesByDeviceIdNetwork",
       "op": "PUT /api/v1/scanning-sessions/{id}/devices/{deviceId}/network",
       "change": "new operation",
-      "note": "Set or clear the network a customer or monitor screen may connect from; empty allows any network. previous is the list the caller loaded (null for an unreadable one); a different stored list answers 409."
+      "note": "Sets the networks a customer or monitor screen may attach from; empty allows any. A stored list that differs from previous answers 409."
     }
   ]
 }

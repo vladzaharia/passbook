@@ -353,6 +353,8 @@ export const EPOCH_TABLES: EpochTable[] = [
       'card_type',
       // Derived and write-once (0148): lifecycle already moved the epoch.
       'retirement_settled_at',
+      // Whether the last Google write carried a rotating code (0532): sync bookkeeping, no authority moves.
+      'rolling_emitted',
     ],
     // `channel_epoch` is the successor counter of a channel cycle (0114), fixed for one instance.
     fixed: [

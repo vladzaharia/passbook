@@ -18,10 +18,8 @@ import {
 } from './instance.ts';
 import { nextInstanceBoundary } from './lifecycle-boundary.ts';
 import {
-  captureOfferContext,
   type EligibleWalletProvider,
   eligibleWalletProvider,
-  offerPassSnapshot,
   offerStillCurrent,
 } from './offers-eligibility.ts';
 import { googleSaveLocation } from './offers-google.ts';
@@ -31,6 +29,7 @@ import {
   instanceMatches,
   walletOfferNotFound as notFound,
 } from './offers-instance.ts';
+import { captureOfferContext, offerPassSnapshot } from './offers-snapshot.ts';
 import { type NativeProvider, projectionPolicy } from './projection-contract.ts';
 import { assertWalletProviderEnabled, walletProviderEnabled } from './provider-policy.ts';
 import { markInstanceDirty } from './repo-google-reconcile.ts';

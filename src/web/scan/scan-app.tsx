@@ -8,8 +8,10 @@ import { errorMessage } from '../lib/errors.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
 import { createLazyScanApi } from './api/lazy-api.ts';
 import { blockedCopy } from './boot/blocked-copy.ts';
+import { KioskBootLazy } from './boot/kiosk-boot-lazy.tsx';
 import { isKioskDevice } from './boot/kiosk-select.ts';
 import { needsPinReset } from './boot/pin-reset-state.ts';
+import { SessionStateCard } from './boot/session-state-card.tsx';
 import { useDeviceReport } from './boot/use-device-report.ts';
 import { usePlatformSession } from './boot/use-platform-session.ts';
 import { useScanManageAccess } from './boot/use-scan-manage-access.ts';
@@ -19,7 +21,7 @@ import type { ScanState } from './machine/types.ts';
 import type { ClaimsSlot } from './platform/claims-slot.ts';
 import { requestTypeCheck, watch } from './type-switch/state.ts';
 import { useTypeWatch } from './type-switch/use-type-watch.ts';
-import { pausedLine, UI_COPY } from './ui/copy.ts';
+import { UI_COPY } from './ui/copy.ts';
 import { ScanShell } from './ui/scan-shell.tsx';
 import { Stage, StageChecking } from './ui/stage.tsx';
 
@@ -30,9 +32,6 @@ const PairConfirm = lazy(() =>
 const Paired = lazy(() => import('./paired.tsx').then((m) => ({ default: m.Paired })));
 const AdminStart = lazy(() =>
   import('./boot/admin-start.tsx').then((m) => ({ default: m.AdminStart })),
-);
-const KioskBoot = lazy(() =>
-  import('./boot/kiosk-boot.tsx').then((m) => ({ default: m.KioskBoot })),
 );
 const LiveScreen = lazy(() =>
   import('./live/live-screen.tsx').then((m) => ({ default: m.LiveScreen })),
@@ -138,63 +137,32 @@ function ScanBoot() {
   if (unknownType) return unknownType;
   if (session.kiosk && !session.session && !preview)
     return (
-      <Suspense fallback={null}>
-        <KioskBoot
-          scannerId={session.kiosk.id}
-          session={null}
-          brand={session.kiosk.brand}
-          api={api}
-          onExit={exitKiosk}
-        />
-      </Suspense>
+      <KioskBootLazy
+        scannerId={session.kiosk.id}
+        session={null}
+        brand={session.kiosk.brand}
+        api={api}
+        onExit={exitKiosk}
+      />
     );
   if (session.phase === 'ready' && session.session && !preview && !adminStart) {
     if (session.session.workspace && session.session.workspace.session.status !== 'active')
       return (
-        <ScanShell
-          branding={session.session.branding}
-          cardMode="boot"
-          card={
-            <Stage
-              kind={session.session.workspace.session.status === 'paused' ? 'paused' : 'ended'}
-              testId="scan-session-state"
-              title={
-                session.session.workspace.session.status === 'paused'
-                  ? UI_COPY.paused
-                  : SESSION_ENDED_COPY.title
-              }
-              line={
-                session.session.workspace.session.status === 'paused'
-                  ? pausedLine(session.session.pausedBy)
-                  : SESSION_ENDED_COPY.line
-              }
-              {...(session.session.workspace.session.status !== 'paused' && canManage
-                ? {
-                    action: (
-                      <button
-                        className={buttonVariants()}
-                        type="button"
-                        onClick={() => setAdminStart(true)}
-                      >
-                        {UI_COPY.chooseEvent}
-                      </button>
-                    ),
-                  }
-                : {})}
-            />
-          }
+        <SessionStateCard
+          session={session.session}
+          status={session.session.workspace.session.status}
+          canManage={canManage}
+          onChoose={() => setAdminStart(true)}
         />
       );
     if (isKioskDevice(session.session))
       return (
-        <Suspense fallback={null}>
-          <KioskBoot
-            scannerId={session.session.scanner?.id ?? ''}
-            session={session.session}
-            api={api}
-            onExit={exitKiosk}
-          />
-        </Suspense>
+        <KioskBootLazy
+          scannerId={session.session.scanner?.id ?? ''}
+          session={session.session}
+          api={api}
+          onExit={exitKiosk}
+        />
       );
     if (!isStaffDeviceRole(session.session.scanner?.deviceRole) && session.session.scanner !== null)
       return (

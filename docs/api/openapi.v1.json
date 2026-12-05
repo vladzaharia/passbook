@@ -13216,6 +13216,7 @@
                 "scan-setup:write",
                 "scanning:admin",
                 "nfc:keys",
+                "nfc:program",
                 "nfc:read",
                 "nfc:write",
                 "wallet:read",
@@ -14475,6 +14476,7 @@
                 "scan-setup:write",
                 "scanning:admin",
                 "nfc:keys",
+                "nfc:program",
                 "nfc:read",
                 "nfc:write",
                 "wallet:read",
@@ -14639,6 +14641,7 @@
                         "scan-setup:write",
                         "scanning:admin",
                         "nfc:keys",
+                        "nfc:program",
                         "nfc:read",
                         "nfc:write",
                         "wallet:read",
@@ -14899,6 +14902,7 @@
                         "scan-setup:write",
                         "scanning:admin",
                         "nfc:keys",
+                        "nfc:program",
                         "nfc:read",
                         "nfc:write",
                         "wallet:read",
@@ -15157,6 +15161,7 @@
                     "scan-setup:write",
                     "scanning:admin",
                     "nfc:keys",
+                    "nfc:program",
                     "nfc:read",
                     "nfc:write",
                     "wallet:read",
@@ -15419,6 +15424,7 @@
                 "scan-setup:write",
                 "scanning:admin",
                 "nfc:keys",
+                "nfc:program",
                 "nfc:read",
                 "nfc:write",
                 "wallet:read",
@@ -119118,6 +119124,7 @@
                       "scan-setup:write",
                       "scanning:admin",
                       "nfc:keys",
+                      "nfc:program",
                       "nfc:read",
                       "nfc:write",
                       "wallet:read",
@@ -119394,6 +119401,7 @@
                 "scan-setup:read",
                 "scanning:admin",
                 "nfc:keys",
+                "nfc:program",
                 "nfc:read",
                 "nfc:write",
                 "api-keys:write",
@@ -119473,6 +119481,11 @@
               ]
             },
             "maxItems": 10
+          },
+          "keysetId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           },
           "terminalIds": {
             "type": "array",
@@ -152218,6 +152231,7 @@
                           "scan-setup:write",
                           "scanning:admin",
                           "nfc:keys",
+                          "nfc:program",
                           "nfc:read",
                           "nfc:write",
                           "wallet:read",
@@ -153663,6 +153677,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_REQUIRED",
           "API_KEY_PARENT_RETIRING",
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
@@ -156184,6 +156199,7 @@
                                 "scan-setup:write",
                                 "scanning:admin",
                                 "nfc:keys",
+                                "nfc:program",
                                 "nfc:read",
                                 "nfc:write",
                                 "wallet:read",
@@ -157124,6 +157140,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_REQUIRED",
           "API_KEY_PARENT_RETIRING",
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
@@ -157921,6 +157938,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_REQUIRED",
           "API_KEY_PARENT_RETIRING",
           "API_KEY_PLATFORM_LIVE",
           "API_KEY_PLATFORM_SCOPES_ALONE",
@@ -195818,6 +195836,11 @@
           },
           {
             "apiKey": [
+              "nfc:program"
+            ]
+          },
+          {
+            "apiKey": [
               "nfc:write"
             ]
           },
@@ -196050,6 +196073,11 @@
           {
             "apiKey": [
               "nfc:keys"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:program"
             ]
           },
           {
@@ -228910,6 +228938,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_REQUIRED",
           "API_KEY_MISSING",
           "API_KEY_MODE_MISMATCH",
           "API_KEY_NOT_FOUND",
@@ -229073,6 +229102,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_REQUIRED",
           "API_KEY_MISSING",
           "API_KEY_MODE_MISMATCH",
           "API_KEY_NOT_FOUND",
@@ -229750,6 +229780,7 @@
           "API_KEY_CREDENTIAL_LIVE_ORG",
           "API_KEY_EXPIRY_REQUIRED",
           "API_KEY_EXPIRY_TOO_LONG",
+          "API_KEY_KEYSET_REQUIRED",
           "API_KEY_MISSING",
           "API_KEY_PARENT_RETIRING",
           "API_KEY_PLATFORM_LIVE",
@@ -244205,9 +244236,6 @@
                   "tech": "a",
                   "source": "native"
                 },
-                "prove": [
-                  "prove"
-                ],
                 "bind": {
                   "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                   "scope": "pass"
@@ -245529,6 +245557,12 @@
           }
         },
         "operationId": "scan.postScanTagsWrites",
+        "x-sdk": {
+          "resource": "terminal.tags",
+          "method": "startWrite",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []
@@ -245972,6 +246006,12 @@
           }
         },
         "operationId": "scan.postScanTagsWritesByIdComplete",
+        "x-sdk": {
+          "resource": "terminal.tags",
+          "method": "completeWrite",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []
@@ -246324,6 +246364,12 @@
           }
         },
         "operationId": "scan.postScanTagsWritesByIdAbort",
+        "x-sdk": {
+          "resource": "terminal.tags",
+          "method": "cancelWrite",
+          "sdk": false,
+          "reason": "Scanner device protocol; needs a paired scanner session."
+        },
         "security": [
           {
             "scanner": []
@@ -255541,6 +255587,7 @@
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
           "SCAN_TOO_MANY_MISSES",
+          "STAFF_REQUIRED",
           "STALE",
           "TAG_SUN_REPLAY",
           "TEMPLATE_CONTENT_CHANGED",
@@ -267390,6 +267437,7 @@
           "resource": "scanningSessions.devices",
           "method": "setNetwork"
         },
+        "description": "Replaces the networks a customer or monitor screen may attach from. Send the CIDR ranges and, as previous, the list you last read; an empty list allows any network.",
         "x-sign-in": "idp",
         "x-codes": [
           "API_KEY_MISSING",
@@ -285785,6 +285833,11 @@
             ]
           },
           {
+            "apiKey": [
+              "nfc:program"
+            ]
+          },
+          {
             "session": []
           }
         ],
@@ -285867,6 +285920,11 @@
           {
             "apiKey": [
               "nfc:keys"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:program"
             ]
           },
           {
@@ -285962,6 +286020,11 @@
             ]
           },
           {
+            "apiKey": [
+              "nfc:program"
+            ]
+          },
+          {
             "session": []
           }
         ],
@@ -286051,6 +286114,11 @@
           {
             "apiKey": [
               "nfc:keys"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:program"
             ]
           },
           {
@@ -286144,6 +286212,11 @@
             ]
           },
           {
+            "apiKey": [
+              "nfc:program"
+            ]
+          },
+          {
             "session": []
           }
         ],
@@ -286180,9 +286253,6 @@
                   "tech": "a",
                   "source": "native"
                 },
-                "prove": [
-                  "prove"
-                ],
                 "bind": {
                   "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
                   "scope": "pass"
@@ -286265,6 +286335,11 @@
           {
             "apiKey": [
               "nfc:keys"
+            ]
+          },
+          {
+            "apiKey": [
+              "nfc:program"
             ]
           },
           {
