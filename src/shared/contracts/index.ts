@@ -29,6 +29,7 @@ export * from './device-passes.ts';
 export * from './entitlement-admin.ts';
 export * from './entitlements.ts';
 export * from './events.ts';
+export * from './holder-code.ts';
 export * from './holders.ts';
 export * from './identities.ts';
 export * from './idp-access.ts';

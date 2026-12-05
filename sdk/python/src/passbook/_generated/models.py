@@ -3082,13 +3082,13 @@ __all__ = [
     "ScanStaffCreateParams",
     "ScanStaffCreateResponse",
     "ScanStaffCreateResult",
-    "ScanStaffGetResult",
     "ScanStaffLinkParams",
     "ScanStaffListResponse",
     "ScanStaffListResult",
     "ScanStaffResetPinResponse",
     "ScanStaffResetPinResult",
     "ScanStaffResetUntaggedResponse",
+    "ScanStaffRetrieveResult",
     "ScanStaffTrainingListResponse",
     "ScanStaffTrainingListResponseItemsItem",
     "ScanStaffTrainingListResponseItemsItemRoundsItem",
@@ -28523,11 +28523,11 @@ ScanStaffCreateBody = ScanStaffCreateParams
 
 ScanStaffCreateResult = ScanStaffCreateResponse
 
-ScanStaffGetResult = ScanStaff
-
 ScanStaffListResult = ScanStaffListResponse
 
 ScanStaffResetPinResult = ScanStaffResetPinResponse
+
+ScanStaffRetrieveResult = ScanStaff
 
 ScanStaffUpdateBody = ScanStaffUpdateParams
 

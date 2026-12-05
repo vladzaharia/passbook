@@ -359,6 +359,25 @@
       }
     }
   },
+  "scan-staff.getScanStaffById": {
+    "description": "Returns one staff member as the staff list shows them. An org-bound key reads only its own organization's staff.",
+    "response": {
+      "id": "0193a1b2-7c00-7000-8000-000000000022",
+      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
+      "name": "Sam Rivera",
+      "role": "desk",
+      "pinSetAt": 1794362400000,
+      "pinResetRequired": false,
+      "pinLockedToday": false,
+      "locked": false,
+      "disabledAt": null,
+      "today": 90,
+      "lastScan": {
+        "at": 1795570500000,
+        "scannerName": "Front desk"
+      }
+    }
+  },
   "scan-staff.getScanStaffTraining": {
     "response": {
       "items": [
@@ -565,24 +584,6 @@
           "signedOffAt": 1795570500000
         }
       ]
-    }
-  },
-  "scan-staff.getScanStaffById": {
-    "response": {
-      "id": "0193a1b2-7c00-7000-8000-000000000022",
-      "orgId": "0193a1b2-7c00-7000-8000-0000000000a1",
-      "name": "Sam Rivera",
-      "role": "desk",
-      "pinSetAt": 1794362400000,
-      "pinResetRequired": false,
-      "pinLockedToday": false,
-      "locked": false,
-      "disabledAt": null,
-      "today": 90,
-      "lastScan": {
-        "at": 1795570500000,
-        "scannerName": "Front desk"
-      }
     }
   }
 }

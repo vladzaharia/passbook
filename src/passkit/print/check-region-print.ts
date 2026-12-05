@@ -57,6 +57,9 @@ const sameKinds = (a: readonly string[], b: readonly string[]): boolean =>
     );
   });
 
+const holdsList = (k: string | undefined): boolean =>
+  k?.endsWith('=box') === true || k?.endsWith('=omit') === true;
+
 /**
  * Across the sizes of one format and face, each region keeps its declaration kind (and alias target)
  * and its baseline, deep-equal: an org stores one block list per region, so `from` ids must not
@@ -82,12 +85,16 @@ export function checkSizes(
         at: at(face),
         detail: `regions differ from ${base.face.ref.size}: ${kinds.join(',')} against ${base.kinds.join(',')}`,
       });
-    // A region a size omits keeps its list for fit to report; a size that aliases it holds none, so those are not compared.
+    // An omitted region keeps its list, so it is compared; skipped only when the other size aliases the region or has no list.
     else if (
-      lists.some(
-        (l, i) =>
-          l !== base.lists[i] && !kinds[i]?.endsWith('=omit') && !base.kinds[i]?.endsWith('=omit'),
-      )
+      lists.some((l, i) => {
+        if (l === base.lists[i]) return false;
+        const omits = kinds[i]?.endsWith('=omit') || base.kinds[i]?.endsWith('=omit');
+        if (!omits) return true;
+        return (
+          holdsList(kinds[i]) && holdsList(base.kinds[i]) && l !== '[]' && base.lists[i] !== '[]'
+        );
+      })
     )
       issues.push({
         code: 'PRINT_REGION_SIZES',

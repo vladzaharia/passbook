@@ -19254,7 +19254,7 @@
  },
  {
   "id": "scan-staff.getScanStaffById",
-  "call": "scan_staff.get",
+  "call": "scan_staff.retrieve",
   "published": true,
   "http": "GET",
   "path": "/api/v1/scan-staff/{id}",

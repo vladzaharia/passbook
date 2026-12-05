@@ -44,6 +44,8 @@ final class ScanHandler: BridgeHandler {
         case "stop": pause()
         case "nfcRead":
             guard message.ready, armed, message.inForeground else { return }
+            // The page has no busy handler for nfcRead: end it like an unavailable reader.
+            if hardware.nfcReadUsesTagReader, isBusy || hardware.tagReading { hardware.onCancelled?(); return }
             hardware.readNFC()
         case "scanAck":
             guard let id = message.body["id"] as? String else { return }
