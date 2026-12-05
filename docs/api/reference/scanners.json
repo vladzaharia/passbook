@@ -3742,11 +3742,14 @@
           "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
           "staffId": "0193a1b2-7c00-7000-8000-000000000022",
           "generation": 3,
+          "scanCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
           "mark": "Practice"
         }
       ],
       "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-      "droppedEvents": false
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "refill": false
     }
   },
   "scanners.getScanPracticeKitsBySessionId": {
@@ -3763,16 +3766,19 @@
           "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
           "staffId": "0193a1b2-7c00-7000-8000-000000000022",
           "generation": 3,
+          "scanCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
           "mark": "Practice"
         }
       ],
       "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-      "droppedEvents": false
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "refill": false
     }
   },
   "scanners.postScanPracticeKitsBySessionIdStaffByStaffIdReset": {
     "request": {
-      "chapter": "door-basics"
+      "chapter": "ins_outs"
     },
     "response": {
       "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
@@ -3786,11 +3792,14 @@
           "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
           "staffId": "0193a1b2-7c00-7000-8000-000000000022",
           "generation": 3,
+          "scanCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
           "mark": "Practice"
         }
       ],
       "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
-      "droppedEvents": false
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "refill": false
     }
   },
   "scanners.getScanPracticeKitsBySessionIdStaffByStaffIdHistory": {

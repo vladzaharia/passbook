@@ -2583,6 +2583,11 @@ POST /api/v1/scan/device/diagnostics
 POST /api/v1/scan/device/diagnostics
 POST /api/v1/scan/device/diagnostics
 GET /api/v1/scan/device/type
+ALL /api/v1/scan/practice-kit/*
+POST /api/v1/scan/practice-kit/sync
+POST /api/v1/scan/practice-kit/reset
+POST /api/v1/scan/practice-kit/reset
+POST /api/v1/scan/practice-kit/reset
 POST /api/v1/scan/devices/:id/sign-out
 POST /api/v1/scan/devices/:id/sign-out
 POST /api/v1/scan/devices/:id/sign-out

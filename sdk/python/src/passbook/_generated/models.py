@@ -3172,18 +3172,6 @@ __all__ = [
     "ScannersPairingCreateResult",
     "ScannersPairingRetrieveResponse",
     "ScannersPairingRetrieveResult",
-    "ScannersPracticeListHistoryResponse",
-    "ScannersPracticeListHistoryResponseScansItem",
-    "ScannersPracticeListHistoryResult",
-    "ScannersPracticeResetParams",
-    "ScannersPracticeResetResponse",
-    "ScannersPracticeResetResponsePassesItem",
-    "ScannersPracticeRetrieveKitResponse",
-    "ScannersPracticeRetrieveKitResponsePassesItem",
-    "ScannersPracticeRetrieveKitResult",
-    "ScannersPracticeSyncKitParams",
-    "ScannersPracticeSyncKitResponse",
-    "ScannersPracticeSyncKitResponsePassesItem",
     "ScannersRevokeResult",
     "ScannersRotateTokenResponse",
     "ScannersRotateTokenResult",
@@ -23545,76 +23533,6 @@ class ScannersPairingRetrieveResponse(_Model):
     state: _Literal["waiting", "paired", "expired"] | str
     device: _Dict[str, _Any] | None
 
-class ScannersPracticeListHistoryResponse(_Model):
-    scans: _List[ScannersPracticeListHistoryResponseScansItem]
-    resets: int
-
-class ScannersPracticeListHistoryResponseScansItem(_Model):
-    scanId: str
-    at: int
-    personaId: str | None
-    outcome: _Literal["ok", "heads_up", "refused", None] | str
-    reason: str | None
-    mark: _Literal["Practice"] | str
-
-class ScannersPracticeResetParams(_Model):
-    chapter: str | None = None
-
-class ScannersPracticeResetResponse(_Model):
-    liveSessionId: str
-    testSessionId: str
-    edition: str
-    syncedAt: int
-    passes: _List[ScannersPracticeResetResponsePassesItem]
-    unmirroredTemplateIds: _List[str]
-    droppedEvents: bool
-
-class ScannersPracticeResetResponsePassesItem(_Model):
-    passId: str
-    personaId: str
-    templateId: str
-    staffId: str | None
-    generation: int
-    mark: _Literal["Practice"] | str
-
-class ScannersPracticeRetrieveKitResponse(_Model):
-    liveSessionId: str
-    testSessionId: str
-    edition: str
-    syncedAt: int
-    passes: _List[ScannersPracticeRetrieveKitResponsePassesItem]
-    unmirroredTemplateIds: _List[str]
-    droppedEvents: bool
-
-class ScannersPracticeRetrieveKitResponsePassesItem(_Model):
-    passId: str
-    personaId: str
-    templateId: str
-    staffId: str | None
-    generation: int
-    mark: _Literal["Practice"] | str
-
-class ScannersPracticeSyncKitParams(_Model):
-    sessionId: str
-    staffId: str | None = None
-
-class ScannersPracticeSyncKitResponse(_Model):
-    liveSessionId: str
-    testSessionId: str
-    edition: str
-    syncedAt: int
-    passes: _List[ScannersPracticeSyncKitResponsePassesItem]
-    unmirroredTemplateIds: _List[str]
-    droppedEvents: bool
-
-class ScannersPracticeSyncKitResponsePassesItem(_Model):
-    passId: str
-    personaId: str
-    templateId: str
-    staffId: str | None
-    generation: int
-    mark: _Literal["Practice"] | str
-
 class ScannersRotateTokenResponse(_Model):
     token: str | None
     expiresAt: int
@@ -28443,10 +28361,6 @@ ScannersCreateResult = CreatedScanner
 ScannersPairingCreateResult = ScannersPairingCreateResponse
 
 ScannersPairingRetrieveResult = ScannersPairingRetrieveResponse
-
-ScannersPracticeListHistoryResult = ScannersPracticeListHistoryResponse
-
-ScannersPracticeRetrieveKitResult = ScannersPracticeRetrieveKitResponse
 
 ScannersRevokeResult = Scanner
 

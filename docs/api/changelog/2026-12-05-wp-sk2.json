@@ -32,6 +32,22 @@
       "op": "POST /api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/reset",
       "change": "new operation",
       "note": "Practice kit for a scan session: Test mirror, persona passes, per-staff reset and history."
+    },
+    {
+      "key": "POST /api/v1/scan/practice-kit/reset new operation",
+      "class": "additive",
+      "operationId": "scan.postScanPracticeKitReset",
+      "op": "POST /api/v1/scan/practice-kit/reset",
+      "change": "new operation",
+      "note": "Scanner: start a practice chapter with fresh passes for the signed-in person."
+    },
+    {
+      "key": "POST /api/v1/scan/practice-kit/sync new operation",
+      "class": "additive",
+      "operationId": "scan.postScanPracticeKitSync",
+      "op": "POST /api/v1/scan/practice-kit/sync",
+      "change": "new operation",
+      "note": "Scanner: load the practice kit and claim the signed-in person's own passes."
     }
   ]
 }

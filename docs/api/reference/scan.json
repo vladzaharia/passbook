@@ -7371,5 +7371,54 @@
       },
       "refusal": "PASS_NOT_FOUND"
     }
+  },
+  "scan.postScanPracticeKitSync": {
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "A3F9",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-2d49d62dc506",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "scanCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+          "mark": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "refill": false
+    }
+  },
+  "scan.postScanPracticeKitReset": {
+    "request": {
+      "chapter": "ins_outs"
+    },
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "A3F9",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-1d9afd3b03cb",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "scanCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+          "mark": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "refill": false
+    }
   }
 }

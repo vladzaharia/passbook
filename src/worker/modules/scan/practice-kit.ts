@@ -1,38 +1,25 @@
 import type { PracticeKit } from '../../../shared/contracts/scan-practice-kit.ts';
 import type { Admits } from '../../../shared/contracts/scanners.ts';
-import {
-  ScanningSessionSettingsSchema,
-  SessionHoursSchema,
-} from '../../../shared/contracts/scanning-sessions.ts';
 import { batch } from '../../platform/db.ts';
 import { NotFoundError, ValidationError } from '../../platform/errors.ts';
-import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { activeRelease } from '../templates/releases.ts';
-import { admitsJson, storedAdmits } from './admits.ts';
+import { storedAdmits } from './admits.ts';
+import { ensureMirror, mirrorInputs } from './practice-mirror.ts';
+import { claimOwnPasses, PER_STAFF, stockPasses } from './practice-passes.ts';
 import {
-  createPersonaPass,
-  type PersonaPassInput,
-  PRACTICE_PASS_PERSONAS,
-} from './practice-passes.ts';
-import {
-  archiveStaffPasses,
+  archiveOtherTemplates,
   currentPasses,
-  insertKit,
   kitRow,
-  lastGeneration,
   type PracticeKitRow,
   practiceScans,
   resetCount,
   staffExists,
   updateKit,
-  zoneIdsOf,
 } from './repo-practice.ts';
 import type { ScanningSessionRow } from './repo-scanning-sessions.ts';
-import { insertScanningSession } from './scanning-session-insert.ts';
-import { applyScanningSessionUpdate } from './scanning-sessions.ts';
 
 export interface PracticeActor {
   userId: string;
@@ -41,39 +28,27 @@ export interface PracticeActor {
   setupAuthority: TenantPassWrite;
 }
 
-/** The mirror keeps the live settings, less the check-in event: events are bound to one mode. */
-function mirrorSettings(raw: string): { json: string; dropped: boolean } {
-  let value: Record<string, unknown>;
-  try {
-    value = JSON.parse(raw) as Record<string, unknown>;
-  } catch {
-    throw new ValidationError(
-      'The scanning session settings are unreadable.',
-      [],
-      'PRACTICE_SETTINGS',
-    );
-  }
-  const checkIn = value.checkIn as Record<string, unknown> | undefined;
-  if (!checkIn || checkIn.eventId === undefined) return { json: raw, dropped: false };
-  const { eventId: _dropped, ...rest } = checkIn;
-  return { json: JSON.stringify({ ...value, checkIn: rest }), dropped: true };
-}
-
 const notFound = () =>
   new NotFoundError('Scanning session not found.', 'SCANNING_SESSION_NOT_FOUND');
+export const noKit = () => new NotFoundError('No practice kit yet.', 'PRACTICE_KIT_NOT_FOUND');
+export const testOnly = () =>
+  new ValidationError('Practice runs in Test mode.', [], 'PRACTICE_TEST_MODE');
 
 function requireTestAuthority(authority: TenantPassWrite, orgId: string) {
-  if (authority.mode !== 'test' || authority.orgId !== orgId)
-    throw new ValidationError('Practice runs in Test mode.', [], 'PRACTICE_TEST_MODE');
+  if (authority.mode !== 'test' || authority.orgId !== orgId) throw testOnly();
 }
 
-async function view(
+/** What a kit shows: its template's shared passes, and the person's own when a staff id is given. */
+export async function kitView(
   ctx: ServiceContext,
   kit: PracticeKitRow,
   extra: { unmirrored: string[]; dropped: boolean },
   staffId: string | null,
 ): Promise<PracticeKit> {
-  const rows = await currentPasses(ctx.env.DB, kit.live_session_id, staffId);
+  const rows = kit.template_id
+    ? await currentPasses(ctx.env.DB, kit.org_id, kit.live_session_id, kit.template_id, staffId)
+    : [];
+  const own = new Set(rows.filter((r) => r.staff_id !== null).map((r) => r.persona_id));
   return {
     liveSessionId: kit.live_session_id,
     testSessionId: kit.test_session_id,
@@ -85,26 +60,43 @@ async function view(
       templateId: r.template_id,
       staffId: r.staff_id,
       generation: r.generation,
+      scanCode: r.scan_code,
       mark: 'Practice' as const,
     })),
     unmirroredTemplateIds: extra.unmirrored,
     droppedEvents: extra.dropped,
+    notFoundCode: kit.not_found_code,
+    refill: staffId !== null && PER_STAFF.some((p) => !own.has(p)),
   };
 }
 
+/** Accepted templates split by whether they have an approved Test release; one release read each. */
 async function releasedSplit(ctx: ServiceContext, orgId: string, admits: Admits | null) {
-  const released: string[] = [];
+  const released = new Map<string, NonNullable<Awaited<ReturnType<typeof activeRelease>>>>();
   const unmirrored: string[] = [];
   for (const id of admits?.templateIds ?? []) {
     const release = await activeRelease(ctx, id, orgId, 'test', 'apple');
-    (release ? released : unmirrored).push(id);
+    if (release) released.set(id, release);
+    else unmirrored.push(id);
   }
   return { released, unmirrored };
 }
 
+function admitsOf(live: ScanningSessionRow) {
+  const admits = storedAdmits(live.accepts);
+  if (admits === undefined)
+    throw new ValidationError(
+      'The scanning session accepts are unreadable.',
+      [],
+      'PRACTICE_SETTINGS',
+    );
+  return admits;
+}
+
 /**
  * Creates or re-syncs the Test mirror of a Live session. A synced mirror keeps its id, its devices and
- * its persona passes; a sync only moves its setup to the Live one's.
+ * its persona passes; a sync moves its setup to the Live one's. Personas live on the first accepted
+ * template with a Test release (§1.4).
  */
 export async function syncPracticeKit(
   ctx: ServiceContext,
@@ -115,91 +107,24 @@ export async function syncPracticeKit(
   if (live.mode !== 'live') throw notFound();
   requireTestAuthority(actor.authority, live.org_id);
   const db = ctx.env.DB;
-  const admits = storedAdmits(live.accepts);
-  if (admits === undefined)
-    throw new ValidationError(
-      'The scanning session accepts are unreadable.',
-      [],
-      'PRACTICE_SETTINGS',
-    );
+  if (staffId && !(await staffExists(db, live.org_id, staffId)))
+    throw new NotFoundError('Staff member not found.', 'SCAN_STAFF_NOT_FOUND');
+  const admits = admitsOf(live);
   const { released, unmirrored } = await releasedSplit(ctx, live.org_id, admits);
-  const settings = mirrorSettings(live.settings);
-  const dropped = settings.dropped || (admits?.eventIds.length ?? 0) > 0;
-  const accepts = admits ? admitsJson({ templateIds: released, eventIds: [] }) : null;
-  const zoneIds = await zoneIdsOf(db, live.id);
-  const edition = (
-    await sha256Hex(JSON.stringify([accepts, settings.json, live.hours, live.time_zone, zoneIds]))
-  )
-    .slice(0, 4)
-    .toUpperCase();
-  const parsedSettings = ScanningSessionSettingsSchema.partial().safeParse(
-    JSON.parse(settings.json),
-  );
-  const parsedHours =
-    live.hours === null ? null : SessionHoursSchema.safeParse(JSON.parse(live.hours));
-  if (!parsedSettings.success || (parsedHours && !parsedHours.success))
-    throw new ValidationError(
-      'The scanning session settings are unreadable.',
-      [],
-      'PRACTICE_SETTINGS',
-    );
-  const hours = parsedHours?.data ?? null;
-  const existing = await kitRow(db, live.id);
+  const mirror = await mirrorInputs(ctx, live, admits, [...released.keys()]);
+  const { kit, created } = await ensureMirror(ctx, live, actor, mirror.input, mirror.edition);
+  const [templateId, release] = [...released.entries()][0] ?? [null, null];
   const now = ctx.clock.now();
-  const name = `${live.name} (Practice)`;
-  const admitsInput = admits ? { templateIds: released, eventIds: [] } : null;
-  let testSessionId = existing?.test_session_id;
-  if (testSessionId) {
-    await applyScanningSessionUpdate(
-      ctx,
-      actor.userId,
-      testSessionId,
-      {
-        name,
-        status: 'active',
-        timeZone: live.time_zone,
-        accepts: admitsInput,
-        settings: parsedSettings.data,
-        zoneIds,
-        hours,
-        remoteApprovals: live.remote_approvals === 1,
-      },
-      actor.setupAuthority,
-    );
-  } else {
-    testSessionId = await insertScanningSession(
-      ctx,
-      actor.userId,
-      'test',
-      {
-        orgId: live.org_id,
-        name,
-        timeZone: live.time_zone,
-        accepts: admitsInput,
-        settings: parsedSettings.data,
-        zoneIds,
-        hours,
-      },
-      actor.setupAuthority,
-    );
-    if (live.remote_approvals === 1)
-      await applyScanningSessionUpdate(
-        ctx,
-        actor.userId,
-        testSessionId,
-        { remoteApprovals: true },
-        actor.setupAuthority,
-      );
-  }
-  const kitWrite = {
-    live_session_id: live.id,
-    org_id: live.org_id,
-    test_session_id: testSessionId,
-    edition,
+  if (templateId !== kit.template_id)
+    await archiveOtherTemplates(db, live.org_id, live.id, templateId, now);
+  const synced: PracticeKitRow = {
+    ...kit,
+    template_id: templateId,
+    edition: mirror.edition,
     synced_at: now,
   };
   await batch(db, [
-    existing ? updateKit(db, kitWrite) : insertKit(db, { ...kitWrite, created_at: now }),
+    updateKit(db, synced),
     auditStmt(db, ctx, {
       orgId: live.org_id,
       actorType: 'user',
@@ -207,43 +132,22 @@ export async function syncPracticeKit(
       action: 'scan.practice_sync',
       targetType: 'scanning_session',
       targetId: live.id,
-      detail: { testSessionId, edition, created: !existing },
+      detail: { testSessionId: synced.test_session_id, edition: mirror.edition, created },
     }),
   ]);
-  ctx.log.info('scan.practice_synced', { orgId: live.org_id, created: !existing, edition });
-  const kit = (await kitRow(db, live.id)) as PracticeKitRow;
-  await ensurePasses(ctx, live, released, staffId, actor);
-  return view(ctx, kit, { unmirrored, dropped }, staffId);
+  ctx.log.info('scan.practice_synced', { orgId: live.org_id, created, edition: mirror.edition });
+  if (templateId && release) {
+    const place = { orgId: live.org_id, liveSessionId: live.id, templateId };
+    await stockPasses(ctx, actor, place, release);
+    if (staffId) await claimOwnPasses(ctx, place, staffId);
+  }
+  return kitView(ctx, synced, { unmirrored, dropped: mirror.dropped }, staffId);
 }
 
-/** Shared passes once, a person's own passes when they have none yet in the current generation. */
-async function ensurePasses(
-  ctx: ServiceContext,
-  live: ScanningSessionRow,
-  templateIds: string[],
-  staffId: string | null,
-  actor: PracticeActor,
-) {
-  const have = await currentPasses(ctx.env.DB, live.id, staffId);
-  const last = staffId ? await lastGeneration(ctx.env.DB, live.id, staffId) : 0;
-  const ownCurrent = have.some((p) => p.staff_id === staffId && staffId !== null);
-  const generation = last === 0 || ownCurrent ? Math.max(1, last) : last + 1;
-  for (const templateId of templateIds) {
-    for (const persona of PRACTICE_PASS_PERSONAS) {
-      if (persona.perStaff && !staffId) continue;
-      if (have.some((p) => p.persona_id === persona.id && p.template_id === templateId)) continue;
-      const input: PersonaPassInput = {
-        orgId: live.org_id,
-        liveSessionId: live.id,
-        templateId,
-        staffId,
-        generation: persona.perStaff ? generation : 1,
-        userId: actor.userId,
-        authority: actor.authority,
-      };
-      await createPersonaPass(ctx, input, persona);
-    }
-  }
+async function liveKit(ctx: ServiceContext, live: ScanningSessionRow) {
+  const kit = await kitRow(ctx.env.DB, live.org_id, live.id);
+  if (!kit) throw noKit();
+  return kit;
 }
 
 export async function getPracticeKit(
@@ -251,43 +155,10 @@ export async function getPracticeKit(
   live: ScanningSessionRow,
   staffId: string | null,
 ): Promise<PracticeKit> {
-  const kit = await kitRow(ctx.env.DB, live.id);
-  if (!kit) throw new NotFoundError('No practice kit yet.', 'PRACTICE_KIT_NOT_FOUND');
-  const admits = storedAdmits(live.accepts);
-  const { unmirrored } = await releasedSplit(ctx, live.org_id, admits ?? null);
-  return view(ctx, kit, { unmirrored, dropped: (admits?.eventIds.length ?? 0) > 0 }, staffId);
-}
-
-/** Retires one person's passes and issues fresh ones, so a chapter starts clean. */
-export async function resetPractice(
-  ctx: ServiceContext,
-  live: ScanningSessionRow,
-  staffId: string,
-  actor: PracticeActor,
-  chapter: string | undefined,
-): Promise<PracticeKit> {
-  requireTestAuthority(actor.authority, live.org_id);
-  const db = ctx.env.DB;
-  if (!(await kitRow(db, live.id)))
-    throw new NotFoundError('No practice kit yet.', 'PRACTICE_KIT_NOT_FOUND');
-  if (!(await staffExists(db, live.org_id, staffId)))
-    throw new NotFoundError('Staff member not found.', 'STAFF_NOT_FOUND');
-  const next = (await lastGeneration(db, live.id, staffId)) + 1;
-  await batch(db, [
-    auditStmt(db, ctx, {
-      orgId: live.org_id,
-      actorType: 'user',
-      actorId: actor.userId,
-      action: 'scan.practice_reset',
-      targetType: 'scan_staff',
-      targetId: staffId,
-      detail: { sessionId: live.id, chapter: chapter ?? null, generation: next },
-    }),
-  ]);
-  await archiveStaffPasses(db, live.id, staffId, ctx.clock.now());
-  ctx.log.info('scan.practice_reset', { orgId: live.org_id, generation: next });
-  const kit = await syncPracticeKit(ctx, live, actor, staffId);
-  return kit;
+  const kit = await liveKit(ctx, live);
+  const admits = admitsOf(live);
+  const { unmirrored } = await releasedSplit(ctx, live.org_id, admits);
+  return kitView(ctx, kit, { unmirrored, dropped: (admits?.eventIds.length ?? 0) > 0 }, staffId);
 }
 
 export async function practiceHistory(
@@ -296,11 +167,12 @@ export async function practiceHistory(
   staffId: string,
 ) {
   const db = ctx.env.DB;
-  const kit = await kitRow(db, live.id);
-  if (!kit) throw new NotFoundError('No practice kit yet.', 'PRACTICE_KIT_NOT_FOUND');
+  const kit = await liveKit(ctx, live);
+  if (!(await staffExists(db, live.org_id, staffId)))
+    throw new NotFoundError('Staff member not found.', 'SCAN_STAFF_NOT_FOUND');
   const [rows, resets] = await Promise.all([
     practiceScans(db, live.org_id, kit.test_session_id, staffId, 200),
-    resetCount(db, live.id, staffId),
+    resetCount(db, live.org_id, live.id, staffId),
   ]);
   return {
     scans: rows.map((r) => ({

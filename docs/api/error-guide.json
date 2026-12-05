@@ -5579,12 +5579,6 @@
     "fix": "Send the request with the x-passbook-mode: test header.",
     "retryable": false
   },
-  "STAFF_NOT_FOUND": {
-    "title": "Staff member not found",
-    "when": "No staff member with this id exists in the organization.",
-    "fix": "Check the staff id with GET /api/v1/scan/staff, then send the request again.",
-    "retryable": false
-  },
   "BILLING_PROVIDER_CONFLICT": {
     "title": "Billing provider conflict",
     "when": "The billing provider holds a different record for this request.",

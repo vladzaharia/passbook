@@ -674,6 +674,8 @@
   "scan.postScanPairPreview",
   "scan.postScanPassesByPassIdNotes",
   "scan.postScanPassesByPassIdPhoto",
+  "scan.postScanPracticeKitReset",
+  "scan.postScanPracticeKitSync",
   "scan.postScanResolve",
   "scan.postScanRollCall",
   "scan.postScanRollCallByIdEnd",

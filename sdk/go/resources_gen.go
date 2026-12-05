@@ -5176,121 +5176,6 @@ func (r *ScanHostsResource) Update(ctx context.Context, id string, body *ScanHos
 	return &out, nil
 }
 
-type ScannersPracticeResource struct {
-	c *core
-}
-
-func newScannersPracticeResource(c *core) *ScannersPracticeResource {
-	return &ScannersPracticeResource{
-		c: c,
-	}
-}
-
-// ListHistory Practice history `GET /api/v1/scan-practice/kits/{sessionId}/staff/{staffId}/history`
-func (r *ScannersPracticeResource) ListHistory(ctx context.Context, sessionId string, staffId string, opts ...RequestOption) (*ScannersPracticeListHistoryResult, error) {
-	var out ScannersPracticeListHistoryResult
-	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scan-practice/kits/" + pathEscape(sessionId) + "/staff/" + pathEscape(staffId) + "/history"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// RetrieveKit Practice kit `GET /api/v1/scan-practice/kits/{sessionId}`
-func (r *ScannersPracticeResource) RetrieveKit(ctx context.Context, sessionId string, query *ScannersPracticeRetrieveKitQuery, opts ...RequestOption) (*ScannersPracticeRetrieveKitResult, error) {
-	var out ScannersPracticeRetrieveKitResult
-	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scan-practice/kits/" + pathEscape(sessionId), query: queryValues(query)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-type ScannersPairingResource struct {
-	c *core
-}
-
-func newScannersPairingResource(c *core) *ScannersPairingResource {
-	return &ScannersPairingResource{
-		c: c,
-	}
-}
-
-// Create A new pairing code (replaces any live one) `POST /api/v1/scanners/{id}/pairing`
-func (r *ScannersPairingResource) Create(ctx context.Context, id string, query *ScannersPairingCreateQuery, opts ...RequestOption) (*ScannersPairingCreateResult, error) {
-	var out ScannersPairingCreateResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanners/" + pathEscape(id) + "/pairing", query: queryValues(query)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Retrieve Poll a pairing `GET /api/v1/scanners/{id}/pairing`
-func (r *ScannersPairingResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ScannersPairingRetrieveResult, error) {
-	var out ScannersPairingRetrieveResult
-	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scanners/" + pathEscape(id) + "/pairing"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-type ScannersResource struct {
-	c        *core
-	Practice *ScannersPracticeResource
-	Pairing  *ScannersPairingResource
-}
-
-func newScannersResource(c *core) *ScannersResource {
-	return &ScannersResource{
-		c:        c,
-		Practice: newScannersPracticeResource(c),
-		Pairing:  newScannersPairingResource(c),
-	}
-}
-
-// Create Create a scanner (a device comes with a pairing code) `POST /api/v1/scanners`
-func (r *ScannersResource) Create(ctx context.Context, body *ScannersCreateBody, opts ...RequestOption) (*ScannersCreateResult, error) {
-	var out ScannersCreateResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanners", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Revoke Remove a scanner from use `POST /api/v1/scanners/{id}/revoke`
-func (r *ScannersResource) Revoke(ctx context.Context, id string, opts ...RequestOption) (*ScannersRevokeResult, error) {
-	var out ScannersRevokeResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanners/" + pathEscape(id) + "/revoke"}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// RotateToken A till token, shown once (replaces the old one) `POST /api/v1/scanners/{id}/token`
-func (r *ScannersResource) RotateToken(ctx context.Context, id string, query *ScannersRotateTokenQuery, opts ...RequestOption) (*ScannersRotateTokenResult, error) {
-	var out ScannersRotateTokenResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanners/" + pathEscape(id) + "/token", query: queryValues(query)}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// SetMode Go live or move to test mode `POST /api/v1/scanners/{id}/mode`
-func (r *ScannersResource) SetMode(ctx context.Context, id string, body *ScannersSetModeBody, opts ...RequestOption) (*ScannersSetModeResult, error) {
-	var out ScannersSetModeResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanners/" + pathEscape(id) + "/mode", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
-// Update Edit a scanner `PATCH /api/v1/scanners/{id}`
-func (r *ScannersResource) Update(ctx context.Context, id string, body *ScannersUpdateBody, opts ...RequestOption) (*ScannersUpdateResult, error) {
-	var out ScannersUpdateResult
-	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/scanners/" + pathEscape(id), body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 type ScanSetupsResource struct {
 	c *core
 }
@@ -5491,6 +5376,91 @@ func (r *TerminalResource) Resolve(ctx context.Context, body *TerminalResolveBod
 func (r *TerminalResource) SignOutEverywhere(ctx context.Context, body *TerminalSignOutEverywhereBody, opts ...RequestOption) (*TerminalSignOutEverywhereResult, error) {
 	var out TerminalSignOutEverywhereResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scan/sign-out", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type ScannersPairingResource struct {
+	c *core
+}
+
+func newScannersPairingResource(c *core) *ScannersPairingResource {
+	return &ScannersPairingResource{
+		c: c,
+	}
+}
+
+// Create A new pairing code (replaces any live one) `POST /api/v1/scanners/{id}/pairing`
+func (r *ScannersPairingResource) Create(ctx context.Context, id string, query *ScannersPairingCreateQuery, opts ...RequestOption) (*ScannersPairingCreateResult, error) {
+	var out ScannersPairingCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanners/" + pathEscape(id) + "/pairing", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve Poll a pairing `GET /api/v1/scanners/{id}/pairing`
+func (r *ScannersPairingResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*ScannersPairingRetrieveResult, error) {
+	var out ScannersPairingRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scanners/" + pathEscape(id) + "/pairing"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+type ScannersResource struct {
+	c       *core
+	Pairing *ScannersPairingResource
+}
+
+func newScannersResource(c *core) *ScannersResource {
+	return &ScannersResource{
+		c:       c,
+		Pairing: newScannersPairingResource(c),
+	}
+}
+
+// Create Create a scanner (a device comes with a pairing code) `POST /api/v1/scanners`
+func (r *ScannersResource) Create(ctx context.Context, body *ScannersCreateBody, opts ...RequestOption) (*ScannersCreateResult, error) {
+	var out ScannersCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanners", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Revoke Remove a scanner from use `POST /api/v1/scanners/{id}/revoke`
+func (r *ScannersResource) Revoke(ctx context.Context, id string, opts ...RequestOption) (*ScannersRevokeResult, error) {
+	var out ScannersRevokeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanners/" + pathEscape(id) + "/revoke"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// RotateToken A till token, shown once (replaces the old one) `POST /api/v1/scanners/{id}/token`
+func (r *ScannersResource) RotateToken(ctx context.Context, id string, query *ScannersRotateTokenQuery, opts ...RequestOption) (*ScannersRotateTokenResult, error) {
+	var out ScannersRotateTokenResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanners/" + pathEscape(id) + "/token", query: queryValues(query)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// SetMode Go live or move to test mode `POST /api/v1/scanners/{id}/mode`
+func (r *ScannersResource) SetMode(ctx context.Context, id string, body *ScannersSetModeBody, opts ...RequestOption) (*ScannersSetModeResult, error) {
+	var out ScannersSetModeResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanners/" + pathEscape(id) + "/mode", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Update Edit a scanner `PATCH /api/v1/scanners/{id}`
+func (r *ScannersResource) Update(ctx context.Context, id string, body *ScannersUpdateBody, opts ...RequestOption) (*ScannersUpdateResult, error) {
+	var out ScannersUpdateResult
+	if err := r.c.do(ctx, call{method: "PATCH", path: "/api/v1/scanners/" + pathEscape(id), body: body}, &out, opts); err != nil {
 		return nil, err
 	}
 	return &out, nil
@@ -6207,11 +6177,11 @@ type Resources struct {
 	ScanEvents           *ScanEventsResource
 	ScanHelp             *ScanHelpResource
 	ScanHosts            *ScanHostsResource
-	Scanners             *ScannersResource
 	ScanSetups           *ScanSetupsResource
 	ScanStaff            *ScanStaffResource
 	ScanZones            *ScanZonesResource
 	Terminal             *TerminalResource
+	Scanners             *ScannersResource
 	Scans                *ScansResource
 	Templates            *TemplatesResource
 	TemplateImports      *TemplateImportsResource
@@ -6266,11 +6236,11 @@ func newResources(c *core) Resources {
 		ScanEvents:           newScanEventsResource(c),
 		ScanHelp:             newScanHelpResource(c),
 		ScanHosts:            newScanHostsResource(c),
-		Scanners:             newScannersResource(c),
 		ScanSetups:           newScanSetupsResource(c),
 		ScanStaff:            newScanStaffResource(c),
 		ScanZones:            newScanZonesResource(c),
 		Terminal:             newTerminalResource(c),
+		Scanners:             newScannersResource(c),
 		Scans:                newScansResource(c),
 		Templates:            newTemplatesResource(c),
 		TemplateImports:      newTemplateImportsResource(c),

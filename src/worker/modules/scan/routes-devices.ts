@@ -13,6 +13,7 @@ import { signOutDevice } from './device-sign-out.ts';
 import { requireScanActor, scanActorOf } from './guard.ts';
 import { registerScanAppDiagnosticsRoute } from './routes-app-diagnostics.ts';
 import { registerDeviceTypeRead } from './routes-device-type-read.ts';
+import { registerScanPracticeKitRoutes } from './routes-practice-device.ts';
 
 const IdParam = z.object({ id: z.string().min(1).max(64) });
 
@@ -21,6 +22,7 @@ export function registerScanDeviceRoutes(scanRoutes: OpenAPIHono<AppBindings>): 
   scanRoutes.use('/devices/*', requireScanActor({ capability: 'passes:operate' }));
   registerScanAppDiagnosticsRoute(scanRoutes);
   registerDeviceTypeRead(scanRoutes);
+  registerScanPracticeKitRoutes(scanRoutes);
   register(
     scanRoutes,
     'scan',

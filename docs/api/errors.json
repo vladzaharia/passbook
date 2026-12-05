@@ -8633,15 +8633,6 @@
       ]
     },
     {
-      "code": "STAFF_NOT_FOUND",
-      "statuses": [
-        404
-      ],
-      "modules": [
-        "scan"
-      ]
-    },
-    {
       "code": "STAFF_PIN_ADMIN_RESET",
       "statuses": [
         409

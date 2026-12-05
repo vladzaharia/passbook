@@ -3477,20 +3477,6 @@ var generatedOps = []opCase{
 		},
 	},
 	{
-		"scanners.practice.retrieveKit", "GET", "/api/v1/scan-practice/kits/id1", false,
-		"", `{"liveSessionId":"x","testSessionId":"x","edition":"x","syncedAt":0,"passes":[{"passId":"x","personaId":"x","templateId":"x","staffId":"x","generation":0,"mark":"Practice"}],"unmirroredTemplateIds":["x"],"droppedEvents":false}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Scanners.Practice.RetrieveKit(ctx, "id1", nil)
-		},
-	},
-	{
-		"scanners.practice.listHistory", "GET", "/api/v1/scan-practice/kits/id1/staff/id2/history", false,
-		"", `{"scans":[{"scanId":"x","at":0,"personaId":"x","outcome":"ok","reason":"x","mark":"Practice"}],"resets":0}`,
-		func(ctx context.Context, c *Client, _ []byte) (any, error) {
-			return c.Scanners.Practice.ListHistory(ctx, "id1", "id2")
-		},
-	},
-	{
 		"scanSetups.list", "GET", "/api/v1/scan-setups", false,
 		"", `{"items":[{"id":"x","orgId":"x","mode":"live","kind":"device","deviceRole":"scan","name":"x","accepts":{"templateIds":["x"],"eventIds":["x"]},"settings":{"flow":"auto","defaultActionId":"x","roleWithoutSignIn":"door","staffSignIn":false,"letInAgain":"anyone","reader":"none","lookup":false,"offline":false,"dailyAmount":0},"timeZone":"x","status":"not_paired","online":false,"pairedAt":0,"pairedLabel":"x","lastSeenAt":0,"expiresAt":0,"staff":{"id":"x","name":"x"},"today":0,"createdAt":0,"adminUser":{"id":"x","name":"x"},"watch":{}}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {

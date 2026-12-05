@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, TimestampSchema } from './common.ts';
-import { KitEditionSchema } from './scan-practice.ts';
+import { KitEditionSchema, PracticeChapterSchema } from './scan-practice.ts';
 
 export const PracticeKitBodySchema = z.object({
   sessionId: IdSchema,
@@ -14,6 +14,8 @@ export const PracticeKitPassSchema = z.object({
   /** `null`: a shared printed pass. */
   staffId: IdSchema.nullable(),
   generation: z.number().int().min(1),
+  /** What the scanner reads: the client fills `codes` from it. */
+  scanCode: z.string().nullable(),
   mark: z.literal('Practice'),
 });
 
@@ -28,6 +30,10 @@ export const PracticeKitSchema = z.object({
   unmirroredTemplateIds: z.array(IdSchema),
   /** Events and a check-in event stay Live; the mirror drops them. */
   droppedEvents: z.boolean(),
+  /** A scan code no pass holds: P4's card. */
+  notFoundCode: z.string(),
+  /** The person's own passes ran out: a console sync refills them. */
+  refill: z.boolean(),
 });
 export type PracticeKit = z.infer<typeof PracticeKitSchema>;
 
@@ -36,7 +42,9 @@ export const PracticeKitParamSchema = z.object({ sessionId: IdSchema });
 
 export const PracticeStaffParamSchema = z.object({ sessionId: IdSchema, staffId: IdSchema });
 
-export const PracticeResetBodySchema = z.object({ chapter: z.string().min(1).max(64).optional() });
+export const PracticeResetBodySchema = z.object({ chapter: PracticeChapterSchema.optional() });
+
+export const PracticeDeviceResetBodySchema = z.object({ chapter: PracticeChapterSchema });
 
 export const PracticeHistoryItemSchema = z.object({
   scanId: IdSchema,

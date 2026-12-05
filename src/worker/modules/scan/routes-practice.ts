@@ -12,12 +12,14 @@ import { ForbiddenError, ValidationError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
-import { getPracticeKit, practiceHistory, resetPractice, syncPracticeKit } from './practice-kit.ts';
+import { resetPractice } from './practice-device.ts';
+import { getPracticeKit, practiceHistory, syncPracticeKit } from './practice-kit.ts';
 import { loadScanningSession } from './scanning-sessions.ts';
 import { sessionAuthority } from './target-authority.ts';
 
-const READ = { scope: 'scan-setup:read' } as const;
-const WRITE = { human: true, requestMode: true } as const;
+/** Console only, like the neighbouring scanner setup routes: practice signs passes as a person. */
+const READ = { human: true, requestMode: true } as const;
+const WRITE = READ;
 
 export const scanPracticeRoutes = createRouter();
 

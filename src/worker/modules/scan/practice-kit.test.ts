@@ -1,8 +1,10 @@
 import { expect, it } from 'vitest';
-import { all, first, run } from '../../platform/db.ts';
+import { makeOrg } from '../../../../test/helpers/factories.ts';
+import { all, first, run, type SqlValue } from '../../platform/db.ts';
+import { PRACTICE_PASS_PERSONAS, SPARES } from './practice-passes.ts';
+import { headers, liveSession, NOW, staffMember, sync } from './practice-test-fixtures.ts';
 import {
   kit,
-  member,
   request,
   setupPairingAuthorityFixture,
   templateId,
@@ -10,48 +12,29 @@ import {
 
 setupPairingAuthorityFixture();
 
-const NOW = 1_700_000_000_000;
+const SHARED = PRACTICE_PASS_PERSONAS.filter((p) => !p.perStaff).map((p) => p.id);
 
-async function liveSession(accepts: unknown = { templateIds: [templateId] }) {
-  const id = `live-${kit.fx.ids.token(8)}`;
-  await run(
-    kit.env.DB,
-    `INSERT INTO scanning_sessions (id,org_id,mode,name,status,accepts,settings,time_zone,created_at,updated_at)
-     VALUES (?,?,'live','Front door','active',?,?,'UTC',?,?)`,
-    [id, kit.org.id, JSON.stringify(accepts), JSON.stringify({ direction: 'both' }), NOW, NOW],
-  );
-  return id;
-}
+const count = async (sql: string, params: SqlValue[]) =>
+  (await first<{ n: number }>(kit.env.DB, sql, params))?.n ?? 0;
 
-async function staffMember(name: string) {
-  const id = `staff-${kit.fx.ids.token(8)}`;
-  await run(
-    kit.env.DB,
-    `INSERT INTO scan_staff (id,org_id,name,role,pin_hash,pin_set_at,created_at,updated_at) VALUES (?,?,?,'door','x',?,?,?)`,
-    [id, kit.org.id, `${name} ${id}`, NOW, NOW, NOW],
-  );
-  return id;
-}
-
-async function headers() {
-  const actor = await member();
-  return { ...actor.session.headers, 'x-passbook-mode': 'test' };
-}
-
-it('creates a labelled Test mirror and leaves Live untouched', async () => {
+it('creates a labelled Test mirror with every scanned persona and leaves Live untouched', async () => {
   const h = await headers();
   const sessionId = await liveSession();
   const staffId = await staffMember('Sam');
-  const res = await request('POST', '/scan-practice/kits', h, { sessionId, staffId });
-  expect(res.status).toBe(200);
-  const body = (await res.json()) as {
-    testSessionId: string;
-    edition: string;
-    passes: { personaId: string; staffId: string | null; mark: string; passId: string }[];
-  };
+  const livePasses = await count("SELECT COUNT(*) AS n FROM passes WHERE mode='live'", []);
+  const { status, body } = await sync(h, sessionId, staffId);
+  expect(status).toBe(200);
   expect(body.edition).toMatch(/^[0-9A-F]{4}$/);
-  expect(body.passes.map((p) => p.personaId).sort()).toEqual(['p1', 'p2']);
-  expect(body.passes.every((p) => p.mark === 'Practice')).toBe(true);
+  expect(body.notFoundCode).toBeTruthy();
+  expect(body.refill).toBe(false);
+  expect(body.passes.map((p) => p.personaId).sort()).toEqual([...SHARED, 'p1', 'p9'].sort());
+  expect(body.passes.every((p) => p.mark === 'Practice' && p.scanCode)).toBe(true);
+  expect(
+    body.passes
+      .filter((p) => p.staffId === staffId)
+      .map((p) => p.personaId)
+      .sort(),
+  ).toEqual(['p1', 'p9']);
   const mirror = await first<{ mode: string; accepts: string }>(
     kit.env.DB,
     'SELECT mode,accepts FROM scanning_sessions WHERE id=?',
@@ -59,75 +42,151 @@ it('creates a labelled Test mirror and leaves Live untouched', async () => {
   );
   expect(mirror?.mode).toBe('test');
   expect(JSON.parse(mirror?.accepts ?? '{}').templateIds).toEqual([templateId]);
-  const rows = await all<{ mode: string; x: string }>(
+  const rows = await all<{ mode: string; status: string; id: string }>(
     kit.env.DB,
-    'SELECT mode,mode AS x FROM passes WHERE id IN (SELECT pass_id FROM scan_practice_passes WHERE live_session_id=?)',
+    'SELECT p.mode,p.status,p.id FROM passes p JOIN scan_practice_passes pp ON pp.pass_id=p.id WHERE pp.live_session_id=?',
     [sessionId],
   );
-  expect(rows).toHaveLength(2);
+  // Shared, plus a full set of spares for each per-staff persona (one of each now claimed).
+  expect(rows).toHaveLength(SHARED.length + 2 * SPARES);
   expect(rows.every((r) => r.mode === 'test')).toBe(true);
-  expect(
-    await first(kit.env.DB, 'SELECT COUNT(*) AS n FROM scanning_sessions WHERE id=? AND mode=?', [
-      sessionId,
-      'live',
-    ]),
-  ).toEqual({ n: 1 });
+  const jordan = body.passes.find((p) => p.personaId === 'p2');
+  expect(rows.find((r) => r.id === jordan?.passId)?.status).toBe('voided');
+  expect(await count("SELECT COUNT(*) AS n FROM passes WHERE mode='live'", [])).toBe(livePasses);
 });
 
-it('re-syncs the same mirror and lists unreleased templates', async () => {
+it('re-syncs the same mirror, lists unreleased templates and keeps the name in bounds', async () => {
   const h = await headers();
-  const sessionId = await liveSession({ templateIds: [templateId, 'tpl-unreleased'] });
-  const first1 = await (await request('POST', '/scan-practice/kits', h, { sessionId })).json();
-  await run(
+  const sessionId = await liveSession(
+    { templateIds: [templateId, 'tpl-unreleased'] },
+    kit.org.id,
+    'N'.repeat(80),
+  );
+  const one = (await sync(h, sessionId)).body;
+  await run(kit.env.DB, `UPDATE scanning_sessions SET time_zone='America/Chicago' WHERE id=?`, [
+    sessionId,
+  ]);
+  const two = (await sync(h, sessionId)).body;
+  expect(two.testSessionId).toBe(one.testSessionId);
+  expect(two.edition).not.toBe(one.edition);
+  expect(two.unmirroredTemplateIds).toEqual(['tpl-unreleased']);
+  const mirror = await first<{ time_zone: string; name: string }>(
     kit.env.DB,
-    `UPDATE scanning_sessions SET hours=NULL,time_zone='America/Chicago' WHERE id=?`,
+    'SELECT time_zone,name FROM scanning_sessions WHERE id=?',
+    [two.testSessionId],
+  );
+  expect(mirror?.time_zone).toBe('America/Chicago');
+  expect(mirror?.name.length).toBeLessThanOrEqual(80);
+  expect(mirror?.name.endsWith(' (Practice)')).toBe(true);
+});
+
+it('recreates a deleted mirror and repairs a reactivated Jordan', async () => {
+  const h = await headers();
+  const sessionId = await liveSession();
+  const one = (await sync(h, sessionId)).body;
+  await run(kit.env.DB, 'UPDATE scanning_sessions SET deleted_at=? WHERE id=?', [
+    NOW,
+    one.testSessionId,
+  ]);
+  const jordan = one.passes.find((p) => p.personaId === 'p2')?.passId;
+  await run(kit.env.DB, "UPDATE passes SET status='active' WHERE id=?", [jordan]);
+  const two = await sync(h, sessionId);
+  expect(two.status).toBe(200);
+  expect(two.body.testSessionId).not.toBe(one.testSessionId);
+  expect(await first(kit.env.DB, 'SELECT status FROM passes WHERE id=?', [jordan])).toEqual({
+    status: 'voided',
+  });
+});
+
+it('runs two first syncs at once into one kit and one pass per shared persona', async () => {
+  const h = await headers();
+  const sessionId = await liveSession();
+  const [a, b] = await Promise.all([sync(h, sessionId), sync(h, sessionId)]);
+  expect([a.status, b.status]).toEqual([200, 200]);
+  expect(
+    await count('SELECT COUNT(*) AS n FROM scan_practice_kits WHERE live_session_id=?', [
+      sessionId,
+    ]),
+  ).toBe(1);
+  const active = await all<{ n: number }>(
+    kit.env.DB,
+    `SELECT COUNT(*) AS n FROM scan_practice_passes WHERE live_session_id=? AND slot=0
+     AND staff_id IS NULL AND archived_at IS NULL GROUP BY persona_id`,
     [sessionId],
   );
-  const second = (await (
-    await request('POST', '/scan-practice/kits', h, { sessionId })
-  ).json()) as {
-    testSessionId: string;
-    edition: string;
-    unmirroredTemplateIds: string[];
-  };
-  expect(second.testSessionId).toBe((first1 as { testSessionId: string }).testSessionId);
-  expect(second.edition).not.toBe((first1 as { edition: string }).edition);
-  expect(second.unmirroredTemplateIds).toEqual(['tpl-unreleased']);
+  expect(active).toHaveLength(SHARED.length);
+  expect(active.every((r) => r.n === 1)).toBe(true);
+  // A losing sync voids its own pass; none is left active and unregistered.
   expect(
-    await first(kit.env.DB, 'SELECT time_zone FROM scanning_sessions WHERE id=?', [
-      second.testSessionId,
-    ]),
-  ).toEqual({ time_zone: 'America/Chicago' });
+    await count(
+      `SELECT COUNT(*) AS n FROM passes WHERE org_id=? AND mode='test' AND status='active'
+       AND template_id=? AND id NOT IN (SELECT pass_id FROM scan_practice_passes)`,
+      [kit.org.id, templateId],
+    ),
+  ).toBe(0);
 });
 
-it('refuses Live mode and rotates a staff member generation on reset', async () => {
+it('refuses Live mode with its code, a member without rights, and other orgs', async () => {
+  const h = await headers();
+  const sessionId = await liveSession();
+  const live = await sync({ ...h, 'x-passbook-mode': 'live' }, sessionId);
+  expect(live.status).toBe(422);
+  expect(live.body.code).toBe('PRACTICE_TEST_MODE');
+  const reader = await headers(['read_only']);
+  expect((await sync(reader, sessionId)).status).toBe(403);
+  const other = await makeOrg(kit.fx);
+  const foreign = await liveSession(undefined, other.id);
+  expect((await sync(h, foreign)).status).toBe(404);
+  const foreignStaff = await staffMember('Lou', other.id);
+  const wrong = await sync(h, sessionId, foreignStaff);
+  expect(wrong.status).toBe(404);
+  expect(wrong.body.code).toBe('SCAN_STAFF_NOT_FOUND');
+});
+
+it('resets a person to a new generation and shows their practice scans', async () => {
   const h = await headers();
   const sessionId = await liveSession();
   const staffId = await staffMember('Alex');
-  const live = await request(
-    'POST',
-    '/scan-practice/kits',
-    { ...h, 'x-passbook-mode': 'live' },
-    { sessionId },
+  const { body } = await sync(h, sessionId, staffId);
+  const taylor = body.passes.find((p) => p.personaId === 'p1' && p.staffId === staffId);
+  await run(
+    kit.env.DB,
+    `INSERT INTO scans (id,org_id,mode,pass_id,actor_type,actor_id,actor_key,staff_id,idempotency_key,
+       request_hash,method,state,outcome,session_id,at)
+     VALUES ('scan-practice-1',?,'test',?,'scanner','s1','s:s1',?,'k1','h','camera','done','ok',?,?)`,
+    [kit.org.id, taylor?.passId, staffId, body.testSessionId, NOW],
   );
-  expect(live.status).toBe(422);
-  await request('POST', '/scan-practice/kits', h, { sessionId, staffId });
   const reset = await request(
     'POST',
     `/scan-practice/kits/${sessionId}/staff/${staffId}/reset`,
     h,
-    {
-      chapter: 'door',
-    },
+    { chapter: 'ins_outs' },
   );
   expect(reset.status).toBe(200);
-  const body = (await reset.json()) as { passes: { personaId: string; generation: number }[] };
-  expect(body.passes.find((p) => p.personaId === 'p1')?.generation).toBe(2);
+  const after = (await reset.json()) as typeof body;
+  const fresh = after.passes.find((p) => p.personaId === 'p1' && p.staffId === staffId);
+  expect(fresh?.generation).toBe(2);
+  expect(fresh?.passId).not.toBe(taylor?.passId);
   const history = await request(
     'GET',
     `/scan-practice/kits/${sessionId}/staff/${staffId}/history`,
     h,
   );
   expect(history.status).toBe(200);
-  expect(await history.json()).toEqual({ scans: [], resets: 1 });
+  expect(await history.json()).toEqual({
+    scans: [
+      {
+        scanId: 'scan-practice-1',
+        at: NOW,
+        personaId: 'p1',
+        outcome: 'ok',
+        reason: null,
+        mark: 'Practice',
+      },
+    ],
+    resets: 1,
+  });
+  expect(
+    await count("SELECT COUNT(*) AS n FROM scans WHERE mode='live' AND session_id=?", [sessionId]),
+  ).toBe(0);
 });

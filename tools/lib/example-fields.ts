@@ -151,8 +151,9 @@ const RULES: Rule[] = [
       /zones/.test(p) ? 'main-hall' : /events/.test(p) ? 'open-climbing' : 'front-desk',
   ],
   // A kit edition is four hex digits of the door's settings (modules/scan/practice-kit.ts); a chapter is a kit chapter id.
-  [/^scanners\..*ScanPractice/, /(^|\.)edition$/, 'A3F9'],
-  [/^scanners\..*ScanPractice/, /(^|\.)chapter$/, 'door-basics'],
+  [/ScanPractice/, /(^|\.)edition$/, 'A3F9'],
+  [/ScanPractice/, /(^|\.)chapter$/, 'ins_outs'],
+  [/ScanPractice/, /(^|\.)(scanCode|notFoundCode)$/, SCAN_CODE],
   [/^scan\.getScanDevices$/, /\.coverage\[\d+\]$/, IDS.zone],
   [/^scan\./, /(\.input|\.card|\.items\[\d+\])\.code$/, SCAN_CODE],
   [/^roll-calls\.|RollCall/, /\.results\[\d+\]\.code$/, OMIT],
