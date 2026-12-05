@@ -76,9 +76,11 @@ describe('/developers/status and targeted notes', () => {
       startedAt: at,
     });
     clearPublicStatusMemo(db);
-    // The cache keys on the full URL, so a unique query string dodges an earlier response.
-    const json = await (await call('/developers/status.json?t=leak')).text();
-    const html = await (await call('/developers/status?t=leak')).text();
+    // The cache keys on origin and path alone (the query is ignored), so drop the earlier responses.
+    for (const path of ['/developers/status', '/developers/status.json'])
+      await caches.default.delete(new Request(`${ORIGIN}${path}`, { method: 'GET' }));
+    const json = await (await call('/developers/status.json')).text();
+    const html = await (await call('/developers/status')).text();
     expect(json).toContain('Wide route note');
     for (const text of [json, html]) {
       for (const hidden of [

@@ -147,6 +147,8 @@ describe('scan door budget', () => {
   it('polls the session in the same trips with and without an open scanner notice', async () => {
     const poll = () => kit.get(f.freeHeaders, '/session');
     await run(kit.env.DB, 'DELETE FROM status_incidents');
+    // Warm the guard cache first: the first poll pays its one-off reads, which would count against the cold measure.
+    await poll();
     const without = await measure(poll);
     await seedNote(kit.env.DB, {
       id: 'budget-notice',
