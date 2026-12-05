@@ -223,6 +223,7 @@ async function begin(
     hint: tag.hint,
     actor: a.actor,
     idem: req.idem,
+    jobId: a.jobId ?? null,
     session: await sealSession(
       ring,
       { orgId: a.orgId, mode: a.mode, keysetId: tag.keysetId },

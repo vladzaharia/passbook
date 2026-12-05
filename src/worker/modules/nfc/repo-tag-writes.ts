@@ -187,6 +187,8 @@ export interface NewWrite {
   scope: 'pass' | 'user';
   typeId: string | null;
   idem: string;
+  /** The tag job this item belongs to; null for a write started outside a job. */
+  jobId?: string | null;
   password: Envelope | null;
   now: number;
   expiresAt: number;
@@ -211,6 +213,7 @@ export function insertWrite(g: Grant, w: NewWrite): GrantedStatement {
     scope: w.scope,
     type_id: w.typeId,
     idem_key: w.idem,
+    job_id: w.jobId ?? null,
     kek_version: w.password?.kekVersion ?? null,
     iv: w.password?.iv ?? null,
     wrapped_dek: w.password?.wrappedDek ?? null,

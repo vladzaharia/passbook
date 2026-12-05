@@ -14,6 +14,8 @@ export interface NewProgram {
   purpose?: 'blank' | 'rekey';
   actor: ProgramActor;
   idem: string;
+  /** The tag job this program belongs to. */
+  jobId?: string | null;
   session: Envelope;
   now: number;
   expiresAt: number;
@@ -48,6 +50,7 @@ export function insertProgram(g: Grant, p: NewProgram): GrantedStatement {
     attempts: 1,
     ...sessionColumns(p.session),
     idem_key: p.idem,
+    job_id: p.jobId ?? null,
     created_at: p.now,
     updated_at: p.now,
     expires_at: p.expiresAt,

@@ -49,7 +49,8 @@ export const WRITE_HOLD_MS = 120_000;
 const NDEF_OVERHEAD = 5;
 const NTAG21X = /NTAG\s?21\d/i;
 
-export const actorKeyOf = (a: WriteAuthority): string => `${a.actor.type}:${a.actor.id}`;
+export const actorKeyOf = (a: WriteAuthority): string =>
+  a.jobId ? `job:${a.jobId}:scanner:${a.actor.id}` : `${a.actor.type}:${a.actor.id}`;
 
 /**
  * What the server does with a read: NTAG 424 is Secure and is set up by programming; MIFARE Classic is bound
@@ -232,6 +233,7 @@ export async function startWrite(
     scope: bind.scope,
     typeId: req.typeId ?? null,
     idem: req.idem,
+    jobId: a.jobId ?? null,
     password,
     now,
     expiresAt: now + WRITE_HOLD_MS,

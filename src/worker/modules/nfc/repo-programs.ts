@@ -36,6 +36,8 @@ export interface ProgramAuthority {
   relay?: ProgramRelay;
   /** May continue another actor's hold, and release keys another actor released: a signed-in Manager. */
   manager: boolean;
+  /** The tag job this call runs under; every scanner call has one. */
+  jobId?: string;
   /** What the actor may assign: to a pass, and to a person. The bind checks them. */
   rights: { assign: boolean; assignAll: boolean };
 }

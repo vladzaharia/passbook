@@ -8,6 +8,7 @@ import { NotFoundError } from '../../platform/errors.ts';
 import { safeEqual } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { programById } from './repo-programs.ts';
+import { isLiveJob, jobExpiresAt, jobRow, tagRefOfTag } from './repo-tag-jobs.ts';
 import { writeById } from './repo-tag-writes.ts';
 import { tagRef } from './tag-ref.ts';
 
@@ -29,15 +30,27 @@ export interface HoldOwner {
   jobId?: string;
 }
 
+const JOB_ACTOR = /^job:([^:]+):scanner:(.+)$/;
+
 /**
- * The one ownership check: by default the hold's actor is this scanner. CW-S2 extends it for `job:<j>:scanner:<id>`
- * holds (a live job of this scanner); it runs on every path, so a refusal costs the same whatever failed.
+ * The one ownership check: the hold's actor is this scanner, or a live job of this scanner (`job:<j>:scanner:<id>`).
+ * It reads the job on every path, found or not, so a refusal costs the same whatever failed.
  */
 export const holdOwnedBy = async (
-  _ctx: ServiceContext,
+  ctx: ServiceContext,
   row: HoldOwner,
   viewer: HoldViewer,
-): Promise<boolean> => row.actorKey === `scanner:${viewer.scannerId}`;
+): Promise<boolean> => {
+  const owner = JOB_ACTOR.exec(row.actorKey);
+  const job = await jobRow(ctx.env.DB, viewer.orgId, viewer.mode, owner?.[1] ?? row.jobId ?? '');
+  const own = row.actorKey === `scanner:${viewer.scannerId}`;
+  const viaJob =
+    !!owner &&
+    owner[2] === viewer.scannerId &&
+    job?.scannerId === viewer.scannerId &&
+    isLiveJob(job);
+  return viewer.scannerId !== '' && (own || viaJob);
+};
 
 /**
  * The server's statement of a live hold of this scanner, for the shell's native check. The tag is named by the
@@ -52,11 +65,17 @@ export async function tagHoldOf(
 ): Promise<TagHold> {
   const { orgId, mode } = viewer;
   const now = ctx.clock.now();
-  const [write, program, ref] = await Promise.all([
+  const [write, program, job, ref] = await Promise.all([
     id ? writeById(ctx.env.DB, orgId, mode, id) : null,
     id ? programById(ctx.env.DB, orgId, mode, id) : null,
+    jobRow(ctx.env.DB, orgId, mode, id ?? ''),
     tagRef(ctx.env, orgId, mode, uid ?? '00000000'),
   ]);
+  // A `rekey` job's pre-hold: the id is the job's, served before part 1 starts the program row.
+  const jobTag =
+    job?.kind === 'rekey' && job.tagId
+      ? await tagRefOfTag(ctx.env.DB, orgId, mode, job.tagId)
+      : null;
   const row = write
     ? {
         kind: 'write' as const,
@@ -79,7 +98,18 @@ export async function tagHoldOf(
           chip: null,
           purpose: program.purpose === 'rekey' ? ('rekey' as const) : undefined,
         }
-      : null;
+      : job && jobTag
+        ? {
+            kind: 'program' as const,
+            live: isLiveJob(job),
+            actorKey: `job:${job.id}:scanner:${job.scannerId}`,
+            tagRef: jobTag,
+            expiresAt: jobExpiresAt(job),
+            lock: 'none' as TagLock,
+            chip: null,
+            purpose: 'rekey' as const,
+          }
+        : null;
   const same = await safeEqual(ref.ref, row?.tagRef ?? '');
   const owned = await holdOwnedBy(
     ctx,
