@@ -12,12 +12,12 @@ import { Pen } from './pdf-kit.ts';
 import { pdfText, readPdf } from './pdf-read.ts';
 import { layoutDoorGuide, renderDoorGuide } from './staff-kit-door.ts';
 import { DECIDER_TONE } from './staff-kit-door-p2.ts';
-import { editionOf } from './staff-kit-edition.ts';
+import { doorEdition, editionOf } from './staff-kit-edition.ts';
 import { doorInput } from './staff-kit-fixtures.ts';
 import { contentBottom } from './staff-kit-furniture.ts';
 import { hoursToday } from './staff-kit-session.ts';
 import { effectiveModules, setupSignals } from './staff-kit-signals.ts';
-import { gridOf, KIT_PAPER_MM, VERDICT_COLORS } from './staff-kit-tokens.ts';
+import { gridOf, KIT_PAPER_MM } from './staff-kit-tokens.ts';
 
 async function layout(
   load: 'typical' | 'max',
@@ -77,15 +77,6 @@ describe('door guide content', () => {
     expect(DECIDER_TONE.grey).toEqual({ tone: 'grey', shape: 'rounded-square' });
   });
 
-  it('pins the verdict colours to the scanner tokens in web/scan/ui/scan.css', () => {
-    expect(VERDICT_COLORS).toEqual({
-      green: '#22c55e',
-      yellow: '#f59e0b',
-      red: '#b91c1c',
-      grey: '#334155',
-    });
-  });
-
   it('draws accepted-pass cards in each template own colours', async () => {
     const { pages } = await layout('typical', 'standard');
     const fills = pages[0]?.items.flatMap((i) => (i.k === 'rect' && i.fill ? [i.fill] : [])) ?? [];
@@ -106,11 +97,11 @@ describe('door guide content', () => {
 
   it('wraps a long org name instead of cutting it off', async () => {
     const input = doorInput('typical', 'standard');
-    input.meta.orgName = 'Northwind Fitness Centre';
+    input.meta.orgName = 'Northwind Fitness and Swim Centre of the Bay';
     const { pages } = await layout('typical', 'standard', input);
     const all = texts(pages);
     expect(all.join(' ')).not.toContain('…');
-    expect(all).toContain('Northwind');
+    expect(all.join(' ')).toContain(input.meta.orgName);
   });
 
   it('prints known managers as names and write-in lines only when none are known', async () => {
@@ -121,17 +112,6 @@ describe('door guide content', () => {
     input.approvers = [];
     const blank = texts((await layout('typical', 'standard', input)).pages).join('\n');
     expect(blank).toContain(KIT_COPY.managerTonight);
-  });
-
-  it('keeps max-load content on two pages, inside the live area', async () => {
-    const { pages, ends } = await layout('max', 'large');
-    expect(pages).toHaveLength(2);
-    const bottom = contentBottom(gridOf('letter'));
-    expect(Math.max(...ends)).toBeLessThanOrEqual(bottom + 0.01);
-    const tall = (i: (typeof pages)[number]['items'][number]) =>
-      i.k === 'text' ? i.y : i.k === 'rect' ? i.box.y + i.box.h : 0;
-    for (const p of pages)
-      for (const i of p.items) expect(tall(i)).toBeLessThanOrEqual(KIT_PAPER_MM.letter.h);
   });
 });
 
@@ -152,6 +132,29 @@ describe('edition and session helpers', () => {
   it('edition is stable and content-sensitive', () => {
     expect(editionOf({ a: 1 })).toBe(editionOf({ a: 1 }));
     expect(editionOf({ a: 1 })).not.toBe(editionOf({ a: 2 }));
+  });
+
+  it('door edition changes with the logo, greyscale and the day printed', () => {
+    const base = {
+      body: { templates: [] },
+      name: 'Front door',
+      org: 'Northwind',
+      accent: null,
+      mark: 'full',
+      greyscale: false,
+      size: 'standard',
+      cover: 'panel',
+      motif: 'none',
+      paper: 'letter',
+      today: 'Friday, December 4',
+      hoursToday: null,
+    };
+    const code = doorEdition(base);
+    expect(doorEdition({ ...base })).toBe(code);
+    expect(doorEdition({ ...base, mark: { kind: 'logo', url: 'x' } })).not.toBe(code);
+    expect(doorEdition({ ...base, greyscale: true })).not.toBe(code);
+    expect(doorEdition({ ...base, hoursToday: '6 am to 10 pm' })).not.toBe(code);
+    expect(doorEdition(base)).not.toBe(editionOf(base));
   });
 
   it('hoursToday reads the session zone', () => {

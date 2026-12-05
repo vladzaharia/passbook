@@ -13,7 +13,7 @@ import type { ScanningSessionRow } from '../scan/repo-scanning-sessions.ts';
 import { approverRows, eventNames, templateNames } from './repo-staff-kit.ts';
 import { doorRows } from './staff-kit-copy.ts';
 import type { DoorInput } from './staff-kit-door-p1.ts';
-import { editionOf } from './staff-kit-edition.ts';
+import { doorEdition } from './staff-kit-edition.ts';
 import { accentOf } from './staff-kit-furniture.ts';
 import { effectiveModules, setupSignals } from './staff-kit-signals.ts';
 
@@ -100,6 +100,8 @@ export async function loadDoorInput(
       contacts: req.setup.contacts,
     },
   };
+  const today = fmt(now, zone, { weekday: 'long', month: 'long', day: 'numeric' });
+  const hours = hoursToday(row.hours, now, zone);
   const meta = {
     orgName: brand.name,
     accent: accentOf(brand.accent),
@@ -112,17 +114,21 @@ export async function loadDoorInput(
       hour: 'numeric',
       minute: '2-digit',
     }),
-    today: fmt(now, zone, { weekday: 'long', month: 'long', day: 'numeric' }),
-    hoursToday: hoursToday(row.hours, now, zone),
-    edition: editionOf({
+    today,
+    hoursToday: hours,
+    edition: doorEdition({
       body,
       name: row.name,
       org: brand.name,
       accent: brand.accent,
+      mark: brand.mark,
+      greyscale: req.greyscale === true,
       size: req.size,
       cover: req.cover,
       motif: req.motif,
       paper: req.paper,
+      today,
+      hoursToday: hours,
     }),
     size: req.size,
     cover: req.cover,

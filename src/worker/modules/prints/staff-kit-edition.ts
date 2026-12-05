@@ -1,3 +1,15 @@
+import {
+  DECIDER_COPY,
+  GUEST_SENTENCES,
+  GUIDE_SITUATION_COPY,
+  KIT_COPY,
+  ROLE_NAME,
+  RULE_COPY,
+  RULE_READ_LINE,
+} from '../../../shared/copy/scan-practice.ts';
+import { MODULE_COPY } from '../../../shared/copy/scan-practice-modules.ts';
+import { KIT_PRINT_COPY } from './staff-kit-copy.ts';
+
 /** No look-alikes: no 0/O, 1/I/L, 5/S, B/8 pairs, Q or Z. */
 const ALPHABET = '23456789ACDEFGHJKMNPRTUVWXY';
 
@@ -25,4 +37,35 @@ export function editionOf(content: unknown): string {
     h = Math.floor(h / ALPHABET.length);
   }
   return out;
+}
+
+/** The printed words, hashed: a copy change gives every kit a new edition. */
+export const COPY_VERSION = editionOf({
+  KIT_COPY,
+  KIT_PRINT_COPY,
+  GUIDE_SITUATION_COPY,
+  MODULE_COPY,
+  DECIDER_COPY,
+  GUEST_SENTENCES,
+  RULE_COPY,
+  RULE_READ_LINE,
+  ROLE_NAME,
+});
+
+/** The edition of a Door guide: every printed input, the logo, greyscale and the copy version. */
+export function doorEdition(inputs: {
+  body: unknown;
+  name: string;
+  org: string;
+  accent: string | null;
+  mark: unknown;
+  greyscale: boolean;
+  size: string;
+  cover: string;
+  motif: string;
+  paper: string;
+  today: string;
+  hoursToday: string | null;
+}): string {
+  return editionOf({ ...inputs, copy: COPY_VERSION });
 }
