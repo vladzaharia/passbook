@@ -1,3 +1,5 @@
+import { PASS_STYLES } from '../../../passkit/types.ts';
+import { LIVE_CODE_COPY } from '../../../shared/copy/live-code.ts';
 import {
   formatRollingCode,
   periodFor,
@@ -110,6 +112,37 @@ export function scanCodeBarcodeIndexes(json: Record<string, unknown>, scanCode: 
   return out;
 }
 
+/** The reserved field key of the LiveCode explainer; a template field of this key is replaced. */
+export const LIVE_CODE_FIELD_KEY = 'live-code';
+
+const GLYPH_PREFIX = /^\s*↻?\s*LiveCode\s*[·•:-]\s*/i;
+
+/** altText is the human number only: any "LiveCode" lead-in a template wrote is stripped. */
+const humanNumber = (alt: unknown): string | undefined =>
+  typeof alt === 'string' ? LIVE_CODE_COPY.altText(alt.replace(GLYPH_PREFIX, '')) : undefined;
+
+/** The LiveCode field, first in `backFields` and (where the style has the group) `additionalInfoFields`. */
+function withLiveCodeFields(json: Record<string, unknown>): void {
+  const field = {
+    key: LIVE_CODE_FIELD_KEY,
+    label: LIVE_CODE_COPY.name,
+    value: LIVE_CODE_COPY.detail,
+  };
+  for (const style of PASS_STYLES) {
+    const dict = json[style];
+    if (!dict || typeof dict !== 'object') continue;
+    const d = dict as Record<string, unknown>;
+    const groups = ['backFields'];
+    if (style === 'eventTicket' || style === 'posterGeneric') groups.push('additionalInfoFields');
+    for (const group of groups) {
+      const rest = (Array.isArray(d[group]) ? (d[group] as { key?: unknown }[]) : []).filter(
+        (f) => f?.key !== LIVE_CODE_FIELD_KEY,
+      );
+      d[group] = [{ ...field }, ...rest];
+    }
+  }
+}
+
 /**
  * Puts the rolling code where the static scan code was. A rolling pass never leaves with the static code:
  * a pass.json that has no such barcode is refused rather than served.
@@ -122,7 +155,12 @@ export function withRollingCode(json: Record<string, unknown>, emit: RollingEmit
     throw new AppError('ROLLING_CODE_MISSING', 500, 'The pass cannot show its rolling code.');
   }
   const all = barcodesOf(json);
-  for (const b of all) if (b.message === emit.scanCode) b.message = emit.code;
+  for (const b of all) {
+    if (b.message === emit.scanCode) b.message = emit.code;
+    const alt = humanNumber((b as { altText?: unknown }).altText);
+    if (alt !== undefined) (b as { altText?: unknown }).altText = alt;
+  }
+  withLiveCodeFields(json);
   // Fails closed: the static code bound anywhere else (a field, nfc.message, a URL) must not leave either.
   if (JSON.stringify(json).includes(emit.scanCode))
     throw new AppError('ROLLING_CODE_MISSING', 500, 'The pass cannot show its rolling code.');

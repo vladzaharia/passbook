@@ -7,6 +7,8 @@ export interface BuildInputs {
   overrides: AssetRow[];
   photo: AssetRow | null;
   artHashes: ReadonlySet<string>;
+  /** The pass has an active `pass_rolling` row. */
+  rolling: boolean;
 }
 
 type BuildInputsReq = { passId: string; orgId: string; omitPassAssets?: boolean };
@@ -18,6 +20,9 @@ export function buildInputStmts(db: D1Database, req: BuildInputsReq, templateId:
       ? []
       : [listAssetsStmt(db, req.passId), memberPhotoStmt(db, req.orgId, req.passId)]),
     sourceBlueprintAssetsStmt(db, templateId),
+    db
+      .prepare('SELECT 1 AS n FROM pass_rolling WHERE pass_id = ? AND org_id = ?')
+      .bind(req.passId, req.orgId),
   ];
 }
 
@@ -31,6 +36,7 @@ export function buildInputsFromResults(
     overrides: withAssets ? assetsFromResult(results[0]) : [],
     photo: withAssets ? photoAssetOf(memberPhotoFromResult(results[1])) : null,
     artHashes: artHashesOf(blueprintAssetsFromResult(art)),
+    rolling: (results[withAssets ? 3 : 1]?.results?.length ?? 0) > 0,
   };
 }
 

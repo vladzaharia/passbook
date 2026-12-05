@@ -68,6 +68,8 @@ export interface BuildRequest {
   removal?: Removal;
   /** Excludes the current holder's uploaded assets and member photo from this build. */
   omitPassAssets?: boolean;
+  /** The pass rolls its code, or starts to in this write (its row commits after the build). Read when unset. */
+  rolling?: boolean;
   /** Reads the caller already made in a batch; each is used only when it still applies. */
   prefetched?: {
     identityRow: IdentityRow | null;
@@ -212,25 +214,32 @@ export async function buildArtifact(ctx: ServiceContext, req: BuildRequest): Pro
         ? await deps.identities.byRow(row)
         : await deps.identities.byId(req.identityId);
   const branding = appliedBranding(readBranding(req.branding), resolved.manifest);
-  const [{ overrides: originalOverrides, photo, artHashes }, contacts, authToken] =
-    await Promise.all([
-      req.prefetched && resolved.id === req.templateId && !req.omitPassAssets
-        ? req.prefetched.inputs
-        : readBuildInputs(ctx.env.DB, req, resolved.id),
-      backContactsFor(ctx, req.orgId, req.branding),
-      plainAuthToken(ctx.env, req),
-    ]);
+  const [
+    { overrides: originalOverrides, photo, artHashes, rolling: rollingNow },
+    contacts,
+    authToken,
+  ] = await Promise.all([
+    req.prefetched && resolved.id === req.templateId && !req.omitPassAssets
+      ? req.prefetched.inputs
+      : readBuildInputs(ctx.env.DB, req, resolved.id),
+    backContactsFor(ctx, req.orgId, req.branding),
+    plainAuthToken(ctx.env, req),
+  ]);
   const passOverrides = photo
     ? [...originalOverrides.filter((a) => parseAssetName(a.name).slot !== 'thumbnail'), photo]
     : originalOverrides;
   const tenant = tenantOf(req, resolved, branding, contacts);
   const branded = { ...resolved, passJson: tenant.passJson };
-  const art = await passArt(ctx, req, branded, deps.registry, photo, passOverrides);
+  const rolling = req.rolling ?? rollingNow;
+  const art = await passArt(ctx, { ...req, rolling }, branded, deps.registry, photo, passOverrides);
+  // A variant of a slot (a badged thumbnail) replaces the pass's own image of it.
+  const variantSlots = new Set(art.map((a) => parseAssetName(a.name).slot));
+  const kept = passOverrides.filter((a) => !variantSlots.has(parseAssetName(a.name).slot));
   const { template, registry } = await withOverrides(
     branded,
     deps.registry,
     ctx.env.BUCKET,
-    await brandedOverrides(ctx.env.BUCKET, req.orgId, [...passOverrides, ...art], branding),
+    await brandedOverrides(ctx.env.BUCKET, req.orgId, [...kept, ...art], branding),
   );
   const now = new Date(ctx.clock.now());
   const timeZone = (await getOrgSettings(ctx, req.orgId))['org.timeZone'];
