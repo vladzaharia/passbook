@@ -124583,7 +124583,7 @@
         ],
         "additionalProperties": false
       },
-      "ScanningSessionsDoorGuideParams": {
+      "ScanningSessionsDownloadDoorGuideParams": {
         "type": "object",
         "properties": {
           "pieces": {
@@ -256792,7 +256792,7 @@
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/ScanningSessionsDoorGuideParams"
+                "$ref": "#/components/schemas/ScanningSessionsDownloadDoorGuideParams"
               },
               "example": {
                 "pieces": [
@@ -256869,7 +256869,7 @@
         "operationId": "scanners.postScanningSessionsByIdStaffKitDoorGuide",
         "x-sdk": {
           "resource": "scanningSessions",
-          "method": "doorGuide"
+          "method": "downloadDoorGuide"
         },
         "security": [
           {

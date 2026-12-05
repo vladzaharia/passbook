@@ -20315,7 +20315,7 @@ export type ScanningSessionsDevicesUpdateParams = {
   };
 };
 
-export type ScanningSessionsDoorGuideParams = {
+export type ScanningSessionsDownloadDoorGuideParams = {
   pieces: Array<"door_guide" | "practice_pack" | "pocket_cards" | "kiosk_card">;
   stations: {
     door?: number;
