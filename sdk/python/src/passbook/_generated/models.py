@@ -1263,9 +1263,7 @@ __all__ = [
     "PassImportsSendEmailsParams",
     "PassImportsSendEmailsResponse",
     "PassImportsSendEmailsResult",
-    "PassImportsUndoBody",
     "PassImportsUndoParams",
-    "PassImportsUndoResult",
     "PassInstalledEvent",
     "PassInstalledEventConnection",
     "PassInstalledEventData",
@@ -28072,10 +28070,6 @@ PassImportsRowsListResult = PassImportsRowsListResponse
 PassImportsSendEmailsBody = PassImportsSendEmailsParams
 
 PassImportsSendEmailsResult = PassImportsSendEmailsResponse
-
-PassImportsUndoBody = PassImportsUndoParams
-
-PassImportsUndoResult = PassImportUndo
 
 PassViewsListResult = PassViews
 
