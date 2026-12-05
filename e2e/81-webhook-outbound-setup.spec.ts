@@ -147,7 +147,8 @@ test('a refused URL says why on the endpoint step, and stays there', async ({ pa
   const org = encodeURIComponent(readSeed().org.id);
   await page.goto(`/admin/o/${org}/connections/new?source=outbound`);
   await page.getByRole('textbox', { name: /URL/ }).fill('http://plain.example.com');
-  await next(page);
+  // Next is aria-disabled while the step is invalid; a press still shows the errors, so skip the actionability wait.
+  await page.getByRole('button', { name: 'Next', exact: true }).click({ force: true });
   await expect(page.getByText('Use an https URL.')).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Where to send', level: 2 })).toBeVisible();
 });

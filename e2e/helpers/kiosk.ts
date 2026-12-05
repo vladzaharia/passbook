@@ -53,12 +53,13 @@ export function memberTemplate(api: Api, orgId: string, name = uid('Kiosk member
   });
 }
 
-/** The guest blueprint: a guest code in `note`, only the name required, an optional email. */
+/** The guest blueprint: a guest code in its own unbound `guestCode` input, only the name required, an optional email. */
 export function guestTemplate(api: Api, orgId: string, name = uid('Kiosk guest')) {
   return cloneEdited(api, orgId, 'baked:starter-guest-pass', name, (m) => {
     m.inputs.required = ['memberName'];
     m.inputs.properties.email = EMAIL_INPUT;
-    m.scan.roles = { ...(m.scan.roles ?? {}), guestCode: 'note' };
+    m.inputs.properties.guestCode = { type: 'string', 'x-label': 'Guest code' };
+    m.scan.roles = { ...(m.scan.roles ?? {}), guestCode: 'guestCode' };
   });
 }
 

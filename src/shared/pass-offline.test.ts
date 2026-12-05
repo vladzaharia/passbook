@@ -562,3 +562,35 @@ describe('the door script', () => {
     await expect(run({ saved: false, wake: false })).resolves.toBeDefined();
   });
 });
+
+describe('a rolling pass door view', () => {
+  const NO_SAVE = { 'x-pass-save': 'no' };
+
+  it('is never kept: the copy is deleted and the worker unregisters', async () => {
+    const caches = fakeCaches();
+    await seed(caches);
+    const w = loadWorker(caches, async () => page('rolling', 200, NO_SAVE));
+    expect(await (await w.request(URL_))?.text()).toBe('rolling');
+    expect(caches.stores.size).toBe(0);
+    expect(w.self.registration.unregister).toHaveBeenCalledOnce();
+  });
+
+  it('is not served from an entry that carries the header', async () => {
+    const caches = fakeCaches();
+    await (await caches.open(await NAME())).put(
+      `${ORIGIN}/p/saved`,
+      page('old', 200, { ...NO_SAVE, 'x-saved-at': String(Date.now()), 'x-expires-at': '0' }),
+    );
+    const w = loadWorker(caches, async () => {
+      throw new Error('offline');
+    });
+    expect((await w.request(URL_))?.type).toBe('error');
+    expect(caches.stores.size).toBe(0);
+  });
+
+  it('never answers the code route, so a code is never cached', () => {
+    const w = loadWorker(fakeCaches(), vi.fn());
+    expect(w.request(`${ORIGIN}/p/${TOKEN}/code`)).toBeNull();
+    expect(w.request(`${ORIGIN}/p/live.js`)).toBeNull();
+  });
+});

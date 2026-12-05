@@ -66,11 +66,7 @@ function Menu({
         <SheetButton onClick={() => setStep('unpair')} testId="kiosk-staff-unsent-exit">
           {S.unsentExit}
         </SheetButton>
-        <SheetButton
-          tone="quiet"
-          onClick={() => setStep('menu')}
-          testId="kiosk-staff-unsent-keep"
-        >
+        <SheetButton tone="quiet" onClick={() => setStep('menu')} testId="kiosk-staff-unsent-keep">
           {S.unsentKeep}
         </SheetButton>
       </SheetFrame>

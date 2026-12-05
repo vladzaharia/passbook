@@ -24,7 +24,7 @@ import type { AppBindings } from '../../platform/context.ts';
 import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requestTheme } from '../../ssr/head.ts';
-import { PRESENTATION_HEADERS, renderPresentationPage } from '../../ssr/presentation-page.tsx';
+import { presentationHeaders, renderPresentationPage } from '../../ssr/presentation-page.tsx';
 import { clearSessionCookie } from '../auth/cookies.ts';
 import { recordCopy } from '../channels/gate.ts';
 import { assertPassSnapshot } from '../public/snapshot.ts';
@@ -33,6 +33,7 @@ import { myPassesBundle } from './bundle.ts';
 import { assertOwnerPass, presentationForOwner } from './presentation.ts';
 import { registerMyApprovals } from './routes-approvals.ts';
 import { registerMyBadges } from './routes-badges.ts';
+import { registerMyCode } from './routes-code.ts';
 import { registerMyPassHelp } from './routes-help.ts';
 import { registerMyEmailList, registerMySessionList } from './routes-lists.ts';
 import { getMyPass, listMyPasses } from './service.ts';
@@ -115,7 +116,7 @@ register(
   async (c) => {
     const ctx = serviceContext(c);
     const id = c.req.valid('param').id;
-    const { model, snapshot } = await presentationForOwner(ctx, currentUserId(c), id);
+    const { model, rolling, snapshot } = await presentationForOwner(ctx, currentUserId(c), id);
     const html = renderPresentationPage({
       ...model,
       backHref: `/passes/${id}`,
@@ -125,7 +126,7 @@ register(
     await assertPassSnapshot(ctx, snapshot);
     await assertOwnerPass(ctx, currentUserId(c), snapshot.pass);
     ctx.waitUntil(recordCopy(ctx, snapshot.pass, 'mobile'));
-    return new Response(html, { headers: PRESENTATION_HEADERS });
+    return new Response(html, { headers: presentationHeaders(null, rolling) });
   },
 );
 register(
@@ -220,6 +221,7 @@ register(
 );
 registerMyEmailList(meRoutes);
 registerMyBadges(meRoutes);
+registerMyCode(meRoutes);
 register(
   meRoutes,
   'me',

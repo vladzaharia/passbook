@@ -12,8 +12,8 @@ import { TagScopeSchema } from './nfc-tags.ts';
  * the tag it holds (`ScanTagJobStartSchema`). Frozen after CW-P0.
  */
 
-export const TAG_JOB_KINDS = ['write', 'spares', 'rekey'] as const;
-/** `write`: one pass. `spares`: unbound tags. `rekey`: one Secure tag, live mode only. */
+export const TAG_JOB_KINDS = ['write', 'spares', 'rekey', 'key'] as const;
+/** `write`: one pass. `spares`: unbound tags. `rekey`: one Secure tag, live mode only. `key`: factory NTAG 424s keyed through the page, live mode only (`blank-keying.md`). */
 export const TagJobKindSchema = z.enum(TAG_JOB_KINDS);
 export type TagJobKind = z.infer<typeof TagJobKindSchema>;
 
@@ -58,6 +58,10 @@ export const TAG_JOB_ERROR_CODES = [
   'TAG_PASSWORD_LOCKED',
   'TAG_JOB_TAG_RETRIES',
   'TAG_REKEY_LIVE_ONLY',
+  'TAG_KEY_LIVE_ONLY',
+  'TAG_KEYSET_REQUIRED',
+  'TAG_DEVICE_CANNOT_KEY',
+  'TAG_KEY_CAP_REACHED',
 ] as const;
 export const TagJobErrorCodeSchema = z.enum(TAG_JOB_ERROR_CODES);
 export type TagJobErrorCode = z.infer<typeof TagJobErrorCodeSchema>;
@@ -83,6 +87,7 @@ export const TagJobAnyErrorCodeSchema = z.enum([
  * - `write`: `passId` required; `binding` defaults to `pass`; no `count`, no `tagId`.
  * - `spares`: `count` 1-50 required; no `passId`, `binding` or `tagId`.
  * - `rekey`: `tagId` required, and it targets the org's current live keyset (no `keysetId`); no `passId`, `binding` or `count`; `lock` must be `none`.
+ * - `key`: `keysetId` optional (a `page_keying` keyset; absent means the org's only one); no `tagId`; `passId` and `binding` both or neither (with both, `count` is 1; with neither, `count` 1-50 spares); `lock` must be `none`.
  * `lock: permanent` is `org:manage` or platform admin, Console only (the service enforces it).
  */
 export const CreateTagJobSchema = z
@@ -93,6 +98,8 @@ export const CreateTagJobSchema = z
     binding: TagScopeSchema.optional(),
     count: z.number().int().min(1).max(TAG_JOB_SPARES_MAX).optional(),
     tagId: IdSchema.optional(),
+    /** `rekey` refuses it (the current live keyset); `key` names a `page_keying` keyset. */
+    keysetId: IdSchema.optional(),
     lock: TagLockSchema.default('none'),
   })
   .superRefine((job, ctx) => {
@@ -102,17 +109,27 @@ export const CreateTagJobSchema = z
       if (job.passId === undefined) bad('passId', 'A write job needs a pass.');
       if (job.count !== undefined) bad('count', 'A write job writes one tag.');
       if (job.tagId !== undefined) bad('tagId', 'A write job has no target tag.');
+      if (job.keysetId !== undefined) bad('keysetId', 'A write job has no keyset.');
     } else if (job.kind === 'spares') {
       if (job.count === undefined) bad('count', 'A spares job needs a count.');
       if (job.passId !== undefined) bad('passId', 'Spare tags are not bound to a pass.');
       if (job.binding !== undefined) bad('binding', 'Spare tags are not bound.');
       if (job.tagId !== undefined) bad('tagId', 'A spares job has no target tag.');
-    } else {
+      if (job.keysetId !== undefined) bad('keysetId', 'A spares job has no keyset.');
+    } else if (job.kind === 'rekey') {
       if (job.tagId === undefined) bad('tagId', 'A rekey job needs a tag.');
       if (job.passId !== undefined) bad('passId', 'A rekey job has no pass.');
       if (job.binding !== undefined) bad('binding', 'A rekey job has no binding.');
       if (job.count !== undefined) bad('count', 'A rekey job handles one tag.');
       if (job.lock !== 'none') bad('lock', 'A rekey job does not lock.');
+      if (job.keysetId !== undefined) bad('keysetId', 'A rekey job uses the current keyset.');
+    } else {
+      if (job.tagId !== undefined) bad('tagId', 'A key job is for tags the org does not have.');
+      if ((job.passId === undefined) !== (job.binding === undefined))
+        bad('binding', 'Give a pass and a binding, or neither.');
+      if (job.passId !== undefined && job.count !== undefined && job.count !== 1)
+        bad('count', 'A key job with a pass keys one tag.');
+      if (job.lock !== 'none') bad('lock', 'A key job does not lock.');
     }
   });
 export type CreateTagJob = z.infer<typeof CreateTagJobSchema>;
@@ -128,6 +145,8 @@ export const TagJobSchema = z.object({
   passId: IdSchema.nullable(),
   passTitle: z.string().nullable(),
   tagId: IdSchema.nullable(),
+  /** A `key` job's page keyset; null for the other kinds. */
+  keysetId: IdSchema.nullable().default(null),
   binding: TagScopeSchema.nullable(),
   lock: TagLockSchema,
   targetCount: z.number().int().min(1).max(TAG_JOB_SPARES_MAX),

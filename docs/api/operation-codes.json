@@ -4357,8 +4357,18 @@
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
   "me get /passes/{id}/barcode": [
+    "BADGE_LINK_USED",
     "CHANNEL_OFF",
+    "HOLDER_CODE_NOT_FOUND",
     "ORG_NOT_FOUND",
+    "PASS_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
+  "me get /passes/{id}/code": [
+    "BADGE_LINK_USED",
+    "CHANNEL_OFF",
+    "CSRF_ORIGIN",
+    "HOLDER_CODE_NOT_FOUND",
     "PASS_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
@@ -8491,10 +8501,19 @@
     "TEMPLATE_NOT_FOUND"
   ],
   "public get /{token}/barcode": [
+    "BADGE_LINK_USED",
     "CHANNEL_OFF",
+    "HOLDER_CODE_NOT_FOUND",
     "LINK_NOT_FOUND",
     "ORG_NOT_FOUND",
     "PASS_NOT_FOUND"
+  ],
+  "public get /{token}/code": [
+    "BADGE_LINK_USED",
+    "CHANNEL_OFF",
+    "CSRF_ORIGIN",
+    "HOLDER_CODE_NOT_FOUND",
+    "LINK_NOT_FOUND"
   ],
   "public get /{token}/pass.pkpass": [
     "BADGE_LINK_USED",
@@ -8588,9 +8607,17 @@
   "public get /{token}/{passId}/barcode": [
     "BADGE_LINK_USED",
     "CHANNEL_OFF",
+    "HOLDER_CODE_NOT_FOUND",
     "LINK_NOT_FOUND",
     "ORG_NOT_FOUND",
     "PASS_NOT_FOUND"
+  ],
+  "public get /{token}/{passId}/code": [
+    "BADGE_LINK_USED",
+    "CHANNEL_OFF",
+    "CSRF_ORIGIN",
+    "HOLDER_CODE_NOT_FOUND",
+    "LINK_NOT_FOUND"
   ],
   "public get /{token}/{passId}/pass.pkpass": [
     "BADGE_LINK_USED",
@@ -9812,6 +9839,7 @@
     "SCAN_PASS_CHANGED",
     "SCAN_STAFF_CHANGED",
     "SCAN_TOO_MANY_MISSES",
+    "STAFF_REQUIRED",
     "STALE",
     "TAG_SUN_REPLAY",
     "TEMPLATE_CONTENT_CHANGED",
@@ -9870,6 +9898,7 @@
     "INVALID_API_KEY",
     "LINEAGE_CHANGED",
     "ORG_ACCESS_CHANGED",
+    "ORG_NOT_FOUND",
     "RETENTION_CHANGED",
     "SANDBOX_TEST_ONLY",
     "SCANNER_REPAIR",
@@ -9927,21 +9956,47 @@
     "ACTOR_CHANGED",
     "APPROVAL_LEVEL",
     "AUTHORITY_DENIED",
+    "BADGE_CHALLENGE_INVALID",
+    "BADGE_CODE_USED",
+    "BADGE_NOT_ACCEPTED",
     "FEATURE_LIMIT_REACHED",
     "FEATURE_NOT_INCLUDED",
+    "IDENTITY_BRAND_MISMATCH",
+    "IDENTITY_EXPIRED",
+    "IDENTITY_NOT_CONFIGURED",
+    "IDENTITY_NOT_FOUND",
+    "IDENTITY_RETIRED",
+    "INVALID_API_KEY",
+    "KIOSK_NOT_ALLOWED",
+    "LEVEL_TOO_LOW",
     "LINEAGE_CHANGED",
     "NOT_FOUND",
     "ORG_ACCESS_CHANGED",
     "ORG_NOT_FOUND",
     "PIN_INVALID",
+    "PIN_LOCKED",
     "RATE_LIMITED",
     "RETENTION_CHANGED",
     "SANDBOX_TEST_ONLY",
     "SCANNER_REPAIR",
     "SCANNER_UNAUTHENTICATED",
+    "SCANNING_SESSION_MODE",
+    "SCANNING_SESSION_NOT_FOUND",
+    "SCANNING_SESSION_SETTINGS_INVALID",
+    "SCAN_ACCESS_CHANGED",
     "SCAN_CONFIG_CHANGED",
+    "SCAN_IN_PROGRESS",
+    "SCAN_PASS_CHANGED",
     "SCAN_STAFF_CHANGED",
+    "SCREEN_ONLY",
+    "STAFF_NOT_BOUND",
+    "STAFF_SIGN_IN_UNAVAILABLE",
     "STALE",
+    "TAG_CHECK_FAILED",
+    "TAG_SUN_RATE_LIMITED",
+    "TAG_UID_RANDOM",
+    "TAG_UNREADABLE",
+    "TEMPLATE_NOT_FOUND",
     "TEMPLATE_RELEASE_CHANGED"
   ],
   "scan post /kiosk/batch": [
@@ -9993,6 +10048,7 @@
     "SCAN_PASS_CHANGED",
     "SCAN_STAFF_CHANGED",
     "SCAN_TOO_MANY_MISSES",
+    "STAFF_REQUIRED",
     "STALE",
     "TAG_SUN_REPLAY",
     "TEMPLATE_CONTENT_CHANGED",
@@ -11588,6 +11644,20 @@
     "SANDBOX_TEST_ONLY",
     "SCAN_STAFF_CURSOR",
     "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-staff get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_STAFF_CHANGED",
+    "SCAN_STAFF_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-staff get /{id}/badges": [

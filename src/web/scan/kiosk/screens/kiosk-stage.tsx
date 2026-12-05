@@ -78,7 +78,12 @@ export function KioskStage({
     scr.s === 'walkin';
   // Offline past the grace, with no roster to scan from, the guest is sent to the desk: input is off.
   const desk = offlineDesk(state) && !state.rosterQualifies;
-  const readable = state.halt !== 'paused' && onScreen && entriesOf(state).pass && !desk;
+  const readable =
+    state.halt !== 'paused' &&
+    state.halt !== 'suspended' &&
+    onScreen &&
+    entriesOf(state).pass &&
+    !desk;
   const nfc = readable && Boolean(state.config?.nfcReader.use) && nfcWired();
   const refused =
     scr.s === 'view' && (scr.view.screen === 'see_desk' || scr.view.screen === 'locked');
@@ -94,6 +99,16 @@ export function KioskStage({
           kind="closed"
           title={KIOSK_COPY.state.closed}
           note={opens}
+          brand={brand}
+          dispatch={dispatch}
+          panels={panels}
+        />
+      );
+    if (state.halt === 'suspended')
+      return (
+        <SlateCard
+          kind="closed"
+          title={KIOSK_COPY.failure.seeDesk}
           brand={brand}
           dispatch={dispatch}
           panels={panels}
