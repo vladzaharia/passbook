@@ -59,7 +59,7 @@ test.describe('webhooks console, every size and theme', () => {
             `/admin/o/${org}/connections/webhooks/new`,
             async () => {
               await expect(
-                page.getByRole('heading', { name: 'Where to send', level: 2 }),
+                page.getByRole('heading', { name: 'Send to your server', level: 1 }),
               ).toBeVisible();
             },
           ],
