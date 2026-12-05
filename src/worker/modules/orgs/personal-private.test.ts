@@ -190,8 +190,10 @@ describe('Personal plan', () => {
   it('moves existing personal orgs, and only them, in migration 0474', async () => {
     const { user } = await adminSession('Old Personal');
     // The preset triggers refuse an old personal org, so they are lifted while it is set up and put back after.
-    for (const t of ['insert', 'update'])
+    for (const t of ['insert', 'update']) {
       await run(env.DB, `DROP TRIGGER org_entitlements_personal_preset_${t}`);
+      await run(env.DB, `DROP TRIGGER org_entitlement_overrides_personal_${t}`);
+    }
     const oldId = f.ids.id();
     await run(
       env.DB,
