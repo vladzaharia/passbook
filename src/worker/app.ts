@@ -43,7 +43,20 @@ const WORKER_ONLY = /^\/(?:api|auth|wallet|p|b|j|u|w|hooks|scim|assets|health|ma
 async function spaPage(c: Context<AppBindings>): Promise<Response | null> {
   if (c.req.method !== 'GET' && c.req.method !== 'HEAD') return null;
   if (WORKER_ONLY.test(c.req.path) || c.req.path.includes('.')) return null;
-  return staticAsset(await assetFetch(c));
+  const res = await assetFetch(c);
+  const build = c.env.CF_VERSION?.id;
+  if (!build || !(res.headers.get('content-type') ?? '').startsWith('text/html')) {
+    return staticAsset(res);
+  }
+  return staticAsset(
+    new HTMLRewriter()
+      .on('head', {
+        element(head) {
+          head.append(`<meta name="passbook-build" content="${build}">`, { html: true });
+        },
+      })
+      .transform(res),
+  );
 }
 
 /** The scanner's document and the files only it loads. */
