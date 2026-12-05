@@ -25,7 +25,7 @@ export function BackToScanner() {
       aria-label={NATIVE_ADMIN_COPY.back}
       title={NATIVE_ADMIN_COPY.back}
       data-bar-extra
-      className="flex min-h-9 items-center justify-center gap-1.5 rounded-md px-2 text-sm text-fg-muted transition-[color,background-color] duration-(--wl-dur-hover) hover:bg-state-hover-tint hover:text-fg-strong max-sm:min-w-9 lg:-ml-2 pointer-coarse:min-h-11 pointer-coarse:max-sm:min-w-11"
+      className="flex h-9 items-center justify-center gap-1.5 rounded-md px-2 text-sm text-fg-muted transition-[color,background-color] duration-(--wl-dur-hover) hover:bg-state-hover-tint hover:text-fg-strong max-sm:min-w-9 lg:-ml-2 pointer-coarse:h-11 pointer-coarse:max-sm:min-w-11"
     >
       <ScanLine aria-hidden className="size-4 sm:hidden" />
       <ArrowLeft aria-hidden className="size-4 max-sm:hidden" />
