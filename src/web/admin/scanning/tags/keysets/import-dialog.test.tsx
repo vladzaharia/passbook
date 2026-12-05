@@ -165,7 +165,7 @@ describe('Import tags', () => {
     });
     const input = () => dialog.querySelector('input[type="file"]') as HTMLElement;
     await user.upload(input(), slow);
-    // The input is disabled while checking; a drop still delivers a second file.
+    // The input is disabled while checking; the UI cannot deliver a second file, so this reaches the defensive guard.
     fireEvent.change(input(), { target: { files: [file()] } });
     const next = () => within(dialog).getByRole('button', { name: 'Next' });
     await waitFor(() => expect(next()).not.toHaveAttribute('aria-disabled'));

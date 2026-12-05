@@ -145,12 +145,15 @@ describe('the history columns', () => {
   });
 
   it.each([
-    ['applied_ok', 'applied_ok = 1'],
-    ['refused_offline', 'refused_offline = 3'],
-  ])('refuse an insert with %s already set', async (_n, set) => {
-    const d = await switched('kiosk', `born-${set.slice(0, 4)}`);
-    const sql = `INSERT INTO scanner_type_changes (id, org_id, mode, scanner_id, session_id, from_type, to_type, epoch_before, at, ${set.split(' ')[0]})
-      SELECT 'forged-${set.slice(0, 4)}', org_id, mode, scanner_id, session_id, to_type, from_type, epoch_before, at + 1, ${set.split(' = ')[1]}
+    ['applied_ok', '1'],
+    ['applied_at', '5'],
+    ['applied_reason', "'x'"],
+    ['fallback', "'x'"],
+    ['refused_offline', '3'],
+  ])('refuse an insert with %s already set', async (col, value) => {
+    const d = await switched('kiosk', `born-${col}`);
+    const sql = `INSERT INTO scanner_type_changes (id, org_id, mode, scanner_id, session_id, from_type, to_type, epoch_before, at, ${col})
+      SELECT 'forged-${col}', org_id, mode, scanner_id, session_id, to_type, from_type, epoch_before, at + 1, ${value}
       FROM scanner_type_changes WHERE scanner_id = ? ORDER BY at DESC LIMIT 1`;
     await expect(run(fx.kit.env.DB, sql, [d.id])).rejects.toThrow(HISTORY_GUARD);
   });

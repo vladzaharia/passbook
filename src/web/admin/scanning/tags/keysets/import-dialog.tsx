@@ -62,6 +62,8 @@ export function ImportDialog({
   }
   async function pick(file: File) {
     const mine = ++now.current.check;
+    // The previous file's text must not be re-checked by a mode toggle while this one reads.
+    now.current.csv = '';
     setChecking(true);
     setError('');
     setResult(undefined);
