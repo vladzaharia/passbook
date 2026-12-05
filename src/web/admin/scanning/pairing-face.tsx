@@ -7,7 +7,13 @@ import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { formatTime } from '@/web/lib/format.ts';
 import { Button, DoneView, Instructions, RevealPanel, toast, useNow } from '@/web/ui/index.ts';
 import { ModePill } from '@/web/ui/layout/mode-pill.tsx';
-import { PAIRING_POLL_MS, useNewPairing, usePairHere, usePairingState } from './scanner-api.ts';
+import {
+  PAIRING_POLL_MS,
+  type PairingMint,
+  useNewPairing,
+  usePairHere,
+  usePairingState,
+} from './scanner-api.ts';
 import { formatCode, pairingUrl } from './scanners/labels.ts';
 
 type Issued = z.infer<typeof ScannerPairingSchema>;
@@ -34,6 +40,8 @@ export interface PairingFaceProps {
   embedded?: boolean;
   /** What takes the code: `kiosk` words the steps for a tablet kiosk. Default `scanner`. */
   device?: 'scanner' | 'kiosk';
+  /** What "New code" asks for again: the device it replaces, or a restore. */
+  mint?: PairingMint;
 }
 
 /** The code, its poll and what a spent code does. */
@@ -42,9 +50,10 @@ export function usePairingFace({
   pairing: first,
   pollMs = PAIRING_POLL_MS,
   onPaired,
-}: Pick<PairingFaceProps, 'scanner' | 'pairing' | 'pollMs' | 'onPaired'>) {
+  mint,
+}: Pick<PairingFaceProps, 'scanner' | 'pairing' | 'pollMs' | 'onPaired' | 'mint'>) {
   const [pairing, setPairing] = useState(first);
-  const newCode = useNewPairing(scanner.id);
+  const newCode = useNewPairing(scanner.id, mint);
   const pairHere = usePairHere(scanner.id);
   const [paired, setPaired] = useState<PairedDevice>();
   const [spent, setSpent] = useState(false);

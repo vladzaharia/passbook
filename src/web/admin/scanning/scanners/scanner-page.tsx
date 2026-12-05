@@ -1,8 +1,9 @@
 import { useQuery } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
-import { Ban, FlaskConical, KeyRound, QrCode, ScanQrCode } from 'lucide-react';
+import { Ban, FlaskConical, KeyRound, QrCode, Repeat2, ScanQrCode, Undo2 } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import type { ScannerSetup } from '@/shared/contracts/scan-setups.ts';
+import { SCAN_REPLACE_COPY } from '@/shared/copy/scan-replace.ts';
 import { SCAN_SETTINGS_INVALID } from '@/shared/copy/scan-setup.ts';
 import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
@@ -26,10 +27,12 @@ import { RelTime, useNow } from '../../../ui/rel-time.tsx';
 import { SCANNERS_POLL_MS, scannerQuery } from '../queries.ts';
 import { useScanEvents } from '../scanner-api.ts';
 import { acceptsText, scannerStatus } from './labels.ts';
+import { setupOps } from './replace-api.ts';
+import { ReplaceDialog, RestoreDialog } from './replace-dialogs.tsx';
 import { DangerCard, DeviceCard, SettingsCard } from './scanner-cards.tsx';
 import { GoLiveDialog, PairDialog, RevokeDialog, TokenDialog } from './scanner-dialogs.tsx';
 
-type Dialog = 'pair' | 'revoke' | 'live' | 'token';
+type Dialog = 'pair' | 'revoke' | 'live' | 'token' | 'replace' | 'restore';
 
 /** `/admin/scanning/scanners/$scannerId`: status up top, settings left, device and danger beside. */
 export function ScannerPage({ scannerId }: { scannerId: string }) {
@@ -106,6 +109,7 @@ function ScannerDetail({ scanner: s, canManage }: { scanner: ScannerSetup; canMa
   const eventId = s.accepts && 'eventId' in s.accepts ? s.accepts.eventId : undefined;
   const eventName = events.data?.items.find((e) => e.id === eventId && e.orgId === s.orgId)?.name;
   const close = () => setDialog(undefined);
+  const movable = !s.adminSession && s.kind !== 'terminal';
   const pair = (
     <Button
       variant={s.status === 'paired' ? 'outline' : 'primary'}
@@ -149,7 +153,16 @@ function ScannerDetail({ scanner: s, canManage }: { scanner: ScannerSetup; canMa
         actions={
           canManage ? (
             <>
-              {revoked || s.adminSession || s.kind === 'terminal' ? null : pair}
+              {revoked || !movable ? null : pair}
+              {revoked && movable ? (
+                <Button
+                  variant="primary"
+                  iconStart={<Undo2 aria-hidden />}
+                  onClick={() => setDialog('restore')}
+                >
+                  {SCAN_REPLACE_COPY.restore}
+                </Button>
+              ) : null}
               {s.mode === 'test' && !revoked ? (
                 <Button
                   variant="outline"
@@ -164,6 +177,12 @@ function ScannerDetail({ scanner: s, canManage }: { scanner: ScannerSetup; canMa
                   <DropdownMenuItem onSelect={() => setDialog('token')}>
                     <KeyRound aria-hidden />
                     Replace token
+                  </DropdownMenuItem>
+                ) : null}
+                {s.status === 'paired' && movable ? (
+                  <DropdownMenuItem onSelect={() => setDialog('replace')}>
+                    <Repeat2 aria-hidden />
+                    {SCAN_REPLACE_COPY.action}
                   </DropdownMenuItem>
                 ) : null}
                 {revoked ? null : (
@@ -200,6 +219,10 @@ function ScannerDetail({ scanner: s, canManage }: { scanner: ScannerSetup; canMa
       {dialog === 'pair' ? <PairDialog scanner={s} onClose={close} /> : null}
       {dialog === 'revoke' ? <RevokeDialog scanner={s} onClose={close} /> : null}
       {dialog === 'live' ? <GoLiveDialog scanner={s} onClose={close} /> : null}
+      {dialog === 'replace' ? (
+        <ReplaceDialog scanner={s} ops={setupOps(s)} onClose={close} />
+      ) : null}
+      {dialog === 'restore' ? <RestoreDialog scanner={s} onClose={close} /> : null}
       {dialog === 'token' ? <TokenDialog scanner={s} onClose={close} /> : null}
     </>
   );
