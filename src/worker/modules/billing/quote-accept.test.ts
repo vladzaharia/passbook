@@ -1,4 +1,5 @@
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
+import { makeUser } from '../../../../test/helpers/factories.ts';
 import { fakeAuth } from '../../../../test/helpers/index.ts';
 import { withoutTrigger } from '../../../../test/helpers/triggers.ts';
 import type { OverlayDto } from '../../../shared/contracts/billing-overlay.ts';
@@ -367,6 +368,23 @@ describe('refusals', () => {
     const q = await quote(null);
     const res = await accept(q.id, { orgId });
     expect([res.status, await codeOf(res)]).toEqual([404, 'ORG_NOT_FOUND']);
+    expect(await overlays(orgId)).toBe(0);
+  });
+
+  it('refuses a personal org to a signed-in person by name', async () => {
+    const orgId = await org();
+    const owner = await makeUser(rk.kit.fx);
+    await withoutTrigger(db(), 'orgs_personal_fixed', () =>
+      run(db(), 'UPDATE orgs SET personal_user_id = ? WHERE id = ?', [owner.id, orgId]),
+    );
+    const q = await quote(null);
+    const person = fake.session({
+      userId: 'admin-1',
+      roles: ['admin', 'user'],
+      authTime: rk.kit.clock.now(),
+    });
+    const res = await call(person, 'POST', `${BASE}/${q.id}/accept`, { orgId });
+    expect([res.status, await codeOf(res)]).toEqual([403, 'ORG_PERSONAL']);
     expect(await overlays(orgId)).toBe(0);
   });
 
