@@ -179,6 +179,11 @@ describe('join page form', () => {
     expect(html).not.toContain('<b>bad');
   });
 
+  it('prints an org name with replacement patterns as typed', () => {
+    const html = render(form({ orgName: "Ana $& Co $'" }));
+    expect(html).toContain(JOIN_COPY.page.title.replace('{org}', () => 'Ana $&amp; Co $&#39;'));
+  });
+
   it('stamps the theme and follows the OS without one', () => {
     expect(render(form(), 'dark')).toContain('<html lang="en" data-theme="dark">');
     expect(render(form(), 'light')).toContain('data-theme="light"');

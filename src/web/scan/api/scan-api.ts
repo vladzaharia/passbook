@@ -20,12 +20,11 @@ import {
   ScanTagInspectResponseSchema,
 } from '../../../shared/contracts/nfc-tags.ts';
 import {
-  type ScanActRequestSchema,
   ScanCountsSchema,
   ScanOutcomeSchema,
-  type ScanResolveRequestSchema,
   type ScanUndoRequestSchema,
 } from '../../../shared/contracts/scan.ts';
+import type { ScanActRequest, ScanResolveRequest } from '../../../shared/contracts/scan-act.ts';
 import type { ScanOverrideRequestSchema } from '../../../shared/contracts/scan-occupancy.ts';
 import {
   RollCallCurrentSchema,
@@ -225,9 +224,9 @@ export function createScanApi(deps: ScanApiDeps) {
         undefined,
         call,
       ),
-    resolve: (body: z.infer<typeof ScanResolveRequestSchema>, call?: Call) =>
+    resolve: (body: ScanResolveRequest, call?: Call) =>
       request('POST', '/resolve', ScanOutcomeSchema, body, call),
-    act: (body: z.infer<typeof ScanActRequestSchema>, call?: Call) =>
+    act: (body: ScanActRequest, call?: Call) =>
       request('POST', '/actions', ScanOutcomeSchema, body, call),
     undo: (scanId: string, body: z.infer<typeof ScanUndoRequestSchema>, call?: Call) =>
       request('POST', `/scans/${encodeURIComponent(scanId)}/undo`, ScanOutcomeSchema, body, call),

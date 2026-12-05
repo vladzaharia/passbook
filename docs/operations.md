@@ -153,6 +153,7 @@ The `alerts` Worker (`workers/alerts`) is a tail consumer of the main Worker, `p
 | `DENIED_AUDIT` | wallet | Five or more denied-action audit failures in the window. |
 | `IDP_SCIM_BREAKER` | wallet | The SCIM breaker latched. |
 | `IDP_RULES_SWEEP_FAILED` | wallet | Five or more failed Polaris ID group listings in 30 minutes: adopted rule groups are held, not added. |
+| `IDP_ADMINS_TRUNCATED` | wallet | The Polaris ID admin listing was cut short: admin reconciliation stopped before it saw every account. |
 | `CRON_HOOK_FAILED` | wallet | A cron hook threw. |
 | `KEK_REWRAP_FAILED` | wallet | A key-encryption-key rewrap failed. |
 | `KEK_REWRAP_STATE_LOST` | wallet | The rewrap state was lost. |

@@ -1,4 +1,5 @@
 import {
+  Activity,
   CalendarClock,
   CalendarX,
   CircleHelp,
@@ -9,16 +10,20 @@ import {
   LogIn,
   LogOut,
   Pointer,
+  RectangleEllipsis,
   RectangleHorizontal,
   ScanLine,
   Search,
+  ShieldCheck,
   ShieldUser,
   Signpost,
+  Siren,
   Smartphone,
   TicketX,
   Undo2,
   UserRoundSearch,
   UsersRound,
+  WalletCards,
 } from 'lucide-react';
 import type { ComponentType, SVGProps } from 'react';
 
@@ -40,11 +45,16 @@ const LUCIDE: Record<string, Glyph> = {
   'calendar-clock': CalendarClock,
   'scan-tilt': Smartphone,
   'shield-user': ShieldUser,
+  'shield-check': ShieldCheck,
+  'rectangle-ellipsis': RectangleEllipsis,
   screenshot: Copy,
   'cloud-off': CloudOff,
   voided: TicketX,
   'id-card-lanyard': IdCard,
   card: RectangleHorizontal,
+  activity: Activity,
+  siren: Siren,
+  'wallet-cards': WalletCards,
 };
 
 /** The four verdict shapes (screen set): colour is never the only channel. */

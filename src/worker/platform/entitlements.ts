@@ -68,19 +68,27 @@ export type Entitlements = Partial<Record<EntitlementKey, EntitlementValue>>;
 
 // One read per org per request (design-multi-tenancy.md section 2.3): a door read asks for the same org's
 // plan several times. Only a request context (it has an id) is memoised; a job or a test context reads each time.
-const MEMO_MAX = 512;
-const memo = new Map<string, Promise<Entitlements>>();
+// The memo hangs off the request's own id generator, so a repeated or client-supplied request id never shares reads.
+const memos = new WeakMap<object, Map<string, Promise<Entitlements>>>();
+
+function memoOf(ctx: ServiceContext): Map<string, Promise<Entitlements>> {
+  let memo = memos.get(ctx.ids);
+  if (memo === undefined) {
+    memo = new Map();
+    memos.set(ctx.ids, memo);
+  }
+  return memo;
+}
 
 export function entitlementsOf(ctx: ServiceContext, orgId: string): Promise<Entitlements> {
   if (ctx.requestId === null) return readEntitlements(ctx, orgId);
-  const key = `${ctx.requestId}:${orgId}`;
-  const hit = memo.get(key);
+  const memo = memoOf(ctx);
+  const hit = memo.get(orgId);
   if (hit !== undefined) return hit;
   const read = readEntitlements(ctx, orgId);
-  memo.set(key, read);
-  if (memo.size > MEMO_MAX) memo.delete(memo.keys().next().value as string);
+  memo.set(orgId, read);
   // A failed read is not kept: the next ask tries again.
-  read.catch(() => memo.delete(key));
+  read.catch(() => memo.delete(orgId));
   return read;
 }
 
@@ -95,8 +103,8 @@ export function seedEntitlements(
   rows: readonly { key: string; value: string }[],
 ): void {
   if (ctx.requestId === null) return;
-  const key = `${ctx.requestId}:${orgId}`;
-  if (!memo.has(key)) memo.set(key, Promise.resolve(entitlementsOfRows(ctx, orgId, rows)));
+  const memo = memoOf(ctx);
+  if (!memo.has(orgId)) memo.set(orgId, Promise.resolve(entitlementsOfRows(ctx, orgId, rows)));
 }
 
 /** The values of rows already read (e.g. in a caller's batch). */

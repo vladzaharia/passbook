@@ -692,13 +692,16 @@ describe('entitlementsOf per request (review L2)', () => {
       ids: { id: () => crypto.randomUUID() },
       clock: { now: () => Date.now() },
     } as never);
-    const ctx = (requestId: string | null) => ({ env, requestId, log: { error() {} } }) as never;
+    const ctx = (requestId: string | null) =>
+      ({ env, requestId, ids: { id: () => 'x' }, log: { error() {} } }) as never;
     const seen = ctx('req-memo-1');
     expect((await entitlementsOf(seen, org.id)).print).toBe(1);
     await setPreset(org.id, 'trial');
     // The same request keeps its first answer; another request and a job read the new plan.
     expect((await entitlementsOf(seen, org.id)).print).toBe(1);
     expect((await entitlementsOf(ctx('req-memo-2'), org.id)).print).toBe(0);
+    // A second request carrying the same id is still its own request.
+    expect((await entitlementsOf(ctx('req-memo-1'), org.id)).print).toBe(0);
     expect((await entitlementsOf(ctx(null), org.id)).print).toBe(0);
     await setPreset(org.id, 'legacy');
     expect((await entitlementsOf(ctx(null), org.id)).print).toBe(1);
