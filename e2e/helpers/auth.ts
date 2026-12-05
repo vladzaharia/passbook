@@ -71,7 +71,7 @@ export async function signInAs(page: Page, role: Role, next = '/', opts: { tour?
   if (!opts.tour) await dismissTour(page);
 }
 
-async function dismissTour(page: Page) {
+export async function dismissTour(page: Page) {
   const res = await page.request.get('/api/v1/session');
   const id = ((await res.json()) as { user?: { id?: string } }).user?.id;
   if (!id) return;
