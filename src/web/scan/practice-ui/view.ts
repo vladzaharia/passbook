@@ -35,6 +35,8 @@ export interface CoachView {
 export interface StepBefore {
   id: PracticeStepId;
   answer: CallAnswer | null;
+  /** The Your call verdict offered no Let in (an expired or not-overridable pass). */
+  noLetIn?: boolean;
 }
 
 /** A step instruction shows the action to take, never a verdict shape: a filled shape means a verdict only (spec 5.1). */
@@ -70,7 +72,9 @@ function happenedOf(before: StepBefore | null): CoachView['happened'] {
       lines: [
         before.answer === 'let_in'
           ? SCANNER_STEP_VARIANTS.yourCallLetIn
-          : SCANNER_STEP_VARIANTS.yourCallDone,
+          : before.noLetIn
+            ? SCANNER_STEP_VARIANTS.yourCallNoLetIn
+            : SCANNER_STEP_VARIANTS.yourCallDone,
         RULE_COPY.decide.action,
       ],
     };

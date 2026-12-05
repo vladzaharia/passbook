@@ -76,7 +76,14 @@ const shown = (code: string, reason: string, since = 0) =>
   st({ loop: { s: 'verdict', since, input: { code }, outcome: outcome(reason) } });
 const checking = (code: string) => st({ loop: { s: 'checking', input: { code } } });
 
-function run(over: { mode?: 'test' | 'live'; steps?: number } = {}) {
+function run(
+  over: {
+    mode?: 'test' | 'live';
+    steps?: number;
+    enabled?: boolean;
+    onCall?: (offered: boolean) => void;
+  } = {},
+) {
   const sent: unknown[] = [];
   const store = createPracticeStore({
     sync: { send: async (u) => void sent.push(u) },
@@ -88,7 +95,7 @@ function run(over: { mode?: 'test' | 'live'; steps?: number } = {}) {
   for (let i = 0; i < (over.steps ?? 0); i++) store.dispatch({ type: 'skip', now: 1_000 });
   const hook = renderHook(
     ({ s, staff }: { s: ScanState; staff?: string }) =>
-      usePracticeBridge(store, s, () => 1_000 + HELD_MS, staff),
+      usePracticeBridge(store, s, () => 1_000 + HELD_MS, staff, over.enabled ?? true, over.onCall),
     { initialProps: { s: st({}), staff: 'a' } as { s: ScanState; staff?: string } },
   );
   const go = (s: ScanState, staff = 'a') => hook.rerender({ s, staff });
@@ -122,6 +129,40 @@ describe('the bridge over a run', () => {
     go(shown('P3', 'not_yet_valid'));
     go(st({}));
     expect(store.getSnapshot().run.lastAnswer).toBe('not_let_in');
+  });
+
+  it('reports that the Your call verdict offered no Let in', () => {
+    const calls: boolean[] = [];
+    const { go } = run({ steps: 5, onCall: (o) => calls.push(o) });
+    go(checking('P3'));
+    go(shown('P3', 'not_yet_valid'));
+    expect(calls).toEqual([false]);
+  });
+
+  it('reports that the Your call verdict offered Let in', () => {
+    const calls: boolean[] = [];
+    const { go } = run({ steps: 5, onCall: (o) => calls.push(o) });
+    go(checking('P3'));
+    go(
+      st({
+        loop: {
+          s: 'verdict',
+          since: 0,
+          input: { code: 'P3' },
+          outcome: { kind: 'heads_up', reason: 'not_yet_valid', overridable: true, action: 'x' },
+        },
+      }),
+    );
+    expect(calls).toEqual([true]);
+  });
+
+  it('attaches nothing while disabled (a Live session)', () => {
+    const { store, go } = run({ steps: 5, enabled: false });
+    const before = store.getSnapshot();
+    go(checking('P3'));
+    go(shown('P3', 'not_yet_valid'));
+    go(st({}), 'b');
+    expect(store.getSnapshot()).toBe(before);
   });
 
   it('another verdict on the call step is not an answer', () => {

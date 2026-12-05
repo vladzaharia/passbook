@@ -120,7 +120,10 @@ export function createPracticeStore(deps: PracticeStoreDeps) {
   snap = build();
 
   function publish() {
-    snap = build();
+    const next = build();
+    // Nothing changed (a Live session, a repeated dependency): keep the snapshot and wake nobody.
+    if (JSON.stringify(next) === JSON.stringify(snap)) return;
+    snap = next;
     for (const l of listeners) l();
   }
 

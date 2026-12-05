@@ -159,3 +159,19 @@ describe('sheets', () => {
     expect((await screen.findAllByTestId('qr')).length).toBeGreaterThan(1);
   });
 });
+
+describe('the Your call consequence line', () => {
+  it('says there is no Let in when none was offered', () => {
+    const v = coachView(snapshotAt(7), 'a gym', 5, {
+      id: 'scanner.your_call',
+      answer: 'not_let_in',
+      noLetIn: true,
+    });
+    expect(v?.happened?.lines[0]).toMatch(/No Let in here/);
+    const w = coachView(snapshotAt(7), 'a gym', 5, {
+      id: 'scanner.your_call',
+      answer: 'not_let_in',
+    });
+    expect(w?.happened?.lines[0]).toMatch(/not let in/);
+  });
+});

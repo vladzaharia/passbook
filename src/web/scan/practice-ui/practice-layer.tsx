@@ -81,7 +81,12 @@ export function usePracticeLayer({
   });
   const [sheet, setSheet] = useState<Sheet>(null);
   const [finished, setFinished] = useState(false);
-  usePracticeBridge(store, s, now, session.staff?.id);
+  // Whether the Your call verdict offered Let in; the consequence line differs when it did not.
+  const letInOffered = useRef(true);
+  const onCall = useCallback((offered: boolean) => {
+    letInOffered.current = offered;
+  }, []);
+  usePracticeBridge(store, s, now, session.staff?.id, mode === 'test', onCall);
   const status = snap.run.status;
   useEffect(() => {
     if (status === 'finished') setFinished(true);
@@ -92,7 +97,7 @@ export function usePracticeLayer({
   const last = useRef<StepBefore | null>(null);
   useEffect(() => {
     const was = last.current;
-    last.current = stepId ? { id: stepId, answer } : null;
+    last.current = stepId ? { id: stepId, answer, noLetIn: !letInOffered.current } : null;
     setBefore(was && stepId && was.id !== stepId && status === 'running' ? was : null);
   }, [stepId, answer, status]);
   const view = kit

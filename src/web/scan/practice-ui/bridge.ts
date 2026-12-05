@@ -5,6 +5,7 @@ import {
   reasonTone,
   type VerdictRef,
 } from '../../../shared/staff-training/rule.ts';
+import { holdVerbs } from '../machine/access-view.ts';
 import type { ScanOutcome, ScanState } from '../machine/types.ts';
 import type { PracticeStore } from '../practice/store.ts';
 import type { CallAnswer, PracticeEvent } from '../practice/types.ts';
@@ -75,26 +76,29 @@ export function usePracticeBridge(
   s: ScanState,
   now: () => number,
   staffId?: string,
+  enabled = true,
+  onCall?: (letInOffered: boolean) => void,
 ) {
   const prev = useRef(s);
   const staff = useRef(staffId);
   // The call is answered only by the verdict the Your call step scanned: Riley's not-yet-valid pass.
   const callShown = useRef(false);
   useEffect(() => {
-    if (staff.current === staffId) return;
+    if (!enabled || staff.current === staffId) return;
     staff.current = staffId;
     store.dispatch({ type: 'interrupt', reason: 'switch_staff' });
-  }, [staffId, store]);
+  }, [staffId, store, enabled]);
   useEffect(() => {
     const before = prev.current;
     prev.current = s;
-    if (before === s) return;
+    if (!enabled || before === s) return;
     const t = now();
     if (before.loop.s !== 'checking' && s.loop.s === 'checking') store.scanned(codeOf(s));
     if (before.loop.s !== 'verdict' && s.loop.s === 'verdict') {
       store.verdictShown(codeOf(s), verdictOf(s.loop.outcome));
       callShown.current =
         store.getSnapshot().step?.kind === 'call' && s.loop.outcome.reason === 'not_yet_valid';
+      if (callShown.current) onCall?.(holdVerbs(s.loop.outcome).some((v) => v.kind === 'letIn'));
     }
     const answer = answerBetween(before, s);
     if (answer && callShown.current) {
@@ -109,5 +113,5 @@ export function usePracticeBridge(
     const busy = Boolean(s.overlay === 'lookup' || s.block);
     if (busy !== Boolean(before.overlay === 'lookup' || before.block))
       store.dispatch({ type: 'busy', on: busy, now: t });
-  }, [s, store, now]);
+  }, [s, store, now, enabled, onCall]);
 }
