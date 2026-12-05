@@ -1,9 +1,10 @@
 import { render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { describe, expect, it } from 'vitest';
-import { incidentSurfaces } from '@/shared/notices.ts';
+import { NOTICE_COPY } from '@/shared/copy/notices.ts';
 import { json, problem, renderApp } from '@/web/lib/test-utils.tsx';
-import { StepReview, surfaceRows } from './step-review.tsx';
+import { PreviewStage } from './preview-stage.tsx';
+import { draftSurfaces, StepReview, surfaceRows } from './step-review.tsx';
 import type { IncidentDraft } from './use-incident-form.ts';
 
 const NEW = '/admin/platform/incidents/new';
@@ -172,9 +173,7 @@ describe('new incident wizard', () => {
     await next(user);
     await user.click(await screen.findByRole('button', { name: 'Open incident' }));
     expect(
-      await screen.findByText(
-        'The update names Northwind Climbing, but only Rain City Fit can see this incident. Change the text or the audience.',
-      ),
+      await screen.findByText('Names the organization "Northwind Climbing". Remove it.'),
     ).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: 'Review' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Open incident' })).toHaveAttribute(
@@ -197,43 +196,68 @@ const draft = (over: Partial<IncidentDraft>): IncidentDraft => ({
   ...over,
 });
 
-const CASES: [string, Partial<IncidentDraft>][] = [
-  ['platform-wide outage on API', { component: 'api', impact: 'outage' }],
-  [
-    'targeted Degraded on Scanning',
-    {
-      component: 'scanning',
-      impact: 'degraded',
-      audience: 'orgs',
-      orgs: [{ id: 'o1', name: 'Rain City Fit' }],
-    },
-  ],
-  ['Notice on Email', { component: 'email', impact: 'notice' }],
-];
-
 describe('review surfaces', () => {
-  it.each(CASES)('%s follows incidentSurfaces', (_name, over) => {
-    const d = draft(over);
-    const s = incidentSurfaces(
-      {
-        audience: d.audience,
-        component: d.component === 'all' ? null : d.component,
-        impact: d.impact,
-        resolvedAt: null,
-        withdrawnAt: null,
-      },
-      NOW,
-    );
-    expect(surfaceRows(d, NOW).count).toBe(
-      [s.publicPage, s.consoleBanner, s.scanners].filter(Boolean).length,
-    );
+  const verdicts = (d: IncidentDraft) => {
     render(<StepReview draft={d} refusal={null} now={NOW} onEdit={() => {}} />);
     const where = screen.getByRole('region', { name: 'Where it will show' });
     const verdict = (surface: string) =>
       within(within(where).getByText(surface).closest('li') as HTMLElement).getByText(/^(Yes|No)$/)
         .textContent;
-    expect(verdict('Public status page')).toBe(s.publicPage ? 'Yes' : 'No');
-    expect(verdict('Console banner')).toBe(s.consoleBanner ? 'Yes' : 'No');
-    expect(verdict('Scanners')).toBe(s.scanners ? 'Yes' : 'No');
+    return {
+      public: verdict('Public status page'),
+      banner: verdict('Console banner'),
+      scanners: verdict('Scanners'),
+    };
+  };
+
+  it('a platform-wide outage on the API shows on all three, pinned', () => {
+    const d = draft({ component: 'api', impact: 'outage' });
+    expect(verdicts(d)).toEqual({ public: 'Yes', banner: 'Yes', scanners: 'Yes' });
+    expect(surfaceRows(d, NOW).count).toBe(3);
+    expect(draftSurfaces(d, NOW).dismissible).toBe(false);
+  });
+
+  it('a targeted incident is not on the public page', () => {
+    const d = draft({
+      component: 'scanning',
+      impact: 'degraded',
+      audience: 'orgs',
+      orgs: [{ id: 'o1', name: 'Rain City Fit' }],
+    });
+    expect(verdicts(d)).toEqual({ public: 'No', banner: 'Yes', scanners: 'Yes' });
+  });
+
+  it('a Notice on Email is not on scanners, and the reason is the rule', () => {
+    const d = draft({ component: 'email', impact: 'notice' });
+    expect(verdicts(d)).toEqual({ public: 'Yes', banner: 'Yes', scanners: 'No' });
+    expect(
+      screen.getByText('Needs Scanning, or Whole service or API at Degraded or Outage'),
+    ).toBeInTheDocument();
+  });
+
+  it('an open Outage has no dismiss control in the banner preview', () => {
+    const open = draft({ component: 'api', impact: 'outage' });
+    const props = { title: 'T', status: 'investigating', updatedAt: NOW, text: 'N' } as const;
+    const { rerender } = render(
+      <PreviewStage
+        {...props}
+        impact="outage"
+        surfaces={draftSurfaces(open, NOW)}
+        dismissible={draftSurfaces(open, NOW).dismissible}
+      />,
+    );
+    expect(screen.queryByRole('button', { name: NOTICE_COPY.dismiss, hidden: true })).toBeNull();
+    const degraded = draft({ component: 'api', impact: 'degraded' });
+    rerender(
+      <PreviewStage
+        {...props}
+        impact="degraded"
+        surfaces={draftSurfaces(degraded, NOW)}
+        dismissible={draftSurfaces(degraded, NOW).dismissible}
+      />,
+    );
+    expect(
+      screen.getByRole('button', { name: NOTICE_COPY.dismiss, hidden: true }),
+    ).toBeInTheDocument();
   });
 });

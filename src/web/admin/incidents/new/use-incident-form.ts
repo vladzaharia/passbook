@@ -8,6 +8,7 @@ import type {
 } from '@/shared/contracts/status.ts';
 import { INCIDENT_PRESETS } from '@/shared/copy/incident-presets.ts';
 import { INCIDENT_WIZARD as W } from '@/shared/copy/incidents.ts';
+import { ORGS_MAX, type PickedOrg } from '../org-picker.tsx';
 
 type Impact = z.infer<typeof IncidentImpactSchema>;
 type Component = z.infer<typeof IncidentComponentSchema>;
@@ -16,12 +17,6 @@ export type OpenBody = z.input<typeof OpenIncidentSchema>;
 
 export const TITLE_MAX = 120;
 export const NOTE_MAX = 600;
-export const ORGS_MAX = 50;
-
-export interface PickedOrg {
-  id: string;
-  name: string;
-}
 
 export interface IncidentDraft {
   start: string;
@@ -75,7 +70,7 @@ export function validate(d: IncidentDraft, refusal: Refusal | null): IncidentErr
   if (refusal) incident[refusal.field] = refusal.message;
   const audience: Record<string, string | undefined> = {};
   if (d.audience === 'orgs' && d.orgs.length === 0) audience.orgIds = W.error.orgs;
-  if (d.orgs.length > ORGS_MAX) audience.orgIds = W.error.tooMany;
+  if (d.audience === 'orgs' && d.orgs.length > ORGS_MAX) audience.orgIds = W.error.tooMany;
   return { start: {}, incident, audience, review: {} };
 }
 

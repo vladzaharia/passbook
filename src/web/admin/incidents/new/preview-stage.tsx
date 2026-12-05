@@ -23,9 +23,12 @@ function Frame({ label, children }: { label: string; children: ReactNode }) {
 export function PreviewStage({
   surfaces,
   updatedAt,
+  dismissible,
   ...p
 }: {
   surfaces: IncidentSurfaces;
+  /** False for an open outage: the banner has no close button. */
+  dismissible: boolean;
   title: string;
   status: Status;
   impact: Impact;
@@ -42,7 +45,11 @@ export function PreviewStage({
   return (
     <div aria-hidden="true" inert className="flex flex-col gap-5">
       <Frame label={W.preview.banner}>
-        {surfaces.consoleBanner ? <BannerPreview {...shared} /> : <NotShown />}
+        {surfaces.consoleBanner ? (
+          <BannerPreview {...shared} dismissible={dismissible} />
+        ) : (
+          <NotShown />
+        )}
       </Frame>
       <Frame label={W.preview.page}>
         {surfaces.publicPage ? <PublicEntryPreview {...shared} text={p.text} /> : <NotShown />}

@@ -13,6 +13,8 @@ export interface ChoiceOption<V extends string> {
   icon?: LucideIcon;
   tag?: { icon?: LucideIcon; text: string; tone?: 'muted' | 'warn' };
   /** The option is in the plan above the viewer's: shown, disabled, with the reason. */
+  /** Shown but not choosable. */
+  disabled?: boolean;
   gate?: { plan: { id: string; name: string }; href: string; canManage: boolean };
 }
 
@@ -77,7 +79,7 @@ export function ChoiceGroup<V extends string>(props: ChoiceGroupProps<V>) {
   const kind = props.multiple ? 'check' : 'radio';
   const flat = sections.flatMap((s) => s.options);
   const isOn = (v: V) => (props.multiple ? props.value.includes(v) : props.value === v);
-  const open = (o: ChoiceOption<V>) => !o.gate;
+  const open = (o: ChoiceOption<V>) => !o.gate && !o.disabled;
   const tabStop = props.multiple
     ? undefined
     : (flat.find((o) => open(o) && o.value === props.value) ?? flat.find(open))?.value;

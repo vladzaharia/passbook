@@ -1,6 +1,7 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
-import { INCIDENT_WIZARD as W } from '@/shared/copy/incidents.ts';
+import { INCIDENT_AUDIENCE, INCIDENT_WIZARD as W } from '@/shared/copy/incidents.ts';
 import { NOTICE_IMPACT } from '@/shared/copy/notices.ts';
 import { isApiError } from '@/web/lib/errors.ts';
 import {
@@ -13,7 +14,7 @@ import {
   type WizardStepDef,
 } from '@/web/ui/index.ts';
 import { componentLabel } from '../labels.ts';
-import { useOpenIncident } from '../queries.ts';
+import { incidentKeys, useOpenIncident } from '../queries.ts';
 import { PreviewStage } from './preview-stage.tsx';
 import { StepAudience } from './step-audience.tsx';
 import { StepIncident } from './step-incident.tsx';
@@ -37,6 +38,7 @@ export function NewIncidentPage() {
   const navigate = useNavigate();
   const form = useIncidentForm();
   const open = useOpenIncident();
+  const queryClient = useQueryClient();
   const [created, setCreated] = useState<string>();
   const [now] = useState(() => Date.now());
   const { draft } = form;
@@ -66,7 +68,10 @@ export function NewIncidentPage() {
     {
       id: 'audience',
       ...W.steps.audience,
-      summary: draft.audience === 'all' ? 'Everyone' : `${draft.orgs.length} organizations`,
+      summary:
+        draft.audience === 'all'
+          ? INCIDENT_AUDIENCE.all
+          : INCIDENT_AUDIENCE.orgs(draft.orgs.length),
     },
     { id: 'review', ...W.steps.review },
   ];
@@ -75,13 +80,15 @@ export function NewIncidentPage() {
     steps,
     errors,
     hints: {
-      incident: refusal ? W.refused.hint : W.hint.incident,
+      incident: refusal ? W.refused.hint[refusal.field] : W.hint.incident,
       audience: W.hint.audience,
     },
     fieldStep: FIELD_STEP,
     onFinish: async () => {
       try {
         const incident = await open.mutateAsync(toBody(draft));
+        // The detail page opens on this incident, not on a skeleton.
+        queryClient.setQueryData(incidentKeys.detail(incident.id), incident);
         toast.success(W.opened);
         setCreated(incident.id);
       } catch (cause) {
@@ -118,6 +125,7 @@ export function NewIncidentPage() {
         aside={
           <PreviewStage
             surfaces={surfaces}
+            dismissible={surfaces.dismissible}
             title={draft.title.trim() || W.title}
             status={draft.status}
             impact={draft.impact}

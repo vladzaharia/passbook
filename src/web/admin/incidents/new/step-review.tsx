@@ -9,6 +9,7 @@ import { incidentSurfaces } from '@/shared/notices.ts';
 import { Badge, Callout, type ReviewRow, WizardReview } from '@/web/ui/index.ts';
 import { componentLabel } from '../labels.ts';
 import { ImpactPill } from '../pills.tsx';
+import { scannerRuleReason } from '../scanner-rule.ts';
 import { type IncidentDraft, type Refusal, toBody } from './use-incident-form.ts';
 
 type StepId = 'start' | 'incident' | 'audience' | 'review';
@@ -60,19 +61,11 @@ export function surfaceRows(d: IncidentDraft, now: number): { rows: ReviewRow[];
       {
         icon: ScanLine,
         title: INCIDENT_SURFACE.scanners,
-        line: s.scanners ? why.scannersYes(component) : why.scannersNo,
+        line: s.scanners ? why.scannersYes(component) : scannerRuleReason(why.scannersNo),
         meta: <Verdict on={s.scanners} />,
       },
     ],
   };
-}
-
-/** What the server refused, in the words of board N2. */
-export function refusalLine(r: Refusal, d: IncidentDraft): string {
-  const match = /"(.+)"/.exec(r.message)?.[1];
-  if (!match) return r.message;
-  const only = d.orgs.length === 1 ? (d.orgs[0]?.name ?? null) : null;
-  return W.refused.names(W.refused[r.field === 'note' ? 'update' : 'title'], match, only);
 }
 
 export function StepReview({
@@ -96,7 +89,7 @@ export function StepReview({
   );
   return (
     <div className="flex flex-col gap-3">
-      {refusal ? <Callout tone="danger">{refusalLine(refusal, draft)}</Callout> : null}
+      {refusal ? <Callout tone="danger">{refusal.message}</Callout> : null}
       {section('incident', R.incident, [
         {
           title: draft.title.trim(),

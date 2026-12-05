@@ -47,6 +47,7 @@ export const INCIDENT_DETAIL = {
   yes: 'Yes',
   no: 'No',
   notShown: 'Not shown',
+  loading: 'Loading incident',
   post: {
     title: 'Post update',
     status: 'Status',
@@ -54,6 +55,8 @@ export const INCIDENT_DETAIL = {
     text: 'Text',
     count: (n: number) => `${n} / 600`,
     updates: (n: number) => `${n} / 50 updates`,
+    /** The aria-label of an update's Edit button. */
+    editUpdate: (status: string) => `Edit ${status.toLowerCase()} update`,
     over: (n: number) =>
       `Text is ${n} ${n === 1 ? 'character' : 'characters'} over the limit. Shorten it.`,
     posted: 'Update posted',
@@ -71,12 +74,9 @@ export const INCIDENT_DETAIL = {
   edit: 'Edit',
   orgsDialog: {
     title: 'Edit organizations',
-    search: 'Search organizations',
-    none: 'No organizations match',
     submit: 'Save',
     done: 'Organizations saved',
     atLeastOne: 'Choose at least one organization.',
-    field: 'Organizations',
   },
   facts: {
     started: 'Started',
@@ -99,24 +99,27 @@ export const INCIDENT_DETAIL = {
     done: 'Incident withdrawn',
   },
   banner: {
-    resolved: (time: string) => `Resolved ${time}. Cannot be reopened. Title editable for 24 h.`,
+    resolved: (time: string, titleOpen: boolean) =>
+      `Resolved ${time}. Cannot be reopened.${titleOpen ? ' Title editable for 24 h.' : ''}`,
     withdrawn: (time: string) => `Withdrawn ${time}. Read only.`,
   },
   reason: {
     audienceAll: 'Audience is Everyone',
     historyAll: 'Listed in history. Audience is Everyone',
-    audienceOrgs: (n: number) => `Audience is ${n === 1 ? '1 organization' : `${n} organizations`}`,
+    audienceOrgs: (n: number) => `Audience is ${INCIDENT_AUDIENCE.orgs(n)}`,
     withdrawn: 'Withdrawn',
     resolved: 'Resolved',
     resolvedOld: 'Resolved over 14 days ago',
     shownAll: 'Shown to everyone',
-    shownOrgs: (n: number) => `Shown to ${n === 1 ? '1 organization' : `${n} organizations`}`,
+    shownOrgs: (n: number) => `Shown to ${INCIDENT_AUDIENCE.orgs(n)}`,
     dismissible: 'Dismissible',
     pinned: 'Cannot be dismissed',
     scanning: (component: string) => `Component is ${component}`,
     scanningImpact: (component: string, impact: string) =>
       `Component is ${component} and impact is ${impact}`,
-    notScanning: (component: string) => `Component is ${component}`,
+    /** From `SCANNER_NOTICE_RULE`: the components at any impact, the components at these impacts. */
+    notScanning: (any: string, serious: string, impacts: string) =>
+      `Needs ${any}, or ${serious} at ${impacts}`,
   },
   preview: { scanner: 'Scanner', online: 'Online', updatedWord: 'Updated' },
 } as const;
@@ -147,6 +150,7 @@ export const INCIDENT_WIZARD = {
   audienceTile: {
     all: 'Public page, all consoles',
     orgs: (n: number) => `${n} selected`,
+    orgsLabel: 'Specific organizations',
   },
   error: {
     title: 'Add a title.',
@@ -175,19 +179,18 @@ export const INCIDENT_WIZARD = {
       publicYes: 'Audience is everyone',
       publicNo: 'Audience is specific organizations',
       bannerAll: 'Shown to everyone',
-      bannerOrgs: (n: number) => `Shown to ${n === 1 ? '1 organization' : `${n} organizations`}`,
+      bannerOrgs: (n: number) => `Shown to ${INCIDENT_AUDIENCE.orgs(n)}`,
       dismissible: 'Dismissible',
       pinned: 'Cannot be dismissed',
       scannersYes: (component: string) => `Component is ${component}`,
-      scannersNo: 'Needs Scanning, or the whole service or API at Degraded or Outage',
+      /** From `SCANNER_NOTICE_RULE`: the components at any impact, the components at these impacts. */
+      scannersNo: (any: string, serious: string, impacts: string) =>
+        `Needs ${any}, or ${serious} at ${impacts}`,
     },
   },
   refused: {
-    update: 'update',
-    title: 'title',
-    names: (where: string, name: string, only: string | null) =>
-      `The ${where} names ${name}${only ? `, but only ${only} can see this incident` : ''}. Change the text or the audience.`,
-    hint: 'Fix the update text',
+    /** The hint under the step list, by the field the server refused. */
+    hint: { title: 'Fix the title', note: 'Fix the update text' },
   },
   preview: {
     label: 'Preview',

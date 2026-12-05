@@ -42,7 +42,7 @@ export function StepIncident({
   return (
     <>
       <div className="relative">
-        <Count n={draft.title.length} max={TITLE_MAX} />
+        <Count n={draft.title.trim().length} max={TITLE_MAX} />
         <FormField label={W.field.title} required error={errors.title}>
           {(p) => (
             <Input
@@ -57,7 +57,7 @@ export function StepIncident({
         </FormField>
       </div>
       <div className="relative">
-        <Count n={draft.note.length} max={NOTE_MAX} />
+        <Count n={draft.note.trim().length} max={NOTE_MAX} />
         <FormField label={W.field.note} required error={errors.note}>
           {(p) => (
             <Textarea

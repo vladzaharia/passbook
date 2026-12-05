@@ -8,6 +8,7 @@ import { noticeStamp } from '@/web/ui/notice-timeline.tsx';
 import { componentLabel } from '../labels.ts';
 import { BannerPreview, NotShown, PublicEntryPreview, ScannerChipPreview } from '../previews.tsx';
 import type { AdminIncident } from '../queries.ts';
+import { scannerRuleReason } from '../scanner-rule.ts';
 
 const R = INCIDENT_DETAIL.reason;
 
@@ -42,7 +43,7 @@ export function surfaceReasons(
       ? R.withdrawn
       : !open
         ? R.resolved
-        : R.notScanning(component);
+        : scannerRuleReason(R.notScanning);
   return { publicPage, consoleBanner: banner, scanners };
 }
 

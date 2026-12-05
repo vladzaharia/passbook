@@ -2,6 +2,7 @@ import { CircleCheck, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { INCIDENT_DETAIL, INCIDENT_PAGE } from '@/shared/copy/incidents.ts';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
+import { isApiError } from '@/web/lib/errors.ts';
 import { formatDateTimeIn } from '@/web/lib/format.ts';
 import { platformPath } from '@/web/lib/scope.ts';
 import {
@@ -18,7 +19,14 @@ import { type AdminIncident, useIncident, useResolveIncident } from '../queries.
 import { Composer } from './composer.tsx';
 import { ResolveDialog, TitleDialog } from './dialogs.tsx';
 import { FactsCard, WithdrawCard } from './facts.tsx';
-import { canEditTitle, isOpen } from './rules.ts';
+import {
+  type Closures,
+  canEditTitle,
+  isOpen,
+  NO_CLOSURES,
+  type OnRefused,
+  type Scope,
+} from './rules.ts';
 import { UpdatesCard } from './updates.tsx';
 import { WhereItShows } from './where-it-shows.tsx';
 
@@ -28,7 +36,7 @@ const crumb = { label: INCIDENT_PAGE.title, to: platformPath('/incidents') };
 export function IncidentDetail({ id }: { id: string }) {
   const detail = useIncident(id);
   const now = useNow();
-  if (detail.isPending) return <SkeletonDetail label="Loading incident" />;
+  if (detail.isPending) return <SkeletonDetail label={INCIDENT_DETAIL.loading} />;
   if (detail.isError)
     return detailError(detail, {
       entity: 'incident',
@@ -40,10 +48,10 @@ export function IncidentDetail({ id }: { id: string }) {
         />
       ),
     });
-  return <Loaded incident={detail.data} now={now} onRefused={() => void detail.refetch()} />;
+  return <Loaded incident={detail.data} now={now} reload={() => void detail.refetch()} />;
 }
 
-function StateLine({ incident }: { incident: AdminIncident }) {
+function StateLine({ incident, titleOpen }: { incident: AdminIncident; titleOpen: boolean }) {
   const at = (ms: number) => formatDateTimeIn(ms, DEFAULT_TIME_ZONE);
   if (incident.withdrawnAt !== null)
     return (
@@ -54,7 +62,7 @@ function StateLine({ incident }: { incident: AdminIncident }) {
   if (incident.resolvedAt !== null)
     return (
       <Banner tone="incident-resolved" className="mb-4 rounded-lg border">
-        {INCIDENT_DETAIL.banner.resolved(at(incident.resolvedAt))}
+        {INCIDENT_DETAIL.banner.resolved(at(incident.resolvedAt), titleOpen)}
       </Banner>
     );
   return null;
@@ -63,12 +71,23 @@ function StateLine({ incident }: { incident: AdminIncident }) {
 function Loaded({
   incident,
   now,
-  onRefused,
+  reload,
 }: {
   incident: AdminIncident;
   now: number;
-  onRefused: () => void;
+  reload: () => void;
 }) {
+  // A closed edit stays closed for the life of the page, whatever the clock says.
+  const [closed, setClosed] = useState<Closures>(NO_CLOSURES);
+  const onRefused: OnRefused = (cause, scope?: Scope) => {
+    if (scope && isApiError(cause) && cause.code === 'INCIDENT_EDIT_CLOSED')
+      setClosed((c) =>
+        'title' in scope
+          ? { ...c, title: true }
+          : { ...c, updates: new Set([...c.updates, scope.updateId]) },
+      );
+    reload();
+  };
   const [resolving, setResolving] = useState(false);
   const [titling, setTitling] = useState(false);
   const resolve = useResolveIncident();
@@ -99,7 +118,7 @@ function Loaded({
                 {INCIDENT_DETAIL.resolve}
               </Button>
             ) : null}
-            {canEditTitle(incident, now) ? (
+            {canEditTitle(incident, now, closed) ? (
               <Button variant="outline" iconStart={<Pencil />} onClick={() => setTitling(true)}>
                 {INCIDENT_DETAIL.editTitle}
               </Button>
@@ -107,7 +126,7 @@ function Loaded({
           </>
         }
       />
-      <StateLine incident={incident} />
+      <StateLine incident={incident} titleOpen={canEditTitle(incident, now, closed)} />
       <TwoPane
         aside={
           <div className="flex flex-col gap-4">
@@ -118,7 +137,7 @@ function Loaded({
       >
         <div className="flex flex-col gap-4">
           {open ? <Composer incident={incident} onRefused={onRefused} /> : null}
-          <UpdatesCard incident={incident} now={now} onRefused={onRefused} />
+          <UpdatesCard incident={incident} now={now} closed={closed} onRefused={onRefused} />
           <WhereItShows incident={incident} now={now} />
         </div>
       </TwoPane>

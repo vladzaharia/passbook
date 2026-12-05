@@ -1,7 +1,7 @@
 import { Globe, UsersRound } from 'lucide-react';
 import { INCIDENT_AUDIENCE, INCIDENT_WIZARD as W } from '@/shared/copy/incidents.ts';
 import { OptionTile } from '@/web/ui/index.ts';
-import { OrgPicker } from './org-picker.tsx';
+import { OrgPicker } from '../org-picker.tsx';
 import type { IncidentForm } from './use-incident-form.ts';
 
 /** Everyone, or specific organizations. */
@@ -30,7 +30,7 @@ export function StepAudience({
           <OptionTile
             name="incident-audience"
             value="orgs"
-            label="Specific organizations"
+            label={W.audienceTile.orgsLabel}
             description={W.audienceTile.orgs(draft.orgs.length)}
             icon={UsersRound}
             checked={draft.audience === 'orgs'}

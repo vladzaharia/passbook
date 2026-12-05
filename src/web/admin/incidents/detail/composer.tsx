@@ -4,6 +4,7 @@ import type { z } from 'zod';
 import type { IncidentImpactSchema, IncidentStatusSchema } from '@/shared/contracts/status.ts';
 import { INCIDENT_DETAIL } from '@/shared/copy/incidents.ts';
 import { NOTICE_IMPACT, NOTICE_STATUS } from '@/shared/copy/notices.ts';
+import { cn } from '@/web/lib/cn.ts';
 import { errorMessage, isApiError } from '@/web/lib/errors.ts';
 import { ErrorLine } from '@/web/ui/error-line.tsx';
 import {
@@ -18,7 +19,7 @@ import {
 } from '@/web/ui/index.ts';
 import { type AdminIncident, usePostIncidentUpdate } from '../queries.ts';
 import { ResolveDialog } from './dialogs.tsx';
-import { overBy } from './rules.ts';
+import { isFull, type OnRefused, overBy } from './rules.ts';
 
 type Status = z.infer<typeof IncidentStatusSchema>;
 type Impact = z.infer<typeof IncidentImpactSchema>;
@@ -32,9 +33,14 @@ const STATUS_ICON = {
 } as const;
 const IMPACT_ICON = { notice: Info, degraded: TriangleAlert, outage: CircleX } as const;
 
-const STATUS_OPTIONS = (['investigating', 'identified', 'monitoring', 'resolved'] as const).map(
-  (value) => ({ value, label: NOTICE_STATUS[value], icon: STATUS_ICON[value] }),
-);
+/** At the cap only Resolved can follow: the other statuses stay in view, disabled. */
+const statusOptions = (capped: boolean) =>
+  (['investigating', 'identified', 'monitoring', 'resolved'] as const).map((value) => ({
+    value,
+    label: NOTICE_STATUS[value],
+    icon: STATUS_ICON[value],
+    disabled: capped && value !== 'resolved',
+  }));
 const IMPACT_OPTIONS = (['notice', 'degraded', 'outage'] as const).map((value) => ({
   value,
   label: NOTICE_IMPACT[value],
@@ -48,11 +54,15 @@ export function Composer({
 }: {
   incident: AdminIncident;
   /** A refusal means the page is stale: reload it. */
-  onRefused: () => void;
+  onRefused: OnRefused;
 }) {
   const post = usePostIncidentUpdate();
-  const [status, setStatus] = useState<Status>(incident.status);
-  const [impact, setImpact] = useState<Impact>(incident.impact);
+  // A pick holds until the post goes out; until then status and impact follow the incident.
+  const [pickedStatus, setPickedStatus] = useState<Status>();
+  const [pickedImpact, setPickedImpact] = useState<Impact>();
+  const capped = isFull(incident);
+  const status = capped ? 'resolved' : (pickedStatus ?? incident.status);
+  const impact = pickedImpact ?? incident.impact;
   const [text, setText] = useState('');
   const [error, setError] = useState<string>();
   // INCIDENT_NAMES_ORG: the server names the field, so the message sits under the text.
@@ -74,21 +84,28 @@ export function Composer({
     try {
       await send(text.trim(), status);
       setText('');
+      setPickedStatus(undefined);
+      setPickedImpact(undefined);
       toast.success(P.posted);
     } catch (cause) {
       const field = isApiError(cause) ? cause.fields.body : undefined;
       if (field) setBodyError(field);
       else setError(errorMessage(cause));
-      onRefused();
+      onRefused(cause);
     }
   }
+  // The Resolved post may go without text: the dialog offers the default closing text.
+  const blank = length === 0 && status !== 'resolved';
 
   return (
     <Card>
       <CardHeader
         title={P.title}
         actions={
-          <span className="text-xs font-normal text-fg-muted">
+          <span
+            className={cn('text-xs font-normal', capped ? 'text-danger' : 'text-fg-muted')}
+            data-capped={capped || undefined}
+          >
             {P.updates(incident.updates.length)}
           </span>
         }
@@ -99,7 +116,7 @@ export function Composer({
           className="flex flex-col gap-4"
           onSubmit={(e) => {
             e.preventDefault();
-            if (length > 0 && over === 0) void submit();
+            if (!blank && over === 0) void submit();
           }}
         >
           <ChoiceGroup
@@ -107,9 +124,9 @@ export function Composer({
             label={P.status}
             layout="tiles"
             columns={2}
-            sections={[{ options: STATUS_OPTIONS }]}
+            sections={[{ options: statusOptions(capped) }]}
             value={status}
-            onChange={setStatus}
+            onChange={setPickedStatus}
           />
           <ChoiceGroup
             idPrefix="incident-impact"
@@ -118,7 +135,7 @@ export function Composer({
             columns={3}
             sections={[{ options: IMPACT_OPTIONS }]}
             value={impact}
-            onChange={setImpact}
+            onChange={setPickedImpact}
           />
           <FormField
             label={
@@ -143,7 +160,7 @@ export function Composer({
           </FormField>
           {error ? <ErrorLine>{error}</ErrorLine> : null}
           <div className="flex justify-end">
-            <Button type="submit" disabled={length === 0 || over > 0} loading={post.isPending}>
+            <Button type="submit" disabled={blank || over > 0} loading={post.isPending}>
               {P.title}
             </Button>
           </div>

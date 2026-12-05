@@ -2,6 +2,7 @@ import { Ban, Building2, Pencil } from 'lucide-react';
 import { useState } from 'react';
 import { INCIDENT_AUDIENCE, INCIDENT_DETAIL } from '@/shared/copy/incidents.ts';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
+import { withdrawIncidentConfirm } from '@/web/lib/confirms-incidents.ts';
 import { formatDateTimeIn, formatStay } from '@/web/lib/format.ts';
 import {
   Badge,
@@ -17,7 +18,7 @@ import {
 import { componentLabel } from '../labels.ts';
 import { type AdminIncident, useWithdrawIncident } from '../queries.ts';
 import { OrgsDialog } from './orgs-dialog.tsx';
-import { canEditOrgs, EDIT_WINDOW_MS, openedBy } from './rules.ts';
+import { canEditOrgs, EDIT_WINDOW_MS, type OnRefused, openedBy } from './rules.ts';
 
 const F = INCIDENT_DETAIL.facts;
 const at = (ms: number) => formatDateTimeIn(ms, DEFAULT_TIME_ZONE);
@@ -30,7 +31,7 @@ export function FactsCard({
 }: {
   incident: AdminIncident;
   now: number;
-  onRefused: () => void;
+  onRefused: OnRefused;
 }) {
   const [editing, setEditing] = useState(false);
   const { resolvedAt, withdrawnAt } = incident;
@@ -104,7 +105,7 @@ export function WithdrawCard({
   onRefused,
 }: {
   incident: AdminIncident;
-  onRefused: () => void;
+  onRefused: OnRefused;
 }) {
   const [asking, setAsking] = useState(false);
   const withdraw = useWithdrawIncident();
@@ -114,27 +115,20 @@ export function WithdrawCard({
       <CardHeader title={W.title} />
       <CardBody className="flex flex-col gap-3">
         <p className="text-sm text-fg">{W.line}</p>
-        <Button
-          variant="outline"
-          className="border-danger-border text-danger"
-          iconStart={<Ban />}
-          onClick={() => setAsking(true)}
-        >
+        <Button variant="danger" iconStart={<Ban />} onClick={() => setAsking(true)}>
           {W.button}
         </Button>
       </CardBody>
       <ConfirmDialog
         open={asking}
         onOpenChange={setAsking}
-        title={W.confirmTitle}
-        description={W.confirmBody(incident.title)}
-        confirmLabel={W.confirm}
         destructive
+        {...withdrawIncidentConfirm(incident.title)}
         onConfirm={async () => {
           try {
             await withdraw.mutateAsync(incident.id);
           } catch (cause) {
-            onRefused();
+            onRefused(cause);
             throw cause;
           }
           toast.success(W.done);

@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { INCIDENT_DETAIL } from '@/shared/copy/incidents.ts';
 import { Callout, FormDialog, FormField, Input, Textarea, toast } from '@/web/ui/index.ts';
 import { type AdminIncident, useEditIncident, useEditIncidentUpdate } from '../queries.ts';
-import { BODY_MAX } from './rules.ts';
+import { BODY_MAX, type OnRefused, type Scope } from './rules.ts';
 
 /** Run a write; when the server refuses it the page is stale, so reload it and still throw. */
-async function refusing<T>(run: () => Promise<T>, onRefused: () => void): Promise<T> {
+async function refusing<T>(run: () => Promise<T>, onRefused: OnRefused, scope?: Scope): Promise<T> {
   try {
     return await run();
   } catch (cause) {
-    onRefused();
+    onRefused(cause, scope);
     throw cause;
   }
 }
@@ -17,7 +17,7 @@ async function refusing<T>(run: () => Promise<T>, onRefused: () => void): Promis
 interface DialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  onRefused: () => void;
+  onRefused: OnRefused;
 }
 
 const R = INCIDENT_DETAIL.resolveDialog;
@@ -89,7 +89,11 @@ export function TitleDialog({
       dirty={value !== incident.title}
       onClose={() => setText(undefined)}
       onSubmit={async () => {
-        await refusing(() => edit.mutateAsync({ id: incident.id, title: value.trim() }), onRefused);
+        await refusing(
+          () => edit.mutateAsync({ id: incident.id, title: value.trim() }),
+          onRefused,
+          { title: true },
+        );
         toast.success(T.done);
         onOpenChange(false);
       }}
@@ -139,6 +143,7 @@ export function UpdateDialog({
         await refusing(
           () => edit.mutateAsync({ id: incidentId, updateId: update.id, body: value.trim() }),
           onRefused,
+          { updateId: update.id },
         );
         toast.success(U.done);
         onOpenChange(false);
