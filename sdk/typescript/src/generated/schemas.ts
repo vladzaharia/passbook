@@ -7184,15 +7184,6 @@ export type PassDetail = {
     input: string;
     end: string | null;
   } | null;
-  rolling?: {
-    intervalS: 60 | 300 | 600 | 1800;
-    wallets: Array<{
-      wallet: "google" | "apple" | "samsung";
-      cadenceS: number | null;
-      state: "rotating" | "refreshing" | "off" | "held" | "not_saved";
-      binding: "moved" | "second_save" | null;
-    }>;
-  } | null;
   blockedUsers: Array<{
     id: string;
     name: string | null;
@@ -17458,7 +17449,7 @@ export type ScanHelpListResponse = {
     max: number | null;
     state: "open" | "claimed" | "approved" | "used" | "denied" | "handled" | "cancelled" | "expired";
     level: "normal" | "escalated";
-    needsLevel?: "low" | "medium" | "high" | "top";
+    needsLevel?: "low" | "medium" | "high" | "top" | null;
     decidedLevel?: "low" | "medium" | "high" | "top" | null;
     comingName?: string | null;
     extendedAt?: number | null;
@@ -17499,7 +17490,7 @@ export type ScanHelpRetrieveResponse = {
   max: number | null;
   state: "open" | "claimed" | "approved" | "used" | "denied" | "handled" | "cancelled" | "expired";
   level: "normal" | "escalated";
-  needsLevel?: "low" | "medium" | "high" | "top";
+  needsLevel?: "low" | "medium" | "high" | "top" | null;
   decidedLevel?: "low" | "medium" | "high" | "top" | null;
   comingName?: string | null;
   extendedAt?: number | null;
@@ -18051,6 +18042,7 @@ export type ScanSession = {
         pin: "personal" | "staff" | null;
       };
       stepLevel?: "low" | "medium" | "high" | "top";
+      stepUntil?: number;
     };
   } | null;
   levels?: {
@@ -18760,6 +18752,10 @@ export type ScanStaffCreateResponse = {
   pin: string | null;
 };
 
+export type ScanStaffLinkParams = {
+  email: string;
+};
+
 export type ScanStaffListResponse = {
   items: Array<ScanStaff>;
   pinOnlyOff?: true;
@@ -19377,6 +19373,10 @@ export type ScannersCreateSamplePassResponse = {
 export type ScannersListResponse = {
   items: Array<Scanner>;
   nextCursor: string | null;
+};
+
+export type ScannersPairingCreateParams = {
+  replaces?: string;
 };
 
 export type ScannersPairingCreateResponse = {

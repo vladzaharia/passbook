@@ -94,7 +94,7 @@ final class DeviceModeProfileTests: XCTestCase {
     /// Every op and intent the wire contracts name, plus ones they do not. A locked profile allows exactly the list.
     func testEveryContractOpInEveryProfile() {
         let ops = ["hello", "start", "stop", "nfcRead", "scanAck", "result", "revise", "dropped", "tagRead", "tagCancel",
-                   "tagSession", "apdu", "tagSessionEnd", "haptic", "customerBranding", "customerStatus", "signIn",
+                   "tagSession", "tagSessionHold", "apdu", "tagSessionEnd", "haptic", "customerBranding", "customerStatus", "signIn",
                    "openSettings", "openWindow", "download", "print", "crashReportsAck", "deviceMode", "readerDiscover",
                    "readerPair", "readerForget", "readerMode", "readerArm", "readerCardDone", "readerApdu", "tagCommand",
                    "tagWrite", "assignDisplays", "displayPost", "lockTask", "unknownOp"]

@@ -35,17 +35,17 @@ export const APP_NEVER_GROUPS: readonly string[] = [
   '/auth/breakglass',
 ];
 
-/**
- * Every other route group, listed so the inventory can tell "denied on purpose" from "never looked at".
- * A group with allowed routes (passes, holders, events, status, templates, roll-calls, nfc, me) is denied except
- * for those routes; a new route in it is refused until someone decides.
- */
 /** Denied one route at a time: a sibling under the same path stays unreviewed until it is named. */
 export const APP_DENIED_ROUTES: readonly string[] = [
   'POST /api/v1/scanning-sessions/:id/archive',
   'POST /api/v1/scanning-sessions/:id/restore',
 ];
 
+/**
+ * Every other route group, listed so the inventory can tell "denied on purpose" from "never looked at".
+ * A group with allowed routes (passes, holders, events, status, templates, roll-calls, nfc, me) is denied except
+ * for those routes; a new route in it is refused until someone decides.
+ */
 export const APP_DENIED_GROUPS: readonly string[] = [
   ...APP_NEVER_GROUPS,
   '/api/v1/assistant',
