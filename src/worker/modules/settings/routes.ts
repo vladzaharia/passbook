@@ -12,7 +12,7 @@ import {
   ReplyToOrgSchema,
   ReplyToStatusSchema,
 } from '../../../shared/contracts/settings.ts';
-import { requireAdmin, requireCaller } from '../../platform/auth.ts';
+import { bearerOf, requireAdmin, requireCaller } from '../../platform/auth.ts';
 import { viaToken } from '../../platform/auth-workbench.ts';
 import { TRY_TOKEN_PREFIX } from '../../platform/browser-signals.ts';
 import type { AppBindings } from '../../platform/context.ts';
@@ -54,14 +54,16 @@ export const ScopedSettingsListSchema = SettingsListSchema.extend({
 export const settingsRoutes = createRouter();
 // The designer reads two org settings on the Workbench token (design §1.8); every other settings call is a session's.
 const SETTINGS_READ = /^\/api\/v1\/settings\/?$/;
+const sentTryToken = (c: Context): boolean => {
+  const sent = bearerOf(c);
+  return typeof sent === 'object' && sent !== null && sent.token.startsWith(TRY_TOKEN_PREFIX);
+};
 const tokenRead = requireCaller({ scope: 'org:read', capability: 'org:read' });
 guard(
   settingsRoutes,
   declareKeyAccess(
     (c, next) =>
-      c.req.method === 'GET' &&
-      SETTINGS_READ.test(c.req.path) &&
-      c.req.header('authorization')?.toLowerCase().includes(TRY_TOKEN_PREFIX)
+      c.req.method === 'GET' && SETTINGS_READ.test(c.req.path) && sentTryToken(c)
         ? tokenRead(c, next)
         : requireTenantSession(c, next),
     { read: [] },

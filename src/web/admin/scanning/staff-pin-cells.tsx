@@ -2,31 +2,8 @@ import { z } from 'zod';
 import { ScanStaffSchema } from '@/shared/contracts/scanners.ts';
 import { api } from '@/web/lib/api.ts';
 import { formatCount } from '@/web/lib/format.ts';
-import { ConfirmDialog, StatusPill } from '@/web/ui/index.ts';
+import { ConfirmDialog } from '@/web/ui/index.ts';
 import type { ScanStaff } from './staff-dialogs.tsx';
-
-/** The PIN column: the five-try lock, the daily lock, a PIN to be replaced, or just Set. */
-export function StaffPinCell({ person }: { person: ScanStaff }) {
-  if (person.locked)
-    return (
-      <StatusPill status="pin_locked" tone="warning">
-        Locked on a scanner
-      </StatusPill>
-    );
-  if (person.pinLockedToday)
-    return (
-      <StatusPill status="pin_locked_today" tone="warning">
-        Locked today
-      </StatusPill>
-    );
-  if (person.pinResetRequired)
-    return (
-      <StatusPill status="pin_reset" tone="warning">
-        Needs new PIN
-      </StatusPill>
-    );
-  return <span className="text-fg-muted">Set</span>;
-}
 
 /** "Successful today": the number, with the long reading for screen readers. */
 export function StaffTodayCell({ person }: { person: ScanStaff }) {

@@ -51,6 +51,7 @@ const ACTION_ICON: Partial<Record<PracticeStepId, string>> = {
   'scanner.your_call': 'pointer',
   'scanner.wont_scan': 'hash',
   'scanner.grey': 'pointer',
+  'approval.your_call': 'pointer',
 };
 const VERDICT_SHAPE: Partial<Record<PracticeStepId, string>> = {
   'scanner.green': 'verdict-in',
@@ -58,6 +59,9 @@ const VERDICT_SHAPE: Partial<Record<PracticeStepId, string>> = {
   'scanner.red': 'verdict-no',
   'scanner.your_call': 'verdict-decide',
   'scanner.grey': 'verdict-hold',
+  // The held verdict: needs_approval is a yellow reason.
+  'approval.ask': 'verdict-decide',
+  'approval.your_call': 'verdict-decide',
   'desk.problems': 'verdict-decide',
 };
 
@@ -71,6 +75,15 @@ function happenedOf(before: StepBefore | null): CoachView['happened'] {
   const copy = WORDS[before.id];
   if (!copy?.happened) return null;
   const shape = VERDICT_SHAPE[before.id] ?? null;
+  if (before.id === 'approval.your_call' && before.answer)
+    return {
+      shape,
+      lines: [
+        before.answer === 'let_in'
+          ? COACH_EXTRA_COPY.approvalCallApproved
+          : COACH_EXTRA_COPY.approvalCallClosed,
+      ],
+    };
   if (before.id === 'scanner.your_call' && before.answer)
     return {
       shape,
@@ -110,7 +123,8 @@ export function coachView(
   if (!step || snap.run.status !== 'running') return null;
   const words = WORDS[step.id];
   if (!words) return null;
-  const turn = snap.turnLeft;
+  // A turn that ends on one decision (Approval practice) has one left until it is made.
+  const turn = snap.turnLeft ?? (step.kind === 'turn' ? 1 : null);
   const desk = deskVerb(step.id, input, platform);
   return {
     stepId: step.id,

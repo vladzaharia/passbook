@@ -17,7 +17,8 @@ export function Finish({
 }: {
   round?: 'scanner' | 'desk';
   onDone: () => void;
-  onOneMore: () => void;
+  /** The Scanner round offers One more; the other rounds end here. */
+  onOneMore?: (() => void) | undefined;
 }) {
   return round === 'desk' ? (
     <DeskFinish onDone={onDone} />
@@ -26,7 +27,13 @@ export function Finish({
   );
 }
 
-function ScannerFinish({ onDone, onOneMore }: { onDone: () => void; onOneMore: () => void }) {
+function ScannerFinish({
+  onDone,
+  onOneMore,
+}: {
+  onDone: () => void;
+  onOneMore?: (() => void) | undefined;
+}) {
   const phone = useMediaQuery(PHONE);
   return (
     <SheetFrame
@@ -52,15 +59,17 @@ function ScannerFinish({ onDone, onOneMore }: { onDone: () => void; onOneMore: (
             </li>
           ))}
         </ul>
-        <button
-          type="button"
-          className="scan-practice-row"
-          data-testid="practice-one-more"
-          onClick={onOneMore}
-        >
-          {COACH_EXTRA_COPY.oneMore}: {COACH_EXTRA_COPY.oneMoreTopic} ·{' '}
-          {COACH_EXTRA_COPY.oneMoreTime}
-        </button>
+        {onOneMore ? (
+          <button
+            type="button"
+            className="scan-practice-row"
+            data-testid="practice-one-more"
+            onClick={onOneMore}
+          >
+            {COACH_EXTRA_COPY.oneMore}: {COACH_EXTRA_COPY.oneMoreTopic} ·{' '}
+            {COACH_EXTRA_COPY.oneMoreTime}
+          </button>
+        ) : null}
       </div>
     </SheetFrame>
   );

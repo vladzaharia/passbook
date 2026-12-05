@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { watch } from './state.ts';
 import { harness, ok, problem, queueOf } from './switch.test-support.ts';
-import { believe } from './switch.ts';
+import { believe, typeCalls } from './switch.ts';
 
 let errors: ReturnType<typeof vi.spyOn>;
 beforeEach(() => {
@@ -27,7 +27,7 @@ const read =
 
 describe('a queue left by a switch to a non-staff type', () => {
   it.each(['kiosk', 'customer', 'monitor'])(
-    'a refused /batch for %s counts the reads, wipes and reloads',
+    'a refused /batch for %s never drops the reads: the switch holds until the server judges them',
     async (target) => {
       believe('scanner');
       const queue = await queueOf(3);
@@ -37,15 +37,29 @@ describe('a queue left by a switch to a non-staff type', () => {
       );
       h.unbind();
       await h.sw.check();
-      expect(errors).toHaveBeenCalledWith('scan.switch.reads_dropped', {
-        count: 3,
-        refused: true,
-      });
-      expect(await queue.all()).toEqual([]);
-      expect(h.wipe).toHaveBeenCalledWith(target);
-      expect(h.reload).toHaveBeenCalledTimes(1);
+      expect(errors).not.toHaveBeenCalled();
+      expect((await queue.all()).length).toBe(3);
+      expect(h.wipe).not.toHaveBeenCalled();
+      expect(h.reload).not.toHaveBeenCalled();
     },
   );
+
+  it('a switched screen reconnects and its queue is answered: the client then wipes and reloads', async () => {
+    believe('scanner');
+    const queue = await queueOf(3);
+    const h = harness(
+      read('customer', async () => {
+        for (const r of await queue.all()) await queue.remove(r.key);
+        return ok({ items: [] });
+      }),
+      { queue },
+    );
+    h.unbind();
+    await h.sw.check();
+    expect(errors).not.toHaveBeenCalled();
+    expect(h.wipe).toHaveBeenCalledWith('customer');
+    expect(h.reload).toHaveBeenCalledTimes(1);
+  });
 
   it('unsynced staff reads go up under the scanner path before the kiosk takes over', async () => {
     believe('scanner');
@@ -147,5 +161,20 @@ describe('kiosk offline queue and epoch key', () => {
     await h.sw.observe('scanner', false, 'sc-1');
     expect(h.kept.getItem('passbook.scan.appliedEpoch.sc-1')).toBe('3');
     expect(h.kept.getItem('passbook.scan.appliedEpoch.sc-2')).toBeNull();
+  });
+});
+
+describe('a kiosk that booted from the type read', () => {
+  it('is watched with no session: the switch observes the kiosk by its id', async () => {
+    believe('kiosk');
+    const h = harness(read('kiosk', () => ok({})));
+    const calls = typeCalls(h.api.request);
+    await calls.typeSwitch(
+      { reload: vi.fn(), capabilities: () => ({}) as never, revoked: vi.fn() },
+      null,
+      false,
+      { id: 'k-1' },
+    );
+    expect(watch.type).toBe('kiosk');
   });
 });

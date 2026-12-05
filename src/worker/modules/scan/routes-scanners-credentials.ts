@@ -143,6 +143,7 @@ export function registerScannerCredentials(router: Router): void {
       query: RestoreQuerySchema,
       body: ScannerPairingRequestSchema,
       bodyOptional: true,
+      emptyBodyAsEmpty: true,
       response: ScannerPairingSchema,
     },
     async (c) => {

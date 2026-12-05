@@ -13,7 +13,7 @@ import { COACH_EXTRA_COPY } from './copy.ts';
 import './practice-sheets.css';
 
 export interface IntroProps {
-  round?: 'scanner' | 'desk';
+  round?: 'scanner' | 'approval' | 'desk';
   stepIds: readonly string[];
   onStart: () => void;
   onClose: () => void;
@@ -24,7 +24,7 @@ export interface IntroProps {
 export function Intro({ round = 'scanner', stepIds, onStart, onClose, onNoPrintout }: IntroProps) {
   const words = { ...OTHER_STEP_COPY, ...SCANNER_STEP_COPY } as Record<string, { title: string }>;
   const r = ROUND_COPY[round];
-  const name = round === 'desk' ? r.name : COACH_COPY.round;
+  const name = round === 'approval' || round === 'desk' ? r.name : COACH_COPY.round;
   const phone = useMediaQuery(PHONE);
   return (
     <SheetFrame

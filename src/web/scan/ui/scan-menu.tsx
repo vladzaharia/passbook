@@ -13,6 +13,7 @@ import {
   LogOut,
   Nfc,
   QrCode,
+  ShieldUser,
   Sun,
   Timer,
   Unplug,
@@ -40,6 +41,8 @@ import { PUSH_COPY } from '../push/copy.ts';
 import type { PushControl } from '../push/use-push.ts';
 import { MenuTrigger } from './capsule.tsx';
 import { UI_COPY } from './copy.ts';
+
+const PRACTICE_MENU = { label: 'Practice', approval: 'Manager approval' } as const;
 
 export type CameraChoice = 'back' | 'back-wide' | 'front';
 
@@ -113,8 +116,6 @@ export interface ScanMenuProps {
   /** A paired phone can face a customer; absent for terminals and admin sessions. */
   /** Assign tag: absent when this scanner cannot assign; disabled offline. */
   tags?: { offline: boolean; onSelect: () => void } | null;
-  /** Replay practice; disabled with its reason while it cannot run. */
-  practice?: { label: string; note?: string; onSelect: () => void } | null;
   /** Web Push on this device; absent when the browser or platform has none. */
   push?: PushControl | null;
   /** Manager PIN or admin principal: opens the admin scanning pages. */
@@ -124,6 +125,8 @@ export interface ScanMenuProps {
   onPolarisSignOut?: () => void;
   /** Accepted passes: absent where the sheet is hidden. */
   onAccepted?: (() => void) | undefined;
+  /** Practice: replay a round, disabled with its reason while it cannot run; `approval` for managers. */
+  practice?: { label: string; note?: string; onSelect: () => void; approval?: () => void } | null;
   onShift: () => void;
   onEndShift: () => void;
   /** The last item: a paired device unpairs, an admin stops scanning as admin. */
@@ -165,19 +168,6 @@ export function ScanMenu(p: ScanMenuProps) {
             {SCAN_TAG_COPY.menu.assign}
             {p.tags.offline ? (
               <span className="ms-auto text-xs text-fg-muted">{SCAN_TAG_COPY.menu.offline}</span>
-            ) : null}
-          </DropdownMenuItem>
-        ) : null}
-        {p.practice ? (
-          <DropdownMenuItem
-            disabled={Boolean(p.practice.note)}
-            onSelect={p.practice.onSelect}
-            data-testid="scan-menu-practice"
-          >
-            <GraduationCap aria-hidden />
-            {p.practice.label}
-            {p.practice.note ? (
-              <span className="ms-auto text-xs text-fg-muted">{p.practice.note}</span>
             ) : null}
           </DropdownMenuItem>
         ) : null}
@@ -256,6 +246,32 @@ export function ScanMenu(p: ScanMenuProps) {
               <BookOpen aria-hidden />
               Reader tips
             </DropdownMenuItem>
+          </>
+        ) : null}
+        {p.practice ? (
+          <>
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>{PRACTICE_MENU.label}</DropdownMenuLabel>
+            <DropdownMenuItem
+              disabled={Boolean(p.practice.note)}
+              onSelect={p.practice.onSelect}
+              data-testid="scan-menu-practice"
+            >
+              <GraduationCap aria-hidden />
+              {p.practice.label}
+              {p.practice.note ? (
+                <span className="ms-auto text-xs text-fg-muted">{p.practice.note}</span>
+              ) : null}
+            </DropdownMenuItem>
+            {p.practice.approval ? (
+              <DropdownMenuItem
+                onSelect={p.practice.approval}
+                data-testid="scan-menu-practice-approval"
+              >
+                <ShieldUser aria-hidden />
+                {PRACTICE_MENU.approval}
+              </DropdownMenuItem>
+            ) : null}
           </>
         ) : null}
         <DropdownMenuSeparator />
