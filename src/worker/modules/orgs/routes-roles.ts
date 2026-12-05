@@ -1,6 +1,7 @@
 import { OrgRoleCatalogSchema, OrgRolesParamsSchema } from '../../../shared/contracts/org-roles.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { assertKeyMayReadOrg, keyOrgNotFound } from '../../platform/repo-own-personal.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { readOrgRoleCatalog } from './service-roles.ts';
@@ -26,6 +27,7 @@ register(
   async (c) => {
     const { id } = c.req.valid('param');
     const ctx = serviceContext(c);
+    await assertKeyMayReadOrg(ctx, authOf(c), id, keyOrgNotFound);
     const authority = await tenantAuthorityOf(ctx, authOf(c), id, 'org:read');
     if (authority.orgId !== id) throw new ForbiddenError();
     return c.json(await readOrgRoleCatalog(ctx, id));
