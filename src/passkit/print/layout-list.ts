@@ -52,7 +52,7 @@ export const drawList: Draw = (ctx, p) => {
   if (entries.length === 0) return undefined;
   const cap = Math.min(s.max, Math.floor(p.rect.h / s.rowH + 1e-9));
   if (cap < 1) return undefined;
-  const cut = s.more && entries.length > cap;
+  const cut = s.more && entries.length > cap && cap > 1;
   const shown = entries.slice(0, cut ? cap - 1 : cap);
   const items = shown.flatMap((e, i) =>
     rowItems(ctx, s.row, e, { x: p.rect.x, y: p.rect.y + i * s.rowH, w: p.rect.w, h: s.rowH }),

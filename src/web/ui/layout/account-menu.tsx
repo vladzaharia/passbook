@@ -27,6 +27,7 @@ import {
   useIgnoreOpeningGesture,
 } from '../dropdown-menu.tsx';
 import { IconButton } from '../icon-button.tsx';
+import { toursPick } from '../tour/pick-flag.ts';
 
 /** A segmented control made of menu radio items, so arrow keys and focus stay in the menu. */
 function ThemeChoice() {
@@ -141,10 +142,18 @@ export function AccountMenu({
       <DropdownMenuTrigger asChild>
         <IconButton
           label="Account menu"
+          data-tour="account-menu"
           icon={<EntityAvatar kind="user" id={user.id} name={label} />}
         />
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-64">
+      <DropdownMenuContent
+        align="end"
+        className="w-64"
+        onCloseAutoFocus={(e) => {
+          if (toursPick.current) e.preventDefault();
+          toursPick.current = false;
+        }}
+      >
         <DropdownMenuLabel>
           <span className="block truncate text-fg-strong">{label}</span>
           {user.name && user.primaryEmail ? (

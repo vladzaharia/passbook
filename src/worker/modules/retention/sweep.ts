@@ -5,7 +5,7 @@ import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { readSystemValue, writeSystemValue } from '../settings/repo.ts';
 import { healHead } from './head-store.ts';
-import { settlePhotoObjects } from './photo-keys.ts';
+import { deletePhotoArt, photoArtKeys, settlePhotoObjects } from './photo-keys.ts';
 import { retentionPlan } from './plan.ts';
 import { DAY, excludedFromPlatformPass, nextBatch } from './policy.ts';
 import { prepareReceipt, recordHead } from './receipt-service.ts';
@@ -75,12 +75,13 @@ async function sweepChunk(
       receiptGate(t.table, t.scope, cutoffs, ids),
     );
     const keys = cls === 'photos' ? await photoKeys(ctx.env.DB, ids) : [];
+    // The artwork carries the photo and has no queue of its own: it goes first, or the rows wait a day.
+    if (!(await deletePhotoArt(ctx, await photoArtKeys(ctx, keys)))) return 0;
+    const now = ctx.clock.now();
     const [receipt] = await ctx.env.DB.batch([
       prepared.stmt,
       deleteChunkStmt(ctx.env.DB, t.table, t.scope, cutoffs, ids, prepared.receipt.id),
-      ...(cls === 'photos'
-        ? photoRetireStmts(ctx.env.DB, ids, prepared.receipt.id, ctx.clock.now())
-        : []),
+      ...(cls === 'photos' ? photoRetireStmts(ctx.env.DB, ids, prepared.receipt.id, now) : []),
     ]);
     if (receipt?.meta.changes === 1) {
       await recordHead(ctx, prepared.receipt);

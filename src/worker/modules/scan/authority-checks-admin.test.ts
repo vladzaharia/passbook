@@ -2,11 +2,13 @@ import type { Hono } from 'hono';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { makeScanner } from '../../../../test/helpers/index.ts';
 import { grant } from '../../platform/authority.ts';
+import { Binds } from '../../platform/authority-principal.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { run } from '../../platform/db.ts';
 import type { AppEnv } from '../../platform/env.ts';
+import { rolesGranting } from '../../platform/org-role-grants.ts';
 import { createServiceContext } from '../../platform/service-context.ts';
-import { scanActorChecks, scanPrincipal } from './authority-checks.ts';
+import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from './authority-checks.ts';
 import { createGuardHarness, get } from './guard-test-fixtures.ts';
 
 const harness = createGuardHarness();
@@ -45,5 +47,29 @@ describe('admin scan principal', () => {
     for (const status of ['suspended', 'active'])
       await run(env.DB, 'UPDATE orgs SET status=? WHERE id=?', [status, harness.orgId]);
     await expect(commit()).rejects.toMatchObject({ status: 403, code: 'ORG_ACCESS_CHANGED' });
+  });
+
+  /** The roles one capability check binds: the membership's roles must meet these. */
+  function boundRoles(required?: 'scanning:manage') {
+    const actor = harness.capturedActor;
+    if (!actor) throw new Error('No actor captured.');
+    const checks = scanCapabilityChecks(actor, required);
+    expect(checks).toHaveLength(1);
+    const b = new Binds();
+    checks[0]?.ok(b, undefined as never);
+    return JSON.parse(String(b.params[1]));
+  }
+
+  it('pins the capability an operation names over the one the guard admitted', async () => {
+    const res = await get(
+      app,
+      env,
+      `/capture-read?orgId=${harness.orgId}&timeZone=UTC`,
+      harness.fake.admin(),
+    );
+    expect(res.status).toBe(200);
+    expect(boundRoles()).toEqual(rolesGranting('scanning:read'));
+    expect(boundRoles('scanning:manage')).toEqual(rolesGranting('scanning:manage'));
+    expect(rolesGranting('scanning:manage')).not.toEqual(rolesGranting('scanning:read'));
   });
 });

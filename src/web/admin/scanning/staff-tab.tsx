@@ -1,7 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
-import { z } from 'zod';
-import { ScanStaffSchema } from '@/shared/contracts/scanners.ts';
+import { useCallback, useState } from 'react';
 import { api } from '@/web/lib/api.ts';
 import { useDebounced } from '@/web/lib/debounce.ts';
 import { isApiError } from '@/web/lib/errors.ts';
@@ -10,33 +8,45 @@ import { useOrgScope } from '@/web/lib/org-filter.tsx';
 import { Button, DataTable, EmptyState, ErrorState, FilterBar } from '@/web/ui/index.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { useNow } from '../../ui/rel-time.tsx';
+import { BadgeDeepLink } from './badges/badge-deep-link.tsx';
+import { StaffListSchema } from './badges/use-badge-person.ts';
 import { StaffBanner } from './staff-banner.tsx';
 import { type StaffDialog, useStaffColumns } from './staff-columns.tsx';
-import { StaffPinDialog, StaffResetDialog, StaffStatusDialog } from './staff-dialogs.tsx';
+import {
+  type ScanStaff,
+  StaffPinDialog,
+  StaffResetDialog,
+  StaffStatusDialog,
+} from './staff-dialogs.tsx';
 import { StaffFormDialog } from './staff-form-dialog.tsx';
 import { StaffPairPhone } from './staff-pair-phone.tsx';
 import { StaffPinToolDialog } from './staff-pin-cells.tsx';
 import { StaffPinOnlyNotice } from './staff-pin-only-notice.tsx';
 
-const StaffListSchema = z.object({
-  items: z.array(ScanStaffSchema),
-  pinOnlyOff: z.literal(true).optional(),
-  hasMore: z.boolean().optional(),
-  nextCursor: z.string().nullish(),
-});
 const PAGE = 50;
 
-export function StaffTab() {
+/** `badgeFor` is the person whose badge panel is open (`?staffId`); `onBadge` opens or closes it. */
+export function StaffTab({
+  badgeFor,
+  onBadge,
+}: {
+  badgeFor?: string | undefined;
+  onBadge: (staffId: string | undefined) => void;
+}) {
   const { orgId, membership } = useOrgScope();
   if (!orgId) return <OrgChooser inline />;
   // Changing organizations closes all dialogs, including any one-time PIN reveal.
-  const canManage = membership?.capabilities.includes('scanning:manage') ?? false;
+  const caps = membership?.capabilities ?? [];
+  const canManage = caps.includes('scanning:manage');
   return (
     <OrganizationStaff
       key={`${orgId}:${canManage}`}
       orgId={orgId}
       canManage={canManage}
-      canTurnOnPinOnly={membership?.capabilities.includes('org:manage') ?? false}
+      canRead={canManage || caps.includes('scanning:read')}
+      canTurnOnPinOnly={caps.includes('org:manage')}
+      badgeFor={badgeFor}
+      onBadge={onBadge}
     />
   );
 }
@@ -44,11 +54,19 @@ export function StaffTab() {
 function OrganizationStaff({
   orgId,
   canManage,
+  canRead,
   canTurnOnPinOnly,
+  badgeFor,
+  onBadge,
 }: {
   orgId: string;
   canManage: boolean;
+  /** `scanning:read`: opens the badge panel read-only. */
+  canRead: boolean;
+  /** `org:manage`: also links badges and issues setup codes. */
   canTurnOnPinOnly: boolean;
+  badgeFor: string | undefined;
+  onBadge: (staffId: string | undefined) => void;
 }) {
   const client = useQueryClient();
   const mode = useMode();
@@ -75,7 +93,13 @@ function OrganizationStaff({
     refetchInterval: 30_000,
   });
   const refresh = () => void client.invalidateQueries({ queryKey });
-  const columns = useStaffColumns({ canManage, now, setDialog });
+  const openBadge = useCallback((person: ScanStaff) => onBadge(person.id), [onBadge]);
+  const columns = useStaffColumns({
+    canManage,
+    now,
+    setDialog,
+    onBadge: canRead ? openBadge : undefined,
+  });
   const rows =
     staff.data?.pages.flatMap((page) => page.items).filter((person) => person.orgId === orgId) ??
     [];
@@ -191,6 +215,19 @@ function OrganizationStaff({
       ) : null}
       {canManage && dialog?.type === 'pair' ? (
         <StaffPairPhone staff={dialog.staff} onClose={() => setDialog(undefined)} />
+      ) : null}
+      {canRead && badgeFor ? (
+        <BadgeDeepLink
+          orgId={orgId}
+          mode={mode}
+          staffId={badgeFor}
+          loaded={rows}
+          ready={staff.isSuccess && !staff.isPlaceholderData}
+          canManage={canManage}
+          canLink={canManage && canTurnOnPinOnly}
+          onClose={() => onBadge(undefined)}
+          onChanged={refresh}
+        />
       ) : null}
       {canManage && dialog?.type === 'pin' ? (
         <StaffPinDialog name={dialog.name} pin={dialog.pin} onClose={() => setDialog(undefined)} />

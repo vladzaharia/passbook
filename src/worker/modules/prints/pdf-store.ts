@@ -56,24 +56,37 @@ export async function putPdf(
   });
 }
 
-/** Deletes every object under `prefix`, except those `keep` names. */
-async function deletePrefix(bucket: R2Bucket, prefix: string, keep?: (key: string) => boolean) {
+/** Deletes every object under `prefix`, except those `keep` names and, with `upTo`, those stored after it (ms). */
+async function deletePrefix(
+  bucket: R2Bucket,
+  prefix: string,
+  keep?: (key: string) => boolean,
+  upTo?: number,
+) {
   let cursor: string | undefined;
   do {
     const page = await bucket.list({ prefix, ...(cursor ? { cursor } : {}) });
-    const keys = page.objects.map((o) => o.key).filter((k) => !keep?.(k));
+    const keys = page.objects
+      .filter((o) => upTo === undefined || o.uploaded.getTime() <= upTo)
+      .map((o) => o.key)
+      .filter((k) => !keep?.(k));
     if (keys.length > 0) await bucket.delete(keys);
     cursor = page.truncated ? page.cursor : undefined;
   } while (cursor);
 }
 
 /** Deletes every PDF of a pass (all prints). */
-export const deletePassPdfs = (bucket: R2Bucket, orgId: string, passId: string) =>
-  deletePrefix(bucket, `prints/${orgId}/${passId}/`);
+export const deletePassPdfs = (bucket: R2Bucket, orgId: string, passId: string, upTo?: number) =>
+  deletePrefix(bucket, `prints/${orgId}/${passId}/`, undefined, upTo);
 
 /** Deletes every PDF of one print: each face, turn and audience. */
-export const deletePrintPdfs = (bucket: R2Bucket, orgId: string, passId: string, printId: string) =>
-  deletePrefix(bucket, printPrefix(orgId, passId, printId));
+export const deletePrintPdfs = (
+  bucket: R2Bucket,
+  orgId: string,
+  passId: string,
+  printId: string,
+  upTo?: number,
+) => deletePrefix(bucket, printPrefix(orgId, passId, printId), undefined, upTo);
 
 const MARKER = 'bulk-';
 /** A one-line object under the pass's prefix naming a bulk job that holds the pass, so a drop can find it. */
@@ -84,12 +97,18 @@ export const bulkMarkerKey = (orgId: string, passId: string, jobId: string): str
  * Deletes every bulk output that holds this pass (the job prefix but its status), found by its markers. The status stays (a job still
  * pending renders without the pass and counts it skipped; a ready one answers 404 for the file).
  */
-export async function deleteBulkOfPass(bucket: R2Bucket, orgId: string, passId: string) {
+export async function deleteBulkOfPass(
+  bucket: R2Bucket,
+  orgId: string,
+  passId: string,
+  upTo?: number,
+) {
   const prefix = `prints/${orgId}/${passId}/${MARKER}`;
   let cursor: string | undefined;
   do {
     const page = await bucket.list({ prefix, ...(cursor ? { cursor } : {}) });
-    for (const o of page.objects) {
+    const old = page.objects.filter((o) => upTo === undefined || o.uploaded.getTime() <= upTo);
+    for (const o of old) {
       const status = bulkKey(orgId, o.key.slice(prefix.length));
       await deletePrefix(
         bucket,
@@ -97,7 +116,7 @@ export async function deleteBulkOfPass(bucket: R2Bucket, orgId: string, passId: 
         (k) => k === status,
       );
     }
-    if (page.objects.length > 0) await bucket.delete(page.objects.map((o) => o.key));
+    if (old.length > 0) await bucket.delete(old.map((o) => o.key));
     cursor = page.truncated ? page.cursor : undefined;
   } while (cursor);
 }

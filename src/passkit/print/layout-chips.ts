@@ -36,10 +36,8 @@ export const drawChips: Draw = (ctx, p) => {
   if (head.blank) return undefined;
   const rect0 = head.rect;
   const styles = ctx.mono ? outlined(s.state?.styles) : s.state?.styles;
-  const labels = entriesOf(ctx, s.bind, 'chips')
-    .slice(0, s.max)
-    .map((e) => guarded(ctx, s.id, e.trim()));
-  const shown = labels.flatMap((text, i) => (text ? [{ text, i }] : []));
+  const labels = entriesOf(ctx, s.bind, 'chips').map((e) => guarded(ctx, s.id, e.trim()));
+  const shown = labels.flatMap((text, i) => (text ? [{ text, i }] : [])).slice(0, s.max);
   if (shown.length === 0) return undefined;
   const states = cellStates(ctx, s.state, labels.length);
   const pt = Math.max(s.size ?? DEFAULT_PT, TEXT_RANGE[ctx.stock].min);
