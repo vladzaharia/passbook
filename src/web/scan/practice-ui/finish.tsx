@@ -81,7 +81,6 @@ function DeskFinish({ onDone }: { onDone: () => void }) {
     >
       <div className="scan-practice-card">
         <Buddy scene="scan" size="xl-scan" mood="happy" still />
-        <h2 className="scan-practice-title">{COACH_COPY.done}</h2>
       </div>
     </SheetFrame>
   );
