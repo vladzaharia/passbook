@@ -42,6 +42,8 @@ CREATE TABLE nfc_tag_writes (
   type_id TEXT,
   -- The Console job this write belongs to (a later package fills it; a job row has actor_type 'scanner').
   job_id TEXT,
+  -- The lock the tag recorded when the write completed (it may be lower than the planned one); null until then.
+  lock_applied TEXT CHECK (lock_applied IN ('none', 'password', 'permanent')),
   idem_key TEXT NOT NULL,
   kek_version INTEGER,
   iv BLOB,
@@ -59,6 +61,7 @@ CREATE TABLE nfc_tag_writes (
   CHECK (kek_version IS NULL OR lock = 'password'),
   CHECK (state <> 'started' OR (lock = 'password') = (kek_version IS NOT NULL)),
   CHECK (state <> 'completed' OR tag_id IS NOT NULL),
+  CHECK ((state = 'completed') = (lock_applied IS NOT NULL)),
   CHECK ((pass_id IS NULL) = (scope IS NULL)),
   CHECK (expires_at > created_at)
 );
@@ -89,6 +92,7 @@ BEGIN
     OR NEW.scanner_id IS NOT OLD.scanner_id OR NEW.staff_id IS NOT OLD.staff_id OR NEW.tag_ref IS NOT OLD.tag_ref
     OR NEW.hint IS NOT OLD.hint OR NEW.ref_hash IS NOT OLD.ref_hash OR NEW.pass_id IS NOT OLD.pass_id
     OR NEW.scope IS NOT OLD.scope OR NEW.job_id IS NOT OLD.job_id OR NEW.idem_key IS NOT OLD.idem_key
+    OR (OLD.lock_applied IS NOT NULL AND NEW.lock_applied IS NOT OLD.lock_applied)
     OR NEW.created_at IS NOT OLD.created_at OR NEW.expires_at IS NOT OLD.expires_at;
   SELECT RAISE(ABORT, 'write_state') WHERE NEW.state IS NOT OLD.state
     AND NOT (OLD.state = 'started' AND NEW.state IN ('completed', 'aborted', 'expired'));

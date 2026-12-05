@@ -13,6 +13,8 @@ import { openTagPassword } from './tag-write-seal.ts';
  * A seal stays while its password may be on the tag, which is from the moment an attempt reached `start`
  * (aborted and expired ones too: the source may have written the PWD before it failed). Per tag the seals kept
  * are the latest completed password write's and those of the attempts started after it, at most this many.
+ * A completion that left no password lock (the tag recorded `none` or `permanent`) may still carry a password the
+ * source wrote, so it counts as an attempt, not as the write that supersedes the older seals.
  */
 export const MAX_ATTEMPT_SEALS = 3;
 /** The most passwords one start hands back: the completed write's and the attempts'. */
@@ -23,7 +25,7 @@ type Offered = NonNullable<TagWriteStarted['previousPasswords']>;
 
 /** Sealed rows, newest first, as the last completed write and the attempts newer than it. */
 export function splitSeals(rows: WriteRow[]): { last: WriteRow | null; attempts: WriteRow[] } {
-  const i = rows.findIndex((r) => r.state === 'completed');
+  const i = rows.findIndex((r) => r.state === 'completed' && r.lockApplied === 'password');
   return i < 0
     ? { last: null, attempts: rows }
     : { last: rows[i] ?? null, attempts: rows.slice(0, i) };
@@ -66,7 +68,8 @@ export function clearOthers(g: Grant, row: WriteRow, now: number): void {
 
 /**
  * The passwords an earlier attempt may have set on this tag, for a hold that is about to rewrite it: the
- * last completed write's (when the tag records a password lock), then the attempts', newest first. Only an
+ * last completed password write's (while the tag records a password lock, or an attempt was kept after it:
+ * the attempt may have cleared the lock), then the attempts', newest first. Only an
  * actor who may open them gets any; the audit row carries the count and no value.
  */
 export async function previousPasswords(
@@ -81,7 +84,9 @@ export async function previousPasswords(
     ),
   );
   const keepLast =
-    last && (await recordedLock(ctx.env.DB, hold.orgId, hold.mode, hold.tagRef)) === 'password';
+    last &&
+    (attempts.some((r) => r.state === 'completed') ||
+      (await recordedLock(ctx.env.DB, hold.orgId, hold.mode, hold.tagRef)) === 'password');
   const rows = [...(keepLast && last ? [last] : []), ...attempts].slice(0, MAX_OFFERED);
   if (rows.length === 0) return undefined;
   const ring = await loadKekRing(ctx.env);

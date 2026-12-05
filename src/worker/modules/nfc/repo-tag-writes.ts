@@ -14,6 +14,8 @@ export interface WriteRow {
   state: WriteState;
   tier: TagWriteTier;
   lock: TagLock;
+  /** The lock the tag recorded at completion; null while the write is not completed. */
+  lockApplied: TagLock | null;
   actorKey: string;
   scannerId: string | null;
   staffId: string | null;
@@ -37,6 +39,7 @@ interface Raw {
   state: WriteState;
   tier: TagWriteTier;
   lock: TagLock;
+  lock_applied: TagLock | null;
   actor_key: string;
   scanner_id: string | null;
   staff_id: string | null;
@@ -56,7 +59,7 @@ interface Raw {
   expires_at: number;
 }
 
-const COLUMNS = `id, org_id, mode, state, tier, lock, actor_key, scanner_id, staff_id, tag_ref, hint, ref_hash,
+const COLUMNS = `id, org_id, mode, state, tier, lock, lock_applied, actor_key, scanner_id, staff_id, tag_ref, hint, ref_hash,
   chip, pass_id, scope, type_id, kek_version, iv, wrapped_dek, ciphertext, tag_id, refusal, expires_at`;
 
 const rowOf = (r: Raw): WriteRow => ({
@@ -66,6 +69,7 @@ const rowOf = (r: Raw): WriteRow => ({
   state: r.state,
   tier: r.tier,
   lock: r.lock,
+  lockApplied: r.lock_applied,
   actorKey: r.actor_key,
   scannerId: r.scanner_id,
   staffId: r.staff_id,
@@ -226,13 +230,20 @@ export function endWrite(
   id: string,
   to: Exclude<WriteState, 'started'>,
   now: number,
-  extra: { tagId?: string; bindingId?: string; refusal?: string | null; chip?: string | null } = {},
+  extra: {
+    tagId?: string;
+    bindingId?: string;
+    refusal?: string | null;
+    chip?: string | null;
+    lockApplied?: TagLock;
+  } = {},
 ): GrantedStatement {
   const set: Record<string, string | number | null> = { state: to, updated_at: now };
   if (extra.tagId !== undefined) set.tag_id = extra.tagId;
   if (extra.bindingId !== undefined) set.binding_id = extra.bindingId;
   if (extra.refusal !== undefined) set.refusal = extra.refusal;
   if (extra.chip !== undefined) set.chip = extra.chip;
+  if (extra.lockApplied !== undefined) set.lock_applied = extra.lockApplied;
   return g.update('nfc_tag_writes', { set, where: { id, state: 'started' }, returning: ['id'] });
 }
 

@@ -90,7 +90,7 @@ describe('seal retention', () => {
     expect(rows.map((r) => r.id)).toEqual([again.id, first1.id]);
   });
 
-  it('keeps the earlier completed seal and its own when a completion reports no lock', async () => {
+  it('counts a completion that applied no lock as an attempt and offers both seals', async () => {
     const p = await k.f.pass();
     const uid = k.uidOf();
     const earlier = await attempt(mgr, p.pass.id, uid, false);
@@ -103,6 +103,44 @@ describe('seal retention', () => {
     const done = await k.complete(mgr, later.id, k.ntag(uid, { ndef: later.payload }), 'none');
     expect(done.status, await done.clone().text()).toBe(200);
     expect((await sealed()).map((r) => r.id)).toEqual([later.id, earlier.id]);
+    expect(await writeById(k.db(), k.f.kit.org.id, 'live', later.id)).toMatchObject({
+      lockApplied: 'none',
+    });
+    const next = await attempt(mgr, p.pass.id, uid);
+    expect(next.previousPasswords).toEqual([earlier.password, later.password]);
+  });
+
+  it('keeps three attempts after a password completion, and a password completion clears them', async () => {
+    const p = await k.f.pass();
+    const uid = k.uidOf();
+    const base = await attempt(mgr, p.pass.id, uid, false);
+    expect(
+      (await k.complete(mgr, base.id, k.ntag(uid, { ndef: base.payload }), 'password')).status,
+    ).toBe(200);
+    const nones: Started[] = [];
+    for (let i = 0; i < 4; i++) {
+      const n = await attempt(mgr, p.pass.id, uid, false);
+      expect((await k.complete(mgr, n.id, k.ntag(uid, { ndef: n.payload }), 'none')).status).toBe(
+        200,
+      );
+      nones.push(n);
+    }
+    expect((await sealed()).map((r) => r.id)).toEqual([
+      ...nones
+        .slice(-MAX_ATTEMPT_SEALS)
+        .reverse()
+        .map((n) => n.id),
+      base.id,
+    ]);
+    expect(await writeById(k.db(), k.f.kit.org.id, 'live', nones[0]?.id ?? '')).toMatchObject({
+      state: 'completed',
+      password: null,
+    });
+    const final = await attempt(mgr, p.pass.id, uid, false);
+    expect(
+      (await k.complete(mgr, final.id, k.ntag(uid, { ndef: final.payload }), 'password')).status,
+    ).toBe(200);
+    expect((await sealed()).map((r) => r.id)).toEqual([final.id]);
   });
 });
 
@@ -177,12 +215,15 @@ describe('the update trigger', () => {
 });
 
 describe('the pure rules', () => {
-  const row = (id: string, state: string) => ({ id, state }) as never;
-  it('splits at the latest completed write and clears attempts beyond the cap', () => {
+  const row = (id: string, state: string, lockApplied: string | null = null) =>
+    ({ id, state, lockApplied }) as never;
+  it('splits at the latest completed password write and clears attempts beyond the cap', () => {
     const rows = ['a5', 'a4', 'a3', 'a2'].map((id) => row(id, 'aborted'));
     expect(sealsToClear(rows)).toEqual(['a3', 'a2']);
-    const withLast = [...rows.slice(0, 2), row('w', 'completed'), row('a1', 'aborted')];
+    const withLast = [...rows.slice(0, 2), row('w', 'completed', 'password'), row('a1', 'aborted')];
     expect(splitSeals(withLast).last).toMatchObject({ id: 'w' });
     expect(sealsToClear(withLast)).toEqual([]);
+    const noLock = [row('n', 'completed', 'none'), row('w', 'completed', 'password')];
+    expect(splitSeals(noLock)).toMatchObject({ last: { id: 'w' }, attempts: [{ id: 'n' }] });
   });
 });

@@ -64,6 +64,7 @@ describe('a write with no pass', () => {
     await refused({ state: 'completed' }, 'write_state');
     await refused({ binding_id: 'b-1' }, 'write_state');
     await refused({ refusal: 'TAG_HOLDER_CHANGED' }, 'write_state');
+    await refused({ lock_applied: 'none' }, 'CHECK');
   });
 
   it('still checks a pass when there is one', async () => {

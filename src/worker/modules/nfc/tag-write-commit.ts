@@ -114,6 +114,7 @@ async function commitWrite(
     ...(bind.plan ? { bindingId: bind.plan.bindingId } : {}),
     refusal,
     chip,
+    lockApplied: req.lockApplied,
   });
   if (req.lockApplied === 'password') clearOthers(g, row, now);
   grantedAudit(
