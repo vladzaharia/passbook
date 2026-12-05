@@ -47,9 +47,9 @@ export async function listRuns(
     db,
     `SELECT id, trigger, started_at, finished_at, outcome, records_seen, passes_changed, passes_created, passes_voided, records_failed, ops_sent, ops_failed, ops_dead, error_code, error_detail, http_status, duration_ms
      FROM connection_runs WHERE connection_id = ?
-       ${q.cursor ? 'AND (started_at, id) < (SELECT started_at, id FROM connection_runs WHERE id = ?)' : ''}
+       ${q.cursor ? 'AND (started_at, id) < (SELECT started_at, id FROM connection_runs WHERE id = ? AND connection_id = ?)' : ''}
      ORDER BY started_at DESC, id DESC LIMIT ?`,
-    q.cursor ? [connectionId, q.cursor, q.limit] : [connectionId, q.limit],
+    q.cursor ? [connectionId, q.cursor, connectionId, q.limit] : [connectionId, q.limit],
   );
   return rows.map((r) => ({
     id: r.id,
