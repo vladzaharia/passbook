@@ -135,9 +135,11 @@ export async function prepareSwitch(
   const same = stored.display?.arrangement;
   const wanted = input.arrangement ?? (to === 'scanner' || to === 'operator' ? same : undefined);
   const storedRaw: unknown = JSON.parse(device.settings);
-  const settingsReadable =
-    typeof storedRaw === 'object' && storedRaw !== null && !Array.isArray(storedRaw);
-  const storedSettings = settingsReadable ? (storedRaw as Record<string, unknown>) : {};
+  // A value that is not an object holds no lock: treat it as empty settings.
+  const storedSettings =
+    typeof storedRaw === 'object' && storedRaw !== null && !Array.isArray(storedRaw)
+      ? (storedRaw as Record<string, unknown>)
+      : {};
   const storedKiosk = KioskDeviceSettingsSchema.safeParse(storedSettings.kiosk);
   const kioskStored = storedKiosk.success ? storedKiosk.data : undefined;
   const kioskNext = to === 'kiosk' ? (input.kiosk ?? kioskStored) : undefined;
@@ -164,7 +166,7 @@ export async function prepareSwitch(
     if (option?.reason === 'no-input')
       throw unsupported('This device reported no camera or reader.', 'no-input');
     if (to !== 'kiosk') return;
-    if (!settingsReadable || screenNetworkOf(JSON.stringify(storedSettings)) === null)
+    if (screenNetworkOf(JSON.stringify(storedSettings)) === null)
       throw new ValidationError(
         'Correct this screen’s networks first.',
         [],

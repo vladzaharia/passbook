@@ -17,21 +17,44 @@ const rawOf = async (id: string) =>
       id,
     ])
   )?.settings;
-const codeOf = async (res: Response) => ((await res.clone().json()) as { code?: string }).code;
 const ordinarySave = async (id: string) =>
   fx.call('PATCH', path(id), { overrides: {}, revision: await t.revisionOf(id) });
 
-describe('a screen whose stored settings are not an object', () => {
-  it.each(BAD)('%s: the ordinary save refuses, the network save repairs it', async (raw) => {
-    const id = await deviceAs('monitor', `repair-${raw.length}-${raw.charCodeAt(1)}`);
-    await store(id, raw);
-    const refused = await ordinarySave(id);
-    expect(refused.status).toBe(422);
-    expect(await codeOf(refused)).toBe('SCREEN_SETTINGS_INVALID');
-    expect((await rawOf(id)) ?? '').toBe(raw);
+const name = (prefix: string, raw: string) => `${prefix}-${raw.length}-${raw.charCodeAt(1)}`;
+const objectOf = async (id: string) => {
+  const value: unknown = JSON.parse((await rawOf(id)) ?? '');
+  expect(value !== null && typeof value === 'object' && !Array.isArray(value)).toBe(true);
+  return value as { network?: { cidrs: string[] }; kiosk?: { network?: { cidrs: string[] } } };
+};
 
-    const fixed = await put(id, { cidrs: LAN });
-    expect(fixed.status, await fixed.clone().text()).toBe(200);
+describe('stored settings that are not an object', () => {
+  it.each(BAD)(
+    '%s: an ordinary save rewrites a Staff device and a screen as an object',
+    async (raw) => {
+      for (const type of ['scanner', 'monitor'] as const) {
+        const id = await deviceAs(type, name(`save-${type}`, raw));
+        await store(id, raw);
+        const res = await ordinarySave(id);
+        expect(res.status, await res.clone().text()).toBe(200);
+        expect((await objectOf(id)).network).toBeUndefined();
+      }
+    },
+  );
+
+  it.each(BAD)('%s: a switch to kiosk works and carries nothing', async (raw) => {
+    const id = await deviceAs('monitor', name('switch', raw));
+    await store(id, raw);
+    const res = await switchTo(id, 'kiosk');
+    expect(res.status, await res.clone().text()).toBe(200);
+    const stored = await objectOf(id);
+    expect(stored.network).toBeUndefined();
+    expect(stored.kiosk?.network?.cidrs ?? []).toEqual([]);
+  });
+
+  it.each(BAD)('%s: the network save replaces it and audits before null', async (raw) => {
+    const id = await deviceAs('monitor', name('net', raw));
+    await store(id, raw);
+    expect((await put(id, { cidrs: LAN })).status).toBe(200);
     expect(JSON.parse((await rawOf(id)) ?? '')).toEqual({ network: { cidrs: LAN } });
     const audit = await first<{ detail: string }>(
       fx.kit.env.DB,
@@ -39,25 +62,14 @@ describe('a screen whose stored settings are not an object', () => {
       [id],
     );
     expect(JSON.parse(audit?.detail ?? '{}')).toEqual({ before: null, after: LAN });
-    const saved = await ordinarySave(id);
-    expect(saved.status, await saved.clone().text()).toBe(200);
-    expect(JSON.parse((await rawOf(id)) ?? '').network).toEqual({ cidrs: LAN });
+    expect((await ordinarySave(id)).status).toBe(200);
+    expect((await objectOf(id)).network).toEqual({ cidrs: LAN });
   });
 
   it.each(BAD)('%s: an explicit empty list is stored as an empty lock', async (raw) => {
-    const id = await deviceAs('customer', `repair-empty-${raw.length}-${raw.charCodeAt(1)}`);
+    const id = await deviceAs('customer', name('empty', raw));
     await store(id, raw);
     expect((await put(id, { cidrs: [], previous: null })).status).toBe(200);
     expect(JSON.parse((await rawOf(id)) ?? '')).toEqual({ network: { cidrs: [] } });
-  });
-
-  it.each(BAD)('%s: a type switch does not repair it', async (raw) => {
-    const id = await deviceAs('monitor', `switch-${raw.length}-${raw.charCodeAt(1)}`);
-    await store(id, raw);
-    for (const type of ['kiosk'] as const) {
-      const res = await switchTo(id, type);
-      expect(res.status, `${type} ${await res.clone().text()}`).toBeGreaterThanOrEqual(400);
-      expect(await rawOf(id)).toBe(raw);
-    }
   });
 });
