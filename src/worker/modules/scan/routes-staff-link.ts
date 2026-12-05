@@ -3,7 +3,7 @@ import { LinkScanStaffSchema, ScanStaffSchema } from '../../../shared/contracts/
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { authOf } from '../passes/http.ts';
-import { OrgQuery } from './routes-staff-admin.ts';
+import { OrgQuery } from './routes-staff-access.ts';
 import { linkStaff, unlinkStaff } from './staff-admin-link.ts';
 
 type Router = ReturnType<typeof createRouter>;

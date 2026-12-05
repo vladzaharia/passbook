@@ -8,11 +8,11 @@ import type { Binds, GrantScope, Principal } from './authority-principal.ts';
  *
  * Why a principal of its own: the person has no membership, so no membership or key principal fits, and
  * the join must not run as `system`. The actor row proves the link, the Polaris ID session and the org;
- * the target is the new scanner id. It inserts one `scan` scanner, its device row and counters, or rebinds
+ * the target is the new scanner id. It inserts one `scan` scanner, its device row, or rebinds
  * its own device, and does nothing else. After the join the device runs as an ordinary `scanner`.
  */
 export const STAFF_LINK_PURPOSE = 'org_mode.scan.staff_link.join';
-export const STAFF_LINK_TABLES: readonly string[] = ['scanners', 'scanning_devices', 'counters'];
+export const STAFF_LINK_TABLES: readonly string[] = ['scanners', 'scanning_devices'];
 
 type StaffLink = Extract<Principal, { kind: 'staff_link' }>;
 
@@ -64,8 +64,39 @@ export function staffLinkGuard(p: Principal, verb: string | null, table: string)
     throw override(`A staff link grant only joins its own scanner, not ${verb}.`);
 }
 
-/** A rebind never moves the scanner's identity. */
-const FIXED_SCANNER_COLUMNS = ['id', 'org_id', 'mode', 'kind', 'device_role'];
+/** The only columns a staff link writes: nothing about level, ownership, expiry, revocation or the admin. */
+const SCANNER_INSERT = [
+  'id',
+  'kind',
+  'device_role',
+  'name',
+  'settings',
+  'time_zone',
+  'staff_id',
+  'staff_via',
+  'staff_auth_epoch',
+  'staff_confirmed_at',
+  'created_at',
+  'updated_at',
+];
+const SCANNER_REBIND = SCANNER_INSERT.filter(
+  (c) => !['id', 'kind', 'device_role', 'created_at'].includes(c),
+);
+const DEVICE_INSERT = [
+  'scanner_id',
+  'session_id',
+  'staff_user_id',
+  'device_key',
+  'surface',
+  'effective_surface',
+  'capabilities',
+  'reported_at',
+];
+
+function only(cols: string[], allowed: string[], what: string): void {
+  const bad = cols.find((c) => !allowed.includes(c));
+  if (bad !== undefined) throw override(`A staff link does not write ${what}.${bad}.`);
+}
 
 /**
  * The write is the grant's scanner (target) and names this staff row, or the person's own device row.
@@ -85,14 +116,21 @@ export function staffLinkBind(
   if (from !== undefined) throw override('A staff link writes its own values; it copies no row.');
   const t = table.toLowerCase();
   if (t === 'scanning_devices') {
-    if (set !== undefined || named.scanner_id !== target || named.staff_user_id !== p.userId)
+    only(Object.keys(named), DEVICE_INSERT, 'scanning_devices');
+    if (
+      set !== undefined ||
+      named.scanner_id !== target ||
+      named.staff_user_id !== p.userId ||
+      named.session_id !== p.scanningSessionId
+    )
       throw override(
-        'A staff link inserts its own device: scanner_id is the target, staff_user_id the user.',
+        'A staff link inserts its own device: scanner_id is the target, staff_user_id the user, session_id the session.',
       );
     return false;
   }
   if (t !== 'scanners') throw override(`A staff link does not write ${table}.`);
   if (set === undefined) {
+    only(Object.keys(named), SCANNER_INSERT, 'scanners');
     if (named.id !== target || named.staff_id !== p.staffId)
       throw override(
         'A staff link inserts its own scanner: id is the target, staff_id the staff row.',
@@ -103,12 +141,8 @@ export function staffLinkBind(
       throw override('A staff link joins a device only.');
     return false;
   }
-  const changed = [...Object.keys(set), ...inc];
-  if (
-    named.id !== target ||
-    changed.some((c) => FIXED_SCANNER_COLUMNS.includes(c)) ||
-    (set.staff_id !== undefined && set.staff_id !== p.staffId)
-  )
+  only([...Object.keys(set), ...inc], SCANNER_REBIND, 'scanners');
+  if (named.id !== target || (set.staff_id !== undefined && set.staff_id !== p.staffId))
     throw override(
       'A staff link rebinds its own scanner: id is the target, staff_id its staff row.',
     );

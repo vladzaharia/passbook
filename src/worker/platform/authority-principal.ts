@@ -78,6 +78,8 @@ export type Principal =
       sessionIdHash: string;
       orgId: string;
       staffId: string;
+      /** The scanning session the person joins; the one session id their device row may carry. */
+      scanningSessionId: string;
       mode: Mode;
     }
   | {

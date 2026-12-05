@@ -34,6 +34,7 @@ async function seed(label: string) {
     sessionIdHash: hash,
     orgId: org.id,
     staffId: staff.id,
+    scanningSessionId: x.s.scanningSessionId,
     mode: 'live',
     ...over,
   });
@@ -283,30 +284,50 @@ describe('staff_link actor: the refusal matrix', () => {
     expect(await s.scannerRow(id)).toBeNull();
   });
 
-  it('allows one device per (session, user, device key)', async () => {
-    const s = await seed('sl-unique');
-    const a = s.join();
-    await a.g.commit();
+  it('is refused a device insert without the grant scanning session', async () => {
+    const s = await seed('sl-nosession');
     const id = s.x.s.f.ids.id();
-    const g = grant(s.x.route, {
-      purpose: STAFF_LINK_PURPOSE,
-      principal: s.principal(),
-      target: id,
-      tables: STAFF_LINK_TABLES,
-    });
-    const now = s.x.s.f.clock.now();
-    g.insertSelect(
-      'scanners',
-      ['id', 'kind', 'name', 'settings', 'time_zone', 'staff_id', 'created_at', 'updated_at'],
-      [id, 'device', 'D2', '{}', 'UTC', s.staff.id, now, now],
-    );
-    g.insertSelect(
-      'scanning_devices',
-      ['scanner_id', 'session_id', 'staff_user_id', 'device_key'],
-      [id, s.x.s.scanningSessionId, s.user.id, `key-${a.id}`],
-    );
-    expect(await refusal(g.commit())).not.toBeNull();
-    expect(await s.scannerRow(id)).toBeNull();
+    const mk = (over: Record<string, string>) => {
+      const g = grant(s.x.route, {
+        purpose: STAFF_LINK_PURPOSE,
+        principal: s.principal(),
+        target: id,
+        tables: STAFF_LINK_TABLES,
+      });
+      return () =>
+        g.insertSelect(
+          'scanning_devices',
+          ['scanner_id', 'staff_user_id', ...Object.keys(over)],
+          [id, s.user.id, ...Object.values(over)],
+        );
+    };
+    expect(codeOf(mk({}))).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(codeOf(mk({ session_id: 'another-session' }))).toBe('GRANT_SCOPE_OVERRIDE');
+    expect(codeOf(mk({ session_id: s.x.s.scanningSessionId }))).toBeNull();
+  });
+
+  it('rebinds only a live device of the same scanning session', async () => {
+    const s = await seed('sl-rebind');
+    const { g, id } = s.join();
+    await g.commit();
+    const rebind = async (over: Partial<Link>) => {
+      const r = grant(s.x.route, {
+        purpose: STAFF_LINK_PURPOSE,
+        principal: s.principal(over),
+        target: id,
+        tables: STAFF_LINK_TABLES,
+      });
+      r.update('scanners', { set: { name: 'again' }, where: { id } });
+      return r.commit();
+    };
+    expect(await refusal(rebind({ scanningSessionId: 'another-session' }))).not.toBeNull();
+    await run(db, 'UPDATE scanners SET revoked_at = 9 WHERE id = ?', [id]);
+    expect(await refusal(rebind({}))).not.toBeNull();
+    await run(db, 'UPDATE scanners SET revoked_at = NULL WHERE id = ?', [id]);
+    await rebind({});
+    expect(
+      (await first<{ name: string }>(db, 'SELECT name FROM scanners WHERE id = ?', [id]))?.name,
+    ).toBe('again');
   });
 });
 
