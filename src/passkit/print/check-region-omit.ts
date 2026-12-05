@@ -11,7 +11,7 @@ import {
   QR_QUIET,
   SAFE_MARGIN_MM,
 } from './check-types.ts';
-import { omittedRegions } from './region-decl.ts';
+import { declarationsOf, omittedRegions } from './region-decl.ts';
 
 /** What a ticket must always carry: the terms, the org's brand and the code. */
 const REQUIRED_KINDS: ReadonlySet<string> = new Set(['terms', 'logo', 'code']);
@@ -29,11 +29,39 @@ export const OMIT_BELOW_MM =
   REGION_FLOOR_MM.paper.h +
   MIN_REGION_GAP_MM;
 
+/** Each `omitTo` entry names an omitted region and a fallback that has boxes of its own and is not itself omitted, with no cycle. */
+function checkOmitTo(
+  face: PlacedFace,
+  omitted: readonly BlockRegion[],
+  add: (r: BlockRegion, detail: string) => void,
+): void {
+  const omitTo = face.ref.frame.omitTo ?? {};
+  const { byRegion } = declarationsOf(face.placed, face.ref.frame);
+  for (const [r, to] of Object.entries(omitTo) as [BlockRegion, BlockRegion][]) {
+    if (!omitted.includes(r)) add(r, `omitTo names ${r}, which this frame does not omit`);
+    else if (omitTo[to] !== undefined && cycles(omitTo, r))
+      add(r, `omitTo of ${r} runs in a cycle through ${to}`);
+    else if (omitted.includes(to)) add(r, `fallback ${to} of ${r} is itself omitted`);
+    else if (byRegion.get(to)?.kind !== 'box')
+      add(r, `fallback ${to} of ${r} has no boxes of its own here`);
+  }
+}
+
+const cycles = (omitTo: Partial<Record<BlockRegion, BlockRegion>>, from: BlockRegion): boolean => {
+  const seen = new Set<BlockRegion>();
+  for (let at: BlockRegion | undefined = from; at; at = omitTo[at]) {
+    if (seen.has(at)) return true;
+    seen.add(at);
+  }
+  return false;
+};
+
 export function checkOmit(face: PlacedFace, issues: PrintIssue[]): void {
   const omitted = omittedRegions(face.ref.frame);
-  if (omitted.length === 0) return;
   const add = (r: BlockRegion, detail: string) =>
     issues.push({ code: 'PRINT_REGION_OMIT', at: at(face, r), detail });
+  checkOmitTo(face, omitted, add);
+  if (omitted.length === 0) return;
   const printable = face.page.h - 2 * SAFE_MARGIN_MM.strip;
   for (const r of omitted) {
     if (face.stock !== 'strip') add(r, 'only a strip may omit a region');

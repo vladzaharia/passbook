@@ -57,7 +57,7 @@ const passOf = (connectionId: string) =>
   );
 
 describe('sync after a bulk unvoid', () => {
-  it('acts on a restored pass whose upstream record is still missing', async () => {
+  it('keeps a restored pass active until sync next reports the record missing', async () => {
     const dto = await service.create(kit.ctx, actor, {
       orgId: kit.org.id,
       connectorType: 'demo',

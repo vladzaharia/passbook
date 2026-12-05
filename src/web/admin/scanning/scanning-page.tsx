@@ -1,6 +1,6 @@
 import { Link, useLocation, useNavigate } from '@tanstack/react-router';
 import { Plus, WandSparkles } from 'lucide-react';
-import { lazy, type ReactNode, Suspense, useEffect, useState } from 'react';
+import { lazy, type ReactNode, Suspense, useCallback, useEffect, useState } from 'react';
 import type { ScanningSession } from '@/shared/contracts/scanning-sessions.ts';
 import { useMode } from '@/web/lib/mode.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
@@ -38,6 +38,9 @@ const TagsTab = lazy(() => import('../tags/tags-tab.tsx').then((m) => ({ default
 const AgreementsTab = lazy(() =>
   import('./agreements/agreements-tab.tsx').then((m) => ({ default: m.AgreementsTab })),
 );
+const ScanSettingsTab = lazy(() =>
+  import('./settings/scan-settings-tab.tsx').then((m) => ({ default: m.ScanSettingsTab })),
+);
 const ScansTab = lazy(() => import('./scans-tab.tsx').then((m) => ({ default: m.ScansTab })));
 
 const LABEL: Record<ScanningTab, string> = {
@@ -50,6 +53,7 @@ const LABEL: Record<ScanningTab, string> = {
   hosts: 'Hosts',
   activity: 'Activity',
   tags: 'Tags',
+  settings: 'Settings',
 };
 
 /**
@@ -131,6 +135,12 @@ function ScopedScanningPage({
     if (canManage) setCreatingSession({});
     void navigate({ to: '.', search: (prev) => ({ ...prev, new: undefined }), replace: true });
   }, [search.new, navigate, canManage, setCreatingSession]);
+  // Stable, so the staff table's action cell is not rebuilt on every render (#1074).
+  const onBadge = useCallback(
+    (staffId: string | undefined) =>
+      void navigate({ to: '.', search: (prev) => ({ ...prev, staffId }), replace: true }),
+    [navigate],
+  );
   const sessions = useScanningSessions(orgId);
   const noSessions =
     !sessions.isPending &&
@@ -217,12 +227,7 @@ function ScopedScanningPage({
           </Suspense>
         </TabsContent>
         <TabsContent value="staff">
-          <StaffTab
-            badgeFor={search.staffId ?? undefined}
-            onBadge={(staffId) =>
-              void navigate({ to: '.', search: (prev) => ({ ...prev, staffId }), replace: true })
-            }
-          />
+          <StaffTab badgeFor={search.staffId ?? undefined} onBadge={onBadge} />
         </TabsContent>
         <TabsContent value="agreements">
           <Suspense fallback={<SkeletonRows label="Loading agreements" />}>
@@ -237,6 +242,11 @@ function ScopedScanningPage({
         <TabsContent value="tags">
           <Suspense fallback={<SkeletonRows label="Loading tags" />}>
             <TagsTab key={mode} search={search} />
+          </Suspense>
+        </TabsContent>
+        <TabsContent value="settings">
+          <Suspense fallback={<SkeletonRows label="Loading settings" />}>
+            <ScanSettingsTab orgId={orgId} />
           </Suspense>
         </TabsContent>
         <TabsContent value="activity">

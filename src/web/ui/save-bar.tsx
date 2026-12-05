@@ -159,7 +159,7 @@ function SaveBarView({
         </p>
         <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center sm:justify-end sm:gap-x-4">
           {extra}
-          <div className="flex gap-2 max-sm:[&>*]:flex-1">
+          <div className="flex flex-wrap gap-2 max-sm:[&>*]:min-w-fit max-sm:[&>*]:flex-1">
             <Button variant="outline" disabled={saving || paused || done} onClick={onDiscard}>
               Discard
             </Button>

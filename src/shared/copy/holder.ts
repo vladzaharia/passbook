@@ -63,6 +63,8 @@ export const HOLDER_COPY = {
   presentUnavailable: 'Barcode unavailable',
   presentUnavailableLine: (org: string) => `Ask ${org || 'the organization'} for help.`,
   /** A rolling pass's door view while no live code is shown. */
+  /** The drawing of a live code. */
+  passCode: 'Pass code',
   needsConnection: 'Needs a connection',
   backToPass: 'Back to pass',
   /** Save to this phone: the lead, its states, the home-screen sheet and the door view. */

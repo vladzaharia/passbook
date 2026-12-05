@@ -3725,6 +3725,12 @@
     "fix": "Check the connection's sync status with GET /api/v1/connections/{id}.",
     "retryable": false
   },
+  "VOIDED_BY_NEEDS_CONNECTION": {
+    "title": "Connection needed",
+    "when": "The voidedBy filter was sent without connectionId.",
+    "fix": "Add connectionId to the filter, or drop voidedBy.",
+    "retryable": false
+  },
   "WALLET_ACCOUNT_CONFLICT": {
     "title": "Wallet account changed",
     "when": "The wallet credential or enrolment changed while your request ran.",

@@ -86,12 +86,27 @@ export async function linksOfUser(db: Db, userId: string): Promise<Map<string, s
   const rows = await all<{ id: string; org_id: string }>(
     db,
     `SELECT s.id, s.org_id FROM scan_staff s JOIN orgs o ON o.id = s.org_id
-     WHERE s.user_id = ? AND o.status IN ('active', 'suspended') ORDER BY s.org_id, s.id`,
+     WHERE s.user_id = ? AND o.status IN ('active', 'suspended') AND o.personal_user_id IS NULL
+     ORDER BY s.org_id, s.id`,
     [userId],
   );
   const out = new Map<string, string[]>();
   for (const r of rows) out.set(r.org_id, [...(out.get(r.org_id) ?? []), r.id]);
   return out;
+}
+
+/** Orgs past clearing (deleted) where the user still has a staff link: no grant writes a closed org, so the plan lists them as kept. */
+export async function keptLinkOrgs(
+  db: Db,
+  userId: string,
+): Promise<{ id: string; name: string }[]> {
+  return all<{ id: string; name: string }>(
+    db,
+    `SELECT DISTINCT o.id, o.name FROM scan_staff s JOIN orgs o ON o.id = s.org_id
+     WHERE s.user_id = ? AND o.status NOT IN ('active', 'suspended') AND o.personal_user_id IS NULL
+     ORDER BY o.id`,
+    [userId],
+  );
 }
 
 /**

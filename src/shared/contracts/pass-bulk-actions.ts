@@ -6,7 +6,7 @@ import { z } from 'zod';
 export const BulkPassActionNameSchema = z
   .enum(['void', 'unvoid', 'send_email', 'remove'])
   .describe(
-    'Unvoid is an override: connection sync voids the pass again only when it next reports the record missing.',
+    'unvoid is an override: connection sync voids the pass again only when it next reports the record missing.',
   );
 
 /** `voidedBy` needs `connectionId`; `voidedSince` keeps voids written at or after that time (ms). */

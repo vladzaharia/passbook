@@ -10,6 +10,7 @@ import { Button, DataTable, EmptyState, ErrorState, FilterBar } from '@/web/ui/i
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { useNow } from '../../ui/rel-time.tsx';
 import { BadgeDeepLink } from './badges/badge-deep-link.tsx';
+import { useBadgePolicy, withLevelColumn } from './badges/badge-level-column.tsx';
 import { StaffListSchema } from './badges/use-badge-person.ts';
 import { StaffBanner } from './staff-banner.tsx';
 import { type StaffDialog, useStaffColumns } from './staff-columns.tsx';
@@ -97,13 +98,16 @@ function OrganizationStaff({
   });
   const refresh = () => void client.invalidateQueries({ queryKey });
   const openBadge = useCallback((person: ScanStaff) => onBadge(person.id), [onBadge]);
-  const columns = useStaffColumns({
-    canManage,
-    now,
-    zone,
-    setDialog,
-    onBadge: canRead ? openBadge : undefined,
-  });
+  const columns = withLevelColumn(
+    useStaffColumns({
+      canManage,
+      now,
+      zone,
+      setDialog,
+      onBadge: canRead ? openBadge : undefined,
+    }),
+    useBadgePolicy(orgId),
+  );
   const rows =
     staff.data?.pages.flatMap((page) => page.items).filter((person) => person.orgId === orgId) ??
     [];
