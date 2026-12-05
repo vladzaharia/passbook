@@ -7,7 +7,7 @@ import {
 } from '../../../shared/staff-training/rule.ts';
 import type { ScanOutcome, ScanState } from '../machine/types.ts';
 import type { PracticeStore } from '../practice/store.ts';
-import type { CallAnswer } from '../practice/types.ts';
+import type { CallAnswer, PracticeEvent } from '../practice/types.ts';
 
 export const HELD_MS = 3000;
 
@@ -41,29 +41,71 @@ export function exitsBetween(prev: ScanState, next: ScanState, now: number): Ste
   return out;
 }
 
-/** Your call: the trainee's answer is the real button they tapped on the real verdict. */
+/** Your call: the real button tapped on the real verdict. Let in sends the draft (`applying`); anything else that clears it is "not let in". */
 export function answerBetween(prev: ScanState, next: ScanState): CallAnswer | null {
-  if (prev.loop.s === 'verdict' && next.loop.s !== 'verdict')
-    return next.recent[0] !== prev.recent[0] && next.recent[0]?.outcome.kind === 'ok'
-      ? 'let_in'
-      : 'not_let_in';
+  if (prev.loop.s !== 'verdict') return null;
+  if (next.loop.s === 'applying') return 'let_in';
+  if (next.loop.s === 'checking' || next.loop.s === 'verdict') return null;
+  return 'not_let_in';
+}
+
+type Interrupt = Extract<PracticeEvent, { type: 'interrupt' }>['reason'];
+
+/** What ends a run for good: Switch staff, Sign in, a closed or paused session, a real approval request (spec §3.2). */
+export function interruptBetween(prev: ScanState, next: ScanState): Interrupt | null {
+  if (prev.block !== next.block) {
+    if (next.block === 'staff') return 'switch_staff';
+    if (next.block === 'signed_out') return 'sign_in';
+    if (next.block) return 'session_ended';
+  }
+  if (prev.loop.s !== 'paused' && next.loop.s === 'paused')
+    return next.loop.reason === 'hidden' ? 'left_screen' : 'session_ended';
+  if (
+    prev.loop.s !== 'verdict' &&
+    next.loop.s === 'verdict' &&
+    next.loop.outcome.reason === 'needs_approval'
+  )
+    return 'approval_request';
   return null;
 }
 
 /** Feeds the practice machine from the scanner's state; the screens hold no round logic. */
-export function usePracticeBridge(store: PracticeStore, s: ScanState, now: () => number) {
+export function usePracticeBridge(
+  store: PracticeStore,
+  s: ScanState,
+  now: () => number,
+  staffId?: string,
+) {
   const prev = useRef(s);
+  const staff = useRef(staffId);
+  // The call is answered only by the verdict the Your call step scanned: Riley's not-yet-valid pass.
+  const callShown = useRef(false);
+  useEffect(() => {
+    if (staff.current === staffId) return;
+    staff.current = staffId;
+    store.dispatch({ type: 'interrupt', reason: 'switch_staff' });
+  }, [staffId, store]);
   useEffect(() => {
     const before = prev.current;
     prev.current = s;
     if (before === s) return;
     const t = now();
     if (before.loop.s !== 'checking' && s.loop.s === 'checking') store.scanned(codeOf(s));
-    if (before.loop.s !== 'verdict' && s.loop.s === 'verdict')
+    if (before.loop.s !== 'verdict' && s.loop.s === 'verdict') {
       store.verdictShown(codeOf(s), verdictOf(s.loop.outcome));
-    for (const exit of exitsBetween(before, s, t)) store.dispatch({ type: 'exit', exit, now: t });
+      callShown.current =
+        store.getSnapshot().step?.kind === 'call' && s.loop.outcome.reason === 'not_yet_valid';
+    }
     const answer = answerBetween(before, s);
-    if (answer) store.dispatch({ type: 'answer', answer, now: t });
+    if (answer && callShown.current) {
+      callShown.current = false;
+      store.dispatch({ type: 'answer', answer, now: t });
+    }
+    for (const exit of exitsBetween(before, s, t)) store.dispatch({ type: 'exit', exit, now: t });
+    const cut = interruptBetween(before, s);
+    const ask = store.getSnapshot().step?.actions.includes('manager_pin');
+    if (cut && !(cut === 'approval_request' && ask))
+      store.dispatch({ type: 'interrupt', reason: cut });
     const busy = Boolean(s.overlay === 'lookup' || s.block);
     if (busy !== Boolean(before.overlay === 'lookup' || before.block))
       store.dispatch({ type: 'busy', on: busy, now: t });

@@ -8,16 +8,19 @@ export type CoachMenuAction = 'skip' | 'pause' | 'end';
 export function CoachMenu({ onPick }: { onPick: (a: CoachMenuAction) => void }) {
   const [open, setOpen] = useState(false);
   const first = useRef<HTMLButtonElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (open) first.current?.focus();
   }, [open]);
   const pick = (a: CoachMenuAction) => {
     setOpen(false);
+    trigger.current?.focus();
     onPick(a);
   };
   return (
     <>
       <button
+        ref={trigger}
         type="button"
         className="scan-coach-menu"
         aria-label={COACH_MENU_COPY.label}
@@ -31,7 +34,11 @@ export function CoachMenu({ onPick }: { onPick: (a: CoachMenuAction) => void }) 
         <div
           role="menu"
           className="scan-coach-menu-list"
-          onKeyDown={(e) => e.key === 'Escape' && setOpen(false)}
+          onKeyDown={(e) => {
+            if (e.key !== 'Escape') return;
+            setOpen(false);
+            trigger.current?.focus();
+          }}
         >
           {(['skip', 'pause', 'end'] as const).map((a, i) => (
             <button

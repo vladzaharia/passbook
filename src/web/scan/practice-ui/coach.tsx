@@ -51,11 +51,19 @@ export function Coach({ view, kit, compact, onNext, onMenu }: CoachProps) {
         </span>
         <CoachMenu onPick={onMenu} />
       </div>
+      {view.happened && !compact ? (
+        <p className="scan-coach-happened" data-testid="coach-happened">
+          {view.happened.shape ? <Pictogram name={view.happened.shape} size={16} /> : null}
+          {view.happened.lines.map((l) => (
+            <span key={l}>{l}</span>
+          ))}
+        </p>
+      ) : null}
       <p className="scan-coach-line">
         <Pictogram name={view.icon} size={22} outline />
         <span>{view.instruction}</span>
       </p>
-      {pass ? <GuideRef id={pass.id} name={pass.name} kit={kit} /> : null}
+      {pass ? <GuideRef id={pass.id} name={pass.name} kit={kit} busy={compact} /> : null}
       {view.next ? (
         <button type="button" className="scan-coach-btn" onClick={onNext} data-testid="coach-next">
           {COACH_COPY.next}

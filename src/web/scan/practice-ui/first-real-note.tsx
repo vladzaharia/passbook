@@ -3,6 +3,7 @@ import { RULE_COPY } from '../../../shared/copy/scan-practice.ts';
 import { reasonTone } from '../../../shared/staff-training/rule.ts';
 import { COACH_EXTRA_COPY, REASON_NOTES } from './copy.ts';
 import { Pictogram } from './pictogram.tsx';
+import './practice-sheets.css';
 
 const RULE_OF = { yellow: 'decide', red: 'no', grey: 'hold' } as const;
 const ICON_OF = { yellow: 'verdict-decide', red: 'verdict-no', grey: 'verdict-hold' } as const;

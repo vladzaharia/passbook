@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { PRESET_COPY } from '../../../shared/copy/scan-practice.ts';
 import { getMode } from '../../lib/mode.ts';
@@ -13,7 +13,7 @@ import { usePractice } from '../practice/use-practice.ts';
 import { usePracticeBridge } from './bridge.ts';
 import { Coach } from './coach.tsx';
 import type { CoachMenuAction } from './coach-menu.tsx';
-import { ringAction, useShowMe } from './coach-ring.tsx';
+import { useShowMe } from './coach-ring.tsx';
 import { COACH_EXTRA_COPY } from './copy.ts';
 import { Finish } from './finish.tsx';
 import { FirstRealNote } from './first-real-note.tsx';
@@ -22,7 +22,8 @@ import { kitHas, type PracticeKit, presetOf } from './kit.ts';
 import { NoPrintout } from './no-printout.tsx';
 import { namespacedKeyValue } from './persist.ts';
 import { StartExtra } from './start-extra.tsx';
-import { coachView } from './view.ts';
+import { coachView, type StepBefore } from './view.ts';
+import './practice-sheets.css';
 
 type Sheet = 'intro' | 'noprintout' | null;
 const UNDO_MINUTES = 5;
@@ -47,36 +48,56 @@ export function usePracticeLayer({
   const mode = session.scanner?.mode ?? getMode();
   const kit = useKit();
   const staffId = session.staff?.id ?? 'device';
-  const deps = useMemo(() => {
-    const calls = practiceCalls(api.request);
-    const sync = createProgressSync({
-      api: calls,
-      kv: namespacedKeyValue<QueuedUpdate>(persistent, 'progress'),
-      now,
-      staffId: () => session.staff?.id,
-    });
-    const seen = createSeenNotes(namespacedKeyValue<SeenNote>(persistent, 'seen'), staffId);
-    const progress = { load: () => calls.getProgress('scanner'), round: 'scanner' as const };
-    return { sync, seen, progress };
-  }, [api, now, persistent, staffId, session.staff?.id]);
+  // The sync and the seen notes outlive a Switch staff: they read the current staff member, never the first.
+  const staffRef = useRef(session.staff?.id);
+  staffRef.current = session.staff?.id;
+  const calls = useMemo(() => practiceCalls(api.request), [api]);
+  const sync = useMemo(
+    () =>
+      createProgressSync({
+        api: calls,
+        kv: namespacedKeyValue<QueuedUpdate>(persistent, 'progress'),
+        now,
+        staffId: () => staffRef.current,
+      }),
+    [calls, persistent, now],
+  );
+  const seen = useMemo(
+    () => createSeenNotes(namespacedKeyValue<SeenNote>(persistent, 'seen'), staffId),
+    [persistent, staffId],
+  );
+  const progress = useMemo(
+    () => ({ load: () => calls.getProgress('scanner'), round: 'scanner' as const }),
+    [calls],
+  );
+  const inKit = useCallback((code: string) => kitHas(kit, code), [kit]);
   const { snapshot: snap, store } = usePractice({
-    sync: deps.sync,
+    sync,
     now,
     mode: mode === 'test' ? 'test' : 'live',
-    inKit: (code) => kitHas(kit, code),
-    seen: deps.seen,
-    progress: deps.progress,
+    inKit,
+    seen,
+    progress,
   });
   const [sheet, setSheet] = useState<Sheet>(null);
   const [finished, setFinished] = useState(false);
-  usePracticeBridge(store, s, now);
+  usePracticeBridge(store, s, now, session.staff?.id);
   const status = snap.run.status;
   useEffect(() => {
     if (status === 'finished') setFinished(true);
   }, [status]);
-  const view = coachView(snap, PRESET_COPY[presetOf(kit)].scanner, UNDO_MINUTES);
-  const beat = snap.beats.find((b) => !b.done)?.action ?? null;
-  useEffect(() => (view ? ringAction(beat) : undefined), [view, beat]);
+  const stepId = snap.step?.id ?? null;
+  const answer = snap.run.lastAnswer;
+  const [before, setBefore] = useState<StepBefore | null>(null);
+  const last = useRef<StepBefore | null>(null);
+  useEffect(() => {
+    const was = last.current;
+    last.current = stepId ? { id: stepId, answer } : null;
+    setBefore(was && stepId && was.id !== stepId && status === 'running' ? was : null);
+  }, [stepId, answer, status]);
+  const view = kit
+    ? coachView(snap, PRESET_COPY[presetOf(kit)].scanner, UNDO_MINUTES, before)
+    : null;
   const busy = s.loop.s === 'verdict' || s.loop.s === 'checking' || Boolean(s.overlay || s.block);
   const menu = (a: CoachMenuAction) => {
     const t = now();
@@ -89,7 +110,7 @@ export function usePracticeLayer({
     store.startRun({ round: 'scanner', run: 'round', resume });
   };
   useShowMe(view?.beats.find((b) => !b.done)?.action ?? null);
-  const paused = status === 'paused';
+  const paused = status === 'paused' && Boolean(kit);
   return {
     coach: view ? (
       <Coach
@@ -133,7 +154,12 @@ export function usePracticeLayer({
       </>
     ),
     startExtra: (
-      <StartExtra snap={snap} onOffer={() => setSheet('intro')} onContinue={() => start(true)} />
+      <StartExtra
+        snap={snap}
+        ready={Boolean(kit)}
+        onOffer={() => setSheet('intro')}
+        onContinue={() => start(true)}
+      />
     ),
     chip:
       view || paused ? <span className="scan-practice-pill">{COACH_EXTRA_COPY.chip}</span> : null,

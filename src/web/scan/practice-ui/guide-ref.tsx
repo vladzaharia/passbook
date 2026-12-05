@@ -1,5 +1,5 @@
 import '../../pass-card/barcode-loader.ts';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KIT_COPY } from '../../../shared/copy/scan-practice.ts';
 import { PERSONAS, type PersonaId } from '../../../shared/staff-training/personas.ts';
 import { Dialog, DialogContent } from '../../ui/dialog.tsx';
@@ -18,12 +18,18 @@ export function GuideRef({
   id,
   name,
   kit,
+  busy = false,
 }: {
   id: PersonaId;
   name: string;
   kit: PracticeKit | null;
+  /** A verdict, PIN pad or note is up: the large code gives way to it. */
+  busy?: boolean;
 }) {
   const [big, setBig] = useState(false);
+  useEffect(() => {
+    if (busy) setBig(false);
+  }, [busy]);
   const code = kit?.codes[id];
   return (
     <div className="scan-coach-guide" data-testid="coach-guide">

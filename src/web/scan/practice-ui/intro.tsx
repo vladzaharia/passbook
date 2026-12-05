@@ -5,6 +5,7 @@ import { Button } from '../../ui/button.tsx';
 import { fill } from '../ui/copy.ts';
 import { SheetFrame } from '../ui/sheet-frame.tsx';
 import { COACH_EXTRA_COPY } from './copy.ts';
+import './practice-sheets.css';
 
 export interface IntroProps {
   stepIds: readonly string[];

@@ -73,6 +73,7 @@ export function PracticeVisual({ scenario }: { scenario: PracticeCase }) {
                 state: 'ready',
                 extra: (
                   <StartExtra
+                    ready
                     snap={
                       scenario === 'resume'
                         ? {

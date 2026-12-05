@@ -3,11 +3,15 @@ import {
   COACH_COPY,
   OTHER_STEP_COPY,
   PERSONA_COPY,
+  RULE_COPY,
   SCANNER_STEP_COPY,
 } from '../../../shared/copy/scan-practice.ts';
+import { SCANNER_STEP_VARIANTS } from '../../../shared/copy/scan-practice-steps.ts';
 import type { PersonaId } from '../../../shared/staff-training/personas.ts';
 import type { PracticeSnapshot } from '../practice/store.ts';
+import type { CallAnswer } from '../practice/types.ts';
 import { fill } from '../ui/copy.ts';
+import { COACH_EXTRA_COPY } from './copy.ts';
 
 export interface CoachView {
   stepId: PracticeStepId;
@@ -23,6 +27,54 @@ export interface CoachView {
   /** The read step's Next button. */
   next: boolean;
   call: boolean;
+  /** What happened on the step before, until the first beat of this one ticks. */
+  happened: { shape: string | null; lines: readonly string[] } | null;
+}
+
+/** The step before this one, for the What happened line. */
+export interface StepBefore {
+  id: PracticeStepId;
+  answer: CallAnswer | null;
+}
+
+/** A step instruction shows the action to take, never a verdict shape: a filled shape means a verdict only (spec 5.1). */
+const ACTION_ICON: Partial<Record<PracticeStepId, string>> = {
+  'scanner.green': 'scan-line',
+  'scanner.yellow': 'scan-line',
+  'scanner.red': 'scan-line',
+  'scanner.your_call': 'pointer',
+  'scanner.wont_scan': 'hash',
+  'scanner.grey': 'pointer',
+};
+const VERDICT_SHAPE: Partial<Record<PracticeStepId, string>> = {
+  'scanner.green': 'verdict-in',
+  'scanner.yellow': 'verdict-decide',
+  'scanner.red': 'verdict-no',
+  'scanner.your_call': 'verdict-decide',
+  'scanner.grey': 'verdict-hold',
+};
+
+const WORDS = { ...OTHER_STEP_COPY, ...SCANNER_STEP_COPY } as Record<
+  string,
+  { title: string; instruction: string; happened?: string }
+>;
+
+function happenedOf(before: StepBefore | null): CoachView['happened'] {
+  if (!before) return null;
+  const copy = WORDS[before.id];
+  if (!copy?.happened) return null;
+  const shape = VERDICT_SHAPE[before.id] ?? null;
+  if (before.id === 'scanner.your_call' && before.answer)
+    return {
+      shape,
+      lines: [
+        before.answer === 'let_in'
+          ? SCANNER_STEP_VARIANTS.yourCallLetIn
+          : SCANNER_STEP_VARIANTS.yourCallDone,
+        RULE_COPY.decide.action,
+      ],
+    };
+  return { shape, lines: [copy.happened] };
 }
 
 /** What the coach shows now, from the machine's snapshot. `scenario` fills Your call. */
@@ -30,15 +82,11 @@ export function coachView(
   snap: PracticeSnapshot,
   scenario: string,
   undoMinutes: number,
+  before: StepBefore | null = null,
 ): CoachView | null {
   const step = snap.step;
   if (!step || snap.run.status !== 'running') return null;
-  const words = (
-    { ...OTHER_STEP_COPY, ...SCANNER_STEP_COPY } as Record<
-      string,
-      { title: string; instruction: string }
-    >
-  )[step.id];
+  const words = WORDS[step.id];
   if (!words) return null;
   const turn = snap.turnLeft;
   return {
@@ -52,12 +100,13 @@ export function coachView(
     instruction: fill(words.instruction, {
       scenario,
       n: String(turn ?? undoMinutes),
-      action: '',
+      action: COACH_EXTRA_COPY.checkIn,
     }),
-    icon: step.icon,
+    icon: ACTION_ICON[step.id] ?? step.icon,
     beats: snap.beats,
     passes: step.passes.map((id) => ({ id, name: PERSONA_COPY[id] })),
     next: step.kind === 'read',
     call: step.kind === 'call',
+    happened: snap.run.beatsDone === 0 ? happenedOf(before) : null,
   };
 }

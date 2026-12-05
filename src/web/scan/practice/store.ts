@@ -214,11 +214,14 @@ export function createPracticeStore(deps: PracticeStoreDeps) {
     },
     /** The consumer's inputs changed (Switch staff, a new `lastShiftAt`, the kit, the session mode). */
     setDeps(next: Partial<PracticeStoreDeps>) {
+      const changed = (Object.keys(next) as (keyof PracticeStoreDeps)[]).some(
+        (k) => next[k] !== d[k],
+      );
       d = { ...d, ...next };
       if (next.mode && next.mode !== mode) {
         mode = next.mode;
         dispatch({ type: 'session', mode });
-      } else publish();
+      } else if (changed) publish();
     },
   };
 }

@@ -2,14 +2,18 @@ import { GraduationCap } from 'lucide-react';
 import { COACH_COPY } from '../../../shared/copy/scan-practice.ts';
 import type { PracticeSnapshot } from '../practice/store.ts';
 import { fill } from '../ui/copy.ts';
+import './practice-sheets.css';
 
 /** The Start card's practice row: the offer, Continue practice, or the Live guard line. */
 export function StartExtra({
   snap,
+  ready,
   onOffer,
   onContinue,
 }: {
   snap: PracticeSnapshot;
+  /** The kit is served; until then there is nothing to practise on, so no offer. */
+  ready: boolean;
   onOffer: () => void;
   onContinue: () => void;
 }) {
@@ -19,6 +23,7 @@ export function StartExtra({
         {COACH_COPY.needsTestScanner}
       </p>
     );
+  if (!ready) return null;
   const at = snap.continueAt;
   return (
     <button

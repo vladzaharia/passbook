@@ -79,12 +79,15 @@ describe('coach states', () => {
 describe('start row', () => {
   const snap = snapshotAt(3);
   it('offers practice', () => {
-    render(<StartExtra snap={{ ...snap, continueAt: null }} onOffer={noop} onContinue={noop} />);
+    render(
+      <StartExtra snap={{ ...snap, continueAt: null }} ready onOffer={noop} onContinue={noop} />,
+    );
     expect(screen.getByTestId('practice-offer')).toBeInTheDocument();
   });
   it('resumes', () => {
     render(
       <StartExtra
+        ready
         snap={{ ...snap, continueAt: { round: 'scanner', stepNumber: 5, stepCount: 11 } as never }}
         onOffer={noop}
         onContinue={noop}
@@ -92,8 +95,19 @@ describe('start row', () => {
     );
     expect(screen.getByTestId('practice-continue')).toHaveTextContent(/5/);
   });
+  it('shows no offer until the kit is served', () => {
+    render(
+      <StartExtra
+        snap={{ ...snap, continueAt: null }}
+        ready={false}
+        onOffer={noop}
+        onContinue={noop}
+      />,
+    );
+    expect(screen.queryByTestId('practice-offer')).toBeNull();
+  });
   it('Live shows the guard line and no button', () => {
-    render(<StartExtra snap={snapshotAt(1, 'live')} onOffer={noop} onContinue={noop} />);
+    render(<StartExtra snap={snapshotAt(1, 'live')} ready onOffer={noop} onContinue={noop} />);
     expect(screen.getByTestId('practice-guard')).toHaveTextContent(COACH_COPY.needsTestScanner);
     expect(screen.queryByRole('button')).toBeNull();
   });

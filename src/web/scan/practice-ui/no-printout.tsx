@@ -4,6 +4,7 @@ import { PERSONA_IDS, type PersonaId } from '../../../shared/staff-training/pers
 import { QrTile } from '../../ui/qr-tile.tsx';
 import { SheetFrame } from '../ui/sheet-frame.tsx';
 import type { PracticeKit } from './kit.ts';
+import './practice-sheets.css';
 
 /** No printout: the practice codes on this screen, one at a time, to scan from another device. */
 export function NoPrintout({ kit, onClose }: { kit: PracticeKit | null; onClose: () => void }) {
