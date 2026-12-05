@@ -70,12 +70,11 @@ describe('a key at a Desk terminal signs out', () => {
     });
     expect(res.status).toBe(200);
     const rows = await t.kit.env.DB.prepare(
-      "SELECT detail FROM audit_log WHERE action = 'tag.lost' ORDER BY id DESC LIMIT 5",
-    ).all<{ detail: string }>();
-    const mine = rows.results
-      .map((r) => JSON.parse(r.detail))
-      .find((d) => d.bindingId === bindingId);
-    expect(mine).toMatchObject({ viaKeyId: k.apiKey.id });
+      "SELECT actor_type, actor_id, detail FROM audit_log WHERE action = 'tag.lost' ORDER BY id DESC LIMIT 5",
+    ).all<{ actor_type: string; actor_id: string; detail: string }>();
+    const mine = rows.results.find((r) => JSON.parse(r.detail).bindingId === bindingId);
+    expect(mine).toMatchObject({ actor_type: 'scanner', actor_id: k.terminal.id });
+    expect(JSON.parse(mine?.detail ?? '{}')).toMatchObject({ viaKeyId: k.apiKey.id });
   });
 
   it('names the key in the mark-out row of a person still inside', async () => {

@@ -8,6 +8,10 @@
   list-style: none;
   font: 600 13px / 16px var(--pk-font-sans);
   color: var(--sd-muted);
+  /* The kit step marker reads the kit accent: point it at the scanner's. */
+  --pk-accent: var(--sd-accent);
+  --pk-accent-fg: var(--sd-accent);
+  --pk-accent-on: var(--scan-accent-on);
 }
 .scan-assign-step {
   display: inline-flex;
@@ -20,31 +24,15 @@
 .scan-assign-step[data-state="done"] {
   color: var(--sd-accent);
 }
-.scan-assign-step-n {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
-  border: 1.5px solid currentColor;
-  font-size: 11px;
-}
-.scan-assign-step[data-state="on"] .scan-assign-step-n {
-  background: var(--sd-accent);
-  border-color: var(--sd-accent);
-  color: var(--scan-accent-on);
-}
-.scan-assign-step[data-state="done"] .scan-assign-step-n {
-  background: var(--sd-accent);
-  border-color: transparent;
-  color: var(--scan-accent-on);
-}
 .scan-assign-step-line {
   flex: none;
   width: 28px;
   height: 1.5px;
   margin-inline-start: 2px;
   background: var(--sd-rule);
+}
+.scan-assign-step-line[data-done] {
+  background: var(--sd-accent);
 }
 .scan-assign-body {
   padding-block-start: 12px;

@@ -46,15 +46,20 @@ export type BadgeResult =
   | { kind: 'cancelled' };
 
 /** `not_badge`: a read that cannot be one here. `busy`: a read arrived while one is being checked. */
-export type BadgeNotice = 'not_badge' | 'busy';
+export type BadgeNotice = 'not_badge' | 'busy' | 'wrong_pin';
 
 export interface BadgeUi {
-  /** `until`: on `pin`, when the server's challenge ends (clock ms), capped at `challengeMs`. */
+  /** `until`: when the server's challenge ends (clock ms), capped at its limit: on `pin` and with the override summary. */
   step(step: BadgeStep, summary?: z.infer<typeof OverrideSummarySchema>, until?: number): void;
   /** The one end of the flow. The input is released and every read, challenge and PIN is gone. */
   result(result: BadgeResult): void;
   /** A claimed read was refused or swallowed: say so. The sheet stays open. */
   notice?(why: BadgeNotice): void;
+  /**
+   * A wrong PIN keeps the flow open on the same challenge and reports `wrong_pin`; the server
+   * ends it (a spent challenge, a lock) with a refusal.
+   */
+  retryPin?: boolean;
 }
 
 export interface BadgeFlowDeps {
@@ -94,6 +99,7 @@ export function openBadgeFlow(deps: BadgeFlowDeps, purpose: BadgePurpose, ui: Ba
   let read: BadgeRead | undefined;
   let pinChallenge: string | undefined;
   let overrideChallenge: string | undefined;
+  let pinUntil: number | undefined;
   let timer: unknown;
   let release: (() => void) | null = null;
   const ctl = new AbortController();
@@ -134,9 +140,10 @@ export function openBadgeFlow(deps: BadgeFlowDeps, purpose: BadgePurpose, ui: Ba
   const call = { signal: ctl.signal };
 
   const send = async (pin: string | undefined) => {
+    const challenge = pinChallenge;
+    const before = step;
     try {
       const sentRead = read;
-      const challenge = pinChallenge;
       setStep('checking');
       if (sentRead) {
         // The read leaves the flow with its one request.
@@ -179,12 +186,23 @@ export function openBadgeFlow(deps: BadgeFlowDeps, purpose: BadgePurpose, ui: Ba
       }
     } catch (e) {
       if (done) return;
+      if (
+        ui.retryPin &&
+        pin !== undefined &&
+        e instanceof ScanApiError &&
+        e.code === 'PIN_INVALID'
+      ) {
+        pinChallenge = challenge;
+        setStep(before, undefined, pinUntil);
+        return quietly(() => ui.notice?.('wrong_pin'), 'notice');
+      }
       if (e instanceof BadgePinRequired && pin === undefined) {
         // Only the challenge survives; the read is already gone.
         pinChallenge = e.challenge;
         const now = clock.now();
         const until = now + Math.min(Math.max(0, e.expiresAt - now), BADGE_LIMITS.challengeMs);
         expireIn(until - now);
+        pinUntil = until;
         return setStep('pin', undefined, until);
       }
       return finish(failed(e));
@@ -219,8 +237,11 @@ export function openBadgeFlow(deps: BadgeFlowDeps, purpose: BadgePurpose, ui: Ba
       .then((started) => {
         if (done) return;
         overrideChallenge = started.challenge;
-        expireIn(started.expiresAt - clock.now());
-        setStep('listening', started.summary);
+        const now = clock.now();
+        const until =
+          now + Math.min(Math.max(0, started.expiresAt - now), BADGE_LIMITS.overrideChallengeMs);
+        expireIn(until - now);
+        setStep('listening', started.summary, until);
       })
       .catch((e) => finish(failed(e)));
   }

@@ -694,8 +694,8 @@ describe('wallet provider operation fences', () => {
 
   it('settles a served ref nobody confirmed once its wait is over, and logs it with a code', async () => {
     const samsung: WalletOperation = { ...operation, provider: 'samsung', kind: 'revoke' };
-    const warn = vi.fn();
-    ctx = { ...ctx, log: { warn, info: vi.fn(), error: vi.fn() } } as unknown as ServiceContext;
+    const error = vi.fn();
+    ctx = { ...ctx, log: { warn: vi.fn(), info: vi.fn(), error } } as unknown as ServiceContext;
     mocks.target.mockResolvedValue(null);
     mocks.retireRef.mockResolvedValue('no_external_card');
     mocks.getOperation.mockResolvedValue(claimed(samsung));
@@ -727,7 +727,7 @@ describe('wallet provider operation fences', () => {
       ctx,
       expect.objectContaining({ result: { kind: 'not_issued' } }),
     );
-    expect(warn).toHaveBeenCalledWith(
+    expect(error).toHaveBeenCalledWith(
       'wallet.samsung_served_unconfirmed',
       expect.objectContaining({ code: 'WALLET_SAMSUNG_SERVED_UNCONFIRMED' }),
     );

@@ -7,6 +7,7 @@ import { isStaffDeviceRole } from '../../shared/scan-roles.ts';
 import { errorMessage } from '../lib/errors.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
 import { createLazyScanApi } from './api/lazy-api.ts';
+import { blockedCopy } from './boot/blocked-copy.ts';
 import { isKioskDevice } from './boot/kiosk-select.ts';
 import { needsPinReset } from './boot/pin-reset-state.ts';
 import { useDeviceReport } from './boot/use-device-report.ts';
@@ -16,6 +17,8 @@ import { createCsrfHolder, useScanSession } from './boot/use-scan-session.ts';
 import { useWindowEdge } from './boot/use-window-edge.ts';
 import type { ScanState } from './machine/types.ts';
 import type { ClaimsSlot } from './platform/claims-slot.ts';
+import { requestTypeCheck, watch } from './type-switch/state.ts';
+import { useTypeWatch } from './type-switch/use-type-watch.ts';
 import { pausedLine, UI_COPY } from './ui/copy.ts';
 import { ScanShell } from './ui/scan-shell.tsx';
 import { Stage, StageChecking } from './ui/stage.tsx';
@@ -78,6 +81,8 @@ function ScanBoot() {
         csrf: csrf.get,
         scope: () => scope.current,
         refreshConfig: () => refresh.current(),
+        type: () => watch.type,
+        typeChanged: requestTypeCheck,
       }),
     [csrf],
   );
@@ -87,6 +92,12 @@ function ScanBoot() {
   const { refetch } = session;
   const exitKiosk = useCallback(() => void refetch(), [refetch]);
   useDeviceReport(api, session.session, session.refetch);
+  const unknownType = useTypeWatch(
+    api,
+    session.session,
+    session.phase === 'error',
+    session.refetch,
+  );
   useWindowEdge(session.session?.workspace?.session.window, session.refetch);
   const [preview, setPreview] = useState<{
     code: string;
@@ -98,6 +109,7 @@ function ScanBoot() {
   const [error, setError] = useState('');
   const [failedCode, setFailedCode] = useState('');
   const [busy, setBusy] = useState(false);
+  const screenBeat = useCallback(() => api.screenBeat(), [api]);
   const previewPair = useCallback(
     (code: string) => {
       setBusy(true);
@@ -122,6 +134,7 @@ function ScanBoot() {
       previewPair(session.pairCode);
     }
   }, [session.pairCode, previewPair]);
+  if (unknownType) return unknownType;
   if (session.phase === 'ready' && session.session && !preview && !adminStart) {
     if (session.session.workspace && session.session.workspace.session.status !== 'active')
       return (
@@ -166,7 +179,9 @@ function ScanBoot() {
         </Suspense>
       );
     if (!isStaffDeviceRole(session.session.scanner?.deviceRole) && session.session.scanner !== null)
-      return <LiveScreen session={session.session} refetch={session.refetch} />;
+      return (
+        <LiveScreen session={session.session} refetch={session.refetch} heartbeat={screenBeat} />
+      );
     if (session.session.state === 'staff_required')
       return (
         <Suspense fallback={<ScanShell branding={session.session.branding} cardMode="boot" />}>
@@ -284,8 +299,7 @@ function ScanBoot() {
   ) : session.phase === 'blocked' ? (
     <Stage
       kind="blocked"
-      title="Scanner unavailable"
-      line="Check the connection and try again."
+      {...blockedCopy(session.block)}
       action={
         <button className={buttonVariants()} type="button" onClick={() => void session.refetch()}>
           {TRY_AGAIN_COPY}

@@ -1,27 +1,19 @@
 import { keepPreviousData, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { Ban, CircleCheck, IdCard, LockOpen, Pencil, RotateCw } from 'lucide-react';
 import { useCallback, useState } from 'react';
+import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { api } from '@/web/lib/api.ts';
 import { useDebounced } from '@/web/lib/debounce.ts';
 import { isApiError } from '@/web/lib/errors.ts';
 import { useMode } from '@/web/lib/mode.ts';
 import { useOrgScope } from '@/web/lib/org-filter.tsx';
-import {
-  Button,
-  DataTable,
-  EmptyState,
-  ErrorState,
-  FilterBar,
-  RowActions,
-} from '@/web/ui/index.ts';
+import { Button, DataTable, EmptyState, ErrorState, FilterBar } from '@/web/ui/index.ts';
 import { OrgChooser } from '@/web/ui/layout/org-chooser.tsx';
 import { useNow } from '../../ui/rel-time.tsx';
-import { BADGE_ADMIN_COPY } from './badges/badge-copy.ts';
 import { BadgeDeepLink } from './badges/badge-deep-link.tsx';
 import { useBadgePolicy, withLevelColumn } from './badges/badge-level-column.tsx';
 import { StaffListSchema } from './badges/use-badge-person.ts';
 import { StaffBanner } from './staff-banner.tsx';
-import { staffColumns } from './staff-columns.tsx';
+import { type StaffDialog, useStaffColumns } from './staff-columns.tsx';
 import {
   type ScanStaff,
   StaffPinDialog,
@@ -29,19 +21,12 @@ import {
   StaffStatusDialog,
 } from './staff-dialogs.tsx';
 import { StaffFormDialog } from './staff-form-dialog.tsx';
-import { pairPhoneAction, StaffPairPhone } from './staff-pair-phone.tsx';
-import { type PinToolDialog, StaffPinToolDialog } from './staff-pin-cells.tsx';
+import { StaffLinkDialog, StaffUnlinkDialog } from './staff-link-dialogs.tsx';
+import { StaffPairPhone } from './staff-pair-phone.tsx';
+import { StaffPinToolDialog } from './staff-pin-cells.tsx';
 import { StaffPinOnlyNotice } from './staff-pin-only-notice.tsx';
 
 const PAGE = 50;
-type StaffDialog =
-  | { type: 'create' }
-  | { type: 'edit'; staff: ScanStaff }
-  | { type: 'status'; staff: ScanStaff }
-  | { type: 'reset'; staff: ScanStaff }
-  | { type: 'pair'; staff: ScanStaff }
-  | { type: 'pin'; name: string; pin: string }
-  | PinToolDialog;
 
 /** `badgeFor` is the person whose badge panel is open (`?staffId`); `onBadge` opens or closes it. */
 export function StaffTab({
@@ -89,6 +74,7 @@ function OrganizationStaff({
   const client = useQueryClient();
   const mode = useMode();
   const now = useNow();
+  const zone = useOrgTimeZone(orgId);
   const queryKey = ['admin', 'scanning', 'staff', orgId] as const;
   const [dialog, setDialog] = useState<StaffDialog>();
   const [text, setText] = useState('');
@@ -112,52 +98,14 @@ function OrganizationStaff({
   });
   const refresh = () => void client.invalidateQueries({ queryKey });
   const openBadge = useCallback((person: ScanStaff) => onBadge(person.id), [onBadge]);
-  // flexRender treats cell callbacks as components, so keep this one stable across
-  // refetches and clock ticks rather than remounting an open action menu.
-  const actionCell = useCallback(
-    ({ row }: { row: { original: ScanStaff } }) => {
-      if (!canManage) return null;
-      const person = row.original;
-      const disabled = person.disabledAt !== null;
-      return (
-        <RowActions
-          label={`Actions for ${person.name}`}
-          actions={[
-            {
-              label: 'Edit',
-              icon: Pencil,
-              onSelect: () => setDialog({ type: 'edit', staff: person }),
-            },
-            ...pairPhoneAction(person, () => setDialog({ type: 'pair', staff: person })),
-            { label: BADGE_ADMIN_COPY.column, icon: IdCard, onSelect: () => openBadge(person) },
-            {
-              label: 'Reset PIN',
-              icon: RotateCw,
-              onSelect: () => setDialog({ type: 'reset', staff: person }),
-            },
-            ...(person.pinLockedToday
-              ? [
-                  {
-                    label: 'Unlock PIN',
-                    icon: LockOpen,
-                    onSelect: () => setDialog({ type: 'unlock', staff: person }),
-                  },
-                ]
-              : []),
-            {
-              label: disabled ? 'Enable' : 'Disable',
-              icon: disabled ? CircleCheck : Ban,
-              destructive: !disabled,
-              onSelect: () => setDialog({ type: 'status', staff: person }),
-            },
-          ]}
-        />
-      );
-    },
-    [canManage, openBadge],
-  );
   const columns = withLevelColumn(
-    staffColumns({ now, actionCell, onBadge: canRead ? openBadge : undefined }),
+    useStaffColumns({
+      canManage,
+      now,
+      zone,
+      setDialog,
+      onBadge: canRead ? openBadge : undefined,
+    }),
     useBadgePolicy(orgId),
   );
   const rows =
@@ -252,6 +200,29 @@ function OrganizationStaff({
           onClose={() => setDialog((current) => (current?.type === 'status' ? undefined : current))}
           onSaved={refresh}
         />
+      ) : null}
+      {canManage && (dialog?.type === 'link' || dialog?.type === 'unlink') ? (
+        dialog.type === 'link' ? (
+          <StaffLinkDialog
+            orgId={orgId}
+            staff={dialog.staff}
+            onClose={() => setDialog(undefined)}
+            onSaved={() => {
+              setDialog(undefined);
+              refresh();
+            }}
+          />
+        ) : (
+          <StaffUnlinkDialog
+            orgId={orgId}
+            staff={dialog.staff}
+            onClose={() => setDialog(undefined)}
+            onSaved={() => {
+              setDialog(undefined);
+              refresh();
+            }}
+          />
+        )
       ) : null}
       {canManage && dialog?.type === 'reset' ? (
         <StaffResetDialog

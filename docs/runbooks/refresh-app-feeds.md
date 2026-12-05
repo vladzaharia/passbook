@@ -14,7 +14,13 @@ Losing the F-Droid index key means everyone re-adds the repo.
 
 ## Prerequisites
 
-`gh` signed in with permission to run workflows. Secrets `FDROID_KEYSTORE_B64`, `FDROID_KEYSTORE_PASS` and variables `FDROID_KEY_ALIAS`, `FDROID_REPO_FINGERPRINT` are set.
+`gh` signed in with permission to run workflows. Secrets `FDROID_KEYSTORE_B64`, `FDROID_KEYSTORE_PASS` and variables `FDROID_KEY_ALIAS`, `FDROID_REPO_FINGERPRINT` are set. Every APK's signature is verified.
+
+The certificate comparison runs when the variable `ANDROID_READER_CERT_SHA256` (SHA-256 of the Android signing certificate, as in each `android-v*` release's `signature.txt`) is set; the run then fails if an APK is signed by another certificate. Without it the job shows a warning.
+
+```sh norun
+gh variable set ANDROID_READER_CERT_SHA256 --body 6326e93c1ba6ae7339d9bef3e0f44c645cc6293e9a3c1d7fb0a63cfd10871d8a
+```
 
 ## 1. Dispatch
 

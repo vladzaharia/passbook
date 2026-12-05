@@ -6,7 +6,6 @@ import {
   BulkPrintStartedSchema,
   BulkPrintStatusSchema,
 } from '../../../shared/contracts/index.ts';
-import { ForbiddenError } from '../../platform/errors.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import {
   actorFor,
@@ -18,14 +17,8 @@ import {
   tenantAuthorityOf,
 } from '../passes/http.ts';
 import { bulkPrintPdf, bulkPrintStatus, startBulkPrint } from './bulk-service.ts';
+import { bulkPrincipalOf } from './bulk-status.ts';
 import { PDF_HEADERS } from './pdf-service.ts';
-
-/** A job belongs to the user that started it, or to the org of the key that did. */
-function callerIdOf(auth: ReturnType<typeof authOf>): string {
-  if (auth.kind === 'session') return auth.userId;
-  if (auth.kind === 'api_key') return auth.orgId ?? auth.keyId;
-  throw new ForbiddenError();
-}
 
 type Router = ReturnType<typeof createRouter>;
 
@@ -49,8 +42,16 @@ export function registerBulkPrintRoutes(passesRoutes: Router): void {
       const auth = authOf(c);
       const authority = await tenantAuthorityOf(ctx, auth, body.orgId, 'passes:operate');
       const scope = { ...passScopeOf(c), orgId: authority.orgId };
-      const caller = { authority, userId: callerIdOf(auth), mode: scope.mode, actor: actorFor(c) };
-      return c.json(await startBulkPrint(ctx, caller, scope, body.ids, body.face), 202);
+      const caller = {
+        authority,
+        userId: bulkPrincipalOf(auth),
+        mode: scope.mode,
+        actor: actorFor(c),
+      };
+      return c.json(
+        await startBulkPrint(ctx, caller, scope, body.ids, body.face, body.oldKey),
+        202,
+      );
     },
   );
 
@@ -59,7 +60,12 @@ export function registerBulkPrintRoutes(passesRoutes: Router): void {
     const orgId = orgIdOf(auth, named);
     // The PDF holds the scan barcodes: reading a job needs the operate right that started it, for keys too.
     await tenantAuthorityOf(svc(c), auth, orgId, 'passes:operate');
-    return { orgId, userId: callerIdOf(auth), mode: passScopeOf(c).mode };
+    // Org admins see every job of the org; anyone else only their own.
+    const seeAll = await tenantAuthorityOf(svc(c), auth, orgId, 'org:manage').then(
+      () => true,
+      () => false,
+    );
+    return { orgId, userId: bulkPrincipalOf(auth), mode: passScopeOf(c).mode, seeAll };
   };
 
   register(

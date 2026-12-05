@@ -1,7 +1,7 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ApplyCtx, IdpRpc, Target } from './types.ts';
 
-const WRITABLE = new Set<string>(['console', 'developer', 'support', 'personal']);
+const WRITABLE = new Set<string>(['console', 'developer', 'support', 'personal', 'staff', 'beta']);
 /** A target the binding manages: a writable role or a custom group. */
 export const isManaged = (t: string): t is Target => WRITABLE.has(t) || /^g:[a-z]/.test(t);
 
@@ -14,8 +14,13 @@ export interface RunEnv {
   dry: boolean;
   /** Custom targets the binding refuses on their own (renamed or gone). */
   blocked: ReadonlySet<string>;
+  /** The binding writes the users group (`features.protectedMembers`); absent counts as yes. */
+  members?: boolean;
   /** Keeps the `idp-sync` lease alive; called after each subject. */
   renew: () => Promise<void>;
+  /** The run's one delegable sweep (`heldRuleTargets`), and whether its failure was logged. */
+  sweep?: Promise<number | null>;
+  heldLogged?: boolean;
 }
 
 /** More owner removals than this in an hour is a fault in the feed, not an owner's edit: they are recorded, not acted on. */

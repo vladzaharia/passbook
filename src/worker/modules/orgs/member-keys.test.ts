@@ -23,7 +23,22 @@ const key = (scopes: string[], options: { orgId?: string; mode?: 'live' | 'test'
     ...(options.mode ? { mode: options.mode } : {}),
     expiresAt: h.clock.now() + 30 * DAY,
   });
-const writer = () => key(['members:write']);
+// The scopes that cover every capability of pass_operator and read_only: a key never gives a role beyond its own.
+const writer = () =>
+  key([
+    'members:write',
+    'org:read',
+    'templates:read',
+    'passes:read',
+    'passes:write',
+    'messages:read',
+    'messages:write',
+    'scans:read',
+    'audit:read',
+    'logs:read',
+    'connections:read',
+    'billing:read',
+  ]);
 const base = (orgId = org.id) => `/api/v1/orgs/${orgId}`;
 const invite = (headers: Record<string, string>, roles: string[], email = 'new@a.test') =>
   h.call(`${base()}/invitations`, { method: 'POST', headers, json: { email, roles } });
@@ -65,6 +80,11 @@ describe('invitations by key', () => {
     expect(audit).toMatchObject({ actor_type: 'api_key', actor_id: k.id });
     expect(JSON.parse(audit?.detail ?? '{}')).toMatchObject({ via: 'api' });
     expect(h.mail[0]?.text).toContain(`${org.name} invited you to ${org.name}`);
+  });
+
+  it('refuses a role that holds more than the key scopes', async () => {
+    const k = await key(['members:write', 'org:read']);
+    await expectProblem(await invite(k.headers, ['pass_operator']), 403, 'KEY_ROLE_EXCEEDS_SCOPES');
   });
 
   it('refuses an administering role and writes nothing', async () => {
@@ -169,6 +189,26 @@ describe('memberships by key', () => {
       'KEY_CANNOT_ADMINISTER',
     );
     expect((await rolesOf(admin.membershipId))?.revoked_at).toBeNull();
+  });
+
+  it('lets a narrow key revoke or demote a pass_operator it could not give', async () => {
+    const k = await key([
+      'members:write',
+      'org:read',
+      'templates:read',
+      'passes:read',
+      'messages:read',
+      'scans:read',
+      'audit:read',
+      'logs:read',
+      'connections:read',
+      'billing:read',
+    ]);
+    const gone = await member('pass_operator');
+    const demoted = await member('pass_operator');
+    expect((await patch(k.headers, demoted.membershipId, ['read_only'])).status).toBe(200);
+    expect((await revokeMember(k.headers, gone.membershipId)).status).toBe(200);
+    expect((await rolesOf(gone.membershipId))?.revoked_at).not.toBeNull();
   });
 
   it('leaves a member promoted between the read and the write', async () => {

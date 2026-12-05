@@ -2,10 +2,12 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import type { PassDetailDto } from '@/shared/contracts/passes.ts';
 import type { TemplateDetailSchema } from '@/shared/contracts/templates.ts';
 import { ErrorState, SkeletonKeyValue, TabsContent } from '../../../ui/index.ts';
+import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
 import { AccessCard } from './access-card.tsx';
 import { AgreementsCard } from './agreements-card.tsx';
 import { ChannelsCard } from './channels-card.tsx';
 import { CheckInCard } from './check-in-card.tsx';
+import { CodeCard } from './code-card.tsx';
 import { ConnectionTab } from './connection-tab.tsx';
 import { DeliveryTab } from './delivery-tab.tsx';
 import type { PassDetailTab as Tab } from './detail-types.ts';
@@ -45,6 +47,7 @@ export function PassTabs({
   onNotice: (notice: Notice | null) => void;
   readOnly: boolean;
 }) {
+  const zone = useOrgTimeZone(pass.orgId);
   return (
     <>
       <TabsContent
@@ -56,6 +59,7 @@ export function PassTabs({
         {pass.stamps ? <StampsCard pass={pass} stamps={pass.stamps} readOnly={readOnly} /> : null}
         {pass.term ? <TermCard pass={pass} term={pass.term} readOnly={readOnly} /> : null}
         {template.data ? <AccessCard pass={pass} manifest={template.data.manifest} /> : null}
+        {template.data ? <CodeCard pass={pass} manifest={template.data.manifest} /> : null}
         {template.isError ? (
           <ErrorState inline error={template.error} onRetry={() => void template.refetch()} />
         ) : template.data ? (
@@ -88,7 +92,7 @@ export function PassTabs({
         />
       </TabsContent>
       <TabsContent value="sync" className="min-w-0">
-        <SyncTab pass={pass} active={tab === 'sync'} />
+        <SyncTab pass={pass} active={tab === 'sync'} timeZone={zone} />
       </TabsContent>
       <TabsContent value="delivery" className="min-w-0">
         <DeliveryTab pass={pass} readOnly={readOnly} />

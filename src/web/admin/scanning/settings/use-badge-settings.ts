@@ -8,8 +8,10 @@ import {
   OVERRIDE_BUDGET,
 } from '@/shared/contracts/assurance.ts';
 import { useSaveSettings, useSettings } from '@/web/admin/settings/queries.ts';
+import { ApiError } from '@/web/lib/errors.ts';
 import { handleStaleSave } from '@/web/lib/stale-save.ts';
 import { isStepUp, requestStepUp } from '@/web/lib/step-up.ts';
+import { useServerFields } from '@/web/ui/form.tsx';
 import type { SaveResult } from '@/web/ui/save-bar.tsx';
 import { useSavedToast } from '@/web/ui/save-bar-group.tsx';
 import { toast } from '@/web/ui/toaster.tsx';
@@ -62,6 +64,15 @@ export function readBadgeDraft({ items }: Items): BadgeDraft {
 export const topRefused = (draft: BadgeDraft) =>
   draft['scan.levels.signIn'] === 'top' || draft['scan.levels.approve'] === 'top';
 
+/** The level fields the server refused as Polaris ID (SCAN_LEVEL_TOP_REFUSED), by key. */
+export function topRefusedFields(cause: unknown): Record<string, string> | undefined {
+  if (!(cause instanceof ApiError)) return undefined;
+  const found = cause.issues.filter(
+    (i) => i.code === 'SCAN_LEVEL_TOP_REFUSED' && i.path.startsWith('scan.levels.'),
+  );
+  return found.length ? Object.fromEntries(found.map((i) => [i.path, i.message])) : undefined;
+}
+
 /** Draft, diff and save for the badge policy, with the Polaris ID step-up a weakening save needs. */
 export function useBadgeSettings(orgId: string) {
   const scope = `org:${orgId}`;
@@ -70,6 +81,7 @@ export function useBadgeSettings(orgId: string) {
   const client = useQueryClient();
   const saved = useSavedToast();
   const [edits, setEdits] = useState<Partial<BadgeDraft>>({});
+  const refused = useServerFields();
   const stored = settings.data ? readBadgeDraft(settings.data) : undefined;
   const draft = stored ? { ...stored, ...edits } : undefined;
   const changed = stored && draft ? KEYS.filter((key) => draft[key] !== stored[key]) : [];
@@ -77,13 +89,16 @@ export function useBadgeSettings(orgId: string) {
     stored && draft && changed.some((key) => needsStepUp(key, stored[key], draft[key])),
   );
 
-  const edit = <K extends BadgeKey>(key: K, value: BadgeDraft[K]) =>
+  const edit = <K extends BadgeKey>(key: K, value: BadgeDraft[K]) => {
+    refused.clear(key);
     setEdits((prev) => ({ ...prev, [key]: value }));
+  };
 
   async function submit(): Promise<SaveResult> {
     if (!draft || changed.length === 0) return 'saved';
     if (topRefused(draft)) return 'refused';
     const values = Object.fromEntries(changed.map((key) => [key, draft[key]]));
+    refused.clear();
     try {
       await save.mutateAsync(values);
       setEdits({});
@@ -99,6 +114,11 @@ export function useBadgeSettings(orgId: string) {
         });
         return 'failed';
       }
+      const top = topRefusedFields(cause);
+      if (top) {
+        refused.set(top);
+        return 'refused';
+      }
       if (!handleStaleSave(cause, () => settings.refetch())) toast.error(cause, C.saveFailed);
       return 'failed';
     }
@@ -112,7 +132,11 @@ export function useBadgeSettings(orgId: string) {
     stepUp,
     saving: save.isPending,
     edit,
-    discard: () => setEdits({}),
+    refusedFields: refused.fields,
+    discard: () => {
+      refused.clear();
+      setEdits({});
+    },
     submit,
   };
 }

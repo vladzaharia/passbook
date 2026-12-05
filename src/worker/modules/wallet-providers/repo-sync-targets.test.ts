@@ -19,7 +19,8 @@ async function withoutTrigger(
     | 'credential_ref_keyset_no_update'
     | 'wallet_samsung_ref_keyset_immutable'
     | 'wallet_provider_operation_keyset_immutable'
-    | 'wallet_provider_instance_keyset_immutable',
+    | 'wallet_provider_instance_keyset_immutable'
+    | 'wallet_provider_instances_identity_immutable',
   action: () => Promise<void>,
 ): Promise<void> {
   const trigger = await first<{ sql: string }>(
@@ -160,5 +161,46 @@ describe('Samsung sync target keyset authority', () => {
     ).toEqual(['DE', 'FR', 'GB', 'US']);
     expect(await finishSamsungSyncTarget(t.kit.ctx, claim, 'GB', { kind: 'success' })).toBe(true);
     expect(await beginSamsungSyncTarget(t.kit.ctx, claim, 'US')).toBe(1);
+  });
+});
+
+describe('Samsung sync targets are bound to a Samsung instance', () => {
+  it('refuses begin and finish when the instance is not Samsung', async () => {
+    const t = await setupSamsungCallbacks();
+    const db = t.kit.env.DB;
+    const now = t.kit.clock.now();
+    const claim = {
+      instanceId: t.operation.instanceId,
+      orgId: t.operation.orgId,
+      mode: t.operation.mode,
+      provider: 'samsung' as const,
+      version: t.operation.version,
+      claimHandle: newWalletClaimHandle(),
+      now,
+    };
+    for (const country of ['GB', 'US'])
+      await run(
+        db,
+        'INSERT INTO wallet_samsung_country_hints (ref_id, country_code, received_at) VALUES (?, ?, ?)',
+        [t.referenceId, country, now],
+      );
+    expect(await claimWalletOperation(walletJobCtx(db), claim)).toBe('claimed');
+    await ensureSamsungSyncTargets(t.kit.ctx, claim, 'UPDATED');
+    // GB is in flight (finish is due); US is pending (begin is due).
+    expect(await beginSamsungSyncTarget(t.kit.ctx, claim, 'GB')).toBe(1);
+    await withoutTrigger(db, 'wallet_provider_instances_identity_immutable', async () => {
+      await run(db, "UPDATE wallet_provider_instances SET provider = 'google' WHERE id = ?", [
+        claim.instanceId,
+      ]);
+    });
+    expect(await beginSamsungSyncTarget(t.kit.ctx, claim, 'US')).toBeNull();
+    expect(await finishSamsungSyncTarget(t.kit.ctx, claim, 'GB', { kind: 'success' })).toBe(false);
+    await withoutTrigger(db, 'wallet_provider_instances_identity_immutable', async () => {
+      await run(db, "UPDATE wallet_provider_instances SET provider = 'samsung' WHERE id = ?", [
+        claim.instanceId,
+      ]);
+    });
+    expect(await beginSamsungSyncTarget(t.kit.ctx, claim, 'US')).toBe(1);
+    expect(await finishSamsungSyncTarget(t.kit.ctx, claim, 'GB', { kind: 'success' })).toBe(true);
   });
 });

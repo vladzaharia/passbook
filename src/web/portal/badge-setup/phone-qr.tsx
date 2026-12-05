@@ -1,5 +1,5 @@
 import { BADGE_SETUP_COPY } from '@/shared/copy/scan-badges.ts';
-import { QrTile } from '../holder-qr.tsx';
+import { QrTile } from '../../ui/qr-tile.tsx';
 import { setupUrl } from './derive.ts';
 
 /** A desktop's way on: the setup route as a QR, never the code or a fragment. */

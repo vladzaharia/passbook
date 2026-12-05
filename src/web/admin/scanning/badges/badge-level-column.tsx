@@ -42,8 +42,20 @@ export function withLevelColumn<T extends DataColumnDef<ScanStaff, never>>(
       <LevelMeter compact level={staffLevel(row.original, policy)} />
     ),
   } as unknown as T;
+  const overrides = {
+    id: 'overrides',
+    header: C.thisHour,
+    meta: { nowrap: true, hideBelow: 'lg' },
+    cell: ({ row }: { row: { original: ScanStaff } }) =>
+      row.original.overridesThisHour === undefined ? null : (
+        <OverridesMeter
+          used={row.original.overridesThisHour}
+          limit={policy.overrideBudgetPerHour}
+        />
+      ),
+  } as unknown as T;
   const at = columns.findIndex((c) => c.id === 'badge');
   return at < 0
-    ? [...columns, level]
-    : [...columns.slice(0, at + 1), level, ...columns.slice(at + 1)];
+    ? [...columns, level, overrides]
+    : [...columns.slice(0, at + 1), level, overrides, ...columns.slice(at + 1)];
 }

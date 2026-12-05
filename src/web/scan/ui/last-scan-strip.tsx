@@ -1,8 +1,8 @@
-import { CloudOff, Minus, Undo2 } from 'lucide-react';
+import { Minus, Undo2 } from 'lucide-react';
 import type { AssuranceFactor } from '../../../shared/contracts/assurance.ts';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
 import { CredentialChip } from '../../ui/credential-chip.tsx';
-import { DISC_GLYPH } from './disc-glyph.ts';
+import { VerdictGlyph } from '../result/verdict-glyph.tsx';
 
 export type StripKind = 'ok' | 'heads_up' | 'refused' | 'system';
 
@@ -32,7 +32,7 @@ export function LastScanStrip({
   onUndo?: () => void;
   onView?: () => void;
 }) {
-  const Glyph = entry?.icon === 'offline' ? CloudOff : entry ? DISC_GLYPH[entry.kind] : Minus;
+  const kind = entry?.icon === 'offline' ? 'system' : entry?.kind;
   return (
     <div className="scan-dock-strip" data-testid="scan-last">
       <button
@@ -47,8 +47,8 @@ export function LastScanStrip({
               : 'None on this device. Open recent scans'
         }
       >
-        <span aria-hidden className="scan-strip-disc" data-kind={entry?.kind}>
-          <Glyph size={15} strokeWidth={2.5} />
+        <span aria-hidden className="scan-strip-disc" data-kind={kind}>
+          {kind ? <VerdictGlyph kind={kind} size="disc" /> : <Minus size={16} strokeWidth={2} />}
         </span>
         <span aria-hidden className="scan-strip-text">
           <span className="scan-strip-title" dir="auto">

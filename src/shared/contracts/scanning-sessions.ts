@@ -1,13 +1,6 @@
 import { z } from 'zod';
 import { isStaffDeviceRole } from '../scan-roles.ts';
-import {
-  IdSchema,
-  ModeSchema,
-  PageQuerySchema,
-  PlainLineSchema,
-  pageOf,
-  TimestampSchema,
-} from './common.ts';
+import { IdSchema, ModeSchema, PlainLineSchema, pageOf, TimestampSchema } from './common.ts';
 import { NfcReaderSettingsSchema, NfcReaderStatusSchema } from './nfc-reader.ts';
 import { SessionTagRulesSchema } from './nfc-tags.ts';
 import {
@@ -28,7 +21,7 @@ import {
   StaffDeviceFieldsSchema,
   staffDeviceFieldsValid,
 } from './scan-device.ts';
-import { AppliedTypeSchema, DeviceTypeFieldsSchema } from './scan-device-type.ts';
+import { AppliedTypeSchema, DeviceTypeEmittedSchema } from './scan-device-type.ts';
 import { AdmitsSchema, DeviceRoleSchema } from './scanners.ts';
 import { ScanDeviceOverridesWriteSchema } from './scanning-device-overrides-write.ts';
 
@@ -123,10 +116,11 @@ export const SessionHoursSchema = z
     return weekly.length > 0 && spans.every((s) => s !== undefined && s.slice(0, 5) !== s.slice(6));
   }, 'Add at least one span; start and end differ.');
 export type SessionHours = z.infer<typeof SessionHoursSchema>;
-/** A manual override of the hours until `until` (an instant). */
+/** A manual override of the hours until `until` (an instant); `source` is absent on older holds. */
 export const SessionHoldSchema = z.strictObject({
   state: z.enum(['open', 'closed']),
   until: TimestampSchema,
+  source: z.enum(['console', 'door']).optional(),
 });
 export type SessionHold = z.infer<typeof SessionHoldSchema>;
 /** Computed by the server at read time; ignores `status`, which stays the master switch. */
@@ -163,10 +157,13 @@ export const ScanningSessionSchema = z.object({
   deviceCount: z.number().int(),
   onlineCount: z.number().int(),
   today: z.number().int(),
+  /** Set once archived: hidden from the default list and read-only until restored. */
+  archivedAt: TimestampSchema.nullable().optional(),
+  /** The later of the last change and the newest device check-in. */
+  lastActivityAt: TimestampSchema.optional(),
 });
 export type ScanningSession = z.infer<typeof ScanningSessionSchema>;
 export const ScanningSessionListSchema = pageOf(ScanningSessionSchema);
-export const ScanningSessionQuerySchema = PageQuerySchema.extend({ orgId: IdSchema.optional() });
 export const CreateScanningSessionSchema = z.strictObject({
   orgId: IdSchema,
   name: PlainLineSchema(80),
@@ -175,20 +172,6 @@ export const CreateScanningSessionSchema = z.strictObject({
   settings: ScanningSessionSettingsSchema.partial().optional(),
   zoneIds: ZoneIdsSchema.optional(),
   hours: SessionHoursSchema.nullable().optional(),
-});
-/** No defaults: a field that is absent is left as it is (a name-only edit keeps scope and settings). */
-export const UpdateScanningSessionSchema = z.strictObject({
-  name: PlainLineSchema(80).optional(),
-  timeZone: TimeZoneSchema.optional(),
-  accepts: AdmitsSchema.nullable().optional(),
-  settings: ScanningSessionSettingsSchema.partial().optional(),
-  zoneIds: ZoneIdsSchema.optional(),
-  hours: SessionHoursSchema.nullable().optional(),
-  status: ScanningSessionStatusSchema.optional(),
-  remoteApprovals: z.boolean().optional(),
-  /** With status `ended`: revoke every device of the session in the same write. Default false. */
-  removeDevices: z.boolean().optional(),
-  revision: TimestampSchema.optional(),
 });
 /** Close now, Open now (until at most 24 h ahead; default by the schedule) or Back to hours. */
 export const SessionHoldRequestSchema = z.discriminatedUnion('action', [
@@ -216,7 +199,7 @@ export const ScanningDeviceSchema = z.object({
   effectiveSurface: ScanSurfaceSchema.nullable(),
   /** Derived from `allowedTypes` (`allowedSurfacesOf`) until the resolver takes types (T2). */
   allowedSurfaces: z.array(ScanSurfaceSchema).optional(),
-  ...DeviceTypeFieldsSchema.shape,
+  ...DeviceTypeEmittedSchema.shape,
   /** A Staff device's pinned input mode; null on every other kind. Absent from an older server: `auto`. */
   input: ScanInputPinSchema.nullable().optional(),
   ...StaffDeviceFieldsSchema.shape,
@@ -225,10 +208,13 @@ export const ScanningDeviceSchema = z.object({
   settings: ScannerSettingsSchema.omit({ display: true }),
   /** A kiosk's own settings (`KioskDeviceSettingsSchema`, scan-kiosk.ts); absent on every other device. */
   kiosk: z.record(z.string(), z.unknown()).nullable().optional(),
+  /** A customer or monitor screen's allowed networks (D07-05); absent on every other device. Empty: any. Null: stored but unreadable, the screen is refused until a list is saved. */
+  screenNetwork: z.array(z.string()).nullable().optional(),
   capabilities: ScanDeviceCapabilitiesSchema.nullable(),
   /** The external NFC reader setting and its last report (NR8 fills them); absent until the server sends them. */
   nfcReader: NfcReaderSettingsSchema.optional(),
   nfcReaderStatus: NfcReaderStatusSchema.nullable().optional(),
+  readerEpoch: z.number().int().min(0).optional(),
   reportedAt: TimestampSchema.nullable(),
   paired: z.boolean(),
   online: z.boolean(),
@@ -270,7 +256,7 @@ export const ScanningSessionDetailSchema = ScanningSessionSchema.extend({
   devices: z.array(ScanningDeviceSchema),
   activity: SessionActivitySchema.shape.items.default([]),
 });
-const STAFF_KEYS = ['surface', 'input', ...Object.keys(StaffDeviceFieldsSchema.shape)];
+const STAFF_KEYS = ['surface', 'input', 'nfcReader', ...Object.keys(StaffDeviceFieldsSchema.shape)];
 const staffOnly = (d: Record<string, unknown>) =>
   isStaffDeviceRole(d.deviceRole) || STAFF_KEYS.every((key) => d[key] === undefined);
 const STAFF_ONLY = 'A layout, owner, sign-in ceiling, alerts and coverage are for a Staff device.';
@@ -285,6 +271,8 @@ export const CreateScanningDeviceSchema = z
     surface: ScanSurfaceSchema.optional(),
     /** A Staff device only. Absent: `auto`. */
     input: ScanInputPinSchema.optional(),
+    /** A Staff device only. Absent: the role default. */
+    nfcReader: NfcReaderSettingsSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
     overrides: ScanDeviceOverridesWriteSchema.default({}),
   })
@@ -297,6 +285,8 @@ export const UpdateScanningDeviceSchema = z
     surface: ScanSurfaceSchema.optional(),
     /** A Staff device only. Absent: unchanged. */
     input: ScanInputPinSchema.optional(),
+    /** A Staff device only. Absent: unchanged. */
+    nfcReader: NfcReaderSettingsSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
     overrides: ScanDeviceOverridesWriteSchema.optional(),
     revision: TimestampSchema.optional(),

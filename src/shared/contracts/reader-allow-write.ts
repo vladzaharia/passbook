@@ -1,3 +1,5 @@
+import type { TagLock } from './nfc-tag-writes.ts';
+
 /**
  * The Type 2 half of the `write` allow-list, as data plus matchers over bytes, for Basic tags (NTAG21x and
  * Ultralight). `reader-bridge.ts` adds it to the `read` list; Swift and Java copy the data and run the shared
@@ -10,15 +12,15 @@
  *
  * `write` = user pages, plus the chip's CFG0, CFG1, PWD and PACK pages with masks: CFG1 ACCESS needs PROT 0
  * and CFGLCK 0, AUTHLIM 0 (a bad-password counter would lock the tag out for good), CFG0 AUTH0 at least 4.
- * `lock` is a flag on the `write` intent, never a separate intent, so `read` and `program` messages are
- * unchanged. It adds the permanent steps: static lock bytes (page 2, bytes 2 and 3), page 3 byte 3 = `0F`,
- * the chip's dynamic lock page (bytes 0 to 2 only inside the chip's `dynLock` mask, the rest are RFUI and must
- * be 0, byte 3 `00`) and CFGLCK. The page's `lock` flag is a
- * request. The native layer honours it only after fetching the hold from the server with the device credential
- * and seeing `lock` allowed there. Its meaning is "the hold was verified" (shells pass `holdAllowsLock()`). With
- * `lock` false these are refused for every chip: writes to the PWD, PACK and config pages (CFG0, CFG1), `1B`
- * PWD_AUTH (rewriting a protected tag needs the server-sealed password), and, on an `unknown` chip, any write
- * above page `0x27` whatever the tag's CC claims. With `lock` true the bounds are exactly the ones above.
+ * What a write may do depends on a `TagLock` level, never a boolean. `none`: user pages only. `password`: also
+ * the chip's PWD, PACK, CFG0 (AUTH0 at least 4), CFG1 (ACCESS needs PROT 0, AUTHLIM 0 and CFGLCK 0, so bit
+ * `0x40` stays clear) and `1B` PWD_AUTH. `permanent`: also the permanent steps: static lock bytes (page 2,
+ * bytes 2 and 3), page 3 byte 3 = `0F`, the chip's dynamic lock page (bytes 0 to 2 only inside the chip's
+ * `dynLock` mask, the rest are RFUI and must be 0, byte 3 `00`) and CFGLCK. The level is NEVER the page's word:
+ * the page's `lock` flag is a request that can only narrow. The native layer fetches the hold from the server
+ * as the scanner session (fetched natively), runs `verifyTagHold` and passes `effectiveLock(pageLock,
+ * verdict.lock)`. On an `unknown` chip, any write above page `0x27` is refused whatever the tag's CC claims,
+ * at every level. A `password` hold therefore cannot set lock bits or CFGLCK: that damage is irreversible.
  * Ultralight C has no password lock and its counter, AUTH0/AUTH1 and 3DES key pages (`29` to `2F`) are never
  * writable. Page 0, 1 and the UID are never writable.
  *
@@ -99,13 +101,19 @@ export const TYPE2_WRITE_LEN = { 162: 6, 27: 5 } as const;
 /** Last page an unknown chip may write without a confirmed size, whatever its CC claims. */
 const UNKNOWN_USER_LAST = 0x27;
 
-/** Whether `A2 page data` (data is 4 bytes) may write that page. */
+/** The level a shell applies: the verified hold's, or `none` when the page did not ask for a lock (a flag only narrows). */
+export const effectiveLock = (pageLock: boolean, verdict: TagLock): TagLock =>
+  pageLock ? verdict : 'none';
+
+/** Whether `A2 page data` (data is 4 bytes) may write that page at that lock level. */
 export function type2PageOk(
   ctx: Type2Context,
   page: number,
   data: number[],
-  lock: boolean,
+  lock: TagLock = 'none',
 ): boolean {
+  const pw = lock !== 'none';
+  const perm = lock === 'permanent';
   const row: Type2ChipRow | undefined = ctx.chip === 'unknown' ? undefined : TYPE2_CHIPS[ctx.chip];
   const userLast = row
     ? row.userLast
@@ -118,36 +126,36 @@ export function type2PageOk(
   if (page === row.lock) {
     const mask = row.dynLock;
     return (
-      lock &&
+      perm &&
       mask !== undefined &&
       (data[3] ?? 0) === 0 &&
       mask.every((m, i) => ((data[i] ?? 0) & ~m) === 0)
     );
   }
-  if (page === 2) return lock && data.join() === '0,0,255,255';
+  if (page === 2) return perm && data.join() === '0,0,255,255';
   if (page === 3)
     return (
-      (lock && data.join() === '0,0,0,15') ||
+      (perm && data.join() === '0,0,0,15') ||
       (row.format !== undefined && data.join() === `225,16,${row.format},0`)
     );
-  if (c && page === c.cfg0) return lock && (data[3] ?? 0) >= 4;
+  if (c && page === c.cfg0) return pw && (data[3] ?? 0) >= 4;
   if (c && page === c.cfg1) {
     const access = data[0] ?? 0;
-    return lock && (access & 0x80) === 0 && (access & 0x07) === 0;
+    return pw && (access & 0x80) === 0 && (access & 0x07) === 0 && (perm || (access & 0x40) === 0);
   }
-  return lock && c !== undefined && (page === c.pwd || page === c.pack);
+  return pw && c !== undefined && (page === c.pwd || page === c.pack);
 }
 
 /** One Type 2 write command (command byte first): `A2 page d0..d3` or `1B pwd0..pwd3`. */
-export function type2WriteOk(cmd: number[], ctx: Type2Context, lock = false): boolean {
+export function type2WriteOk(cmd: number[], ctx: Type2Context, lock: TagLock = 'none'): boolean {
   const want = (TYPE2_WRITE_LEN as Record<number, number>)[cmd[0] ?? -1];
   if (want === undefined || cmd.length !== want) return false;
-  if (cmd[0] === 0x1b) return lock && ctx.chip !== 'unknown' && ctx.chip !== 'mf0ulc';
+  if (cmd[0] === 0x1b) return lock !== 'none' && ctx.chip !== 'unknown' && ctx.chip !== 'mf0ulc';
   return type2PageOk(ctx, cmd[1] ?? -1, cmd.slice(2), lock);
 }
 
 /** `FF D6 00 page 04 d0..d3`: PC/SC update binary of one 4-byte page. */
-export function pageUpdateOk(b: number[], ctx: Type2Context, lock = false): boolean {
+export function pageUpdateOk(b: number[], ctx: Type2Context, lock: TagLock = 'none'): boolean {
   return (
     b.length === 9 &&
     b[2] === 0x00 &&

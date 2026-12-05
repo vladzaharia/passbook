@@ -40,6 +40,7 @@ export const BADGE_ADMIN_COPY = {
   badgePin: 'Badge PIN',
   noPin: 'No PIN',
   level: 'Level',
+  thisHour: 'This hour',
 } as const;
 
 /** A badge time in the org zone, with the zone named: "Dec 9, 5:00 PM PST". */

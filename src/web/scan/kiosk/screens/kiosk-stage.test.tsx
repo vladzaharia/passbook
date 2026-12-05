@@ -40,10 +40,22 @@ describe('kiosk screens', () => {
     expect(few.container.querySelector('[data-action="code"]')).not.toBeNull();
   });
 
-  it('hides entries that need the network while offline', () => {
-    const { container } = show(KIOSK_CASES.offline?.() as KioskState, ALL);
+  it('the offline desk screen does not repeat its title as a note', () => {
+    const base = KIOSK_CASES['offline-desk']?.() as KioskState;
+    const { queryAllByText } = show(base, ALL);
+    expect(queryAllByText(/^please see the desk\.?$/i)).toHaveLength(1);
+  });
+
+  it('keeps entries during the first 10 s offline', () => {
+    const base = KIOSK_CASES.offline?.() as KioskState;
+    const { container } = show({ ...base, now: base.net.since + 9_999 }, ALL);
+    expect(container.querySelector('[data-action="findMe"]')).not.toBeNull();
+  });
+
+  it('hides entries that need the network after 10 s offline', () => {
+    const base = KIOSK_CASES.offline?.() as KioskState;
+    const { container } = show({ ...base, now: base.net.since + 10_000 }, ALL);
     expect(container.querySelector('[data-action="findMe"]')).toBeNull();
-    expect(container.querySelector('[data-action="help"]')).not.toBeNull();
   });
 
   it('buttons dispatch the core events', () => {
@@ -75,7 +87,7 @@ describe('kiosk screens', () => {
 
   it('a refusal offers Get help only when the help panel exists', () => {
     for (const name of ['see-desk', 'locked']) {
-      const none = show(KIOSK_CASES[name]?.() as KioskState);
+      const none = show(KIOSK_CASES[name]?.() as KioskState, { ...ALL, help: false });
       expect(none.container.querySelector('[data-testid="kiosk-help"]'), name).toBeNull();
       expect(none.container.querySelector('[data-testid="kiosk-done"]'), name).not.toBeNull();
       none.unmount();
@@ -135,10 +147,13 @@ describe('kiosk screens', () => {
       ...(KIOSK_CASES['offline-desk']?.() as KioskState),
       rosterQualifies: false,
     };
+    if (state.config)
+      state.config = {
+        ...state.config,
+        help: { ...state.config.help, unstaffedText: 'The desk is by the door.' },
+      };
     const { container } = show(state);
-    expect(container.querySelector('.kview-sub')?.textContent).toBe(
-      state.config?.help.unstaffedText,
-    );
+    expect(container.querySelector('.kview-sub')?.textContent).toBe('The desk is by the door.');
   });
 
   it('closed and paused show no personal data and dim', () => {

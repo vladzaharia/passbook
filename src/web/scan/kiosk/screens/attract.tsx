@@ -4,7 +4,7 @@ import { SCAN_HANDHELD_COPY } from '../../../../shared/copy/scan-handheld.ts';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { CustomerBuddy } from '../../live/customer-buddy.tsx';
 import type { CameraStatus } from '../../machine/types.ts';
-import { entriesOf } from '../reduce.ts';
+import { entriesOf, offlineDesk } from '../reduce.ts';
 import type { KioskState } from '../types.ts';
 import { Finder } from './finder.tsx';
 import { type Brand, type Dispatch, KioskBrand } from './kiosk-chrome.tsx';
@@ -15,21 +15,36 @@ function Action({
   label,
   onClick,
   id,
+  note,
 }: {
   icon: ReactNode;
   label: string;
   onClick: () => void;
   id: string;
+  /** Shown under the label with the action off: why it cannot be used now. */
+  note?: string;
 }) {
   return (
-    <button type="button" className="kiosk-action" data-action={id} onClick={onClick}>
+    <button
+      type="button"
+      className="kiosk-action"
+      data-action={id}
+      disabled={note !== undefined}
+      onClick={onClick}
+    >
       <span aria-hidden className="kiosk-action-icon">
         {icon}
       </span>
       <span>{label}</span>
+      {note ? <small>{note}</small> : null}
     </button>
   );
 }
+
+const offlineWalkIn = (state: KioskState, panels: KioskPanels): boolean =>
+  panels.walkin &&
+  offlineDesk(state) &&
+  Boolean(state.config?.entries.walkIn && state.config.walkIn);
 
 /** Home: the finder and the buddy, then one button per entry the settings turn on. */
 export function Attract({
@@ -58,7 +73,9 @@ export function Attract({
   const cfg = state.config;
   const entries = entriesOf(state);
   const act = actionsOf(entries, panels);
-  const anyAction = Object.values(act).some(Boolean);
+  // Walk-in needs the server: offline it stays on the screen, off, and says why.
+  const walkOff = offlineWalkIn(state, panels);
+  const anyAction = Object.values(act).some(Boolean) || walkOff;
   const kind = cfg?.findMeKinds[0];
   const offline = !state.net.online;
   return (
@@ -126,11 +143,12 @@ export function Attract({
               onClick={() => dispatch({ type: 'open', to: 'code' })}
             />
           ) : null}
-          {act.walkIn ? (
+          {act.walkIn || walkOff ? (
             <Action
               id="walkIn"
               icon={<UserPlus />}
               label={KIOSK_COPY.home.newHere}
+              {...(walkOff ? { note: KIOSK_COPY.failure.offline } : {})}
               onClick={() => dispatch({ type: 'open', to: 'walkin' })}
             />
           ) : null}

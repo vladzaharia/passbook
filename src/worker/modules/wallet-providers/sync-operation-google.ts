@@ -12,6 +12,7 @@ import { getApprovedProjection } from './projection-service.ts';
 import { renderGoogleProjection } from './render-projection.ts';
 import { getGoogleBindingClass, hadSucceededUpsert } from './repo-google-class.ts';
 import { readPassSnapshot } from './repo-instance.ts';
+import { googleRollingWrite, markGoogleRollingEmitted } from './rolling-google.ts';
 import {
   inactivateGoogleRuntimeObject,
   upsertGoogleRuntimeClass,
@@ -48,7 +49,7 @@ export async function runGoogleWalletProviderOperation(
     if (op.kind === 'revoke') {
       providerStarted = true;
       // G5: PUT inactive, then GET to confirm. Only a confirmed revoke lets retirement settle.
-      const issued = await getGoogleBindingClass(ctx.env.DB, op.instanceId);
+      const issued = await getGoogleBindingClass(ctx.env.DB, op, op.instanceId);
       confirmed = await inactivateGoogleRuntimeObject(ctx, binding.scope, {
         ...identity,
         ...(binding.original.projection.schema === 2 ? { type } : {}),
@@ -120,7 +121,7 @@ export async function runGoogleWalletProviderOperation(
             retryable: true,
           });
         }
-        const issued = await getGoogleBindingClass(ctx.env.DB, op.instanceId);
+        const issued = await getGoogleBindingClass(ctx.env.DB, op, op.instanceId);
         if (
           typeof compiled === 'string' ||
           binding.original.projection.schema !== 2 ||
@@ -184,21 +185,27 @@ export async function runGoogleWalletProviderOperation(
             orgId: op.orgId,
           });
         await assertCurrent();
+        // PassBook owns the object's `messages` (decision 3): the delivered history, or the voided message.
+        // A message in doubt may be on the card: with it unresolved, `messages` is left out of the write.
+        const body =
+          prepared.blocked && (passJson as PassJson | null)?.voided !== true
+            ? compiled.objectBody
+            : (withMessageHistory(
+                compiled.objectBody as unknown as GoogleObjectCommon,
+                prepared.history,
+                (passJson as PassJson | null)?.voided === true,
+                ctx.clock.now(),
+              ) as unknown as GoogleGenericProjection);
+        const rolled = await googleRollingWrite(ctx, op, body);
+        // Flag before the call: a failure leaves a stale 1 (one extra PUT), never a stale 0 that would skip the clearing PUT.
+        if (rolled.rolling) await markGoogleRollingEmitted(ctx, op, true);
         await upsertGoogleRuntimeObject(ctx, binding.scope, {
           ...identity,
           ...partition,
-          // PassBook owns the object's `messages` (decision 3): the delivered history, or the voided message.
-          // A message in doubt may be on the card: with it unresolved, `messages` is left out of the write.
-          projection:
-            prepared.blocked && (passJson as PassJson | null)?.voided !== true
-              ? compiled.objectBody
-              : (withMessageHistory(
-                  compiled.objectBody as unknown as GoogleObjectCommon,
-                  prepared.history,
-                  (passJson as PassJson | null)?.voided === true,
-                  ctx.clock.now(),
-                ) as unknown as GoogleGenericProjection),
+          projection: rolled.projection,
+          replaceCodes: rolled.replaceCodes,
         });
+        await markGoogleRollingEmitted(ctx, op, rolled.rolling);
         // Object first, message second: a message failure never fails the write it describes.
         await sendGoogleMessage(execution, binding.scope, messageIdentity, prepared);
         const settled = await complete(ctx, claim, op, { kind: 'success' });
@@ -243,10 +250,14 @@ export async function runGoogleWalletProviderOperation(
         onProviderResponse,
       });
       await assertCurrent();
+      const rolled = await googleRollingWrite(ctx, op, rendered.objectProjection);
+      if (rolled.rolling) await markGoogleRollingEmitted(ctx, op, true);
       await upsertGoogleRuntimeObject(ctx, binding.scope, {
         ...identity,
-        projection: rendered.objectProjection,
+        projection: rolled.projection,
+        replaceCodes: rolled.replaceCodes,
       });
+      await markGoogleRollingEmitted(ctx, op, rolled.rolling);
     }
     return complete(
       ctx,
@@ -255,13 +266,27 @@ export async function runGoogleWalletProviderOperation(
       confirmed ? { kind: 'success', confirmed } : { kind: 'success' },
     );
   } catch (error) {
-    if (execution.fenceLost) return holdClaim();
+    if (execution.fenceLost) {
+      ctx.log.warn('wallet.google_sync_held', {
+        code: 'WALLET_GOOGLE_SYNC_FENCE',
+        orgId: op.orgId,
+      });
+      return holdClaim();
+    }
     if (!providerStarted) {
       return complete(ctx, claim, op, { kind: 'failure', reason: 'rejected', retryable: false });
     }
     const failure = classifyWalletSyncFailure('google', op.attempts, error, op.kind);
     // A lost authority fence does not settle an ambiguous provider transport.
     if (failure.disposition === 'uncertain') {
+      // The only trace of why a run is left in doubt: the class of error and the provider status, never its body.
+      ctx.log.warn('wallet.google_sync_uncertain', {
+        code: 'WALLET_GOOGLE_SYNC_UNCERTAIN',
+        orgId: op.orgId,
+        error: (error as Error | undefined)?.name ?? 'unknown',
+        errorCode: (error as { code?: string } | undefined)?.code ?? null,
+        status: failure.status,
+      });
       await markWalletClaimUncertain(ctx, { ...claim, now: ctx.clock.now() });
       return 'uncertain';
     }

@@ -1,5 +1,6 @@
 import { type KioskView, KioskWalkInSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import { ScanApiError } from '../api/scan-api.ts';
+import { BadgePinRequired } from '../api/scan-api-badge.ts';
 import type { KioskApi } from './api.ts';
 import type { KioskEffect, KioskInput, KioskSource, KioskState } from './types.ts';
 
@@ -21,6 +22,11 @@ export interface EffectEnv {
 }
 
 const SIGN_OUT_RETRY_MS = 3000;
+/** A replay while the first request still runs: wait and send the same key again, a few times. */
+const IN_PROGRESS_RETRIES = 3;
+const IN_PROGRESS_BACKOFF_MS = 1000;
+const inProgress = (error: unknown): boolean =>
+  error instanceof ScanApiError && error.status === 409 && error.code === 'IDEMPOTENCY_IN_PROGRESS';
 
 type Failure = { kind: 'network' | 'rate' | 'server'; retryAfterMs?: number };
 
@@ -98,20 +104,39 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
             handles: fx.handles,
             ...(fx.requestId ? { approval: { requestId: fx.requestId } } : {}),
           },
-          { signal },
+          // Once sent, a confirm is not cancelled: the check-in may already stand, and its answer
+          // is dropped by epoch if the screen moved on.
         ),
       );
     case 'walkIn': {
-      const body = KioskWalkInSchema.safeParse({
-        details: fx.draft.details,
-        acceptances: fx.draft.acceptances,
-        ...(fx.draft.hostId ? { hostId: fx.draft.hostId } : {}),
-        idempotencyKey: fx.draft.idempotencyKey,
-      });
+      const body = KioskWalkInSchema.safeParse(fx.body);
       if (!body.success)
         return dispatch({ type: 'fail', epoch: fx.epoch, source: 'walkin', kind: 'server' });
-      return view(fx.epoch, 'walkin', api.walkIn(body.data));
+      const send = async (): Promise<KioskView> => {
+        for (let n = 0; ; n++) {
+          try {
+            return await api.walkIn(body.data, { signal });
+          } catch (error) {
+            if (n >= IN_PROGRESS_RETRIES || signal.aborted || !inProgress(error)) throw error;
+            await env.wait(IN_PROGRESS_BACKOFF_MS * 2 ** n);
+            if (signal.aborted) throw error;
+          }
+        }
+      };
+      return view(fx.epoch, 'walkin', send());
     }
+    case 'hosts':
+      try {
+        const { items } = await api.hosts(fx.q, { signal });
+        dispatch({ type: 'hostsFound', epoch: fx.epoch, q: fx.q, results: items });
+      } catch (error) {
+        if (signal.aborted) return;
+        const failure = classify(error);
+        if (failure.kind === 'rate')
+          return dispatch({ type: 'fail', epoch: fx.epoch, source: 'walkin', ...failure });
+        dispatch({ type: 'hostsFound', epoch: fx.epoch, q: fx.q, results: null });
+      }
+      return;
     case 'helpRaise':
       try {
         const key = env.newId();
@@ -149,8 +174,16 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
           (error: unknown) => env.report('kiosk.staff_sign_out_failed', error),
         );
     case 'staffSignIn':
+    case 'staffBadge':
       try {
-        const session = await api.staffSignIn({ pin: fx.pin });
+        const session =
+          fx.t === 'staffBadge'
+            ? await api.staffBadge({
+                read: { code: fx.code, method: fx.method === 'hid' ? 'wedge' : fx.method },
+              })
+            : fx.challenge
+              ? await api.staffBadgePin({ challenge: fx.challenge, pin: fx.pin })
+              : await api.staffSignIn({ pin: fx.pin });
         if (!session.staff)
           return dispatch({ type: 'staffFail', epoch: fx.epoch, error: 'no_staff' });
         dispatch({
@@ -159,6 +192,8 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
           who: { name: session.staff.name, role: session.staff.role },
         });
       } catch (error) {
+        if (error instanceof BadgePinRequired)
+          return dispatch({ type: 'staffChallenge', epoch: fx.epoch, challenge: error.challenge });
         const code = error instanceof ScanApiError ? error.code : 'server_error';
         // A refusal (4xx) bound nothing. Any other failure may have: the server's binding must not outlive it.
         const refused = error instanceof ScanApiError && error.status >= 400 && error.status < 500;

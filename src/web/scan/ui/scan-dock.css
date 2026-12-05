@@ -82,25 +82,7 @@
   place-items: center;
   width: 24px;
   height: 24px;
-  border-radius: 50%;
-  background: var(--sd-fill-gray);
   color: var(--sd-muted);
-}
-.scan-strip-disc[data-kind="ok"] {
-  background: var(--scan-ok);
-  color: var(--scan-ok-on);
-}
-.scan-strip-disc[data-kind="heads_up"] {
-  background: var(--scan-heads);
-  color: var(--scan-heads-on);
-}
-.scan-strip-disc[data-kind="refused"] {
-  background: var(--scan-refused);
-  color: var(--scan-refused-on);
-}
-.scan-strip-disc[data-kind="system"] {
-  background: var(--scan-system);
-  color: var(--scan-system-on);
 }
 .scan-strip-text {
   display: flex;

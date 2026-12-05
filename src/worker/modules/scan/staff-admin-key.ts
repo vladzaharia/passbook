@@ -125,11 +125,12 @@ export async function resetStaffPinByKey(
   authority: TenantPassWrite,
   actorId: string,
   staff: ScanStaffRow,
+  holdsOrgManage: boolean,
   ip: string | null,
   committed: () => void = () => {},
 ) {
   const key = credentialKeyOf(authority, staff.orgId, actorId, 'scanning:admin');
-  return { pin: await commitPinReset(ctx, actorId, key, staff, ip, committed) };
+  return { pin: await commitPinReset(ctx, actorId, key, staff, holdsOrgManage, ip, committed) };
 }
 
 /** One person of the key's org, as the plain account the key's list shows. */

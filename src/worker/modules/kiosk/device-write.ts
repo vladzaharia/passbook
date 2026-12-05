@@ -7,6 +7,7 @@ import { ConflictError, NotFoundError, ValidationError } from '../../platform/er
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { planScanningDevice, scanningDeviceStatements } from '../scan/device-statements.ts';
+import { deviceView } from '../scan/device-view.ts';
 import { kickScreen } from '../scan/live.ts';
 import {
   adminActorOf,
@@ -19,7 +20,6 @@ import { addScannerPatch } from '../scan/repo-scanners.ts';
 import { scanningDeviceRow } from '../scan/repo-scanning-devices.ts';
 import {
   deviceConfigRevision,
-  deviceDto,
   projectedDeviceSettings,
   resolveSessionScope,
 } from '../scan/scanning-session-dto.ts';
@@ -50,6 +50,12 @@ export async function createKioskDevice(
   ip: string | null,
   committed: () => void,
 ) {
+  if (input.nfcReader !== undefined || input.input !== undefined)
+    throw new ValidationError(
+      'A kiosk takes its name and kiosk settings.',
+      [],
+      'KIOSK_FIELDS_UNAVAILABLE',
+    );
   const parent = await loadScanningSession(ctx, sessionId);
   await requireKioskGates(ctx, parent.org_id, parent.mode, input.kiosk);
   const capture = newCapture({
@@ -119,7 +125,7 @@ export async function createKioskDevice(
   const pairing = key ? made.pairing : await issuePairing(ctx, capture, plan.input, made.id);
   const row = await scanningDeviceRow(ctx.env.DB, parent.org_id, made.id);
   if (!row) throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
-  const view = deviceDto(row, ctx.clock.now(), projectedDeviceSettings(parent, row, scope));
+  const view = await deviceView(ctx, row, projectedDeviceSettings(parent, row, scope));
   return { ...(key ? { ...view, adminName: null } : view), pairing };
 }
 
@@ -203,6 +209,6 @@ export async function updateKioskDevice(
   await kickScreen(ctx, orgId, mode, id);
   const row = await scanningDeviceRow(ctx.env.DB, orgId, id);
   if (!row) throw new NotFoundError('Device not found.', 'SCANNING_DEVICE_NOT_FOUND');
-  const view = deviceDto(row, ctx.clock.now(), projectedDeviceSettings(session, row, scope));
+  const view = await deviceView(ctx, row, projectedDeviceSettings(session, row, scope));
   return authority.kind === 'api_key' ? { ...view, adminName: null } : view;
 }

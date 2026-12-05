@@ -2,7 +2,7 @@ import { derivedHmacKey, isKeyEnvName } from '../../platform/crypto.ts';
 import { toHex } from '../../platform/ids.ts';
 import type { EventRow } from '../events/repo.ts';
 import { canonicalJson } from '../templates/package/hash.ts';
-import { type ScanEventReference, verifyScanEventProvenance } from './scan-event-proof.ts';
+import { checkScanEventShape, type ScanEventReference } from './scan-event-proof.ts';
 import {
   KIND_OF_AUTHORITY,
   type ProofKind,
@@ -22,7 +22,7 @@ export type { ScanRetentionProofRow, ScanRetentionSnapshot };
 const encoder = new TextEncoder();
 
 /** Snapshot only the configured key ring, never live D1 or service bindings. */
-function retentionKeyEnv(env: object): Record<string, string> {
+export function retentionKeyEnv(env: object): Record<string, string> {
   const keys: Record<string, string> = {};
   for (const [name, value] of Object.entries(env))
     if (isKeyEnvName(name) && typeof value === 'string') keys[name] = value;
@@ -64,14 +64,14 @@ export class InvalidScanRetentionProof extends Error {
 
 export type RetentionSource = { actionId: string | null };
 
-async function sign(env: object, purpose: string, value: unknown): Promise<string> {
+export async function sign(env: object, purpose: string, value: unknown): Promise<string> {
   const key = await derivedHmacKey(env, purpose);
   return toHex(
     new Uint8Array(await crypto.subtle.sign('HMAC', key, encoder.encode(canonicalJson(value)))),
   );
 }
 
-async function matches(
+export async function matches(
   env: object,
   purpose: string,
   value: unknown,
@@ -150,8 +150,7 @@ export async function prepareScanRetentionProof(
     direction: data.direction ?? null,
     presenceScope: authority.presenceScope,
   };
-  if (!(await verifyScanEventProvenance(env, event, reference)))
-    throw new InvalidScanRetentionProof();
+  if (!(await checkScanEventShape(env, event, reference))) throw new InvalidScanRetentionProof();
   const scan = snapshotSchema.safeParse({
     id: reference.id,
     orgId: reference.orgId,

@@ -1,9 +1,5 @@
-import { Pencil } from 'lucide-react';
 import type { z } from 'zod';
-import type { ConnectorInfoSchema, MappingEntrySchema } from '@/shared/contracts/connections.ts';
-import { Button, Card, CardBody, CardHeader, KeyValue } from '../../ui/index.ts';
-import { STEP } from './create-wizard-steps.ts';
-import { readOnly } from './sync-rules-step.tsx';
+import type { MappingEntrySchema } from '@/shared/contracts/connections.ts';
 
 type Entry = z.infer<typeof MappingEntrySchema>;
 
@@ -19,46 +15,4 @@ export function directionSummary(mapping: Record<string, unknown>): string {
     .filter((d) => count[d] > 0)
     .map((d) => `${count[d]} ${DIRECTION[d]}`);
   return `${total} ${total === 1 ? 'field' : 'fields'}: ${parts.join(', ')}`;
-}
-
-/** Review's Sync rules card: the choices of the Mapping and Sync rules steps. */
-export function SyncRulesCard({
-  info,
-  mapping,
-  outbound,
-  onEdit,
-}: {
-  info: z.infer<typeof ConnectorInfoSchema> | undefined;
-  mapping: Record<string, unknown>;
-  outbound: boolean;
-  onEdit: (step: number) => void;
-}) {
-  const inbound = readOnly(info);
-  return (
-    <Card>
-      <CardHeader
-        title="Sync rules"
-        actions={
-          <Button
-            variant="ghost"
-            size="sm"
-            iconStart={<Pencil aria-hidden />}
-            aria-label="Edit sync rules"
-            onClick={() => onEdit(STEP.rules)}
-          >
-            Edit
-          </Button>
-        }
-      />
-      <CardBody>
-        <KeyValue
-          items={[
-            { label: 'Fields', value: directionSummary(mapping) },
-            { label: 'Conflicts', value: inbound ? 'Not used' : 'Master per field wins' },
-            { label: 'Outbound', value: inbound ? 'Off' : outbound ? 'On' : 'Off' },
-          ]}
-        />
-      </CardBody>
-    </Card>
-  );
 }

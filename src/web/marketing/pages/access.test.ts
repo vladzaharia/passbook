@@ -6,8 +6,19 @@ import { ACCESS_COPY } from '@/shared/copy/access.ts';
 const html = readFileSync(join(process.cwd(), 'marketing/access.html'), 'utf8');
 const NOT_SENT = ACCESS_COPY.unavailable;
 
-function load() {
+let callback: (t: string) => void = () => undefined;
+// A real reset issues a fresh token, so the mock does too.
+const reset = vi.fn(() => callback('tok'));
+const remove = vi.fn();
+const render = vi.fn((_el: HTMLElement, o: Record<string, unknown>) => {
+  callback = o.callback as (t: string) => void;
+  callback('tok');
+  return 'w1';
+});
+
+function load(withWidget = true) {
   document.body.innerHTML = html.slice(html.indexOf('<body>') + 6, html.indexOf('</body>'));
+  if (withWidget) vi.stubGlobal('turnstile', { render, reset, remove });
   vi.stubGlobal(
     'matchMedia',
     vi.fn(() => ({ matches: true })),
@@ -28,7 +39,11 @@ const submit = () =>
 const flush = () => new Promise((r) => setTimeout(r, 0));
 
 describe('access page script', () => {
-  beforeEach(() => vi.resetModules());
+  beforeEach(() => {
+    vi.resetModules();
+    reset.mockClear();
+    render.mockClear();
+  });
   afterEach(() => {
     vi.unstubAllGlobals();
     document.body.innerHTML = '';
@@ -64,6 +79,7 @@ describe('access page script', () => {
       email: 'alex@example.com',
       org: 'Northside Climbing',
       purpose: 'Memberships',
+      turnstileToken: 'tok',
     });
     expect(document.getElementById('acc-ticket')?.classList.contains('sent')).toBe(true);
     expect((document.getElementById('acc-done') as HTMLElement).hidden).toBe(false);
@@ -89,6 +105,55 @@ describe('access page script', () => {
     expect(line.hidden).toBe(false);
     expect(line.textContent).toBe(NOT_SENT);
     expect(document.getElementById('acc-buddy')?.querySelector('.b-pose-sorry')).not.toBeNull();
+    expect(reset).toHaveBeenCalledWith('w1');
+  });
+
+  it('says verification failed on a 403 and resets the widget', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => new Response('{}', { status: 403 })),
+    );
+    await load();
+    fillValid();
+    submit();
+    await flush();
+    expect(document.getElementById('acc-send-e')?.textContent).toBe(ACCESS_COPY.verify);
+    expect(reset).toHaveBeenCalledWith('w1');
+  });
+
+  it('sends nothing and says verification failed when no token arrives', async () => {
+    vi.useFakeTimers();
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    render.mockImplementationOnce(() => 'w1');
+    await load();
+    fillValid();
+    submit();
+    await vi.advanceTimersByTimeAsync(6000);
+    vi.useRealTimers();
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(document.getElementById('acc-send-e')?.textContent).toBe(ACCESS_COPY.verify);
+  });
+
+  it('waits for a token that arrives after the submit', async () => {
+    const fetchMock = vi.fn(async () => new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetchMock);
+    let deliver: (t: string) => void = () => undefined;
+    render.mockImplementationOnce((_el, o) => {
+      deliver = o.callback as (t: string) => void;
+      return 'w1';
+    });
+    await load();
+    fillValid();
+    submit();
+    await flush();
+    expect(fetchMock).not.toHaveBeenCalled();
+    deliver('late');
+    await flush();
+    expect(
+      JSON.parse((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].body as string)
+        .turnstileToken,
+    ).toBe('late');
   });
 
   it('names a rate limit and a refused field instead of a mail failure', async () => {

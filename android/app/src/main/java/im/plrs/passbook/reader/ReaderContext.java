@@ -10,7 +10,10 @@ import androidx.activity.result.contract.ActivityResultContracts;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.Base64;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.json.JSONException;
@@ -41,6 +44,8 @@ final class ReaderContext implements BridgeEmitter {
     BridgeEmitter out = NONE;
     /** Extension points for the WebView; they survive a rebuilt surface. */
     final WebSurface.Hooks webHooks = new WebSurface.Hooks();
+    /** Which document may use the privileged ops; fed by the surface. */
+    final PageGate page = new PageGate(BuildConfig.DEV_ORIGIN);
     private ActivityResultLauncher<Intent> auxLauncher;
     private Consumer<ActivityResult> auxDone;
     /** The current surface; null in tests. */
@@ -61,11 +66,25 @@ final class ReaderContext implements BridgeEmitter {
     Runnable displaysChanged = () -> { };
     /** Keeps the screen on while true; set by the activity. */
     Consumer<Boolean> keepAwake = on -> { };
+    /** Ends the page session (router reset); set by the activity. */
+    Runnable teardown = () -> { };
+    /** Shows the native error view with Reload while a failed wipe keeps the page blank; set by the activity. */
+    Runnable wipeFailed = () -> { };
+    /** A verified wipe is still owed: no page may load (review-a10 N1). */
+    BooleanSupplier wipeOwed = () -> false;
+    /** How long the screen stays awake for the active device profile. */
+    DeviceModePolicy.Awake awake = DeviceModePolicy.Awake.ARMED;
+    /** Re-applies the wake lock after {@link #awake} changed; set by the activity. */
+    Runnable awakeChanged = () -> { };
     /** Feature names the router advertises; set once the router exists. */
     Supplier<List<String>> features = List::of;
 
+    /** Who may hold a windowed ({@code write} or {@code program}) arm, each answering whether it holds one now. */
+    private final Map<String, BooleanSupplier> windows = new HashMap<>();
+
     ReaderContext(Activity activity, Handler handler, Ui ui) {
         this.activity = activity; this.handler = handler; this.ui = ui;
+        webHooks.pageStarted = page;
     }
 
     @Override public boolean send(JSONObject message) { return out.send(message); }
@@ -73,7 +92,10 @@ final class ReaderContext implements BridgeEmitter {
     @Override public boolean feature(String name) { return out.feature(name); }
     @Override public boolean isReady() { return out.isReady(); }
 
-    void setWeb(WebSurface surface) { web = surface; out = surface; }
+    /** Runs when a WebView surface is attached, before it loads: set up listeners and scripts that must see the first page. */
+    volatile Runnable webAttached = () -> { };
+
+    void setWeb(WebSurface surface) { web = surface; out = surface; page.live(surface.view::getUrl); webAttached.run(); }
 
     /** Registers the launcher behind {@link #startAux}. Call from {@code onCreate}, before the activity is STARTED. */
     void bindActivity(ComponentActivity host) {
@@ -91,6 +113,23 @@ final class ReaderContext implements BridgeEmitter {
         auxDone = done;
         auxLauncher.launch(new Intent(activity, AuxActivity.class).putExtra(extraName, extraValue));
     }
+
+    /** Registers a source of windowed arms under {@code owner}; {@code open} says whether it holds one. */
+    void windowSource(String owner, BooleanSupplier open) { windows.put(owner, open); }
+
+    /** True when a source other than {@code requester} holds a windowed arm: built-in NFC and USB readers never write at once. */
+    boolean windowBusy(String requester) {
+        for (Map.Entry<String, BooleanSupplier> source : windows.entrySet()) {
+            if (!source.getKey().equals(requester) && source.getValue().getAsBoolean()) return true;
+        }
+        return false;
+    }
+
+    /** The foreground activity shows a document on the configured trusted origin: the gate for admin plumbing (any path). */
+    /** A locked device mode (kiosk, customer, monitor): nothing leaves the scanner: no print, share or download. */
+    boolean scanOnly() { return webHooks.scanOnly; }
+
+    boolean trustedPage() { return foreground && config != null && page.trustedPage(config.origin()); }
 
     void notice(String text) { ui.notice(text); }
 

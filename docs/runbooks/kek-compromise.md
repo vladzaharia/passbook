@@ -51,7 +51,7 @@ printf %s 2:b | npx wrangler secret put KEK_RESEAL
 
 ## 5. Reissue rolling pass codes
 
-The reseal keeps each rolling seed, and the codes derive from the seed and the master key of the version that sealed it. Seeds made under V1 are fresh seeds the attacker could rebuild. Once V2 is deployed, ask the cron `passes.rolling_reseed` to replace them in batches. It gives each pass a fresh seed on V2 and clears its replay marks. Wallet emit is not built yet, so no wallet copy carries a rolling code and nothing needs a refresh today. Each batch logs `passes.rolling_reseed`; the line `passes.rolling_reseed_done` ends the run.
+The reseal keeps each rolling seed, and the codes derive from the seed and the master key of the version that sealed it. Seeds made under V1 are fresh seeds the attacker could rebuild. Once V2 is deployed, ask the cron `passes.rolling_reseed` to replace them in batches. It gives each pass a fresh seed on V2 and clears its replay marks. Each replaced pass is listed to its Apple devices again and pushed in the next minute's refresh, so a Wallet copy fetches a code from the new seed; the old seed's codes stop verifying at once. Each batch logs `passes.rolling_reseed`; the line `passes.rolling_reseed_done` ends the run.
 
 ```sh name=put-rolling-reseed confirm="Set ROLLING_RESEED=1 on the production Worker? Every rolling pass code made under KEK 1 is replaced."
 printf %s 1 | npx wrangler secret put ROLLING_RESEED
@@ -71,7 +71,7 @@ npx wrangler secret delete ROLLING_RESEED
   - the APNs push key and signing certificates
   - Google and Samsung service-account keys
   - connector and webhook secrets
-  - NFC tag keys
+  - NFC tag keys: a rekey swaps K0, K2, K3 and K4 but keeps K1, so it does not rotate K1. Create a new keyset version, then rekey every tag onto it.
 
   Also run credential transfers.
 - **MAC lookups.** The reseal does not re-key token MACs, staff PINs or evidence MACs. Run [[MAC Key Rotation]]:

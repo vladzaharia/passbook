@@ -1,25 +1,111 @@
-import { IdCard } from 'lucide-react';
+import {
+  Ban,
+  CircleCheck,
+  IdCard,
+  Link2,
+  Link2Off,
+  LockOpen,
+  Pencil,
+  RotateCw,
+} from 'lucide-react';
+import { useCallback } from 'react';
 import type { DataColumnDef } from '@/web/ui/data-table-meta.ts';
-import { Badge, StatusPill } from '@/web/ui/index.ts';
-import { RelTime } from '../../ui/rel-time.tsx';
+import { Badge, RowActions, StatusPill } from '@/web/ui/index.ts';
+import { RelTime } from '@/web/ui/rel-time.tsx';
 import { BadgeStateChip } from './badges/badge-chip.tsx';
 import { BADGE_ADMIN_COPY } from './badges/badge-copy.ts';
 import type { ScanStaff } from './staff-dialogs.tsx';
-import { StaffPinCell, StaffTodayCell } from './staff-pin-cells.tsx';
+import { pairPhoneAction } from './staff-pair-phone.tsx';
+import { type PinToolDialog, StaffPinCell, StaffTodayCell } from './staff-pin-cells.tsx';
 
 const ROLE_LABEL = { door: 'Door', desk: 'Desk', manager: 'Manager' } as const;
 
-/** The staff list's columns; `actionCell` stays stable across refetches (flexRender remounts). */
-export function staffColumns({
+export type StaffDialog =
+  | { type: 'create' }
+  | { type: 'edit'; staff: ScanStaff }
+  | { type: 'status'; staff: ScanStaff }
+  | { type: 'reset'; staff: ScanStaff }
+  | { type: 'pair'; staff: ScanStaff }
+  | { type: 'link'; staff: ScanStaff }
+  | { type: 'unlink'; staff: ScanStaff }
+  | { type: 'pin'; name: string; pin: string }
+  | PinToolDialog;
+
+export function useStaffColumns({
+  canManage,
   now,
-  actionCell,
+  zone,
+  setDialog,
   onBadge,
 }: {
+  canManage: boolean;
   now: number;
-  actionCell: (props: { row: { original: ScanStaff } }) => React.ReactNode;
-  /** Opens the person's badge panel; absent without `scanning:manage`. */
+  zone: string;
+  setDialog: (dialog: StaffDialog) => void;
+  /** Opens the person's badge panel; absent without `scanning:read`. */
   onBadge: ((person: ScanStaff) => void) | undefined;
 }): DataColumnDef<ScanStaff, never>[] {
+  // flexRender treats cell callbacks as components, so keep this one stable across
+  // refetches and clock ticks rather than remounting an open action menu.
+  const actionCell = useCallback(
+    ({ row }: { row: { original: ScanStaff } }) => {
+      if (!canManage) return null;
+      const person = row.original;
+      const disabled = person.disabledAt !== null;
+      return (
+        <RowActions
+          label={`Actions for ${person.name}`}
+          actions={[
+            {
+              label: 'Edit',
+              icon: Pencil,
+              onSelect: () => setDialog({ type: 'edit', staff: person }),
+            },
+            ...(disabled
+              ? []
+              : [
+                  person.link
+                    ? {
+                        label: 'Unlink person',
+                        icon: Link2Off,
+                        onSelect: () => setDialog({ type: 'unlink', staff: person }),
+                      }
+                    : {
+                        label: 'Link person',
+                        icon: Link2,
+                        onSelect: () => setDialog({ type: 'link', staff: person }),
+                      },
+                ]),
+            ...pairPhoneAction(person, () => setDialog({ type: 'pair', staff: person })),
+            ...(onBadge
+              ? [{ label: BADGE_ADMIN_COPY.column, icon: IdCard, onSelect: () => onBadge(person) }]
+              : []),
+            {
+              label: 'Reset PIN',
+              icon: RotateCw,
+              onSelect: () => setDialog({ type: 'reset', staff: person }),
+            },
+            ...(person.pinLockedToday
+              ? [
+                  {
+                    label: 'Unlock PIN',
+                    icon: LockOpen,
+                    onSelect: () => setDialog({ type: 'unlock', staff: person }),
+                  },
+                ]
+              : []),
+            {
+              label: disabled ? 'Enable' : 'Disable',
+              icon: disabled ? CircleCheck : Ban,
+              destructive: !disabled,
+              onSelect: () => setDialog({ type: 'status', staff: person }),
+            },
+          ]}
+        />
+      );
+    },
+    [canManage, setDialog, onBadge],
+  );
   return [
     {
       id: 'name',
@@ -38,6 +124,19 @@ export function staffColumns({
       id: 'role',
       header: 'Role',
       cell: ({ row }) => <Badge>{ROLE_LABEL[row.original.role]}</Badge>,
+    },
+    {
+      id: 'link',
+      header: 'Linked person',
+      meta: { hideBelow: 'md' },
+      cell: ({ row }) => {
+        const link = row.original.link;
+        return link ? (
+          <span className="truncate">{link.name ?? 'PassBook user'}</span>
+        ) : (
+          <span className="text-fg-muted">None</span>
+        );
+      },
     },
     {
       id: 'status',
@@ -88,7 +187,7 @@ export function staffColumns({
         const last = row.original.lastScan;
         return last ? (
           <span>
-            <RelTime at={last.at} now={now} /> · {last.scannerName}
+            <RelTime at={last.at} now={now} zone={zone} /> · {last.scannerName}
           </span>
         ) : (
           <span className="text-fg-muted">Never</span>

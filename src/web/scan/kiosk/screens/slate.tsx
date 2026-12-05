@@ -32,6 +32,7 @@ export function SlateCard({
   dispatch,
   panels,
   note,
+  onAsk,
 }: {
   kind: SlateKind;
   title: string;
@@ -40,6 +41,8 @@ export function SlateCard({
   panels: KioskPanels;
   /** One line under the title, such as when a closed kiosk opens. */
   note?: string | null | undefined;
+  /** Asks staff to approve the pass that was just refused (K-D18). */
+  onAsk?: (() => unknown) | undefined;
 }) {
   const { Icon, buddy } = LOOK[kind];
   const locked = kind === 'locked';
@@ -53,6 +56,11 @@ export function SlateCard({
     >
       <LifeBuoy aria-hidden />
       {KIOSK_COPY.home.help}
+    </KioskButton>
+  ) : null;
+  const ask = onAsk ? (
+    <KioskButton full tone="primary" onClick={() => void onAsk()} testId="kiosk-ask-approval">
+      {KIOSK_COPY.help.ask}
     </KioskButton>
   ) : null;
   const heading = (
@@ -77,14 +85,26 @@ export function SlateCard({
       <KioskBrand brand={brand} />
       {refused ? <div className="kview-head">{heading}</div> : null}
       <section aria-live="polite" className="kview-stage">
-        <span className="kview-badge" aria-hidden>
-          <Icon strokeWidth={2.5} />
-        </span>
-        <KioskBuddy status={buddy} />
+        {refused ? (
+          <div className="kview-carry">
+            <KioskBuddy status={buddy} />
+            <span className="kview-badge" aria-hidden>
+              <Icon strokeWidth={2.5} />
+            </span>
+          </div>
+        ) : (
+          <>
+            <span className="kview-badge" aria-hidden>
+              <Icon strokeWidth={2.5} />
+            </span>
+            <KioskBuddy status={buddy} />
+          </>
+        )}
         {refused ? null : <div className="kview-head">{heading}</div>}
       </section>
-      {refused && (help || kind !== 'offline') ? (
+      {refused && (help || ask || kind !== 'offline') ? (
         <div className="kview-actions" data-pair>
+          {ask}
           {help}
           {kind === 'offline' ? null : (
             <KioskButton

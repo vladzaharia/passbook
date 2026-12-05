@@ -7,11 +7,13 @@ import type { ScanStaff } from '../staff-dialogs.tsx';
 import type { StaffBadge } from './badge-api.ts';
 import { BADGE_ADMIN_COPY as C } from './badge-copy.ts';
 import { staffLevel } from './badge-level-column.tsx';
+import { OverridesMeter } from './overrides-meter.tsx';
 
-/** The tags a badge accepts, as credential chips; the pass factor itself is not in the read. */
-function tagKinds(badge: StaffBadge) {
+/** The pass factor (Rolling or Static) then the tags a badge accepts, as credential chips. */
+function badgeKinds(badge: StaffBadge) {
   const tiers = new Set((badge.tags ?? []).map((t) => t.tier));
   return [
+    ...(badge.factor ? [badge.factor] : []),
     ...(tiers.has('secure') ? (['secure-nfc'] as const) : []),
     ...(tiers.has('basic') ? (['basic-nfc'] as const) : []),
   ];
@@ -39,12 +41,12 @@ export function BadgeSummary({
   policy: BadgePolicy | undefined;
 }) {
   const pinSet = Boolean(badge.onboarding?.pinSetAt ?? staff.badgePinSet);
-  const tags = tagKinds(badge);
+  const kinds = badgeKinds(badge);
   return (
     <dl className="grid divide-y divide-border rounded-lg border border-border px-3">
       <Row label={C.pass}>
         <span className="truncate">{badge.templateName ?? C.badgeTitle}</span>
-        {tags.map((kind) => (
+        {kinds.map((kind) => (
           <CredentialChip key={kind} compact kind={kind} />
         ))}
       </Row>
@@ -61,6 +63,11 @@ export function BadgeSummary({
       {policy ? (
         <Row label={C.level}>
           <LevelMeter compact level={staffLevel(staff, policy)} />
+        </Row>
+      ) : null}
+      {policy && staff.overridesThisHour !== undefined ? (
+        <Row label={C.thisHour}>
+          <OverridesMeter used={staff.overridesThisHour} limit={policy.overrideBudgetPerHour} />
         </Row>
       ) : null}
     </dl>

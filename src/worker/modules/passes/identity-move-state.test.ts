@@ -9,7 +9,7 @@ import { all, first, run } from '../../platform/db.ts';
 import type { BroadcastKit } from '../broadcasts/test-kit.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { printCodeOf, printCodeRef } from '../prints/codes.ts';
-import { codePassIdOf } from '../prints/repo.ts';
+import { codeFactsOf } from '../prints/repo.ts';
 import { armOnRegister } from './identity-move.ts';
 import { sweepIdentityMoves } from './identity-move-sweep.ts';
 import {
@@ -303,7 +303,7 @@ describe('H1: state re-pointed in the batch that voids the old pass', () => {
     expect(
       await printCodeOf(kit.env, {
         id: PRINT_ID,
-        passId: await codePassIdOf(db(), PRINT_ID, next.id),
+        passId: (await codeFactsOf(db(), next.orgId, PRINT_ID, next.id)).passId,
         orgId: next.orgId,
         mode: 'live',
       }),

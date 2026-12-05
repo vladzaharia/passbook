@@ -1,7 +1,7 @@
 import { mkdirSync } from 'node:fs';
 import AxeBuilder from '@axe-core/playwright';
 import { expect, type Page, test } from '@playwright/test';
-import { apiAs, uid } from './helpers/api.ts';
+import { recentAdminApi, uid } from './helpers/api.ts';
 
 const DIR = process.env.SHOTS_DIR;
 const WIDTHS = [
@@ -37,8 +37,9 @@ async function shoot(
 test.use({ storageState: 'e2e/.auth/admin.json' });
 test.setTimeout(120_000);
 
+/** An override needs a recent sign-in, so the org is made by the recent admin session. */
 async function newOrg(preset: string, overrides: Record<string, { value: number }> = {}) {
-  const api = await apiAs('admin');
+  const api = await recentAdminApi();
   const slug = uid('plan67').toLowerCase();
   const org = await api.send<{ id: string }>('POST', '/api/v1/orgs', {
     slug,

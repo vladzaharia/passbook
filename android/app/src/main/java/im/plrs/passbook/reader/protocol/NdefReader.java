@@ -15,7 +15,12 @@ public final class NdefReader {
     }
 
     static final int MAX_VALUE_BYTES = 1024;
-    private static final int MAX_MESSAGE = 2048;
+    /** The contract's NDEF value limit; a message is refused above it. */
+    private static final int MAX_MESSAGE = MAX_VALUE_BYTES + 256;
+    /** A hostile tag that answers slowly or in small pieces ends the read after this long. */
+    static final long READ_DEADLINE_MS = 1500;
+    /** A Type 4 tag whose MLe is below this cannot be read in sensible chunks. */
+    static final int MIN_MLE = 15;
     private static final byte[] NDEF_AID = {(byte) 0xd2, 0x76, 0, 0, (byte) 0x85, 1, 1};
     private static final String[] URI_PREFIX = {"", "http://www.", "https://www.", "http://", "https://", "tel:",
         "mailto:", "ftp://anonymous:anonymous@", "ftp://ftp.", "ftps://", "sftp://", "smb://", "nfs://", "ftp://",
@@ -73,12 +78,19 @@ public final class NdefReader {
 
     /** Type 4 over IsoDep. Null when the tag has no NDEF application, an empty file or no URI/Text record. */
     public static Ndef readType4(VasReader.Channel channel) throws IOException {
+        return readType4(channel, System::nanoTime);
+    }
+
+    /** As above; {@code nanos} is the clock, and the whole read must end within {@link #READ_DEADLINE_MS} or it throws. */
+    public static Ndef readType4(VasReader.Channel raw, java.util.function.LongSupplier nanos) throws IOException {
+        VasReader.Channel channel = timed(raw, nanos);
         if (!ok(channel.exchange(select(0x04, NDEF_AID)))) return null;
         if (!ok(channel.exchange(select(0x00, new byte[] {(byte) 0xe1, 0x03})))) return null;
         byte[] cc = data(channel.exchange(new byte[] {0, (byte) 0xb0, 0, 0, 15}));
         if (cc == null || cc.length < 15 || cc[7] != 4 || cc[8] != 6) return null;
         int chunk = ((cc[3] & 255) << 8 | (cc[4] & 255));
-        chunk = chunk < 1 || chunk > 255 ? 255 : chunk;
+        if (chunk < MIN_MLE) return null;
+        chunk = Math.min(chunk, 255);
         if (!ok(channel.exchange(select(0x00, new byte[] {cc[9], cc[10]})))) return null;
         byte[] header = data(channel.exchange(new byte[] {0, (byte) 0xb0, 0, 0, 2}));
         if (header == null || header.length != 2) return null;
@@ -100,6 +112,12 @@ public final class NdefReader {
 
     /** Type 2 over NfcA: READ (0x30) returns 16 bytes, four pages. */
     public static Ndef readType2(VasReader.Channel channel) throws IOException {
+        return readType2(channel, System::nanoTime);
+    }
+
+    /** As above with the clock; see {@link #readType4(VasReader.Channel, java.util.function.LongSupplier)}. */
+    public static Ndef readType2(VasReader.Channel raw, java.util.function.LongSupplier nanos) throws IOException {
+        VasReader.Channel channel = timed(raw, nanos);
         byte[] cc = page(channel, 3);
         if (cc == null || (cc[0] & 255) != 0xe1) return null;
         int area = Math.min((cc[2] & 255) * 8, MAX_TYPE2_AREA);
@@ -121,6 +139,15 @@ public final class NdefReader {
         }
     }
 
+    /** The channel, failing with an IOException once {@link #READ_DEADLINE_MS} has passed since the read began. */
+    private static VasReader.Channel timed(VasReader.Channel channel, java.util.function.LongSupplier nanos) {
+        long end = nanos.getAsLong() + READ_DEADLINE_MS * 1_000_000L;
+        return command -> {
+            if (nanos.getAsLong() - end >= 0) throw new IOException("NDEF read deadline");
+            return channel.exchange(command);
+        };
+    }
+
     private static boolean fill(VasReader.Channel channel, ByteArrayOutputStream data, int size, int area) throws IOException {
         if (size > area) return false;
         while (data.size() < size) {
@@ -136,8 +163,8 @@ public final class NdefReader {
         return block != null && block.length == 16 ? block : null;
     }
 
-    /** First well-known URI ('U') or Text ('T') record; anything else, or a value over 1024 bytes, is no NDEF. */
-    static Ndef parse(byte[] message) {
+    /** First well-known URI ('U') or Text ('T') record; anything else, a value over 1024 bytes or one with a control character is no NDEF. */
+    public static Ndef parse(byte[] message) {
         int at = 0;
         while (at < message.length) {
             int header = message[at++] & 255;
@@ -185,7 +212,13 @@ public final class NdefReader {
 
     private static Ndef value(String type, String value) {
         if (value.isEmpty() || value.getBytes(StandardCharsets.UTF_8).length > MAX_VALUE_BYTES) return null;
+        for (int i = 0; i < value.length(); i++) if (isControl(value.charAt(i))) return null;
         return new Ndef(type, value);
+    }
+
+    /** C0, DEL, C1 (what iOS refuses as control characters) and the line and paragraph separators. */
+    static boolean isControl(char c) {
+        return c < 0x20 || (c >= 0x7f && c <= 0x9f) || c == 0x2028 || c == 0x2029;
     }
 
     private static byte[] select(int p1, byte[] data) {

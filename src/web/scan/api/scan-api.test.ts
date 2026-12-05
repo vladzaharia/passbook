@@ -310,6 +310,7 @@ describe('createScanApi', () => {
         'rollCall',
         'rollCallMarks',
         'roster',
+        'screenBeat',
         'session',
         'signOut',
         'signOutPerson',
@@ -327,6 +328,7 @@ describe('createScanApi', () => {
         'tagPending',
         'tagUndo',
         'undo',
+        'typeSwitch',
       ].sort(),
     );
   });

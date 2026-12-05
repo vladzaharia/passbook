@@ -31,7 +31,13 @@ export function PickRow({
 }
 
 /** Listening for a badge: three rings over the accent tile; the NFC glyph only while NFC is live. */
-export function ListenPulse({ checking = false, nfc }: { checking?: boolean; nfc: boolean }) {
+export function ListenPulse({
+  checking = false,
+  nfc = false,
+}: {
+  checking?: boolean;
+  nfc?: boolean;
+}) {
   return (
     <div className="scan-listen" data-checking={checking ? '' : undefined} aria-hidden>
       <div className="scan-listen-rings">
@@ -61,9 +67,14 @@ export function BadgeNote({ line }: { line: BadgeLine | null }) {
   );
 }
 
-/** The server's PIN challenge on the tray edge: it drains by CSS to `until`; the server keeps time. */
-export function ChallengeBar({ until }: { until: number }) {
-  const ms = BADGE_LIMITS.challengeMs;
+/** A PIN challenge or override timer on the tray edge: it drains by CSS to `until` (`ms` long, 60 s unless set); the server keeps time. */
+export function ChallengeBar({
+  until,
+  ms = BADGE_LIMITS.challengeMs,
+}: {
+  until: number;
+  ms?: number;
+}) {
   const [shown] = useState(() => badgeClock.now());
   const left = Math.min(ms, Math.max(0, until - shown));
   return (

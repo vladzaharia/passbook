@@ -30,13 +30,8 @@ export function IpChips({
   }
   return (
     <div className="flex flex-col">
-      <label htmlFor={id} className="mb-2 text-sm font-medium text-fg">
-        {required ? 'Allowed IPs' : 'Allowed IPs (optional)'}
-        {required ? (
-          <span aria-hidden className="ml-0.5 text-danger">
-            *
-          </span>
-        ) : null}
+      <label htmlFor={id} className="sr-only">
+        Allowed IPs
       </label>
       <Input
         id={id}

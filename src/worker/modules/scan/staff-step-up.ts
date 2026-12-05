@@ -24,13 +24,15 @@ import { scannerRefusal } from './scanner-credential-lost.ts';
 import { verifyBadgePin } from './staff-badge-pin.ts';
 import {
   auditBadgeRefusal,
-  type BadgePinRequired,
   badgeRefusal,
-  commitOfChallenge,
-  issueBadgeChallenge,
   limitBadgeReads,
   notAccepted,
   refuseKiosk,
+} from './staff-badge-refusals.ts';
+import {
+  type BadgePinRequired,
+  commitOfChallenge,
+  issueBadgeChallenge,
 } from './staff-badge-sign-in.ts';
 import { bindingLevel } from './staff-binding.ts';
 import { staffSession } from './staff-session.ts';
@@ -155,7 +157,7 @@ export async function stepUp(
     const policyRead = await readBadgePolicy(ctx, actor.orgId);
     const resolved = await resolveBadgeRead(
       ctx,
-      { orgId: actor.orgId, mode: actor.mode, actorKey: `scanner:${scanner.id}` },
+      { orgId: actor.orgId, mode: actor.mode, actorKey: `scanner:${scanner.id}`, burnAs: actor },
       input.read,
       policyRead,
     );

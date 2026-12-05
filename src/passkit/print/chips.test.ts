@@ -29,6 +29,11 @@ describe('chips', () => {
     expect(textsOf(run(slot({ max: 2 }), { roles: { days } }).items)).toEqual(['Mon', 'Tue']);
   });
 
+  it('fills max with chips the guard let through', () => {
+    const r = run(slot({ max: 2 }), { roles: { days: [SECRETS[1], 'Mon', 'Tue', 'Wed'] } });
+    expect(textsOf(r.items)).toEqual(['Mon', 'Tue']);
+  });
+
   it('struck: a state draws a line through the chip', () => {
     const r = run(slot({ state: { from: 'days', styles } }), {
       roles: { days },

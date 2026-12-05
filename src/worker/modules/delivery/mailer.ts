@@ -1,3 +1,4 @@
+import { LEGAL_LINKS_TEXT } from '../../../shared/copy/legal-links.ts';
 import type { AppEnv } from '../../platform/env.ts';
 
 export interface MailAttachment {
@@ -38,7 +39,7 @@ export function createEmailBindingMailer(env: AppEnv): Mailer {
         to: message.to,
         subject: oneLine(message.subject),
         html: message.html,
-        text: message.text,
+        text: `${message.text}\n\n${LEGAL_LINKS_TEXT.join('\n')}`,
         ...(message.replyTo ? { replyTo: message.replyTo } : {}),
         ...(message.headers ? { headers: message.headers } : {}),
         ...(message.attachments?.length

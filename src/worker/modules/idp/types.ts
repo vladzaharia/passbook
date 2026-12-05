@@ -18,8 +18,10 @@ export const IDP_CODES = [
 ] as const;
 export type IdpCode = (typeof IDP_CODES)[number];
 
-export const WRITABLE_ROLES = ['console', 'developer', 'support', 'personal'] as const;
+export const WRITABLE_ROLES = ['console', 'developer', 'support', 'personal', 'staff', 'beta'] as const;
 export type WritableRole = (typeof WRITABLE_ROLES)[number];
+/** From R4b PassBook manages staff and beta too, so the managed roles are the writable ones. */
+export type ManagedRole = WritableRole;
 export type Role = WritableRole | 'platform_admin' | 'users';
 
 export type SignupKind = 'member' | 'developer' | 'member_developer' | 'platform';

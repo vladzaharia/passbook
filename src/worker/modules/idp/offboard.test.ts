@@ -3,12 +3,13 @@ import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { removeFakeIdp } from '../../../../test/helpers/fake-idp.ts';
 import { makeApiKey, makeOrg, makeSession } from '../../../../test/helpers/index.ts';
 import { withoutTrigger } from '../../../../test/helpers/triggers.ts';
-import { OffboardStartedSchema } from '../../../shared/contracts/idp-access.ts';
+import { AccessViewSchema, OffboardStartedSchema } from '../../../shared/contracts/idp-access.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { membership, person, sponsor } from './access-test-fixtures.ts';
 import { admin, f, installOpsRig, opOf, read, rig, runNext, start } from './ops-test-fixtures.ts';
 import { insertGrant } from './repo-role-grants.ts';
 import { recordApplied, recordObserved } from './repo-state.ts';
+import { recordUsersPending, setUsersState } from './repo-users-member.ts';
 
 installOpsRig();
 
@@ -86,6 +87,63 @@ describe('offboard', () => {
     );
     expect(user?.status).toBe('active');
     expect(rig.queue.jobs).toEqual([]);
+  });
+
+  it('the plan lists a beta grant and the access card shows it', async () => {
+    const t = await target();
+    const a = await admin();
+    await insertGrant(rig.h.env.DB, {
+      id: f().ids.id(),
+      userId: t.p.id,
+      role: 'beta',
+      grantedBy: t.p.id,
+      now: rig.h.clock.now(),
+    });
+    const body = OffboardStartedSchema.parse(
+      await (await start(offboard(t.p.id), 'POST', a.headers, { dryRun: true })).json(),
+    );
+    expect(body.plan.grants).toEqual(['beta', 'personal', 'support']);
+    const view = AccessViewSchema.parse(
+      await (await rig.h.call(`/api/v1/users/${t.p.id}/access`, { headers: a.headers })).json(),
+    );
+    expect(view.roles.find((r) => r.role === 'beta')?.grantedAt).not.toBeNull();
+  });
+
+  it('the plan removes PassBook-added staff and beta groups and leaves the rest alone', async () => {
+    const a = await admin();
+    const removesOf = async (id: string) =>
+      OffboardStartedSchema.parse(
+        await (await start(offboard(id), 'POST', a.headers, { dryRun: true })).json(),
+      ).plan;
+    const t = await target();
+    for (const role of ['staff', 'beta'] as const)
+      await recordApplied(rig.h.env.DB, {
+        subject: t.p.subject,
+        target: role,
+        userId: t.p.id,
+        observed: true,
+        presence: 'passbook',
+        now: rig.h.clock.now(),
+      });
+    expect((await removesOf(t.p.id)).removes).toEqual(expect.arrayContaining(['staff', 'beta']));
+    const bare = await person(f(), { link: true });
+    const plan = await removesOf(bare.id);
+    expect(plan.removes).toEqual([]);
+    expect(plan.external).toEqual([]);
+  });
+
+  it('the plan says whether PassBook added the user to the users group', async () => {
+    const t = await target();
+    const a = await admin();
+    const plan = async () =>
+      OffboardStartedSchema.parse(
+        await (await start(offboard(t.p.id), 'POST', a.headers, { dryRun: true })).json(),
+      ).plan;
+    expect((await plan()).usersGroup).toBe(false);
+    await recordUsersPending(rig.h.env.DB, t.p.subject, t.p.id, 1);
+    expect((await plan()).usersGroup).toBe(false);
+    await setUsersState(rig.h.env.DB, t.p.subject, 'confirmed');
+    expect((await plan()).usersGroup).toBe(true);
   });
 
   it('ends exactly what the dry run listed, then removes the roles in Polaris ID', async () => {

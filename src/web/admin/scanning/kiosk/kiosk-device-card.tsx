@@ -2,8 +2,10 @@ import { Link } from '@tanstack/react-router';
 import { BatteryMedium, Tablet } from 'lucide-react';
 import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
 import { SCAN_HELP_COPY } from '@/shared/copy/scan-help.ts';
+import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { Badge, Button, Card, CardBody } from '@/web/ui/index.ts';
 import { RelTime } from '../../../ui/rel-time.tsx';
+import { DeviceTypeStatus } from '../sessions/device-type-status.tsx';
 import { useKioskStatus } from './kiosk-api.ts';
 import { KioskStatusPill } from './kiosk-chip.tsx';
 import { KioskReading } from './kiosk-reading.tsx';
@@ -31,6 +33,7 @@ export function KioskDeviceCard({
   const status = useKioskStatus(sessionId, device.id, live, false);
   const state = useKioskState(sessionId, device, status.data, stopped);
   const battery = batteryText(status.data?.battery);
+  const zone = useOrgTimeZone(orgId);
   return (
     <Card
       className={`min-w-0 overflow-hidden ${device.revoked ? 'opacity-60' : ''}`}
@@ -57,9 +60,10 @@ export function KioskDeviceCard({
         </div>
         {device.lastSeenAt && device.paired ? (
           <p className="text-xs text-fg-muted">
-            Last seen <RelTime at={device.lastSeenAt} now={state.now} />
+            Last seen <RelTime at={device.lastSeenAt} now={state.now} zone={zone} />
           </p>
         ) : null}
+        <DeviceTypeStatus device={device} zone={zone} />
         <Button variant="outline" size="sm" asChild>
           <Link
             to="/admin/o/$orgId/scanning/sessions/$sessionId/devices/$deviceId"

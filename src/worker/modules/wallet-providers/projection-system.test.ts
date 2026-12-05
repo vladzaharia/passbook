@@ -40,7 +40,7 @@ import {
   getProjectionRetirementMetadata,
   projectionReleaseBindingValid,
 } from './repo-projection.ts';
-import { getProjectionCandidate } from './repo-projection-store.ts';
+import { systemProjectionCandidate } from './repo-projection-store.ts';
 import { writeProjectionApproval } from './repo-projection-write.ts';
 
 installV2Env();
@@ -106,7 +106,9 @@ async function expectBound(kit: Kit, releaseId: string) {
       now: S.clock.now(),
     }),
   ).toBe(true);
-  expect(await getProjectionRetirementMetadata(S.env.DB, releaseId)).not.toBeNull();
+  expect(
+    await getProjectionRetirementMetadata(S.env.DB, { orgId: kit.orgId, mode: 'live' }, releaseId),
+  ).not.toBeNull();
 }
 
 describe('system-authored provider candidates (CW7b)', () => {
@@ -288,7 +290,7 @@ describe('system-authored provider candidates (CW7b)', () => {
     const kit = await setup();
     await runSystemProjection(jobCtx(kit.ctx), jobOf(kit));
     const listed = (await candidates(kit)).items[0];
-    const candidate = listed ? await getProjectionCandidate(S.env.DB, listed.id) : null;
+    const candidate = listed ? await systemProjectionCandidate(S.env.DB, listed.id) : null;
     if (!candidate) throw new Error('unreachable');
     const now = S.clock.now();
     await expect(

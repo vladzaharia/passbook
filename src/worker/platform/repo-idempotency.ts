@@ -63,6 +63,9 @@ export async function settleRequest(
   );
 }
 
+/** The statement that stores a call's redacted answer: it goes into the batch that commits the work. */
+export type Settle<T> = (full: T) => D1PreparedStatement;
+
 /** `settleRequest` as a statement, for a batch that commits the answer with the work it answers. */
 export const settleStatement = (
   db: D1Database,

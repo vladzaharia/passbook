@@ -15,6 +15,7 @@ import { scanLogoOf } from '../orgs/brand.ts';
 import { planCounts } from './counts.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
+import { sealKeyFor } from './offline-seal.ts';
 import { undoWindowMinutes } from './outcome.ts';
 import { pausedByOf } from './repo-device-pause.ts';
 import { readStaffEnded } from './repo-device-staff.ts';
@@ -189,17 +190,24 @@ async function sessionFor(
   const formats = actor.settings.acceptAllTemplates
     ? Object.values(FORMATS)
     : [...new Set(templates.flatMap((t) => t.formats))];
-  const allStaff = peopleRows as { id: string; name: string; role: ScanRole }[];
-  const staffRows = allStaff.slice(0, STAFF_ROSTER_LIMIT);
+  const allStaff = peopleRows as { id: string; name: string; role: ScanRole | null }[];
+  const staffRows = allStaff
+    .slice(0, STAFF_ROSTER_LIMIT)
+    .map(({ id, name, role }) => ({ id, name, ...(role ? { role } : {}) }));
   const staffTruncated = listStaff && allStaff.length > STAFF_ROSTER_LIMIT;
   if (staffTruncated)
     ctx.log.warn('scan.roster_truncated', { orgId: actor.orgId, code: 'SCAN_ROSTER_TRUNCATED' });
   const event = actor.event;
+  const offlineSeal =
+    actor.scanner?.kind === 'device' && actor.principal === 'scanner' && !actor.apiKeyId
+      ? await sealKeyFor(ctx, { id: actor.scanner.id, orgId: actor.orgId, mode: actor.mode })
+      : null;
   const user = peopleRows[0] as { name: string | null; primary_email: string } | undefined;
   const workspace =
     scopedTemplates === null ? null : await scanWorkspace(ctx, actor, countAuthority);
   return {
     workspace,
+    ...(offlineSeal ? { offlineSeal } : {}),
     principal: actor.principal,
     branding,
     ...(pausedBy ? { pausedBy } : {}),

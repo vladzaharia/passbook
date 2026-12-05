@@ -224,11 +224,26 @@ describe('GET /scan/kiosk/hosts', () => {
     expect(res.status).toBe(403);
   });
 
-  it('requires two letters', async () => {
+  it('requires three letters', async () => {
     const tpl = await kit.scanTemplate('Gym', { actions: [CHECK_IN] });
     const device = await pairKiosk(kit, tpl);
-    const res = await kit.get(device.headers, '/kiosk/hosts?q=p');
+    const res = await kit.get(device.headers, '/kiosk/hosts?q=pa');
     expect(res.status).toBe(422);
+  });
+
+  it('matches the start of a word, not the middle', async () => {
+    await create(admin(), 'Anna Patel', 'anna.patel@example.com');
+    const tpl = await kit.scanTemplate('Gym', { actions: [CHECK_IN] });
+    const device = await pairKiosk(kit, tpl);
+    const names = async (q: string) =>
+      (
+        (await (await kit.get(device.headers, `/kiosk/hosts?q=${q}`)).json()) as {
+          items: { displayName: string }[];
+        }
+      ).items.map((i) => i.displayName);
+    expect(await names('pat')).toContain('Anna Patel');
+    expect(await names('nna')).not.toContain('Anna Patel');
+    expect(await names('ate')).not.toContain('Anna Patel');
   });
 });
 

@@ -31,6 +31,7 @@ describe('staff level', () => {
       'name',
       'badge',
       'level',
+      'overrides',
       'today',
     ]);
   });
@@ -45,6 +46,28 @@ describe('staff level', () => {
     expect(screen.getByTestId('cred-secure-nfc')).toBeInTheDocument();
     expect(screen.getByText(C.pinSet)).toBeInTheDocument();
     expect(screen.getByTestId('level-meter')).toHaveAttribute('data-level', 'high');
+  });
+
+  it('shows the factor chip and the overrides this hour, amber above 75%', () => {
+    const { rerender } = render(
+      <BadgeSummary
+        badge={staffBadge({ factor: 'rolling' })}
+        staff={{ ...person(), overridesThisHour: 5 }}
+        policy={policy(true)}
+      />,
+    );
+    expect(screen.getByTestId('cred-rolling')).toBeInTheDocument();
+    expect(screen.getByText(`5 / ${policy(true).overrideBudgetPerHour}`)).toBeInTheDocument();
+    expect(screen.getByTestId('overrides-meter').querySelector('[data-high]')).toBeNull();
+    rerender(
+      <BadgeSummary
+        badge={staffBadge({ factor: 'static' })}
+        staff={{ ...person(), overridesThisHour: policy(true).overrideBudgetPerHour }}
+        policy={policy(true)}
+      />,
+    );
+    expect(screen.getByTestId('cred-static')).toBeInTheDocument();
+    expect(screen.getByTestId('overrides-meter').querySelector('[data-high]')).not.toBeNull();
   });
 
   it('says when no badge PIN is set and hides the level without a policy', () => {

@@ -30,6 +30,7 @@ import { artifactOf, editPass, tenantOf } from './builder-finish.ts';
 import { buildIssue } from './builder-issues.ts';
 import { backContactsFor } from './contacts.ts';
 import { depsOf } from './deps.ts';
+import { passArt } from './pass-art.ts';
 import type { Removal } from './remove-build.ts';
 import type { PassStatus } from './repo.ts';
 import type { AssetRow } from './repo-history-assets.ts';
@@ -223,11 +224,13 @@ export async function buildArtifact(ctx: ServiceContext, req: BuildRequest): Pro
     ? [...originalOverrides.filter((a) => parseAssetName(a.name).slot !== 'thumbnail'), photo]
     : originalOverrides;
   const tenant = tenantOf(req, resolved, branding, contacts);
+  const branded = { ...resolved, passJson: tenant.passJson };
+  const art = await passArt(ctx, req, branded, deps.registry, photo, passOverrides);
   const { template, registry } = await withOverrides(
-    { ...resolved, passJson: tenant.passJson },
+    branded,
     deps.registry,
     ctx.env.BUCKET,
-    await brandedOverrides(ctx.env.BUCKET, req.orgId, passOverrides, branding),
+    await brandedOverrides(ctx.env.BUCKET, req.orgId, [...passOverrides, ...art], branding),
   );
   const now = new Date(ctx.clock.now());
   const timeZone = (await getOrgSettings(ctx, req.orgId))['org.timeZone'];

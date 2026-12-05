@@ -1,5 +1,6 @@
 import { type AssuranceLevel, levelRank } from '@/shared/contracts/assurance.ts';
 import { ASSURANCE_LEVEL_LABEL, SCAN_BADGE_COPY } from '@/shared/copy/scan-badges.ts';
+import { ErrorLine } from '@/web/ui/error-line.tsx';
 import { Callout, SegmentedControl } from '@/web/ui/index.ts';
 import { LevelChips, levelChips } from './level-chips.tsx';
 import { SCAN_SETTINGS_COPY as C } from './scan-settings-copy.ts';
@@ -13,6 +14,7 @@ export function LevelRow<V extends AssuranceLevel>({
   badgesEnabled,
   staffPin,
   disabled,
+  error,
   onChange,
 }: {
   label: string;
@@ -23,6 +25,8 @@ export function LevelRow<V extends AssuranceLevel>({
   /** Sign-in and approval take the staff PIN; door access takes badges only. */
   staffPin: boolean;
   disabled: boolean;
+  /** The server's refusal of this level. */
+  error?: string | undefined;
   onChange: (value: V) => void;
 }) {
   const lowered = levelRank(value) < levelRank(stored);
@@ -40,11 +44,12 @@ export function LevelRow<V extends AssuranceLevel>({
           }))}
           value={value}
           onValueChange={onChange}
-          {...(lowered || top ? { tone: 'warn' as const } : {})}
+          {...(lowered || top || error ? { tone: 'warn' as const } : {})}
           marked={lowered ? stored : undefined}
         />
       </div>
-      {top ? <Callout tone="warning">{C.topRefused}</Callout> : null}
+      {error ? <ErrorLine>{error}</ErrorLine> : null}
+      {top && !error ? <Callout tone="warning">{C.topRefused}</Callout> : null}
       {lowered ? (
         <Callout tone="warning">
           {staffPin && value === 'low' ? SCAN_BADGE_COPY.lowerWarning : C.weaker}

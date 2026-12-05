@@ -87,6 +87,7 @@ export function ScanSettingsTab({ orgId }: { orgId: string }) {
           badgesEnabled={enabled}
           staffPin
           disabled={off}
+          error={s.refusedFields['scan.levels.signIn']}
           onChange={(v) => s.edit('scan.levels.signIn', v)}
         />
         <LevelRow
@@ -97,6 +98,7 @@ export function ScanSettingsTab({ orgId }: { orgId: string }) {
           badgesEnabled={enabled}
           staffPin
           disabled={off}
+          error={s.refusedFields['scan.levels.approve']}
           onChange={(v) => s.edit('scan.levels.approve', v)}
         />
         <LevelRow

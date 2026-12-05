@@ -47,3 +47,26 @@ describe('scanner entry', () => {
     expect(screen.getByRole('link', { name: 'Back to scanner' })).toHaveAttribute('href', '/scan');
   });
 });
+
+describe('back to scanner in the bar', () => {
+  function renderBack() {
+    vi.stubGlobal('navigator', { userAgent: NATIVE });
+    render(<BackToScanner />);
+    return screen.getByRole('link', { name: 'Back to scanner' });
+  }
+
+  it('is a bar extra at the chip height', () => {
+    const link = renderBack();
+    expect(link).toHaveAttribute('data-bar-extra');
+    expect(link).toHaveClass('h-9', 'pointer-coarse:h-11');
+  });
+
+  it('below sm shows the ScanLine icon only; from sm up, ArrowLeft and the text', () => {
+    const link = renderBack();
+    expect(link.querySelector('.lucide-scan-line')).toHaveClass('sm:hidden');
+    expect(link.querySelector('.lucide-arrow-left')).toHaveClass('max-sm:hidden');
+    const text = screen.getByText('Back to scanner');
+    expect(text).toHaveClass('max-sm:sr-only');
+    expect(text).not.toHaveClass('sr-only');
+  });
+});

@@ -124,6 +124,21 @@ describe('Scanning settings', () => {
     expect(put).not.toHaveBeenCalled();
   });
 
+  it('marks the level the server refused as Polaris ID, and clears it on the next pick', async () => {
+    const user = userEvent.setup();
+    const message = 'Top is for admins only. Choose Low, Medium or High.';
+    await open(() =>
+      problem(422, 'SCAN_LEVEL_TOP_REFUSED', message, [
+        { path: 'scan.levels.signIn', code: 'SCAN_LEVEL_TOP_REFUSED', message },
+      ]),
+    );
+    await user.click(within(await group(C.signIn)).getByRole('radio', { name: 'High' }));
+    await user.click(screen.getByRole('button', { name: C.save }));
+    expect(await screen.findByText(message)).toBeInTheDocument();
+    await user.click(within(await group(C.signIn)).getByRole('radio', { name: 'Medium' }));
+    expect(screen.queryByText(message)).not.toBeInTheDocument();
+  });
+
   it('sends only the changed keys', async () => {
     const user = userEvent.setup();
     const puts: Record<string, unknown>[] = [];

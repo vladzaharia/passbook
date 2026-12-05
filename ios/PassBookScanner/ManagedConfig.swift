@@ -12,6 +12,8 @@ struct ManagedConfig: Equatable {
     var startURL: URL?
     /// `/scan#pair=<code>` on the canonical host.
     var pairURL: URL?
+    /// The MDM marks this a dedicated staff device: a paired Scanner or Operator asks for single app mode.
+    var dedicated = false
 
     static func parse(_ values: [String: Any]?, debugOrigin: WebOrigin? = DebugStartURL.origin) -> ManagedConfig {
         func url(_ name: String) -> URL? {
@@ -19,7 +21,7 @@ struct ManagedConfig: Equatable {
                   case .scanner(let target) = LinkRoute.resolve(parsed, debugOrigin: debugOrigin) else { return nil }
             return target
         }
-        var config = ManagedConfig(startURL: url("startUrl"), pairURL: url("pairUrl"))
+        var config = ManagedConfig(startURL: url("startUrl"), pairURL: url("pairUrl"), dedicated: values?["dedicated"] as? Bool ?? false)
         if let pair = config.pairURL, !Self.hasPairCode(pair) { config.pairURL = nil }
         return config
     }

@@ -106,6 +106,8 @@ const observedSessionSchema = z.object({
     created_at: TimestampSchema,
     updated_at: TimestampSchema,
     config_epoch: z.number().int(),
+    archived_at: TimestampSchema.nullable().default(null),
+    deleted_at: TimestampSchema.nullable().default(null),
   }),
   device: z.object({
     scanner_id: IdSchema,
@@ -119,6 +121,9 @@ const observedSessionSchema = z.object({
     effective_surface: StoredEffectiveSurfaceSchema,
     overrides: z.string(),
     input_mode: z.enum(['auto', 'touch', 'keys']).default('auto'),
+    nfc_reader: z.string().nullable().default(null),
+    reader_epoch: z.number().int().default(0),
+    kiosk_reader: z.string().nullable().default(null),
     capabilities: z.string().nullable(),
     reported_at: TimestampSchema.nullable(),
     admin_user_id: IdSchema.nullable(),

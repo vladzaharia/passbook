@@ -4,6 +4,7 @@ import { IdSchema, ModeSchema } from '../../shared/contracts/common.ts';
 import { ConnectionModeSchema } from '../../shared/contracts/connections.ts';
 import { RETENTION_CLASSES } from '../../shared/privacy/data-classes.ts';
 import { BadgeNoticePayloadSchema } from '../modules/delivery/badge-notice-payload.ts';
+import { RETENTION_AUDIT_JOB } from '../modules/scan/retention-audit-job.ts';
 
 /** Every queue message. Add a kind here, to JOB_HANDLERS in registry.ts, and implement it in the owning module. */
 export const JobSchema = z.discriminatedUnion('kind', [
@@ -25,8 +26,14 @@ export const JobSchema = z.discriminatedUnion('kind', [
   }),
   /** Sends the org's due provider calls in order, a few per message. */
   z.object({ kind: z.literal('billing.outbox'), orgId: z.string().min(1) }),
+  /** Closes the org's oldest open billing period once it is due. */
+  z.object({ kind: z.literal('billing.close'), orgId: z.string().min(1) }),
+  /** Deletes a purged org's money rows once its seven years are over. */
+  z.object({ kind: z.literal('billing.money_retention'), orgId: z.string().min(1) }),
   /** Applies one stored provider event to the refs. */
   z.object({ kind: z.literal('billing.inbound'), eventId: z.string().min(1) }),
+  /** One chunk of the daily scan retention audit (`modules/scan/retention-audit-job.ts`). */
+  RETENTION_AUDIT_JOB,
   z.object({ kind: z.literal('push.deliver'), outboxId: z.string() }),
   z.object({ kind: z.literal('email.send'), outboxId: z.string() }),
   z.object({ kind: z.literal('join.resend'), passId: z.string(), linkId: z.string() }),
@@ -203,6 +210,10 @@ export const JobSchema = z.discriminatedUnion('kind', [
     total: z.number().int().nonnegative().optional(),
     done: z.number().int().nonnegative().optional(),
     skipped: z.number().int().nonnegative().optional(),
+    /** Who started the run, re-proved before each page; absent for a system start. Carried here so no operation row is needed. */
+    starter: z
+      .object({ type: z.enum(['user', 'api_key']), id: z.string().min(1).max(64) })
+      .optional(),
   }),
   /** A claim found a release's wallet art missing: cut and store it again, as publication did. */
   z.object({ kind: z.literal('wallet.google_art'), candidateId: z.string().min(1).max(64) }),
@@ -258,8 +269,18 @@ export const JobSchema = z.discriminatedUnion('kind', [
   /** A claim delivered after its print ended: rotates the pass's credential so the copy stops admitting. */
   z.object({
     kind: z.literal('prints.claimed_rotate'),
+    orgId: z.string().min(1),
     passId: z.string().min(1),
     printId: z.string().min(1),
+  }),
+  /** A PDF delete that failed after a void: retried here, the daily sweep being the backstop. No printId: all of the pass's. */
+  z.object({
+    kind: z.literal('prints.pdf_drop'),
+    orgId: z.string().min(1),
+    passId: z.string().min(1),
+    printId: z.string().min(1).optional(),
+    /** When the print ended: the retry deletes only what was stored by then. */
+    at: z.number().int().optional(),
   }),
   /** One combined PDF of staff prints (bulk Print). The prints already exist; the job only renders. */
   z.object({
@@ -295,26 +316,4 @@ export type NewConnectionWebhookJob = JobOf<'connection.webhook'> & {
   credentialKeysetCommitment: string;
 };
 
-/**
- * Messages the pre-cutover Worker may still have queued. They carry no tenant binding, so they are
- * never run: the consumer logs them, retains a connection.webhook as ignored, and acknowledges.
- */
-export const LegacyJobSchema = z.discriminatedUnion('kind', [
-  z
-    .object({
-      kind: z.literal('connection.webhook'),
-      connectionId: z.string(),
-      eventId: z.string(),
-      refs: z.array(z.string()),
-    })
-    .strict(),
-  z
-    .object({
-      kind: z.literal('pass.refresh'),
-      passId: z.string(),
-      trigger: z.string(),
-      actorId: z.string().nullable(),
-    })
-    .strict(),
-]);
-export type LegacyJob = z.infer<typeof LegacyJobSchema>;
+export { type LegacyJob, LegacyJobSchema } from './types-legacy.ts';

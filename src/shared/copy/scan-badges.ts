@@ -23,7 +23,9 @@ export const SCAN_BADGE_COPY = {
   pinWeak: 'Pick a PIN that is not a run or a repeat.',
   badgesOn: 'Staff PIN alone becomes Medium. Actions set to High need a badge and PIN.',
   lowerWarning: 'Low lets a photo of a badge sign in and approve.',
-  rollingCadence: 'Google: every {google}. Apple: every 30 min, works up to 90 min.',
+  /** Fill {window} from `rollingWorksUpToS` in `shared/rolling-code.ts`. */
+  rollingCadence:
+    'Google: every {google}, works up to {window}. Apple: every 30 min, works up to 90 min.',
   linkedNotice: 'Your pass {name} can now sign in to scanning at {org}.',
   stepUp: 'Confirm with Polaris ID',
   showBadge: 'Show your badge',
@@ -35,7 +37,14 @@ export const SCAN_BADGE_COPY = {
   needsConnection: 'Needs a connection',
   signedIn: 'Signed in',
   wrongPin: 'Wrong PIN.',
+  pinLocked: 'Too many tries. Ask a manager.',
   notBadge: 'Not a staff badge.',
+  badgeRead: 'Badge read',
+  pinAction: 'Enter PIN',
+  amountOf: '{amount} of {max}',
+  isWaiting: '{name} is waiting',
+  approved: 'Approved',
+  summary: { amount: 'Amount', reason: 'Reason', holder: 'Holder', device: 'Device' },
 } as const;
 
 /** Verdict lines for the refused reasons badge sign-in adds; `copy/scan.ts` spreads them. */

@@ -156,13 +156,12 @@ export async function snippetWorld(kit: BlueprintKit, options: { kind?: 'develop
         org.id,
         credentialPrefix,
         await sha256Hex(credentialSecret),
-        JSON.stringify([
-          'scanning:admin',
-          'nfc:keys',
-          'members:read',
-          'members:write',
-          'identities:write',
-        ]),
+        // A key gives only roles within its scopes: those after identities:write cover the examples' roles.
+        JSON.stringify(
+          `scanning:admin nfc:keys members:read members:write identities:write
+           org:read connections:read templates:read passes:read passes:write messages:write scans:read
+           audit:read logs:read billing:read`.split(/\s+/),
+        ),
         owner.userId,
         kit.clock.now(),
         kit.clock.now() + 30 * 86_400_000,

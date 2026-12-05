@@ -4,6 +4,7 @@ import { TURNSTILE_INVITE_ACTION } from '@/shared/turnstile.ts';
 import { Turnstile } from '../portal/turnstile.tsx';
 import { Button, Callout, Skeleton } from '../ui/index.ts';
 import { Wordmark } from '../ui/layout/wordmark.tsx';
+import { LegalLinks } from '../ui/legal-links.tsx';
 import { SIGN_IN_HREF, useInvite } from './use-invite.ts';
 
 /**
@@ -43,6 +44,7 @@ export function InvitePage() {
           )}
         </div>
       </section>
+      <LegalLinks />
       {invite.siteKey ? (
         <div className="h-0 overflow-hidden">
           <Turnstile siteKey={invite.siteKey} action={TURNSTILE_INVITE_ACTION} {...invite.widget} />

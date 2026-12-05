@@ -1,6 +1,7 @@
 import { QrCode, RotateCcw } from 'lucide-react';
 import { useId, useState } from 'react';
 import type { ScanInputPin, ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
+import { SCAN_MONITOR_NO_LOCK_NOTE, SCAN_MONITOR_STAFF_NOTE } from '@/shared/copy/scan-setup.ts';
 import { type StoredSurface, surfaceFor, wireSurface } from '@/shared/scan-surfaces.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { DiscardDialog } from '@/web/ui/alert-dialog.tsx';
@@ -16,8 +17,9 @@ import {
   useFormErrors,
 } from '@/web/ui/index.ts';
 import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
-import { useUpdateSessionDevice } from './api.ts';
+import { useSwitchDeviceType, useUpdateSessionDevice } from './api.ts';
 import { DeviceFollows, followable } from './device-follows.tsx';
+import { DeviceNetwork } from './device-network.tsx';
 import { DeviceOverrides } from './device-overrides.tsx';
 import { DeviceRequests } from './device-requests.tsx';
 import { HardwareBadges } from './hardware-badges.tsx';
@@ -54,6 +56,7 @@ export function DeviceSheet({
   const [revision, setRevision] = useState(device.configRevision);
   const [error, setError] = useState('');
   const save = useUpdateSessionDevice(session.id, device.id);
+  const switchType = useSwitchDeviceType(session.id, device.id);
   const orgZone = useOrgTimeZone(session.orgId);
   const sessionZone = session.timeZone || orgZone;
   const changed = device.configRevision !== revision;
@@ -72,13 +75,24 @@ export function DeviceSheet({
     try {
       // A scan surface leaves `follows` out: the server keeps the stored ids, inert, for a flip back.
       const { follows: _follows, ...scanOverrides } = overrides;
-      await save.mutateAsync({
-        name: name.trim(),
-        ...(choice ? { surface: choice } : {}),
+      let next = revision;
+      // A layout change is a type change: the type route, never the PATCH.
+      if (choice && surface !== stored) {
+        const switched = await switchType.mutateAsync({
+          type: choice === 'operator' ? 'operator' : 'scanner',
+          revision,
+        });
+        next = switched.configRevision;
+        setRevision(next);
+      }
+      const rest = {
+        ...(name.trim() !== device.name ? { name: name.trim() } : {}),
         ...(input !== storedInput ? { input } : {}),
-        overrides: layout === 'customer' ? overrides : scanOverrides,
-        revision,
-      });
+        ...(JSON.stringify(overrides) !== JSON.stringify(device.overrides)
+          ? { overrides: layout === 'customer' ? overrides : scanOverrides }
+          : {}),
+      };
+      if (Object.keys(rest).length > 0) await save.mutateAsync({ ...rest, revision: next });
       onClose();
       return 'saved' as const;
     } catch (cause) {
@@ -106,7 +120,7 @@ export function DeviceSheet({
                 <Button
                   type="submit"
                   form={formId}
-                  loading={save.isPending}
+                  loading={save.isPending || switchType.isPending}
                   disabled={!dirty || changed || device.revoked}
                 >
                   Save device
@@ -267,6 +281,13 @@ export function DeviceSheet({
                     </Button>
                   </div>
                   <DeviceOverrides value={overrides} onChange={setOverrides} session={session} />
+                  {device.deviceRole === 'monitor' &&
+                  (overrides.monitorAudience ?? session.settings.monitorAudience) === 'staff' ? (
+                    <p className="text-sm text-fg-muted">
+                      {SCAN_MONITOR_STAFF_NOTE}
+                      {device.screenNetwork?.length === 0 ? ` ${SCAN_MONITOR_NO_LOCK_NOTE}` : ''}
+                    </p>
+                  ) : null}
                 </section>
               ) : (
                 <DeviceFollows
@@ -277,6 +298,16 @@ export function DeviceSheet({
               )}
             </fieldset>
           </Form>
+          {device.screenNetwork !== undefined ? (
+            <div className="px-4 pb-4">
+              <DeviceNetwork
+                sessionId={session.id}
+                deviceId={device.id}
+                cidrs={device.screenNetwork}
+                canManage={canManage && !device.revoked}
+              />
+            </div>
+          ) : null}
         </SheetContent>
       </Sheet>
       <DiscardDialog open={discard} onOpenChange={setDiscard} onDiscard={onClose} />

@@ -15,8 +15,11 @@ final class HandlerRegistry {
     final InsetsHandler insets;
     final LinkRouter links;
     final SignInHandler signIn;
+    final DeviceModeHandler deviceMode;
     private final HandshakeHandler handshake;
     private final SecondaryDisplayHandler secondary;
+    private final TagSessionHandler tagSessions;
+    private final TagWriteHandler tagWrite;
     private final ReaderContext ctx;
 
     HandlerRegistry(ReaderContext ctx) {
@@ -31,7 +34,10 @@ final class HandlerRegistry {
         signIn = new SignInHandler(ctx);
         links = new LinkRouter(ctx, signIn);
         secondary = new SecondaryDisplayHandler(ctx);
+        deviceMode = new DeviceModeHandler(ctx, secondary);
         handshake = new HandshakeHandler(ctx, nfc, hardware);
+        tagSessions = new TagSessionHandler(ctx, nfc.controller);
+        tagWrite = new TagWriteHandler(ctx, tagSessions, nfc.controller);
     }
 
     List<BridgeHandler> all() {
@@ -49,13 +55,15 @@ final class HandlerRegistry {
             insets,
             new NavigationHandler(ctx),
             secondary,
-            new TagSessionHandler(ctx, nfc.controller),
-            new TagWriteHandler(ctx),
+            tagSessions,
+            tagWrite,
             new WebChromeHandler(ctx),
             new DownloadHandler(ctx),
             new DiagnosticsHandler(ctx),
-            new LockTaskHandler(ctx),
+            deviceMode,
+            deviceMode.lockTask,
             new ScanEngineHandler(ctx, hardware),
+            new ReadersHandler(ctx),
             new IgnoredOpsHandler());
     }
 }

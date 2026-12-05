@@ -38,7 +38,13 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
 
     TagSessionHandler(ReaderContext ctx, NfcController nfc) {
         this.ctx = ctx; this.nfc = nfc; handler = ctx.handler;
+        ctx.windowSource("tag", session::windowed);
     }
+
+    TagSession session() { return session; }
+
+    /** The held tag; read on the main thread. */
+    TagSessionIo.Held held() { return held; }
 
     @Override public Set<String> ops() { return Set.of("tagSession", "apdu", "tagSessionEnd"); }
     @Override public List<String> features() { return nfc.supported() ? List.of(FEATURE) : List.of(); }
@@ -59,6 +65,8 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
         boolean windowed = !message.optString("intent", "read").equals("read");
         Long expires = message.has("expiresAt") && message.opt("expiresAt") instanceof Number number ? Long.valueOf(number.longValue()) : null;
         String intent = message.optString("intent", "read");
+        if (windowed && !ctx.page.open()) { sendLost(id); return; }
+        if (windowed && ctx.windowBusy("tag")) { sendLost(id); return; }
         readNdef = !windowed;
         if (timeout > 60_000 || !nfc.available()) { sendLost(id); return; }
         if (session.start(id, intent, message.optString("hold", null), expires, message.optBoolean("lock"), timeout, System.currentTimeMillis())) {
@@ -151,7 +159,7 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
 
     @Override public void onHello() { session.cancel(); }
     @Override public void onReset() { session.cancel(); }
-    @Override public void onPause() { session.cancel(); }
+    @Override public void onPause() { session.cancelAndNotify(); }
     @Override public void onRendererGone(boolean crashed) { session.cancel(); }
     @Override public void onDestroy() { session.cancel(); io.shutdownNow(); }
 }

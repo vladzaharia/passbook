@@ -108,6 +108,7 @@ function Deal({ tiles, orgId }: { tiles: TemplateSummaryDto[]; orgId: string }) 
   const onReady = useRef(() => setCount((n) => n + 1)).current;
   return (
     <ul
+      data-tour="first-pass-tiles"
       className={cn(
         'm-0 grid list-none grid-cols-2 gap-3 p-0 sm:grid-cols-3 xl:grid-cols-6',
         ready ? 'wl-deal' : 'invisible',

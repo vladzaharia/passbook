@@ -6,8 +6,8 @@ import { readGoogleSecret, saveSystemCredential } from './credential-system-save
 import { setManagedDeps } from './google-managed-deps.ts';
 import { type ManagedKit, managedKit } from './google-managed-kit-fixtures.ts';
 import { keyNameOf } from './google-managed-test-fixtures.ts';
-import { findCredential } from './repo-credentials.ts';
-import { resumeRun } from './repo-google-managed.ts';
+import { type CredentialRow, findCredential } from './repo-credentials.ts';
+import { systemResumeRun } from './repo-google-managed.ts';
 import { dailyGoogleKeys, runKeyInventory } from './sa-key-inventory.ts';
 import { runKeyRotation, startKeyRotation } from './sa-key-rotation.ts';
 
@@ -30,13 +30,14 @@ const runRow = (id: string) =>
     'SELECT state, waiting_for, error_code FROM identity_runs WHERE id = ?',
     [id],
   );
-const pem = async (id: string) => (await readGoogleSecret(m.ctx, id)).credentials.privateKeyPem;
+const pem = async (cred: CredentialRow) =>
+  (await readGoogleSecret(m.ctx, cred)).credentials.privateKeyPem;
 
 /** An org credential that signs with the platform key (managed or shared). */
 async function signedOrg(name: string, issuerId: string) {
   const org = await m.org(name);
   const secret = {
-    ...(await readGoogleSecret(m.ctx, m.platform.id)).credentials,
+    ...(await readGoogleSecret(m.ctx, m.platform)).credentials,
     issuerId,
   };
   return saveSystemCredential(
@@ -63,7 +64,7 @@ describe('service-account key rotation', () => {
         mode: 'live',
         current: null,
         secret: {
-          ...(await readGoogleSecret(m.ctx, m.platform.id)).credentials,
+          ...(await readGoogleSecret(m.ctx, m.platform)).credentials,
           privateKeyPem: (await createFixtureIdentity()).privateKey,
           issuerId: '6200',
         },
@@ -71,7 +72,7 @@ describe('service-account key rotation', () => {
       },
       'issuer_provision',
     );
-    const _oldPem = await pem(m.platform.id);
+    const _oldPem = await pem(m.platform);
     const started = await startKeyRotation(m.ctx, { credentialId: m.platform.id, createdBy: null });
     expect(started.created).toBe(true);
     // One open rotation per credential.
@@ -88,16 +89,16 @@ describe('service-account key rotation', () => {
     expect(m.stub.keys).toHaveLength(2);
     expect(m.stub.created).toHaveLength(1);
     const newPem = m.stub.created[0];
-    expect(await pem(m.platform.id)).toBe(newPem);
-    expect(await pem(managed.id)).toBe(newPem);
-    expect((await readGoogleSecret(m.ctx, managed.id)).credentials.issuerId).toBe('6100');
+    expect(await pem(m.platform)).toBe(newPem);
+    expect(await pem(managed)).toBe(newPem);
+    expect((await readGoogleSecret(m.ctx, managed)).credentials.issuerId).toBe('6100');
     // The credential references the platform signer: it follows the new key with no write of its own.
     expect(await findCredential(db(), managed.id, managed.org_id)).toMatchObject({
       revision: managed.revision,
       current_version_id: managed.current_version_id,
     });
     // An org with its own key is left alone.
-    expect(await pem(own.id)).not.toBe(newPem);
+    expect(await pem(own)).not.toBe(newPem);
     const platform = await findCredential(db(), m.platform.id, null);
     expect(platform?.next_rotation_at).toBeGreaterThan(Date.now() + 89 * 86_400_000);
     // The uploaded key was adopted, the new one recorded.
@@ -117,7 +118,7 @@ describe('service-account key rotation', () => {
       "UPDATE identity_runs SET state = 'waiting', waiting_for = 'old_key_cooldown', external_ref = json_set(external_ref, '$.deleteAfter', 1) WHERE id = ?",
       [started.runId],
     );
-    expect(await resumeRun(db(), started.runId, Date.now())).toBe(true);
+    expect(await systemResumeRun(db(), started.runId, Date.now())).toBe(true);
     await runKeyRotation(m.ctx, started.runId);
     expect(await runRow(started.runId)).toMatchObject({ state: 'succeeded' });
     expect(m.stub.keys).toEqual([expect.stringContaining('/keys/')]);
@@ -137,7 +138,7 @@ describe('service-account key rotation', () => {
   it('rolls back when the new key fails verification: old key kept, new one deleted, orgs untouched', async () => {
     const managed = await signedOrg('Rot Fail', '6300');
     m.stub.keys = [keyNameOf(1)];
-    const before = await pem(m.platform.id);
+    const before = await pem(m.platform);
     const revision = (await findCredential(db(), m.platform.id, null))?.next_rotation_at ?? null;
     m.stub.failTokenAfterCreate = 3;
     const { runId } = await startKeyRotation(m.ctx, {
@@ -151,8 +152,8 @@ describe('service-account key rotation', () => {
       error_code: 'WALLET_KEY_VERIFY_FAILED',
     });
     // The platform credential signs with the old key again, as a new version.
-    expect(await pem(m.platform.id)).toBe(before);
-    expect(await pem(managed.id)).toBe(before);
+    expect(await pem(m.platform)).toBe(before);
+    expect(await pem(managed)).toBe(before);
     expect(m.stub.keys).toEqual([keyNameOf(1)]);
     expect((await findCredential(db(), m.platform.id, null))?.next_rotation_at).toBe(revision);
     // The next attempt starts clean.
@@ -191,7 +192,7 @@ async function afterCooldown(runId: string) {
     "UPDATE identity_runs SET external_ref = json_set(external_ref, '$.deleteAfter', 1) WHERE id = ?",
     [runId],
   );
-  expect(await resumeRun(db(), runId, Date.now())).toBe(true);
+  expect(await systemResumeRun(db(), runId, Date.now())).toBe(true);
   await runKeyRotation(m.ctx, runId);
 }
 const keyStates = () =>
@@ -211,7 +212,7 @@ describe('rotation safety', () => {
   });
 
   it('a rollback whose delete fails is finished on retry, and the restored key is never retired', async () => {
-    const before = await pem(m.platform.id);
+    const before = await pem(m.platform);
     const { runId } = await startKeyRotation(m.ctx, {
       credentialId: m.platform.id,
       createdBy: null,
@@ -220,7 +221,7 @@ describe('rotation safety', () => {
     m.stub.failDeleteTimes = 1;
     await expect(runKeyRotation(m.ctx, runId)).rejects.toThrow();
     // The old key is current again, and the run is marked before anything was restored.
-    expect(await pem(m.platform.id)).toBe(before);
+    expect(await pem(m.platform)).toBe(before);
     expect(
       (
         await first<{ s: string }>(
@@ -238,7 +239,7 @@ describe('rotation safety', () => {
       error_code: 'WALLET_KEY_VERIFY_FAILED',
     });
     expect(m.stub.keys).toEqual([keyNameOf(1)]);
-    expect(await pem(m.platform.id)).toBe(before);
+    expect(await pem(m.platform)).toBe(before);
     expect((await keyStates()).map((k) => k.state)).toEqual(['active', 'retired']);
   });
 
@@ -249,7 +250,7 @@ describe('rotation safety', () => {
     const oldSecret = (
       await readGoogleSecret(
         m.ctx,
-        m.platform.id,
+        m.platform,
         (
           await first<{ v: string }>(
             db(),
@@ -284,6 +285,23 @@ describe('rotation safety', () => {
       error_code: 'WALLET_KEY_NOT_RETIRING',
     });
     expect(m.stub.keys).toContain(old?.key_name);
+  });
+
+  it('a holder that lost the lease writes no audit row and no success log', async () => {
+    const runId = await toCooldown();
+    m.stub.onToken = async () => {
+      await sql(db(), 'UPDATE identity_runs SET attempt = attempt + 1 WHERE id = ?', [runId]);
+    };
+    await afterCooldown(runId);
+    expect(m.stub.onToken).toBeNull();
+    expect(await runRow(runId)).not.toMatchObject({ state: 'succeeded' });
+    expect(
+      await first(
+        db(),
+        "SELECT id FROM audit_log WHERE action = 'wallet.google_key_rotated' AND detail LIKE ?",
+        [`%${runId}%`],
+      ),
+    ).toBeNull();
   });
 
   it('waits while an issuer run is working, then deletes the old key', async () => {
@@ -331,9 +349,9 @@ describe('rotation safety', () => {
       credentials: m.k.google('6400'),
     });
     expect((await findCredential(db(), managed.id, managed.org_id))?.signer_ref).toBeNull();
-    const own = await pem(managed.id);
+    const own = await pem(managed);
     await toCooldown();
-    expect(await pem(managed.id)).toBe(own);
+    expect(await pem(managed)).toBe(own);
   });
 
   it('removes a key an earlier attempt made and never used, and records the new key before it is used', async () => {
@@ -350,7 +368,7 @@ describe('rotation safety', () => {
   });
 
   it('moves credentials of every mode that hold the key (a test-mode platform credential and its orgs), then deletes the old key', async () => {
-    const live = (await readGoogleSecret(m.ctx, m.platform.id)).credentials;
+    const live = (await readGoogleSecret(m.ctx, m.platform)).credentials;
     const testPlatform = await saveSystemCredential(
       m.ctx,
       {
@@ -375,11 +393,11 @@ describe('rotation safety', () => {
     );
     const runId = await toCooldown();
     const newPem = m.stub.created[0];
-    expect(await pem(testPlatform.id)).toBe(newPem);
-    expect(await pem(testOrgCred.id)).toBe(newPem);
+    expect(await pem(testPlatform)).toBe(newPem);
+    expect(await pem(testOrgCred)).toBe(newPem);
     await afterCooldown(runId);
     expect(await runRow(runId)).toMatchObject({ state: 'succeeded' });
-    expect(await pem(testOrgCred.id)).toBe(newPem);
+    expect(await pem(testOrgCred)).toBe(newPem);
     expect(m.stub.keys).toHaveLength(1);
   });
 
@@ -436,11 +454,11 @@ describe('rotation safety', () => {
   });
 
   it('a rollback restores credentials made while the new key was current, then deletes it', async () => {
-    const before = await pem(m.platform.id);
-    let during = '';
+    const before = await pem(m.platform);
+    let during: Awaited<ReturnType<typeof signedOrg>> | null = null;
     m.stub.onToken = async () => {
       const made = await signedOrg('During Verify', '6600');
-      during = made.id;
+      during = made;
     };
     m.stub.failTokenAfterCreate = 3;
     const { runId } = await startKeyRotation(m.ctx, {
@@ -452,7 +470,7 @@ describe('rotation safety', () => {
       state: 'failed',
       error_code: 'WALLET_KEY_VERIFY_FAILED',
     });
-    expect(during).not.toBe('');
+    if (!during) throw new Error('No credential made during the verify.');
     expect(await pem(during)).toBe(before);
     expect(m.stub.keys).toEqual([keyNameOf(1)]);
   });

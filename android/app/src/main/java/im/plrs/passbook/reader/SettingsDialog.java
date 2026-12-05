@@ -2,7 +2,10 @@ package im.plrs.passbook.reader;
 
 import android.app.Activity;
 import android.app.AlertDialog;
+import android.content.Intent;
+import android.net.Uri;
 import android.text.InputType;
+import android.view.Gravity;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
@@ -31,6 +34,11 @@ public final class SettingsDialog {
         TextView error = new TextView(activity);
         error.setTextColor(0xffb3261e);
         fields.addView(error);
+        LinearLayout legal = new LinearLayout(activity);
+        legal.setOrientation(LinearLayout.HORIZONTAL);
+        legal.addView(link(activity, "Terms", "https://passbook.mobile/terms"));
+        legal.addView(link(activity, "Privacy", "https://passbook.mobile/privacy"));
+        fields.addView(legal);
         ScrollView scroll = new ScrollView(activity);
         scroll.addView(fields);
         AlertDialog dialog = new AlertDialog.Builder(activity).setTitle("Reader settings")
@@ -41,6 +49,9 @@ public final class SettingsDialog {
             try {
                 ReaderConfig next = new ReaderConfig(url.getText().toString(), ReaderConfig.parseIds(ids.getText().toString()),
                     action.getText().toString().trim(), extra.getText().toString().trim(), engines.isChecked());
+                if (!VerifierOriginPolicy.allows(BuildConfig.DEBUG, next.verifierUrl(), ManagedConfig.allowedOrigins(activity))) {
+                    throw new IllegalArgumentException("Use a PassBook verifier URL.");
+                }
                 if (next.origin().equals(config.origin())) { commit(activity, next, saved, dialog); return; }
                 // A new origin gets this device's pairing and sign-in only if the person confirms it by name.
                 new AlertDialog.Builder(activity).setTitle("Switch verifier?")
@@ -51,6 +62,7 @@ public final class SettingsDialog {
         });
         });
         dialog.setOnDismissListener(ignored -> closed.run());
+        SecureWindow.protect(dialog.getWindow());
         dialog.show();
     }
 
@@ -73,6 +85,21 @@ public final class SettingsDialog {
             for (int n; (n = in.read(buffer)) > 0; ) out.write(buffer, 0, n);
             return new String(out.toByteArray(), StandardCharsets.UTF_8);
         } catch (IOException exception) { return name + " unavailable"; }
+    }
+
+    private static TextView link(Activity activity, String label, String url) {
+        TextView view = new TextView(activity);
+        view.setText(label);
+        view.setTextColor(view.getLinkTextColors());
+        view.setGravity(Gravity.CENTER_VERTICAL);
+        view.setMinHeight((int) (48 * activity.getResources().getDisplayMetrics().density));
+        view.setPadding(0, 0, (int) (24 * activity.getResources().getDisplayMetrics().density), 0);
+        view.setContentDescription(label);
+        view.setOnClickListener(ignored -> {
+            try { activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+            catch (android.content.ActivityNotFoundException exception) { view.setEnabled(false); }
+        });
+        return view;
     }
 
     private static void commit(Activity activity, ReaderConfig next, Saved saved, AlertDialog dialog) {

@@ -9,12 +9,7 @@ import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from '../scan/au
 import { tagRights } from '../scan/tags-inspect.ts';
 import { programError } from './program-recover.ts';
 import type { ProgramRelay } from './program-seal.ts';
-import { reportedCapabilities } from './repo-program-device.ts';
 import type { ProgramAuthority } from './repo-programs.ts';
-
-/** On unless "0" (the kill switch). "Native" is the device's own report until the attested relay vouches for it. */
-export const programRelayEnabled = (env: { DEVICE_PROGRAM_RELAY_ENABLED?: string }): boolean =>
-  env.DEVICE_PROGRAM_RELAY_ENABLED !== '0';
 
 /**
  * A relay is allowed or it is not: the refusal never says which condition failed. The log keeps the reason
@@ -37,11 +32,12 @@ export function bindRights(actor: ScanActor): { assign: boolean; assignAll: bool
 }
 
 /**
- * Who may program a Secure tag, and over what. The keys never reach a browser, a kiosk or a Screen:
- * the caller is a staff device whose fresh report is the iOS or Android app, on a reader transport that
- * `PROGRAM_TRANSPORTS` allows, with a Manager bound on it, or an admin signed in to that device's own managed
- * setup. `transport` is null on a continuation: the hold's sealed state carries the one it started with.
- * The device path is off (`DEVICE_PROGRAM_RELAY_ENABLED`) until the attested relay can vouch for "native".
+ * Who may rekey a keyed Secure tag from a scanner credential: a staff device with a Manager bound on it, or an
+ * admin signed in to that device's own managed setup, over any reader transport. A rekey authenticates under the
+ * tag's stored K0, so the relay sees ciphertext only: no flag, report or transport is asked.
+ * `blank` is never accepted here (`routes-programs.ts`, `refuseScannerBlank`): the factory K0 is public, so a
+ * first keying hands every key to whatever carries it. `transport` is null on a continuation:
+ * the hold's sealed state carries the one it started with.
  */
 export async function scannerProgramAuthority(
   ctx: ServiceContext,
@@ -49,23 +45,11 @@ export async function scannerProgramAuthority(
   transport: string | null,
 ): Promise<ProgramAuthority> {
   const { scanner, orgId } = actor;
-  if (!programRelayEnabled(ctx.env)) throw refuseRelay(ctx, orgId, 'flag_off');
   if (actor.terminal || actor.apiKeyId) throw refuseRelay(ctx, orgId, 'principal');
-  if (transport !== null && !transportAllows('program', transport))
-    throw refuseRelay(ctx, orgId, 'transport');
   if (!scanner || !isStaffDeviceRole(scanner.deviceRole)) throw refuseRelay(ctx, orgId, 'device');
   const admin = actor.principal === 'admin';
   // An admin counts only through a managed setup (it carries the scanner); a bare admin session has no device.
   if (!admin && (!actor.staff || actor.role !== 'manager')) throw refuseRelay(ctx, orgId, 'staff');
-  const report = await reportedCapabilities(
-    ctx.env.DB,
-    orgId,
-    scanner.id,
-    actor.mode,
-    ctx.clock.now(),
-  );
-  const platform = report?.native?.platform;
-  if (!platform) throw refuseRelay(ctx, orgId, 'report');
   return {
     orgId,
     mode: actor.mode,
@@ -77,7 +61,7 @@ export async function scannerProgramAuthority(
       staffId: actor.staff?.id ?? null,
       userId: admin ? actor.actor.id : null,
     },
-    relay: { platform, transport: transport ?? '' },
+    relay: { platform: 'device', transport: transport ?? '' },
     manager: !admin && actor.role === 'manager',
     rights: bindRights(actor),
   };
@@ -96,7 +80,7 @@ export async function keyProgramAuthority(
   if (!auth.orgId || auth.mode !== 'live') throw refuseRelay(ctx, auth.orgId ?? null, 'key');
   if (transport !== null && !transportAllows('program', transport))
     throw refuseRelay(ctx, auth.orgId, 'transport');
-  const authority = await tenantAuthorityOf(ctx, auth, auth.orgId, 'scanning:manage');
+  const authority = await tenantAuthorityOf(ctx, auth, auth.orgId, 'org:manage');
   const relay: ProgramRelay = { platform: 'api', transport: transport ?? '' };
   return {
     orgId: auth.orgId,

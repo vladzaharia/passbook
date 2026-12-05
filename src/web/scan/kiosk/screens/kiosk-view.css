@@ -195,11 +195,21 @@
   height: 52%;
 }
 
-/* Refusal: the badge and the buddy side by side. Closed, paused, offline: the buddy alone, then the title. */
-.kiosk-slate:not([data-calm]) .kview-stage {
-  grid-auto-flow: column;
-  justify-content: center;
-  align-items: end;
+/* Refusal: the badge rides the buddy's top-right corner, so the buddy stays centred. Closed, paused, offline: the buddy alone, then the title. */
+.kview-carry {
+  position: relative;
+  width: 10.5em;
+}
+.kview-carry .kview-buddy {
+  width: 100%;
+  margin-top: 0;
+}
+.kview-carry .kview-badge {
+  position: absolute;
+  top: -1em;
+  right: -1.2em;
+  width: 3.2em;
+  box-shadow: 0 0 0 0.3em color-mix(in oklab, var(--signal) 14%, var(--pk-surface-page));
 }
 .kview[data-calm][data-kiosk-screen] .kview-badge {
   display: none;
@@ -211,6 +221,18 @@
 }
 .kview[data-calm] .kview-stage {
   align-content: center;
+}
+
+.kview:has(.khand) {
+  grid-template-rows: auto auto minmax(0, 1fr) auto auto;
+}
+.kview:has(.khand) .khand {
+  grid-row: 4;
+  grid-column: 1;
+  justify-self: center;
+}
+.kview:has(.khand) .kview-actions {
+  grid-row: 5;
 }
 
 /* Landscape: card left, the verdict actions right. */
@@ -233,5 +255,20 @@
     grid-column: 2;
     align-self: center;
     width: 100%;
+  }
+  .kview:has(.khand):not([data-calm]) {
+    grid-template-rows: auto auto minmax(0, 1fr) auto;
+  }
+  .kview:has(.khand) .kview-stage {
+    grid-row: 3 / span 2;
+  }
+  .kview:has(.khand) .khand {
+    grid-row: 3;
+    grid-column: 2;
+    align-self: end;
+  }
+  .kview:has(.khand) .kview-actions {
+    grid-row: 4;
+    align-self: start;
   }
 }

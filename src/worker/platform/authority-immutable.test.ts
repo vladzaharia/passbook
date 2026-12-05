@@ -206,7 +206,10 @@ describe('Rule-2 immutable inputs', () => {
     await expect(invite('["owner"]')).rejects.toThrow(/invalid role names/);
     await expect(invite('["org_admin","org_admin"]')).rejects.toThrow(/invalid role names/);
     await expect(invite('[1]')).rejects.toThrow(/invalid role names/);
-    await expect(invite('["read_only","pass_operator"]')).resolves.toBeDefined();
+    await expect(invite('["read_only","template_author"]')).resolves.toBeDefined();
+    // One level at most, and org_admin stands alone.
+    await expect(invite('["read_only","pass_operator"]')).rejects.toThrow(/invalid role names/);
+    await expect(invite('["org_admin","billing"]')).rejects.toThrow(/invalid role names/);
     const freshInvite = s.f.ids.id();
     await run(
       db,

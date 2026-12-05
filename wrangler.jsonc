@@ -70,6 +70,8 @@
     "OIDC_DEVELOPER_GROUP": "passbook_developers",
     // Entitles a signed-in console, developer or user account to its own personal org; alone it grants no access.
     "OIDC_PERSONAL_GROUP": "passbook_personal",
+    // Opens features before release; never signs in alone. Platform admins have it implied.
+    "OIDC_BETA_GROUP": "passbook_beta",
     // "true": org console access also needs OIDC_ADMIN_GROUP (or platform admin). See docs/operations.md.
     "OIDC_CONSOLE_GROUP_REQUIRED": "false",
     "OIDC_USER_GROUP": "wallet_users,passbook_users",
@@ -205,6 +207,9 @@
     { "name": "RL_SCAN", "namespace_id": "1011", "simple": { "limit": 240, "period": 60 } },
     { "name": "RL_SCAN_LOOKUP", "namespace_id": "1012", "simple": { "limit": 20, "period": 60 } },
     { "name": "RL_SCAN_ORG", "namespace_id": "1013", "simple": { "limit": 3000, "period": 60 } },
+    // Offline uploads (POST /batch) count per read apart from RL_SCAN: a door draining its queue never 429s a live scan.
+    // 1,200 a minute is 24 full chunks of 50.
+    { "name": "RL_SCAN_BATCH", "namespace_id": "1049", "simple": { "limit": 1200, "period": 60 } },
     // Customer-screen drafts (PUT /scan/draft) count apart from RL_SCAN: a burst of drafts never 429s a commit.
     { "name": "RL_SCAN_DRAFT", "namespace_id": "1026", "simple": { "limit": 300, "period": 60 } },
     {
