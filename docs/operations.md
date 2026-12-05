@@ -696,7 +696,7 @@ A staff PIN tag is `HMAC(scan-pin-tag.v1, orgId:pin)` under MAC root 1, so root 
 
 ### Basic tags at the door
 
-A Basic tag (a UID with no signed read) held at a Door scanner or a kiosk asks for staff by default: the kiosk shows see_desk and the door waits for a person. The org setting `confirmBasic` (API only, `PATCH /settings`; no console control yet) set to `none` lets a Basic tag admit unattended. A Secure (NTAG 424) tap admits on its own either way, and its UID is checked against the reader's when the reader sends one. A phone emulating a Secure tag sends no fixed UID, so that check cannot catch it; the tap still needs a valid MAC and a counter ahead of the last one.
+A Basic tag (a UID with no signed read) held at a Door scanner or a kiosk asks for staff by default: the kiosk shows see_desk and the door waits for a person. The org setting `confirmBasic` (API only, `PATCH /settings`; no console control yet) set to `none` lets a Basic tag admit unattended. A Secure (NTAG 424) tap admits on its own either way, and its UID is checked against the reader's when the reader sends one. A Secure tag whose fixed ID is known (programmed here, or read once with its ID) is refused when the reader sends no ID or a different one, and that read is used up. Tags never read with their ID (such as imported ones) and tags set to a random ID are not covered; every tap still needs a valid MAC and a counter ahead of the last one.
 
 ### Closing and purging an organization
 
