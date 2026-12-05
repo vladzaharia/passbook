@@ -57,6 +57,7 @@ import { registerScanSessionHoursRoutes } from './routes-session-hours.ts';
 import { registerScanSignOutRoute } from './routes-sign-out.ts';
 import { registerScanStaffRoutes } from './routes-staff-session.ts';
 import { registerScanTagRoutes } from './routes-tags.ts';
+import { registerScanTrainingRoutes } from './routes-training.ts';
 import { capturingContext } from './scan-capture.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { buildSession } from './session.ts';
@@ -116,6 +117,7 @@ registerScanOverrideRoutes(scanRoutes);
 registerKioskLookupRoutes(scanRoutes);
 registerScanDeviceRoutes(scanRoutes);
 registerScanApproverRoutes(scanRoutes);
+registerScanTrainingRoutes(scanRoutes);
 registerScanPushRoutes(scanRoutes);
 register(
   scanRoutes,
