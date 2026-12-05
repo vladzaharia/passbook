@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it } from 'vitest';
-import { makeSession, makeUser } from '../../../../test/helpers/index.ts';
+import { makeOrg, makeSession, makeUser } from '../../../../test/helpers/index.ts';
 import { CreateScanEventSchema } from '../../../shared/contracts/index.ts';
 import { CreateScanZoneSchema } from '../../../shared/contracts/scan-access.ts';
 import { CreateScanStaffSchema } from '../../../shared/contracts/scanners.ts';
@@ -217,6 +217,30 @@ describe('one batch creates a setup', () => {
         CreateScanningDeviceSchema.parse({ name: 'wrong mode', surface: 'phone' }),
         'https://wallet.test',
         authority,
+      ),
+    ).rejects.toMatchObject({ code: 'SCANNING_SESSION_NOT_FOUND' });
+  });
+
+  it('does not create a device under a session of another org', async () => {
+    const sid = await insertScanningSession(
+      kit.ctx,
+      userId,
+      'live',
+      sessionInput('org session', []),
+      authority,
+    );
+    const other = await makeOrg(kit.fx);
+    await grantScanMembership(kit.fx, other.id, userId);
+    const otherAuthority = await tenantAuthorityOf(kit.ctx, session, other.id, 'scanning:manage');
+    await expect(
+      createScanningDevice(
+        kit.ctx,
+        userId,
+        'live',
+        sid,
+        CreateScanningDeviceSchema.parse({ name: 'wrong org', surface: 'phone' }),
+        'https://wallet.test',
+        otherAuthority,
       ),
     ).rejects.toMatchObject({ code: 'SCANNING_SESSION_NOT_FOUND' });
   });
