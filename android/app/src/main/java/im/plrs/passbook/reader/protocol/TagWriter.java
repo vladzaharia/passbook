@@ -55,6 +55,11 @@ public final class TagWriter {
      * is a NAK and stops the run, as the last response.
      */
     public static CommandResult command(TagSession.Link link, String chip, List<String> frames, Supplier<Window> window) {
+        return command(link, chip, frames, window, TagLock.NONE);
+    }
+
+    /** As above; {@code lock} is the level a verified hold allows ({@link TagLock#NONE} otherwise). */
+    public static CommandResult command(TagSession.Link link, String chip, List<String> frames, Supplier<Window> window, TagLock lock) {
         List<String> responses = new ArrayList<>();
         int[] page3;
         Integer ccSize;
@@ -70,7 +75,7 @@ public final class TagWriter {
             Outcome stopped = stop(window.get());
             if (stopped != null) return new CommandResult(responses, stopped);
             int[] bytes = ApduAllowList.toBytes(frame);
-            if (!ApduAllowList.isType2FrameAllowed(frame, chip, ccSize, TagLock.NONE) || !formatFrameOk(bytes, page3)) {
+            if (!ApduAllowList.isType2FrameAllowed(frame, chip, ccSize, lock) || !formatFrameOk(bytes, page3)) {
                 return new CommandResult(responses, Outcome.REFUSED);
             }
             byte[] answer;

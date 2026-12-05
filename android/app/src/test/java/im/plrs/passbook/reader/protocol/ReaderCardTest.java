@@ -16,6 +16,7 @@ import org.junit.Test;
 public final class ReaderCardTest {
     static final String ATR = "3B8F8001804F0CA0000003060300030000000068";
     static final String READER = "r-0000abcd";
+    static final String UID = "04A1B2C3D4E580";
 
     static final class FakeSlot implements ReaderCard.Slot {
         final Map<String, String> answers = new HashMap<>();
@@ -41,12 +42,14 @@ public final class ReaderCardTest {
         List<String> lastResponses;
         boolean lastRefused;
         String lastCode;
+        final List<String> holdFailures = new ArrayList<>();
         int changes;
         @Override public void card(String session, String atr) { log.add("card:" + session + ":" + atr); }
         @Override public void cardGone(String session) { log.add("gone:" + session); }
         @Override public void apdu(String id, String session, List<String> responses, boolean refused, String code) {
             log.add("apdu:" + id); lastResponses = responses; lastRefused = refused; lastCode = code;
         }
+        @Override public void holdFailed(String session, String code) { holdFailures.add(code); }
         @Override public void changed() { changes++; }
         @Override public void deadline(long atMs) { deadlines.add(atMs); }
         long count(String prefix) { return log.stream().filter(e -> e.startsWith(prefix)).count(); }
@@ -60,8 +63,16 @@ public final class ReaderCardTest {
         long wall = 1_000_000;
         int next;
         final ReaderCard card;
+        /** What the hold fetch answers: a verified hold unless a test says otherwise. */
+        TagHold.Verdict verdict = new TagHold.Verdict(null, TagLock.NONE, wall + 60_000, null, null);
+        final List<String> fetched = new ArrayList<>();
         Rig(boolean passThrough) {
             card = new ReaderCard(READER, slot, out, () -> mono, () -> "s" + (++next), arms, passThrough);
+            slot.answers.put("FFCA000000", UID + "9000");
+            card.holds(new ReaderCard.Holds() {
+                @Override public TagHold.Verdict verify(String holdId, String intent, String uid) { fetched.add(holdId + ":" + intent + ":" + uid); return verdict; }
+                @Override public long wall() { return wall; }
+            });
         }
         void arm(Intent intent) { assertTrue(arms.arm(READER, intent, "hold-1", wall + 60_000, wall, mono).ok()); }
         void send(String id, String... apdus) { card.apdus(id, "s" + next, List.of(apdus)); }
@@ -85,7 +96,7 @@ public final class ReaderCardTest {
         rig.slot.answers.put("00B0000010", "6A82");
         rig.send("a1", "FFCA000000", "00B0000010", "FFCA010000");
         assertEquals(List.of("FFCA000000", "00B0000010"), rig.slot.sent);
-        assertEquals(List.of("9000", "6A82"), rig.out.lastResponses);
+        assertEquals(List.of(UID + "9000", "6A82"), rig.out.lastResponses);
         assertFalse(rig.out.lastRefused);
     }
 
@@ -123,9 +134,10 @@ public final class ReaderCardTest {
         rig.arm(Intent.WRITE);
         rig.card.poll(true);
         rig.send("a1", "FFD600040401020304");
-        assertEquals("FF0000000160", rig.slot.sent.get(0));
-        assertEquals("FFB0000304", rig.slot.sent.get(1));
-        assertEquals("FFD600040401020304", rig.slot.sent.get(2));
+        assertEquals("FFCA000000", rig.slot.sent.get(0));
+        assertEquals("FF0000000160", rig.slot.sent.get(1));
+        assertEquals("FFB0000304", rig.slot.sent.get(2));
+        assertEquals("FFD600040401020304", rig.slot.sent.get(3));
         // NTAG213: page 0x2A is its CFG1 (userLast 0x27 + 3); an ACCESS byte with PROT set and no lock flag is refused.
         rig.send("a2", "FFD6002A04800000FF");
         assertTrue(rig.out.lastRefused);
@@ -172,9 +184,12 @@ public final class ReaderCardTest {
         rig.send("a1", "9071000000");
         assertTrue("program frames are refused under read", rig.out.lastRefused);
         rig.arm(Intent.PROGRAM);
+        rig.send("a1b", "9071000000");
+        assertTrue("an arm no verified hold backs is read", rig.out.lastRefused);
+        rig.card.checkHold("s1");
         rig.send("a2", "9071000000");
         assertFalse(rig.out.lastRefused);
-        assertEquals(List.of("9071000000"), rig.slot.sent);
+        assertEquals(List.of("FFCA000000", "9071000000"), rig.slot.sent);
         rig.card.done("s1");
         assertEquals(Intent.READ, rig.arms.intent(READER, rig.mono));
     }

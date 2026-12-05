@@ -50,6 +50,15 @@ final class ReaderContext implements BridgeEmitter {
     private Consumer<ActivityResult> auxDone;
     /** The current surface; null in tests. */
     WebSurface web;
+    /** The hold fetch (A11); tests replace it. Null answers nothing: every hold is unverified. */
+    volatile HoldVerifier.Source holdSource;
+    /** The source for the configured origin, or one that answers nothing. */
+    HoldVerifier.Source holds() {
+        HoldVerifier.Source set = holdSource;
+        if (set != null) return set;
+        ReaderConfig now = config;
+        return now == null ? (id, uid) -> null : HoldVerifier.live(now.origin());
+    }
     /** Sends a {@code capabilities} event; set by the hardware handler. */
     Runnable report = () -> { };
     /** The current {@code capabilities.layout}; set by the layout reporter. */

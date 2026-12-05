@@ -31,7 +31,12 @@ public class TagSessionTest {
         @Override public void lost(String session) { events.add("lost:" + session); }
         @Override public void reader(boolean on) { readerOn = on; }
         @Override public void deadline(long atMs) { deadline = atMs; }
+        @Override public void verify(String opId, String session, String holdId, String intent, String uid, long seq) {
+            asked.add(holdId + ":" + intent + ":" + uid); lastSeq = seq;
+        }
     };
+    private final List<String> asked = new ArrayList<>();
+    private long lastSeq;
     private final TagSession session = new TagSession(out, () -> now, () -> "minted-1");
     private final List<String> sent = new ArrayList<>();
     private byte[] reply = {(byte) 0x90, 0};
@@ -52,10 +57,21 @@ public class TagSessionTest {
         assertTrue(readerOn);
     }
 
-    private void hold(String intent, long expiresInMs) {
+    /** A held tag whose hold the shell has not fetched yet. */
+    private void unverified(String intent, long expiresInMs) {
         arm(intent, expiresInMs);
         assertTrue(session.found(tag, link, "ntag213", 18));
         assertEquals("minted-1", minted);
+    }
+
+    private static TagHold.Verdict verdict(TagLock lock, String purpose, long expiresAt) {
+        return new TagHold.Verdict(null, lock, expiresAt, purpose, null);
+    }
+
+    /** A held tag whose hold verified, with no lock. */
+    private void hold(String intent, long expiresInMs) {
+        unverified(intent, expiresInMs);
+        if (!intent.equals("read")) session.holdResult("minted-1", lastSeq, verdict(TagLock.NONE, null, WALL + expiresInMs), WALL);
     }
 
     @Test public void holdOver100CharactersIsRefused() {
@@ -322,6 +338,8 @@ public class TagSessionTest {
         arm("write", 60_000);
         assertNull(session.claim("s1")); // waiting
         session.found(tag, link, "ntag213", 18);
+        assertNull(session.claim("minted-1")); // the hold is not verified yet
+        session.holdResult("minted-1", lastSeq, verdict(TagLock.NONE, null, WALL + 60_000), WALL);
         assertNull(session.claim("s1")); // the op id is not the minted one
         TagSession.Claim claim = session.claim("minted-1");
         assertEquals("ntag213", claim.chip());
