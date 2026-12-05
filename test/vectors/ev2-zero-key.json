@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "format": "Cases for AuthenticateEV2First first-keying detection. challenge is E(RndB), 16 bytes hex, the card's answer to 90 71 (part one). part2 is E(RndA||RndB'), 32 bytes hex, the data of the reader's 90 AF frame. Decrypt both with AES-128-CBC, no padding, zero IV, under the all-zero key. zeroKey is true only when part2 has 32 bytes and its last 16 bytes equal RndB rotated left by one byte. A true result means the shell refuses the session before part two reaches the card; false means it passes. Hex is upper case. frames: sequences of steps {apdu, response, expect[, batch]} for the session relay (upper-case hex). The card answers each sent apdu with response. A step is a part one when apdu is 90 71 00 00 02 00 00 00 (any 90 71 frame; 90 AA with a 16-byte answer counts too) and the answer is 91AF. Rules: (1) A 91AF answer to 90 71 with exactly 16 data bytes stores E(RndB) as the challenge; a 91AF answer with any other length stores an unjudgeable marker. Any other exchange leaves the stored value as it is. The value is cleared when the session ends. (2) A frame 90 AF 00 00 20 + 32 bytes + optional 00 (37 or 38 bytes in all) is refused, never sent, when the stored value is the marker, when a stored challenge and the 32 bytes give a zeroKey true result, or when nothing is stored in this session (a part two that is not preceded by its own part one here, whatever its key; fail closed, because the card may still wait for part two from an earlier session). With P1 or P2 not 00 and nothing stored the frame is not part-two-shaped and passes. (3) Refusal answers the op with refused APDU_REFUSED (the responses so far), ends the session and sends tagLost. expect: challenge = sent, and the stored value changes; sent = sent, nothing refused; refused = not sent, the op is refused, the session ends; skipped = never reached. batch true puts the step in the same apdu op as the step before it; the relay stops at the first answer that does not end 9000 or 9100, 91AF included, so a batched part two is skipped. Steps without batch are separate ops.",
+  "format": "Cases for AuthenticateEV2First first-keying detection. challenge is E(RndB), 16 bytes hex, the card's answer to 90 71 (part one). part2 is E(RndA||RndB'), 32 bytes hex, the data of the reader's 90 AF frame. Decrypt both with AES-128-CBC, no padding, zero IV, under the all-zero key. zeroKey is true only when part2 has 32 bytes and its last 16 bytes equal RndB rotated left by one byte. A true result means the shell refuses the session before part two reaches the card; false means it passes. Hex is upper case. frames: sequences of steps {apdu, response, expect[, batch]} for the session relay (upper-case hex). The card answers each sent apdu with response. A step is a part one when apdu is 90 71 00 00 02 00 00 00 (any 90 71 frame; 90 AA with a 16-byte answer counts too) and the answer is 91AF. Rules: (1) A 91AF answer to 90 71 with exactly 16 data bytes stores E(RndB) as the challenge; a 90 71 or 90 AA answered 91AF with any length other than 16 data bytes stores the marker. Any other exchange leaves the stored value as it is. The value is cleared when the session ends. (2) A frame 90 AF 00 00 20 + 32 bytes + optional 00 (37 or 38 bytes in all) is refused, never sent, when the stored value is the marker, when a stored challenge and the 32 bytes give a zeroKey true result, or when nothing is stored in this session (a part two that is not preceded by its own part one here, whatever its key; fail closed, because the card may still wait for part two from an earlier session). With P1 or P2 not 00 and nothing stored the frame is not part-two-shaped and passes. (3) Refusal answers the op with refused APDU_REFUSED (the responses so far), ends the session and sends tagLost. expect: challenge = sent, and the stored value changes; sent = sent, nothing refused; refused = not sent, the op is refused, the session ends; skipped = never reached. batch true puts the step in the same apdu op as the step before it; the relay stops at the first answer that does not end 9000 or 9100, 91AF included, so a batched part two is skipped. Steps without batch are separate ops.",
   "cases": [
     {
       "name": "zero key, RndB' rotated",
@@ -111,6 +111,16 @@
           "apdu": "90AF00002014F0F0F72785D53FAC5FA494C4C1CDCEFF12F13B52F1894754D2BD73F45EFCCC00",
           "response": "9100",
           "expect": "refused"
+        }
+      ]
+    },
+    {
+      "name": "a 90 AF continuation of 5 bytes without a challenge is not a part two",
+      "steps": [
+        {
+          "apdu": "90AF000000",
+          "response": "9100",
+          "expect": "sent"
         }
       ]
     },
