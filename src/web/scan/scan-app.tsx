@@ -63,8 +63,7 @@ function ScanBoot() {
   const eventId = params.get('eventId');
   const setupId = params.get('setupId');
   const [adminStart, setAdminStart] = useState(params.get('admin') === '1');
-  // "Use pairing code" on the staff screen, or no staff access for this sign-in.
-  const [staffOff, setStaffOff] = useState(false);
+  const [staffOff, setStaffOff] = useState(false); // pairing code chosen, or no staff access
   const staffAutoStarted = useRef(false);
   const leaveStaff = useCallback(() => setStaffOff(true), []);
   const scope = useRef<z.infer<typeof ScanAdminScopeSchema> | undefined>(
