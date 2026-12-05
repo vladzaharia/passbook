@@ -26,6 +26,7 @@ import { type HelpRow, helpById, helpOf, helpStaff, remoteApprovalsOn } from './
 import {
   approvalsSince,
   decideHelp,
+  type HelpAt,
   transitionHelp,
   withdrawGrant,
 } from './repo-help-transition.ts';
@@ -256,7 +257,7 @@ export async function cancelHelp(
     throw helpError('HELP_NOT_YOURS', 'This is not your request.');
   if (row.state === 'cancelled') return helpOf(row);
   if (row.state !== 'approved' || row.topic !== 'kiosk_admit') assertLive(row);
-  const at = {
+  const at: HelpAt = {
     orgId: row.org_id,
     mode: row.mode,
     id,
