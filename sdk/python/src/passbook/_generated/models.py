@@ -1263,9 +1263,7 @@ __all__ = [
     "PassImportsSendEmailsParams",
     "PassImportsSendEmailsResponse",
     "PassImportsSendEmailsResult",
-    "PassImportsUndoBody",
     "PassImportsUndoParams",
-    "PassImportsUndoResult",
     "PassInstalledEvent",
     "PassInstalledEventConnection",
     "PassInstalledEventData",
@@ -3327,6 +3325,11 @@ __all__ = [
     "ScanningSessionsDevicesUpdateParamsOverrides",
     "ScanningSessionsDevicesUpdateParamsOverridesDisplay",
     "ScanningSessionsDevicesUpdateResult",
+    "ScanningSessionsDownloadDoorGuideParams",
+    "ScanningSessionsDownloadDoorGuideParamsCards",
+    "ScanningSessionsDownloadDoorGuideParamsSetup",
+    "ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows",
+    "ScanningSessionsDownloadDoorGuideParamsStations",
     "ScanningSessionsKioskPresetsResponse",
     "ScanningSessionsKioskPresetsResponseItemsItem",
     "ScanningSessionsKioskPresetsResponseItemsItemSettings",
@@ -5149,7 +5152,7 @@ class BroadcastsUpdateParamsTargetScan2(_Model):
 class BulkRun(_Model):
     id: str
     orgId: str
-    action: _Literal["void", "send_email", "remove"] | str
+    action: _Literal["void", "unvoid", "send_email", "remove"] | str
     state: _Literal["queued", "running", "done", "stopped", "failed"] | str
     total: int
     done: int
@@ -5161,7 +5164,7 @@ class BulkRun(_Model):
     code: str | None
 
 class BulkRunsStartParams(_Model):
-    action: _Literal["void", "send_email", "remove"] | str
+    action: _Literal["void", "unvoid", "send_email", "remove"] | str
     message: str | None = None
     orgId: str | None = None
     selection: BulkRunsStartParamsSelection
@@ -10889,6 +10892,8 @@ class PassFilter(_Model):
     templateId: str | None = None
     connectionId: str | None = None
     importId: str | None = None
+    voidedBy: _Literal["connection"] | str | None = None
+    voidedSince: int | None = None
     status: _Literal["active", "voided", "removed"] | str | None = None
     holderEmail: str | None = None
     holderState: _Literal["unassigned", "waiting", "owned"] | str | None = None
@@ -12711,7 +12716,7 @@ class PassesAssetsUploadResponse(_Model):
     createdAt: int
 
 class PassesBulkApplyParams(_Model):
-    action: _Literal["void", "send_email", "remove"] | str
+    action: _Literal["void", "unvoid", "send_email", "remove"] | str
     message: str | None = None
     orgId: str | None = None
     ids: _List[str] | None = None
@@ -24768,6 +24773,45 @@ class ScanningSessionsDevicesUpdateParamsOverrides(_Model):
 class ScanningSessionsDevicesUpdateParamsOverridesDisplay(_Model):
     arrangement: str | None = None
 
+class ScanningSessionsDownloadDoorGuideParams(_Model):
+    pieces: _List[_Literal["door_guide", "practice_pack", "pocket_cards", "kiosk_card"] | str]
+    stations: ScanningSessionsDownloadDoorGuideParamsStations
+    cards: ScanningSessionsDownloadDoorGuideParamsCards
+    setup: ScanningSessionsDownloadDoorGuideParamsSetup
+    paper: _Literal["letter", "legal", "ledger", "tabloid"] | str
+    cardStock: _Literal["badge_insert", "cr80"] | str
+    cover: _Literal["panel", "band", "rule"] | str
+    size: _Literal["standard", "large"] | str
+    motif: _Literal["template_art", "none"] | str
+    greyscale: bool | None = None
+
+class ScanningSessionsDownloadDoorGuideParamsCards(_Model):
+    scanner: int | None = None
+    desk: int | None = None
+    kiosk: int | None = None
+    manager: int | None = None
+
+class ScanningSessionsDownloadDoorGuideParamsSetup(_Model):
+    roles: _List[_Literal["scanner", "desk", "kiosk", "manager"] | str]
+    preset: _Literal["gym", "events", "festivals", "clubs", "conferences", "attractions", "building", "campus", "coworking", "counter", "custom"] | str
+    modulesOn: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str]
+    modulesOff: _List[_Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str]
+    houseRules: _List[str]
+    contacts: _List[str]
+    replacedRows: ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows
+    requirePractice: _Literal["off", "offer", "required"] | str
+
+class ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows(_Model):
+    scanner: _List[_Literal["no_phone", "email_no_code", "wont_scan", "back_again", "too_early", "wrong_day", "group", "photo_not_them", "screenshot", "offline", "printed_ticket", "full", "needs_manager", "guest", "tag", "balance", "pickup", "id_first"] | str] | None = None
+    desk: _List[_Literal["no_phone", "family", "wrong_person", "undo", "whos_in", "mark_out", "kiosk_sent", "needs_manager"] | str] | None = None
+    kiosk: _List[_Literal["open", "close", "lost_tablet"] | str] | None = None
+    manager: _List[_Literal["far_away", "asked_pin", "voided_paid", "full", "too_late", "before_doors"] | str] | None = None
+
+class ScanningSessionsDownloadDoorGuideParamsStations(_Model):
+    door: int | None = None
+    desk: int | None = None
+    kiosk: int | None = None
+
 class ScanningSessionsKioskPresetsResponse(_Model):
     items: _List[ScanningSessionsKioskPresetsResponseItemsItem]
 
@@ -28070,10 +28114,6 @@ PassImportsRowsListResult = PassImportsRowsListResponse
 PassImportsSendEmailsBody = PassImportsSendEmailsParams
 
 PassImportsSendEmailsResult = PassImportsSendEmailsResponse
-
-PassImportsUndoBody = PassImportsUndoParams
-
-PassImportsUndoResult = PassImportUndo
 
 PassViewsListResult = PassViews
 

@@ -2,7 +2,8 @@ import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { actorOfStarter } from '../delivery/delivery-actor.ts';
 import { dispatchSafely } from '../delivery/issuance-intent.ts';
-import { actorOf, finish, PAGE, pageKey } from './bulk-run-core.ts';
+import { actorOf, finish, PAGE, pageKey, type RunVoidBy, voidByKey } from './bulk-run-core.ts';
+import { unvoidInRun } from './bulk-run-unvoid.ts';
 import type { RunWrite } from './bulk-write.ts';
 import { resendEmail } from './pass-service-delivery.ts';
 import { removePass } from './remove.ts';
@@ -30,7 +31,7 @@ export const BULK_RUN_CHUNK = 25;
 
 /**
  * One pass of the run. Each write proves the starter inside its own grant, after a read proof just
- * before it. Void and remove are also pinned to the version the snapshot saw, in the write itself;
+ * before it. Void, unvoid and remove are also pinned to the version the snapshot saw, in the write itself;
  * email skips a pass that moved. `proof` is the starter's in-grant check.
  */
 async function applyOne(
@@ -38,6 +39,7 @@ async function applyOne(
   rec: BulkRunRecord,
   passId: string,
   seen: number,
+  voidBy: RunVoidBy,
 ): Promise<'done' | string> {
   const scope = { orgId: rec.orgId, mode: rec.mode, principal: 'session' as const };
   const pass = await getPass(ctx.env.DB, passId, scope);
@@ -70,6 +72,8 @@ async function applyOne(
       );
       return 'done';
     }
+    if (rec.action === 'unvoid')
+      return await unvoidInRun(ctx, actorOf(rec.starter), pass, scope, write, voidBy);
     if (rec.action === 'void') {
       if (pass.removedAt !== null) return 'PASS_REMOVED';
       if (pass.status === 'voided') return 'done';
@@ -117,6 +121,15 @@ export async function runBulkChunk(ctx: ServiceContext, runId: string): Promise<
     return { more: false };
   }
   rec = { ...rec, state: 'running' };
+  let voidBy: RunVoidBy = {};
+  if (rec.action === 'unvoid') {
+    const object = await ctx.env.BUCKET.get(voidByKey(rec));
+    if (!object) {
+      await finish(ctx, rec, 'failed', 'BULK_RUN_LOST');
+      return { more: false };
+    }
+    voidBy = (await object.json()) as RunVoidBy;
+  }
   const pages = new Map<number, [string, number][]>();
   const end = Math.min(rec.total, rec.cursor + BULK_RUN_CHUNK);
   let pushes = false;
@@ -154,7 +167,7 @@ export async function runBulkChunk(ctx: ServiceContext, runId: string): Promise<
       if (pushes) await dispatchSafely(ctx);
       return { more: false };
     }
-    const result = await applyOne(ctx, rec, item[0], item[1]);
+    const result = await applyOne(ctx, rec, item[0], item[1], voidBy);
     if (result === 'done') {
       rec.done += 1;
       if (rec.action !== 'send_email') pushes = true;

@@ -46,11 +46,12 @@ describe('import with auto mapping', () => {
     expect(done.json.progress).toMatchObject({ created: 3, failed: 0 });
     const listed = await call('GET', '/passes?status=active');
     expect(listed.json.items.length).toBeGreaterThanOrEqual(4);
-    // Undo removes what the import created and the answer reads back done.
+    // Undo is a Console action: a key is told to use a session, and the import keeps its passes.
     const undo = await call('POST', `/pass-imports/${made.json.id}/undo`, {});
-    expect(undo.status).toBe(200);
+    expect(undo.status).toBe(403);
+    expect(undo.json.code).toBe('SESSION_REQUIRED');
     const after = await call('GET', `/pass-imports/${made.json.id}`);
-    expect(after.json.undo.state).toBe('done');
+    expect(after.json.state).toBe('done');
   });
 
   it('leaves state mapping with no plan when no column fits, and asks for a date format when two fit', async () => {

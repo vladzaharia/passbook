@@ -1,8 +1,9 @@
 import { SCAN_HELP_LIFETIME_MS } from '../../../shared/contracts/scan-help.ts';
+import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmtWhere } from '../audit/repo.ts';
 import { ringHelp } from './help-raise-errors.ts';
-import { ensurePracticeManager } from './practice-manager.ts';
+import { findPracticeManager } from './practice-manager.ts';
 import { type HelpRow, helpById } from './repo-help.ts';
 import { decideHelp } from './repo-help-transition.ts';
 import { kitByMirror } from './repo-practice.ts';
@@ -33,7 +34,7 @@ async function answerable(ctx: ServiceContext, row: HelpRow): Promise<boolean> {
  */
 export async function respondIfDue(ctx: ServiceContext, row: HelpRow): Promise<boolean> {
   if (!(await answerable(ctx, row))) return false;
-  const sam = await ensurePracticeManager(ctx, row.org_id);
+  const sam = await findPracticeManager(ctx, row.org_id);
   const now = ctx.clock.now();
   const done = await decideHelp(
     ctx.env.DB,
@@ -97,7 +98,13 @@ export async function respondIfDue(ctx: ServiceContext, row: HelpRow): Promise<b
 
 /** The row as it stands after a due practice answer: the fresh one when Sam approved, else the row given. */
 export async function answered(ctx: ServiceContext, row: HelpRow): Promise<HelpRow> {
-  if (!(await respondIfDue(ctx, row))) return row;
+  try {
+    if (!(await respondIfDue(ctx, row))) return row;
+  } catch (error) {
+    // A missing practice manager is logged where it is found; the read still answers with the row as it is.
+    if (error instanceof AppError && error.code === 'PRACTICE_MANAGER_UNAVAILABLE') return row;
+    throw error;
+  }
   return (await helpById(ctx.env.DB, row.org_id, row.mode, row.id)) ?? row;
 }
 

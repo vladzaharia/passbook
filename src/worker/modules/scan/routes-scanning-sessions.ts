@@ -12,6 +12,7 @@ import { createRouter, guard, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { registerKioskAdmin } from '../kiosk/routes-admin.ts';
 import { authOf, requireTenantSession, tenantAuthorityOf } from '../passes/http.ts';
+import { registerStaffKitRoutes } from '../prints/staff-kit-routes.ts';
 import { registerDeviceTypeBulk } from './routes-device-type.ts';
 import { registerScanSetup } from './routes-scan-setup.ts';
 import { registerSessionArchive } from './routes-sessions-archive.ts';
@@ -124,3 +125,5 @@ register(
     return c.json(await consoleSessionSummary(ctx, row.id, mode, authority, countAuthority));
   },
 );
+
+registerStaffKitRoutes(scanningSessionsRoutes);

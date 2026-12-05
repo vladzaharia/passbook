@@ -19,19 +19,15 @@ import { useBurnIn } from './use-burn-in.ts';
 import { nfcWired, useKioskInput } from './use-kiosk-input.ts';
 import './kiosk-screens.css';
 import './kiosk-home.css';
+import { useKioskCue } from './use-kiosk-cue.ts';
 import './kiosk-view.css';
 import './kiosk-idle.css';
 
-/** Closed and paused stand dim, so a screen nobody uses does not print into the panel. */
+/** Closed and lapsed stand dim, so a screen nobody uses does not print into the panel. Paused is not dimmed: dimming belongs to the burn-in rule. */
 export const dimmed = (state: KioskState): boolean =>
-  Boolean(state.halt) ||
-  (state.screen.s === 'view' && ['closed', 'paused'].includes(state.screen.view.screen));
-
-/** Closed is dimmed hard; paused only settles. */
-const dimKind = (state: KioskState): 'closed' | 'paused' =>
-  state.halt === 'paused' || (state.screen.s === 'view' && state.screen.view.screen === 'paused')
-    ? 'paused'
-    : 'closed';
+  state.halt === 'closed' ||
+  state.halt === 'suspended' ||
+  (state.screen.s === 'view' && state.screen.view.screen === 'closed');
 
 function makeVideo(): HTMLVideoElement {
   const v = document.createElement('video');
@@ -72,6 +68,7 @@ export function KioskStage({
   const park = useRef<HTMLDivElement | null>(null);
   const [camera, setCamera] = useState<CameraStatus>('off');
   const drift = useBurnIn();
+  useKioskCue(state);
   const { dispatch } = controller;
   const scr = state.screen;
   // A pass scanned while a panel is open interrupts it: the core wipes the panel and reads the pass.
@@ -223,7 +220,7 @@ export function KioskStage({
       data-testid="kiosk-root"
       data-screen={scr.s}
       data-panel={(!state.halt || scr.s === 'staff') && panelOpen(state) ? '' : undefined}
-      data-dim={dimmed(state) ? dimKind(state) : undefined}
+      data-dim={dimmed(state) ? 'closed' : undefined}
       style={accent}
       onPointerDown={() => dispatch({ type: 'touch' })}
     >

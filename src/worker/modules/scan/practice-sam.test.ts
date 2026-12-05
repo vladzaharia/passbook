@@ -1,7 +1,7 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { PRACTICE_MANAGER_PIN } from '../../../shared/staff-training/personas.ts';
 import { all, first, run } from '../../platform/db.ts';
-import { ensurePracticeManager, practicePinApprover } from './practice-manager.ts';
+import { findPracticeManager, practicePinApprover } from './practice-manager.ts';
 import { PRACTICE_RESPONDER_DELAY_MS, respondIfDue } from './practice-responder.ts';
 import { headers, liveSession, sync } from './practice-test-fixtures.ts';
 import { helpById, insertHelp } from './repo-help.ts';
@@ -76,7 +76,7 @@ describe('practice responder', () => {
     kit.clock.advance(PRACTICE_RESPONDER_DELAY_MS);
     expect(await respondIfDue(kit.ctx, row)).toBe(true);
     const done = await read(id);
-    const sam = await ensurePracticeManager(kit.ctx, kit.org.id);
+    const sam = await findPracticeManager(kit.ctx, kit.org.id);
     expect(done).toMatchObject({
       state: 'approved',
       resolved_by: 'responder',
@@ -181,8 +181,8 @@ describe('practice PIN', () => {
 
 describe('Sam Practice', () => {
   it('is one manager row per org, outside Live counts and PIN-only lookup, with a PIN no flow accepts', async () => {
-    const a = await ensurePracticeManager(kit.ctx, kit.org.id);
-    const b = await ensurePracticeManager(kit.ctx, kit.org.id);
+    const a = await findPracticeManager(kit.ctx, kit.org.id);
+    const b = await findPracticeManager(kit.ctx, kit.org.id);
     expect(b.id).toBe(a.id);
     const rows = await all<{ pin_tag: string | null; practice: number; role: string }>(
       kit.env.DB,
@@ -206,6 +206,7 @@ describe('Sam Practice', () => {
 
   it('takes a second name when a real person already holds the first', async () => {
     const org = kit.org.id;
+    const live = await liveSession();
     await run(kit.env.DB, 'DELETE FROM scan_staff WHERE org_id = ? AND practice = 1', [org]);
     await run(
       kit.env.DB,
@@ -213,13 +214,69 @@ describe('Sam Practice', () => {
        VALUES (?, ?, 'Sam Practice','door','x',1,1,1)`,
       [`real-${kit.fx.ids.token(6)}`, org],
     );
-    const sam = await ensurePracticeManager(kit.ctx, org);
+    await sync(await headers(), live);
+    const sam = await findPracticeManager(kit.ctx, org);
     const row = await first<{ name: string }>(
       kit.env.DB,
       'SELECT name FROM scan_staff WHERE id = ?',
       [sam.id],
     );
     expect(row?.name).toBe('Sam Practice (practice)');
+  });
+
+  it('is made by a kit sync, with the audit row, and stays Test-mirror only', async () => {
+    const org = kit.org.id;
+    await run(kit.env.DB, 'DELETE FROM scan_staff WHERE org_id = ? AND practice = 1', [org]);
+    await mirror();
+    const rows = await all<{ pin_tag: string | null; practice: number; id: string }>(
+      kit.env.DB,
+      'SELECT id, pin_tag, practice FROM scan_staff WHERE org_id = ? AND practice = 1',
+      [org],
+    );
+    expect(rows).toMatchObject([{ pin_tag: null, practice: 1 }]);
+    const audit = await all<{ action: string }>(
+      kit.env.DB,
+      "SELECT action FROM audit_log WHERE target_id = ? AND action = 'scan_staff.create'",
+      [rows[0]?.id],
+    );
+    expect(audit).toHaveLength(1);
+  });
+
+  it('is not made on first use: the responder and the PIN never write scan_staff', async () => {
+    const m = await mirror();
+    const id = await raised({ session: m.test, pass: m.pass });
+    const count = () =>
+      first<{ n: number }>(kit.env.DB, 'SELECT COUNT(*) AS n FROM scan_staff WHERE org_id = ?', [
+        kit.org.id,
+      ]);
+    const before = await count();
+    kit.clock.advance(PRACTICE_RESPONDER_DELAY_MS);
+    const row = await read(id);
+    if (row) await respondIfDue(kit.ctx, row);
+    await practicePinApprover(kit.ctx, { orgId: kit.org.id, mode: 'test', sessionId: m.test }, PIN);
+    expect(await count()).toEqual(before);
+  });
+
+  it('refuses with a stable code and leaves the request open when Sam is missing', async () => {
+    const m = await mirror();
+    const id = await raised({ session: m.test, pass: m.pass });
+    await run(kit.env.DB, 'DELETE FROM scan_staff WHERE org_id = ? AND practice = 1', [kit.org.id]);
+    kit.clock.advance(PRACTICE_RESPONDER_DELAY_MS);
+    const row = await read(id);
+    if (!row) throw new Error('no row');
+    await expect(respondIfDue(kit.ctx, row)).rejects.toMatchObject({
+      code: 'PRACTICE_MANAGER_UNAVAILABLE',
+    });
+    await expect(findPracticeManager(kit.ctx, kit.org.id)).rejects.toMatchObject({
+      code: 'PRACTICE_MANAGER_UNAVAILABLE',
+    });
+    expect((await read(id))?.state).toBe('open');
+    const none = await first<{ n: number }>(
+      kit.env.DB,
+      'SELECT COUNT(*) AS n FROM scan_staff WHERE org_id = ? AND practice = 1',
+      [kit.org.id],
+    );
+    expect(none?.n).toBe(0);
   });
 });
 

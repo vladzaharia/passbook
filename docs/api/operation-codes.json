@@ -6014,6 +6014,7 @@
     "ORG_FORBIDDEN",
     "ORG_REQUIRED",
     "SANDBOX_TEST_ONLY",
+    "SESSION_REQUIRED",
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
@@ -6194,7 +6195,8 @@
     "ORG_SCOPE_TOO_WIDE",
     "SANDBOX_TEST_ONLY",
     "UNAUTHENTICATED",
-    "VALIDATION"
+    "VALIDATION",
+    "VOIDED_BY_NEEDS_CONNECTION"
   ],
   "passes get /bulk-print/{jobId}": [
     "CONSOLE_ACCESS_REQUIRED",
@@ -6432,6 +6434,7 @@
   ],
   "passes get /{id}/print/assets/{name}": [
     "ASSET_NOT_FOUND",
+    "ASSET_SLOT",
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_BRAND_MISMATCH",
@@ -6451,6 +6454,7 @@
   ],
   "passes get /{id}/print/pdf": [
     "ASSET_NOT_FOUND",
+    "ASSET_SLOT",
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",
     "IDENTITY_BRAND_MISMATCH",
@@ -6746,6 +6750,7 @@
     "UNAUTHENTICATED",
     "VALIDATION",
     "VERSION_CONFLICT",
+    "VOIDED_BY_NEEDS_CONNECTION",
     "WALLET_PROJECTION_UNSUPPORTED",
     "WORKBENCH_TEST_ONLY"
   ],
@@ -6850,6 +6855,7 @@
     "TELL_ALREADY_SENT",
     "UNAUTHENTICATED",
     "VALIDATION",
+    "VOIDED_BY_NEEDS_CONNECTION",
     "WORKBENCH_TEST_ONLY"
   ],
   "passes post /bulk-runs/{id}/stop": [
@@ -8491,6 +8497,7 @@
   ],
   "public get /{token}/assets/{name}": [
     "ASSET_NOT_FOUND",
+    "ASSET_SLOT",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -8596,6 +8603,7 @@
   ],
   "public get /{token}/{passId}/assets/{name}": [
     "ASSET_NOT_FOUND",
+    "ASSET_SLOT",
     "IDENTITY_BRAND_MISMATCH",
     "IDENTITY_EXPIRED",
     "IDENTITY_NOT_CONFIGURED",
@@ -12826,6 +12834,20 @@
     "SCAN_MODE_LIVE_ONLY",
     "STAFF_NOT_BOUND",
     "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scanners post /{id}/staff-kit/door-guide": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "SCANNER_NOT_FOUND",
+    "SCANNING_SESSION_ARCHIVED",
+    "SCANNING_SESSION_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
   "scanners post /{id}/token": [

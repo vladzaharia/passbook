@@ -1,4 +1,4 @@
-import { first, run } from '../../platform/db.ts';
+import { first } from '../../platform/db.ts';
 
 export interface PracticeManagerRow {
   id: string;
@@ -13,38 +13,14 @@ export const practiceManagerRow = (db: D1Database, orgId: string) =>
     [orgId],
   );
 
-/** One row per org (unique index); a concurrent first make or a taken name (the name trigger aborts) is a no-op. */
-export async function insertPracticeManager(
-  db: D1Database,
-  row: {
-    id: string;
-    orgId: string;
-    name: string;
-    pinHash: string;
-    pinMacVersion: number | null;
-    now: number;
-  },
-): Promise<boolean> {
-  const { changes } = await run(
+/** Whether an active staff member already holds the name (the name trigger compares NOCASE). */
+export async function staffNameTaken(db: D1Database, orgId: string, name: string) {
+  const row = await first<{ n: number }>(
     db,
-    `INSERT INTO scan_staff (id, org_id, name, role, pin_hash, pin_mac_version, pin_set_at, practice, created_at, updated_at)
-     SELECT ?, ?, ?, 'manager', ?, ?, ?, 1, ?, ?
-     WHERE NOT EXISTS (SELECT 1 FROM scan_staff WHERE org_id=? AND name=? COLLATE NOCASE AND disabled_at IS NULL)
-     ON CONFLICT DO NOTHING`,
-    [
-      row.id,
-      row.orgId,
-      row.name,
-      row.pinHash,
-      row.pinMacVersion,
-      row.now,
-      row.now,
-      row.now,
-      row.orgId,
-      row.name,
-    ],
+    'SELECT COUNT(*) AS n FROM scan_staff WHERE org_id=? AND name=? COLLATE NOCASE AND disabled_at IS NULL',
+    [orgId, name],
   );
-  return changes === 1;
+  return (row?.n ?? 0) > 0;
 }
 
 /** Whether a pass is a current practice pass of the kit made for this Live session. */
