@@ -7,8 +7,6 @@ import {
   ScanActionKindSchema,
   ScanAdminScopeSchema,
   ScanCountsSchema,
-  ScanDirectionSchema,
-  ScanMethodSchema,
   ScannerSettingsSchema,
   ScanOutcomeSchema,
   ScanReasonSchema,
@@ -18,11 +16,12 @@ import {
   UuidV7Schema,
 } from './scan.ts';
 import { ScanTypeCountSchema } from './scan-admit.ts';
+import { ScanBatchItemSchema } from './scan-batch-item.ts';
 import * as seal from './scan-batch-seal.ts';
 import { DeviceTypeStateSchema } from './scan-device-type.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
 import { ScanWorkspaceSchema } from './scanning-sessions.ts';
-import { ScanBatchTagSchema, ScanRosterTagShape, TAG_BATCH_CODE_RE } from './tag-records.ts';
+import { ScanRosterTagShape } from './tag-records.ts';
 
 /** The device API's session, pairing, staff, lookup, recent, summary and offline shapes (SA 4.2). */
 
@@ -288,36 +287,7 @@ export const ScanRosterStampSchema = z.object({
   sig: z.string().max(64),
 });
 export const ScanBatchRequestSchema = z.object({
-  items: z
-    .array(
-      z
-        .object({
-          idempotencyKey: UuidV7Schema,
-          code: z.string().min(1).max(1024).optional(),
-          sealed: seal.ScanBatchSealSchema.optional(),
-          method: ScanMethodSchema,
-          clientTs: TimestampSchema,
-          direction: ScanDirectionSchema.optional(),
-          /** The staff signed in at the door when it read the code. A claim, kept on the record; the server attributes by the live session. */
-          staffId: IdSchema.optional(),
-          /** An offline heads-up never reached the server, so a queued override carries this, not `overrideOf`. */
-          override: z.boolean().optional(),
-          /** How the door decided: `listed` on the roster, `unverified` by staff with no list, `refused` turned away. */
-          door: z.enum(['listed', 'unverified', 'refused']).optional(),
-          /** An offline tag read: sealed evidence and the chosen pass entry. */
-          tag: ScanBatchTagSchema.optional(),
-        })
-        .refine(seal.codeXorSealed, seal.CODE_XOR_SEALED)
-        .refine(
-          (i) => i.tag === undefined || (i.code !== undefined && TAG_BATCH_CODE_RE.test(i.code)),
-          {
-            path: ['code'],
-            message: "A tag item's code is t:<recordId> or t:-.",
-          },
-        ),
-    )
-    .min(1)
-    .max(50),
+  items: z.array(ScanBatchItemSchema).min(1).max(50),
   roster: ScanRosterStampSchema.optional(),
 });
 export const ScanBatchResultSchema = z.object({

@@ -5,6 +5,7 @@ import { ScanOrgLogo } from '../platform/scan-branding.tsx';
 import { SCREEN, SCREEN_ANONYMOUS, type ScreenTone } from './screen-look.ts';
 import { VerdictGlyph } from './verdict-glyph.tsx';
 import '../customer-display.css';
+import '../customer-display-draft.css';
 import '../customer-display-portrait.css';
 
 const BUDDY: Record<ScreenTone, CustomerBuddyStatus> = {
