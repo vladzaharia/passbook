@@ -53,7 +53,7 @@ const swap = (tagId: string, kek: number) =>
     [kek, tagId],
   );
 
-describe('0521 trigger: a tag with admin keys', () => {
+describe('the rekey trigger: a tag with admin keys', () => {
   it('refuses a replace under the grant, which only an import uses', async () => {
     const t = await f.org();
     const authority = await t.admin.authority();
