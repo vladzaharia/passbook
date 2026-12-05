@@ -19,7 +19,7 @@ export function useDeviceRequests(scannerId: string, timeZone: string) {
     queryKey: [...KEY, scannerId, from],
     queryFn: ({ signal }) =>
       api.get('/api/v1/scan-help', ScanHelpAdminListSchema, {
-        query: { scannerId, from, limit: LIMIT },
+        query: { scannerId, from },
         signal,
       }),
     refetchInterval: 15_000,
@@ -48,7 +48,8 @@ export function DeviceRequests({
       api.post(`/api/v1/scanners/${scannerId}/sign-out`, ScanDeviceSignOutSchema, {}),
     onSuccess: () => client.invalidateQueries({ queryKey: KEY }),
   });
-  const items = list.data?.items ?? [];
+  const all = list.data?.items ?? [];
+  const items = all.slice(0, LIMIT);
   return (
     <section className="grid gap-3 border-t border-border pt-4" aria-label="Today's requests">
       <div className="flex items-center justify-between gap-2">
@@ -83,7 +84,7 @@ export function DeviceRequests({
               <Badge>{SCAN_HELP_COPY.stateLabel[r.state]}</Badge>
             </li>
           ))}
-          {list.data?.nextCursor || items.length >= LIMIT ? (
+          {list.data?.nextCursor || all.length > LIMIT ? (
             <li className="text-xs text-fg-muted">Showing the latest {LIMIT}</li>
           ) : null}
         </ul>
