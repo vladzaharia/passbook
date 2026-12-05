@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { first, type SqlValue } from '../../platform/db.ts';
+import { first, run, type SqlValue } from '../../platform/db.ts';
 import { auditStmtWhere } from '../audit/repo.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { kit } from '../scan/act-test-fixtures.ts';
@@ -62,6 +62,27 @@ describe('kiosk_admit bounds', () => {
     expect(await code(await raiseAdmit(h.k.headers, h.scanId))).toBe('HELP_LIMIT');
     kit.clock.advance(26_000);
     expect((await raiseAdmit(h.k.headers, h.scanId)).status).toBe(200);
+  });
+
+  it('the cooldown runs from the latest withdrawal even when another cancel was decided later than the approval', async () => {
+    const h = await held();
+    await h.approve();
+    kit.clock.advance(40_000);
+    expect((await kit.post(h.k.headers, `/help/${h.id}/cancel`, {})).status).toBe(200);
+    const w = kit.clock.now();
+    await run(kit.env.DB, 'UPDATE scan_help_requests SET decided_at = 0 WHERE id = ?', [h.id]);
+    const cols = (await kit.env.DB.prepare('PRAGMA table_info(scan_help_requests)').all()).results
+      .map((r) => String(r.name))
+      .filter((c) => c !== 'id');
+    await run(
+      kit.env.DB,
+      `INSERT INTO scan_help_requests (id, ${cols.join(', ')})
+       SELECT 'other-cancel', ${cols.map((c) => (c === 'decided_at' ? '?' : c === 'withdrawn_at' ? 'NULL' : c === 'idempotency_key' ? "'other-key'" : c)).join(', ')}
+       FROM scan_help_requests WHERE id = ?`,
+      [w - 40_000, h.id],
+    );
+    kit.clock.advance(5_000);
+    expect(await code(await raiseAdmit(h.k.headers, h.scanId))).toBe('HELP_LIMIT');
   });
 
   it('two withdrawals racing on one version write one audit row', async () => {
