@@ -4,7 +4,7 @@ import type { CreateApiKeySchema } from '../../../shared/contracts/index.ts';
 import type { ApiKeyKind } from '../../platform/api-key-token.ts';
 import { CREDENTIAL_SCOPES, effectiveScopes } from '../../platform/api-scopes.ts';
 import { ForbiddenError, NotFoundError, ValidationError } from '../../platform/errors.ts';
-import { ipListHasSharedEgress, ipListTooBroad, parseCidr } from '../../platform/ip-allow.ts';
+import { ipListTooBroad, parseCidr } from '../../platform/ip-allow.ts';
 import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { AuditEntry } from '../audit/types.ts';
@@ -12,6 +12,7 @@ import { orgIsActive } from '../orgs/repo.ts';
 import { type ApiKeyAuthority, actorOf, authorityOrgId, delegableScopes } from './access.ts';
 import { attenuate } from './attenuate.ts';
 import { assertIpAllowEntitled } from './ip-allow-gate.ts';
+import { assertNoSharedEgress } from './ip-egress.ts';
 import { effectiveKeyTier, mintRateTier } from './plan-rate.ts';
 import { assertPlatformKey } from './platform-key.ts';
 import { countOpenChildren, getKey, keyResources } from './repo.ts';
@@ -120,12 +121,7 @@ function checkKindRules(
       'API_KEY_IP_TOO_BROAD',
       'ipAllow',
     );
-  if (ipListHasSharedEgress(ipAllow))
-    throw invalid(
-      'That range is shared Cloudflare egress, which other tenants also use. Send requests through a proxy with a fixed address and allow that.',
-      'API_KEY_IP_INVALID',
-      'ipAllow',
-    );
+  assertNoSharedEgress(ipAllow);
   if (input.scopes.length === 0 && input.roles.length === 0)
     throw invalid('Pick at least one scope or role.', 'API_KEY_SCOPES_REQUIRED');
   if (kind !== 'service') {
