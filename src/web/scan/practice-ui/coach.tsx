@@ -26,8 +26,10 @@ export function Coach({ view, kit, compact, onNext, onMenu, onLeave }: CoachProp
   const live = useRef<HTMLDivElement>(null);
   useEffect(() => {
     if (live.current)
-      live.current.textContent = `${view.counter}. ${view.title}. ${view.instruction}`;
-  }, [view.counter, view.title, view.instruction]);
+      live.current.textContent = [view.counter, view.title, view.instruction, view.scenario]
+        .filter(Boolean)
+        .join('. ');
+  }, [view.counter, view.title, view.instruction, view.scenario]);
   const pass = view.passes[0];
   return (
     <section
@@ -64,8 +66,13 @@ export function Coach({ view, kit, compact, onNext, onMenu, onLeave }: CoachProp
       ) : null}
       <p className="scan-coach-line">
         <Pictogram name={view.icon} size={22} outline />
-        <span>{view.instruction}</span>
+        <span data-testid="coach-instruction">{view.instruction}</span>
       </p>
+      {view.scenario ? (
+        <p className="scan-coach-scenario" data-testid="coach-scenario">
+          {view.scenario}
+        </p>
+      ) : null}
       {pass ? <GuideRef id={pass.id} name={pass.name} kit={kit} busy={compact} /> : null}
       {view.next ? (
         <button type="button" className="scan-coach-btn" onClick={onNext} data-testid="coach-next">

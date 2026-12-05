@@ -22,6 +22,8 @@ export interface CoachView {
   counter: string;
   title: string;
   instruction: string;
+  /** Your call's situation, on its own line under the instruction (Desk round). */
+  scenario?: string;
   icon: string;
   beats: readonly { action: string; done: boolean }[];
   /** The practice passes the step scans, for the guide row. */
@@ -109,6 +111,7 @@ export function coachView(
   const words = WORDS[step.id];
   if (!words) return null;
   const turn = snap.turnLeft;
+  const desk = deskVerb(step.id, input, platform);
   return {
     stepId: step.id,
     kind: step.kind,
@@ -117,11 +120,12 @@ export function coachView(
         ? fill(COACH_COPY.yourTurnLeft, { n: String(turn) })
         : fill(COACH_COPY.stepOf, { n: String(snap.stepNumber), total: String(snap.stepCount) }),
     title: words.title,
-    instruction: fill(deskVerb(step.id, input, platform) ?? words.instruction, {
+    instruction: fill(desk ?? words.instruction, {
       scenario,
       n: String(turn ?? undoMinutes),
       action: COACH_EXTRA_COPY.checkIn,
     }),
+    ...(desk && step.kind === 'call' && scenario ? { scenario } : {}),
     icon: ACTION_ICON[step.id] ?? step.icon,
     beats: snap.beats,
     passes: step.passes.map((id) => ({ id, name: PERSONA_COPY[id] })),

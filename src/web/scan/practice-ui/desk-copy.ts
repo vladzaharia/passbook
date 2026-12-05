@@ -12,10 +12,10 @@ export const DESK_COPY = {
 /** How the console is driven. The Desk round differs by mode only in the verb of each instruction. */
 export type DeskInput = 'keys' | 'touch';
 
-/** The Desk's instructions by input mode. SK1's copy stays the neutral text; these name the keys or the taps. */
+/** The Desk's instructions by input mode. SK1's copy stays the neutral text; these name the keys or the taps. A call step's scenario is its own line, not part of the instruction. */
 export const DESK_VERBS: Partial<Record<PracticeStepId, Record<DeskInput, string>>> = {
   'desk.find': {
-    keys: 'Press / and type drew. Press ↓, then ↵ to open Drew. ⌘↵ checks in. ⌘Z undoes it.',
+    keys: 'Press / and type drew. Press ↓, then ↵ to open Drew. ↵ checks in. ⌘Z undoes it.',
     touch: 'Tap Find and type drew. Tap Drew. Tap Check in. Then tap Undo.',
   },
   'desk.scan': {
@@ -23,16 +23,16 @@ export const DESK_VERBS: Partial<Record<PracticeStepId, Record<DeskInput, string
     touch: "Scan Taylor's code. Then tap the reader pill, then Test scan.",
   },
   'desk.problems': {
-    keys: 'Scan Avery, then Jordan. Press ⌥2 for Problems. {scenario} Tab to Let in with a reason, or leave it. Mark Jordan Seen.',
+    keys: 'Scan Avery, then Jordan. Press ⌥2 for Problems. Tab to Let in with a reason, or leave it. Mark Jordan Seen.',
     touch:
-      'Scan Avery, then Jordan. Tap Problems. {scenario} Tap Let in with a reason, or Leave it. Tap Seen on Jordan.',
+      'Scan Avery, then Jordan. Tap Problems. Tap Let in with a reason, or Leave it. Tap Seen on Jordan.',
   },
   'desk.whos_in': {
     keys: "Press ⌥3 for Who's in. Pick a row with ↓ and press O to mark out.",
     touch: "Tap Who's in. Tap Mark out on one.",
   },
   'desk.family': {
-    keys: 'Press / and type Park. Press ↵. Check in family · 4 with ⌘↵.',
+    keys: 'Press / and type Park. Press ↵. Check in family · 4 with ↵.',
     touch: 'Tap Find and type Park. Tap the family. Tap Check in family · 4.',
   },
   'desk.notes': {

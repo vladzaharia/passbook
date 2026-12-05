@@ -47,7 +47,8 @@ describe('Desk coach, keyboard mode', () => {
   it('names the keys of chapter 1: search, open, check in, undo', () => {
     slot('desk.find', 'keys');
     const text = screen.getAllByText(/Press \//)[0]?.textContent ?? '';
-    expect(text).toMatch(/↓.*↵.*⌘↵.*⌘Z/);
+    expect(text).toMatch(/↓.*↵.*↵ checks in.*⌘Z/);
+    expect(text).not.toContain('⌘↵');
     expect(text).not.toMatch(/\bTap\b/);
   });
   it.each(STEPS)('%s says Press, never Tap', (id) => {
@@ -60,6 +61,24 @@ describe('Desk coach, keyboard mode', () => {
     const view = coachView(at('desk.problems'), '', 5, null, 'keys', 'win');
     expect(view?.instruction).toContain('Alt+2');
     expect(coachView(at('desk.find'), '', 5, null, 'keys', 'win')?.instruction).toContain('Ctrl+Z');
+  });
+});
+
+describe('Desk coach, Your call scenario', () => {
+  it.each(['keys', 'touch'] as const)(
+    '%s: the scenario is its own line, not in the instruction',
+    (mode) => {
+      slot('desk.problems', mode);
+      const scenario = screen.getByTestId('coach-scenario');
+      const instruction = screen.getByTestId('coach-instruction');
+      expect(scenario.textContent).toBe('Scenario.');
+      expect(instruction.textContent).not.toContain('Scenario.');
+      expect(instruction.contains(scenario)).toBe(false);
+    },
+  );
+  it('a step with no call has no scenario line', () => {
+    slot('desk.find', 'keys');
+    expect(screen.queryByTestId('coach-scenario')).toBeNull();
   });
 });
 
