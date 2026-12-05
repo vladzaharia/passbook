@@ -7,8 +7,8 @@ import {
   ScannerSetupSchema,
 } from '../../../shared/contracts/scan-setups.ts';
 import { createApp } from '../../app.ts';
-import { createScannerStore } from './auth-store.ts';
 import { run } from '../../platform/db.ts';
+import { createScannerStore } from './auth-store.ts';
 import { getScanner } from './repo-device.ts';
 import { grantScanMembership, type ScanKit, setupScanKit } from './test-kit.ts';
 
