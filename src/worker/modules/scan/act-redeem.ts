@@ -1,6 +1,10 @@
+import { meets } from '../../../shared/contracts/assurance.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { readBadgePolicy } from '../settings/badge-settings.ts';
+import { minimumFor } from './badge-level.ts';
 import type { ScanActor } from './guard.ts';
+import { sessionMinimum } from './help-level.ts';
 import { helpById, helpStaff } from './repo-help.ts';
 import { adminApproverOf } from './repo-redeem-admin.ts';
 import type { ScanRedeem } from './repo-redeem-grant.ts';
@@ -41,6 +45,12 @@ export async function loadRedeem(
     (row.needs === 'desk' && !deskOk)
   )
     throw invalid();
+  // A request decided at a level the org's `approve` minimum has since passed is no longer good (read uncached).
+  if (row.decided_level) {
+    const { policy } = await readBadgePolicy(ctx, actor.orgId);
+    if (!meets(row.decided_level, minimumFor('networkedApprove', policy, sessionMinimum(actor))))
+      throw invalid();
+  }
   const redeem = {
     requestId,
     requesterScannerId: scannerId,

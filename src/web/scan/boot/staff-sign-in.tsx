@@ -6,7 +6,7 @@ import { SCAN_BADGE_COPY as COPY } from '../../../shared/copy/scan-badges.ts';
 import { SCAN_STAFF_COPY } from '../../../shared/copy/scan-staff.ts';
 import { useOnline } from '../../lib/online.ts';
 import { CredentialChips } from '../../ui/credential-chip.tsx';
-import { LevelMeter } from '../../ui/level-meter.tsx';
+import { LevelGlyph } from '../../ui/level-glyph.tsx';
 import { useNow } from '../../ui/rel-time.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import type { CameraStatus } from '../machine/types.ts';
@@ -125,7 +125,7 @@ function BadgeSignIn({ session, api, refetch, claims: slot, initial = {} }: Prop
           >
             <div className="scan-badge-signed">
               {via ? <CredentialChips credential={via} /> : null}
-              {staff.assurance ? <LevelMeter level={staff.assurance.level} /> : null}
+              {staff.assurance ? <LevelGlyph level={staff.assurance.level} /> : null}
               {via?.factor === 'staff-pin' ? (
                 <BadgeNote line={{ tone: 'warn', text: COPY.setBadgePin }} />
               ) : null}

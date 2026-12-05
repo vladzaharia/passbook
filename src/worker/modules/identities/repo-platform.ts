@@ -40,9 +40,12 @@ export async function ensurePlatformIdentity(env: AppEnv, now: number, log: Logg
     });
     return;
   }
+  const { privateKey } = identity.material;
+  if (typeof privateKey !== 'string')
+    throw new Error('The platform env identity key must be PEM text.');
   const info = await certificateInfo(identity.material.certificate);
   const materialSha256 = await sha256Hex(
-    JSON.stringify([identity.material.privateKey, identity.material.intermediate]),
+    JSON.stringify([privateKey, identity.material.intermediate]),
   );
   await run(
     env.DB,

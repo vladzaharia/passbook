@@ -106,6 +106,7 @@ export function useOrgAccess(orgId: string, personal = false) {
     revoke,
     changeRoles,
     inviting: invite.isPending,
+    idpRoles: members.data?.idpRoles,
     developersAvailable: developers.data?.available === true,
   };
 }

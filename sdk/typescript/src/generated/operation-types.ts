@@ -900,6 +900,7 @@ export type NfcTagsListQuery = {
   passId?: string;
   binding?: "pass" | "user";
   q?: string;
+  keyedBy?: string;
   cursor?: string;
   limit?: number;
 };
@@ -2550,6 +2551,7 @@ export type ScansListQuery = {
   to?: number | null;
   createdAfter?: number | null;
   createdBefore?: number | null;
+  kind?: "scan" | "identify" | "all";
 };
 
 /** Response of `scans.list`. */
