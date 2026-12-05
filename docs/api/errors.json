@@ -1642,6 +1642,15 @@
       ]
     },
     {
+      "code": "CAPTURE_BODY_UNSEALED",
+      "statuses": [
+        500
+      ],
+      "modules": [
+        "sandbox"
+      ]
+    },
+    {
       "code": "CAPTURE_DEVELOPER_ONLY",
       "statuses": [
         409
