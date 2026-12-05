@@ -33,6 +33,10 @@ function mergeFrame(
     ...own.flatMap((s) => (s.type === 'region' ? [s.region] : [])),
     ...Object.keys(child.regions ?? {}),
   ]);
+  // A region the child omits keeps the base's blocks: `omit` is not a redraw, so it never skips them.
+  const rebuilt = new Set(
+    [...redeclared].filter((r) => child.regions?.[r as BlockRegion] !== 'omit'),
+  );
   const slots = [
     ...(base?.slots ?? [])
       .filter((s) => !drop.has(s.id))
@@ -52,20 +56,22 @@ function mergeFrame(
   const replacesBase = child.baselineFrom !== undefined;
   const baseline = Object.fromEntries(
     Object.entries({ ...(replacesBase ? {} : base?.baseline), ...child.baseline }).filter(
-      ([r]) => child.baseline?.[r as keyof typeof child.baseline] || !redeclared.has(r),
+      ([r]) => child.baseline?.[r as keyof typeof child.baseline] || !rebuilt.has(r),
     ),
   );
   const inherited = child.baseline === undefined ? base?.baselineFrom : undefined;
   const baselineFrom =
     child.baselineFrom ??
-    (inherited && redeclared.size > 0
+    (inherited && rebuilt.size > 0
       ? {
           ...inherited,
-          skip: [...new Set([...(inherited.skip ?? []), ...redeclared])] as BlockRegion[],
+          skip: [...new Set([...(inherited.skip ?? []), ...rebuilt])] as BlockRegion[],
         }
       : inherited);
+  const omitTo = { ...base?.omitTo, ...child.omitTo };
   return {
     slots,
+    ...(Object.keys(omitTo).length > 0 ? { omitTo } : {}),
     ...(parts ? { parts } : {}),
     ...(baselineFrom ? { baselineFrom } : {}),
     ...(punch === undefined ? {} : { punch }),

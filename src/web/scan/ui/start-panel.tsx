@@ -1,4 +1,5 @@
 import { CalendarDays, Camera, Info, Layers } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { Button } from '../../ui/button.tsx';
@@ -24,6 +25,8 @@ export interface StartPanelProps {
   onDirection?: (d: 'in' | 'out') => void;
   onStart: () => void;
   busy?: boolean;
+  /** Staff training's row (Practice round, Continue practice). */
+  extra?: ReactNode;
 }
 
 /** Start, as a card (SD 5.1). Start gates the camera, audio and wake lock in one tap. */
@@ -85,6 +88,7 @@ export function StartPanel(p: StartPanelProps) {
           block
         />
       ) : null}
+      {p.extra}
       <Button
         size="lg"
         className="w-full"
