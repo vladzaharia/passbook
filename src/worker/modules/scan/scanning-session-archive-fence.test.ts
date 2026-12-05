@@ -202,7 +202,7 @@ describe('a revoked device on an archived session stays revoked', () => {
     await archive(s.id);
     for (const path of ['pairing', 'pair-here'])
       await expectProblem(
-        await call('POST', `/scanners/${d.id}/${path}?restore=true`),
+        await call('POST', `/scanners/${d.id}/${path}?restore=true`, {}),
         409,
         ARCHIVED,
       );

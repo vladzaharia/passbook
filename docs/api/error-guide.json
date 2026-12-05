@@ -5743,14 +5743,14 @@
   },
   "PRACTICE_STEP_NOT_IN_ROUND": {
     "title": "Step not in this round",
-    "when": "The practice step sent is not part of the current round.",
-    "fix": "Fetch the current round and send one of its steps.",
+    "when": "The step id sent is not one of the steps of the practice round named in the request.",
+    "fix": "Send a step id from that round's step list.",
     "retryable": false
   },
   "TRAINING_PROGRESS_CONFLICT": {
     "title": "Practice progress changed",
-    "when": "Another request updated the same practice progress while this one was saving.",
-    "fix": "Fetch the current progress and send the request again.",
+    "when": "The staff member's practice progress was written by another request at the same time.",
+    "fix": "Read the progress again, then retry.",
     "retryable": true
   }
 }

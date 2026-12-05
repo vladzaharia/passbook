@@ -4,6 +4,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { json, membershipFixture, renderApp } from '@/web/lib/test-utils.tsx';
 import { pairingFixture, scannerFixture } from '../test-fixtures.ts';
+import { TILE_LABEL } from './add-device-draft.ts';
 
 import { SessionSummary } from './session-summary.tsx';
 import { managedSession as session } from './test-fixtures.ts';
@@ -366,8 +367,10 @@ describe('session administration', () => {
       handlers,
     });
     const dialog = await screen.findByRole('dialog', { name: 'Add device' });
-    expect(within(dialog).getByRole('radiogroup', { name: 'Staff device' })).toBeInTheDocument();
-    expect(within(dialog).getByRole('radiogroup', { name: 'Screen' })).toBeInTheDocument();
+    for (const tile of ['phone', 'customer'] as const)
+      expect(
+        within(dialog).getByRole('radio', { name: new RegExp(`^${TILE_LABEL[tile]}`) }),
+      ).toBeEnabled();
     expect(within(dialog).getByRole('button', { name: 'Kiosk' })).toBeEnabled();
   });
 });
