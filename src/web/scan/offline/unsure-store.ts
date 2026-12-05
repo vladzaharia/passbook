@@ -7,7 +7,11 @@ import type { UnsureRow, UnsureStorePort } from '../machine/ports.ts';
 import type { Unsure } from '../machine/types.ts';
 import { SCAN_TIMING } from '../timing.ts';
 import { collection } from './db.ts';
+import { rosterHash } from './hash.ts';
 import type { Sealer } from './seal.ts';
+
+/** The `sig` prefix of a sealed row on disk: the code's roster hash, never the code. */
+export const HASHED = 'h:';
 
 /** How long a row stays: the shift. */
 export const SHIFT_MS = 12 * 60 * 60 * 1000;
@@ -41,8 +45,8 @@ export function createIdbUnsureStore(db: IDBDatabase, sealer: Sealer | null): Un
       if (code === undefined) return rows.put({ ...keep, input: row.input });
       if (!sealer) return;
       const sealed = await sealer.seal(code, `${row.scannerId}|${row.entry.key}`);
-      // `sig` is `c:<code>` for a typed read: a sealed row keeps none of it.
-      const entry = { ...row.entry, sig: `s:${row.entry.key}` };
+      // `sig` is `c:<code>` for a typed read: a sealed row keeps only its roster hash, which a rescan after a reload matches.
+      const entry = { ...row.entry, sig: `${HASHED}${await rosterHash(code)}` };
       await rows.put({ ...keep, entry, input, sealed });
     },
     remove: (key) => rows.remove(key),
@@ -70,7 +74,8 @@ export async function hydrateUnsure(
   const keep: Unsure[] = [];
   for (const row of rows) {
     const stale = now - row.entry.at > SHIFT_MS;
-    if (stale || row.scannerId !== scannerId) {
+    // A row from a build that kept the code in the clear is dropped, never resent.
+    if (stale || row.scannerId !== scannerId || (row.input.code !== undefined && !row.sealed)) {
       await store.remove(row.entry.key).catch(() => undefined);
       continue;
     }

@@ -15,7 +15,6 @@ import { createDirectionPin } from '../machine/direction-pin.ts';
 import { createScanStore } from '../machine/store.ts';
 import type { OfflineController } from '../offline/controller.ts';
 import type { QueueView } from '../offline/queue-view.ts';
-import { openSealer } from '../offline/seal.ts';
 import { hydrateUnsure } from '../offline/unsure-store.ts';
 import { reconcileScope, wipeLocal } from '../offline/wipe.ts';
 import { sound } from '../sound/player.ts';
@@ -29,9 +28,11 @@ import { draftPortOf } from './draft-port.ts';
 import { focusTarget } from './focus-target.ts';
 import { scanId } from './id.ts';
 import { initialRuntimeState } from './initial-runtime-state.ts';
+import { createLiveSealer } from './live-sealer.ts';
 import { openLocalStores } from './local-stores.ts';
 import { createNativeRuntime } from './native-runtime.ts';
 import { connectOffline } from './offline-runtime.ts';
+import { createRescan } from './rescan.ts';
 import { sessionKey } from './session-key.ts';
 import { createWakeLock } from './wake-lock.ts';
 
@@ -42,7 +43,7 @@ export async function createRuntime(
   announce: (message: Announcement) => void,
 ) {
   const notice = (text: string, polite = true) => announce({ text, polite, n: Date.now() });
-  const sealer = await openSealer(session);
+  const sealer = await createLiveSealer(session);
   const { db, unsure, stores: localStores } = await openLocalStores(notice, sealer);
   let scanner = session.scanner;
   const cameraDisabled = () => cameraDisabledFor(session, scanner);
@@ -126,10 +127,12 @@ export async function createRuntime(
   let key = sessionKey(session);
   let autoStarted = false;
   const idle = ({ state: s } = store.getSnapshot()) => !s.started || s.block || document.hidden;
+  const rescan = createRescan(() => store.getSnapshot().state.unsure);
   const emit = (read: RawRead) => {
     if (held) return null;
     if (claims.route(read)) return null;
     if (idle()) return null;
+    if (rescan.take(read, bus)) return null;
     const input = bus.emit(read);
     const loop = store.getSnapshot().state.loop;
     return 'input' in loop && loop.input.id === input.id ? input.id : null;
@@ -264,6 +267,7 @@ export async function createRuntime(
       key = nextKey;
       native?.customerBranding(customerBrandingOf(next), customerSoundOf(next));
       pending = next;
+      void sealer.refresh(next);
       applyPending();
       offline?.rescope();
     },

@@ -2,9 +2,11 @@ import { describe, expect, it } from 'vitest';
 import vector from '../../../shared/scan-offline-seal-vector.json';
 import { FIXTURE_NOW } from '../machine/fixture-data.test-support.ts';
 import type { UnsureRow } from '../machine/ports.ts';
+import { collection } from './db.ts';
+import { rosterHash } from './hash.ts';
 import { createQueueStore, QueueRefusedError, type StoredRow } from './queue-store.ts';
 import { deriveSealKey, fromB64, openSealer, type Sealed, toB64 } from './seal.ts';
-import { createIdbUnsureStore } from './unsure-store.ts';
+import { createIdbUnsureStore, hydrateUnsure } from './unsure-store.ts';
 import { createIdbKeyValue } from './wipe.ts';
 
 const session = { offlineSeal: { kid: vector.kid, spki: vector.spki } };
@@ -153,6 +155,33 @@ describe('the stores hold no plaintext code', () => {
     expect((await queue.all())[0]?.tail).toBe('');
   });
 
+  it('drops a plaintext unsure or queue row from an older build when read', async () => {
+    const { db } = fakeDb();
+    const unsure = createIdbUnsureStore(db, null);
+    const old: UnsureRow = {
+      entry: {
+        key: 'old',
+        sig: `c:${vector.code}`,
+        draft: { actionId: 'auto', amount: null },
+        at: FIXTURE_NOW,
+        state: 'retrying',
+      },
+      scannerId: vector.scannerId,
+      input: { method: 'camera' },
+    };
+    await collection<unknown>(db, 'unsure').put({
+      ...old,
+      key: 'old',
+      input: { code: vector.code, method: 'camera' },
+    });
+    expect(await hydrateUnsure(unsure, vector.scannerId, FIXTURE_NOW + 1)).toEqual([]);
+    expect(await unsure.all()).toEqual([]);
+    const kv = createIdbKeyValue<StoredRow>(db, 'queue');
+    await kv.set('q', { ...row, key: 'q', tail: '6789', code: vector.code } as StoredRow);
+    expect(await createQueueStore(kv, null).all()).toEqual([]);
+    expect(await kv.all()).toEqual([]);
+  });
+
   it('refuses to queue with no seal key', async () => {
     const { db, dump } = fakeDb();
     const queue = createQueueStore(createIdbKeyValue<StoredRow>(db, 'queue'), null);
@@ -179,7 +208,7 @@ describe('the stores hold no plaintext code', () => {
     const [back] = await store.all();
     expect(back?.input.code).toBeUndefined();
     expect(await serverOpens(back?.sealed as Sealed, vector.aad)).toBe(vector.code);
-    expect(back?.entry.sig).not.toContain(vector.code);
+    expect(back?.entry.sig).toBe(`h:${await rosterHash(vector.code)}`);
     expect(dump()).not.toContain(vector.code);
   });
 
