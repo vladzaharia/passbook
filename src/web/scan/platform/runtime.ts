@@ -127,7 +127,10 @@ export async function createRuntime(
   let key = sessionKey(session);
   let autoStarted = false;
   const idle = ({ state: s } = store.getSnapshot()) => !s.started || s.block || document.hidden;
-  const rescan = createRescan(() => store.getSnapshot().state.unsure);
+  const rescan = createRescan(
+    () => store.getSnapshot().state.unsure,
+    () => clock.now(),
+  );
   const emit = (read: RawRead) => {
     if (held) return null;
     if (claims.route(read)) return null;

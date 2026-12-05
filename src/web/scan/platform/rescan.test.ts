@@ -6,7 +6,7 @@ import { createRescan } from './rescan.ts';
 
 const CODE = 'TICKET-0001-ABCDEF';
 
-async function setup(unsure: Unsure[]) {
+async function setup(unsure: Unsure[], clock = { t: 1 }) {
   const reads: ScanEvent[] = [];
   let n = 0;
   const bus = createBus({
@@ -15,7 +15,15 @@ async function setup(unsure: Unsure[]) {
     ids: { id: () => `i${++n}` },
     origins: [],
   });
-  return { reads, bus, rescan: createRescan(() => unsure) };
+  return {
+    reads,
+    bus,
+    rescan: createRescan(
+      () => unsure,
+      () => clock.t,
+    ),
+    unsure,
+  };
 }
 
 const entry = async (code: string): Promise<Unsure> => ({
@@ -40,6 +48,19 @@ describe('rescan after a reload', () => {
     const t = await setup([await entry(CODE)]);
     await t.rescan.take({ method: 'camera', code: 'OTHER-0002-ABCDEF' }, t.bus);
     expect(sigOf(t.reads[0])).toBe('c:OTHER-0002-ABCDEF');
+  });
+
+  it('keeps the signature for the ignore window after the row is gone, then lets go', async () => {
+    const clock = { t: 1 };
+    const row = await entry(CODE);
+    const t = await setup([row], clock);
+    await t.rescan.take({ method: 'camera', code: CODE }, t.bus);
+    t.unsure.length = 0;
+    clock.t += 29_000;
+    await t.rescan.take({ method: 'camera', code: CODE }, t.bus);
+    expect(sigOf(t.reads[1])).toBe(row.sig);
+    clock.t += 31_000;
+    expect(t.rescan.take({ method: 'camera', code: CODE }, t.bus)).toBeNull();
   });
 
   it('does nothing when no hydrated row is waiting', async () => {
