@@ -4,7 +4,7 @@ import type { TemplateManifest } from '@/passkit/types.ts';
 import type { EffectiveChannels } from '@/shared/contracts/channels.ts';
 import type { PassDetailDto } from '@/shared/contracts/passes.ts';
 import { printLabel } from '@/shared/copy/print-stock.ts';
-import { APPLE_ACCEPTED_PERIODS, periodFor, rollingWorksUpToS } from '@/shared/rolling-code.ts';
+import { periodFor, rollingWorksUpToS, walletWorksUpToS } from '@/shared/rolling-code.ts';
 import { CredentialChip } from '../../../ui/credential-chip.tsx';
 import { Card, CardBody, CardHeader, KeyValue } from '../../../ui/index.ts';
 import { usePassPrints } from '../print-api.ts';
@@ -27,7 +27,8 @@ export interface Cadence {
 export function walletCadence(wallet: 'google' | 'apple' | 'samsung', interval: number): Cadence {
   if (wallet === 'google') return { every: interval, upTo: rollingWorksUpToS(interval) };
   const period = periodFor(wallet === 'apple' ? 'A' : 'S', interval);
-  return { every: period, upTo: APPLE_ACCEPTED_PERIODS * period };
+  const channel = wallet === 'apple' ? 'A' : 'S';
+  return { every: period, upTo: walletWorksUpToS(channel, interval) };
 }
 
 export const cadenceLine = (c: Cadence) =>
@@ -39,9 +40,9 @@ const WALLETS = [
   ['samsung', 'Samsung'],
 ] as const;
 
-/** The wallets a rolling pass reaches: the ones on for it, Google and Apple when that is unknown. */
+/** The wallets a rolling pass reaches: the ones on for it; none when the channels are not known. */
 function walletsOn(channels: EffectiveChannels | undefined) {
-  return WALLETS.filter(([w]) => (channels ? channels[w].on : w !== 'samsung'));
+  return channels ? WALLETS.filter(([w]) => channels[w].on) : [];
 }
 
 function Chips({ children }: { children: ReactNode }) {
@@ -56,8 +57,8 @@ export function CodeCard({ pass, manifest }: { pass: PassDetailDto; manifest: un
 
 function RollingCode({ pass, interval }: { pass: PassDetailDto; interval: number }) {
   const prints = usePassPrints(pass.id);
-  const printed =
-    pass.channels?.paper.on === true || prints.data?.prints.some((p) => p.status === 'active');
+  // The pass detail carries no print data; the prints query is the source.
+  const printed = prints.data?.prints.some((p) => p.status === 'active') === true;
   return (
     <Card>
       <CardHeader title="Code" />

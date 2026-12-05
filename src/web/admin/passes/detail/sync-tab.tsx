@@ -27,7 +27,7 @@ import {
   SegmentedControl,
   SkeletonTimeline,
 } from '../../../ui/index.ts';
-import { useNow } from '../../../ui/rel-time.tsx';
+import { RelTime, useNow } from '../../../ui/rel-time.tsx';
 import { usePassEvents } from './sync-api.ts';
 import {
   eventCodes,
@@ -38,7 +38,6 @@ import {
   shortDevice,
 } from './sync-model.ts';
 import { TabCard } from './tab-card.tsx';
-import { At } from './zoned-time.tsx';
 
 type Filter = EventGroup | 'all';
 const FILTERS = [
@@ -85,7 +84,7 @@ function Child({ e, now, zone }: { e: PassEventDto; now: number; zone: string | 
       {detail ? <span>{detail}</span> : null}
       {eventCodes(e) ? <span className="font-mono">{eventCodes(e)}</span> : null}
       <span className="ml-auto">
-        <At at={e.at} now={now} zone={zone} />
+        <RelTime at={e.at} now={now} zone={zone} />
       </span>
     </li>
   );
@@ -135,7 +134,7 @@ function Row({
           ) : null}
           <span className="ml-auto text-xs text-fg-muted">
             {row.folded ? 'Last ' : null}
-            <At at={row.at} now={now} zone={zone} />
+            <RelTime at={row.at} now={now} zone={zone} />
           </span>
         </div>
         {detail ? <p className="line-clamp-2 text-xs break-words text-fg-muted">{detail}</p> : null}
@@ -234,7 +233,7 @@ export function SyncTab({
   flat?: boolean;
   /** Admin links a broadcast's row to its message; the Workbench has no messages. */
   messageLinks?: boolean;
-  /** Exact times read in this zone; the viewer's own when the host has no org zone. */
+  /** Exact times read in this zone; the org default when the host passes none. */
   timeZone?: string;
 }) {
   const [filter, setFilter] = useState<Filter>('all');

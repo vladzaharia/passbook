@@ -217,6 +217,15 @@ export function periodFor(
   return floored ? Math.max(intervalSeconds, APPLE_MIN_PERIOD_S) : intervalSeconds;
 }
 
+// Seconds from a code's step start to the end of the last period a wallet-floored channel (Apple, Samsung until Dynamic QR) still accepts.
+export function walletWorksUpToS(
+  channel: RollingChannel,
+  intervalSeconds: number,
+  opts: RollingOptions = {},
+): number {
+  return APPLE_ACCEPTED_PERIODS * periodFor(channel, intervalSeconds, opts);
+}
+
 export function acceptedSteps(
   channel: RollingChannel,
   intervalSeconds: number,

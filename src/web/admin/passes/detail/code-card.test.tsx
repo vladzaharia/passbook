@@ -16,7 +16,26 @@ const pass = (paper = on, samsung = off) =>
     channels: { mobile: on, apple: on, google: on, samsung, nfc: off, paper },
   }) as unknown as PassDetailDto;
 const rolling = (interval: number) => ({ scan: { rolling: { interval } } });
-const prints = { '/api/v1/passes/p1/prints': () => json({ prints: [], size: 'cr80' }) };
+const prints = {
+  '/api/v1/passes/p1/prints': () =>
+    json({
+      prints: [
+        {
+          id: 'r1',
+          passId: 'p1',
+          generation: 1,
+          status: 'active',
+          passVersion: 1,
+          stale: false,
+          createdAt: 1,
+          voidedAt: null,
+          voidCause: null,
+          claimedAt: null,
+        },
+      ],
+      size: 'cr80',
+    }),
+};
 
 describe('walletCadence (D10)', () => {
   it('gives Google whole-step leeway and Apple its 30 min floor with 3 periods', () => {
@@ -42,8 +61,7 @@ describe('Code card', () => {
 
   it('states the cadence per wallet and that the print stays static', async () => {
     renderTags(<CodeCard pass={pass()} manifest={rolling(300)} />, prints);
-    const card = (await screen.findByRole('heading', { name: 'Code' })).closest('section, div');
-    if (!card) throw new Error('no card');
+    await screen.findByRole('heading', { name: 'Code' });
     expect(screen.getByText('every 5 min · works up to 10 min')).toBeInTheDocument();
     expect(screen.getByText('every 30 min · works up to 90 min')).toBeInTheDocument();
     expect(screen.queryByText('Samsung')).toBeNull();
@@ -55,7 +73,19 @@ describe('Code card', () => {
     expect(within(print).getByTestId('cred-static')).toHaveTextContent('Static');
   });
 
-  it('lists Samsung when it is on and leaves the print out when paper is off', async () => {
+  it('shows no wallet rows when the channels are unknown', async () => {
+    renderTags(
+      <CodeCard
+        pass={{ id: 'p1', orgId: 'o1' } as unknown as PassDetailDto}
+        manifest={rolling(60)}
+      />,
+      prints,
+    );
+    await screen.findByRole('heading', { name: 'Code' });
+    expect(screen.queryByTestId('cred-rolling')).toBeNull();
+  });
+
+  it('lists Samsung when it is on and leaves the print out without an active print', async () => {
     renderTags(<CodeCard pass={pass(off, on)} manifest={rolling(60)} />, {
       '/api/v1/passes/p1/prints': () => json({ prints: [] }),
     });
