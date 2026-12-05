@@ -12,6 +12,7 @@ import { assetNamesOf } from '../passes/detail.ts';
 import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import { passLinkToken } from '../passes/pass-links.ts';
 import { holderProjection } from '../passes/rolling-holder.ts';
+import { rollingWalletState } from '../passes/rolling-wallets.ts';
 import { canPresent } from '../public/presentation.ts';
 import { supportContacts } from '../public/service.ts';
 import { listWalletOffers } from '../wallet-providers/offers.ts';
@@ -247,7 +248,12 @@ export async function getMyPass(ctx: ServiceContext, userId: string, passId: str
     ]);
     const current = await repo.getMyPassListed(ctx.env.DB, userId, passId);
     if (!current) throw new NotFoundError('Pass not found.', 'PASS_NOT_FOUND');
-    if (sameSnapshot(row, current)) return { ...pass, support };
+    if (sameSnapshot(row, current))
+      return {
+        ...pass,
+        support,
+        rolling: await rollingWalletState(ctx, { id: row.id, orgId: row.org_id }),
+      };
     if (attempt >= DETAIL_READS) {
       throw new ConflictError('This pass is changing. Reload in a moment.', 'PASS_CHANGING');
     }

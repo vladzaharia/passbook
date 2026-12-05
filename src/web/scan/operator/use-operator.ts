@@ -105,6 +105,8 @@ export function useOperator({
       : null;
   const record = ui.record ?? preview;
   const recordOpen = live || record !== null;
+  // A search preview is not a record the operator opened: the Desk practice ticks on this one.
+  const recordCommitted = live || ui.record !== null;
 
   useResultHighlight(found?.items, previewed?.passId, send);
 
@@ -201,6 +203,7 @@ export function useOperator({
     previewRow: previewed ?? null,
     missed,
     recordOpen,
+    recordCommitted,
     live,
     allowPeople,
     touch,

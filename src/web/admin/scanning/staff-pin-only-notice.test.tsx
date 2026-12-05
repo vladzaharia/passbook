@@ -40,7 +40,9 @@ describe('PIN-only sign-in notice', () => {
     ).toBeInTheDocument();
     await userEvent.setup().click(screen.getByRole('button', { name: 'Turn on' }));
     await waitFor(() => expect(screen.queryByText(/PIN-only sign-in off/)).not.toBeInTheDocument());
-    expect(puts).toEqual([{ scope: 'org:o1', values: { 'scan.pinOnly': true } }]);
+    expect(puts).toEqual([
+      { scope: 'org:o1', configRevision: 1, values: { 'scan.pinOnly': true } },
+    ]);
   });
 
   it('shows nothing while it is on', async () => {
