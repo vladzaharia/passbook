@@ -1,6 +1,7 @@
 import { createElement } from 'react';
 import {
   type LiveCodeNode,
+  type LiveCodePaint,
   type LiveCodeScheme,
   type LiveCodeState,
   type LiveCodeTone,
@@ -12,16 +13,26 @@ export interface LiveCodeMarkProps {
   size?: number;
   tone?: LiveCodeTone;
   state?: LiveCodeState;
-  /** Foil Run stops for a light or a dark surface. Mono and brand follow `currentColor`. */
+  /** Foil Run stops for a light or a dark surface. Mono follows `currentColor`. */
   scheme?: LiveCodeScheme;
+  /** Brand tone: three ring stops and the head, in Foil Run's shape. Defaults to Foil Run. */
+  paint?: LiveCodePaint;
   /** Decorative next to the word LiveCode; otherwise the mark is labelled. */
   decorative?: boolean;
   className?: string;
 }
 type FormProps = Omit<LiveCodeMarkProps, 'size'> & { size?: number };
 
-const el = (n: LiveCodeNode, key: number): React.ReactElement =>
-  createElement(n.tag, { key, ...n.a }, ...(n.kids ?? []).map(el));
+const el = (n: LiveCodeNode, key: number): React.ReactElement => {
+  const { class: cls, style, ...rest } = n.a;
+  const props: Record<string, unknown> = { key, ...rest };
+  if (cls !== undefined) props.className = cls;
+  if (typeof style === 'string') {
+    const [name, value] = style.split(':');
+    props.style = { [name as string]: value };
+  }
+  return createElement(n.tag, props, ...(n.kids ?? []).map(el));
+};
 
 function Svg({
   form,
@@ -39,6 +50,7 @@ function Svg({
       height={s.height}
       viewBox={s.viewBox}
       fill="none"
+      {...s.root}
       {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': s.label })}
     >
       {s.kids.map(el)}

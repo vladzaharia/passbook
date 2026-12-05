@@ -70,13 +70,13 @@ if (import.meta.main) {
       ['tick', 14],
       ['modules', 24],
     ] as const) {
-      for (const state of ['open', 'closed', 'verified'] as const) {
+      for (const state of ['open', 'closed', 'verified', 'reconnecting', 'offline'] as const) {
         const file = state === 'open' ? `${shape}-${name}` : `${state}-${shape}-${name}`;
-        put(file, liveCodeSvgString({ tone, scheme, state, size }));
+        put(file, liveCodeSvgString({ tone, scheme, state, size, bake: true }));
       }
     }
-    put(`lockup-${name}`, liveCodeSvgString({ form: 'lockup', tone, scheme }));
+    put(`lockup-${name}`, liveCodeSvgString({ form: 'lockup', tone, scheme, bake: true }));
   }
-  put('pill-light', liveCodeSvgString({ form: 'pill', scheme: 'light' }));
-  put('pill-dark', liveCodeSvgString({ form: 'pill', scheme: 'dark' }));
+  put('pill-light', liveCodeSvgString({ form: 'pill', scheme: 'light', bake: true }));
+  put('pill-dark', liveCodeSvgString({ form: 'pill', scheme: 'dark', bake: true }));
 }
