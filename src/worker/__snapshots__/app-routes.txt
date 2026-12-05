@@ -113,6 +113,9 @@ POST /api/v1/me/badges/:staffId/not-me
 POST /api/v1/me/badges/:staffId/not-me
 POST /api/v1/me/badges/:staffId/not-me
 POST /api/v1/me/badges/:staffId/not-me
+ALL /api/v1/me/passes/:id/code
+GET /api/v1/me/passes/:id/code
+GET /api/v1/me/passes/:id/code
 POST /api/v1/me/emails
 POST /api/v1/me/emails
 POST /api/v1/me/emails
@@ -2892,6 +2895,10 @@ POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
+GET /api/v1/scan-staff/:id
+GET /api/v1/scan-staff/:id
+GET /api/v1/scan-staff/:id
+GET /api/v1/scan-staff/:id
 POST /api/v1/scan-staff/:id/badges
 POST /api/v1/scan-staff/:id/badges
 POST /api/v1/scan-staff/:id/badges
@@ -3316,6 +3323,10 @@ POST /p/:token/print/drawn
 POST /p/:token/print/void
 GET /p/:token/print/pdf
 GET /p/:token/print/art/:name
+ALL /p/:token/code
+ALL /p/:token/code
+GET /p/:token/code
+GET /p/:token/code
 GET /p/:token
 GET /p/:token
 GET /p/:token/barcode
@@ -3361,6 +3372,10 @@ GET /b/:token/:passId/barcode
 GET /b/:token/:passId/barcode
 GET /b/:token/:passId/assets/:name
 GET /b/:token/:passId/assets/:name
+ALL /b/:token/:passId/code
+ALL /b/:token/:passId/code
+GET /b/:token/:passId/code
+GET /b/:token/:passId/code
 GET /b/:token/:passId
 GET /b/:token/:passId
 ALL /b/:token/wallet/google

@@ -129,7 +129,7 @@ Work on your own branch from the foundation commit, in your own directories, wit
 | n8-p0 (badges) | badge sign-in contracts, frozen like the rest of n8-p0 | `src/shared/contracts/{scan-badges,assurance}.ts`, `src/shared/rolling-code.ts`, `src/shared/copy/scan-badges.ts` |
 | n8-sv (badges) | badge sign-in, step-up, overrides | `modules/scan/{badge-*,staff-badge-*,staff-step-up,override-*,routes-staff-badge,routes-override,repo-staff-badges,repo-badge-*,repo-rolling-marks}.ts` |
 | n8-sc (badges) | badge links, admin | `modules/scan/staff-admin-badges.ts` |
-| d (rolling) | rolling codes in passes | `modules/passes/rolling-*.ts` |
+| d (rolling) | rolling codes in passes | `modules/passes/rolling-*.ts`, `src/shared/contracts/holder-code.ts` |
 | e (badges) | personal badge PIN, portal | `modules/me/*badges*.ts` |
 
 `modules/events` was built by the foundation (`migrations/0010_events.sql`, `recordPassEvent`, mode plumbing, scan codes) and passes to n1 after it. The streams' specs are in `docs/design/next-wave.md`; the scanner's are in `docs/design/scanner/` (start with `scanner-plan.md`).

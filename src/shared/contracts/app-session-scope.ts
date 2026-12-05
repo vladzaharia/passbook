@@ -96,6 +96,7 @@ export const APP_DENIED_GROUPS: readonly string[] = [
   '/api/v1/scanning-sessions/:id/devices/:deviceId/reload',
   '/api/v1/scanning-sessions/:id/devices/:deviceId/resume',
   '/api/v1/scanners',
+  '/api/v1/scan-staff',
   '/api/v1/scans',
   '/api/v1/settings',
   '/api/v1/status',

@@ -4362,6 +4362,14 @@
     "PASS_NOT_FOUND",
     "UNAUTHENTICATED"
   ],
+  "me get /passes/{id}/code": [
+    "BADGE_LINK_USED",
+    "CHANNEL_OFF",
+    "CSRF_ORIGIN",
+    "HOLDER_CODE_NOT_FOUND",
+    "PASS_NOT_FOUND",
+    "UNAUTHENTICATED"
+  ],
   "me get /sessions": [
     "UNAUTHENTICATED"
   ],
@@ -8496,6 +8504,13 @@
     "ORG_NOT_FOUND",
     "PASS_NOT_FOUND"
   ],
+  "public get /{token}/code": [
+    "BADGE_LINK_USED",
+    "CHANNEL_OFF",
+    "CSRF_ORIGIN",
+    "HOLDER_CODE_NOT_FOUND",
+    "LINK_NOT_FOUND"
+  ],
   "public get /{token}/pass.pkpass": [
     "BADGE_LINK_USED",
     "CHANNEL_OFF",
@@ -8591,6 +8606,13 @@
     "LINK_NOT_FOUND",
     "ORG_NOT_FOUND",
     "PASS_NOT_FOUND"
+  ],
+  "public get /{token}/{passId}/code": [
+    "BADGE_LINK_USED",
+    "CHANNEL_OFF",
+    "CSRF_ORIGIN",
+    "HOLDER_CODE_NOT_FOUND",
+    "LINK_NOT_FOUND"
   ],
   "public get /{token}/{passId}/pass.pkpass": [
     "BADGE_LINK_USED",
@@ -11588,6 +11610,20 @@
     "SANDBOX_TEST_ONLY",
     "SCAN_STAFF_CURSOR",
     "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "scan-staff get /{id}": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "SCAN_CONFIG_CHANGED",
+    "SCAN_STAFF_CHANGED",
+    "SCAN_STAFF_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "VALIDATION",
     "WORKBENCH_TEST_ONLY"
   ],
   "scan-staff get /{id}/badges": [
