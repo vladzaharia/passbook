@@ -1,0 +1,20 @@
+/* A segmented choice that weakens a policy: the thumb and its label turn amber; the saved value keeps a dot. */
+.wl-seg[data-tone="warn"] > .wl-indicator[data-variant="thumb"] {
+  background: var(--pk-warning-subtle);
+  box-shadow:
+    0 0 0 1px var(--pk-warning-border),
+    var(--pk-elevation-1);
+}
+.wl-seg[data-tone="warn"] > [role="radio"][aria-checked="true"] {
+  color: var(--pk-warning);
+}
+.wl-seg-mark {
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: currentColor;
+  transform: translateX(-50%);
+}

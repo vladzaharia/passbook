@@ -6,6 +6,7 @@ import {
 } from '../../../shared/contracts/billing-overlay.ts';
 import { platformActorOf } from '../../platform/actor.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { assertKeyMayReadOrg, keyOrgNotFound } from '../../platform/repo-own-personal.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { requestActor } from '../audit/http.ts';
 import { requireNotPersonal } from '../orgs/personal-guard.ts';
@@ -59,6 +60,7 @@ register(
   },
   async (c) => {
     const { id } = c.req.valid('param');
+    await assertKeyMayReadOrg(serviceContext(c), c.var.auth, id, keyOrgNotFound);
     await requireNotPersonal(c.env.DB, id);
     const dto = await acceptOverlay(
       serviceContext(c),

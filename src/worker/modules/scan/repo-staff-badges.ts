@@ -19,6 +19,8 @@ export interface StaffBadgeRow {
   createdAt: number;
   endedAt: number | null;
   endCause: BadgeEndCause | null;
+  /** `rolling` when the pass has a rolling code, else `static`. */
+  factor: 'rolling' | 'static';
 }
 
 interface Raw {
@@ -32,12 +34,15 @@ interface Raw {
   created_at: number;
   ended_at: number | null;
   end_cause: BadgeEndCause | null;
+  factor: 'rolling' | 'static';
 }
 
 const COLUMNS = `b.id, b.org_id, b.staff_id, b.pass_id, t.name AS template_name, b.mode,
-  b.created_by_user_id, b.created_at, b.ended_at, b.end_cause`;
+  b.created_by_user_id, b.created_at, b.ended_at, b.end_cause,
+  CASE WHEN r.pass_id IS NULL THEN 'static' ELSE 'rolling' END AS factor`;
 const FROM = `scan_staff_badges b JOIN passes p ON p.id = b.pass_id
-  LEFT JOIN templates t ON t.id = p.template_id`;
+  LEFT JOIN templates t ON t.id = p.template_id
+  LEFT JOIN pass_rolling r ON r.pass_id = b.pass_id`;
 
 const toRow = (r: Raw): StaffBadgeRow => ({
   id: r.id,
@@ -50,6 +55,7 @@ const toRow = (r: Raw): StaffBadgeRow => ({
   createdAt: r.created_at,
   endedAt: r.ended_at,
   endCause: r.end_cause,
+  factor: r.factor,
 });
 
 export interface LinkBadgeInput {

@@ -212,6 +212,24 @@ describe('fail', () => {
     expect(requestKey(fresh.cmds)).not.toBe(key);
   });
 
+  it('a read stamped with a hydrated row signature reuses its key; another signature does not', () => {
+    const base = fixtureState({
+      unsure: [
+        {
+          key: 'k-hydrated',
+          sig: 'h:abc',
+          draft: { actionId: 'auto', amount: null },
+          at: at(0),
+          state: 'retrying',
+        },
+      ],
+    });
+    const same = step(base, readOf('AAAA1111', { sig: 'h:abc' }), at(100));
+    expect(requestKey(same.cmds)).toBe('k-hydrated');
+    const other = step(base, readOf('BBBB2222'), at(100));
+    expect(requestKey(other.cmds)).not.toBe('k-hydrated');
+  });
+
   it('unsure expires after the window, updates the recent row and locks the open card', () => {
     const { state, key } = sent();
     const failed = step(state, { type: 'fail', key, error: 'network' }, at(100));
