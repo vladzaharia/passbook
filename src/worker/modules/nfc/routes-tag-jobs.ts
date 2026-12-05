@@ -27,9 +27,9 @@ import { jobNotFound } from './tag-jobs-view.ts';
 const TAG = 'nfc-tags';
 const IdParam = z.object({ id: IdSchema });
 const OrgQuery = z.object({ orgId: IdSchema.optional() });
+/** No `capability`: the scope per kind and the role are proven in `acting`, which holds both rules. */
 const JOB_AUTH = {
   scope: ['nfc:write', 'nfc:keys'],
-  capability: 'passes:operate',
   feature: { key: 'nfc', atLeast: 'basic' },
   templateScoped: true,
 } as const;

@@ -17,7 +17,7 @@ import { tagsRefusal } from './policy.ts';
 import { ownerIsActive } from './repo-enrollments.ts';
 import { passFacts } from './repo-tag-bindings.ts';
 import { jobRow } from './repo-tag-jobs.ts';
-import { addJobEnd, addJobInsert, tenantJobGrant } from './repo-tag-jobs-write.ts';
+import { addJobInsert, tenantJobGrant } from './repo-tag-jobs-write.ts';
 import { tagTarget } from './repo-tags.ts';
 import { limitedKeyRefusal } from './route-access.ts';
 import { tagDeviceFor } from './tag-devices.ts';
@@ -175,26 +175,11 @@ export async function createTagJob(
     if (classifyD1Error(error)?.kind === 'unique') throw deviceRefusal('busy');
     throw error;
   }
-  const reached = await ringTagJob(
+  await ringTagJob(
     ctx,
     { orgId: a.orgId, mode: a.mode, scannerId: input.deviceId },
     { id, expiresAt: now + TAG_JOB_PENDING_MS },
   );
-  if (reached === 0) {
-    const f = tenantJobGrant(ctx, 'org_mode.nfc.tag.job_cancel', a);
-    addJobEnd(
-      f,
-      { id, state: 'pending', shownAt: null, lastDeviceAt: null },
-      {
-        state: 'cancelled',
-        by: 'system',
-        at: ctx.clock.now(),
-        errorCode: 'TAG_DEVICE_UNREACHABLE',
-      },
-    );
-    await commitTag(f);
-    throw deviceRefusal('offline');
-  }
   const row = await jobRow(ctx.env.DB, id);
   if (!row) throw new NotFoundError('Job not found.', 'TAG_JOB_NOT_FOUND');
   return jobView(ctx, row);
