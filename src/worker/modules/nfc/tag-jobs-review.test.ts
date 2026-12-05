@@ -96,6 +96,27 @@ describe('a key limited to templates (L1)', () => {
     expect(await f.stateOf(outside)).toBe('pending');
   });
 
+  it('reads a lapsed job as ended, and is refused create, cancel and take-over with TAG_KEY_LIMITED', async () => {
+    const k = await limited();
+    const id = await make();
+    const code = async (method: string, path: string, body?: unknown) => {
+      const r = await f.nfc(k.headers, method, path, body);
+      return { status: r.status, code: r.body.code };
+    };
+    const refused = { status: 403, code: 'TAG_KEY_LIMITED' };
+    expect(await code('POST', `/tag-jobs/${id}/cancel`)).toEqual(refused);
+    expect(await code('POST', `/tag-jobs/${id}/take-over`)).toEqual(refused);
+    const d = await f.device();
+    const p = await f.pass();
+    expect(
+      await code('POST', '/tag-jobs', { deviceId: d.scanner.id, kind: 'write', passId: p.id }),
+    ).toEqual(refused);
+    f.advance(91_000);
+    const r = await f.nfc(k.headers, 'GET', `/tag-jobs/${id}`);
+    expect(r.status, JSON.stringify(r.body)).toBe(200);
+    expect(r.body.state).toBe('expired');
+  });
+
   it('is refused spares jobs, and cannot see one', async () => {
     const k = await limited();
     const d = await f.device();

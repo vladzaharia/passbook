@@ -80,6 +80,10 @@ async function acting(c: C, orgId: string, kind: 'rekey' | 'other', missing: () 
   };
 }
 
+/** A key limited to templates reads jobs and starts none: the job table has no template dimension. */
+const limitedJobRefusal = () =>
+  new ForbiddenError('A key limited to templates can only read tag jobs.', 'TAG_KEY_LIMITED');
+
 /** `/api/v1/nfc/tag-jobs` and `/nfc/tag-devices`: the Console and keys start and watch jobs a device runs. */
 export function registerTagJobRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void {
   register(
@@ -136,6 +140,7 @@ export function registerTagJobRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void 
         input.kind === 'rekey' ? 'rekey' : 'other',
         pass ? passNotFound : orgNotFound,
       );
+      if (limited) throw limitedJobRefusal();
       const job = await createTagJob(
         ctx,
         authority,
@@ -197,7 +202,8 @@ export function registerTagJobRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void 
       response: TagJobSchema,
     },
     async (c) => {
-      const { ctx, authority } = await onJob(c, c.req.valid('param').id);
+      const { ctx, authority, limited } = await onJob(c, c.req.valid('param').id);
+      if (limited) throw limitedJobRefusal();
       return c.json(await cancelTagJob(ctx, authority, c.req.valid('param').id));
     },
   );
@@ -214,7 +220,8 @@ export function registerTagJobRoutes(nfcRoutes: OpenAPIHono<AppBindings>): void 
       response: TagJobSchema,
     },
     async (c) => {
-      const { ctx, authority } = await onJob(c, c.req.valid('param').id);
+      const { ctx, authority, limited } = await onJob(c, c.req.valid('param').id);
+      if (limited) throw limitedJobRefusal();
       return c.json(await takeOverTagJob(ctx, authority, c.req.valid('param').id));
     },
   );

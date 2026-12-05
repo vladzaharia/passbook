@@ -10,6 +10,7 @@ import {
   addJobTakeOver,
   type JobPurpose,
   jobStillLive,
+  settleEnd,
   settleJob,
   tenantJobGrant,
 } from './repo-tag-jobs-write.ts';
@@ -23,6 +24,19 @@ const live = (job: JobRow) => job.state === 'pending' || job.state === 'active';
 /** The job as it stands now: a lapsed one, or one whose creator lost authority, is ended first. */
 async function settled(ctx: ServiceContext, a: TenantPassWrite, id: string): Promise<JobRow> {
   const job = await jobIn(ctx, a.orgId, a.mode, id);
+  if (a.kind === 'api_key' && a.limited) {
+    // A key limited to templates holds no grant on the job table: it reads the lapse, and the next reader writes it.
+    const ended = await settleEnd(ctx, job);
+    return ended
+      ? {
+          ...job,
+          state: ended.end.state,
+          endedBy: 'system',
+          endedAt: ended.end.at,
+          errorCode: ended.end.errorCode ?? null,
+        }
+      : job;
+  }
   return settleJob(ctx, job, () => tenantJobGrant(ctx, 'org_mode.nfc.tag.job_settle', a));
 }
 
