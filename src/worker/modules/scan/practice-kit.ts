@@ -10,8 +10,8 @@ import { activeRelease } from '../templates/releases.ts';
 import { admitsJson, storedAdmits } from './admits.ts';
 import {
   createPersonaPass,
-  PRACTICE_PASS_PERSONAS,
   type PersonaPassInput,
+  PRACTICE_PASS_PERSONAS,
 } from './practice-passes.ts';
 import {
   archiveStaffPasses,
@@ -38,7 +38,11 @@ function mirrorSettings(raw: string): { json: string; dropped: boolean } {
   try {
     value = JSON.parse(raw) as Record<string, unknown>;
   } catch {
-    throw new ValidationError('The scanning session settings are unreadable.', [], 'PRACTICE_SETTINGS');
+    throw new ValidationError(
+      'The scanning session settings are unreadable.',
+      [],
+      'PRACTICE_SETTINGS',
+    );
   }
   const checkIn = value.checkIn as Record<string, unknown> | undefined;
   if (!checkIn || checkIn.eventId === undefined) return { json: raw, dropped: false };
@@ -46,7 +50,8 @@ function mirrorSettings(raw: string): { json: string; dropped: boolean } {
   return { json: JSON.stringify({ ...value, checkIn: rest }), dropped: true };
 }
 
-const notFound = () => new NotFoundError('Scanning session not found.', 'SCANNING_SESSION_NOT_FOUND');
+const notFound = () =>
+  new NotFoundError('Scanning session not found.', 'SCANNING_SESSION_NOT_FOUND');
 
 function requireTestAuthority(authority: TenantPassWrite, orgId: string) {
   if (authority.mode !== 'test' || authority.orgId !== orgId)
@@ -103,7 +108,11 @@ export async function syncPracticeKit(
   const db = ctx.env.DB;
   const admits = storedAdmits(live.accepts);
   if (admits === undefined)
-    throw new ValidationError('The scanning session accepts are unreadable.', [], 'PRACTICE_SETTINGS');
+    throw new ValidationError(
+      'The scanning session accepts are unreadable.',
+      [],
+      'PRACTICE_SETTINGS',
+    );
   const { released, unmirrored } = await releasedSplit(ctx, live.org_id, admits);
   const settings = mirrorSettings(live.settings);
   const dropped = settings.dropped || (admits?.eventIds.length ?? 0) > 0;
@@ -161,7 +170,9 @@ async function ensurePasses(
   actor: PracticeActor,
 ) {
   const have = await currentPasses(ctx.env.DB, live.id, staffId);
-  const generation = staffId ? Math.max(1, await lastGeneration(ctx.env.DB, live.id, staffId)) : 1;
+  const last = staffId ? await lastGeneration(ctx.env.DB, live.id, staffId) : 0;
+  const ownCurrent = have.some((p) => p.staff_id === staffId && staffId !== null);
+  const generation = last === 0 || ownCurrent ? Math.max(1, last) : last + 1;
   for (const templateId of templateIds) {
     for (const persona of PRACTICE_PASS_PERSONAS) {
       if (persona.perStaff && !staffId) continue;
@@ -202,7 +213,8 @@ export async function resetPractice(
 ): Promise<PracticeKit> {
   requireTestAuthority(actor.authority, live.org_id);
   const db = ctx.env.DB;
-  if (!(await kitRow(db, live.id))) throw new NotFoundError('No practice kit yet.', 'PRACTICE_KIT_NOT_FOUND');
+  if (!(await kitRow(db, live.id)))
+    throw new NotFoundError('No practice kit yet.', 'PRACTICE_KIT_NOT_FOUND');
   if (!(await staffExists(db, live.org_id, staffId)))
     throw new NotFoundError('Staff member not found.', 'STAFF_NOT_FOUND');
   const next = (await lastGeneration(db, live.id, staffId)) + 1;

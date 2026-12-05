@@ -78,10 +78,14 @@ it('re-syncs the same mirror and lists unreleased templates', async () => {
   const h = await headers();
   const sessionId = await liveSession({ templateIds: [templateId, 'tpl-unreleased'] });
   const first1 = await (await request('POST', '/scan-practice/kits', h, { sessionId })).json();
-  await run(kit.env.DB, `UPDATE scanning_sessions SET hours=NULL,time_zone='America/Chicago' WHERE id=?`, [
-    sessionId,
-  ]);
-  const second = (await (await request('POST', '/scan-practice/kits', h, { sessionId })).json()) as {
+  await run(
+    kit.env.DB,
+    `UPDATE scanning_sessions SET hours=NULL,time_zone='America/Chicago' WHERE id=?`,
+    [sessionId],
+  );
+  const second = (await (
+    await request('POST', '/scan-practice/kits', h, { sessionId })
+  ).json()) as {
     testSessionId: string;
     edition: string;
     unmirroredTemplateIds: string[];
@@ -100,16 +104,30 @@ it('refuses Live mode and rotates a staff member generation on reset', async () 
   const h = await headers();
   const sessionId = await liveSession();
   const staffId = await staffMember('Alex');
-  const live = await request('POST', '/scan-practice/kits', { ...h, 'x-passbook-mode': 'live' }, { sessionId });
+  const live = await request(
+    'POST',
+    '/scan-practice/kits',
+    { ...h, 'x-passbook-mode': 'live' },
+    { sessionId },
+  );
   expect(live.status).toBe(422);
   await request('POST', '/scan-practice/kits', h, { sessionId, staffId });
-  const reset = await request('POST', `/scan-practice/kits/${sessionId}/staff/${staffId}/reset`, h, {
-    chapter: 'door',
-  });
+  const reset = await request(
+    'POST',
+    `/scan-practice/kits/${sessionId}/staff/${staffId}/reset`,
+    h,
+    {
+      chapter: 'door',
+    },
+  );
   expect(reset.status).toBe(200);
   const body = (await reset.json()) as { passes: { personaId: string; generation: number }[] };
   expect(body.passes.find((p) => p.personaId === 'p1')?.generation).toBe(2);
-  const history = await request('GET', `/scan-practice/kits/${sessionId}/staff/${staffId}/history`, h);
+  const history = await request(
+    'GET',
+    `/scan-practice/kits/${sessionId}/staff/${staffId}/history`,
+    h,
+  );
   expect(history.status).toBe(200);
   expect(await history.json()).toEqual({ items: [], resets: 1 });
 });

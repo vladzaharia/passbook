@@ -3287,5 +3287,87 @@
       "dryRun": false,
       "devices": []
     }
+  },
+  "scanners.postScanPracticeKits": {
+    "request": {
+      "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022"
+    },
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "edition",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-dc2772fa112c",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "label": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false
+    }
+  },
+  "scanners.getScanPracticeKitsBySessionId": {
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "edition",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-e11ea1fe8518",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "label": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false
+    }
+  },
+  "scanners.postScanPracticeKitsBySessionIdStaffByStaffIdReset": {
+    "request": {
+      "chapter": "chapter"
+    },
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "edition",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-09c9de33dc27",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "label": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false
+    }
+  },
+  "scanners.getScanPracticeKitsBySessionIdStaffByStaffIdHistory": {
+    "response": {
+      "items": [
+        {
+          "scanId": "0193a1b2-7c00-7000-8000-000000000043",
+          "at": 1795570500000,
+          "personaId": "0193a1b2-7c00-7000-8000-aee7f81f7a0e",
+          "outcome": "ok",
+          "reason": "MISSING",
+          "label": "Practice"
+        }
+      ],
+      "resets": 16
+    }
   }
 }

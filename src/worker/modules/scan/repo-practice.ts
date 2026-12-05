@@ -110,11 +110,11 @@ export function mirrorStatements(db: D1Database, w: MirrorWrite): D1PreparedStat
   }
   w.zoneIds.forEach((zoneId, sort) => {
     out.push(
-      stmt(
-        db,
-        'INSERT INTO scanning_session_zones (session_id,zone_id,sort) VALUES (?,?,?)',
-        [w.testSessionId, zoneId, sort],
-      ),
+      stmt(db, 'INSERT INTO scanning_session_zones (session_id,zone_id,sort) VALUES (?,?,?)', [
+        w.testSessionId,
+        zoneId,
+        sort,
+      ]),
     );
   });
   return out;

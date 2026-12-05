@@ -2,7 +2,10 @@ import { z } from 'zod';
 import { IdSchema, TimestampSchema } from './common.ts';
 import { KitEditionSchema } from './scan-practice.ts';
 
-export const PracticeKitBodySchema = z.object({ sessionId: IdSchema, staffId: IdSchema.optional() });
+export const PracticeKitBodySchema = z.object({
+  sessionId: IdSchema,
+  staffId: IdSchema.optional(),
+});
 
 export const PracticeKitPassSchema = z.object({
   passId: IdSchema,

@@ -6287,6 +6287,33 @@
       ]
     },
     {
+      "code": "PRACTICE_KIT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_SETTINGS",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_TEST_MODE",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "PRESET_MOVE_FAILED",
       "statuses": [
         500
@@ -8350,6 +8377,15 @@
       ],
       "modules": [
         "kiosk",
+        "scan"
+      ]
+    },
+    {
+      "code": "STAFF_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
         "scan"
       ]
     },

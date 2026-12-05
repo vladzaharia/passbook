@@ -66,7 +66,6 @@ export async function createPersonaPass(
     generation: input.generation,
     now: ctx.clock.now(),
   });
-  await labelPass(ctx.env.DB, input.orgId, passId, PERSONAS[persona.id].name ?? persona.id);
   if (persona.voided)
     await voidPass(
       ctx,
@@ -75,5 +74,7 @@ export async function createPersonaPass(
       { orgId: input.orgId, mode: 'test', principal: 'session' },
       input.authority,
     );
+  // Last: a status change rebuilds the display fields.
+  await labelPass(ctx.env.DB, input.orgId, passId, PERSONAS[persona.id].name ?? persona.id);
   return passId;
 }
