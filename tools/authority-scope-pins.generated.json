@@ -148,7 +148,6 @@
     "src/worker/modules/passes/repo-history-assets.ts": [
       "pass_assets:33792f6657b0",
       "pass_assets:7de21d5f7819",
-      "pass_assets:bbb4bf4399cf",
       "pass_assets:e988bb2b949a"
     ],
     "src/worker/modules/passes/repo-history-image.ts": [
@@ -283,9 +282,9 @@
     "src/worker/modules/events/repo.ts": "720b72bb98bf",
     "src/worker/modules/idp/invitations/repo-provision-accept.ts": "9f433ad05d90",
     "src/worker/modules/passes/repo-connection-state.ts": "b1d5f4260a65",
-    "src/worker/modules/passes/repo-history-assets.ts": "f794a8c86ec3",
+    "src/worker/modules/passes/repo-history-assets.ts": "19037573e956",
     "src/worker/modules/passes/repo-member-photo.ts": "926ac2322c1b",
-    "src/worker/modules/passes/repo-ops-retention.ts": "91ca4e5added",
+    "src/worker/modules/passes/repo-ops-retention.ts": "cf80ac6b9763",
     "src/worker/modules/passes/repo-remove-compensate.ts": "041bd8a55d08",
     "src/worker/modules/retention/repo-receipts.ts": "24afe1d75889",
     "src/worker/modules/retention/repo-sweep.ts": "a6441bd4d877",
