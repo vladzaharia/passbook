@@ -1,0 +1,249 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { decodeCursor } from '../../connectors/http-json/cursor.ts';
+import { all, first, run } from '../../platform/db.ts';
+import * as actions from './actions.ts';
+import { resetDeps, setDeps } from './deps.ts';
+import { getConnection } from './repo.ts';
+import { prepare } from './runtime.ts';
+import { inlineStep, seedConnectionWorkflow } from './runtime-fixtures.ts';
+import * as schedule from './schedule.ts';
+import * as service from './service.ts';
+import { executeSync } from './sync-runner.ts';
+import { type Kit, linkedPass, makeKit } from './test-kit.ts';
+import { resolveHeldVoids } from './void-hold.ts';
+
+let kit: Kit;
+/** What the API lists: pages of `size` records, or `fail` for the request that has to break. */
+let listed: string[];
+let size = 1000;
+let fail: ((page: number) => boolean) | null = null;
+afterEach(() => {
+  vi.restoreAllMocks();
+  resetDeps();
+  fail = null;
+  size = 1000;
+});
+beforeEach(async () => {
+  kit = await makeKit();
+  kit.seams.changed = false;
+  vi.spyOn(actions, 'syncNow').mockResolvedValue({ runId: 'applied-run' } as never);
+  vi.spyOn(schedule, 'startSync').mockResolvedValue({ runId: 'r', workflowInstanceId: 'r' });
+  setDeps({
+    fetchImpl: async (input) => {
+      const page = Number(new URL(String(input)).searchParams.get('page') ?? '1');
+      if (fail?.(page)) return new Response('down', { status: 500 });
+      const items = listed.slice((page - 1) * size, page * size).map((id) => ({ id, name: id }));
+      return Response.json({ items }, { headers: { 'content-type': 'application/json' } });
+    },
+  });
+});
+
+const base = { baseUrl: 'https://api.example.com/v1' };
+const ids = (n: number, from = 0) => Array.from({ length: n }, (_, i) => `m-${from + i}`);
+const listConfig = (extra: Record<string, unknown> = {}) => ({
+  ...base,
+  list: { path: '/members', pagination: { style: 'page' }, ...extra },
+});
+
+async function connect(
+  onMissing: 'keep' | 'flag' | 'void',
+  live: string[],
+  config: Record<string, unknown> = listConfig(),
+) {
+  const dto = await service.create(kit.sctx, kit.actor, {
+    orgId: kit.org.id,
+    connectorType: 'http-json',
+    name: 'Members',
+    config,
+    mode: 'poll',
+    onMissing,
+    mapping: { memberName: { from: '/name' } },
+  } as never);
+  const passes = new Map<string, string>();
+  for (const ref of live) passes.set(ref, (await linkedPass(kit, dto.id, ref)).id);
+  return { id: dto.id, passes };
+}
+
+let n = 0;
+/** One run of the sync, a minute after the last. */
+async function sync(connectionId: string, data?: string[]): Promise<string | null> {
+  if (data) listed = data;
+  kit.clock.advance(60_000);
+  const conn = await getConnection(kit.env.DB, connectionId);
+  const runId = `rest-run-${++n}`;
+  const params = {
+    connectionId,
+    orgId: kit.org.id,
+    generation: conn?.generation ?? 1,
+    credentialKeysetCommitment: kit.credentialKeysetCommitment,
+    trigger: 'admin' as const,
+    runId,
+    instanceId: runId,
+  };
+  await seedConnectionWorkflow(kit.sctx, params);
+  await executeSync(kit.sctx, inlineStep(), params);
+  return (await getConnection(kit.env.DB, connectionId))?.cursor ?? null;
+}
+const state = async (id: string) =>
+  decodeCursor((await getConnection(kit.env.DB, id))?.cursor ?? null).state;
+const missingIds = (passes: Map<string, string>) =>
+  kit.seams.missing.map((m) => [...passes].find(([, p]) => p === m.passId)?.[0]).sort();
+const syncedAt = async (passId: string) =>
+  (
+    await first<{ t: number | null }>(
+      kit.env.DB,
+      'SELECT last_synced_at AS t FROM passes WHERE id = ?',
+      [passId],
+    )
+  )?.t;
+
+describe('http-json removals through the sync engine', () => {
+  it('rule 6: accepts void on a full list and still refuses feed and incremental lists', async () => {
+    await connect('void', []);
+    for (const extra of [{ listing: 'feed' }, { incremental: { param: 'since', field: '/at' } }]) {
+      await expect(connect('void', [], listConfig(extra))).rejects.toMatchObject({
+        code: 'ON_MISSING_UNSUPPORTED',
+      });
+    }
+  });
+
+  it('rule 7: voids a record absent from two complete passes in a row, and not after one', async () => {
+    const { id, passes } = await connect('void', ids(3));
+    await sync(id, ids(3));
+    await sync(id, ids(2));
+    expect(kit.seams.missing).toEqual([]);
+    await sync(id, ids(2));
+    expect(kit.seams.missing).toEqual([{ passId: passes.get('m-2'), mode: 'void' }]);
+  });
+
+  it('rule 8: a record absent once and back in the next pass is never touched', async () => {
+    const { id } = await connect('void', ids(3));
+    await sync(id, ids(3));
+    await sync(id, ids(2));
+    await sync(id, ids(3));
+    await sync(id, ids(3));
+    expect(kit.seams.missing).toEqual([]);
+  });
+
+  it('rule 11: an error on page 2 keeps the cursor and its start, and the resumed pass removes', async () => {
+    size = 2;
+    const { id, passes } = await connect('flag', ids(5));
+    await sync(id, ids(4));
+    await sync(id, ids(4));
+    await sync(id, ids(4));
+    expect(missingIds(passes)).toEqual(['m-4']);
+    kit.seams.missing.length = 0;
+    await run(kit.env.DB, 'UPDATE passes SET sync_error_code = NULL WHERE id = ?', [
+      passes.get('m-4') ?? '',
+    ]);
+    await sync(id, ids(4));
+    fail = (page) => page === 2;
+    await sync(id, ids(4));
+    const mid = await state(id);
+    expect(mid.p).toMatchObject({ n: 2 });
+    expect(mid.f).toBeTypeOf('number');
+    fail = null;
+    await sync(id, ids(4));
+    expect(missingIds(passes)).toEqual(['m-4']);
+    expect((await state(id)).x).toBeUndefined();
+  });
+
+  it('rule 14: holds 60 of 100 on the first removals page, and a discard ends that phase', async () => {
+    const { id } = await connect('void', ids(100));
+    await sync(id, ids(100));
+    await sync(id, ids(40));
+    await sync(id, ids(40));
+    expect(kit.seams.missing).toEqual([]);
+    const hold = await first<{ planned: number; live: number }>(
+      kit.env.DB,
+      'SELECT planned, live FROM connection_void_holds WHERE connection_id = ?',
+      [id],
+    );
+    expect(hold).toMatchObject({ planned: 60, live: 100 });
+    const held = await state(id);
+    expect(held.x).toBe('');
+    await resolveHeldVoids(kit.sctx, kit.actor, id, 'discard');
+    expect(await state(id)).toEqual({ p: null, g: held.f });
+    expect(kit.seams.missing).toEqual([]);
+  });
+
+  it('rule 15: a config edit mid-pass resets the marks; two new complete passes are needed', async () => {
+    const { id, passes } = await connect('void', ids(3), listConfig({ maxPages: 1 }));
+    size = 2;
+    await sync(id, ids(2));
+    const cut = await state(id);
+    expect(cut.f).toBeTypeOf('number');
+    await service.update(kit.sctx, kit.actor, id, {
+      config: listConfig({ maxPages: 1, query: [{ name: 'q', value: '1' }] }),
+    } as never);
+    expect(await state(id)).toEqual({ p: null });
+    size = 1000;
+    await sync(id, ids(2));
+    await sync(id, ids(2));
+    expect(kit.seams.missing).toEqual([]);
+    await sync(id, ids(2));
+    expect(kit.seams.missing).toEqual([{ passId: passes.get('m-2'), mode: 'void' }]);
+  });
+
+  it('rule 16: a record that failed validation is not reported missing', async () => {
+    const { id, passes } = await connect('void', ids(3));
+    await sync(id, ids(3));
+    await run(kit.env.DB, "UPDATE passes SET sync_error_code = 'RECORD_INVALID' WHERE id = ?", [
+      passes.get('m-2') ?? '',
+    ]);
+    await sync(id, ids(2));
+    await sync(id, ids(2));
+    expect(kit.seams.missing).toEqual([]);
+  });
+
+  it('rule 17: a pass bound after the previous pass started is not reported missing', async () => {
+    const { id, passes } = await connect('void', ids(3));
+    await sync(id, ids(3));
+    await sync(id, ids(2));
+    kit.clock.advance(120_000);
+    const late = await linkedPass(kit, id, 'm-9');
+    await sync(id, ids(2));
+    expect(kit.seams.missing.map((m) => m.passId)).toEqual([passes.get('m-2')]);
+    expect(kit.seams.missing.map((m) => m.passId)).not.toContain(late.id);
+  });
+
+  it('rule 18: an unchanged listed record still stamps last_synced_at (the design depends on it)', async () => {
+    const { id, passes } = await connect('void', ids(2));
+    const pass = passes.get('m-0') ?? '';
+    expect(await syncedAt(pass)).toBeNull();
+    await sync(id, ids(2));
+    expect(kit.seams.applied.length).toBeGreaterThan(0);
+    expect(kit.seams.changed).toBe(false);
+    const first_ = await syncedAt(pass);
+    expect(first_).toBe(kit.clock.now());
+    await sync(id, ids(2));
+    expect(await syncedAt(pass)).toBe(kit.clock.now());
+  });
+
+  it('rule 20: keep has no port and no removals phase; flag does not emit a flagged pass again', async () => {
+    const keep = await connect('keep', ids(2));
+    const row = await getConnection(kit.env.DB, keep.id);
+    if (!row) throw new Error('no connection');
+    expect((await prepare(kit.sctx, row)).cc.linked).toBeUndefined();
+    await sync(keep.id, ids(2));
+    expect(await state(keep.id)).toEqual({ p: null });
+
+    const flag = await connect('flag', ids(3));
+    await sync(flag.id, ids(3));
+    await sync(flag.id, ids(2));
+    await sync(flag.id, ids(2));
+    expect(kit.seams.missing).toEqual([{ passId: flag.passes.get('m-2'), mode: 'flag' }]);
+    await run(kit.env.DB, "UPDATE passes SET sync_error_code = 'RECORD_MISSING' WHERE id = ?", [
+      flag.passes.get('m-2') ?? '',
+    ]);
+    kit.seams.missing.length = 0;
+    await sync(flag.id, ids(2));
+    expect(kit.seams.missing).toEqual([]);
+    const rows = await all<{ n: number }>(
+      kit.env.DB,
+      'SELECT COUNT(*) AS n FROM passes WHERE connection_id = ?',
+      [flag.id],
+    );
+    expect(rows[0]?.n).toBe(3);
+  });
+});
