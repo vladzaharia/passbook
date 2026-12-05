@@ -51,7 +51,7 @@ import {
 import { heldReason } from './repo-identity-move-wallet.ts';
 import { getOrg } from './repo-read-issuance.ts';
 import { getPass } from './repo-read-pass.ts';
-import { hasRolling } from './repo-rolling.ts';
+import { replacementRolls } from './rolling-move.ts';
 import { setPassStatus } from './service-status.ts';
 import { stampMovePlan } from './stamps-keep.ts';
 
@@ -78,7 +78,7 @@ export async function issueReplacement(
   let made = await getPass(db, row.new_pass_id);
   const live = old && !gone(old) && old.identityId === row.from_identity_id ? old : null;
   // The seed is written with the old pass's void, after the build: the replacement is built as rolling already.
-  const rolling = live ? await hasRolling(db, live.orgId, live.id) : false;
+  const rolling = live ? await replacementRolls(ctx, live) : false;
   // The images are copied before the replacement exists: one that is gone keeps the pass where it is.
   const state = live ? await readState(db, live.id) : null;
   const files = live && state ? await stageFiles(ctx, live, row.new_pass_id, state) : null;

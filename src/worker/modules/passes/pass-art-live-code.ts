@@ -34,6 +34,8 @@ const THUMBNAIL_NAME = /^thumbnail(@[23]x)?\.png$/;
 const luma = (c: readonly [number, number, number]) =>
   (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
 
+const FIRST_BUILD_DELAY_S = 60;
+
 interface Who {
   rolling?: boolean;
   orgId: string;
@@ -155,13 +157,21 @@ export async function deferArt(
 ): Promise<void> {
   ctx.log.warn('pass.art_deferred', { code: 'PASS_ART_DEFERRED', orgId: who.orgId });
   if (!who.rolling) return;
-  const pass = await getPass(ctx.env.DB, who.passId);
-  if (pass)
-    await ctx.env.JOBS.send({
-      kind: 'channel.apple_bump',
-      passId: who.passId,
-      version: pass.version + 1,
+  try {
+    const pass = await getPass(ctx.env.DB, who.passId);
+    // A first build has no row yet: the job waits for it to commit and then rebuilds from version 1.
+    await ctx.env.JOBS.send(
+      { kind: 'channel.apple_bump', passId: who.passId, version: (pass?.version ?? 0) + 1 },
+      pass ? undefined : { delaySeconds: FIRST_BUILD_DELAY_S },
+    );
+  } catch (error) {
+    // The pass keeps the art it has; the rebuild is the only thing lost.
+    ctx.log.error('pass.art_rebuild_enqueue_failed', {
+      code: 'PASS_ART_REBUILD_ENQUEUE',
+      orgId: who.orgId,
+      error,
     });
+  }
 }
 
 /** The rows of a variant's files: held ones read back, else rendered and stored in one counted miss. */

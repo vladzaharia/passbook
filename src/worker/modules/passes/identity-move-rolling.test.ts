@@ -117,6 +117,7 @@ describe('identity move and rolling seeds', () => {
     await startRolling(kit, old);
     await setLimit(kit.env.DB, org.id, 'passes.rolling', 0);
     const made = await moveAndVoid(org.id, old);
+    expect(builds.get(made.id)?.[0]).not.toBe(true);
     expect(await seedRows(made.id)).toBe(0);
     expect(await seedRows(old.id)).toBe(0);
   });

@@ -6,7 +6,8 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { passArt } from './pass-art.ts';
 import type { AssetRow } from './repo-history-assets.ts';
 
-vi.mock('./repo-read-pass.ts', () => ({ getPass: async () => ({ version: 4 }) }));
+const passState = vi.hoisted(() => ({ row: { version: 4 } as { version: number } | null }));
+vi.mock('./repo-read-pass.ts', () => ({ getPass: async () => passState.row }));
 const dropState = vi.hoisted(() => ({ drop: false }));
 vi.mock('../../../passkit/art/render.ts', async (orig) => {
   const real = await orig<typeof import('../../../passkit/art/render.ts')>();
@@ -148,8 +149,34 @@ describe('passArt with LiveCode', () => {
       orgId: 'o1',
     });
     expect(t.send).toHaveBeenCalledTimes(1);
-    expect(t.send).toHaveBeenCalledWith({ kind: 'channel.apple_bump', passId: 'p2', version: 5 });
+    expect(t.send).toHaveBeenCalledWith(
+      { kind: 'channel.apple_bump', passId: 'p2', version: 5 },
+      undefined,
+    );
     expect((await t.run(t.ctx(), other, 'p2', true)).length).toBeGreaterThan(0);
+  });
+
+  it('queues a delayed rebuild when the pass has no row yet, and keeps the art if the queue fails', async () => {
+    const t = setup();
+    const c = t.ctx();
+    await t.run(c, posterless, 'p1', true);
+    await t.run(c, legacy, 'p1', true);
+    passState.row = null;
+    try {
+      await t.run(c, withArt, 'p9', true);
+      expect(t.send).toHaveBeenCalledWith(
+        { kind: 'channel.apple_bump', passId: 'p9', version: 1 },
+        { delaySeconds: 60 },
+      );
+      t.send.mockRejectedValueOnce(new Error('down'));
+      await expect(t.run(c, withArt, 'p9', true)).resolves.toBeDefined();
+      expect(t.log.error).toHaveBeenCalledWith(
+        'pass.art_rebuild_enqueue_failed',
+        expect.objectContaining({ code: 'PASS_ART_REBUILD_ENQUEUE' }),
+      );
+    } finally {
+      passState.row = { version: 4 };
+    }
   });
 
   it('queues no rebuild for a deferral of a pass that does not roll', async () => {
