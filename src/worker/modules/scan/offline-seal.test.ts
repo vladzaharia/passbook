@@ -183,6 +183,7 @@ describe('offline seal', () => {
       sealed: await seal(s.spki, 'other-kid', pass.scanCode ?? '', `${scanner.id}|${k}`),
       method: 'camera' as const,
       clientTs: kit.clock.now(),
+      door: 'unverified' as const,
     };
     const res = await batchOf(await batch(scanner.headers, [wrongKid]));
     expect(res.items[0]).toMatchObject({ unreadable: true });
