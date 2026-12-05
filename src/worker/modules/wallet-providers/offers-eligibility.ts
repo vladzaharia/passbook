@@ -289,7 +289,6 @@ export async function eligibleWalletProvider(
   // Q6: an account whose credential last failed its check shows no badge, until a check passes again.
   if (await accountCheckFailing(ctx.env.DB, approved.release.accountId)) return null;
   if (!canRenderProjection(approved.projection, snapshot.passJson)) return null;
-  // A rejected class or a held badge (second save) shows no card.
   if (provider === 'google' && (await googleOfferBlocked(ctx.env.DB, pass))) return null;
   if (approved.projection.schema === 2 && provider === 'samsung') {
     // Compiled cards: the pass must compile to the approved type and the stored card read must be
