@@ -22,7 +22,9 @@ export function CodeMarker({ stage, target, kind }: Props) {
       setSize({ w: el.offsetWidth, h: el.offsetHeight });
     }
   }, [size]);
-  const at = m ? placeChip(m.box, size, m.bounds, m.avoid, { keep: m.keep, inside: kind === 'none' }) : { x: 0, y: 0 };
+  const at = m
+    ? placeChip(m.box, size, m.bounds, m.avoid, { keep: m.keep, inside: kind === 'none' })
+    : { x: 0, y: 0 };
   const label = kind === 'code' ? FORMS_COPY.code : FORMS_COPY.noCode;
   return (
     <>

@@ -40,7 +40,13 @@ function plateOf(target: Element): Element {
   let plate = target;
   for (let p = plate.parentElement; p && p.tagName !== 'BODY'; p = p.parentElement) {
     const r = p.getBoundingClientRect();
-    if (r.left < t.left - 32 || r.top < t.top - 32 || r.right > t.right + 32 || r.bottom > t.bottom + 32) break;
+    if (
+      r.left < t.left - 32 ||
+      r.top < t.top - 32 ||
+      r.right > t.right + 32 ||
+      r.bottom > t.bottom + 32
+    )
+      break;
     plate = p;
   }
   return plate;

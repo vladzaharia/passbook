@@ -22,7 +22,12 @@ export default defineConfig({
         test: {
           name: 'unit',
           environment: 'node',
-          include: ['src/passkit/**/*.test.ts', 'src/shared/**/*.test.ts', 'tools/**/*.test.ts'],
+          include: [
+            'src/passkit/**/*.test.ts',
+            'src/shared/**/*.test.ts',
+            'src/web/**/*.worker.test.ts',
+            'tools/**/*.test.ts',
+          ],
           // Image and package tests decode PNGs; under v8 coverage (coverage-node) they pass 5 s.
           testTimeout: timeout,
           hookTimeout: timeout,
@@ -109,6 +114,7 @@ export default defineConfig({
           environment: 'jsdom',
           environmentOptions: { jsdom: { url: 'http://localhost:5173' } },
           include: ['src/web/**/*.test.{ts,tsx}'],
+          exclude: ['src/web/**/*.worker.test.ts', '**/node_modules/**'],
           setupFiles: ['./vitest.setup.web.ts'],
           // Node 25+ defines an empty global localStorage that shadows jsdom's.
           execArgv: ['--no-experimental-webstorage'],
