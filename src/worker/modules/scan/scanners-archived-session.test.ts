@@ -22,7 +22,7 @@ describe('a scanner on an archived legacy session', () => {
     expect((await consoleCall('POST', `/${body.id}/revoke`)).status).toBe(200);
     await archive(body.id);
     const res = await consoleCall('POST', `/${body.id}/pairing?restore=true`);
-    expect(res.ok).toBe(false);
+    await expectProblem(res, 409, 'SCANNING_SESSION_ARCHIVED');
   });
 
   it('restores a revoked till token when its session is live', async () => {

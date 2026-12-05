@@ -6,6 +6,7 @@ import {
   type UpdateScannerSchema,
 } from '../../../shared/contracts/index.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
+import { rowIs } from '../../platform/authority-checks.ts';
 import { ConflictError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIsActive } from '../orgs/repo.ts';
@@ -203,7 +204,12 @@ export async function updateScanner(
     row.orgId,
     [
       scannerEpoch(id, row.configEpoch),
-      ...(parent ? [sessionEpoch(parent.id, parent.config_epoch)] : []),
+      ...(parent
+        ? [
+            sessionEpoch(parent.id, parent.config_epoch),
+            rowIs('scanning_sessions', parent.id, { archived_at: null }, 'config'),
+          ]
+        : []),
       ...eventsOpen([accepts?.eventId, input.settings?.checkIn?.eventId]),
       ...scopeTemplatesUsable(accepts?.templateIds ?? [], row.templateIds),
       ...(settings ? ruleSaveChecks(requireScannerSettings(row.settings), settings) : []),

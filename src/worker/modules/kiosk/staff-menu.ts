@@ -7,6 +7,7 @@ import type {
 import { LAST_REFUSAL_FRESH_MS } from '../../../shared/kiosk-refusal.ts';
 import { AppError, ForbiddenError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { grantedAudit } from '../audit/repo-granted.ts';
 import { recordAudit } from '../audit/service.ts';
 import { act } from '../scan/act.ts';
 import type { ActRequestInput } from '../scan/act-claim.ts';
@@ -116,17 +117,7 @@ export async function kioskStaffAdmit(
   // Admit anyway writes its audit row in the scan's own commit, only if that scan won.
   const inCommit: ActRequestInput['onWin'] = overrideOf
     ? (g, _scanId, won) => {
-        const { detail, ...row } = audit(1);
-        g.audit(
-          {
-            ...row,
-            at: ctx.clock.now(),
-            requestId: ctx.requestId,
-            ipPrefix: null,
-            detail: JSON.stringify(detail),
-          },
-          won,
-        );
+        grantedAudit(g, ctx, audit(1), won);
       }
     : undefined;
   const done: string[] = [];

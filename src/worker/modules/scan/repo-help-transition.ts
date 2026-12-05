@@ -141,14 +141,16 @@ export async function decideHelp(
 export async function withdrawGrant(
   db: D1Database,
   at: HelpAt,
+  withdrawnAt: number,
   audit: (applied: { sql: string; params: SqlValue[] }) => D1PreparedStatement,
 ): Promise<boolean> {
   const applied = {
-    sql: `EXISTS (SELECT 1 FROM scan_help_requests WHERE id=? AND org_id=? AND version=? AND state='cancelled')`,
-    params: [at.id, at.orgId, at.version + 1] as SqlValue[],
+    sql: `EXISTS (SELECT 1 FROM scan_help_requests WHERE id=? AND org_id=? AND version=? AND state='cancelled' AND withdrawn_at IS NOT NULL)
+      AND NOT EXISTS (SELECT 1 FROM audit_log WHERE action='scan.help.withdrawn' AND target_id=?)`,
+    params: [at.id, at.orgId, at.version + 1, at.id] as SqlValue[],
   };
   const [done] = await batch(db, [
-    transitionStmt(db, at, { state: 'cancelled' }, null),
+    transitionStmt(db, at, { state: 'cancelled', withdrawn_at: withdrawnAt }, null),
     audit(applied),
   ]);
   return (done?.results?.length ?? 0) === 1;

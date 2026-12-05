@@ -12,3 +12,6 @@ WHEN OLD.deleted_at IS NOT NULL
     AND NEW.remote_approvals IS OLD.remote_approvals AND NEW.archived_at IS OLD.archived_at
     AND NEW.deleted_at IS OLD.deleted_at)
 BEGIN SELECT RAISE(ABORT, 'scanning session deleted'); END;
+
+-- A withdrawn kiosk grant starts the 30 s help cooldown without rewriting who approved it and when.
+ALTER TABLE scan_help_requests ADD COLUMN withdrawn_at INTEGER;
