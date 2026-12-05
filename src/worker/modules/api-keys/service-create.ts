@@ -4,7 +4,7 @@ import type { CreateApiKeySchema } from '../../../shared/contracts/index.ts';
 import type { ApiKeyKind } from '../../platform/api-key-token.ts';
 import { CREDENTIAL_SCOPES, effectiveScopes } from '../../platform/api-scopes.ts';
 import { ForbiddenError, NotFoundError, ValidationError } from '../../platform/errors.ts';
-import { ipListTooBroad, parseCidr } from '../../platform/ip-allow.ts';
+import { ipListHasSharedEgress, ipListTooBroad, parseCidr } from '../../platform/ip-allow.ts';
 import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { AuditEntry } from '../audit/types.ts';
@@ -118,6 +118,12 @@ function checkKindRules(
     throw invalid(
       'Allow narrower ranges: no wider than a /8 (IPv4) or /32 (IPv6), and not all addresses together.',
       'API_KEY_IP_TOO_BROAD',
+      'ipAllow',
+    );
+  if (ipListHasSharedEgress(ipAllow))
+    throw invalid(
+      'That range is shared Cloudflare egress, which other tenants also use. Send requests through a proxy with a fixed address and allow that.',
+      'API_KEY_IP_INVALID',
       'ipAllow',
     );
   if (input.scopes.length === 0 && input.roles.length === 0)
