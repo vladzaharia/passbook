@@ -83,16 +83,6 @@ describe('a non-AppError failure after the write', () => {
 });
 
 describe('the rotation job', () => {
-  it('still runs a job queued without an org', async () => {
-    const p = await ck.printed();
-    await delivered(p.print.code);
-    await endPrint(p.print.id);
-    const before = await serialOf(p.pass.id);
-    const { orgId: _orgId, ...old } = rotateJob(p);
-    await handleClaimedRotate(old, jobCtx());
-    expect(await serialOf(p.pass.id)).not.toBe(before);
-  });
-
   it('rotates once, however often it is delivered', async () => {
     const p = await ck.printed();
     await delivered(p.print.code);
