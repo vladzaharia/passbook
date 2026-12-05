@@ -35,12 +35,12 @@ import { acceptInvitation } from '../idp/invitations/accept.ts';
 import { authOf } from '../passes/http.ts';
 import { listMyOrgMemberships, parseRoles } from './access.ts';
 import { invitationPage } from './invitation-page.ts';
+import { listOrgMembersPage } from './membership-page.ts';
 import { changeOrgMemberRoles, resendOrgInvitation } from './membership-replace.ts';
 import {
   inviteOrgMember,
   isOrgManager,
   listOrgInvitations,
-  listOrgMembers,
   previewOrgInvitation,
   revokeOrgInvitation,
   revokeOrgMembership,
@@ -192,10 +192,7 @@ register(
     response: OrgMemberListSchema,
   },
   async (c) =>
-    c.json({
-      items: await listOrgMembers(serviceContext(c), authOf(c), c.req.valid('param').id),
-      nextCursor: null,
-    }),
+    c.json(await listOrgMembersPage(serviceContext(c), authOf(c), c.req.valid('param').id)),
 );
 register(
   membershipRoutes,

@@ -26,3 +26,15 @@ export const ROLE_BLURBS: Record<OrgRole, string> = {
 export const ROLE_NOTES = {
   org_admin: 'Admin covers every role.',
 } as const;
+
+/** One line for the roles a picker holds that an org rule also maps to a Polaris ID group; null when none does. */
+export function idpRoleNotice(
+  roles: readonly OrgRole[],
+  withRule: readonly OrgRole[] | undefined,
+): string | null {
+  const names = roles.filter((role) => withRule?.includes(role)).map((role) => ROLE_LABELS[role]);
+  if (names.length === 0) return null;
+  const last = names.pop();
+  const subject = names.length ? `${names.join(', ')} and ${last}` : last;
+  return `${subject} also ${names.length ? 'add' : 'adds'} them to a Polaris ID group.`;
+}

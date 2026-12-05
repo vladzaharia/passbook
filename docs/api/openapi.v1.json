@@ -45046,6 +45046,22 @@
               "string",
               "null"
             ]
+          },
+          "idpRoles": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "org_admin",
+                "manager",
+                "pass_operator",
+                "read_only",
+                "integration_admin",
+                "template_author",
+                "template_reviewer",
+                "billing"
+              ]
+            }
           }
         },
         "required": [

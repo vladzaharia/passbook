@@ -6031,6 +6031,7 @@ type MembershipsListQuery struct {
 type MembershipsListResponse struct {
 	Items      []MembershipsListResponseItemsItem `json:"items"`
 	NextCursor *string                            `json:"nextCursor"`
+	IdpRoles   []string                           `json:"idpRoles,omitempty"`
 }
 
 type MembershipsListResponseItemsItem struct {

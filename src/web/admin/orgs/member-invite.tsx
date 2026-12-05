@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { InviteOrgMemberSchema, type OrgRole } from '@/shared/contracts/org-membership.ts';
+import { idpRoleNotice } from '@/shared/copy/org-roles.ts';
 import { CheckboxField } from '@/web/ui/index.ts';
 import { InviteWizard } from '../users/invite/invite-wizard.tsx';
 import { ROLE_LABELS } from './org-roles.ts';
@@ -12,17 +13,21 @@ export function MemberInviteWizard({
   onOpenChange,
   onInvite,
   developers = false,
+  idpRoles,
 }: {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onInvite: SendInvite;
   developers?: boolean;
+  /** Roles an org rule also maps to a Polaris ID group. */
+  idpRoles?: readonly OrgRole[] | undefined;
 }) {
   const [roles, setRoles] = useState<OrgRole[]>([]);
   const [developer, setDeveloper] = useState(false);
   // Developer access alone is an invitation: roles are only needed to join the org as well.
   const valid =
     roles.length > 0 ? InviteOrgMemberSchema.shape.roles.safeParse(roles).success : developer;
+  const notice = idpRoleNotice(roles, idpRoles);
   const summary = [
     ...roles.map((r) => ROLE_LABELS[r]),
     ...(developer ? ['Developer access'] : []),
@@ -50,6 +55,7 @@ export function MemberInviteWizard({
             label: 'Roles',
             value: roles.length ? roles.map((r) => ROLE_LABELS[r]).join(', ') : 'None',
           },
+          ...(notice ? [{ label: 'Polaris ID', value: notice }] : []),
           ...(developers ? [{ label: 'Developer access', value: developer ? 'Yes' : 'No' }] : []),
         ],
         node: (errors) => (
