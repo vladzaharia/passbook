@@ -269,9 +269,11 @@ export function createKioskController(deps: KioskDeps) {
         deps.onExit?.();
       },
     },
-    /** The page was hidden: a staff session does not wait for its idle limit. */
+    /** The page was hidden: typed text and a staff session do not wait for the idle limit. */
     hide() {
-      if (state.screen.s === 'staff') dispatch({ type: 'done' });
+      const sc = state.screen;
+      const typed = sc.s === 'lookup' || sc.s === 'code' || (sc.s === 'walkin' && !sc.sending);
+      if (sc.s === 'staff' || typed) dispatch({ type: 'done' });
     },
     stop() {
       stopped = true;

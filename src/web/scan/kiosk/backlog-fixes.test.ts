@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { KIOSK_COPY } from '../../../shared/copy/scan-kiosk.ts';
 import { ScanApiError } from '../api/scan-api.ts';
 import { createKioskController } from './controller.ts';
+import { type EffectEnv, runEffect } from './effects.ts';
 import { CONFIG, fresh, run, T0 } from './fixtures.test-support.ts';
 import { nextDeadline } from './reduce.ts';
 import { staffErrorText } from './staff-errors.ts';
@@ -93,5 +94,51 @@ describe('device gone', () => {
     s.controller.dispatch({ type: 'staffPin', pin: '123456' });
     await s.clock.advance(10);
     expect(s.onExit).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('typed text', () => {
+  it('goes when the page is hidden', async () => {
+    const s = setup();
+    await s.controller.start();
+    s.controller.dispatch({ type: 'open', to: 'lookup', kind: 'name_phone' });
+    s.controller.dispatch({ type: 'edit', value: 'Robles 4417' });
+    s.controller.hide();
+    expect(s.controller.getState().screen.s).toBe('home');
+  });
+
+  it('goes from a walk-in form too', async () => {
+    const s = setup();
+    await s.controller.start();
+    s.controller.dispatch({ type: 'open', to: 'walkin' });
+    s.controller.hide();
+    expect(s.controller.getState().screen.s).toBe('home');
+  });
+
+  it('an edit while a lookup is sent still counts as input', () => {
+    const open = run(fresh(), [
+      [T0, { type: 'open', to: 'lookup', kind: 'name_phone' }],
+      [T0 + 1, { type: 'edit', value: 'Robles 4417' }],
+      [T0 + 2, { type: 'lookupGo' }],
+    ]).state;
+    const later = run(open, [[T0 + 9000, { type: 'edit', value: 'x' }]]).state;
+    expect(later.idle.lastInputAt).toBe(T0 + 9000);
+  });
+});
+
+describe('a confirm in flight', () => {
+  it('is sent without the wipe signal, and its answer still reaches the reducer', async () => {
+    const confirm = vi.fn().mockResolvedValue({ screen: 'welcome' });
+    const dispatch = vi.fn();
+    const abort = new AbortController();
+    await runEffect({ t: 'confirm', epoch: 3, handles: ['h1'] }, {
+      api: { confirm },
+      dispatch,
+      signal: () => abort.signal,
+    } as unknown as EffectEnv);
+    expect(confirm.mock.calls[0]).toHaveLength(1);
+    expect(dispatch).toHaveBeenCalledWith(
+      expect.objectContaining({ type: 'view', epoch: 3, source: 'confirm' }),
+    );
   });
 });

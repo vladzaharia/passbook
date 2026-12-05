@@ -258,7 +258,7 @@ function reduceInput(base: KioskState, e: KioskEvent): Step {
     case 'edit':
       if (sc.s === 'lookup' && !sc.busy) return to(s, { ...sc, value: e.value, missed: false });
       if (sc.s === 'code' && !sc.busy) return to(s, { ...sc, value: e.value, failed: false });
-      return keep;
+      return { state: s, effects: [] };
     case 'lookupGo':
       if (sc.s !== 'lookup' || sc.busy || !sc.value.trim()) return keep;
       return to(s, { ...sc, value: '', busy: true, missed: false }, [
