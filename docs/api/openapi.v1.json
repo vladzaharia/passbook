@@ -48114,6 +48114,7 @@
                     },
                     {
                       "type": "string",
+                      "maxLength": 100,
                       "pattern": "^org:.+$"
                     }
                   ]
@@ -48176,7 +48177,9 @@
             }
           },
           "configRevision": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "oidc": {
             "type": "object",
@@ -48280,7 +48283,9 @@
             "additionalProperties": {}
           },
           "configRevision": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -48305,6 +48310,7 @@
                     },
                     {
                       "type": "string",
+                      "maxLength": 100,
                       "pattern": "^org:.+$"
                     }
                   ]
@@ -48367,7 +48373,9 @@
             }
           },
           "configRevision": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "oidc": {
             "type": "object",
@@ -73225,7 +73233,9 @@
             ]
           },
           "version": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           },
           "sourceReleaseId": {
             "type": "string",
@@ -73452,7 +73462,9 @@
             ]
           },
           "version": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
           }
         },
         "required": [
@@ -73676,7 +73688,9 @@
             ]
           },
           "candidateHash": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
           },
           "alone": {
             "type": "boolean"
@@ -74128,11 +74142,14 @@
             "maxLength": 64
           },
           "candidateHash": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
           },
           "expectedGeneration": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -74695,11 +74712,14 @@
             "maxLength": 64
           },
           "candidateHash": {
-            "type": "string"
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
           },
           "expectedGeneration": {
             "type": "integer",
-            "minimum": 0
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "reason": {
             "type": "string",
@@ -111724,6 +111744,7 @@
                     },
                     {
                       "type": "string",
+                      "maxLength": 100,
                       "pattern": "^org:.+$"
                     }
                   ]
@@ -111786,7 +111807,9 @@
             }
           },
           "configRevision": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "oidc": {
             "type": "object",
@@ -111895,6 +111918,7 @@
               },
               {
                 "type": "string",
+                "maxLength": 100,
                 "pattern": "^org:.+$"
               }
             ],
@@ -111905,7 +111929,9 @@
             "additionalProperties": {}
           },
           "configRevision": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           }
         },
         "required": [
@@ -111930,6 +111956,7 @@
                     },
                     {
                       "type": "string",
+                      "maxLength": 100,
                       "pattern": "^org:.+$"
                     }
                   ]
@@ -111992,7 +112019,9 @@
             }
           },
           "configRevision": {
-            "type": "integer"
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 9007199254740991
           },
           "oidc": {
             "type": "object",
@@ -218171,6 +218200,7 @@
                 },
                 {
                   "type": "string",
+                  "maxLength": 100,
                   "pattern": "^org:.+$"
                 }
               ],
@@ -229427,7 +229457,9 @@
                     "maxLength": 32
                   },
                   "amount": {
-                    "type": "number"
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 1000000000
                   }
                 },
                 "required": [
