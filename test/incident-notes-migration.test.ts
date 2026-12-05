@@ -5,6 +5,8 @@ import { describe, expect, it } from 'vitest';
 import requestLog from '../migrations/0159_request_log.sql?raw';
 import { all, run } from '../src/worker/platform/db.ts';
 
+const NUMBER = '0520';
+
 type Migration = { name: string; queries: string[] };
 const migration = (env as unknown as { TEST_MIGRATIONS: Migration[] }).TEST_MIGRATIONS.find((m) =>
   m.name.endsWith(`${NUMBER}_status_incident_updates.sql`),
@@ -17,8 +19,6 @@ const old = requestLog
   .split(/;\s*(?:\n|$)/)
   .map((s) => s.trim())
   .filter((s) => /^CREATE (TABLE status_incidents|INDEX status_incidents_started)/.test(s));
-
-const NUMBER = '0520';
 
 describe(`${NUMBER} incident notes migration`, () => {
   it('turns each old note into a note with its first update, and a resolved one into a closed note', async () => {

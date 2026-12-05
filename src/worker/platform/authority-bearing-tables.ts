@@ -13,6 +13,8 @@ export const ORG_BEARING_TABLES: ReadonlySet<string> = new Set([
   'idempotent_requests',
   'identity_handles',
   'idp_group_rules',
+  // Which organizations a targeted incident names. Platform-written only: no tenant grant may name it.
+  'status_incident_orgs',
   'identity_runs',
   'identity_moves',
   'pass_moves',

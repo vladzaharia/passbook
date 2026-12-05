@@ -61,6 +61,8 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   developer_sponsors: 'who vouches for a developer account: platform access bookkeeping',
   devices: 'Apple push tokens',
   idp_group_rules: 'which Polaris ID group the org feeds: platform access bookkeeping',
+  status_incident_orgs:
+    'which platform incident notes name the org: platform targeting, no tenant data',
   idp_invite_claims: 'Polaris ID subjects of an invitation: platform access bookkeeping',
   idp_scim_tokens: 'SCIM receiver token hashes, platform level: no tenant data',
   idp_group_intents: 'custom Polaris ID groups about to be created, platform level: no tenant data',
