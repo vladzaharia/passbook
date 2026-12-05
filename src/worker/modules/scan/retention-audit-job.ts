@@ -14,7 +14,7 @@ const tally = z.object({
   live: count,
   /** Findings by seal and kind; `found` names the first `FOUND_CAP` of them. */
   rows: count,
-  found: z.array(z.string().max(40)).max(FOUND_CAP),
+  found: z.array(z.string().max(64)).max(FOUND_CAP),
   /** Keyed sums of the seals walked at or below the base checkpoint's `maxSeq`, above it, and taken by purges up to `top`. */
   below: digest,
   above: digest,

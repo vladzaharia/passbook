@@ -5,7 +5,6 @@
 import { SCAN_RETENTION_AUDIT_COPY } from '../../../shared/copy/scan-retention-audit.ts';
 import type { JobOf } from '../../jobs/types.ts';
 import { AppError } from '../../platform/errors.ts';
-import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { emailPlatformAdmins } from '../identities/alerts.ts';
 import { scanIdTime } from '../retention/seal-purge.ts';
@@ -31,7 +30,7 @@ import {
 } from './retention-audit-finish.ts';
 import { type AuditTally, FOUND_CAP } from './retention-audit-job.ts';
 import { checkRetentionTriggers } from './retention-audit-triggers.ts';
-import { addDigest, sealHash, ZERO_DIGEST } from './retention-seal.ts';
+import { addDigest, hiddenMark, sealHash, ZERO_DIGEST } from './retention-seal.ts';
 import { verifyScanRetentionProof } from './scan-retention-proof.ts';
 
 export const AUDIT_CHUNK = 500;
@@ -129,7 +128,7 @@ async function checkRow(ctx: ServiceContext, row: AuditRow, t: AuditTally): Prom
     (latched && row.quarantined === 0 && row.moved === 0);
   if (hidden) {
     t.hidden++;
-    // The key carries the row's hash, so a later rewrite of a scan already flagged is reported again.
+    // The key carries the row's keyed hash, so a later rewrite of a scan already flagged is reported again.
     const latches = [
       row.quarantined,
       row.moved,
@@ -137,7 +136,7 @@ async function checkRow(ctx: ServiceContext, row: AuditRow, t: AuditTally): Prom
       row.badQuarantine,
       row.occupancyInvalidated,
     ];
-    kinds.push(`hidden:${(await sha256Hex(JSON.stringify([proof, scan, latches]))).slice(0, 8)}`);
+    kinds.push(`hidden:${await hiddenMark(ctx.env, [proof, scan, latches])}`);
   }
   return kinds;
 }

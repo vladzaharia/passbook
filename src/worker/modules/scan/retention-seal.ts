@@ -47,6 +47,10 @@ export const sealHash = (
     s.mode,
   ]);
 
+/** A hidden scan's keyed fingerprint, 128 bits: changing the row without the key changes it. */
+export const hiddenMark = async (env: object, value: unknown): Promise<string> =>
+  (await sign(retentionKeyEnv(env), 'scan-retention-hidden.v1', value)).slice(0, 32);
+
 export const ZERO_DIGEST = '0'.repeat(64);
 const MOD = 1n << 256n;
 
