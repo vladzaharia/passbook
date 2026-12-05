@@ -17,7 +17,7 @@ export async function resolveUncertainWebhook(
   id: string,
   authority: ConnectionAuthority,
 ): Promise<{ resolved: number; state: 'failed' | 'blocked' | 'resolved' }> {
-  const row = await retainedById(sctx.env.DB, connectionId, id);
+  const row = await retainedById(sctx.env.DB, authority.orgId, connectionId, id);
   if (!row) throw new NotFoundError('Webhook work not found.', 'WEBHOOK_NOT_FOUND');
   if (authority.orgId !== row.orgId || authority.mode !== 'live') throw new ForbiddenError();
   await assertConnectionAuthority(sctx, authority);
