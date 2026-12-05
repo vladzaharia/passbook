@@ -1,7 +1,7 @@
-import { CircleX, Info, TriangleAlert } from 'lucide-react';
 import { INCIDENT_COMPONENT_ALL, INCIDENT_WIZARD as W } from '@/shared/copy/incidents.ts';
 import { NOTICE_COMPONENT, NOTICE_IMPACT, NOTICE_STATUS } from '@/shared/copy/notices.ts';
 import { ChoiceGroup, FormField, Input, Select, Textarea } from '@/web/ui/index.ts';
+import { IMPACT_ICON, STATUS_ICON } from '../pills.tsx';
 import {
   type IncidentDraft,
   type IncidentForm,
@@ -17,11 +17,12 @@ const COMPONENTS = [
 const IMPACTS = (['notice', 'degraded', 'outage'] as const).map((value) => ({
   value,
   label: NOTICE_IMPACT[value],
-  icon: { notice: Info, degraded: TriangleAlert, outage: CircleX }[value],
+  icon: IMPACT_ICON[value],
 }));
 const STATUSES = (['investigating', 'identified', 'monitoring'] as const).map((value) => ({
   value,
   label: NOTICE_STATUS[value],
+  icon: STATUS_ICON[value],
 }));
 
 const Count = ({ n, max }: { n: number; max: number }) => (
@@ -82,7 +83,7 @@ export function StepIncident({
       </FormField>
       <ChoiceGroup
         label={W.field.impact}
-        layout="tiles"
+        layout="pills"
         columns={3}
         idPrefix="incident-impact"
         sections={[{ options: IMPACTS }]}
@@ -91,7 +92,7 @@ export function StepIncident({
       />
       <ChoiceGroup<OpenStatus>
         label={W.field.status}
-        layout="tiles"
+        layout="pills"
         columns={3}
         idPrefix="incident-status"
         sections={[{ options: STATUSES }]}

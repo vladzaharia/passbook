@@ -1,4 +1,3 @@
-import { Check, CircleDot, CircleX, Info, Search, TriangleAlert } from 'lucide-react';
 import { useState } from 'react';
 import type { z } from 'zod';
 import type { IncidentImpactSchema, IncidentStatusSchema } from '@/shared/contracts/status.ts';
@@ -17,6 +16,7 @@ import {
   Textarea,
   toast,
 } from '@/web/ui/index.ts';
+import { IMPACT_ICON, STATUS_ICON } from '../pills.tsx';
 import { type AdminIncident, usePostIncidentUpdate } from '../queries.ts';
 import { ResolveDialog } from './dialogs.tsx';
 import { isFull, type OnRefused, overBy } from './rules.ts';
@@ -25,13 +25,6 @@ type Status = z.infer<typeof IncidentStatusSchema>;
 type Impact = z.infer<typeof IncidentImpactSchema>;
 
 const P = INCIDENT_DETAIL.post;
-const STATUS_ICON = {
-  investigating: Search,
-  identified: CircleDot,
-  monitoring: CircleDot,
-  resolved: Check,
-} as const;
-const IMPACT_ICON = { notice: Info, degraded: TriangleAlert, outage: CircleX } as const;
 
 /** At the cap only Resolved can follow: the other statuses stay in view, disabled. */
 const statusOptions = (capped: boolean) =>
@@ -122,8 +115,8 @@ export function Composer({
           <ChoiceGroup
             idPrefix="incident-status"
             label={P.status}
-            layout="tiles"
-            columns={2}
+            layout="pills"
+            columns={4}
             sections={[{ options: statusOptions(capped) }]}
             value={status}
             onChange={setPickedStatus}
@@ -131,7 +124,7 @@ export function Composer({
           <ChoiceGroup
             idPrefix="incident-impact"
             label={P.impact}
-            layout="tiles"
+            layout="pills"
             columns={3}
             sections={[{ options: IMPACT_OPTIONS }]}
             value={impact}
