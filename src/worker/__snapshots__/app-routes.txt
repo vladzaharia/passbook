@@ -2898,6 +2898,11 @@ POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
 POST /api/v1/scan-staff/:id/reset-pin
+ALL /api/v1/scan-staff/training
+ALL /api/v1/scan-staff/training
+GET /api/v1/scan-staff/training
+GET /api/v1/scan-staff/training
+GET /api/v1/scan-staff/training
 GET /api/v1/scan-staff/:id
 GET /api/v1/scan-staff/:id
 GET /api/v1/scan-staff/:id
@@ -2950,9 +2955,6 @@ PUT /api/v1/scan-staff/:id/link
 DELETE /api/v1/scan-staff/:id/link
 DELETE /api/v1/scan-staff/:id/link
 DELETE /api/v1/scan-staff/:id/link
-GET /api/v1/scan-staff/training
-GET /api/v1/scan-staff/training
-GET /api/v1/scan-staff/training
 GET /api/v1/scan-staff/:id/training
 GET /api/v1/scan-staff/:id/training
 GET /api/v1/scan-staff/:id/training

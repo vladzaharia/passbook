@@ -133638,6 +133638,129 @@
           "pin"
         ]
       },
+      "ScanStaffTrainingListResponse": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "staffId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "door",
+                    "desk",
+                    "manager"
+                  ]
+                },
+                "disabledAt": {
+                  "type": [
+                    "integer",
+                    "null"
+                  ],
+                  "minimum": 0
+                },
+                "rounds": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "round": {
+                        "type": "string",
+                        "enum": [
+                          "scanner",
+                          "desk",
+                          "approval",
+                          "kiosk"
+                        ]
+                      },
+                      "needed": {
+                        "type": "boolean"
+                      },
+                      "state": {
+                        "type": "string",
+                        "enum": [
+                          "not_started",
+                          "in_progress",
+                          "practised"
+                        ]
+                      },
+                      "practisedAt": {
+                        "type": [
+                          "integer",
+                          "null"
+                        ],
+                        "minimum": 0
+                      },
+                      "signedOff": {
+                        "type": [
+                          "object",
+                          "null"
+                        ],
+                        "properties": {
+                          "by": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "byName": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "description": "The signing user’s name; null when they have none."
+                          },
+                          "at": {
+                            "type": "integer",
+                            "minimum": 0
+                          }
+                        },
+                        "required": [
+                          "by",
+                          "byName",
+                          "at"
+                        ]
+                      }
+                    },
+                    "required": [
+                      "round",
+                      "needed",
+                      "state",
+                      "practisedAt",
+                      "signedOff"
+                    ]
+                  }
+                }
+              },
+              "required": [
+                "staffId",
+                "name",
+                "role",
+                "disabledAt",
+                "rounds"
+              ]
+            }
+          },
+          "hasMore": {
+            "type": "boolean"
+          },
+          "nextCursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
       "ScanStaffBadgesListResponse": {
         "type": "object",
         "properties": {
@@ -134216,129 +134339,6 @@
           "email"
         ],
         "additionalProperties": false
-      },
-      "ScanStaffTrainingListResponse": {
-        "type": "object",
-        "properties": {
-          "items": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "staffId": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 64
-                },
-                "name": {
-                  "type": "string"
-                },
-                "role": {
-                  "type": "string",
-                  "enum": [
-                    "door",
-                    "desk",
-                    "manager"
-                  ]
-                },
-                "disabledAt": {
-                  "type": [
-                    "integer",
-                    "null"
-                  ],
-                  "minimum": 0
-                },
-                "rounds": {
-                  "type": "array",
-                  "items": {
-                    "type": "object",
-                    "properties": {
-                      "round": {
-                        "type": "string",
-                        "enum": [
-                          "scanner",
-                          "desk",
-                          "approval",
-                          "kiosk"
-                        ]
-                      },
-                      "needed": {
-                        "type": "boolean"
-                      },
-                      "state": {
-                        "type": "string",
-                        "enum": [
-                          "not_started",
-                          "in_progress",
-                          "practised"
-                        ]
-                      },
-                      "practisedAt": {
-                        "type": [
-                          "integer",
-                          "null"
-                        ],
-                        "minimum": 0
-                      },
-                      "signedOff": {
-                        "type": [
-                          "object",
-                          "null"
-                        ],
-                        "properties": {
-                          "by": {
-                            "type": "string",
-                            "minLength": 1,
-                            "maxLength": 64
-                          },
-                          "byName": {
-                            "type": [
-                              "string",
-                              "null"
-                            ],
-                            "description": "The signing user’s name; null when they have none."
-                          },
-                          "at": {
-                            "type": "integer",
-                            "minimum": 0
-                          }
-                        },
-                        "required": [
-                          "by",
-                          "byName",
-                          "at"
-                        ]
-                      }
-                    },
-                    "required": [
-                      "round",
-                      "needed",
-                      "state",
-                      "practisedAt",
-                      "signedOff"
-                    ]
-                  }
-                }
-              },
-              "required": [
-                "staffId",
-                "name",
-                "role",
-                "disabledAt",
-                "rounds"
-              ]
-            }
-          },
-          "hasMore": {
-            "type": "boolean"
-          },
-          "nextCursor": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "items"
-        ]
       },
       "ScanStaffTrainingRetrieveResponse": {
         "type": "object",
@@ -244290,6 +244290,7 @@
           "NOTE_HELD",
           "NOTE_NOT_FOUND",
           "NOTE_ROLE",
+          "NOT_FOUND",
           "NOT_INSIDE",
           "OFFLINE_OFF",
           "OFFLINE_TOO_BIG",
@@ -277837,7 +277838,8 @@
             "schema": {
               "type": "string",
               "minLength": 1,
-              "maxLength": 64
+              "maxLength": 64,
+              "pattern": "^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$"
             },
             "required": true,
             "name": "id",
@@ -278018,6 +278020,139 @@
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_NOT_FOUND",
           "STEP_UP_REQUIRED",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/scan-staff/training": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Staff training state per person, with the Trained filters",
+        "tags": [
+          "scan-staff"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "not_practised",
+                "not_signed_off"
+              ]
+            },
+            "required": false,
+            "name": "filter",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 80
+            },
+            "required": false,
+            "name": "q",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 200
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 300
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScanStaffTrainingListResponse"
+                },
+                "example": {
+                  "items": [
+                    {
+                      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+                      "name": "Marcus Webb",
+                      "role": "door",
+                      "disabledAt": null,
+                      "rounds": [
+                        {
+                          "round": "scanner",
+                          "needed": false,
+                          "state": "not_started",
+                          "practisedAt": 1795570500000,
+                          "signedOff": {
+                            "by": "Sam Rivera",
+                            "byName": "Lena Fischer",
+                            "at": 1795570500000
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "hasMore": true,
+                  "nextCursor": "c1.4812"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "scan-staff.getScanStaffTraining",
+        "x-sdk": {
+          "resource": "scanStaff.training",
+          "method": "list"
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "SCAN_STAFF_CURSOR",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"
@@ -279905,139 +280040,6 @@
           "SCAN_MODE_LIVE_ONLY",
           "SCAN_STAFF_CHANGED",
           "SCAN_STAFF_NOT_FOUND",
-          "UNAUTHENTICATED",
-          "VALIDATION",
-          "WORKBENCH_TEST_ONLY"
-        ]
-      }
-    },
-    "/api/v1/scan-staff/training": {
-      "get": {
-        "security": [
-          {
-            "session": []
-          }
-        ],
-        "x-human-only": true,
-        "summary": "Staff training state per person, with the Trained filters",
-        "tags": [
-          "scan-staff"
-        ],
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 64
-            },
-            "required": true,
-            "name": "orgId",
-            "in": "query",
-            "x-platform-only": true
-          },
-          {
-            "schema": {
-              "type": "string",
-              "enum": [
-                "not_practised",
-                "not_signed_off"
-              ]
-            },
-            "required": false,
-            "name": "filter",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "maxLength": 80
-            },
-            "required": false,
-            "name": "q",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 200
-            },
-            "required": false,
-            "name": "limit",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "maxLength": 300
-            },
-            "required": false,
-            "name": "cursor",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "Success",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ScanStaffTrainingListResponse"
-                },
-                "example": {
-                  "items": [
-                    {
-                      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
-                      "name": "Marcus Webb",
-                      "role": "door",
-                      "disabledAt": null,
-                      "rounds": [
-                        {
-                          "round": "scanner",
-                          "needed": false,
-                          "state": "not_started",
-                          "practisedAt": 1795570500000,
-                          "signedOff": {
-                            "by": "Sam Rivera",
-                            "byName": "Lena Fischer",
-                            "at": 1795570500000
-                          }
-                        }
-                      ]
-                    }
-                  ],
-                  "hasMore": true,
-                  "nextCursor": "c1.4812"
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/problem+json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Problem"
-                }
-              }
-            }
-          }
-        },
-        "operationId": "scan-staff.getScanStaffTraining",
-        "x-sdk": {
-          "resource": "scanStaff.training",
-          "method": "list"
-        },
-        "x-sign-in": "idp",
-        "x-codes": [
-          "CONSOLE_ACCESS_REQUIRED",
-          "FORBIDDEN",
-          "IDP_SIGN_IN_REQUIRED",
-          "NOT_FOUND",
-          "ORG_FORBIDDEN",
-          "RATE_LIMITED",
-          "SANDBOX_TEST_ONLY",
-          "SCAN_STAFF_CURSOR",
           "UNAUTHENTICATED",
           "VALIDATION",
           "WORKBENCH_TEST_ONLY"

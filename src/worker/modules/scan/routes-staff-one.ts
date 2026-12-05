@@ -10,7 +10,9 @@ import { caller, KeyOrgQuery, keyStaff, staffOrgOf } from './routes-staff-admin.
 import { getStaffMember } from './staff-admin.ts';
 import { getStaffByKey } from './staff-admin-key.ts';
 
-const StaffIdParamSchema = z.object({ id: IdSchema.regex(/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i) });
+const StaffIdParamSchema = z.object({
+  id: IdSchema.regex(/^[0-9a-fA-F]{8}-(?:[0-9a-fA-F]{4}-){3}[0-9a-fA-F]{12}$/),
+});
 
 /** One person, as the list shows them: a console session or a live org-bound `scanning:admin` key. */
 export function registerStaffOne(router: ReturnType<typeof createRouter>): void {
