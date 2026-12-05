@@ -40,6 +40,12 @@ describe('kiosk screens', () => {
     expect(few.container.querySelector('[data-action="code"]')).not.toBeNull();
   });
 
+  it('the offline desk screen does not repeat its title as a note', () => {
+    const base = KIOSK_CASES['offline-desk']?.() as KioskState;
+    const { queryAllByText } = show(base, ALL);
+    expect(queryAllByText(/^please see the desk\.?$/i)).toHaveLength(1);
+  });
+
   it('keeps entries during the first 10 s offline', () => {
     const base = KIOSK_CASES.offline?.() as KioskState;
     const { container } = show({ ...base, now: base.net.since + 9_999 }, ALL);
@@ -141,10 +147,13 @@ describe('kiosk screens', () => {
       ...(KIOSK_CASES['offline-desk']?.() as KioskState),
       rosterQualifies: false,
     };
+    if (state.config)
+      state.config = {
+        ...state.config,
+        help: { ...state.config.help, unstaffedText: 'The desk is by the door.' },
+      };
     const { container } = show(state);
-    expect(container.querySelector('.kview-sub')?.textContent).toBe(
-      state.config?.help.unstaffedText,
-    );
+    expect(container.querySelector('.kview-sub')?.textContent).toBe('The desk is by the door.');
   });
 
   it('closed and paused show no personal data and dim', () => {

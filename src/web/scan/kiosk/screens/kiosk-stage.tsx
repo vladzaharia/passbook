@@ -46,6 +46,10 @@ function makeVideo(): HTMLVideoElement {
  * The kiosk's stage: one screen per core state, the idle warning over it, the camera, wedge and NFC
  * feeding `controller.read`, and a few pixels of drift every five minutes.
  */
+/** The unstaffed text is a note only when it says more than the title does. */
+const sameLine = (a: string | undefined, b: string): boolean =>
+  !a || a.replace(/[.!\s]+$/, '').toLowerCase() === b.replace(/[.!\s]+$/, '').toLowerCase();
+
 export function KioskStage({
   state,
   controller,
@@ -174,7 +178,11 @@ export function KioskStage({
         <SlateCard
           kind="offline"
           title={KIOSK_COPY.failure.seeDesk}
-          note={cfg?.help.unstaffedText}
+          note={
+            sameLine(cfg?.help.unstaffedText, KIOSK_COPY.failure.seeDesk)
+              ? null
+              : cfg?.help.unstaffedText
+          }
           brand={brand}
           dispatch={dispatch}
           panels={panels}
