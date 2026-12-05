@@ -24,6 +24,7 @@ import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { requireNotPersonal, requireNotPersonalFor } from './personal-guard.ts';
 import { listPresets, setPreset } from './presets-service.ts';
 import { orgEntitlementsRow, orgExists } from './repo-entitlements.ts';
+import { isPersonalOrg } from './repo-personal.ts';
 import { orgsOnPreset } from './repo-presets.ts';
 import { readOrgEntitlements, setOrgEntitlements } from './service-entitlements.ts';
 import { readOwnEntitlements } from './service-own-entitlements.ts';
@@ -99,12 +100,13 @@ register(
 // An override or a move to another preset sets what an org gets outside its plan: a key needs the money scope and
 // a session a fresh sign-in.
 const setsEntitlements = async (c: Context<AppBindings>) => {
-  // Before the money step, so a key without the money scope cannot tell a personal org from an unknown one.
-  await assertKeyMayReadOrg(serviceContext(c), c.var.auth, c.req.param('id') ?? '', keyOrgNotFound);
+  const id = c.req.param('id') ?? '';
+  // A personal and an unknown org both need the money scope, so a key cannot tell them apart by what it is asked for.
+  if (!(await orgExists(c.env.DB, id)) || (await isPersonalOrg(c.env.DB, id))) return true;
   const { overrides, preset } = await peekBody(c);
   if (overrides !== null && typeof overrides === 'object' && Object.keys(overrides).length > 0)
     return true;
-  const stored = await orgEntitlementsRow(c.env.DB, c.req.param('id') ?? '');
+  const stored = await orgEntitlementsRow(c.env.DB, id);
   return typeof preset === 'string' && preset !== stored?.preset;
 };
 
