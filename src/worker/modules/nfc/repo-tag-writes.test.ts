@@ -142,6 +142,78 @@ describe('the seal belongs to a password write', () => {
   });
 });
 
+type Staff = Awaited<ReturnType<typeof k.staffed>>;
+
+/** A tag that a first write completed, and a second write open on it with `lock` planned. */
+async function openOnWrittenTag(s: Staff, lock?: string) {
+  const p = await k.f.pass();
+  const uid = k.uidOf();
+  const first1 = await k.j<{ id: string; payload: object }>(
+    await k.start(s, p.pass.id, k.ntag(uid)),
+  );
+  const done = await k.complete(s, first1.id, k.ntag(uid, { ndef: first1.payload }), 'none');
+  expect(done.status, await done.clone().text()).toBe(200);
+  const tag = await first<{ tag_id: string }>(
+    k.db(),
+    'SELECT tag_id FROM nfc_tag_writes WHERE id = ?',
+    [first1.id],
+  );
+  k.f.kit.clock.advance(1000);
+  const open = await k.j<{ id: string }>(
+    await k.start(s, p.pass.id, k.ntag(uid), lock ? { lock } : {}),
+  );
+  return { first: first1.id, open: open.id, tagId: tag?.tag_id ?? '' };
+}
+
+describe('lock_applied', () => {
+  it('is set by the completion and never changes after', async () => {
+    const mgr = await k.staffed('manager');
+    const w = await openOnWrittenTag(mgr);
+    expect(
+      await first(k.db(), 'SELECT lock_applied FROM nfc_tag_writes WHERE id = ?', [w.first]),
+    ).toEqual({
+      lock_applied: 'none',
+    });
+    for (const v of ["'password'", 'NULL'])
+      await expect(
+        run(k.db(), `UPDATE nfc_tag_writes SET lock_applied = ${v} WHERE id = ?`, [w.first]),
+      ).rejects.toThrow('write_fixed');
+  });
+
+  it('is required to complete and refused on an open row', async () => {
+    const mgr = await k.staffed('manager');
+    const w = await openOnWrittenTag(mgr);
+    await expect(
+      run(k.db(), "UPDATE nfc_tag_writes SET state = 'completed', tag_id = ? WHERE id = ?", [
+        w.tagId,
+        w.open,
+      ]),
+    ).rejects.toThrow('CHECK');
+    await expect(
+      run(
+        k.db(),
+        "UPDATE nfc_tag_writes SET state = 'aborted', lock_applied = 'none' WHERE id = ?",
+        [w.open],
+      ),
+    ).rejects.toThrow('CHECK');
+  });
+
+  it('refuses a lock above the planned one', async () => {
+    const mgr = await k.staffed('manager');
+    const plain = await openOnWrittenTag(mgr);
+    const complete = (w: { open: string; tagId: string }, applied: string) =>
+      run(
+        k.db(),
+        'UPDATE nfc_tag_writes SET state = ?, tag_id = ?, lock_applied = ? WHERE id = ?',
+        ['completed', w.tagId, applied, w.open],
+      );
+    await expect(complete(plain, 'password')).rejects.toThrow('CHECK');
+    const planned = await openOnWrittenTag(mgr, 'password');
+    await expect(complete(planned, 'permanent')).rejects.toThrow('CHECK');
+    await complete(planned, 'none');
+  });
+});
+
 describe('the start key is per org', () => {
   it('refuses a repeat in one org and mode, and allows it in another org or mode', async () => {
     const over = { actor_key: 'scanner:shared', idem_key: 'idem-shared-abcdefgh' };

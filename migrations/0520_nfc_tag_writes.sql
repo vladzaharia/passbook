@@ -62,6 +62,8 @@ CREATE TABLE nfc_tag_writes (
   CHECK (state <> 'started' OR (lock = 'password') = (kek_version IS NOT NULL)),
   CHECK (state <> 'completed' OR tag_id IS NOT NULL),
   CHECK ((state = 'completed') = (lock_applied IS NOT NULL)),
+  -- A write never reports more lock than it planned.
+  CHECK (lock_applied IS NULL OR lock_applied = 'none' OR lock_applied = lock),
   CHECK ((pass_id IS NULL) = (scope IS NULL)),
   CHECK (expires_at > created_at)
 );
