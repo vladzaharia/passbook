@@ -10,14 +10,16 @@ import {
   CLIENT_TS_SLACK_MS,
   offlineModeOf,
 } from '../../../shared/scan-offline.ts';
-import { AppError, RateLimitedError } from '../../platform/errors.ts';
+import { isKioskRole, isScreenRole } from '../../../shared/scan-roles.ts';
+import { AppError, ForbiddenError, RateLimitedError } from '../../platform/errors.ts';
 import { safeEqualBytes } from '../../platform/ids.ts';
 import { checkRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { act } from './act.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
+import { finishedRead, isResent } from './batch-resend.ts';
 import { ONLINE_SLACK_MS, sessionAcceptsAt } from './batch-session-window.ts';
-import { loadTypeWindow } from './batch-type-window.ts';
+import { drainAdmitted, loadTypeWindow } from './batch-type-window.ts';
 import { recordRefused } from './device-type-applied.ts';
 import { deepFreeze } from './freeze.ts';
 import { requireOfflineQueue } from './offline-policy.ts';
@@ -25,13 +27,7 @@ import { sealOpener } from './offline-seal.ts';
 import { bare, unknownOutcome } from './outcome.ts';
 import { markScanOffline } from './repo-act-claim.ts';
 import { contactFloorOf } from './repo-device.ts';
-import {
-  offlineReadRecorded,
-  offlineReadScan,
-  recordOfflineRead,
-  rosterAtOf,
-  sessionChanges,
-} from './repo-roster.ts';
+import { offlineReadOf, recordOfflineRead, rosterAtOf, sessionChanges } from './repo-roster.ts';
 import { scanByKey } from './repo-scans.ts';
 import { getStaff } from './repo-staff.ts';
 import { rollingHoldsAt } from './rolling-door.ts';
@@ -110,6 +106,7 @@ const endedOutcome = (at: number): ScanOutcome => ({
  *  - A read dated before the later of the door's last online contact and its list's `asOf` was made
  *    when the door could not have been offline: it is taken at server time and recorded `late`.
  *  - An upload repeated whole or in part returns the first answers.
+ *  - A sealed item with no `door` confirms an online read: the first answer if it landed, else none; never recorded.
  */
 export async function syncBatch(
   ctx: ServiceContext,
@@ -142,17 +139,29 @@ export async function syncBatch(
     ONLINE_SLACK_MS,
     floor,
   );
+  // A kiosk reaching `/batch` (not its own `/kiosk/batch`) is a door's queue drained after a switch: it is judged like a screen's.
+  const screen =
+    !!actor.scanner &&
+    (isScreenRole(actor.scanner.deviceRole) || (!via && isKioskRole(actor.scanner.deviceRole)));
+  // A screen has no signed-in person: the role the door runs under without one, if its settings name one.
+  const screenRole = screen ? (actor.role ?? actor.settings.roleWithoutSignIn ?? null) : null;
+  if (screen && actor.scanner) {
+    actor.role = screenRole;
+    // The reads were made at a door: they are judged as one, and only those a switch window covers stand.
+    actor.scanner = { ...actor.scanner, deviceRole: 'scan' };
+  } else if (actor.role === null) throw new ForbiddenError('Sign in to scan.', 'STAFF_REQUIRED');
   // The same key the guard charged, so a key's upload spends its own budget and not the terminal's.
   const batchKey = `b:${actor.apiKeyId ? `k:${actor.apiKeyId}:` : ''}${actor.actorKey}`;
   const claimed = new Map<string, boolean>();
   for (const { item, index } of order) {
+    const resent = isResent(item);
+    const landed = resent ? await finishedRead(ctx.env.DB, actor.actorKey, item) : null;
+    if (resent && landed === null) continue;
+    const read = await offlineReadOf(ctx.env.DB, actor.actorKey, item.idempotencyKey);
     // Every read not recorded yet is charged to the batch budget, apart from live scans (`RL_SCAN`), so a door
     // draining its queue never 429s the next live read. Past the budget the rest stays queued: what was
     // answered is returned, and only a request that answers nothing is a 429.
-    if (
-      !(await offlineReadRecorded(ctx.env.DB, actor.actorKey, item.idempotencyKey)) &&
-      !(await checkRateLimit(ctx.env, 'RL_SCAN_BATCH', batchKey))
-    ) {
+    if (!read.recorded && !(await checkRateLimit(ctx.env, 'RL_SCAN_BATCH', batchKey))) {
       if (results.length === 0) throw new RateLimitedError();
       break;
     }
@@ -161,6 +170,8 @@ export async function syncBatch(
       item.sealed && item.door !== 'refused'
         ? await openSealed(item.idempotencyKey, item.sealed)
         : (item.code ?? null);
+    // A confirm whose seal does not open is not an answer for a read that landed.
+    if (resent && code === null) continue;
     const checked = await doorOf(ctx, actor, item, code, request.roster);
     const { expired } = checked;
     // An unattended kiosk's read counts only when it matched a roster this server signed: anything else is
@@ -184,25 +195,37 @@ export async function syncBatch(
     // A read made under a type the device has since been switched out of, outside the rule for its change.
     // A replay of a read acted before the switch answers its first run, not `ended`: found by its offline
     // record, or by its scan when the first run stopped before recording it.
-    const replay =
-      door === 'refused'
+    // Only a finished claim is a replay: an unfinished one is reopened by `act` and keeps the type window.
+    const claim =
+      door === 'refused' || read.scanId !== null
         ? null
-        : ((await offlineReadScan(ctx.env.DB, actor.actorKey, item.idempotencyKey)) ??
-          (await scanByKey(ctx.env.DB, actor.actorKey, item.idempotencyKey)));
-    const crossed = door === 'refused' || replay !== null ? null : typeWindow(item.clientTs);
+        : (landed ?? (await scanByKey(ctx.env.DB, actor.actorKey, item.idempotencyKey)));
+    const replayed = door !== 'refused' && (read.scanId !== null || claim?.state === 'done');
+    const byWindow = door === 'refused' || replayed ? null : typeWindow(item.clientTs);
+    // A screen (Customer, Monitor) drains what it queued as a door, never more: only a read inside the window of
+    // a switch it has undergone stands, and only under a role the server can name for it.
+    const covering = screen ? typeWindow.open(item.clientTs) : null;
+    const fromDoor = covering?.from_type === 'scanner' || covering?.from_type === 'operator';
+    const barred =
+      screen &&
+      door !== 'refused' &&
+      !replayed &&
+      (!screenRole || !fromDoor || !drainAdmitted(covering, now));
+    const crossed = byWindow ?? (barred ? covering : null);
     const taken =
-      door === 'refused' || sessionAcceptsAt(actor, clientTs, changes) || replay !== null;
+      !barred && (door === 'refused' || sessionAcceptsAt(actor, clientTs, changes) || replayed);
     if (door === 'refused' || code === null) outcome = bare(unknownOutcome().outcome);
     else if (
       rolled.kind === 'rolling' &&
       !crossed &&
+      landed === null &&
       !expired &&
       taken &&
       !(await rollingHoldsAt(ctx, actor, rolled, clientTs))
     )
       // The value does not hold at the time it was read: recorded, never acted on.
       outcome = { ...bare(unknownOutcome().outcome), reason: 'rolling_failed', at: clientTs };
-    else if (crossed || expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
+    else if (crossed || barred || expired || !taken || now - item.clientTs > CLIENT_TS_MAX_AGE_MS)
       outcome = endedOutcome(item.clientTs);
     else {
       // The daily gate is the day the door read the code, not the day it synced.
@@ -222,24 +245,24 @@ export async function syncBatch(
       outcome = bare(done.outcome);
       scanId = outcome.scanId;
       // A replay was labelled by its first run, unless that stopped between the scan and its label.
-      if (
-        scanId &&
-        (!done.outcome.replay ||
-          !(await offlineReadRecorded(ctx.env.DB, actor.actorKey, item.idempotencyKey)))
-      )
+      if (scanId && !resent && (!done.outcome.replay || !read.recorded))
         await markScanOffline(
           ctx.env.DB,
           { id: scanId, orgId: actor.orgId, mode: actor.mode },
           door,
         );
     }
-    if (late)
+    if (late && !resent)
       ctx.log.info('scan.batch.read_before_contact', {
         orgId: actor.orgId,
         code: 'READ_BEFORE_CONTACT',
         gapMs: floor - item.clientTs,
       });
     const conflict = door !== 'refused' && outcome.kind !== 'ok';
+    if (resent) {
+      results[index] = { idempotencyKey: item.idempotencyKey, outcome, conflict: false };
+      continue;
+    }
     const { changes: inserted } = await recordOfflineRead(ctx.env.DB, {
       id: ctx.ids.id(),
       actorKey: actor.actorKey,
@@ -262,10 +285,12 @@ export async function syncBatch(
     // The count is best effort: a paused or ended session refuses the grant, and the upload still answers.
     if (crossed && !unreadable && inserted > 0)
       await recordRefused(ctx, actor, crossed.id).catch((error) =>
-        ctx.log.warn('scan.batch.refused_not_counted', {
-          orgId: actor.orgId,
-          code: error instanceof AppError ? error.code : 'REFUSED_COUNT_FAILED',
-        }),
+        error instanceof AppError
+          ? ctx.log.warn('scan.batch.refused_not_counted', { orgId: actor.orgId, code: error.code })
+          : ctx.log.error('scan.batch.refused_not_counted', {
+              orgId: actor.orgId,
+              code: 'REFUSED_COUNT_FAILED',
+            }),
       );
     results[index] = {
       idempotencyKey: item.idempotencyKey,

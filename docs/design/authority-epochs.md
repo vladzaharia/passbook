@@ -592,6 +592,8 @@ Read by `tools/authority-scope.ts`: a file with a fence pattern must be listed h
 
 **K5:** `scan-agreements/repo.ts` (unguarded tables: the draft and agreement updates stamp `updated_at`)
 
+**SK4:** `scan/repo-training.ts` (unguarded table: practice progress upserts stamp `updated_at`; the version column is its CAS)
+
 ## Appendix B. Guarded tables
 
 Raw writes to these tables are banned outside `platform/authority.ts`:

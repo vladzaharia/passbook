@@ -2342,10 +2342,8 @@ __all__ = [
     "PlatformOrgsListResponseItemsItem",
     "PlatformOrgsListResponseItemsItemCounts",
     "PlatformOrgsListResult",
-    "PlatformOrgsPersonalLabelsListItem",
     "PlatformOrgsPersonalLabelsListResponse",
     "PlatformOrgsPersonalLabelsListResponseItemsItem",
-    "PlatformOrgsPersonalLabelsListResult",
     "PlatformOrgsPlanRetrieveResponse",
     "PlatformOrgsPlanRetrieveResponseFeaturesItem",
     "PlatformOrgsPlanRetrieveResponseLimitsItem",
@@ -3084,11 +3082,35 @@ __all__ = [
     "ScanStaffCreateParams",
     "ScanStaffCreateResponse",
     "ScanStaffCreateResult",
+    "ScanStaffLinkParams",
     "ScanStaffListResponse",
     "ScanStaffListResult",
     "ScanStaffResetPinResponse",
     "ScanStaffResetPinResult",
     "ScanStaffResetUntaggedResponse",
+    "ScanStaffRetrieveResult",
+    "ScanStaffTrainingListResponse",
+    "ScanStaffTrainingListResponseItemsItem",
+    "ScanStaffTrainingListResponseItemsItemRoundsItem",
+    "ScanStaffTrainingResetPracticeParams",
+    "ScanStaffTrainingResetPracticeResponse",
+    "ScanStaffTrainingResetPracticeResponseProgressItem",
+    "ScanStaffTrainingResetPracticeResponseRoundsItem",
+    "ScanStaffTrainingResetPracticeResponseSignOffsItem",
+    "ScanStaffTrainingRetrieveResponse",
+    "ScanStaffTrainingRetrieveResponseProgressItem",
+    "ScanStaffTrainingRetrieveResponseRoundsItem",
+    "ScanStaffTrainingRetrieveResponseSignOffsItem",
+    "ScanStaffTrainingSignOffParams",
+    "ScanStaffTrainingSignOffResponse",
+    "ScanStaffTrainingSignOffResponseProgressItem",
+    "ScanStaffTrainingSignOffResponseRoundsItem",
+    "ScanStaffTrainingSignOffResponseSignOffsItem",
+    "ScanStaffTrainingUndoSignOffParams",
+    "ScanStaffTrainingUndoSignOffResponse",
+    "ScanStaffTrainingUndoSignOffResponseProgressItem",
+    "ScanStaffTrainingUndoSignOffResponseRoundsItem",
+    "ScanStaffTrainingUndoSignOffResponseSignOffsItem",
     "ScanStaffUpdateBody",
     "ScanStaffUpdateParams",
     "ScanStaffUpdateResult",
@@ -3168,6 +3190,8 @@ __all__ = [
     "ScannersCreateResult",
     "ScannersCreateSamplePassResponse",
     "ScannersListResponse",
+    "ScannersPairingCreateBody",
+    "ScannersPairingCreateParams",
     "ScannersPairingCreateResponse",
     "ScannersPairingCreateResult",
     "ScannersPairingRetrieveResponse",
@@ -7275,6 +7299,7 @@ class CreatedScanningDevice(_Model):
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
+    readerEpoch: int | None = None
     reportedAt: int | None
     paired: bool
     online: bool
@@ -10709,6 +10734,7 @@ class PassDetail(_Model):
     assetNames: _List[str]
     stamps: _Dict[str, _Any] | None = None
     term: _Dict[str, _Any] | None = None
+    rolling: _Dict[str, _Any] | None = None
     blockedUsers: _List[PassDetailBlockedUsersItem]
     downloadUrl: str | None
     publicUrl: str | None
@@ -18006,10 +18032,6 @@ class PlatformOrgsListResponseItemsItemCounts(_Model):
     apiKeys: int
     members: int | None = None
 
-class PlatformOrgsPersonalLabelsListItem(_Model):
-    orgId: str
-    label: str
-
 class PlatformOrgsPersonalLabelsListResponse(_Model):
     items: _List[PlatformOrgsPersonalLabelsListResponseItemsItem]
     nextCursor: str | None
@@ -21131,6 +21153,9 @@ class Problem(_Model):
     signInUrl: str | None = None
     operationId: str | None = None
     headVersion: str | None = None
+    required: _Literal["low", "medium", "high", "top"] | str | None = None
+    have: _Literal["low", "medium", "high", "top"] | str | None = None
+    stepUp: bool | None = None
 
 class ProblemIssuesItem(_Model):
     path: str
@@ -21782,7 +21807,7 @@ class ScanCardAction(_Model):
     kind: _Literal["check_in", "add", "take", "set", "use_up"] | str
     available: bool
     lock: _Literal["role", "approval", "max", None] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     amount: ScanCardActionAmount1 | ScanCardActionAmount2 | None
     confirm: bool
     confirmAbove: float | None
@@ -21919,7 +21944,7 @@ class ScanFeedRow(_Model):
     actionId: str | None
     kind: _Literal["check_in", "add", "take", "set", "use_up", "undo", None] | str
     outcome: _Literal["ok", "heads_up", "refused"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     amount: float | None
     before: _Any | None = None
     after: _Any | None = None
@@ -21948,7 +21973,7 @@ class ScanHelpListItem(_Model):
     max: float | None
     state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
     level: _Literal["normal", "escalated"] | str
-    needsLevel: _Literal["low", "medium", "high", "top"] | str | None = None
+    needsLevel: _Literal["low", "medium", "high", "top", None] | str = None
     decidedLevel: _Literal["low", "medium", "high", "top", None] | str = None
     comingName: str | None = None
     extendedAt: int | None = None
@@ -21990,7 +22015,7 @@ class ScanHelpListResponseItemsItem(_Model):
     max: float | None
     state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
     level: _Literal["normal", "escalated"] | str
-    needsLevel: _Literal["low", "medium", "high", "top"] | str | None = None
+    needsLevel: _Literal["low", "medium", "high", "top", None] | str = None
     decidedLevel: _Literal["low", "medium", "high", "top", None] | str = None
     comingName: str | None = None
     extendedAt: int | None = None
@@ -22028,7 +22053,7 @@ class ScanHelpRetrieveResponse(_Model):
     max: float | None
     state: _Literal["open", "claimed", "approved", "used", "denied", "handled", "cancelled", "expired"] | str
     level: _Literal["normal", "escalated"] | str
-    needsLevel: _Literal["low", "medium", "high", "top"] | str | None = None
+    needsLevel: _Literal["low", "medium", "high", "top", None] | str = None
     decidedLevel: _Literal["low", "medium", "high", "top", None] | str = None
     comingName: str | None = None
     extendedAt: int | None = None
@@ -22113,7 +22138,7 @@ class ScanOutcome(_Model):
     checkIn: ScanOutcomeCheckIn | None = None
     scanId: str | None
     kind: _Literal["ok", "heads_up", "refused", "ready"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     replay: bool
     action: _Dict[str, _Any] | None
     card: ScanCard
@@ -22159,7 +22184,7 @@ class ScanRecentItemsItem(_Model):
     scanId: str
     at: int
     outcome: _Literal["ok", "heads_up", "refused"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     actionLabel: str
     title: str | None
     value: _Dict[str, _Any] | None
@@ -22171,7 +22196,7 @@ class ScanRecord(_Model):
     id: str
     at: int
     outcome: _Literal["ok", "heads_up", "refused"] | str
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str
     kind: _Literal["check_in", "add", "take", "set", "use_up", "undo", None] | str
     actionId: str | None
     actionLabel: str | None
@@ -22864,6 +22889,8 @@ class ScanStaff(_Model):
     badges: int | None = None
     badgePinSet: bool | None = None
     badgeState: _Literal["none", "invited", "claimed", "pin_set", "ready", "code_expired", "review"] | str | None = None
+    link: _Dict[str, _Any] | None = None
+    overridesThisHour: int | None = None
 
 class ScanStaffBadgesListResponse(_Model):
     items: _List[ScanStaffBadgesListResponseItemsItem]
@@ -22878,6 +22905,7 @@ class ScanStaffBadgesListResponseItemsItem(_Model):
     createdAt: int
     endedAt: int | None
     endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
+    factor: _Literal["rolling", "static"] | str | None = None
     tags: _List[ScanStaffBadgesListResponseItemsItemTagsItem] | None = None
     onboarding: ScanStaffBadgesListResponseItemsItemOnboarding | None = None
 
@@ -22933,6 +22961,7 @@ class ScanStaffBadgesRetrieveResponse(_Model):
     createdAt: int
     endedAt: int | None
     endCause: _Literal["unlinked", "holder_changed", "staff_removed", "pass_removed", None] | str
+    factor: _Literal["rolling", "static"] | str | None = None
     tags: _List[ScanStaffBadgesRetrieveResponseTagsItem] | None = None
     onboarding: ScanStaffBadgesRetrieveResponseOnboarding | None = None
 
@@ -22974,6 +23003,9 @@ class ScanStaffCreateResponse(_Model):
     staff: ScanStaff
     pin: str | None
 
+class ScanStaffLinkParams(_Model):
+    email: str
+
 class ScanStaffListResponse(_Model):
     items: _List[ScanStaff]
     pinOnlyOff: _Literal[True] | None = None
@@ -22985,6 +23017,170 @@ class ScanStaffResetPinResponse(_Model):
 
 class ScanStaffResetUntaggedResponse(_Model):
     flagged: int
+
+class ScanStaffTrainingListResponse(_Model):
+    items: _List[ScanStaffTrainingListResponseItemsItem]
+    hasMore: bool | None = None
+    nextCursor: str | None = None
+
+class ScanStaffTrainingListResponseItemsItem(_Model):
+    staffId: str
+    name: str
+    role: _Literal["door", "desk", "manager"] | str
+    disabledAt: int | None
+    rounds: _List[ScanStaffTrainingListResponseItemsItemRoundsItem]
+
+class ScanStaffTrainingListResponseItemsItemRoundsItem(_Model):
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    needed: bool
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    practisedAt: int | None
+    signedOff: _Dict[str, _Any] | None
+
+class ScanStaffTrainingResetPracticeParams(_Model):
+    rounds: _List[_Literal["scanner", "desk", "approval", "kiosk"] | str]
+
+class ScanStaffTrainingResetPracticeResponse(_Model):
+    staffId: str
+    name: str
+    role: _Literal["door", "desk", "manager"] | str
+    disabledAt: int | None
+    rounds: _List[ScanStaffTrainingResetPracticeResponseRoundsItem]
+    progress: _List[ScanStaffTrainingResetPracticeResponseProgressItem]
+    signOffs: _List[ScanStaffTrainingResetPracticeResponseSignOffsItem]
+
+class ScanStaffTrainingResetPracticeResponseProgressItem(_Model):
+    staffId: str
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    run: _Literal["round", "chapter", "rusty", "one_more", None] | str
+    currentStep: _Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str | None
+    chapter: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str | str | None
+    stepsDone: _List[_Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str]
+    kitEdition: str | None
+    practisedAt: int | None
+    updatedAt: int
+
+class ScanStaffTrainingResetPracticeResponseRoundsItem(_Model):
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    needed: bool
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    practisedAt: int | None
+    signedOff: _Dict[str, _Any] | None
+
+class ScanStaffTrainingResetPracticeResponseSignOffsItem(_Model):
+    staffId: str
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    signedOffBy: str
+    signedOffAt: int
+
+class ScanStaffTrainingRetrieveResponse(_Model):
+    staffId: str
+    name: str
+    role: _Literal["door", "desk", "manager"] | str
+    disabledAt: int | None
+    rounds: _List[ScanStaffTrainingRetrieveResponseRoundsItem]
+    progress: _List[ScanStaffTrainingRetrieveResponseProgressItem]
+    signOffs: _List[ScanStaffTrainingRetrieveResponseSignOffsItem]
+
+class ScanStaffTrainingRetrieveResponseProgressItem(_Model):
+    staffId: str
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    run: _Literal["round", "chapter", "rusty", "one_more", None] | str
+    currentStep: _Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str | None
+    chapter: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str | str | None
+    stepsDone: _List[_Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str]
+    kitEdition: str | None
+    practisedAt: int | None
+    updatedAt: int
+
+class ScanStaffTrainingRetrieveResponseRoundsItem(_Model):
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    needed: bool
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    practisedAt: int | None
+    signedOff: _Dict[str, _Any] | None
+
+class ScanStaffTrainingRetrieveResponseSignOffsItem(_Model):
+    staffId: str
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    signedOffBy: str
+    signedOffAt: int
+
+class ScanStaffTrainingSignOffParams(_Model):
+    rounds: _List[_Literal["scanner", "desk", "approval", "kiosk"] | str]
+
+class ScanStaffTrainingSignOffResponse(_Model):
+    staffId: str
+    name: str
+    role: _Literal["door", "desk", "manager"] | str
+    disabledAt: int | None
+    rounds: _List[ScanStaffTrainingSignOffResponseRoundsItem]
+    progress: _List[ScanStaffTrainingSignOffResponseProgressItem]
+    signOffs: _List[ScanStaffTrainingSignOffResponseSignOffsItem]
+
+class ScanStaffTrainingSignOffResponseProgressItem(_Model):
+    staffId: str
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    run: _Literal["round", "chapter", "rusty", "one_more", None] | str
+    currentStep: _Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str | None
+    chapter: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str | str | None
+    stepsDone: _List[_Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str]
+    kitEdition: str | None
+    practisedAt: int | None
+    updatedAt: int
+
+class ScanStaffTrainingSignOffResponseRoundsItem(_Model):
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    needed: bool
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    practisedAt: int | None
+    signedOff: _Dict[str, _Any] | None
+
+class ScanStaffTrainingSignOffResponseSignOffsItem(_Model):
+    staffId: str
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    signedOffBy: str
+    signedOffAt: int
+
+class ScanStaffTrainingUndoSignOffParams(_Model):
+    rounds: _List[_Literal["scanner", "desk", "approval", "kiosk"] | str]
+
+class ScanStaffTrainingUndoSignOffResponse(_Model):
+    staffId: str
+    name: str
+    role: _Literal["door", "desk", "manager"] | str
+    disabledAt: int | None
+    rounds: _List[ScanStaffTrainingUndoSignOffResponseRoundsItem]
+    progress: _List[ScanStaffTrainingUndoSignOffResponseProgressItem]
+    signOffs: _List[ScanStaffTrainingUndoSignOffResponseSignOffsItem]
+
+class ScanStaffTrainingUndoSignOffResponseProgressItem(_Model):
+    staffId: str
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    run: _Literal["round", "chapter", "rusty", "one_more", None] | str
+    currentStep: _Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str | None
+    chapter: _Literal["ins_outs", "wrong_door", "groups", "photo_name", "screenshots", "offline", "printed", "capacity", "approval", "visitors", "tags", "badges", "counter", "pickup", "house_rules"] | str | str | None
+    stepsDone: _List[_Literal["scanner.start", "scanner.green", "scanner.yellow", "scanner.undo", "scanner.red", "scanner.your_call", "scanner.m_ins_outs", "scanner.m_wrong_door", "scanner.m_groups", "scanner.m_screenshots", "scanner.m_printed", "scanner.m_capacity", "scanner.m_visitors", "scanner.m_tags", "scanner.m_badges", "scanner.m_counter", "scanner.m_pickup", "scanner.not_found", "scanner.wont_scan", "scanner.manager", "scanner.grey", "scanner.your_turn", "desk.find", "desk.scan", "desk.problems", "desk.whos_in", "desk.family", "desk.notes", "desk.accepted", "desk.your_turn", "approval.ask", "approval.pin", "approval.your_call", "approval.who_decides", "approval.your_turn", "kiosk.set_out", "kiosk.guest_view", "kiosk.refusal", "kiosk.hours", "kiosk.help", "kiosk.close", "kiosk.recover"] | str | str]
+    kitEdition: str | None
+    practisedAt: int | None
+    updatedAt: int
+
+class ScanStaffTrainingUndoSignOffResponseRoundsItem(_Model):
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    needed: bool
+    state: _Literal["not_started", "in_progress", "practised"] | str
+    practisedAt: int | None
+    signedOff: _Dict[str, _Any] | None
+
+class ScanStaffTrainingUndoSignOffResponseSignOffsItem(_Model):
+    staffId: str
+    round: _Literal["scanner", "desk", "approval", "kiosk"] | str
+    signedOffBy: str
+    signedOffAt: int
 
 class ScanStaffUpdateParams(_Model):
     name: str | None = None
@@ -23524,6 +23720,9 @@ class ScannersListResponse(_Model):
     items: _List[Scanner]
     nextCursor: str | None
 
+class ScannersPairingCreateParams(_Model):
+    replaces: str | None = None
+
 class ScannersPairingCreateResponse(_Model):
     code: str | None
     url: str | None
@@ -23629,6 +23828,7 @@ class ScanningDevice(_Model):
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
+    readerEpoch: int | None = None
     reportedAt: int | None
     paired: bool
     online: bool
@@ -23790,7 +23990,7 @@ class ScanningSessionDetailActivityItem(_Model):
     outcome: _Literal["ok", "heads_up", "refused", "undone"] | str
     direction: _Literal["in", "out", None] | str
     scanId: str | None = None
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str = None
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str = None
     staff: str | None = None
     method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str = None
     undoable: bool | None = None
@@ -24040,6 +24240,7 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItem(_Model):
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
+    readerEpoch: int | None = None
     reportedAt: int | None
     paired: bool
     online: bool
@@ -24143,6 +24344,7 @@ class ScanningSessionsDevicesCreateParams(_Model):
     deviceRole: _Literal["scan", "customer", "monitor", "kiosk"] | str | None = None
     surface: _Literal["phone", "operator"] | str | None = None
     input: _Literal["auto", "touch", "keys"] | str | None = None
+    nfcReader: NfcReaderSettings | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -24314,6 +24516,7 @@ class ScanningSessionsDevicesSetTypeResponse(_Model):
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
+    readerEpoch: int | None = None
     reportedAt: int | None
     paired: bool
     online: bool
@@ -24411,6 +24614,7 @@ class ScanningSessionsDevicesUpdateParams(_Model):
     name: str | None = None
     surface: _Literal["phone", "operator"] | str | None = None
     input: _Literal["auto", "touch", "keys"] | str | None = None
+    nfcReader: NfcReaderSettings | None = None
     ownership: _Literal["shared", "personal"] | str | None = None
     personalStaffId: str | None = None
     signInCeiling: _Literal["door", "desk", "manager"] | str | None = None
@@ -24749,7 +24953,7 @@ class SessionActivityItemsItem(_Model):
     outcome: _Literal["ok", "heads_up", "refused", "undone"] | str
     direction: _Literal["in", "out", None] | str
     scanId: str | None = None
-    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str = None
+    reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose", None] | str = None
     staff: str | None = None
     method: _Literal["camera", "wedge", "nfc", "manual", "auto", None] | str = None
     undoable: bool | None = None
@@ -28106,8 +28310,6 @@ PlatformOrgsListClosedResult = PlatformOrgsListClosedResponse
 
 PlatformOrgsListResult = PlatformOrgsListResponse
 
-PlatformOrgsPersonalLabelsListResult = PlatformOrgsPersonalLabelsListResponse
-
 PlatformOrgsPlanRetrieveResult = PlatformOrgsPlanRetrieveResponse
 
 PlatformOrgsRetentionReceiptsDownloadResult = PlatformOrgsRetentionReceiptsDownloadResponse
@@ -28328,6 +28530,8 @@ ScanStaffListResult = ScanStaffListResponse
 
 ScanStaffResetPinResult = ScanStaffResetPinResponse
 
+ScanStaffRetrieveResult = ScanStaff
+
 ScanStaffUpdateBody = ScanStaffUpdateParams
 
 ScanStaffUpdateResult = ScanStaff
@@ -28357,6 +28561,8 @@ ScanZonesUpdateResult = ScanZonesUpdateResponse
 ScannersCreateBody = ScannersCreateParams
 
 ScannersCreateResult = CreatedScanner
+
+ScannersPairingCreateBody = ScannersPairingCreateParams
 
 ScannersPairingCreateResult = ScannersPairingCreateResponse
 
