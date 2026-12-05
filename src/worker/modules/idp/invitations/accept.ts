@@ -128,7 +128,8 @@ async function acceptDeveloperInvite(
   proven: { own: string | null; all: string[] },
 ): Promise<InvitationAccept> {
   const { row } = invite;
-  await assertRolesEntitled(ctx, row.org_id, invite.roles);
+  // No roles means developer access alone, not an empty role set.
+  if (invite.roles.length) await assertRolesEntitled(ctx, row.org_id, invite.roles);
   const db = ctx.env.DB;
   const now = ctx.clock.now();
   const limit = await developerLimit(ctx, row.org_id);

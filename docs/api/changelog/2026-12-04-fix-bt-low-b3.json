@@ -1,0 +1,93 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan-setups 200.items[].settingsInvalid: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanSetups",
+      "op": "GET /api/v1/scan-setups",
+      "change": "200.items[].settingsInvalid: field added",
+      "note": "Scanner objects carry `settingsInvalid: true` when the stored settings could not be read and `settings` shows defaults."
+    },
+    {
+      "key": "GET /api/v1/scan-setups/{id} 200.settingsInvalid: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanSetupsById",
+      "op": "GET /api/v1/scan-setups/{id}",
+      "change": "200.settingsInvalid: field added",
+      "note": "Scanner objects carry `settingsInvalid: true` when the stored settings could not be read and `settings` shows defaults."
+    },
+    {
+      "key": "GET /api/v1/scanners 200.items[].settingsInvalid: field added",
+      "class": "additive",
+      "operationId": "scanners.getScanners",
+      "op": "GET /api/v1/scanners",
+      "change": "200.items[].settingsInvalid: field added",
+      "note": "Scanner objects carry `settingsInvalid: true` when the stored settings could not be read and `settings` shows defaults."
+    },
+    {
+      "key": "GET /api/v1/scanners/{id} 200.settingsInvalid: field added",
+      "class": "additive",
+      "operationId": "scanners.getScannersById",
+      "op": "GET /api/v1/scanners/{id}",
+      "change": "200.settingsInvalid: field added",
+      "note": "Scanner objects carry `settingsInvalid: true` when the stored settings could not be read and `settings` shows defaults."
+    },
+    {
+      "key": "PATCH /api/v1/scan-setups/{id} 200.settingsInvalid: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScanSetupsById",
+      "op": "PATCH /api/v1/scan-setups/{id}",
+      "change": "200.settingsInvalid: field added",
+      "note": "Scanner objects carry `settingsInvalid: true` when the stored settings could not be read and `settings` shows defaults."
+    },
+    {
+      "key": "PATCH /api/v1/scanners/{id} 200.settingsInvalid: field added",
+      "class": "additive",
+      "operationId": "scanners.patchScannersById",
+      "op": "PATCH /api/v1/scanners/{id}",
+      "change": "200.settingsInvalid: field added",
+      "note": "Scanner objects carry `settingsInvalid: true` when the stored settings could not be read and `settings` shows defaults."
+    },
+    {
+      "key": "POST /api/v1/scan-setups 201.settingsInvalid: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanSetups",
+      "op": "POST /api/v1/scan-setups",
+      "change": "201.settingsInvalid: field added",
+      "note": "Scanner objects carry `settingsInvalid: true` when the stored settings could not be read and `settings` shows defaults."
+    },
+    {
+      "key": "POST /api/v1/scanners 201.settingsInvalid: field added",
+      "class": "additive",
+      "operationId": "scanners.postScanners",
+      "op": "POST /api/v1/scanners",
+      "change": "201.settingsInvalid: field added",
+      "note": "Scanner objects carry `settingsInvalid: true` when the stored settings could not be read and `settings` shows defaults."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/mode 200.settingsInvalid: field added",
+      "class": "additive",
+      "operationId": "scanners.postScannersByIdMode",
+      "op": "POST /api/v1/scanners/{id}/mode",
+      "change": "200.settingsInvalid: field added",
+      "note": "Scanner objects carry `settingsInvalid: true` when the stored settings could not be read and `settings` shows defaults."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/pair-here 200.settingsInvalid: field added",
+      "class": "additive",
+      "operationId": "scanners.postScannersByIdPairHere",
+      "op": "POST /api/v1/scanners/{id}/pair-here",
+      "change": "200.settingsInvalid: field added",
+      "note": "Scanner objects carry `settingsInvalid: true` when the stored settings could not be read and `settings` shows defaults."
+    },
+    {
+      "key": "POST /api/v1/scanners/{id}/revoke 200.settingsInvalid: field added",
+      "class": "additive",
+      "operationId": "scanners.postScannersByIdRevoke",
+      "op": "POST /api/v1/scanners/{id}/revoke",
+      "change": "200.settingsInvalid: field added",
+      "note": "Scanner objects carry `settingsInvalid: true` when the stored settings could not be read and `settings` shows defaults."
+    }
+  ]
+}

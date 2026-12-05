@@ -79,7 +79,7 @@ async function run(ctx: ServiceContext, actor: ScanActor, req: BindRequest): Pro
   if (off) throw off;
   await bumpTagCap(db, req.preview ? 'preview' : 'bind', scannerId, ctx.clock.now());
   await ensureCredentialRefKeyset(db, ctx.env);
-  const identity = await identifyRead(ctx, actor, req.tag);
+  const identity = await identifyRead(ctx, actor, req.tag, actor);
   const { ref, hint } = identity;
   const replayed = await replay(ctx, scannerId, req, ref);
   if (replayed) return replayed;

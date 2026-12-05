@@ -14,6 +14,11 @@ describe('Unpair on a warm guard cache', () => {
     expect(out.status).toBe(200);
     const next = await send(m(), 'GET', '/kiosk/config', k.headers);
     expect(next.status).toBe(401);
-    expect(await next.json()).toMatchObject({ code: 'SCANNER_REVOKED', reason: 'unpaired' });
+    expect(await next.json()).toMatchObject({
+      code: 'SCANNER_REVOKED',
+      reason: 'unpaired',
+      deviceId: k.id,
+      orgId: m().kit.org.id,
+    });
   });
 });

@@ -7,6 +7,7 @@ import { UnavailableError } from '../../platform/errors.ts';
 import { RACE_SESSION_PATCH } from './race-tags.ts';
 import { scanLedgerCommonScopeSql, scanLedgerSuccessfulCandidateSql } from './repo-feed-scope.ts';
 import { scanAuthorizedStmt, withSessionRow } from './repo-read-authority.ts';
+import { lastActivitySql } from './repo-scanning-session-archive.ts';
 import { SESSION_SELECT } from './repo-session-select.ts';
 import type { SessionReadAuthority } from './scanning-session-dto.ts';
 
@@ -33,6 +34,10 @@ export interface ScanningSessionRow {
   config_epoch: number;
   /** The template Scan passes made this session for; one live session per template. */
   setup_template_id?: string | null;
+  /** Archived: hidden from the default list and read-only. */
+  archived_at: number | null;
+  /** A tombstone: invisible everywhere. */
+  deleted_at: number | null;
 }
 const SELECT = SESSION_SELECT;
 
@@ -54,23 +59,31 @@ export const scanningSessionForDevice = (db: D1Database, orgId: string, scannerI
 export const dueHoursRows = (db: D1Database, now: number, limit: number, after: string | null) =>
   all<ScanningSessionRow>(
     db,
-    `${SELECT} WHERE s.status='active' AND s.hours_next_at IS NOT NULL AND s.hours_next_at<=?
+    `${SELECT} WHERE s.status='active' AND s.archived_at IS NULL AND s.hours_next_at IS NOT NULL AND s.hours_next_at<=?
     ${after === null ? '' : 'AND s.id>?'} ORDER BY s.id LIMIT ?`,
     [now, ...(after === null ? [] : [after]), limit],
   );
 export const listScanningSessionRows = (
   db: D1Database,
   mode: Mode,
-  query: { orgId?: string; cursor?: string; limit: number },
+  query: {
+    orgId?: string;
+    cursor?: string;
+    limit: number;
+    archived?: boolean | undefined;
+    inactiveSince?: number | undefined;
+  },
 ) =>
   all<ScanningSessionRow>(
     db,
-    `${SELECT} WHERE s.mode=?${query.orgId !== undefined ? ' AND s.org_id=?' : ''}${query.cursor !== undefined ? ' AND s.id<?' : ''}
+    `${SELECT} WHERE s.mode=? AND s.deleted_at IS NULL
+    AND s.archived_at IS ${query.archived ? 'NOT NULL' : 'NULL'}${query.orgId !== undefined ? ' AND s.org_id=?' : ''}${query.cursor !== undefined ? ' AND s.id<?' : ''}${query.inactiveSince !== undefined ? ` AND ${lastActivitySql('s')}<?` : ''}
     ORDER BY s.id DESC LIMIT ?`,
     [
       mode,
       ...(query.orgId !== undefined ? [query.orgId] : []),
       ...(query.cursor !== undefined ? [query.cursor] : []),
+      ...(query.inactiveSince !== undefined ? [query.inactiveSince] : []),
       query.limit + 1,
     ],
   );
@@ -80,7 +93,14 @@ export const addScanningSessionInsert = (
   g: Grant,
   row: Omit<
     ScanningSessionRow,
-    'org_name' | 'org_id' | 'mode' | 'config_epoch' | 'hold' | 'remote_approvals'
+    | 'org_name'
+    | 'org_id'
+    | 'mode'
+    | 'config_epoch'
+    | 'hold'
+    | 'remote_approvals'
+    | 'archived_at'
+    | 'deleted_at'
   >,
   createdBy: string | null,
 ): GrantedStatement =>
@@ -133,6 +153,7 @@ export function addScanningSessionUpdate(
       | 'remote_approvals'
       | 'hours_next_at'
       | 'setup_template_id'
+      | 'archived_at'
     >
   >,
   now: number,

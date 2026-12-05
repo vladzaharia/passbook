@@ -6,6 +6,7 @@ import { beforeBatch } from './batch-interceptor-test-support.ts';
 import { RACE_DEVICE_DAY_CLEAR } from './race-tags.ts';
 import { deviceDayKey } from './repo-pin-tag.ts';
 import {
+  admin,
   auditActions,
   clock,
   consoleCall,
@@ -261,8 +262,17 @@ describe('pairing', () => {
 
   it('pair here sets the cookie on the admin browser', async () => {
     const { body } = await create();
-    const res = await consoleCall('POST', `/${body.id}/pair-here`);
+    const res = await consoleCall('POST', `/${body.id}/pair-here`, undefined, {
+      ...admin(),
+      'cf-connecting-ip': '198.51.100.7',
+    });
     expect(res.status).toBe(200);
+    const [pairRow] = await all<{ actor_type: string; ip_prefix: string | null }>(
+      env.DB,
+      "SELECT actor_type, ip_prefix FROM audit_log WHERE action = 'scanner.pair' AND target_id = ? ORDER BY rowid DESC LIMIT 1",
+      [body.id],
+    );
+    expect(pairRow).toEqual({ actor_type: 'user', ip_prefix: '198.51.100.0/24' });
     const { token } = cookieOf(res);
     expect((await createScannerStore(env, clock).resolve(token, 'cookie'))?.scannerId).toBe(
       body.id,

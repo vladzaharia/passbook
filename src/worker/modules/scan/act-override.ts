@@ -18,7 +18,7 @@ import {
 } from './repo-scans.ts';
 import type { Found, Stop } from './resolve.ts';
 import { defaultAction } from './resolve-outcome.ts';
-import { verifyScanEventProvenance } from './scan-event-proof.ts';
+import { checkScanEventShape } from './scan-event-proof.ts';
 import { releaseClass } from './scan-event-proof-envelope.ts';
 
 /** Internal control flow only; never exposed as a problem response. */
@@ -128,7 +128,7 @@ export async function overrideFromResult(
     at: row.evidence_at,
   };
   if (
-    !(await verifyScanEventProvenance(ctx.env, event, {
+    !(await checkScanEventShape(ctx.env, event, {
       ...scan,
       pinnedTemplateVersion: row.pinned_version,
       walletVersion: row.wallet_version,

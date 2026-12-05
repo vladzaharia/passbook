@@ -101,9 +101,9 @@ describe('PATCH /orgs/{id}/memberships/{membershipId}', () => {
 });
 
 describe('roles that administer the org need a fresh sign-in', () => {
-  it('lists billing:manage, so org_admin steps up and other roles do not', () => {
+  it('lists billing:manage, so org_admin and Billing step up and other roles do not', () => {
     expect(ADMINISTERING_ROLES).toContain('org_admin');
-    expect(rolesGranting('billing:manage')).toEqual(['org_admin']);
+    expect(rolesGranting('billing:manage')).toEqual(['org_admin', 'billing']);
     expect(ADMINISTERING_ROLES).not.toContain('read_only');
   });
 

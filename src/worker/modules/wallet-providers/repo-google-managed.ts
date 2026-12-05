@@ -1,3 +1,4 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
 import { all, first, run } from '../../platform/db.ts';
 import type { SourceVersionRow } from './repo-account-source.ts';
 import type { CredentialRow } from './repo-credentials.ts';
@@ -129,11 +130,16 @@ export async function keyState(db: D1Database, name: string): Promise<SaKeyRow['
 }
 
 /** Keys made but never switched in, with no rotation run open for their credential. */
-export function orphanKeys(db: D1Database, olderThan: number): Promise<SaKeyRow[]> {
-  return all<SaKeyRow>(
+export function orphanKeys(
+  db: D1Database,
+  olderThan: number,
+): Promise<(SaKeyRow & { credential_org_id: string | null; credential_mode: Mode })[]> {
+  return all<SaKeyRow & { credential_org_id: string | null; credential_mode: Mode }>(
     db,
-    `SELECT key_name, credential_id, origin, state, created_at, deleted_at FROM wallet_sa_keys k
-     WHERE state = 'pending' AND created_at < ? AND NOT EXISTS (
+    `SELECT k.key_name, k.credential_id, k.origin, k.state, k.created_at, k.deleted_at,
+       c.org_id AS credential_org_id, c.mode AS credential_mode
+     FROM wallet_sa_keys k JOIN wallet_credentials c ON c.id = k.credential_id
+     WHERE k.state = 'pending' AND k.created_at < ? AND NOT EXISTS (
        SELECT 1 FROM identity_runs r WHERE r.provider = 'google' AND r.kind = 'rotate'
          AND r.target_id = k.credential_id AND r.state IN ('queued', 'running', 'waiting'))`,
     [olderThan],
@@ -153,8 +159,8 @@ export function cooledRotationRuns(db: D1Database, now: number): Promise<{ id: s
   );
 }
 
-/** Moves a parked run back to the queue. False when it is no longer waiting. */
-export async function resumeRun(db: D1Database, id: string, now: number): Promise<boolean> {
+/** System helper: platform runs have no org. Moves a parked run back to the queue. False when it is no longer waiting. */
+export async function systemResumeRun(db: D1Database, id: string, now: number): Promise<boolean> {
   const { changes } = await run(
     db,
     `UPDATE identity_runs SET state = 'queued', waiting_for = NULL, lease_until = NULL, updated_at = ?
@@ -165,9 +171,13 @@ export async function resumeRun(db: D1Database, id: string, now: number): Promis
   return changes === 1;
 }
 
-/** A credential's version (the current one when `versionId` is null) with the parts needed to open it. */
+/**
+ * A credential's version (the current one when `versionId` is null) with the parts needed to open it.
+ * Bound to the owner: `orgId` null is the platform's credential, never an org's.
+ */
 export function versionRow(
   db: D1Database,
+  owner: { orgId: string | null; mode: Mode },
   credentialId: string,
   versionId: string | null,
 ): Promise<SourceVersionRow | null> {
@@ -178,8 +188,8 @@ export function versionRow(
        c.provider, c.identity_hash AS credential_identity, c.revoked_at, v.signer_ref
      FROM wallet_credentials c
      JOIN wallet_credential_versions v ON v.credential_id = c.id AND v.id = COALESCE(?, c.current_version_id)
-     WHERE c.id = ?`,
-    [versionId, credentialId],
+     WHERE c.id = ? AND c.org_id IS ? AND c.mode = ?`,
+    [versionId, credentialId, owner.orgId, owner.mode],
   );
 }
 
@@ -197,8 +207,8 @@ export function expiredLeaseRuns(
   );
 }
 
-/** Provision runs another job is working on right now. */
-export async function busyIssuerRuns(db: D1Database, now: number): Promise<number> {
+/** System helper: platform runs have no org. Provision runs another job is working on right now. */
+export async function systemBusyIssuerRuns(db: D1Database, now: number): Promise<number> {
   const row = await first<{ n: number }>(
     db,
     `SELECT COUNT(*) AS n FROM identity_runs
@@ -215,6 +225,7 @@ export interface ClaimRow {
   brand_id?: string | null;
 }
 
+/** Cross-org uniqueness: sees every org's claim, so never return it to a caller. */
 export function getClaim(db: D1Database, issuerId: string): Promise<ClaimRow | null> {
   return first<ClaimRow>(
     db,
@@ -223,7 +234,7 @@ export function getClaim(db: D1Database, issuerId: string): Promise<ClaimRow | n
   );
 }
 
-/** False when the issuer already has a claim. */
+/** Cross-org uniqueness; never return to a caller. False when the issuer already has a claim. */
 export async function insertClaim(db: D1Database, c: ClaimRow & { now: number }): Promise<boolean> {
   const { changes } = await run(
     db,
@@ -233,7 +244,7 @@ export async function insertClaim(db: D1Database, c: ClaimRow & { now: number })
   return changes === 1;
 }
 
-/** Moves a claim from the org that held it; false when it moved meanwhile. */
+/** Cross-org uniqueness; never return to a caller. Moves a claim from the org that held it; false when it moved meanwhile. */
 export async function moveClaim(
   db: D1Database,
   c: ClaimRow & { from: string; now: number },
