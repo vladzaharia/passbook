@@ -39,6 +39,8 @@ export const APP_NEVER_GROUPS: readonly string[] = [
 export const APP_DENIED_ROUTES: readonly string[] = [
   'POST /api/v1/scanning-sessions/:id/archive',
   'POST /api/v1/scanning-sessions/:id/restore',
+  'PUT /api/v1/scan-staff/:id/link',
+  'DELETE /api/v1/scan-staff/:id/link',
 ];
 
 /**
