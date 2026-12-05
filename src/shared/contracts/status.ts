@@ -151,8 +151,13 @@ export const IncidentListQuerySchema = CursorQuerySchema.extend({
   impact: IncidentImpactSchema.optional(),
   component: z.enum([...IncidentComponentSchema.options, 'all']).optional(),
   audience: z.enum(['all', 'orgs']).optional(),
-  /** Matches the title. */
-  q: z.preprocess((v) => (v === '' ? undefined : v), z.string().trim().min(1).max(80).optional()),
+  /** Matches the title. An empty value counts as absent. */
+  q: z
+    .string()
+    .trim()
+    .max(80)
+    .optional()
+    .transform((v) => v || undefined),
   limit: z.coerce.number().int().min(1).max(50).default(25),
 });
 export const PublicStatusSchema = z.object({
