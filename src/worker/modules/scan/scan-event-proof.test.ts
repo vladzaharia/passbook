@@ -1,11 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { EventRow } from '../events/repo.ts';
 import { verifiedEventRoleProjection } from './history-policy.ts';
-import {
-  type ScanEventReference,
-  sealScanEvent,
-  verifyScanEventProvenance,
-} from './scan-event-proof.ts';
+import { checkScanEventShape, type ScanEventReference, sealScanEvent } from './scan-event-proof.ts';
 
 const env = { KEK_V1: btoa(String.fromCharCode(...new Uint8Array(32).fill(37))) };
 const otherEnv = { KEK_V1: btoa(String.fromCharCode(...new Uint8Array(32).fill(38))) };
@@ -111,8 +107,8 @@ describe('recorded scan event facts', () => {
     const authority = JSON.parse(recorded.data).authority;
     for (const field of PROOF_FIELDS) expect(authority).not.toHaveProperty(field);
     expect(authority.releaseClass).toBe(approved ? 'approved' : 'legacy');
-    expect(await verifyScanEventProvenance(env, recorded, scan)).toBe(true);
-    expect(await verifyScanEventProvenance(otherEnv, recorded, scan)).toBe(scan.actionId === null);
+    expect(await checkScanEventShape(env, recorded, scan)).toBe(true);
+    expect(await checkScanEventShape(otherEnv, recorded, scan)).toBe(scan.actionId === null);
   });
 
   it.each([false, true])(
@@ -127,25 +123,21 @@ describe('recorded scan event facts', () => {
         eventProof: { v: 1, releaseClass: approved ? 'approved' : 'legacy', mac: 'd'.repeat(64) },
       });
       const old = { ...event, data: JSON.stringify(data) };
-      expect(await verifyScanEventProvenance(env, old, scan)).toBe(true);
+      expect(await checkScanEventShape(env, old, scan)).toBe(true);
     },
   );
 
   it('rejects a row whose facts disagree with its scan', async () => {
     const { event, scan } = fixture(false);
     const recorded = await sealScanEvent(env, event, null, scan.at, null, null);
-    expect(await verifyScanEventProvenance(env, { ...recorded, actor_id: 'other' }, scan)).toBe(
-      false,
-    );
-    expect(await verifyScanEventProvenance(env, recorded, { ...scan, orgId: 'other' })).toBe(false);
-    expect(await verifyScanEventProvenance(env, recorded, { ...scan, walletVersion: 2 })).toBe(
-      false,
-    );
+    expect(await checkScanEventShape(env, { ...recorded, actor_id: 'other' }, scan)).toBe(false);
+    expect(await checkScanEventShape(env, recorded, { ...scan, orgId: 'other' })).toBe(false);
+    expect(await checkScanEventShape(env, recorded, { ...scan, walletVersion: 2 })).toBe(false);
     const data = JSON.parse(recorded.data);
     data.authority.noPendingTransfer = false;
-    expect(
-      await verifyScanEventProvenance(env, { ...recorded, data: JSON.stringify(data) }, scan),
-    ).toBe(false);
+    expect(await checkScanEventShape(env, { ...recorded, data: JSON.stringify(data) }, scan)).toBe(
+      false,
+    );
   });
 
   it.each([
@@ -168,13 +160,13 @@ describe('recorded scan event facts', () => {
   ] as const)('verifies the role projection: %s', async (_label, projection, valid) => {
     const { event, scan } = fixture(false);
     const sealed = await sealScanEvent(env, event, null, scan.at, null, null);
-    expect(await verifyScanEventProvenance(env, sealed, scan)).toBe(true);
+    expect(await checkScanEventShape(env, sealed, scan)).toBe(true);
     const data = JSON.parse(sealed.data);
     if (projection === undefined) delete data.authority.eventProjection;
     else data.authority.eventProjection = projection;
-    expect(
-      await verifyScanEventProvenance(env, { ...sealed, data: JSON.stringify(data) }, scan),
-    ).toBe(valid);
+    expect(await checkScanEventShape(env, { ...sealed, data: JSON.stringify(data) }, scan)).toBe(
+      valid,
+    );
   });
 
   it('binds the cache to both event and scan and snapshots inputs before asynchronous verification', async () => {
@@ -182,14 +174,12 @@ describe('recorded scan event facts', () => {
     const sealed = await sealScanEvent(env, event, null, scan.at, null, null);
     const cache = new Map<string, Promise<boolean>>();
     const original = sealed.data;
-    const pending = verifyScanEventProvenance(env, sealed, scan, cache);
+    const pending = checkScanEventShape(env, sealed, scan, cache);
     sealed.data = '{}';
     scan.actorKey = 's:other';
     expect(await pending).toBe(true);
-    expect(await verifyScanEventProvenance(env, sealed, scan, cache)).toBe(false);
-    expect(await verifyScanEventProvenance(env, { ...sealed, data: original }, scan, cache)).toBe(
-      false,
-    );
+    expect(await checkScanEventShape(env, sealed, scan, cache)).toBe(false);
+    expect(await checkScanEventShape(env, { ...sealed, data: original }, scan, cache)).toBe(false);
     expect(cache.size).toBe(3);
     for (const key of cache.keys()) expect(key).toMatch(/^[0-9a-f]{64}$/);
   });

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { GroupFriendlyNameSchema, GroupNewKeySchema } from '@/shared/contracts/idp-access.ts';
 import type { OrgRole } from '@/shared/contracts/org-membership.ts';
 import { keyFromName } from '@/shared/copy/idp-platform.ts';
@@ -20,6 +20,9 @@ export const FIELD_STEP: Record<string, StepId> = {
 export const MAX_RULES = 5;
 
 export interface DraftRule {
+  /** Stable while the card is on screen; the org may still be unset. */
+  id: number;
+  /** Empty until the org is picked. */
   orgId: string;
   orgRoles: OrgRole[];
 }
@@ -29,6 +32,7 @@ export function useGroupForm() {
   const [name, setName] = useState('');
   const [typedKey, setTypedKey] = useState<string | null>(null);
   const [rules, setRules] = useState<DraftRule[]>([]);
+  const nextId = useRef(1);
   const key = typedKey ?? keyFromName(name);
   const nameOk = GroupFriendlyNameSchema.safeParse(name);
   const keyOk = GroupNewKeySchema.safeParse(key);
@@ -38,15 +42,24 @@ export function useGroupForm() {
     key,
     setKey: (next: string) => setTypedKey(next.toLowerCase()),
     rules,
-    addRule: (rule: DraftRule) => setRules((all) => [...all, rule]),
-    removeRule: (orgId: string) => setRules((all) => all.filter((r) => r.orgId !== orgId)),
+    /** Appends a blank rule and returns its id. */
+    addRule: (): number => {
+      const id = nextId.current++;
+      setRules((all) => [...all, { id, orgId: '', orgRoles: [] }]);
+      return id;
+    },
+    setRule: (id: number, patch: Partial<Omit<DraftRule, 'id'>>) =>
+      setRules((all) => all.map((r) => (r.id === id ? { ...r, ...patch } : r))),
+    removeRule: (id: number) => setRules((all) => all.filter((r) => r.id !== id)),
     errors: {
       name: nameOk.success
         ? keyOk.success
           ? undefined
           : { key: keyOk.error.issues[0]?.message ?? 'Use another key.' }
         : { friendlyName: 'Use 2 to 50 characters.' },
-      rules: undefined,
+      rules: rules.some((r) => !r.orgId)
+        ? { rules: 'Pick an organization for each rule.' }
+        : undefined,
       review: undefined,
     },
     nameError: nameOk.success ? undefined : 'Use 2 to 50 characters.',

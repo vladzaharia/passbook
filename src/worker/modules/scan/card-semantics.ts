@@ -183,7 +183,7 @@ export function visibleFields(found: Found, actor: ScanActor): Record<string, Js
   return fields;
 }
 
-/** The current action must satisfy the same source and role policy as a signed event. */
+/** The current action must satisfy the same source and role policy as a recorded event. */
 export function visibleAction(
   found: Found,
   actor: ScanActor,

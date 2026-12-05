@@ -5,6 +5,7 @@ import { exists, type GrantCond, notExists } from '../../platform/authority-cond
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { lostReason } from './act-check-in-facts.ts';
+import type { ActRequest } from './act-claim.ts';
 import { ledgerAuthoritySnapshot } from './act-result-authority.ts';
 import type { ScanActor } from './actor.ts';
 import { type LedgerFacts, ledgerRow } from './ledger.ts';
@@ -32,6 +33,8 @@ export interface ValueScan {
   helpRequestId?: string | null;
   approvedFor?: string | null;
   eventId: string | null;
+  /** Rows that commit with the scan, only while it won (an override's audit). */
+  onWin?: ActRequest['onWin'];
 }
 
 /**
@@ -154,6 +157,7 @@ export async function addValueStatements(
     [passWon],
   );
   const finalOk = finalizeScan(g, finalized('ok', null), [wonGate(gate, scanId), passWon]);
+  s.onWin?.(g, scanId, [wonGate(gate, scanId), passWon]);
   finalizeScan(g, finalized('heads_up', lost));
   for (const [v, outcome, reason] of [
     [ok, 'ok', null],

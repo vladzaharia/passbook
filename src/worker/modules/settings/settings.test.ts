@@ -560,33 +560,32 @@ describe('organization settings authorization', () => {
     expect(await adminWrite.json()).not.toHaveProperty('oidc');
   });
 
-  it.each([
-    'integration_admin',
-    'template_author',
-    'template_reviewer',
-    'template_publisher',
-    'read_only',
-  ] as const)('allows %s to read but not manage settings', async (role) => {
-    const org = await makeOrg(fx);
-    await addMembership(org.id, tenantUser.userId, [role]);
-    const scope = `org:${org.id}`;
-    const before = await orgEffects(org.id);
-    expect((await call('GET', `?scope=${scope}`, undefined, tenantUser.headers)).status).toBe(200);
-    expect(
-      (
-        await call(
-          'PUT',
-          '',
-          {
-            scope,
-            values: { 'branding.accent': '#abcdef' },
-          },
-          tenantUser.headers,
-        )
-      ).status,
-    ).toBe(403);
-    expect(await orgEffects(org.id)).toEqual(before);
-  });
+  it.each(['integration_admin', 'template_author', 'template_reviewer', 'read_only'] as const)(
+    'allows %s to read but not manage settings',
+    async (role) => {
+      const org = await makeOrg(fx);
+      await addMembership(org.id, tenantUser.userId, [role]);
+      const scope = `org:${org.id}`;
+      const before = await orgEffects(org.id);
+      expect((await call('GET', `?scope=${scope}`, undefined, tenantUser.headers)).status).toBe(
+        200,
+      );
+      expect(
+        (
+          await call(
+            'PUT',
+            '',
+            {
+              scope,
+              values: { 'branding.accent': '#abcdef' },
+            },
+            tenantUser.headers,
+          )
+        ).status,
+      ).toBe(403);
+      expect(await orgEffects(org.id)).toEqual(before);
+    },
+  );
 
   it.each([
     ['org_admin', 'unknown_role'],

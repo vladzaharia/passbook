@@ -312,6 +312,20 @@ describe('bulk print as an operation', () => {
     });
   });
 
+  it('stops with its code when the person who started it no longer holds the right', async () => {
+    const { kit, printPass, start, jobs } = await setup();
+    const a = await printPass();
+    const started = (await (await start([a.id])).json()) as Started;
+    await run(
+      kit.env.DB,
+      "UPDATE operations SET actor_type = 'user', actor_id = 'gone-1' WHERE id = ?",
+      [started.operationId],
+    );
+    await handlePrintsBulk(jobs()[0] as never, jobCtxOf(kit));
+    const op = toDto((await rowById(kit.env.DB, started.operationId ?? '')) as never);
+    expect(op).toMatchObject({ status: 'failed', error: { code: 'OPERATION_STARTER_REVOKED' } });
+  });
+
   it('a job that finds every pass gone fails with a sentence, and a retry sends it again', async () => {
     const { kit, printPass, start, jobs } = await setup();
     const a = await printPass();

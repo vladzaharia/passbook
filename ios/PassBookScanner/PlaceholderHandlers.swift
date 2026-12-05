@@ -5,6 +5,5 @@ extension BridgeRouter {
         register(ShellHandler())
         register(DownloadHandler())
         register(DiagnosticsHandler())
-        register(LockTaskHandler())
     }
 }

@@ -33,10 +33,10 @@ interface Moving {
   usable_mark: string | null;
 }
 
-/** What a session's divergence is judged by: its epoch, status and `updated_at` (the roster's key). */
-const sessionMarkOf = (reads: GuardReads): string | null =>
-  reads.session
-    ? `${reads.session.config_epoch}:${reads.session.status}:${reads.session.updated_at}`
+/** What a session's divergence is judged by: its epoch, status, `updated_at` (the roster's key) and archive state. */
+const sessionMarkOf = ({ session: s }: GuardReads): string | null =>
+  s
+    ? `${s.config_epoch}:${s.status}:${s.updated_at}:${s.archived_at ?? ''}:${s.deleted_at ?? ''}`
     : null;
 
 /** Each event the entry holds, by id: its epoch and whether it is archived. */
