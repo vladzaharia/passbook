@@ -7,7 +7,6 @@ import {
   ScanResolveRequestSchema,
   ScanUndoRequestSchema,
 } from '../../../shared/contracts/scan.ts';
-import { ScanWorkspaceOrKioskSchema } from '../../../shared/contracts/scan-kiosk-views.ts';
 import {
   ScanLookupRequestSchema,
   ScanLookupResultSchema,
@@ -16,17 +15,11 @@ import {
   ScanSummarySchema,
   ScanSummaryScopeSchema,
 } from '../../../shared/contracts/scan-session.ts';
-import { SessionDevicesSchema } from '../../../shared/contracts/scanning-session-devices.ts';
-import {
-  ReportScanDeviceSchema,
-  SessionActivitySchema,
-} from '../../../shared/contracts/scanning-sessions.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { markGuardDone } from '../../platform/request-timing.ts';
 import { ownUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { registerKioskLookupRoutes } from '../kiosk/routes-lookup.ts';
-import { reportDeviceView } from '../kiosk/staff-session-view.ts';
 import { approvalOf } from './approval.ts';
 import { deepFreeze } from './freeze.ts';
 import { actGroup, undoGroup, withBundle } from './group.ts';
@@ -55,6 +48,7 @@ import { registerScanOverrideRoutes } from './routes-override.ts';
 import { limitScanBodies, registerScanPhotoRoute } from './routes-photo.ts';
 import { registerScanPushRoutes } from './routes-push.ts';
 import { registerScanSessionHoursRoutes } from './routes-session-hours.ts';
+import { registerScanSessionInfoRoutes } from './routes-session-info.ts';
 import { registerScanSignOutRoute } from './routes-sign-out.ts';
 import { registerScanStaffRoutes } from './routes-staff-session.ts';
 import { registerScanTagRoutes } from './routes-tags.ts';
@@ -62,8 +56,6 @@ import { registerScanTrainingRoutes } from './routes-training.ts';
 import { capturingContext } from './scan-capture.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { buildSession } from './session.ts';
-import { sessionActivityFor } from './session-activity.ts';
-import { sessionDevicesFor } from './session-devices.ts';
 import { statsFor } from './stats.ts';
 import { personAct } from './step-gestures.ts';
 
@@ -121,49 +113,7 @@ registerScanDeviceRoutes(scanRoutes);
 registerScanApproverRoutes(scanRoutes);
 registerScanTrainingRoutes(scanRoutes);
 registerScanPushRoutes(scanRoutes);
-register(
-  scanRoutes,
-  'scan',
-  {
-    method: 'get',
-    path: '/activity',
-    summary: 'Recent activity on this scanning session',
-    query: z.object({ problems: z.enum(['1']).optional() }),
-    response: SessionActivitySchema,
-  },
-  async (c) => {
-    const { problems } = c.req.valid('query');
-    return c.json(await sessionActivityFor(serviceContext(c), scanActorOf(c), problems === '1'));
-  },
-);
-
-register(
-  scanRoutes,
-  'scan',
-  {
-    method: 'get',
-    path: '/devices',
-    summary: "This session's scanners and who is connected",
-    response: SessionDevicesSchema,
-  },
-  async (c) => c.json(await sessionDevicesFor(serviceContext(c), scanActorOf(c))),
-);
-
-register(
-  scanRoutes,
-  'scan',
-  {
-    method: 'post',
-    path: '/device',
-    summary: 'Report screen and input capabilities',
-    body: ReportScanDeviceSchema,
-    response: ScanWorkspaceOrKioskSchema,
-  },
-  async (c) => {
-    const { capabilities, applied } = c.req.valid('json');
-    return c.json(await reportDeviceView(serviceContext(c), scanActorOf(c), capabilities, applied));
-  },
-);
+registerScanSessionInfoRoutes(scanRoutes);
 
 register(
   scanRoutes,
