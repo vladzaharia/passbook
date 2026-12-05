@@ -237,7 +237,9 @@ describe('undo', () => {
       newer,
       String(bound.bindingId),
     ]);
-    expect((await f.undo(s, String(moved.bindingId))).status).toBeGreaterThanOrEqual(400);
+    const refused = await f.undo(s, String(moved.bindingId));
+    expect(refused.status).toBeGreaterThanOrEqual(400);
+    expect(await json(refused)).toMatchObject({ code: 'TAG_HOLDER_CHANGED' });
     expect(
       await first(db, `SELECT lost_at, lost_by FROM nfc_tags WHERE id = ${tagOf}`, [
         String(bound.bindingId),
