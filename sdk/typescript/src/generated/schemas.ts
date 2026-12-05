@@ -7206,6 +7206,15 @@ export type PassDetail = {
     input: string;
     end: string | null;
   } | null;
+  rolling?: {
+    intervalS: 60 | 300 | 600 | 1800;
+    wallets: Array<{
+      wallet: "google" | "apple" | "samsung";
+      cadenceS: number | null;
+      state: "rotating" | "refreshing" | "off" | "held" | "not_saved";
+      binding: "moved" | "second_save" | null;
+    }>;
+  } | null;
   blockedUsers: Array<{
     id: string;
     name: string | null;
@@ -19865,6 +19874,7 @@ export type ScanStaff = {
     userId: string;
     name: string | null;
   } | null;
+  overridesThisHour?: number;
 };
 
 export type ScanStaffBadgesListResponse = {
@@ -19878,6 +19888,7 @@ export type ScanStaffBadgesListResponse = {
     createdAt: number;
     endedAt: number | null;
     endCause: "unlinked" | "holder_changed" | "staff_removed" | "pass_removed" | null;
+    factor?: "rolling" | "static";
     tags?: Array<{
       id: string;
       tier: "secure" | "basic";
@@ -19930,6 +19941,7 @@ export type ScanStaffBadgesRetrieveResponse = {
   createdAt: number;
   endedAt: number | null;
   endCause: "unlinked" | "holder_changed" | "staff_removed" | "pass_removed" | null;
+  factor?: "rolling" | "static";
   tags?: Array<{
     id: string;
     tier: "secure" | "basic";

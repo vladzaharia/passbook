@@ -358,5 +358,213 @@
         "scannerName": "Front desk"
       }
     }
+  },
+  "scan-staff.getScanStaffTraining": {
+    "response": {
+      "items": [
+        {
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "name": "Marcus Webb",
+          "role": "door",
+          "disabledAt": null,
+          "rounds": [
+            {
+              "round": "scanner",
+              "needed": false,
+              "state": "not_started",
+              "practisedAt": 1795570500000,
+              "signedOff": {
+                "by": "Sam Rivera",
+                "byName": "Lena Fischer",
+                "at": 1795570500000
+              }
+            }
+          ]
+        }
+      ],
+      "hasMore": true,
+      "nextCursor": "c1.4812"
+    }
+  },
+  "scan-staff.getScanStaffByIdTraining": {
+    "response": {
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+      "name": "Sam Rivera",
+      "role": "door",
+      "disabledAt": null,
+      "rounds": [
+        {
+          "round": "scanner",
+          "needed": false,
+          "state": "not_started",
+          "practisedAt": 1795570500000,
+          "signedOff": {
+            "by": "Sam Rivera",
+            "byName": "Sam Rivera",
+            "at": 1795570500000
+          }
+        }
+      ],
+      "progress": [
+        {
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "round": "scanner",
+          "state": "not_started",
+          "run": "round",
+          "currentStep": "scanner.start",
+          "chapter": "ins_outs",
+          "stepsDone": ["scanner.start"],
+          "kitEdition": "2026-12",
+          "practisedAt": 1795570500000,
+          "updatedAt": 1795399200000
+        }
+      ],
+      "signOffs": [
+        {
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "round": "scanner",
+          "signedOffBy": "0193a1b2-7c00-7000-8000-000000000011",
+          "signedOffAt": 1795570500000
+        }
+      ]
+    }
+  },
+  "scan-staff.postScanStaffByIdTrainingSignOff": {
+    "request": {
+      "rounds": ["scanner"]
+    },
+    "response": {
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+      "name": "Sam Rivera",
+      "role": "door",
+      "disabledAt": null,
+      "rounds": [
+        {
+          "round": "scanner",
+          "needed": false,
+          "state": "not_started",
+          "practisedAt": 1795570500000,
+          "signedOff": {
+            "by": "Sam Rivera",
+            "byName": "Sam Rivera",
+            "at": 1795570500000
+          }
+        }
+      ],
+      "progress": [
+        {
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "round": "scanner",
+          "state": "not_started",
+          "run": "round",
+          "currentStep": "scanner.start",
+          "chapter": "ins_outs",
+          "stepsDone": ["scanner.start"],
+          "kitEdition": "2026-12",
+          "practisedAt": 1795570500000,
+          "updatedAt": 1795399200000
+        }
+      ],
+      "signOffs": [
+        {
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "round": "scanner",
+          "signedOffBy": "0193a1b2-7c00-7000-8000-000000000011",
+          "signedOffAt": 1795570500000
+        }
+      ]
+    }
+  },
+  "scan-staff.postScanStaffByIdTrainingUndoSignOff": {
+    "request": {
+      "rounds": ["scanner"]
+    },
+    "response": {
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+      "name": "Sam Rivera",
+      "role": "door",
+      "disabledAt": null,
+      "rounds": [
+        {
+          "round": "scanner",
+          "needed": false,
+          "state": "not_started",
+          "practisedAt": 1795570500000,
+          "signedOff": {
+            "by": "Sam Rivera",
+            "byName": "Sam Rivera",
+            "at": 1795570500000
+          }
+        }
+      ],
+      "progress": [
+        {
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "round": "scanner",
+          "state": "not_started",
+          "run": "round",
+          "currentStep": "scanner.start",
+          "chapter": "ins_outs",
+          "stepsDone": ["scanner.start"],
+          "kitEdition": "2026-12",
+          "practisedAt": 1795570500000,
+          "updatedAt": 1795399200000
+        }
+      ],
+      "signOffs": [
+        {
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "round": "scanner",
+          "signedOffBy": "0193a1b2-7c00-7000-8000-000000000011",
+          "signedOffAt": 1795570500000
+        }
+      ]
+    }
+  },
+  "scan-staff.postScanStaffByIdTrainingResetPractice": {
+    "request": {
+      "rounds": ["scanner"]
+    },
+    "response": {
+      "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+      "name": "Sam Rivera",
+      "role": "door",
+      "disabledAt": null,
+      "rounds": [
+        {
+          "round": "scanner",
+          "needed": false,
+          "state": "not_started",
+          "practisedAt": 1795570500000,
+          "signedOff": {
+            "by": "Sam Rivera",
+            "byName": "Sam Rivera",
+            "at": 1795570500000
+          }
+        }
+      ],
+      "progress": [
+        {
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "round": "scanner",
+          "state": "not_started",
+          "run": "round",
+          "currentStep": "scanner.start",
+          "chapter": "ins_outs",
+          "stepsDone": ["scanner.start"],
+          "kitEdition": "2026-12",
+          "practisedAt": 1795570500000,
+          "updatedAt": 1795399200000
+        }
+      ],
+      "signOffs": [
+        {
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "round": "scanner",
+          "signedOffBy": "0193a1b2-7c00-7000-8000-000000000011",
+          "signedOffAt": 1795570500000
+        }
+      ]
+    }
   }
 }
