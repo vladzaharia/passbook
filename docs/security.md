@@ -178,7 +178,7 @@ Org names and the sender name reject controls, line separators and bidi marks at
 - Platform API keys made before 0142 have no expiry or IP list. They keep working and log `API_KEY_PLATFORM_UNBOUNDED` on each use; the console shows "No expiry". Revoke and reissue them. New platform keys need an IP list and an expiry of 30 days or less (90 with `platform:read` alone).
 - A platform key cannot act in a personal organization, and only its owner exports it. A platform admin may still close or reopen one. Reads of a personal organization's passes by a platform key are not blocked yet.
 - An org export link lasts 1 hour and works once. Pass and bundle links go to another address only when an org admin sends them.
-- Deploy and apply new D1 migrations yourself. Agents never deploy or use `--remote`.
+- A merge to `main` deploys: CI deploys every green `main` commit and applies its D1 migrations, whoever merged it. Agents never deploy by hand or use `--remote`.
 
 ## Platform keys
 
