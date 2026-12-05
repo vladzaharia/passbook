@@ -5,7 +5,7 @@ import { AcceptedButton, AcceptedStack } from './accepted-entry.tsx';
 import { AcceptedFrame } from './accepted-frame.tsx';
 import { AcceptedPanel } from './accepted-panel.tsx';
 import type { CurrentTemplate } from './model.ts';
-import { type AcceptedSource, getAcceptedSource } from './source.ts';
+import { type AcceptedSource, useAcceptedSource } from './source.ts';
 import { useAcceptedPasses } from './use-accepted-passes.ts';
 
 export interface AcceptedUi {
@@ -24,11 +24,12 @@ export interface AcceptedUi {
  */
 export function useAccepted({
   session,
-  source = getAcceptedSource(),
+  source: sourceProp,
   handheld,
   phone,
   started,
   result = null,
+  verdictKey = null,
   initialOpen = false,
 }: {
   session: ScanSession;
@@ -39,16 +40,20 @@ export function useAccepted({
   started: boolean;
   /** The scan result on screen, if any: it closes a phone's sheet, and its template reads This pass. */
   result?: { template: CurrentTemplate | null } | null;
+  /** Unique per verdict shown (the machine's `since`), so a verdict replacing another still closes a phone's sheet. */
+  verdictKey?: number | string | null;
   initialOpen?: boolean;
 }): AcceptedUi {
-  const verdict = result !== null;
+  const installed = useAcceptedSource();
+  const source = sourceProp === undefined ? installed : sourceProp;
   const current = result?.template ?? null;
+  const verdict = result ? (verdictKey ?? '') : null;
   const on = handheld && source !== null && session.templates.length > 0;
   const [open, setOpen] = useState(initialOpen);
   const { state, retry } = useAcceptedPasses(on ? source : null, open);
   // A phone's verdict fills the screen, so it closes the sheet; a tablet shows both, and the sheet marks This pass.
   useEffect(() => {
-    if (verdict && phone) setOpen(false);
+    if (verdict !== null && phone) setOpen(false);
   }, [verdict, phone]);
   if (!on) return { entry: null, layer: null };
   const count = state.status === 'ready' ? state.passes.length : session.templates.length;

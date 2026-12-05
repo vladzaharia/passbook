@@ -31,6 +31,13 @@ describe('a developer org key holds only the sandbox scopes', () => {
       ).rejects.toThrow(ceiling);
   });
 
+  it('answers a Live insert with the Live message, whatever its scopes', async () => {
+    for (const scopes of [['passes:read'], ['api-keys:write'], ['not-a-scope']])
+      await expect(makeApiKey(f, { orgId: developerOrg, scopes, mode: 'live' })).rejects.toThrow(
+        /Live/,
+      );
+  });
+
   it('refuses scopes that are not an array of text, on insert and on update', async () => {
     for (const scopes of ['[null]', '[{"a":1}]', '[1]', '{"passes:read":1}', '"passes:read"'])
       await expect(

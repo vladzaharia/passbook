@@ -4,7 +4,6 @@ import { SCAN_COPY } from '../../shared/copy/scan.ts';
 import { PHONE, useMediaQuery } from '../lib/media.ts';
 import { getMode } from '../lib/mode.ts';
 import { Buddy } from '../ui/art/buddy.tsx';
-import { useAccepted } from './accepted/use-accepted.tsx';
 import type { ScanApi } from './api/scan-api.ts';
 import { ScanAppView } from './app.tsx';
 import { useTagUi } from './assign/use-tag-ui.tsx';
@@ -12,6 +11,7 @@ import { feelOf } from './help/requester.ts';
 import { useHoldHelp } from './help/use-hold-help.ts';
 import { loopCard } from './loop-card.tsx';
 import { useEscapeKey, useLoopFlags, useOverlayReset, useSessionRefetch } from './loop-flags.ts';
+import { useLoopLayers } from './loop-layers.ts';
 import { LoopMenu } from './loop-menu.tsx';
 import { capsuleStateOf, loopScreen, tagExtraActions, tintDismisses } from './loop-screen.tsx';
 import { nextChecking } from './machine/derive.ts';
@@ -23,7 +23,6 @@ import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useVerdictHaptic } from './platform/use-verdict-haptic.ts';
 import { canPractise } from './practice/live-guard.ts';
 import { DeskPracticeProvider } from './practice-ui/desk-signal.tsx';
-import { usePracticeLayer } from './practice-ui/practice-layer.tsx';
 import { deskOf, resultOf, useApprovedBy } from './result/desk.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
 import { useHoldBadge } from './result/use-hold-badge.ts';
@@ -126,15 +125,10 @@ export function ScanLoop({
     hosts: !workspace,
   });
   const tags = useTagUi({ runtime, session, api, state: s, result, open, dispatch });
-  const practice = usePracticeLayer({
-    api,
-    session,
-    s,
-    now: Date.now,
-    store: runtime.rollCallQueue,
-    round: workspace ? 'desk' : 'scanner',
+  const { practice, acc } = useLoopLayers({
+    ...{ api, session, s, runtime, workspace },
+    ...{ handheld, phone, result, verdictKey: l.s === 'verdict' ? l.since : l.s },
   });
-  const acc = useAccepted({ session, handheld, phone, started: s.started, result });
   const lastUndo = last?.scanId && last.undoable && (last.outcome.undoUntil ?? 0) > now;
   const menu = (
     <LoopMenu

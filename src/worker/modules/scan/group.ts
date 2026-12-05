@@ -1,4 +1,5 @@
-import type { ScanCodeInput, ScanOutcome } from '../../../shared/contracts/scan.ts';
+import type { ScanOutcome } from '../../../shared/contracts/scan.ts';
+import type { ScanCodeInput } from '../../../shared/contracts/scan-act.ts';
 import { AppError, ValidationError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
