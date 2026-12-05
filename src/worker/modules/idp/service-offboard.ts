@@ -8,6 +8,7 @@ import { endSponsor, liveSponsorOf } from '../dev-access/repo-sponsors.ts';
 import { closeSandbox } from '../developer/repo-grants.ts';
 import { managerOf } from '../orgs/actor.ts';
 import { revokeActiveMembership } from '../orgs/repo-member-writes.ts';
+import { clearLinksOfUser } from '../scan/repo-staff-link.ts';
 import { setUserStatus } from '../users/service.ts';
 import { endSandboxDevicePasses } from '../workbench/device-pass-end.ts';
 import { offboardable, offboardPlan } from './offboard-plan.ts';
@@ -101,6 +102,7 @@ async function endAccess(
     });
   }
   await revokeAllGrants(db, plan.userId, auth.userId, now);
+  await clearLinksOfUser(ctx, plan.userId, auth.userId);
   const platform = {
     kind: 'platform',
     userId: auth.userId,

@@ -1,6 +1,6 @@
 import type { AssuranceLevel, BadgeFactor } from '../../../shared/contracts/assurance.ts';
 import type { Mode } from '../../../shared/contracts/common.ts';
-import { first, run } from '../../platform/db.ts';
+import { all, first, run } from '../../platform/db.ts';
 
 export type OverrideState = 'open' | 'pin' | 'granted' | 'used';
 
@@ -177,6 +177,22 @@ export async function approverGrantsSince(
     [orgId, approverStaffId, since],
   );
   return row?.n ?? 0;
+}
+
+/** Grants each approver in the org has given since `since`, in one read. Approvers with none are absent. */
+export async function approverGrantCountsSince(
+  db: D1Database,
+  orgId: string,
+  since: number,
+): Promise<Map<string, number>> {
+  const rows = await all<{ staff_id: string; n: number }>(
+    db,
+    `SELECT approver_staff_id AS staff_id, count(*) AS n FROM scan_overrides
+     WHERE org_id = ? AND approver_staff_id IS NOT NULL AND granted_at >= ?
+     GROUP BY approver_staff_id`,
+    [orgId, since],
+  );
+  return new Map(rows.map((r) => [r.staff_id, r.n]));
 }
 
 /** The holder's full name for the summary; null when the pass has no owner. */

@@ -101,8 +101,9 @@ export async function withIdempotency(
   /**
    * `reclaim: false` keeps an unsettled claim for good: a call that mints a secret must not run twice.
    * A refusal (an `AppError`) still releases the key; any other error may have come after the commit, so the claim stays.
+   * `keep` says the work has committed: then even a refusal leaves the claim, so a retry cannot repeat it.
    */
-  { reclaim = true }: { reclaim?: boolean } = {},
+  { reclaim = true, keep }: { reclaim?: boolean; keep?: () => boolean } = {},
 ): Promise<StoredResponse & { replayed: boolean }> {
   const db = ctx.env.DB;
   const hash = await sha256Hex(
@@ -122,7 +123,8 @@ export async function withIdempotency(
       try {
         result = await execute();
       } catch (error) {
-        if (reclaim || error instanceof AppError) await dropUnsettled(db, id, { hash });
+        if ((reclaim || error instanceof AppError) && !keep?.())
+          await dropUnsettled(db, id, { hash });
         throw error;
       }
       await settleRequest(db, id, result.status, JSON.stringify(result.body ?? null));

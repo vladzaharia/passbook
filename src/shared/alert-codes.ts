@@ -32,6 +32,12 @@ export const ALERT_CODES: readonly AlertRule[] = [
     windowMinutes: 1440,
     fields: ['orgId', 'mode'],
   },
+  {
+    code: 'WALLET_CREDENTIAL_REVOKED_WITH_PINS',
+    worker: 'wallet',
+    windowMinutes: 1440,
+    fields: ['orgId', 'count'],
+  },
   { code: 'ALERT_TEST', worker: 'wallet', windowMinutes: 10 },
   { code: 'binding.unsafe_config', worker: 'polaris-binding' },
   { code: 'binding.drift', worker: 'polaris-binding' },

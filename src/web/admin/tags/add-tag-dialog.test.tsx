@@ -1,4 +1,4 @@
-import { screen, waitFor } from '@testing-library/react';
+import { fireEvent, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { TAG_COPY, TAG_ERROR_COPY } from '@/shared/copy/tags.ts';
@@ -29,7 +29,7 @@ async function next(user: ReturnType<typeof userEvent.setup>) {
   await user.click(button);
 }
 
-function handlers(poll: () => Response = () => json(enrollmentFixture())) {
+function handlers(poll: () => Response = () => json(enrollmentFixture({ shownAt: Date.now() }))) {
   return {
     '/api/v1/nfc/scanners': () =>
       page([
@@ -78,7 +78,7 @@ describe('Assign tag dialog', () => {
       ...handlers(() =>
         json(
           ++reads < 2
-            ? enrollmentFixture()
+            ? enrollmentFixture({ shownAt: Date.now() })
             : enrollmentFixture({
                 state: 'done',
                 hint: '7F3A',
@@ -103,7 +103,7 @@ describe('Assign tag dialog', () => {
       ),
     });
     await next(user);
-    expect(await screen.findByText('Tap the tag on Front desk iPad')).toBeInTheDocument();
+    expect(await screen.findByText('Waiting for a tap')).toBeInTheDocument();
     expect(screen.getByText("Works with all of Maya Okafor's passes")).toBeInTheDocument();
     const body = JSON.parse(String(calls(fetchMock, 'POST', '/enrollments')[0]?.[1]?.body));
     expect(body).toEqual({ scannerId: 's1', binding: 'user' });
@@ -111,6 +111,8 @@ describe('Assign tag dialog', () => {
       await screen.findByText(TAG_COPY.dialog.done, {}, { timeout: 4000 }),
     ).toBeInTheDocument();
     expect(screen.getByText('ends 7 F 3 A')).toBeInTheDocument();
+    expect(screen.getByText("It opens Maya Okafor's passes")).toBeInTheDocument();
+    expect(screen.getByText('A tap shows their passes.')).toBeInTheDocument();
     await user.click(screen.getByRole('button', { name: 'Undo' }));
     await waitFor(() => expect(calls(fetchMock, 'DELETE', '/bindings/b1')).toHaveLength(1));
     expect(
@@ -123,7 +125,7 @@ describe('Assign tag dialog', () => {
     const onOpenChange = vi.fn();
     const { fetchMock } = renderTags(dialog(onOpenChange), handlers());
     await next(user);
-    await screen.findByText('Tap the tag on Front desk iPad');
+    await screen.findByText('Waiting for a tap');
     await waitFor(() => expect(screen.getByRole('button', { name: 'Cancel' })).toBeEnabled());
     await user.keyboard('{Escape}');
     await waitFor(() => expect(calls(fetchMock, 'DELETE', '/enrollments/e1')).toHaveLength(1));
@@ -138,15 +140,75 @@ describe('Assign tag dialog', () => {
     await next(user);
     expect(await screen.findByText("Front desk iPad didn't read a tag.")).toBeInTheDocument();
     expect(screen.getByText(TAG_COPY.dialog.timeout.sub)).toBeInTheDocument();
-    await user.click(screen.getByRole('button', { name: TAG_COPY.dialog.sendAgain }));
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
     await waitFor(() => expect(calls(fetchMock, 'POST', '/enrollments')).toHaveLength(2));
+  });
+
+  it('ticks step one when the scanner shows the request, and titles the tap for any reader', async () => {
+    const user = userEvent.setup();
+    renderTags(dialog(), handlers());
+    await next(user);
+    expect(await screen.findByText('Open on Front desk iPad')).toBeInTheDocument();
+    expect(screen.getByText('Hold the tag to Front desk iPad')).toBeInTheDocument();
+    expect(screen.getByText('Waiting for a tap')).toBeInTheDocument();
+  });
+
+  it('says it is still sending until the scanner shows the request', async () => {
+    const user = userEvent.setup();
+    renderTags(
+      dialog(),
+      handlers(() => json(enrollmentFixture())),
+    );
+    await next(user);
+    expect(await screen.findByText('Sending to Front desk iPad')).toBeInTheDocument();
+    expect(screen.queryByText('Waiting for a tap')).toBeNull();
+  });
+
+  it('ends step one and offers Retry when the request expires before it was shown', async () => {
+    const user = userEvent.setup();
+    const { fetchMock } = renderTags(
+      dialog(),
+      handlers(() => json(enrollmentFixture({ state: 'expired' }))),
+    );
+    await next(user);
+    expect(await screen.findByText('Not opened on Front desk iPad')).toBeInTheDocument();
+    expect(screen.queryByText('Sending to Front desk iPad')).toBeNull();
+    await user.click(screen.getByRole('button', { name: 'Retry' }));
+    await waitFor(() => expect(calls(fetchMock, 'POST', '/enrollments')).toHaveLength(2));
+    const body = JSON.parse(String(calls(fetchMock, 'POST', '/enrollments')[1]?.[1]?.body));
+    expect(body).toEqual({ scannerId: 's1', binding: 'user' });
+  });
+
+  it('ends step one when the pass is voided before it was shown', async () => {
+    const user = userEvent.setup();
+    renderTags(
+      dialog(),
+      handlers(() => problem(404, 'PASS_NOT_FOUND', 'Pass not found.')),
+    );
+    await next(user);
+    expect(await screen.findByText('Not opened on Front desk iPad')).toBeInTheDocument();
+    expect(screen.getByText(TAG_COPY.dialog.voided)).toBeInTheDocument();
+  });
+
+  it('sends one request for a double click on Retry', async () => {
+    const user = userEvent.setup();
+    const { fetchMock } = renderTags(
+      dialog(),
+      handlers(() => json(enrollmentFixture({ state: 'expired' }))),
+    );
+    await next(user);
+    const retry = await screen.findByRole('button', { name: 'Retry' });
+    fireEvent.click(retry);
+    fireEvent.click(retry);
+    await waitFor(() => expect(calls(fetchMock, 'POST', '/enrollments').length).toBeGreaterThan(1));
+    expect(calls(fetchMock, 'POST', '/enrollments')).toHaveLength(2);
   });
 
   it('cancels the request when Back leaves the Tap step', async () => {
     const user = userEvent.setup();
     const { fetchMock } = renderTags(dialog(), handlers());
     await next(user);
-    await screen.findByText('Tap the tag on Front desk iPad');
+    await screen.findByText('Waiting for a tap');
     await user.click(screen.getByRole('button', { name: 'Back' }));
     await waitFor(() => expect(calls(fetchMock, 'DELETE', '/enrollments/e1')).toHaveLength(1));
     expect(
@@ -157,11 +219,11 @@ describe('Assign tag dialog', () => {
   it('shows the tag error and keeps waiting', async () => {
     const user = userEvent.setup();
     renderTags(dialog(), {
-      ...handlers(() => json(enrollmentFixture({ errorCode: 'TAG_LOST' }))),
+      ...handlers(() => json(enrollmentFixture({ errorCode: 'TAG_LOST', shownAt: Date.now() }))),
     });
     await next(user);
     expect(await screen.findByText(TAG_ERROR_COPY.TAG_LOST)).toBeInTheDocument();
-    expect(screen.getAllByText('Tap the tag on Front desk iPad').length).toBeGreaterThan(0);
+    expect(screen.getByText('Waiting for a tap')).toBeInTheDocument();
   });
 
   it('says the pass changed hands when completion is refused', async () => {
@@ -213,7 +275,7 @@ describe('Assign tag dialog', () => {
           ? problem(422, 'TAG_ID_INVALID', 'A tag ID has 4, 7 or 10 bytes.')
           : json(tagFixture()),
     });
-    await user.click(await screen.findByRole('radio', { name: TAG_COPY.assignMenu.type }));
+    await user.click(await screen.findByRole('radio', { name: /Type the ID/ }));
     const send = screen.getByRole('button', { name: TAG_COPY.dialog.assign });
     expect(send).toHaveAttribute('aria-disabled', 'true');
     await user.type(screen.getByRole('textbox', { name: TAG_COPY.type.field }), '04:A1');
@@ -238,7 +300,7 @@ describe('Assign tag dialog', () => {
         ]),
       '/api/v1/nfc/passes/p1/tags/assign': () => json(tagFixture({ id: 't9' })),
     });
-    await user.click(await screen.findByRole('radio', { name: TAG_COPY.assignMenu.spare }));
+    await user.click(await screen.findByRole('radio', { name: /Use a spare/ }));
     const send = screen.getByRole('button', { name: TAG_COPY.dialog.assign });
     expect(send).toHaveAttribute('aria-disabled', 'true');
     await user.click(await screen.findByRole('radio', { name: /Green fob/ }));
@@ -255,7 +317,7 @@ describe('Assign tag dialog', () => {
   it('says so when no tag is spare', async () => {
     const user = userEvent.setup();
     renderTags(dialog(), { ...handlers(), '/api/v1/nfc/tags': () => page([]) });
-    await user.click(await screen.findByRole('radio', { name: TAG_COPY.assignMenu.spare }));
+    await user.click(await screen.findByRole('radio', { name: /Use a spare/ }));
     expect(await screen.findByText(TAG_COPY.spare.empty)).toBeInTheDocument();
   });
 

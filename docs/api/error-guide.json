@@ -599,6 +599,12 @@
     "fix": "Edit or publish the open draft, shown in the message.",
     "retryable": false
   },
+  "CATALOG_PUBLISH_HELD": {
+    "title": "Publish on hold",
+    "when": "The version is held for 24 hours because its publish turns a gate on or up; it cannot be edited while held.",
+    "fix": "Wait for the hold to run, or cancel it in the Console, then edit the draft.",
+    "retryable": false
+  },
   "CATALOG_NOT_DRAFT": {
     "title": "Version is published",
     "when": "Published catalog versions are immutable.",
@@ -1901,6 +1907,12 @@
     "fix": "Send the status change in its own request, then the other edits.",
     "retryable": false
   },
+  "ORG_SUSPENDED": {
+    "title": "Organization suspended",
+    "when": "The organization was suspended while the operation ran, so it stopped.",
+    "fix": "Retry when the organization is active again.",
+    "retryable": false
+  },
   "PAIRING_INVALID": {
     "title": "Pairing code invalid",
     "when": "The pairing code is wrong, used or expired.",
@@ -2055,6 +2067,12 @@
     "title": "Preset not found",
     "when": "No preset with this name exists.",
     "fix": "Read the names with GET /api/v1/platform/entitlement-presets.",
+    "retryable": false
+  },
+  "PRESET_RAISE_SESSION_ONLY": {
+    "title": "Raise needs a console session",
+    "when": "A key tried to raise a feature for organizations on a preset, or to continue a raise a session started.",
+    "fix": "Make the change signed in to the console with a recent sign-in. A key may lower a feature, or change a preset no organization is on.",
     "retryable": false
   },
   "PRINTING_OFF": {
@@ -2469,6 +2487,12 @@
     "title": "Scanners to follow not allowed",
     "when": "A customer screen was given a scanner that is not a live scanner of its session, or its stored scanners no longer parse.",
     "fix": "Pick live scanners from the same session, after the session exists.",
+    "retryable": false
+  },
+  "NFC_READER_NOT_SUPPORTED": {
+    "title": "Device cannot have an NFC reader",
+    "when": "The device is not a Staff device or a kiosk, so it does not use an external NFC reader.",
+    "fix": "Use a Staff device or a kiosk.",
     "retryable": false
   },
   "SCANNING_DEVICE_NOT_FOUND": {
@@ -5393,6 +5417,12 @@
     "fix": "Present a rolling code or a secure tag.",
     "retryable": false
   },
+  "SCAN_LEVEL_TOP_REFUSED": {
+    "title": "Top is admin only",
+    "when": "A staff sign-in or approval minimum was set to top.",
+    "fix": "Choose low, medium or high.",
+    "retryable": false
+  },
   "OVERRIDE_LIMIT": {
     "title": "Too many overrides",
     "when": "The manager has used the organization's hourly override budget.",
@@ -5536,5 +5566,131 @@
     "when": "The roles sent hold more than one level, Admin with an add-on, or nothing.",
     "fix": "Send one level with any add-ons, or Admin alone.",
     "retryable": false
+  },
+  "BILLING_PROVIDER_CONFLICT": {
+    "title": "Billing provider conflict",
+    "when": "The billing provider holds a different record for this request.",
+    "fix": "Wait for the next reconciliation, or contact support with the request id.",
+    "retryable": false
+  },
+  "BILLING_PROVIDER_NOT_FOUND": {
+    "title": "Billing provider not found",
+    "when": "No billing provider with that name exists.",
+    "fix": "Use a provider name from the billing settings.",
+    "retryable": false
+  },
+  "BILLING_PROVIDER_REJECTED": {
+    "title": "Billing provider rejected",
+    "when": "The billing provider refused the request permanently.",
+    "fix": "Fix the request or the customer's billing record, then send it again.",
+    "retryable": false
+  },
+  "BILLING_PROVIDER_UNAVAILABLE": {
+    "title": "Billing provider unavailable",
+    "when": "The billing provider did not answer.",
+    "fix": "Send the request again in a few minutes.",
+    "retryable": true
+  },
+  "BILLING_WEBHOOK_SIGNATURE": {
+    "title": "Webhook signature invalid",
+    "when": "The billing provider's webhook signature did not verify.",
+    "fix": "Check the webhook signing secret and send the event again.",
+    "retryable": false
+  },
+  "CREDIT_CONFLICT": {
+    "title": "Credit changed",
+    "when": "The credit was changed by another request while you revoked it.",
+    "fix": "Reload the credit and retry if it is still active.",
+    "retryable": true
+  },
+  "CREDIT_NOT_FOUND": {
+    "title": "Credit not found",
+    "when": "No credit with that id exists in the organization.",
+    "fix": "Check the credit id and the organization in the path.",
+    "retryable": false
+  },
+  "CREDIT_REVOKED": {
+    "title": "Credit already revoked",
+    "when": "The credit was revoked earlier and its balance is zero.",
+    "fix": "Nothing to do; issue a new credit if one is needed.",
+    "retryable": false
+  },
+  "INVOICE_NOT_READY": {
+    "title": "Invoice not ready",
+    "when": "The invoice has not been prepared for manual collection yet.",
+    "fix": "Try again in a minute.",
+    "retryable": true
+  },
+  "INVOICE_NUMBER_TAKEN": {
+    "title": "Invoice number taken",
+    "when": "Another statement already uses that invoice number.",
+    "fix": "Send a different number.",
+    "retryable": false
+  },
+  "ONE_OFF_MISMATCH": {
+    "title": "Price changed",
+    "when": "The total you accepted for a one-off charge no longer matches the current price.",
+    "fix": "Review the new total and confirm it again.",
+    "retryable": false
+  },
+  "PAYMENT_AMOUNT_MISMATCH": {
+    "title": "Amount differs from the total",
+    "when": "The payment amount is not the statement total.",
+    "fix": "Send the statement total as the amount.",
+    "retryable": false
+  },
+  "PROVIDER_REMOTE_STATE": {
+    "title": "Collected by the provider",
+    "when": "The payment provider collects this invoice, so it is recorded there.",
+    "fix": "Record the change with the provider.",
+    "retryable": false
+  },
+  "REFUND_EXCEEDS_PAYMENT": {
+    "title": "Refund exceeds the payment",
+    "when": "The refund and earlier refunds are more than the payment.",
+    "fix": "Send an amount up to what is left to refund.",
+    "retryable": false
+  },
+  "STATEMENT_CONFLICT": {
+    "title": "Statement changed",
+    "when": "The statement changed after the revision you sent, or has no billing account to issue to.",
+    "fix": "Retrieve the statement, review it, and send its current revision.",
+    "retryable": true
+  },
+  "STATEMENT_DATE_RANGE": {
+    "title": "Date out of range",
+    "when": "The date is outside what the statement allows.",
+    "fix": "Send a date inside the range in the message.",
+    "retryable": false
+  },
+  "STATEMENT_NOT_FOUND": {
+    "title": "Statement not found",
+    "when": "No statement with that id exists.",
+    "fix": "List statements and use an id from the result.",
+    "retryable": false
+  },
+  "STATEMENT_RERATED": {
+    "title": "Figures changed",
+    "when": "Re-rating on current data changed the total, so the statement was not approved.",
+    "fix": "Retrieve the statement, review the new total, and approve its new revision.",
+    "retryable": true
+  },
+  "PLAN_QUOTED": {
+    "title": "Plan is set by a quote",
+    "when": "The plan is quoted, such as Enterprise, and cannot be set directly.",
+    "fix": "Send the organization a quote and set the plan when it accepts.",
+    "retryable": false
+  },
+  "SUBSCRIPTION_NOT_FOUND": {
+    "title": "No subscription in the period",
+    "when": "The organization had no subscription during the period being closed.",
+    "fix": "Check the period's dates and the organization's plan history, then send the request again.",
+    "retryable": false
+  },
+  "PRESET_MOVE_FAILED": {
+    "title": "Preset move failed",
+    "when": "No organization moved to the new preset.",
+    "fix": "Resume the publish.",
+    "retryable": true
   }
 }

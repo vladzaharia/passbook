@@ -87,12 +87,17 @@ describe('badge pass takeover', () => {
     expect(await devicesOf(pass)).toEqual([dev('a'), dev('b')]);
   });
 
-  /** Registers the racers together; each is either kept or refused with a 401, and exactly one is refused. */
+  /** Registers the racers together; each is either kept or refused with a retryable 503, and exactly one is refused. */
   async function race(pass: Pass, racers: string[]) {
     const outcomes = await Promise.allSettled(racers.map((d) => register(pass, d)));
     const refused = racers.filter((_, i) => outcomes[i]?.status === 'rejected');
     for (const o of outcomes)
-      if (o.status === 'rejected') expect(o.reason).toMatchObject({ status: 401 });
+      if (o.status === 'rejected')
+        expect(o.reason).toMatchObject({
+          status: 503,
+          code: 'APPLE_REGISTRATION_RACE',
+          headers: { 'retry-after': '5' },
+        });
     expect(refused).toHaveLength(1);
     return refused;
   }

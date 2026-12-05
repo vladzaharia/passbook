@@ -92,6 +92,12 @@ describe.each([
     expect(await d.row()).toMatchObject({ applied_at: null, applied_ok: null });
   });
 
+  it('ignores an epoch the server has not reached', async () => {
+    const d = await switched(to, `ahead-${to}`);
+    await send(d.headers, a(d.epoch + 1000));
+    expect(await d.row()).toMatchObject({ applied_at: null, applied_ok: null });
+  });
+
   it('keeps the first answer', async () => {
     const d = await switched(to, `first-${to}`);
     await send(d.headers, a(d.epoch));
@@ -109,21 +115,69 @@ describe.each([
   });
 });
 
-describe('a kiosk beat whose answer the grant refuses', () => {
-  it.each(['SCANNING_SESSION_PAUSED', 'SCANNING_SESSION_ENDED'])(
-    'answers 200 on %s',
-    async (code) => {
-      const d = await switched('kiosk', `beat-${code}`);
-      refuse.code = code;
-      try {
-        const res = await beat(d.headers, { type: 'kiosk', configEpoch: d.epoch, ok: true });
-        expect(res.status, await res.clone().text()).toBe(200);
-      } finally {
-        refuse.code = null;
-      }
-      expect(await d.row()).toMatchObject({ applied_at: null });
-    },
-  );
+describe('the answer fence', () => {
+  it('stores the narrow fallback of an operator that is too small', async () => {
+    const d = await switched('operator', 'narrow');
+    const res = await device(d.headers, {
+      type: 'operator',
+      configEpoch: d.epoch,
+      ok: true,
+      fallback: 'scanner',
+      reason: 'operator-too-small',
+    });
+    expect(res.status, await res.clone().text()).toBe(200);
+    expect(await d.row()).toMatchObject({ applied_ok: 1, fallback: 'scanner' });
+  });
+
+  it('refuses a fallback on a type that has none', async () => {
+    const d = await switched('operator', 'bad-fallback');
+    const res = await device(d.headers, {
+      type: 'operator',
+      configEpoch: d.epoch,
+      ok: true,
+      fallback: 'kiosk',
+    });
+    expect(res.status).toBe(422);
+    expect(await d.row()).toMatchObject({ applied_at: null, fallback: null });
+  });
+
+  it('another device cannot answer for this one', async () => {
+    const d = await switched('operator', 'owner');
+    const other = await switched('operator', 'bystander');
+    await device(other.headers, { type: 'operator', configEpoch: d.epoch, ok: true });
+    expect(await d.row()).toMatchObject({ applied_at: null, applied_ok: null });
+  });
+
+  it('a revoked device writes nothing', async () => {
+    const d = await switched('operator', 'revoked');
+    await run(fx.kit.env.DB, 'UPDATE scanners SET revoked_at = ? WHERE id = ?', [
+      fx.kit.clock.now(),
+      d.id,
+    ]);
+    const res = await device(d.headers, { type: 'operator', configEpoch: d.epoch, ok: true });
+    expect(res.status).toBeGreaterThanOrEqual(401);
+    expect(res.status).toBeLessThan(404);
+    expect(await d.row()).toMatchObject({ applied_at: null, applied_ok: null });
+  });
+});
+
+describe('a kiosk beat whose answer is not stored', () => {
+  it.each([
+    'SCANNING_SESSION_PAUSED',
+    'SCANNING_SESSION_ENDED',
+    'SCAN_CONFIG_CHANGED',
+    'NOT_AN_APP_ERROR',
+  ])('answers 200 when the store fails with %s', async (code) => {
+    const d = await switched('kiosk', `beat-${code}`);
+    refuse.code = code;
+    try {
+      const res = await beat(d.headers, { type: 'kiosk', configEpoch: d.epoch, ok: true });
+      expect(res.status, await res.clone().text()).toBe(200);
+    } finally {
+      refuse.code = null;
+    }
+    expect(await d.row()).toMatchObject({ applied_at: null });
+  });
 });
 
 /** The trigger by name: the migration number is the integrator's to renumber. */
@@ -142,5 +196,19 @@ describe('the history columns', () => {
         d.id,
       ]),
     ).rejects.toThrow(HISTORY_GUARD);
+  });
+
+  it.each([
+    ['applied_ok', '1'],
+    ['applied_at', '5'],
+    ['applied_reason', "'x'"],
+    ['fallback', "'x'"],
+    ['refused_offline', '3'],
+  ])('refuse an insert with %s already set', async (col, value) => {
+    const d = await switched('kiosk', `born-${col}`);
+    const sql = `INSERT INTO scanner_type_changes (id, org_id, mode, scanner_id, session_id, from_type, to_type, epoch_before, at, ${col})
+      SELECT 'forged-${col}', org_id, mode, scanner_id, session_id, to_type, from_type, epoch_before, at + 1, ${value}
+      FROM scanner_type_changes WHERE scanner_id = ? ORDER BY at DESC LIMIT 1`;
+    await expect(run(fx.kit.env.DB, sql, [d.id])).rejects.toThrow(HISTORY_GUARD);
   });
 });

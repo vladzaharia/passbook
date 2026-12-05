@@ -50,7 +50,9 @@ const WEBHOOK = {
 
 type User = ReturnType<typeof userEvent.setup>;
 const next = (user: User) =>
-  user.click(screen.getByRole('button', { name: /^(Next|Create( without mappings)?)$/ }));
+  user.click(
+    screen.getByRole('button', { name: /^(Next|Create connection|Create without mappings)$/ }),
+  );
 
 function setup(posts: Record<string, unknown>[], connector: Record<string, unknown> = WEBHOOK) {
   return renderApp('/admin/connections/new', {
@@ -138,7 +140,9 @@ describe('webhook sender picker', () => {
     await waitFor(() =>
       expect(router.state.location.pathname).toMatch(/\/connections\/c9\/setup$/),
     );
-    expect(await screen.findByRole('heading', { name: 'Add the webhook', level: 2 })).toBeVisible();
+    expect(
+      await screen.findByRole('heading', { name: 'Add it in Stripe', level: 2 }),
+    ).toBeVisible();
   });
 
   it('leaves the secret to the server for a sender that takes ours', async () => {

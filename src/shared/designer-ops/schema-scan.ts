@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ScanDisplayDocSchema } from '@/passkit/template/scan-display/schema.ts';
+import { ROLLING_INTERVALS } from '@/shared/rolling-code.ts';
 
 const ScanActionKindSchema = z.enum(['check_in', 'add', 'take', 'set', 'use_up']);
 const Nullable = <T extends z.ZodType>(schema: T) => schema.nullable().optional();
@@ -51,6 +52,10 @@ const PlanKind = z.enum(['always', 'timed', 'guest']);
 
 export const ScanSchemas = {
   'scan-lookup': z.strictObject({ op: z.literal('scan-lookup'), input: z.string() }),
+  'scan-rolling': z.strictObject({
+    op: z.literal('scan-rolling'),
+    interval: z.literal(ROLLING_INTERVALS).nullable(),
+  }),
   'scan-display': z.strictObject({ op: z.literal('scan-display'), display: ScanDisplayDocSchema }),
   'scan-enable': z.strictObject({ op: z.literal('scan-enable') }),
   'scan-action-add': z.strictObject({

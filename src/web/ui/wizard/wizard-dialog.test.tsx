@@ -22,10 +22,12 @@ function Harness({
   failWith,
   onFinish,
   notice,
+  convention,
 }: {
   failWith?: ApiError;
   onFinish?: () => unknown;
   notice?: ReactNode;
+  convention?: 'required' | 'optional';
 }) {
   const [name, setName] = useState('');
   const [ips, setIps] = useState('');
@@ -53,6 +55,7 @@ function Harness({
       wizard={w}
       finishLabel="Create thing"
       notice={notice}
+      {...(convention ? { convention } : {})}
       result={
         done ? { title: 'Copy it', body: <p>The secret</p>, onDone: () => undefined } : undefined
       }
@@ -92,6 +95,19 @@ async function through(user: ReturnType<typeof userEvent.setup>) {
 }
 
 describe('WizardDialog', () => {
+  it('stars required fields by default and says Optional under convention="optional"', () => {
+    const first = render(<Harness />);
+    expect(document.querySelector('[data-required-mark]')).not.toBeNull();
+    first.unmount();
+    render(<Harness convention="optional" />);
+    expect(document.querySelector('[data-required-mark]')).toBeNull();
+  });
+
+  it('has one height, so the footer stays put between steps', () => {
+    render(<Harness />);
+    expect(dialog().className).toContain('sm:h-[min(40rem,calc(92dvh-1rem))]');
+  });
+
   it('soft-disables Next: focusable, described by its hint, and a press shows and announces the errors', async () => {
     const user = userEvent.setup();
     render(<Harness />);

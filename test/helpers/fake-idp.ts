@@ -7,8 +7,8 @@ import type {
 } from '../../src/worker/modules/idp/types.ts';
 import { accountMethods } from './fake-idp-accounts.ts';
 import { type FakeAccount, groupMethods } from './fake-idp-groups.ts';
+import { fakeHealth } from './fake-idp-health.ts';
 import { newFakeSetup, setupMethods } from './fake-idp-setup.ts';
-import { signupHealth } from './fake-idp-signup.ts';
 import type { FakeIdp, FakeIdpOptions } from './fake-idp-types.ts';
 
 export type { FakeAccount, FakeGroup } from './fake-idp-groups.ts';
@@ -225,27 +225,8 @@ export function createFakeIdp(options: FakeIdpOptions = {}): FakeIdp {
     },
     async health(): Promise<IdpHealth> {
       enter('health');
-      return {
-        ok: !idp.frozen,
-        unsafe: [],
-        warnings: [],
-        blocked: groupsApi.blockedTargets(),
-        groups: {
-          console: 'passbook_console',
-          developer:
-            options.developerGroup === undefined ? 'passbook_developers' : options.developerGroup,
-          users: 'passbook_users',
-        },
-        layout: 'v2',
-        transport: 'https',
-        layoutSuspect: false,
-        keyExpiresAt: null,
-        checkedAt: now(),
-        mode: idp.mode,
-        frozen: idp.frozen,
-        budget: {},
-        ...signupHealth(setup),
-      };
+      const blocked = groupsApi.blockedTargets();
+      return fakeHealth({ options, setup, mode: idp.mode, frozen: idp.frozen, blocked, at: now() });
     },
     async createSignup(spec, ctx) {
       enter('createSignup', true);

@@ -1,6 +1,7 @@
 import type { Context } from 'hono';
 import type { AppBindings } from '../../platform/context.ts';
 import { AppError } from '../../platform/errors.ts';
+import { noteRefusalOf } from '../kiosk/network-refusal.ts';
 import { CACHE_CAUSED, isFinalRefusal } from './act-fast-denial.ts';
 
 /** Re-runs a request's guard from a fresh read; registered only when the guard was served from the cache. */
@@ -30,7 +31,31 @@ export async function retryOnStaleGuard<T>(
     )
       throw error;
     redos.delete(c);
-    await redo();
+    try {
+      await redo();
+    } catch (refused) {
+      // The fresh guard refuses as a miss would: a kiosk's network refusal still records its event.
+      noteRefusalOf(c, refused);
+      throw refused;
+    }
     return run();
+  }
+}
+
+/**
+ * The type fence reads the stored type from the guard's reads, which a grant-path hit may serve stale for
+ * up to its ttl. A fence refusal from a hit runs the guard once more from a fresh read, which answers as a miss would.
+ */
+export async function guardWithStaleFence(
+  c: Context<AppBindings>,
+  guard: () => Promise<void>,
+): Promise<void> {
+  try {
+    await guard();
+  } catch (error) {
+    const redo = redos.get(c);
+    if (!redo || !(error instanceof AppError) || error.code !== 'DEVICE_TYPE_CHANGED') throw error;
+    redos.delete(c);
+    await redo();
   }
 }

@@ -8,26 +8,29 @@ import { AppError } from '../../platform/errors.ts';
 import { createSafeFetch } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import {
+  isStatementOp,
+  type OutboxDone,
+  performStatementOp,
+  statementSuperseded,
+} from './outbox-statement-ops.ts';
+import {
   claimRow,
-  customerRef,
   finishDone,
   finishEnd,
   finishRetry,
-  hasNewerPending,
   killExpired,
-  nextCandidate,
   OUTBOX_MAX_ATTEMPTS,
-  type OutboxRow,
-  type RefWrite,
 } from './repo-outbox.ts';
-import { dueOrgs, loadCustomerSync } from './repo-outbox-load.ts';
+import {
+  customerRef,
+  dueOrgs,
+  hasNewerPending,
+  loadCustomerSync,
+  nextCandidate,
+  type OutboxRow,
+} from './repo-outbox-load.ts';
 
 const ROWS_PER_MESSAGE = 10;
-
-interface Done {
-  remoteId: string | null;
-  ref: RefWrite | null;
-}
 
 /** `billing.outbox`: claims and sends the org's due rows in order, at most ten per message. */
 export async function handleBillingOutbox(
@@ -53,6 +56,7 @@ function logDead(ctx: ServiceContext, row: OutboxRow, code: string): void {
 }
 
 async function superseded(ctx: ServiceContext, row: OutboxRow): Promise<boolean> {
+  if (isStatementOp(row.op)) return statementSuperseded(ctx, row);
   if (row.op !== 'customer.sync') return false;
   if (await hasNewerPending(ctx.env.DB, row)) return true;
   const ref = await customerRef(ctx.env.DB, row.provider, row.org_id);
@@ -63,7 +67,7 @@ async function perform(
   ctx: ServiceContext,
   provider: BillingProvider,
   row: OutboxRow,
-): Promise<Done | 'nothing'> {
+): Promise<OutboxDone | 'nothing'> {
   const call = { now: ctx.clock.now(), idempotencyKey: row.idempotency_key };
   const def = providerDefinition(row.provider);
   const ref = await customerRef(ctx.env.DB, row.provider, row.org_id);
@@ -103,7 +107,7 @@ async function perform(
       },
     };
   }
-  throw new ProviderRejected('INVALID', 'This outbox operation has no sender yet.');
+  return performStatementOp(ctx, provider, def, row, ref);
 }
 
 async function runRow(ctx: ServiceContext, row: OutboxRow, token: string): Promise<void> {
@@ -111,7 +115,7 @@ async function runRow(ctx: ServiceContext, row: OutboxRow, token: string): Promi
     await finishEnd(ctx, row, token, { state: 'superseded' }, ctx.clock.now());
     return;
   }
-  let done: Done | 'nothing';
+  let done: OutboxDone | 'nothing';
   try {
     const provider = providerFor(
       ctx.env as unknown as Record<string, unknown>,

@@ -6,7 +6,7 @@ import { Badge, Button, detailError, PageHeader, QueryFailed, toast } from '@/we
 import { MatrixEditor } from './matrix-editor.tsx';
 import { matrixPlans } from './matrix-model.ts';
 import { MatrixSkeleton } from './matrix-states.tsx';
-import { PublishSlot, ResumeSlot } from './publish-slot.tsx';
+import { HoldSlot, PublishSlot, ResumeSlot } from './publish-slot.tsx';
 import { STATUS_LABEL, useCatalogVersion, useCatalogVersions, useCreateDraft } from './queries.ts';
 
 const NO_SUCH_VERSION = new ApiError({
@@ -63,12 +63,15 @@ export function CatalogFeaturesPage({ versionId }: { versionId: number }) {
         }
         actions={
           isDraft ? (
-            <PublishSlot
-              version={draft.version}
-              plans={matrixPlans(draft)}
-              blocked={blocked}
-              dirty={dirty}
-            />
+            <>
+              <HoldSlot version={draft.version} />
+              <PublishSlot
+                version={draft.version}
+                plans={matrixPlans(draft)}
+                blocked={blocked}
+                dirty={dirty}
+              />
+            </>
           ) : (
             <>
               <ResumeSlot version={draft.version} plans={matrixPlans(draft)} />

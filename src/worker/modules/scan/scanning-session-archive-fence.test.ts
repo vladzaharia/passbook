@@ -71,6 +71,9 @@ describe('every write on an archived session is fenced', () => {
       'POST /api/v1/scanning-sessions/:id/devices/:deviceId/reload': [
         `${base}/devices/${d.id}/reload`,
       ],
+      'POST /api/v1/scanning-sessions/:id/devices/:deviceId/nfc-reader/forget': [
+        `${base}/devices/${d.id}/nfc-reader/forget`,
+      ],
       'POST /api/v1/scanning-sessions/:id/devices/:deviceId/clear-pin-lock': [
         `${base}/devices/${d.id}/clear-pin-lock`,
       ],

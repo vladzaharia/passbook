@@ -1079,6 +1079,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -1188,7 +1192,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -1453,6 +1458,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -1562,7 +1571,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -1848,6 +1858,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -1957,7 +1971,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -2222,6 +2237,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -2331,7 +2350,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -2598,6 +2618,10 @@
             "adminName": "Sam Rivera"
           }
         },
+        "offlineSeal": {
+          "kid": "k7Qm2xVd9LpA",
+          "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+        },
         "principal": "scanner",
         "state": "ready",
         "branding": {
@@ -2707,7 +2731,8 @@
               "factor": "static",
               "pin": "personal"
             },
-            "stepLevel": "low"
+            "stepLevel": "low",
+            "stepUntil": 1798790399999
           }
         },
         "levels": {
@@ -3672,6 +3697,7 @@
           "status": "active",
           "state": "in",
           "day": false,
+          "gone": false,
           "g": "1"
         }
       ],
@@ -3711,8 +3737,7 @@
           "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
           "method": "camera",
           "clientTs": 18,
-          "direction": "in",
-          "override": false
+          "direction": "in"
         }
       ],
       "roster": {
@@ -3980,7 +4005,8 @@
               }
             }
           },
-          "conflict": false
+          "conflict": false,
+          "unreadable": false
         }
       ]
     }
@@ -4788,7 +4814,9 @@
         "usedScanId": "0193a1b2-7c00-7000-8000-000000000043",
         "version": 3
       },
-      "responders": 20
+      "responders": 20,
+      "needsLevel": "low",
+      "reachable": false
     }
   },
   "scan.getScanHelp": {
@@ -4880,6 +4908,17 @@
         "holder": "Ada Example",
         "passLabel": "Day pass",
         "photoUrl": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ"
+      },
+      "requesterName": "Sam Rivera",
+      "deviceName": "Front desk tablet",
+      "needsLevel": "low",
+      "summary": {
+        "action": "Let in again",
+        "amount": null,
+        "max": null,
+        "reason": "Already scanned today.",
+        "holder": "Ada Example",
+        "device": "iPhone 15"
       }
     }
   },
@@ -5276,6 +5315,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -5385,7 +5428,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -5773,6 +5817,7 @@
         "tech": "a",
         "source": "native"
       },
+      "prove": ["prove"],
       "bind": {
         "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
         "scope": "pass"
@@ -6211,6 +6256,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -6320,7 +6369,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -6589,6 +6639,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -6698,7 +6752,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -6966,6 +7021,10 @@
           "adminName": "Sam Rivera"
         }
       },
+      "offlineSeal": {
+        "kid": "k7Qm2xVd9LpA",
+        "spki": "MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w=="
+      },
       "principal": "scanner",
       "state": "ready",
       "branding": {
@@ -7075,7 +7134,8 @@
             "factor": "static",
             "pin": "personal"
           },
-          "stepLevel": "low"
+          "stepLevel": "low",
+          "stepUntil": 1798790399999
         }
       },
       "levels": {
@@ -7188,6 +7248,47 @@
       "type": "scanner",
       "configEpoch": 3,
       "suspended": false
+    }
+  },
+  "scan.getScanKioskRoster": {
+    "response": {
+      "entries": [
+        {
+          "h": "60b3de0c71978be13cc004e3fc023546",
+          "status": "active",
+          "state": "in",
+          "day": false
+        }
+      ],
+      "cursor": "c1.4812",
+      "asOf": 1795570500000,
+      "validUntil": 1798790399999,
+      "sig": "2bd2696064b55af28816fc2e99ee4b1090adbe06e5f233350866c2b23de6f835"
+    }
+  },
+  "scan.postScanKioskBatch": {
+    "request": {
+      "items": [
+        {
+          "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+          "code": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+          "method": "camera",
+          "clientTs": 18
+        }
+      ],
+      "roster": {
+        "asOf": 1795570500000,
+        "validUntil": 1798790399999,
+        "sig": "afab2ba9737861afeedb66045985853b5a12aa4c1ccd5347a987a7932f284ad0"
+      }
+    },
+    "response": {
+      "items": [
+        {
+          "idempotencyKey": "0193a1b2-7c00-7000-8000-0000000000aa",
+          "synced": false
+        }
+      ]
     }
   }
 }

@@ -157,6 +157,13 @@ export async function registerDevice(
       pushToken,
       now,
     });
+    if (added.raced)
+      throw new AppError(
+        'APPLE_REGISTRATION_RACE',
+        503,
+        'Another device registered this pass at the same time. Try again.',
+        { headers: { 'retry-after': '5' } },
+      );
     if (!added.created) throw unauthorized();
   } catch (error) {
     // The pass is at the cap: the trigger aborts the batch.

@@ -16,7 +16,14 @@ import { recordPassEvents } from '../events/record.ts';
 import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { type Rotation, rotateIfClaimed, rotateIfDelivered } from './claim-rotate.ts';
-import { printCodeGlobalRef, printCodeOf, printCodeRef, printRosterHash } from './codes.ts';
+import {
+  currentPrintKeyVersion,
+  printCodeGlobalRef,
+  printCodeOf,
+  printCodeRef,
+  printKeyVersionLive,
+  printRosterHash,
+} from './codes.ts';
 import { paperTicket } from './paper.ts';
 import { paperHash } from './paper-hash.ts';
 import { dropPrintPdfs } from './pdf-drop.ts';
@@ -37,13 +44,16 @@ export interface PrintCaller {
   rotation?: Rotation;
 }
 
-const codeOf = async (ctx: ServiceContext, pass: Pass, print: PassPrint): Promise<string> =>
-  printCodeOf(ctx.env, {
+const codeOf = async (ctx: ServiceContext, pass: Pass, print: PassPrint): Promise<string> => {
+  const facts = await repo.codeFactsOf(ctx.env.DB, pass.orgId, print.id, pass.id);
+  return printCodeOf(ctx.env, {
     id: print.id,
-    passId: await repo.codePassIdOf(ctx.env.DB, pass.orgId, print.id, pass.id),
+    passId: facts.passId,
     orgId: pass.orgId,
     mode: pass.mode,
+    keyVersion: facts.keyVersion,
   });
+};
 
 /** Spends one change of the hour's allowance; the increment is the check, so concurrent calls cannot overshoot. */
 async function spend(ctx: ServiceContext, pass: Pass, caller: PrintCaller): Promise<void> {
@@ -70,7 +80,7 @@ export async function mintPrint(
   ctx: ServiceContext,
   caller: PrintCaller,
   passIn: Pass,
-  replace: boolean,
+  replaceRequested: boolean,
 ): Promise<MintedPrint> {
   let pass = passIn;
   let writer = caller.writer;
@@ -87,6 +97,10 @@ export async function mintPrint(
   if (!(await existingChannels(ctx, pass)).paper.on)
     throw new ConflictError('Printing is off for this ticket.', 'PRINTING_OFF');
   const existing = await repo.activePrint(ctx.env.DB, pass.orgId, pass.id);
+  // A print whose key version left env cannot show or verify its code: opening it again reprints it under the current version.
+  const replace =
+    replaceRequested ||
+    (existing !== null && !printKeyVersionLive(ctx.env, existing.codeKeyVersion));
   if (existing && !replace) {
     // The holder or staff opens the print again: it is drawn from the pass as it is now.
     await refreshActivePrint(ctx, caller.writer, pass);
@@ -109,14 +123,19 @@ export async function mintPrint(
   }
   const id = ctx.ids.id();
   const generation = await repo.nextGeneration(ctx.env.DB, pass.orgId, pass.id);
+  const keyVersion = currentPrintKeyVersion(ctx.env);
+  // A floor above the current version would mint a print that is retired on arrival.
+  if (!printKeyVersionLive(ctx.env, keyVersion))
+    throw new ConflictError('Print codes are unavailable.', 'PRINT_CODE_UNAVAILABLE');
   const code = await printCodeOf(ctx.env, {
     id,
     passId: pass.id,
     orgId: pass.orgId,
     mode: pass.mode,
+    keyVersion,
   });
-  const codeHash = await printCodeRef(ctx.env, pass.orgId, pass.mode, code);
-  const globalRef = await printCodeGlobalRef(ctx.env, code);
+  const codeHash = await printCodeRef(ctx.env, pass.orgId, pass.mode, code, keyVersion);
+  const globalRef = await printCodeGlobalRef(ctx.env, code, keyVersion);
   if (!codeHash || !globalRef)
     throw new ConflictError('Print codes are unavailable.', 'PRINT_CODE_UNAVAILABLE');
   const ticket = await paperTicket(ctx, pass, writer.by === 'holder' ? 'holder' : 'staff');
@@ -128,9 +147,11 @@ export async function mintPrint(
       id,
       codeHash,
       globalRef,
+      keyVersion,
       rosterHash: await printRosterHash(code),
       generation,
       passVersion: pass.version,
+      templateId: pass.templateId,
       templateVersion: pass.templateVersion,
       paperHash: ticket ? await paperHash(ticket) : null,
     },

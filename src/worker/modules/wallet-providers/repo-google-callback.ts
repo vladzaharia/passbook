@@ -3,6 +3,7 @@ import type { Envelope } from '../../platform/crypto.ts';
 import { batch, first, stmt } from '../../platform/db.ts';
 import { UnavailableError } from '../../platform/errors.ts';
 import { REVISION_EXPR } from './repo-accounts.ts';
+import { googleBadgeSaveStmts } from './repo-google-badge-saves.ts';
 import { walletHolderEventStmt } from './repo-holder-events.ts';
 import { walletInstanceOperationCurrentSql } from './repo-instance-proof.ts';
 import { pinnedKeysetSql } from './repo-keyset-pin.ts';
@@ -224,12 +225,15 @@ function googleReceiptProof(binding: GoogleCallbackBinding, input: GoogleCallbac
   return { join, guard, params };
 }
 
-/** Commit the replay reservation and encrypted receipt in one D1 transaction. */
+/** What a stored receipt did: `held` when this save held a linked badge. */
+export type ReceiptOutcome = 'stored' | 'held';
+
+/** Commit the replay reservation and encrypted receipt in one D1 transaction; `held` when this save held a linked badge. */
 export async function putGoogleCallbackReceipt(
   db: D1Database,
   binding: GoogleCallbackBinding,
   input: GoogleCallbackReceiptInput,
-): Promise<boolean> {
+): Promise<ReceiptOutcome | null> {
   const { envelope } = input;
   const { join, guard, params } = googleReceiptProof(binding, input);
   const column = input.eventType === 'save' ? 'saved_at' : 'holder_removed_at';
@@ -283,8 +287,14 @@ export async function putGoogleCallbackReceipt(
       WHERE id = ? AND EXISTS (SELECT 1 FROM wallet_google_callback_receipts WHERE id = ?)`,
       [input.now, binding.instanceId, input.id],
     ),
+    ...googleBadgeSaveStmts(db, binding, {
+      receiptId: input.id,
+      type: input.eventType,
+      now: input.now,
+    }),
   ]);
-  return results[0]?.results.length === 1 && results[1]?.results.length === 1;
+  if (results[0]?.results.length !== 1 || results[1]?.results.length !== 1) return null;
+  return results[5]?.results.length === 1 ? 'held' : 'stored';
 }
 
 /** Bind the acknowledgement to the committed receipt, replay reservation and current proof. */

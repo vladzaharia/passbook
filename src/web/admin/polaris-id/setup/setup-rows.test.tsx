@@ -130,3 +130,55 @@ describe('groups item', () => {
     expect(chips().map((c) => c.textContent)).toEqual(['platform_adminNeeded', 'usersNeeded']);
   });
 });
+
+describe('owner step', () => {
+  const owner = {
+    key: 'client',
+    status: 'blocked',
+    owner: true,
+    reason: 'client_not_found',
+  } as SetupItem;
+
+  it('shows the Polaris ID link and an open check as instructions', () => {
+    render(
+      <ul>
+        <SetupRow item={owner} n={3} origin="https://id.example.com" />
+      </ul>,
+    );
+    expect(screen.getByText('In Polaris ID')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: /Open Polaris ID/ })).toHaveAttribute(
+      'href',
+      'https://id.example.com',
+    );
+    expect(screen.getByText('Not done yet. Use Check now after.')).toBeInTheDocument();
+  });
+
+  it('keeps the runbook link on an owner step that is not blocked', () => {
+    render(
+      <ul>
+        <SetupRow item={{ ...owner, status: 'needed' }} n={3} origin="https://id.example.com" />
+      </ul>,
+    );
+    expect(screen.queryByText('Finish in Polaris ID')).toBeNull();
+    expect(screen.getByRole('link', { name: /Runbook/ })).toBeInTheDocument();
+  });
+
+  it('has no link when Polaris ID has no origin', () => {
+    render(
+      <ul>
+        <SetupRow item={owner} n={3} origin={null} />
+      </ul>,
+    );
+    expect(screen.queryByRole('link', { name: /Open Polaris ID/ })).toBeNull();
+    expect(screen.getByText('Not done yet. Use Check now after.')).toBeInTheDocument();
+  });
+
+  it('shows no instructions for a step the owner is not blocking', () => {
+    render(
+      <ul>
+        <SetupRow item={{ ...owner, owner: false }} n={3} origin="https://id.example.com" />
+      </ul>,
+    );
+    expect(screen.queryByText('Not done yet. Use Check now after.')).toBeNull();
+  });
+});

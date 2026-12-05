@@ -1,4 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { expectProblem } from '../../../../test/helpers/denial.ts';
 import { run } from '../../platform/db.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
@@ -42,6 +43,26 @@ describe('kiosk principal (K-D4)', () => {
     expect(res.status).toBe(200);
     expect(seen).toHaveLength(1);
     expect(seen[0]?.staff).toBeNull();
+  });
+});
+
+describe('kiosk routes with an admin-setup actor', () => {
+  it('refuses Find me, code and confirm, and the lookup never runs', async () => {
+    const templateId = await kit.scanTemplate('Gym', {
+      actions: [{ id: 'enter', label: 'Check in', kind: 'check_in' }],
+    });
+    const k = await pairKiosk(kit, templateId);
+    const scope = { orgId: kit.org.id, timeZone: 'UTC', setupId: k.id };
+    const bodies: [string, unknown][] = [
+      ['/kiosk/lookup', { kind: 'email', value: 'a@b.co' }],
+      ['/kiosk/code', { code: 'ZZZZZZ' }],
+      ['/kiosk/confirm', { lookupId: 'x', passId: 'x' }],
+    ];
+    for (const [path, body] of bodies) {
+      const res = await kit.post(kit.admin(), path, { ...(body as object), scope });
+      await expectProblem(res, 403, ['KIOSK_ONLY', 'SCAN_ADMIN_SETUP_REQUIRED']);
+    }
+    expect(seen).toHaveLength(0);
   });
 });
 

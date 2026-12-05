@@ -507,7 +507,7 @@ describe('idp_drift and idp_target_state', () => {
         }),
       );
     expect(await drift({ kind: 'bogus' })).toMatch(/CHECK/);
-    expect(await drift({ target: 'personal' })).toBeNull();
+    for (const target of ['personal', 'staff', 'beta']) expect(await drift({ target }), target).toBeNull();
     for (const target of ['admin', 'g:', 'g:A', 'g:a', 'g:ab-c', `g:${'a'.repeat(41)}`])
       expect(await drift({ target }), target).toMatch(/CHECK/);
     expect(await drift({ resolved_at: now })).toMatch(/CHECK/);
@@ -536,6 +536,8 @@ describe('idp_drift and idp_target_state', () => {
     expect(await state('console')).toBeNull();
     expect(await state('console')).toMatch(/UNIQUE/);
     expect(await state('personal')).toBeNull();
+    expect(await state('staff')).toBeNull();
+    expect(await state('beta')).toBeNull();
     expect(await state('g:ok_group')).toBeNull();
     expect(
       await insert('idp_target_state', { subject: 'st', target: 'support', presence: 'owner' }),

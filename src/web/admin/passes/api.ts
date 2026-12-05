@@ -270,6 +270,11 @@ export function usePassActions(id: string) {
       onMutate: currentUser,
       onSuccess: refresh,
     }),
+    resetPersonalization: useMutation({
+      mutationFn: () => api.post(`/api/v1/passes/${id}/personalization/reset`, OkSchema),
+      onMutate: currentUser,
+      onSuccess: refresh,
+    }),
     unassign: useMutation({
       mutationFn: () => api.post('/api/v1/holders/unassign', HolderSchema, { passId: id }),
       onMutate: currentUser,

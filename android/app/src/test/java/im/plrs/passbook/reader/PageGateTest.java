@@ -46,6 +46,31 @@ public final class PageGateTest {
         assertFalse(gate.open());
     }
 
+    @Test public void eventsGoOnlyToTheConfiguredOrigin() {
+        PageGate gate = new PageGate(DEV);
+        gate.pageStarted("https://passbook.mobile/scan");
+        assertTrue(gate.openFor("https://passbook.mobile"));
+        assertFalse(gate.openFor(DEV));
+        assertFalse(gate.openFor(""));
+        assertFalse(gate.openFor(null));
+        gate.pageStarted(DEV + "/scan");
+        assertTrue(gate.openFor(DEV));
+        assertFalse(gate.openFor("https://passbook.mobile"));
+        gate.reset();
+        assertFalse(gate.openFor(DEV));
+    }
+
+    @Test public void aLockedSubframeIsAScanPathDataOrBlob() {
+        String app = "https://passbook.mobile";
+        assertTrue(WebSurface.subframeAllowed(app + "/scan/frame", app, "/scan/frame"));
+        assertTrue(WebSurface.subframeAllowed("data:text/html,x", app, null));
+        assertTrue(WebSurface.subframeAllowed("blob:https://passbook.mobile/1", app, "/1"));
+        assertFalse(WebSurface.subframeAllowed(app + "/admin", app, "/admin"));
+        assertFalse(WebSurface.subframeAllowed(app + "/scanner", app, "/scanner"));
+        assertFalse(WebSurface.subframeAllowed("https://evil.example/scan", app, "/scan"));
+        assertFalse(WebSurface.subframeAllowed(ReaderConfig.LOCAL_ORIGIN + "/scan", app, "/scan"));
+    }
+
     @Test public void trustedPageIsAnyPathOnTheConfiguredTrustedOrigin() {
         PageGate gate = new PageGate("");
         assertFalse(gate.trustedPage());
@@ -80,5 +105,42 @@ public final class PageGateTest {
         url[0] = "https://passbook.mobile/scan/desk";
         gate.pageStarted("https://passbook.mobile/admin");
         assertFalse("the recorded start is not the scanner", gate.open());
+    }
+
+    @Test public void trustedPageNeedsTheLiveUrlOnTheConfiguredOriginToo() {
+        PageGate gate = new PageGate(DEV);
+        String origin = "https://passbook.mobile";
+        String[] url = {"https://evil.example/landing"};
+        gate.live(() -> url[0]);
+        gate.pageStarted(origin + "/admin");
+        assertFalse("navigation to a trusted page started but the untrusted page is still live", gate.trustedPage(origin));
+        url[0] = origin + "/admin";
+        assertTrue(gate.trustedPage(origin));
+        url[0] = "https://wallet.plrs.im/admin";
+        assertFalse("the live page is trusted but not the configured origin", gate.trustedPage(origin));
+        url[0] = null;
+        assertFalse(gate.trustedPage(origin));
+        url[0] = origin + "/admin";
+        gate.pageStarted("https://evil.example/admin");
+        assertFalse("the recorded start is untrusted", gate.trustedPage(origin));
+    }
+
+    @Test public void eventsNeedTheLiveUrlOnTheConfiguredScanner() {
+        PageGate gate = new PageGate(DEV);
+        String origin = "https://passbook.mobile";
+        String[] url = {origin + "/scan"};
+        gate.live(() -> url[0]);
+        gate.pageStarted(origin + "/scan");
+        assertTrue(gate.openFor(origin));
+        url[0] = "https://evil.example/scan";
+        assertFalse("untrusted live origin", gate.openFor(origin));
+        url[0] = origin + "/admin";
+        assertFalse("trusted live page that is not the scanner", gate.openFor(origin));
+        url[0] = "https://wallet.plrs.im/scan";
+        assertFalse("trusted scanner on another origin", gate.openFor(origin));
+        url[0] = null;
+        assertFalse(gate.openFor(origin));
+        url[0] = origin + "/scan/desk";
+        assertTrue(gate.openFor(origin));
     }
 }

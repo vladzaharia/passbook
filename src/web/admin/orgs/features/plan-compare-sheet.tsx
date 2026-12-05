@@ -11,8 +11,8 @@ import {
 import { optionLines, readOption, recipeText } from '@/shared/entitlement-options.ts';
 import { planFacts } from '@/shared/plan-facts.ts';
 import { cn } from '@/web/lib/cn.ts';
-import { formatCount, formatDateTime } from '@/web/lib/format.ts';
-import { Badge, Sheet, SheetContent } from '@/web/ui/index.ts';
+import { formatCount, formatDateTimeIn } from '@/web/lib/format.ts';
+import { Badge, Button, Sheet, SheetContent } from '@/web/ui/index.ts';
 import { planIcon } from './plan-icons.ts';
 
 /** A cell: the text a reader sees and what a screen reader says when that is not the same. */
@@ -102,16 +102,22 @@ export function PlanCompareSheet({
   picked,
   updatedAt,
   onClose,
+  onPick,
 }: {
   plans: readonly PresetOptionDto[];
   current: string;
   picked: string;
   updatedAt: number | null;
   onClose: () => void;
+  /** Adds a Pick button under each plan other than the picked one. */
+  onPick?: (planId: string) => void;
 }) {
   return (
     <Sheet open onOpenChange={(open) => !open && onClose()}>
-      <SheetContent title={PLAN_COPY.compareTitle} className="sm:w-[min(52rem,calc(100%-2rem))]">
+      <SheetContent
+        title={PLAN_COPY.compareTitle}
+        className="plan-sheet sm:w-[min(52rem,calc(100%-2rem))]"
+      >
         <section
           // biome-ignore lint/a11y/noNoninteractiveTabindex: scrollable region, a keyboard scrolls it sideways
           tabIndex={0}
@@ -131,15 +137,40 @@ export function PlanCompareSheet({
                       key={p.preset}
                       scope="col"
                       className={cn(
-                        'p-3 text-left align-bottom font-semibold text-fg-strong',
-                        p.preset === picked && 'bg-accent-subtle',
+                        'border-t-2 p-3 text-left align-bottom font-semibold text-fg-strong wl-colors',
+                        p.preset === picked
+                          ? 'border-accent bg-accent-subtle'
+                          : 'border-transparent',
                       )}
                     >
-                      <span className="flex flex-col items-start gap-1">
-                        <Icon aria-hidden className="size-5 text-fg-muted" />
+                      <span className="flex flex-col items-start gap-2">
+                        <span
+                          aria-hidden
+                          className={cn(
+                            'inline-flex size-9 items-center justify-center rounded-lg border border-border bg-surface-sunken',
+                            p.preset === picked || p.preset === current
+                              ? 'text-accent-fg'
+                              : 'text-fg-muted',
+                          )}
+                        >
+                          <Icon className="size-5" />
+                        </span>
                         {p.label}
                         {p.preset === current ? (
                           <Badge tone="accent">{PLAN_COPY.current}</Badge>
+                        ) : null}
+                        {onPick && p.preset !== picked ? (
+                          <Button
+                            size="sm"
+                            variant="secondary"
+                            aria-label={`Pick ${p.label}`}
+                            onClick={() => {
+                              onPick(p.preset);
+                              onClose();
+                            }}
+                          >
+                            Pick
+                          </Button>
                         ) : null}
                       </span>
                     </th>
@@ -191,7 +222,7 @@ export function PlanCompareSheet({
         <Places />
         {updatedAt === null ? null : (
           <p className="mt-6 border-t border-border px-3 pt-3 text-xs text-fg-muted">
-            {PLAN_COPY.updated(formatDateTime(updatedAt))}
+            {PLAN_COPY.updated(formatDateTimeIn(updatedAt, 'America/Los_Angeles'))}
           </p>
         )}
       </SheetContent>

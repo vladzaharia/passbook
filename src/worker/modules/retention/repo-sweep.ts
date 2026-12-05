@@ -1,8 +1,15 @@
 import { all, stmt } from '../../platform/db.ts';
+import { ATTENDANCE_COND, type SweepCond } from './repo-sweep-attendance.ts';
 
 export type SweepClass = 'scans' | 'events' | 'delivery' | 'photos';
 /** What a pass deletes from: a class's own table, or a table that ages with it. */
-export type SweepTable = SweepClass | 'scan_offline' | 'pass_notes' | 'scan_help';
+export type SweepTable =
+  | SweepClass
+  | 'scan_offline'
+  | 'pass_notes'
+  | 'scan_help'
+  | 'scan_gates'
+  | 'scan_presence';
 
 /** Days of failed and partial mail kept for support, whatever the class value. */
 export const FAILED_MAIL_DAYS = 90;
@@ -38,10 +45,7 @@ const recountOpen = (org: string, at: string) =>
   `EXISTS (SELECT 1 FROM usage_periods up WHERE up.org_id = ${org} AND up.start_ms <= ${at}
      AND up.end_ms > ${at} AND up.recount_closed_at IS NULL)`;
 
-const COND: Record<
-  SweepTable,
-  { table: string; sql: string; params: (c: Cutoffs) => number[]; idCol?: string }
-> = {
+const COND: Record<SweepTable, SweepCond> = {
   scans: { table: 'scans', sql: "scans.mode = 'live' AND scans.at < ?", params: (c) => [c.cutoff] },
   scan_offline: {
     table: 'scan_offline_reads',
@@ -60,6 +64,7 @@ const COND: Record<
     sql: "scan_help_requests.mode = 'live' AND scan_help_requests.state NOT IN ('open', 'claimed') AND scan_help_requests.raised_at < ?",
     params: (c) => [c.cutoff],
   },
+  ...ATTENDANCE_COND,
   events: {
     table: 'pass_events',
     sql: `pass_events.mode = 'live' AND pass_events.at < ?
@@ -75,20 +80,23 @@ const COND: Record<
         AND ${recountOpen('outbox.org_id', 'COALESCE(outbox.finished_at, outbox.created_at)')})`,
     params: (c) => [c.cutoff, c.failedCutoff],
   },
-  // A photo of a voided or removed pass, once the photo and the pass have both been untouched since the cutoff.
+  // A photo of a voided, removed or expired pass, once the photo and the pass have both been untouched since the cutoff.
   photos: {
     table: 'member_photos',
-    idCol: 'pass_id',
+    idExpr: 'member_photos.pass_id',
     sql: `member_photos.updated_at < ? AND EXISTS (SELECT 1 FROM passes p
       WHERE p.id = member_photos.pass_id AND p.org_id = member_photos.org_id AND p.modified_at < ?
-        AND (p.status = 'voided' OR p.removed_at IS NOT NULL))
+        AND (p.status = 'voided' OR p.removed_at IS NOT NULL
+          OR (SELECT CAST(strftime('%s', json_extract(v.pass_json, '$.expirationDate')) AS INTEGER) * 1000
+                FROM pass_versions v WHERE v.pass_id = p.id AND json_valid(v.pass_json)
+                ORDER BY v.version DESC LIMIT 1) < ?))
       AND NOT EXISTS (SELECT 1 FROM pass_credential_transfers t
         WHERE t.pass_id = member_photos.pass_id AND t.state = 'pending')`,
-    params: (c) => [c.cutoff, c.cutoff],
+    params: (c) => [c.cutoff, c.cutoff, c.cutoff],
   },
 };
 
-const idCol = (cls: SweepTable) => COND[cls].idCol ?? 'id';
+const idExpr = (cls: SweepTable) => COND[cls].idExpr ?? `${COND[cls].table}.id`;
 
 /** An org-wide hold, or a hold on this row's pass, keeps the row. */
 const heldSql = (table: string) =>
@@ -100,6 +108,8 @@ const CREATED_COL: Partial<Record<string, string>> = {
   scans: 'at',
   scan_offline_reads: 'synced_at',
   pass_notes: 'created_at',
+  scan_gates: 'last_at',
+  scan_presence: 'last_entry_at',
   roll_calls: 'ended_at',
 };
 
@@ -142,14 +152,18 @@ export async function selectChunk(
   const e = eligible(cls, scope, cutoffs);
   const rows = await all<{ id: string }>(
     db,
-    `SELECT ${e.table}.${idCol(cls)} AS id FROM ${e.table} WHERE ${e.sql} LIMIT ${CHUNK}`,
+    `SELECT ${idExpr(cls)} AS id FROM ${e.table} WHERE ${e.sql} LIMIT ${CHUNK}`,
     e.params,
   );
   return rows.map((r) => r.id);
 }
 
-const IN_IDS = (cls: SweepTable) =>
-  `${COND[cls].table}.${idCol(cls)} IN (SELECT value FROM json_each(?))`;
+const IN_IDS = (cls: SweepTable) => {
+  const { table, cols } = COND[cls];
+  if (!cols) return `(${idExpr(cls)}) IN (SELECT value FROM json_each(?))`;
+  const parts = cols.map((_, i) => `json_extract(value, '$[${i}]')`).join(', ');
+  return `(${cols.map((c) => `${table}.${c}`).join(', ')}) IN (SELECT ${parts} FROM json_each(?))`;
+};
 
 /**
  * A condition for the receipt insert: it lands only while exactly `ids.length` of the chosen rows are still
@@ -192,6 +206,10 @@ export function deleteChunkStmt(
       return stmt(db, `DELETE FROM pass_notes WHERE ${where}`, params);
     case 'scan_help':
       return stmt(db, `DELETE FROM scan_help_requests WHERE ${where}`, params);
+    case 'scan_gates':
+      return stmt(db, `DELETE FROM scan_gates WHERE ${where}`, params);
+    case 'scan_presence':
+      return stmt(db, `DELETE FROM scan_presence WHERE ${where}`, params);
     case 'events':
       return stmt(db, `DELETE FROM pass_events WHERE ${where}`, params);
     case 'delivery':

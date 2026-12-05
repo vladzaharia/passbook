@@ -14,6 +14,7 @@ import { demoPlans, emailOf, PORTAL } from './lib/demo-data.ts';
 import { seedExtras } from './lib/demo-extras.ts';
 import { seedPlatformKey } from './lib/demo-platform-key.ts';
 import { releaseTemplates } from './lib/demo-releases.ts';
+import { seedStatements } from './lib/demo-statements.ts';
 import {
   DEMO_OWNER,
   DEMO_OWNER_SUB,
@@ -297,6 +298,7 @@ for (const { revoke, ...key } of KEYS) {
 
 await seedPlatformKey(base, keys, root);
 await seedCredit(base, northwind);
+await seedStatements(base, { northwind, harbor, henrys });
 
 // One pass email for the delivery log (and a rendered email under the local mail directory).
 const waiting = (await owner.all(`/api/v1/passes?orgId=${henrys}&holderState=waiting`))[0];
