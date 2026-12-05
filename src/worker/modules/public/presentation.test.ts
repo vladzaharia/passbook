@@ -33,7 +33,6 @@ import { approveAppleRelease } from '../passes/apple-release-test-fixtures.ts';
 import { rotateLink } from '../passes/pass-service-delivery.ts';
 import { ICON_PNG } from '../passes/pass-test-fixtures.ts';
 import type { Pass } from '../passes/repo.ts';
-import { upsertAsset } from '../passes/repo-history-assets.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { key, ORIGIN as SCAN_ORIGIN, setupScanKit } from '../scan/test-kit.ts';
 import { presentationForPass } from './presentation.ts';
@@ -458,16 +457,12 @@ describe('presentation barcode', () => {
     for (const name of assetNames) {
       const r2Key = `presentation-assets/${pass.id}/${name}`;
       await h.env.BUCKET.put(r2Key, ICON_PNG);
-      await upsertAsset(h.env.DB, pass.id, {
-        name,
-        r2Key,
-        sha1,
-        size: ICON_PNG.length,
-        width: 38,
-        height: 38,
-        crc32: null,
-        createdAt: NOW,
-      });
+      await run(
+        h.env.DB,
+        `INSERT INTO pass_assets (pass_id, name, r2_key, sha1, size, width, height, crc32, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+        [pass.id, name, r2Key, sha1, ICON_PNG.length, 38, 38, null, NOW],
+      );
     }
     const safe = await passWith({ scanCode: null });
     const current = await getPass(h.env.DB, pass.id);
