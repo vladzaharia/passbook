@@ -116,6 +116,48 @@ describe('incident list', () => {
     }
   });
 
+  it('shows a personal organization by label in a write route to a key, and by name to a signed-in admin', async () => {
+    const owner = await makeUser(f);
+    await run(env.DB, 'UPDATE users SET name = ? WHERE id = ?', ['Pat Owner', owner.id]);
+    const personal = await makeOrg(f, { name: 'pat-secret', personalUserId: owner.id });
+    await seedNote(env.DB, { id: 'wn', startedAt: T, audience: 'orgs', orgIds: [personal.id] });
+    const key = fake.platformKey({ scopes: ['platform:status'] });
+    const post = async (path: string, headers: Record<string, string>, body: object) => {
+      const res = await app.request(
+        `/api/v1/status/incidents${path}`,
+        {
+          method: 'POST',
+          headers: { ...headers, 'content-type': 'application/json' },
+          body: JSON.stringify(body),
+        },
+        base,
+      );
+      expect(res.status).toBe(201);
+      return ((await res.json()) as Item).orgs.map((o) => o.name);
+    };
+    const update = { status: 'monitoring', body: 'Watching.' };
+    expect(await post('/wn/updates', key, update)).toEqual([personalOrgLabel('Pat Owner')]);
+    expect(await post('/wn/updates', fake.admin(), update)).toEqual(['pat-secret']);
+    const open = {
+      title: 'Doors',
+      note: 'Looking.',
+      impact: 'notice',
+      audience: { kind: 'orgs', orgIds: [personal.id] },
+    };
+    expect(await post('', key, open)).toEqual([personalOrgLabel('Pat Owner')]);
+    expect(await post('', fake.admin(), open)).toEqual(['pat-secret']);
+  });
+
+  it('falls back to the generic personal label, never the name, when the owner has no safe name', async () => {
+    const owner = await makeUser(f);
+    await run(env.DB, 'UPDATE users SET name = ? WHERE id = ?', ['pat@example.com', owner.id]);
+    const personal = await makeOrg(f, { name: 'pat-secret', personalUserId: owner.id });
+    await seedNote(env.DB, { id: 'gn', startedAt: T, audience: 'orgs', orgIds: [personal.id] });
+    const key = fake.platformKey({ scopes: ['platform:status'] });
+    const item = (await (await get('/gn', key)).json()) as Item;
+    expect(item.orgs.map((o) => o.name)).toEqual([personalOrgLabel(null)]);
+  });
+
   it('pages open then newest with no gap and no repeat', async () => {
     await seedMixed();
     const all = await list('?limit=50');

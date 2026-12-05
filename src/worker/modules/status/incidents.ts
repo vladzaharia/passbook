@@ -6,11 +6,17 @@ import type {
 import type { Actor } from '../../platform/context.ts';
 import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { auditStmt, auditStmtWhere, personalOrgLabels } from '../audit/repo.ts';
+import { auditStmt, auditStmtWhere } from '../audit/repo.ts';
 import { auditActor } from '../audit/service.ts';
 import { assertNoOrgNames } from './incidents-guard.ts';
 import { postUpdate } from './incidents-update.ts';
-import { type AdminIncident, posterLabels, requireAdmin, toAdmin } from './incidents-view.ts';
+import {
+  type AdminIncident,
+  forViewer,
+  posterLabels,
+  requireAdmin,
+  toAdmin,
+} from './incidents-view.ts';
 import { clearPublicStatusMemo } from './public.ts';
 import {
   getIncident as getIncidentRow,
@@ -29,18 +35,6 @@ const decodeCursor = (cursor: string | undefined): IncidentCursor | null => {
   return { open: m[1] === '1' ? 1 : 0, startedAt: Number(m[2]), id: m[3] as string };
 };
 
-/** A key sees a personal organization by the audit view's label, never its name. */
-async function hidePersonal(db: D1Database, items: AdminIncident[], byKey: boolean) {
-  if (!byKey) return items;
-  const labels = await personalOrgLabels(db, [
-    ...new Set(items.flatMap((i) => i.orgs.map((o) => o.id))),
-  ]);
-  return items.map((i) => ({
-    ...i,
-    orgs: i.orgs.map((o) => ({ ...o, name: labels.get(o.id) ?? o.name })),
-  }));
-}
-
 /** Every incident, open first then newest, one keyset page. The cursor is `open.startedAt.id` of the last row. */
 export async function listIncidents(
   ctx: ServiceContext,
@@ -58,7 +52,7 @@ export async function listIncidents(
   const last = page.at(-1);
   const open = last && last.resolved_at === null && last.withdrawn_at === null ? 1 : 0;
   return {
-    items: await hidePersonal(
+    items: await forViewer(
       ctx.env.DB,
       toAdmin(page, updates, targets, await posterLabels(ctx.env.DB, updates)),
       byKey,
@@ -73,7 +67,7 @@ export const getIncident = async (
   id: string,
   byKey = false,
 ): Promise<AdminIncident> =>
-  (await hidePersonal(ctx.env.DB, [await requireAdmin(ctx.env.DB, id)], byKey))[0] as AdminIncident;
+  (await forViewer(ctx.env.DB, [await requireAdmin(ctx.env.DB, id)], byKey))[0] as AdminIncident;
 
 export async function openIncident(
   ctx: ServiceContext,

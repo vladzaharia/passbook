@@ -3,7 +3,9 @@ import type {
   AdminIncidentSchema,
   PublicIncidentSchema,
 } from '../../../shared/contracts/status.ts';
+import { personalOrgLabel } from '../../../shared/copy/personal-org.ts';
 import { NotFoundError } from '../../platform/errors.ts';
+import { safeLabel } from '../audit/redact.ts';
 import { labelKey, loadLabels } from '../audit/repo.ts';
 import {
   adminIncident,
@@ -13,6 +15,7 @@ import {
   type TargetRow,
   type UpdateRow,
 } from './repo-incidents.ts';
+import { personalOwners } from './repo-personal.ts';
 
 export type PublicIncident = z.infer<typeof PublicIncidentSchema>;
 export type AdminIncident = z.infer<typeof AdminIncidentSchema>;
@@ -108,4 +111,25 @@ export async function requireAdmin(db: D1Database, id: string): Promise<AdminInc
   const note = await loadAdmin(db, id);
   if (!note) throw new NotFoundError('Incident not found.', 'INCIDENT_NOT_FOUND');
   return note;
+}
+
+/**
+ * The one place the viewer shapes an incident: a key sees a personal organization by the audit view's label,
+ * never its name, even when the owner row is gone.
+ */
+export async function forViewer(
+  db: D1Database,
+  items: AdminIncident[],
+  byKey: boolean,
+): Promise<AdminIncident[]> {
+  if (!byKey) return items;
+  const owners = await personalOwners(db, [
+    ...new Set(items.flatMap((i) => i.orgs.map((o) => o.id))),
+  ]);
+  return items.map((i) => ({
+    ...i,
+    orgs: i.orgs.map((o) =>
+      owners.has(o.id) ? { ...o, name: personalOrgLabel(safeLabel(owners.get(o.id) ?? null)) } : o,
+    ),
+  }));
 }
