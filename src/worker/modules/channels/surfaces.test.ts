@@ -56,6 +56,8 @@ const EXEMPT: Record<string, string> = {
   'modules/delivery/email-attachment.ts': 'the attachment of delivery/email.ts, which gates',
   'modules/templates/import-pipeline.ts': 'template import, not a holder surface',
   'modules/wallet-providers/routes-offers.ts': 'routes call issueWalletOffer, gated in offers.ts',
+  'modules/public/download-pass.ts': 'serves the file after public/routes.ts appleFileGate',
+  'modules/bundles/public-page.ts': 'the bundle page; public-routes.ts gates the file routes',
   'modules/bundles/wallet-links.ts':
     'calls listWalletOffers and issueWalletOffer, gated in offers.ts',
 };

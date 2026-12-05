@@ -55,7 +55,7 @@ describe('help views for a kiosk device', () => {
     });
     expect(res.status).toBeGreaterThanOrEqual(400);
     const ok = await raise(s.first.headers);
-    expect(Object.keys((await ok.json()) as object)).toEqual(['request', 'responders']);
+    expect(Object.keys((await ok.json()) as object)).toEqual(['request', 'responders', 'needsLevel', 'reachable']);
   });
   it('promises nothing with no one to ring, then on the way once a connection takes help (K-D20)', async () => {
     const s = await quiet(await makeHelpSession());

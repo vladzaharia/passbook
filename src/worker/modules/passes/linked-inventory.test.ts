@@ -29,8 +29,10 @@ const PATTERNS = {
 type Kind = keyof typeof PATTERNS;
 const ALLOWED: Record<string, Partial<Record<Kind, [count: number, reason: string]>>> = {
   'passes/pass-links.ts': { 'reveal of a pass token': [1, 'the one function'] },
-  'public/routes.ts': {
+  'public/download-pass.ts': {
     'pass file response': [1, 'guard: spends the link use (POST)'],
+  },
+  'public/routes.ts': {
     'wallet offer list': [1, 'page of the link holder; the save route spends the use'],
   },
   'public/service.ts': {
