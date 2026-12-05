@@ -48,7 +48,7 @@ export const CHECKPOINT_STALE_MS = 2 * 86_400_000;
 export async function dailyRetentionAudit(ctx: ServiceContext): Promise<void> {
   const now = ctx.clock.now();
   try {
-    await sealHash(ctx.env, 0, '', ZERO_DIGEST);
+    await sealHash(ctx.env, { seq: 0, scanId: '', proofMac: ZERO_DIGEST, orgId: '', mode: '' });
   } catch (error) {
     if (!(error instanceof AppError && error.code === 'MAC_ROOT_UNAVAILABLE')) throw error;
     ctx.log.error('scan.retention_audit_key_missing', { code: 'SCAN_RETENTION_KEY_MISSING' });
@@ -168,7 +168,8 @@ export async function auditChunk(
     run.base?.purgeN ?? 0,
   );
   for (const row of rows) {
-    add(row.seq, await sealHash(ctx.env, row.seq, row.sealScanId, row.sealMac));
+    const seal = { seq: row.seq, scanId: row.sealScanId, proofMac: row.sealMac };
+    add(row.seq, await sealHash(ctx.env, { ...seal, orgId: row.sealOrgId, mode: row.sealMode }));
     for (const kind of await checkRow(ctx, row, t)) {
       t.rows++;
       if (t.found.length < FOUND_CAP) t.found.push(`${row.seq}:${kind}`);

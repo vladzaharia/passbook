@@ -31,13 +31,21 @@ export const signPurge = (env: object, b: PurgeBody): Promise<string> =>
 export const verifyPurge = (env: object, b: PurgeBody, mac: string): Promise<boolean> =>
   matches(retentionKeyEnv(env), 'scan-retention-purge.v1', purgeValue(b), mac);
 
-/** A seal's keyed hash: the audit sums them, so a seal rewritten or moved to another sequence changes the sum. */
+/**
+ * A seal's keyed hash: the audit sums them, so a seal rewritten, moved to another sequence, org or mode changes
+ * the sum.
+ */
 export const sealHash = (
   env: object,
-  seq: number,
-  scanId: string,
-  proofMac: string,
-): Promise<string> => sign(retentionKeyEnv(env), 'scan-retention-seal.v1', [seq, scanId, proofMac]);
+  s: { seq: number; scanId: string; proofMac: string; orgId: string; mode: string },
+): Promise<string> =>
+  sign(retentionKeyEnv(env), 'scan-retention-seal.v1', [
+    s.seq,
+    s.scanId,
+    s.proofMac,
+    s.orgId,
+    s.mode,
+  ]);
 
 export const ZERO_DIGEST = '0'.repeat(64);
 const MOD = 1n << 256n;
