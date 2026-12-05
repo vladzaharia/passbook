@@ -84,6 +84,8 @@ function setup({
   const fetch = stubFetch({
     '/api/v1/session': () => json(identity),
     '/api/v1/scan/session': () => problem(401, 'SCANNER_UNAUTHENTICATED', 'Pair this scanner.'),
+    // Staff access is covered in staff-scope.test.tsx; here the account has none to offer.
+    '/api/v1/scan/me/access': () => problem(403, 'STAFF_SIGN_IN_OIDC', 'Sign in with Polaris ID.'),
     '/api/v1/orgs/memberships/me': () => respondToMemberships(),
     '/api/v1/scanning-sessions': () => json({ items: [managedSession], nextCursor: null }),
     '/api/v1/scanning-sessions/session-1': () => json(managedSession),
