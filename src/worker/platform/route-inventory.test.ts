@@ -177,6 +177,7 @@ const SCANNER = [
   'GET /api/v1/scan/kiosk/roster',
   'GET /api/v1/scan/kiosk/hosts',
   'GET /api/v1/scan/summary',
+  'GET /api/v1/scan/tags/writes/:id/hold',
   'GET /api/v1/scan/tag-enrollments/pending',
   'GET /api/v1/scan/tag-jobs/current',
   'POST /api/v1/scan',
