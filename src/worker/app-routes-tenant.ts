@@ -65,6 +65,7 @@ import { scanningSessionsRoutes } from './modules/scan/routes-scanning-sessions.
 import { scansRoutes } from './modules/scan/routes-scans.ts';
 import { scanSetupsRoutes } from './modules/scan/routes-setups.ts';
 import { scanStaffRoutes } from './modules/scan/routes-staff.ts';
+import { scanStaffAccessRoutes } from './modules/scan/routes-staff-join.ts';
 import { scanZonesRoutes } from './modules/scan/routes-zones.ts';
 import { scanAgreementsRoutes } from './modules/scan-agreements/routes.ts';
 import { settingsRoutes } from './modules/settings/routes.ts';
@@ -181,6 +182,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/metrics', metricsRoutes],
     ['/api/v1/scan', scanPairRoutes],
     ['/api/v1/scan', scanRoutes],
+    ['/api/v1/scan', scanStaffAccessRoutes],
     ['/api/v1/scan', kioskHostRoutes],
     ['/api/v1/scan-hosts', scanHostsRoutes],
     ['/api/v1/scanners', scannersRoutes],
