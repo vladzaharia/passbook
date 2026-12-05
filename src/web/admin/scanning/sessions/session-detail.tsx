@@ -17,6 +17,7 @@ import { KioskDeviceCard } from '../kiosk/kiosk-device-card.tsx';
 import { AddDeviceDialog } from './add-device-dialog.tsx';
 import { useUpdateSession } from './api.ts';
 import { DeviceCard } from './device-card.tsx';
+import { useDeviceMove } from './device-replace.tsx';
 import { SelectableDevice, SelectionBar, useDeviceSelection } from './device-selection.tsx';
 import { DeviceSheet } from './device-sheet.tsx';
 import { DeviceTypeDialog } from './device-type-dialog.tsx';
@@ -73,6 +74,7 @@ export function SessionDetail({
   const [selected, setSelected] = useState<string | undefined>(deviceId);
   const [pairing, setPairing] = useState<string>();
   const [revoking, setRevoking] = useState<ScanningDevice>();
+  const move = useDeviceMove(s);
   const [showRevoked, setShowRevoked] = useState(false);
   const [adding, setAdding] = useState<ScanRole>();
   const live = useSessionLive(s);
@@ -272,6 +274,14 @@ export function SessionDetail({
             setSelected(undefined);
             setRevoking(device);
           }}
+          onReplace={() => {
+            setSelected(undefined);
+            move.start('replace', device);
+          }}
+          onRestore={() => {
+            setSelected(undefined);
+            move.start('restore', device);
+          }}
         />
       ) : null}
       {canManage && dialog === 'type' && selection.selected.length ? (
@@ -296,6 +306,7 @@ export function SessionDetail({
           onClose={() => setPairing(undefined)}
         />
       ) : null}
+      {canManage ? move.dialog : null}
       {canManage && revoking ? (
         <SessionRevokeDialog device={revoking} onClose={() => setRevoking(undefined)} />
       ) : null}
