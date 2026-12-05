@@ -112,7 +112,7 @@ public class TagSessionTest {
         // The page asks for lock; the shell honours it only after a server hold, which does not exist yet.
         assertTrue(session.start("s1", "write", "hold", WALL + 60_000, true, 20_000, WALL));
         assertTrue(session.found(tag, link, "ntag213", 18));
-        session.apdus("a1", "minted-1", List.of(LOCK_PAGE_28));
+        session.apdus("a1", "minted-1", List.of("00D60028040000000" + "0"));
         assertTrue(sent.isEmpty());
         assertTrue(refusals.get(0));
     }
@@ -139,7 +139,7 @@ public class TagSessionTest {
 
     @Test public void clsFFFramesNeverReachTheCard() {
         hold("read", 60_000);
-        for (String frame : List.of("FFCA000000", "FFB0000410")) {
+        for (String frame : List.of("FFCA000000", "FFB0000410", "FFD600040401020304")) {
             session.apdus("a1", "minted-1", List.of(frame));
             assertTrue(sent.isEmpty());
             assertTrue(refusals.get(refusals.size() - 1));
@@ -312,7 +312,7 @@ public class TagSessionTest {
     @Test public void readSessionCannotWrite() {
         assertTrue(session.start("s1", "read", null, null, false, 20_000, WALL));
         assertTrue(session.found(tag, link, "ntag213", 18));
-        session.apdus("a1", "minted-1", List.of("FFD600040401020304"));
+        session.apdus("a1", "minted-1", List.of("00D6000004" + "01020304"));
         assertTrue(sent.isEmpty());
         assertTrue(refusals.get(0));
     }

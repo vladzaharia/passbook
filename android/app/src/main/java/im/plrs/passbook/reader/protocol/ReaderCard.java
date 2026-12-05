@@ -156,7 +156,8 @@ public final class ReaderCard {
                 synchronized (this) {
                     if (stale(mine)) { replyEnded(id, forSession, responses); return; }
                     responses.add(response);
-                    challenge = Ev2ZeroKey.challengeOf(apdu, response);
+                    byte[] c = Ev2ZeroKey.challengeOf(apdu, response);
+                    if (c != null) challenge = c;
                     gate = ApduAllowList.observe(gate, apdu, response);
                     if (writesPage3(bytes(ApduAllowList.toBytes(apdu)))) page3Blank = false;
                 }
