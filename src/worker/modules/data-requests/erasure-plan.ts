@@ -53,6 +53,7 @@ export const ERASURE_PLAN: Readonly<Record<string, ErasureClass>> = {
   'magic_links.email': 'scrub',
   'message_rules.anchor_input': 'not-holder',
   'message_rules.name': 'not-holder',
+  'nfc_tag_jobs.created_by_name': 'kept:the name of the user or key that asked for the job, not a holder',
   'nfc_tag_keysets.name': 'not-holder',
   'nfc_tag_types.name': 'not-holder',
   'org_entitlement_overrides.note': 'not-holder',
