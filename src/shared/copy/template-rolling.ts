@@ -1,6 +1,5 @@
 /** The template designer's Rolling code field (badge-login D10, BL18b). */
 export const ROLLING_COPY = {
-  title: 'LiveCode',
   toggle: 'LiveCode',
   every: 'Every',
   needsScanCode: 'Needs a scan-code barcode.',

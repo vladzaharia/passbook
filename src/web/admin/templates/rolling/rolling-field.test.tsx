@@ -73,6 +73,11 @@ function setup(start: DesignDoc, readOnly = false) {
 
 const toggle = () => screen.getByRole('switch', { name: 'LiveCode' });
 
+it('titles the field with the LiveCode pill', () => {
+  setup(scanCodeDoc());
+  expect(screen.getByRole('heading', { name: 'LiveCode' })).toBeTruthy();
+});
+
 it('turns rolling on at 5 min with a scan-code barcode', async () => {
   const { edit, user } = setup(scanCodeDoc());
   expect(screen.queryByRole('alert')).toBeNull();

@@ -159,7 +159,10 @@ export function useTheme(): ThemeContextValue {
   return ctx;
 }
 
-/** The theme on screen; the system's where no provider wraps (tests, SSR islands). */
+/** The theme on screen; the system's where no provider wraps (tests, SSR islands), reading <html data-theme> first. */
 export function useResolvedTheme(): 'light' | 'dark' {
-  return useContext(ThemeContext)?.resolved ?? systemTheme();
+  const ctx = useContext(ThemeContext);
+  if (ctx) return ctx.resolved;
+  const set = document.documentElement.dataset.theme;
+  return set === 'dark' || set === 'light' ? set : systemTheme();
 }
