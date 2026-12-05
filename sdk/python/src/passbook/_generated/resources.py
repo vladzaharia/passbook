@@ -481,20 +481,6 @@ class PlatformOrgsRetentionReceiptsResource:
         return self._core.paginate("GET", f"/api/v1/platform/orgs/{_p(org_id)}/retention/receipts", query={"cursor": cursor, "limit": limit}, result=m.PlatformOrgsRetentionReceiptsListResult, cursor_param="cursor", **opts)
 
 
-class PlatformOrgsPersonalLabelsResource:
-    def __init__(self, core: Core) -> None:
-        self._core = core
-
-    def list(
-        self,
-        *,
-        cursor: str | None = None,
-        **opts: _Unpack[RequestOptions],
-    ) -> Page[m.PlatformOrgsPersonalLabelsListItem]:
-        """Names of the personal organizations, which are not listed, for views that show an org by id `GET /api/v1/platform/personal-org-labels`"""
-        return self._core.paginate("GET", "/api/v1/platform/personal-org-labels", query={"cursor": cursor}, result=m.PlatformOrgsPersonalLabelsListResult, cursor_param="cursor", **opts)
-
-
 class PlatformOrgsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -505,7 +491,6 @@ class PlatformOrgsResource:
         self.usage = PlatformOrgsUsageResource(core)
         self.legal_holds = PlatformOrgsLegalHoldsResource(core)
         self.retention_receipts = PlatformOrgsRetentionReceiptsResource(core)
-        self.personal_labels = PlatformOrgsPersonalLabelsResource(core)
 
     def create(
         self,

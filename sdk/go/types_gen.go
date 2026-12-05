@@ -16087,15 +16087,6 @@ type PlatformOrgsListResponseItemsItemCounts struct {
 	Members     *int64 `json:"members,omitempty"`
 }
 
-type PlatformOrgsPersonalLabelsListItem struct {
-	OrgID string `json:"orgId"`
-	Label string `json:"label"`
-}
-
-type PlatformOrgsPersonalLabelsListQuery struct {
-	Cursor *string `json:"cursor,omitempty"`
-}
-
 type PlatformOrgsPersonalLabelsListResponse struct {
 	Items      []PlatformOrgsPersonalLabelsListResponseItemsItem `json:"items"`
 	NextCursor *string                                           `json:"nextCursor"`
