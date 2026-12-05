@@ -65,8 +65,15 @@ describe('gaugeSpans', () => {
       [0, 1 / 12],
     ]);
   });
-  it('month: calendar dates stored at midnight UTC cross a month boundary', () => {
-    const g = gaugeSpans('month', at('2026-11-28T00:00:00Z'), at('2026-12-02T00:00:00Z'), ZONE);
+  it('month: a midnight UTC instant is the evening before in a US zone', () => {
+    const g = gaugeSpans('month', at('2026-12-01T00:00:00Z'), at('2026-12-02T00:00:00Z'), ZONE);
+    expect(g?.cells).toBe(30);
+  });
+  it('month: plain calendar dates cross a month boundary', () => {
+    const g = gaugeSpans('month', at('2026-11-28T00:00:00Z'), at('2026-12-02T00:00:00Z'), ZONE, {
+      from: true,
+      to: true,
+    });
     expect(g?.cells).toBe(30);
     expect(g?.spans).toEqual([[27 / 30, 1]]);
   });

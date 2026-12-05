@@ -25,8 +25,33 @@ describe('block dates', () => {
   const at = (iso: string) => Date.parse(iso);
   const zones = ['America/Los_Angeles', 'America/New_York', 'Pacific/Auckland', 'UTC'];
   it.each(zones)('prints a calendar validUntil as the same day in %s', (zone) => {
-    const c = { roles: {}, brand: 'B', zone, times: { validUntil: at('2026-12-31T00:00:00Z') } };
+    const c = {
+      roles: {},
+      brand: 'B',
+      zone,
+      times: { validUntil: at('2026-12-31T00:00:00Z') },
+      dateOnly: ['validUntil'],
+    };
     expect(evalBlockText('{{pass.validUntil|date}}', c)).toBe('Dec 31, 2026');
+  });
+  it.each(zones)('prints a date-only event start as the same day in %s', (zone) => {
+    const c = {
+      roles: {},
+      brand: 'B',
+      zone,
+      times: { start: at('2026-12-31T00:00:00Z') },
+      dateOnly: ['start'],
+    };
+    expect(evalBlockText('{{event.start|date}}', c)).toBe('Dec 31, 2026');
+  });
+  it('an event start at midnight UTC without the flag is an instant: the evening before in Pacific', () => {
+    const c = {
+      roles: {},
+      brand: 'B',
+      zone: 'America/Los_Angeles',
+      times: { start: at('2026-12-31T00:00:00Z') },
+    };
+    expect(evalBlockText('{{event.start|date}}', c)).toBe('Dec 30, 2026');
   });
   it.each(zones)('prints an event start instant in the org zone %s', (zone) => {
     const c = { roles: {}, brand: 'B', zone, times: { start: at('2026-12-31T03:30:00Z') } };
