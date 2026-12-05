@@ -50,7 +50,8 @@ for (const [preset, at] of PRESETS) {
       await page.getByRole('radio', { name: 'Staff sign in with a PIN' }).click();
       if ((await page.getByRole('textbox', { name: 'Name', exact: true }).count()) === 0)
         await page.getByRole('button', { name: 'Add person', exact: true }).click();
-      await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill('Maya Chen');
+      const staffName = uid('Maya');
+      await page.getByRole('textbox', { name: 'Name', exact: true }).first().fill(staffName);
       await page.getByRole('button', { name: 'Next', exact: true }).click();
       await page.getByRole('button', { name: 'Next', exact: true }).click();
       await expect(page.getByRole('region', { name: 'Checks' })).toBeVisible();
@@ -69,7 +70,7 @@ for (const [preset, at] of PRESETS) {
       expect(key).toBeTruthy();
       await expect(page.getByRole('heading', { name: `${door} is ready` })).toBeVisible();
       await expect(
-        page.getByRole('main').getByText('Maya Chen (Door)', { exact: true }),
+        page.getByRole('main').getByText(`${staffName} (Door)`, { exact: true }),
       ).toBeVisible();
 
       const pin = made.staff[0].pin as string;
@@ -129,7 +130,7 @@ test('club keeps its own defaults: anyone as Door, no forced PIN', async ({ brow
     await page.getByRole('button', { name: 'Next', exact: true }).click();
     await expect(page.getByRole('region', { name: 'Checks' })).toBeVisible();
     await expect(
-      page.getByRole('main').getByText('Anyone, as Door', { exact: true }),
+      page.getByRole('region', { name: 'Who scans' }).getByText('Anyone, as Door', { exact: true }),
     ).toBeVisible();
     await expect(page.getByTestId('settings-line')).toHaveText('Check-in: in and out');
     const applied = page.waitForResponse(
