@@ -12,6 +12,8 @@ export const TOKEN_SOURCES = [
   'node_modules/@polaris-key/brand/css/tokens.css',
   'src/web/styles/wallet.css',
   'src/web/styles/motion.css',
+  'src/web/styles/state-tokens.css',
+  'src/web/styles/livecode-motion.css',
 ] as const;
 export const FONT_SOURCE = 'node_modules/@polaris-key/brand/fonts/fonts.css';
 /** Where the SSR @font-face rules point; the generator copies the files there. */
