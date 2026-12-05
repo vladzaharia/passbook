@@ -98,6 +98,14 @@ beforeEach(async () => {
 });
 
 describe('signature reseal', () => {
+  it('a row another run moved after it was read is a lost race, not a failed row', async () => {
+    const ring = await loadKekRing(kit.env);
+    const stale = await selectSignatures(kit.env.DB, null, 10);
+    expect([...(await resealSignatures(ctxOf(), await reseal()))]).toEqual([id]);
+    const steps = await planSignatureReseal(ctxOf(), ring, stale);
+    expect(steps).toEqual([{ pk: id, write: null, moved: true }]);
+  });
+
   it('moves to a new object under a fresh data key; the old object is gone', async () => {
     const before = await row();
     const writes = await reseal();

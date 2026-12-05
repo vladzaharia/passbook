@@ -16,6 +16,8 @@ const bytes = (value: ArrayBuffer | number[]): Uint8Array =>
 export interface Step<W> {
   pk: string;
   write: W | null;
+  /** The row changed since it was read, so a missing object is a lost race, not a failure. */
+  moved?: boolean;
 }
 
 /**
