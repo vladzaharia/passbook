@@ -5,7 +5,11 @@ const field = IncidentListQuerySchema.shape;
 
 /** The History filters in the URL. A value that does not parse is dropped, not an error page. */
 export const IncidentSearchSchema = z.object({
-  q: field.q.catch(undefined),
+  q: z
+    .string()
+    .optional()
+    .transform((v) => v?.trim().slice(0, 80) || undefined)
+    .catch(undefined),
   state: field.state.catch(undefined),
   impact: field.impact.catch(undefined),
   component: field.component.catch(undefined),

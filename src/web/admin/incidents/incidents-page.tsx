@@ -2,13 +2,14 @@ import { Link } from '@tanstack/react-router';
 import { Plus } from 'lucide-react';
 import { useMemo } from 'react';
 import { INCIDENT_PAGE } from '@/shared/copy/incidents.ts';
+import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
-import { formatDateTime } from '@/web/lib/format.ts';
-import { Button, PageHeader, SkeletonRows, StateView } from '@/web/ui/index.ts';
+import { formatDateTimeIn } from '@/web/lib/format.ts';
+import { Button, PageHeader, SkeletonRows, StateView, useNow } from '@/web/ui/index.ts';
 import { HistoryTable } from './history-table.tsx';
 import { IncidentCard } from './incident-card.tsx';
-import { useIncidentPages } from './queries.ts';
+import { joinPages, useIncidentPages, useOpenIncidents } from './queries.ts';
 import { hasFilters, type IncidentSearch } from './search.ts';
 
 export function IncidentsPage({
@@ -18,16 +19,12 @@ export function IncidentsPage({
   search: IncidentSearch;
   onSearch: (patch: Partial<IncidentSearch>) => void;
 }) {
-  const open = useIncidentPages({ state: 'open' });
+  const { query: open, rows: openRows, more: moreOpen } = useOpenIncidents();
   // Open ones already have their cards: History lists closed ones unless State says otherwise.
   const history = useIncidentPages({ ...search, state: search.state ?? 'closed' });
   // One reading of the clock per render keeps every row's "shown on" in step.
-  const now = useMemo(() => Date.now(), []);
-  const openRows = useMemo(() => open.data?.pages.flatMap((p) => p.items) ?? [], [open.data]);
-  const historyRows = useMemo(
-    () => history.data?.pages.flatMap((p) => p.items) ?? [],
-    [history.data],
-  );
+  const now = useNow(60_000);
+  const historyRows = useMemo(() => joinPages(history.data), [history.data]);
   const filtered = hasFilters(search);
   const settled = !open.isPending && !history.isPending;
   const first =
@@ -50,7 +47,7 @@ export function IncidentsPage({
       ) : (
         <div className="flex flex-col gap-8">
           {open.isPending ? (
-            <SkeletonRows rows={2} label="Loading open incidents" />
+            <SkeletonRows rows={2} label={INCIDENT_PAGE.loadingOpen} />
           ) : open.isError ? (
             <StateView
               size="inline"
@@ -65,7 +62,9 @@ export function IncidentsPage({
               art={ENTITY.incident.art}
               title={INCIDENT_PAGE.clear}
               line={
-                lastResolved ? `Last incident resolved ${formatDateTime(lastResolved)}` : undefined
+                lastResolved
+                  ? INCIDENT_PAGE.lastResolved(formatDateTimeIn(lastResolved, DEFAULT_TIME_ZONE))
+                  : undefined
               }
             />
           ) : (
@@ -75,7 +74,7 @@ export function IncidentsPage({
                   {INCIDENT_PAGE.open}
                 </h2>
                 <span className="text-xs text-fg-muted">
-                  {INCIDENT_PAGE.openCount(openRows.length)}
+                  {INCIDENT_PAGE.openCount(openRows.length, moreOpen)}
                 </span>
               </div>
               <ul className="flex flex-col gap-3">

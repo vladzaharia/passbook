@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { INCIDENT_PAGE } from '@/shared/copy/incidents.ts';
 import { incidentSurfaces } from '@/shared/notices.ts';
+import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { formatTime } from '@/web/lib/format.ts';
 import { CARD_SURFACE } from '@/web/ui/card-base.tsx';
@@ -24,7 +25,7 @@ export function IncidentCard({ incident, now }: { incident: AdminIncident; now: 
         <StatusPill status={incident.status} />
         <ImpactPill impact={incident.impact} />
         <span className="ml-auto text-xs text-fg-muted max-sm:ml-0 max-sm:w-full">
-          {INCIDENT_PAGE.updated(formatTime(incident.updatedAt))}
+          {INCIDENT_PAGE.updated(formatTime(incident.updatedAt, DEFAULT_TIME_ZONE))}
         </span>
       </div>
       <h3 className="text-base font-semibold text-fg-strong">
