@@ -7,6 +7,7 @@ import {
 import type { PreparedScanRetentionDelete } from '../scan/scan-retention-proof.ts';
 import { providerRetirementCompleteSql } from '../wallet-providers/repo-sync-retention.ts';
 import { voidedKey } from './file.ts';
+import { passArtPrefix } from './pass-art-prefix.ts';
 import { matchesCredentialRefKeyset } from './repo-credential-keyset.ts';
 import { assetsFromResult, listAssetsStmt } from './repo-history-assets.ts';
 import { mapPass, type Pass } from './repo-map.ts';
@@ -82,6 +83,7 @@ export async function deletePassRows(
     keys.add(voidedKey(pass.id, v.version));
   }
   for (const a of assets) keys.add(a.r2Key);
+  keys.add(passArtPrefix(pass.orgId, pass.id));
   for (const r of (signatureRows?.results ?? []) as {
     id: string;
     signature_object: string | null;
@@ -133,8 +135,23 @@ export async function deletePassRows(
   };
 }
 
+/**
+ * Deletes the objects; a key ending in `/` is a prefix, and every object under it goes. A prefix needs
+ * three non-empty segments (`pass-art/<org>/<pass>/`), so a short one never empties a whole area.
+ */
 export async function deleteObjects(bucket: R2Bucket, keys: string[]): Promise<void> {
-  for (const part of chunk(keys, 500)) await bucket.delete(part);
+  const exact = keys.filter((k) => !k.endsWith('/'));
+  for (const prefix of keys.filter((k) => k.endsWith('/'))) {
+    if (prefix.split('/').filter(Boolean).length < 3)
+      throw new Error(`Refusing to delete under a short prefix: ${prefix.split('/')[0]}/`);
+    let cursor: string | undefined;
+    do {
+      const page = await bucket.list({ prefix, cursor });
+      exact.push(...page.objects.map((o) => o.key));
+      cursor = page.truncated ? page.cursor : undefined;
+    } while (cursor);
+  }
+  for (const part of chunk(exact, 500)) await bucket.delete(part);
 }
 
 /** Soft-deleted passes past the grace period that can be removed now, after the cursor, oldest id first. */

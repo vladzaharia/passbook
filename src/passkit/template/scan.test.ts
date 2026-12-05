@@ -228,8 +228,27 @@ describe('scanIssues', () => {
   it('SCAN_LOOKUP_INPUT', () => {
     for (const lookup of [{ input: 'balance' }, { input: 'nope' }, { input: 3 }, 'x'])
       expect(only({ actions: [CHECK_IN], lookup })).toContain('error:SCAN_LOOKUP_INPUT');
-    for (const input of ['memberId', 'cardNumber'])
-      expect(only({ actions: [CHECK_IN], lookup: { input } })).toEqual([]);
+    expect(only({ actions: [CHECK_IN], lookup: { input: 'memberId' } })).toEqual([]);
+    expect(only({ actions: [CHECK_IN], lookup: { input: 'cardNumber' } })).toEqual([
+      'warning:SCAN_LOOKUP_SHORT',
+    ]);
+  });
+
+  it('SCAN_LOOKUP_SHORT warns on a lookup that holds 1 to 3 characters', () => {
+    const short = (schema: object, lookup: object = { input: 'tag' }) =>
+      only(
+        { actions: [CHECK_IN], lookup },
+        {
+          inputs: { ...inputs, properties: { ...inputs.properties, tag: schema } },
+        },
+      );
+    expect(short({ type: 'string', maxLength: 3 })).toContain('warning:SCAN_LOOKUP_SHORT');
+    expect(short({ type: 'integer', maximum: 999 })).toContain('warning:SCAN_LOOKUP_SHORT');
+    expect(short({ type: 'integer' })).toContain('warning:SCAN_LOOKUP_SHORT');
+    expect(short({ type: 'integer', minimum: 1000 })).toEqual([]);
+    expect(short({ type: 'string', maxLength: 3 }, { input: 'tag', public: true })).toEqual([]);
+    expect(short({ type: 'string', maxLength: 4 })).toEqual([]);
+    expect(short({ type: 'string' })).toEqual([]);
   });
 
   it('SCAN_LOOKUP_PUBLIC', () => {

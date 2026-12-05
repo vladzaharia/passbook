@@ -1100,6 +1100,7 @@ One read and one write for an org's brand, support, email and channels, with eac
 - Most lists take `limit` (1 to 200) and `cursor`; scanner history has the tighter limit above.
   The response has `nextCursor` (null at the end).
 - `void` and `unvoid` toggle a pass; `rotate-link` invalidates the old download link.
+- `POST /passes/{id}/rolling` starts rolling wallet codes on a pass whose template rolls (`passes.rolling`). It is idempotent; a template that does not roll is `400 ROLLING_NOT_CONFIGURED`.
 - Three ways to end a pass: `void` marks it voided and republishes it (reversible with `unvoid`);
   `remove` publishes a last voided, expired version so Wallet moves it to Expired passes (reversible
   with `restore`); `DELETE /passes/{id}` deletes the record from lists and frees its `externalId`. After a

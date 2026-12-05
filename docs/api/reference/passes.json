@@ -2003,5 +2003,11 @@
         }
       ]
     }
+  },
+  "passes.postPassesByIdRolling": {
+    "description": "Switches the pass to a rolling wallet code and reissues it. The template must declare scan.rolling with the scan code as its barcode. A repeat changes nothing.",
+    "response": {
+      "ok": true
+    }
   }
 }
