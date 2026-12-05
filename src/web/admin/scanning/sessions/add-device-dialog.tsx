@@ -92,7 +92,10 @@ export function AddDeviceDialog({
   );
   const people = (staff.data?.items ?? []).filter((s) => s.disabledAt === null);
   const meter = orgPlan.data?.limits.find((l) => l.key === 'scanning.devices');
-  const ownPlan = orgPlan.data ? { id: orgPlan.data.preset, name: orgPlan.data.label } : undefined;
+  const ownPlan =
+    orgPlan.data?.preset && orgPlan.data.label
+      ? { id: orgPlan.data.preset, name: orgPlan.data.label }
+      : undefined;
   const limit =
     meter && typeof meter.limit === 'number' && typeof meter.used === 'number'
       ? {
@@ -100,7 +103,7 @@ export function AddDeviceDialog({
           limit: meter.limit,
           plan: ownPlan,
           ...(meter.used >= meter.limit
-            ? { error: LIMIT_ERROR, ...(canManage ? { upgradeHref: planHref } : {}) }
+            ? { error: LIMIT_ERROR, ...(canManage && ownPlan ? { upgradeHref: planHref } : {}) }
             : {}),
         }
       : undefined;
