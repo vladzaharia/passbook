@@ -139,7 +139,13 @@ function ScanBoot() {
   if (session.kiosk && !session.session && !preview)
     return (
       <Suspense fallback={null}>
-        <KioskBoot scannerId={session.kiosk.id} session={null} api={api} onExit={exitKiosk} />
+        <KioskBoot
+          scannerId={session.kiosk.id}
+          session={null}
+          brand={session.kiosk.brand}
+          api={api}
+          onExit={exitKiosk}
+        />
       </Suspense>
     );
   if (session.phase === 'ready' && session.session && !preview && !adminStart) {

@@ -44,7 +44,8 @@ export async function loadTypeWindow(
       for (const c of changes) {
         if (ts >= closeOf(c, floor, slackMs)) continue;
         // With no `contact_before` there is no lower bound on a back-dated read.
-        const inside = (c.contact_before === null || c.contact_before - slackMs <= ts) && ts <= c.at;
+        const inside =
+          (c.contact_before === null || c.contact_before - slackMs <= ts) && ts <= c.at;
         if (!inside) return c;
       }
       return null;

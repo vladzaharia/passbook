@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { DEVICE_TYPES } from '../scan-roles.ts';
 import { IdSchema, OrgIdSchema, ProblemSchema, TimestampSchema } from './common.ts';
 import { EntitlementPresetSchema } from './entitlements/presets.ts';
+import { BrandingImageSchema, OrgBrandingSchema } from './orgs.ts';
 
 /**
  * The admin-set device type: one view on one paired credential (`columnsOf`/`typeOf` in
@@ -123,6 +124,14 @@ export const ScanDeviceTypeSchema = z
     suspended: z.boolean(),
     /** The device cookie's CSRF secret, as `GET /scan/session` returns it: a kiosk may not read the session, so a reloaded one boots from this. Null for a bearer terminal. */
     csrfToken: z.string().nullable().optional(),
+    /** A kiosk only: the brand a freshly paired one gets from `POST /scan/pair`, so a reloaded kiosk shows it too. */
+    brand: z
+      .strictObject({
+        name: z.string(),
+        accent: OrgBrandingSchema.shape.accent.unwrap().nullable(),
+        logo: BrandingImageSchema.nullable(),
+      })
+      .optional(),
     /** Only on the device that replaced another, once the old one is revoked: the shell rebinds its lock when it equals the locked `deviceId`. */
     replaces: IdSchema.optional(),
   })

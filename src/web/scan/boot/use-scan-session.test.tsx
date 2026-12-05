@@ -65,13 +65,18 @@ describe('useScanSession (against a stub server)', () => {
         configEpoch: 2,
         suspended: false,
         csrfToken: 'csrf-kiosk',
+        brand: { name: 'Acme', accent: '#112233', logo: null },
       });
     });
     const holder = createCsrfHolder();
     const api = createScanApi({ fetch: fetchFn as unknown as typeof fetch, csrf: holder.get });
     const { result } = renderHook(() => useScanSession(api, holder), { wrapper: wrapper() });
     await waitFor(() => expect(result.current.phase).toBe('ready'));
-    expect(result.current.kiosk).toEqual({ id: 'k-1', type: 'kiosk' });
+    expect(result.current.kiosk).toEqual({
+      id: 'k-1',
+      type: 'kiosk',
+      brand: { name: 'Acme', accent: '#112233', logo: null },
+    });
     expect(result.current.session).toBeNull();
     expect(holder.get()).toBe('csrf-kiosk');
     expect(calls.some((u) => u.endsWith('/scan/device/type'))).toBe(true);

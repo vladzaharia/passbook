@@ -1,12 +1,15 @@
+import { OrgBrandingSchema } from '../../../shared/contracts/orgs.ts';
 import type { ScanDeviceType } from '../../../shared/contracts/scan-device-type.ts';
 import { typeView } from '../../../shared/scan-device-types.ts';
 import { typeOf } from '../../../shared/scan-roles.ts';
 import { entitlementsOf } from '../../platform/entitlements.ts';
 import { ForbiddenError, UnauthenticatedError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { scanLogoOf } from '../orgs/brand.ts';
 import type { ScanActor } from './actor.ts';
 import { scannerEpochsOf } from './repo-device.ts';
 import { replacedBy } from './repo-device-type.ts';
+import { orgBrandOf } from './repo-session.ts';
 import { observedScanningSession } from './scanning-workspace-observation.ts';
 
 /**
@@ -25,7 +28,18 @@ export async function readDeviceType(
     throw new UnauthenticatedError('Pair this scanner to continue.', 'SCANNER_UNAUTHENTICATED');
   const view = typeView(type, await entitlementsOf(ctx, scanner.orgId), scanner.mode);
   const replaced = await replacedBy(ctx.env.DB, scanner.id);
+  const org = type === 'kiosk' ? await orgBrandOf(ctx.env.DB, scanner.orgId) : null;
+  const stored = OrgBrandingSchema.safeParse(JSON.parse(org?.branding ?? '{}'));
   return {
+    ...(org
+      ? {
+          brand: {
+            name: org.name,
+            accent: (stored.success && stored.data.accent) || null,
+            logo: (stored.success && scanLogoOf(stored.data)?.image) || null,
+          },
+        }
+      : {}),
     ...(replaced ? { replaces: replaced } : {}),
     type,
     configEpoch: scannerEpochsOf(scanner).config,

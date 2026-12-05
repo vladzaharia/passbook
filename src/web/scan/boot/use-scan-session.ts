@@ -4,7 +4,10 @@
  */
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { ScanDeviceTypeSchema } from '../../../shared/contracts/scan-device-type.ts';
+import {
+  type ScanDeviceType,
+  ScanDeviceTypeSchema,
+} from '../../../shared/contracts/scan-device-type.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { isApiError } from '../../lib/errors.ts';
 import { ScanApiError } from '../api/errors.ts';
@@ -47,7 +50,7 @@ export interface ScanSessionHook {
   /** From `#pair=`, already removed from the address bar. Only the Pair tap posts it. */
   pairCode: string | null;
   /** A kiosk refuses `GET /scan/session`: its boot reads `GET /scan/device/type` instead, and this is who it is. */
-  kiosk: { id: string; type: 'kiosk' } | null;
+  kiosk: { id: string; type: 'kiosk'; brand: ScanDeviceType['brand'] } | null;
   /** The block panel behind a `blocked` phase. */
   block: 'revoked' | 'suspended' | 'signed_out' | 'wrong_network' | null;
   /** The session read keeps answering "configuration changed": the scanning session ended. */
@@ -120,7 +123,7 @@ export function useScanSession(
           const read = await api.request('GET', '/device/type', ScanDeviceTypeSchema);
           if (read.type === 'kiosk') {
             csrf.set(read.csrfToken);
-            setKiosk({ id: read.deviceId, type: 'kiosk' });
+            setKiosk({ id: read.deviceId, type: 'kiosk', brand: read.brand });
             return null;
           }
         }
