@@ -50,4 +50,20 @@ describe('kiosk_admit bounds', () => {
     expect(await needs(plain.id)).toBe('desk');
     expect(await needs(strict.id)).toBe('manager');
   });
+
+  it('caps how often one kiosk raises an admit request in the window', async () => {
+    const h = await held();
+    let id = h.id;
+    for (let i = 0; i < 4; i += 1) {
+      expect((await kit.post(h.k.headers, `/help/${id}/cancel`, {})).status).toBe(200);
+      kit.clock.advance(31_000);
+      const res = await raiseAdmit(h.k.headers, h.scanId);
+      expect(res.status, await res.clone().text()).toBe(200);
+      id = ((await res.json()) as { id: string }).id;
+    }
+    expect((await kit.post(h.k.headers, `/help/${id}/cancel`, {})).status).toBe(200);
+    kit.clock.advance(31_000);
+    const over = await raiseAdmit(h.k.headers, h.scanId);
+    expect(await code(over)).toBe('HELP_LIMIT');
+  });
 });

@@ -270,9 +270,16 @@ export function helpStaff(db: D1Database, orgId: string, staffId: string) {
 export async function helpLoad(
   db: D1Database,
   at: { orgId: string; mode: Mode; sessionId: string; scannerId: string; now: number },
-): Promise<{ recent: number; open: number; sessionOpen: number; lastCancelAt: number | null }> {
+): Promise<{
+  recent: number;
+  recentAdmit: number;
+  open: number;
+  sessionOpen: number;
+  lastCancelAt: number | null;
+}> {
   const row = await first<{
     recent: number;
+    recent_admit: number;
     open: number;
     session_open: number;
     last_cancel: number | null;
@@ -280,6 +287,7 @@ export async function helpLoad(
     db,
     `SELECT
        (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND requester_scanner_id=?4 AND raised_at>?5) AS recent,
+       (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND requester_scanner_id=?4 AND topic='kiosk_admit' AND raised_at>?5) AS recent_admit,
        (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND requester_scanner_id=?4 AND state IN ('open','claimed')) AS open,
        (SELECT COUNT(*) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND session_id=?3 AND state IN ('open','claimed')) AS session_open,
        (SELECT MAX(decided_at) FROM scan_help_requests WHERE org_id=?1 AND mode=?2 AND requester_scanner_id=?4 AND state='cancelled') AS last_cancel`,
@@ -287,6 +295,7 @@ export async function helpLoad(
   );
   return {
     recent: row?.recent ?? 0,
+    recentAdmit: row?.recent_admit ?? 0,
     open: row?.open ?? 0,
     sessionOpen: row?.session_open ?? 0,
     lastCancelAt: row?.last_cancel ?? null,
