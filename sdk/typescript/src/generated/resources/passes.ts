@@ -342,7 +342,7 @@ export class PassesResource {
     return this.core.request({ method: 'POST', path: `/api/v1/passes/${encodeURIComponent(id)}/simulate`, body }, options);
   }
 
-  /** Start rolling wallet codes on a pass whose template rolls `POST /api/v1/passes/{id}/rolling` */
+  /** Start LiveCode on a pass whose template rolls `POST /api/v1/passes/{id}/rolling` */
   startRolling(id: string, options?: RequestOptions): Promise<PassesStartRollingResult> {
     return this.core.request({ method: 'POST', path: `/api/v1/passes/${encodeURIComponent(id)}/rolling` }, options);
   }

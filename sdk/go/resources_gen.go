@@ -4751,7 +4751,7 @@ func (r *PassesResource) Simulate(ctx context.Context, id string, body *PassesSi
 	return &out, nil
 }
 
-// StartRolling Start rolling wallet codes on a pass whose template rolls `POST /api/v1/passes/{id}/rolling`
+// StartRolling Start LiveCode on a pass whose template rolls `POST /api/v1/passes/{id}/rolling`
 func (r *PassesResource) StartRolling(ctx context.Context, id string, opts ...RequestOption) (*PassesStartRollingResult, error) {
 	var out PassesStartRollingResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/" + pathEscape(id) + "/rolling"}, &out, opts); err != nil {

@@ -4404,7 +4404,7 @@ class PassesResource:
         id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.PassesStartRollingResult:
-        """Start rolling wallet codes on a pass whose template rolls `POST /api/v1/passes/{id}/rolling`"""
+        """Start LiveCode on a pass whose template rolls `POST /api/v1/passes/{id}/rolling`"""
         return self._core.request("POST", f"/api/v1/passes/{_p(id)}/rolling", result=m.PassesStartRollingResult, **opts)
 
     def unvoid(

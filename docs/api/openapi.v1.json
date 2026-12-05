@@ -150635,7 +150635,7 @@
     },
     "/api/v1/me/passes/{id}/barcode": {
       "get": {
-        "summary": "Present one of my passes",
+        "summary": "Present one of my passes, barcode or LiveCode",
         "tags": [
           "me"
         ],
@@ -200751,7 +200751,7 @@
     },
     "/api/v1/passes/{id}/rolling": {
       "post": {
-        "summary": "Start rolling wallet codes on a pass whose template rolls",
+        "summary": "Start LiveCode on a pass whose template rolls",
         "tags": [
           "passes"
         ],
@@ -291742,7 +291742,7 @@
     },
     "/p/{token}/barcode": {
       "get": {
-        "summary": "Present this pass barcode",
+        "summary": "Present this pass barcode or LiveCode",
         "tags": [
           "public"
         ],
