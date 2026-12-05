@@ -138,12 +138,12 @@ public class NdefReaderTest {
         byte[] message = uriRecord(3, "example.com/a/" + "x".repeat(60));
         VasReader.Channel slow = type4(message, 16, OK);
         assertThrows(IOException.class, () -> NdefReader.readType4(command -> {
-            now[0] += 400_000_000L;
+            now[0] += 800_000_000L;
             return slow.exchange(command);
         }, () -> now[0]));
         now[0] = 0;
         assertThrows(IOException.class, () -> NdefReader.readType2(command -> {
-            now[0] += 400_000_000L;
+            now[0] += 800_000_000L;
             return type2(uriRecord(4, "example.com/t?x=1")).exchange(command);
         }, () -> now[0]));
     }
