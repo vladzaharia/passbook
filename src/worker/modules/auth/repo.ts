@@ -244,9 +244,9 @@ export async function updateIdentity(
   );
 }
 
-/** A revoked admin whose group removal is still owed and who holds no live grant: sign-in must not bring admin back. */
+/** A person whose platform admin grant was revoked and who holds no live grant: sign-in must not bring admin back. A group member PassBook never granted (seeded, added in Polaris ID) has no grant row and keeps it. */
 const REMOVAL_OWED = `EXISTS (SELECT 1 FROM platform_role_grants o WHERE o.user_id = ? AND o.role = 'platform_admin'
-    AND o.revoked_at IS NOT NULL AND o.idp_group = 'added')
+    AND o.revoked_at IS NOT NULL)
   AND NOT EXISTS (SELECT 1 FROM platform_role_grants l WHERE l.user_id = ? AND l.role = 'platform_admin' AND l.revoked_at IS NULL)`;
 
 export async function adminRemovalOwed(db: Db, userId: string): Promise<boolean> {

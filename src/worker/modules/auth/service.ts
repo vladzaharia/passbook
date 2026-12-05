@@ -169,7 +169,7 @@ export async function startSession(
 ): Promise<SignInResult> {
   if (sign.previousCookie) await revokeOne(ctx, await hashSessionCookie(sign.previousCookie));
   let roles = signedRoles;
-  // A revoked admin still in the Polaris ID group, while its removal is owed, signs in without admin.
+  // A revoked admin with no live grant signs in without admin, whatever Polaris ID still says.
   if (roles.includes('admin') && (await repo.adminRemovalOwed(ctx.env.DB, userId)))
     roles = roles.filter((r) => r !== 'admin');
   const session = await createSession(ctx, {

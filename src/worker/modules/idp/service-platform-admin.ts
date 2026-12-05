@@ -202,8 +202,16 @@ export async function removePlatformAdmin(
   const external = opts.external === true;
   // A repeat after a failed drop: no grant is left, but the sign-in roles still name admin.
   const residue = !live && (await namesAdmin(db, userId));
-  if (!live && owed.length === 0 && !external && !residue)
+  if (!live && owed.length === 0 && !external && !residue) {
+    // A crash between an earlier commit and its endSessions leaves live admin sessions: end them again.
+    await endSessions(
+      ctx,
+      { subject: subjects[0] ?? '', userId: user.id },
+      'admin',
+      'admin_removed',
+    );
     return { userId, platformAdmin: false, group: 'none' };
+  }
   if (live) await limitRevokes(ctx, actor);
   // The revoke, its audit row and the role drop are one commit; a retry with no grant left repeats the drop.
   const { ended } =

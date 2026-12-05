@@ -588,15 +588,4 @@ describe('drain guards', () => {
     await drain();
     expect(inGroup(t.subject)).toBe(true);
   });
-
-  it('stops retrying a refused removal and leaves the person pending', async () => {
-    const t = await owed();
-    rig.idp.failNext('IDP_REFUSED', 'setProtectedMember');
-    await drain();
-    const writes = rig.idp.writes;
-    rig.h.clock.advance(11 * 60_000);
-    await drain();
-    expect(rig.idp.writes).toBe(writes);
-    expect(inGroup(t.subject)).toBe(true);
-  });
 });

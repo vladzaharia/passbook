@@ -83,6 +83,22 @@ describe('the admin removal is one commit', () => {
     expect(await rolesOf(target.user.id)).not.toContain('admin');
     expect(await liveSessions(target.user.id)).toBe(0);
   });
+
+  it('ends a live session when the commit landed but the crash came before endSessions', async () => {
+    const { caller, target } = await holder();
+    await run(
+      rig.h.env.DB,
+      "UPDATE platform_role_grants SET revoked_at = 1, revoked_by = ? WHERE user_id = ? AND role = 'platform_admin'",
+      [caller.user.id, target.user.id],
+    );
+    await run(rig.h.env.DB, 'UPDATE users SET last_roles = ? WHERE id = ?', [
+      '["user"]',
+      target.user.id,
+    ]);
+    expect(await liveSessions(target.user.id)).toBe(1);
+    expect((await start(url(target.user.id), 'DELETE', caller.headers)).status).toBeLessThan(300);
+    expect(await liveSessions(target.user.id)).toBe(0);
+  });
 });
 
 describe('the admin role drop may write nothing else', () => {
