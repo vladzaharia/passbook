@@ -53,3 +53,6 @@ export const SCAN_GO_LIVE_CUSTOM_SCREEN =
 
 /** A Staff-audience monitor's note. */
 export const SCAN_MONITOR_STAFF_NOTE = 'Anyone who can see the screen sees names.';
+
+/** A Staff-audience monitor with no network lock. */
+export const SCAN_MONITOR_NO_LOCK_NOTE = 'Names show as initials until a network lock is set.';
