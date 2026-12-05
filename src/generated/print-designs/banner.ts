@@ -4399,6 +4399,26 @@ const MODULE: { marker: string; design: PrintDesign } = {
                   "source": "fields"
                 }
               ],
+              "info": [
+                {
+                  "id": "address",
+                  "kind": "note",
+                  "title": "Location",
+                  "text": "{{event.address}}"
+                },
+                {
+                  "id": "bring",
+                  "kind": "list",
+                  "title": "Bring",
+                  "role": "bring"
+                },
+                {
+                  "id": "help",
+                  "kind": "list",
+                  "title": "Help",
+                  "role": "help"
+                }
+              ],
               "foot": [
                 {
                   "id": "terms",
