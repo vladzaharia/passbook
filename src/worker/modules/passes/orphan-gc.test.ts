@@ -215,7 +215,10 @@ describe('pass object gc', () => {
     );
     const missing = columns
       .filter(({ t, c }) => !otherPrefix.has(`${t}.${c}`))
-      .filter(({ c }) => !new RegExp(`\\.${c} = k\\.key`).test(REFERENCED_KEYS_SQL))
+      .filter(
+        ({ t, c }) =>
+          !new RegExp(`FROM ${t} (\\w+) WHERE \\1\\.${c} = k\\.key`).test(REFERENCED_KEYS_SQL),
+      )
       .map(({ t, c }) => `${t}.${c}`);
     expect(missing).toEqual([]);
   });
