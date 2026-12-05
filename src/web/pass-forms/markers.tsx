@@ -9,11 +9,13 @@ interface Props {
   /** The code area, or for NO CODE HERE the part of the form that has none. */
   target: string;
   kind: 'code' | 'none';
+  /** The card the code sits on, when the chip must stay on it rather than anywhere in the form. */
+  within?: string | undefined;
 }
 
 /** The CODE chip and corner brackets over a code, or NO CODE HERE over a form with none. Never scaled; the chip keeps inside the form and off text. */
-export function CodeMarker({ stage, target, kind }: Props) {
-  const m = useMeasured(stage, target);
+export function CodeMarker({ stage, target, kind, within }: Props) {
+  const m = useMeasured(stage, target, within);
   const chip = useRef<HTMLSpanElement>(null);
   const [size, setSize] = useState({ w: 96, h: 22 });
   useLayoutEffect(() => {

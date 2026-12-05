@@ -30,6 +30,8 @@ interface Seen {
   chip: Rect | null;
   code: Rect | null;
   frame: Rect | null;
+  /** The printed ticket card holding the code (Paper). */
+  card: Rect | null;
   text: Rect[];
   font: string | null;
   broken: number;
@@ -56,6 +58,7 @@ function measure(): Seen[] {
       if (el) code = rect(el.getBoundingClientRect());
     }
     const frame = fig.querySelector('.pf-phone, .pf-print');
+    const card = fig.querySelector('.pp-tk');
     const text: Rect[] = [];
     let font: string | null = null;
     let broken = 0;
@@ -101,6 +104,7 @@ function measure(): Seen[] {
       chip: chip ? rect(chip.getBoundingClientRect()) : null,
       code,
       frame: frame ? rect(frame.getBoundingClientRect()) : null,
+      card: card ? rect(card.getBoundingClientRect()) : null,
     };
   });
 }
@@ -193,6 +197,7 @@ describe('the code chip in a real browser', () => {
               expect(s.broken, `${label}: broken images`).toBe(0);
             }
             if (s.frame) expect(inside(s.chip, s.frame), `${label}: chip outside frame`).toBe(true);
+            if (s.card) expect(inside(s.chip, s.card), `${label}: chip off the card`).toBe(true);
           }
           await page.close();
         }

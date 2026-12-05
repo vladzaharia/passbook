@@ -53,7 +53,7 @@ function plateOf(target: Element): Element {
 }
 
 /** The first match of `selector` in the stage or in a frame, and the stage's text, all in the stage's own pixels (so scaled content measures true). */
-export function measure(root: HTMLElement, selector: string): Measured | null {
+export function measure(root: HTMLElement, selector: string, within?: string): Measured | null {
   const o = root.getBoundingClientRect();
   const toStage = (r: DOMRect, frame: HTMLIFrameElement | null): Box => {
     if (!frame) return { x: r.left - o.left, y: r.top - o.top, w: r.width, h: r.height };
@@ -68,12 +68,15 @@ export function measure(root: HTMLElement, selector: string): Measured | null {
   };
   let box: Box | null = null;
   let keep: Box | null = null;
+  let card: Box | null = null;
   const avoid: Box[] = [];
   for (const { doc, frame } of scopesOf(root)) {
     const target = doc.querySelector(selector);
     if (target && !box) {
       box = toStage(target.getBoundingClientRect(), frame);
       keep = toStage(plateOf(target).getBoundingClientRect(), frame);
+      const holder = within ? target.closest(within) : null;
+      if (holder) card = toStage(holder.getBoundingClientRect(), frame);
     }
     const node = doc as Node;
     const owner = node.nodeType === 9 ? (node as Document) : (node.ownerDocument ?? document);
@@ -101,7 +104,10 @@ export function measure(root: HTMLElement, selector: string): Measured | null {
   if (!box || !keep) return null;
   const phone = root.querySelector<HTMLElement>('.pf-phone');
   let bounds: Box = { x: 0, y: 0, w: o.width, h: o.height };
-  if (phone) {
+  if (card) {
+    // Inside the printed card, clear of its rounded border.
+    bounds = { x: card.x + 4, y: card.y + 4, w: card.w - 8, h: card.h - 8 };
+  } else if (phone) {
     // Inside the bezel: a chip never rides on the frame.
     const p = phone.getBoundingClientRect();
     const k = phone.offsetWidth ? p.width / phone.offsetWidth : 1;
@@ -120,13 +126,14 @@ export function measure(root: HTMLElement, selector: string): Measured | null {
 export function useMeasured(
   stage: RefObject<HTMLElement | null>,
   selector: string,
+  within?: string,
 ): Measured | null {
   const [value, setValue] = useState<Measured | null>(null);
   useEffect(() => {
     const root = stage.current;
     if (!root) return;
     const run = () => {
-      const next = measure(root, selector);
+      const next = measure(root, selector, within);
       setValue((prev) => (next && prev && sameAll(prev, next) ? prev : next));
     };
     const resize = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(run);
@@ -172,6 +179,6 @@ export function useMeasured(
       root.removeEventListener('load', run, true);
       for (const frame of frames) frame.removeEventListener('load', onFrame);
     };
-  }, [stage, selector]);
+  }, [stage, selector, within]);
   return value;
 }
