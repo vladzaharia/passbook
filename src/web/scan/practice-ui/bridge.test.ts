@@ -2,6 +2,7 @@ import { renderHook } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import type { ScanState } from '../machine/types.ts';
 import { createPracticeStore } from '../practice/store.ts';
+import { noteApprover } from './approver.ts';
 import {
   answerBetween,
   exitsBetween,
@@ -82,6 +83,7 @@ function run(
     steps?: number;
     enabled?: boolean;
     onCall?: (offered: boolean) => void;
+    round?: 'scanner' | 'approval';
   } = {},
 ) {
   const sent: unknown[] = [];
@@ -91,11 +93,19 @@ function run(
     mode: over.mode ?? 'test',
     inKit: (c) => c.startsWith('P'),
   });
-  store.startRun({ round: 'scanner', run: 'round' });
+  store.startRun({ round: over.round ?? 'scanner', run: 'round' });
   for (let i = 0; i < (over.steps ?? 0); i++) store.dispatch({ type: 'skip', now: 1_000 });
   const hook = renderHook(
     ({ s, staff }: { s: ScanState; staff?: string }) =>
-      usePracticeBridge(store, s, () => 1_000 + HELD_MS, staff, over.enabled ?? true, over.onCall),
+      usePracticeBridge(
+        store,
+        s,
+        () => 1_000 + HELD_MS,
+        staff,
+        over.enabled ?? true,
+        over.onCall,
+        (c) => c === 'P6',
+      ),
     { initialProps: { s: st({}), staff: 'a' } as { s: ScanState; staff?: string } },
   );
   const go = (s: ScanState, staff = 'a') => hook.rerender({ s, staff });
@@ -205,5 +215,73 @@ describe('the bridge over a run', () => {
     const b = run({ steps: 1 });
     b.go(st({ block: 'revoked' }));
     expect(b.store.getSnapshot().endedBy).toBe('session_ended');
+  });
+});
+
+describe('approval practice: whose PIN counts', () => {
+  const held = (code: string) => shown(code, 'needs_approval');
+  const sentPin = st({ loop: { s: 'applying', retry: { pin: true }, input: { code: 'P6' } } });
+  const okVerdict = st({
+    loop: { s: 'verdict', since: 0, input: { code: 'P6' }, outcome: { kind: 'ok' } },
+  });
+  const pinStep = () => run({ steps: 1, round: 'approval' });
+
+  it('the trainee approving as themselves ticks approved', () => {
+    const { store, go } = pinStep();
+    expect(store.getSnapshot().step?.id).toBe('approval.pin');
+    go(checking('P6'));
+    go(held('P6'));
+    noteApprover('a');
+    go(sentPin);
+    go(okVerdict);
+    expect(store.getSnapshot().run.stepsDone).toContain('approval.pin');
+  });
+
+  it('a real manager approving on the trainee device does not', () => {
+    const { store, go } = pinStep();
+    go(checking('P6'));
+    go(held('P6'));
+    noteApprover('m');
+    go(sentPin);
+    go(okVerdict);
+    expect(store.getSnapshot().step?.id).toBe('approval.pin');
+    expect(store.getSnapshot().run.stepsDone).not.toContain('approval.pin');
+  });
+
+  it('a manager code (no staff id) does not either', () => {
+    const { store, go } = pinStep();
+    go(checking('P6'));
+    go(held('P6'));
+    noteApprover(undefined);
+    go(sentPin);
+    go(okVerdict);
+    expect(store.getSnapshot().step?.id).toBe('approval.pin');
+  });
+
+  it("Casey's held verdict is the exercise; another approval request ends the run", () => {
+    const own = pinStep();
+    own.go(checking('P6'));
+    own.go(held('P6'));
+    expect(own.store.getSnapshot().run.status).toBe('running');
+    const other = pinStep();
+    other.go(checking('P2'));
+    other.go(held('P2'));
+    expect(other.store.getSnapshot().endedBy).toBe('approval_request');
+  });
+
+  it('the turn counts only Casey: another code checked in is no decision', () => {
+    const { store, go } = run({ steps: 4, round: 'approval' });
+    expect(store.getSnapshot().step?.id).toBe('approval.your_turn');
+    go(checking('P1'));
+    go(st({ loop: { s: 'ready' }, recent: [{ outcome: { kind: 'ok' } }] }));
+    expect(store.getSnapshot().step?.id).toBe('approval.your_turn');
+    go(checking('P6'));
+    go(
+      st({
+        loop: { s: 'ready' },
+        recent: [{ outcome: { kind: 'ok' } }, { outcome: { kind: 'ok' } }],
+      }),
+    );
+    expect(store.getSnapshot().run.status).toBe('finished');
   });
 });

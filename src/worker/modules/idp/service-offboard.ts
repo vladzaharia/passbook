@@ -32,7 +32,8 @@ export async function checked(ctx: ServiceContext, userId: string) {
 
 /**
  * Ends what the plan lists, under the admin's own session: each write is a grant that checks it. Every step is
- * idempotent, so a repeat after a failure finishes what is left.
+ * idempotent, so a repeat after a failure finishes what is left. Links are cleared one org at a time, not atomically
+ * across orgs: a failure in org N leaves the orgs before it cleared, and the repeat re-reads the links.
  */
 async function endAccess(
   ctx: ServiceContext,
@@ -41,11 +42,11 @@ async function endAccess(
 ): Promise<void> {
   const db = ctx.env.DB;
   const now = ctx.clock.now();
-  const links = await linksOfUser(db, plan.userId);
+  const early = await linksOfUser(db, plan.userId);
   const ids = [
     ...plan.memberships.map((m) => m.org.id),
     ...plan.sponsorships.map((x) => x.org.id),
-    ...links.keys(),
+    ...early.keys(),
   ];
   const orgs = await orgInfo(db, ids);
   // A suspended org takes no membership principal: the admin session acts, as it did to make the plan.
@@ -64,7 +65,10 @@ async function endAccess(
       : await managerOf(ctx, auth, orgId);
   // Every org check comes before the first write, so a refusal leaves nothing half done.
   const managers = new Map<string, Awaited<ReturnType<typeof managerFor>>>();
-  for (const id of ids) if (!managers.has(id)) managers.set(id, await managerFor(id));
+  const resolve = async (list: readonly string[]) => {
+    for (const id of list) if (!managers.has(id)) managers.set(id, await managerFor(id));
+  };
+  await resolve(ids);
   const managerOfOrg = (id: string) => managers.get(id) as Awaited<ReturnType<typeof managerFor>>;
   // Disabling first revokes every session and marks the user for the drain, which takes the roles away: a failure
   // below leaves a user who cannot sign in, and a repeat finishes the rest.
@@ -74,6 +78,12 @@ async function endAccess(
     plan.userId,
     'disabled',
   );
+  // A link made before the status change took hold would be missed: re-read, and resolve any new org before a write.
+  const links = await linksOfUser(db, plan.userId);
+  const lateOrgs = [...links.keys()].filter((id) => !managers.has(id));
+  const late = await orgInfo(db, lateOrgs);
+  for (const [id, o] of late) orgs.set(id, o);
+  await resolve(lateOrgs);
   for (const m of plan.memberships) {
     const manager = managerOfOrg(m.org.id);
     try {

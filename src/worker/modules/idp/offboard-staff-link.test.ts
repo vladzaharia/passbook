@@ -22,7 +22,9 @@ describe('offboard ends staff links', () => {
       await makeScanStaff(f(), { orgId: b.id }),
       await makeScanStaff(f(), { orgId: c.id }),
       await makeScanStaff(f(), { orgId: sandbox.id }),
+      await makeScanStaff(f(), { orgId: a.id }),
     ];
+    await run(db, 'UPDATE scan_staff SET disabled_at = 1 WHERE id = ?', [rows[4]?.id]);
     for (const s of rows)
       await run(db, 'UPDATE scan_staff SET user_id = ? WHERE id = ?', [p.id, s.id]);
     await run(db, "UPDATE orgs SET status = 'suspended' WHERE id = ?", [c.id]);
@@ -52,5 +54,29 @@ describe('offboard ends staff links', () => {
       expect(x.actor_id).toBe(caller.user.id);
       expect(JSON.parse(x.detail)).toMatchObject({ userId: p.id, reason: 'offboard' });
     }
+  });
+
+  it('keeps a link in a deleted org and lists the org in the plan', async () => {
+    const gone = await makeOrg(f());
+    const p = await person(f(), { link: false });
+    const row = await makeScanStaff(f(), { orgId: gone.id });
+    const db = rig.h.env.DB;
+    await run(db, 'UPDATE scan_staff SET user_id = ? WHERE id = ?', [p.id, row.id]);
+    await run(db, "UPDATE orgs SET status = 'deleted' WHERE id = ?", [gone.id]);
+    const caller = await admin();
+    const res = await start(`/api/v1/users/${p.id}/offboard`, 'POST', caller.headers, {
+      dryRun: true,
+    });
+    expect(res.status).toBe(200);
+    const body = (await res.json()) as { plan: { kept: { org: { id: string } }[] } };
+    expect(body.plan.kept.map((k) => k.org.id)).toEqual([gone.id]);
+    const real = await start(`/api/v1/users/${p.id}/offboard`, 'POST', caller.headers, {});
+    expect(real.status).toBe(202);
+    const still = await first<{ user_id: string }>(
+      db,
+      'SELECT user_id FROM scan_staff WHERE id = ?',
+      [row.id],
+    );
+    expect(still?.user_id).toBe(p.id);
   });
 });

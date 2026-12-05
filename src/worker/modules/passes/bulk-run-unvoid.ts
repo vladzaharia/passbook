@@ -19,13 +19,14 @@ export async function unvoidInRun(
   write: RunWrite,
   by: RunVoidBy,
 ): Promise<'done' | string> {
-  if (pass.mode !== scope.mode) return 'MODE_MISMATCH';
   if (pass.removedAt !== null) return 'PASS_REMOVED';
   if (pass.status === 'active') return 'done';
   const connectionId = by.connectionId;
   try {
     await unvoidPass(ctx, actor, pass.id, scope, undefined, {
       runWrite: write,
+      // The first refusal names itself instead of going through three signed retries.
+      expectedVersion: write.version,
       ...(connectionId
         ? { extraChecks: [voidedByConnectionCheck(pass.id, connectionId, by.since)] }
         : {}),

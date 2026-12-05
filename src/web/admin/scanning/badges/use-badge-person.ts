@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query';
 import { z } from 'zod';
 import { ScanStaffSchema } from '@/shared/contracts/scanners.ts';
 import { api } from '@/web/lib/api.ts';
+import { ApiError } from '@/web/lib/errors.ts';
 import type { ScanStaff } from '../staff-dialogs.tsx';
 
 export const StaffListSchema = z.object({
@@ -11,14 +12,7 @@ export const StaffListSchema = z.object({
   nextCursor: z.string().nullish(),
 });
 
-/** The list route's page cap; the lookup reads whole pages until it finds the person. */
-const LOOKUP_PAGE = 200;
-const LOOKUP_PAGES = 25;
-
-/**
- * The person a `?staffId` link names. The admin API has no single-person read and no id filter,
- * so a person outside the loaded rows is found by paging the unfiltered list.
- */
+/** The person a `?staffId` link names, read by id when they are outside the loaded rows. */
 export function useBadgePerson({
   orgId,
   mode,
@@ -30,7 +24,7 @@ export function useBadgePerson({
   mode: string;
   staffId: string | undefined;
   loaded: ScanStaff[];
-  /** The visible list has settled; looking further before then would race it. */
+  /** The visible list has settled; reading before then would race it. */
   ready: boolean;
 }) {
   const found = staffId ? loaded.find((p) => p.id === staffId) : undefined;
@@ -39,18 +33,15 @@ export function useBadgePerson({
     enabled: Boolean(staffId) && !found && ready,
     retry: false,
     queryFn: async ({ signal }): Promise<ScanStaff | null> => {
-      let cursor: string | undefined;
-      for (let page = 0; page < LOOKUP_PAGES; page++) {
-        const list = await api.get('/api/v1/scan-staff', StaffListSchema, {
-          query: { orgId, limit: LOOKUP_PAGE, ...(cursor ? { cursor } : {}) },
+      try {
+        return await api.get(`/api/v1/scan-staff/${staffId}`, ScanStaffSchema, {
+          query: { orgId },
           signal,
         });
-        const hit = list.items.find((p) => p.id === staffId && p.orgId === orgId);
-        if (hit) return hit;
-        if (!list.nextCursor) return null;
-        cursor = list.nextCursor;
+      } catch (error) {
+        if (error instanceof ApiError && error.status === 404) return null;
+        throw error;
       }
-      return null;
     },
   });
   const searching = Boolean(staffId) && !found;
