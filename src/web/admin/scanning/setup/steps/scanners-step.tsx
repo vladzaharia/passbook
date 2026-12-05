@@ -1,12 +1,12 @@
-import { Plus, X } from 'lucide-react';
+import { KeyRound, Plus, Users, X } from 'lucide-react';
 import type { ScanRole } from '@/shared/contracts/scan.ts';
 import {
   Button,
+  ChoiceGroup,
   DependentSettings,
   IconButton,
   Input,
-  RadioGroup,
-  Select,
+  SegmentedControl,
 } from '@/web/ui/index.ts';
 import { type StaffDraft, uid } from '../draft.ts';
 import type { StepProps } from './step-props.ts';
@@ -44,11 +44,10 @@ function Person({
         onChange={(e) => onChange({ ...person, name: e.target.value })}
         className="min-w-0 flex-1 basis-40"
       />
-      <Select
-        aria-label={`Role of ${person.name || 'this person'}`}
+      <SegmentedControl
+        label={`Role of ${person.name || 'this person'}`}
         options={ROLES}
         value={person.role}
-        className="w-36"
         onValueChange={(role) => onChange({ ...person, role: role as ScanRole })}
       />
       <IconButton
@@ -65,24 +64,28 @@ export function ScannersStep({ draft, set }: StepProps) {
   const staff = draft.scanners === 'staff';
   return (
     <div className="grid gap-6">
-      <RadioGroup
-        legend="Who scans"
+      <ChoiceGroup<'anyone' | 'staff'>
+        label="Who scans"
+        hideLabel
+        idPrefix="setup-scanners"
         value={draft.scanners}
-        onValueChange={(v) => set({ scanners: v === 'staff' ? 'staff' : 'anyone' })}
-        options={[
-          { value: 'anyone', label: 'Anyone with the device' },
-          { value: 'staff', label: 'Staff sign in with a PIN' },
+        onChange={(v) => set({ scanners: v })}
+        sections={[
+          {
+            options: [
+              { value: 'anyone', label: 'Anyone with the device', icon: Users },
+              { value: 'staff', label: 'Staff sign in with a PIN', icon: KeyRound },
+            ],
+          },
         ]}
       />
       <DependentSettings open={!staff}>
-        <div className="max-w-xs">
-          <Select
-            aria-label="Anyone scans as"
-            options={ROLES.filter((r) => r.value !== 'manager')}
-            value={draft.as}
-            onValueChange={(as) => set({ as: as === 'desk' ? 'desk' : 'door' })}
-          />
-        </div>
+        <SegmentedControl
+          label="Anyone scans as"
+          options={ROLES.filter((r) => r.value !== 'manager')}
+          value={draft.as}
+          onValueChange={(as) => set({ as: as === 'desk' ? 'desk' : 'door' })}
+        />
       </DependentSettings>
       <DependentSettings open={staff}>
         {draft.staff.length > 0 ? (

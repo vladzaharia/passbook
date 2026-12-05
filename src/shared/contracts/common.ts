@@ -47,6 +47,10 @@ export const ProblemSchema = z.object({
   operationId: z.string().optional(),
   /** TEMPLATE_BASE_STALE: the version to start from. */
   headVersion: z.string().optional(),
+  /** APPROVAL_LEVEL: the level the approval needs, the caller's own level, and whether a step-up reaches it. */
+  required: z.enum(['low', 'medium', 'high', 'top']).optional(),
+  have: z.enum(['low', 'medium', 'high', 'top']).optional(),
+  stepUp: z.boolean().optional(),
 });
 export type ProblemDto = z.infer<typeof ProblemSchema>;
 

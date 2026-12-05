@@ -1,0 +1,50 @@
+import { COACH_COPY, RULE_COPY, RULE_READ_LINE } from '../../../shared/copy/scan-practice.ts';
+import { RULE } from '../../../shared/staff-training/rule.ts';
+import { PHONE, useMediaQuery } from '../../lib/media.ts';
+import { Buddy } from '../../ui/art/buddy.tsx';
+import { Button } from '../../ui/button.tsx';
+import { SheetFrame } from '../ui/sheet-frame.tsx';
+import { COACH_EXTRA_COPY } from './copy.ts';
+import { Pictogram } from './pictogram.tsx';
+import './practice-sheets.css';
+
+/** The end of the round: the rule once more, then Start scanning. */
+export function Finish({ onDone, onOneMore }: { onDone: () => void; onOneMore: () => void }) {
+  const phone = useMediaQuery(PHONE);
+  return (
+    <SheetFrame
+      label={COACH_COPY.done}
+      onClose={onDone}
+      header={phone ? <h2 className="scan-practice-title">{COACH_COPY.done}</h2> : null}
+      footer={
+        <Button size="lg" className="w-full" data-testid="practice-finish" onClick={onDone}>
+          {COACH_COPY.startScanning}
+        </Button>
+      }
+    >
+      <div className="scan-practice-card">
+        <Buddy scene="scan" size="xl-scan" mood="happy" still />
+        <p className="scan-practice-sub">{COACH_COPY.pocketCard}</p>
+        <p className="scan-practice-sub">{RULE_READ_LINE}</p>
+        <ul className="scan-practice-rule">
+          {RULE.map((r) => (
+            <li key={r.id} data-tone={r.tone}>
+              <Pictogram name={r.icon} size={20} />
+              <b>{RULE_COPY[r.id].heading}</b>
+              <span>{RULE_COPY[r.id].action}</span>
+            </li>
+          ))}
+        </ul>
+        <button
+          type="button"
+          className="scan-practice-row"
+          data-testid="practice-one-more"
+          onClick={onOneMore}
+        >
+          {COACH_EXTRA_COPY.oneMore}: {COACH_EXTRA_COPY.oneMoreTopic} ·{' '}
+          {COACH_EXTRA_COPY.oneMoreTime}
+        </button>
+      </div>
+    </SheetFrame>
+  );
+}

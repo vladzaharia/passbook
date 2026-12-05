@@ -58,6 +58,7 @@ export const badgeDto = (row: StaffBadgeRow): StaffBadge => ({
   createdAt: row.createdAt,
   endedAt: row.endedAt,
   endCause: row.endCause,
+  factor: row.factor,
 });
 
 /**

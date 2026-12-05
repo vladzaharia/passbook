@@ -23,7 +23,7 @@ export const TagTechSchema = z.enum(['a', 'b', 'isodep', 'v', 'f', 'unknown']);
 /** NFC Forum tag type of the read, as the reader could tell; `classic` is MIFARE Classic. */
 export const TagTypeSchema = z.enum(['type2', 'type3', 'type4', 'type5', 'classic', 'unknown']);
 /**
- * Where a read came from: untrusted. The server uses it for one thing: a `keyboard` read has no URL, so it skips the SUN UID check. `reader` is an external
+ * Where a read came from: untrusted and informational; the SUN check ignores it. `reader` is an external
  * reader's full read; `keyboard` is a UID typed by a keyboard-mode reader, so it never carries `ndef`.
  */
 export const TagSourceSchema = z.enum(['native', 'webnfc', 'reader', 'keyboard']);

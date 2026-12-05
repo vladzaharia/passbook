@@ -189,7 +189,7 @@ verify on a device.
 | Let in again | UD: on; AA: approval; AS: Manager capability; UA: Manager | Scanner setting `letInAgain: anyone/manager/never`, default `anyone`; always recorded | The decision is made at the door; every override is attributed and on the dashboard |
 | Gate table | AS `scan_state`; UA `scan_claims` | `scan_gates` with AS semantics | In/out, cooldown and release need state, not just a claim |
 | Lookup | AS: GET `?q=`; AC asked for POST | `POST /api/v1/scan/lookup` | A name never sits in a URL |
-| Offline | UD: opt-in in v1; AC: v2 | AC's v1/v2/v3; v2 roster only for scan-code barcodes | A hash of `TICKET-0001` is enumerable; a hash of a 128-bit code is not |
+| Offline | UD: opt-in in v1; AC: v2 | AC's v1/v2/v3; v2 roster only for scan-code barcodes; queued and unsure codes are sealed to a server-held per-device key and stored sealed (`offline/seal.ts`), and with no `offlineSeal` on the session (or a seal that fails) the device refuses to queue; a sealed unsure row keeps no code, not even in `sig`, and only an `auto` draft is written. A row reloaded from disk is confirmed through `/batch` with no `door`: the server returns the answer that landed, none if it did not, and records nothing offline | A hash of `TICKET-0001` is enumerable; a hash of a 128-bit code is not; a device lost offline must not hold readable unsynced codes |
 | Client entry | UD, UK, UA: lazy route | Separate `scan.html` (AC D1) | Permissions-Policy and CSP are per document |
 | Offline indicator | UD: shell banner; AC, UK: chip | Chip | The banner shifts the viewfinder |
 | Beat timing | AC: ≤700; UD: ≤600; BM: 550 | BM: delay 150, length 550 | Still by T0 + 700 |
