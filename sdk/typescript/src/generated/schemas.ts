@@ -19869,6 +19869,7 @@ export type ScanningSessionsDevicesBulkSetTypeResponse = {
     capabilities: ScanDeviceCapabilities;
     nfcReader?: NfcReaderSettings;
     nfcReaderStatus?: NfcReaderStatus;
+    readerEpoch?: number;
     reportedAt: number | null;
     paired: boolean;
     online: boolean;

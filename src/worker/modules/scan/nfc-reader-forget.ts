@@ -1,3 +1,4 @@
+import { exactlyOne } from '../../platform/authority-checks.ts';
 import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
@@ -41,7 +42,11 @@ export async function forgetNfcReader(
     userId,
     authority,
     parent.org_id,
-    [scannerEpoch(id, device.scanner_epoch), sessionEpoch(parent.id, parent.config_epoch)],
+    [
+      scannerEpoch(id, device.scanner_epoch),
+      sessionEpoch(parent.id, parent.config_epoch),
+      exactlyOne('scanners', { id, revoked_at: null }),
+    ],
     CODES,
     id,
   );

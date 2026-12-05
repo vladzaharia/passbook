@@ -261,12 +261,15 @@ const STAFF_ONLY = 'A layout, owner, sign-in ceiling, alerts and coverage are fo
 const PERSONAL = 'A Personal device names its person; a Shared one names nobody.';
 export const CreateScanningDeviceSchema = z
   .strictObject({
+    /** Absent: the server picks a free name from the session's. */
     name: PlainLineSchema(40).optional(),
+    /** Absent: a Staff device. */
     deviceRole: CreatableDeviceRoleSchema.default('scan'),
-    /** Name, kind and reader absent: a free name, a Staff device, the role default. Staff only; surface absent: Handheld. A write never takes `auto`; reads still can. */
+    /** A Staff device only. Absent: Handheld. A write never takes `auto`; reads still can. */
     surface: ScanSurfaceSchema.optional(),
-    /** A Staff device only. Absent: `auto`; the reader's role default. */
+    /** A Staff device only. Absent: `auto`. */
     input: ScanInputPinSchema.optional(),
+    /** A Staff device only. Absent: the role default. */
     nfcReader: NfcReaderSettingsSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
     overrides: ScanDeviceOverridesWriteSchema.default({}),
@@ -278,7 +281,9 @@ export const UpdateScanningDeviceSchema = z
   .strictObject({
     name: PlainLineSchema(40).optional(),
     surface: ScanSurfaceSchema.optional(),
+    /** A Staff device only. Absent: unchanged. */
     input: ScanInputPinSchema.optional(),
+    /** A Staff device only. Absent: unchanged. */
     nfcReader: NfcReaderSettingsSchema.optional(),
     ...StaffDeviceFieldsSchema.shape,
     overrides: ScanDeviceOverridesWriteSchema.optional(),

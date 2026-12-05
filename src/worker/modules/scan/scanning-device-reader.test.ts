@@ -1,8 +1,11 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
+import { makeOrg, makeUser } from '../../../../test/helpers/index.ts';
 import { defaultNfcReaderSettings } from '../../../shared/contracts/nfc-reader.ts';
 import { first, run } from '../../platform/db.ts';
-import { typeSwitchFixture } from './device-type-switch-test-fixtures.ts';
+import { kioskBody, typeSwitchFixture } from './device-type-switch-test-fixtures.ts';
+import { resetGuardCache } from './guard-cache.ts';
+import { grantScanMembership } from './test-kit.ts';
 
 const t = typeSwitchFixture();
 const { fx, deviceAs, path } = t;
@@ -67,7 +70,26 @@ describe('device NFC reader', () => {
   it('a kiosk refuses the top-level field', async () => {
     const id = await deviceAs('kiosk', 'r-kiosk-top');
     const res = await patch(id, { nfcReader: { use: true, model: 'any', connection: 'auto' } });
-    expect(res.status).toBeGreaterThanOrEqual(400);
+    await expectProblem(res, 422, 'KIOSK_FIELDS_UNAVAILABLE');
+  });
+
+  it('kiosk create refuses nfcReader and input with an exact code', async () => {
+    const kiosk = {
+      deviceRole: 'kiosk',
+      kiosk: { ...kioskBody },
+    };
+    const url = `/scanning-sessions/${t.sessionId}/devices`;
+    const reader = { use: true, model: 'any', connection: 'auto' };
+    await expectProblem(
+      await fx.call('POST', url, { ...kiosk, nfcReader: reader }),
+      422,
+      'KIOSK_FIELDS_UNAVAILABLE',
+    );
+    await expectProblem(
+      await fx.call('POST', url, { ...kiosk, input: 'touch' }),
+      422,
+      'KIOSK_FIELDS_UNAVAILABLE',
+    );
   });
 
   it('status comes from the device report on a Staff device', async () => {
@@ -122,5 +144,100 @@ describe('device NFC reader', () => {
     expect((await fx.call('POST', `${path(id)}/nfc-reader/forget`, undefined, reader)).status).toBe(
       403,
     );
+  });
+
+  it('Forget on an archived session is 409', async () => {
+    const session = await fx.parent('Archived readers');
+    const made = await fx.device(session.id, 'Gone');
+    await fx.call('PATCH', `/scanning-sessions/${session.id}`, { status: 'ended' });
+    await fx.call('POST', `/scanning-sessions/${session.id}/archive`);
+    await expectProblem(
+      await fx.call(
+        'POST',
+        `/scanning-sessions/${session.id}/devices/${made.id}/nfc-reader/forget`,
+      ),
+      409,
+      'SCANNING_SESSION_ARCHIVED',
+    );
+  });
+
+  it('Forget fences the caller: other org, other session, mode, role, revoked', async () => {
+    const id = await deviceAs('scanner', 'r-fence');
+    const url = `${path(id)}/nfc-reader/forget`;
+    fx.fake.bindApiKeys(fx.kit.env, fx.kit.clock);
+    const scopes = ['scanning:write', 'scanning:manage'] as never;
+    const other = await makeOrg(fx.kit.fx);
+    const foreign = fx.fake.apiKey({ orgId: other.id, scopes, mode: 'live' });
+    await expectProblem(
+      await fx.call('POST', url, undefined, foreign),
+      404,
+      'SCANNING_SESSION_NOT_FOUND',
+    );
+    const sandbox = fx.fake.apiKey({ orgId: fx.kit.org.id, scopes, mode: 'test' });
+    expect((await fx.call('POST', url, undefined, sandbox)).status).toBe(404);
+    const sibling = await fx.parent('Other session');
+    const stray = await fx.device(sibling.id, 'Stray');
+    await expectProblem(
+      await fx.call('POST', `${path(stray.id)}/nfc-reader/forget`),
+      404,
+      'SCANNING_DEVICE_NOT_FOUND',
+    );
+    const member = await makeUser(fx.kit.fx);
+    await grantScanMembership(fx.kit.fx, fx.kit.org.id, member.id, ['read_only']);
+    const headers = fx.fake.session({ userId: member.id, roles: ['user'] });
+    expect((await fx.call('POST', url, undefined, headers)).status).toBe(403);
+    const before = (await epochs(id))?.reader_epoch;
+    await run(fx.kit.env.DB, 'UPDATE scanners SET revoked_at = ? WHERE id = ?', [
+      fx.kit.clock.now(),
+      id,
+    ]);
+    await expectProblem(await fx.call('POST', url), 404, 'SCANNING_DEVICE_NOT_FOUND');
+    expect((await epochs(id))?.reader_epoch).toBe(before);
+  });
+
+  it('a reader report is stamped with the server clock and audits the pairing once', async () => {
+    const made = await fx.device(t.sessionId, 'r-report');
+    const headers = await fx.pair(made.pairing?.code ?? '');
+    const report = (label: string) =>
+      fx.call(
+        'POST',
+        '/scan/device',
+        {
+          capabilities: {
+            width: 390,
+            height: 800,
+            touch: true,
+            camera: 'available',
+            keyboard: true,
+            nativeBarcode: false,
+            surfaces: ['phone'],
+            preferred: 'phone',
+            nfcReader: {
+              state: 'ready',
+              model: 'acr1552u',
+              transport: 'usb',
+              pinned: true,
+              pinnedBy: 'staffMenu',
+              label,
+              firmware: null,
+              battery: null,
+              code: null,
+            },
+          },
+        },
+        headers,
+      );
+    expect((await report('ACR1552U 1')).status).toBe(200);
+    resetGuardCache();
+    expect((await report('ACR1552U 1')).status).toBe(200);
+    const status = (await view(made.id))?.nfcReaderStatus as { reportedAt: number; label: string };
+    expect(status.label).toBe('ACR1552U 1');
+    expect(status.reportedAt).toBe(fx.kit.clock.now());
+    const audit = await first<{ n: number }>(
+      fx.kit.env.DB,
+      "SELECT COUNT(*) n FROM audit_log WHERE action = 'scanner.reader_paired' AND target_id = ?",
+      [made.id],
+    );
+    expect(audit?.n).toBe(1);
   });
 });

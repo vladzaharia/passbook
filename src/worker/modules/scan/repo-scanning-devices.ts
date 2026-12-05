@@ -50,7 +50,7 @@ export const SELECT = `SELECT d.*,s.name,s.kind,s.device_role,s.token_hash,s.las
   JOIN scanning_sessions p ON p.id=d.session_id AND p.org_id=d.org_id AND p.mode=d.mode
   JOIN scanners s ON s.id=d.scanner_id AND s.org_id=d.org_id AND s.mode=d.mode
   LEFT JOIN users u ON u.id=d.admin_user_id
-  LEFT JOIN scan_kiosk_status k ON k.scanner_id=d.scanner_id AND s.device_role='kiosk'`;
+  LEFT JOIN scan_kiosk_status k ON k.scanner_id=d.scanner_id AND k.org_id=d.org_id AND k.mode=d.mode AND s.device_role='kiosk'`;
 export const scanningDeviceRows = (db: D1Database, orgId: string, sessionId: string) =>
   all<ScanningDeviceRow>(
     db,

@@ -23163,6 +23163,7 @@ type ScanningSessionsDevicesBulkSetTypeResponseDevicesItem struct {
 	Capabilities     ScanDeviceCapabilities                                                  `json:"capabilities"`
 	NFCReader        *NfcReaderSettings                                                      `json:"nfcReader,omitempty"`
 	NFCReaderStatus  NfcReaderStatus                                                         `json:"nfcReaderStatus,omitempty"`
+	ReaderEpoch      *int64                                                                  `json:"readerEpoch,omitempty"`
 	ReportedAt       *int64                                                                  `json:"reportedAt"`
 	Paired           bool                                                                    `json:"paired"`
 	Online           bool                                                                    `json:"online"`

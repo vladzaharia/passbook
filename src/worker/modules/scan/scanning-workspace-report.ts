@@ -1,4 +1,5 @@
 import type { ScanDeviceCapabilities } from '../../../shared/contracts/scanning-sessions.ts';
+import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import { storedSurfaceFor } from '../../../shared/scan-surfaces.ts';
 import { readStoredCapabilities } from '../../../shared/stored-capabilities.ts';
 import { grant } from '../../platform/authority.ts';
@@ -83,6 +84,7 @@ export async function commitReportedDevice(
   reportedCapabilitiesStmt(g, device.scanner_id, storedReport(ctx.env, capabilities), now);
   const reader = capabilities.nfcReader;
   if (
+    isStaffDeviceRole(device.device_role) &&
     reader?.label &&
     reader.label !== readStoredCapabilities(device.capabilities)?.nfcReader?.label
   )

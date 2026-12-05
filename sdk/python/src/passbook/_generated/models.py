@@ -22664,6 +22664,7 @@ class ScanningSessionsDevicesBulkSetTypeResponseDevicesItem(_Model):
     capabilities: ScanDeviceCapabilities
     nfcReader: NfcReaderSettings | None = None
     nfcReaderStatus: NfcReaderStatus | None = None
+    readerEpoch: int | None = None
     reportedAt: int | None
     paired: bool
     online: bool
