@@ -3,9 +3,8 @@ import { ISSUANCE_OUTCOMES } from '../copy/email.ts';
 import { PassMatchSchema } from './broadcasts.ts';
 import { EffectiveChannelsSchema } from './channels.ts';
 import { IdSchema, JsonSchema, ModeSchema, pageOf, TimestampSchema } from './common.ts';
-import { REMOVE_MESSAGE_MAX } from './events.ts';
 import { jsonParam, PassAcrossShape, PassOrgIdsSchema } from './pass-across.ts';
-import { BulkPassActionNameSchema, VoidedByQueryShape } from './pass-bulk-actions.ts';
+import { VoidedByQueryShape } from './pass-bulk-actions.ts';
 import { PassListStatusSchema } from './pass-list-status.ts';
 import { PassStampsSchema } from './pass-stamps.ts';
 import { PassTermSchema } from './pass-term.ts';
@@ -297,18 +296,4 @@ export const DiffQuerySchema = z.object({
   from: z.coerce.number().int(),
   to: z.coerce.number().int(),
 });
-export const BULK_PASS_LIMIT = 100;
-export const BulkPassActionSchema = z.object({
-  action: BulkPassActionNameSchema,
-  /** For `remove`: shown to holders on the lock screen. */
-  message: z.string().trim().max(REMOVE_MESSAGE_MAX).optional(),
-  ids: z.array(IdSchema).min(1).max(BULK_PASS_LIMIT),
-  /** The caller's view: every id must belong to this org. */
-  orgId: IdSchema.optional(),
-});
-export const BulkPassActionResponseSchema = z.object({
-  /** Passes the action applied to (already voided ones count). */
-  done: z.number().int(),
-  /** Passes skipped, with the reason code (NO_RECIPIENT for send_email without a holder). */
-  skipped: z.array(z.object({ id: IdSchema, code: z.string() })),
-});
+export * from './pass-bulk-request.ts';

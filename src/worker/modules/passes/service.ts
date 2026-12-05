@@ -4,9 +4,8 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import { deliverPush } from '../delivery/push.ts';
 import { assertGuestCodeUntouched } from '../kiosk/guest-code.ts';
-import type { RunWrite } from './bulk-write.ts';
 import { ensureCredentialRefKeyset } from './credential-keyset.ts';
-import { currentSummary, detailOf, toSummary } from './detail.ts';
+import { detailOf, toSummary } from './detail.ts';
 import { assertExternalIdFree, externalIdUpdateGuard } from './external-id.ts';
 import type { TenantPassWrite } from './http.ts';
 import { getPassForWrite } from './pass-access.ts';
@@ -22,8 +21,9 @@ import { softDeletePassGranted } from './repo-pass-grants.ts';
 import { captureConnectionTransferPending, connectionForPass } from './repo-read-connection.ts';
 import { getPass, pendingPushId, retentionBlock } from './repo-read-pass.ts';
 import type { ScopeArg } from './scope.ts';
-import { type StatusExtras, setPassStatus } from './service-status.ts';
 import { stampMovePlan } from './stamps-keep.ts';
+
+export { unvoidPass, voidPass } from './service-status.ts';
 
 /** Workstream d owns this module; e, f and others call these. Keep the signatures. */
 export interface Actor {
@@ -230,36 +230,6 @@ export async function updatePass(
     options.authority,
   );
 }
-
-async function setStatus(
-  ctx: ServiceContext,
-  actor: Actor,
-  passId: string,
-  status: 'active' | 'voided',
-  scope: ScopeArg,
-  authority?: TenantPassWrite,
-  extras: StatusExtras = {},
-) {
-  const result = await setPassStatus(ctx, actor, passId, status, scope, authority, extras);
-  return currentSummary(ctx, result.pass, authority);
-}
-
-export const voidPass = (
-  ctx: ServiceContext,
-  actor: Actor,
-  id: string,
-  scope: ScopeArg,
-  authority?: TenantPassWrite,
-  runWrite?: RunWrite,
-) => setStatus(ctx, actor, id, 'voided', scope, authority, runWrite ? { runWrite } : {});
-export const unvoidPass = (
-  ctx: ServiceContext,
-  actor: Actor,
-  id: string,
-  scope: ScopeArg,
-  authority?: TenantPassWrite,
-  extras?: StatusExtras,
-) => setStatus(ctx, actor, id, 'active', scope, authority, extras);
 
 /**
  * Voids and pushes, then soft-deletes. The voided pass stays available to registered devices

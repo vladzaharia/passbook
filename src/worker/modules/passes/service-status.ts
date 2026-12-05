@@ -6,6 +6,7 @@ import { recordAudit } from '../audit/service.ts';
 import { recordPassEvent } from '../events/record.ts';
 import { dropPrintPdfs } from '../prints/pdf-drop.ts';
 import { pinnedStatus, type RunWrite } from './bulk-write.ts';
+import { currentSummary } from './detail.ts';
 import type { TenantPassWrite } from './http.ts';
 import { getPassForWrite } from './pass-access.ts';
 import { type PublishCommit, publishPass } from './publish.ts';
@@ -95,3 +96,33 @@ export async function setPassStatus(
   });
   return result;
 }
+
+async function setStatus(
+  ctx: ServiceContext,
+  actor: Actor,
+  passId: string,
+  status: 'active' | 'voided',
+  scope: ScopeArg,
+  authority?: TenantPassWrite,
+  extras: StatusExtras = {},
+) {
+  const result = await setPassStatus(ctx, actor, passId, status, scope, authority, extras);
+  return currentSummary(ctx, result.pass, authority);
+}
+
+export const voidPass = (
+  ctx: ServiceContext,
+  actor: Actor,
+  id: string,
+  scope: ScopeArg,
+  authority?: TenantPassWrite,
+  runWrite?: RunWrite,
+) => setStatus(ctx, actor, id, 'voided', scope, authority, runWrite ? { runWrite } : {});
+export const unvoidPass = (
+  ctx: ServiceContext,
+  actor: Actor,
+  id: string,
+  scope: ScopeArg,
+  authority?: TenantPassWrite,
+  extras?: StatusExtras,
+) => setStatus(ctx, actor, id, 'active', scope, authority, extras);
