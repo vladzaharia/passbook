@@ -193,17 +193,17 @@ const MODULE: { marker: string; design: PrintDesign } = {
                   "l": 12,
                   "t": 110.78,
                   "w": 50.45,
-                  "h": 13.38
+                  "h": 16.21
                 },
                 {
                   "l": 67.45,
                   "t": 110.78,
                   "w": 50.45,
-                  "h": 13.38
+                  "h": 16.21
                 }
               ],
-              "base": 22,
-              "max": 22,
+              "base": 30,
+              "max": 30,
               "align": [
                 "left"
               ],
@@ -216,45 +216,29 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "boxes": [
                 {
                   "l": 12,
-                  "t": 137.99,
+                  "t": 136.57,
                   "w": 50.45,
-                  "h": 13.38
+                  "h": 16.21
                 },
                 {
                   "l": 67.45,
-                  "t": 137.99,
+                  "t": 136.57,
                   "w": 50.45,
-                  "h": 13.38
+                  "h": 16.21
                 },
                 {
                   "l": 12,
-                  "t": 165.2,
+                  "t": 162.37,
                   "w": 105.9,
-                  "h": 13.38
+                  "h": 16.21
                 }
               ],
-              "base": 22,
-              "max": 22,
+              "base": 30,
+              "max": 30,
               "align": [
                 "left"
               ],
               "gap": 2.5
-            },
-            {
-              "id": "panel",
-              "box": {
-                "l": 123.9,
-                "t": 85.08,
-                "w": 80,
-                "h": 93.5
-              },
-              "type": "fill",
-              "role": "paper",
-              "radius": 1.5,
-              "stroke": {
-                "width": 0.35,
-                "role": "ink"
-              }
             },
             {
               "id": "code",
@@ -619,17 +603,17 @@ const MODULE: { marker: string; design: PrintDesign } = {
                     "l": 12,
                     "t": 112.78,
                     "w": 48.5,
-                    "h": 13.38
+                    "h": 16.21
                   },
                   {
                     "l": 65.5,
                     "t": 112.78,
                     "w": 48.5,
-                    "h": 13.38
+                    "h": 16.21
                   }
                 ],
-                "base": 22,
-                "max": 22,
+                "base": 30,
+                "max": 30,
                 "align": [
                   "left"
                 ],
@@ -642,45 +626,29 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "boxes": [
                   {
                     "l": 12,
-                    "t": 138.99,
+                    "t": 137.57,
                     "w": 48.5,
-                    "h": 13.38
+                    "h": 16.21
                   },
                   {
                     "l": 65.5,
-                    "t": 138.99,
+                    "t": 137.57,
                     "w": 48.5,
-                    "h": 13.38
+                    "h": 16.21
                   },
                   {
                     "l": 12,
-                    "t": 165.2,
+                    "t": 162.37,
                     "w": 102,
-                    "h": 13.38
+                    "h": 16.21
                   }
                 ],
-                "base": 22,
-                "max": 22,
+                "base": 30,
+                "max": 30,
                 "align": [
                   "left"
                 ],
                 "gap": 2.5
-              },
-              {
-                "id": "panel",
-                "box": {
-                  "l": 120,
-                  "t": 87.08,
-                  "w": 78,
-                  "h": 91.5
-                },
-                "type": "fill",
-                "role": "paper",
-                "radius": 1.5,
-                "stroke": {
-                  "width": 0.35,
-                  "role": "ink"
-                }
               },
               {
                 "id": "code",
@@ -1042,13 +1010,13 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "boxes": [
                   {
                     "l": 12,
-                    "t": 138.52,
+                    "t": 162.57,
                     "w": 67.2,
                     "h": 20.44
                   },
                   {
                     "l": 84.2,
-                    "t": 138.52,
+                    "t": 162.57,
                     "w": 67.2,
                     "h": 20.44
                   }
@@ -1079,7 +1047,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
                   },
                   {
                     "l": 12,
-                    "t": 249.98,
+                    "t": 225.93,
                     "w": 139.4,
                     "h": 20.44
                   }
@@ -1090,22 +1058,6 @@ const MODULE: { marker: string; design: PrintDesign } = {
                   "left"
                 ],
                 "gap": 2.5
-              },
-              {
-                "id": "panel",
-                "box": {
-                  "l": 157.4,
-                  "t": 138.52,
-                  "w": 110,
-                  "h": 131.9
-                },
-                "type": "fill",
-                "role": "paper",
-                "radius": 1.5,
-                "stroke": {
-                  "width": 0.35,
-                  "role": "ink"
-                }
               },
               {
                 "id": "code",
@@ -1467,13 +1419,13 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "boxes": [
                   {
                     "l": 12,
-                    "t": 119.77,
+                    "t": 131.21,
                     "w": 52.45,
                     "h": 16.21
                   },
                   {
                     "l": 69.45,
-                    "t": 119.77,
+                    "t": 131.21,
                     "w": 52.45,
                     "h": 16.21
                   }
@@ -1504,7 +1456,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
                   },
                   {
                     "l": 12,
-                    "t": 193.06,
+                    "t": 181.62,
                     "w": 109.9,
                     "h": 16.21
                   }
@@ -1515,22 +1467,6 @@ const MODULE: { marker: string; design: PrintDesign } = {
                   "left"
                 ],
                 "gap": 2.5
-              },
-              {
-                "id": "panel",
-                "box": {
-                  "l": 127.9,
-                  "t": 119.77,
-                  "w": 76,
-                  "h": 89.5
-                },
-                "type": "fill",
-                "role": "paper",
-                "radius": 1.5,
-                "stroke": {
-                  "width": 0.35,
-                  "role": "ink"
-                }
               },
               {
                 "id": "code",
@@ -1892,13 +1828,13 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "boxes": [
                   {
                     "l": 12,
-                    "t": 138.52,
+                    "t": 162.57,
                     "w": 67.2,
                     "h": 20.44
                   },
                   {
                     "l": 84.2,
-                    "t": 138.52,
+                    "t": 162.57,
                     "w": 67.2,
                     "h": 20.44
                   }
@@ -1929,7 +1865,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
                   },
                   {
                     "l": 12,
-                    "t": 249.98,
+                    "t": 225.93,
                     "w": 139.4,
                     "h": 20.44
                   }
@@ -1940,22 +1876,6 @@ const MODULE: { marker: string; design: PrintDesign } = {
                   "left"
                 ],
                 "gap": 2.5
-              },
-              {
-                "id": "panel",
-                "box": {
-                  "l": 157.4,
-                  "t": 138.52,
-                  "w": 110,
-                  "h": 131.9
-                },
-                "type": "fill",
-                "role": "paper",
-                "radius": 1.5,
-                "stroke": {
-                  "width": 0.35,
-                  "role": "ink"
-                }
               },
               {
                 "id": "code",
@@ -2390,22 +2310,6 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "overflow": "foot"
             },
             {
-              "id": "panel",
-              "box": {
-                "l": 149.9,
-                "t": 45.03,
-                "w": 58,
-                "h": 65.67
-              },
-              "type": "fill",
-              "role": "paper",
-              "radius": 1.5,
-              "stroke": {
-                "width": 0.35,
-                "role": "ink"
-              }
-            },
-            {
               "id": "code",
               "box": {
                 "l": 153.75,
@@ -2799,22 +2703,6 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "overflow": "foot"
               },
               {
-                "id": "panel",
-                "box": {
-                  "l": 141,
-                  "t": 45.03,
-                  "w": 61,
-                  "h": 73.97
-                },
-                "type": "fill",
-                "role": "paper",
-                "radius": 1.5,
-                "stroke": {
-                  "width": 0.35,
-                  "role": "ink"
-                }
-              },
-              {
                 "id": "code",
                 "box": {
                   "l": 144.96,
@@ -3183,22 +3071,6 @@ const MODULE: { marker: string; design: PrintDesign } = {
               "gap": 1.5
             },
             {
-              "id": "panel",
-              "box": {
-                "l": 133.92,
-                "t": 6.4,
-                "w": 47,
-                "h": 69.75
-              },
-              "type": "fill",
-              "role": "paper",
-              "radius": 1.5,
-              "stroke": {
-                "width": 0.35,
-                "role": "ink"
-              }
-            },
-            {
               "id": "code",
               "box": {
                 "l": 136.46,
@@ -3512,22 +3384,6 @@ const MODULE: { marker: string; design: PrintDesign } = {
                   "left"
                 ],
                 "gap": 1.5
-              },
-              {
-                "id": "panel",
-                "box": {
-                  "l": 89.6,
-                  "t": 6.4,
-                  "w": 52,
-                  "h": 92.2
-                },
-                "type": "fill",
-                "role": "paper",
-                "radius": 1.5,
-                "stroke": {
-                  "width": 0.35,
-                  "role": "ink"
-                }
               },
               {
                 "id": "code",
@@ -3844,22 +3700,6 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "gap": 1.5
               },
               {
-                "id": "panel",
-                "box": {
-                  "l": 151.6,
-                  "t": 6.4,
-                  "w": 52,
-                  "h": 86.2
-                },
-                "type": "fill",
-                "role": "paper",
-                "radius": 1.5,
-                "stroke": {
-                  "width": 0.35,
-                  "role": "ink"
-                }
-              },
-              {
                 "id": "code",
                 "box": {
                   "l": 153.85,
@@ -4174,22 +4014,6 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "gap": 1.5
               },
               {
-                "id": "panel",
-                "box": {
-                  "l": 94,
-                  "t": 6.4,
-                  "w": 52,
-                  "h": 88.8
-                },
-                "type": "fill",
-                "role": "paper",
-                "radius": 1.5,
-                "stroke": {
-                  "width": 0.35,
-                  "role": "ink"
-                }
-              },
-              {
                 "id": "code",
                 "box": {
                   "l": 96.25,
@@ -4307,7 +4131,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
                   "l": 0,
                   "t": 0,
                   "w": 88,
-                  "h": 10.6
+                  "h": 11.9
                 },
                 "type": "fill",
                 "role": "bg",
@@ -4317,7 +4141,7 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "id": "band-edge",
                 "box": {
                   "l": 0,
-                  "t": 10.1,
+                  "t": 11.4,
                   "w": 88,
                   "h": 0.5
                 },
@@ -4410,19 +4234,19 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "boxes": [
                   {
                     "l": 4,
-                    "t": 11.2,
+                    "t": 12,
                     "w": 21,
                     "h": 8
                   },
                   {
                     "l": 26,
-                    "t": 11.2,
+                    "t": 12,
                     "w": 20,
                     "h": 8
                   },
                   {
                     "l": 47,
-                    "t": 11.2,
+                    "t": 12,
                     "w": 20,
                     "h": 8
                   }
@@ -4442,25 +4266,25 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "boxes": [
                   {
                     "l": 68,
-                    "t": 11.2,
+                    "t": 12,
                     "w": 20,
                     "h": 8
                   },
                   {
                     "l": 4,
-                    "t": 19.25,
+                    "t": 20,
                     "w": 26,
                     "h": 8
                   },
                   {
                     "l": 31,
-                    "t": 19.25,
+                    "t": 20,
                     "w": 26,
                     "h": 8
                   },
                   {
                     "l": 4,
-                    "t": 27.3,
+                    "t": 28,
                     "w": 83,
                     "h": 8
                   }
@@ -4480,9 +4304,9 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "boxes": [
                   {
                     "l": 49,
-                    "t": 35.5,
+                    "t": 36.2,
                     "w": 38,
-                    "h": 11.3
+                    "h": 10.6
                   }
                 ],
                 "base": 7,
@@ -4496,29 +4320,13 @@ const MODULE: { marker: string; design: PrintDesign } = {
                 "id": "typed",
                 "box": {
                   "l": 4,
-                  "t": 35.5,
+                  "t": 36.2,
                   "w": 43,
-                  "h": 11.3
+                  "h": 10.6
                 },
                 "type": "typed",
                 "lines": 2,
                 "size": 10
-              },
-              {
-                "id": "panel",
-                "box": {
-                  "l": 89.5,
-                  "t": 2.5,
-                  "w": 44.95,
-                  "h": 45.8
-                },
-                "type": "fill",
-                "role": "paper",
-                "radius": 1.5,
-                "stroke": {
-                  "width": 0.35,
-                  "role": "ink"
-                }
               },
               {
                 "id": "code",
@@ -4802,22 +4610,6 @@ const MODULE: { marker: string; design: PrintDesign } = {
                   "left"
                 ],
                 "gap": 1.5
-              },
-              {
-                "id": "panel",
-                "box": {
-                  "l": 162.5,
-                  "t": 6.4,
-                  "w": 47,
-                  "h": 80.3
-                },
-                "type": "fill",
-                "role": "paper",
-                "radius": 1.5,
-                "stroke": {
-                  "width": 0.35,
-                  "role": "ink"
-                }
               },
               {
                 "id": "code",
