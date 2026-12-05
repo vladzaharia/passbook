@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { PracticeProgress, PracticeRound } from '../../../shared/contracts/scan-practice.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { PRESET_COPY } from '../../../shared/copy/scan-practice.ts';
 import { getMode } from '../../lib/mode.ts';
@@ -10,6 +11,7 @@ import { stepsFor } from '../practice/steps.ts';
 import { createProgressSync, type QueuedUpdate } from '../practice/sync.ts';
 import { createSeenNotes, type SeenNote } from '../practice/triggers.ts';
 import { usePractice } from '../practice/use-practice.ts';
+import { canApprove } from './approval.ts';
 import { usePracticeBridge } from './bridge.ts';
 import { Coach } from './coach.tsx';
 import type { CoachMenuAction } from './coach-menu.tsx';
@@ -25,7 +27,7 @@ import { StartExtra } from './start-extra.tsx';
 import { coachView, type StepBefore } from './view.ts';
 import './practice-sheets.css';
 
-type Sheet = 'intro' | 'noprintout' | null;
+type Sheet = 'intro' | 'approval' | 'noprintout' | null;
 const UNDO_MINUTES = 5;
 // SK2 serves the kit's codes and page numbers; until then no code is in the kit and none is shown.
 const useKit = (): PracticeKit | null => null;
@@ -66,8 +68,19 @@ export function usePracticeLayer({
     () => createSeenNotes(namespacedKeyValue<SeenNote>(persistent, 'seen'), staffId),
     [persistent, staffId],
   );
+  // Every round's row in one call: Scanner hydrates the store, the rest read "practised" and Continue.
+  const rows = useRef<readonly PracticeProgress[]>([]);
+  const [practised, setPractised] = useState(false);
   const progress = useMemo(
-    () => ({ load: () => calls.getProgress('scanner'), round: 'scanner' as const }),
+    () => ({
+      load: async () => {
+        const all = await calls.getProgress();
+        rows.current = all;
+        setPractised(all.some((r) => r.round === 'approval' && r.state === 'practised'));
+        return all;
+      },
+      round: 'scanner' as const,
+    }),
     [calls],
   );
   const inKit = useCallback((code: string) => kitHas(kit, code), [kit]);
@@ -80,6 +93,11 @@ export function usePracticeLayer({
     progress,
   });
   const [sheet, setSheet] = useState<Sheet>(null);
+  const [from, setFrom] = useState<'intro' | 'approval'>('intro');
+  const noPrintout = (of: 'intro' | 'approval') => () => {
+    setFrom(of);
+    setSheet('noprintout');
+  };
   const [finished, setFinished] = useState(false);
   // Whether the Your call verdict offered Let in; the consequence line differs when it did not.
   const letInOffered = useRef(true);
@@ -101,7 +119,14 @@ export function usePracticeLayer({
     setBefore(was && stepId && was.id !== stepId && status === 'running' ? was : null);
   }, [stepId, answer, status]);
   const view = kit
-    ? coachView(snap, PRESET_COPY[presetOf(kit)].scanner, UNDO_MINUTES, before)
+    ? coachView(
+        snap,
+        snap.run.round === 'approval'
+          ? COACH_EXTRA_COPY.approvalScenario
+          : PRESET_COPY[presetOf(kit)].scanner,
+        UNDO_MINUTES,
+        before,
+      )
     : null;
   const busy = s.loop.s === 'verdict' || s.loop.s === 'checking' || Boolean(s.overlay || s.block);
   const menu = (a: CoachMenuAction) => {
@@ -110,10 +135,12 @@ export function usePracticeLayer({
     else if (a === 'pause') store.dispatch({ type: 'pause', now: t });
     else store.dispatch({ type: 'end' });
   };
-  const start = (resume: boolean) => {
+  const start = (resume: boolean, round: PracticeRound = 'scanner') => {
     setSheet(null);
-    store.startRun({ round: 'scanner', run: 'round', resume });
+    store.hydrate(rows.current, round);
+    store.startRun({ round, run: 'round', resume });
   };
+  const approval = canApprove(session) && kit && snap.available;
   useShowMe(view?.beats.find((b) => !b.done)?.action ?? null);
   const paused = status === 'paused' && Boolean(kit);
   return {
@@ -143,17 +170,30 @@ export function usePracticeLayer({
             stepIds={stepsFor('round', 'scanner')}
             onStart={() => start(false)}
             onClose={() => setSheet(null)}
-            onNoPrintout={() => setSheet('noprintout')}
+            onNoPrintout={noPrintout('intro')}
           />
         ) : null}
-        {sheet === 'noprintout' ? <NoPrintout kit={kit} onClose={() => setSheet('intro')} /> : null}
+        {sheet === 'approval' ? (
+          <Intro
+            round="approval"
+            stepIds={stepsFor('round', 'approval')}
+            onStart={() => start(false, 'approval')}
+            onClose={() => setSheet(null)}
+            onNoPrintout={noPrintout('approval')}
+          />
+        ) : null}
+        {sheet === 'noprintout' ? <NoPrintout kit={kit} onClose={() => setSheet(from)} /> : null}
         {finished ? (
           <Finish
             onDone={() => setFinished(false)}
-            onOneMore={() => {
-              setFinished(false);
-              store.startRun({ round: 'scanner', run: 'one_more' });
-            }}
+            onOneMore={
+              snap.run.round === 'approval'
+                ? undefined
+                : () => {
+                    setFinished(false);
+                    store.startRun({ round: 'scanner', run: 'one_more' });
+                  }
+            }
           />
         ) : null}
       </>
@@ -163,7 +203,8 @@ export function usePracticeLayer({
         snap={snap}
         ready={Boolean(kit)}
         onOffer={() => setSheet('intro')}
-        onContinue={() => start(true)}
+        onContinue={() => start(true, snap.continueAt?.round ?? 'scanner')}
+        approval={approval ? { practised, onOffer: () => setSheet('approval') } : undefined}
       />
     ),
     chip:

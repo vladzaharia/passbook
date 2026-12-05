@@ -9,6 +9,7 @@ import { holdVerbs } from '../machine/access-view.ts';
 import type { ScanOutcome, ScanState } from '../machine/types.ts';
 import type { PracticeStore } from '../practice/store.ts';
 import type { CallAnswer, PracticeEvent } from '../practice/types.ts';
+import { approvalAnswerBetween, approvalExits, approvalHeld, pinSent } from './approval.ts';
 
 export const HELD_MS = 3000;
 
@@ -93,25 +94,39 @@ export function usePracticeBridge(
     prev.current = s;
     if (!enabled || before === s) return;
     const t = now();
+    const def = store.getSnapshot().step;
+    const approval = def?.round === 'approval';
     if (before.loop.s !== 'checking' && s.loop.s === 'checking') store.scanned(codeOf(s));
     if (before.loop.s !== 'verdict' && s.loop.s === 'verdict') {
       store.verdictShown(codeOf(s), verdictOf(s.loop.outcome));
-      callShown.current =
-        store.getSnapshot().step?.kind === 'call' && s.loop.outcome.reason === 'not_yet_valid';
-      if (callShown.current) onCall?.(holdVerbs(s.loop.outcome).some((v) => v.kind === 'letIn'));
+      // A PIN's answer is the same hold coming back: it keeps the call it belongs to.
+      if (!pinSent(before)) {
+        callShown.current =
+          def?.kind === 'call' &&
+          s.loop.outcome.reason === (approval ? 'needs_approval' : 'not_yet_valid');
+        if (callShown.current && !approval)
+          onCall?.(holdVerbs(s.loop.outcome).some((v) => v.kind === 'letIn'));
+      }
     }
-    const answer = answerBetween(before, s);
+    const answer = approval ? approvalAnswerBetween(before, s) : answerBetween(before, s);
     if (answer && callShown.current) {
       callShown.current = false;
       store.dispatch({ type: 'answer', answer, now: t });
     }
-    for (const exit of exitsBetween(before, s, t)) store.dispatch({ type: 'exit', exit, now: t });
+    const exits = [...exitsBetween(before, s, t), ...(approval ? approvalExits(before, s) : [])];
+    const at = store.getSnapshot().step?.id;
+    for (const exit of exits) {
+      store.dispatch({ type: 'exit', exit, now: t });
+      // One scanner event ends one approval step: its other exits are not the next step's.
+      if (approval && store.getSnapshot().step?.id !== at) break;
+    }
     const cut = interruptBetween(before, s);
-    const ask = store.getSnapshot().step?.actions.includes('manager_pin');
+    const ask = approval || store.getSnapshot().step?.actions.includes('manager_pin');
     if (cut && !(cut === 'approval_request' && ask))
       store.dispatch({ type: 'interrupt', reason: cut });
-    const busy = Boolean(s.overlay === 'lookup' || s.block);
-    if (busy !== Boolean(before.overlay === 'lookup' || before.block))
-      store.dispatch({ type: 'busy', on: busy, now: t });
+    const holding = (x: ScanState) =>
+      Boolean(x.overlay === 'lookup' || x.block || (approval && approvalHeld(x)));
+    const busy = holding(s);
+    if (busy !== holding(before)) store.dispatch({ type: 'busy', on: busy, now: t });
   }, [s, store, now, enabled, onCall]);
 }

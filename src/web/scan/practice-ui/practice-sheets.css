@@ -132,3 +132,12 @@
   font: 700 12px / 16px var(--pk-font-sans, inherit);
   cursor: pointer;
 }
+
+/* Approval practice: the tray and the Desk PIN dialog cover the dock, so the held coach sits at the top, one line above them. */
+.scan-coach[data-compact="true"][data-step^="approval."] {
+  position: fixed;
+  inset-block: calc(env(safe-area-inset-top, 0px) + 100px) auto;
+}
+.scan-coach[data-compact="true"][data-step^="approval."] .scan-coach-line {
+  display: none;
+}

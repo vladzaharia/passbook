@@ -66,6 +66,15 @@ function happenedOf(before: StepBefore | null): CoachView['happened'] {
   const copy = WORDS[before.id];
   if (!copy?.happened) return null;
   const shape = VERDICT_SHAPE[before.id] ?? null;
+  if (before.id === 'approval.your_call' && before.answer)
+    return {
+      shape: null,
+      lines: [
+        before.answer === 'let_in'
+          ? COACH_EXTRA_COPY.approvalCallApproved
+          : COACH_EXTRA_COPY.approvalCallClosed,
+      ],
+    };
   if (before.id === 'scanner.your_call' && before.answer)
     return {
       shape,

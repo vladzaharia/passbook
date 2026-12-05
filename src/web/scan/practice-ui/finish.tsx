@@ -9,7 +9,14 @@ import { Pictogram } from './pictogram.tsx';
 import './practice-sheets.css';
 
 /** The end of the round: the rule once more, then Start scanning. */
-export function Finish({ onDone, onOneMore }: { onDone: () => void; onOneMore: () => void }) {
+export function Finish({
+  onDone,
+  onOneMore,
+}: {
+  onDone: () => void;
+  /** The Scanner round offers One more; the other rounds end here. */
+  onOneMore?: (() => void) | undefined;
+}) {
   const phone = useMediaQuery(PHONE);
   return (
     <SheetFrame
@@ -35,15 +42,17 @@ export function Finish({ onDone, onOneMore }: { onDone: () => void; onOneMore: (
             </li>
           ))}
         </ul>
-        <button
-          type="button"
-          className="scan-practice-row"
-          data-testid="practice-one-more"
-          onClick={onOneMore}
-        >
-          {COACH_EXTRA_COPY.oneMore}: {COACH_EXTRA_COPY.oneMoreTopic} ·{' '}
-          {COACH_EXTRA_COPY.oneMoreTime}
-        </button>
+        {onOneMore ? (
+          <button
+            type="button"
+            className="scan-practice-row"
+            data-testid="practice-one-more"
+            onClick={onOneMore}
+          >
+            {COACH_EXTRA_COPY.oneMore}: {COACH_EXTRA_COPY.oneMoreTopic} ·{' '}
+            {COACH_EXTRA_COPY.oneMoreTime}
+          </button>
+        ) : null}
       </div>
     </SheetFrame>
   );

@@ -1,5 +1,5 @@
-import { GraduationCap } from 'lucide-react';
-import { COACH_COPY } from '../../../shared/copy/scan-practice.ts';
+import { GraduationCap, ShieldUser } from 'lucide-react';
+import { COACH_COPY, ROUND_COPY } from '../../../shared/copy/scan-practice.ts';
 import type { PracticeSnapshot } from '../practice/store.ts';
 import { fill } from '../ui/copy.ts';
 import './practice-sheets.css';
@@ -10,12 +10,15 @@ export function StartExtra({
   ready,
   onOffer,
   onContinue,
+  approval,
 }: {
   snap: PracticeSnapshot;
   /** The kit is served; until then there is nothing to practise on, so no offer. */
   ready: boolean;
   onOffer: () => void;
   onContinue: () => void;
+  /** Approval practice, for a manager (or desk where Desk approves): the offer, or Replay once practised. */
+  approval?: { practised: boolean; onOffer: () => void } | undefined;
 }) {
   if (!snap.available)
     return (
@@ -25,7 +28,7 @@ export function StartExtra({
     );
   if (!ready) return null;
   const at = snap.continueAt;
-  return (
+  const row = (
     <button
       type="button"
       className="scan-practice-row"
@@ -39,5 +42,23 @@ export function StartExtra({
           : COACH_COPY.round}
       </span>
     </button>
+  );
+  if (!approval) return row;
+  return (
+    <>
+      {row}
+      <button
+        type="button"
+        className="scan-practice-row"
+        data-testid="approval-offer"
+        onClick={approval.onOffer}
+      >
+        <ShieldUser aria-hidden size={20} />
+        <span>
+          {ROUND_COPY.approval.name}
+          {approval.practised ? ` · ${COACH_COPY.replay}` : ''}
+        </span>
+      </button>
+    </>
   );
 }
