@@ -3724,5 +3724,37 @@
       "dryRun": false,
       "devices": []
     }
+  },
+  "scanners.postScanningSessionsByIdStaffKitDoorGuide": {
+    "request": {
+      "pieces": ["door_guide"],
+      "stations": {
+        "door": 5,
+        "desk": 5
+      },
+      "cards": {
+        "scanner": 5,
+        "desk": 5
+      },
+      "setup": {
+        "roles": ["scanner"],
+        "preset": "gym",
+        "modulesOn": ["ins_outs"],
+        "modulesOff": ["ins_outs"],
+        "houseRules": ["houseRule"],
+        "contacts": ["contact"],
+        "replacedRows": {
+          "scanner": ["no_phone"],
+          "desk": ["no_phone"]
+        },
+        "requirePractice": "off"
+      },
+      "paper": "letter",
+      "cardStock": "badge_insert",
+      "cover": "panel",
+      "size": "standard",
+      "motif": "template_art",
+      "greyscale": false
+    }
   }
 }

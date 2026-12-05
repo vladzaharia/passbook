@@ -11954,6 +11954,19 @@
     "UNAUTHENTICATED",
     "WORKBENCH_TEST_ONLY"
   ],
+  "scanners post /{id}/staff-kit/door-guide": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "ORG_NOT_FOUND",
+    "SANDBOX_TEST_ONLY",
+    "SCANNER_NOT_FOUND",
+    "SCANNING_SESSION_NOT_FOUND",
+    "UNAUTHENTICATED",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
+  ],
   "scanners post /{id}/token": [
     "CONSOLE_ACCESS_REQUIRED",
     "FORBIDDEN",

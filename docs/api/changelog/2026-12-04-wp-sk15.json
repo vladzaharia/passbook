@@ -1,0 +1,13 @@
+{
+  "date": "2026-12-04",
+  "changes": [
+    {
+      "key": "POST /api/v1/scanning-sessions/{id}/staff-kit/door-guide new operation",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsByIdStaffKitDoorGuide",
+      "op": "POST /api/v1/scanning-sessions/{id}/staff-kit/door-guide",
+      "change": "new operation",
+      "note": "New: render the Door guide PDF for a scanning session."
+    }
+  ]
+}

@@ -3955,6 +3955,10 @@
     "sdk": false,
     "reason": "Public page or capability link; the token in the URL is the credential."
   },
+  "scanners.postScanningSessionsByIdStaffKitDoorGuide": {
+    "resource": "scanningSessions",
+    "method": "doorGuide"
+  },
   "scanners.postScanningSessionsByIdDevicesByDeviceIdType": {
     "resource": "scanningSessions.devices",
     "method": "setType"
