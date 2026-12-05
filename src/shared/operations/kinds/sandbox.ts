@@ -58,6 +58,7 @@ export const sandboxCreate = defineOperationKind({
 export const sandboxDelete = defineOperationKind({
   ...common,
   kind: 'sandbox.delete',
+  keepOnSuspend: true,
   stepUp: true,
   title: 'Delete sandbox',
   doneTitle: 'Sandbox deleted',

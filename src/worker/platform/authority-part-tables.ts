@@ -65,6 +65,7 @@ export const PLATFORM_PART_TABLES: readonly string[] = [
   'idp_run_lease',
   'idp_scim_tokens',
   'idp_target_state',
+  'idp_users_member',
   'key_reseal_marks',
   'magic_links',
   'oidc_flows',

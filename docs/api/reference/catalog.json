@@ -593,5 +593,48 @@
       "startedAt": 1796090000000,
       "finishedAt": null
     }
+  },
+  "catalog.postPlatformCatalogVersionsByIdPublishCancel": {
+    "response": {
+      "held": true,
+      "holdId": "0193a1b2-7c00-7000-8000-272628aff039",
+      "version": 3,
+      "movePrices": "next_period",
+      "noticeDays": 39,
+      "raises": ["raise"],
+      "scheduledFor": 22,
+      "createdAt": 1794362400000,
+      "cancelledAt": 1795570500000,
+      "startedAt": 1794362400000
+    }
+  },
+  "catalog.getPlatformCatalogVersionsByIdPublishHold": {
+    "response": {
+      "held": true,
+      "holdId": "0193a1b2-7c00-7000-8000-8c52145d4dea",
+      "version": 3,
+      "movePrices": "next_period",
+      "noticeDays": 39,
+      "raises": ["raise"],
+      "scheduledFor": 22,
+      "createdAt": 1794362400000,
+      "cancelledAt": 1795570500000,
+      "startedAt": 1794362400000
+    }
+  },
+  "catalog.getPlatformCatalogVersionsByIdImpact": {
+    "response": {
+      "version": 3,
+      "raises": 6,
+      "holdHours": 4,
+      "changes": [
+        {
+          "key": "tier",
+          "preset": "standard",
+          "kind": "off",
+          "orgs": 12
+        }
+      ]
+    }
   }
 }

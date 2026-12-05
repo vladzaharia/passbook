@@ -93,7 +93,7 @@ final class TagWriteTests: XCTestCase {
         for c in try vectorCases() {
             guard let frames = c["frames"] as? [String] else { continue }
             let chip = try XCTUnwrap(Type2Chip(rawValue: c["chip"] as! String))
-            let lock = c["lockFlag"] as? Bool ?? false
+            let lock: TagLock = c["lockFlag"] as? Bool == true ? .permanent : .none
             let cc = bytes(c["cc"] as? String ?? "E1100000")
             for frame in frames {
                 XCTAssertTrue(ApduAllowList.isType2FrameAllowed(frame, chip: chip, ccSize: Int(cc[2]), lock: lock), "\(c["name"] ?? "") \(frame)")
@@ -318,7 +318,7 @@ final class TagWriteTests: XCTestCase {
         XCTAssertEqual(events("tagWriteFailed")[0]["code"] as? String, "UNSUPPORTED")
         XCTAssertTrue(refused.written.isEmpty)
         setUpFresh()
-        machine.holdAllowsLock = { $0 == "h1" }
+        machine.holdAllowsLock = { $0 == "h1" ? .permanent : .none }
         let tag = WriteTag(type: "type5")
         open(tag)
         machine.write(id: "w2", session: "S1", records: NdefWrite.records([link]), lock: true)

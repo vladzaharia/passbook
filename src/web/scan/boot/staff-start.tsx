@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
+import { SCAN_BADGE_COPY } from '../../../shared/copy/scan-badges.ts';
 import { SCAN_STAFF_COPY as COPY } from '../../../shared/copy/scan-staff.ts';
 import { useDebounced } from '../../lib/debounce.ts';
 import { ApiError, errorMessage } from '../../lib/errors.ts';
@@ -24,7 +25,7 @@ function lockMsOf(cause: ApiError): number {
   return wait === undefined ? LOCK_MS : Math.max(1000, wait);
 }
 
-type Person = NonNullable<ScanSession['staffList']>[number];
+type Person = { id: string; name: string };
 
 /** "1 tries left" reads wrong, and a lockout needs a next step. */
 export const pinMessage = (text: string) =>
@@ -40,12 +41,15 @@ export function StaffStart({
   api,
   refetch,
   initialByName = false,
+  onBadge,
 }: {
   session: ScanSession;
   api: ScanApi;
   refetch: () => Promise<void>;
   /** Opens on the name list (the gallery). */
   initialByName?: boolean;
+  /** Badge sign-in is on: back to the sheet's "Use badge". */
+  onBadge?: (() => void) | undefined;
 }) {
   // The PIN alone first; a name is asked for on request, or when the server says the PIN is shared.
   const [byName, setByName] = useState(initialByName);
@@ -114,6 +118,13 @@ export function StaffStart({
       lede={session.workspace?.session.name ?? session.scanner?.name}
       lineError={byName && !locked ? error : undefined}
       lock={until === null ? undefined : { until, now, ...(timeZone ? { timeZone } : {}) }}
+      footer={
+        onBadge ? (
+          <Button type="button" variant="ghost" disabled={busy} onClick={onBadge}>
+            {SCAN_BADGE_COPY.useBadge}
+          </Button>
+        ) : undefined
+      }
     >
       {byName ? (
         <form

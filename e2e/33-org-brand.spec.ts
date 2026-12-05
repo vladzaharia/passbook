@@ -2,7 +2,7 @@ import { mkdirSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
 import { zipSync, zlibSync } from 'fflate';
-import { apiAs, BASE, createPass, uid } from './helpers/api.ts';
+import { apiAs, BASE, createPass, recentAdminApi, uid } from './helpers/api.ts';
 import { MAC_SAFARI } from './helpers/devices.ts';
 import { publishTemplateVersion } from './helpers/releases.ts';
 import { readSeed } from './helpers/seed.ts';
@@ -71,27 +71,31 @@ async function shoot(page: Page, name: string) {
   }
 }
 
-type Api = Awaited<ReturnType<typeof apiAs>>;
 interface PlanItems {
   preset: string;
   revision: number;
   items: { key: string; value: unknown; source: string; note: string | null }[];
 }
 
-/** Sets the org's `brand.mark` plan value (`null` removes it), keeping its other overrides. */
-async function markPlan(admin: Api, orgId: string, value: 'none' | 'quiet' | null) {
-  const path = `/api/v1/platform/orgs/${orgId}/entitlements`;
-  const plan = await admin.get<PlanItems>(path);
-  const overrides: Record<string, { value: unknown; note?: string }> = {};
-  for (const i of plan.items)
-    if (i.source === 'override' && i.key !== 'brand.mark')
-      overrides[i.key] = { value: i.value, ...(i.note ? { note: i.note } : {}) };
-  if (value) overrides['brand.mark'] = { value };
-  await admin.send('PUT', path, {
-    expectedRevision: plan.revision,
-    preset: plan.preset,
-    overrides,
-  });
+/** Sets the org's `brand.mark` plan value (`null` removes it), keeping its other overrides. An override needs a recent sign-in. */
+async function markPlan(orgId: string, value: 'none' | 'quiet' | null) {
+  const admin = await recentAdminApi();
+  try {
+    const path = `/api/v1/platform/orgs/${orgId}/entitlements`;
+    const plan = await admin.get<PlanItems>(path);
+    const overrides: Record<string, { value: unknown; note?: string }> = {};
+    for (const i of plan.items)
+      if (i.source === 'override' && i.key !== 'brand.mark')
+        overrides[i.key] = { value: i.value, ...(i.note ? { note: i.note } : {}) };
+    if (value) overrides['brand.mark'] = { value };
+    await admin.send('PUT', path, {
+      expectedRevision: plan.revision,
+      preset: plan.preset,
+      overrides,
+    });
+  } finally {
+    await admin.dispose();
+  }
 }
 
 test('the org brand leads holder pages, and the mark follows its level', async ({ browser }) => {
@@ -100,7 +104,7 @@ test('the org brand leads holder pages, and the mark follows its level', async (
   const q = `?orgId=${encodeURIComponent(orgId)}`;
 
   // The seed plan shows PassBook in full only; this plan may show it small.
-  await markPlan(admin, orgId, 'quiet');
+  await markPlan(orgId, 'quiet');
   await admin.send('PUT', `/api/v1/brand/web-logo${q}`, { png: logoPng().toString('base64') });
   await admin.send('PATCH', `/api/v1/brand${q}`, { accent: '#b4232c', mark: 'full' });
   const kit = await admin.get(`/api/v1/brand${q}`);
@@ -164,7 +168,7 @@ test('the org brand leads holder pages, and the mark follows its level', async (
   await adminCtx.close();
 
   await anon.close();
-  await markPlan(admin, orgId, null);
+  await markPlan(orgId, null);
   await admin.dispose();
 });
 
@@ -172,7 +176,7 @@ test('admin sets the brand from Brand and channels', async ({ browser }) => {
   const orgId = readSeed().org.id;
   const admin = await apiAs('admin');
   const q = `?orgId=${encodeURIComponent(orgId)}`;
-  await markPlan(admin, orgId, 'quiet');
+  await markPlan(orgId, 'quiet');
   await admin.send('PUT', `/api/v1/brand/web-logo${q}`, { png: logoPng().toString('base64') });
   await admin.send('PATCH', `/api/v1/brand${q}`, { accent: '#b4232c', mark: 'full' });
   await admin.dispose();
@@ -193,9 +197,7 @@ test('admin sets the brand from Brand and channels', async ({ browser }) => {
   await expect(page.getByRole('region', { name: 'Unsaved changes' })).toBeHidden();
   await shoot(page, 'admin-brand');
   await ctx.close();
-  const reset = await apiAs('admin');
-  await markPlan(reset, orgId, null);
-  await reset.dispose();
+  await markPlan(orgId, null);
 });
 
 /** starter-generic as an upload that can take public sign-ups (as 31-join-submit). */

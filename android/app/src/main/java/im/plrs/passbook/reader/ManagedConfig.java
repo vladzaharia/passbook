@@ -28,6 +28,15 @@ record ManagedConfig(String startUrl, String pairUrl) {
         } catch (RuntimeException unreadable) { return NONE; }
     }
 
+    /** The managed {@code dedicated} restriction: this device is a dedicated kiosk and may take the HOME role. */
+    static boolean dedicated(Context context) {
+        try {
+            RestrictionsManager manager = (RestrictionsManager) context.getSystemService(Context.RESTRICTIONS_SERVICE);
+            Bundle bundle = manager == null ? null : manager.getApplicationRestrictions();
+            return bundle != null && bundle.getBoolean("dedicated", false);
+        } catch (RuntimeException unreadable) { return false; }
+    }
+
     /** The saved config with the managed start URL in place of its own. */
     ReaderConfig apply(ReaderConfig base) {
         if (startUrl == null || startUrl.equals(base.verifierUrl())) return base;

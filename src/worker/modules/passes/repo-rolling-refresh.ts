@@ -1,4 +1,4 @@
-import type { Mode } from '../../../shared/contracts/common.ts';
+import { ModeSchema } from '../../../shared/contracts/common.ts';
 import { jobGrant } from '../../platform/authority.ts';
 import { all, batch, chunk, placeholders, stmt } from '../../platform/db.ts';
 import { ForbiddenError } from '../../platform/errors.ts';
@@ -83,11 +83,20 @@ export async function advanceApple(
   step: number,
   nextAt: number,
 ): Promise<boolean> {
+  const mode = ModeSchema.safeParse(pass.mode);
+  if (!mode.success) {
+    ctx.log.error('passes.rolling_refresh_mode', {
+      code: 'ROLLING_REFRESH_MODE_INVALID',
+      orgId: pass.orgId,
+      passId: pass.passId,
+    });
+    return false;
+  }
   const g = jobGrant(ctx, {
     job: 'rolling-refresh',
     purpose: 'org_mode.job.pass_rolling_refresh',
     orgId: pass.orgId,
-    mode: pass.mode as Mode,
+    mode: mode.data,
     target: pass.passId,
     tables: ['pass_rolling_state'],
   });

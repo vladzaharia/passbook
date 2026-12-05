@@ -22,6 +22,7 @@ import {
   type WebhookReplaySchema,
   WebhookSecretSchema,
   WebhookTestResultSchema,
+  WebhookVerifyResultSchema,
 } from '@/shared/contracts/webhooks.ts';
 import { WorkbenchSummarySchema } from '@/shared/contracts/workbench-read.ts';
 import { useToolApi, useToolKey, useToolMode } from '../../../lib/tool-api.tsx';
@@ -162,6 +163,11 @@ export function useEndpointActions(id: string) {
       onSuccess: done,
     }),
     remove: useMutation({ mutationFn: () => api.delete(`${BASE}/${id}`), onSuccess: done }),
+    /** The receiver proves it holds the secret; until it does, no event is delivered to it. */
+    verify: useMutation({
+      mutationFn: () => api.post(`${BASE}/${id}/verify`, WebhookVerifyResultSchema),
+      onSuccess: done,
+    }),
     test: useMutation({
       mutationFn: () => api.post(`${BASE}/${id}/test`, WebhookTestResultSchema),
       // A test can move the endpoint's last success or failure.

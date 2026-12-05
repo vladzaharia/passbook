@@ -121,6 +121,8 @@ export const ScanDeviceTypeSchema = z
     type: DeviceTypeSchema,
     configEpoch: z.number().int().min(0),
     suspended: z.boolean(),
+    /** Only on the device that replaced another, once the old one is revoked: the shell rebinds its lock when it equals the locked `deviceId`. */
+    replaces: IdSchema.optional(),
   })
   .meta({
     description:

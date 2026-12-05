@@ -25,6 +25,7 @@ import {
   type VersionRow,
 } from './repo-catalog.ts';
 import { draftVersionRow, insertDraft, maxVersion, patchDraftRows } from './repo-catalog-draft.ts';
+import { openHoldOf } from './repo-catalog-hold.ts';
 import { versionDetail } from './service-catalog.ts';
 
 type Patch = z.infer<typeof CatalogPatchSchema>;
@@ -174,6 +175,11 @@ export async function patchDraft(
   const row = await rowOf(ctx, version);
   if (row.status !== 'draft')
     throw new ConflictError('A published version cannot be edited.', 'CATALOG_NOT_DRAFT');
+  if (await openHoldOf(ctx.env.DB, version))
+    throw new ConflictError(
+      'This version is on hold. Cancel the hold to edit it.',
+      'CATALOG_PUBLISH_HELD',
+    );
   const detail = await versionDetail(ctx.env.DB, row);
   if (ifMatch.replace(/^W\//, '') !== (await catalogEtag(detail))) {
     ctx.log.warn('catalog.draft_conflict', { version, code: 'CATALOG_VERSION_CONFLICT' });

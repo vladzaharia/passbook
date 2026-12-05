@@ -625,6 +625,15 @@
       ]
     },
     {
+      "code": "APPLE_REGISTRATION_RACE",
+      "statuses": [
+        503
+      ],
+      "modules": [
+        "apple"
+      ]
+    },
+    {
       "code": "APPLE_UNAUTHORIZED",
       "statuses": [
         401
@@ -1660,6 +1669,15 @@
       ]
     },
     {
+      "code": "CATALOG_HOLD_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
       "code": "CATALOG_INVALID",
       "statuses": [
         422
@@ -1715,6 +1733,15 @@
     },
     {
       "code": "CATALOG_PLAN_MISSING",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "billing"
+      ]
+    },
+    {
+      "code": "CATALOG_PUBLISH_HELD",
       "statuses": [
         409
       ],
@@ -5395,6 +5422,7 @@
         409
       ],
       "modules": [
+        "kiosk",
         "scan"
       ]
     },
@@ -5803,6 +5831,15 @@
       ],
       "modules": [
         "orgs"
+      ]
+    },
+    {
+      "code": "ORG_SUSPENDED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "operations"
       ]
     },
     {
@@ -6340,6 +6377,15 @@
       ],
       "modules": [
         "billing",
+        "orgs"
+      ]
+    },
+    {
+      "code": "PRESET_RAISE_SESSION_ONLY",
+      "statuses": [
+        403
+      ],
+      "modules": [
         "orgs"
       ]
     },
@@ -7562,10 +7608,6 @@
     {
       "code": "SCANNING_SESSION_CLOSED",
       "statuses": [
-        403,
-        409
-      ],
-      "primary": [
         403,
         409
       ],

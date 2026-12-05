@@ -91,10 +91,23 @@ describe('ops', () => {
 
   it('arms program only with a hold and an expiry', () => {
     expect(ok({ op: 'readerArm', reader: 'r', intent: 'program' })).toBe(false);
-    expect(ok({ op: 'readerArm', reader: 'r', intent: 'program', hold: 'h' })).toBe(false);
-    expect(ok({ op: 'readerArm', reader: 'r', intent: 'program', hold: 'h', expiresAt: 5 })).toBe(
-      true,
-    );
+    expect(
+      ok({
+        op: 'readerArm',
+        reader: 'r',
+        intent: 'program',
+        hold: '0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b',
+      }),
+    ).toBe(false);
+    expect(
+      ok({
+        op: 'readerArm',
+        reader: 'r',
+        intent: 'program',
+        hold: '0191a2b3-c4d5-7e6f-8a9b-0c1d2e3f4a5b',
+        expiresAt: 5,
+      }),
+    ).toBe(true);
     expect(ok({ op: 'readerArm', reader: 'r', intent: 'other' })).toBe(false);
   });
 

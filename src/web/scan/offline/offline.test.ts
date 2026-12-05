@@ -101,6 +101,26 @@ describe('roster store', () => {
     expect(await store.find(['b'])).toEqual({ status: 'voided', state: null });
   });
 
+  it('deletes a hash a delta marks gone, and stores none it never held', async () => {
+    const rows = createMemoryKeyValue<RosterEntry>();
+    const store = createRosterStore(rows, createMemoryKeyValue<RosterMeta>());
+    const api = {
+      roster: vi.fn(async (_cursor?: string, _since?: number) =>
+        page([{ h: 'a', status: 'active', state: null }]),
+      ),
+    };
+    await store.refresh(api, NOW, 'S:1', DAY_OF);
+    api.roster.mockResolvedValueOnce(
+      page([
+        { h: 'a', status: 'voided', state: null, gone: true },
+        { h: 'c', status: 'voided', state: null, gone: true },
+      ] as never),
+    );
+    await store.refresh(api, NOW + 60_000, 'S:1', DAY_OF);
+    expect(await store.find(['a'])).toBeNull();
+    expect(await store.find(['c'])).toBeNull();
+  });
+
   it('keeps the old list when a download fails part way', async () => {
     const rows = createMemoryKeyValue<RosterEntry>();
     const store = createRosterStore(rows, createMemoryKeyValue<RosterMeta>());
@@ -171,6 +191,25 @@ describe('queue and sync', () => {
     expect((await queue.all()).map((r) => r.key)).toEqual(['k060']);
   });
 
+  it('sends the staff id a row kept, and none when it has none', async () => {
+    const queue = createQueueStore(createMemoryKeyValue<QueueRow>());
+    await queue.add({ ...row('with', 1), staffId: 'st1' });
+    await queue.add(row('without', 2));
+    const api = {
+      batch: vi.fn(async (body: { items: { idempotencyKey: string }[] }) => ({
+        items: body.items.map((i) => ({
+          idempotencyKey: i.idempotencyKey,
+          outcome: {} as never,
+          conflict: false,
+        })),
+      })),
+    };
+    await syncQueue(api, queue, LIVE);
+    const items = api.batch.mock.calls[0]?.[0].items as { idempotencyKey: string }[];
+    expect(items.find((i) => i.idempotencyKey === 'with')).toMatchObject({ staffId: 'st1' });
+    expect(items.find((i) => i.idempotencyKey === 'without')).not.toHaveProperty('staffId');
+  });
+
   it('a failed request leaves its rows for the next pass', async () => {
     const queue = createQueueStore(createMemoryKeyValue<QueueRow>());
     await queue.add(row('a', 1));
@@ -221,8 +260,9 @@ function harness(
       })),
     })),
   };
-  const make = () =>
+  const make = (staffId?: () => string | null) =>
     createOfflineController({
+      ...(staffId ? { staffId } : {}),
       mode,
       scannerId: 's1',
       api,
@@ -273,6 +313,25 @@ describe('controller', () => {
       'listed',
       'refused',
     ]);
+  });
+
+  it('keeps the staff signed in on the queued read, and none when nobody is', async () => {
+    const h = await rosterHash('TICKET-0003');
+    const t = harness('list', [{ h, status: 'active', state: null }]);
+    const c = t.make(() => 'st1');
+    t.setOnline(true);
+    await c.start();
+    t.setOnline(false);
+    await c.decide('k1', input('TICKET-0003'), false);
+    expect((await createQueueStore(t.queueKv).all())[0]).toMatchObject({ staffId: 'st1' });
+    const h2 = await rosterHash('TICKET-0004');
+    const u = harness('list', [{ h: h2, status: 'active', state: null }]);
+    const d = u.make(() => null);
+    u.setOnline(true);
+    await d.start();
+    u.setOnline(false);
+    await d.decide('k1', input('TICKET-0004'), false);
+    expect((await createQueueStore(u.queueKv).all())[0]).not.toHaveProperty('staffId');
   });
 
   it('syncs the queue when the connection returns and counts conflicts', async () => {

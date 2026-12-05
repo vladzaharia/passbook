@@ -53,3 +53,7 @@ export type ScanSetupIssueCode = keyof typeof SCAN_SETUP_COPY.issues;
 /** Go live refused: a template's custom scan screen is not in the Live plan. */
 export const SCAN_GO_LIVE_CUSTOM_SCREEN =
   "Your plan doesn't include custom scan screens: remove the screen from {name}, or change plan.";
+
+/** Scanner detail: the saved settings failed to load and defaults are shown. */
+export const SCAN_SETTINGS_INVALID =
+  "This scanner's saved settings could not be read, so defaults are in use. Change and save any setting to replace them.";

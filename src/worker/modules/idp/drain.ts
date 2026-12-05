@@ -5,6 +5,7 @@ import { desiredState, targetKeys } from './desired.ts';
 import { failure } from './drain-failure.ts';
 import { holdOrReport } from './drain-hold.ts';
 import { personalStep } from './drain-personal.ts';
+import { usersStep } from './drain-users.ts';
 import {
   addedTarget,
   auditEffect,
@@ -176,6 +177,11 @@ async function plan(env: RunEnv, subject: string, touched: Touched): Promise<num
         adding: adds.includes('personal'),
       });
   }
+  await usersStep(env, who, {
+    wanted: !wantsNothing && desired.users,
+    present: lookup.roles.includes('users'),
+    ready: account === 'ready',
+  });
   return everyTarget.size;
 }
 

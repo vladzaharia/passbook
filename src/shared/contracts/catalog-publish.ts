@@ -26,3 +26,42 @@ export const CatalogPublishStatusSchema = z.object({
 
 export type PublishCatalog = z.infer<typeof PublishCatalogSchema>;
 export type CatalogPublishStatus = z.infer<typeof CatalogPublishStatusSchema>;
+
+/** Hours a publish that raises a gate waits before it applies. */
+export const CATALOG_HOLD_HOURS = 24;
+
+export const CatalogImpactChangeSchema = z.object({
+  key: z.string(),
+  preset: z.string(),
+  kind: z.enum(['off', 'down', 'on', 'up', 'changed']),
+  /** Organizations on the plan. */
+  orgs: z.number().int(),
+});
+
+export const CatalogImpactSchema = z.object({
+  version: z.number().int(),
+  /** Changes that are not strictly off or down: any of these holds the publish. */
+  raises: z.number().int(),
+  holdHours: z.number().int(),
+  changes: z.array(CatalogImpactChangeSchema),
+});
+
+export const CatalogPublishHoldSchema = z.object({
+  held: z.literal(true),
+  holdId: z.string(),
+  version: z.number().int(),
+  movePrices: z.enum(['none', 'next_period']),
+  noticeDays: z.number().int(),
+  raises: z.array(z.string()),
+  scheduledFor: z.number().int(),
+  createdAt: z.number().int(),
+  cancelledAt: z.number().int().nullable(),
+  startedAt: z.number().int().nullable(),
+});
+
+/** A publish that raises a gate answers with the hold; any other starts its run at once. */
+export const PublishResultSchema = z.union([CatalogPublishStatusSchema, CatalogPublishHoldSchema]);
+
+export type CatalogImpact = z.infer<typeof CatalogImpactSchema>;
+export type CatalogPublishHold = z.infer<typeof CatalogPublishHoldSchema>;
+export type PublishResult = z.infer<typeof PublishResultSchema>;

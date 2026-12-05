@@ -2,9 +2,12 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { z } from 'zod';
 import { CatalogDiffSchema } from '@/shared/contracts/catalog-drafts.ts';
 import {
+  CatalogImpactSchema,
+  CatalogPublishHoldSchema,
   type CatalogPublishStatus,
   CatalogPublishStatusSchema,
   type PublishCatalog,
+  PublishResultSchema,
 } from '@/shared/contracts/catalog-publish.ts';
 import { api } from '@/web/lib/api.ts';
 import { isApiError } from '@/web/lib/errors.ts';
@@ -17,7 +20,46 @@ const BASE = '/api/v1/platform/catalog/versions';
 
 export const publishKeys = {
   status: (id: number) => ['platform', 'catalog', 'publish-status', id] as const,
+  hold: (id: number) => ['platform', 'catalog', 'publish-hold', id] as const,
 };
+
+/** What publishing would turn on, up, down or off, per plan and gate. */
+export function usePublishImpact(version: number, enabled: boolean) {
+  return useQuery({
+    queryKey: [...catalogKeys.diff(version), 'impact'],
+    queryFn: ({ signal }) => api.get(`${BASE}/${version}/impact`, CatalogImpactSchema, { signal }),
+    enabled,
+    gcTime: 0,
+  });
+}
+
+/** The newest hold of the version; a version never held answers 404, which is no hold. */
+export function usePublishHold(version: number) {
+  return useQuery({
+    queryKey: publishKeys.hold(version),
+    queryFn: async ({ signal }) => {
+      try {
+        return await api.get(`${BASE}/${version}/publish-hold`, CatalogPublishHoldSchema, {
+          signal,
+        });
+      } catch (cause) {
+        if (isApiError(cause) && cause.code === 'CATALOG_HOLD_NOT_FOUND') return null;
+        throw cause;
+      }
+    },
+  });
+}
+
+export function useCancelHold(version: number) {
+  const client = useQueryClient();
+  return useMutation({
+    mutationFn: () => api.post(`${BASE}/${version}/publish/cancel`, CatalogPublishHoldSchema, {}),
+    onSuccess: (hold) => {
+      client.setQueryData(publishKeys.hold(version), hold);
+      void client.invalidateQueries({ queryKey: catalogKeys.all });
+    },
+  });
+}
 
 /** What a publish would change against the current version. */
 export function usePublishDiff(version: number, enabled: boolean) {
@@ -33,13 +75,16 @@ export function usePublishDiff(version: number, enabled: boolean) {
   });
 }
 
-/** Starts the publish, or resumes a failed one: the same call. */
+/** Starts the publish, or resumes a failed one: the same call. A publish that raises a gate answers with its hold. */
 export function usePublish(version: number) {
   const client = useQueryClient();
   return useMutation({
     mutationFn: (body: PublishCatalog) =>
-      api.post(`${BASE}/${version}/publish`, CatalogPublishStatusSchema, body),
-    onSuccess: (status) => client.setQueryData(publishKeys.status(version), status),
+      api.post(`${BASE}/${version}/publish`, PublishResultSchema, body),
+    onSuccess: (result) =>
+      'held' in result
+        ? client.setQueryData(publishKeys.hold(version), result)
+        : client.setQueryData(publishKeys.status(version), result),
   });
 }
 

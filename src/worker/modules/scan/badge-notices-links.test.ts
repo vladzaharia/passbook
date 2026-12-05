@@ -1,4 +1,5 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { LEGAL_LINKS } from '../../../shared/copy/legal-links.ts';
 import { baseUrl } from '../../platform/env.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
 import { firstBody, GOOD, NEW_PIN, putPin } from '../me/first-set-test-fixtures.ts';
@@ -6,6 +7,8 @@ import { noticeScene } from './badge-notices-test-fixtures.ts';
 import { formatSetupCode } from './badge-setup.ts';
 
 const CHANGED_PIN = '715926';
+// The shell's Terms and Privacy footer is the same in every mail; the checks are about the body's links.
+const LEGAL = new Set<string>(LEGAL_LINKS.map((l) => l.url));
 type Full = { to: string; subject: string; text: string; html?: string };
 
 let h: TestHarness;
@@ -78,7 +81,9 @@ describe('every Live badge notice', () => {
     const orgId = n.s.org.id;
     const staffId = n.s.staff.id;
     // Buddy images are assets, not links.
-    const links = all.flatMap(linksOf).filter((l) => !new URL(l).pathname.startsWith('/email/'));
+    const links = all
+      .flatMap(linksOf)
+      .filter((l) => !new URL(l).pathname.startsWith('/email/') && !LEGAL.has(l));
     expect(links.length).toBeGreaterThan(0);
     for (const link of links) {
       const url = new URL(link);

@@ -1,5 +1,6 @@
 import { ConnectorError } from '../../connectors/types.ts';
 import { NotFoundError, ValidationError } from '../../platform/errors.ts';
+import type { Settle } from '../../platform/repo-idempotency.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ApiKeyAuthority, actorOf } from './access.ts';
 import {
@@ -70,6 +71,7 @@ export async function mintConnectionKey(
   ctx: ServiceContext,
   authority: ApiKeyAuthority,
   connection: KeyConnection,
+  settle?: Settle<ApiKeyDto & { secret: string }>,
 ): Promise<ApiKeyDto & { secret: string }> {
   if (authority.kind === 'platform' || authority.orgId !== connection.orgId)
     throw new NotFoundError('Connection not found.', 'CONNECTION_NOT_FOUND');
@@ -105,6 +107,7 @@ export async function mintConnectionKey(
     created_amr: authority.kind === 'api_key' ? null : authority.amr,
   };
   const previous = await openConnectionKeys(ctx.env.DB, connection.id, mode);
+  const minted = { ...toDto(row), secret };
   await insertConnectionKey(
     ctx,
     row,
@@ -126,6 +129,7 @@ export async function mintConnectionKey(
     },
     connection.id,
     previous,
+    settle ? [settle(minted)] : [],
   );
-  return { ...toDto(row), secret };
+  return minted;
 }

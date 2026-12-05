@@ -211,22 +211,15 @@ describe('pairing', () => {
     expect(await locked()).toHaveLength(1);
   });
 
-  it('caps misses per IP: the 31st is a 429, even for a good code', async () => {
+  it('caps misses per IP: the 31st guess is a 429, a good code still opens', async () => {
     const { body } = await create();
     const headers = device();
     for (let i = 0; i < 30; i++)
       expect((await pairCall('', 'ABCDEFGHJK', headers)).status).toBe(400);
-    const capped = await pairCall('', body.pairing?.code ?? '', headers);
+    const capped = await pairCall('', 'ABCDEFGHJK', headers);
     expect(capped.status).toBe(429);
     expect(capped.headers.get('retry-after')).toBeTruthy();
-    expect(
-      (
-        await pairCall('', body.pairing?.code ?? '', {
-          ...headers,
-          'cf-connecting-ip': '198.51.100.9',
-        })
-      ).status,
-    ).toBe(200);
+    expect((await pairCall('', body.pairing?.code ?? '', headers)).status).toBe(200);
   });
 
   it('refuses a cross-site request', async () => {

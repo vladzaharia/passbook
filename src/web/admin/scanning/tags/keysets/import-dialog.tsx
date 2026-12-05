@@ -61,17 +61,22 @@ export function ImportDialog({
     }
   }
   async function pick(file: File) {
+    const mine = ++now.current.check;
+    // The previous file's text must not be re-checked by a mode toggle while this one reads.
+    now.current.csv = '';
+    setChecking(true);
     setError('');
     setResult(undefined);
     try {
       const text = await file.text();
+      if (mine !== now.current.check) return;
       now.current.csv = text;
       setCsv(text);
       setName(file.name);
       await dryRun(text, now.current.replace);
     } catch (cause) {
-      // A check still running for the previous file must not land on an empty one.
-      now.current.check += 1;
+      // A later pick owns the state; a failed read of an older file must not wipe it.
+      if (mine !== now.current.check) return;
       setChecking(false);
       now.current.csv = '';
       setCsv('');

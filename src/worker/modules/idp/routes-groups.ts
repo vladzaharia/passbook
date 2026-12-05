@@ -210,7 +210,7 @@ register(
     method: 'get',
     path: '/idp/groups/{key}/members',
     query: CursorQuerySchema,
-    summary: "List a group's manual members",
+    summary: "List a group's members",
     params: GroupKeyParamSchema,
     response: GroupMemberListSchema,
     auth: READ,
