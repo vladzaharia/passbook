@@ -95,33 +95,64 @@ const REQ = {
 } as unknown as KitPrintRequest;
 
 describe('door guide accepted set', () => {
-  it("prints an event door's forms and signals from the event's own templates only", async () => {
+  let store: string;
+  let other: string;
+  let event: string;
+
+  beforeAll(async () => {
     const { kit } = fixture;
-    const store = await kit.scanTemplate('Event store', CHECK_IN as never, {
+    store = await kit.scanTemplate('Event store', CHECK_IN as never, {
       passStyle: { storeCard: { primaryFields: [] } },
     });
-    await kit.scanTemplate('Other guest', {
-      ...CHECK_IN,
-      access: {
-        input: { plan: 'tier', until: 'endsAt' },
-        plans: [{ id: 'guest', label: 'Guest', kind: 'guest', zones: [{ zone: '*' }] }],
-      },
-    } as never);
-    const event = await kit.event({ templateIds: [store] });
-    const session = await fixture.parent('Event door');
+    other = await kit.scanTemplate(
+      'Other guest',
+      {
+        ...CHECK_IN,
+        access: {
+          input: { plan: 'tier', until: 'endsAt' },
+          plans: [{ id: 'guest', label: 'Guest', kind: 'guest', zones: [{ zone: '*' }] }],
+        },
+      } as never,
+      { paper: PAPER },
+    );
+    await paperOn(other);
+    await setting('platform', 'print.enabled', true);
+    event = (await kit.event({ templateIds: [store] })).id;
+  });
+
+  async function door(name: string, templateIds: string[], eventIds: string[]) {
+    const { kit } = fixture;
+    const session = await fixture.parent(name);
     await run(kit.env.DB, 'UPDATE scanning_sessions SET accepts = ? WHERE id = ?', [
-      admitsJson({ templateIds: [], eventIds: [event.id] }),
+      admitsJson({ templateIds, eventIds }),
       session.id,
     ]);
     const row = await loadScanningSession(kit.ctx, session.id, 'live');
-    const door = await loadDoorInput(kit.ctx, row, {
-      ...REQ,
-      setup: { ...REQ.setup, preset: 'custom' },
-    });
-    expect(door.forms).toEqual((await forms([store])).forms);
-    expect(door.forms).not.toContain('paper');
-    expect(door.modules).toContain('counter');
-    expect(door.modules).not.toContain('visitors');
+    return loadDoorInput(kit.ctx, row, { ...REQ, setup: { ...REQ.setup, preset: 'custom' } });
+  }
+
+  it("prints an event door's forms and signals from the event's own templates only", async () => {
+    expect((await forms([other])).forms).toContain('paper');
+    const got = await door('Event door', [], [event]);
+    expect(got.forms).toEqual((await forms([store])).forms);
+    expect(got.forms).not.toContain('paper');
+    expect(got.modules).toContain('counter');
+    expect(got.modules).not.toContain('visitors');
+  });
+
+  it('adds the session templates to its events', async () => {
+    const got = await door('Mixed door', [other], [event]);
+    expect(got.forms).toEqual((await forms([store, other])).forms);
+    expect(got.forms).toContain('paper');
+    expect(got.modules).toEqual(expect.arrayContaining(['counter', 'visitors']));
+  });
+
+  it('prints no forms when an event is unusable, since the door admits nothing', async () => {
+    const empty = (await fixture.kit.event({ templateIds: [] })).id;
+    const got = await door('Broken event door', [other], [event, empty]);
+    expect(got.forms).toEqual([]);
+    expect(got.modules).not.toContain('counter');
+    expect(got.modules).not.toContain('visitors');
   });
 });
 

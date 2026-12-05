@@ -74,16 +74,19 @@ export async function loadDoorInput(
   if (admits === undefined) throw new ValidationError('The session accepts cannot be read.');
   const zone = row.time_zone;
   const now = ctx.clock.now();
-  // What admits.ts lets through: the session's templates plus each usable event's own templates.
+  // What the door admits: the session's templates plus its events' own templates.
+  // An unusable event makes the whole scope invalid (scanning-session-dto.ts), so nothing is admitted.
   const scopes = admits
-    ? ((await readValidEventScopes(ctx.env.DB, row.org_id, row.mode, admits.eventIds)) ?? [])
+    ? await readValidEventScopes(ctx.env.DB, row.org_id, row.mode, admits.eventIds)
     : [];
   const accepted =
     admits === null
       ? settings.data.acceptAllTemplates === true
         ? null
         : []
-      : [...new Set([...admits.templateIds, ...scopes.flatMap((s) => s.templateIds)])];
+      : scopes === null
+        ? []
+        : [...new Set([...admits.templateIds, ...scopes.flatMap((s) => s.templateIds)])];
   const [brand, undo, tpl, events, approvers, fromData, forms] = await Promise.all([
     orgBrandOf(ctx, row.org_id),
     undoWindowMinutes(ctx),
