@@ -7,6 +7,7 @@ import {
   type TagLock,
   TagLockSchema,
 } from './nfc-tag-writes.ts';
+import { keylessReadOk } from './reader-allow-key.ts';
 import { type Type4Gate, type4WriteOk } from './reader-allow-type4.ts';
 import { fastReadOk, pageUpdateOk, type Type2Chip, type2WriteOk } from './reader-allow-write.ts';
 
@@ -230,11 +231,13 @@ export type ReaderIntent = 'read' | 'write' | 'program';
 
 /** Transports a Secure tag may be programmed over (relay check, NX9a). `bluetooth` joins when gate G3 passes. Never `web-bluetooth` or keyboard. */
 export const PROGRAM_TRANSPORTS = ['builtin', 'usb'] as const;
+/** Transports a factory tag may be keyed over (`key` jobs). Never `bluetooth` before L-1 flips (`blank-keying.md` §5). */
+export const KEY_TRANSPORTS = ['builtin', 'usb'] as const;
 /** Transports a Basic tag may be written over. Web Bluetooth and keyboard stay read-only in v1. */
 export const WRITE_TRANSPORTS = ['builtin', 'usb', 'bluetooth'] as const;
-export const transportAllows = (intent: ReaderIntent, transport: string): boolean =>
-  intent === 'read' ||
-  (intent === 'write' ? WRITE_TRANSPORTS : PROGRAM_TRANSPORTS).some((t) => t === transport);
+const TRANSPORTS = { write: WRITE_TRANSPORTS, program: PROGRAM_TRANSPORTS, key: KEY_TRANSPORTS };
+export const transportAllows = (intent: ReaderIntent | 'key', transport: string): boolean =>
+  intent === 'read' || TRANSPORTS[intent].some((t) => t === transport);
 
 /** Raw Type 2 frames for the built-in `tagCommand` op: the `read` commands plus the `write` ones. */
 export function isType2FrameAllowed(
@@ -271,6 +274,8 @@ export interface AllowOptions {
   ccSize?: number;
   lock?: TagLock;
   type4?: Type4Gate;
+  /** The last native answer was `91AF` to GetVersion or its continuation, so `90 AF 00 00 00` is allowed under `read`. */
+  versionPending?: boolean;
 }
 const ctxOf = (o: AllowOptions) => ({ chip: o.chip ?? 'unknown', ccSize: o.ccSize });
 
@@ -278,7 +283,9 @@ const ctxOf = (o: AllowOptions) => ({ chip: o.chip ?? 'unknown', ccSize: o.ccSiz
  * The APDU allow-list as data plus one matcher; Java and Swift copy it with the shared vectors.
  * `read`: UID and ATS reads (`FF CA`), `FF B0` read binary, `FF 00 00 00` pass-through with a read
  * command (only when `passThrough`), ISO `00 A4` select and `00 B0` read binary. `program` adds the NTAG 424
- * native wraps; `write` adds Type 2 writes (`reader-allow-write.ts`) and Type 4 update binary (`reader-allow-type4.ts`). Escapes (`6B`), key loads, MIFARE auth, storage writes and every other `FF` are never relayed.
+ * native wraps; under a verified pre-hold (purpose `blank` or `rekey`, this UID, no challenge yet) the shell allows one
+ * `90 71 00 00 02 00 00 00` (keyNo 00) and counts `90 71` per hold id (`blank-keying.md` §0). `read` allows only the
+ * keyless frames of `reader-allow-key.ts`. `write` adds Type 2 writes (`reader-allow-write.ts`) and Type 4 update binary (`reader-allow-type4.ts`). Escapes (`6B`), key loads, MIFARE auth, storage writes and every other `FF` are never relayed.
  */
 export function isApduAllowed(hex: string, intent: ReaderIntent, options: AllowOptions): boolean {
   const b = toBytes(hex);
@@ -305,26 +312,14 @@ export function isApduAllowed(hex: string, intent: ReaderIntent, options: AllowO
       return options.type4 !== undefined && type4WriteOk(options.type4, b);
     return (ins === 0xa4 || ins === 0xb0) && bodyWellFormed(b);
   }
+  if (intent === 'read' && cla === 0x90) return keylessReadOk(hex, options.versionPending ?? false);
   if (intent === 'program' && cla === 0x90 && p1 === 0x00 && p2 === 0x00)
     return (PROGRAM_NATIVE_INS as readonly number[]).includes(ins) && bodyWellFormed(b);
   return false;
 }
 
-/**
- * Web Bluetooth has no native layer, so the page's codec builds frames and refuses every escape (`6B`)
- * payload but these read-only ones: firmware, battery, communication mode read, standby option read.
- * Our page code never sends a key, auth-mode, standby, UI, keyboard or host-interface command; the apps
- * configure readers. This set binds honest code only: script injected into `/scan` holds the same granted
- * device. The control is the strict CSP and Trusted Types `/scan` ships (accepted residual risk R7).
- */
-export const WEB_BLUETOOTH_ESCAPES = [
-  'E000001800', // firmware version
-  'E000005200', // battery
-  'E000007700', // communication mode read
-  'E000005000', // standby option read
-] as const;
-/** CCID message types the Web Bluetooth codec may frame: power on (`62`), power off (`63`), slot status (`65`), XfrBlock (`6F`, APDU allow-list applies). `6B` goes only through the escape set. */
-export const WEB_BLUETOOTH_CCID_MESSAGES = ['62', '63', '65', '6F'] as const;
-
-export const isWebBluetoothEscapeAllowed = (hex: string): boolean =>
-  (WEB_BLUETOOTH_ESCAPES as readonly string[]).includes(hex.toUpperCase());
+export {
+  isWebBluetoothEscapeAllowed,
+  WEB_BLUETOOTH_CCID_MESSAGES,
+  WEB_BLUETOOTH_ESCAPES,
+} from './reader-allow-webbt.ts';

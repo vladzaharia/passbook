@@ -25,6 +25,9 @@ import { TagRecordBytesSchema } from './tag-records.ts';
  * (G-1): the UID check binds a hold to a tag, not to the card; a magic card with a cloned UID passes it, which
  * needs a physical clone and only lets its holder write that clone. `frames`, `apdus` and `responses` can
  * carry a tag password, so shells never log them or put them in crash reports (`BRIDGE_NEVER_LOG`).
+ * The hold is verified natively (G-1). A `blank` hold lifts the zero-key refusal for one server-named frame
+ * (`blank-keying.md` §5). `tagSessionHold` may repeat the same hold on an upgraded session: each send makes the
+ * shell fetch it again, which is how a `challenge` and `part2Sha256` set after the program start arrive.
  */
 export const TAG_PROGRAM_FEATURE = 'tagProgram';
 export const TAG_WRITE_FEATURE = 'tagWrite';
@@ -79,7 +82,7 @@ export const TagProgramOpSchema = z.discriminatedUnion('op', [
    * Upgrades the held `read` session `session` to `write` or `program`, once, without a second tap. The shell
    * fetches the hold, runs `verifyTagHold` against the held tag's UID and `intent`, then switches the
    * allow-list; `expiresAt` is capped at five minutes. A session that is not a `read` session, or is already
-   * upgraded, answers `SESSION_NOT_READ`. Answered by `tagSessionHold` or `tagHoldFailed`.
+   * upgraded, answers `SESSION_NOT_READ`, except a repeat of the same hold id, which fetches it again. Answered by `tagSessionHold` or `tagHoldFailed`.
    */
   z.object({
     op: z.literal('tagSessionHold'),

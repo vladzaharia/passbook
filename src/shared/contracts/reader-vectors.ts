@@ -15,6 +15,7 @@ export interface ReaderVectors {
     chip?: Type2Chip;
     ccSize?: number;
     lock?: TagLock;
+    versionPending?: boolean;
   }[];
   frames: { frame: string; chip: Type2Chip; allowed: boolean; lock?: TagLock }[];
   chips: [string, Type2Chip][];
@@ -44,6 +45,7 @@ export function readerVectorMismatches(v: ReaderVectors): string[] {
       chip: c.chip,
       ccSize: c.ccSize,
       lock,
+      versionPending: c.versionPending,
     });
     if (got !== c.allowed) bad.push(`apdu ${c.intent} ${c.apdu} ${JSON.stringify(c)}`);
   }
