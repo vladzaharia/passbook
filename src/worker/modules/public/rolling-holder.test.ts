@@ -177,6 +177,19 @@ describe('rolling holder projection', () => {
     expect(rollingPage).not.toContain('Save to this phone');
   });
 
+  it('a rolling door view of a suspended org is the plain view, with no live script', async () => {
+    const pass = await passOf('ROLLINGSCAN00000000046', true);
+    const token = await tokenOf(pass.id);
+    await run(h.env.DB, "UPDATE orgs SET status = 'suspended' WHERE id = ?", [orgId]);
+    try {
+      const body = await (await html(`/p/${token}/barcode`)).text();
+      expect(body.includes('data-live-img')).toBe(false);
+      expect(body.includes('<script src="/p/live.js" defer>')).toBe(false);
+    } finally {
+      await run(h.env.DB, "UPDATE orgs SET status = 'active' WHERE id = ?", [orgId]);
+    }
+  });
+
   it('serves /p/live.js as a static script that names no pass', async () => {
     const res = await h.call('/p/live.js', { headers: {} });
     expect(res.status).toBe(200);

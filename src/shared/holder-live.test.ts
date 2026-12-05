@@ -2,13 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { createHolderLive, HOLDER_LIVE_SOURCE, type LiveReply } from './holder-live.ts';
 
 /** A manual clock: nothing here reads the wall clock or waits on a real timer. */
-function harness(replies: Array<LiveReply | Error>) {
+function harness(replies: Array<LiveReply | Error>, opts: { gone?: boolean } = {}) {
   let t = 0;
   let nextId = 1;
   const timers = new Map<number, { at: number; fn: () => void }>();
   const events: string[] = [];
   const calls: number[] = [];
   let visible = true;
+  let wallSkew = 0;
+  let gone = opts.gone ?? false;
   const queue = [...replies];
   const env = {
     request: async () => {
@@ -19,6 +21,7 @@ function harness(replies: Array<LiveReply | Error>) {
       return next;
     },
     now: () => t,
+    wallNow: () => 1_000_000 + t + wallSkew,
     random: () => 0,
     setTimer: (fn: () => void, ms: number) => {
       const id = nextId++;
@@ -32,6 +35,14 @@ function harness(replies: Array<LiveReply | Error>) {
     onCode: (svg: string, valid: number) => events.push(`code ${svg} ${valid}`),
     onStale: () => events.push('stale'),
     onGone: () => events.push('gone'),
+    onReconnecting: () => events.push('reconnecting'),
+    wasGone: () => gone,
+    markGone: () => {
+      gone = true;
+    },
+    clearGone: () => {
+      gone = false;
+    },
   };
   const live = createHolderLive(env);
   const flush = async () => {
@@ -58,6 +69,9 @@ function harness(replies: Array<LiveReply | Error>) {
     calls,
     advance,
     flush,
+    skewWall: (ms: number) => {
+      wallSkew += ms;
+    },
     setVisible: (v: boolean) => {
       visible = v;
       live.visibilityChanged();
@@ -104,9 +118,9 @@ describe('the live code timing', () => {
     h.live.start();
     await h.flush();
     await h.advance(99_999);
-    expect(h.events).toEqual(['code A 100000']);
+    expect(h.events.filter((e) => e !== 'reconnecting')).toEqual(['code A 100000']);
     await h.advance(1);
-    expect(h.events).toEqual(['code A 100000', 'stale']);
+    expect(h.events.filter((e) => e !== 'reconnecting')).toEqual(['code A 100000', 'stale']);
     await h.advance(500_000);
     expect(h.events.filter((e) => e === 'stale')).toHaveLength(1);
   });
@@ -119,7 +133,7 @@ describe('the live code timing', () => {
     await h.advance(4000);
     await h.advance(8000);
     expect(h.calls).toEqual([0, 2000, 6000, 14_000]);
-    expect(h.events).toEqual(['code A 165000']);
+    expect(h.events.filter((e) => e !== 'reconnecting')).toEqual(['code A 165000']);
   });
 
   it('caps the backoff at a minute', async () => {
@@ -164,6 +178,37 @@ describe('the live code timing', () => {
     expect(h.calls).toEqual([0]);
   });
 
+  it('reloads only once per pass: a second 404 shows the stale state', async () => {
+    const h = harness([status(404), status(404)]);
+    h.live.start();
+    await h.flush();
+    expect(h.events).toEqual(['gone']);
+    const second = harness([status(404), ok('A')], { gone: true });
+    second.live.start();
+    await second.flush();
+    expect(second.events).toEqual(['stale']);
+    await second.advance(600_000);
+    expect(second.calls).toEqual([0]);
+  });
+
+  it('a failed fetch switches the cue to reconnecting', async () => {
+    const h = harness([ok('A'), new Error('offline')]);
+    h.live.start();
+    await h.flush();
+    await h.advance(60_000);
+    expect(h.events).toEqual(['code A 165000', 'reconnecting']);
+  });
+
+  it('counts the code age on the wall clock too, so a sleeping phone shows no expired code', async () => {
+    const h = harness([ok('A', 60_000, 100_000), new Error('offline')]);
+    h.live.start();
+    await h.flush();
+    h.skewWall(200_000);
+    h.setVisible(true);
+    await h.flush();
+    expect(h.events).toContain('stale');
+  });
+
   it('stops asking while hidden and refetches at once when visible again', async () => {
     const h = harness([ok('A'), ok('B')]);
     h.live.start();
@@ -206,7 +251,7 @@ describe('the live code timing', () => {
     h.live.start();
     await h.flush();
     await h.advance(2000);
-    expect(h.events).toEqual(['code A 165000']);
+    expect(h.events.filter((e) => e !== 'reconnecting')).toEqual(['code A 165000']);
   });
 
   it('does nothing after stop', async () => {

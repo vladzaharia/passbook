@@ -18,16 +18,24 @@ export interface LiveEnv {
   request: () => Promise<LiveReply>;
   /** A monotonic clock in ms. */
   now: () => number;
+  /** The wall clock in ms; the code's age is the larger of both clocks, so a sleeping phone never shows an expired code. */
+  wallNow: () => number;
   random: () => number;
   setTimer: (fn: () => void, ms: number) => unknown;
   clearTimer: (handle: unknown) => void;
   isVisible: () => boolean;
   /** A new drawing to show for `validForMs`. */
   onCode: (svg: string, validForMs: number) => void;
+  /** A fetch failed: the cue reads "Reconnecting" while the shown code, if any, stays. */
+  onReconnecting: () => void;
   /** The shown code ran out and no new one arrived. */
   onStale: () => void;
-  /** The server no longer has a code for this link: reload to show why. */
+  /** The server no longer has a code for this link: reload to show why. Called at most once per pass. */
   onGone: () => void;
+  /** Whether this pass already reloaded after a 404, kept per pass across reloads. */
+  wasGone: () => boolean;
+  markGone: () => void;
+  clearGone: () => void;
 }
 
 export interface Live {
@@ -52,7 +60,9 @@ export function createHolderLive(env: LiveEnv): Live {
   let running = false;
   let inflight = false;
   let failures = 0;
-  let shownUntil = 0;
+  let shownFor = 0;
+  let shownAt = 0;
+  let shownWall = 0;
   let notBefore = 0;
 
   const clear = () => {
@@ -65,11 +75,12 @@ export function createHolderLive(env: LiveEnv): Live {
   };
   const expire = () => {
     clearStale();
-    if (shownUntil > 0) {
-      shownUntil = 0;
+    if (shownFor > 0) {
+      shownFor = 0;
       env.onStale();
     }
   };
+  const age = () => Math.max(env.now() - shownAt, env.wallNow() - shownWall);
   const schedule = (ms: number) => {
     clear();
     if (!running || !env.isVisible()) return;
@@ -105,6 +116,14 @@ export function createHolderLive(env: LiveEnv): Live {
     if (!running) return;
     const at = env.now();
     if (reply && reply.status === 404) {
+      if (env.wasGone()) {
+        clearStale();
+        shownFor = 0;
+        running = false;
+        env.onStale();
+        return;
+      }
+      env.markGone();
       env.onGone();
       return;
     }
@@ -118,7 +137,10 @@ export function createHolderLive(env: LiveEnv): Live {
     ) {
       failures = 0;
       notBefore = 0;
-      shownUntil = at + body.validForMs;
+      env.clearGone();
+      shownFor = body.validForMs;
+      shownAt = at;
+      shownWall = env.wallNow();
       clearStale();
       staleTimer = env.setTimer(expire, body.validForMs);
       env.onCode(body.svg, body.validForMs);
@@ -126,6 +148,7 @@ export function createHolderLive(env: LiveEnv): Live {
       return;
     }
     failures += 1;
+    env.onReconnecting();
     const delay =
       reply && reply.status === 429
         ? Math.max(retryAfterMs(reply.retryAfter), backoff())
@@ -146,10 +169,10 @@ export function createHolderLive(env: LiveEnv): Live {
         clearStale();
         return;
       }
-      if (shownUntil > 0 && env.now() >= shownUntil) expire();
-      else if (shownUntil > 0) {
+      if (shownFor > 0 && age() >= shownFor) expire();
+      else if (shownFor > 0) {
         clearStale();
-        staleTimer = env.setTimer(expire, shownUntil - env.now());
+        staleTimer = env.setTimer(expire, shownFor - age());
       }
       void load();
     },
@@ -176,7 +199,11 @@ export const HOLDER_LIVE_SOURCE = `(() => {
   };
   const live = (${createHolderLive.toString()})({
     request: async () => {
-      const res = await fetch(url, { cache: 'no-store', credentials: 'omit', redirect: 'error' });
+      const res = await fetch(url, {
+        cache: 'no-store',
+        credentials: url.startsWith('/api/') ? 'same-origin' : 'omit',
+        redirect: 'error',
+      });
       return {
         status: res.status,
         retryAfter: res.headers.get('retry-after'),
@@ -184,6 +211,7 @@ export const HOLDER_LIVE_SOURCE = `(() => {
       };
     },
     now: () => performance.now(),
+    wallNow: () => Date.now(),
     random: () => Math.random(),
     setTimer: (fn, ms) => setTimeout(fn, ms),
     clearTimer: (h) => clearTimeout(h),
@@ -192,6 +220,26 @@ export const HOLDER_LIVE_SOURCE = `(() => {
       img.src = 'data:image/svg+xml;base64,' + btoa(svg);
       img.hidden = false;
       state('live');
+    },
+    onReconnecting: () => {
+      if (label) label.textContent = root.getAttribute('data-text-stale') || '';
+    },
+    wasGone: () => {
+      try {
+        return sessionStorage.getItem('live-gone:' + url) === '1';
+      } catch {
+        return false;
+      }
+    },
+    markGone: () => {
+      try {
+        sessionStorage.setItem('live-gone:' + url, '1');
+      } catch {}
+    },
+    clearGone: () => {
+      try {
+        sessionStorage.removeItem('live-gone:' + url);
+      } catch {}
     },
     onStale: () => {
       img.hidden = true;

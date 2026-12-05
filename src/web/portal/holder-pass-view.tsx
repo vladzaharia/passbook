@@ -140,7 +140,8 @@ export function HolderPassView(props: HolderPassViewProps) {
   const doorPath = doorPathOf(publicUrl);
   const door =
     state === 'active' && !props.noSave && choices.some((c) => c.id === 'phone') ? doorPath : null;
-  const ended = state !== 'active' && doorPath ? doorPath : null;
+  // A rolling pass holds no copy either: one saved before it rolled is dropped.
+  const ended = (state !== 'active' || props.noSave) && doorPath ? doorPath : null;
   return (
     <div
       className="wl-holder"
