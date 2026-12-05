@@ -9,6 +9,7 @@ import {
 import { NOTICE_COMPONENT, NOTICE_IMPACT } from '@/shared/copy/notices.ts';
 import { incidentSurfaces } from '@/shared/notices.ts';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
+import { useDebouncedCommit } from '@/web/lib/debounce.ts';
 import { ENTITY } from '@/web/lib/entities.ts';
 import { errorMessage } from '@/web/lib/errors.ts';
 import { formatDateTimeIn } from '@/web/lib/format.ts';
@@ -63,6 +64,11 @@ export function HistoryTable({
   onSearch: (patch: Partial<IncidentSearch>) => void;
   now: number;
 }) {
+  const [text, setText] = useDebouncedCommit(
+    search.q ?? '',
+    (next) => onSearch({ q: next.trim().slice(0, 80) || undefined }),
+    300,
+  );
   const clear = () =>
     onSearch({
       q: undefined,
@@ -86,10 +92,11 @@ export function HistoryTable({
       {
         id: 'incident',
         header: INCIDENT_PAGE.columns.incident,
+        meta: { grow: true },
         cell: ({ row }) => {
           const i = row.original;
           return (
-            <div className="min-w-0 max-w-96">
+            <div className="min-w-0 max-w-96 contain-inline-size">
               <RowLink
                 to="/admin/platform/incidents/$incidentId"
                 params={{ incidentId: i.id }}
@@ -179,9 +186,9 @@ export function HistoryTable({
           toolbar={
             <FilterBar
               search={{
-                value: search.q ?? '',
+                value: text,
                 placeholder: INCIDENT_PAGE.search,
-                onChange: (v) => onSearch({ q: v.trim() ? v.trim().slice(0, 80) : undefined }),
+                onChange: setText,
               }}
               filters={[
                 {

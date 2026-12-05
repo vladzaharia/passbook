@@ -5,6 +5,7 @@ import {
   Eye,
   Globe,
   Info,
+  type LucideIcon,
   OctagonX,
   PanelTop,
   ScanLine,
@@ -13,7 +14,6 @@ import {
   TriangleAlert,
   UsersRound,
 } from 'lucide-react';
-import type { ComponentType } from 'react';
 import type { z } from 'zod';
 import type {
   IncidentComponentSchema,
@@ -34,9 +34,9 @@ import { componentLabel, impactTone } from './labels.ts';
 type Status = z.infer<typeof IncidentStatusSchema>;
 type Impact = z.infer<typeof IncidentImpactSchema>;
 type Component = z.infer<typeof IncidentComponentSchema>;
-type Icon = ComponentType<{ 'aria-hidden'?: boolean }>;
+type Icon = LucideIcon;
 
-const STATUS_ICON: Record<Status | 'withdrawn', Icon> = {
+export const STATUS_ICON: Record<Status | 'withdrawn', Icon> = {
   investigating: Search,
   identified: Crosshair,
   monitoring: Eye,
@@ -50,7 +50,7 @@ const STATUS_TONE = {
   resolved: 'success',
   withdrawn: 'neutral',
 } as const;
-const IMPACT_ICON: Record<Impact, Icon> = {
+export const IMPACT_ICON: Record<Impact, Icon> = {
   notice: Info,
   degraded: TriangleAlert,
   outage: OctagonX,

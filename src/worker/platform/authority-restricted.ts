@@ -11,6 +11,7 @@ import { billingQuotesRestricted } from './authority-restricted/billing-quotes.t
 import { entitlementsRestricted } from './authority-restricted/entitlements.ts';
 import { nfcRestricted } from './authority-restricted/nfc.ts';
 import { scanTypeChangesRestricted } from './authority-restricted/scan-type-changes.ts';
+import { statusRestricted } from './authority-restricted/status.ts';
 import type { RestrictedEntries } from './authority-restricted/types.ts';
 import { walletRestricted } from './authority-restricted/wallet.ts';
 
@@ -29,6 +30,7 @@ const AREAS: readonly RestrictedEntries[] = [
   billingQuotesRestricted,
   billingProviderRestricted,
   scanTypeChangesRestricted,
+  statusRestricted,
 ];
 
 function assemble(pick: 'restricted' | 'insertOnly'): Readonly<Record<string, readonly string[]>> {

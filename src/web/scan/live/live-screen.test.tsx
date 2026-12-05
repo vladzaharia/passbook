@@ -273,3 +273,53 @@ describe('monitor is read-only', () => {
     expect(queryByText(/sign in|sam rivera/i)).toBeNull();
   });
 });
+
+describe('monitor desk notices', () => {
+  const notice = {
+    id: 'n1',
+    title: 'Scans failing',
+    body: 'Entries are saved on this device.',
+    status: 'investigating' as const,
+    impact: 'outage' as const,
+    updatedAt: Date.UTC(2026, 11, 4, 22, 47),
+  };
+  const monitor = (deviceRole: 'monitor' | 'customer') => {
+    const base = sessionFixture();
+    return {
+      ...base,
+      notices: [notice],
+      scanner: base.scanner ? { ...base.scanner, deviceRole, type: deviceRole } : null,
+    } as typeof base;
+  };
+
+  it('shows the chip in the header and opens the sheet', () => {
+    vi.stubGlobal(
+      'matchMedia',
+      (query: string) =>
+        ({
+          matches: false,
+          media: query,
+          addEventListener: () => {},
+          removeEventListener: () => {},
+        }) as unknown as MediaQueryList,
+    );
+    const { getByTestId, queryByTestId } = render(
+      <LiveScreen session={monitor('monitor')} refetch={vi.fn(async () => {})} />,
+    );
+    act(() => LiveSocket.instances.at(-1)?.onopen?.());
+    act(() => LiveSocket.instances.at(-1)?.snapshot());
+    const chip = getByTestId('notice-chip');
+    expect(chip).toHaveTextContent('Scans failing');
+    expect(chip.closest('header')).not.toBeNull();
+    expect(queryByTestId('notice-sheet')).toBeNull();
+    fireEvent.click(chip);
+    expect(getByTestId('notice-sheet')).toHaveTextContent('Scans failing');
+  });
+
+  it('shows nothing on the customer screen', () => {
+    const { queryByTestId } = render(
+      <LiveScreen session={monitor('customer')} refetch={vi.fn(async () => {})} />,
+    );
+    expect(queryByTestId('notice-chip')).toBeNull();
+  });
+});

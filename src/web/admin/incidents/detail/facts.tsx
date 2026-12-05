@@ -1,50 +1,51 @@
 import { Ban, Building2, Pencil } from 'lucide-react';
-import { useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { INCIDENT_AUDIENCE, INCIDENT_DETAIL } from '@/shared/copy/incidents.ts';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { withdrawIncidentConfirm } from '@/web/lib/confirms-incidents.ts';
 import { formatDateTimeIn, formatStay } from '@/web/lib/format.ts';
-import {
-  Badge,
-  Button,
-  Card,
-  CardBody,
-  CardHeader,
-  ConfirmDialog,
-  KeyValue,
-  type KeyValueItem,
-  toast,
-} from '@/web/ui/index.ts';
+import { Badge, Button, Card, CardBody, CardHeader, ConfirmDialog, toast } from '@/web/ui/index.ts';
 import { componentLabel } from '../labels.ts';
 import { type AdminIncident, useWithdrawIncident } from '../queries.ts';
 import { OrgsDialog } from './orgs-dialog.tsx';
-import { canEditOrgs, EDIT_WINDOW_MS, type OnRefused, openedBy } from './rules.ts';
+import {
+  type Closures,
+  canEditOrgs,
+  type OnRefused,
+  openedBy,
+  titleEditableUntil,
+} from './rules.ts';
 
 const F = INCIDENT_DETAIL.facts;
+type Fact = { label: string; value: ReactNode };
 const at = (ms: number) => formatDateTimeIn(ms, DEFAULT_TIME_ZONE);
 
 /** The facts of one incident, by state: open, resolved or withdrawn. */
 export function FactsCard({
   incident,
   now,
+  closed,
   onRefused,
 }: {
   incident: AdminIncident;
   now: number;
+  closed: Closures;
   onRefused: OnRefused;
 }) {
   const [editing, setEditing] = useState(false);
   const { resolvedAt, withdrawnAt } = incident;
-  const items: KeyValueItem[] = [{ label: F.started, value: at(incident.startedAt) }];
+  const items: Fact[] = [{ label: F.started, value: at(incident.startedAt) }];
   if (withdrawnAt !== null) items.push({ label: F.withdrawn, value: at(withdrawnAt) });
   else if (resolvedAt === null)
     items.push({ label: F.duration, value: formatStay(now - incident.startedAt) });
-  else
+  else {
     items.push(
       { label: F.resolved, value: at(resolvedAt) },
       { label: F.lasted, value: formatStay(resolvedAt - incident.startedAt) },
-      { label: F.titleUntil, value: at(resolvedAt + EDIT_WINDOW_MS) },
     );
+    const until = titleEditableUntil(incident, now, closed);
+    if (until !== null) items.push({ label: F.titleUntil, value: at(until) });
+  }
   items.push(
     { label: F.openedBy, value: openedBy(incident) },
     { label: F.component, value: componentLabel(incident.component) },
@@ -54,8 +55,8 @@ export function FactsCard({
         incident.audience === 'all' ? (
           INCIDENT_AUDIENCE.all
         ) : (
-          <div className="flex flex-col items-start gap-2">
-            <ul className="flex flex-wrap gap-1.5">
+          <div className="flex flex-col items-end gap-2">
+            <ul className="flex flex-wrap justify-end gap-1.5">
               {incident.orgs.map((o) => (
                 <li key={o.id}>
                   <Badge>
@@ -83,7 +84,16 @@ export function FactsCard({
     <Card>
       <CardHeader title={INCIDENT_DETAIL.factsTitle} />
       <CardBody>
-        <KeyValue items={items} />
+        <dl className="-my-2 flex flex-col divide-y divide-border text-sm">
+          {items.map((item) => (
+            <div key={item.label} className="flex items-baseline justify-between gap-4 py-2">
+              <dt className="shrink-0 font-normal text-fg-muted">{item.label}</dt>
+              <dd className="min-w-0 text-right font-medium break-words text-fg-strong">
+                {item.value || <span className="text-fg-subtle">—</span>}
+              </dd>
+            </div>
+          ))}
+        </dl>
       </CardBody>
       {canEditOrgs(incident) ? (
         <OrgsDialog
@@ -115,7 +125,12 @@ export function WithdrawCard({
       <CardHeader title={W.title} />
       <CardBody className="flex flex-col gap-3">
         <p className="text-sm text-fg">{W.line}</p>
-        <Button variant="danger" iconStart={<Ban />} onClick={() => setAsking(true)}>
+        <Button
+          variant="outline"
+          className="border-danger-border text-danger hover:not-disabled:text-danger"
+          iconStart={<Ban />}
+          onClick={() => setAsking(true)}
+        >
           {W.button}
         </Button>
       </CardBody>

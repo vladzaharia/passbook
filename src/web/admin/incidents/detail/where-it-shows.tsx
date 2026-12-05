@@ -64,7 +64,10 @@ function Row({
   children: React.ReactNode;
 }) {
   return (
-    <li data-surface={label} className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0">
+    <li
+      data-surface={label}
+      className="grid gap-3 py-4 first:pt-0 last:pb-0 md:grid-cols-[minmax(0,14rem)_minmax(0,1fr)] md:items-center md:gap-6"
+    >
       <div className="flex items-start gap-3">
         <span className="grid size-9 shrink-0 place-items-center rounded-md bg-surface-sunken text-fg">
           <Glyph aria-hidden className="size-4" />

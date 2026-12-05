@@ -1,7 +1,7 @@
-import { CircleX, Info, TriangleAlert } from 'lucide-react';
 import { INCIDENT_COMPONENT_ALL, INCIDENT_WIZARD as W } from '@/shared/copy/incidents.ts';
 import { NOTICE_COMPONENT, NOTICE_IMPACT, NOTICE_STATUS } from '@/shared/copy/notices.ts';
 import { ChoiceGroup, FormField, Input, Select, Textarea } from '@/web/ui/index.ts';
+import { IMPACT_ICON, STATUS_ICON } from '../pills.tsx';
 import {
   type IncidentDraft,
   type IncidentForm,
@@ -17,11 +17,12 @@ const COMPONENTS = [
 const IMPACTS = (['notice', 'degraded', 'outage'] as const).map((value) => ({
   value,
   label: NOTICE_IMPACT[value],
-  icon: { notice: Info, degraded: TriangleAlert, outage: CircleX }[value],
+  icon: IMPACT_ICON[value],
 }));
 const STATUSES = (['investigating', 'identified', 'monitoring'] as const).map((value) => ({
   value,
   label: NOTICE_STATUS[value],
+  icon: STATUS_ICON[value],
 }));
 
 const Count = ({ n, max }: { n: number; max: number }) => (
@@ -56,6 +57,34 @@ export function StepIncident({
           )}
         </FormField>
       </div>
+      <FormField label={W.field.component}>
+        {(p) => (
+          <Select
+            id={p.id}
+            options={COMPONENTS}
+            value={draft.component}
+            onValueChange={(v) => patch({ component: v as IncidentDraft['component'] })}
+          />
+        )}
+      </FormField>
+      <ChoiceGroup
+        label={W.field.impact}
+        layout="pills"
+        columns={3}
+        idPrefix="incident-impact"
+        sections={[{ options: IMPACTS }]}
+        value={draft.impact}
+        onChange={(impact) => patch({ impact })}
+      />
+      <ChoiceGroup<OpenStatus>
+        label={W.field.status}
+        layout="pills"
+        columns={3}
+        idPrefix="incident-status"
+        sections={[{ options: STATUSES }]}
+        value={draft.status}
+        onChange={(status) => patch({ status })}
+      />
       <div className="relative">
         <Count n={draft.note.trim().length} max={NOTE_MAX} />
         <FormField label={W.field.note} required error={errors.note}>
@@ -70,34 +99,6 @@ export function StepIncident({
           )}
         </FormField>
       </div>
-      <FormField label={W.field.component}>
-        {(p) => (
-          <Select
-            id={p.id}
-            options={COMPONENTS}
-            value={draft.component}
-            onValueChange={(v) => patch({ component: v as IncidentDraft['component'] })}
-          />
-        )}
-      </FormField>
-      <ChoiceGroup
-        label={W.field.impact}
-        layout="tiles"
-        columns={3}
-        idPrefix="incident-impact"
-        sections={[{ options: IMPACTS }]}
-        value={draft.impact}
-        onChange={(impact) => patch({ impact })}
-      />
-      <ChoiceGroup<OpenStatus>
-        label={W.field.status}
-        layout="tiles"
-        columns={3}
-        idPrefix="incident-status"
-        sections={[{ options: STATUSES }]}
-        value={draft.status}
-        onChange={(status) => patch({ status })}
-      />
     </>
   );
 }

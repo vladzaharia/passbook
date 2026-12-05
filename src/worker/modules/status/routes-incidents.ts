@@ -24,6 +24,7 @@ import {
 } from './incidents.ts';
 import { editIncident, editUpdate } from './incidents-edit.ts';
 import { postUpdate } from './incidents-update.ts';
+import { type AdminIncident, forViewer } from './incidents-view.ts';
 import { purgePublicStatus } from './public-cache.ts';
 
 export const statusIncidentRoutes = createRouter();
@@ -38,6 +39,10 @@ statusIncidentRoutes.use('/incidents/:id/resolve', async (c, next) => {
 
 const auth = { platform: 'platform:status', key: true } as const;
 const TAG = 'status';
+
+/** The note as this caller may see it: a key never reads a personal organization's name. */
+const shown = async (c: Context<AppBindings>, note: AdminIncident) =>
+  (await forViewer(c.env.DB, [note], c.var.auth?.kind !== 'session'))[0] as AdminIncident;
 
 /** A note on the public page changed text or left it: this colo stops serving the old page now. */
 const purgeIfPublic = async (c: Context<AppBindings>, audience: 'all' | 'orgs') => {
@@ -91,7 +96,10 @@ register(
     response: AdminIncidentSchema,
   },
   async (c) =>
-    c.json(await openIncident(serviceContext(c), requestActor(c), c.req.valid('json')), 201),
+    c.json(
+      await shown(c, await openIncident(serviceContext(c), requestActor(c), c.req.valid('json'))),
+      201,
+    ),
 );
 register(
   statusIncidentRoutes,
@@ -108,11 +116,14 @@ register(
   },
   async (c) =>
     c.json(
-      await postUpdate(
-        serviceContext(c),
-        requestActor(c),
-        c.req.valid('param').id,
-        c.req.valid('json'),
+      await shown(
+        c,
+        await postUpdate(
+          serviceContext(c),
+          requestActor(c),
+          c.req.valid('param').id,
+          c.req.valid('json'),
+        ),
       ),
       201,
     ),
@@ -132,11 +143,14 @@ register(
   },
   async (c) =>
     c.json(
-      await resolveIncident(
-        serviceContext(c),
-        requestActor(c),
-        c.req.valid('param').id,
-        c.req.valid('json')?.body,
+      await shown(
+        c,
+        await resolveIncident(
+          serviceContext(c),
+          requestActor(c),
+          c.req.valid('param').id,
+          c.req.valid('json')?.body,
+        ),
       ),
     ),
 );
@@ -160,7 +174,7 @@ register(
       c.req.valid('json'),
     );
     await purgeIfPublic(c, note.audience);
-    return c.json(note);
+    return c.json(await shown(c, note));
   },
 );
 register(
@@ -185,7 +199,7 @@ register(
       c.req.valid('json'),
     );
     await purgeIfPublic(c, note.audience);
-    return c.json(note);
+    return c.json(await shown(c, note));
   },
 );
 register(
@@ -206,6 +220,6 @@ register(
       c.req.valid('param').id,
     );
     await purgeIfPublic(c, note.audience);
-    return c.json(note);
+    return c.json(await shown(c, note));
   },
 );

@@ -130,7 +130,7 @@ function Loaded({
       <TwoPane
         aside={
           <div className="flex flex-col gap-4">
-            <FactsCard incident={incident} now={now} onRefused={onRefused} />
+            <FactsCard incident={incident} now={now} closed={closed} onRefused={onRefused} />
             <WithdrawCard incident={incident} onRefused={onRefused} />
           </div>
         }

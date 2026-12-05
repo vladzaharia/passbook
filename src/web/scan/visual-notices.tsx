@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import { fixtureOutcome } from './machine/fixtures.test-support.ts';
 import { ScanPreviewScreen } from './preview-screen.tsx';
 import { MenuTrigger } from './ui/capsule.tsx';
@@ -8,7 +9,7 @@ import { NoticeSheet } from './ui/notice-sheet.tsx';
 
 export const NOTICE_CASES = ['outage', 'degraded', 'notice', 'none'] as const;
 const POSTED = Date.UTC(2026, 11, 4, 22, 47);
-const ALL: ScanNotice[] = [
+export const VISUAL_NOTICES: ScanNotice[] = [
   {
     id: 'n1',
     title: 'Scans failing',
@@ -40,8 +41,8 @@ export function NoticeVisual({
     scenario === 'none'
       ? []
       : scenario === 'outage'
-        ? ALL
-        : [{ ...ALL[1], impact: scenario } as ScanNotice];
+        ? VISUAL_NOTICES
+        : [{ ...VISUAL_NOTICES[1], impact: scenario } as ScanNotice];
   return (
     <ScanPreviewScreen
       outcome={fixtureOutcome('ready', 'choose')}
@@ -56,7 +57,7 @@ export function NoticeVisual({
       {shown ? (
         <NoticeSheet
           notices={notices}
-          timeZone="America/Los_Angeles"
+          timeZone={DEFAULT_TIME_ZONE}
           now={POSTED + 60_000}
           onClose={() => setShown(false)}
         />
