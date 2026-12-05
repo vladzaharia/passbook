@@ -16,11 +16,11 @@ public final class NdefReader {
 
     static final int MAX_VALUE_BYTES = 1024;
     /** The contract's NDEF value limit; a message is refused above it. */
-    private static final int MAX_MESSAGE = 1024;
+    private static final int MAX_MESSAGE = MAX_VALUE_BYTES + 256;
     /** A hostile tag that answers slowly or in small pieces ends the read after this long. */
     static final long READ_DEADLINE_MS = 1500;
     /** A Type 4 tag whose MLe is below this cannot be read in sensible chunks. */
-    static final int MIN_MLE = 16;
+    static final int MIN_MLE = 15;
     private static final byte[] NDEF_AID = {(byte) 0xd2, 0x76, 0, 0, (byte) 0x85, 1, 1};
     private static final String[] URI_PREFIX = {"", "http://www.", "https://www.", "http://", "https://", "tel:",
         "mailto:", "ftp://anonymous:anonymous@", "ftp://ftp.", "ftps://", "sftp://", "smb://", "nfs://", "ftp://",

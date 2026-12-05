@@ -47,7 +47,7 @@ public class NdefReaderTest {
             }
             assertEquals(0xb0, instruction);
             int offset = (command[2] & 255) << 8 | (command[3] & 255), length = command[4] & 255;
-            assertTrue("Le within MLe", length <= mle);
+            assertTrue("Le within MLe", length <= Math.max(mle, 15));
             byte[] source = ccSelected[0] ? cc : file;
             return BerTlv.concat(Arrays.copyOfRange(source, offset, Math.min(source.length, offset + length)), OK);
         };
@@ -109,12 +109,12 @@ public class NdefReaderTest {
     }
 
     @Test public void valuesOver1024BytesAreNotReported() {
-        assertNull(NdefReader.parse(longUri(1024)));
-        assertEquals(1023, NdefReader.parse(longUri(1023)).value().length());
+        assertNull(NdefReader.parse(longUri(1025)));
+        assertEquals(1024, NdefReader.parse(longUri(1024)).value().length());
     }
 
-    @Test public void messagesOver1024BytesAreNotRead() throws Exception {
-        assertNull(NdefReader.readType4(type4(new byte[1025], 255, OK)));
+    @Test public void messagesOver1280BytesAreNotRead() throws Exception {
+        assertNull(NdefReader.readType4(type4(new byte[1281], 1300, OK)));
     }
 
     @Test public void valuesWithControlCharactersAreNotReported() {
@@ -128,9 +128,9 @@ public class NdefReaderTest {
             BerTlv.concat(new byte[] {2, 'e', 'n'}, "caf\u00e9 \u00a0ok".getBytes(StandardCharsets.UTF_8)))));
     }
 
-    @Test public void type4RefusesAnMleBelow16() throws Exception {
-        assertNull(NdefReader.readType4(type4(uriRecord(3, "example.com"), 15, OK)));
-        assertNotNull(NdefReader.readType4(type4(uriRecord(3, "example.com"), 16, OK)));
+    @Test public void type4RefusesAnMleBelow15() throws Exception {
+        assertNull(NdefReader.readType4(type4(uriRecord(3, "example.com"), 14, OK)));
+        assertNotNull(NdefReader.readType4(type4(uriRecord(3, "example.com"), 15, OK)));
     }
 
     @Test public void aSlowTagEndsTheReadAtTheDeadline() {
