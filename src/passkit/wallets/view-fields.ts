@@ -29,15 +29,75 @@ export function linkKind(url: string): ViewLinkKind {
 
 /** An attributed value is read through this many characters; a longer one is cut. */
 const MAX_ATTRIBUTED_CHARS = 4000;
-const ANCHOR = /<a\s[^>]*?href\s*=\s*(["'])(.*?)\1[^>]*>(.*?)<\/a>/giu;
+const SPACE = /\s/u;
+const LINE_BREAK = /[\n\r\u2028\u2029]/u;
+
+/** For each position, the first index at or after it where `hit` holds (the length when none). Linear. */
+function nextIndex(n: number, hit: (i: number) => boolean): Int32Array {
+  const next = new Int32Array(n + 2);
+  next[n + 1] = n;
+  next[n] = n;
+  for (let i = n - 1; i >= 0; i--) next[i] = hit(i) ? i : (next[i + 1] ?? n);
+  return next;
+}
+
+/** `<a href="url">text</a>` anchors of an attributed value, read in one forward pass. */
+function anchorsOf(input: string): { url: string; text: string }[] {
+  const s = input.slice(0, MAX_ATTRIBUTED_CHARS);
+  const n = s.length;
+  const lower = s.toLowerCase().length === n ? s.toLowerCase() : s;
+  const gt = nextIndex(n, (i) => s[i] === '>');
+  const href = nextIndex(n, (i) => lower.startsWith('href', i));
+  const close = nextIndex(n, (i) => lower.startsWith('</a>', i));
+  const lineBreak = nextIndex(n, (i) => LINE_BREAK.test(s[i] ?? ''));
+  const out: { url: string; text: string }[] = [];
+  let failedHref = -1;
+  for (let i = 0; i < n; ) {
+    if (!(lower[i] === '<' && lower[i + 1] === 'a' && SPACE.test(s[i + 2] ?? ''))) {
+      i++;
+      continue;
+    }
+    const tagEnd = gt[i + 3] ?? n;
+    const h = href[i + 3] ?? n;
+    if (h >= tagEnd || h === failedHref) {
+      i = h >= tagEnd ? Math.max(i + 1, tagEnd) : i + 1;
+      continue;
+    }
+    let k = h + 4;
+    while (k < n && SPACE.test(s[k] ?? '')) k++;
+    let ok = s[k] === '=';
+    k++;
+    while (ok && k < n && SPACE.test(s[k] ?? '')) k++;
+    const quote = s[k];
+    ok = ok && (quote === '"' || quote === "'");
+    const valueStart = k + 1;
+    const valueEnd = ok ? s.indexOf(quote as string, valueStart) : -1;
+    const afterTag = valueEnd === -1 ? n : (gt[valueEnd + 1] ?? n);
+    const textEnd = close[afterTag + 1] ?? n;
+    if (
+      valueEnd === -1 ||
+      (lineBreak[valueStart] ?? n) < valueEnd ||
+      afterTag >= n ||
+      textEnd >= n ||
+      (lineBreak[afterTag + 1] ?? n) < textEnd
+    ) {
+      failedHref = h;
+      i++;
+      continue;
+    }
+    out.push({ url: s.slice(valueStart, valueEnd), text: s.slice(afterTag + 1, textEnd) });
+    i = textEnd + 4;
+  }
+  return out;
+}
 
 /** `<a href>` links of an attributed value, then the plain value when it is itself a link. */
 export function parseLinks(attributed: Json | undefined, text: string): ViewLink[] {
   const out: ViewLink[] = [];
   if (typeof attributed === 'string')
-    for (const m of attributed.slice(0, MAX_ATTRIBUTED_CHARS).matchAll(ANCHOR)) {
-      const url = (m[2] ?? '').trim();
-      if (url) out.push({ kind: linkKind(url), url, ...(m[3] ? { text: m[3].trim() } : {}) });
+    for (const m of anchorsOf(attributed)) {
+      const url = m.url.trim();
+      if (url) out.push({ kind: linkKind(url), url, ...(m.text ? { text: m.text.trim() } : {}) });
     }
   const bare = text.trim();
   if (out.length === 0 && /^(?:tel:|mailto:|https:\/\/)\S+$/iu.test(bare))

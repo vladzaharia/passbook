@@ -13,4 +13,20 @@ describe('parseLinks', () => {
     expect(parseLinks(late, '')).toEqual([]);
     expect(parseLinks(`<a href="https://a.test">A</a>${'<'.repeat(100_000)}`, '')).toHaveLength(1);
   });
+
+  it('returns for unterminated and repeated anchor openings', () => {
+    for (const unit of ["<a href='", '<a href="', '<a ', "<a href='x'>"]) {
+      expect(parseLinks(unit.repeat(100_000 / unit.length), '')).toEqual([]);
+    }
+    expect(parseLinks("<a href='".repeat(450), '')).toEqual([]);
+  });
+
+  it('reads quoted, spaced and multiple anchors', () => {
+    const html =
+      '<A  HREF = "tel:+1555">Call</A> and <a class="x" href=\'mailto:a@b.test\' id=1>Mail</a>';
+    expect(parseLinks(html, '').map((l) => [l.kind, l.url, l.text])).toEqual([
+      ['tel', 'tel:+1555', 'Call'],
+      ['mailto', 'mailto:a@b.test', 'Mail'],
+    ]);
+  });
 });
