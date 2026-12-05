@@ -130,6 +130,26 @@ describe('undo commit authority', () => {
     });
   });
 
+  it('names the signed-in staff member on the audit row', async () => {
+    const door = await kit.staff('door');
+    const s = await scenario(undefined, door.id);
+    const manager = await kit.staff('manager');
+    kit.clock.advance(11 * 60_000);
+    await undo(kit.ctx, s.actor, s.targetId, {
+      idempotencyKey: key(),
+      approval: { staffId: manager.id, pin: manager.pin },
+    });
+    const audit = await first<{ detail: string }>(
+      kit.env.DB,
+      "SELECT detail FROM audit_log WHERE target_id=? AND action='scan.undo'",
+      [s.targetId],
+    );
+    expect(JSON.parse(audit?.detail ?? '{}')).toMatchObject({
+      approvedBy: manager.id,
+      staffId: door.id,
+    });
+  });
+
   it.each(['role', 'disabled', 'pin'] as const)(
     'rejects a manager whose %s changes before approval verification',
     async (change) => {
