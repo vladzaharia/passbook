@@ -47,11 +47,16 @@ export function usePracticeLayer({
   const staffId = session.staff?.id ?? 'device';
   const deps = useMemo(() => {
     const calls = practiceCalls(api.request);
-    const sync = createProgressSync({ api: calls, kv: createMemoryKeyValue<QueuedUpdate>(), now });
+    const sync = createProgressSync({
+      api: calls,
+      kv: createMemoryKeyValue<QueuedUpdate>(),
+      now,
+      staffId: () => session.staff?.id,
+    });
     const seen = createSeenNotes(createMemoryKeyValue<SeenNote>(), staffId);
     const progress = { load: () => calls.getProgress('scanner'), round: 'scanner' as const };
     return { sync, seen, progress };
-  }, [api, now, staffId]);
+  }, [api, now, staffId, session.staff?.id]);
   const { snapshot: snap, store } = usePractice({
     sync: deps.sync,
     now,
