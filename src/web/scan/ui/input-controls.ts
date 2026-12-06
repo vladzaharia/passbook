@@ -1,4 +1,6 @@
+import type { ScreenWay } from '../../../shared/contracts/scan-screen.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
+import { waysOf as sharedWaysOf } from '../../../shared/scan-screen-defaults.ts';
 import type { CameraStatus } from '../machine/types.ts';
 
 /** What the bar knows about this device and session; `barControlsOf` decides what shows. */
@@ -19,22 +21,22 @@ export interface BarFacts {
   linked?: boolean;
 }
 
-/** The ways a device takes input, as the bar shows them. Pure: the contract derives `ways` from this. */
+/** The ways a device takes input: the shared list a screen shows, plus whether another scanner feeds it. */
 export interface Ways {
-  camera: boolean;
-  nfc: boolean;
-  reader: boolean;
-  typed: boolean;
+  ways: ScreenWay[];
   linked: boolean;
 }
 
+/** A paired external reader reads NFC, so it counts as the NFC way; `reader` is a light reader. */
 export function waysOf(f: BarFacts): Ways {
   const c = barControlsOf(f);
   return {
-    camera: c.camera !== null,
-    nfc: c.nfc !== null,
-    reader: c.reader,
-    typed: c.type,
+    ways: sharedWaysOf({
+      camera: c.camera !== null,
+      nfc: c.nfc !== null || c.reader,
+      reader: false,
+      typed: c.type,
+    }),
     linked: f.linked === true,
   };
 }

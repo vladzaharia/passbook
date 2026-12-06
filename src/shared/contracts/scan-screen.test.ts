@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { z } from 'zod';
-import { ACCEPTED_PASS_CAP, ScreenAcceptedPassSchema, ScreenInfoSchema } from './scan-screen.ts';
+import {
+  ACCEPTED_PASS_CAP,
+  canonicalScreenInfo,
+  KioskScreenReadSchema,
+  ScreenAcceptedPassSchema,
+  ScreenInfoReadSchema,
+  ScreenInfoSchema,
+} from './scan-screen.ts';
 
 const pass = {
   key: 'a1b2a1b2a1b2a1b2',
@@ -15,14 +22,21 @@ const info = {
   passes: [pass],
   more: 3,
   ways: ['camera'],
+  marks: [],
 };
 
 describe('ScreenInfoSchema', () => {
   it('parses a full and an empty info', () => {
     expect(ScreenInfoSchema.safeParse(info).success).toBe(true);
     expect(
-      ScreenInfoSchema.safeParse({ rev: info.rev, media: [], passes: [], more: 0, ways: [] })
-        .success,
+      ScreenInfoSchema.safeParse({
+        rev: info.rev,
+        media: [],
+        passes: [],
+        more: 0,
+        ways: [],
+        marks: [],
+      }).success,
     ).toBe(true);
   });
   it('caps passes, media, ways and the overflow count', () => {
@@ -39,6 +53,14 @@ describe('ScreenInfoSchema', () => {
     ).toBe(false);
     expect(ScreenInfoSchema.safeParse({ ...info, more: 101 }).success).toBe(false);
     expect(ScreenInfoSchema.safeParse({ ...info, more: -1 }).success).toBe(false);
+  });
+  it('caps the marks at four shas', () => {
+    const sha = 'b'.repeat(64);
+    expect(ScreenInfoSchema.safeParse({ ...info, marks: [sha, sha, sha, sha] }).success).toBe(true);
+    expect(ScreenInfoSchema.safeParse({ ...info, marks: [sha, sha, sha, sha, sha] }).success).toBe(
+      false,
+    );
+    expect(ScreenInfoSchema.safeParse({ ...info, marks: ['not-a-sha'] }).success).toBe(false);
   });
   it('bounds the names and the keys', () => {
     const named = (name: string) => ScreenAcceptedPassSchema.safeParse({ ...pass, name }).success;
@@ -70,5 +92,55 @@ describe('ScreenInfoSchema', () => {
     const names = [...json.matchAll(/"([A-Za-z]+)":\{/g)].map((match) => match[1] ?? '');
     for (const name of names) expect(name).not.toMatch(/(^id$|Id$|^uuid)/);
     expect(json).not.toContain('"format":"uuid"');
+  });
+});
+
+describe('reading a newer server', () => {
+  // The strict forms are for what a server writes; a shipped client reads with these.
+  const newer = {
+    ...info,
+    liveCodeMark: true,
+    passes: [{ ...pass, liveCodeMark: true }],
+  };
+  it('drops keys an old client does not know, at the top and on a pass', () => {
+    const parsed = ScreenInfoReadSchema.parse(newer);
+    expect(parsed).not.toHaveProperty('liveCodeMark');
+    expect(parsed?.passes[0]).not.toHaveProperty('liveCodeMark');
+    expect(parsed?.passes[0]?.name).toBe('Day pass');
+    expect(ScreenInfoSchema.safeParse(newer).success).toBe(false);
+  });
+  it('reads an unreadable body as absent', () => {
+    expect(ScreenInfoReadSchema.parse({ ...info, rev: 'xyz' })).toBeUndefined();
+    expect(ScreenInfoReadSchema.parse(undefined)).toBeUndefined();
+  });
+  it('gives a kiosk the same tolerance and only its fields', () => {
+    const parsed = KioskScreenReadSchema.parse(newer);
+    expect(Object.keys(parsed ?? {}).sort()).toEqual(
+      ['marks', 'media', 'more', 'passes', 'rev', 'ways'].sort(),
+    );
+  });
+});
+
+describe('canonicalScreenInfo', () => {
+  const body = { media: info.media, passes: [pass], more: 3, ways: ['camera'], marks: [] } as never;
+  it('is the same text for upper and lower case hex colors', () => {
+    const upper = {
+      ...(body as object),
+      passes: [{ ...pass, colors: { bg: '#AABBCC', fg: '#FFFFFF', label: '#CCDDEE' } }],
+    } as never;
+    const lower = {
+      ...(body as object),
+      passes: [{ ...pass, colors: { bg: '#aabbcc', fg: '#ffffff', label: '#ccddee' } }],
+    } as never;
+    expect(canonicalScreenInfo(upper)).toBe(canonicalScreenInfo(lower));
+  });
+  it('does not depend on key order', () => {
+    const reordered = { marks: [], ways: ['camera'], more: 3, passes: [pass], media: info.media };
+    expect(canonicalScreenInfo(reordered as never)).toBe(canonicalScreenInfo(body));
+  });
+  it('changes when a field does', () => {
+    expect(canonicalScreenInfo({ ...(body as object), more: 4 } as never)).not.toBe(
+      canonicalScreenInfo(body),
+    );
   });
 });

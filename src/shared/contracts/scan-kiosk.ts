@@ -11,7 +11,7 @@ import { AgreementAcceptanceInputSchema, KioskAgreementTextSchema } from './scan
 import { AppliedTypeSchema, DeviceTypeStateSchema } from './scan-device-type.ts';
 import { KioskHostSchema } from './scan-hosts.ts';
 import { KioskApprovalSchema } from './scan-kiosk-approval.ts';
-import { ScreenInfoSchema } from './scan-screen.ts';
+import { KioskScreenReadSchema } from './scan-screen.ts';
 import { SessionHoursSchema } from './scanning-sessions.ts';
 
 export type { KioskApproval } from './scan-kiosk-approval.ts';
@@ -213,14 +213,8 @@ export const KioskConfigSchema = z.strictObject({
   nfcReader: NfcReaderSettingsSchema,
   /** Higher than the device's stored one: forget the pinned reader. */
   readerEpoch: z.number().int().min(0),
-  /** Accepted here and How to scan modules; `ways` is `kioskWaysOf`. C1b adds `liveCodeMark`. */
-  screen: ScreenInfoSchema.pick({
-    rev: true,
-    media: true,
-    passes: true,
-    more: true,
-    ways: true,
-  }).optional(),
+  /** Accepted here and How to scan modules (`ways` is `kioskWaysOf`). Unreadable is absent. */
+  screen: KioskScreenReadSchema,
   ...DeviceTypeStateSchema.shape,
 });
 export type KioskConfig = z.infer<typeof KioskConfigSchema>;

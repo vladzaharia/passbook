@@ -16,7 +16,7 @@ import {
   UuidV7Schema,
 } from './scan-base.ts';
 import { ScanCountsSchema } from './scan-counts.ts';
-import { ScanCustomerViewSchema } from './scan-customer.ts';
+import { ScanCustomerViewReadSchema } from './scan-customer.ts';
 import {
   CustomerDisplaySettingsReadSchema,
   CustomerDisplaySettingsSchema,
@@ -276,7 +276,7 @@ export const ScanOutcomeBaseSchema = z.object({
   /** The outcome's screen. Null for system screens and unknown passes, so refusals stay byte-equal across orgs. */
   display: ScanDisplayReadSchema.nullable(),
   /** The customer screen's body, for a device that reports `native.customerDisplay.active` (the Duo outer screen). */
-  customer: ScanCustomerViewSchema.optional(),
+  customer: ScanCustomerViewReadSchema.optional(),
 });
 /** A `choose` outcome is pinned to a non-overridable `heads_up`, so an older client cannot show it as `ok`. */
 export const ScanOutcomeSchema = ScanOutcomeBaseSchema.superRefine(refineChooseOutcome);

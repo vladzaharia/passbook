@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest';
-import { verdictSetIssue, verdictWordIssue } from './verdict-words.ts';
+import { ScanReasonSchema } from './contracts/scan-reasons.ts';
+import {
+  fold,
+  hasRefusalWord,
+  REASON_WORDS,
+  REFUSAL_WORDS,
+  usableVerdictWord,
+  verdictLineIssue,
+  verdictSetIssue,
+  verdictWordIssue,
+} from './verdict-words.ts';
 
 describe('verdictWordIssue', () => {
   it.each([
@@ -82,5 +92,61 @@ describe('verdictSetIssue', () => {
     expect(verdictSetIssue({ in: 'Welcome' })).toBeNull();
     expect(verdictSetIssue({ desk: 'See the desk' })).toBeNull();
     expect(verdictSetIssue({})).toBeNull();
+  });
+});
+
+describe('refusal words, folded', () => {
+  it.each([
+    'D\u0435nied',
+    '\uFF24\uFF45\uFF4E\uFF49\uFF45\uFF44',
+    'Invalid\u00ADpass',
+    'Voided',
+    'Not valid',
+    'Already used',
+    'Refunded',
+    'Cancelled',
+    'D\u00E9nied',
+    'Can\u2019t enter',
+  ])('refuses the look-alike %s', (word) => {
+    expect(verdictWordIssue(word)).toMatch(/refused/);
+  });
+  it('folds accents, width, case and Cyrillic look-alikes to the same text', () => {
+    expect(fold('D\u0435N\u00ECed')).toBe('denied');
+  });
+  it('shares one list between the template lint and the settings lint', () => {
+    expect(REFUSAL_WORDS).toContain('denied');
+    expect(hasRefusalWord('Entry denied')).toBe(true);
+    expect(hasRefusalWord('Welcome')).toBe(false);
+  });
+});
+
+describe('REASON_WORDS', () => {
+  it('names every reason of the scan reason enum', () => {
+    for (const reason of ScanReasonSchema.options) {
+      const phrase = reason.replaceAll('_', ' ');
+      if (phrase === 'live pass' || phrase === 'test pass') continue;
+      expect(REASON_WORDS.some((word) => word.includes(phrase))).toBe(true);
+    }
+  });
+});
+
+describe('verdictLineIssue', () => {
+  it('allows a plain line up to 32 characters', () => {
+    expect(verdictLineIssue('Enjoy the show')).toBeNull();
+    expect(verdictLineIssue('a'.repeat(33))).toMatch(/32 characters/);
+  });
+  it('runs the word rules on a line', () => {
+    expect(verdictLineIssue('Entry denied')).toMatch(/refused/);
+    expect(verdictLineIssue('Payment due', 'desk')).toMatch(/reason/);
+  });
+});
+
+describe('usableVerdictWord', () => {
+  it('keeps a word that passes the lint', () => {
+    expect(usableVerdictWord('Welcome', 'in', 'Hello')).toBe('Welcome');
+  });
+  it('falls back only when the stored word now fails', () => {
+    expect(usableVerdictWord('Denied', 'in', 'Hello')).toBe('Hello');
+    expect(usableVerdictWord(undefined, 'in', 'Hello')).toBe('Hello');
   });
 });

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   DISPLAY_MESSAGE_MAX_BYTES,
   DisplayMessageSchema,
+  DisplayPageHelloSchema,
   parseDisplayMessage,
 } from './customer-display-bridge.ts';
 
@@ -30,7 +31,7 @@ describe('DisplayMessageSchema', () => {
     const message = {
       ...old,
       view: { ...view, glyph: 'check', direction: 'in' },
-      screenInfo: { rev: '0123456789abcdef', media: [], passes: [], more: 0, ways: [] },
+      screenInfo: { rev: '0123456789abcdef', media: [], passes: [], more: 0, ways: [], marks: [] },
       display: { preset: 'strip', dwell: { okMs: 3000 } },
       level: 2,
     };
@@ -47,10 +48,29 @@ describe('DisplayMessageSchema', () => {
     expect(parsed.view).not.toHaveProperty('future');
     expect(parsed.view?.screen).toBe('see_desk');
   });
-  it('stays strict about its own keys and bounds the level', () => {
-    expect(DisplayMessageSchema.safeParse({ ...old, token: 'x' }).success).toBe(false);
-    expect(DisplayMessageSchema.safeParse({ ...old, level: 0 }).success).toBe(false);
-    expect(DisplayMessageSchema.safeParse({ ...old, level: 10 }).success).toBe(false);
+  it('drops a newer shell key and reads an out-of-range level as absent', () => {
+    expect(DisplayMessageSchema.parse({ ...old, token: 'x' })).not.toHaveProperty('token');
+    expect(DisplayMessageSchema.parse({ ...old, level: 0 }).level).toBeUndefined();
+    expect(DisplayMessageSchema.parse({ ...old, level: 10 }).level).toBeUndefined();
+    expect(DisplayMessageSchema.safeParse({ ...old, status: 'nope' }).success).toBe(false);
+  });
+  it('drops a newer screen info key instead of blanking the screen', () => {
+    const message = {
+      ...old,
+      screenInfo: {
+        rev: '0123456789abcdef',
+        media: [],
+        passes: [],
+        more: 0,
+        ways: [],
+        marks: [],
+        liveCodeMark: true,
+      },
+    };
+    expect(DisplayMessageSchema.parse(message).screenInfo).not.toHaveProperty('liveCodeMark');
+    expect(
+      DisplayMessageSchema.parse({ ...message, screenInfo: { rev: 'bad' } }).screenInfo,
+    ).toBeUndefined();
   });
 });
 
@@ -74,5 +94,23 @@ describe('parseDisplayMessage', () => {
   });
   it('fails on invalid JSON without throwing', () => {
     expect(parseDisplayMessage('{not json').success).toBe(false);
+  });
+});
+
+describe('DisplayPageHelloSchema', () => {
+  it('carries the features and the level the page speaks', () => {
+    expect(DisplayPageHelloSchema.parse({ features: ['customerView'], level: 2 })).toEqual({
+      features: ['customerView'],
+      level: 2,
+    });
+  });
+  it('reads an absent level as absent, so the shell treats it as 1', () => {
+    expect(DisplayPageHelloSchema.parse({ features: ['customerView'] }).level).toBeUndefined();
+    expect(DisplayPageHelloSchema.parse({}).features).toBeUndefined();
+  });
+  it('drops an unreadable level and a key it does not know', () => {
+    const parsed = DisplayPageHelloSchema.parse({ level: 'two', future: true });
+    expect(parsed.level).toBeUndefined();
+    expect(parsed).not.toHaveProperty('future');
   });
 });

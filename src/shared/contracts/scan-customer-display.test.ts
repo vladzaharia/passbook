@@ -5,9 +5,11 @@ import {
   CustomerDisplaySettingsReadSchema,
   CustomerDisplaySettingsSchema,
   MARQUEE_PRESETS,
+  omitRoutingSettings,
   ScreenModuleSchema,
   SessionVerdictSchema,
   TemplateVerdictSchema,
+  VerdictSettingsReadSchema,
   VerdictSettingsSchema,
 } from './scan-customer-display.ts';
 import {
@@ -195,6 +197,11 @@ describe('verdict settings', () => {
     );
     expect(ok(SessionVerdictSchema, { words: { badge: 'x' } })).toBe(false);
   });
+  it('lints refusedLine as a desk line', () => {
+    expect(ok(SessionCustomerSettingsSchema, { refusedLine: 'Entry denied' })).toBe(false);
+    expect(ok(SessionCustomerSettingsSchema, { refusedLine: 'Payment due' })).toBe(false);
+    expect(ok(SessionCustomerSettingsSchema, { refusedLine: 'Ask inside' })).toBe(true);
+  });
   it('keeps refusedLine beside verdict.words on a session', () => {
     expect(ok(SessionCustomerSettingsSchema, { refusedLine: 'See the desk' })).toBe(true);
     expect(
@@ -203,6 +210,62 @@ describe('verdict settings', () => {
         verdict: { words: { desk: 'Desk' } },
       }),
     ).toBe(true);
+  });
+});
+
+describe('verdict sub lines and lanes', () => {
+  it('keeps sub text off desk and hold, which carry no sub', () => {
+    expect(
+      ok(VerdictSettingsSchema, { slots: { desk: { sub: { kind: 'text', text: 'Hi' } } } }),
+    ).toBe(false);
+    expect(ok(VerdictSettingsSchema, { slots: { hold: { sub: { kind: 'greet' } } } })).toBe(false);
+    expect(
+      ok(VerdictSettingsSchema, { slots: { in: { sub: { kind: 'text', text: 'Enjoy' } } } }),
+    ).toBe(true);
+  });
+  it('runs the word rules on every sub text', () => {
+    for (const slot of ['in', 'out', 'value'])
+      expect(
+        ok(VerdictSettingsSchema, { slots: { [slot]: { sub: { kind: 'text', text: 'Denied' } } } }),
+      ).toBe(false);
+    expect(
+      ok(VerdictSettingsSchema, { slots: { in: { sub: { kind: 'text', text: 'D\u0435nied' } } } }),
+    ).toBe(false);
+  });
+  it('runs the word rules on a route lane and folds look-alikes', () => {
+    const lane = (text: string) => ({ routes: [{ when: {}, route: 'ahead', lane: text }] });
+    expect(ok(VerdictSettingsSchema, lane('Lane 2'))).toBe(true);
+    expect(ok(VerdictSettingsSchema, lane('Denied'))).toBe(false);
+    expect(ok(VerdictSettingsSchema, lane('D\u00E9nied'))).toBe(false);
+    expect(ok(VerdictSettingsSchema, lane('\uFF24\uFF45\uFF4E\uFF49\uFF45\uFF44'))).toBe(false);
+  });
+  it('keeps a stored word on a read and refuses it on a write', () => {
+    const stored = { slots: { in: { word: 'Denied', sub: { kind: 'text', text: 'Denied' } } } };
+    expect(ok(VerdictSettingsSchema, stored)).toBe(false);
+    expect(VerdictSettingsReadSchema.parse(stored).slots?.in?.word).toBe('Denied');
+  });
+});
+
+describe('omitRoutingSettings', () => {
+  const settings = {
+    display: {
+      customer: {
+        preset: 'strip',
+        verdict: { style: 'v2', routes: [{ when: {}, route: 'ahead' }], deskRoute: 'back' },
+      },
+    },
+    other: 1,
+  };
+  it('drops the routes and keeps the rest, without touching the input', () => {
+    const out = omitRoutingSettings(settings);
+    expect(out.display.customer.verdict).toEqual({ style: 'v2', deskRoute: 'back' });
+    expect(out.other).toBe(1);
+    expect(settings.display.customer.verdict).toHaveProperty('routes');
+  });
+  it('returns settings without routes as they are', () => {
+    const plain = { display: { customer: { verdict: { style: 'v1' } } } };
+    expect(omitRoutingSettings(plain)).toBe(plain);
+    expect(omitRoutingSettings({})).toEqual({});
   });
 });
 

@@ -24,38 +24,55 @@ describe('waysOf', () => {
     expect(waysOf({ ...NONE, typed: true, camera: true })).toEqual(['camera', 'typed']);
     expect(waysOf(NONE)).toEqual([]);
   });
-  it('ignores a linked scanner: its ways come from its own report', () => {
-    expect(waysOf({ ...NONE, linked: true } as never)).toEqual([]);
-  });
   it('keeps SCREEN_WAYS in the guide order', () => {
     expect(SCREEN_WAYS).toEqual(['reader', 'nfc', 'camera', 'typed']);
   });
 });
 
 describe('kioskWaysOf', () => {
-  it('reads the camera and a connected NFC reader', () => {
-    expect(kioskWaysOf({ camera: 'available', nfcReader: { state: 'ready' } })).toEqual([
+  it('reads the camera and a connected NFC reader in use', () => {
+    expect(kioskWaysOf({ camera: 'available', nfcReader: { state: 'ready' } }, true)).toEqual([
       'nfc',
       'camera',
     ]);
+  });
+  it('counts a reader that reads as a keyboard as NFC', () => {
+    expect(kioskWaysOf({ nfcReader: { state: 'keyboard' } }, true)).toEqual(['nfc']);
+  });
+  it('shows no NFC while the reader is ready but not in use', () => {
+    expect(kioskWaysOf({ nfcReader: { state: 'ready' } }, false)).toEqual([]);
+    expect(kioskWaysOf({ nfcReader: { state: 'keyboard' } }, false)).toEqual([]);
+    expect(kioskWaysOf({ hardware: [{ kind: 'nfc-reader' }] }, false)).toEqual([]);
   });
   it.each([
     [{ camera: 'unknown' }],
     [{ camera: 'unavailable' }],
     [{ nfcReader: { state: 'disconnected' } }],
+    [{ nfcReader: { state: 'connecting' } }],
+    [{ nfcReader: { state: 'standby' } }],
     [{ nfcReader: { state: 'error' } }],
+    [{ nfcReader: { state: 'none' } }],
     [{}],
   ] as const)('shows no way for %j', (facts) => {
-    expect(kioskWaysOf(facts)).toEqual([]);
+    expect(kioskWaysOf(facts, true)).toEqual([]);
   });
   it('never offers typing', () => {
-    expect(kioskWaysOf({ hardware: [{ kind: 'keyboard' }] })).toEqual([]);
+    expect(kioskWaysOf({ hardware: [{ kind: 'keyboard' }] }, true)).toEqual([]);
+  });
+  it('keeps a paired external NFC reader as nfc, never reader', () => {
+    expect(kioskWaysOf({ hardware: [{ kind: 'nfc-reader' }] }, true)).toEqual(['nfc']);
+    expect(kioskWaysOf({ hardware: [{ kind: 'usb' }, { kind: 'bluetooth' }] }, true)).toEqual([]);
+  });
+  it('reads a barcode reader as reader', () => {
+    expect(kioskWaysOf({ hardware: [{ kind: 'barcode' }] }, false)).toEqual(['reader']);
   });
 
   // The two functions share one kind map: a kind gives the same way on a staff device and a kiosk.
   it.each(Object.entries(HARDWARE_WAY))('parity: hardware kind %s', (kind, way) => {
     const staff = waysOf({ ...NONE, ...(way ? { [way]: true } : {}) });
-    expect(kioskWaysOf({ hardware: [{ kind }] })).toEqual(staff);
+    // A camera comes from its status on a kiosk, not from the hardware list.
+    const facts = kind === 'camera' ? { camera: 'available' as const } : { hardware: [{ kind }] };
+    expect(kioskWaysOf(facts, true)).toEqual(staff);
   });
   it('knows every way a hardware kind can give', () => {
     const given = new Set(Object.values(HARDWARE_WAY).filter(Boolean));

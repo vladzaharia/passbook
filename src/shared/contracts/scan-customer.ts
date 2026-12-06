@@ -134,17 +134,32 @@ export type ScanCustomerView = z.infer<typeof ScanCustomerViewSchema>;
  * What a client parses with from level 2: unknown keys are stripped, an unknown `screen` reads as
  * `see_desk`, and an unreadable level-2 field reads as absent. Matrix rules are the writer's job.
  */
-export const ScanCustomerViewReadSchema = z.object({
-  ...baseShape,
-  screen: z.enum(SCREENS).catch('see_desk'),
-  partial: level2Shape.partial.catch(undefined),
-  direction: level2Shape.direction.catch(undefined),
-  progress: level2Shape.progress.catch(undefined),
-  until: level2Shape.until.catch(undefined),
-  glyph: level2Shape.glyph.catch(undefined),
-  mark: level2Shape.mark.catch(undefined),
-  route: level2Shape.route.catch(undefined),
-  lane: level2Shape.lane.catch(undefined),
+export const ScanCustomerViewReadSchema = z
+  .object({
+    ...baseShape,
+    screen: z.enum(SCREENS).catch('see_desk'),
+    partial: level2Shape.partial.catch(undefined),
+    direction: level2Shape.direction.catch(undefined),
+    progress: level2Shape.progress.catch(undefined),
+    until: level2Shape.until.catch(undefined),
+    glyph: level2Shape.glyph.catch(undefined),
+    mark: level2Shape.mark.catch(undefined),
+    route: level2Shape.route.catch(undefined),
+    lane: level2Shape.lane.catch(undefined),
+  })
+  .meta({
+    // The OpenAPI generator cannot describe `.catch`; `ScanCustomerViewSchema` documents each field.
+    type: 'object',
+    description:
+      'Same fields as the customer view. Unknown keys are dropped and an unreadable level-2 field is absent.',
+  });
+
+/**
+ * The query of a customer or monitor socket's hello. `level` is the customer view level the
+ * screen draws (`CUSTOMER_VIEW_LEVEL`); absent is 1, and the server downgrades the body to it.
+ */
+export const LiveHelloQuerySchema = z.object({
+  level: z.coerce.number().int().min(1).max(9).optional().catch(undefined),
 });
 
 /**

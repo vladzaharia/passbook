@@ -21,12 +21,13 @@ export type ScreenMedia = z.infer<typeof ScreenMediaSchema>;
 
 export const ACCEPTED_PASS_CAP = 12;
 
+/** A hash input lowercases the digits (`canonicalScreenInfo`), so both cases are accepted here. */
 const HexColorSchema = z.string().regex(/^#[0-9a-fA-F]{6}$/);
 /** A stored image asset, by sha-256. The art route serves only shas listed in the caller's own `ScreenInfo`. */
 export const ScreenShaSchema = z.string().regex(/^[0-9a-f]{64}$/);
 const KeySchema = z.string().regex(/^[0-9a-f]{16}$/);
 
-export const ScreenAcceptedPassSchema = z.strictObject({
+const acceptedPassShape = {
   /** Opaque and per session (hmac of session and template, cut to 16 hex): orders and replaces only, never joins two sessions. */
   key: KeySchema,
   /** The holder-facing `description`, else the logo text, else the template name. */
@@ -40,11 +41,12 @@ export const ScreenAcceptedPassSchema = z.strictObject({
     icon: ScreenShaSchema.nullable(),
     logoText: PlainLineSchema(40).nullable(),
   }),
-});
+};
+export const ScreenAcceptedPassSchema = z.strictObject(acceptedPassShape);
 export type ScreenAcceptedPass = z.infer<typeof ScreenAcceptedPassSchema>;
 
-export const ScreenInfoSchema = z.strictObject({
-  /** A hash of the rest: a screen redraws its modules only when it changes. */
+const screenInfoShape = {
+  /** A hash of the canonical rest (`canonicalScreenInfo`): a screen redraws its modules only when it changes. */
   rev: KeySchema,
   /** Empty: hide the Accepted media tiles. */
   media: z.array(ScreenMediaSchema).max(4),
@@ -53,7 +55,74 @@ export const ScreenInfoSchema = z.strictObject({
   more: z.number().int().min(0).max(100),
   /** Empty: hide How to scan. */
   ways: z.array(ScreenWaySchema).max(4),
+  /** The org's mask shas the screen may fetch from the art route (verdict icons, 05 §5). */
+  marks: z.array(ScreenShaSchema).max(4),
   // C1b (after LC0): `liveCodeMark: z.boolean().optional()`. Some accepted template has LiveCode and
   // 'live' is accepted, so the media tile may show the mark. Added as an optional field, no reshape.
-});
+};
+export const ScreenInfoSchema = z.strictObject(screenInfoShape);
 export type ScreenInfo = z.infer<typeof ScreenInfoSchema>;
+
+/**
+ * What a client parses with: keys from a newer server are dropped, and a body it cannot read at
+ * all reads as absent (the screen shows its defaults). The strict forms above are for what a
+ * server writes and for the privacy tests.
+ */
+export const ScreenAcceptedPassReadSchema = z.object(acceptedPassShape);
+export const ScreenInfoReadObjectSchema = z.object({
+  ...screenInfoShape,
+  passes: z.array(ScreenAcceptedPassReadSchema).max(ACCEPTED_PASS_CAP),
+});
+export const ScreenInfoReadSchema = ScreenInfoReadObjectSchema.optional().catch(undefined).meta({
+  // The OpenAPI generator cannot describe `.catch`; `ScreenInfoSchema` documents each field.
+  type: 'object',
+  description:
+    'Same fields as `ScreenInfo`. Unknown keys are dropped; an unreadable body is absent.',
+});
+
+/** The part of `ScreenInfo` a kiosk is sent (`KioskConfig.screen`), read the same way. */
+export const KioskScreenReadSchema = ScreenInfoReadObjectSchema.pick({
+  rev: true,
+  media: true,
+  passes: true,
+  more: true,
+  ways: true,
+  marks: true,
+})
+  .optional()
+  .catch(undefined)
+  .meta({
+    type: 'object',
+    description: 'The `ScreenInfo` fields a kiosk shows. Unreadable is absent.',
+  });
+
+/**
+ * The text `rev` is the hash of: every field but `rev`, keys in a fixed order and hex colours in
+ * lower case, so one set of templates always gives one `rev`. A server hashes this (sha-256, cut
+ * to 16 hex) with its per-session key; a client never recomputes it.
+ */
+export function canonicalScreenInfo(info: Omit<ScreenInfo, 'rev'>): string {
+  return JSON.stringify({
+    media: info.media,
+    passes: info.passes.map((pass) => ({
+      key: pass.key,
+      name: pass.name,
+      style: pass.style,
+      colors: {
+        bg: pass.colors.bg.toLowerCase(),
+        fg: pass.colors.fg.toLowerCase(),
+        label: pass.colors.label.toLowerCase(),
+      },
+      art: {
+        logo: pass.art.logo,
+        strip: pass.art.strip,
+        background: pass.art.background,
+        icon: pass.art.icon,
+        logoText: pass.art.logoText,
+      },
+    })),
+    more: info.more,
+    ways: info.ways,
+    marks: info.marks,
+  });
+}

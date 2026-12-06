@@ -1,4 +1,5 @@
 /** Text-level rules of `scanDisplayIssues` (DM 6.2 step 3): caps, bindings, filters, secrets, the band title. */
+import { hasRefusalWord, REFUSAL_WORDS } from '../../../shared/verdict-words.ts';
 import type { PassJson, ScanAction, TemplateManifest, ValidationIssue } from '../../types.ts';
 import { DENSITY, hasNameToken, literalPart } from './density.ts';
 import { graphemeLength } from './format.ts';
@@ -7,32 +8,11 @@ import { type InputSchema, PASS_KEYS, passFields, SECRET_PASS_KEYS, scanLevel } 
 import { interpolationCount, isKnownFilter, parseParts, splitPath } from './text.ts';
 import { type ExprSlot, sourcesOf, type TextSlot } from './walk.ts';
 
-/** Words that read as a verdict. Shared by the save check and the render-time name check. */
-export const VERDICT_WORDS = [
-  'refused',
-  'denied',
-  'invalid',
-  'expired',
-  'voided',
-  'not valid',
-  'already',
-  'stop',
-  'refunded',
-  'cancelled',
-  'blocked',
-  'banned',
-] as const;
+/** Words that read as a verdict: the one list in `src/shared/verdict-words.ts`. */
+export const VERDICT_WORDS = REFUSAL_WORDS;
 
-const fold = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-const VERDICT_PATTERNS = VERDICT_WORDS.map(
-  (word) => new RegExp(`(^|[^\\p{L}\\p{N}])${word.replace(' ', '\\s+')}($|[^\\p{L}\\p{N}])`, 'u'),
-);
-
-/** Whole-word, case- and accent-insensitive. */
-export const hasVerdictWord = (text: string): boolean => {
-  const folded = fold(text);
-  return VERDICT_PATTERNS.some((pattern) => pattern.test(folded));
-};
+/** Whole-word, case-, accent- and look-alike-insensitive. */
+export const hasVerdictWord = hasRefusalWord;
 
 export interface Ctx {
   manifest: TemplateManifest;

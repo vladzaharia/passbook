@@ -1,4 +1,6 @@
 import type { CustomerDisplaySettings } from './contracts/scan-customer-display.ts';
+import type { NfcReaderStatus } from './contracts/nfc-reader.ts';
+import type { ReportedHardware } from './contracts/scan-hardware.ts';
 import { SCREEN_WAYS, type ScreenWay } from './contracts/scan-screen.ts';
 
 /**
@@ -7,19 +9,21 @@ import { SCREEN_WAYS, type ScreenWay } from './contracts/scan-screen.ts';
  * and both use the same kind map so one piece of hardware never means two ways.
  */
 
-/** The hardware kinds a device or kiosk reports (`ReportedHardwareSchema.kind`) and the way each gives. */
-export const HARDWARE_WAY: Record<string, ScreenWay | null> = {
+/**
+ * The hardware kinds a device or kiosk reports (`ReportedHardwareSchema.kind`) and the way each
+ * gives. An external reader that a device or kiosk has paired reads NFC, so it gives `nfc`;
+ * `reader` is the light or line reader (a barcode scanner), never a guess from usb or bluetooth.
+ */
+export const HARDWARE_WAY: Record<ReportedHardware['kind'], ScreenWay | null> = {
   camera: 'camera',
   nfc: 'nfc',
   'nfc-reader': 'nfc',
-  reader: 'reader',
-  wedge: 'reader',
   barcode: 'reader',
-  serial: 'reader',
-  hid: 'reader',
-  usb: 'reader',
-  bluetooth: 'reader',
   keyboard: null,
+  usb: null,
+  hid: null,
+  serial: null,
+  bluetooth: null,
   display: null,
 };
 
@@ -28,15 +32,8 @@ function ordered(has: Record<ScreenWay, boolean>): ScreenWay[] {
   return SCREEN_WAYS.filter((way) => has[way]);
 }
 
-/** The input bar's ways, as `waysOf` in `web/scan/ui/input-controls.ts` returns them. `linked` is not a way. */
-export interface WayFacts {
-  camera: boolean;
-  nfc: boolean;
-  reader: boolean;
-  typed: boolean;
-}
-
-export function waysOf(facts: WayFacts): ScreenWay[] {
+/** The ways of a staff device: what its input bar shows, an NFC reader paired to it counting as NFC. */
+export function waysOf(facts: Record<ScreenWay, boolean>): ScreenWay[] {
   return ordered(facts);
 }
 
@@ -44,23 +41,28 @@ export function waysOf(facts: WayFacts): ScreenWay[] {
 export interface KioskWayFacts {
   camera?: 'unknown' | 'available' | 'unavailable';
   /** The NFC reader's state, as the heartbeat reports it. */
-  nfcReader?: { state: string };
+  nfcReader?: { state: NfcReaderStatus['state'] };
   /** Hardware kinds the kiosk reports, if any. */
-  hardware?: readonly { kind: string }[];
+  hardware?: readonly Pick<ReportedHardware, 'kind'>[];
 }
 
-export function kioskWaysOf(facts: KioskWayFacts): ScreenWay[] {
+/**
+ * `readerInUse` is the kiosk's own setting for using its NFC reader (`nfcReader.use`). NFC is a
+ * way only when it is on and the reader is ready or reads as a keyboard; the camera comes from
+ * its own status, never from the hardware list.
+ */
+export function kioskWaysOf(facts: KioskWayFacts, readerInUse: boolean): ScreenWay[] {
   const has: Record<ScreenWay, boolean> = {
-    camera: false,
-    nfc: false,
+    camera: facts.camera === 'available',
+    nfc:
+      readerInUse && (facts.nfcReader?.state === 'ready' || facts.nfcReader?.state === 'keyboard'),
     reader: false,
     typed: false,
   };
-  if (facts.camera === 'available') has.camera = true;
-  if (facts.nfcReader?.state === 'ready') has.nfc = true;
   for (const item of facts.hardware ?? []) {
     const way = HARDWARE_WAY[item.kind];
-    if (way) has[way] = true;
+    if (way === 'reader') has.reader = true;
+    if (way === 'nfc' && readerInUse) has.nfc = true;
   }
   return ordered(has);
 }

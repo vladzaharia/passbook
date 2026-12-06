@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { isStaffDeviceRole } from '../scan-roles.ts';
+import { verdictLineIssue } from '../verdict-words.ts';
 import { IdSchema, ModeSchema, PlainLineSchema, pageOf, TimestampSchema } from './common.ts';
 import { NfcReaderSettingsSchema, NfcReaderStatusSchema } from './nfc-reader.ts';
 import { SessionTagRulesSchema } from './nfc-tags.ts';
@@ -66,8 +67,13 @@ export type ScanDeviceOverrides = z.infer<typeof ScanDeviceOverridesSchema>;
 /** What a customer screen says. Each field is optional; the defaults are in `copy/scan-customer.ts`. */
 export const SessionCustomerSettingsSchema = z.strictObject({
   welcome: PlainLineSchema(40).optional(),
-  /** Read as `verdict.words.desk` when that is absent; write `verdict.words.desk`. Kept one release. */
-  refusedLine: PlainLineSchema(40).optional(),
+  /** Read as `verdict.words.desk` when that is absent; write `verdict.words.desk`. Kept one release. Linted as the desk word. */
+  refusedLine: PlainLineSchema(40)
+    .superRefine((line, ctx) => {
+      const issue = verdictLineIssue(line, 'desk', 40);
+      if (issue) ctx.addIssue({ code: 'custom', message: issue });
+    })
+    .optional(),
   verdict: SessionVerdictSchema.optional(),
   greet: z.boolean().optional(),
   showReady: z.boolean().optional(),

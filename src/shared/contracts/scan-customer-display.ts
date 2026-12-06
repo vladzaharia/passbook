@@ -1,5 +1,10 @@
 import { z } from 'zod';
-import { type VerdictWordSlot, verdictSetIssue, verdictWordIssue } from '../verdict-words.ts';
+import {
+  type VerdictWordSlot,
+  verdictLineIssue,
+  verdictSetIssue,
+  verdictWordIssue,
+} from '../verdict-words.ts';
 import { IdSchema, PlainLineSchema } from './common.ts';
 import {
   LaneSchema,
@@ -67,8 +72,10 @@ const DwellSchema = z
   })
   .partial();
 
+/** A verdict word as stored or received: plain text, no lint. The lint runs on write only. */
+const StoredWordSchema = PlainLineSchema(20);
 /** The verdict slots a customer sees, guarded by the word lint (`verdict-words.ts`). */
-export const VerdictWordSchema = PlainLineSchema(20).superRefine((word, ctx) => {
+export const VerdictWordSchema = StoredWordSchema.superRefine((word, ctx) => {
   const issue = verdictWordIssue(word);
   if (issue) ctx.addIssue({ code: 'custom', message: issue });
 });
@@ -93,17 +100,20 @@ export const VERDICT_ARROWS = [
 const SideSchema = z.enum(['left', 'right', 'top', 'bottom']);
 /** An org mask, by sha; served by the screen art route. */
 const MaskSchema = z.strictObject({ mark: ScreenShaSchema });
-/** What sits under the word. `text` is the org's own line. */
+/** What sits under the word. `text` is the org's own line, linted per slot. */
 const SubSettingSchema = z.discriminatedUnion('kind', [
   z.strictObject({ kind: z.enum(['none', 'until', 'greet', 'lane', 'stayed']) }),
   z.strictObject({ kind: z.literal('text'), text: PlainLineSchema(32) }),
 ]);
-const slot = <G extends z.ZodType>(glyph: G) =>
+/** A word, an icon and a sub line. Desk and hold carry no sub (05 §4.1), so they use `deskSlot`. */
+const slot = <G extends z.ZodType>(glyph: G, word: z.ZodType<string>) =>
   z.strictObject({
-    word: VerdictWordSchema.optional(),
+    word: word.optional(),
     icon: z.union([glyph, MaskSchema]).optional(),
     sub: SubSettingSchema.optional(),
   });
+const deskSlot = <G extends z.ZodType>(glyph: G, word: z.ZodType<string>) =>
+  z.strictObject({ word: word.optional(), icon: z.union([glyph, MaskSchema]).optional() });
 /** Which page of a template a rule may name: its pass, a scan-display variant, or a zone. Never a person. */
 const RouteRuleSchema = z.strictObject({
   when: z.strictObject({
@@ -117,15 +127,16 @@ const RouteRuleSchema = z.strictObject({
   route: RouteSchema,
   lane: LaneSchema.optional(),
 });
-const SlotsSchema = z
-  .strictObject({
-    in: slot(VerdictGlyphGoSchema),
-    out: slot(VerdictGlyphGoSchema),
-    value: slot(VerdictGlyphGoSchema),
-    hold: slot(VerdictGlyphDeskSchema),
-    desk: slot(VerdictGlyphDeskSchema),
-  })
-  .partial();
+const slotsOf = (word: z.ZodType<string>) =>
+  z
+    .strictObject({
+      in: slot(VerdictGlyphGoSchema, word),
+      out: slot(VerdictGlyphGoSchema, word),
+      value: slot(VerdictGlyphGoSchema, word),
+      hold: deskSlot(VerdictGlyphDeskSchema, word),
+      desk: deskSlot(VerdictGlyphDeskSchema, word),
+    })
+    .partial();
 /** Lint the words of a slot record; the issue lands on the field that broke it. */
 function lintVerdictWords(
   words: Partial<Record<VerdictWordSlot, string | undefined>>,
@@ -142,9 +153,28 @@ function lintVerdictWords(
   const across = verdictSetIssue(present);
   if (across) ctx.addIssue({ code: 'custom', path, message: across });
 }
+/** The org's own sub line is a verdict word too: same rules, wider cap. */
+function lintSubLines(
+  slots: Partial<Record<VerdictWordSlot, { sub?: { kind: string; text?: string } }>> | undefined,
+  ctx: z.RefinementCtx,
+  path: (string | number)[],
+) {
+  for (const name of ['in', 'out', 'value'] as const) {
+    const sub = slots?.[name]?.sub;
+    if (sub?.kind !== 'text' || sub.text === undefined) continue;
+    const issue = verdictLineIssue(sub.text, name);
+    if (issue)
+      ctx.addIssue({ code: 'custom', path: [...path, name, 'sub', 'text'], message: issue });
+  }
+}
 
-export const VerdictSettingsSchema = z
-  .strictObject({
+/** A write is strict and linted; a read drops unknown keys and keeps stored words as they are. */
+const object = <T extends z.ZodRawShape>(write: boolean, shape: T) =>
+  (write ? z.strictObject(shape) : z.object(shape)) as z.ZodObject<T, z.core.$strict>;
+
+function verdictSettings(write: boolean) {
+  const word = write ? VerdictWordSchema : StoredWordSchema;
+  const base = object(write, {
     style: z.enum(VERDICT_STYLES),
     layout: z.enum(VERDICT_LAYOUTS),
     arrows: z.enum(VERDICT_ARROWS),
@@ -152,25 +182,26 @@ export const VerdictSettingsSchema = z
     glyphSize: z.enum(['normal', 'hero']),
     caps: z.boolean(),
     /** Split lanes (V4): which side is Go and which is the desk, and the idle lane words (at most 12). */
-    split: z.strictObject({
+    split: object(write, {
       go: SideSchema,
       desk: SideSchema,
       words: z.tuple([PlainLineSchema(12), PlainLineSchema(12)]),
     }),
-    slots: SlotsSchema,
+    slots: slotsOf(word),
     /** First match wins, at most 8. Resolved server-side; the screen gets only `route` and `lane`. */
     routes: z.array(RouteRuleSchema).max(8),
     /** One fixed route for desk and hold: a route that varied by refusal would be a reason. */
     deskRoute: RouteSchema.nullable(),
     holdRoute: RouteSchema.nullable(),
-  })
-  .partial()
-  .superRefine((verdict, ctx) => {
+  }).partial();
+  if (!write) return base;
+  return base.superRefine((verdict, ctx) => {
     const words: Partial<Record<VerdictWordSlot, string | undefined>> = {};
     for (const name of ['in', 'out', 'value', 'hold', 'desk'] as const) {
       words[name] = verdict.slots?.[name]?.word;
     }
     lintVerdictWords(words, ctx, ['slots']);
+    lintSubLines(verdict.slots, ctx, ['slots']);
     const { split } = verdict;
     if (split?.go && split.go === split.desk) {
       ctx.addIssue({
@@ -183,23 +214,32 @@ export const VerdictSettingsSchema = z
       const issue = verdictWordIssue(lane);
       if (issue) ctx.addIssue({ code: 'custom', path: ['split', 'words', index], message: issue });
     }
+    for (const [index, rule] of (verdict.routes ?? []).entries()) {
+      const issue = rule.lane === undefined ? null : verdictWordIssue(rule.lane);
+      if (issue) ctx.addIssue({ code: 'custom', path: ['routes', index, 'lane'], message: issue });
+    }
   });
+}
+export const VerdictSettingsSchema = verdictSettings(true);
+/** What a stored row or a client reads: the same fields, unlinted, so a later-banned word is kept. */
+export const VerdictSettingsReadSchema = verdictSettings(false);
 export type VerdictSettings = z.infer<typeof VerdictSettingsSchema>;
 
 /** The template doc's own words: in, out and value only, never desk or hold (`scan-display/schema.ts`). */
 export const TemplateVerdictSchema = z
   .strictObject({
-    in: slot(VerdictGlyphGoSchema),
-    out: slot(VerdictGlyphGoSchema),
-    value: slot(VerdictGlyphGoSchema),
+    in: slot(VerdictGlyphGoSchema, VerdictWordSchema),
+    out: slot(VerdictGlyphGoSchema, VerdictWordSchema),
+    value: slot(VerdictGlyphGoSchema, VerdictWordSchema),
   })
   .partial()
-  .superRefine((verdict, ctx) =>
+  .superRefine((verdict, ctx) => {
     lintVerdictWords(
       { in: verdict.in?.word, out: verdict.out?.word, value: verdict.value?.word },
       ctx,
-    ),
-  );
+    );
+    lintSubLines(verdict, ctx, []);
+  });
 
 /** The session's own voice across its screens: one word per slot. `refusedLine` aliases `desk`. */
 export const SessionVerdictWordsSchema = z
@@ -242,7 +282,7 @@ export const CustomerDisplaySettingsReadSchema = z
     readerEdge: ReaderEdgeSchema.optional().catch(undefined),
     dwell: DwellSchema.optional().catch(undefined),
     modules: z.array(ScreenModuleSchema).max(MAX_SCREEN_MODULES).optional().catch(undefined),
-    verdict: VerdictSettingsSchema.optional().catch(undefined),
+    verdict: VerdictSettingsReadSchema.optional().catch(undefined),
   })
   .meta({
     // The OpenAPI generator cannot describe `.catch`; the write schema documents each field.
@@ -250,3 +290,16 @@ export const CustomerDisplaySettingsReadSchema = z
     description:
       'Same fields as the write body (`CustomerDisplaySettings`). An unreadable field is absent.',
   });
+
+/**
+ * Settings for a customer or monitor screen: its routing rules stay on the server, the screen is
+ * sent the resolved `route` and `lane` only.
+ */
+export function omitRoutingSettings<T extends { display?: { customer?: { verdict?: object } } }>(
+  settings: T,
+): T {
+  const customer = settings.display?.customer;
+  if (!customer?.verdict || !('routes' in customer.verdict)) return settings;
+  const { routes: _routes, ...verdict } = customer.verdict as { routes?: unknown };
+  return { ...settings, display: { ...settings.display, customer: { ...customer, verdict } } };
+}

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   CUSTOMER_VIEW_LEVEL,
   downgradeCustomerView,
+  LiveHelloQuerySchema,
   ScanCustomerViewReadSchema,
   ScanCustomerViewSchema,
   VERDICT_GLYPHS_DESK,
@@ -122,6 +123,18 @@ describe('ScanCustomerViewReadSchema', () => {
   });
   it('still refuses a body that is not a view', () => {
     expect(ScanCustomerViewReadSchema.safeParse({ screen: 'ok' }).success).toBe(false);
+  });
+});
+
+describe('LiveHelloQuerySchema', () => {
+  it('reads the level a screen device speaks', () => {
+    expect(LiveHelloQuerySchema.parse({ level: '2' }).level).toBe(2);
+  });
+  it('reads a missing or unreadable level as absent, so the server speaks level 1', () => {
+    expect(LiveHelloQuerySchema.parse({}).level).toBeUndefined();
+    expect(LiveHelloQuerySchema.parse({ level: 'two' }).level).toBeUndefined();
+    expect(LiveHelloQuerySchema.parse({ level: '0' }).level).toBeUndefined();
+    expect(LiveHelloQuerySchema.parse({ level: '10' }).level).toBeUndefined();
   });
 });
 

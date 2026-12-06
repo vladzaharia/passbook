@@ -216,6 +216,7 @@ describe('KioskConfigSchema, the privacy boundary', () => {
       ],
       more: 0,
       ways: ['camera'],
+      marks: [],
     };
     const parsed = KioskConfigSchema.parse({ ...config, screen });
     expect(strays(parsed)).toEqual([]);

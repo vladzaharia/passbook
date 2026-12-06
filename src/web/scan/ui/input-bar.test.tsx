@@ -93,10 +93,7 @@ describe('the input bar controls show only when they work', () => {
 
   it('waysOf reports the visible inputs, with no React involved', () => {
     expect(waysOf(factsOf())).toEqual({
-      camera: true,
-      nfc: true,
-      reader: true,
-      typed: true,
+      ways: ['nfc', 'camera', 'typed'],
       linked: false,
     });
     expect(
@@ -104,7 +101,12 @@ describe('the input bar controls show only when they work', () => {
         ...factsOf({ reader: 'barcode' }, { hasCamera: false, readerPaired: false }),
         linked: true,
       }),
-    ).toEqual({ camera: false, nfc: false, reader: false, typed: true, linked: true });
+    ).toEqual({ ways: ['typed'], linked: true });
+  });
+
+  it('counts a paired external reader as nfc, never as reader', () => {
+    const facts = factsOf({ reader: 'nfc' }, { hasCamera: false, nfc: null, readerPaired: true });
+    expect(waysOf({ ...facts, type: false }).ways).toEqual(['nfc']);
   });
 
   it('renders nothing when no control works', () => {
