@@ -1,15 +1,30 @@
-import type { Target, TemplateManifest } from '../types.ts';
+import type { TemplateManifest } from '../types.ts';
 import { isRecord, propertiesOf, type Report, typeOf } from './scan-actions.ts';
 
 const ROLES = new Set(['guestCode', 'hostEmail']);
 
-/** Whether a barcode binding reads the input. A pass field may show a guest code: it is derived at emit. */
-function inBarcode(manifest: TemplateManifest, input: string): boolean {
-  // The name must start a path: `{{pass.code}}` is not the input `code`.
+/** A reader of the input: its binding value, or a display string, names it as the start of a path (`{{pass.code}}` is not `code`). */
+function readerOf(input: string): (v: unknown) => boolean {
   const reads = new RegExp(`\\{\\{[^}]*(?<![\\w.])${input.replace(/[^\w]/g, '\\$&')}\\b`);
-  const read = (v: unknown) => v !== undefined && reads.test(JSON.stringify(v));
-  const barcode = (to: Target) => 'barcode' in to;
-  return manifest.bindings.some((b) => barcode(b.to) && read(b.value));
+  return (v) => v !== undefined && reads.test(JSON.stringify(v));
+}
+
+/**
+ * Whether the input reaches anything but a wallet field showing it whole: the barcode, the heading, a
+ * pointer or action, or a field whose value is more than `{{input}}`. The code is derived at emit, so
+ * only that one shape can be opened and redacted exactly.
+ */
+function misplaced(manifest: TemplateManifest, input: string): boolean {
+  const read = readerOf(input);
+  const whole = new RegExp(`^\\{\\{\\s*${input.replace(/[^\w]/g, '\\$&')}\\s*\\}\\}$`);
+  const places = [manifest.display.title, manifest.display.subtitle, manifest.display.status];
+  return (
+    places.some(read) ||
+    manifest.bindings.some(
+      (b) =>
+        read(b.value) && !('field' in b.to && typeof b.value === 'string' && whole.test(b.value)),
+    )
+  );
 }
 
 /**
@@ -43,8 +58,12 @@ export function rolesIssues(manifest: TemplateManifest, roles: unknown, error: R
       );
     if (manifest.scan?.lookup?.input === name)
       error('SCAN_ROLES', 'The guest code input cannot be the lookup input.', path);
-    if (inBarcode(manifest, name))
-      error('SCAN_ROLES', 'The guest code input cannot feed the barcode.', path);
+    if (misplaced(manifest, name))
+      error(
+        'SCAN_ROLES',
+        'The guest code input can only fill a wallet field, whole, not the barcode, heading or text around it.',
+        path,
+      );
     const guest = manifest.scan?.access?.plans.some((p) => p.kind === 'guest');
     if (!guest) error('SCAN_ROLES', 'A guest code needs an access plan of kind guest.', path);
   }

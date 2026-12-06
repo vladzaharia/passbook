@@ -8,7 +8,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import { ensurePlatformIdentity } from '../identities/repo.ts';
 import { PLATFORM_IDENTITY_ID } from '../identities/resolver.ts';
-import { withGuestCode } from '../kiosk/guest-code.ts';
+import { assertNoGuestSentinel, withGuestCode } from '../kiosk/guest-code.ts';
 import { indexKioskLookup } from '../kiosk/lookup-hook.ts';
 import { isQuadCollision, planPassQuad, QuadCodeExhaustedError } from '../quad-codes/service.ts';
 import type { TemplateRelease } from '../templates/releases.ts';
@@ -68,6 +68,7 @@ export async function createPassRowWithRelease(
     await ensurePlatformIdentity(ctx.env, ctx.clock.now(), ctx.log);
 
   const id = p.reservedPassId ?? p.passId ?? ctx.ids.id();
+  assertNoGuestSentinel(stamped);
   const { input, ...code } = await withGuestCode(ctx, p, id, template.manifest, stamped);
   const minted = await mintScanCode(ctx, { passId: id, orgId: p.orgId });
   const scanCode = minted.code;

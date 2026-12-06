@@ -1,5 +1,5 @@
 import type { GuestCodeRotated } from '../../../shared/contracts/guest-codes.ts';
-import { AppError, ConflictError } from '../../platform/errors.ts';
+import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
@@ -64,14 +64,13 @@ export async function rotateGuestCode(
         fieldSources: { ...current.fieldSources },
       }),
     });
-  } catch (error) {
-    // The swap committed, so the new code is the live one; the wallet copy catches up on the next publish.
+  } catch {
+    // The swap committed, so the new code is the live one and is returned whatever failed here; the wallet copy catches up on the next publish.
     ctx.log.warn('guest_code.rotate_publish_error', {
       code: 'GUEST_CODE_ROTATE_PUBLISH_ERROR',
       orgId: pass.orgId,
       passId: pass.id,
     });
-    if (!(error instanceof AppError)) throw error;
   }
   await recordAudit(ctx, {
     orgId: pass.orgId,

@@ -140,7 +140,12 @@ export function toStoredGuestJson<T extends PassJson>(json: T, text: string): T 
   const spaced = redactSecret(GUEST_CODE_KIND, json, text);
   // The sentinel the first pass wrote is not a clash: only the unspaced form is replaced here.
   const pattern = new RegExp(escapeRegExp(text.replace(/\s+/g, '')), 'gi');
-  return mapStrings(spaced, (s) => s.replace(pattern, () => GUEST_CODE_KIND.sentinel)) as T;
+  const stored = mapStrings(spaced, (s) => s.replace(pattern, () => GUEST_CODE_KIND.sentinel)) as T;
+  // Whatever the template did around the code, neither half of it may be left in what is stored.
+  const halves = text.split(/\s+/).filter((h) => h.length > 0);
+  const left = halves.map((h) => new RegExp(escapeRegExp(h), 'i'));
+  if (left.some((re) => JSON.stringify(stored).search(re) >= 0)) throw GUEST_CODE_KIND.reserved();
+  return stored;
 }
 
 /** The inverse of `toStoredGuestJson`: the spaced code in place of the sentinel. */

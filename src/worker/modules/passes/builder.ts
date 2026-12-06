@@ -57,6 +57,8 @@ export interface BuildRequest {
   personalization: Personalization;
   /** The guest code in view (`XXXX XXXX`) while its row is not yet written; otherwise derived from the pass's row. */
   guestText?: string;
+  /** The input as the title and subtitle read it: the guest sentinel emptied, never the opened code. */
+  displayInput?: Personalization;
   status: PassStatus;
   /** Bound as `{{pass.scanCode}}`. */
   scanCode?: string;
@@ -210,6 +212,7 @@ async function withGuestText(ctx: ServiceContext, req: BuildRequest): Promise<Bu
   const json = req.personalization as unknown as PassJson;
   return {
     ...req,
+    displayInput: stripGuestJson(json) as unknown as Personalization,
     personalization: (text === null
       ? stripGuestJson(json)
       : openGuestJson(json, text)) as unknown as Personalization,

@@ -3,7 +3,9 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { listPasses } from '../passes/repo-list.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
+import { GUEST_CODE_SENTINEL, toStoredGuestJson } from '../passes/scan-code-at-rest.ts';
 import { readTimedSource } from '../passes/timed-source.ts';
 import { pageModel } from '../public/service.ts';
 import { guestTextOfPass } from '../quad-codes/guest-text.ts';
@@ -14,6 +16,8 @@ import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 
 let kit: ScanKit;
 let tpl: string;
+let app: ReturnType<typeof createApp>;
+let fake: ReturnType<typeof fakeAuth>;
 let rotate: (passId: string) => Promise<Response>;
 beforeAll(async () => {
   kit = await setupScanKit();
@@ -34,9 +38,9 @@ beforeAll(async () => {
       bindings: [{ to: { field: 'code' }, value: '{{memberNo}}' }],
     },
   );
-  const fake = fakeAuth(ORIGIN);
+  fake = fakeAuth(ORIGIN);
   fake.bindSessions(kit.env.DB, kit.clock);
-  const app = createApp({
+  app = createApp({
     stores: { ...fake.stores, scanners: createScannerStore(kit.env, kit.clock) },
     clock: kit.clock,
   });
@@ -124,6 +128,57 @@ describe('guest code at emit', () => {
   });
 });
 
+describe('guest code at emit: display and input', () => {
+  it('keeps the code out of the display title, subtitle and list search', async () => {
+    const shown = await kit.scanTemplate(
+      'Guest display',
+      { actions: [CHECK_IN], access: ACCESS, roles: { guestCode: 'memberNo' } },
+      { display: { title: '{{memberName}} {{memberNo}}', subtitle: '{{memberNo}}' } },
+    );
+    const pass = await kit.scanPass(shown, { plan: 'guest' });
+    const text = (await guestTextOfPass(kit.ctx, pass)) as string;
+    const row = await first<{ t: string | null; s: string | null }>(
+      kit.env.DB,
+      'SELECT display_title AS t, display_subtitle AS s FROM passes WHERE id = ?',
+      [pass.id],
+    );
+    for (const half of text.split(' ')) {
+      expect(`${row?.t} ${row?.s}`).not.toContain(half);
+      const found = await listPasses(kit.env.DB, { orgId: pass.orgId, q: half, limit: 50 });
+      expect(found.items.filter((p) => p.id === pass.id)).toEqual([]);
+    }
+  });
+
+  it('refuses the guest sentinel in any supplied input', async () => {
+    await expect(
+      kit.scanPass(tpl, { plan: 'guest', memberName: `x ${GUEST_CODE_SENTINEL}` }),
+    ).rejects.toMatchObject({ code: 'SCAN_CODE_RESERVED' });
+    const pass = await kit.scanPass(tpl, { plan: 'guest' });
+    const patch = (input: Record<string, unknown>) =>
+      Promise.resolve(
+        app.request(
+          `${ORIGIN}/api/v1/passes/${pass.id}`,
+          {
+            method: 'PATCH',
+            headers: {
+              ...fake.session({ userId: 'admin-1', roles: ['user'] }),
+              'content-type': 'application/json',
+            },
+            body: JSON.stringify({ input }),
+          },
+          kit.env,
+        ),
+      );
+    expect((await patch({ memberName: GUEST_CODE_SENTINEL })).status).toBe(422);
+    expect((await patch({ memberName: 'Renamed' })).status).toBe(200);
+  });
+
+  it('redacts a code a template printed with extra text, or refuses to store a leftover half', () => {
+    const json = { fields: [{ value: 'Code ABCD-EFGH' }] } as never;
+    expect(() => toStoredGuestJson(json, 'ABCD EFGH')).toThrow();
+  });
+});
+
 describe('guest code at emit: other paths', () => {
   it('hands the timed source the derived code, not the stored sentinel', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
@@ -157,5 +212,24 @@ describe('guest code at emit: other paths', () => {
         )
       )?.n,
     ).toBe(0);
+  });
+});
+
+describe('guest code rotate', () => {
+  it('returns the new code when the republish fails after the swap', async () => {
+    const pass = await kit.scanPass(tpl, { plan: 'guest' });
+    await run(
+      kit.env.DB,
+      `CREATE TRIGGER fail_publish BEFORE UPDATE ON passes WHEN NEW.id = '${pass.id}'
+       BEGIN SELECT RAISE(ABORT, 'boom'); END`,
+    );
+    try {
+      const res = await rotate(pass.id);
+      expect(res.status).toBe(200);
+      const { code } = (await res.json()) as { code: string };
+      expect(await guestTextOfPass(kit.ctx, pass)).toBe(code);
+    } finally {
+      await run(kit.env.DB, 'DROP TRIGGER fail_publish');
+    }
   });
 });

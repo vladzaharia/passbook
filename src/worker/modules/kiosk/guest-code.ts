@@ -6,7 +6,7 @@ import { GUEST_CODE_MAX_WINDOW_MS } from '../../../shared/contracts/guest-codes.
 import { ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getPassForWrite } from '../passes/pass-access.ts';
-import { GUEST_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
+import { GUEST_CODE_KIND, GUEST_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 import type { ScopeArg } from '../passes/scope.ts';
 import { resolveTemplate } from '../passes/template-resolve.ts';
 import { type QuadPlan, setGuestExpiry } from '../quad-codes/repo.ts';
@@ -90,6 +90,14 @@ export async function syncGuestCodeExpiry(
     createdAt: pass.createdAt,
   });
   if (slot) await setGuestExpiry(ctx.env.DB, pass.orgId, pass.id, slot.expiresAt);
+}
+
+/** The guest sentinel is the server's alone: no supplied input may carry it, except the guest field when `keep` says it is held. */
+export function assertNoGuestSentinel(input: Personalization, keepField?: string): void {
+  const rest = keepField
+    ? Object.fromEntries(Object.entries(input).filter(([k]) => k !== keepField))
+    : input;
+  if (JSON.stringify(rest).includes(GUEST_CODE_SENTINEL)) throw GUEST_CODE_KIND.reserved();
 }
 
 /** A guest code is written at issue and by rotate: no edit of the pass may change or clear its field. */

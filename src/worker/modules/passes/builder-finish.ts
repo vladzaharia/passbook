@@ -88,7 +88,7 @@ export async function artifactOf(input: {
   artHashes: Parameters<typeof brandingWarnings>[3];
 }): Promise<Artifact> {
   const { built, req, resolved, template, branding, passOverrides, artHashes } = input;
-  const display = displayOf(template, req.personalization);
+  const display = displayOf(template, req.displayInput ?? req.personalization);
   const lookupInput = resolved.manifest.scan?.lookup?.input;
   const lookupValue = lookupInput ? lookupValueOf(req.personalization, lookupInput) : null;
   // The signed bytes carry the device token; the copy kept in the database never does.
