@@ -7,7 +7,7 @@ import { sha256Hex } from '../../platform/ids.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { newPassCode } from '../passes/new-code.ts';
 import { SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
-import { kit as actKit, setupActionFixture } from './act-test-fixtures.ts';
+import { act, kit as actKit, out, setupActionFixture } from './act-test-fixtures.ts';
 import { scopeOf } from './card-projection.ts';
 import { buildDisplay } from './display.ts';
 import { createDisplayFixture, ctx, SCAN_CODE } from './display-split-fixture.ts';
@@ -77,6 +77,67 @@ describe.each(STATES)('scanner flows with %s', (_name, state) => {
     }
     expect((await tags.bind(s, { card, tag: tags.read() })).status).toBe(200);
   });
+
+  it.each([
+    ['a changed pass JSON', true],
+    ['an unchanged pass JSON', false],
+  ])(
+    'shows neither the code, its digest nor the placeholder on a value result with %s',
+    async (_label, moves) => {
+      setAtRest(state);
+      const base = actKit.template.passJson as { generic?: Record<string, unknown> };
+      const tplId = await actKit.scanTemplate(
+        'Value display',
+        {
+          actions: [
+            { id: 'add', label: 'Add', kind: 'add', input: 'balance', amount: 1, repeat: 'always' },
+          ],
+          display: {
+            v: 1,
+            holder: '{{inputs.memberName}}',
+            header: {},
+            panels: [
+              {
+                id: 'p',
+                rows: [{ id: 'r', type: 'field', label: 'Ref', value: '{{fields.ref}}' }],
+              },
+            ],
+          } as never,
+        } as never,
+        {
+          passStyle: {
+            generic: {
+              ...base.generic,
+              backFields: [
+                { key: 'ref', label: 'Ref', value: '' },
+                { key: 'bal', label: 'Balance', value: '' },
+              ],
+            },
+          },
+        },
+      );
+      const resolved = await actKit.registry.resolve(tplId);
+      resolved.manifest.bindings.push({ to: { field: 'ref' }, value: '{{pass.scanCode}}' });
+      // The first scan changes the stored JSON only when the balance is bound into it.
+      if (moves) resolved.manifest.bindings.push({ to: { field: 'bal' }, value: '{{balance}}' });
+      const pass = await actKit.scanPass(tplId, { balance: 1 });
+      const code = pass.scanCode ?? '';
+      const door = await actKit.scanner({
+        templateIds: [tplId],
+        settings: { roleWithoutSignIn: 'desk' },
+      });
+      const input = { code, method: 'camera' as const };
+      for (let i = 0; i < 2; i++) {
+        const result = await out(await act(door.headers, input, { actionId: 'add' }));
+        expect(result).toMatchObject({ kind: 'ok', value: { input: 'balance' } });
+        expect(result.display).toBeTruthy();
+        const text = JSON.stringify(result);
+        expect(text).not.toContain(SCAN_CODE_SENTINEL);
+        expect(text).not.toContain(await sha256Hex(code));
+        expect(text).not.toContain(code);
+      }
+    },
+  );
 
   it('shows neither the code, its digest nor the placeholder on the display', () => {
     setAtRest(state);
