@@ -1,3 +1,4 @@
+import { AcceptedCodesSchema } from '../../shared/contracts/accepted-codes.ts';
 import type { PassJson, TemplateManifest, ValidationIssue } from '../types.ts';
 import { accessIssues } from './access/index.ts';
 import {
@@ -123,11 +124,9 @@ export function scanIssues(manifest: TemplateManifest): ValidationIssue[] {
   }
   if (scan.tags !== undefined) {
     const tags = scan.tags;
-    if (!isRecord(tags) || Object.keys(tags).some((k) => k !== 'min' && k !== 'uses'))
-      error('SCAN_TAGS', 'tags needs only min and uses.', 'scan.tags');
+    if (!isRecord(tags) || Object.keys(tags).some((k) => k !== 'uses'))
+      error('SCAN_TAGS', 'tags needs only uses.', 'scan.tags');
     else {
-      if (tags.min !== undefined && tags.min !== 'basic' && tags.min !== 'secure')
-        error('SCAN_TAGS', 'tags.min must be basic or secure.', 'scan.tags.min');
       if (
         tags.uses !== undefined &&
         !(
@@ -141,6 +140,15 @@ export function scanIssues(manifest: TemplateManifest): ValidationIssue[] {
         error('SCAN_TAGS', 'tags.uses lists member, staff or visitor once each.', 'scan.tags.uses');
     }
   }
+  if (
+    scan.acceptedCodes !== undefined &&
+    !AcceptedCodesSchema.safeParse(scan.acceptedCodes).success
+  )
+    error(
+      'SCAN_ACCEPTED_CODES',
+      'acceptedCodes lists live, secure-nfc, basic-nfc, typed or print once each.',
+      'scan.acceptedCodes',
+    );
   if (scan.checkIn !== undefined) checkInIssues(scan.checkIn, error);
   if (scan.roles !== undefined) rolesIssues(manifest, scan.roles, error);
   if (scan.rolling !== undefined) rollingIssues(manifest, scan.rolling, error);

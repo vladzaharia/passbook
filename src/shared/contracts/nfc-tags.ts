@@ -63,18 +63,15 @@ export const TagEndCauseSchema = z.enum([
 ]);
 /** Who may assign tags on a scanner. */
 export const TagAssignRoleSchema = z.enum(['desk', 'manager', 'never']);
-/** A session's tag level; absent means the org's. */
-export const TagLevelSchema = z.enum(['off', 'basic', 'secure']);
-const TYPES_EMPTY = 'Name at least one tag type, or set the level to off.';
+const TYPES_EMPTY = 'Name at least one tag type, or leave tags out of the accepted codes.';
 /**
  * `assign` binds a tag to the scanned pass, `assignAll` to the person. The rest is the door's tag policy: the
- * weakest tag it takes (`secure` refuses a Basic tag, `off` every tag; absent: any), the tag types it takes
- * (`standard` is a tag with no type; absent: all; never empty, `level: off` takes none) and what a Basic tag needs besides.
+ * tag types it takes (`standard` is a tag with no type; absent: all; never empty) and what a Basic tag needs
+ * besides. Which tag tiers it takes is `checkIn.acceptedCodes` (`accepted-codes.ts`).
  */
 export const ScannerTagsSettingsSchema = z.object({
   assign: TagAssignRoleSchema.default('desk'),
   assignAll: TagAssignRoleSchema.default('manager'),
-  level: TagLevelSchema.optional(),
   types: z.array(TagTypeKeySchema).min(1, TYPES_EMPTY).max(12).optional(),
   confirmBasic: TagConfirmSchema.optional(),
   /** Seconds before the chooser commits its first row; absent is 5, `0` picks the first with no chooser. */
