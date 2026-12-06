@@ -137,4 +137,11 @@ export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
     reason:
       'Rebuild keeps rows via a _keep_ copy: widens the device purpose CHECK for the badge takeover.',
   },
+  {
+    file: '0550_pass_bulk_runs_unvoid.sql',
+    kind: 'table-rebuild',
+    table: 'pass_bulk_runs',
+    reason:
+      'Rebuild copies every row and column into pass_bulk_runs_new and recreates both indexes and the developer trigger: widens the action CHECK to unvoid.',
+  },
 ];

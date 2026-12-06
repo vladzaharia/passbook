@@ -1,0 +1,77 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "GET /api/v1/nfc/tag-devices new operation",
+      "class": "additive",
+      "operationId": "nfc-tags.getNfcTagDevices",
+      "op": "GET /api/v1/nfc/tag-devices",
+      "change": "new operation",
+      "note": "New: lists the devices a Console tag job can target, with whether each is online and eligible."
+    },
+    {
+      "key": "GET /api/v1/nfc/tag-jobs/{id} new operation",
+      "class": "additive",
+      "operationId": "nfc-tags.getNfcTagJobsById",
+      "op": "GET /api/v1/nfc/tag-jobs/{id}",
+      "change": "new operation",
+      "note": "New: reads a Console tag job and its state."
+    },
+    {
+      "key": "GET /api/v1/scan/tag-jobs/current new operation",
+      "class": "additive",
+      "operationId": "scan.getScanTagJobsCurrent",
+      "op": "GET /api/v1/scan/tag-jobs/current",
+      "change": "new operation",
+      "note": "New: the native app reads its live tag job."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-jobs new operation",
+      "class": "additive",
+      "operationId": "nfc-tags.postNfcTagJobs",
+      "op": "POST /api/v1/nfc/tag-jobs",
+      "change": "new operation",
+      "note": "New: starts a tag job (write, key change, lock) on one device, shown on its screen."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-jobs/{id}/cancel new operation",
+      "class": "additive",
+      "operationId": "nfc-tags.postNfcTagJobsByIdCancel",
+      "op": "POST /api/v1/nfc/tag-jobs/{id}/cancel",
+      "change": "new operation",
+      "note": "New: cancels a live tag job."
+    },
+    {
+      "key": "POST /api/v1/nfc/tag-jobs/{id}/take-over new operation",
+      "class": "additive",
+      "operationId": "nfc-tags.postNfcTagJobsByIdTakeOver",
+      "op": "POST /api/v1/nfc/tag-jobs/{id}/take-over",
+      "change": "new operation",
+      "note": "New: takes a tag job over to the same device again."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-jobs/{id}/cancel new operation",
+      "class": "additive",
+      "operationId": "scan.postScanTagJobsByIdCancel",
+      "op": "POST /api/v1/scan/tag-jobs/{id}/cancel",
+      "change": "new operation",
+      "note": "New: the native app cancels its live tag job."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-jobs/{id}/shown new operation",
+      "class": "additive",
+      "operationId": "scan.postScanTagJobsByIdShown",
+      "op": "POST /api/v1/scan/tag-jobs/{id}/shown",
+      "change": "new operation",
+      "note": "New: the native app reports the job is on screen."
+    },
+    {
+      "key": "PUT /api/v1/scan/tag-devices/me new operation",
+      "class": "additive",
+      "operationId": "scan.putScanTagDevicesMe",
+      "op": "PUT /api/v1/scan/tag-devices/me",
+      "change": "new operation",
+      "note": "New: the native app reports its tag capabilities."
+    }
+  ]
+}

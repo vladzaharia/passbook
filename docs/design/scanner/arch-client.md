@@ -584,6 +584,9 @@ export const SCAN_TIMING = {
 } as const;
 ```
 
+The sheet and frame times (`CARD_RISE` 120, `CARD_TUCK` 180, `CARD_SWAP_TUCK` 150) are in `timing.ts` too; the shell
+writes them as `--sheet-in`, `--sheet-out`, `--sheet-swap` (camera-first CF1), so CSS holds no times of its own.
+
 `COUNTS_POLL` follows AS§8.2 (an idle scanner polls at most every 15 s). UD§3.3 asked for 10 s; every answer carries
 the counts anyway.
 
@@ -761,7 +764,7 @@ export const readerChip = (s: ScanState) =>
 ### 4.1 Order of a verdict
 
 This follows UD§3.4 and UK§5.1. In the frame of the `answer`: wash, icon, headline and the tone. The buddy beat starts
-in the same tick (`BEAT_DELAY` 0); the card fade (`CARD_RISE` 120 ms) never gates text. The announcement is set right after the DOM commit. Nothing waits
+in the same tick (`BEAT_DELAY` 0); the sheet slide (`CARD_RISE` 120 ms, from `timing.ts`) never gates text. The announcement is set right after the DOM commit. Nothing waits
 for motion. A new scan cuts the beat: `beat cut` removes `data-run`, so the buddy is at its rest pose at once.
 
 ### 4.2 Verdict and flood

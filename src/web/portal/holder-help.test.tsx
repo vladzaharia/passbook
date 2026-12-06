@@ -31,6 +31,17 @@ const view = (over: Partial<HolderPassViewProps> = {}) =>
     </main>,
   );
 
+describe('a rolling pass in the portal', () => {
+  it('drops any saved copy and offers none', () => {
+    const { container } = view({
+      noSave: true,
+      publicUrl: 'https://wallet.test/p/demodemodemodemodemo',
+    });
+    expect(container.querySelector('[data-save-ended]')).not.toBeNull();
+    expect(container.querySelector('[data-save-phone]')).toBeNull();
+  });
+});
+
 describe('holder help copy', () => {
   it('matches the copy snapshot', () => {
     expect({

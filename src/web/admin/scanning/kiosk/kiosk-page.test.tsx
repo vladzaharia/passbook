@@ -1,7 +1,8 @@
 import { act, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { json, membershipFixture, renderApp } from '@/web/lib/test-utils.tsx';
+import { json, membershipFixture, problem, renderApp } from '@/web/lib/test-utils.tsx';
+import { pairingFixture, scannerFixture } from '../test-fixtures.ts';
 import { kioskDevice, kioskSession, kioskStatus } from './test-fixtures.ts';
 
 const PATH = '/admin/o/o1/scanning/sessions/session-1/devices/kiosk-1';
@@ -16,6 +17,7 @@ interface Setup {
   bodies?: unknown[];
   statusFails?: () => boolean;
   patchStatus?: number;
+  extra?: Record<string, (url: URL, init?: RequestInit) => Response>;
 }
 
 function setup(opts: Setup) {
@@ -35,6 +37,7 @@ function setup(opts: Setup) {
     memberships,
     selectedOrg: 'o1',
     handlers: {
+      ...opts.extra,
       [api]: () => json({ ...kioskSession(kioskDevice(opts.device)), timeZone: 'America/Chicago' }),
       [`${api}/devices/kiosk-1`]: (_u: URL, init?: RequestInit) => {
         calls.push(`${init?.method} device`);
@@ -193,5 +196,95 @@ describe('kiosk page without the plan', () => {
     expect(screen.queryByRole('button', { name: 'Reload' })).toBeNull();
     // One read can start before the plan answers; there is no poll.
     expect(calls.filter((c) => c === 'status').length).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('Replace and Restore', () => {
+  interface Sent {
+    method: string;
+    path: string;
+    query: string;
+    body: Record<string, unknown> | undefined;
+  }
+  const replaceServer = (opts: { patchFails?: boolean; mintFails?: boolean } = {}) => {
+    const sent: Sent[] = [];
+    const note = (url: URL, init?: RequestInit) => {
+      const method = init?.method ?? 'GET';
+      if (method !== 'GET')
+        sent.push({
+          method,
+          path: url.pathname,
+          query: url.search,
+          body: init?.body ? JSON.parse(String(init.body)) : undefined,
+        });
+      return method;
+    };
+    const extra = {
+      [`${api}/devices`]: (url: URL, init?: RequestInit) => {
+        note(url, init);
+        return json({
+          ...kioskDevice({ id: 'kiosk-new', name: 'Front kiosk (new)', paired: false }),
+          pairing: null,
+        });
+      },
+      '/api/v1/scanners/kiosk-new/pairing': (url: URL, init?: RequestInit) =>
+        note(url, init) === 'GET'
+          ? json({ state: 'waiting', device: null })
+          : opts.mintFails
+            ? problem(500, 'INTERNAL', 'Failed')
+            : json(pairingFixture()),
+      '/api/v1/scanners/kiosk-new/revoke': (url: URL, init?: RequestInit) => {
+        note(url, init);
+        return json(scannerFixture({ id: 'kiosk-new', status: 'revoked' }));
+      },
+      '/api/v1/scanners/kiosk-1/pairing': (url: URL, init?: RequestInit) =>
+        note(url, init) === 'GET'
+          ? json({ state: 'waiting', device: null })
+          : json(pairingFixture()),
+    };
+    return { sent, extra };
+  };
+
+  it('copies a kiosk with its own settings and no surface, then shows the code', async () => {
+    const srv = replaceServer();
+    await setup({ extra: srv.extra, device: { signIn: 'paired' } });
+    await userEvent.click(await screen.findByRole('button', { name: 'Replace device' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Replace' }));
+    expect(await screen.findByText('K7QH2')).toBeInTheDocument();
+    const create = srv.sent.find((c) => c.path === `${api}/devices`);
+    expect(create?.body).toMatchObject({
+      name: 'Front kiosk (new)',
+      deviceRole: 'kiosk',
+      kiosk: { kioskExitRole: 'desk', direction: 'both' },
+    });
+    expect(create?.body).not.toHaveProperty('surface');
+    const mint = srv.sent.find((c) => c.path === '/api/v1/scanners/kiosk-new/pairing');
+    expect(mint?.body).toEqual({ replaces: 'kiosk-1' });
+  });
+
+  it('removes the new kiosk when the pairing code cannot be made', async () => {
+    const srv = replaceServer({ mintFails: true });
+    await setup({ extra: srv.extra, device: { signIn: 'paired' } });
+    await userEvent.click(await screen.findByRole('button', { name: 'Replace device' }));
+    await userEvent.click(await screen.findByRole('button', { name: 'Replace' }));
+    await waitFor(() =>
+      expect(srv.sent.some((c) => c.path === '/api/v1/scanners/kiosk-new/revoke')).toBe(true),
+    );
+  });
+
+  it('restores a removed kiosk with restore=true', async () => {
+    const srv = replaceServer();
+    await setup({ extra: srv.extra, device: { signIn: 'paired', revoked: true } });
+    expect(screen.queryByRole('button', { name: 'Replace device' })).toBeNull();
+    await userEvent.click(await screen.findByRole('button', { name: 'Restore' }));
+    expect(await screen.findByText('K7QH2')).toBeInTheDocument();
+    const mint = srv.sent.find((c) => c.path === '/api/v1/scanners/kiosk-1/pairing');
+    expect(mint?.query).toBe('?restore=true');
+  });
+
+  it('hides both without scanning:manage', async () => {
+    await setup({ capabilities: ['scanning:read'], device: { signIn: 'paired' } });
+    await screen.findByRole('heading', { name: 'Front kiosk' });
+    expect(screen.queryByRole('button', { name: 'Replace device' })).toBeNull();
   });
 });

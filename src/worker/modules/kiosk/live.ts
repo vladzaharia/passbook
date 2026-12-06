@@ -40,7 +40,7 @@ export async function kioskLive(
   rawCursor: string | undefined,
 ): Promise<Snapshot> {
   const scanner = actor.scanner;
-  if (!scanner) throw new AppError('KIOSK_ONLY', 403, 'This is for a kiosk.');
+  if (!scanner) throw new AppError('KIOSK_ONLY', 403, 'This is for a Lobby.');
   const now = ctx.clock.now();
   const state: Cursor = {
     at: Math.max(0, now - BACK_OFF_MS),

@@ -451,5 +451,12 @@
       "version": 3,
       "updatedAt": 1795399200000
     }
+  },
+  "me.getMePassesByIdCode": {
+    "response": {
+      "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" viewBox=\"0 0 29 29\"><path d=\"M0 0h7v7H0z\"/></svg>",
+      "refreshInMs": 800,
+      "validForMs": 1400
+    }
   }
 }

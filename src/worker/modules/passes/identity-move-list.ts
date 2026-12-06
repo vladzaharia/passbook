@@ -28,11 +28,14 @@ const dto = (r: MoveRow): IdentityMoveDto => ({
 export async function listIdentityMoves(
   ctx: ServiceContext,
   q: z.infer<typeof IdentityMoveListQuerySchema>,
+  /** A key reads no personal organization's moves. */
+  excludePersonal = false,
 ): Promise<{ items: IdentityMoveDto[]; nextCursor: string | null }> {
   const { cursor, limit, operationId, ...rest } = q;
   const rows = await listMoves(ctx.env.DB, {
     ...rest,
     ...(operationId ? { opId: operationId } : {}),
+    ...(excludePersonal ? { excludePersonal } : {}),
     after: cursor ?? '',
     limit: limit + 1,
   });

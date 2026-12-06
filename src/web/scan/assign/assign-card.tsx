@@ -264,7 +264,7 @@ export function AssignCard({
     >
       {line ? (
         <div
-          className="scan-result-band"
+          className="scan-verdict-head"
           data-layout="stack"
           data-testid="scan-verdict"
           data-kind={tone}

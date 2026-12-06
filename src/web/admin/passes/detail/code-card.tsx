@@ -7,6 +7,7 @@ import { printLabel } from '@/shared/copy/print-stock.ts';
 import { periodFor, rollingWorksUpToS, walletWorksUpToS } from '@/shared/rolling-code.ts';
 import { CredentialChip } from '../../../ui/credential-chip.tsx';
 import { Card, CardBody, CardHeader, KeyValue } from '../../../ui/index.ts';
+import { ThemedLiveCodePill } from '../../../ui/live-code-pill-themed.tsx';
 import { usePassPrints } from '../print-api.ts';
 
 /** "5 min", "1 h", "90 min": whole hours read as hours, anything else in minutes. */
@@ -45,8 +46,16 @@ function walletsOn(channels: EffectiveChannels | undefined) {
   return channels ? WALLETS.filter(([w]) => channels[w].on) : [];
 }
 
-function Chips({ children }: { children: ReactNode }) {
-  return <span className="flex flex-wrap items-center gap-x-2 gap-y-1">{children}</span>;
+function Chips({ children, stack = false }: { children: ReactNode; stack?: boolean }) {
+  return (
+    <span
+      className={
+        stack ? 'flex flex-col items-start gap-1' : 'flex flex-wrap items-center gap-x-2 gap-y-1'
+      }
+    >
+      {children}
+    </span>
+  );
 }
 
 /** How a rolling pass's code behaves on each wallet, and that its print keeps the static code. */
@@ -69,8 +78,8 @@ function RollingCode({ pass, interval }: { pass: PassDetailDto; interval: number
               id: wallet,
               label,
               value: (
-                <Chips>
-                  <CredentialChip kind="rolling" compact />
+                <Chips stack>
+                  <ThemedLiveCodePill size={24} />
                   <span className="tabular-nums">
                     {cadenceLine(walletCadence(wallet, interval))}
                   </span>

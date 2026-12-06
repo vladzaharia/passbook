@@ -12,10 +12,12 @@ import { isKioskRole } from '@/shared/scan-roles.ts';
 import { BELOW_XL, useMediaQuery } from '@/web/lib/media.ts';
 import { Badge, Button, CheckboxField, EmptyState, PageHeader, TwoPane } from '@/web/ui/index.ts';
 import { CreatedCallout, useCreated } from '../../../ui/created-callout.tsx';
+import { useOrgTimeZone } from '../../settings/use-org-time-zone.ts';
 import { KioskDeviceCard } from '../kiosk/kiosk-device-card.tsx';
 import { AddDeviceDialog } from './add-device-dialog.tsx';
 import { useUpdateSession } from './api.ts';
 import { DeviceCard } from './device-card.tsx';
+import { useDeviceMove } from './device-replace.tsx';
 import { SelectableDevice, SelectionBar, useDeviceSelection } from './device-selection.tsx';
 import { DeviceSheet } from './device-sheet.tsx';
 import { DeviceTypeDialog } from './device-type-dialog.tsx';
@@ -72,9 +74,11 @@ export function SessionDetail({
   const [selected, setSelected] = useState<string | undefined>(deviceId);
   const [pairing, setPairing] = useState<string>();
   const [revoking, setRevoking] = useState<ScanningDevice>();
+  const move = useDeviceMove(s);
   const [showRevoked, setShowRevoked] = useState(false);
   const [adding, setAdding] = useState<ScanRole>();
   const live = useSessionLive(s);
+  const zone = useOrgTimeZone(s.orgId);
   const staffNames = new Map((live.staff.data?.items ?? []).map((p) => [p.id, p.name]));
   const fixes = useSessionFixes(s, live.staff.data?.items ?? [], {
     device: () => setDialog('add'),
@@ -208,6 +212,7 @@ export function SessionDetail({
                       stopped={s.status === 'ended'}
                       canManage={canManage}
                       ownerName={d.personalStaffId ? staffNames.get(d.personalStaffId) : undefined}
+                      zone={zone}
                       onConfigure={() => setSelected(d.id)}
                     />
                   )}
@@ -269,6 +274,8 @@ export function SessionDetail({
             setSelected(undefined);
             setRevoking(device);
           }}
+          onReplace={() => move.start('replace', device, () => setSelected(undefined))}
+          onRestore={() => move.start('restore', device, () => setSelected(undefined))}
         />
       ) : null}
       {canManage && dialog === 'type' && selection.selected.length ? (
@@ -293,6 +300,7 @@ export function SessionDetail({
           onClose={() => setPairing(undefined)}
         />
       ) : null}
+      {canManage ? move.dialog : null}
       {canManage && revoking ? (
         <SessionRevokeDialog device={revoking} onClose={() => setRevoking(undefined)} />
       ) : null}

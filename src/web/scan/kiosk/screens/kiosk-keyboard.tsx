@@ -3,6 +3,7 @@ import { type ReactNode, useState } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { SCAN_TRAY_COPY } from '../../../../shared/copy/scan-tray.ts';
 import { Keypad } from '../../ui/keypad.tsx';
+import '../../staff-sheet/staff-sheet.css';
 import './kiosk-keys.css';
 
 /** The guest code alphabet: Crockford base32, no I, L, O or U. */
@@ -62,7 +63,7 @@ function Key({
   return (
     <button
       type="button"
-      className="kkey"
+      className="ssheet-key kkey"
       data-kind={kind}
       style={{ gridColumn: `span ${span}` }}
       aria-label={aria}
@@ -106,7 +107,7 @@ export function KioskKeyboard({
   if (layout === 'digits')
     return (
       <fieldset
-        className="kkeys"
+        className="ssheet-keys kkeys"
         data-layout="digits"
         aria-label={KEYBOARD}
         data-testid="kiosk-keys"
@@ -128,7 +129,7 @@ export function KioskKeyboard({
   if (layout === 'code')
     return (
       <fieldset
-        className="kkeys"
+        className="ssheet-keys kkeys"
         data-layout="code"
         aria-label={KEYBOARD}
         data-testid="kiosk-keys"
@@ -136,7 +137,7 @@ export function KioskKeyboard({
       >
         <div className="kkeys-grid">
           {CODE_CHARS.map((k) => (
-            <button key={k} type="button" className="kkey" onClick={() => onKey(k)}>
+            <button key={k} type="button" className="ssheet-key kkey" onClick={() => onKey(k)}>
               {k}
             </button>
           ))}
@@ -149,7 +150,7 @@ export function KioskKeyboard({
   const last = rows.length - 1;
   return (
     <fieldset
-      className="kkeys"
+      className="ssheet-keys kkeys"
       data-layout={layout}
       aria-label={KEYBOARD}
       data-testid="kiosk-keys"

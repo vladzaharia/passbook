@@ -11,7 +11,9 @@ import { createSafeFetch, platformHostsOf } from '../../platform/safe-fetch.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getDeps, resolverOf } from './deps.ts';
 import { filesPort } from './files-port.ts';
+import { linkedPort } from './linked-port.ts';
 import { accessToken } from './oauth-tokens.ts';
+import { effectiveOnMissing } from './on-missing-policy.ts';
 import type { ConnectionRow } from './repo.ts';
 import { readConnectorSecrets, readPreviousWebhookSecret, readWebhookSecret } from './secrets.ts';
 
@@ -53,7 +55,7 @@ export function classify(error: unknown): Failure {
 export async function prepare(
   sctx: ServiceContext,
   conn: ConnectionRow,
-  options: { signal?: AbortSignal } = {},
+  options: { signal?: AbortSignal; withLinked?: boolean } = {},
 ): Promise<Prepared> {
   const def = connectors.get(conn.connectorType);
   if (!def) throw new ConnectorError('CONFIG', { permanent: true });
@@ -105,6 +107,17 @@ export async function prepare(
     fetch: egressFetch(def, config.data, safeFetch),
     ...(def.capabilities.upload
       ? { files: filesPort(sctx, { orgId: conn.orgId, connectionId: conn.id }) }
+      : {}),
+    ...(options.withLinked !== false &&
+    def.capabilities.read?.missingFromSnapshot &&
+    effectiveOnMissing(conn) !== 'keep'
+      ? {
+          linked: linkedPort(sctx, {
+            orgId: conn.orgId,
+            connectionId: conn.id,
+            includeFlagged: effectiveOnMissing(conn) === 'void',
+          }),
+        }
       : {}),
     signal: options.signal ?? AbortSignal.timeout(10 * 60_000),
     log: (event, data) => sctx.log.info(`connector.${event}`, { connectionId: conn.id, ...data }),

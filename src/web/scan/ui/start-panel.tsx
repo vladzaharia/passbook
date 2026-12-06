@@ -1,9 +1,11 @@
 import { CalendarDays, Camera, Info, Layers } from 'lucide-react';
+import type { ReactNode } from 'react';
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { Button } from '../../ui/button.tsx';
 import { ModeLabel as ModePill } from '../../ui/layout/mode-label.tsx';
 import { SegmentedControl } from '../../ui/segmented-control.tsx';
+import { AcceptedRow } from '../accepted/accepted-entry.tsx';
 import { fill, UI_COPY } from './copy.ts';
 import { StageCard } from './stage-card.tsx';
 
@@ -24,6 +26,10 @@ export interface StartPanelProps {
   onDirection?: (d: 'in' | 'out') => void;
   onStart: () => void;
   busy?: boolean;
+  /** The Accepted passes sheet; the row opens it. */
+  onAccepted?: () => void;
+  /** Staff training's row (Practice round, Continue practice). */
+  extra?: ReactNode;
 }
 
 /** Start, as a card (SD 5.1). Start gates the camera, audio and wake lock in one tap. */
@@ -56,6 +62,8 @@ export function StartPanel(p: StartPanelProps) {
           <span className="scan-card-line">{p.event.when}</span>
           {p.event.count ? <span className="scan-card-line">{p.event.count}</span> : null}
         </div>
+      ) : p.templates?.length && p.onAccepted ? (
+        <AcceptedRow names={p.templates.join(' · ')} onOpen={p.onAccepted} />
       ) : p.templates?.length ? (
         <div className="scan-start-event">
           <span className="scan-start-label">
@@ -85,6 +93,7 @@ export function StartPanel(p: StartPanelProps) {
           block
         />
       ) : null}
+      {p.extra}
       <Button
         size="lg"
         className="w-full"
