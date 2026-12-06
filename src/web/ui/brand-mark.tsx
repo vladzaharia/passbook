@@ -1,13 +1,13 @@
 import type { CSSProperties } from 'react';
-import { BRAND_MARKS, type BrandId } from '@/generated/brand-marks.ts';
+import type { BrandMarkData } from '@/generated/brand-marks/types.ts';
 import { cn } from '@/web/lib/cn.ts';
-import { BuddyFace } from './art/face.tsx';
 import { useSvg } from './plan-icon.tsx';
 import '@/generated/brand-marks.css';
 import './brand-mark.css';
 
 export interface BrandProps {
-  id: BrandId;
+  /** One brand's data: `import { BRAND } from '@/generated/brand-marks/<id>.ts'`, or lazily. Never the all-brands index. */
+  brand: BrandMarkData;
   /** Height in px: 24 for mark, lockup and pill; 32 for the ticket. */
   size?: number;
   /** One colour (currentColor) instead of the foil. */
@@ -22,23 +22,28 @@ export interface BrandProps {
 type Shape = 'mark' | 'lockup' | 'pill' | 'ticket';
 
 const hostProps = (
-  { id, size, label, motion, className }: BrandProps,
+  { brand, size, label, motion, className }: BrandProps,
   shape: Shape,
   fallback: number,
 ) => ({
-  'data-brand': id,
+  'data-brand': brand.id,
   'data-brand-shape': shape,
   ...(motion ? { 'data-brand-motion': '' } : {}),
-  ...(label ? { role: 'img', 'aria-label': label } : { 'aria-hidden': true }),
+  // A lockup or pill shows its name, so unlabelled it stays readable; only the glyph is hidden.
+  ...(label
+    ? { role: 'img', 'aria-label': label }
+    : shape === 'mark' || shape === 'ticket'
+      ? { 'aria-hidden': true }
+      : {}),
   className: cn('pb-brand', `pb-brand-${shape}`, className),
   style: { '--pb-size': `${size ?? fallback}px` } as CSSProperties,
 });
 
-/** The glyph: Ask Buddy has no drawn mark and shows the Buddy face. */
-function Glyph({ id, mono, small }: { id: BrandId; mono?: boolean; small?: boolean }) {
-  const data = BRAND_MARKS[id];
-  const svg = useSvg((mono ? data.mono : small ? data.small : data.mark) ?? undefined);
-  if (data.kind === 'buddy') return <BuddyFace size="sm" mood="happy" className="size-full" />;
+/** The glyph, drawn from the generated data. */
+function Glyph({ data, mono, small }: { data: BrandMarkData; mono?: boolean; small?: boolean }) {
+  const svg = useSvg(
+    (mono ? (small ? data.smallMono : data.mono) : small ? data.small : data.mark) ?? undefined,
+  );
   return svg;
 }
 
@@ -46,7 +51,7 @@ function Glyph({ id, mono, small }: { id: BrandId; mono?: boolean; small?: boole
 export function BrandMark(props: BrandProps) {
   return (
     <span {...hostProps(props, 'mark', 24)}>
-      <Glyph id={props.id} mono={props.mono} small={(props.size ?? 24) < 16} />
+      <Glyph data={props.brand} mono={props.mono} small={(props.size ?? 24) < 16} />
     </span>
   );
 }
@@ -55,10 +60,10 @@ export function BrandMark(props: BrandProps) {
 export function BrandLockup(props: BrandProps) {
   return (
     <span {...hostProps(props, 'lockup', 24)}>
-      <span className="pb-brand-mark">
-        <Glyph id={props.id} mono={props.mono} />
+      <span className="pb-brand-mark" aria-hidden="true">
+        <Glyph data={props.brand} mono={props.mono} />
       </span>
-      <span className="pb-brand-name">{BRAND_MARKS[props.id].name}</span>
+      <span className="pb-brand-name">{props.brand.name}</span>
     </span>
   );
 }
@@ -67,18 +72,18 @@ export function BrandLockup(props: BrandProps) {
 export function BrandPill(props: BrandProps) {
   return (
     <span {...hostProps(props, 'pill', 24)}>
-      <span className="pb-brand-mark">
-        <Glyph id={props.id} mono={props.mono} small />
+      <span className="pb-brand-mark" aria-hidden="true">
+        <Glyph data={props.brand} mono={props.mono} small />
       </span>
-      <span className="pb-brand-name">{BRAND_MARKS[props.id].name}</span>
+      <span className="pb-brand-name">{props.brand.name}</span>
     </span>
   );
 }
 
 /** The 48 unit ticket icon, for places that name a feature in a list or sleeve. */
 export function BrandTicket(props: BrandProps) {
-  const data = BRAND_MARKS[props.id];
-  const svg = useSvg((props.mono ? data.ticketMono : data.ticket) ?? undefined);
+  const { ticket, ticketMono } = props.brand;
+  const svg = useSvg((props.mono ? ticketMono : ticket) ?? undefined);
   if (!svg) return null;
   return <span {...hostProps(props, 'ticket', 32)}>{svg}</span>;
 }

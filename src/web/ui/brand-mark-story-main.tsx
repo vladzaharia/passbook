@@ -1,7 +1,7 @@
 // The brand marks' story page: `npx vite --config tools/dev/brand-marks-story/vite.config.ts`, then
 // /tools/dev/brand-marks-story/ (add ?theme=dark via the app's theme key to check dark). Dev only: nothing here ships.
 import { createRoot } from 'react-dom/client';
-import { BRAND_IDS } from '@/generated/brand-marks.ts';
+import { BRAND_IDS, BRAND_MARKS } from '@/generated/brand-marks.ts';
 import { ThemeProvider } from '../lib/theme.tsx';
 import '../styles/app.css';
 import { BrandLockup, BrandMark, BrandPill, BrandTicket } from './brand-mark.tsx';
@@ -29,15 +29,15 @@ function Story() {
           className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded border p-3"
           data-story-brand={id}
         >
-          <BrandMark id={id} size={48} label={id} />
-          <BrandMark id={id} />
-          <BrandMark id={id} size={14} />
-          <BrandMark id={id} mono />
-          <BrandLockup id={id} />
-          <BrandLockup id={id} mono />
-          <BrandPill id={id} />
-          <BrandTicket id={id} />
-          <BrandTicket id={id} mono />
+          <BrandMark brand={BRAND_MARKS[id]} size={48} label={id} />
+          <BrandMark brand={BRAND_MARKS[id]} />
+          <BrandMark brand={BRAND_MARKS[id]} size={14} />
+          <BrandMark brand={BRAND_MARKS[id]} mono />
+          <BrandLockup brand={BRAND_MARKS[id]} />
+          <BrandLockup brand={BRAND_MARKS[id]} mono />
+          <BrandPill brand={BRAND_MARKS[id]} />
+          <BrandTicket brand={BRAND_MARKS[id]} />
+          <BrandTicket brand={BRAND_MARKS[id]} mono />
         </section>
       ))}
     </main>

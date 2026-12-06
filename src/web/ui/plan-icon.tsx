@@ -12,6 +12,19 @@ export interface PlanIconProps {
   className?: string;
 }
 
+const SVG_TAGS = new Set([
+  'svg',
+  'g',
+  'path',
+  'circle',
+  'ellipse',
+  'line',
+  'polyline',
+  'rect',
+  'defs',
+  'mask',
+]);
+
 const parsed = new Map<string, ReactElement>();
 
 /**
@@ -38,7 +51,8 @@ function svgElement(markup: string, instance?: string): ReactElement {
       continue;
     }
     const props: Record<string, unknown> = {};
-    for (const [, name = '', value = ''] of attrs.matchAll(/([a-zA-Z:-]+)="([^"]*)"/g)) {
+    if (!SVG_TAGS.has(tag)) throw new Error(`svg tag <${tag}> is not allowed`);
+    for (const [, name = '', value = ''] of attrs.matchAll(/([a-zA-Z][a-zA-Z0-9:-]*)="([^"]*)"/g)) {
       if (name === 'style') props.style = styleObject(value);
       else if (name === 'class') props.className = value;
       else if (/^(data|aria)-/.test(name)) props[name] = value;
@@ -58,23 +72,30 @@ function svgElement(markup: string, instance?: string): ReactElement {
   return root;
 }
 
-/** `a:b;c:d` as a style object. Custom properties keep their name; a repeated property keeps the last. */
-const styleObject = (css: string): Record<string, string> =>
-  Object.fromEntries(
-    css
-      .split(';')
-      .filter((d) => d.includes(':'))
-      .map((d) => {
-        const at = d.indexOf(':');
-        const name = d.slice(0, at).trim();
-        return [
-          name.startsWith('--')
-            ? name
-            : name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()),
-          d.slice(at + 1).trim(),
-        ];
-      }),
-  );
+const camel = (name: string) =>
+  name.startsWith('--') ? name : name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase());
+
+/** Whether this browser parses the value; true where CSS.supports is missing (jsdom, SSR keep the last). */
+const supported = (property: string, value: string) => {
+  const css = (globalThis as { CSS?: { supports?: (p: string, v: string) => boolean } }).CSS;
+  return typeof css?.supports !== 'function' || css.supports(property, value);
+};
+
+/**
+ * `a:b;c:d` as a style object. A property written twice is a fallback then an upgrade (a hex, then
+ * color-mix()): the last value wins where the browser parses it, else the first.
+ */
+const styleObject = (css: string): Record<string, string> => {
+  const out: Record<string, string> = {};
+  for (const d of css.split(';')) {
+    const at = d.indexOf(':');
+    if (at < 0) continue;
+    const name = d.slice(0, at).trim();
+    const value = d.slice(at + 1).trim();
+    if (!(name in out) || supported(name, value)) out[name] = value;
+  }
+  return Object.fromEntries(Object.entries(out).map(([k, v]) => [camel(k), v]));
+};
 
 /** Two copies of an icon on one page must not share mask ids: `~<instance>` goes on every id and reference. */
 const withUniqueIds = (markup: string, instance: string): string =>
