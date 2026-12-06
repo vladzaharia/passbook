@@ -8,7 +8,7 @@ import { PAPER_SIZES } from '../../../passkit/template/paper-sizes.ts';
 import { AcceptedPassesSchema } from '../../../shared/contracts/scan-accepted.ts';
 import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
 import { DEFAULT_TIME_ZONE } from '../../../shared/time-zone.ts';
-import type { FormsData } from '../../../web/pass-forms/index.ts';
+import type { FormsData } from '../../../web/pass-forms/types.ts';
 import { formsOf } from '../../../web/scan/accepted/model.ts';
 import { PREVIEW_SCAN_CODE } from '../templates/build-check.ts';
 import { setupScanKit } from './test-kit.ts';

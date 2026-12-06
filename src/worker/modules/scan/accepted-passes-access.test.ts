@@ -1,6 +1,9 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fakeRateLimiter, makeOrg } from '../../../../test/helpers/index.ts';
-import { AcceptedPassesSchema } from '../../../shared/contracts/scan-accepted.ts';
+import {
+  type AcceptedPasses,
+  AcceptedPassesSchema,
+} from '../../../shared/contracts/scan-accepted.ts';
 import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
 import { run } from '../../platform/db.ts';
 import { pairKiosk } from '../kiosk/lookup-test-fixtures.ts';
@@ -127,7 +130,7 @@ describe('accepted passes: who may read, and what stays out', () => {
     warn.mockRestore();
     // A deleted template is either skipped (and logged) or refused as an invalid scope: never a 404.
     if (feed instanceof Error) expect(feed).toMatchObject({ code: 'ACCEPTED_SCOPE_INVALID' });
-    else expect(feed.templates.map((t) => t.id)).toEqual([fine]);
+    else expect((feed as AcceptedPasses).templates.map((t) => t.id)).toEqual([fine]);
   });
 
   it("refuses traversal, odd names and names that are not the template's images", async () => {
