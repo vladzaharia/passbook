@@ -153477,6 +153477,81 @@
                             ],
                             "additionalProperties": false
                           },
+                          "livePaint": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "light": {
+                                "type": "object",
+                                "properties": {
+                                  "ring": {
+                                    "type": "array",
+                                    "prefixItems": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                      },
+                                      {
+                                        "type": "string",
+                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                      },
+                                      {
+                                        "type": "string",
+                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                      }
+                                    ]
+                                  },
+                                  "head": {
+                                    "type": "string",
+                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                  }
+                                },
+                                "required": [
+                                  "ring",
+                                  "head"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "dark": {
+                                "type": "object",
+                                "properties": {
+                                  "ring": {
+                                    "type": "array",
+                                    "prefixItems": [
+                                      {
+                                        "type": "string",
+                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                      },
+                                      {
+                                        "type": "string",
+                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                      },
+                                      {
+                                        "type": "string",
+                                        "pattern": "^#[0-9a-fA-F]{6}$"
+                                      }
+                                    ]
+                                  },
+                                  "head": {
+                                    "type": "string",
+                                    "pattern": "^#[0-9a-fA-F]{6}$"
+                                  }
+                                },
+                                "required": [
+                                  "ring",
+                                  "head"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "light",
+                              "dark"
+                            ],
+                            "additionalProperties": false
+                          },
                           "inWallet": {
                             "type": "boolean"
                           },
@@ -154583,6 +154658,81 @@
                       "required": [
                         "intervalS",
                         "wallets"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "livePaint": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "light": {
+                          "type": "object",
+                          "properties": {
+                            "ring": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                }
+                              ]
+                            },
+                            "head": {
+                              "type": "string",
+                              "pattern": "^#[0-9a-fA-F]{6}$"
+                            }
+                          },
+                          "required": [
+                            "ring",
+                            "head"
+                          ],
+                          "additionalProperties": false
+                        },
+                        "dark": {
+                          "type": "object",
+                          "properties": {
+                            "ring": {
+                              "type": "array",
+                              "prefixItems": [
+                                {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                },
+                                {
+                                  "type": "string",
+                                  "pattern": "^#[0-9a-fA-F]{6}$"
+                                }
+                              ]
+                            },
+                            "head": {
+                              "type": "string",
+                              "pattern": "^#[0-9a-fA-F]{6}$"
+                            }
+                          },
+                          "required": [
+                            "ring",
+                            "head"
+                          ],
+                          "additionalProperties": false
+                        }
+                      },
+                      "required": [
+                        "light",
+                        "dark"
                       ],
                       "additionalProperties": false
                     },

@@ -10,7 +10,7 @@ import {
 } from 'lucide-react';
 import { formatDateTimeIn } from '@/web/lib/format.ts';
 import { type ReviewRow, WizardReview, type WizardReviewSection } from '@/web/ui/index.ts';
-import { ROLE_LABELS } from '../orgs/org-roles.ts';
+import { ROLE_LABELS } from '@/web/ui/roles/index.ts';
 import { useOrgTimeZone } from '../settings/use-org-time-zone.ts';
 import { expiresAt } from './key-expiry.ts';
 import { PLATFORM_KEY_NEVER, RATE_TIERS } from './key-kind-fields.ts';
