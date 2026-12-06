@@ -65,6 +65,9 @@ export function mountErrorStage(
           });
           stageEl.dataset.live = '';
         } catch (err) {
+          // The rig tears itself down on a throw; sweep anything it left so the still shows.
+          for (const root of stageEl.querySelectorAll(':scope > .es')) root.remove();
+          delete stageEl.dataset.live;
           // biome-ignore lint/suspicious/noConsole: the web has no client log; this is the one stable code
           console.error('error_stage.mount_failed', { scene, message: String(err) });
         }

@@ -62,7 +62,7 @@ async function main() {
                 theme: t,
                 reduced: true,
                 seed: 7,
-              }),
+              }) ?? Promise.reject(new Error(`scene ${s} did not register`)),
             [slug, theme],
           );
           const png = await page.screenshot({ type: 'png' });

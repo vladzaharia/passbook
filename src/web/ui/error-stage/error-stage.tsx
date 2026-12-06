@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ErrorSlug } from '@/shared/errors/slugs.ts';
 import { mountErrorStage } from './mount-stage.ts';
 import { sceneFor } from './scene-map.ts';
@@ -6,23 +6,56 @@ import type { StageTheme } from './types.ts';
 import './error-stage.css';
 
 const motionQuery = '(prefers-reduced-motion: reduce)';
+const darkQuery = '(prefers-color-scheme: dark)';
 
-function themeNow(): StageTheme {
-  const set = document.documentElement.dataset.theme;
-  if (set === 'dark' || set === 'light') return set;
-  return typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches
-    ? 'dark'
-    : 'light';
+interface StageEnv {
+  theme: StageTheme;
+  reduced: boolean;
 }
 
-const reducedNow = () =>
-  typeof window.matchMedia !== 'function' || window.matchMedia(motionQuery).matches;
+const hasMedia = () => typeof window.matchMedia === 'function';
+
+function readEnv(): StageEnv {
+  const set = document.documentElement.dataset.theme;
+  const theme: StageTheme =
+    set === 'dark' || set === 'light'
+      ? set
+      : hasMedia() && window.matchMedia(darkQuery).matches
+        ? 'dark'
+        : 'light';
+  return { theme, reduced: !hasMedia() || window.matchMedia(motionQuery).matches };
+}
+
+/** The theme on screen and the motion preference, live: <html data-theme>, the OS scheme and the OS motion setting. */
+function useStageEnv(): StageEnv {
+  const [env, setEnv] = useState(readEnv);
+  useEffect(() => {
+    const update = () => {
+      const next = readEnv();
+      setEnv((prev) => (prev.theme === next.theme && prev.reduced === next.reduced ? prev : next));
+    };
+    const observer = new MutationObserver(update);
+    observer.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ['data-theme'],
+    });
+    const queries = hasMedia()
+      ? [window.matchMedia(darkQuery), window.matchMedia(motionQuery)]
+      : [];
+    for (const q of queries) q.addEventListener('change', update);
+    update();
+    return () => {
+      observer.disconnect();
+      for (const q of queries) q.removeEventListener('change', update);
+    };
+  }, []);
+  return env;
+}
 
 function Still({ scene, theme }: { scene: string; theme: StageTheme }) {
   const base = `/error-stills/${scene}-${theme}`;
   return (
-    <picture className="es-still" data-for={theme}>
+    <picture className="es-still">
       <source media="(min-width: 900px)" srcSet={`${base}-wide.png`} />
       <img src={`${base}-narrow.png`} alt="" decoding="async" />
     </picture>
@@ -37,16 +70,16 @@ function Still({ scene, theme }: { scene: string; theme: StageTheme }) {
 export function ErrorStage({ slug }: { slug: ErrorSlug }) {
   const ref = useRef<HTMLDivElement>(null);
   const scene = sceneFor(slug);
+  const { theme, reduced } = useStageEnv();
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const stage = mountErrorStage(el, slug, { theme: themeNow(), reduced: reducedNow() });
+    const stage = mountErrorStage(el, slug, { theme, reduced });
     return () => stage.destroy();
-  }, [slug]);
+  }, [slug, theme, reduced]);
   return (
     <div ref={ref} className="ec-stage" data-error-stage={slug} aria-hidden="true">
-      <Still scene={scene} theme="light" />
-      <Still scene={scene} theme="dark" />
+      <Still scene={scene} theme={theme} />
     </div>
   );
 }

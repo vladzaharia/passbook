@@ -139,4 +139,25 @@ describe('mountErrorStage', () => {
     );
     expect(s.stage.hasAttribute('data-live')).toBe(false);
   });
+
+  it('removes a root the rig left behind when a scene throws, so the still shows', async () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    const s = setup();
+    s.mount.mockImplementation((el: Element) => {
+      const root = document.createElement('div');
+      root.className = 'es';
+      el.append(root);
+      throw new Error('boom');
+    });
+    mountErrorStage(s.stage, 'not-found', {
+      theme: 'light',
+      reduced: false,
+      afterPaint: s.afterPaint,
+      importers: s.importers,
+    });
+    s.paint();
+    await vi.waitFor(() => expect(s.mount).toHaveBeenCalled());
+    await vi.waitFor(() => expect(s.stage.querySelector('.es')).toBeNull());
+    expect(s.stage.hasAttribute('data-live')).toBe(false);
+  });
 });

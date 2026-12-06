@@ -84,4 +84,39 @@ describe('the twelve scenes', () => {
     handle.destroy();
     host.remove();
   });
+
+  it('tears everything down when a scene throws while building', async () => {
+    await loadScene('not-found');
+    const stageGlobal = (
+      globalThis as unknown as {
+        ErrorStage: { scene(slug: string, def: object): void };
+      }
+    ).ErrorStage;
+    stageGlobal.scene('zz-throws', {
+      rest: 100,
+      still: 0,
+      gap: [100, 200],
+      build() {
+        throw new Error('scene build failed');
+      },
+    });
+    const add = vi.spyOn(document, 'addEventListener');
+    const remove = vi.spyOn(document, 'removeEventListener');
+    const addWin = vi.spyOn(window, 'addEventListener');
+    const removeWin = vi.spyOn(window, 'removeEventListener');
+    const host = document.createElement('div');
+    document.body.append(host);
+    const c = clock();
+    const mount = globalThis.ErrorScenes?.['zz-throws' as never] as unknown as {
+      mount(el: Element, o: object): unknown;
+    };
+    expect(() =>
+      mount.mount(host, { theme: 'light', reduced: false, now: c.now, raf: c.raf, caf: c.caf }),
+    ).toThrow('scene build failed');
+    expect(host.childElementCount).toBe(0);
+    expect(c.pending()).toBe(0);
+    expect(add.mock.calls.length).toBe(remove.mock.calls.length);
+    expect(addWin.mock.calls.length).toBe(removeWin.mock.calls.length);
+    host.remove();
+  });
 });

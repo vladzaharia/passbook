@@ -530,15 +530,17 @@
     root.className = 'es'; root.dataset.theme = theme; root.dataset.scene = slug;
     host.appendChild(root);
     const ptr = { x: 0, y: 0, on: false };
-    let S = null, t = 0, speed = opts.speed || 1, raf = 0, last = 0, dead = false, shown = true, tabOn = !doc.hidden, rsz = 0, lw = 0, lh = 0;
+    let S = null, t = 0, speed = opts.speed || 1, raf = 0, last = 0, dead = false, shown = true, tabOn = !doc.hidden, rsz = 0, lk = '';
     const stat = { n: 0, sum: 0, max: 0 };
     // Injected clock: tests drive time with their own now/raf/caf; the app uses the browser's.
     const clock = opts.now || (() => performance.now()), rafFn = opts.raf || ((fn) => requestAnimationFrame(fn)), cafFn = opts.caf || ((id) => cancelAnimationFrame(id));
 
+    // The stage and the card both move the layout: compare both.
+    function sizeKey() { const c = opts.cardEl && opts.cardEl.isConnected ? opts.cardEl.getBoundingClientRect() : null; return root.clientWidth + 'x' + root.clientHeight + (c ? ':' + Math.round(c.width) + 'x' + Math.round(c.height) : ''); }
     function build() {
       root.textContent = '';
       const L = layout(root, opts.cardEl, opts.cardRect), C = PAL[theme];
-      lw = L.W; lh = L.H;
+      lk = sizeKey();
       root.style.cssText = `--pg:${C.page};--o:${C.raised};--s:${C.sunken};--l:${C.line};--k:${C.strong};--mu:${C.muted};--f1:${C.teal};--f2:${C.violet};--f3:${C.gold};--a:${C.teal};--ro:${C.rose};--dg:${C.danger};--aa:${C.aa};--sh:${C.shade};--sw:${f2(1.5 * L.k)}px`;
       const rng = prng(opts.seed || 7);
       const s = { things: [], tl: new Timeline(), rng, ep: null, epT0: 0, next: def.rest + 500, bag: [], lastGag: null, blend: null, pending: null, pokes: 0, fx: null, buddy: null, L };
@@ -648,15 +650,18 @@
     const io = g.IntersectionObserver ? new IntersectionObserver((en) => { shown = en[0].isIntersecting; if (shown) wake(); }) : null;
     if (io) io.observe(root);
     const ro = g.ResizeObserver ? new ResizeObserver(() => {
-      if (root.clientWidth === lw && root.clientHeight === lh) return;
+      if (sizeKey() === lk) return;
       clearTimeout(rsz);
       rsz = setTimeout(() => { if (dead) return; if (reduced) still(); else { seek(Math.min(t, def.rest)); wake(); } }, 120);
     }) : null;
-    start();
-    if (ro) ro.observe(root);
+    function teardown() { dead = true; cafFn(raf); raf = 0; clearTimeout(rsz); if (io) io.disconnect(); if (ro) ro.disconnect(); doc.removeEventListener('visibilitychange', onVis); g.removeEventListener('pointermove', onMove); g.removeEventListener('pointerdown', onDown); doc.documentElement.removeEventListener('pointerleave', onOut); if (root.__taps) { g.removeEventListener('pointerdown', root.__taps); root.__taps = null; } root.remove(); }
+    try {
+      start();
+      if (ro) { ro.observe(root); if (opts.cardEl) ro.observe(opts.cardEl); }
+    } catch (e) { teardown(); throw e; }
 
     return {
-      destroy() { dead = true; cafFn(raf); raf = 0; clearTimeout(rsz); if (io) io.disconnect(); if (ro) ro.disconnect(); doc.removeEventListener('visibilitychange', onVis); g.removeEventListener('pointermove', onMove); g.removeEventListener('pointerdown', onDown); doc.documentElement.removeEventListener('pointerleave', onOut); if (root.__taps) { g.removeEventListener('pointerdown', root.__taps); root.__taps = null; } root.remove(); },
+      destroy: teardown,
       replay() { if (reduced) still(); else { seek(0); wake(); } },
       setSpeed(v) { speed = v; },
       seek, advance(ms) { const st = 1000 / 60; let n = Math.round(ms / st); while (n-- > 0) step(st, n > 0); },

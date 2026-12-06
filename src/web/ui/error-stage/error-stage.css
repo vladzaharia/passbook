@@ -1,31 +1,14 @@
-/* Stills: the one for the page's theme shows until the live scene is up (or for good, under reduced motion). */
+/* The still for the page's theme shows until the live scene is up (or for good, under reduced motion). */
 .ec-stage .es-still {
   position: absolute;
   inset: 0;
   display: block;
-}
-.ec-stage .es-still[data-for="dark"] {
-  display: none;
 }
 .ec-stage .es-still img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: right center;
-}
-:root[data-theme="dark"] .ec-stage .es-still[data-for="light"] {
-  display: none;
-}
-:root[data-theme="dark"] .ec-stage .es-still[data-for="dark"] {
-  display: block;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]) .ec-stage .es-still[data-for="light"] {
-    display: none;
-  }
-  :root:not([data-theme]) .ec-stage .es-still[data-for="dark"] {
-    display: block;
-  }
 }
 .ec-stage[data-live] .es-still {
   display: none !important;
