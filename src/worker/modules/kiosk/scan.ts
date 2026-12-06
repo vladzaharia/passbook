@@ -8,6 +8,8 @@ import type { ScanActor } from '../scan/guard.ts';
 import { publishScan } from '../scan/live.ts';
 import { capturingContext } from '../scan/scan-capture.ts';
 import { cloneObservedScanActor } from '../scan/scanning-workspace-observation.ts';
+import { issueApproval } from './approve.ts';
+import { badgeReadOf, isBadgeRead } from './approve-checks.ts';
 import { cancelAdmitOnAct } from './handles.ts';
 import { kioskSettingsOf } from './lookup-gate.ts';
 import { passRowOfScan } from './repo-lookup.ts';
@@ -28,6 +30,10 @@ export async function kioskScan(
   await cancelAdmitOnAct(ctx, actor);
   const settings = kioskSettingsOf(actor);
   if (!settings?.entries.pass) return { screen: 'see_desk' };
+  // On see-desk a badge is never a guest's act: it approves the refused read. A guest pass scans as usual.
+  const read = badgeReadOf(body);
+  if (body.approves && (await isBadgeRead(ctx, actor, read)))
+    return KioskViewSchema.parse(await issueApproval(ctx, actor, read, body.approves));
   // The kiosk contract calls a keyboard-wedge reader `hid`; the scan pipeline calls it `wedge`.
   const method = body.method === 'hid' ? 'wedge' : body.method;
   const out = settings.direction === 'out';
