@@ -1,6 +1,14 @@
 import { defaultNfcReaderSettings } from '../../shared/contracts/nfc-reader.ts';
 import type { KioskView } from '../../shared/contracts/scan-kiosk.ts';
-import { CONFIG, fresh, T0, WALKIN_CONFIG } from './kiosk/fixtures.test-support.ts';
+import {
+  CONFIG,
+  fresh,
+  SCREEN_CAMERA_ONLY,
+  SCREEN_EMPTY,
+  SCREEN_INFO,
+  T0,
+  WALKIN_CONFIG,
+} from './kiosk/fixtures.test-support.ts';
 import { emptyDraft } from './kiosk/reduce-walkin.ts';
 import { KioskStage } from './kiosk/screens/kiosk-stage.tsx';
 import type { KioskState } from './kiosk/types.ts';
@@ -204,6 +212,9 @@ export const APPROVE_CASES: Record<string, () => KioskState> = {
 /** Every K10a screen, from a core state. */
 export const KIOSK_CASES: Record<string, () => KioskState> = {
   attract: () => fresh(),
+  accepted: () => fresh({ ...CONFIG, screen: SCREEN_INFO }),
+  'accepted-none': () => fresh({ ...CONFIG, screen: SCREEN_EMPTY }),
+  'accepted-camera': () => fresh({ ...CONFIG, screen: SCREEN_CAMERA_ONLY }),
   nfc: () => fresh({ ...CONFIG, nfcReader: { ...defaultNfcReaderSettings('kiosk'), use: true } }),
   few: () =>
     fresh({

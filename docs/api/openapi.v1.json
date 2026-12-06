@@ -263585,6 +263585,167 @@
                       "type": "integer",
                       "minimum": 0
                     },
+                    "screen": {
+                      "type": "object",
+                      "properties": {
+                        "rev": {
+                          "type": "string",
+                          "pattern": "^[0-9a-f]{16}$"
+                        },
+                        "media": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "wallet",
+                              "print",
+                              "tag",
+                              "code"
+                            ]
+                          },
+                          "maxItems": 4
+                        },
+                        "passes": {
+                          "type": "array",
+                          "items": {
+                            "type": "object",
+                            "properties": {
+                              "key": {
+                                "type": "string",
+                                "pattern": "^[0-9a-f]{16}$"
+                              },
+                              "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 40
+                              },
+                              "style": {
+                                "type": "string",
+                                "enum": [
+                                  "generic",
+                                  "posterGeneric",
+                                  "storeCard",
+                                  "coupon",
+                                  "eventTicket",
+                                  "boardingPass"
+                                ]
+                              },
+                              "colors": {
+                                "type": "object",
+                                "properties": {
+                                  "bg": {
+                                    "type": "string",
+                                    "pattern": "^#[0-9a-f]{6}$"
+                                  },
+                                  "fg": {
+                                    "type": "string",
+                                    "pattern": "^#[0-9a-f]{6}$"
+                                  },
+                                  "label": {
+                                    "type": "string",
+                                    "pattern": "^#[0-9a-f]{6}$"
+                                  }
+                                },
+                                "required": [
+                                  "bg",
+                                  "fg",
+                                  "label"
+                                ],
+                                "additionalProperties": false
+                              },
+                              "art": {
+                                "type": "object",
+                                "properties": {
+                                  "logo": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "pattern": "^[0-9a-f]{64}$"
+                                  },
+                                  "strip": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "pattern": "^[0-9a-f]{64}$"
+                                  },
+                                  "background": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "pattern": "^[0-9a-f]{64}$"
+                                  },
+                                  "icon": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "pattern": "^[0-9a-f]{64}$"
+                                  },
+                                  "logoText": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "minLength": 1,
+                                    "maxLength": 40
+                                  }
+                                },
+                                "required": [
+                                  "logo",
+                                  "strip",
+                                  "background",
+                                  "icon",
+                                  "logoText"
+                                ],
+                                "additionalProperties": false
+                              }
+                            },
+                            "required": [
+                              "key",
+                              "name",
+                              "style",
+                              "colors",
+                              "art"
+                            ],
+                            "additionalProperties": false
+                          },
+                          "maxItems": 12
+                        },
+                        "more": {
+                          "type": "integer",
+                          "minimum": 0,
+                          "maximum": 100
+                        },
+                        "ways": {
+                          "type": "array",
+                          "items": {
+                            "type": "string",
+                            "enum": [
+                              "reader",
+                              "nfc",
+                              "camera",
+                              "typed"
+                            ]
+                          },
+                          "maxItems": 4
+                        },
+                        "liveCodeMark": {
+                          "type": "boolean"
+                        }
+                      },
+                      "required": [
+                        "rev",
+                        "media",
+                        "passes",
+                        "more",
+                        "ways",
+                        "liveCodeMark"
+                      ],
+                      "additionalProperties": false
+                    },
                     "type": {
                       "type": "string",
                       "enum": [
@@ -263811,10 +263972,17 @@
         ],
         "x-codes": [
           "FORBIDDEN",
+          "IDENTITY_BRAND_MISMATCH",
+          "IDENTITY_EXPIRED",
+          "IDENTITY_NOT_CONFIGURED",
+          "IDENTITY_NOT_FOUND",
+          "IDENTITY_RETIRED",
           "KIOSK_ONLY",
           "KIOSK_SETTINGS_INVALID",
+          "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "SCANNER_UNAUTHENTICATED",
+          "TEMPLATE_NOT_FOUND",
           "UNAUTHENTICATED"
         ]
       }
