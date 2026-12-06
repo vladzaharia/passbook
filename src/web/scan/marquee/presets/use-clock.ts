@@ -1,15 +1,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { resolveOrgTimeZone } from '../../../../shared/time-zone.ts';
+import { formatTime } from '../../../lib/format.ts';
 
 const MINUTE = 60_000;
 
 /** The time of day in the org zone, for example "7:15 PM"; never UTC unless the org says so. */
 export function formatClock(date: Date, timeZone?: string | null): string {
-  return new Intl.DateTimeFormat('en-US', {
-    hour: 'numeric',
-    minute: '2-digit',
-    timeZone: resolveOrgTimeZone(timeZone),
-  }).format(date);
+  return formatTime(date.getTime(), resolveOrgTimeZone(timeZone));
 }
 
 /** The clock text, refreshed on each minute boundary and cleaned up on unmount. */
