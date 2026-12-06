@@ -24,6 +24,10 @@ const FLOW = [
   { value: 'auto', label: 'Check in automatically' },
   { value: 'choose', label: 'Review before check-in' },
 ];
+const CAMERA: { value: ScannerDraft['camera']; label: string }[] = [
+  { value: 'on', label: 'On' },
+  { value: 'off', label: 'Off' },
+];
 const ROLE = [
   { value: 'door', label: 'Door' },
   { value: 'desk', label: 'Desk' },
@@ -218,6 +222,12 @@ export function ScannerFields({ draft, onChange, errors, mode }: ScannerFieldsPr
                   />
                 )}
               </FormField>
+              <SegmentedControl
+                label="Camera starts"
+                value={draft.camera}
+                onValueChange={(camera) => onChange({ camera })}
+                options={CAMERA}
+              />
               <SwitchRow
                 label="Look up people by name or email"
                 checked={draft.lookup}
