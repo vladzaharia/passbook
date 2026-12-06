@@ -1,4 +1,4 @@
-/* Two groups of four. Row by default; `auto` stacks below 360 px of container width.
+/* Two groups of four. Row by default; `auto` stacks under 7em of container width (the code in one row).
    The box is the container: a container cannot query itself. */
 .wl-quad-box {
   display: block;
@@ -23,7 +23,7 @@
 .wl-quad[data-tone="two-tone"] .wl-quad-ch[data-kind="digit"] {
   color: var(--quad-digit, light-dark(#0076c3, #85c4ff));
 }
-@container (max-width: 359px) {
+@container (max-width: 7em) {
   .wl-quad[data-layout="auto"] {
     flex-direction: column;
   }
@@ -38,7 +38,7 @@
   border-radius: 0.75rem;
   background: var(--pk-surface-raised);
 }
-.wl-quad-card .wl-quad {
+.wl-quad-card .wl-quad-box {
   font-size: 1.75rem;
   line-height: 2.25rem;
   font-weight: 600;

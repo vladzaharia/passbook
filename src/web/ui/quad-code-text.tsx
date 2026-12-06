@@ -3,7 +3,7 @@ import './quad-code-text.css';
 
 export type QuadCodeTextProps = {
   code: string;
-  /** `auto` stacks below 360 px of container width. */
+  /** `auto` stacks when the container is under 7em, about the code in one row. */
   layout?: 'row' | 'stack' | 'auto';
   tone?: 'plain' | 'two-tone';
   className?: string;
