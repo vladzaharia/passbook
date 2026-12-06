@@ -5842,10 +5842,10 @@
       "version": "04040404040404040404040404040404040404040404040404040404",
       "sig": "abababababababababababababababababababababababababababababababababababababababababababababababababababababababab",
       "auth1": "5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a5a",
-      "purpose": "blank",
       "transport": "builtin",
-      "keysetId": "0193a1b2-7c00-7000-8000-000000000041",
-      "idem": "program-0001"
+      "idem": "program-0001",
+      "jobId": "0193a1b2-7c00-7000-8000-000000000063",
+      "keyingId": "0193a1b2-7c00-7000-8000-1d2ec3ffcb43"
     },
     "response": {
       "id": "0193a1b2-7c00-7000-8000-000000000043",
@@ -7726,6 +7726,24 @@
           ]
         }
       ]
+    }
+  },
+  "scan.postScanTagJobsByIdTags": {
+    "request": {
+      "idem": "idem ok ok",
+      "read": {
+        "uid": "04A3B2C1D5E680",
+        "uidRandom": false,
+        "tech": "a",
+        "source": "native"
+      }
+    },
+    "response": {
+      "linked": true,
+      "tier": "secure",
+      "hint": "0169",
+      "scope": "pass",
+      "bindingId": "0193a1b2-7c00-7000-8000-369dc80664c8"
     }
   }
 }

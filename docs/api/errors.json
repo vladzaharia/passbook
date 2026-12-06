@@ -9240,6 +9240,15 @@
       ]
     },
     {
+      "code": "TAG_PASSWORD_LOCKED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "nfc"
+      ]
+    },
+    {
       "code": "TAG_PASS_EXPIRED",
       "statuses": [
         409
