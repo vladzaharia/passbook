@@ -296,7 +296,7 @@ describe('the invitation page', () => {
       JSON.stringify({ secret: SECRET, until: Date.now() + 60_000 }),
     );
     await renderApp('/invite', {
-      session: 'strong',
+      session: 'user',
       handlers: {
         ...previewed(preview()),
         '/api/v1/invitations/accept': () =>
