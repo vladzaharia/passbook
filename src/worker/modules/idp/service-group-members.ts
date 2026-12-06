@@ -1,7 +1,7 @@
 import type { CreateGroupMember, GroupMember } from '../../../shared/contracts/idp-access.ts';
 import type { Actor as PlatformActor } from '../../platform/actor.ts';
 import { batch, classifyD1Error } from '../../platform/db.ts';
-import { ConflictError, NotFoundError } from '../../platform/errors.ts';
+import { ConflictError, NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
 import { requireUser } from '../users/service.ts';
@@ -16,7 +16,7 @@ import {
   removeMemberStmt,
 } from './repo-group-members.ts';
 import { identityOfSubject, subjectsOfUser } from './repo-sources.ts';
-import { usersMembers } from './repo-users-member.ts';
+import { usersMembersPage } from './repo-users-member.ts';
 import { requireLiveGroup } from './service-group-rules.ts';
 
 const refused = () =>
@@ -35,18 +35,34 @@ async function subjectOfUser(ctx: ServiceContext, userId: string): Promise<strin
   return subject;
 }
 
-export async function listMembers(ctx: ServiceContext, key: string): Promise<GroupMember[]> {
+const PAGE = 100;
+
+export async function listMembers(
+  ctx: ServiceContext,
+  key: string,
+  cursor?: string,
+): Promise<{ items: GroupMember[]; nextCursor: string | null }> {
   // The users group follows PassBook access: its members are the accounts PassBook added, never edited by hand.
-  if (key === 'users')
-    return (await usersMembers(ctx.env.DB)).map((m) => ({
-      id: m.subject,
-      subject: m.subject,
-      userId: m.user_id,
-      source: 'derived',
-      createdAt: m.added_at,
-    }));
+  if (key === 'users') {
+    const offset = cursor === undefined ? 0 : Number(cursor);
+    if (!Number.isSafeInteger(offset) || offset < 0)
+      throw new ValidationError('Invalid cursor.', [], 'VALIDATION');
+    const rows = await usersMembersPage(ctx.env.DB, PAGE + 1, offset);
+    return {
+      items: rows.slice(0, PAGE).map((m) => ({
+        id: m.subject,
+        subject: m.subject,
+        userId: m.user_id,
+        name: m.name,
+        email: m.email,
+        source: 'derived' as const,
+        createdAt: m.added_at,
+      })),
+      nextCursor: rows.length > PAGE ? String(offset + PAGE) : null,
+    };
+  }
   await requireLiveGroup(ctx.env.DB, key);
-  return (await liveMembersOfGroup(ctx.env.DB, key)).map(toMember);
+  return { items: (await liveMembersOfGroup(ctx.env.DB, key)).map(toMember), nextCursor: null };
 }
 
 export async function addMember(

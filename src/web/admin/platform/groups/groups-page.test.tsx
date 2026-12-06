@@ -69,6 +69,7 @@ const connected = (v = true) => ({
   lastScimAt: null,
   drift: {},
   breakerOpen: false,
+  protectedMembers: true,
 });
 const handlers = (over: Record<string, (u: URL, i?: RequestInit) => Response> = {}) => ({
   '/api/v1/platform/idp': () => json(connected()),
@@ -285,7 +286,15 @@ describe('Group detail', () => {
     [`/api/v1/platform/idp/groups/${key}/members`]: () =>
       json({
         items: [
-          { id: 'm1', subject: 'a1b2c3d4-e5f6-7788', userId: null, source: 'manual', createdAt: 1 },
+          {
+            id: 'm1',
+            subject: 'a1b2c3d4-e5f6-7788',
+            userId: null,
+            source: 'manual',
+            createdAt: 1,
+            name: null,
+            email: null,
+          },
         ],
         nextCursor: null,
       }),

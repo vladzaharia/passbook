@@ -60,6 +60,7 @@ const idp = {
   lastScimAt: null,
   drift: {},
   breakerOpen: false,
+  protectedMembers: true,
 };
 
 async function watch(page: Page) {
@@ -94,6 +95,9 @@ for (const s of STATES) {
           userId: id,
           connected: true,
           platformAdmin: false,
+          adminGrant: false,
+          adminPending: false,
+          inUsersGroup: true,
           disabled: false,
           linked: true,
           account: { class: 'created', disabledInIdp: false },

@@ -1,8 +1,8 @@
 /** Scanner, admin and portal words for badge sign-in, overrides and levels. */
 export const SCAN_BADGE_COPY = {
-  useBadge: 'Use badge',
+  useBadge: 'BadgeIn',
   namePin: 'Name and PIN',
-  askManager: 'Ask a manager',
+  askManager: 'Ask remotely',
   enterPin: 'Enter your PIN',
   /** One message for not linked, not found, inactive and below level. */
   cantSignIn: "This badge can't sign in here.",
@@ -15,7 +15,7 @@ export const SCAN_BADGE_COPY = {
   needsTop: 'Needs Polaris ID.',
   goToDevice: 'Go to device',
   isComing: '{name} is coming',
-  needsManagerHere: 'Needs a manager here',
+  needsManagerHere: 'Needs a Greenlight at this device',
   receipt: 'You approved {summary} on {device} at {time}.',
   notMe: 'Not me',
   pinSet: 'PIN set',
@@ -29,7 +29,7 @@ export const SCAN_BADGE_COPY = {
   linkedNotice: 'Your pass {name} can now sign in to scanning at {org}.',
   stepUp: 'Confirm with Polaris ID',
   showBadge: 'Show your badge',
-  askingManager: 'Asking a manager',
+  askingManager: 'Asking for a Greenlight',
   goToNamed: 'Go to {device}',
   needsScanCode: 'Needs a scan-code barcode.',
   thisHour: 'This hour',
@@ -93,7 +93,7 @@ export const BADGE_SETUP_COPY = {
   webScanner: 'Web scanner',
   doneReady: 'Badge ready',
   doneAlmost: 'Almost there',
-  doneHint: 'On a scanner, tap Use badge.',
+  doneHint: 'On a scanner, tap BadgeIn.',
   claimed: 'Claimed',
   fix: 'Fix',
   get: 'Get',

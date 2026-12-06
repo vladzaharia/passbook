@@ -77,7 +77,7 @@ function Harness({ start, sent }: { start: ScanState; sent: unknown[] }) {
 }
 
 describe('a Desk moves a lost tag', () => {
-  it('finishes after one PIN, not an endless Ask a manager', () => {
+  it('finishes after one PIN, not an endless Ask remotely', () => {
     const started = fixtureState({ started: true, camera: 'live' });
     const opened = step(started, { type: 'assign.open', from: 'menu' }, at(0)).state;
     const r1 = run(opened, [100, tagReadEvent(tagOf())]);
@@ -100,7 +100,7 @@ describe('a Desk moves a lost tag', () => {
     ]);
     const sent: unknown[] = [];
     render(<Harness start={r4.state} sent={sent} />);
-    fireEvent.click(screen.getByRole('button', { name: 'Ask a manager' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Ask remotely' }));
     const field = screen.getByTestId('scan-approval').querySelector('input') as HTMLInputElement;
     fireEvent.change(field, { target: { value: '123456' } });
     fireEvent.submit(screen.getByTestId('scan-approval'));
@@ -108,8 +108,8 @@ describe('a Desk moves a lost tag', () => {
       (c) => (c as { c: string; body?: { preview?: boolean } }).c === 'assign.bind' && true,
     ) as { body: { preview: boolean; move?: boolean; approval?: { pin: string } } } | undefined;
     expect(bind?.body).toMatchObject({ preview: false, move: true, approval: { pin: '123456' } });
-    // One request is in flight: no second Ask a manager, no preview sent again.
-    expect(screen.queryByRole('button', { name: 'Ask a manager' })).toBeNull();
+    // One request is in flight: no second Ask remotely, no preview sent again.
+    expect(screen.queryByRole('button', { name: 'Ask remotely' })).toBeNull();
     expect(sent.filter((c) => (c as { c: string }).c === 'assign.bind')).toHaveLength(1);
   });
 });

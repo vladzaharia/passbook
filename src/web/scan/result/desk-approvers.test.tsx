@@ -41,7 +41,7 @@ describe('who may approve in the scanner', () => {
     const d = deskOf(loop, { ...as('desk', 'g1'), staffList: LIST.slice(0, 2) }, vi.fn());
     const onApprove = vi.fn();
     render(<VerdictCard outcome={needs()} desk={{ ...d, onApprove }} />);
-    expect(screen.getByTestId('scan-verdict')).toHaveTextContent('Needs a manager or desk lead');
+    expect(screen.getByTestId('scan-verdict')).toHaveTextContent('Needs a Greenlight');
     fireEvent.click(screen.getByTestId('scan-manager-pin'));
     // Two may approve: nobody is chosen for the person.
     expect(screen.getByLabelText('Approver')).toBeVisible();
@@ -56,7 +56,7 @@ describe('who may approve in the scanner', () => {
   it('keeps the Manager words under Managers', () => {
     const d = deskOf(loop, as('managers', 'g1'), vi.fn());
     render(<VerdictCard outcome={needs()} desk={d} />);
-    expect(screen.getByTestId('scan-verdict')).toHaveTextContent('Needs a manager');
+    expect(screen.getByTestId('scan-verdict')).toHaveTextContent('Needs a Greenlight');
     expect(screen.getByTestId('scan-verdict')).not.toHaveTextContent('desk lead');
   });
 });

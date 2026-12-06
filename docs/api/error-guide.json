@@ -2549,6 +2549,24 @@
     "fix": "Pause the session instead, or add scanning hours.",
     "retryable": false
   },
+  "PRACTICE_MANAGER_UNAVAILABLE": {
+    "title": "Practice not ready",
+    "when": "The practice manager could not be made for this org.",
+    "fix": "Send the request again.",
+    "retryable": true
+  },
+  "PRACTICE_REQUIRED": {
+    "title": "Practice first",
+    "when": "The session requires practice and this person has not finished the practice round.",
+    "fix": "Have the person finish the practice round in Test, then sign in again.",
+    "retryable": false
+  },
+  "SCANNING_SESSION_TEST": {
+    "title": "Live sessions only",
+    "when": "The setting applies to live sessions and this session is a Test session.",
+    "fix": "Change the setting on the live session.",
+    "retryable": false
+  },
   "SCANNING_SESSION_ARCHIVED": {
     "title": "Scanning session archived",
     "when": "The session is archived and read-only.",
@@ -5423,6 +5441,12 @@
     "fix": "Resume the kiosk, then repeat the request.",
     "retryable": false
   },
+  "KIOSK_APPROVAL_CAPPED": {
+    "title": "Kiosk approvals capped",
+    "when": "This person or this kiosk reached the hourly limit of staff approvals.",
+    "fix": "Try again in the next hour, or admit the guest from a staff device.",
+    "retryable": false
+  },
   "KIOSK_PIN_LOCKED": {
     "title": "Kiosk PIN locked",
     "when": "Too many wrong staff PINs were entered at this kiosk, or at the org's kiosks, today.",
@@ -5687,6 +5711,12 @@
     "fix": "Create the kit with POST /api/v1/scan-practice/kits, then send the request again.",
     "retryable": false
   },
+  "PRACTICE_CODES_NOT_FOUND": {
+    "title": "No practice codes",
+    "when": "This device has no practice kit to read: it is not a Test device with a signed-in staff member, or its kit is not set up.",
+    "fix": "Set up the practice kit in the Console, then open the practice view on a Test device again.",
+    "retryable": false
+  },
   "PRACTICE_SETTINGS": {
     "title": "Practice settings not mirrorable",
     "when": "The Live session's settings cannot be copied to a Test session.",
@@ -5902,5 +5932,29 @@
     "when": "The hold on the tag lapsed before the write finished.",
     "fix": "Start the write again.",
     "retryable": true
+  },
+  "CLI_AUTH_PENDING": {
+    "title": "Sign-in pending",
+    "when": "The device code has not been approved yet.",
+    "fix": "Keep polling at the interval given, until the code is approved or expires.",
+    "retryable": true
+  },
+  "CLI_SLOW_DOWN": {
+    "title": "Polling too fast",
+    "when": "The device-code poll came sooner than the interval allows.",
+    "fix": "Wait the interval, then poll again; add 5 seconds to it.",
+    "retryable": true
+  },
+  "ACCOUNT_DISABLED": {
+    "title": "Account disabled",
+    "when": "The account behind this sign-in is disabled.",
+    "fix": "Ask the organization owner to enable the account.",
+    "retryable": false
+  },
+  "APPLE_UNAUTHORIZED": {
+    "title": "Apple refused the request",
+    "when": "Apple's web service refused the request as unauthorized.",
+    "fix": "Send the request again with the pass's current authentication token.",
+    "retryable": false
   }
 }
