@@ -89,10 +89,10 @@ function newOrgRows(ctx: ServiceContext, a: PlatformAccept, gateParams: SqlValue
   return rows;
 }
 
-const STANDARD_ORG = `EXISTS (SELECT 1 FROM orgs WHERE id = ? AND kind = 'standard' AND personal_user_id IS NULL)`;
+const STANDARD_ORG = `EXISTS (SELECT 1 FROM orgs WHERE id = ? AND kind = 'standard' AND status = 'active' AND personal_user_id IS NULL)`;
 const LIVE_LINK = `EXISTS (SELECT 1 FROM scan_staff WHERE org_id = ? AND user_id = ? AND disabled_at IS NULL)`;
 const STAFF_SLOT = `COALESCE((SELECT CASE json_type(v.value) WHEN 'null' THEN 1
-    WHEN 'integer' THEN (SELECT COUNT(*) FROM scan_staff st WHERE st.org_id = ? AND st.disabled_at IS NULL) < CAST(v.value AS INTEGER)
+    WHEN 'integer' THEN (SELECT COUNT(*) FROM scan_staff st WHERE st.org_id = ? AND st.disabled_at IS NULL AND st.practice = 0) < CAST(v.value AS INTEGER)
     ELSE 0 END FROM org_entitlement_values v WHERE v.org_id = ? AND v.key = 'scanning.staff'), 0)`;
 
 /**
@@ -109,8 +109,12 @@ function staffLink(
   gateParams: SqlValue[],
 ): D1PreparedStatement[] {
   const db = ctx.env.DB;
-  const member = `EXISTS (SELECT 1 FROM org_memberships m WHERE m.id = ? AND m.org_id = ? AND m.user_id = ?)`;
-  const memberParams = [o.membershipId, o.orgId, a.userId];
+  // A staff-only org has no membership: the guard is the gate, the org and the seat.
+  const member =
+    o.membershipId === null
+      ? '1 = 1'
+      : `EXISTS (SELECT 1 FROM org_memberships m WHERE m.id = ? AND m.org_id = ? AND m.user_id = ?)`;
+  const memberParams = o.membershipId === null ? [] : [o.membershipId, o.orgId, a.userId];
   const written = `EXISTS (SELECT 1 FROM scan_staff WHERE id = ? AND org_id = ? AND user_id = ?)`;
   const entry = (
     action: string,
@@ -209,7 +213,7 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
       db,
       `UPDATE platform_invitations SET accepted_at = ?, accepted_subject = ?, accepted_org_id = ?
        WHERE id = ? AND (${open.sql})`,
-      [a.now, a.subject, a.orgs[0]?.orgId ?? null, a.id, ...open.params],
+      [a.now, a.subject, a.orgs[0]?.invitationId ? a.orgs[0].orgId : null, a.id, ...open.params],
     ),
     ...newOrgRows(ctx, a, gateParams),
     ...a.groups.map((key, i) =>
@@ -247,7 +251,7 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
         ]
       : []),
     ...a.orgs.flatMap((o) => [
-      ...(o.mode === 'existing'
+      ...(o.mode === 'existing' && o.invitationId !== null
         ? [
             stmt(
               db,
@@ -256,20 +260,26 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
               [a.now, o.invitationId, ...gateParams],
             ),
           ]
-        : [
-            after(
-              `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
+        : o.mode === 'new'
+          ? [
+              after(
+                `INSERT INTO org_invitations (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
              SELECT ?, ?, ?, '["org_admin"]', ?, ?, ?, ?`,
-              [o.invitationId, o.orgId, a.email, o.tokenHash, a.now, a.now, a.now],
-            ),
-          ]),
-      stmt(
-        db,
-        `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at, joined_at)
+                [o.invitationId, o.orgId, a.email, o.tokenHash, a.now, a.now, a.now],
+              ),
+            ]
+          : []),
+      ...(o.membershipId === null || o.invitationId === null
+        ? []
+        : [
+            stmt(
+              db,
+              `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at, joined_at)
              SELECT ?, i.org_id, ?, i.id, i.roles, ?, ? FROM org_invitations i
              WHERE i.id = ? AND i.accepted_at = ? AND ${gate}`,
-        [o.membershipId, a.userId, a.now, a.now, o.invitationId, a.now, ...gateParams],
-      ),
+              [o.membershipId, a.userId, a.now, a.now, o.invitationId, a.now, ...gateParams],
+            ),
+          ]),
       ...(o.staff && a.userId ? staffLink(ctx, a, o, o.staff, gate, gateParams) : []),
       ...(o.mode === 'new'
         ? [
@@ -283,8 +293,12 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
             }),
           ]
         : []),
-      userAudit(o.orgId, 'org_invitation.accept', 'org_invitation', o.invitationId),
-      userAudit(o.orgId, 'org_membership.create', 'org_membership', o.membershipId),
+      ...(o.membershipId === null || o.invitationId === null
+        ? []
+        : [
+            userAudit(o.orgId, 'org_invitation.accept', 'org_invitation', o.invitationId),
+            userAudit(o.orgId, 'org_membership.create', 'org_membership', o.membershipId),
+          ]),
     ]),
     audit({
       actorType: 'system',
@@ -309,14 +323,26 @@ export async function acceptPlatform(ctx: ServiceContext, a: PlatformAccept): Pr
       },
     }),
     // json('{') is malformed: the error rolls the whole batch back when a made or wanted org lacks its membership.
-    ...a.orgs.map((o) =>
-      stmt(
-        db,
-        `SELECT json('{') WHERE (${gate} AND NOT EXISTS (SELECT 1 FROM org_memberships m
+    ...a.orgs.flatMap((o) =>
+      o.membershipId === null || o.invitationId === null
+        ? []
+        : [
+            stmt(
+              db,
+              `SELECT json('{') WHERE (${gate} AND NOT EXISTS (SELECT 1 FROM org_memberships m
                 WHERE m.id = ? AND m.invitation_id = ? AND m.org_id = ?))
               OR (EXISTS (SELECT 1 FROM orgs WHERE id = ? AND created_at = ?) AND NOT ${gate})`,
-        [...gateParams, o.membershipId, o.invitationId, o.orgId, o.orgId, a.now, ...gateParams],
-      ),
+              [
+                ...gateParams,
+                o.membershipId,
+                o.invitationId,
+                o.orgId,
+                o.orgId,
+                a.now,
+                ...gateParams,
+              ],
+            ),
+          ],
     ),
   ];
   try {

@@ -5,6 +5,7 @@ import { baseUrl } from '../../../platform/env.ts';
 import { AppError, ConflictError } from '../../../platform/errors.ts';
 import { sha256Hex } from '../../../platform/ids.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
+import { userName } from '../../orgs/repo-members.ts';
 import { mailAdmins } from '../admin-mail.ts';
 import { idpClient } from '../client.ts';
 import { idpCodeOf } from '../errors.ts';
@@ -46,21 +47,18 @@ async function grantedByOf(
 
 const SLUG_TRIES = 3;
 
-/** An unusable PIN hash: the staff row signs nobody in until a PIN is set. */
-const staffLinkOf = (ctx: ServiceContext, invite: PlatformInvite, staff: boolean) =>
-  staff
-    ? {
-        id: ctx.ids.id(),
-        name: invite.row.name ?? invite.row.email,
-        pinHash: `!${ctx.ids.token(16)}`,
-      }
-    : null;
+/** An unusable PIN hash: the staff row signs nobody in until a PIN is set. The name is never the address. */
+const staffLinkOf = (ctx: ServiceContext, name: string, staff: boolean) =>
+  staff ? { id: ctx.ids.id(), name, pinHash: `!${ctx.ids.token(16)}` } : null;
+
+const STAFF_NAME_FALLBACK = 'Staff';
 
 /** The orgs the accept joins or makes, the first first; a new org takes its slug, or the first free `slug-N` (N from 2). */
 async function orgsOf(
   ctx: ServiceContext,
   invite: PlatformInvite,
   from: number,
+  staffName: string,
 ): Promise<AcceptOrg[]> {
   const { row } = invite;
   const out: AcceptOrg[] = [];
@@ -77,7 +75,7 @@ async function orgsOf(
       tokenHash: await sha256Hex(`${INVITE_PREFIX.member}${ctx.ids.token(32)}`),
       suffix,
       membershipId: ctx.ids.id(),
-      staff: staffLinkOf(ctx, invite, staff),
+      staff: staffLinkOf(ctx, staffName, staff),
     };
   };
   if (row.org_invitation_id !== null) {
@@ -87,7 +85,7 @@ async function orgsOf(
       orgId: row.org_invitation_org,
       invitationId: row.org_invitation_id,
       membershipId: ctx.ids.id(),
-      staff: staffLinkOf(ctx, invite, row.org_staff === 1),
+      staff: staffLinkOf(ctx, staffName, row.org_staff === 1),
     });
   } else if (row.new_org !== null) {
     out.push(await newOrg(JSON.parse(row.new_org) as NewOrgSpec, row.org_staff === 1));
@@ -99,8 +97,8 @@ async function orgsOf(
             mode: 'existing',
             orgId: o.orgId,
             invitationId: o.invitationId,
-            membershipId: ctx.ids.id(),
-            staff: staffLinkOf(ctx, invite, o.staff),
+            membershipId: o.invitationId === null ? null : ctx.ids.id(),
+            staff: staffLinkOf(ctx, staffName, o.staff),
           }
         : await newOrg(o, o.staff),
     );
@@ -125,9 +123,11 @@ export async function acceptPlatformSubject(
   const grantedBy = await grantedByOf(ctx, invite, userId);
   if (platformSignInRoles(invite).length > 0 && !userId) throw platformChanged();
   const adminGrantId = ctx.ids.id();
+  const staffName =
+    (userId && (await userName(ctx.env.DB, userId))) || row.name || STAFF_NAME_FALLBACK;
   let landed = false;
   for (let attempt = 0, from = 0; attempt < SLUG_TRIES && !landed; attempt++) {
-    const orgs = await orgsOf(ctx, invite, from);
+    const orgs = await orgsOf(ctx, invite, from, staffName);
     try {
       landed = await acceptPlatform(ctx, {
         id: row.id,

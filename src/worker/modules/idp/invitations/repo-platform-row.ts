@@ -37,7 +37,7 @@ export interface PlatformRow {
   accepted_subject: string | null;
   /** 1 when the creating key is no longer live, or its creating person no longer an active platform admin: it ended. */
   creator_dead: number;
-  /** 1 when its paired org invitation was revoked, replaced by a resend, or expired: it ended (`state` is revoked); expiring together with the claim window is not ending. */
+  /** 1 when every paired org invitation (the first org's and the others') was revoked, replaced by a resend, or expired: it ended (`state` is revoked); expiring together with the claim window is not ending. While one stays open it is 0, and an accept that needs a withdrawn one fails. */
   org_ended: number;
   /** The person's name, or the key's. */
   creator_name: string | null;
@@ -54,9 +54,13 @@ export function columns(now: number) {
   (SELECT o.name FROM orgs o WHERE o.id = COALESCE(platform_invitations.accepted_org_id,
     (SELECT org_id FROM org_invitations WHERE id = platform_invitations.org_invitation_id))) AS org_name,
   CASE WHEN ${live.sql} THEN 0 ELSE 1 END AS creator_dead,
-  CASE WHEN org_invitation_id IS NOT NULL AND NOT EXISTS (SELECT 1 FROM org_invitations i
-    WHERE i.id = platform_invitations.org_invitation_id AND i.revoked_at IS NULL AND i.accepted_at IS NULL
-      AND (i.expires_at > ? OR i.expires_at >= platform_invitations.claim_until)) THEN 1 ELSE 0 END AS org_ended,
+  CASE WHEN (org_invitation_id IS NOT NULL OR EXISTS (SELECT 1 FROM json_each(platform_invitations.more_orgs) j
+      WHERE json_extract(j.value, '$.invitationId') IS NOT NULL))
+    AND NOT EXISTS (SELECT 1 FROM org_invitations i
+      WHERE (i.id = platform_invitations.org_invitation_id
+          OR i.id IN (SELECT json_extract(j.value, '$.invitationId') FROM json_each(platform_invitations.more_orgs) j))
+        AND i.revoked_at IS NULL AND i.accepted_at IS NULL
+        AND (i.expires_at > ? OR i.expires_at >= platform_invitations.claim_until)) THEN 1 ELSE 0 END AS org_ended,
   COALESCE((SELECT name FROM api_keys WHERE id = platform_invitations.created_by_key),
     (SELECT name FROM users WHERE id = platform_invitations.created_by_user)) AS creator_name`,
     params: [...live.params, now],
@@ -73,7 +77,8 @@ export interface NewOrgSpec {
 export type MoreOrg =
   | {
       mode: 'existing';
-      invitationId: string;
+      /** Null for a staff-only org: no paired org invitation, no membership. */
+      invitationId: string | null;
       orgId: string;
       name: string;
       roles: OrgRole[];
@@ -92,8 +97,8 @@ export interface OrgView {
 export const moreOrgsOf = (row: PlatformRow): MoreOrg[] =>
   row.more_orgs ? (JSON.parse(row.more_orgs) as MoreOrg[]) : [];
 
-/** The first org a row brings, for the API: null without one; a new org's id is null until accepted. */
-export function platformOrg(row: PlatformRow): OrgView | null {
+/** The org held by the row's own columns (a console or new org), null when every org is staff-only. */
+function headOrg(row: PlatformRow): OrgView | null {
   if (row.org_invitation_id !== null)
     return {
       mode: 'existing',
@@ -113,12 +118,11 @@ export function platformOrg(row: PlatformRow): OrgView | null {
   };
 }
 
-/** Every org a row brings, the first one first. */
+/** Every org a row brings: the head org first when there is one, then the others in order. */
 export function platformOrgs(row: PlatformRow): OrgView[] {
-  const first = platformOrg(row);
-  if (!first) return [];
+  const first = headOrg(row);
   return [
-    first,
+    ...(first ? [first] : []),
     ...moreOrgsOf(row).map(
       (o): OrgView =>
         o.mode === 'existing'
@@ -127,3 +131,16 @@ export function platformOrgs(row: PlatformRow): OrgView[] {
     ),
   ];
 }
+
+/** The first org a row brings, for the API: null without one; a new org's id is null until accepted. */
+export const platformOrg = (row: PlatformRow): OrgView | null => platformOrgs(row)[0] ?? null;
+
+/** True when the row grants a console membership somewhere: a new org, or an existing one with roles. */
+export const rowHasConsole = (row: PlatformRow): boolean =>
+  row.org_invitation_id !== null ||
+  row.new_org !== null ||
+  moreOrgsOf(row).some((o) => o.mode === 'new' || o.roles.length > 0);
+
+/** True when the row links staff in some org. */
+export const rowHasStaff = (row: PlatformRow): boolean =>
+  row.org_staff === 1 || moreOrgsOf(row).some((o) => o.staff);

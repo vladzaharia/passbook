@@ -34,6 +34,7 @@ import {
 import {
   assertSupportSignsIn,
   checkProvisionRate,
+  isStaffOnly,
   type PreparedOrg,
   prepareProvisionOrg,
   undoProvisionOrg,
@@ -93,13 +94,15 @@ async function issue(
     await undoAll();
     throw error;
   }
-  const [head, ...rest] = prepared;
-  const more: MoreOrg[] = rest.map((p, i): MoreOrg => {
-    const o = input.orgs[i + 1];
+  // The row's own columns hold the first org that is not staff-only; the others go to `more_orgs`.
+  const headAt = input.orgs.findIndex((o) => !isStaffOnly(o));
+  const head = headAt >= 0 ? prepared[headAt] : undefined;
+  const rest = prepared.flatMap((p, i) => (i === headAt ? [] : [{ p, o: input.orgs[i] }]));
+  const more: MoreOrg[] = rest.map(({ p, o }): MoreOrg => {
     if (o?.mode === 'existing')
       return {
         mode: 'existing',
-        invitationId: p.orgInvitationId ?? '',
+        invitationId: p.orgInvitationId,
         orgId: o.orgId,
         name: p.orgName ?? '',
         roles: o.roles,
@@ -122,7 +125,7 @@ async function issue(
         support: input.support,
         orgInvitationId: head?.orgInvitationId ?? null,
         newOrg: head?.newOrg ?? null,
-        orgStaff: input.orgs[0]?.staff ?? false,
+        orgStaff: headAt >= 0 ? (input.orgs[headAt]?.staff ?? false) : false,
         moreOrgs: more,
         createdByUser: actor.userId,
         createdByKey: actor.keyId,
@@ -142,6 +145,8 @@ async function issue(
     await undoAll();
     throw (await secondOpen(db, input.email, now, error)) ? pending() : error;
   }
+  const shownAt = Math.max(headAt, 0);
+  const shown = prepared[shownAt] ? { p: prepared[shownAt], o: input.orgs[shownAt] } : null;
   const link = `${baseUrl(ctx.env)}${INVITE_PATH}#${secret}`;
   try {
     await createEmailBindingMailer(ctx.env).send({
@@ -157,14 +162,14 @@ async function issue(
           personal: input.personal,
           platformAdmin: input.platformAdmin,
           groups: input.groups.length,
-          org: head?.orgName
+          org: shown?.p.orgName
             ? {
-                mode: input.orgs[0]?.mode ?? 'new',
-                name: head.orgName,
-                roles: input.orgs[0]?.mode === 'existing' ? input.orgs[0].roles : [],
+                mode: shown.o?.mode ?? 'new',
+                name: shown.p.orgName,
+                roles: shown.o?.mode === 'existing' ? shown.o.roles : [],
               }
             : null,
-          moreOrgs: rest.length,
+          moreOrgs: prepared.length > 0 ? prepared.length - 1 : 0,
         },
       }),
     });
@@ -210,16 +215,21 @@ export async function createPlatformInvitation(
   // Platform Admin implies developer access, which the person signs in with to accept.
   const developer = input.developer || input.platformAdmin;
   assertSupportSignsIn({ ...input, developer, org: input.orgs[0] });
-  await assertLive(ctx, { developer, org: input.orgs.length > 0 });
+  await assertLive(ctx, { developer, org: input.orgs.some((o) => !isStaffOnly(o)) });
+  // The row keeps its first Console org in the head columns; a row of Staff-only orgs needs another grant to be valid.
+  if (
+    input.orgs.length > 0 &&
+    input.orgs.every(isStaffOnly) &&
+    !(developer || input.support || input.personal || input.groups.length > 0)
+  )
+    throw new ValidationError(PROVISION_COPY.staffAlone, [
+      { path: 'orgs.0.roles', message: PROVISION_COPY.staffAlone },
+    ]);
   await assertGroupsKnown(ctx, input.groups);
   const orgNames: (string | null)[] = [];
   for (const [i, o] of input.orgs.entries()) orgNames.push(await checkOrgAt(ctx, actor, o, i));
   if (await openPlatformFor(ctx.env.DB, input.email, ctx.clock.now())) throw pending();
-  await checkProvisionRate(
-    ctx,
-    actor,
-    input.orgs.some((o) => o.mode === 'new'),
-  );
+  await checkProvisionRate(ctx, actor, input.orgs.filter((o) => o.mode === 'new').length);
   return issue(ctx, actor, 'create', {
     email: input.email,
     name: input.name ?? null,
@@ -247,7 +257,10 @@ export async function resendPlatformInvitation(
     throw new ConflictError('This invitation has ended.', 'PLATFORM_INVITE_CONFLICT');
   await assertMayInviteAdmin(ctx, actor, invite.platformAdmin);
   const orgs = orgsOfRow(old);
-  await assertLive(ctx, { developer: invite.developer, org: orgs.length > 0 });
+  await assertLive(ctx, {
+    developer: invite.developer,
+    org: orgs.some((o) => !isStaffOnly(o)),
+  });
   // Every check runs before the old row ends, so a refusal leaves it as it was.
   const orgNames: (string | null)[] = [];
   for (const [i, o] of orgs.entries()) orgNames.push(await checkOrgAt(ctx, actor, o, i, id));

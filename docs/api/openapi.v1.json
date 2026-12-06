@@ -71156,8 +71156,8 @@
                         "billing"
                       ]
                     },
-                    "minItems": 1,
-                    "maxItems": 8
+                    "maxItems": 8,
+                    "default": []
                   },
                   "staff": {
                     "type": "boolean",
@@ -71166,8 +71166,7 @@
                 },
                 "required": [
                   "mode",
-                  "orgId",
-                  "roles"
+                  "orgId"
                 ],
                 "additionalProperties": false
               },
@@ -71248,8 +71247,8 @@
                           "billing"
                         ]
                       },
-                      "minItems": 1,
-                      "maxItems": 8
+                      "maxItems": 8,
+                      "default": []
                     },
                     "staff": {
                       "type": "boolean",
@@ -71258,8 +71257,7 @@
                   },
                   "required": [
                     "mode",
-                    "orgId",
-                    "roles"
+                    "orgId"
                   ],
                   "additionalProperties": false
                 },

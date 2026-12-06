@@ -13960,7 +13960,7 @@ export type PlatformInvitationsCreateParams = {
   org?: {
     mode: "existing";
     orgId: string;
-    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+    roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     staff?: boolean;
   } | {
     mode: "new";
@@ -13972,7 +13972,7 @@ export type PlatformInvitationsCreateParams = {
   orgs?: Array<{
     mode: "existing";
     orgId: string;
-    roles: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
+    roles?: Array<"org_admin" | "manager" | "pass_operator" | "read_only" | "integration_admin" | "template_author" | "template_reviewer" | "billing">;
     staff?: boolean;
   } | {
     mode: "new";

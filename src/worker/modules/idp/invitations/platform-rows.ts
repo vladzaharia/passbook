@@ -6,26 +6,31 @@ import { idpReady } from '../../dev-access/availability.ts';
 import { idpClient, idpConfigured } from '../client.ts';
 import { checkProvisionOrg, type PreparedOrg, undoProvisionOrg } from './provision-org.ts';
 import { type PlatformRow, revokePlatform } from './repo-platform.ts';
-import { moreOrgsOf, type NewOrgSpec, platformOrg } from './repo-platform-row.ts';
+import { moreOrgsOf, type NewOrgSpec, platformOrgs } from './repo-platform-row.ts';
 import { withdrawSetups } from './withdraw.ts';
 
 /** The org choices a stored row stands for, to check and write again. */
 export function orgsOfRow(row: PlatformRow): PlatformInvitationOrgInput[] {
-  const org = platformOrg(row);
-  if (!org) return [];
-  const spec = JSON.parse(row.new_org ?? '{}') as NewOrgSpec;
-  const first: PlatformInvitationOrgInput =
-    org.mode === 'existing' && org.id
-      ? { mode: 'existing', orgId: org.id, roles: org.roles, staff: org.staff }
-      : {
-          mode: 'new',
-          name: spec.name,
-          slug: spec.slug,
-          preset: spec.preset as never,
-          staff: org.staff,
-        };
+  const head: PlatformInvitationOrgInput[] = [];
+  if (row.org_invitation_id !== null || row.new_org !== null) {
+    const org = platformOrgs(row)[0];
+    if (org) {
+      const spec = JSON.parse(row.new_org ?? '{}') as NewOrgSpec;
+      head.push(
+        org.mode === 'existing' && org.id
+          ? { mode: 'existing', orgId: org.id, roles: org.roles, staff: org.staff }
+          : {
+              mode: 'new',
+              name: spec.name,
+              slug: spec.slug,
+              preset: spec.preset as never,
+              staff: org.staff,
+            },
+      );
+    }
+  }
   return [
-    first,
+    ...head,
     ...moreOrgsOf(row).map(
       (o): PlatformInvitationOrgInput =>
         o.mode === 'existing'
@@ -44,7 +49,8 @@ export async function endRow(
   if (!(await revokePlatform(ctx.env.DB, row.id, ctx.clock.now()))) return false;
   await undoProvisionOrg(ctx, actor, row.org_invitation_org, row.org_invitation_id);
   for (const o of moreOrgsOf(row))
-    if (o.mode === 'existing') await undoProvisionOrg(ctx, actor, o.orgId, o.invitationId);
+    if (o.mode === 'existing' && o.invitationId)
+      await undoProvisionOrg(ctx, actor, o.orgId, o.invitationId);
   await withdrawSetups(ctx, 'platform', row.id);
   return true;
 }
@@ -123,11 +129,13 @@ export async function checkOrgAt(
     if (!(e instanceof AppError)) throw e;
     const field = /SLUG/.test(e.code)
       ? 'slug'
-      : /ROLE|ENTITL/.test(e.code) || e.feature
-        ? 'roles'
-        : org.mode === 'new'
-          ? 'slug'
-          : 'orgId';
+      : /STAFF/.test(e.code)
+        ? 'staff'
+        : /ROLE|ENTITL/.test(e.code) || e.feature
+          ? 'roles'
+          : org.mode === 'new'
+            ? 'slug'
+            : 'orgId';
     const issues = e.issues?.length
       ? e.issues.map((i) => ({ ...i, path: `orgs.${index}.${i.path}` }))
       : [{ path: `orgs.${index}.${field}`, message: e.message }];

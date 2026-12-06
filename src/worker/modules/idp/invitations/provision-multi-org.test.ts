@@ -107,13 +107,14 @@ describe('multi-org accept', () => {
 
   it('an org at its scanning.staff limit keeps the membership, skips the link and says so', async () => {
     const two = await secondOrg();
-    await setLimit(r.h.env.DB, two.id, 'scanning.staff', 0);
     const inv = await made({
       orgs: [
         { mode: 'existing', orgId: r.orgId, roles: ['pass_operator'], staff: true },
         { mode: 'existing', orgId: two.id, roles: ['pass_operator'], staff: true },
       ],
     });
+    // The seat goes between create and accept: the race the accept-time skip covers.
+    await setLimit(r.h.env.DB, two.id, 'scanning.staff', 0);
     const p = await signedIn(inv.secret);
     expect((await accept(inv.secret, p.session.headers)).status).toBe(200);
     expect(Object.keys(await memberRoles(p.user.id)).sort()).toEqual([r.orgId, two.id].sort());
@@ -126,6 +127,9 @@ describe('multi-org accept', () => {
   });
 
   it('counts staff already in the org against the limit', async () => {
+    const inv = await made({
+      orgs: [{ mode: 'existing', orgId: r.orgId, roles: ['pass_operator'], staff: true }],
+    });
     await setLimit(r.h.env.DB, r.orgId, 'scanning.staff', 1);
     await run(
       r.h.env.DB,
@@ -133,9 +137,6 @@ describe('multi-org accept', () => {
        VALUES (?, ?, 'Full', 'door', 'x', 1, 1, 1)`,
       [f().ids.id(), r.orgId],
     );
-    const inv = await made({
-      orgs: [{ mode: 'existing', orgId: r.orgId, roles: ['pass_operator'], staff: true }],
-    });
     const p = await signedIn(inv.secret);
     expect((await accept(inv.secret, p.session.headers)).status).toBe(200);
     expect(await staffRows(p.user.id)).toEqual([]);
@@ -289,5 +290,158 @@ describe('multi-org accept', () => {
     const dupBody = (await dup.res.json()) as { issues?: { path: string }[] };
     expect(dup.res.status).toBe(422);
     expect(dupBody.issues?.map((x) => x.path)).toEqual(['orgs.1.orgId']);
+  });
+});
+
+describe('staff without Console', () => {
+  const groupsOf = (userId: string) =>
+    rowsOf(
+      r,
+      'SELECT group_key FROM idp_group_members WHERE user_id = ? AND removed_at IS NULL ORDER BY group_key',
+      [userId],
+    );
+
+  it('a staff-only org makes a staff link and no membership, org invitation or console group', async () => {
+    const inv = await made({
+      orgs: [{ mode: 'existing', orgId: r.orgId, roles: [], staff: true }],
+      developer: true,
+    });
+    const p = await signedIn(inv.secret);
+    expect((await accept(inv.secret, p.session.headers)).status).toBe(200);
+    expect(await memberRoles(p.user.id)).toEqual({});
+    expect(await staffRows(p.user.id)).toHaveLength(1);
+    expect((await groupsOf(p.user.id)).map((g) => g.group_key)).not.toContain('passbook_console');
+    const paired = await rowsOf(
+      r,
+      'SELECT id FROM org_invitations WHERE org_id = ? AND email = ?',
+      [r.orgId, r.addr(EMAIL)],
+    );
+    expect(paired).toEqual([]);
+    expect(await auditsOf('org_membership.create', r.orgId)).toHaveLength(0);
+    expect(await auditsOf('scan_staff.link', r.orgId)).toHaveLength(1);
+  });
+
+  it('refuses Staff alone with nothing else to grant', async () => {
+    const bad = await invite({
+      orgs: [{ mode: 'existing', orgId: r.orgId, roles: [], staff: true }],
+    });
+    const body = (await bad.res.json()) as { issues?: { path: string }[] };
+    expect(bad.res.status).toBe(422);
+    expect(body.issues?.map((x) => x.path)).toEqual(['orgs.0.roles']);
+  });
+
+  it('Console and Staff together make both', async () => {
+    const inv = await made({
+      orgs: [{ mode: 'existing', orgId: r.orgId, roles: ['pass_operator'], staff: true }],
+    });
+    const p = await signedIn(inv.secret);
+    expect((await accept(inv.secret, p.session.headers)).status).toBe(200);
+    expect(await memberRoles(p.user.id)).toEqual({ [r.orgId]: '["pass_operator"]' });
+    expect(await staffRows(p.user.id)).toHaveLength(1);
+  });
+
+  it('a staff-only org beside a console org links staff in both, a membership in one', async () => {
+    const two = await secondOrg();
+    const inv = await made({
+      orgs: [
+        { mode: 'existing', orgId: r.orgId, roles: [], staff: true },
+        { mode: 'existing', orgId: two.id, roles: ['read_only'], staff: true },
+      ],
+    });
+    const p = await signedIn(inv.secret);
+    expect((await accept(inv.secret, p.session.headers)).status).toBe(200);
+    expect(await memberRoles(p.user.id)).toEqual({ [two.id]: '["read_only"]' });
+    expect((await staffRows(p.user.id)).map((s) => s.org_id).sort()).toEqual(
+      [r.orgId, two.id].sort(),
+    );
+  });
+
+  it('the staff name is the person, never the address', async () => {
+    const inv = await made({
+      orgs: [{ mode: 'existing', orgId: r.orgId, roles: [], staff: true }],
+      developer: true,
+    });
+    const p = await signedIn(inv.secret);
+    expect((await accept(inv.secret, p.session.headers)).status).toBe(200);
+    const [row] = await rowsOf(r, 'SELECT name FROM scan_staff WHERE user_id = ?', [p.user.id]);
+    expect(String(row?.name)).not.toContain('@');
+  });
+
+  it('create refuses staff in an org with no free seat, as orgs.<i>.staff', async () => {
+    const two = await secondOrg();
+    await setLimit(r.h.env.DB, two.id, 'scanning.staff', 0);
+    const bad = await invite({
+      orgs: [
+        { mode: 'existing', orgId: r.orgId, roles: ['pass_operator'], staff: true },
+        { mode: 'existing', orgId: two.id, roles: ['pass_operator'], staff: true },
+      ],
+    });
+    const body = (await bad.res.json()) as { issues?: { path: string }[] };
+    expect(bad.res.status).toBe(409);
+    expect(body.issues?.map((x) => x.path)).toEqual(['orgs.1.staff']);
+  });
+
+  it('the practice row does not take a seat', async () => {
+    await setLimit(r.h.env.DB, r.orgId, 'scanning.staff', 1);
+    await run(
+      r.h.env.DB,
+      `INSERT INTO scan_staff (id, org_id, name, role, pin_hash, pin_set_at, practice, created_at, updated_at)
+       VALUES (?, ?, 'Practice', 'door', 'x', 1, 1, 1, 1)`,
+      [f().ids.id(), r.orgId],
+    );
+    const inv = await made({
+      orgs: [{ mode: 'existing', orgId: r.orgId, roles: ['pass_operator'], staff: true }],
+    });
+    const p = await signedIn(inv.secret);
+    expect((await accept(inv.secret, p.session.headers)).status).toBe(200);
+    expect(await staffRows(p.user.id)).toHaveLength(1);
+  });
+
+  it('each new org counts against the daily new-org limit, not each invitation', async () => {
+    const tenNew = (n: number) =>
+      Array.from({ length: 10 }, (_, k) => ({
+        mode: 'new',
+        name: `Agency ${n}-${k}`,
+        slug: `agency-${n}-${k}`,
+      }));
+    expect((await invite({ orgs: tenNew(1) }, true)).res.status).toBe(201);
+    expect((await invite({ orgs: tenNew(2), email: r.addr('b@agency.test') })).res.status).toBe(
+      201,
+    );
+    await expectProblem(
+      (await invite({ orgs: tenNew(3), email: r.addr('c@agency.test') })).res,
+      429,
+      'PROVISION_RATE',
+    );
+  });
+});
+
+describe('platform invitation state', () => {
+  it('is not revoked while one paired org invitation stays open', async () => {
+    const two = await secondOrg();
+    const inv = await made({
+      orgs: [
+        { mode: 'existing', orgId: r.orgId, roles: ['pass_operator'] },
+        { mode: 'existing', orgId: two.id, roles: ['read_only'] },
+      ],
+    });
+    await run(
+      r.h.env.DB,
+      'UPDATE org_invitations SET revoked_at = ? WHERE org_id = ? AND email = ?',
+      [r.h.clock.now(), r.orgId, r.addr(EMAIL)],
+    );
+    const who = await admin();
+    const state = async () => {
+      const res = await r.h.call('/api/v1/platform/invitations', { headers: who.headers });
+      const body = (await res.json()) as { items: { id: string; state: string }[] };
+      return body.items.find((x) => x.id === inv.id)?.state;
+    };
+    expect(await state()).not.toBe('revoked');
+    await run(
+      r.h.env.DB,
+      'UPDATE org_invitations SET revoked_at = ? WHERE org_id = ? AND email = ?',
+      [r.h.clock.now(), two.id, r.addr(EMAIL)],
+    );
+    expect(await state()).toBe('revoked');
   });
 });

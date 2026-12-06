@@ -4,8 +4,13 @@ import { platformCreatorLive } from '../repo-key-creator.ts';
 // The pieces of the platform accept that only read: its input shapes, the open check and the batch's own refusals.
 
 /** Nothing paired; an existing org through its paired org invitation; or a new org made here, its slug chosen. */
-export type AcceptOrg = { membershipId: string; staff: StaffLink | null } & (
-  | { mode: 'existing'; orgId: string; invitationId: string }
+export type AcceptOrg = { membershipId: string | null; staff: StaffLink | null } & (
+  | {
+      mode: 'existing';
+      orgId: string;
+      /** Null for a staff-only org: no paired org invitation and no membership (`membershipId` is null too). */
+      invitationId: string | null;
+    }
   | {
       mode: 'new';
       orgId: string;
@@ -78,7 +83,7 @@ export function openSql(a: PlatformAccept) {
     params.push(a.userId);
   }
   for (const org of a.orgs) {
-    if (org.mode !== 'existing') continue;
+    if (org.mode !== 'existing' || org.invitationId === null) continue;
     sql.push(`EXISTS (SELECT 1 FROM org_invitations i JOIN orgs o ON o.id = i.org_id
       WHERE (i.id = p.org_invitation_id
           OR EXISTS (SELECT 1 FROM json_each(p.more_orgs) j WHERE json_extract(j.value, '$.invitationId') = i.id))

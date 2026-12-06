@@ -17240,7 +17240,7 @@ class PlatformInvitationsCreateParams(_Model):
 class PlatformInvitationsCreateParamsOrg1(_Model):
     mode: _Literal["existing"] | str
     orgId: str
-    roles: _List[_Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str]
+    roles: _List[_Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str] | None = None
     staff: bool | None = None
 
 class PlatformInvitationsCreateParamsOrg2(_Model):
@@ -17253,7 +17253,7 @@ class PlatformInvitationsCreateParamsOrg2(_Model):
 class PlatformInvitationsCreateParamsOrgsItem1(_Model):
     mode: _Literal["existing"] | str
     orgId: str
-    roles: _List[_Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str]
+    roles: _List[_Literal["org_admin", "manager", "pass_operator", "read_only", "integration_admin", "template_author", "template_reviewer", "billing"] | str] | None = None
     staff: bool | None = None
 
 class PlatformInvitationsCreateParamsOrgsItem2(_Model):

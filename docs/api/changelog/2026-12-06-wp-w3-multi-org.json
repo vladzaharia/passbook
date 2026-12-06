@@ -34,6 +34,14 @@
       "note": "An invitation can carry several organizations, each with roles and an optional staff link; the old single org is still read and returned."
     },
     {
+      "key": "POST /api/v1/platform/invitations body.org|0.roles: default [] added",
+      "class": "notable",
+      "operationId": "platform-invitations.postPlatformInvitations",
+      "op": "POST /api/v1/platform/invitations",
+      "change": "body.org|0.roles: default [] added",
+      "note": ""
+    },
+    {
       "key": "POST /api/v1/platform/invitations body.org|0.staff: optional input field added",
       "class": "additive",
       "operationId": "platform-invitations.postPlatformInvitations",

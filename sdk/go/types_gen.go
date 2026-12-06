@@ -16310,7 +16310,7 @@ type PlatformInvitationsCreateParams struct {
 type PlatformInvitationsCreateParamsOrg1 struct {
 	Mode  string   `json:"mode"`
 	OrgID string   `json:"orgId"`
-	Roles []string `json:"roles"`
+	Roles []string `json:"roles,omitempty"`
 	Staff *bool    `json:"staff,omitempty"`
 }
 
@@ -16325,7 +16325,7 @@ type PlatformInvitationsCreateParamsOrg2 struct {
 type PlatformInvitationsCreateParamsOrgsItem1 struct {
 	Mode  string   `json:"mode"`
 	OrgID string   `json:"orgId"`
-	Roles []string `json:"roles"`
+	Roles []string `json:"roles,omitempty"`
 	Staff *bool    `json:"staff,omitempty"`
 }
 
