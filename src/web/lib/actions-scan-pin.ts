@@ -25,7 +25,7 @@ export const SCAN_PIN_ACTIONS = {
     'danger',
   ),
   'scan_staff.pin_day_limit': a('PIN locked for the day after 50 tries', Lock, 'warning'),
-  'scan_staff.pin_only_manager': a('Manager PIN tried on its own', Lock, 'warning'),
+  'scan_staff.pin_only_manager': a('Greenlight PIN tried on its own', Lock, 'warning'),
   'scanner.pin_only_locked': a('Scanner PIN-only sign-in locked', Lock, 'warning'),
   'scanner.pin_only_paused': a('PIN-only sign-in paused for the hour', Lock, 'warning'),
   'scanner.pin_only_daily_limit': a('PIN-only sign-in paused for the day', Lock, 'warning'),

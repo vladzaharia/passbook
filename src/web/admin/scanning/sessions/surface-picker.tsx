@@ -3,6 +3,7 @@ import type { ScanDeviceCapabilities } from '@/shared/contracts/scanning-session
 import { SCAN_SURFACE_LABELS, type StoredSurface } from '@/shared/scan-surfaces.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { FormField, Select } from '@/web/ui/index.ts';
+import { DeviceKindMark } from '../device-kind-mark.tsx';
 
 export const SURFACE_ICON = {
   phone: Smartphone,
@@ -99,7 +100,10 @@ export function SurfacePicker({
         </div>
         {staffOnly ? null : (
           <div className="grid min-w-0 content-start gap-2">
-            <p className="text-xs font-semibold text-fg-muted">MARQUEE</p>
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-fg-muted">
+              <DeviceKindMark kind="customer" />
+              MARQUEE
+            </p>
             {choice('customer')}
           </div>
         )}

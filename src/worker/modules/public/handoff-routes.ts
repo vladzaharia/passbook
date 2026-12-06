@@ -29,7 +29,7 @@ handoffRoutes.use('/:token', gateMisses(ASSET_MISSES_PER_MINUTE));
 handoffRoutes.use('/:token', rateLimit('RL_PUBLIC'));
 handoffRoutes.use('/:token', sameOriginOnly);
 
-// Unknown, malformed, used, revoked, expired, voided and inactive-org links all end here, with one page.
+// Unknown, malformed, used, revoked, expired, voided and inactive-org links all end here, with one page: no request id or time, which differ per request.
 const refused = (c: Context<AppBindings>) =>
   new Response(renderNotFoundPage(c.var.nonce, requestTheme(c), { drop: true }), {
     status: 404,

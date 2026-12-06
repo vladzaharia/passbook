@@ -12,6 +12,7 @@ import { CHANNEL_COPY } from '@/shared/copy/channels.ts';
 import { PRINT_COPY } from '@/shared/copy/print.ts';
 
 export { unvoidConfirm, voidConfirm } from './confirms-passes.ts';
+export { resetPracticeConfirm, undoSignOffConfirm } from './confirms-training.ts';
 
 export interface ConfirmCopy {
   title: string;

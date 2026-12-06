@@ -4,6 +4,7 @@ import { POLARIS_ID_COPY } from '../../../shared/copy/sign-in.ts';
 import { personLabel } from '../../lib/format.ts';
 import { clearSavedPasses } from '../../lib/saved-passes.ts';
 import { ThemeProvider } from '../../lib/theme.tsx';
+import { sayGoodbye } from '../../ui/brand-exit.ts';
 import { Button } from '../../ui/button.tsx';
 import '../../styles/kit-controls.css';
 import '../../styles/kit-motion.css';
@@ -64,7 +65,7 @@ export function mountMenu(
             user={props.user}
             label={personLabel(props.user)}
             spaces={props.spaces}
-            onSignOut={() => void signOut(props.csrfToken)}
+            onSignOut={() => void sayGoodbye('sign-out').then(() => signOut(props.csrfToken))}
           />
         </div>
       </ThemeProvider>,

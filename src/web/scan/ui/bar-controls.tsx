@@ -60,6 +60,18 @@ export function BarControls({
           <Nfc aria-hidden size={22} />
         </button>
       ) : null}
+      {nfc === 'write' ? (
+        <button
+          type="button"
+          className="scan-bar-btn"
+          aria-label={C.nfc.write}
+          data-state="on"
+          data-testid="bar-nfc"
+          onClick={onNfc}
+        >
+          <Nfc aria-hidden size={22} />
+        </button>
+      ) : null}
       {nfc === 'read' ? (
         <button
           type="button"

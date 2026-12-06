@@ -113,7 +113,7 @@ export const TAG_COPY = {
     system: { uid: 'Basic', sun: 'TrueTag' },
     use: { member: 'Member', staff: 'Staff', visitor: 'Visitor' },
     scopes: { pass: 'This pass', user: 'The person', both: 'Either' },
-    confirm: { none: 'Opens alone', staff: 'Staff confirm', manager: 'Manager PIN' },
+    confirm: { none: 'Opens alone', staff: 'Staff confirm', manager: 'Greenlight PIN' },
     archive: {
       title: 'Archive {name}?',
       body: 'Its tags keep working. No new tags get this type.',

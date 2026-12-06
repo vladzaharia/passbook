@@ -4,6 +4,7 @@
 @import "./beats-4.css";
 @import "./beats-5.css";
 @import "./beats-6.css";
+@import "./sleep.css";
 
 .scan-buddy-seat {
   position: absolute;
