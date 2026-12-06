@@ -1,0 +1,54 @@
+/* P2 Split. One DOM; the grid areas move the card under the header on a tall screen. */
+.cstage .layer[data-preset="split"] {
+  grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+  grid-template-rows: auto 1fr;
+  grid-template-areas:
+    "hd card"
+    "v card";
+  column-gap: var(--s4);
+}
+.cstage [data-preset="split"] > .cstage-brand {
+  grid-area: hd;
+}
+.cstage [data-preset="split"] > .sp-card {
+  grid-area: card;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+.cstage [data-preset="split"] > .sp-card > .mq-poster {
+  flex: 1;
+}
+.cstage [data-preset="split"] > .sp-v {
+  grid-area: v;
+  min-height: 0;
+}
+.cstage [data-preset="split"] .bdy {
+  gap: var(--s4);
+}
+.cstage [data-preset="split"] .bdy .hl {
+  font-size: calc(var(--mq-verdict) * 1.1);
+}
+.cstage [data-preset="split"] .bdy .gw {
+  font-size: calc(var(--mq-greet) * 0.8);
+}
+.cstage [data-preset="split"] .cstage-buddy {
+  width: min(36vmin, 100%);
+}
+@media (max-aspect-ratio: 1 / 1) {
+  .cstage .layer[data-preset="split"] {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 40fr) minmax(0, 60fr);
+    grid-template-areas:
+      "hd"
+      "card"
+      "v";
+  }
+  .cstage [data-preset="split"] .bdy .hl {
+    font-size: calc(var(--mq-verdict) * 1.3);
+  }
+}
+.cstage [data-preset="split"] .bdy.idle {
+  justify-content: space-between;
+}

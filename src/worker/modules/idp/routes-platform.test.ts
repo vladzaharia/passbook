@@ -46,10 +46,21 @@ describe('platform routes', () => {
   it('reports the status, and a missing binding as not connected', async () => {
     const a = await admin();
     const ok = IdpStatusSchema.parse(await (await start(P, 'GET', a.headers)).json());
-    expect(ok).toMatchObject({ connected: true, mode: 'live', frozen: false, breakerOpen: false });
+    expect(ok).toMatchObject({
+      connected: true,
+      mode: 'live',
+      frozen: false,
+      breakerOpen: false,
+      protectedMembers: true,
+    });
     removeFakeIdp(rig.h.env);
     const gone = IdpStatusSchema.parse(await (await start(P, 'GET', a.headers)).json());
-    expect(gone).toMatchObject({ connected: false, mode: null, frozen: null });
+    expect(gone).toMatchObject({
+      connected: false,
+      mode: null,
+      frozen: null,
+      protectedMembers: null,
+    });
   });
 
   it('reports no platform admin only while there is no live grant and no pin', async () => {

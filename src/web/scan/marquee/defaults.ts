@@ -3,7 +3,7 @@ import type { PresetId } from './content.ts';
 
 export type SizeClass = 'S' | 'L';
 
-const PRESET_IDS: readonly PresetId[] = ['validator', 'greeting', 'line', 'strip'];
+const PRESET_IDS: readonly PresetId[] = ['validator', 'greeting', 'line', 'strip', 'split', 'desk'];
 /** A screen this much wider than tall is a strip, whatever its size. */
 const STRIP_RATIO = 2.4;
 /** The short side below which a screen is small: a phone on a stand, a kiosk's second display. */

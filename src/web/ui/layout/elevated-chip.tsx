@@ -18,7 +18,7 @@ export function ElevatedChip({ now: fixed }: { now?: number }) {
       data-bar-extra
       data-last={left <= ELEVATION_LAST_MS ? '' : undefined}
       title={STEP_UP_COPY.chip.title}
-      className="elevated-chip max-sm:px-1.5"
+      className="elevated-chip max-sm:px-1!"
     >
       <span className="flex max-sm:hidden">
         <WalletArt size="xs" mood="happy" still beat={false} className="size-6 shrink-0" />

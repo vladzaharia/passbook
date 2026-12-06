@@ -3,7 +3,7 @@ import type { CustomerSub } from '../../../shared/copy/scan-customer.ts';
 import type { ScreenTone } from '../result/screen-look.ts';
 
 /** The presets a Marquee screen can draw. P1 is the Validator, the original layout. */
-export type PresetId = 'validator' | 'greeting' | 'line' | 'strip';
+export type PresetId = 'validator' | 'greeting' | 'line' | 'strip' | 'split' | 'desk';
 
 /** What one layer says. The old layer keeps its own copy of these while it leaves. */
 export interface LayerContent {
@@ -24,4 +24,10 @@ export interface LayerContent {
   note?: string | undefined;
   sub?: CustomerSub | undefined;
   preset?: PresetId | undefined;
+  /** The details beside the verdict (Split, Desk): label and value pairs. */
+  rows?: readonly { label: string; value: string }[] | undefined;
+  /** Art for the poster pane (Split, Desk); the fixture art stands in until posters ship. */
+  poster?: ReactNode | undefined;
+  /** The org's time zone, for the Desk clock; the default zone when absent. */
+  timeZone?: string | null | undefined;
 }

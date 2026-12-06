@@ -21,9 +21,16 @@ describe('a read on the staff pad is a badge sign-in', () => {
   it('a PIN challenge asks for the PIN, and the PIN answers the challenge', () => {
     const busy = run(pad(), [[T0 + 2, { type: 'scan', code: 'B1', method: 'camera' }]]).state;
     const asked = run(busy, [
-      [T0 + 3, { type: 'staffChallenge', epoch: busy.epoch, challenge: 'ch1' }],
+      [
+        T0 + 3,
+        { type: 'staffChallenge', epoch: busy.epoch, challenge: 'ch1', expiresAt: T0 + 60_000 },
+      ],
     ]).state;
-    expect(asked.screen).toMatchObject({ s: 'staff', busy: false, challenge: 'ch1' });
+    expect(asked.screen).toMatchObject({
+      s: 'staff',
+      busy: false,
+      challenge: { id: 'ch1', expiresAt: T0 + 60_000 },
+    });
     // a read while the PIN is asked for is not resent
     expect(run(asked, [[T0 + 4, { type: 'scan', code: 'B1', method: 'camera' }]]).effects).toEqual(
       [],
@@ -36,7 +43,7 @@ describe('a read on the staff pad is a badge sign-in', () => {
 
   it('a refusal clears the challenge and counts', () => {
     const asked = run(run(pad(), [[T0 + 2, { type: 'scan', code: 'B1', method: 'nfc' }]]).state, [
-      [T0 + 3, { type: 'staffChallenge', epoch: 0, challenge: 'ch1' }],
+      [T0 + 3, { type: 'staffChallenge', epoch: 0, challenge: 'ch1', expiresAt: T0 + 60_000 }],
     ]).state;
     const failed = run(asked, [
       [T0 + 4, { type: 'staffFail', epoch: asked.epoch, error: 'PIN_INVALID' }],

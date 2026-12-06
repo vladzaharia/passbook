@@ -26,10 +26,23 @@ type Started = {
   previousPasswords?: { pwd: string; pack: string }[];
 };
 
+/** The live job of a scanning:manage person for this pass on the scanner, else a new one (they may open foreign seals, §4.1). */
+async function managerJob(s: typeof mgr, passId: string): Promise<string> {
+  const live = await first<{ id: string }>(
+    k.db(),
+    "SELECT id FROM nfc_tag_jobs WHERE scanner_id = ? AND pass_id = ? AND created_by_type = 'user' AND state IN ('pending', 'active')",
+    [s.id, passId],
+  );
+  return live?.id ?? (await k.personJob(s, passId, 'manager'));
+}
+
 /** A password attempt on a tag, left open or aborted. */
 async function attempt(s: typeof mgr, passId: string, uid: string, abort = true): Promise<Started> {
   k.f.kit.clock.advance(1000);
-  const res = await k.start(s, passId, k.ntag(uid), { lock: 'password' });
+  const res = await k.f.kit.post(s.headers, `/tag-jobs/${await managerJob(s, passId)}/tags`, {
+    idem: k.idem(),
+    read: k.ntag(uid),
+  });
   expect(res.status, await res.clone().text()).toBe(200);
   const body = await k.j<Started>(res);
   if (abort) expect((await k.abort(s, body.id)).status).toBe(200);
@@ -152,9 +165,11 @@ describe('previous passwords', () => {
     expect(a1.previousPasswords).toBeUndefined();
     const a2 = await attempt(mgr, p.pass.id, uid);
     expect(a2.previousPasswords).toEqual([a1.password]);
-    const viaDesk = await attempt(desk, p.pass.id, uid);
-    // another scanner's job and a key creator: foreign seals are not served (§4.1)
-    expect(viaDesk.previousPasswords).toBeUndefined();
+    // a key creator on another scanner may not open foreign seals (§4.1)
+    k.f.kit.clock.advance(1000);
+    const viaDesk = await k.start(desk, p.pass.id, k.ntag(uid), { lock: 'password' });
+    expect(viaDesk.status).toBe(409);
+    expect((await k.j(viaDesk)).code).toBe('TAG_PASSWORD_LOCKED');
   });
 
   it('offers nothing to an actor who may not open them, and nothing for a non-password start', async () => {
@@ -172,7 +187,7 @@ describe('previous passwords', () => {
     await k.abort(mgr, a1.id);
     k.f.kit.clock.advance(1000);
     const plain = await k.j<Started>(await k.start(mgr, p.pass.id, k.ntag(uid)));
-    expect(plain.password).toBeNull();
+    expect(plain.password ?? null).toBeNull();
     expect(plain.previousPasswords).toBeUndefined();
   });
 

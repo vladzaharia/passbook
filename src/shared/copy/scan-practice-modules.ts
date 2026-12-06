@@ -86,7 +86,7 @@ export const MODULE_COPY: Record<TrainingModuleId, ModuleCopy> = {
   },
   badges: {
     name: 'Staff badges',
-    needs: 'Needs badge sign-in or a staff badge template',
+    needs: 'Needs BadgeIn or a staff badge template',
     guide: { title: 'Staff badge', body: "Follow the badge's line." },
     briefing: "A badge with someone else's photo.",
   },

@@ -21,7 +21,7 @@ const FIXTURE: Record<
   MarqueeCase,
   Pick<MarqueeScreenProps, 'tone' | 'eyebrow' | 'note' | 'draft' | 'hold'>
 > = {
-  idle: { tone: 'ready' },
+  idle: { tone: 'ready', note: 'Open until 10 PM' },
   reading: { tone: 'checking' },
   in: {
     tone: 'accepted',
@@ -41,11 +41,19 @@ const FIXTURE: Record<
   failed: { tone: 'failed' },
 };
 
-export function MarqueeVisual({ name }: { name: string | null }) {
-  const scenario = MARQUEE_CASES.find((c) => c === name) ?? 'in';
+const ROWS = [
+  { label: 'Ticket', value: 'General' },
+  { label: 'Section', value: 'B' },
+  { label: 'Row', value: '12' },
+  { label: 'Seat', value: '7' },
+];
+
+export function MarqueeVisual({ params }: { params: URLSearchParams }) {
+  const scenario = MARQUEE_CASES.find((c) => c === params.get('case')) ?? 'in';
   return (
     <MarqueeScreen
       {...FIXTURE[scenario]}
+      rows={ROWS}
       replay={1}
       brandName="Rain City Fit"
       logoUrl={null}

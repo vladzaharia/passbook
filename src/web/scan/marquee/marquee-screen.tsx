@@ -1,6 +1,6 @@
 import type { CustomerSub } from '../../../shared/copy/scan-customer.ts';
 import { SCREEN, type ScreenTone } from '../result/screen-look.ts';
-import type { PresetId } from './content.ts';
+import type { LayerContent, PresetId } from './content.ts';
 import { usePreset } from './defaults.ts';
 import { Layer } from './layer.tsx';
 import './shared.css';
@@ -38,6 +38,12 @@ export interface MarqueeScreenProps {
   sub?: CustomerSub | undefined;
   /** Which layout to draw; when absent, the dev override or the default for the window's size. */
   preset?: PresetId | undefined;
+  /** Details beside the verdict, for the presets that have room (Split, Desk). */
+  rows?: LayerContent['rows'];
+  /** Art for the poster pane (Split, Desk). */
+  poster?: LayerContent['poster'];
+  /** The org's time zone, for the Desk clock. */
+  timeZone?: LayerContent['timeZone'];
   style?: React.CSSProperties | undefined;
 }
 
