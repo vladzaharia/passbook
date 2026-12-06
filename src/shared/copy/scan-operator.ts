@@ -22,10 +22,7 @@ export const OPERATOR_COPY = {
     results: 'Results',
     person: 'Person',
   },
-  learn: {
-    title: 'Five keys',
-    all: 'All shortcuts',
-  },
+  learn: { title: 'Five keys', all: 'All shortcuts' },
   keysFor: '{label}: {keys}',
   landmark: {
     banner: 'Session',

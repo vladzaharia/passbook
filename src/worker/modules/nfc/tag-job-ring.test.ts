@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { type JobFixture, jobFixture } from './tag-jobs-test-fixtures.ts';
 import { ringTagJob } from './tag-job-ring.ts';
+import { type JobFixture, jobFixture } from './tag-jobs-test-fixtures.ts';
 
 let f: JobFixture;
 beforeAll(async () => {
