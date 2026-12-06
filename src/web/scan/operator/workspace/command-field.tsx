@@ -51,6 +51,7 @@ export function CommandField({
   pad = false,
   onPad,
   camera = null,
+  reader = true,
 }: {
   value: string;
   onChange: (value: string) => void;
@@ -63,6 +64,8 @@ export function CommandField({
   onPad?: (next: boolean) => void;
   /** Compact tier: the camera opens from the field, not from a dock. */
   camera?: CameraControl | null;
+  /** A reader has read this session. Without one the field stands alone, with no readiness line. */
+  reader?: boolean;
 }) {
   const touch = useCurrentInputMode() === 'touch';
   useDismissOutside(touch);
@@ -160,13 +163,15 @@ export function CommandField({
           </span>
         )}
       </div>
-      <p className="op-ready" data-state={readiness}>
-        <span className="op-ready-live">
-          <span className="op-pulse" aria-hidden />
-          {offline ? C.status.offline : readiness === 'blurred' ? C.ready.blurred : C.ready.line}
-        </span>
-        {offline ? <span>{C.ready.offline}</span> : null}
-      </p>
+      {offline || reader ? (
+        <p className="op-ready" data-state={readiness}>
+          <span className="op-ready-live">
+            <span className="op-pulse" aria-hidden />
+            {offline ? C.status.offline : readiness === 'blurred' ? C.ready.blurred : C.ready.line}
+          </span>
+          {offline ? <span>{C.ready.offline}</span> : null}
+        </p>
+      ) : null}
     </search>
   );
 }
@@ -176,10 +181,12 @@ export function OperatorField({
   op,
   readiness,
   camera = null,
+  reader = true,
 }: {
   op: ReturnType<typeof useOperator>;
   readiness: Readiness;
   camera?: CameraControl | null;
+  reader?: boolean;
 }) {
   const { ui, results } = op;
   const open = searching(ui);
@@ -196,6 +203,7 @@ export function OperatorField({
       pad={op.pad}
       onPad={op.setPad}
       camera={camera}
+      reader={reader}
     />
   );
 }

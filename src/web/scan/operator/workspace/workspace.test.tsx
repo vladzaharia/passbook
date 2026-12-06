@@ -12,6 +12,90 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
+describe('the workspace with no inputs', () => {
+  it('shows the Search field alone: no camera, reticle, reader line or waiting chrome', async () => {
+    setup({ items: [] });
+    expect(document.querySelector('search.op-command')).not.toBeNull();
+    expect(field().getAttribute('placeholder')).toBe('Name, email or code');
+    expect(screen.queryByTestId('op-camera')).toBeNull();
+    expect(screen.queryByRole('button', { name: /camera/i })).toBeNull();
+    expect(document.querySelector('.scan-reticle, [data-reticle], .scan-cam')).toBeNull();
+    expect(document.querySelector('.op-ready')).toBeNull();
+    expect(screen.queryByText(/ready to scan|click to scan|waiting for scanner/i)).toBeNull();
+  });
+
+  it('a typed code runs the check', async () => {
+    const { resolve } = setup({ items: [] });
+    fireEvent.change(field(), { target: { value: 'ABCD2345' } });
+    key(field(), { key: 'Enter', code: 'Enter' });
+    await waitFor(() => expect(resolve).toHaveBeenCalled());
+  });
+});
+
+const wedgeHistory = [
+  {
+    id: 'h1',
+    at: Date.now() - 60_000,
+    deviceId: 'd1',
+    deviceName: 'Front desk',
+    passId: 'p1',
+    title: 'Maya Okafor',
+    outcome: 'ok',
+    direction: 'in',
+    scanId: 's1',
+    reason: null,
+    staff: null,
+    method: 'wedge',
+    undoable: false,
+    groupSize: null,
+  },
+];
+
+describe('the ready line', () => {
+  it('earlier wedge history alone does not show it', async () => {
+    setup({ items: wedgeHistory });
+    await screen.findByTestId('op-activity-row');
+    expect(document.querySelector('.op-ready')).toBeNull();
+  });
+
+  it('appears once a wedge read happens in this session', () => {
+    const { store } = setup({ items: [] });
+    expect(document.querySelector('.op-ready')).toBeNull();
+    act(() => store.dispatch({ type: 'read', input: fixtureInput({ method: 'wedge' }) }));
+    expect(document.querySelector('.op-ready')).not.toBeNull();
+  });
+
+  it('shows when offline, even with no inputs', () => {
+    const { store } = setup({ items: [] });
+    act(() => store.dispatch({ type: 'online', online: false }));
+    const line = document.querySelector('.op-ready');
+    expect(line?.getAttribute('data-state')).toBe('offline');
+  });
+
+  it('a camera-capable Operator still gets the camera button', () => {
+    const matchMedia = Object.getOwnPropertyDescriptor(window, 'matchMedia');
+    Object.defineProperty(window, 'matchMedia', {
+      value: (q: string) => ({
+        matches: q === '(pointer: coarse)',
+        addEventListener() {},
+        removeEventListener() {},
+      }),
+      configurable: true,
+    });
+    Object.defineProperty(navigator, 'mediaDevices', {
+      value: { getUserMedia: vi.fn() },
+      configurable: true,
+    });
+    try {
+      setup({ items: [], state: states.camera('off') });
+      expect(screen.getByRole('button', { name: 'Camera' })).toBeInTheDocument();
+    } finally {
+      Reflect.deleteProperty(navigator, 'mediaDevices');
+      if (matchMedia) Object.defineProperty(window, 'matchMedia', matchMedia);
+    }
+  });
+});
+
 describe('the workspace', () => {
   it('search keeps working after an early Enter (H2)', async () => {
     const { lookup, resolve } = setup();
@@ -111,8 +195,9 @@ describe('the workspace', () => {
     await waitFor(() => expect(field().getAttribute('aria-controls')).toBe('op-results'));
   });
 
-  it('losing focus shows no paused card and one line; the loop resumes by itself (blur)', () => {
+  it('losing focus shows no paused card and one line; the loop resumes by itself (blur)', async () => {
     const { store, resume } = setup({ state: states.paused('hidden') });
+    act(() => store.dispatch({ type: 'reader', reader: { kind: 'barcode' } }));
     expect(screen.queryByText('Paused')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Close/ })).toBeNull();
     expect(resume).toHaveBeenCalled();
