@@ -1,0 +1,53 @@
+.scan-sound-title {
+  margin: 0;
+  color: var(--sd-strong);
+  font: 700 22px / 28px var(--pk-font-sans);
+}
+.scan-sound-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.scan-sound-list li {
+  display: grid;
+  grid-template-columns: 24px 1fr auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 60px;
+  color: var(--sd-strong);
+  font: 600 17px / 22px var(--pk-font-sans);
+}
+.scan-sound-list li > svg {
+  color: var(--sd-muted);
+}
+.scan-sound-list input[type="range"] {
+  width: 132px;
+  accent-color: var(--sd-accent);
+}
+.scan-sound-list button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--sd-strong);
+  cursor: pointer;
+}
+.scan-sound-list button:disabled,
+.scan-sound-list input:disabled {
+  cursor: default;
+  opacity: 0.4;
+}
+.scan-sound-cues {
+  margin: 8px 0 0;
+  padding-top: 14px;
+  border-top: 1px solid var(--sd-line, rgb(128 128 140 / 0.3));
+  color: var(--sd-muted);
+  font: 700 13px / 16px var(--pk-font-sans);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
