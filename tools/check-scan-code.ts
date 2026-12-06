@@ -54,7 +54,13 @@ const SCANNER_ALLOWED = new Set([
 const CODE_CONTRACT =
   /^src\/shared\/contracts\/(?:scan[a-z-]*|scanners[a-z-]*|scanning[a-z-]*|tag-records|nfc[a-z-]*|guest-codes)\.ts$/;
 /** The reviewed hash fields: an approval request's `requestHash`, and a tag choice's `entryHash` (no server code reads it). */
-const REVIEWED_HASH_FIELDS = new Set(['requestHash', 'entryHash']);
+const REVIEWED_HASH_FIELDS = new Set([
+  'requestHash',
+  'entryHash',
+  // The practice kit's salted digest of a practice code, computed server-side from the revealed code.
+  'codeDigest',
+  'hash',
+]);
 
 /** Every non-test file that names `pass_json`, each classified in the design's table of stores and readers. */
 const PASS_JSON_READERS = new Set([
