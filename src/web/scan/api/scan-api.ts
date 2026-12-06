@@ -27,12 +27,6 @@ import {
 import type { ScanActRequest, ScanResolveRequest } from '../../../shared/contracts/scan-act.ts';
 import type { ScanOverrideRequestSchema } from '../../../shared/contracts/scan-occupancy.ts';
 import {
-  RollCallCurrentSchema,
-  type RollCallMarksRequestSchema,
-  RollCallMarksResponseSchema,
-  RollCallSchema,
-} from '../../../shared/contracts/scan-roll-call.ts';
-import {
   type ScanBatchRequestSchema,
   ScanBatchResultSchema,
   type ScanLookupRequestSchema,
@@ -55,12 +49,7 @@ import {
 } from '../../../shared/contracts/scanning-sessions.ts';
 import { modeHeaders } from '../../lib/mode.ts';
 import type { BindBody, TagRead } from '../assign/types.ts';
-import {
-  InsideListSchema,
-  type InsideQuery,
-  type MarkOutRequest,
-  MarkOutResultSchema,
-} from '../inside/inside-types.ts';
+import { InsideListSchema, type InsideQuery } from '../inside/inside-types.ts';
 import { typeCalls } from '../type-switch/switch.ts';
 import { canReload, problemError, refuseSetupUrl, ScanApiError } from './errors.ts';
 import { resendSealed } from './resend.ts';
@@ -70,6 +59,7 @@ import { diagnosticsCalls } from './scan-api-diagnostics.ts';
 import { helpCalls } from './scan-api-help.ts';
 import { personCalls } from './scan-api-person.ts';
 import { pushCalls } from './scan-api-push.ts';
+import { rollCallCalls } from './scan-api-roll-call.ts';
 import { askStepUp } from './scan-api-step-up.ts';
 import {
   type AdminScope,
@@ -291,20 +281,6 @@ export function createScanApi(deps: ScanApiDeps) {
       request('POST', '/session/open-now', ScanSessionOpenedSchema, body, call),
     override: (body: z.infer<typeof ScanOverrideRequestSchema>, call?: Call) =>
       request('POST', '/overrides', ScanOutcomeSchema, body, call),
-    rollCall: (call?: Call) => request('GET', '/roll-call', RollCallCurrentSchema, undefined, call),
-    startRollCall: (call?: Call) => request('POST', '/roll-call', RollCallSchema, {}, call),
-    rollCallMarks: (id: string, body: z.infer<typeof RollCallMarksRequestSchema>, call?: Call) =>
-      request(
-        'POST',
-        `/roll-call/${encodeURIComponent(id)}/marks`,
-        RollCallMarksResponseSchema,
-        body,
-        call,
-      ),
-    endRollCall: (id: string, call?: Call) =>
-      request('POST', `/roll-call/${encodeURIComponent(id)}/end`, RollCallSchema, {}, call),
-    markOut: (body: MarkOutRequest, call?: Call) =>
-      request('POST', '/mark-out', MarkOutResultSchema, body, call),
     addPhoto: (passId: string, png: string, call?: Call) =>
       request(
         'POST',
@@ -319,6 +295,7 @@ export function createScanApi(deps: ScanApiDeps) {
     ...helpCalls(request),
     ...badgeCalls(request),
     ...pushCalls(request),
+    ...rollCallCalls(request),
     ...acceptedCalls(request),
     ...typeCalls(request),
     ...diagnosticsCalls(request),

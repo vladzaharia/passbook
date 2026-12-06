@@ -1,4 +1,4 @@
-import { renderHook } from '@testing-library/react';
+import { renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { AcceptedPasses } from '../../../shared/contracts/scan-accepted.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
@@ -6,6 +6,7 @@ import type { ScanApi } from '../api/scan-api.ts';
 import { acceptedPassesOf, feedSource } from './feed-source.ts';
 import fixture from './forms-fixture.json' with { type: 'json' };
 import { getAcceptedSource, setAcceptedSource } from './source.ts';
+import { useAcceptedPasses } from './use-accepted-passes.ts';
 import { useAcceptedFeed } from './use-feed-source.ts';
 
 const ticket = (code: string) => ({
@@ -81,5 +82,33 @@ describe('accepted passes feed source', () => {
     expect(getAcceptedSource()).not.toBeNull();
     rerender({ s: null });
     expect(getAcceptedSource()).toBeNull();
+  });
+
+  it('installs a fresh source when the mode or the template scope changes, and the list reloads', async () => {
+    const api = apiOf();
+    const scoped = (mode: string, ids: string[]) =>
+      ({
+        scanner: { id: 's1', type: 'scanner', mode },
+        templates: ids.map((id) => ({ id })),
+      }) as unknown as ScanSession;
+    const { result, rerender } = renderHook(
+      ({ s }) => {
+        useAcceptedFeed(api, s);
+        return useAcceptedPasses(getAcceptedSource(), true);
+      },
+      { initialProps: { s: scoped('live', ['t1']) } },
+    );
+    await waitFor(() => expect(result.current.state.status).toBe('ready'));
+    const first = getAcceptedSource();
+    expect(api.acceptedPasses).toHaveBeenCalledTimes(1);
+    rerender({ s: scoped('live', ['t1']) });
+    expect(getAcceptedSource()).toBe(first);
+    rerender({ s: scoped('test', ['t1']) });
+    expect(getAcceptedSource()).not.toBe(first);
+    await waitFor(() => expect(api.acceptedPasses).toHaveBeenCalledTimes(2));
+    const second = getAcceptedSource();
+    rerender({ s: scoped('test', ['t1', 't2']) });
+    expect(getAcceptedSource()).not.toBe(second);
+    await waitFor(() => expect(api.acceptedPasses).toHaveBeenCalledTimes(3));
   });
 });

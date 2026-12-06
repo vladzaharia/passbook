@@ -10,6 +10,7 @@ import type { Pass } from '../passes/repo-map.ts';
 import type { PrintPageModel } from './page.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
 import { type SpecSheet, specDesignOf } from './pdf-spec.ts';
+import { sampleCodeRefusal } from './pdf-spec-refuse.ts';
 import { specScene } from './pdf-spec-scene.ts';
 import { logSpecFallback, specSheetFor } from './pdf-spec-sheet.ts';
 
@@ -39,6 +40,8 @@ export async function pageScene(
       ...(files.photo ? { photo: present } : {}),
       print: Object.fromEntries(Object.keys(files.print ?? {}).map((s) => [s, present])),
     });
+    const sample = sampleCodeRefusal(pass, full.code);
+    if (sample) return refuse(sample);
     const made = specScene(pass, full, spec, zone);
     return 'refused' in made ? refuse(made.refused) : made.scene;
   } catch (error) {

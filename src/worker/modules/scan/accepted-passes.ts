@@ -43,8 +43,8 @@ function pinnedOf(stamps: TemplateStamps, id: string): Pinned {
   return only ? { version: only } : 'none';
 }
 
-/** The sample's codes are the preview value, so no barcode can hold or open a real pass. */
-function previewCodes(passJson: PassJson): PassJson {
+/** The sample's codes are the preview value, so no barcode can hold or open a real pass; the tag payload (`nfc`) is dropped. */
+export function previewCodes(passJson: PassJson): PassJson {
   const code = <B extends object>(b: B): B => ({
     ...b,
     message: PREVIEW_SCAN_CODE,
@@ -55,9 +55,10 @@ function previewCodes(passJson: PassJson): PassJson {
     webServiceURL: _url,
     ...rest
   } = passJson as Record<string, unknown>;
-  const record = rest as { barcode?: object; barcodes?: object[] };
+  const { nfc: _nfc, ...open } = rest;
+  const record = open as { barcode?: object; barcodes?: object[] };
   return {
-    ...rest,
+    ...open,
     ...(record.barcode ? { barcode: code(record.barcode) } : {}),
     ...(record.barcodes ? { barcodes: record.barcodes.map(code) } : {}),
   } as unknown as PassJson;

@@ -5,6 +5,8 @@ import type { Scene, SceneItem } from '../../../passkit/print/scene.ts';
 import type { PrintDesign } from '../../../passkit/print/schema.ts';
 import { formatOf } from '../../../passkit/print/schema-base.ts';
 import type { PaperDesign } from '../../../passkit/template/paper.ts';
+import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
+import { PREVIEW_SCAN_CODE } from '../templates/build-check.ts';
 
 /**
  * The first `paper` key the engine cannot take, as `unsupported:<key>`. Everything else the paper
@@ -67,4 +69,16 @@ export function incompleteScene(
     if (door) return 'blanked:code';
   }
   return lacksDoorCode(scene, spec, paper) ? 'nocode' : undefined;
+}
+
+const SAMPLE_CODES: ReadonlySet<string> = new Set([DEMO_PRINT_CODE, PREVIEW_SCAN_CODE]);
+
+/** A real pass never prints a sample code: a preview or demo code on a real sheet would not open its door. */
+export function sampleCodeRefusal(
+  pass: { scanCode: string | null },
+  code: string,
+): string | undefined {
+  return SAMPLE_CODES.has(code) || (pass.scanCode !== null && SAMPLE_CODES.has(pass.scanCode))
+    ? 'sample:code'
+    : undefined;
 }

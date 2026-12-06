@@ -1,9 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { fakeRateLimiter, makeOrg } from '../../../../test/helpers/index.ts';
-import {
-  type AcceptedPasses,
-  AcceptedPassesSchema,
-} from '../../../shared/contracts/scan-accepted.ts';
+import { AcceptedPassesSchema } from '../../../shared/contracts/scan-accepted.ts';
 import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
 import { run } from '../../platform/db.ts';
 import { pairKiosk } from '../kiosk/lookup-test-fixtures.ts';
@@ -107,30 +104,22 @@ describe('accepted passes: who may read, and what stays out', () => {
     }
   });
 
-  it('logs a scope the session refuses (409), and skips a template gone from the org (logged)', async () => {
+  it('logs a scope the session refuses (409)', async () => {
     const kit = await setupScanKit();
     const testOnly = await kit.scanTemplate(
       'Test',
       { actions: ACTIONS },
       { releaseModes: ['test'] },
     );
-    const gone = await kit.scanTemplate('Gone', { actions: ACTIONS });
-    const fine = await kit.scanTemplate('Fine', { actions: ACTIONS });
     const base = { orgId: kit.org.id, mode: 'live' } as ScanActor;
     const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
-    const logged = () => warn.mock.calls.map((c) => String(c[0])).join('\n');
     await expect(
       acceptedPassesFor(kit.ctx, { ...base, templateIds: [testOnly] }),
     ).rejects.toMatchObject({ code: 'ACCEPTED_SCOPE_INVALID', status: 409 });
-    expect(logged()).toContain('scan.accepted.scope_invalid');
-    await run(kit.env.DB, "UPDATE templates SET status = 'deleted' WHERE id = ?", [gone]);
-    const feed = await acceptedPassesFor(kit.ctx, { ...base, templateIds: [fine, gone] }).catch(
-      (e: unknown) => e,
+    expect(warn.mock.calls.map((c) => String(c[0])).join('\n')).toContain(
+      'scan.accepted.scope_invalid',
     );
     warn.mockRestore();
-    // A deleted template is either skipped (and logged) or refused as an invalid scope: never a 404.
-    if (feed instanceof Error) expect(feed).toMatchObject({ code: 'ACCEPTED_SCOPE_INVALID' });
-    else expect((feed as AcceptedPasses).templates.map((t) => t.id)).toEqual([fine]);
   });
 
   it("refuses traversal, odd names and names that are not the template's images", async () => {

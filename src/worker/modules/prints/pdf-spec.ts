@@ -21,6 +21,7 @@ import { renderScene } from './pdf-scene.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
 import { specDesignOf } from './pdf-spec-design.ts';
 import { imageRefs, type SpecSheet } from './pdf-spec-input.ts';
+import { sampleCodeRefusal } from './pdf-spec-refuse.ts';
 import { specScene } from './pdf-spec-scene.ts';
 import { logSpecFallback } from './pdf-spec-sheet.ts';
 
@@ -78,6 +79,8 @@ export function specPlan(
   zone: string,
 ): SpecPlan | { refused: string; engineFailure: boolean } {
   const refuse = specRefuser(ctx, pass, spec);
+  const sample = sampleCodeRefusal(pass, sheet.code);
+  if (sample) return refuse(sample);
   try {
     const made = specScene(pass, sheet, spec, zone);
     if ('refused' in made) return refuse(made.refused);
