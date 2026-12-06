@@ -4,7 +4,7 @@ import type { PaperKind, PaperSize } from '../../../passkit/template/paper.ts';
 import { makePng } from './pdf-png-fixtures.ts';
 import { pdfText, readPdf } from './pdf-read.ts';
 import { renderPdf } from './pdf-render.ts';
-import { SAMPLE_CODE, sheet } from './pdf-render-fixtures.ts';
+import { SAMPLE_QUAD, sheet } from './pdf-render-fixtures.ts';
 
 const text = async (kind: PaperKind, size: PaperSize) =>
   pdfText(await renderPdf([sheet(kind, size)], { assets: env.ASSETS }));
@@ -24,7 +24,7 @@ describe('the PDF of each new class says what the page says', () => {
       'At the gate',
     ])
       expect(t).toContain(want);
-    expect(t.replace(/\s/g, '')).toContain(SAMPLE_CODE);
+    expect(t.replace(/\s/g, '')).toContain(SAMPLE_QUAD.replace(' ', ''));
   });
 
   it('a booking: what, with and where, no status, no ticket words', async () => {
@@ -85,7 +85,7 @@ describe('the PDF of each new class says what the page says', () => {
       ])
         expect(t).toContain(want);
       expect(t).not.toMatch(/ticket/i);
-      expect(t.replace(/\s/g, '')).toContain(SAMPLE_CODE);
+      expect(t.replace(/\s/g, '')).toContain(SAMPLE_QUAD.replace(' ', ''));
     },
   );
 

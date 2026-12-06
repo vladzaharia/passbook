@@ -4,7 +4,7 @@ import type { PaperContent } from '../../passkit/template/paper-content.ts';
 import { codeSymbolMm } from '../../passkit/template/paper-geometry-sizes.ts';
 import type { BrandMark } from '../../shared/contracts/orgs.ts';
 import { passbookCredit } from '../../shared/copy/passbook-credit.ts';
-import { PAPER_COPY, PRINT_COPY, printCodeRows, spellPrintCode } from '../../shared/copy/print.ts';
+import { PAPER_COPY, PRINT_COPY, quadCodeRows, spellQuad } from '../../shared/copy/print.ts';
 import { codeLabelOf } from '../../shared/copy/print-kinds.ts';
 import { PASSBOOK_MARK as M } from '../../shared/passbook-mark.ts';
 import { codePerRowIn } from '../../shared/print-code-layout.ts';
@@ -17,8 +17,8 @@ import { widestIndex } from './ticket-widths.ts';
 export interface TicketProps {
   content: PaperContent;
   design: PaperDesign;
-  /** The print code; the page never gets the pass's own. */
-  code: string;
+  /** The print's QuadCode, `XXXX XXXX`; the page never gets the full key, and empty types nothing. */
+  quad: string;
   drawing: PaperDrawing | undefined;
   issued?: Issued | undefined;
   /** The org's footer choice (`orgBrandOf`). */
@@ -54,23 +54,23 @@ function codeStyle(design: PaperDesign, drawing: PaperDrawing): CSSProperties {
 export function CodeSvg({
   design,
   drawing,
-  code,
+  quad,
   label,
 }: {
   design: PaperDesign;
   drawing: PaperDrawing;
-  code: string;
+  quad: string;
   label: string;
 }) {
   const [x, y, w, h] = drawing.viewBox.split(' ');
-  const spelled = spellPrintCode(code);
+  const spelled = quad ? ` ${spellQuad(quad)}` : '';
   return (
     <svg
       className={drawing.kind === 'qr' ? 'pp-qr' : 'pp-bar'}
       viewBox={drawing.viewBox}
       style={codeStyle(design, drawing)}
       role="img"
-      aria-label={`${LABEL[drawing.kind]}. ${label} ${spelled}`}
+      aria-label={`${LABEL[drawing.kind]}. ${label}${spelled}`}
       preserveAspectRatio={drawing.kind === 'qr' ? 'xMidYMid meet' : 'none'}
       shapeRendering="crispEdges"
     >
@@ -91,7 +91,7 @@ export function CodeSvg({
 /** The symbol, or the notice that it cannot be drawn. */
 export function CodeMark({ p }: { p: TicketProps }) {
   return p.drawing ? (
-    <CodeSvg design={p.design} drawing={p.drawing} code={p.code} label={codeLabel(p.content)} />
+    <CodeSvg design={p.design} drawing={p.drawing} quad={p.quad} label={codeLabel(p.content)} />
   ) : (
     <p className="pp-missing" role="status">
       {PRINT_COPY.codeUnavailable}
@@ -99,7 +99,7 @@ export function CodeMark({ p }: { p: TicketProps }) {
   );
 }
 
-/** The label and the code: eight groups of four in two rows, or what the shared chooser gives for `fit`. */
+/** The label and the QuadCode: two groups side by side, or what the shared chooser gives for `fit`. */
 export function Typed({
   p,
   fit,
@@ -107,12 +107,13 @@ export function Typed({
   p: TicketProps;
   fit?: { size: number; width?: number; height?: number; tracking?: number };
 }) {
-  const perRow = fit ? codePerRowIn(fit) : 4;
+  const perRow = fit ? codePerRowIn(fit) : 2;
+  if (!p.quad) return null;
   return (
     <div className="pp-typed">
       <span className="pp-lbl">{codeLabel(p.content)}</span>
       <span className="pp-mono">
-        {printCodeRows(p.code, perRow).map((row, i) => (
+        {quadCodeRows(p.quad, perRow).map((row, i) => (
           // biome-ignore lint/suspicious/noArrayIndexKey: rows are fixed by position
           <span key={i} className="pp-row">
             {row}{' '}

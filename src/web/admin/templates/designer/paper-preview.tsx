@@ -22,6 +22,7 @@ import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
 import type { DraftAsset } from '@/shared/designer-ops/doc.ts';
 import { previewAssetMap } from '@/shared/designer-ops/images.ts';
 import { DEMO_PRINT_CODE } from '../../../../shared/print-code.ts';
+import { DEMO_QUAD_CODE } from '../../../../shared/quad-code.ts';
 import { FitBox } from '../../../channel-previews/fit-box.tsx';
 import { useToolApi, useToolKey, useToolMode } from '../../../lib/tool-api.tsx';
 import { PAPER_CSS } from '../../../paper/css.ts';
@@ -195,7 +196,7 @@ export function PaperPreview({
     <PaperTicket
       content={c}
       design={design}
-      code={SAMPLE_CODE}
+      quad={DEMO_QUAD_CODE}
       mark={mark}
       drawing={d}
       assets={files}

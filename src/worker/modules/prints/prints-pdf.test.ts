@@ -96,7 +96,7 @@ describe('staff PDF', () => {
     const print = await mint(pass.id);
     const text = await pdfText(await bytesOf(await staffPdf(pass.id)));
     expect(text).toContain('Spring Concert');
-    expect(text.replace(/\s/g, '')).toContain(print.code);
+    expect(text.replace(/\s/g, '')).not.toContain(print.code);
     for (const secret of [FORBIDDEN, pass.scanCode ?? 'no-scan-code', pass.serial, 'T-77'])
       expect(text).not.toContain(secret);
   });

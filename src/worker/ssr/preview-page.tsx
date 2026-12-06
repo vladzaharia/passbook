@@ -12,6 +12,7 @@ import { escapeHtml } from '../../shared/html.ts';
 import type { PaperDrawing } from '../../shared/paper-drawing.ts';
 import type { PassView } from '../../shared/pass-view/index.ts';
 import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
+import { DEMO_QUAD_CODE } from '../../shared/quad-code.ts';
 import type { WalletTargetOut } from '../../web/channel-previews/wallet-kit.ts';
 import { PAPER_CSS } from '../../web/paper/css.ts';
 import { PRINT_FONT_CSS } from '../../web/paper/scene-fonts.ts';
@@ -65,6 +66,8 @@ const PAGE_CSS = [
 
 /** A code of the print code's shape, so the sheet draws a real QR; never a real ticket's. */
 export const PREVIEW_SAMPLE_CODE = DEMO_PRINT_CODE;
+/** The QuadCode the sample sheet types; the symbol carries `PREVIEW_SAMPLE_CODE`. */
+export const PREVIEW_SAMPLE_QUAD = DEMO_QUAD_CODE;
 
 /** The ticket as it prints, drawn from the pass's own content with a sample code. */
 export interface PreviewPaper {
@@ -197,13 +200,13 @@ function PreviewBody({ view, wallets, paper, passTitle }: PreviewPageProps) {
                 scene={paper.scene}
                 images={paper.images ?? {}}
                 label={printLabel(paper.design.size)}
-                code={PREVIEW_SAMPLE_CODE}
+                quad={PREVIEW_SAMPLE_QUAD}
               />
             ) : paper ? (
               <PaperTicket
                 content={paper.content}
                 design={paper.design}
-                code={PREVIEW_SAMPLE_CODE}
+                quad={PREVIEW_SAMPLE_QUAD}
                 mark={paper.mark}
                 drawing={paper.drawing}
                 assets={paper.assets}
