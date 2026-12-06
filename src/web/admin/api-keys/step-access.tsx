@@ -1,8 +1,8 @@
 import { Globe2, ListChecks, ScanLine } from 'lucide-react';
 import { MINTABLE_SCOPES } from '@/shared/contracts/api-keys.ts';
 import type { OrgCapability } from '@/shared/contracts/org-membership.ts';
-import { ChoiceGroup, SectionHead, SegmentedControl } from '@/web/ui/index.ts';
-import { ROLE_LABELS, ROLES } from '../orgs/org-roles.ts';
+import { ChoiceGroup, type ChoiceOption, SectionHead, SegmentedControl } from '@/web/ui/index.ts';
+import { ROLE_LABELS, ROLES, useOrgRoleCatalog } from '@/web/ui/roles/index.ts';
 import { keyPresets } from './key-access.ts';
 import { offeredPlatformScopes } from './key-kind-fields.ts';
 import { PRESET_FACT } from './key-presets.ts';
@@ -33,6 +33,24 @@ export function StepAccess({
   errors: Record<string, string | undefined>;
 }) {
   const platform = orgId === null;
+  const catalog = useOrgRoleCatalog(orgId).data;
+  const canManage = capabilities?.includes('org:manage') ?? false;
+  const roleOptions: ChoiceOption<string>[] = ROLES.map((r) => {
+    const info = [...(catalog?.levels ?? []), ...(catalog?.addOns ?? [])].find((i) => i.role === r);
+    const label = ROLE_LABELS[r];
+    if (!info || info.available) return { value: r, label };
+    return info.includedFrom
+      ? {
+          value: r,
+          label,
+          gate: {
+            plan: info.includedFrom,
+            href: `/admin/o/${orgId}/plan`,
+            canManage,
+          },
+        }
+      : { value: r, label, disabled: 'Not on your plan' };
+  });
   const { holdable, presets, preset } = keyPresets(form, orgId, capabilities, developerOrg);
   const current = form.role ?? (form.custom || !preset ? 'custom' : preset.id);
   const platformScopes = offeredPlatformScopes();
@@ -116,7 +134,7 @@ export function StepAccess({
             : [
                 {
                   label: 'Or a role',
-                  options: ROLES.map((r) => ({ value: r, label: ROLE_LABELS[r] })),
+                  options: roleOptions,
                 },
               ]),
         ]}

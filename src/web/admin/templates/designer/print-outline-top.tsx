@@ -1,10 +1,12 @@
 import { type ReactNode, useId } from 'react';
+import { BRAND as PASSPRINT } from '@/generated/brand-marks/passprint.ts';
 import type { PaperDesign, PaperKind } from '@/passkit/template/paper.ts';
 import type { SlotEdit } from '@/passkit/template/paper-extras.ts';
 import type { PaperSize } from '@/passkit/template/paper-sizes.ts';
 import type { PrintDesignDetail } from '@/shared/contracts/print-designs.ts';
 import { PRINT_DESIGNER_COPY as COPY } from '@/shared/copy/print-designer.ts';
 import type { PaperPatch } from '@/shared/designer-ops/apply-paper.ts';
+import { BrandLockup } from '../../../ui/brand-mark.tsx';
 import { Button } from '../../../ui/index.ts';
 import { PrintColours } from './print-colours.tsx';
 import { PrintThumb } from './print-designs.tsx';
@@ -115,36 +117,39 @@ export function PrintOutlineTop({
     </OutlineSection>
   );
   return (
-    <ul className="m-0 grid list-none gap-2 p-0" aria-label={COPY.section.design}>
-      <DesignRow
-        designId={designId}
-        name={detail?.name}
-        size={size}
-        look={look}
-        readOnly={readOnly}
-        onChange={onChange}
-      />
-      {section(
-        'colours',
-        <PrintColours
-          palette={paper.palette}
+    <div className="grid gap-3">
+      <BrandLockup brand={PASSPRINT} size={24} />
+      <ul className="m-0 grid list-none gap-2 p-0" aria-label={COPY.section.design}>
+        <DesignRow
+          designId={designId}
+          name={detail?.name}
+          size={size}
           look={look}
-          hasBrand={hasBrand}
-          onPick={(p) => onEdit({ palette: p })}
-        />,
-      )}
-      {section('images', <PrintArtSection flat />)}
-      {section(
-        'options',
-        <div className="flex flex-col gap-3">
-          <PrintOptions paper={paper} detail={detail} kind={kind} card={card} onEdit={onEdit} />
-          <PrintBasics saved={saved} kind={kind} onEdit={onEdit} />
-          {detail && Object.keys(detail.regionFaces ?? {}).length === 0 ? (
-            <PrintTexts saved={saved} onEdit={onEdit} />
-          ) : null}
-        </div>,
-      )}
-    </ul>
+          readOnly={readOnly}
+          onChange={onChange}
+        />
+        {section(
+          'colours',
+          <PrintColours
+            palette={paper.palette}
+            look={look}
+            hasBrand={hasBrand}
+            onPick={(p) => onEdit({ palette: p })}
+          />,
+        )}
+        {section('images', <PrintArtSection flat />)}
+        {section(
+          'options',
+          <div className="flex flex-col gap-3">
+            <PrintOptions paper={paper} detail={detail} kind={kind} card={card} onEdit={onEdit} />
+            <PrintBasics saved={saved} kind={kind} onEdit={onEdit} />
+            {detail && Object.keys(detail.regionFaces ?? {}).length === 0 ? (
+              <PrintTexts saved={saved} onEdit={onEdit} />
+            ) : null}
+          </div>,
+        )}
+      </ul>
+    </div>
   );
 }
 

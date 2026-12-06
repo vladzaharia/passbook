@@ -4,6 +4,7 @@ import { baseUrl } from '../../platform/env.ts';
 import { AppError } from '../../platform/errors.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { renderBundlePage } from '../../ssr/bundle-page.tsx';
+import { errorSeen } from '../../ssr/error-response.ts';
 import { requestTheme } from '../../ssr/head.ts';
 import { renderNotFoundPage } from '../../ssr/pass-page.tsx';
 import { orgBrandOf } from '../orgs/brand.ts';
@@ -90,10 +91,13 @@ export function registerBundlePage(router: ReturnType<typeof createRouter>): voi
         return new Response(html, { headers: PAGE_HEADERS });
       } catch (error) {
         if (error instanceof AppError && error.status === 404)
-          return new Response(renderNotFoundPage(nonce, theme, { what: 'bundle' }), {
-            status: 404,
-            headers: PAGE_HEADERS,
-          });
+          return new Response(
+            renderNotFoundPage(nonce, theme, { what: 'bundle', ...errorSeen(c) }),
+            {
+              status: 404,
+              headers: PAGE_HEADERS,
+            },
+          );
         throw error;
       }
     },

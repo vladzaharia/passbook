@@ -45,7 +45,7 @@ describe('HeldCoach', () => {
         <HeldCoach view={VIEW}>
           <p>full coach</p>
         </HeldCoach>
-        <Tray label="Manager PIN" onClose={() => undefined}>
+        <Tray label="Greenlight PIN" onClose={() => undefined}>
           <p>pin</p>
         </Tray>
       </>,

@@ -8,6 +8,8 @@ import './error-card-face.css';
 import './error-card-stub.css';
 import './error-card-variants.css';
 import { ErrorStage } from '../error-stage/error-stage.tsx';
+import { BrandMark } from '../layout/brand-mark.tsx';
+import { SurfaceLockup } from '../layout/surface-lockup.tsx';
 import {
   actionHref,
   buildModel,
@@ -124,6 +126,26 @@ export function ErrorCard(props: ErrorCardProps) {
   const showChip = m.audience === 'console' || m.audience === 'developer';
   const chip =
     m.audience === 'developer' ? m.statusLine : m.row.code ? String(m.status) : m.row.chip;
+  // Staff and embedded cards carry no lockup row; a holder page shows the org's name.
+  const surfaceName = m.surface && m.audience !== 'holder' ? `PassBook ${m.surface}` : undefined;
+  const lockup =
+    m.audience === 'staff' || embedded ? null : (
+      <div
+        className="ec-lockup"
+        {...(surfaceName ? { role: 'img', 'aria-label': surfaceName } : {})}
+      >
+        {m.audience === 'holder' && m.org.name ? (
+          <b>{m.org.name}</b>
+        ) : m.surface && m.audience !== 'holder' ? (
+          <SurfaceLockup surface={m.surface} hello={false} />
+        ) : (
+          <span className="wl-lk">
+            <BrandMark className="text-accent-fg" />
+            <span className="wl-lk-name">PassBook</span>
+          </span>
+        )}
+      </div>
+    );
   const Root = (landmark ?? !(embedded || m.size === 'inline')) ? 'main' : 'section';
   const supportLink = supportHref(m);
   const statusLink = m.audience === 'staff' ? null : actionHref(m, 'status');
@@ -150,18 +172,12 @@ export function ErrorCard(props: ErrorCardProps) {
       >
         <div className="ec-card">
           <div className="ec-face">
-            <div className="ec-top">
-              <div className="ec-lockup">
-                <b>{m.audience === 'holder' ? m.org.name || 'PassBook' : 'PassBook'}</b>
-                {m.audience !== 'holder' && m.surface ? (
-                  <>
-                    <i aria-hidden="true" />
-                    <span>{m.surface}</span>
-                  </>
-                ) : null}
+            {lockup || showChip ? (
+              <div className="ec-top">
+                {lockup}
+                {showChip ? <span className="ec-chip">{chip}</span> : null}
               </div>
-              {showChip ? <span className="ec-chip">{chip}</span> : null}
-            </div>
+            ) : null}
             <h1 className="ec-title" id={`${id}t`} tabIndex={-1}>
               {m.title}
             </h1>

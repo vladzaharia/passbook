@@ -4,6 +4,7 @@ import { AppError, NotFoundError } from '../../platform/errors.ts';
 import { RequestInvalid } from '../../platform/errors-problem.ts';
 import { createRouter } from '../../platform/openapi.ts';
 import { ASSET_MISSES_PER_MINUTE, gateMisses, rateLimit } from '../../platform/rate-limit.ts';
+import { errorSeen } from '../../ssr/error-response.ts';
 import { requestTheme } from '../../ssr/head.ts';
 import { renderNotFoundPage } from '../../ssr/pass-page.tsx';
 import { PRINT_HEADERS, renderPrintPage } from '../../ssr/print-page.tsx';
@@ -67,7 +68,7 @@ holderPrintRoutes.get('/:token/print', async (c) => {
     return new Response(html, { headers: PRINT_HEADERS });
   } catch (error) {
     if (error instanceof AppError && error.status === 404)
-      return new Response(renderNotFoundPage(c.var.nonce, theme, { replay: false }), {
+      return new Response(renderNotFoundPage(c.var.nonce, theme, { ...errorSeen(c) }), {
         status: 404,
         headers: PRINT_HEADERS,
       });

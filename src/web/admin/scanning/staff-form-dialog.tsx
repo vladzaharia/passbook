@@ -15,12 +15,21 @@ import {
   FormField,
   Input,
   OptionTile,
+  SegmentedControl,
   useFormErrors,
 } from '@/web/ui/index.ts';
 import { issued } from './scanner-api.ts';
 import { type ScanStaff, staffPath } from './staff-dialogs.tsx';
 
 const CreatedStaffSchema = StaffPinSchema.extend({ staff: ScanStaffSchema });
+
+type CameraChoice = 'device' | 'on' | 'off';
+const cameraOptions = (role: ScanRole) => [
+  { value: 'device', label: role === 'manager' ? 'Default (off)' : 'Device default' },
+  { value: 'on', label: 'On' },
+  { value: 'off', label: 'Off' },
+];
+const cameraBody = (c: CameraChoice) => (c === 'device' ? null : c);
 
 const ROLES = [
   { value: 'door', label: 'Door', description: 'Look up passes and check in.', icon: DoorOpen },
@@ -56,13 +65,17 @@ export function StaffFormDialog({
   const roleGroup = useId();
   const [name, setName] = useState(staff?.name ?? '');
   const [role, setRole] = useState<ScanRole>(staff?.role ?? 'door');
+  const [camera, setCamera] = useState<CameraChoice>(staff?.cameraDefault ?? 'device');
   const [uncertain, setUncertain] = useState('');
   const [confirmRole, setConfirmRole] = useState(false);
   const parsed = CreateScanStaffSchema.safeParse({ orgId, name, role });
   const check = useFormErrors({
     name: parsed.success ? undefined : 'Enter a name of up to 40 plain-text characters.',
   });
-  const dirty = name !== (staff?.name ?? '') || role !== (staff?.role ?? 'door');
+  const dirty =
+    name !== (staff?.name ?? '') ||
+    role !== (staff?.role ?? 'door') ||
+    camera !== (staff?.cameraDefault ?? 'device');
 
   async function save() {
     if (!parsed.success) return;
@@ -71,11 +84,17 @@ export function StaffFormDialog({
         const body = UpdateScanStaffSchema.parse({
           name: parsed.data.name,
           role: parsed.data.role,
+          ...(camera !== (staff.cameraDefault ?? 'device')
+            ? { cameraDefault: cameraBody(camera) }
+            : {}),
         });
         await api.patch(staffPath(staff.id), ScanStaffSchema, body, { query: { orgId } });
         onSaved();
       } else {
-        const created = await api.post('/api/v1/scan-staff', CreatedStaffSchema, parsed.data);
+        const created = await api.post('/api/v1/scan-staff', CreatedStaffSchema, {
+          ...parsed.data,
+          ...(camera === 'device' ? {} : { cameraDefault: camera }),
+        });
         onCreated(created.staff.name, issued(created.pin));
       }
     } catch (cause) {
@@ -144,6 +163,17 @@ export function StaffFormDialog({
             />
           ))}
         </fieldset>
+        <FormField label="Camera starts">
+          {() => (
+            <SegmentedControl
+              label="Camera starts"
+              value={camera}
+              onValueChange={(v) => setCamera(v as CameraChoice)}
+              options={cameraOptions(role)}
+              block
+            />
+          )}
+        </FormField>
       </FormDialog>
       {staff ? (
         <ConfirmDialog
