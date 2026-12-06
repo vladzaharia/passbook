@@ -2,6 +2,7 @@ import { type KioskView, KioskWalkInSchema } from '../../../shared/contracts/sca
 import { ScanApiError } from '../api/scan-api.ts';
 import { BadgePinRequired } from '../api/scan-api-badge.ts';
 import type { KioskApi } from './api.ts';
+import { runApprove } from './effects-approve.ts';
 import type { KioskEffect, KioskInput, KioskSource, KioskState } from './types.ts';
 
 export interface EffectEnv {
@@ -61,23 +62,39 @@ export async function runEffect(fx: KioskEffect, env: EffectEnv): Promise<void> 
     case 'scan':
       try {
         const id = env.newId();
-        env.scanSent(id);
-        dispatch({
-          type: 'view',
-          epoch: fx.epoch,
-          source: 'pass',
-          view: await api.scan({ code: fx.code, method: fx.method, scanId: id }),
-        });
+        const send = (approves?: string) =>
+          api.scan({
+            code: fx.code,
+            method: fx.method,
+            scanId: id,
+            ...(approves ? { approves } : {}),
+          });
+        // A badge read is not the refused scan: it must not become the one staff are asked to admit.
+        if (!fx.approves) env.scanSent(id);
+        let answer: KioskView;
+        try {
+          answer = await send(fx.approves);
+        } catch (error) {
+          // The server may not know `approves` yet: send the read once as a plain scan. Remove after one deploy.
+          if (!fx.approves || !(error instanceof ScanApiError) || error.status !== 400) throw error;
+          env.scanSent(id);
+          answer = await send();
+        }
+        dispatch({ type: 'view', epoch: fx.epoch, source: 'pass', view: answer, scanId: id });
       } catch (error) {
         const f = classify(error);
         if (f.kind !== 'network')
           return dispatch({ type: 'fail', epoch: fx.epoch, source: 'pass', ...f });
-        // The connection dropped under the scan: answer it from the list when the policy allows.
+        // The connection dropped under the scan: answer it from the list when the policy allows. Never a badge read.
         dispatch({ type: 'net', online: false });
-        if (env.state().rosterQualifies) return env.offlineScan(fx.epoch, fx.code, fx.method);
+        if (!fx.approves && env.state().rosterQualifies)
+          return env.offlineScan(fx.epoch, fx.code, fx.method);
         dispatch({ type: 'fail', epoch: fx.epoch, source: 'pass', ...f });
       }
       return;
+    case 'approve':
+    case 'approvePin':
+      return runApprove(fx, env);
     case 'offlineScan':
       return env.offlineScan(fx.epoch, fx.code, fx.method);
     case 'lookup':

@@ -1,5 +1,6 @@
 import type { z } from 'zod';
 import type {
+  KioskApproval,
   KioskConfig,
   KioskFindMeKindSchema,
   KioskView,
@@ -12,7 +13,7 @@ export type KioskHelpView = z.infer<typeof KioskHelpViewSchema>;
 export type KioskInputMethod = 'camera' | 'hid' | 'nfc';
 
 /** What a request was for, so a failure goes to the right screen. */
-export type KioskSource = 'pass' | 'lookup' | 'code' | 'confirm' | 'walkin' | 'offline';
+export type KioskSource = 'pass' | 'lookup' | 'code' | 'confirm' | 'walkin' | 'offline' | 'approve';
 
 /** One agreement as the guest has answered it; `signature` is a base64 PNG held only here. */
 export interface WalkInSign {
@@ -95,6 +96,17 @@ export type KioskScreen =
       since: number;
       admit: AdmitGrant | null;
     }
+  /** A verified badge on see-desk: the review sheet for one refused read. Staff details live only here. */
+  | {
+      s: 'approve';
+      approval: KioskApproval;
+      busy: boolean;
+      /** A server code, or null. */
+      error: string | null;
+      /** A wrong PIN counts here; the screen shakes its dots. */
+      refusals: number;
+      touchedAt: number;
+    }
   | {
       s: 'staff';
       phase: 'pin' | 'menu';
@@ -128,6 +140,8 @@ export interface KioskState {
   hostSearches: number;
   /** When the last pass scan was sent to the desk: staff may admit it for a while. */
   lastRefusal: number | null;
+  /** The `scanId` that refusal was sent under: what a badge read approves. */
+  lastRefusalId: string | null;
 }
 
 export type KioskOpen =
@@ -168,7 +182,7 @@ export type KioskEvent = { now: number } & (
     }
   | { type: 'hostsFound'; epoch: number; q: string; results: WalkInHost[] | null }
   | { type: 'walkInGo'; key: string }
-  | { type: 'view'; epoch: number; source: KioskSource; view: KioskView }
+  | { type: 'view'; epoch: number; source: KioskSource; view: KioskView; scanId?: string }
   | {
       type: 'fail';
       epoch: number;
@@ -184,13 +198,18 @@ export type KioskEvent = { now: number } & (
   | { type: 'staffIn'; epoch: number; who: { name: string; role: string } }
   | { type: 'staffFail'; epoch: number; error: string }
   | { type: 'staffChallenge'; epoch: number; challenge: string }
+  | { type: 'approvePin'; pin: string }
+  | { type: 'approveAdmit' }
+  | { type: 'approveFail'; epoch: number; error: string }
   | { type: 'opened'; id?: string }
   | { type: 'done' }
 );
 
 /** What the controller runs after a transition. Each answer comes back as an event under `epoch`. */
 export type KioskEffect =
-  | { t: 'scan'; epoch: number; code: string; method: KioskInputMethod }
+  | { t: 'scan'; epoch: number; code: string; method: KioskInputMethod; approves?: string }
+  | { t: 'approve'; epoch: number; grant: string }
+  | { t: 'approvePin'; epoch: number; grant: string; pin: string }
   | { t: 'offlineScan'; epoch: number; code: string; method: KioskInputMethod }
   | { t: 'lookup'; epoch: number; kind: KioskFindMeKind; value: string; direction: 'out' | null }
   | { t: 'code'; epoch: number; code: string }

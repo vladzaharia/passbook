@@ -1,5 +1,6 @@
 import type { KioskView } from '../../../shared/contracts/scan-kiosk.ts';
 import { entriesOf, HOME, type Step, startsFlow, tick, toHome } from './reduce.ts';
+import { approveScreenOf, approvesOf, onApprove, refusalAfter } from './reduce-approve.ts';
 import { onStaff, onStaffRead } from './reduce-badge.ts';
 import { reduceWalkin, walkInOpen } from './reduce-walkin.ts';
 import { KIOSK_TIMING as T } from './timing.ts';
@@ -33,12 +34,18 @@ function onView(s: KioskState, e: Ev<'view'>): Step {
         ? { misses, until: e.now + T.LOOKUP_LOCK }
         : { misses, until: lock.until };
   }
-  const lastRefusal = e.source === 'pass' && e.view.screen === 'see_desk' ? e.now : null;
   const hostSearches = e.source === 'walkin' ? 0 : s.hostSearches;
-  const next = { ...s, lock, lastRefusal, hostSearches, halt: s.halt === 'closed' ? null : s.halt };
+  const next = {
+    ...s,
+    lock,
+    ...refusalAfter(s, e),
+    hostSearches,
+    halt: s.halt === 'closed' ? null : s.halt,
+  };
   if (e.view.screen === 'paused' || e.view.screen === 'closed')
     return { state: { ...next, halt: e.view.screen, screen: HOME }, effects: [] };
   const sc = s.screen;
+  if (e.view.screen === 'staff_approve') return to(next, approveScreenOf(s, e.view, e.now));
   // A real miss shows the panel's own "couldn't find you" with an empty form, whatever missed; the lock that this miss engaged is the paused screen instead (flows 3.5, 3.6).
   if (counts && isMiss(e.view) && e.view.screen !== 'locked' && lock.until === s.lock.until) {
     if (sc.s === 'lookup') return to(next, { ...sc, value: '', busy: false, missed: true });
@@ -188,6 +195,10 @@ export function reduce(state: KioskState, e: KioskEvent): Step {
       return e.epoch === s.epoch && sc.s === 'help' && sc.phase === 'raising'
         ? to(s, { ...sc, phase: 'unstaffed' })
         : { state: s, effects: [] };
+    case 'approvePin':
+    case 'approveAdmit':
+    case 'approveFail':
+      return onApprove(s, e);
     case 'staffPin':
     case 'staffIn':
     case 'staffFail':
@@ -205,18 +216,24 @@ export function reduce(state: KioskState, e: KioskEvent): Step {
 /** Everything a guest does. Each counts as input, so it restarts the idle clock. */
 function reduceInput(base: KioskState, e: KioskEvent): Step {
   // Only a new guest flow ends the chance to admit the last refusal; going home, help and touches do not.
-  const lastRefusal = startsFlow(e) ? null : base.lastRefusal;
-  const s: KioskState = { ...base, lastRefusal, idle: { lastInputAt: e.now, warning: false } };
+  const approves = e.type === 'scan' ? approvesOf(base, e.now) : null;
+  const s: KioskState = {
+    ...base,
+    ...(startsFlow(e) && !approves ? { lastRefusal: null, lastRefusalId: null } : {}),
+    idle: { lastInputAt: e.now, warning: false },
+  };
   const sc = s.screen;
   const keep = { state: base, effects: [] as KioskEffect[] };
   switch (e.type) {
     case 'touch':
-      if (sc.s === 'staff') return to(s, { ...sc, touchedAt: e.now });
+      if (sc.s === 'staff' || sc.s === 'approve') return to(s, { ...sc, touchedAt: e.now });
       return sc.s === 'home' || sc.s === 'checking' ? keep : { state: s, effects: [] };
     case 'done':
       return sc.s === 'home' ? keep : toHome(s, e.now);
     case 'scan': {
       if (sc.s === 'staff') return onStaffRead(s, sc, e);
+      // The sheet reads nothing, unless its grant went stale: then a new badge read starts again.
+      if (sc.s === 'approve' && !approves) return keep;
       if (s.halt === 'paused' || !s.config?.entries.pass) return keep;
       if (sc.s === 'walkin' && sc.sending) return keep;
       const { state: home, effects } = toHome(s, e.now);
@@ -246,7 +263,16 @@ function reduceInput(base: KioskState, e: KioskEvent): Step {
       }
       return {
         state: { ...home, screen: checking },
-        effects: [...effects, { t: 'scan', epoch: home.epoch, code: e.code, method: e.method }],
+        effects: [
+          ...effects,
+          {
+            t: 'scan',
+            epoch: home.epoch,
+            code: e.code,
+            method: e.method,
+            ...(approves ? { approves } : {}),
+          },
+        ],
       };
     }
     case 'open': {

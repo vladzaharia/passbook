@@ -24,6 +24,8 @@ describe('kiosk api', () => {
       'GET /scan/kiosk/live': () => ({ cursor: null, events: [] }),
       'POST /scan/kiosk/staff/lookup': () => ({ items: [] }),
       'POST /scan/kiosk/staff/admit': view,
+      'POST /scan/kiosk/approve': view,
+      'POST /scan/kiosk/approve/pin': view,
       'POST /scan/kiosk/staff/pause': () => ({ paused: true }),
       'POST /scan/kiosk/staff/resume': () => ({ paused: false }),
       'POST /scan/kiosk/staff/exit': () => ({ unpaired: true }),
@@ -60,6 +62,8 @@ describe('kiosk api', () => {
     await a.staffResume();
     await a.staffExit({ pin: '123456' });
     await a.raiseHelp({ topic: 'kiosk_help', idempotencyKey: 'k1' } as never);
+    await a.approve({ grant: 'g1' } as never);
+    await a.approvePin({ grant: 'g1', pin: '123456' } as never);
     await a.cancelHelp('h1');
     await a.help('h1');
     const seen = s.calls.map((c) => `${c.method} ${c.path}`);

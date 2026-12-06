@@ -5,14 +5,15 @@ import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import { LAST_REFUSAL_FRESH_MS } from '../../../../shared/kiosk-refusal.ts';
 import { formatTime } from '../../../lib/format.ts';
 import { sound } from '../../sound/player.ts';
+import { BadgeIn } from '../../staff-sheet/badge-in.tsx';
 import { SheetButton, SheetFrame, type SheetIds } from '../../staff-sheet/sheet-frame.tsx';
-import { StaffPin } from '../../staff-sheet/staff-pin.tsx';
 import { StaffSheet, type StaffSheetItem } from '../../staff-sheet/staff-sheet.tsx';
 import type { KioskController } from '../controller.ts';
 import { staffErrorOf, staffErrorText } from '../staff-errors.ts';
 import type { KioskScreen, KioskState } from '../types.ts';
 import type { Dispatch } from './kiosk-chrome.tsx';
 import { stationSoundOf } from './use-kiosk-cue.ts';
+import { nfcWired } from './use-kiosk-input.ts';
 
 const S = KIOSK_COPY.staff;
 type Staff = Extract<KioskScreen, { s: 'staff' }>;
@@ -24,6 +25,7 @@ const IDS: SheetIds = {
   device: 'kiosk-staff-device',
   done: 'kiosk-staff-done',
 };
+const NO_WAYS = { camera: false, hid: false, nfc: false };
 const LOCKED_CODES = ['KIOSK_PIN_LOCKED', 'KIOSK_STAFF_SIGN_IN_OFF', 'KIOSK_PIN_RESET'];
 
 /** The staff menu after a PIN: admit the last refusal, check someone in, pause or resume, unpair. */
@@ -82,10 +84,15 @@ function Menu({
     );
   if (step === 'unpair')
     return (
-      <StaffPin
+      <BadgeIn
         testId="kiosk-staff-unpair"
         ids={IDS}
-        title={S.unpairTitle}
+        purpose="unpair"
+        phase="read"
+        challenge={null}
+        allowStaffPin
+        ways={NO_WAYS}
+        now={() => state.now}
         cancelLabel={S.cancel}
         backLabel={BACK}
         busy={busy}
@@ -193,18 +200,26 @@ export function StaffPanel({
   if (screen.phase === 'menu')
     return <Menu state={state} screen={screen} staff={staff} dispatch={dispatch} />;
   const locked = screen.error !== null && LOCKED_CODES.includes(screen.error);
+  const cfg = state.config;
+  const ways = { camera: true, hid: true, nfc: Boolean(cfg?.nfcReader.use) && nfcWired() };
   return (
-    <StaffPin
+    <BadgeIn
       testId="kiosk-staff-pin"
       ids={IDS}
-      title={screen.challenge ? S.badgePinTitle : S.pinTitle}
+      purpose="sheet"
+      phase={screen.challenge ? 'pin' : 'read'}
+      challenge={
+        screen.challenge ? { id: screen.challenge, expiresAt: Number.MAX_SAFE_INTEGER } : null
+      }
+      allowStaffPin
+      ways={ways}
       busy={screen.busy}
       locked={locked}
       error={screen.error ? staffErrorText(screen.error) : null}
       shake={screen.refusals}
       cancelLabel={S.cancel}
       backLabel={BACK}
-      hint={screen.challenge ? null : S.badgeScan}
+      now={() => state.now}
       onPin={(pin) => dispatch({ type: 'staffPin', pin })}
       onCancel={() => dispatch({ type: 'done' })}
     />
