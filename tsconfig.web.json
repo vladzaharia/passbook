@@ -12,5 +12,5 @@
     "src/passkit/schema",
     "vitest.setup.web.ts"
   ],
-  "exclude": ["src/**/*.worker.test.ts"]
+  "exclude": ["src/**/*.worker.test.ts", "src/generated/rehearsal-kit.ts"]
 }

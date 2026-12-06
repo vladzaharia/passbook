@@ -21,11 +21,13 @@ function SuccessMark({ scene }: { scene?: 'post' }) {
   );
 }
 
-const BOTTOM = 'calc(max(var(--wl-bottom-bar, 0px), env(safe-area-inset-bottom)) + 1rem)';
+// --lesson-bar and --lesson-dock: the Rehearsal panel's bar or sheet and its dock (ui/lesson).
+const BOTTOM =
+  'calc(var(--lesson-bar, 0px) + max(var(--wl-bottom-bar, 0px), env(safe-area-inset-bottom)) + 1rem)';
 /** Below the sticky top bar (3.5rem), clear of the notch. */
 const TOP = 'calc(env(safe-area-inset-top, 0px) + 4rem)';
 const LEFT = 'max(1rem, env(safe-area-inset-left))';
-const RIGHT = 'max(1rem, env(safe-area-inset-right))';
+const RIGHT = 'calc(max(1rem, env(safe-area-inset-right)) + var(--lesson-dock, 0px))';
 
 /**
  * `belowTopBar`: the admin and portal shells. Under 1024 px the page is one column, so a bottom

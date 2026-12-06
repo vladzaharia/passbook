@@ -34,6 +34,7 @@ export async function oneActApprover(
       role: staff.role,
       updatedAt: staff.updatedAt,
       pinResetRequired: false,
+      identify: false,
       level: null,
     },
   );

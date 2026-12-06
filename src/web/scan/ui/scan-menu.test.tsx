@@ -127,7 +127,7 @@ describe('the Practice entries', () => {
     expect(screen.queryByText('Practice')).toBeNull();
   });
 
-  it('replay the Scanner round, and Manager approval for a manager', async () => {
+  it('replay the Scanner round, and Greenlight practice for a manager', async () => {
     const practice = { label: 'Practice round', onSelect: vi.fn(), approval: vi.fn() };
     menu({ practice });
     expect(screen.getByText('Practice')).toBeInTheDocument();
@@ -135,10 +135,10 @@ describe('the Practice entries', () => {
     expect(practice.onSelect).toHaveBeenCalled();
   });
 
-  it('offer Manager approval only where the layer gives it', async () => {
+  it('offer Greenlight practice only where the layer gives it', async () => {
     const practice = { label: 'Practice round', onSelect: vi.fn(), approval: vi.fn() };
     menu({ practice });
-    await userEvent.click(screen.getByRole('menuitem', { name: 'Manager approval' }));
+    await userEvent.click(screen.getByRole('menuitem', { name: 'Greenlight practice' }));
     expect(practice.approval).toHaveBeenCalled();
   });
 });
@@ -146,7 +146,7 @@ describe('the Practice entries', () => {
 describe('the Practice entries without approval', () => {
   it('list the Scanner round alone', () => {
     menu({ practice: { label: 'Practice round', onSelect: vi.fn() } });
-    expect(screen.queryByRole('menuitem', { name: 'Manager approval' })).toBeNull();
+    expect(screen.queryByRole('menuitem', { name: 'Greenlight practice' })).toBeNull();
   });
 
   it('show the round disabled, with its reason, while it cannot run', () => {

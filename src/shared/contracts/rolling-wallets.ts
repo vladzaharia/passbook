@@ -22,3 +22,14 @@ export const RollingWalletStateSchema = z
   })
   .strict();
 export type RollingWalletState = z.infer<typeof RollingWalletStateSchema>;
+
+const Hex = z.string().regex(/^#[0-9a-fA-F]{6}$/);
+const PaintThemeSchema = z.object({ ring: z.tuple([Hex, Hex, Hex]), head: Hex }).strict();
+/**
+ * The org's LiveCode colours for holder pages, resolved by the server for both themes. Absent when the
+ * org shows Foil Run, which is also what an org without the `brand.liveCode` plan gets.
+ */
+export const LivePaintSchema = z
+  .object({ light: PaintThemeSchema, dark: PaintThemeSchema })
+  .strict();
+export type LivePaint = z.infer<typeof LivePaintSchema>;
