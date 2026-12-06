@@ -8,7 +8,7 @@ import { worst } from './staff-kit-fixtures.ts';
 import { iconArt } from './staff-kit-icons.ts';
 import { BLOCK_ICON, LOBBY_FACE, layoutLobbyCard, layoutLobbyFace } from './staff-kit-lobby.ts';
 import { layoutPocketCards } from './staff-kit-pocket.ts';
-import { cutText } from './staff-kit-pocket-ui.ts';
+import { cutText, fitItems } from './staff-kit-pocket-ui.ts';
 import { typeStyle } from './staff-kit-tokens.ts';
 
 describe('Lobby card', () => {
@@ -92,6 +92,17 @@ describe('Lobby card', () => {
     expect(lines.length).toBeGreaterThan(0);
   });
 
+  it('the last-resort Lobby face fits with the longest hours, name and outside text', async () => {
+    const input = lobbyInput('max', 'standard');
+    const long = {
+      ...input,
+      outside: worst('Back at', 400),
+      meta: { ...input.meta, orgName: worst('Northwind', 120) },
+    };
+    const { rule, bottom } = await bodyBottom(long);
+    expect(bottom).toBeLessThanOrEqual(rule + 0.01);
+  });
+
   it('cutText keeps whole sentences, else whole words, and always marks the cut', async () => {
     const p = await pen();
     const { KitPage: Page } = await import('./staff-kit-model.ts');
@@ -105,6 +116,17 @@ describe('Lobby card', () => {
     const joined = lines.join(' ').replace(/\s*\u2026$/, '');
     expect(text.startsWith(joined)).toBe(true);
     expect(cutText(page, 'Back soon', 40, st, 2)).toEqual(['Back soon']);
+  });
+
+  it('fitItems reports how many examples it dropped', async () => {
+    const { KitPage: Page } = await import('./staff-kit-model.ts');
+    const page = new Page(await pen(), { w: 100, h: 100 });
+    const st = typeStyle('caption', 'standard');
+    const items = ['Open the door', 'Check the list', 'Call the manager', 'Lock the gate'];
+    expect(fitItems(page, items, 200, st, 1)).toMatchObject({ dropped: 0 });
+    const cut = fitItems(page, items, 40, st, 1);
+    expect(cut.dropped).toBeGreaterThan(0);
+    expect(cut.lines.at(-1)?.endsWith('\u2026')).toBe(true);
   });
 
   it('prints no kiosk, customer, buddy, practice, sound, code or PIN value on any page', async () => {

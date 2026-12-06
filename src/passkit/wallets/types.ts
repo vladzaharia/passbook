@@ -183,6 +183,8 @@ export interface CompileOptions {
   now: Date;
   /** `<target>.omit` from the manifest: field paths, bare field keys and capability ids. */
   omit: readonly string[];
+  /** The template rolls its code (`scan.rolling`): Google leads its text modules with LiveCode. */
+  liveCode?: boolean;
 }
 
 export interface CompileResult {

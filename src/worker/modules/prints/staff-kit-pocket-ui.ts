@@ -65,20 +65,24 @@ export function drawLines(
   return lines.length * lh;
 }
 
-/** The most whole items that join into `max` lines; when some do not fit, the last line ends in "…". */
+/**
+ * The most whole items that join into `max` lines; when some do not fit, the last line ends in "…"
+ * and `dropped` counts them.
+ */
 export function fitItems(
   page: KitPage,
   items: readonly string[],
   w: number,
   st: TextStyle,
   max: number,
-): string[] {
+): { lines: string[]; dropped: number } {
   for (let n = items.length; n > 0; n--) {
     const text = `${items.slice(0, n).join(' · ')}${n < items.length ? ' · …' : ''}`;
     const lines = page.pen.wrap(text, w, st);
-    if (lines.length <= max) return lines;
+    if (lines.length <= max) return { lines, dropped: items.length - n };
   }
-  return items.length > 0 ? page.pen.wrap(items.join(' · '), w, st, max) : [];
+  if (items.length === 0) return { lines: [], dropped: 0 };
+  return { lines: page.pen.wrap(items.join(' · '), w, st, max), dropped: items.length - 1 };
 }
 
 /**
@@ -98,7 +102,7 @@ export function cutText(
   const words = text.split(/\s+/).filter(Boolean);
   for (const parts of [sentences, words]) {
     for (let n = parts.length - 1; n > 0; n--) {
-      const lines = page.pen.wrap(`${parts.slice(0, n).join(' ')} …`, w, st);
+      const lines = page.pen.wrap(`${parts.slice(0, n).join(' ')}…`, w, st);
       if (lines.length <= max) return lines;
     }
   }

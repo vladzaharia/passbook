@@ -301,4 +301,5 @@ export const GroupRuleParamSchema = z.object({
   id: IdSchema,
 });
 
+export * from './idp-platform-admin.ts';
 export * from './idp-status.ts';

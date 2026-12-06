@@ -7230,6 +7230,139 @@ type NfcReaderSettings struct {
 
 type NfcReaderStatus = map[string]any
 
+type NfcTagJobsCancelResponse struct {
+	ID           string         `json:"id"`
+	Kind         string         `json:"kind"`
+	State        string         `json:"state"`
+	Mode         string         `json:"mode"`
+	DeviceID     string         `json:"deviceId"`
+	DeviceName   string         `json:"deviceName"`
+	PassID       *string        `json:"passId"`
+	PassTitle    *string        `json:"passTitle"`
+	TagID        *string        `json:"tagId"`
+	KeysetID     *string        `json:"keysetId,omitempty"`
+	Binding      *string        `json:"binding"`
+	Lock         string         `json:"lock"`
+	TargetCount  int64          `json:"targetCount"`
+	DoneCount    int64          `json:"doneCount"`
+	Hints        []string       `json:"hints,omitempty"`
+	TagHint      *string        `json:"tagHint"`
+	CreatedAt    int64          `json:"createdAt"`
+	ExpiresAt    int64          `json:"expiresAt"`
+	ShownAt      *int64         `json:"shownAt"`
+	LastDeviceAt *int64         `json:"lastDeviceAt"`
+	EndedAt      *int64         `json:"endedAt"`
+	EndedBy      *string        `json:"endedBy"`
+	ErrorCode    *string        `json:"errorCode"`
+	LastItem     map[string]any `json:"lastItem"`
+	TakeOver     bool           `json:"takeOver"`
+}
+
+type NfcTagJobsCancelResult = NfcTagJobsCancelResponse
+
+type NfcTagJobsCreateBody = NfcTagJobsCreateParams
+
+type NfcTagJobsCreateParams struct {
+	DeviceID string  `json:"deviceId"`
+	Kind     string  `json:"kind"`
+	PassID   *string `json:"passId,omitempty"`
+	Binding  *string `json:"binding,omitempty"`
+	Count    *int64  `json:"count,omitempty"`
+	TagID    *string `json:"tagId,omitempty"`
+	KeysetID *string `json:"keysetId,omitempty"`
+	Lock     *string `json:"lock,omitempty"`
+}
+
+type NfcTagJobsCreateResponse struct {
+	ID           string         `json:"id"`
+	Kind         string         `json:"kind"`
+	State        string         `json:"state"`
+	Mode         string         `json:"mode"`
+	DeviceID     string         `json:"deviceId"`
+	DeviceName   string         `json:"deviceName"`
+	PassID       *string        `json:"passId"`
+	PassTitle    *string        `json:"passTitle"`
+	TagID        *string        `json:"tagId"`
+	KeysetID     *string        `json:"keysetId,omitempty"`
+	Binding      *string        `json:"binding"`
+	Lock         string         `json:"lock"`
+	TargetCount  int64          `json:"targetCount"`
+	DoneCount    int64          `json:"doneCount"`
+	Hints        []string       `json:"hints,omitempty"`
+	TagHint      *string        `json:"tagHint"`
+	CreatedAt    int64          `json:"createdAt"`
+	ExpiresAt    int64          `json:"expiresAt"`
+	ShownAt      *int64         `json:"shownAt"`
+	LastDeviceAt *int64         `json:"lastDeviceAt"`
+	EndedAt      *int64         `json:"endedAt"`
+	EndedBy      *string        `json:"endedBy"`
+	ErrorCode    *string        `json:"errorCode"`
+	LastItem     map[string]any `json:"lastItem"`
+	TakeOver     bool           `json:"takeOver"`
+}
+
+type NfcTagJobsCreateResult = NfcTagJobsCreateResponse
+
+type NfcTagJobsRetrieveResponse struct {
+	ID           string         `json:"id"`
+	Kind         string         `json:"kind"`
+	State        string         `json:"state"`
+	Mode         string         `json:"mode"`
+	DeviceID     string         `json:"deviceId"`
+	DeviceName   string         `json:"deviceName"`
+	PassID       *string        `json:"passId"`
+	PassTitle    *string        `json:"passTitle"`
+	TagID        *string        `json:"tagId"`
+	KeysetID     *string        `json:"keysetId,omitempty"`
+	Binding      *string        `json:"binding"`
+	Lock         string         `json:"lock"`
+	TargetCount  int64          `json:"targetCount"`
+	DoneCount    int64          `json:"doneCount"`
+	Hints        []string       `json:"hints,omitempty"`
+	TagHint      *string        `json:"tagHint"`
+	CreatedAt    int64          `json:"createdAt"`
+	ExpiresAt    int64          `json:"expiresAt"`
+	ShownAt      *int64         `json:"shownAt"`
+	LastDeviceAt *int64         `json:"lastDeviceAt"`
+	EndedAt      *int64         `json:"endedAt"`
+	EndedBy      *string        `json:"endedBy"`
+	ErrorCode    *string        `json:"errorCode"`
+	LastItem     map[string]any `json:"lastItem"`
+	TakeOver     bool           `json:"takeOver"`
+}
+
+type NfcTagJobsRetrieveResult = NfcTagJobsRetrieveResponse
+
+type NfcTagJobsTakeOverResponse struct {
+	ID           string         `json:"id"`
+	Kind         string         `json:"kind"`
+	State        string         `json:"state"`
+	Mode         string         `json:"mode"`
+	DeviceID     string         `json:"deviceId"`
+	DeviceName   string         `json:"deviceName"`
+	PassID       *string        `json:"passId"`
+	PassTitle    *string        `json:"passTitle"`
+	TagID        *string        `json:"tagId"`
+	KeysetID     *string        `json:"keysetId,omitempty"`
+	Binding      *string        `json:"binding"`
+	Lock         string         `json:"lock"`
+	TargetCount  int64          `json:"targetCount"`
+	DoneCount    int64          `json:"doneCount"`
+	Hints        []string       `json:"hints,omitempty"`
+	TagHint      *string        `json:"tagHint"`
+	CreatedAt    int64          `json:"createdAt"`
+	ExpiresAt    int64          `json:"expiresAt"`
+	ShownAt      *int64         `json:"shownAt"`
+	LastDeviceAt *int64         `json:"lastDeviceAt"`
+	EndedAt      *int64         `json:"endedAt"`
+	EndedBy      *string        `json:"endedBy"`
+	ErrorCode    *string        `json:"errorCode"`
+	LastItem     map[string]any `json:"lastItem"`
+	TakeOver     bool           `json:"takeOver"`
+}
+
+type NfcTagJobsTakeOverResult = NfcTagJobsTakeOverResponse
+
 type NfcTagProgramsCancelBody = NfcTagProgramsCancelParams
 
 type NfcTagProgramsCancelParams struct {
@@ -11781,6 +11914,31 @@ type PassesVersionsDiffResult = PassesVersionsDiffResponse
 type PassesVersionsRetrieveResult = PassDetail
 
 type PassesVoidResult = PassSummary
+
+type PlatformAdminsListItem struct {
+	Subject   string  `json:"subject"`
+	UserID    *string `json:"userId"`
+	Source    string  `json:"source"`
+	CreatedAt *int64  `json:"createdAt"`
+	Pending   bool    `json:"pending"`
+}
+
+type PlatformAdminsListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+}
+
+type PlatformAdminsListResponse struct {
+	Items      []PlatformAdminsListResponseItemsItem `json:"items"`
+	NextCursor *string                               `json:"nextCursor"`
+}
+
+type PlatformAdminsListResponseItemsItem struct {
+	Subject   string  `json:"subject"`
+	UserID    *string `json:"userId"`
+	Source    string  `json:"source"`
+	CreatedAt *int64  `json:"createdAt"`
+	Pending   bool    `json:"pending"`
+}
 
 type PlatformAlertsSendTestResponse struct {
 	Ok bool `json:"ok"`
@@ -25411,94 +25569,6 @@ type ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows struct {
 }
 
 type ScanningSessionsDownloadDoorGuideParamsStations struct {
-	Door  *int64 `json:"door,omitempty"`
-	Desk  *int64 `json:"desk,omitempty"`
-	Kiosk *int64 `json:"kiosk,omitempty"`
-}
-
-type ScanningSessionsDownloadLobbyCardParams struct {
-	Pieces    []string                                        `json:"pieces"`
-	Stations  ScanningSessionsDownloadLobbyCardParamsStations `json:"stations"`
-	Cards     ScanningSessionsDownloadLobbyCardParamsCards    `json:"cards"`
-	Setup     ScanningSessionsDownloadLobbyCardParamsSetup    `json:"setup"`
-	Paper     string                                          `json:"paper"`
-	CardStock string                                          `json:"cardStock"`
-	Cover     string                                          `json:"cover"`
-	Size      string                                          `json:"size"`
-	Motif     string                                          `json:"motif"`
-	Greyscale *bool                                           `json:"greyscale,omitempty"`
-}
-
-type ScanningSessionsDownloadLobbyCardParamsCards struct {
-	Scanner *int64 `json:"scanner,omitempty"`
-	Desk    *int64 `json:"desk,omitempty"`
-	Kiosk   *int64 `json:"kiosk,omitempty"`
-	Manager *int64 `json:"manager,omitempty"`
-}
-
-type ScanningSessionsDownloadLobbyCardParamsSetup struct {
-	Roles           []string                                                 `json:"roles"`
-	Preset          string                                                   `json:"preset"`
-	ModulesOn       []string                                                 `json:"modulesOn"`
-	ModulesOff      []string                                                 `json:"modulesOff"`
-	HouseRules      []string                                                 `json:"houseRules"`
-	Contacts        []string                                                 `json:"contacts"`
-	ReplacedRows    ScanningSessionsDownloadLobbyCardParamsSetupReplacedRows `json:"replacedRows"`
-	RequirePractice string                                                   `json:"requirePractice"`
-}
-
-type ScanningSessionsDownloadLobbyCardParamsSetupReplacedRows struct {
-	Scanner []string `json:"scanner,omitempty"`
-	Desk    []string `json:"desk,omitempty"`
-	Kiosk   []string `json:"kiosk,omitempty"`
-	Manager []string `json:"manager,omitempty"`
-}
-
-type ScanningSessionsDownloadLobbyCardParamsStations struct {
-	Door  *int64 `json:"door,omitempty"`
-	Desk  *int64 `json:"desk,omitempty"`
-	Kiosk *int64 `json:"kiosk,omitempty"`
-}
-
-type ScanningSessionsDownloadPocketCardsParams struct {
-	Pieces    []string                                          `json:"pieces"`
-	Stations  ScanningSessionsDownloadPocketCardsParamsStations `json:"stations"`
-	Cards     ScanningSessionsDownloadPocketCardsParamsCards    `json:"cards"`
-	Setup     ScanningSessionsDownloadPocketCardsParamsSetup    `json:"setup"`
-	Paper     string                                            `json:"paper"`
-	CardStock string                                            `json:"cardStock"`
-	Cover     string                                            `json:"cover"`
-	Size      string                                            `json:"size"`
-	Motif     string                                            `json:"motif"`
-	Greyscale *bool                                             `json:"greyscale,omitempty"`
-}
-
-type ScanningSessionsDownloadPocketCardsParamsCards struct {
-	Scanner *int64 `json:"scanner,omitempty"`
-	Desk    *int64 `json:"desk,omitempty"`
-	Kiosk   *int64 `json:"kiosk,omitempty"`
-	Manager *int64 `json:"manager,omitempty"`
-}
-
-type ScanningSessionsDownloadPocketCardsParamsSetup struct {
-	Roles           []string                                                   `json:"roles"`
-	Preset          string                                                     `json:"preset"`
-	ModulesOn       []string                                                   `json:"modulesOn"`
-	ModulesOff      []string                                                   `json:"modulesOff"`
-	HouseRules      []string                                                   `json:"houseRules"`
-	Contacts        []string                                                   `json:"contacts"`
-	ReplacedRows    ScanningSessionsDownloadPocketCardsParamsSetupReplacedRows `json:"replacedRows"`
-	RequirePractice string                                                     `json:"requirePractice"`
-}
-
-type ScanningSessionsDownloadPocketCardsParamsSetupReplacedRows struct {
-	Scanner []string `json:"scanner,omitempty"`
-	Desk    []string `json:"desk,omitempty"`
-	Kiosk   []string `json:"kiosk,omitempty"`
-	Manager []string `json:"manager,omitempty"`
-}
-
-type ScanningSessionsDownloadPocketCardsParamsStations struct {
 	Door  *int64 `json:"door,omitempty"`
 	Desk  *int64 `json:"desk,omitempty"`
 	Kiosk *int64 `json:"kiosk,omitempty"`

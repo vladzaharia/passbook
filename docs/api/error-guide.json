@@ -947,6 +947,12 @@
     "fix": "Disconnect the connection, then connect it again.",
     "retryable": false
   },
+  "ON_MISSING_UNSUPPORTED": {
+    "title": "Removals cannot be seen",
+    "when": "The list has no Deleted flag, so a record that is removed upstream is never reported, and flag or void would never fire.",
+    "fix": "Set a Deleted flag on the list, or keep passes.",
+    "retryable": false
+  },
   "IF_MATCH_REQUIRED": {
     "title": "If-Match required",
     "when": "A draft edit carries no If-Match header.",
@@ -2873,10 +2879,28 @@
     "fix": "Drop the cursor and list again from the start.",
     "retryable": false
   },
+  "SCAN_STAFF_DEVICE_EXISTS": {
+    "title": "Staff device already set up",
+    "when": "A staff device for this person and event was set up at the same moment.",
+    "fix": "Send the request again.",
+    "retryable": true
+  },
+  "SCAN_STAFF_LINK_NONE": {
+    "title": "No staff access found",
+    "when": "The caller has no staff link to this event, or the event is not open to staff sign-in.",
+    "fix": "Ask an admin to link your account to the event's staff list.",
+    "retryable": false
+  },
   "SCAN_STAFF_NOT_FOUND": {
     "title": "Staff member not found",
     "when": "No staff member with this id exists.",
     "fix": "Check the id with the scanner's staff list.",
+    "retryable": false
+  },
+  "SCAN_STAFF_SIGN_IN_OFF": {
+    "title": "Staff sign-in off",
+    "when": "Staff sign-in is turned off for this event.",
+    "fix": "Ask an admin to turn on staff sign-in for the event.",
     "retryable": false
   },
   "SCAN_SUMMARY_SESSION_FORBIDDEN": {
@@ -3041,6 +3065,12 @@
     "fix": "Turn on staff sign-in in the scanner's settings.",
     "retryable": false
   },
+  "STAFF_SIGN_IN_OIDC": {
+    "title": "Polaris ID required",
+    "when": "The caller's session was not started with Polaris ID.",
+    "fix": "Sign in with Polaris ID, then retry.",
+    "retryable": false
+  },
   "STAFF_SIGN_IN_REQUIRED": {
     "title": "Sign in first",
     "when": "A new PIN was sent before any staff member signed in on this scanner.",
@@ -3149,6 +3179,18 @@
     "fix": "Use a different tag.",
     "retryable": false
   },
+  "TAG_DEVICE_BUSY": {
+    "title": "Device busy",
+    "when": "The device already has a live tag job or a tag setup in progress.",
+    "fix": "Wait for it to finish or cancel it with POST /api/v1/nfc/tag-jobs/{id}/cancel, then send the request again.",
+    "retryable": true
+  },
+  "TAG_DEVICE_UNREACHABLE": {
+    "title": "Device offline",
+    "when": "The device is not connected, or has not reported its tag support lately.",
+    "fix": "Open the scanning app on the device, then send the request again.",
+    "retryable": true
+  },
   "TAG_HOLDER_CHANGED": {
     "title": "Tag holder changed",
     "when": "The tag's holder changed while your request ran.",
@@ -3159,6 +3201,18 @@
     "title": "Tag ID not valid",
     "when": "The typed tag ID is not 4, 7 or 10 bytes in the chosen format.",
     "fix": "Check the ID against the reader or the supplier's list.",
+    "retryable": false
+  },
+  "TAG_JOB_ENDED": {
+    "title": "Tag job ended",
+    "when": "The job was finished, canceled, expired or lost its creator's access.",
+    "fix": "Start a new job with POST /api/v1/nfc/tag-jobs.",
+    "retryable": false
+  },
+  "TAG_JOB_NOT_FOUND": {
+    "title": "Tag job not found",
+    "when": "No tag job with that id exists in this organization and mode.",
+    "fix": "Check the id, then send the request again.",
     "retryable": false
   },
   "TAG_KEY_LIMITED": {
@@ -3183,6 +3237,12 @@
     "title": "Tag limit reached",
     "when": "The organization already has the most tags its plan allows.",
     "fix": "Release unused tags, or ask the platform owner to raise the limit.",
+    "retryable": false
+  },
+  "TAG_LOCK_FORBIDDEN": {
+    "title": "Lock not allowed",
+    "when": "Only an organization admin signed in to the Console can lock tags for good, and the tag must support the lock asked for.",
+    "fix": "Ask an admin to lock them, or choose a lock the tag supports.",
     "retryable": false
   },
   "TAG_NOT_ASSIGNED": {
@@ -3225,6 +3285,12 @@
     "title": "Loaner tags unavailable",
     "when": "Loaner tag pools are not available yet.",
     "fix": "Assign the tag to a pass or person instead.",
+    "retryable": false
+  },
+  "TAG_REKEY_LIVE_ONLY": {
+    "title": "Rekey needs live tags",
+    "when": "Changing keys applies to tags already in use, not to spares.",
+    "fix": "Send the request without rekey, or choose tags already in use.",
     "retryable": false
   },
   "TAG_REQUEST_BUSY": {
@@ -5601,6 +5667,24 @@
     "title": "Role set not allowed",
     "when": "The roles sent hold more than one level, Admin with an add-on, or nothing.",
     "fix": "Send one level with any add-ons, or Admin alone.",
+    "retryable": false
+  },
+  "PRACTICE_KIT_NOT_FOUND": {
+    "title": "No practice kit",
+    "when": "The Live scan session has no practice kit yet.",
+    "fix": "Create the kit with POST /api/v1/scan-practice/kits, then send the request again.",
+    "retryable": false
+  },
+  "PRACTICE_SETTINGS": {
+    "title": "Practice settings not mirrorable",
+    "when": "The Live session's settings cannot be copied to a Test session.",
+    "fix": "Fix the session's settings in Live, then sync the kit again.",
+    "retryable": false
+  },
+  "PRACTICE_TEST_MODE": {
+    "title": "Test mode required",
+    "when": "The request was not made in Test mode.",
+    "fix": "Send the request with the x-passbook-mode: test header.",
     "retryable": false
   },
   "BILLING_PROVIDER_CONFLICT": {

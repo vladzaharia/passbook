@@ -165,6 +165,39 @@ describe('google rolling emit', () => {
     expect(held()).not.toHaveProperty('rotatingBarcode');
   });
 
+  it('carries the human number only as alternateText and LiveCode as the first module', async () => {
+    const pass = await seedRolling(kit, (await kit.scanPass(tpl)).id);
+    const w = await googleRollingWrite(
+      kit.ctx,
+      { orgId: pass.orgId, mode: pass.mode, passId: pass.id, instanceId: 'none' },
+      {
+        ...base,
+        barcode: { ...staticCode, alternateText: 'E-1042' },
+        textModulesData: [{ id: 'f0', body: 'x' }],
+      } as never,
+    );
+    expect(w.projection.rotatingBarcode).toMatchObject({ alternateText: 'E-1042' });
+    expect((w.projection.textModulesData as { id: string }[])[0]?.id).toBe('live-code');
+  });
+
+  it('a pass with no sealed row ships without the LiveCode module', async () => {
+    const pass = await kit.scanPass(tpl);
+    const w = await googleRollingWrite(
+      kit.ctx,
+      { orgId: 'o', mode: 'live', passId: pass.id, instanceId: 'none' },
+      {
+        ...base,
+        barcode: staticCode,
+        textModulesData: [
+          { id: 'live-code', header: 'LiveCode', body: 'x' },
+          { id: 'f0', body: 'y' },
+        ],
+      } as never,
+    );
+    expect(w.rolling).toBe(false);
+    expect((w.projection.textModulesData as { id: string }[]).map((m) => m.id)).toEqual(['f0']);
+  });
+
   it('a pass that does not roll writes unchanged and does not ask for a replace', async () => {
     const pass = await kit.scanPass(tpl);
     const w = await googleRollingWrite(
