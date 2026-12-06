@@ -9,6 +9,7 @@ import {
 } from './cursor.ts';
 import { harness } from './harness.ts';
 import connector from './index.ts';
+import { GONE_FRESH_MS } from './snapshot.ts';
 
 const base = { baseUrl: 'https://api.example.com/v1' };
 const config = (extra: Record<string, unknown> = {}) => ({
@@ -174,7 +175,32 @@ describe('http-json snapshot passes', () => {
     expect(out.trace.map((p) => p.total)).toEqual([undefined, undefined, 450, 250, 50]);
     expect(out.trace.map((p) => p.state.g)).toEqual([10000, 10000, 10000, 10000, 20000]);
     expect(out.trace[1]?.state.x).toBe('');
+    // Rule 18c: every cursor that leaves a removals phase unfinished carries a fresh `e`.
+    expect(out.trace.map((p) => p.state.e)).toEqual([undefined, 20000, 20000, 20000, undefined]);
     expect(out.missing).toHaveLength(450);
     expect(decodeCursor(out.cursor).state).toEqual({ p: null, g: 20000 });
+  });
+
+  it('rule 18d: a removals cursor with no `e` lists again as a new pass and removes nothing', async () => {
+    const s = setup(['a', 'b']);
+    const stale = encodeCursor({ p: null, f: 10000, g: 5000, t: 2, x: '' });
+    const out = await s.run(stale, 20000, ['a', 'b']);
+    expect(out.missing).toEqual([]);
+    expect(s.logs).toContain('rest.removals_relist');
+    expect(decodeCursor(out.cursor).state).toEqual({ p: null, g: 20000 });
+  });
+
+  it('rule 18: a cursor older than the fresh window lists again, one inside it goes straight to removals', async () => {
+    const s = setup(['a', 'b', 'c']);
+    const at = (e: number) => encodeCursor({ p: null, f: 10000, g: 5000, t: 2, x: '', e });
+    s.stamp.set('a', 10000);
+    s.stamp.set('b', 10000);
+    const fresh = await s.run(at(20000 - GONE_FRESH_MS), 20000, ['a', 'b']);
+    expect(fresh.missing).toEqual(['c']);
+    expect(s.logs).not.toContain('rest.removals_relist');
+    const s2 = setup(['a', 'b', 'c']);
+    const late = await s2.run(at(20000 - GONE_FRESH_MS - 1), 20000, ['a', 'b', 'c']);
+    expect(late.missing).toEqual([]);
+    expect(s2.logs).toContain('rest.removals_relist');
   });
 });

@@ -18,12 +18,15 @@ let listed: string[];
 let size = 1000;
 let fail: ((page: number) => boolean) | null = null;
 /** The per-record GET: set to answer something other than a record. */
-let detail: (() => Response) | null = null;
+let detail: ((ref: string) => Response) | null = null;
+/** Upstream names that differ from the id. */
+let names: Record<string, string> = {};
 afterEach(() => {
   vi.restoreAllMocks();
   resetDeps();
   fail = null;
   detail = null;
+  names = {};
   size = 1000;
 });
 beforeEach(async () => {
@@ -34,12 +37,13 @@ beforeEach(async () => {
   setDeps({
     fetchImpl: async (input) => {
       const url = new URL(String(input));
-      if (detail && url.pathname !== '/v1/members') return detail();
+      if (detail && url.pathname !== '/v1/members')
+        return detail(url.pathname.split('/').pop() ?? '');
       const page = Number(url.searchParams.get('page') ?? '1');
       if (fail?.(page)) return new Response('down', { status: 500 });
       const items = listed
         .slice((page - 1) * size, page * size)
-        .map((id) => ({ id, name: id, email: `e-${id}` }));
+        .map((id) => ({ id, name: names[id] ?? id, email: `e-${id}` }));
       return Response.json({ items }, { headers: { 'content-type': 'application/json' } });
     },
   });
@@ -188,13 +192,15 @@ describe('http-json removals through the sync engine', () => {
     expect(kit.seams.missing).toEqual([{ passId: passes.get('m-2'), mode: 'void' }]);
   });
 
-  it('rule 16: a listed record whose own fetch is refused is in error, not reported missing', async () => {
+  it('rule 16: a listed record whose own fetch is refused is in error, not reported missing, while an unlisted one is', async () => {
     const config = { ...listConfig({ recordPointer: '/record' }), recordPath: '/members/{ref}' };
-    const { id, passes } = await connect('void', ids(3), config);
-    detail = () =>
-      Response.json('not a record', { headers: { 'content-type': 'application/json' } });
+    const { id, passes } = await connect('void', ids(4), config);
+    detail = (ref) =>
+      ref === 'm-2'
+        ? Response.json('not a record', { headers: { 'content-type': 'application/json' } })
+        : Response.json({ record: { id: ref, name: ref } });
     for (let i = 0; i < 3; i++) await sync(id, ids(3));
-    expect(kit.seams.missing).toEqual([]);
+    expect([...new Set(missingIds(passes))]).toEqual(['m-3']);
     const rows = await all<{ code: string | null }>(
       kit.env.DB,
       'SELECT sync_error_code AS code FROM passes WHERE id = ?',
@@ -202,6 +208,7 @@ describe('http-json removals through the sync engine', () => {
     );
     expect(rows[0]?.code).toBe('RECORD_INVALID');
     expect(await syncedAt(passes.get('m-2') ?? '')).toBeNull();
+    expect(await syncedAt(passes.get('m-0') ?? '')).not.toBeNull();
   });
 
   it('a guard-refused pass does not become the reference: a record missed once after it is not removed', async () => {
@@ -306,5 +313,64 @@ describe('http-json removals through the sync engine', () => {
       [flag.id],
     );
     expect(rows[0]?.n).toBe(3);
+  });
+
+  const holdRows = (id: string) =>
+    all<{ confirmed_until: number | null }>(
+      kit.env.DB,
+      'SELECT confirmed_until FROM connection_void_holds WHERE connection_id = ?',
+      [id],
+    );
+  const holdAudits = async (id: string) =>
+    (
+      await first<{ n: number }>(
+        kit.env.DB,
+        "SELECT COUNT(*) AS n FROM audit_log WHERE target_id = ? AND action = 'connection.void_hold'",
+        [id],
+      )
+    )?.n;
+  /** 100 live, then two passes of 40 listed: the removals of the third are held. */
+  async function held() {
+    const made = await connect('void', ids(100));
+    await sync(made.id, ids(100));
+    await sync(made.id, ids(40));
+    await sync(made.id, ids(40));
+    expect(await holdRows(made.id)).toHaveLength(1);
+    expect(kit.seams.missing).toEqual([]);
+    return made;
+  }
+
+  it('rule 21a: records listed again while a hold waited are not voided by a late confirm', async () => {
+    const { id } = await held();
+    kit.clock.advance(6 * 60_000);
+    await resolveHeldVoids(kit.sctx, kit.actor, id, 'confirm');
+    await sync(id, ids(100));
+    expect(kit.seams.missing).toEqual([]);
+    expect((await holdRows(id)).every((r) => r.confirmed_until !== null)).toBe(true);
+  });
+
+  it('rule 21b: a held connection past the window applies an updated record and the hold stands', async () => {
+    const { id, passes } = await held();
+    kit.clock.advance(6 * 60_000);
+    kit.seams.applied.length = 0;
+    names['m-0'] = 'Renamed';
+    await sync(id, ids(40));
+    const hit = kit.seams.applied.filter((a) => a.passId === passes.get('m-0'));
+    expect(JSON.stringify(hit)).toContain('Renamed');
+    expect(kit.seams.missing).toEqual([]);
+    const rows = await holdRows(id);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.confirmed_until).toBeNull();
+    expect(await holdAudits(id)).toBe(1);
+  });
+
+  it('rule 21c: a removals phase of more than one page completes in one run', async () => {
+    const { id } = await connect('flag', ids(250));
+    await sync(id, ids(250));
+    await sync(id, ids(1));
+    expect(kit.seams.missing).toEqual([]);
+    await sync(id, ids(1));
+    expect(kit.seams.missing).toHaveLength(249);
+    expect((await state(id)).x).toBeUndefined();
   });
 });

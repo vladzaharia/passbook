@@ -18,7 +18,7 @@ import { migrate } from './migrate.ts';
 import { advance, pageUrl, repeatOf } from './pagination.ts';
 import { exhaustedUntil, holdUntil } from './rate-limit.ts';
 import { assertCredential, authParamOf, endpoint, getJson } from './request.ts';
-import { carry, endOfPass, gone, skipped, snapshotList } from './snapshot.ts';
+import { carry, endOfPass, GONE_FRESH_MS, gone, skipped, snapshotList } from './snapshot.ts';
 
 const MAX_WEBHOOK_REFS = 100;
 /** Records per page; a longer page is refused rather than cut, because a cut page breaks paging. */
@@ -131,9 +131,20 @@ const definition: ConnectorDefinition<Config, Secrets> = {
   async listChanges(ctx, cursor) {
     const { list, baseUrl } = ctx.connection.config;
     if (!list) throw new ConnectorError('CONFIG', { permanent: true });
-    const { state, damaged } = decodeCursor(cursor);
-    if (damaged) ctx.log('rest.cursor_reset');
-    if (state.x !== undefined && ctx.linked) return gone(ctx, state);
+    const decoded = decodeCursor(cursor);
+    let { state } = decoded;
+    if (decoded.damaged) ctx.log('rest.cursor_reset');
+    if (state.x !== undefined && ctx.linked) {
+      if (state.e !== undefined && ctx.now() - state.e <= GONE_FRESH_MS) return gone(ctx, state);
+      ctx.log('rest.removals_relist');
+      const { h, g, z } = state;
+      state = {
+        p: null,
+        ...(h === undefined ? {} : { h }),
+        ...(g === undefined ? {} : { g }),
+        ...(z === undefined ? {} : { z }),
+      };
+    }
     await holdUntil(state.w, ctx.now(), ctx.signal);
 
     const base = new URL(baseUrl);
@@ -203,7 +214,7 @@ const definition: ConnectorDefinition<Config, Secrets> = {
       const end = maxOf(h, m);
       return {
         changes,
-        ...endOfPass(marks, { ...(end === undefined ? {} : { h: end }), ...keep }),
+        ...endOfPass(marks, { ...(end === undefined ? {} : { h: end }), ...keep }, ctx.now()),
       };
     }
     return {
