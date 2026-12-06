@@ -5,16 +5,19 @@ import './result-sheet.css';
 type SheetStyle = CSSProperties & { '--sheet-drag'?: string };
 
 /**
- * The verdict card as a bottom sheet joined to the input bar. Compact (248 px max) is the door's
+ * The verdict card as a bottom sheet joined to the input bar, with its actions under the verdict. Compact (248 px max) is the door's
  * glance; the grabber pulls it to expanded, or down to retract it. The card inside is unchanged and
  * paints at frame 0: only the sheet's own slide animates, never the verdict text.
  */
 export function ResultSheet({
   children,
+  actions,
   onRetract,
   resetKey,
 }: {
   children: ReactNode;
+  /** The action row under the verdict: Done, Let in, approval, Undo. Empty draws nothing. */
+  actions?: ReactNode;
   /** Changes with each scan: a new card swaps in at the compact detent. */
   resetKey?: string | number | undefined;
   /** Present when the verdict may be dismissed by a swipe down. */
@@ -64,7 +67,10 @@ export function ResultSheet({
       >
         <i />
       </button>
-      {children}
+      <div className="scan-sheet-body">{children}</div>
+      <div className="scan-sheet-actions scan-dock-row" data-testid="scan-sheet-actions">
+        {actions}
+      </div>
     </div>
   );
 }
