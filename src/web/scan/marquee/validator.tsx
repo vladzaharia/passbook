@@ -2,6 +2,7 @@ import { CustomerBuddy } from '../live/customer-buddy.tsx';
 import type { LayerContent } from './content.ts';
 import { Draft } from './draft.tsx';
 import { ClockIcon, Glyph } from './glyphs.tsx';
+import { CueSlot } from './presets/slots.tsx';
 import { slotWords } from './words.ts';
 
 const stg = (i: number) => ({ '--i': i }) as React.CSSProperties;
@@ -12,14 +13,17 @@ export function ValidatorBody({ c }: { c: LayerContent }) {
   switch (slot.kind) {
     case 'idle':
       return (
-        <div className="bdy">
-          <div className="tx">
-            <h1 className="hl">{words}</h1>
+        <>
+          <div className="bdy">
+            <div className="tx">
+              <h1 className="hl">{words}</h1>
+            </div>
+            <div aria-hidden="true" className="cstage-buddy">
+              <CustomerBuddy className="cstage-buddy-art" status="ready" replay={c.replay} />
+            </div>
           </div>
-          <div aria-hidden="true" className="cstage-buddy">
-            <CustomerBuddy className="cstage-buddy-art" status="ready" replay={c.replay} />
-          </div>
-        </div>
+          <CueSlot c={c} />
+        </>
       );
     case 'reading':
       return (

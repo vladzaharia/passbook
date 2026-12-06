@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { CustomerSub } from '../../../shared/copy/scan-customer.ts';
 import type { ScreenTone } from '../result/screen-look.ts';
+import type { ReaderEdge } from './idle.ts';
 
 /** The presets a Marquee screen can draw. P1 is the Validator, the original layout. */
 export type PresetId = 'validator' | 'greeting' | 'line' | 'strip' | 'split' | 'desk';
@@ -23,6 +24,12 @@ export interface LayerContent {
   eyebrow?: string | undefined;
   note?: string | undefined;
   sub?: CustomerSub | undefined;
+  /** Staff paused the screen: "Back soon", no data, no cue. */
+  paused?: boolean | undefined;
+  /** The edge that faces the reader. Top until the contract carries it. */
+  edge?: ReaderEdge | undefined;
+  /** The device reports NFC: the cue adds Tap. */
+  nfc?: boolean | undefined;
   preset?: PresetId | undefined;
   /** The details beside the verdict (Split, Desk): label and value pairs. */
   rows?: readonly { label: string; value: string }[] | undefined;

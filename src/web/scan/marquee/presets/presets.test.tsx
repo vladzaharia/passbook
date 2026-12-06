@@ -86,13 +86,13 @@ describe('preset parts', () => {
     expect(draw('line', 'accepted').container.querySelector('.cstage-buddy-art')).toBeNull();
     expect(draw('strip', 'accepted').container.querySelector('.cstage-buddy-art')).toBeNull();
   });
-  it('draws the cue and modules slots on idle, empty until passed in', () => {
+  it('draws the reader cue in the cue slot on idle, a passed-in cue replacing it', () => {
     for (const preset of ['greeting', 'line', 'strip'] as const) {
       const { container, unmount } = draw(preset, 'ready', { cue: <i data-testid="cue" /> });
       expect(container.querySelector('.mq-slot-cue [data-testid="cue"]')).not.toBeNull();
       unmount();
       const bare = draw(preset, 'ready');
-      expect(bare.container.querySelector('.mq-slot-cue[data-empty]')).not.toBeNull();
+      expect(bare.container.querySelector('.mq-slot-cue [data-testid="mq-cue"]')).not.toBeNull();
       bare.unmount();
     }
     expect(draw('greeting', 'ready').container.querySelector('.mq-slot-modules')).not.toBeNull();
@@ -125,6 +125,7 @@ describe('defaults', () => {
     expect(defaultPreset(1024, 600)).toBe('validator');
     expect(defaultPreset(1080, 1920)).toBe('greeting');
     expect(defaultPreset(1280, 400)).toBe('strip');
+    expect(defaultPreset(400, 1280)).not.toBe('strip');
   });
   it('reads ?preset= in dev and the gallery, ignores a bad value', () => {
     expect(presetOverride('?preset=line')).toBe('line');

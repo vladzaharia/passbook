@@ -16,7 +16,8 @@ const BY_SIZE: Record<SizeClass, PresetId> = { S: 'validator', L: 'greeting' };
 
 /** The preset for a display of this size, until the contract names one. */
 export function defaultPreset(w: number, h: number): PresetId {
-  if (h > 0 && w / h >= STRIP_RATIO) return 'strip';
+  // Strip is a wide, short preset: never for a portrait screen.
+  if (w > h && h > 0 && w / h >= STRIP_RATIO) return 'strip';
   return BY_SIZE[sizeClassOf(w, h)];
 }
 

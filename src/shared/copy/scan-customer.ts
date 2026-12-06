@@ -3,6 +3,10 @@ import type { ScanReason } from '../contracts/scan.ts';
 /** Customer screens show no reason, staff, count or other holder. Every verdict line is here. */
 export const CUSTOMER_COPY = {
   welcome: 'Hold up your pass',
+  welcomeTap: 'Tap or hold up your pass',
+  backSoon: 'Back soon',
+  cueScan: 'Hold your code up',
+  cueTap: 'Tap your phone or card',
   eyebrowWelcome: 'Welcome',
   eyebrowChecking: 'One moment',
   eyebrowCheckedOut: 'See you soon',

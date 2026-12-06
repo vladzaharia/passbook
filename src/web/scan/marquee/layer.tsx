@@ -1,5 +1,8 @@
 import { Brand, Copy } from './chrome.tsx';
 import type { LayerContent } from './content.ts';
+import { Cue } from './cue.tsx';
+import { DEFAULT_READER_EDGE, welcomeOf } from './idle.ts';
+import { PausedBody } from './idle.tsx';
 import { PRESETS } from './presets/index.ts';
 import { ValidatorBody } from './validator.tsx';
 import { slotOf } from './words.ts';
@@ -23,6 +26,15 @@ export function Layer({
   over?: boolean;
 }) {
   const slot = slotOf(c);
+  const idle = slot.kind === 'idle';
+  const paused = idle && c.paused === true;
+  const edge = c.edge ?? DEFAULT_READER_EDGE;
+  const nfc = c.nfc ?? false;
+  // The cue is the content the preset's cue slot waits for; every preset draws it there.
+  const content: LayerContent =
+    idle && !paused
+      ? { ...c, title: welcomeOf(nfc, c.title), cue: c.cue ?? <Cue edge={edge} nfc={nfc} /> }
+      : c;
   const preset = c.preset ? PRESETS[c.preset] : undefined;
   return (
     <div
@@ -31,15 +43,24 @@ export function Layer({
       data-bg={slot.bg}
       data-slot={slot.kind}
       data-preset={preset ? c.preset : undefined}
+      data-edge={idle && !paused ? edge : undefined}
       {...(over ? { 'data-under': '' } : {})}
       {...(live ? {} : { 'aria-hidden': true })}
     >
-      {preset?.Layout ? (
-        <preset.Layout c={c} live={live} />
+      {preset?.Layout && !paused ? (
+        <preset.Layout c={content} live={live} />
       ) : (
         <>
           {preset && !preset.header ? null : <Brand c={c} />}
-          <Copy live={live}>{preset ? <preset.Body c={c} /> : <ValidatorBody c={c} />}</Copy>
+          <Copy live={live}>
+            {paused ? (
+              <PausedBody replay={c.replay} />
+            ) : preset ? (
+              <preset.Body c={content} />
+            ) : (
+              <ValidatorBody c={content} />
+            )}
+          </Copy>
         </>
       )}
       {slot.frame ? (

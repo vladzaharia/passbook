@@ -50,13 +50,13 @@ describe.each(['split', 'desk'] as const)('%s preset', (preset) => {
     expect(container.textContent).not.toMatch(/Dana|expired/i);
     expect(container.textContent).toContain(SCREEN.rejected.title);
   });
-  it('puts the idle line and two empty slots on the idle screen', () => {
+  it('puts the idle line, the reader cue and an empty modules slot on the idle screen', () => {
     const { container } = render(
       <MarqueeScreen {...base} preset={preset} tone="ready" note="Open until 10 PM" />,
     );
     expect(container.textContent).toContain('Open until 10 PM');
     expect(container.querySelector('.mq-slot-modules')?.childElementCount).toBe(0);
-    expect(container.querySelector('.mq-slot-cue')?.childElementCount).toBe(0);
+    expect(container.querySelector('.mq-slot-cue [data-testid="mq-cue"]')).not.toBeNull();
   });
   it('holds with Already in, no frame and no times', () => {
     const { container } = render(<MarqueeScreen {...base} preset={preset} tone="accepted" hold />);
