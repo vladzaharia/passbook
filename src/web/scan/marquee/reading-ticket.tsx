@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { CheckingTicket, useCheckingSince } from '../ui/checking/checking-ticket.tsx';
 import './reading-ticket.css';
 
@@ -7,10 +8,11 @@ import './reading-ticket.css';
  * their own words beside it. The verdict replaces it at frame 0 through the layer handoff.
  */
 export function ReadingTicket({ small = false }: { small?: boolean }) {
+  const [mountedAt] = useState(() => Date.now());
   const since = useCheckingSince(true);
   return (
     <div className="mq-ticket" data-testid="mq-reading" {...(small ? { 'data-small': '' } : {})}>
-      <CheckingTicket since={since ?? Date.now()} glyph="pass" surface="customer" stack={!small} />
+      <CheckingTicket since={since ?? mountedAt} glyph="pass" surface="customer" stack={!small} />
     </div>
   );
 }
