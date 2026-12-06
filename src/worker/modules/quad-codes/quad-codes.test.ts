@@ -4,7 +4,14 @@ import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { ruleKit } from '../message-rules/test-kit.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 import { handleQuadBackfill } from './jobs.ts';
-import { planPassQuad, planQuad, QuadCodeExhaustedError, quadCodeOfPass } from './service.ts';
+import {
+  planPassQuad,
+  planQuad,
+  QuadCodeExhaustedError,
+  quadCodeOfPass,
+  withQuadRetry,
+} from './service.ts';
+import { startQuadBackfill } from './start.ts';
 
 const MIGRATION_0560 = '0560_quad_codes.sql';
 const TEXT = /^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$/;
@@ -134,5 +141,98 @@ describe(`QuadCode storage (${MIGRATION_0560})`, () => {
     const { kit, pass } = await setup();
     const plan = await planPassQuad(jobCtxOf(kit), pass, 'another-key');
     expect(plan.gen).toBe(1);
+  });
+
+  it('a lost race on the unique index plans again and commits once more', async () => {
+    const { kit, pass } = await setup();
+    const ctx = jobCtxOf(kit);
+    const spec = {
+      source: 'pass' as const,
+      orgId: pass.orgId,
+      mode: pass.mode,
+      passId: pass.id,
+      fullKey: 'race-key',
+      gen: 9,
+    };
+    const taken = await planQuad(ctx, spec);
+    let plans = 0;
+    const salts: number[] = [];
+    await withQuadRetry(
+      async () => {
+        plans += 1;
+        return plans === 1 ? taken : planQuad(ctx, spec);
+      },
+      async (plan) => {
+        salts.push(plan.salt);
+        // The racing mint lands the first plan's code just before this batch.
+        if (salts.length === 1)
+          await run(
+            kit.env.DB,
+            `INSERT INTO pass_quad_codes (id, org_id, mode, source, pass_id, print_id, quad_ref, gen, salt, key_version, expires_at, created_at, retired_at)
+             VALUES (?, ?, ?, 'pass', ?, NULL, ?, 50, ?, ?, NULL, 1, 1)`,
+            [
+              ctx.ids.id(),
+              plan.orgId,
+              plan.mode,
+              plan.passId,
+              plan.ref,
+              plan.salt,
+              plan.keyVersion,
+            ],
+          );
+        await run(
+          kit.env.DB,
+          `INSERT INTO pass_quad_codes (id, org_id, mode, source, pass_id, print_id, quad_ref, gen, salt, key_version, expires_at, created_at, retired_at)
+           VALUES (?, ?, ?, 'pass', ?, NULL, ?, ?, ?, ?, NULL, 1, 1)`,
+          [
+            ctx.ids.id(),
+            plan.orgId,
+            plan.mode,
+            plan.passId,
+            plan.ref,
+            plan.gen,
+            plan.salt,
+            plan.keyVersion,
+          ],
+        );
+      },
+    );
+    expect(plans).toBe(2);
+    expect(salts).toEqual([0, 1]);
+  });
+
+  it('a failure that is not a lost race is not retried', async () => {
+    let commits = 0;
+    await expect(
+      withQuadRetry(
+        async () => ({}) as never,
+        async () => {
+          commits += 1;
+          throw new Error('boom');
+        },
+      ),
+    ).rejects.toThrow('boom');
+    expect(commits).toBe(1);
+  });
+
+  it('the start hook queues every org once, and prints get rows from the job', async () => {
+    const { kit, api, pass, rows } = await setup();
+    const ctx = jobCtxOf(kit);
+    const sent: unknown[] = [];
+    const jobs = { send: async (m: unknown) => void sent.push(m) };
+    const hookCtx = { ...ctx, env: { ...ctx.env, JOBS: jobs } } as typeof ctx;
+    await startQuadBackfill(hookCtx);
+    await startQuadBackfill(hookCtx);
+    expect(sent.length).toBeGreaterThan(0);
+    expect(sent).toContainEqual({ kind: 'quad.backfill', orgId: pass.orgId, after: '' });
+    const once = sent.length;
+    await startQuadBackfill(hookCtx);
+    expect(sent.length).toBe(once);
+    await api('PUT', `/passes/${pass.id}/channels`, { channels: { paper: 'on' } });
+    await api('POST', `/passes/${pass.id}/prints`);
+    await run(kit.env.DB, 'DELETE FROM pass_quad_codes WHERE pass_id = ?', [pass.id]);
+    await handleQuadBackfill({ kind: 'quad.backfill', orgId: pass.orgId, after: '' }, ctx);
+    const made = await rows(pass.id);
+    expect(made.map((r) => r.source).sort()).toEqual(['pass', 'print']);
   });
 });

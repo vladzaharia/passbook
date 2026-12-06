@@ -62,6 +62,7 @@ import { remacCapabilityTokens } from '../modules/passes/token-remac.ts';
 import { sweepTransferAssetGc } from '../modules/passes/transfer-asset-gc.ts';
 import { purgeClaimGrants } from '../modules/prints/claims.ts';
 import { sweepPrintPdfs } from '../modules/prints/pdf-sweep.ts';
+import { startQuadBackfill } from '../modules/quad-codes/start.ts';
 import { dailyGuestPasses } from '../modules/retention/guest-passes.ts';
 import { dailyPhotos, dailyReceipts } from '../modules/retention/jobs.ts';
 import { dailyReceiptLockProbe } from '../modules/retention/receipt-lock-probe.ts';
@@ -135,6 +136,7 @@ export const CRON_HOOKS: Record<string, { name: string; run: CronHook }[]> = {
     { name: 'message_rules.tick', run: tickMessageRules },
     { name: 'scan.reconcile', run: reconcileScans },
     { name: 'scan.backfill', run: backfillScanLookups },
+    { name: 'quad.backfill_start', run: startQuadBackfill },
     { name: 'scan.occupancy', run: autoTapOut },
     { name: 'scan.session_hours', run: sweepSessionHours },
     { name: 'scan.help_expiry', run: sweepHelp },

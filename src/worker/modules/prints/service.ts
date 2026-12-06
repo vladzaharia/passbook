@@ -15,7 +15,7 @@ import { passChannels } from '../channels/service.ts';
 import { recordPassEvents } from '../events/record.ts';
 import { guardLinkedOutlet } from '../passes/linked-delivery.ts';
 import type { Pass } from '../passes/repo-map.ts';
-import { planPrintQuad, quadCodesOfPrints } from '../quad-codes/service.ts';
+import { planPrintQuad, quadCodesOfPrints, withQuadRetry } from '../quad-codes/service.ts';
 import { type Rotation, rotateIfClaimed, rotateIfDelivered } from './claim-rotate.ts';
 import {
   currentPrintKeyVersion,
@@ -153,31 +153,32 @@ export async function mintPrint(
   if (!codeHash || !globalRef)
     throw new ConflictError('Print codes are unavailable.', 'PRINT_CODE_UNAVAILABLE');
   const ticket = await paperTicket(ctx, pass, writer.by === 'holder' ? 'holder' : 'staff');
-  const voided = await writeMint(
-    ctx,
-    writer,
-    pass.id,
-    {
-      id,
-      codeHash,
-      globalRef,
-      keyVersion,
-      rosterHash: await printRosterHash(code),
-      generation,
-      passVersion: pass.version,
-      templateId: pass.templateId,
-      templateVersion: pass.templateVersion,
-      paperHash: ticket ? await paperHash(ticket) : null,
-      quad: await planPrintQuad(ctx, {
-        id,
-        passId: pass.id,
-        orgId: pass.orgId,
-        mode: pass.mode,
-        keyVersion,
-      }),
-    },
-    replace,
-    existing?.id ?? null,
+  const rosterHash = await printRosterHash(code);
+  const drawn = ticket ? await paperHash(ticket) : null;
+  const printRef = { id, passId: pass.id, orgId: pass.orgId, mode: pass.mode, keyVersion };
+  const voided = await withQuadRetry(
+    () => planPrintQuad(ctx, printRef),
+    (quad) =>
+      writeMint(
+        ctx,
+        writer,
+        pass.id,
+        {
+          id,
+          codeHash,
+          globalRef,
+          keyVersion,
+          rosterHash,
+          generation,
+          passVersion: pass.version,
+          templateId: pass.templateId,
+          templateVersion: pass.templateVersion,
+          paperHash: drawn,
+          quad,
+        },
+        replace,
+        existing?.id ?? null,
+      ),
   );
   if (existing && voided > 0) await dropPrintPdfs(ctx, pass, existing.id);
   // A claim delivered between the first check and the mint: rotate now (the new print is voided with it).

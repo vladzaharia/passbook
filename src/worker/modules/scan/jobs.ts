@@ -7,6 +7,7 @@ import { sweepEnrollments } from '../nfc/enrollment-retention.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { credentialTombstoneRef } from '../passes/credential-tombstones.ts';
 import { newScanCode, primaryBarcodeMessage } from '../passes/scan-code.ts';
+import { isQuadCollision, planPassQuad } from '../quad-codes/service.ts';
 import { purgeTestScans } from '../retention/seal-purge.ts';
 import { sweepClass } from '../retention/sweep.ts';
 import { readSystemValue } from '../settings/repo.ts';
@@ -98,7 +99,25 @@ export async function backfillScanLookups(ctx: ServiceContext): Promise<void> {
       skipped++;
       continue;
     }
-    prepared.push({ id: row.id, make: () => backfillGrant(ctx, row, derived.keys, derived.refs) });
+    const code = derived.keys.scanCode;
+    const pass = { id: row.id, orgId: row.orgId, mode: row.mode };
+    const quad = code === null ? null : await planPassQuad(ctx, pass, code);
+    prepared.push({
+      id: row.id,
+      make: () => backfillGrant(ctx, row, derived.keys, derived.refs, quad),
+      // Another mint took the planned code first: plan again and rebuild.
+      remake:
+        code === null
+          ? undefined
+          : async () =>
+              backfillGrant(
+                ctx,
+                row,
+                derived.keys,
+                derived.refs,
+                await planPassQuad(ctx, pass, code),
+              ),
+    });
   }
   const failed = await commitAll(ctx, db, prepared);
   const last = rows.at(-1);
@@ -113,7 +132,11 @@ export async function backfillScanLookups(ctx: ServiceContext): Promise<void> {
 }
 
 type Derived = { keys: BackfillKeys; refs: string[] };
-type Prepared = { id: string; make: () => Grant | null };
+type Prepared = {
+  id: string;
+  make: () => Grant | null;
+  remake?: (() => Promise<Grant | null>) | undefined;
+};
 
 /** Compute the missing keys of one row, or log why it yields none. Malformed JSON only costs its hashes. */
 async function deriveKeys(
@@ -180,6 +203,16 @@ const CHUNK = 25;
 /** A grant refusal (stale row, moved credential, suspended org) is a skip; anything else is a bug. */
 const refusal = (error: unknown) => error instanceof AppError && error.status < 500;
 
+async function commitOrRemake(g: Grant, entry: Prepared): Promise<void> {
+  try {
+    await g.commit();
+  } catch (error) {
+    if (!isQuadCollision(error) || !entry.remake) throw error;
+    const again = await entry.remake();
+    if (again) await again.commit();
+  }
+}
+
 /** Commit in batches; a refused batch is retried one grant at a time. Returns how many were refused. */
 async function commitAll(
   ctx: ServiceContext,
@@ -196,7 +229,7 @@ async function commitAll(
       );
       continue;
     } catch (error) {
-      if (!refusal(error)) throw error;
+      if (!refusal(error) && !isQuadCollision(error)) throw error;
     }
     for (const entry of chunk) {
       const g = entry.make();
@@ -205,7 +238,7 @@ async function commitAll(
         continue;
       }
       try {
-        await g.commit();
+        await commitOrRemake(g, entry);
       } catch (error) {
         if (!refusal(error)) throw error;
         refused++;

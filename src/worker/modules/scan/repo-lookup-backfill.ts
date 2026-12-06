@@ -5,6 +5,7 @@ import { coalesceTo } from '../../platform/authority-expr.ts';
 import { all, first } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { insertQuadRow, type QuadPlan } from '../quad-codes/repo.ts';
 import {
   RACE_BACKFILL_CANDIDATES,
   RACE_BACKFILL_DONE_WRITE,
@@ -239,6 +240,7 @@ export function backfillGrant(
   row: BackfillRow,
   keys: BackfillKeys,
   refs: readonly string[],
+  quad: QuadPlan | null = null,
 ): Grant | null {
   if (
     !Number.isSafeInteger(row.credentialGeneration) ||
@@ -255,6 +257,7 @@ export function backfillGrant(
     orgId: row.orgId,
     mode: row.mode,
     target: row.id,
+    ...(quad ? { tables: ['pass_quad_codes'] } : {}),
     checks: [
       rowIs('passes', row.id, { row_version: row.rowVersion }, 'stale'),
       rowIs(
@@ -284,6 +287,7 @@ export function backfillGrant(
     require: 'one',
     tag: RACE_BACKFILL_WRITE,
   });
+  if (quad && keys.scanCode) insertQuadRow(g, quad, ctx.clock.now(), keys.scanCode);
   return g;
 }
 

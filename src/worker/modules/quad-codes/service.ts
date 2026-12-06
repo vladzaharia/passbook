@@ -1,5 +1,6 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { quadText } from '../../../shared/quad-code.ts';
+import { classifyD1Error } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanCodeOf } from '../passes/stored-pass-json.ts';
@@ -23,6 +24,29 @@ export interface QuadSpec {
   fullKey: string;
   gen: number;
   expiresAt?: number | null;
+}
+
+/** True when the batch lost the race for a code: the unique index on the reference refused it. */
+export function isQuadCollision(error: unknown): boolean {
+  const info = classifyD1Error(error);
+  return info?.kind === 'unique' && info.detail.startsWith('pass_quad_codes');
+}
+
+/**
+ * Commits a planned row's batch; when another mint took the code first, plans again (the taken reference now
+ * shows, so another salt is chosen) and commits the whole batch once more.
+ */
+export async function withQuadRetry<T>(
+  plan: () => Promise<QuadPlan>,
+  commit: (plan: QuadPlan) => Promise<T>,
+): Promise<T> {
+  const first = await plan();
+  try {
+    return await commit(first);
+  } catch (error) {
+    if (!isQuadCollision(error)) throw error;
+    return commit(await plan());
+  }
 }
 
 /**

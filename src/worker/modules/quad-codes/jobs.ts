@@ -2,8 +2,8 @@ import type { JobOf } from '../../jobs/types.ts';
 import { jobGrant } from '../../platform/authority.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanCodeOf } from '../passes/stored-pass-json.ts';
-import { insertQuadRow, passesWithoutQuad } from './repo.ts';
-import { planPassQuad } from './service.ts';
+import { insertQuadRow, passesWithoutQuad, printsWithoutQuad } from './repo.ts';
+import { planPassQuad, planPrintQuad, withQuadRetry } from './service.ts';
 
 const PAGE = 25;
 
@@ -21,20 +21,44 @@ export async function handleQuadBackfill(
     const pass = { id: row.id, orgId: job.orgId, mode: row.mode, scanCode: row.scanCode };
     const code = await scanCodeOf(ctx, pass);
     if (code === null || row.scanCode === null) continue;
-    const plan = await planPassQuad(ctx, pass, code);
-    const g = jobGrant(ctx, {
-      purpose: 'org_mode.job.quad.backfill',
-      job: 'quad.backfill',
-      orgId: job.orgId,
-      mode: row.mode,
-      target: row.id,
-      tables: ['pass_quad_codes'],
-    });
-    insertQuadRow(g, plan, ctx.clock.now(), row.scanCode);
-    await g.commit();
+    await withQuadRetry(
+      () => planPassQuad(ctx, pass, code),
+      async (plan) => {
+        const g = jobGrant(ctx, {
+          purpose: 'org_mode.job.quad.backfill',
+          job: 'quad.backfill',
+          orgId: job.orgId,
+          mode: row.mode,
+          target: row.id,
+          tables: ['pass_quad_codes'],
+        });
+        insertQuadRow(g, plan, ctx.clock.now(), row.scanCode ?? undefined);
+        await g.commit();
+      },
+    );
+    made += 1;
+  }
+  const prints = await printsWithoutQuad(ctx.env.DB, job.orgId, PAGE);
+  for (const print of prints) {
+    await withQuadRetry(
+      () => planPrintQuad(ctx, { ...print, orgId: job.orgId }),
+      async (plan) => {
+        const g = jobGrant(ctx, {
+          purpose: 'org_mode.job.quad.backfill',
+          job: 'quad.backfill',
+          orgId: job.orgId,
+          mode: print.mode,
+          target: print.passId,
+          tables: ['pass_quad_codes'],
+        });
+        insertQuadRow(g, plan, ctx.clock.now());
+        await g.commit();
+      },
+    );
     made += 1;
   }
   ctx.log.info('quad.backfill', { orgId: job.orgId, made });
   const last = rows.at(-1);
-  if (rows.length === PAGE && last) await ctx.env.JOBS.send({ ...job, after: last.id });
+  if ((rows.length === PAGE || prints.length === PAGE) && (last || job.after !== undefined))
+    await ctx.env.JOBS.send({ ...job, after: last ? last.id : job.after });
 }

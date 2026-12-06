@@ -6,6 +6,8 @@ import { tenantCheck } from '../../platform/authority-cond.ts';
 import { all } from '../../platform/db.ts';
 import { parseJsonValue } from '../../platform/json-column.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { insertQuadRow, type QuadPlan } from '../quad-codes/repo.ts';
+import { planPassQuad, withQuadRetry } from '../quad-codes/service.ts';
 import { CREATE_CODES, createRefusal } from './create-grant.ts';
 import { ensureCredentialRefKeyset } from './credential-keyset.ts';
 import { credentialReferences } from './credential-references.ts';
@@ -96,64 +98,74 @@ export async function backfillScanKeys(
       lookupValue: value,
     });
     const credentialRefs = [...new Set(refs.map((ref) => ref.ref))];
-    const g = jobGrant(ctx, {
-      purpose: 'org_mode.job.pass.backfill_scan_keys',
-      job: 'pass-scan-keys',
-      orgId: row.org_id,
-      mode: row.mode,
-      target: row.id,
-      tables: ['passes'],
-      codes: CREATE_CODES,
-      checks: [
-        rawCheck(
-          'stale',
-          `(SELECT json_extract(tv.manifest, '$.scan.lookup.input') FROM template_versions tv
-            WHERE tv.template_id = ? AND tv.version = ?) IS ?
-           AND (SELECT pv.pass_json FROM pass_versions pv WHERE pv.pass_id = ? AND pv.version <= ?
-             ORDER BY pv.version DESC LIMIT 1) IS ?`,
-          [
-            row.template_id,
-            row.template_version,
-            row.lookup_input,
-            row.id,
-            row.version,
-            row.pass_json,
-          ],
-        ),
-        rawCheck(
-          'lineage',
-          "NOT EXISTS (SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id = ? AND t.state = 'pending')",
-          [row.id],
-        ),
-        tenantCheck(
-          'lineage',
-          `NOT EXISTS (SELECT 1 FROM pass_credential_tombstones dead WHERE dead.org_id = {org}
-            AND dead.mode = {mode} AND dead.credential_hash IN (SELECT value FROM json_each(?)))`,
-          [JSON.stringify(credentialRefs)],
-        ),
-      ],
-    });
-    g.update('passes', {
-      set: {
-        scan_code: row.scan_code ?? scanCode,
-        barcode_hash: row.barcode_hash ?? barcodeHash,
-        lookup_hash: row.lookup_hash ?? lookupHash,
-      },
-      where: {
-        id: row.id,
-        row_version: row.row_version,
-        credential_generation: row.credential_generation,
-        lifecycle_generation: row.lifecycle_generation,
-        removed_at: row.removed_at,
-        scan_code: row.scan_code,
-        barcode_hash: row.barcode_hash,
-        lookup_hash: row.lookup_hash,
-        deleted_at: null,
-      },
-      returning: ['id'],
-    });
+    const build = (plan: QuadPlan | null) => {
+      const g = jobGrant(ctx, {
+        purpose: 'org_mode.job.pass.backfill_scan_keys',
+        job: 'pass-scan-keys',
+        orgId: row.org_id,
+        mode: row.mode,
+        target: row.id,
+        tables: ['passes', 'pass_quad_codes'],
+        codes: CREATE_CODES,
+        checks: [
+          rawCheck(
+            'stale',
+            `(SELECT json_extract(tv.manifest, '$.scan.lookup.input') FROM template_versions tv
+              WHERE tv.template_id = ? AND tv.version = ?) IS ?
+             AND (SELECT pv.pass_json FROM pass_versions pv WHERE pv.pass_id = ? AND pv.version <= ?
+               ORDER BY pv.version DESC LIMIT 1) IS ?`,
+            [
+              row.template_id,
+              row.template_version,
+              row.lookup_input,
+              row.id,
+              row.version,
+              row.pass_json,
+            ],
+          ),
+          rawCheck(
+            'lineage',
+            "NOT EXISTS (SELECT 1 FROM pass_credential_transfers t WHERE t.pass_id = ? AND t.state = 'pending')",
+            [row.id],
+          ),
+          tenantCheck(
+            'lineage',
+            `NOT EXISTS (SELECT 1 FROM pass_credential_tombstones dead WHERE dead.org_id = {org}
+              AND dead.mode = {mode} AND dead.credential_hash IN (SELECT value FROM json_each(?)))`,
+            [JSON.stringify(credentialRefs)],
+          ),
+        ],
+      });
+      g.update('passes', {
+        set: {
+          scan_code: row.scan_code ?? scanCode,
+          barcode_hash: row.barcode_hash ?? barcodeHash,
+          lookup_hash: row.lookup_hash ?? lookupHash,
+        },
+        where: {
+          id: row.id,
+          row_version: row.row_version,
+          credential_generation: row.credential_generation,
+          lifecycle_generation: row.lifecycle_generation,
+          removed_at: row.removed_at,
+          scan_code: row.scan_code,
+          barcode_hash: row.barcode_hash,
+          lookup_hash: row.lookup_hash,
+          deleted_at: null,
+        },
+        returning: ['id'],
+      });
+      if (plan) insertQuadRow(g, plan, ctx.clock.now(), scanCode ?? undefined);
+      return g;
+    };
     try {
-      const [result] = await g.commit();
+      const pass = { id: row.id, orgId: row.org_id, mode: row.mode };
+      const [result] = await (scanCode === null
+        ? build(null).commit()
+        : withQuadRetry(
+            () => planPassQuad(ctx, pass, scanCode),
+            (plan) => build(plan).commit(),
+          ));
       written += result?.results.length ?? 0;
     } catch (error) {
       // A row that moved since the read, or an org that closed, is skipped; the next run retries it.

@@ -204,3 +204,25 @@ export async function passesWithoutQuad(
   );
   return rows.map((r) => ({ id: r.id, mode: r.mode, scanCode: r.scan_code }));
 }
+
+/** Active prints of an org with no live print row, in id order. A row written drops out of the next read. */
+export async function printsWithoutQuad(
+  db: D1Database,
+  orgId: string,
+  limit: number,
+): Promise<{ id: string; passId: string; mode: Mode; keyVersion: number }[]> {
+  const rows = await all<{ id: string; pass_id: string; mode: Mode; code_key_version: number }>(
+    db,
+    `SELECT p.id, p.pass_id, p.mode, p.code_key_version FROM pass_prints p
+     WHERE p.org_id = ? AND p.status = 'active'
+       AND NOT EXISTS (SELECT 1 FROM pass_quad_codes q WHERE q.print_id = p.id AND q.source = 'print' AND q.retired_at IS NULL)
+     ORDER BY p.id LIMIT ?`,
+    [orgId, limit],
+  );
+  return rows.map((r) => ({
+    id: r.id,
+    passId: r.pass_id,
+    mode: r.mode,
+    keyVersion: r.code_key_version,
+  }));
+}
