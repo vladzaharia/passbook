@@ -1,4 +1,4 @@
-import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, render, renderHook, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { practiceCodeDigest } from '../../../shared/contracts/scan-practice-kit.ts';
 import type { ScanSession } from '../../../shared/contracts/scan-session.ts';
@@ -7,8 +7,10 @@ import '../../lib/test-utils.tsx';
 import type { ScanApi } from '../api/scan-api.ts';
 import { initialState } from '../machine/initial-state.ts';
 import { createMemoryKeyValue } from '../offline/wipe.ts';
-import { kitHas, personaOf, primeKit } from './kit.ts';
+import type { PracticeApi } from '../practice/api.ts';
+import { kitHas, type PracticeKit, personaOf, primeKit } from './kit.ts';
 import { usePracticeLayer } from './practice-layer.tsx';
+import { useKitCodes } from './use-kit.ts';
 
 const SALT = 'salt-1';
 const CODE = 'KIT-CODE-p1-0001';
@@ -97,5 +99,54 @@ describe('practice codes on the layer', () => {
     fireEvent.click(screen.getByText(COACH_COPY.noPrintout));
     await waitFor(() => expect(codeCalls()).toHaveLength(2));
     expect(JSON.stringify(await store.all())).not.toContain(CODE);
+  });
+});
+
+describe('practice codes after Switch staff', () => {
+  it("shows none of the previous person's codes once the kit changes", async () => {
+    const kitFor = (salt: string): PracticeKit => ({ codes: {}, salt, digests: {} });
+    let later: (v: unknown) => void = () => undefined;
+    const getKitCodes = vi
+      .fn()
+      .mockResolvedValueOnce({ personas: [{ personaId: 'p1', practiceCode: 'FIRST' }] })
+      .mockImplementationOnce(
+        () =>
+          new Promise((res) => {
+            later = res;
+          }),
+      );
+    const calls = { getKitCodes } as unknown as PracticeApi;
+    const first = kitFor('a');
+    const hook = renderHook(
+      ({ kit }: { kit: PracticeKit }) => useKitCodes(calls, kit, true, true),
+      { initialProps: { kit: first } },
+    );
+    await waitFor(() => expect(hook.result.current?.codes.p1).toBe('FIRST'));
+
+    hook.rerender({ kit: kitFor('b') });
+    expect(hook.result.current?.codes).toEqual({});
+    await act(async () => {
+      later({ personas: [{ personaId: 'p1', practiceCode: 'SECOND' }] });
+    });
+    await waitFor(() => expect(hook.result.current?.codes.p1).toBe('SECOND'));
+  });
+
+  it('drops the codes when a refetch is refused', async () => {
+    const err = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    const getKitCodes = vi
+      .fn()
+      .mockResolvedValueOnce({ personas: [{ personaId: 'p1', practiceCode: 'FIRST' }] })
+      .mockRejectedValueOnce(new Error('404'));
+    const calls = { getKitCodes } as unknown as PracticeApi;
+    const kitFor = (salt: string): PracticeKit => ({ codes: {}, salt, digests: {} });
+    const hook = renderHook(
+      ({ kit }: { kit: PracticeKit }) => useKitCodes(calls, kit, true, true),
+      { initialProps: { kit: kitFor('a') } },
+    );
+    await waitFor(() => expect(hook.result.current?.codes.p1).toBe('FIRST'));
+    hook.rerender({ kit: kitFor('b') });
+    await waitFor(() => expect(err).toHaveBeenCalled());
+    expect(hook.result.current?.codes).toEqual({});
+    err.mockRestore();
   });
 });

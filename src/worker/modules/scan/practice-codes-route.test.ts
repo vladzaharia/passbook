@@ -86,7 +86,12 @@ async function ready() {
 
 const refusal = async (res: Response) => {
   const { requestId: _drop, ...rest } = (await res.json()) as Record<string, unknown>;
-  return { status: res.status, rest };
+  // The request id and the CSP nonce are minted per response.
+  const headers = [...res.headers.entries()]
+    .filter(([k]) => k !== 'x-request-id')
+    .map(([k, v]) => [k, v.replace(/'nonce-[^']*'/g, "'nonce-x'")])
+    .sort();
+  return { status: res.status, rest, headers };
 };
 
 it('answers the persona and code of the kit, with no store', async () => {
@@ -125,7 +130,30 @@ it('refuses a Live-paired device with the same answer as every other refusal', a
     `INSERT INTO scanning_devices (scanner_id,session_id,org_id,mode) VALUES (?,?,?,'test')`,
     [unmirrored.id, 'plain-test', kit.org.id],
   );
+  const ended = await ready();
+  await run(kit.env.DB, `UPDATE scanning_sessions SET status='ended' WHERE id=?`, [
+    ended.testSessionId,
+  ]);
+  const deleted = await ready();
+  await run(kit.env.DB, 'UPDATE scanning_sessions SET deleted_at=? WHERE id=?', [
+    1,
+    deleted.liveSessionId,
+  ]);
+  const terminal = await makeScanner(kit.fx, {
+    orgId: kit.org.id,
+    mode: 'test',
+    kind: 'terminal',
+    staffId: r.staffId,
+  });
+  await run(
+    kit.env.DB,
+    `INSERT INTO scanning_devices (scanner_id,session_id,org_id,mode) VALUES (?,?,?,'test')`,
+    [terminal.id, r.testSessionId, kit.org.id],
+  );
   const cases: Record<string, Record<string, string>> = {
+    terminal: terminal.headers,
+    endedSession: ended.headers,
+    deletedLiveSession: deleted.headers,
     live: await device(r.liveSessionId, { mode: 'live', staffId: r.staffId }),
     liveOtherSession: await device(plainTest, { mode: 'live', staffId: r.staffId }),
     otherOrg: await device(otherLive, { orgId: other.id, mode: 'live' }),

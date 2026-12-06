@@ -6,6 +6,7 @@ import type { PracticeApi } from '../practice/api.ts';
 import { logPracticeCode } from '../practice/log.ts';
 import type { PracticeKit } from './kit.ts';
 
+const NO_CODES: PracticeKit['codes'] = {};
 const isPersona = (id: string): id is PersonaId => (PERSONA_IDS as readonly string[]).includes(id);
 
 /** The kit of one person: the shared passes and their own, by digest. No code is in the sync. */
@@ -55,10 +56,13 @@ export function useKitCodes(
   open: boolean,
   keep: boolean,
 ): PracticeKit | null {
-  const [codes, setCodes] = useState<PracticeKit['codes']>({});
-  const ready = kit !== null;
+  // The codes belong to the kit they were fetched for: another kit (Switch staff) shows none.
+  const [held, setHeld] = useState<{ of: PracticeKit | null; codes: PracticeKit['codes'] }>({
+    of: null,
+    codes: {},
+  });
   useEffect(() => {
-    if (!open || !ready) return;
+    if (!open || !kit) return;
     let live = true;
     calls
       .getKitCodes()
@@ -67,15 +71,19 @@ export function useKitCodes(
         const next: PracticeKit['codes'] = {};
         for (const c of res.personas)
           if (isPersona(c.personaId)) next[c.personaId] = c.practiceCode;
-        setCodes(next);
+        setHeld({ of: kit, codes: next });
       })
-      .catch(() => logPracticeCode('scan.practice_codes_failed'));
+      .catch(() => {
+        if (live) setHeld({ of: null, codes: {} });
+        logPracticeCode('scan.practice_codes_failed');
+      });
     return () => {
       live = false;
     };
-  }, [calls, open, ready]);
+  }, [calls, open, kit]);
   useEffect(() => {
-    if (!open && !keep) setCodes({});
+    if (!open && !keep) setHeld({ of: null, codes: {} });
   }, [open, keep]);
+  const codes = held.of === kit ? held.codes : NO_CODES;
   return useMemo(() => (kit ? { ...kit, codes } : null), [kit, codes]);
 }

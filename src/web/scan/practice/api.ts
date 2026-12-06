@@ -39,6 +39,9 @@ export function practiceCalls(request: ScanRequest): PracticeApi {
     },
     syncKit: (call) => request('POST', '/practice-kit/sync', PracticeKitSchema, undefined, call),
     getKitCodes: (call) =>
-      request('GET', '/practice-kit/codes', PracticeCodesSchema, undefined, call),
+      request('GET', '/practice-kit/codes', PracticeCodesSchema, undefined, {
+        ...call,
+        sensitive: true,
+      }),
   };
 }

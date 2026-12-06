@@ -5,7 +5,7 @@ import type { PersonaId } from '../../../shared/staff-training/personas.ts';
 /**
  * The practice kit of this scanner's Test mirror. Membership is by digest: the kit sync carries each
  * pass's `codeDigest` and the salt, never a code. `codes` is filled only by the No printout sheet,
- * from `GET /practice-kit/codes`, and held in memory until it closes.
+ * from `GET /practice-kit/codes`, and held in memory until the round ends.
  */
 export interface PracticeKit {
   /** The codes of the open No printout sheet; empty otherwise. Never persisted or logged. */
