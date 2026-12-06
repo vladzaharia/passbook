@@ -7,7 +7,7 @@ const key = {
   source: 'pass' as const,
   orgId: 'org-1',
   mode: 'live' as const,
-  fullKey: 'PBR1S0123456789',
+  fullKey: 'PBR1SAAAAAAAAAA',
   gen: 0,
   salt: 0,
 };
