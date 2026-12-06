@@ -227,6 +227,12 @@
     "label": "LiveCode"
   },
   {
+    "kind": "row",
+    "area": "door",
+    "key": "live-code-door",
+    "label": "LiveCode"
+  },
+  {
     "kind": "area",
     "area": "templates",
     "key": "area-templates",

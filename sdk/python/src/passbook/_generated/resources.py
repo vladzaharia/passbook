@@ -1108,6 +1108,20 @@ class PlatformGroupsResource:
         return self._core.request("PATCH", f"/api/v1/platform/idp/groups/{_p(key)}", body=body, result=m.PlatformGroupsUpdateResult, **opts)
 
 
+class PlatformAdminsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def list(
+        self,
+        *,
+        cursor: str | None = None,
+        **opts: _Unpack[RequestOptions],
+    ) -> Page[m.PlatformAdminsListItem]:
+        """Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`). `GET /api/v1/platform/idp/groups/platform_admin/members`"""
+        return self._core.paginate("GET", "/api/v1/platform/idp/groups/platform_admin/members", query={"cursor": cursor}, result=m.PlatformAdminsListResult, cursor_param="cursor", **opts)
+
+
 class PlatformInvitationsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -1510,6 +1524,7 @@ class PlatformResource:
         self.entitlement_presets = PlatformEntitlementPresetsResource(core)
         self.idp = PlatformIdpResource(core)
         self.groups = PlatformGroupsResource(core)
+        self.admins = PlatformAdminsResource(core)
         self.invitations = PlatformInvitationsResource(core)
         self.wallet_accounts = PlatformWalletAccountsResource(core)
         self.retention_receipts = PlatformRetentionReceiptsResource(core)
@@ -2999,6 +3014,43 @@ class NfcTagsResource:
         return self._core.request("GET", f"/api/v1/nfc/tags/{_p(id)}", result=m.NfcTagsRetrieveResult, **opts)
 
 
+class NfcTagJobsResource:
+    def __init__(self, core: Core) -> None:
+        self._core = core
+
+    def cancel(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagJobsCancelResult:
+        """Cancel a tag job `POST /api/v1/nfc/tag-jobs/{id}/cancel`"""
+        return self._core.request("POST", f"/api/v1/nfc/tag-jobs/{_p(id)}/cancel", result=m.NfcTagJobsCancelResult, **opts)
+
+    def create(
+        self,
+        body: m.NfcTagJobsCreateBody | _Dict[str, _Any],
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagJobsCreateResult:
+        """Ask a device to write tags `POST /api/v1/nfc/tag-jobs`"""
+        return self._core.request("POST", "/api/v1/nfc/tag-jobs", body=body, result=m.NfcTagJobsCreateResult, **opts)
+
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagJobsRetrieveResult:
+        """A tag job `GET /api/v1/nfc/tag-jobs/{id}`"""
+        return self._core.request("GET", f"/api/v1/nfc/tag-jobs/{_p(id)}", result=m.NfcTagJobsRetrieveResult, **opts)
+
+    def take_over(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.NfcTagJobsTakeOverResult:
+        """Ask the device to leave its scan for this job `POST /api/v1/nfc/tag-jobs/{id}/take-over`"""
+        return self._core.request("POST", f"/api/v1/nfc/tag-jobs/{_p(id)}/take-over", result=m.NfcTagJobsTakeOverResult, **opts)
+
+
 class NfcTagProgramsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -3104,6 +3156,7 @@ class NfcResource:
         self.bindings = NfcBindingsResource(core)
         self.keysets = NfcKeysetsResource(core)
         self.tags = NfcTagsResource(core)
+        self.tag_jobs = NfcTagJobsResource(core)
         self.tag_programs = NfcTagProgramsResource(core)
         self.tag_types = NfcTagTypesResource(core)
 

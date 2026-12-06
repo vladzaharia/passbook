@@ -222,7 +222,7 @@
   body:has(.scan-tray) .scan-glance-open {
     display: none;
   }
-  body:has(.scan-tray) .scan-result[data-density="glance"] .scan-result-band {
+  body:has(.scan-tray) .scan-result[data-density="glance"] .scan-verdict-head {
     min-height: 0;
     padding: 14px 20px;
   }
@@ -231,12 +231,12 @@
     height: 44px;
     margin: 0;
   }
-  body:has(.scan-tray) .scan-result[data-density="glance"] .scan-result-band h1 {
+  body:has(.scan-tray) .scan-result[data-density="glance"] .scan-verdict-head h1 {
     font-size: 29px;
     line-height: 34px;
     letter-spacing: -0.025em;
   }
-  body:has(.scan-tray) .scan-result[data-density="glance"] .scan-result-band p {
+  body:has(.scan-tray) .scan-result[data-density="glance"] .scan-verdict-head p {
     display: -webkit-box;
     margin-top: 2px;
     overflow: hidden;

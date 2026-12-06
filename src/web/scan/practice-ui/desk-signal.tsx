@@ -1,5 +1,5 @@
 import { createContext, type ReactNode, useContext, useEffect, useMemo } from 'react';
-import type { StepExit } from '../../../shared/staff-training/round-types.ts';
+import type { StepAction, StepExit } from '../../../shared/staff-training/round-types.ts';
 import type { PracticeStore } from '../practice/store.ts';
 import type { CallAnswer } from '../practice/types.ts';
 import type { DeskInput } from './desk-copy.ts';
@@ -7,7 +7,8 @@ import { type PracticeKit, personaOf } from './kit.ts';
 
 /** What the Desk tells the practice layer: a real action happened. Every method does nothing off a practice run. */
 export interface DeskSignal {
-  emit: (exit: StepExit) => void;
+  /** `from` names the action that raised the exit; the run counts it only when that is the step's next beat. */
+  emit: (exit: StepExit, from?: StepAction) => void;
   /** The call on a Problems row. Only the practice row's pass (Avery) counts; any other row records nothing here. */
   answer: (answer: CallAnswer, passId: string | null) => void;
   /** A note with text or a PIN dialog is open: the run waits, never interrupts. */
@@ -87,7 +88,13 @@ export function createDeskBridge(
     store.dispatch({ type: 'busy', on, now: now() });
   };
   const signal: DeskSignal = {
-    emit: (exit) => store.dispatch({ type: 'exit', exit, now: now() }),
+    emit: (exit, from) => {
+      if (from) {
+        const next = store.getSnapshot().beats.find((b) => !b.done);
+        if (next?.action !== from) return;
+      }
+      store.dispatch({ type: 'exit', exit, now: now() });
+    },
     answer: (answer, passId) => {
       // The call is about Avery. A real Problems row, or another practice pass, records nothing.
       if (personaOf(kit(), passId) === 'p9') store.dispatch({ type: 'answer', answer, now: now() });

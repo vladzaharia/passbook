@@ -1201,6 +1201,21 @@ func (r *PlatformGroupsResource) Update(ctx context.Context, key string, body *P
 	return &out, nil
 }
 
+type PlatformAdminsResource struct {
+	c *core
+}
+
+func newPlatformAdminsResource(c *core) *PlatformAdminsResource {
+	return &PlatformAdminsResource{
+		c: c,
+	}
+}
+
+// List Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`). `GET /api/v1/platform/idp/groups/platform_admin/members`
+func (r *PlatformAdminsResource) List(ctx context.Context, query *PlatformAdminsListQuery, opts ...RequestOption) *Pager[PlatformAdminsListItem] {
+	return newPager[PlatformAdminsListItem](r.c, call{method: "GET", path: "/api/v1/platform/idp/groups/platform_admin/members", query: queryValues(query)}, "cursor", opts)
+}
+
 type PlatformInvitationsResource struct {
 	c *core
 }
@@ -1658,6 +1673,7 @@ type PlatformResource struct {
 	EntitlementPresets *PlatformEntitlementPresetsResource
 	Idp                *PlatformIdpResource
 	Groups             *PlatformGroupsResource
+	Admins             *PlatformAdminsResource
 	Invitations        *PlatformInvitationsResource
 	WalletAccounts     *PlatformWalletAccountsResource
 	RetentionReceipts  *PlatformRetentionReceiptsResource
@@ -1683,6 +1699,7 @@ func newPlatformResource(c *core) *PlatformResource {
 		EntitlementPresets: newPlatformEntitlementPresetsResource(c),
 		Idp:                newPlatformIdpResource(c),
 		Groups:             newPlatformGroupsResource(c),
+		Admins:             newPlatformAdminsResource(c),
 		Invitations:        newPlatformInvitationsResource(c),
 		WalletAccounts:     newPlatformWalletAccountsResource(c),
 		RetentionReceipts:  newPlatformRetentionReceiptsResource(c),
@@ -3246,6 +3263,52 @@ func (r *NfcTagsResource) Retrieve(ctx context.Context, id string, opts ...Reque
 	return &out, nil
 }
 
+type NfcTagJobsResource struct {
+	c *core
+}
+
+func newNfcTagJobsResource(c *core) *NfcTagJobsResource {
+	return &NfcTagJobsResource{
+		c: c,
+	}
+}
+
+// Cancel Cancel a tag job `POST /api/v1/nfc/tag-jobs/{id}/cancel`
+func (r *NfcTagJobsResource) Cancel(ctx context.Context, id string, opts ...RequestOption) (*NfcTagJobsCancelResult, error) {
+	var out NfcTagJobsCancelResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-jobs/" + pathEscape(id) + "/cancel"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Create Ask a device to write tags `POST /api/v1/nfc/tag-jobs`
+func (r *NfcTagJobsResource) Create(ctx context.Context, body *NfcTagJobsCreateBody, opts ...RequestOption) (*NfcTagJobsCreateResult, error) {
+	var out NfcTagJobsCreateResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-jobs", body: body}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// Retrieve A tag job `GET /api/v1/nfc/tag-jobs/{id}`
+func (r *NfcTagJobsResource) Retrieve(ctx context.Context, id string, opts ...RequestOption) (*NfcTagJobsRetrieveResult, error) {
+	var out NfcTagJobsRetrieveResult
+	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/nfc/tag-jobs/" + pathEscape(id)}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
+// TakeOver Ask the device to leave its scan for this job `POST /api/v1/nfc/tag-jobs/{id}/take-over`
+func (r *NfcTagJobsResource) TakeOver(ctx context.Context, id string, opts ...RequestOption) (*NfcTagJobsTakeOverResult, error) {
+	var out NfcTagJobsTakeOverResult
+	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-jobs/" + pathEscape(id) + "/take-over"}, &out, opts); err != nil {
+		return nil, err
+	}
+	return &out, nil
+}
+
 type NfcTagProgramsResource struct {
 	c *core
 }
@@ -3351,6 +3414,7 @@ type NfcResource struct {
 	Bindings    *NfcBindingsResource
 	Keysets     *NfcKeysetsResource
 	Tags        *NfcTagsResource
+	TagJobs     *NfcTagJobsResource
 	TagPrograms *NfcTagProgramsResource
 	TagTypes    *NfcTagTypesResource
 }
@@ -3361,6 +3425,7 @@ func newNfcResource(c *core) *NfcResource {
 		Bindings:    newNfcBindingsResource(c),
 		Keysets:     newNfcKeysetsResource(c),
 		Tags:        newNfcTagsResource(c),
+		TagJobs:     newNfcTagJobsResource(c),
 		TagPrograms: newNfcTagProgramsResource(c),
 		TagTypes:    newNfcTagTypesResource(c),
 	}

@@ -30,6 +30,7 @@ function mismatches(d: ConnectorDefinition): string[] {
   need(!read.list || has('listChanges'), 'read.list needs listChanges');
   need(!read.upload || has('listChanges'), 'read.upload needs listChanges');
   need(!read.delta || read.list, 'read.delta needs read.list');
+  need(!read.missingFromSnapshot || read.list, 'read.missingFromSnapshot needs read.list');
   need(!!read.import === has('importRecords'), 'read.import and importRecords go together');
   need(
     (webhook !== 'none') === has('verifyWebhook'),

@@ -141,8 +141,7 @@ export function rolesFromGroups(
     }
     return matched;
   };
-  const pinned = csv(envString(env, 'OIDC_PLATFORM_ADMIN_SUBJECTS'));
-  const pinOk = granted || (subject !== undefined && pinned.includes(subject));
+  const pinOk = granted || (subject !== undefined && isPinnedSubject(env, subject));
   const platform = has('OIDC_PLATFORM_ADMIN_GROUP') && pinOk;
   const developer = platform || has('OIDC_DEVELOPER_GROUP');
   const console = platform || has('OIDC_ADMIN_GROUP');
@@ -159,15 +158,23 @@ export function rolesFromGroups(
   return roles;
 }
 
+export const isPinnedSubject = (env: object, subject: string): boolean =>
+  csv(envString(env, 'OIDC_PLATFORM_ADMIN_SUBJECTS')).includes(subject);
+
 export async function startSession(
   ctx: ServiceContext,
   userId: string,
-  roles: Role[],
+  signedRoles: Role[],
   amr: Amr,
   name: string | null,
   sign: SignInContext,
+  pinned = false,
 ): Promise<SignInResult> {
   if (sign.previousCookie) await revokeOne(ctx, await hashSessionCookie(sign.previousCookie));
+  let roles = signedRoles;
+  // A revoked admin with no live grant signs in without admin, whatever Polaris ID still says; a pinned subject keeps it.
+  if (!pinned && roles.includes('admin') && (await repo.adminRemovalOwed(ctx.env.DB, userId)))
+    roles = roles.filter((r) => r !== 'admin');
   const session = await createSession(ctx, {
     userId,
     roles,
@@ -177,7 +184,7 @@ export async function startSession(
     ...(sign.client ? { client: sign.client } : {}),
     ...(sign.authTime === undefined ? {} : { authTime: sign.authTime }),
   });
-  await repo.recordLogin(ctx.env.DB, userId, roles, name, ctx.clock.now());
+  await repo.recordLogin(ctx.env.DB, userId, roles, name, ctx.clock.now(), pinned);
   writeEvent(ctx.env, { event: 'auth.sign_in', outcome: amr });
   await recordAudit(ctx, {
     actorType: 'user',

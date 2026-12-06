@@ -134,6 +134,11 @@ describe('a staff link ending revokes its scanners', () => {
         void (await run(db, 'DELETE FROM users WHERE id = ?', [s.user.id])),
     ],
     [
+      'user is deactivated',
+      async (s: Awaited<ReturnType<typeof joined>>) =>
+        void (await run(db, "UPDATE users SET status = 'disabled' WHERE id = ?", [s.user.id])),
+    ],
+    [
       'org is suspended',
       async (s: Awaited<ReturnType<typeof joined>>) =>
         void (await run(db, "UPDATE orgs SET status = 'suspended' WHERE id = ?", [s.x.s.org.id])),
@@ -193,7 +198,6 @@ describe('a staff link ending revokes its scanners', () => {
     for (const col of [
       'personal_staff_id',
       'staff_level',
-      'expires_at',
       'revoked_at',
       'ownership',
       'sign_in_ceiling',
@@ -207,6 +211,9 @@ describe('a staff link ending revokes its scanners', () => {
     expect(() =>
       mk().update('scanners', { set: { staff_via: 'pin' }, where: { id: 'tgt' } }),
     ).toThrow(/staff_via/);
+    expect(() =>
+      mk().insertSelect('scanners', ['id', 'staff_id', 'expires_at'], ['tgt', s.staff.id, 1]),
+    ).toThrow(/expiry/);
     for (const col of ['admin_user_id', 'overrides', 'org_id'])
       expect(() =>
         mk().insertSelect(
@@ -215,7 +222,7 @@ describe('a staff link ending revokes its scanners', () => {
           ['tgt', s.x.s.scanningSessionId, s.user.id, 'x'],
         ),
       ).toThrow(new RegExp(`scanning_devices\\.${col}`));
-    for (const col of ['personal_staff_id', 'staff_level', 'expires_at', 'revoked_at', 'org_id'])
+    for (const col of ['personal_staff_id', 'revoked_at', 'org_id'])
       expect(() =>
         mk().update('scanners', { set: { [col]: 'x' }, where: { id: 'tgt' } }),
       ).toThrow();

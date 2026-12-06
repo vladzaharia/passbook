@@ -3,6 +3,7 @@ import type { ShippedAsset } from '../../../passkit/build-assets.ts';
 import { evaluate } from '../../../passkit/template/expr.ts';
 import { applyDefaults } from '../../../passkit/template/manifest.ts';
 import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
+import { rollingOf } from '../../../passkit/template/scan-rolling.ts';
 import type { PassJson } from '../../../passkit/types.ts';
 import { googleCompiler } from '../../../passkit/wallets/google/compilers.ts';
 import type { GoogleType } from '../../../passkit/wallets/google/types.ts';
@@ -140,6 +141,7 @@ export async function compileGooglePass(
   const compiled = googleCompiler.compile(view, {
     now,
     omit: template.manifest.wallets?.google?.omit ?? [],
+    ...(rollingOf(template.manifest) ? { liveCode: true } : {}),
   });
   if (compiled.blocked || !compiled.classBody || !compiled.objectBody) return 'blocked';
   const type = projectionGoogleType(projection);
