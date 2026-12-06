@@ -52,10 +52,14 @@ describe('identify rows', () => {
   });
 
   it('are refused as Live data in a developer org, and allowed in Test', async () => {
-    const o = await rk.org();
-    await run(db(), "UPDATE orgs SET kind = 'developer' WHERE id = ?", [o.orgId]);
-    await expect(identify(o.orgId, null, 1, 'live')).rejects.toThrow(/no Live data/);
-    const id = await identify(o.orgId, null, 1, 'test');
+    const orgId = rk.kit.fx.ids.id();
+    await run(
+      db(),
+      "INSERT INTO orgs (id, slug, name, status, kind, created_at, updated_at) VALUES (?, ?, 'Dev', 'active', 'developer', 1, 1)",
+      [orgId, orgId],
+    );
+    await expect(identify(orgId, null, 1, 'live')).rejects.toThrow(/no Live data/);
+    const id = await identify(orgId, null, 1, 'test');
     expect(await present(id)).toBe(true);
   });
 });
