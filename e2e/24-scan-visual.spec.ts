@@ -66,7 +66,7 @@ async function checkLayout(page: Page, surface: Surface, pass: string, viewport:
   if (phone) {
     // Camera-first: a handheld verdict is a bottom sheet joined to the input bar; the buddy steps aside.
     await expect(page.locator('.scan-buddy-seat')).toHaveCSS('opacity', '0');
-    const dock = await page.locator('.scan-dock').boundingBox();
+    const dock = await page.locator('.scan-input-bar').boundingBox();
     expect(dock).not.toBeNull();
     if (cardBox && dock) expect(cardBox.y + cardBox.height).toBeLessThanOrEqual(dock.y + 1);
   } else if (sidePane) {
