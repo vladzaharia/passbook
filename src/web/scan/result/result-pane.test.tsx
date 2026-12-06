@@ -103,6 +103,18 @@ describe('ScanShell by width', () => {
   });
 });
 
+describe('thermal card visibility', () => {
+  it('shows no card without a heat state, and one per state with it', () => {
+    wideWindow(true);
+    const { rerender } = render(<ScanShell surface="phone" />);
+    expect(screen.queryByTestId('scan-thermal')).toBeNull();
+    for (const level of ['slow', 'off'] as const) {
+      rerender(<ScanShell surface="phone" thermal={{ level }} />);
+      expect(screen.getByTestId('scan-thermal')).toHaveAttribute('data-level', level);
+    }
+  });
+});
+
 describe('ThermalCard', () => {
   it('offers Camera off only while slowed; typing stays live', () => {
     const { rerender } = render(<ThermalCard level="slow" />);

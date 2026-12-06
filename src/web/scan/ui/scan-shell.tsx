@@ -74,7 +74,7 @@ export interface ScanShellProps {
   announcement?: Announcement | null;
   /** Wide screens: Recent, under the verdict in the result pane. */
   recent?: ReactNode;
-  /** The phone is hot: a card in the pane, and the camera dims at `off`. Preview and gallery wiring only: no real heat signal exists yet, so the shipped scan path never sets it. */
+  /** The phone is hot: a card in the pane, and the camera dims at `off`. Set from the shell's `thermalState` (never without a shell) or the gallery's `?thermal=`. */
   thermal?: { level: ThermalLevel; onCameraOff?: () => void; onType?: () => void } | undefined;
 }
 

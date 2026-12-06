@@ -23,6 +23,16 @@ struct PowerThrottle {
     }
 }
 
+/// The page's three heat states: nominal and fair are nominal, serious slows the camera, critical stops it.
+func thermalStateName(_ state: ProcessInfo.ThermalState) -> String {
+    switch state {
+    case .nominal, .fair: return "nominal"
+    case .serious: return "slow"
+    case .critical: return "off"
+    @unknown default: return "nominal"
+    }
+}
+
 /// Device modes (kiosk, Customer screen, Monitor). The shell reads the stored type itself and applies the
 /// profile; the page's one message, the `deviceMode` hint, only asks for another read.
 @MainActor
@@ -79,6 +89,9 @@ final class DeviceModeHandler: BridgeHandler, DeviceModePlatform {
         observers.append(center.addObserver(forName: UIAccessibility.guidedAccessStatusDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
             Task { @MainActor in await self?.controller.lockChanged() }
         })
+        observers.append(center.addObserver(forName: ProcessInfo.thermalStateDidChangeNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.sendPower(thermalChanged: true) }
+        })
         UIDevice.current.isBatteryMonitoringEnabled = true
         for name in [UIDevice.batteryLevelDidChangeNotification, UIDevice.batteryStateDidChangeNotification] {
             observers.append(center.addObserver(forName: name, object: nil, queue: .main) { [weak self] _ in
@@ -114,10 +127,12 @@ final class DeviceModeHandler: BridgeHandler, DeviceModePlatform {
         emitter.emit(["event": "lockChanged", "lock": lock.rawValue, "lockSupport": support.rawValue])
     }
 
-    private func sendPower() {
+    /// A heat change goes out at once, outside the once-a-minute battery throttle.
+    private func sendPower(thermalChanged: Bool = false) {
         let device = UIDevice.current
-        guard device.batteryLevel >= 0, throttle.allow(at: clock()) else { return }
+        guard device.batteryLevel >= 0, thermalChanged || throttle.allow(at: clock()) else { return }
         let charging = device.batteryState == .charging || device.batteryState == .full
-        emitter.emit(["event": "power", "pct": min(100, max(0, Int((device.batteryLevel * 100).rounded()))), "charging": charging])
+        emitter.emit(["event": "power", "pct": min(100, max(0, Int((device.batteryLevel * 100).rounded()))), "charging": charging,
+                      "thermalState": thermalStateName(ProcessInfo.processInfo.thermalState)])
     }
 }

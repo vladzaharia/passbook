@@ -21,6 +21,12 @@ public final class DeviceModeGlueTest {
         assertEquals(ORIGIN + "/scan", DeviceModeHandler.lockedStart(true, "https://evil.example/scan", ORIGIN));
     }
 
+    @Test public void thermalStatusMapsOntoThePagesThreeStates() {
+        for (int none : new int[] {0, 1, 2}) assertEquals("nominal", DeviceModeHandler.thermalName(none));
+        assertEquals("slow", DeviceModeHandler.thermalName(3));
+        for (int hot : new int[] {4, 5, 6}) assertEquals("off", DeviceModeHandler.thermalName(hot));
+    }
+
     @Test public void unlockedStartIsUntouched() {
         assertNull(DeviceModeHandler.lockedStart(false, null, ORIGIN));
         assertEquals(ORIGIN + "/admin", DeviceModeHandler.lockedStart(false, ORIGIN + "/admin", ORIGIN));

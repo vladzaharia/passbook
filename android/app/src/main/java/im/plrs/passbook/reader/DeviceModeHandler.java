@@ -11,6 +11,8 @@ import android.content.IntentFilter;
 import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.BatteryManager;
+import android.os.Build;
+import android.os.PowerManager;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.webkit.CookieManager;
@@ -59,6 +61,9 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
     private String lastLock;
     private long lastPower = -POWER_MS;
     private BroadcastReceiver battery;
+    private PowerManager.OnThermalStatusChangedListener thermalListener;
+    private int lastPct = -1;
+    private boolean lastCharging;
     private final Runnable poll = new Runnable() {
         @Override public void run() { request((String) null); ctx.handler.postDelayed(this, POLL_MS); }
     };
@@ -391,9 +396,33 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         };
         Intent sticky = ctx.activity.registerReceiver(battery, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
         if (sticky != null) power(sticky);
+        registerThermal();
+    }
+
+    /** The page's heat states: none to moderate are nominal, severe slows the camera, critical and above stop it. */
+    static String thermalName(int status) {
+        if (status >= 4) return "off";
+        if (status == 3) return "slow";
+        return "nominal";
+    }
+
+    private void registerThermal() {
+        if (thermalListener != null || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return;
+        PowerManager pm = (PowerManager) ctx.activity.getSystemService(Context.POWER_SERVICE);
+        if (pm == null) return;
+        thermalListener = status -> sendPower(true);
+        pm.addThermalStatusListener(thermalListener);
+    }
+
+    private void unregisterThermal() {
+        if (thermalListener == null) return;
+        PowerManager pm = (PowerManager) ctx.activity.getSystemService(Context.POWER_SERVICE);
+        if (pm != null) pm.removeThermalStatusListener(thermalListener);
+        thermalListener = null;
     }
 
     private void unregisterBattery() {
+        unregisterThermal();
         if (battery == null) return;
         try { ctx.activity.unregisterReceiver(battery); } catch (IllegalArgumentException gone) { /* already */ }
         battery = null;
@@ -408,9 +437,21 @@ final class DeviceModeHandler implements BridgeHandler, DeviceModeController.Hos
         int status = intent.getIntExtra(BatteryManager.EXTRA_STATUS, -1);
         boolean charging = status == BatteryManager.BATTERY_STATUS_CHARGING || status == BatteryManager.BATTERY_STATUS_FULL;
         lastPower = now;
+        lastPct = Math.max(0, Math.min(100, Math.round(level * 100f / scale)));
+        lastCharging = charging;
+        sendPower(false);
+    }
+
+    /** A heat change goes out at once with the last battery reading; below API 29 no heat is sent. */
+    private void sendPower(boolean thermalChanged) {
+        if (lastPct < 0 || !eventsOpen() || !ctx.feature("power")) return;
         JSONObject event = ctx.message("power");
-        ReaderContext.put(event, "pct", Math.max(0, Math.min(100, Math.round(level * 100f / scale))));
-        ReaderContext.put(event, "charging", charging);
+        ReaderContext.put(event, "pct", lastPct);
+        ReaderContext.put(event, "charging", lastCharging);
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            PowerManager pm = (PowerManager) ctx.activity.getSystemService(Context.POWER_SERVICE);
+            if (pm != null) ReaderContext.put(event, "thermalState", thermalName(pm.getCurrentThermalStatus()));
+        }
         ctx.send(event);
     }
 }
