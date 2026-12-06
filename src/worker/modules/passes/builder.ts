@@ -21,6 +21,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { isPreviewOnlyOrg } from '../developer/fence.ts';
 import type { IdentityRow } from '../identities/repo.ts';
 import { brandingFiles } from '../orgs/branding-files.ts';
+import { guestTextOfPass } from '../quad-codes/guest-text.ts';
 import { getOrgSettings } from '../settings/service.ts';
 import { parseAssetName, replacedBy } from './assets.ts';
 import { appliedBranding, readBranding, type TenantBranding } from './branding.ts';
@@ -35,6 +36,7 @@ import type { Removal } from './remove-build.ts';
 import type { PassStatus } from './repo.ts';
 import type { AssetRow } from './repo-history-assets.ts';
 import type { StoredPassJson } from './scan-code-at-rest.ts';
+import { hasGuestSentinel, openGuestJson, stripGuestJson } from './scan-code-at-rest.ts';
 import { resolveTemplate } from './template-resolve.ts';
 
 export { displayOf } from './builder-finish.ts';
@@ -53,6 +55,8 @@ export interface BuildRequest {
   templateId: string;
   templateVersion?: string;
   personalization: Personalization;
+  /** The guest code in view (`XXXX XXXX`) while its row is not yet written; otherwise derived from the pass's row. */
+  guestText?: string;
   status: PassStatus;
   /** Bound as `{{pass.scanCode}}`. */
   scanCode?: string;
@@ -199,8 +203,23 @@ async function brandedOverrides(
   return [...overrides, ...rows.filter((b) => !taken(b.name))];
 }
 
+/** The request with the guest sentinel in its input replaced by the pass's guest code (emit); stored forms re-redact it. */
+async function withGuestText(ctx: ServiceContext, req: BuildRequest): Promise<BuildRequest> {
+  if (!hasGuestSentinel(req.personalization)) return req;
+  const text = req.guestText ?? (await guestTextOfPass(ctx, { id: req.passId, orgId: req.orgId }));
+  const json = req.personalization as unknown as PassJson;
+  return {
+    ...req,
+    personalization: (text === null
+      ? stripGuestJson(json)
+      : openGuestJson(json, text)) as unknown as Personalization,
+    ...(text === null ? {} : { guestText: text }),
+  };
+}
+
 /** Resolves, builds, signs and packages one pass. Does not touch R2 or D1 state. */
-export async function buildArtifact(ctx: ServiceContext, req: BuildRequest): Promise<Artifact> {
+export async function buildArtifact(ctx: ServiceContext, input: BuildRequest): Promise<Artifact> {
+  const req = await withGuestText(ctx, input);
   const deps = depsOf(ctx.env);
   const held = req.prefetched?.template;
   const resolved =

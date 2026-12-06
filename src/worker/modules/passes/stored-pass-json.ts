@@ -1,4 +1,4 @@
-import type { PassJson } from '../../../passkit/types.ts';
+import type { PassJson, Personalization } from '../../../passkit/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { guestTextOfPass } from '../quad-codes/guest-text.ts';
 import { readScanCodeSeal } from './repo-scan-code-seal.ts';
@@ -67,6 +67,15 @@ export async function openGuest<T extends PassJson>(
   if (!hasGuestSentinel(json)) return json;
   const text = await guestTextOfPass(ctx, pass);
   return text === null ? stripGuestJson(json) : openGuestJson(json, text);
+}
+
+/** A pass's input with the guest sentinel replaced by its guest code, for a surface that renders from the input. */
+export async function guestInputOf(
+  ctx: Pick<ServiceContext, 'env'>,
+  pass: { id: string; orgId: string; personalization: Personalization },
+): Promise<Personalization> {
+  const input = pass.personalization as unknown as PassJson;
+  return (await openGuest(ctx, pass, input)) as unknown as Personalization;
 }
 
 /** `openStored` for a raw stored string. */
