@@ -41,7 +41,7 @@ const bytesCache = new Map<string, Uint8Array>();
 async function fontBytes(assets: AssetSource, name: string): Promise<Uint8Array> {
   const hit = bytesCache.get(name);
   if (hit) return hit;
-  const res = await assets.fetch(new Request(`https://assets.invalid/fonts/pdf/${name}.ttf`));
+  const res = await assets.fetch(new Request(`http://localhost/fonts/pdf/${name}.ttf`));
   if (!res.ok) throw new Error(`PDF font ${name} is missing (${res.status}).`);
   const bytes = new Uint8Array(await res.arrayBuffer());
   bytesCache.set(name, bytes);
