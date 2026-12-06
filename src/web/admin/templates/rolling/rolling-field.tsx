@@ -18,6 +18,7 @@ import {
   SegmentedControl,
   SwitchRow,
 } from '@/web/ui/index.ts';
+import { ThemedLiveCodePill } from '@/web/ui/live-code-pill-themed.tsx';
 import { useDesigner } from '../designer/context.tsx';
 import { cadenceFor, formatInterval, type RollingWallet } from './rolling-cadence.ts';
 import { RollingTimeline } from './rolling-timeline.tsx';
@@ -49,7 +50,7 @@ export function RollingField() {
         : ROLLING_COPY.needsScanCode;
   return (
     <Card data-field="rolling">
-      <CardHeader as="h3" title={ROLLING_COPY.title} />
+      <CardHeader as="h3" title={<ThemedLiveCodePill />} />
       <CardBody className="grid gap-3">
         <SwitchRow
           label={ROLLING_COPY.toggle}
@@ -115,8 +116,8 @@ function WalletRow({ wallet, interval }: { wallet: RollingWallet; interval: Roll
   const c = cadenceFor(wallet, interval);
   return (
     <li className="grid gap-2 px-3 py-2.5" data-wallet={wallet}>
-      <p className="flex flex-wrap gap-x-4 text-sm text-fg-muted">
-        <span className="w-16 font-medium text-fg-strong">{ROLLING_COPY.wallets[wallet]}</span>
+      <p className="flex flex-col text-sm text-fg-muted">
+        <span className="font-medium text-fg-strong">{ROLLING_COPY.wallets[wallet]}</span>
         <span>{ROLLING_COPY.cadence(formatInterval(c.periodS), formatInterval(c.worksUpToS))}</span>
       </p>
       <RollingTimeline cadence={c} />

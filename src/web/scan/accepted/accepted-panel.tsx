@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useState } from 'react';
+import { type ComponentProps, useState } from 'react';
 import { FORMS_COPY, type FormKind, PassForms } from '../../pass-forms/index.ts';
 import { ACCEPTED_COPY } from './copy.ts';
 import { FormIcon } from './form-icon.tsx';
@@ -14,11 +14,17 @@ export function AcceptedPanel({
   state,
   onRetry,
   current,
+  onForm,
+  scale,
 }: {
   state: AcceptedState;
   onRetry: () => void;
   /** The open record's template: its pass leads the stack and reads This pass. */
   current?: CurrentTemplate | null | undefined;
+  /** Told each form the staff member picks (the Desk practice ticks on Email). */
+  onForm?: ((kind: FormKind) => void) | undefined;
+  /** Per-form size for a shell narrower than the sheet. */
+  scale?: ComponentProps<typeof PassForms>['scale'];
 }) {
   const [index, setIndex] = useState(0);
   const [kind, setKind] = useState<FormKind>('wallet');
@@ -95,7 +101,10 @@ export function AcceptedPanel({
             title={ACCEPTED_COPY.formTitle[k]}
             disabled={!pass}
             data-testid={`accepted-tab-${k}`}
-            onClick={() => setKind(k)}
+            onClick={() => {
+              setKind(k);
+              onForm?.(k);
+            }}
           >
             <FormIcon kind={k} size={18} />
             {FORMS_COPY.label[k]}
@@ -109,7 +118,7 @@ export function AcceptedPanel({
         aria-labelledby={`acc-tab-${shown}`}
       >
         {pass ? (
-          <PassForms key={`${pass.id}-${shown}`} data={pass.data} forms={[shown]} />
+          <PassForms key={`${pass.id}-${shown}`} data={pass.data} forms={[shown]} scale={scale} />
         ) : state.status === 'error' ? (
           <div className="scan-acc-fail" role="alert">
             <p>{ACCEPTED_COPY.failed}</p>

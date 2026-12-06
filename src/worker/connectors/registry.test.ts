@@ -80,7 +80,7 @@ describe('built-in capability declarations', () => {
       [
         'csv-url',
         {
-          read: { fetch: true, list: true, objects: ['records'] },
+          read: { fetch: true, list: true, missingFromSnapshot: true, objects: ['records'] },
           auth: 'none',
           poll: true,
         },

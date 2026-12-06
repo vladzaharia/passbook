@@ -1,6 +1,7 @@
 /** The operator workspace of the visual gallery (`?visual=1&surface=operator&case=idle|search|record|problems|empty|refusal`). */
-import { type ReactNode, useEffect, useMemo, useRef } from 'react';
+import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react';
 import type { ScanSession } from '../../shared/contracts/scan-session.ts';
+import { installAccepted } from './accepted/demo-source.ts';
 import type { ScanApi } from './api/scan-api.ts';
 import { sessionFixture } from './boot/session.test-support.ts';
 import { WedgeFieldsContext } from './input/wedge-field.tsx';
@@ -162,11 +163,13 @@ function apiFor(rows: Row[], scenario: string): ScanApi {
 /** `?input=touch|keys` pins the gallery's input mode; without it the browser decides. */
 const pinnedInput = () => new URLSearchParams(window.location.search).get('input') ?? 'auto';
 
+const TEMPLATES = ['Members', 'Coffee card', 'Guests', 'Staff'];
+
 function sessionOf(): ScanSession {
   const base = sessionFixture({
     staff: { id: ID, name: 'Theo B.', role: 'desk' },
-    templates: ['Members', 'Day passes', 'Guests', 'Staff'].map((name) => ({
-      id: ID,
+    templates: TEMPLATES.map((name, i) => ({
+      id: `${ID}-t${i}`,
       name,
       style: 'storeCard',
       formats: [],
@@ -219,6 +222,8 @@ export function OperatorVisual({
   menu?: ReactNode;
 }) {
   const session = useMemo(() => recordSession(sessionOf(), scenario), [scenario]);
+  // Until the SK22 feed lands the app has no source: the gallery installs the fixture one.
+  useState(() => installAccepted(TEMPLATES));
   const api = useMemo(() => apiFor(scenario === 'empty' ? [] : ROWS, scenario), [scenario]);
   const store = useMemo(
     () =>

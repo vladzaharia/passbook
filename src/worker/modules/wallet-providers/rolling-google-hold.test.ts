@@ -106,12 +106,17 @@ describe('google second save of a linked badge', () => {
     const w = await googleRollingWrite(
       s.f.f.kit.ctx,
       { orgId: s.pass.orgId, mode: s.pass.mode, passId: s.pass.id, instanceId: s.f.instance.id },
-      { state: 'ACTIVE', barcode: { type: 'QR_CODE', value: 'x' } } as never,
+      {
+        state: 'ACTIVE',
+        barcode: { type: 'QR_CODE', value: 'x' },
+        textModulesData: [{ id: 'live-code', header: 'LiveCode', body: 'x' }],
+      } as never,
     );
     const p = w.projection as unknown as Record<string, unknown>;
     expect(p.state).toBe('INACTIVE');
     expect(p.barcode).toBeUndefined();
     expect(p.rotatingBarcode).toBeUndefined();
+    expect(p.textModulesData).toBeUndefined();
     expect(await googleOfferBlocked(s.db, s.pass)).toBe(true);
     const audit = await all<{ detail: string }>(
       s.db,
