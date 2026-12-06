@@ -61,11 +61,13 @@ import { scanEventsRoutes } from './modules/scan/routes-events.ts';
 import { scanHelpAdminRoutes } from './modules/scan/routes-help-admin.ts';
 import { scanLiveRoutes } from './modules/scan/routes-live.ts';
 import { scanPairRoutes } from './modules/scan/routes-pair.ts';
+import { scanPracticeRoutes } from './modules/scan/routes-practice.ts';
 import { scannersRoutes } from './modules/scan/routes-scanners.ts';
 import { scanningSessionsRoutes } from './modules/scan/routes-scanning-sessions.ts';
 import { scansRoutes } from './modules/scan/routes-scans.ts';
 import { scanSetupsRoutes } from './modules/scan/routes-setups.ts';
 import { scanStaffRoutes } from './modules/scan/routes-staff.ts';
+import { scanStaffAccessRoutes } from './modules/scan/routes-staff-join.ts';
 import { scanZonesRoutes } from './modules/scan/routes-zones.ts';
 import { scanAgreementsRoutes } from './modules/scan-agreements/routes.ts';
 import { settingsRoutes } from './modules/settings/routes.ts';
@@ -183,12 +185,14 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/metrics', metricsRoutes],
     ['/api/v1/scan', scanPairRoutes],
     ['/api/v1/scan', scanRoutes],
+    ['/api/v1/scan', scanStaffAccessRoutes],
     ['/api/v1/scan', kioskHostRoutes],
     ['/api/v1/scan-hosts', scanHostsRoutes],
     ['/api/v1/scanners', scannersRoutes],
     ['/api/v1/scan-setups', scanSetupsRoutes],
     ['/api/v1/scanning-sessions', scanningSessionsRoutes],
     ['/api/v1/scan-help', scanHelpAdminRoutes],
+    ['/api/v1/scan-practice', scanPracticeRoutes],
     ['/api/v1/scan/live', scanLiveRoutes],
     ['/api/v1/scan-events', scanEventsRoutes],
     ['/api/v1/scan-staff', scanStaffRoutes],

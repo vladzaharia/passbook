@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { CustomerBuddy, type CustomerBuddyStatus } from '../../live/customer-buddy.tsx';
 import { ScanOrgLogo } from '../../platform/scan-branding.tsx';
+import { SheetButton } from '../../staff-sheet/sheet-frame.tsx';
 import type { KioskController } from '../controller.ts';
 import { KIOSK_TIMING } from '../timing.ts';
 
@@ -42,7 +43,7 @@ export function KioskBuddy({
   );
 }
 
-/** A big touch button. 56 px at least, a pointer cursor and a focus ring come from `.kbtn`. */
+/** A big touch button: the shared sheet button, with Lobby's hold ring and icon. */
 export function KioskButton({
   children,
   onClick,
@@ -66,21 +67,20 @@ export function KioskButton({
   icon?: ReactNode;
 }) {
   return (
-    <button
-      type="button"
+    <SheetButton
       className="kbtn"
-      data-tone={tone}
-      data-full={full ? '' : undefined}
+      tone={tone}
+      full={Boolean(full)}
       data-hold={hold ? '' : undefined}
       style={hold ? ({ '--kiosk-hold': `${hold}ms` } as React.CSSProperties) : undefined}
-      data-testid={testId}
+      testId={testId}
       disabled={disabled}
       onClick={onClick}
     >
       {hold ? <span className="kbtn-ring" aria-hidden /> : null}
       {icon}
       <span className="kbtn-label">{children}</span>
-    </button>
+    </SheetButton>
   );
 }
 

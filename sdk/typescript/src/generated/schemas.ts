@@ -1365,7 +1365,7 @@ export type BroadcastsUpdateParams = {
 export type BulkRun = {
   id: string;
   orgId: string;
-  action: "void" | "send_email" | "remove";
+  action: "void" | "unvoid" | "send_email" | "remove";
   state: "queued" | "running" | "done" | "stopped" | "failed";
   total: number;
   done: number;
@@ -1378,7 +1378,7 @@ export type BulkRun = {
 };
 
 export type BulkRunsStartParams = {
-  action: "void" | "send_email" | "remove";
+  action: "void" | "unvoid" | "send_email" | "remove";
   message?: string;
   orgId?: string;
   selection: {
@@ -5947,6 +5947,153 @@ export type NfcReaderStatus = {
   reportedAt: number;
 } | null;
 
+export type NfcTagJobsCancelResponse = {
+  id: string;
+  kind: "write" | "spares" | "rekey" | "key";
+  state: "pending" | "active" | "done" | "cancelled" | "expired" | "failed";
+  mode: "live" | "test";
+  deviceId: string;
+  deviceName: string;
+  passId: string | null;
+  passTitle: string | null;
+  tagId: string | null;
+  keysetId?: string | null;
+  binding: "pass" | "user" | null;
+  lock: "none" | "password" | "permanent";
+  targetCount: number;
+  doneCount: number;
+  hints?: Array<string>;
+  tagHint: string | null;
+  createdAt: number;
+  expiresAt: number;
+  shownAt: number | null;
+  lastDeviceAt: number | null;
+  endedAt: number | null;
+  endedBy: "creator" | "device" | "system" | null;
+  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+  lastItem: {
+    via: "write" | "program" | "link";
+    state: "started" | "completed" | "aborted" | "expired";
+    reason: "moved" | "cancelled" | "failed" | null;
+    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+    at: number;
+  } | null;
+  takeOver: boolean;
+};
+
+export type NfcTagJobsCreateParams = {
+  deviceId: string;
+  kind: "write" | "spares" | "rekey" | "key";
+  passId?: string;
+  binding?: "pass" | "user";
+  count?: number;
+  tagId?: string;
+  keysetId?: string;
+  lock?: "none" | "password" | "permanent";
+};
+
+export type NfcTagJobsCreateResponse = {
+  id: string;
+  kind: "write" | "spares" | "rekey" | "key";
+  state: "pending" | "active" | "done" | "cancelled" | "expired" | "failed";
+  mode: "live" | "test";
+  deviceId: string;
+  deviceName: string;
+  passId: string | null;
+  passTitle: string | null;
+  tagId: string | null;
+  keysetId?: string | null;
+  binding: "pass" | "user" | null;
+  lock: "none" | "password" | "permanent";
+  targetCount: number;
+  doneCount: number;
+  hints?: Array<string>;
+  tagHint: string | null;
+  createdAt: number;
+  expiresAt: number;
+  shownAt: number | null;
+  lastDeviceAt: number | null;
+  endedAt: number | null;
+  endedBy: "creator" | "device" | "system" | null;
+  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+  lastItem: {
+    via: "write" | "program" | "link";
+    state: "started" | "completed" | "aborted" | "expired";
+    reason: "moved" | "cancelled" | "failed" | null;
+    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+    at: number;
+  } | null;
+  takeOver: boolean;
+};
+
+export type NfcTagJobsRetrieveResponse = {
+  id: string;
+  kind: "write" | "spares" | "rekey" | "key";
+  state: "pending" | "active" | "done" | "cancelled" | "expired" | "failed";
+  mode: "live" | "test";
+  deviceId: string;
+  deviceName: string;
+  passId: string | null;
+  passTitle: string | null;
+  tagId: string | null;
+  keysetId?: string | null;
+  binding: "pass" | "user" | null;
+  lock: "none" | "password" | "permanent";
+  targetCount: number;
+  doneCount: number;
+  hints?: Array<string>;
+  tagHint: string | null;
+  createdAt: number;
+  expiresAt: number;
+  shownAt: number | null;
+  lastDeviceAt: number | null;
+  endedAt: number | null;
+  endedBy: "creator" | "device" | "system" | null;
+  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+  lastItem: {
+    via: "write" | "program" | "link";
+    state: "started" | "completed" | "aborted" | "expired";
+    reason: "moved" | "cancelled" | "failed" | null;
+    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+    at: number;
+  } | null;
+  takeOver: boolean;
+};
+
+export type NfcTagJobsTakeOverResponse = {
+  id: string;
+  kind: "write" | "spares" | "rekey" | "key";
+  state: "pending" | "active" | "done" | "cancelled" | "expired" | "failed";
+  mode: "live" | "test";
+  deviceId: string;
+  deviceName: string;
+  passId: string | null;
+  passTitle: string | null;
+  tagId: string | null;
+  keysetId?: string | null;
+  binding: "pass" | "user" | null;
+  lock: "none" | "password" | "permanent";
+  targetCount: number;
+  doneCount: number;
+  hints?: Array<string>;
+  tagHint: string | null;
+  createdAt: number;
+  expiresAt: number;
+  shownAt: number | null;
+  lastDeviceAt: number | null;
+  endedAt: number | null;
+  endedBy: "creator" | "device" | "system" | null;
+  errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+  lastItem: {
+    via: "write" | "program" | "link";
+    state: "started" | "completed" | "aborted" | "expired";
+    reason: "moved" | "cancelled" | "failed" | null;
+    errorCode: "TAG_JOB_REQUIRED" | "TAG_JOB_ENDED" | "TAG_JOB_REVOKED" | "TAG_JOB_MISMATCH" | "TAG_DEVICE_BUSY" | "TAG_DEVICE_UNREACHABLE" | "TAG_NOT_KEYED" | "TAG_PASSWORD_LOCKED" | "TAG_JOB_TAG_RETRIES" | "TAG_REKEY_LIVE_ONLY" | "TAG_KEY_LIVE_ONLY" | "TAG_KEYSET_REQUIRED" | "TAG_DEVICE_CANNOT_KEY" | "TAG_KEY_CAP_REACHED" | "TAG_READ_ONLY" | "TAG_TOO_SMALL" | "TAG_UNSUPPORTED" | "TAG_READBACK_MISMATCH" | "TAG_WRITE_BUSY" | "TAG_WRITE_EXPIRED" | "TAG_LOCK_FORBIDDEN" | "TAG_LOST" | "TAG_SECURE_REQUIRED" | "TAG_CHECK_FAILED" | "TAG_ALREADY_ASSIGNED" | "TAG_REQUEST_BUSY" | "TAG_REQUEST_EXPIRED" | "TAG_HELD_BY_OTHER" | "TAG_NO_ACCOUNT" | "TAG_RETIRED" | "TAG_UID_RANDOM" | "TAG_BINDING_LIMIT" | "TAG_LIMIT" | "TAG_ASSURANCE_LOW" | "TAG_HOLDER_CHANGED" | "SCANNER_OFFLINE" | "TAG_UNDO_EXPIRED" | "TAG_PASS_VOIDED" | "TAG_PASS_REMOVED" | "TAG_PASS_EXPIRED" | "TAG_TYPE_MISMATCH" | "TAG_TYPE_LIMIT" | "TAG_USE_MISMATCH" | "TAG_SECURE_NEEDS_TAP" | "TAG_TYPE_SET" | "TAG_TYPE_SYSTEM" | "TAG_TYPE_SCOPE" | "TAG_TYPED_OFF" | "TAG_TYPE_CHOOSE" | "TAG_MISMATCH" | "TAG_MOVED" | "TAG_NOT_BLANK" | "TAG_NOT_REKEYABLE" | "TAG_NOT_424" | "TAG_KNOWN" | "TAG_NOT_GENUINE" | "TAG_PROGRAM_BUSY" | "TAG_PROGRAM_EXPIRED" | "TAG_PROGRAM_FAILED" | "TAG_PROGRAM_RATE_LIMITED" | "TAG_PROGRAM_RELAY" | "KEYSET_NOT_PROGRAMMABLE" | "HOLD_UNVERIFIED" | "HOLD_UID_MISMATCH" | "HOLD_INTENT_MISMATCH" | "HOLD_EXPIRED" | null;
+    at: number;
+  } | null;
+  takeOver: boolean;
+};
+
 export type NfcTagProgramsCancelParams = {
   scope?: {
     setupId?: string;
@@ -7443,6 +7590,8 @@ export type PassFilter = {
   templateId?: string;
   connectionId?: string;
   importId?: string;
+  voidedBy?: "connection";
+  voidedSince?: number;
   status?: "active" | "voided" | "removed";
   holderEmail?: string;
   holderState?: "unassigned" | "waiting" | "owned";
@@ -9427,7 +9576,7 @@ export type PassesAssetsUploadResponse = {
 };
 
 export type PassesBulkApplyParams = {
-  action: "void" | "send_email" | "remove";
+  action: "void" | "unvoid" | "send_email" | "remove";
   message?: string;
   orgId?: string;
   ids?: Array<string>;
@@ -22055,6 +22204,42 @@ export type ScanningSessionsDevicesUpdateParams = {
     presetId?: "gym_front_door" | "office_lobby" | "event_entry" | "museum" | "coworking" | "clinic" | "club" | "campus" | "box_office" | null;
     nfcReader?: NfcReaderSettings;
   };
+};
+
+export type ScanningSessionsDownloadDoorGuideParams = {
+  pieces: Array<"door_guide" | "practice_pack" | "pocket_cards" | "kiosk_card">;
+  stations: {
+    door?: number;
+    desk?: number;
+    kiosk?: number;
+  };
+  cards: {
+    scanner?: number;
+    desk?: number;
+    kiosk?: number;
+    manager?: number;
+  };
+  setup: {
+    roles: Array<"scanner" | "desk" | "kiosk" | "manager">;
+    preset: "gym" | "events" | "festivals" | "clubs" | "conferences" | "attractions" | "building" | "campus" | "coworking" | "counter" | "custom";
+    modulesOn: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
+    modulesOff: Array<"ins_outs" | "wrong_door" | "groups" | "photo_name" | "screenshots" | "offline" | "printed" | "capacity" | "approval" | "visitors" | "tags" | "badges" | "counter" | "pickup" | "house_rules">;
+    houseRules: Array<string>;
+    contacts: Array<string>;
+    replacedRows: {
+      scanner?: Array<"no_phone" | "email_no_code" | "wont_scan" | "back_again" | "too_early" | "wrong_day" | "group" | "photo_not_them" | "screenshot" | "offline" | "printed_ticket" | "full" | "needs_manager" | "guest" | "tag" | "balance" | "pickup" | "id_first">;
+      desk?: Array<"no_phone" | "family" | "wrong_person" | "undo" | "whos_in" | "mark_out" | "kiosk_sent" | "needs_manager">;
+      kiosk?: Array<"open" | "close" | "lost_tablet">;
+      manager?: Array<"far_away" | "asked_pin" | "voided_paid" | "full" | "too_late" | "before_doors">;
+    };
+    requirePractice: "off" | "offer" | "required";
+  };
+  paper: "letter" | "legal" | "ledger" | "tabloid";
+  cardStock: "badge_insert" | "cr80";
+  cover: "panel" | "band" | "rule";
+  size: "standard" | "large";
+  motif: "template_art" | "none";
+  greyscale?: boolean;
 };
 
 export type ScanningSessionsKioskPresetsResponse = {

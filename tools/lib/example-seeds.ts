@@ -969,6 +969,13 @@ export const SEEDS: Record<string, unknown> = {
     marks: [{ rollCallId: IDS.rollCall, passId: IDS.pass, status: 'present', at: T.now - 60_000 }],
   },
   'roll-calls.postRollCallsByIdEnd response': { ...ROLL_CALL, endedAt: T.now, endedBy: IDS.user },
+  // A write job writes one tag, so its example carries no count.
+  'nfc-tags.postNfcTagJobs request': {
+    deviceId: IDS.device,
+    kind: 'write',
+    passId: IDS.pass,
+    binding: 'pass',
+  },
   'nfc-tags.postNfcTagTypes request': {
     name: TAG_TYPE.name,
     use: TAG_TYPE.use,

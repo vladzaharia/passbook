@@ -27,7 +27,7 @@ export function registerBulkRoutes(passesRoutes: ReturnType<typeof createRouter>
       method: 'post',
       path: '/bulk',
       summary:
-        'Void, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email)',
+        'Void, unvoid, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email)',
       body: BulkPassRequestSchema,
       response: BulkPassActionResponseSchema,
     },
@@ -67,7 +67,12 @@ export function registerBulkRoutes(passesRoutes: ReturnType<typeof createRouter>
             true,
           )
         ).map((p) => p.id);
-      const body = { ...rest, ids };
+      const { voidedBy, voidedSince, connectionId } = filterRun?.filter ?? {};
+      const body = {
+        ...rest,
+        ids,
+        ...(voidedBy && connectionId ? { voidedBy: { connectionId, since: voidedSince } } : {}),
+      };
       let selection: Awaited<ReturnType<typeof selectBulkPasses>>;
       try {
         selection = await selectBulkPasses(ctx, body, authorizedScope);

@@ -5,6 +5,7 @@ import { connectorItem, requireConnectorEntitled } from './entitlement.ts';
 import { assertFileInput } from './files-service.ts';
 import { assertMayIssue, createIssues } from './issuing.ts';
 import { validateMapping } from './mapping.ts';
+import { assertOnMissing } from './on-missing-policy.ts';
 import { assertOutboundRules } from './ops-api.ts';
 import { type CreateInput, secretsFor } from './service-shared.ts';
 import {
@@ -44,6 +45,7 @@ export async function preflightCreate(
     input.mode ??
     (def.capabilities.poll ? 'poll' : def.capabilities.webhook ? 'webhook' : 'manual');
   assertModeSupported(def, mode);
+  if (input.onMissing) assertOnMissing(def, config, mode, input.onMissing);
   validateMapping(input.mapping);
   if (input.voidWhen) validateVoidWhen(input.voidWhen);
   assertPointer(input.holderEmailField, 'holderEmailField');

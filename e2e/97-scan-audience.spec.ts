@@ -125,9 +125,9 @@ test('public Screens never name a holder or a reason, a staff Monitor does', asy
     await scanner.page.getByRole('button', { name: 'Menu', exact: true }).click();
     await scanner.page.getByRole('menuitemcheckbox', { name: 'Keep results until tapped' }).click();
     await scanner.page.keyboard.press('Escape');
-    // A tap on the tint above the card dismisses the verdict.
+    // The camera-first result sheet (CF1) has no tint tap: Done in the bar dismisses the verdict.
     const dismiss = async () => {
-      await scanner.page.mouse.click(195, 160);
+      await scanner.page.getByRole('button', { name: 'Done', exact: true }).click();
       await expect(verdict).toHaveCount(0);
     };
     const verdict = scanner.page.getByTestId('scan-result');

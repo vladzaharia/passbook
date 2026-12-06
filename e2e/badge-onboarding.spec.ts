@@ -210,7 +210,7 @@ test('Not me tells the admins and puts the badge in review', async ({ page, brow
     const adminPage = await adminCtx.newPage();
     await adminPage.goto(`/admin/scanning?orgId=${badge.orgId}&tab=staff`);
     await adminPage.getByPlaceholder('Search staff').fill(badge.staffName);
-    const chip = adminPage.getByRole('button', { name: `Badge: ${badge.staffName}` });
+    const chip = adminPage.getByTestId(`staff-row-${badge.staffId}`).locator('[data-badge-state]');
     await expect(chip).toHaveText('Review');
   } finally {
     await adminCtx.close();
