@@ -2,7 +2,7 @@ import type { PracticeStepId } from '../contracts/scan-practice.ts';
 import { SCAN_COPY } from './scan.ts';
 import type { StepCopy } from './scan-practice-steps.ts';
 
-/** Desk practice (8 chapters), Approval practice (A to E) and Opening the Lobby screen (7 steps). `{key}` is the keys instruction, `{touch}` the touch one. */
+/** Desk practice (8 chapters), Greenlight practice (A to E) and Opening the Lobby screen (7 steps). `{key}` is the keys instruction, `{touch}` the touch one. */
 export const OTHER_STEP_COPY = {
   'desk.find': {
     title: 'Find and check in',
