@@ -2,7 +2,7 @@ import { useState } from 'react';
 import type { OrgMember, OrgRole } from '@/shared/contracts/org-membership.ts';
 import { idpRoleNotice } from '@/shared/copy/org-roles.ts';
 import { Button, Dialog, DialogContent, Form, useFormErrors } from '@/web/ui/index.ts';
-import { RolePicker } from './role-picker.tsx';
+import { RolePicker } from '@/web/ui/roles/index.ts';
 
 /** Edits one member's roles with the invite dialog's picker. */
 export function ChangeRolesDialog({
