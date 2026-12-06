@@ -104,7 +104,8 @@ export function refuseScannerBlank(
   a: ProgramAuthority,
   purpose: string,
 ): void {
-  if (purpose !== 'blank' || a.relay?.platform === 'api') return;
+  // A key job's blank is the app's own keying of a page-keying keyset (BK-S1); its routes check the keying row.
+  if (purpose !== 'blank' || a.relay?.platform === 'api' || a.jobKind === 'key') return;
   ctx.log.warn('nfc.program.relay_refused', {
     orgId: a.orgId,
     code: 'TAG_PROGRAM_RELAY',

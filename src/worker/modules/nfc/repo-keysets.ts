@@ -44,7 +44,8 @@ interface RawKeyset {
   disabled_at: number | null;
 }
 
-const KEYSET = 'id, org_id, mode, name, slug, diversify, per_tag, page_keying, created_at, disabled_at';
+const KEYSET =
+  'id, org_id, mode, name, slug, diversify, per_tag, page_keying, created_at, disabled_at';
 const keysetOf = (r: RawKeyset): KeysetRow => ({
   id: r.id,
   orgId: r.org_id,

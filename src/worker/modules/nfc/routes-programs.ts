@@ -26,6 +26,7 @@ import { authProgram } from './program-auth.ts';
 import { resultProgram } from './program-commit.ts';
 import { keyProgramAuthority, refuseRelay } from './program-relay.ts';
 import { abortProgram, probeProgram, reauthProgram } from './program-resume.ts';
+import { keyingOfProgram } from './repo-keying.ts';
 import { programJobOf } from './repo-program-device.ts';
 import type { ProgramAuthority } from './repo-programs.ts';
 import { jobRow } from './repo-tag-jobs.ts';
@@ -49,8 +50,23 @@ const scannerAuthority: AuthorityOf = async (c, _transport, hold) => {
   const program =
     'id' in hold ? await programJobOf(ctx.env.DB, actor.orgId, actor.mode, hold.id) : null;
   // First keying hands key material to the relay: a scanner credential never relays it, whatever its report or transport says.
-  if (!program?.jobId || program.purpose === 'blank') throw refuseRelay(ctx, actor.orgId, 'job');
+  // A blank belongs to a `key` job's own keying (BK-S1), and to no other call.
+  if (!program?.jobId) throw refuseRelay(ctx, actor.orgId, 'job');
   const job = await jobRow(ctx.env.DB, actor.orgId, actor.mode, program.jobId);
+  if (program.purpose === 'blank') {
+    if (job?.kind !== 'key') throw refuseRelay(ctx, actor.orgId, 'job');
+    const keying = await keyingOfProgram(
+      ctx.env.DB,
+      actor.orgId,
+      actor.mode,
+      'id' in hold ? hold.id : '',
+    );
+    if (!keying || keying.jobId !== job.id || !keying.transport)
+      throw refuseRelay(ctx, actor.orgId, 'job');
+    const a = await jobTagAuthority(ctx, actor, job, { live: false, transport: keying.transport });
+    a.keying = { id: keying.id, transport: keying.transport, programId: keying.programId };
+    return a;
+  }
   if (job?.kind !== 'rekey') throw refuseRelay(ctx, actor.orgId, 'job');
   return jobTagAuthority(ctx, actor, job, { live: false });
 };

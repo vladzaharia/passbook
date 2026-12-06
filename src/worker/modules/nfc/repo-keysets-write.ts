@@ -149,7 +149,12 @@ export function createKeysetGrant(ctx: ServiceContext, a: KeysetAuthority, k: Ne
       a,
       keysetId: k.id,
       action: 'tag_keyset.create',
-      detail: { mode: a.mode, diversify: k.diversify, perTag: k.perTag, pageKeying: k.pageKeying === true },
+      detail: {
+        mode: a.mode,
+        diversify: k.diversify,
+        perTag: k.perTag,
+        pageKeying: k.pageKeying === true,
+      },
     },
     exists('nfc_tag_keys', { keyset_id: k.id, version: 1 }),
   );
