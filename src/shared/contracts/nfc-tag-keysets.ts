@@ -20,14 +20,18 @@ const keysetName = {
   diversify: z.boolean().default(true),
   /** Required with `diversify: false`: one leaked key then forges every tag of the keyset. */
   confirmShared: z.literal(true).optional(),
-  /** A keyset for tags keyed through the page; immutable. Not for a `perTag` keyset. */
-  pageKeying: z.boolean().optional(),
 };
 /** Entered keys, `generate: true` (recommended), or `perTag`: the shared meta key only, each tag's own file key comes by import. */
 export const CreateTagKeysetSchema = z.union([
   z.strictObject({ ...keysetName, generate: z.literal(true) }),
   z.strictObject({ ...keysetName, metaKey: KeyHexSchema, fileKey: KeyHexSchema }),
-  z.strictObject({ name: PlainLineSchema(40), perTag: z.literal(true), metaKey: KeyHexSchema }),
+  z.strictObject({
+    name: PlainLineSchema(40),
+    perTag: z.literal(true),
+    metaKey: KeyHexSchema,
+    /** Reserved for tags keyed through the page (`key` jobs). */
+    pageKeying: z.boolean().optional(),
+  }),
 ]);
 /** The generated keys are shown once, in this response. */
 export const CreatedTagKeysetSchema = TagKeysetSchema.extend({

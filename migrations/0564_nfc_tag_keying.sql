@@ -109,10 +109,10 @@ BEGIN
   SELECT RAISE(ABORT, 'job_take_over') WHERE OLD.take_over = 1 AND NEW.take_over = 0 AND NEW.state IN ('pending', 'active');
 END;
 
--- A keyset reserved for tags keyed through the page: set at create, never changed. Only a per-tag, programmable one.
+-- A keyset reserved for tags keyed through the page: set at create, never changed. Only a per-tag one.
 ALTER TABLE nfc_tag_keysets ADD COLUMN page_keying INTEGER NOT NULL DEFAULT 0 CHECK (page_keying IN (0, 1));
 CREATE TRIGGER nfc_tag_keysets_page_keying_insert BEFORE INSERT ON nfc_tag_keysets
-BEGIN SELECT RAISE(ABORT, 'keyset_page_keying') WHERE NEW.page_keying = 1 AND (NEW.per_tag = 0 OR NEW.programmable = 0); END;
+BEGIN SELECT RAISE(ABORT, 'keyset_page_keying') WHERE NEW.page_keying = 1 AND NEW.per_tag = 0; END;
 CREATE TRIGGER nfc_tag_keysets_page_keying_fixed BEFORE UPDATE OF page_keying ON nfc_tag_keysets
 BEGIN SELECT RAISE(ABORT, 'keyset_fixed') WHERE NEW.page_keying IS NOT OLD.page_keying; END;
 

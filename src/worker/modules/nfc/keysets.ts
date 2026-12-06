@@ -74,6 +74,7 @@ const viewOf = (k: KeysetRow, versions: KeyRow[]): KeysetView => ({
   slug: k.slug,
   diversify: k.diversify,
   perTag: k.perTag,
+  ...(k.pageKeying ? { pageKeying: true } : {}),
   createdAt: k.createdAt,
   disabledAt: k.disabledAt,
   versions,
@@ -184,6 +185,7 @@ export async function createKeyset(
       slug: slug(),
       diversify: perTag ? false : input.diversify,
       perTag,
+      pageKeying: 'pageKeying' in input && input.pageKeying === true,
       first,
     });
     try {
