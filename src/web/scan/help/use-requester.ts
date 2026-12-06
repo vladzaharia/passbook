@@ -7,8 +7,8 @@ import { createRingCadence, type RingMode } from '../sound/chime.ts';
 import { sound } from '../sound/player.ts';
 import type { RedeemResult } from './auto-redeem.ts';
 import { useHelpDeepLink } from './deep-link.ts';
-import { type RequesterHelp, stageOf } from './requester.ts';
 import { isExpectedHelpError, logHelpError } from './help-log.ts';
+import { type RequesterHelp, stageOf } from './requester.ts';
 import { useHelp } from './use-help.ts';
 
 /** The approved line stays this long before the held verdict goes. */

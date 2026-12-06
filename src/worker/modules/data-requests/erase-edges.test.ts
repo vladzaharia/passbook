@@ -208,7 +208,7 @@ describe('exports', () => {
 });
 
 describe('help notes', () => {
-  it('deletes the notes of the erased holder\'s help requests and keeps other requests\' notes', async () => {
+  it("deletes the notes of the erased holder's help requests and keeps other requests' notes", async () => {
     const person = who('helpnote');
     const seedHelp = (id: string, passId: string | null) =>
       run(

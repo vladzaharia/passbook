@@ -152,7 +152,9 @@ describe('Call manager: retries, cancel, expiry, notes', () => {
     const { api, store } = setup();
     api.raiseHelp.mockResolvedValue({ request: call(), responders: 1 } as never);
     await store.raiseScannerHelp();
-    const keyOf = (n: number) => (api.addHelpNote.mock.calls[n]?.[1] as { idempotencyKey: string }).idempotencyKey;
+    const keyOf = (n: number) =>
+      (api.addHelpNote.mock.calls as unknown as [string, { idempotencyKey?: string }][])[n]?.[1]
+        ?.idempotencyKey;
     api.addHelpNote.mockRejectedValueOnce(new ScanApiError({ status: 0, code: 'network' }));
     await expect(store.addScannerHelpNote('jam')).rejects.toBeInstanceOf(ScanApiError);
     await store.addScannerHelpNote('jam');
