@@ -9,6 +9,7 @@ import {
 } from '../../../shared/staff-training/rule.ts';
 import { ACCESS_WAIVABLE } from '../scan/access.ts';
 import { fillExample, PACK_COPY, SOUND, verdictWords } from './staff-kit-practice-copy.ts';
+import { anyWaivable, redDoLine } from './staff-kit-practice-do.ts';
 import type { Flow } from './staff-kit-practice-flow.ts';
 import { codeDrawing } from './staff-kit-practice-flow.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';
@@ -48,7 +49,7 @@ export function sayPages(f: Flow, input: PracticeInput): void {
     const says =
       r.tone === 'red' ? GUEST_SENTENCES.red : r.tone === 'grey' ? GUEST_SENTENCES.grey : null;
     const line = [
-      `${PACK_COPY.do}: ${RULE_COPY[r.id].action}`,
+      `${PACK_COPY.do}: ${r.tone === 'red' ? redDoLine(list.some(isWaivable)) : RULE_COPY[r.id].action}`,
       `${PACK_COPY.sound}: ${SOUND[r.tone]}`,
       says ? `${PACK_COPY.say}: ${says}` : '',
     ]
@@ -104,7 +105,7 @@ export function redPage(f: Flow, input: PracticeInput): void {
   const body = typeStyle('body', f.meta.size);
   f.y +=
     f.page.para(
-      `${RULE_COPY.no.action} ${PACK_COPY.say}: ${GUEST_SENTENCES.red}`,
+      `${redDoLine(anyWaivable(RED.map((r) => r.reason)))} ${PACK_COPY.say}: ${GUEST_SENTENCES.red}`,
       f.g.x,
       f.y,
       f.g.w,

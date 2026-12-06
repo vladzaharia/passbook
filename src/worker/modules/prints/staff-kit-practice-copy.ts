@@ -5,6 +5,7 @@ import type { VerdictRef } from '../../../shared/staff-training/rule.ts';
 export const PACK_COPY = {
   title: 'Rehearsal Guide',
   testBand: 'Practice · Test only',
+  eyebrow: 'Rehearse',
   footer: 'Practice · Test only',
   stays: 'Test only. Stays in the office.',
   contents: 'Contents',
@@ -12,6 +13,8 @@ export const PACK_COPY = {
   manager: 'Practice manager: Sam Practice · PIN {pin} · Test only. Real PINs are never printed.',
   scan: 'Scan',
   do: 'Do',
+  /** Follows "No entry." where a manager can let some refusals through. */
+  managerMay: 'A manager can let some in.',
   see: 'You will see',
   trainer: 'Trainer',
   say: 'Say',

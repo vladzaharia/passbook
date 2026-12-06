@@ -1,3 +1,4 @@
+import { SPIKE_OUT } from './staff-kit-guide.ts';
 import type { KitPage } from './staff-kit-model.ts';
 import {
   codeAreaMm,
@@ -11,8 +12,8 @@ import { pt, typeStyle } from './staff-kit-tokens.ts';
 
 const EDGE = '#9aa3af';
 const BAR = '#cbd2da';
-/** The CODE brackets stand 0.08 in outside the box. */
-const BRACKET = 2.04;
+/** The spike corners stand this far outside the box. */
+const BRACKET = SPIKE_OUT;
 
 const tint = (f: Flow, role: 'action' | 'body' | 'caption', color: string) => ({
   ...typeStyle(role, f.meta.size),
@@ -29,7 +30,7 @@ function codeAt(f: Flow, text: string, x: number, y: number, w: number, h: numbe
   const d = codeDrawing(text);
   const area = codeAreaMm(f.meta.size, f.g.page.w > 250);
   const o = codeOuter(d, area).outer;
-  putCode(f.page, d, x + (w - o) / 2, y + (h - o) / 2, area);
+  putCode(f.page, d, x + (w - o) / 2, y + (h - o) / 2, area, f.meta.accent, true);
 }
 
 /**

@@ -2,6 +2,7 @@ import { Duplex, PDFDocument, PrintScaling } from 'pdf-lib';
 import { type AssetSource, embedFonts } from './pdf-fonts.ts';
 import { Pen, PT } from './pdf-kit.ts';
 import { drawItems } from './staff-kit-draw.ts';
+import { pictures } from './staff-kit-image.ts';
 import { KitPage } from './staff-kit-model.ts';
 import { Flow } from './staff-kit-practice-flow.ts';
 import { compactForms, formsPage } from './staff-kit-practice-forms.ts';
@@ -16,7 +17,7 @@ export const COMPACT_ABOVE = 12;
 
 function build(pen: Pen, paper: KitPaperId, input: PracticeInput, compact: boolean): Flow {
   const g = gridOf(paper);
-  const f = new Flow(g, input.door.meta, () => new KitPage(pen, KIT_PAPER_MM[paper]));
+  const f = new Flow(g, input.door.meta, () => new KitPage(pen, KIT_PAPER_MM[paper]), input.title);
   const cover = f.reserveCover();
   const scanner = input.door.setup.roles.includes('scanner');
   briefingPage(f, input);
@@ -56,9 +57,10 @@ export async function renderPracticePack(
     input,
   );
   doc.removePage(0);
+  const pics = pictures(doc, opts.greyscale);
   for (const p of pages) {
     const page = doc.addPage([size.w * PT, size.h * PT]);
-    drawItems(new Pen(page, probe, opts.greyscale, state, size.h), p.items);
+    drawItems(new Pen(page, probe, opts.greyscale, state, size.h), p.items, pics);
   }
   doc.setTitle(input.title);
   doc.setProducer('PassBook');

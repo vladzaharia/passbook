@@ -6,6 +6,7 @@ import { PRESET_BY_ID } from '../../../shared/staff-training/presets.ts';
 import { GUIDE_SITUATION_ICONS } from '../../../shared/staff-training/situations.ts';
 import { COLORS } from './pdf-kit.ts';
 import { cover } from './staff-kit-furniture.ts';
+import { ruleColor, tickBox } from './staff-kit-guide.ts';
 import type { KitPage } from './staff-kit-model.ts';
 import { BRIEFING_TIMES, PACK_COPY } from './staff-kit-practice-copy.ts';
 import type { Flow, Section } from './staff-kit-practice-flow.ts';
@@ -53,7 +54,7 @@ export function briefingPage(f: Flow, input: PracticeInput): void {
   for (let i = 0; i < 8; i++) {
     f.need(9);
     const x = f.g.x + (i % 2) * (colW + 8);
-    f.page.rect({ x, y: f.y, w: 5, h: 5 }, { stroke: COLORS.ink, w: pt(0.75), r: 0.8 });
+    tickBox(f.page, x, f.y, ruleColor(f.meta));
     f.page.line(x + 7, f.y + 5, x + colW, f.y + 5, COLORS.ink, pt(0.5));
     if (i === 0 || i === 1) f.page.text(PACK_COPY.nameLine, x + 7, f.y - 0.5, cap);
     if (i % 2 === 1) f.y += 9;

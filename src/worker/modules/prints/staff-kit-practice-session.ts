@@ -120,7 +120,12 @@ export async function loadPracticeInput(
       paperSize: r.has_paper === 1 ? r.paper_size : null,
     })),
   );
-  const edition = editionOf({ door: door.meta.edition, setup: req.setup, title });
+  const edition = editionOf({
+    door: door.meta.edition,
+    setup: req.setup,
+    title,
+    logo: door.meta.logo?.id,
+  });
   return {
     door: { ...door, meta: { ...door.meta, edition } },
     title,

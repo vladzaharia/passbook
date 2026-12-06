@@ -140,7 +140,7 @@ function paper(
   if (d) {
     const lx = f.g.x + f.g.w - loupe + 2;
     const ly = top + h * 0.55 + mark.h / 2 - (loupe - 4) / 2;
-    putCode(f.page, d, lx, ly, area);
+    putCode(f.page, d, lx, ly, area, f.meta.accent);
     f.page.line(
       mark.x + mark.w,
       mark.y + mark.h / 2,

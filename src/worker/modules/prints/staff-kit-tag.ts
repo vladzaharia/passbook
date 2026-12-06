@@ -3,7 +3,7 @@ import { RULE_COPY } from '../../../shared/copy/scan-practice.ts';
 import type { RuleRow, RuleTone } from '../../../shared/staff-training/rule.ts';
 import { COLORS } from './pdf-kit.ts';
 import type { KitPage } from './staff-kit-model.ts';
-import { pt, typeStyle, VERDICT_COLORS, WHITE } from './staff-kit-tokens.ts';
+import { pt, TAG_BORDER, typeStyle, VERDICT_COLORS, WHITE } from './staff-kit-tokens.ts';
 
 /** Tag height: 30 pt, 36 pt at the large size. */
 export const tagHeight = (size: KitSize): number => pt(size === 'large' ? 36 : 30);
@@ -93,16 +93,27 @@ export function tagBox(
   size: KitSize,
 ): number {
   const h = tagHeight(size);
-  page.rect({ x, y, w, h }, { fill: WHITE, stroke: VERDICT_COLORS[tag.tone], w: pt(1), r: pt(4) });
+  const edge = TAG_BORDER[tag.tone];
+  page.rect(
+    { x, y, w, h },
+    {
+      fill: WHITE,
+      stroke: edge,
+      w: pt(1),
+      r: pt(6),
+      ...(tag.tone === 'grey' ? { dash: [pt(3), pt(2)] as [number, number] } : {}),
+    },
+  );
+  page.line(x + h, y + pt(0.5), x + h, y + h - pt(0.5), edge, pt(1));
   const s = pt(size === 'large' ? 28 : 24);
   verdictShape(page, tag.shape, tag.tone, x + (h - s) / 2, y + (h - s) / 2, s);
   const head = typeStyle('action', size);
   const sub = typeStyle('caption', size);
-  const tx = x + h + pt(2);
+  const tx = x + h + pt(8);
   const block = page.pen.lineHeight(head) + page.pen.lineHeight(sub);
   const top = y + (h - block) / 2;
   page.text(tag.head, tx, top, head);
-  page.para(tag.sub, tx, top + page.pen.lineHeight(head), w - h - pt(6), sub, 1);
+  page.para(tag.sub, tx, top + page.pen.lineHeight(head), w - h - pt(12), sub, 1);
   return h;
 }
 

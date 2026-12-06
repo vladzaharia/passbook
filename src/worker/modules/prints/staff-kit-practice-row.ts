@@ -1,6 +1,7 @@
 import type { PaperDrawing } from '../../../web/paper/drawing.ts';
 import { COLORS } from './pdf-kit.ts';
 import { contentBottom, readableOn } from './staff-kit-furniture.ts';
+import { ruleColor, SPIKE_OUT, tickBox } from './staff-kit-guide.ts';
 import { PACK_COPY, type TagWords } from './staff-kit-practice-copy.ts';
 import { codeAreaMm, codeOuter, type Flow, putCode } from './staff-kit-practice-flow.ts';
 import { tagBox, tagHeight } from './staff-kit-tag.ts';
@@ -27,9 +28,9 @@ export interface RowSpec {
 
 const PAD = 4;
 const DISC = 6.5;
-const TICK = 6;
-/** The CODE brackets stand 0.08 in outside the box. */
-const BRACKET = 2.04;
+const TICK = pt(10);
+/** The spike corners stand this far outside the box. */
+const BRACKET = SPIKE_OUT;
 const LABEL_GAP = BRACKET + 2;
 
 /** One row of a list: the codes at the sides, the step in the middle. A row and its code never separate. */
@@ -64,7 +65,7 @@ export function row(f: Flow, r: RowSpec): void {
   const page = f.page;
   codes.forEach((c, i) => {
     const x = g.x + BRACKET + i * colW;
-    putCode(page, c.drawing, x, top, area);
+    putCode(page, c.drawing, x, top, area, meta.accent);
     f.noteCode('L', top + co + BRACKET);
     page.para(c.label, x, top + co + LABEL_GAP, co, cap, 2);
   });
@@ -78,8 +79,8 @@ export function row(f: Flow, r: RowSpec): void {
   page.text(r.title, tx, y + (DISC - lh(head)) / 2, head);
   if (r.tick) {
     const tb = { x: g.x + g.w - TICK, y: y, w: TICK, h: TICK };
-    page.rect(tb, { stroke: COLORS.ink, w: pt(0.75), r: 1 });
-    page.text(PACK_COPY.trainer, tb.x - 2, y + (TICK - lh(cap)) / 2, cap, 'right', 0);
+    tickBox(page, tb.x, tb.y, ruleColor(meta));
+    page.text(PACK_COPY.trainer, tb.x - pt(4), y + (TICK - lh(cap)) / 2, cap, 'right', 0);
   }
   y += Math.max(DISC, lh(head)) + 2;
   if (r.doText) {

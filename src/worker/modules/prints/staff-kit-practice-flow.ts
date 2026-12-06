@@ -1,17 +1,11 @@
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
 import { drawPaperCode, type PaperDrawing } from '../../../web/paper/drawing.ts';
 import { ConflictError } from '../../platform/errors.ts';
-import { COLORS } from './pdf-kit.ts';
-import {
-  contentBottom,
-  footer,
-  type KitMeta,
-  pageTitle,
-  runningHead,
-} from './staff-kit-furniture.ts';
+import { contentBottom, type KitMeta } from './staff-kit-furniture.ts';
+import { guideFoot, guideHead, guideTitle, ruleColor, spikeCorners } from './staff-kit-guide.ts';
 import type { KitPage } from './staff-kit-model.ts';
 import { PACK_COPY } from './staff-kit-practice-copy.ts';
-import { type Grid, pt, typeStyle } from './staff-kit-tokens.ts';
+import type { Grid } from './staff-kit-tokens.ts';
 
 /** Minimum clear space between two codes, edge to edge: 0.75 in. */
 export const CODE_CLEAR = 19.05;
@@ -44,10 +38,13 @@ export class Flow {
   readonly g: Grid;
   readonly meta: KitMeta;
   readonly blank: () => KitPage;
-  constructor(g: Grid, meta: KitMeta, blank: () => KitPage) {
+  /** The document title, from the org's `rehearsal.title` setting. */
+  readonly title: string;
+  constructor(g: Grid, meta: KitMeta, blank: () => KitPage, title: string = PACK_COPY.title) {
     this.g = g;
     this.meta = meta;
     this.blank = blank;
+    this.title = title;
   }
 
   /** A new page for `name`; the title repeats with "n/m" when the section runs over. */
@@ -61,26 +58,16 @@ export class Flow {
     const y = this.furniture();
     const title = { text: name };
     const before = this.page.items.length;
-    this.y = pageTitle(this.page, this.g, this.meta, y, name);
+    this.y = guideTitle(this.page, this.g, this.meta, y, name, PACK_COPY.eyebrow);
     const item = this.page.items[before];
     if (item && item.k === 'text') this.section.titles.push(item);
     else this.section.titles.push(title);
     this.section.pages.push(this.page);
   }
 
-  /** The Test band and the running head; returns where the content starts. */
+  /** The running head with the Test chip; returns where the content starts. */
   private furniture(): number {
-    const band = typeStyle('caption');
-    this.page.rect({ x: this.g.x, y: 4, w: this.g.w, h: 5 }, { fill: '#e2e8f0' });
-    this.page.text(
-      PACK_COPY.testBand,
-      this.g.x,
-      4 + (5 - this.page.pen.lineHeight(band)) / 2,
-      band,
-      'center',
-      this.g.w,
-    );
-    return runningHead(this.page, this.g, this.meta);
+    return guideHead(this.page, this.g, this.meta, PACK_COPY.testBand);
   }
 
   /** The cover page, first in the pack, filled in at the end. Returns its content top. */
@@ -116,7 +103,7 @@ export class Flow {
           t.text = `${s.name} · ${i + 1}/${s.pages.length}`;
         });
     this.pages.forEach((p, i) => {
-      footer(p, this.g, this.meta, i + 1, this.pages.length, PACK_COPY.footer);
+      guideFoot(p, this.g, this.meta, i + 1, this.pages.length, this.title);
     });
   }
 }
@@ -131,27 +118,20 @@ export function codeOuter(
   return { inner, pad, outer: inner + 2 * pad };
 }
 
-/** Draws a code with its quiet zone widened to 0.15 in and its CODE brackets; returns the outer box. */
+/** Draws a code with its quiet zone widened to 0.15 in and the four spike corners; no plate. Returns the outer box. */
 export function putCode(
   page: KitPage,
   drawing: PaperDrawing,
   x: number,
   y: number,
   area: number,
+  accent: string,
+  plate = false,
 ): { x: number; y: number; w: number; h: number } {
   const { inner, pad, outer } = codeOuter(drawing, area);
-  page.rect({ x, y, w: outer, h: outer }, { fill: '#FFFFFF' });
+  // Only a code on a template's own colours gets a plate; on the page it sits bare.
+  if (plate) page.rect({ x, y, w: outer, h: outer }, { fill: '#FFFFFF' });
   page.code(drawing, { x: x + pad, y: y + pad, w: inner, h: inner });
-  const o = 0.08 * 25.4;
-  const arm = Math.min(5, outer / 4);
-  for (const [cx, cy, dx, dy] of [
-    [x - o, y - o, 1, 1],
-    [x + outer + o, y - o, -1, 1],
-    [x - o, y + outer + o, 1, -1],
-    [x + outer + o, y + outer + o, -1, -1],
-  ] as const) {
-    page.line(cx, cy, cx + dx * arm, cy, COLORS.ink, pt(0.75));
-    page.line(cx, cy, cx, cy + dy * arm, COLORS.ink, pt(0.75));
-  }
+  spikeCorners(page, { x, y, w: outer, h: outer }, ruleColor({ accent }));
   return { x, y, w: outer, h: outer };
 }

@@ -2,6 +2,7 @@ import type { BrandMark } from '../../../shared/contracts/orgs.ts';
 import type { KitCover, KitSize } from '../../../shared/contracts/scan-practice.ts';
 import { COLORS, type TextStyle } from './pdf-kit.ts';
 import { fill, KIT_PRINT_COPY } from './staff-kit-copy.ts';
+import { type KitImage, logoTile } from './staff-kit-image.ts';
 import type { KitPage } from './staff-kit-model.ts';
 import { type Grid, MARGIN, pt, typeStyle, WHITE } from './staff-kit-tokens.ts';
 
@@ -21,6 +22,8 @@ export interface KitMeta {
   /** Template art colours for the motif strip; empty for Motif None. */
   motif: readonly string[];
   eyebrow: string;
+  /** The org's logo; null or absent draws the accent initial square. */
+  logo?: KitImage | null;
 }
 
 export const DEFAULT_ACCENT = '#334155';
@@ -42,10 +45,7 @@ export const accentOf = hex;
 export function runningHead(page: KitPage, g: Grid, m: KitMeta): number {
   const s = pt(18);
   const y = g.y;
-  page.rect({ x: g.x, y, w: s, h: s }, { fill: m.accent, r: pt(3) });
-  const initial = typeStyle('heading', m.size, readableOn(m.accent));
-  const letter = ([...m.orgName][0] ?? '').toUpperCase();
-  page.text(letter, g.x, y + (s - page.pen.lineHeight(initial)) / 2, initial, 'center', s);
+  logoTile(page, { x: g.x, y, w: s, h: s }, m, readableOn(m.accent), m.size);
   const name = typeStyle('action', 'standard');
   const nameStyle = { ...name, size: pt(9), lh: 1.2 };
   page.text(
