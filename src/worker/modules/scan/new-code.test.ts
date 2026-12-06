@@ -43,8 +43,9 @@ describe('New code', () => {
       credentialGeneration: pass.credentialGeneration,
     });
     expect(after?.version).toBe(pass.version + 1);
-    expect(after?.scanCode).toMatch(/^[A-Z2-7]{26}$/);
-    expect(after?.scanCode).not.toBe(pass.scanCode);
+    const rotated = await kit.codeOf(pass.id);
+    expect(rotated).toMatch(/^[A-Z2-7]{26}$/);
+    expect(rotated).not.toBe(pass.scanCode);
     expect((await pushes(pass.id)).length).toBe(pushed + 1);
     expect(await out(await act(s.headers, before))).toMatchObject({
       kind: 'refused',
@@ -53,7 +54,7 @@ describe('New code', () => {
       action: null,
       display: null,
     });
-    const admitted = await out(await act(s.headers, codeOf(after as never)));
+    const admitted = await out(await act(s.headers, codeOf({ scanCode: rotated })));
     expect(admitted.kind).not.toBe('refused');
     const row = await first<{ barcode_hash: string }>(
       kit.env.DB,
@@ -238,11 +239,12 @@ describe('New code', () => {
 
   it('refuses a template whose barcode is not the scan code', async () => {
     const pass = await kit.pass();
+    const stored = (await getPass(kit.env.DB, pass.id))?.scanCode;
     await expect(rotate(pass.id)).rejects.toMatchObject({
       status: 409,
       code: 'NEW_CODE_UNSUPPORTED',
     });
-    expect((await getPass(kit.env.DB, pass.id))?.scanCode).toBe(pass.scanCode);
+    expect((await getPass(kit.env.DB, pass.id))?.scanCode).toBe(stored);
   });
 
   it('shows the new code in a bundle that holds the pass', async () => {
@@ -272,8 +274,7 @@ describe('New code', () => {
     const json = JSON.parse(new TextDecoder().decode(files['pass.json'])) as {
       barcodes: { message: string }[];
     };
-    const now = await getPass(kit.env.DB, pass.id);
-    expect(json.barcodes[0]?.message).toBe(now?.scanCode);
+    expect(json.barcodes[0]?.message).toBe(await kit.codeOf(pass.id));
     expect(json.barcodes[0]?.message).not.toBe(pass.scanCode);
   });
 });
