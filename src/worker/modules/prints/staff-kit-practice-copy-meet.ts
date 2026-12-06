@@ -144,6 +144,13 @@ export const MEET_COPY = {
     cant: 'Can’t? Ask a manager, in person.',
     ruleOne: ['Your PIN is yours.', 'Nobody asks for it: not a manager, not an admin.'],
     ruleTwo: 'Leaving the device?',
+    ruleNext: 'The next person signs in with their own PIN.',
+    newPin: 'New PIN',
+    resetCaps: [
+      ['Get new PIN', 'Someone else has your PIN.'],
+      ['Remember this PIN', 'Shown once. Keep it to yourself.'],
+      ['Type it back', 'Wrong? Tap'],
+    ],
   },
   codes: {
     title: 'Codes at this door',

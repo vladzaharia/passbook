@@ -9,7 +9,9 @@ import type { PracticeInput } from './staff-kit-practice-input.ts';
 import { screens, stepRow } from './staff-kit-practice-meet-phones.ts';
 import { ex, ruleHead } from './staff-kit-practice-meet-ui.ts';
 import { TABLE_COPY, chip as titlePill } from './staff-kit-practice-table.ts';
-import { arrow, chip, chipSize } from './staff-kit-shapes.ts';
+import { contentBottom } from './staff-kit-furniture.ts';
+import { ruleColor } from './staff-kit-guide.ts';
+import { type ChipStyle, chip, chipSize } from './staff-kit-shapes.ts';
 import { pt, typeStyle, VERDICT_COLORS } from './staff-kit-tokens.ts';
 
 /** Lines behind a red bar: what the scanner says when it refuses. Returns the height. */
@@ -21,19 +23,93 @@ function redBar(f: Flow, lines: string[], x: number, y: number, w: number, semi 
   return cy - y;
 }
 
-/** E. Signing in: the PIN in three screens, BadgeIn in five, then wrong PIN, step-up and the rules. */
+/** Side-by-side refusal cards, red-stroked, one message each. Moves the cursor. */
+function redCards(f: Flow, lines: string[]): void {
+  const gap = pt(14);
+  const w = (f.g.w - gap * (lines.length - 1)) / lines.length;
+  const pad = pt(10);
+  const st = { ...typeStyle('body', f.meta.size), font: 'semibold' as const };
+  const h =
+    Math.max(...lines.map((l) => f.page.pen.paraHeight(l, w - 2 * pad - pt(10), st))) + 2 * pad;
+  f.need(h);
+  lines.forEach((l, i) => {
+    const x = f.g.x + i * (w + gap);
+    f.page.rect({ x, y: f.y, w, h }, { stroke: VERDICT_COLORS.red, w: pt(1.25), r: pt(6) });
+    redBar(f, [l], x + pad, f.y + pad, w - 2 * pad, true);
+  });
+  f.y += h + pt(12);
+}
+
+/** A chip right under the caption of step `i` in a row of three; the cursor clears it. */
+function capChip(
+  f: Flow,
+  ends: number[],
+  i: number,
+  cardW: number,
+  t: string,
+  btn: ChipStyle,
+): void {
+  const gap = (f.g.w - 3 * cardW) / 2;
+  const y = (ends[i] ?? f.y) + pt(3);
+  const c = chip(f.page, t, f.g.x + i * (cardW + gap) + pt(26), y, btn);
+  f.y = Math.max(f.y, y + c.h + pt(8));
+}
+
+/** One bordered rule: an icon, a bold lead, a muted line; an optional chip after the lead. */
+function ruleCard(
+  f: Flow,
+  x: number,
+  w: number,
+  h: number,
+  icon: string,
+  lead: string,
+  rest: string,
+  tag?: { t: string; st: ChipStyle },
+): void {
+  const accent = ruleColor(f.meta);
+  const pad = pt(12);
+  const ic = pt(22);
+  f.page.rect({ x, y: f.y, w, h }, { stroke: COLORS.ink, w: pt(1.25), r: pt(8) });
+  f.page.icon(icon, x + pad, f.y + (h - ic) / 2, ic, accent);
+  const tx = x + pad + ic + pt(12);
+  const tw = x + w - pad - tx;
+  const lead1 = {
+    ...typeStyle('body', f.meta.size),
+    font: 'semibold' as const,
+    size: pt(12),
+    lh: 1.2,
+  };
+  const muted = typeStyle('body', f.meta.size, COLORS.muted);
+  const body = f.page.pen.lineHeight(lead1) + pt(3) + f.page.pen.paraHeight(rest, tw, muted);
+  let y = f.y + (h - body) / 2;
+  f.page.text(lead, tx, y, lead1);
+  if (tag) {
+    const c = chipSize(f.page, tag.t, tag.st);
+    chip(
+      f.page,
+      tag.t,
+      tx + f.page.pen.measure(lead, lead1) + pt(6),
+      y + (f.page.pen.lineHeight(lead1) - c.h) / 2,
+      tag.st,
+    );
+  }
+  y += f.page.pen.lineHeight(lead1) + pt(3);
+  f.page.para(rest, tx, y, tw, muted);
+}
+
+/** E. Signing in: the PIN in three screens, wrong PIN, a new PIN in three, BadgeIn, step-up, the rules. */
 export function signInPage(f: Flow, input: PracticeInput): void {
   const facts = factsOf(input);
   const s = MEET_COPY.signIn;
   const sc = screens(f);
-  const pinW = f.g.w * 0.27;
-  const pinH = pinW * 0.68;
-  f.join(s.title, MEET_COPY.part.meet, pinH + pt(78));
+  const pinW = f.g.w * 0.235;
+  const pinH = pinW * 1.0;
+  f.start(s.title, true, MEET_COPY.part.meet);
   titlePill(f, `${MEET_COPY.rehearsal} · 1 ${TABLE_COPY.minutes}`);
   const body = typeStyle('body', f.meta.size);
-  const semi = { ...body, font: 'semibold' as const };
   f.y = ruleHead(f, s.pin, f.g.x, f.y, f.g.w);
-  stepRow(
+  f.need(pinH + pt(70));
+  const e1 = stepRow(
     f,
     sc.pin,
     s.pinSteps.map(([t, b]) => [t, b]),
@@ -41,11 +117,26 @@ export function signInPage(f: Flow, input: PracticeInput): void {
     pinH,
     true,
   );
-  // "Tap Start scanning" sits under the third caption.
-  const tap = chipSize(f.page, SCAN_COPY.actions.startScanning, sc.btn);
-  const x3 = f.g.x + f.g.w - pinW + pt(26);
-  chip(f.page, SCAN_COPY.actions.startScanning, x3, f.y - pt(6), sc.btn);
-  f.y += tap.h;
+  capChip(f, e1, 2, pinW, SCAN_COPY.actions.startScanning, sc.btn);
+
+  f.y = ruleHead(f, s.wrong, f.g.x, f.y, f.g.w);
+  redCards(f, [
+    ex(SCAN_COPY.boot.wrongPin, { n: '3' }),
+    ex(SCAN_COPY.boot.pinLocked, { wait: s.lockWait }),
+  ]);
+
+  f.y = ruleHead(f, s.newPin, f.g.x, f.y, f.g.w);
+  f.need(pinH * 0.8 + pt(70));
+  const e2 = stepRow(
+    f,
+    sc.reset,
+    s.resetCaps.map(([t, b]) => [t, b]),
+    pinW,
+    pinH * 0.8,
+    true,
+    ['A', 'B', 'C'],
+  );
+  capChip(f, e2, 2, pinW, SCAN_STAFF_COPY.resetShowAgain, sc.btn);
 
   if (facts.badge) {
     const bw = (f.g.w - 4 * pt(14)) / 5;
@@ -83,60 +174,34 @@ export function signInPage(f: Flow, input: PracticeInput): void {
     f.y += Math.max(h1, h2) + pt(12);
   }
 
-  // Lower half: wrong PIN at left; step-up and the rules at right.
-  const colW = (f.g.w - pt(24)) / 2;
-  const rx = f.g.x + colW + pt(24);
-  f.need(pt(120));
-  const top = f.y;
-  let ly = ruleHead(f, s.wrong, f.g.x, top, colW);
-  ly +=
-    redBar(
-      f,
-      [ex(SCAN_COPY.boot.wrongPin, { n: '3' }), ex(SCAN_COPY.boot.pinLocked, { wait: s.lockWait })],
-      f.g.x,
-      ly,
-      colW,
-      true,
-    ) + pt(6);
-  ly += f.page.para(SCAN_STAFF_COPY.resetFirst, f.g.x, ly, colW, semi) + pt(6);
-  const flow = (a: string, b: string, more: boolean): void => {
-    const c = chip(f.page, a, f.g.x, ly, sc.btn);
-    let x = f.g.x + c.w + pt(6);
-    arrow(f.page, x, ly + c.h / 2, x + pt(14), ly + c.h / 2, COLORS.ink);
-    x += pt(20);
-    f.page.text(b, x, ly + (c.h - f.page.pen.lineHeight(semi)) / 2, semi);
-    if (more) {
-      const e = x + f.page.pen.measure(b, semi) + pt(6);
-      arrow(f.page, e, ly + c.h / 2, e + pt(14), ly + c.h / 2, COLORS.ink);
-    }
-    ly += c.h + pt(6);
-  };
-  flow(SCAN_STAFF_COPY.resetGet, SCAN_STAFF_COPY.resetShown, true);
-  flow(SCAN_STAFF_COPY.resetReady, SCAN_STAFF_COPY.resetTypeBack, false);
-
-  let ry = top;
   if (facts.stepUp) {
-    ry = ruleHead(f, s.more, rx, ry, colW);
-    ry += f.page.para(s.moreLine, rx, ry, colW, body) + pt(6);
+    f.y = ruleHead(f, s.more, f.g.x, f.y, f.g.w);
+    f.y += f.page.para(s.moreLine, f.g.x, f.y, f.g.w, body) + pt(6);
+    let x = f.g.x;
+    let h = 0;
     for (const t of [
       ex(SCAN_BADGE_COPY.needsLevel, { level: ASSURANCE_LEVEL_LABEL.high }),
       SCAN_BADGE_COPY.stepUp,
-    ])
-      ry += chip(f.page, t, rx, ry, sc.btn).h + pt(5);
-    ry += f.page.para(s.cant, rx, ry, colW, typeStyle('body', f.meta.size, COLORS.muted)) + pt(14);
+    ]) {
+      const c = chip(f.page, t, x, f.y, sc.btn);
+      x += c.w + pt(8);
+      h = c.h;
+    }
+    f.y += h + pt(5);
+    f.y +=
+      f.page.para(s.cant, f.g.x, f.y, f.g.w, typeStyle('body', f.meta.size, COLORS.muted)) + pt(14);
   }
-  ry = ruleHead(f, s.rules, rx, ry, colW);
-  const r1 = `${s.ruleOne[0]} ${s.ruleOne[1]}`;
-  ry += f.page.para(r1, rx, ry, colW, body) + pt(6);
-  const so = chipSize(f.page, SCAN_STAFF_COPY.signOut, sc.btn);
-  f.page.text(s.ruleTwo, rx, ry + (so.h - f.page.pen.lineHeight(body)) / 2, body);
-  chip(
-    f.page,
-    SCAN_STAFF_COPY.signOut,
-    rx + f.page.pen.measure(s.ruleTwo, body) + pt(6),
-    ry,
-    sc.btn,
-  );
-  ry += so.h;
-  f.y = Math.max(ly, ry) + pt(8);
+
+  // The two rules sit at the foot of the page, side by side.
+  const gap = pt(14);
+  const cw = (f.g.w - gap) / 2;
+  const ch = pt(58);
+  f.need(ch);
+  f.y = Math.max(f.y, contentBottom(f.g) - ch);
+  ruleCard(f, f.g.x, cw, ch, 'shield-user', s.ruleOne[0], s.ruleOne[1]);
+  ruleCard(f, f.g.x + cw + gap, cw, ch, 'log-out', s.ruleTwo, s.ruleNext, {
+    t: SCAN_STAFF_COPY.signOut,
+    st: sc.btn,
+  });
+  f.y += ch + pt(8);
 }
