@@ -1,5 +1,5 @@
 import type { PassJson } from '../../../passkit/types.ts';
-import type { ScanCodeInput } from '../../../shared/contracts/scan.ts';
+import type { ScanCodeInput } from '../../../shared/contracts/scan-act.ts';
 import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import { loadKekRing } from '../../platform/crypto.ts';
 import { type SqlValue, stmt } from '../../platform/db.ts';

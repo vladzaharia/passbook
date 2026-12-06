@@ -1,0 +1,33 @@
+/* The bar is a layout shell. Until CF2 and CF3 move the controls, the legacy slot does not box them:
+   the dock keeps its own placement, and --bar-h names the room the sheet reserves above it. */
+.scan-input-bar,
+.scan-input-legacy {
+  display: contents;
+}
+.scan-mode-toggle {
+  position: absolute;
+  z-index: var(--scan-z-dock);
+  inset-inline-start: 16px;
+  inset-block-end: calc(env(safe-area-inset-bottom, 0px) + var(--bar-pad));
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+}
+.scan-mode-toggle button {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 24px;
+  background: var(--scan-glass-solid);
+  color: var(--sd-strong);
+  cursor: pointer;
+}
+.scan-mode-toggle button[aria-pressed="true"] {
+  background: var(--sd-accent);
+  color: var(--scan-accent-on);
+}

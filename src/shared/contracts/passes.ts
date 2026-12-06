@@ -3,19 +3,21 @@ import { ISSUANCE_OUTCOMES } from '../copy/email.ts';
 import { PassMatchSchema } from './broadcasts.ts';
 import { EffectiveChannelsSchema } from './channels.ts';
 import { IdSchema, JsonSchema, ModeSchema, pageOf, TimestampSchema } from './common.ts';
-import { REMOVE_MESSAGE_MAX } from './events.ts';
 import { jsonParam, PassAcrossShape, PassOrgIdsSchema } from './pass-across.ts';
+import { VoidedByQueryShape } from './pass-bulk-actions.ts';
 import { PassListStatusSchema } from './pass-list-status.ts';
 import { PassStampsSchema } from './pass-stamps.ts';
 import { PassTermSchema } from './pass-term.ts';
 import { CREATE_PASS_DOCS } from './passes-docs.ts';
+import { BulkReissueResponseSchema, BulkReissueSchema } from './passes-reissue.ts';
+import { RollingWalletStateSchema } from './rolling-wallets.ts';
 import { ScanTargetSchema } from './scan.ts';
 import { PUSH_BUDGET_DEFAULT } from './settings.ts';
 import { ValidationIssueSchema } from './templates.ts';
 
 export const PassStatusSchema = z.enum(['active', 'voided']);
 /** List filter: the two statuses, plus passes removed from Wallet (which also read as voided). */
-export { PassListStatusSchema };
+export { BulkReissueResponseSchema, BulkReissueSchema, PassListStatusSchema };
 export const FieldSourceSchema = z.enum(['manual', 'connection', 'import']);
 /** Why a version was published, beside its cause. Free text in the database, closed here. */
 export const PassSourceSchema = z.enum([
@@ -152,6 +154,8 @@ export const PassDetailSchema = PassSummarySchema.extend({
   stamps: PassStampsSchema.nullable().optional(),
   /** The term of a pass whose template has one; null for any other pass. */
   term: PassTermSchema.nullable().optional(),
+  /** Per-wallet state of a rolling code; null when the pass does not roll. */
+  rolling: RollingWalletStateSchema.nullable().optional(),
   /** Users removed this pass from their account; hook B skips them until cleared. */
   blockedUsers: z.array(z.object({ id: IdSchema, name: z.string().nullable() })),
   /** Null for a linked staff badge pass: an admin gets a link only by rotating it. */
@@ -186,6 +190,7 @@ export const PassListQuerySchema = z.object({
   connectionId: IdSchema.optional(),
   /** Passes a pass import created or updated. */
   importId: IdSchema.optional(),
+  ...VoidedByQueryShape,
   status: PassListStatusSchema.optional(),
   holderEmail: z.string().max(254).optional(),
   holderState: z.enum(['unassigned', 'waiting', 'owned']).optional(),
@@ -291,39 +296,4 @@ export const DiffQuerySchema = z.object({
   from: z.coerce.number().int(),
   to: z.coerce.number().int(),
 });
-export const BULK_PASS_LIMIT = 100;
-export const BulkPassActionSchema = z.object({
-  action: z.enum(['void', 'send_email', 'remove']),
-  /** For `remove`: shown to holders on the lock screen. */
-  message: z.string().trim().max(REMOVE_MESSAGE_MAX).optional(),
-  ids: z.array(IdSchema).min(1).max(BULK_PASS_LIMIT),
-  /** The caller's view: every id must belong to this org. */
-  orgId: IdSchema.optional(),
-});
-export const BulkPassActionResponseSchema = z.object({
-  /** Passes the action applied to (already voided ones count). */
-  done: z.number().int(),
-  /** Passes skipped, with the reason code (NO_RECIPIENT for send_email without a holder). */
-  skipped: z.array(z.object({ id: IdSchema, code: z.string() })),
-});
-
-export const BulkReissueSchema = z
-  .object({
-    /** Required for an upgrade; a re-sign may omit it to cover every template of the identity. */
-    templateId: IdSchema.optional(),
-    version: z.string().optional(),
-    orgId: IdSchema.optional(),
-    /** `resign` rebuilds under each pass's current template version, without pushes. */
-    cause: z.enum(['template_upgrade', 'resign']).default('template_upgrade'),
-    /** Limits the run to passes signed by one identity. */
-    identityId: IdSchema.optional(),
-  })
-  .refine((b) => b.templateId || (b.cause === 'resign' && b.identityId), {
-    message: 'templateId is required unless re-signing an identity.',
-    path: ['templateId'],
-  });
-export const BulkReissueResponseSchema = z.object({
-  workflowInstanceId: z.string(),
-  /** The operation that shows the run; null for a run with no operation (a platform-wide rebuild). */
-  operationId: z.string().nullable(),
-});
+export * from './pass-bulk-request.ts';

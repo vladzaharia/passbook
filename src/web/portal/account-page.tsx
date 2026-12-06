@@ -8,6 +8,7 @@ import { signInMethodLabel } from '../lib/status.ts';
 import { Badge, Card, CardBody, EntityAvatar, PageHeader, toast } from '../ui/index.ts';
 import { EmailsSection } from './account-emails.tsx';
 import { SessionsSection } from './account-sessions.tsx';
+import { ApprovalsSection } from './approvals-card.tsx';
 import { BadgesSection } from './badge-setup/home-card.tsx';
 import { MyRequestsCard } from './privacy/my-requests-card.tsx';
 import './portal.css';
@@ -90,6 +91,7 @@ export function AccountPage({ focusAdd = false, verified }: AccountPageProps) {
         </div>
         <div className="flex min-w-0 flex-col gap-6">
           <BadgesSection />
+          <ApprovalsSection />
           <SessionsSection />
           <MyRequestsCard />
         </div>

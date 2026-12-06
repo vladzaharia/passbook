@@ -24,7 +24,7 @@
   padding-top: calc(env(safe-area-inset-top, 0px) + 72px);
 }
 .scan-shell:has(> .scan-dock) > .scan-card-layer[data-mode="boot"] {
-  padding-bottom: calc(var(--scan-dock-h) + env(safe-area-inset-bottom, 0px) + 12px);
+  padding-bottom: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px) + 12px);
 }
 .scan-stage {
   pointer-events: auto;

@@ -3,7 +3,6 @@ import { NfcStatusSchema, VasKeySchema } from './nfc.ts';
 import {
   SCAN_HEADS_UP_REASONS,
   ScanActionInputSchema,
-  ScanActRequestSchema,
   ScanAdminScopeSchema,
   ScanCardSchema,
   ScannerSettingsSchema,
@@ -14,6 +13,7 @@ import {
   TimeZoneSchema,
   UuidV7Schema,
 } from './scan.ts';
+import { ScanActRequestSchema } from './scan-act.ts';
 import { ScanDisplaySchema } from './scan-display.ts';
 import { ScanSessionSchema } from './scan-session.ts';
 import {
@@ -105,6 +105,8 @@ describe('scan contracts', () => {
       counts,
     };
     expect(ScanSessionSchema.parse(session)).toEqual(session);
+    expect(ScanSessionSchema.parse({ ...session, resultFrame: false }).resultFrame).toBe(false);
+    expect(ScanSessionSchema.safeParse({ ...session, resultFrame: 'on' }).success).toBe(false);
     expect(
       ScanSessionSchema.safeParse({
         ...session,

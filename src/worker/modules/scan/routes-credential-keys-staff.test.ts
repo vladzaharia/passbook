@@ -96,6 +96,31 @@ describe('staff by scanning:admin key', () => {
     });
   });
 
+  it('reads one person with the list’s scope, and finds nobody in another org', async () => {
+    const person = await made();
+    const one = await t.send(
+      'GET',
+      `/scan-staff/${person.staff.id}?orgId=${t.orgId()}`,
+      keys.admin.headers,
+    );
+    expect(one.status).toBe(200);
+    expect(await one.json()).toMatchObject({
+      id: person.staff.id,
+      name: person.staff.name,
+      badgeState: 'none',
+    });
+    const wrong = await t.key(['scans:read']);
+    expect(
+      (await t.send('GET', `/scan-staff/${person.staff.id}?orgId=${t.orgId()}`, wrong.headers))
+        .status,
+    ).toBe(403);
+    await expectProblem(
+      await t.send('GET', `/scan-staff/${person.staff.id}?orgId=other-org`, keys.admin.headers),
+      404,
+      'SCAN_STAFF_NOT_FOUND',
+    );
+  });
+
   it('edits a person: the role change is audited with its fields, a disable unbinds', async () => {
     const person = await made();
     const res = await patch(keys.admin.headers, person.staff.id, { role: 'manager' });

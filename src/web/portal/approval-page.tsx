@@ -26,7 +26,7 @@ export function ApprovalPage({ overrideId }: { overrideId: string }) {
   const query = useQuery(myApprovalQuery(overrideId));
   const [asking, setAsking] = useState(false);
   const disown = useMutation({
-    mutationFn: disownApproval,
+    mutationFn: (id: string) => disownApproval(id),
     onSuccess: () => {
       toast.success(COPY.notMeDone);
       return client.invalidateQueries({ queryKey: myApprovalsKey });
