@@ -17,7 +17,7 @@ import {
 } from './service.ts';
 import { startQuadBackfill } from './start.ts';
 
-const MIGRATION_0560 = '0560_quad_codes.sql';
+const MIGRATION_QUAD = '0570_quad_codes.sql';
 const TEXT = /^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$/;
 const json = { 'content-type': 'application/json' };
 
@@ -50,7 +50,7 @@ async function setup() {
   return { kit, api, pass, rows };
 }
 
-describe(`QuadCode storage (${MIGRATION_0560})`, () => {
+describe(`QuadCode storage (${MIGRATION_QUAD})`, () => {
   it('a new pass gets one live row and reads back as XXXX XXXX', async () => {
     const { kit, api, pass, rows } = await setup();
     expect(await rows(pass.id)).toMatchObject([{ source: 'pass', gen: 0, retired_at: null }]);
