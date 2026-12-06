@@ -4,5 +4,11 @@ export const STEP_UP_ACTIONS = {
   retireApple: { label: 'Retiring the Apple ID', retry: 'Retire', failed: 'Could not retire' },
   publishCatalog: { label: 'Publishing the catalog', retry: 'Publish' },
   testAlert: { label: 'Sending a test alert', retry: 'Send' },
+  grantAdmin: {
+    label: 'Making a platform admin',
+    retry: 'Make admin',
+    failed: 'Could not make admin',
+  },
+  revokeAdmin: { label: 'Removing a platform admin', retry: 'Remove', failed: 'Could not remove' },
   saveAccount: { label: 'Saving the account', retry: 'Save' },
 } as const;

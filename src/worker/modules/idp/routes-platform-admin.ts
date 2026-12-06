@@ -12,9 +12,12 @@ import { ownUse } from '../../platform/router-scope.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { reportKeyAdminRefusal } from './actor.ts';
+import { forCaller } from './dto-groups.ts';
 import { idpIdempotent } from './idempotent.ts';
+import { userExists } from './repo-platform-admin.ts';
 import { grantPlatformAdmin, removePlatformAdmin } from './service-platform-admin.ts';
 import { listPlatformAdmins } from './service-platform-admin-list.ts';
+import { removeUnlinkedAdmin } from './service-platform-admin-subject.ts';
 
 const TAG = 'polaris access';
 /** A platform admin person signed in with Polaris ID recently: never a key, a Workbench token or a break-glass session. */
@@ -93,14 +96,19 @@ register(
     path: '/idp/groups/platform_admin/members',
     query: CursorQuerySchema,
     summary:
-      'Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`).',
+      'Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`). Names and emails are omitted for API-key callers.',
     operationId: 'polaris-groups.getPlatformIdpGroupsPlatformAdminMembers',
     response: PlatformAdminMemberListSchema,
     auth: GROUP_READ,
   },
   async (c) => {
     const actor = platformActorOf(c);
-    return c.json(await listPlatformAdmins(serviceContext(c), actor, c.req.valid('query').cursor));
+    return c.json(
+      forCaller(
+        actor,
+        await listPlatformAdmins(serviceContext(c), actor, c.req.valid('query').cursor),
+      ),
+    );
   },
 );
 
@@ -137,7 +145,7 @@ register(
     method: 'delete',
     path: '/idp/groups/platform_admin/members/{id}',
     summary:
-      'Remove a platform admin by user id. Same rules, and `group=remove_external`, as `DELETE /users/{id}/platform-admin`.',
+      'Remove a platform admin by user id. Same rules, and `group=remove_external`, as `DELETE /users/{id}/platform-admin`. With `group=remove_external`, `id` may also be the Polaris ID subject of an account that has no PassBook user: it leaves the group (409 `IDP_ADMIN_PINNED` for a pinned subject; 503 `IDP_UNAVAILABLE` if Polaris ID cannot be reached).',
     operationId: 'polaris-groups.deletePlatformIdpGroupsPlatformAdminMembersById',
     params: IdParamSchema,
     query: RemovePlatformAdminQuerySchema,
@@ -147,8 +155,11 @@ register(
   (c) => {
     const { id } = c.req.valid('param');
     const external = c.req.valid('query').group === 'remove_external';
-    return idpIdempotent(c, null, 200, (ctx) =>
-      removePlatformAdmin(ctx, platformActorOf(c, { scope: 'platform:groups' }), id, { external }),
-    );
+    return idpIdempotent(c, null, 200, async (ctx) => {
+      const actor = platformActorOf(c, { scope: 'platform:groups' });
+      if (external && !(await userExists(ctx.env.DB, id)))
+        return removeUnlinkedAdmin(ctx, actor, id);
+      return removePlatformAdmin(ctx, actor, id, { external });
+    });
   },
 );

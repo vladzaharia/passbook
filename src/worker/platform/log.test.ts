@@ -320,6 +320,8 @@ describe('scan codes and barcodes', () => {
     log.info('pass.scan', {
       scanCode: 'S3CRET',
       scan_code: 'S3CRET',
+      practiceCode: 'S3CRET',
+      practice_code: 'S3CRET',
       barcodeValue: 'B4RCODE',
       ok: 1,
     });
