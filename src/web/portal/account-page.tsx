@@ -6,6 +6,7 @@ import { personLabel } from '../lib/format.ts';
 import { useSession } from '../lib/session.ts';
 import { signInMethodLabel } from '../lib/status.ts';
 import { Badge, Card, CardBody, EntityAvatar, PageHeader, toast } from '../ui/index.ts';
+import { AccessSection } from './account-access.tsx';
 import { EmailsSection } from './account-emails.tsx';
 import { SessionsSection } from './account-sessions.tsx';
 import { ApprovalsSection } from './approvals-card.tsx';
@@ -56,6 +57,9 @@ export function AccountPage({ focusAdd = false, verified }: AccountPageProps) {
     <>
       <PageHeader title="Account" />
       <div className="grid min-w-0 items-start gap-6 lg:grid-cols-2">
+        <div className="min-w-0 lg:col-span-2">
+          <AccessSection />
+        </div>
         <div className="flex min-w-0 flex-col gap-6">
           {authed ? (
             <Card>

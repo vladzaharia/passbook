@@ -266,18 +266,15 @@ export interface StaffBase {
   cameraDefault?: ScanCameraSetting;
 }
 
-/** Stored camera defaults by staff id: the activity read is at SQLite's column limit, so this rides beside it. */
+/** Stored camera defaults by staff id: the activity read is at SQLite's column limit, so this runs on the zones trip. */
 export async function readStaffCameras(
   db: Db,
   orgId: string,
-  ids: string[],
 ): Promise<Map<string, ScanCameraSetting>> {
-  if (ids.length === 0) return new Map();
-  const marks = ids.map(() => '?').join(',');
   const { results } = await stmt(
     db,
-    `SELECT id, camera_default FROM scan_staff WHERE org_id = ? AND camera_default IS NOT NULL AND id IN (${marks})`,
-    [orgId, ...ids],
+    'SELECT id, camera_default FROM scan_staff WHERE org_id = ? AND camera_default IS NOT NULL',
+    [orgId],
   ).all<{ id: string; camera_default: ScanCameraSetting }>();
   return new Map(results.map((r) => [r.id, r.camera_default]));
 }
