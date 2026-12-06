@@ -44,7 +44,10 @@ describe('see-desk', () => {
           brand={{ name: 'Henry', logoUrl: null }}
         />,
       );
-      expect(container.textContent ?? '').not.toMatch(/pin|wrong|many|lock|attempt/i);
+      const text = container.textContent ?? '';
+      expect(text).toContain(KIOSK_COPY.approve[note === 'locked' ? 'locked' : 'notAccepted']);
+      for (const w of [...Object.values(KIOSK_COPY.approve.reason), KIOSK_COPY.approve.admit])
+        expect(text).not.toContain(w);
       unmount();
     }
   });
