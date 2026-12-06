@@ -23,7 +23,7 @@ export interface AccessGrantRow {
 }
 
 /** A live badge on a pass the person owns: same rules as the badges list (visible pass, same org and mode, no pending transfer). */
-const BADGE_ON_OWN_PASS = `scan_staff_badges b ON b.staff_id = s.id AND b.ended_at IS NULL
+const BADGE_ON_OWN_PASS = `scan_staff_badges b ON b.staff_id = s.id AND b.org_id = s.org_id AND b.ended_at IS NULL
   JOIN passes p ON p.id = b.pass_id AND p.org_id = b.org_id AND b.mode = p.mode
     AND p.owner_user_id = ?1 AND ${passVisibleSql('p', { credential: 'p.credential_generation', lifecycle: 'p.lifecycle_generation' })}`;
 

@@ -117,7 +117,12 @@ describe('GET /me/access', () => {
     });
     expect(areaMap(body.orgs[0]?.areas ?? []).scanning).toBe('act');
     expect(body.platform).toEqual([
-      expect.objectContaining({ role: 'staff', opens: ['scanner'], via: 'staff_link' }),
+      expect.objectContaining({
+        role: 'staff',
+        opens: ['scanner'],
+        via: 'staff_link',
+        since: null,
+      }),
     ]);
   });
 
