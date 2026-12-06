@@ -103,61 +103,64 @@ export function PrintKitReview({
   draft: KitDraft;
   set: (patch: Partial<KitDraft>) => void;
   rehearsalTitle: string;
-  onEdit: (id: KitStepId) => void;
+  /** Absent for a viewer: the setup is shown as saved, with nothing to change. */
+  onEdit?: (id: KitStepId) => void;
 }) {
   const on = MODULES.filter((m) => moduleIsOn(draft, m.id)).map((m) => MODULE_COPY[m.id].name);
   const rules = draft.houseRules.split('\n').filter((l) => l.trim()).length;
   const contacts = draft.contacts.split('\n').filter((l) => l.trim()).length;
   return (
     <div className="grid gap-6">
-      <WizardReview<KitStepId>
-        onEdit={onEdit}
-        consequences={[{ icon: Printer, text: 'The files download as PDFs.' }]}
-        sections={[
-          {
-            id: 'pieces',
-            title: 'Pieces',
-            rows: draft.pieces.map((p) => ({
-              icon: ScrollText,
-              title: p === 'practice_pack' ? rehearsalTitle : PIECE_LABEL[p],
-            })),
-          },
-          {
-            id: 'use',
-            title: 'Roles and use',
-            rows: [
-              {
-                icon: Users,
-                title: draft.roles.map((r) => ROLE_LABEL[r]).join(', '),
-                line: PRESET_COPY[draft.preset].name,
-              },
-              { icon: LayoutGrid, title: `${on.length} modules`, line: on.join(', ') || 'None' },
-            ],
-          },
-          {
-            id: 'text',
-            title: 'Text',
-            rows: [
-              {
-                icon: FileText,
-                title: `${rules} house rules`,
-                meta: `${contacts} contacts`,
-              },
-            ],
-          },
-          {
-            id: 'paper',
-            title: 'Paper',
-            rows: [
-              {
-                icon: Printer,
-                title: PAPER_LABEL[draft.paper],
-                line: `${draft.cover} cover · ${draft.size}`,
-              },
-            ],
-          },
-        ]}
-      />
+      {onEdit ? (
+        <WizardReview<KitStepId>
+          onEdit={onEdit}
+          consequences={[{ icon: Printer, text: 'The files download as PDFs.' }]}
+          sections={[
+            {
+              id: 'pieces',
+              title: 'Pieces',
+              rows: draft.pieces.map((p) => ({
+                icon: ScrollText,
+                title: p === 'practice_pack' ? rehearsalTitle : PIECE_LABEL[p],
+              })),
+            },
+            {
+              id: 'use',
+              title: 'Roles and use',
+              rows: [
+                {
+                  icon: Users,
+                  title: draft.roles.map((r) => ROLE_LABEL[r]).join(', '),
+                  line: PRESET_COPY[draft.preset].name,
+                },
+                { icon: LayoutGrid, title: `${on.length} modules`, line: on.join(', ') || 'None' },
+              ],
+            },
+            {
+              id: 'text',
+              title: 'Text',
+              rows: [
+                {
+                  icon: FileText,
+                  title: `${rules} house rules`,
+                  meta: `${contacts} contacts`,
+                },
+              ],
+            },
+            {
+              id: 'paper',
+              title: 'Paper',
+              rows: [
+                {
+                  icon: Printer,
+                  title: PAPER_LABEL[draft.paper],
+                  line: `${draft.cover} cover · ${draft.size}`,
+                },
+              ],
+            },
+          ]}
+        />
+      ) : null}
       <Previews sessionId={sessionId} draft={draft} set={set} rehearsalTitle={rehearsalTitle} />
     </div>
   );

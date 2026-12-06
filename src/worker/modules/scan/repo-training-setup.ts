@@ -19,12 +19,14 @@ export const trainingSetupRow = (db: D1Database, orgId: string, sessionId: strin
     [orgId, sessionId],
   );
 
-/** The org's most recent controls, for a session that has none yet. */
-export const latestControls = (db: D1Database, orgId: string) =>
+/** The org's most recent controls in this mode, for a session that has none yet. */
+export const latestControls = (db: D1Database, orgId: string, mode: string) =>
   first<{ controls: string }>(
     db,
-    'SELECT controls FROM scan_training_setups WHERE org_id=? ORDER BY updated_at DESC LIMIT 1',
-    [orgId],
+    `SELECT t.controls FROM scan_training_setups t
+     JOIN scanning_sessions s ON s.id=t.session_id AND s.org_id=t.org_id
+     WHERE t.org_id=? AND s.mode=? ORDER BY t.updated_at DESC LIMIT 1`,
+    [orgId, mode],
   );
 
 export const upsertTrainingSetup = (db: D1Database, row: TrainingSetupRow) =>

@@ -11,7 +11,10 @@ export function PrintKitEntry({ orgId }: { orgId: string }) {
   const [step, setStep] = useState<'closed' | 'pick' | 'kit'>('closed');
   const [picked, setPicked] = useState<string>();
   const sessions = useScanningSessions(orgId);
-  const items = sessions.data?.pages.flatMap((p) => p.items) ?? [];
+  const items =
+    sessions.data?.pages
+      .flatMap((p) => p.items)
+      .filter((s) => !s.archivedAt && s.status !== 'ended') ?? [];
   const session = items.find((s) => s.id === picked);
   return (
     <>

@@ -2,6 +2,7 @@ import { Printer } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import type { KitPiece, RequirePractice } from '@/shared/contracts/scan-practice.ts';
 import { useSettings } from '@/web/admin/settings/queries.ts';
+import { saveBlob } from '@/web/lib/save-file.ts';
 import { Dialog, DialogContent, QueryFailed, useWizard, WizardDialog } from '@/web/ui/index.ts';
 import {
   controlsOf,
@@ -29,21 +30,17 @@ export function useRehearsalTitle(orgId: string): string {
 
 type Made = { piece: KitPiece; url: string }[];
 
-function download(url: string, name: string) {
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = name;
-  a.click();
-}
-
 /** Print staff kit: pieces, roles and use, text, paper, then review, Preview and Print. */
 export function PrintKitWizard({
   session,
   requirePractice,
+  readOnly = false,
   onClose,
 }: {
   session: { id: string; orgId: string };
   requirePractice: RequirePractice;
+  /** A viewer prints the saved setup as set: Review and Print only, nothing is saved. */
+  readOnly?: boolean;
   onClose: () => void;
 }) {
   const saved = useTrainingSetup(session.id);
@@ -54,10 +51,11 @@ export function PrintKitWizard({
         <QueryFailed error={saved.error} subject="the staff kit" />
       </DialogContent>
     </Dialog>
-  ) : saved.data ? (
+  ) : saved.data && (!readOnly || saved.data.setup) ? (
     <KitBody
       session={session}
-      initial={draftFrom(saved.data, saved.data.setup?.requirePractice ?? requirePractice)}
+      initial={draftFrom(saved.data, requirePractice)}
+      readOnly={readOnly}
       title={title}
       onClose={onClose}
     />
@@ -67,11 +65,13 @@ export function PrintKitWizard({
 function KitBody({
   session,
   initial,
+  readOnly,
   title,
   onClose,
 }: {
   session: { id: string; orgId: string };
   initial: KitDraft;
+  readOnly: boolean;
   title: string;
   onClose: () => void;
 }) {
@@ -88,22 +88,28 @@ function KitBody({
   const set = (patch: Partial<KitDraft>) => setDraft((d) => ({ ...d, ...patch }));
 
   async function print() {
-    await save.mutateAsync({ setup: setupOf(draft), controls: controlsOf(draft), printed: true });
+    const setup = setupOf(draft);
+    const controls = controlsOf(draft);
+    if (!readOnly) await save.mutateAsync({ setup, controls, printed: false });
     const request = requestOf(draft);
-    const out: Made = [];
-    for (const piece of draft.pieces) {
-      const url = URL.createObjectURL(await renderPiece(session.id, piece, request));
-      urls.current.push(url);
-      out.push({ piece, url });
-      download(url, PIECE_FILE[piece]);
-    }
-    setMade(out);
+    const blobs: { piece: KitPiece; blob: Blob }[] = [];
+    for (const piece of draft.pieces)
+      blobs.push({ piece, blob: await renderPiece(session.id, piece, request) });
+    if (!readOnly) await save.mutateAsync({ setup, controls, printed: true });
+    setMade(
+      blobs.map(({ piece, blob }) => {
+        saveBlob(blob, PIECE_FILE[piece]);
+        const url = URL.createObjectURL(blob);
+        urls.current.push(url);
+        return { piece, url };
+      }),
+    );
   }
 
   const errors = kitErrors(draft);
   const w = useWizard<KitStepId>({
     open: true,
-    steps: KIT_STEPS.map((s) => ({
+    steps: (readOnly ? KIT_STEPS.filter((s) => s.id === 'review') : KIT_STEPS).map((s) => ({
       ...s,
       summary:
         s.id === 'pieces'
@@ -139,7 +145,7 @@ function KitBody({
             draft={draft}
             set={set}
             rehearsalTitle={title}
-            onEdit={w.go}
+            onEdit={readOnly ? undefined : w.go}
           />
         );
     }

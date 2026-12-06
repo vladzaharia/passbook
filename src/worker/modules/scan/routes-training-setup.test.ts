@@ -1,6 +1,8 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { makeOrg, makeUser } from '../../../../test/helpers/index.ts';
 import { TrainingSetupStateSchema } from '../../../shared/contracts/scan-training-setup.ts';
 import { scanningSessionsFixture } from './scanning-sessions-test-fixtures.ts';
+import { grantScanMembership } from './test-kit.ts';
 
 const fixture = scanningSessionsFixture();
 beforeAll(fixture.setup);
@@ -43,12 +45,13 @@ describe('training setup', () => {
     const drafted = TrainingSetupStateSchema.parse(await draft.json());
     expect(drafted.setup?.houseRules).toEqual(['No re-entry']);
     expect(drafted.setup?.printedEdition).toBeNull();
-    expect(drafted.currentEdition).toBeTypeOf('string');
+    expect(drafted.currentEdition).toBeNull();
 
     const printed = TrainingSetupStateSchema.parse(
       await (await fixture.call('PUT', base, save(true))).json(),
     );
-    expect(printed.setup?.printedEdition).toBe(printed.currentEdition);
+    expect(printed.setup?.printedEdition).toBeTypeOf('string');
+    expect(printed.currentEdition).toBe(printed.setup?.printedEdition);
 
     const kept = TrainingSetupStateSchema.parse(
       await (await fixture.call('PUT', base, save(false))).json(),
@@ -66,5 +69,63 @@ describe('training setup', () => {
       .first<{ detail: string }>();
     expect(row?.detail).not.toContain('No re-entry');
     expect(JSON.parse(row?.detail ?? '{}')).toMatchObject({ preset: 'gym', printed: true });
+  });
+
+  it('answers another organization with 404 and a read-only member with GET only', async () => {
+    const { kit, fake, call, parent } = fixture;
+    const s = await parent('Training refusals');
+    const base = `/scanning-sessions/${s.id}/training-setup`;
+    const foreign = await makeOrg(kit.fx);
+    const outsider = await makeUser(kit.fx);
+    await grantScanMembership(kit.fx, foreign.id, outsider.id);
+    const away = fake.user(outsider.id);
+    for (const method of ['GET', 'PUT'])
+      expect(
+        (await call(method, base, method === 'PUT' ? save(false) : undefined, away)).status,
+      ).toBe(404);
+
+    const viewer = await makeUser(kit.fx);
+    await grantScanMembership(kit.fx, kit.org.id, viewer.id, ['pass_operator']);
+    const reader = fake.user(viewer.id);
+    expect((await call('GET', base, undefined, reader)).status).toBe(200);
+    expect((await call('PUT', base, save(false), reader)).status).toBe(403);
+  });
+
+  it('refuses an API key and a request from the other mode', async () => {
+    const { kit, fake, call, parent } = fixture;
+    const s = await parent('Training keys');
+    const base = `/scanning-sessions/${s.id}/training-setup`;
+    fake.bindApiKeys(kit.env, kit.clock);
+    const key = fake.apiKey({
+      orgId: kit.org.id,
+      scopes: ['scanning:write', 'scanning:manage', 'scanning:read'] as never,
+    });
+    expect((await call('GET', base, undefined, key)).status).toBeGreaterThanOrEqual(400);
+    expect((await call('PUT', base, save(false), key)).status).toBeGreaterThanOrEqual(400);
+    const test = fake.admin({ mode: 'test' });
+    expect((await call('GET', base, undefined, test)).status).toBe(404);
+    expect((await call('PUT', base, save(false), test)).status).toBe(404);
+  });
+
+  it('still reads a saved setup of an archived session', async () => {
+    const { kit, call, parent } = fixture;
+    const s = await parent('Training archived');
+    const base = `/scanning-sessions/${s.id}/training-setup`;
+    expect((await call('PUT', base, save(false))).status).toBe(200);
+    await kit.env.DB.prepare("UPDATE scanning_sessions SET status = 'ended' WHERE id = ?")
+      .bind(s.id)
+      .run();
+    expect((await call('POST', `/scanning-sessions/${s.id}/archive`)).status).toBe(200);
+    expect((await call('GET', base)).status).toBe(200);
+    expect((await call('PUT', base, save(false))).status).toBe(409);
+  });
+
+  it.fails('prints the practice pack alone once the door-guide route accepts it (SK17, #1228)', async () => {
+    // Until wp/SK17 lands, this route rejects `pieces: ['practice_pack']` with 400.
+    const { call, parent } = fixture;
+    const s = await parent('Practice pack');
+    const body = { ...save(false).controls, setup: save(false).setup, pieces: ['practice_pack'] };
+    const res = await call('POST', `/scanning-sessions/${s.id}/staff-kit/door-guide`, body);
+    expect(res.status, await res.clone().text()).toBe(200);
   });
 });

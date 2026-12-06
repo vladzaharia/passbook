@@ -2,7 +2,15 @@ import { Printer } from 'lucide-react';
 import type { RequirePractice } from '@/shared/contracts/scan-practice.ts';
 import { PRESET_COPY } from '@/shared/copy/scan-practice-presets.ts';
 import { MODULES } from '@/shared/staff-training/modules.ts';
-import { Button, Callout, Card, CardBody, CardHeader, SegmentedControl } from '@/web/ui/index.ts';
+import {
+  Button,
+  Callout,
+  Card,
+  CardBody,
+  CardHeader,
+  SegmentedControl,
+  toast,
+} from '@/web/ui/index.ts';
 import { presetOf } from './print-kit-draft.ts';
 import { ROLE_LABEL } from './print-kit-steps.tsx';
 import { useRequirePractice, useTrainingSetup } from './training-api.ts';
@@ -50,9 +58,9 @@ export function TrainingSection({
       <CardHeader
         title="Training"
         actions={
-          canManage ? (
+          canManage || setup ? (
             <Button size="sm" variant="ghost" iconStart={<Printer aria-hidden />} onClick={onPrint}>
-              {setup ? 'Edit' : 'Print staff kit'}
+              {canManage ? (setup ? 'Edit' : 'Print staff kit') : 'Print'}
             </Button>
           ) : undefined
         }
@@ -64,11 +72,9 @@ export function TrainingSection({
             title="Staff kit out of date"
             actionsAside
             actions={
-              canManage ? (
-                <Button size="sm" variant="outline" onClick={onPrint}>
-                  Print again
-                </Button>
-              ) : undefined
+              <Button size="sm" variant="outline" onClick={onPrint}>
+                Print again
+              </Button>
             }
           />
         ) : null}
@@ -88,7 +94,9 @@ export function TrainingSection({
             <SegmentedControl
               label="Require practice"
               value={requirePractice}
-              onValueChange={(v) => set.mutate(v)}
+              onValueChange={(v) =>
+                set.mutate(v, { onError: (e) => toast.error(e, 'Could not save Require practice') })
+              }
               options={PRACTICE}
             />
           ) : (

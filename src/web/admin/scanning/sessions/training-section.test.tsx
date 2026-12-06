@@ -61,10 +61,22 @@ describe('TrainingSection', () => {
     await vi.waitFor(() => expect(puts).toEqual([{ requirePractice: 'required' }]));
   });
 
-  it('shows no controls to a read-only user', async () => {
-    mount({ setup: setup('a'), controls: null, currentEdition: 'a' }, { canManage: false });
+  it('lets a read-only user print the saved setup and shows no edit controls', async () => {
+    const { onPrint } = mount(
+      { setup: setup('a'), controls: null, currentEdition: 'b' },
+      { canManage: false },
+    );
+    expect(await screen.findByText('Staff kit out of date')).toBeTruthy();
+    expect(screen.queryByRole('radio')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Edit' })).toBeNull();
+    await userEvent.click(screen.getByRole('button', { name: 'Print again' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Print' }));
+    expect(onPrint).toHaveBeenCalledTimes(2);
+  });
+
+  it('offers a read-only user nothing before a setup is saved', async () => {
+    mount({ setup: null, controls: null, currentEdition: null }, { canManage: false });
     expect(await screen.findByText('Training')).toBeTruthy();
     expect(screen.queryByRole('button')).toBeNull();
-    expect(screen.queryByText('Staff kit out of date')).toBeNull();
   });
 });

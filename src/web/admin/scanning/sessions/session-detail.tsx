@@ -243,9 +243,10 @@ export function SessionDetail({
         </section>
         <SessionActivity items={s.activity} timeZone={s.timeZone} />
       </TwoPane>
-      {canManage && dialog === 'kit' ? (
+      {dialog === 'kit' ? (
         <PrintKitWizard
           session={s}
+          readOnly={!canManage}
           requirePractice={requirePracticeOf(s)}
           onClose={() => setDialog(undefined)}
         />
