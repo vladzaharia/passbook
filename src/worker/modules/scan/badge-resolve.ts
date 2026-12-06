@@ -5,6 +5,7 @@ import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
 import { printCodeRefs } from '../prints/codes.ts';
+import { typedQuadRefs } from '../quad-codes/caps.ts';
 import { type BadgeCommit, type BadgeSunUse, badgeCommit } from './badge-commit.ts';
 import { passActive } from './badge-pass-active.ts';
 import {
@@ -20,6 +21,7 @@ import { tagReadOf } from './evaluate-tag.ts';
 import {
   badgePassById,
   badgePassByPrintRef,
+  badgePassByQuadRef,
   badgePassByScanCode,
   badgeTagAccepted,
   bindingBoundAt,
@@ -117,6 +119,21 @@ async function codeTarget(
       return notAccepted('rolling_static');
     }
     return { factor: 'static', passId: facts.id, facts, sun: null };
+  }
+  const quadRefs = await typedQuadRefs(ctx.env, scope.orgId, scope.mode, {
+    method: 'manual',
+    code: raw,
+  });
+  if (quadRefs.length > 0) {
+    // A typed QuadCode is a static factor, or a printed one for a print's row: neither rolls.
+    const quad = await badgePassByQuadRef(ctx.env.DB, scope.orgId, scope.mode, quadRefs);
+    if (!quad) return notAccepted('not_found');
+    return {
+      factor: quad.printStatus === undefined ? 'static' : 'printed',
+      passId: quad.id,
+      facts: quad,
+      sun: null,
+    };
   }
   const refs = await printCodeRefs(ctx.env, scope.orgId, scope.mode, clean);
   if (refs.length === 0) return notAccepted('not_badge');

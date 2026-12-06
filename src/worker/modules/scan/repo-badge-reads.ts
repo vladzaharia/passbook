@@ -102,6 +102,26 @@ export async function badgePassByPrintRef(
   return row ? toFacts(row) : null;
 }
 
+/** The pass behind a live QuadCode row (`refs` under every live key version); a print's row carries its status. */
+export async function badgePassByQuadRef(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  refs: readonly string[],
+): Promise<BadgePassFacts | null> {
+  if (refs.length === 0) return null;
+  const row = await first<Raw>(
+    db,
+    `SELECT ${FACTS}, CASE WHEN q.source = 'print' THEN pr.status END AS print_status
+     FROM pass_quad_codes q JOIN passes p ON p.id = q.pass_id
+     LEFT JOIN pass_prints pr ON pr.id = q.print_id
+     WHERE q.org_id = ? AND q.mode = ? AND p.org_id = q.org_id AND p.mode = q.mode
+       AND q.retired_at IS NULL AND q.quad_ref IN (${refs.map(() => '?').join(',')}) LIMIT 1`,
+    [orgId, mode, ...refs],
+  );
+  return row ? toFacts({ ...row, print_status: row.print_status ?? undefined }) : null;
+}
+
 /** A pass by id, in the org and mode only. */
 export async function badgePassById(
   db: D1Database,
