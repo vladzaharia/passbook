@@ -11,3 +11,4 @@ CREATE TABLE rehearsal_practice (
 ) WITHOUT ROWID;
 CREATE INDEX rehearsal_practice_user ON rehearsal_practice (org_id, user_id, lesson_id);
 CREATE UNIQUE INDEX rehearsal_practice_piece ON rehearsal_practice (org_id, user_id, piece) WHERE piece IS NOT NULL;
+CREATE INDEX rehearsal_practice_user_id ON rehearsal_practice (user_id);
