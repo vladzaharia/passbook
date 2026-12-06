@@ -5645,6 +5645,21 @@
       ],
       "room": 35,
       "hostNotified": false,
+      "approval": {
+        "grant": "0193a1b2-7c00-7000-8000-54b039140dfc",
+        "expiresAt": 1798790399999,
+        "needsPin": true,
+        "staff": {
+          "name": "Sam Rivera"
+        },
+        "guest": {
+          "name": "Sam Rivera",
+          "passType": "Day pass",
+          "reason": "already_done",
+          "at": 1795570500000
+        }
+      },
+      "staffNote": "not_accepted",
       "handoff": {
         "id": "0193a1b2-7c00-7000-8000-a3fbe0d1b167",
         "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
@@ -5679,6 +5694,21 @@
       ],
       "room": 35,
       "hostNotified": false,
+      "approval": {
+        "grant": "0193a1b2-7c00-7000-8000-855148be1445",
+        "expiresAt": 1798790399999,
+        "needsPin": true,
+        "staff": {
+          "name": "Sam Rivera"
+        },
+        "guest": {
+          "name": "Sam Rivera",
+          "passType": "Day pass",
+          "reason": "already_done",
+          "at": 1795570500000
+        }
+      },
+      "staffNote": "not_accepted",
       "handoff": {
         "id": "0193a1b2-7c00-7000-8000-d25a29d5420a",
         "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
@@ -5973,6 +6003,21 @@
       ],
       "room": 35,
       "hostNotified": false,
+      "approval": {
+        "grant": "0193a1b2-7c00-7000-8000-0144459a84dc",
+        "expiresAt": 1798790399999,
+        "needsPin": true,
+        "staff": {
+          "name": "Sam Rivera"
+        },
+        "guest": {
+          "name": "Sam Rivera",
+          "passType": "Day pass",
+          "reason": "already_done",
+          "at": 1795570500000
+        }
+      },
+      "staffNote": "not_accepted",
       "handoff": {
         "id": "0193a1b2-7c00-7000-8000-7481548f23d6",
         "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
@@ -5984,7 +6029,8 @@
     "request": {
       "code": "NW7K2Q",
       "method": "camera",
-      "scanId": "0193a1b2-7c00-7000-8000-000000000043"
+      "scanId": "0193a1b2-7c00-7000-8000-000000000043",
+      "approves": "0193a1b2-7c00-7000-8000-c2a651308d3c"
     },
     "response": {
       "screen": "choose",
@@ -6006,6 +6052,21 @@
       ],
       "room": 35,
       "hostNotified": false,
+      "approval": {
+        "grant": "0193a1b2-7c00-7000-8000-874b69f9d387",
+        "expiresAt": 1798790399999,
+        "needsPin": true,
+        "staff": {
+          "name": "Sam Rivera"
+        },
+        "guest": {
+          "name": "Sam Rivera",
+          "passType": "Day pass",
+          "reason": "already_done",
+          "at": 1795570500000
+        }
+      },
+      "staffNote": "not_accepted",
       "handoff": {
         "id": "0193a1b2-7c00-7000-8000-4b7261152470",
         "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
@@ -6052,6 +6113,21 @@
       ],
       "room": 35,
       "hostNotified": false,
+      "approval": {
+        "grant": "0193a1b2-7c00-7000-8000-43301ac3ee11",
+        "expiresAt": 1798790399999,
+        "needsPin": true,
+        "staff": {
+          "name": "Sam Rivera"
+        },
+        "guest": {
+          "name": "Sam Rivera",
+          "passType": "Day pass",
+          "reason": "already_done",
+          "at": 1795570500000
+        }
+      },
+      "staffNote": "not_accepted",
       "handoff": {
         "id": "0193a1b2-7c00-7000-8000-9ab79548e666",
         "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
@@ -6083,6 +6159,21 @@
       ],
       "room": 35,
       "hostNotified": false,
+      "approval": {
+        "grant": "0193a1b2-7c00-7000-8000-e3e1afd2a767",
+        "expiresAt": 1798790399999,
+        "needsPin": true,
+        "staff": {
+          "name": "Sam Rivera"
+        },
+        "guest": {
+          "name": "Sam Rivera",
+          "passType": "Day pass",
+          "reason": "already_done",
+          "at": 1795570500000
+        }
+      },
+      "staffNote": "not_accepted",
       "handoff": {
         "id": "0193a1b2-7c00-7000-8000-247fee6ca90c",
         "url": "https://passbook.mobile/p/xK3v9QmT2Lw8Rp4sYb7NcQ",
@@ -7568,6 +7659,57 @@
       "kitEdition": "2026-12",
       "practisedAt": 1795570500000,
       "updatedAt": 1795399200000
+    }
+  },
+  "scan.postScanPracticeKitSync": {
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "A3F9",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-2d49d62dc506",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
+          "mark": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
+      "refill": false
+    }
+  },
+  "scan.postScanPracticeKitReset": {
+    "request": {
+      "chapter": "ins_outs"
+    },
+    "response": {
+      "liveSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "testSessionId": "0193a1b2-7c00-7000-8000-000000000091",
+      "edition": "A3F9",
+      "syncedAt": 1795570500000,
+      "passes": [
+        {
+          "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+          "personaId": "0193a1b2-7c00-7000-8000-1d9afd3b03cb",
+          "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+          "staffId": "0193a1b2-7c00-7000-8000-000000000022",
+          "generation": 3,
+          "codeDigest": "3f9a0c4e1b7d2a6f8e5c0b9d4a7f1e3c6b2d8a0f5e9c1b4d7a3f6e0c2b8d5a19",
+          "mark": "Practice"
+        }
+      ],
+      "unmirroredTemplateIds": ["0193a1b2-7c00-7000-8000-0000000000b1"],
+      "droppedEvents": false,
+      "notFoundCode": "K7QZ4M2VXN5HJ3RPWB6TDFCLYA",
+      "codeSalt": "q7Lm2Xc9Vt4Rp8Ks1Dw6Hy3Bn5Fj0Ga7Ze2Uo9Ci4Tx",
+      "refill": false
     }
   },
   "scan.putScanTagDevicesMe": {
