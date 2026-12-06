@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react';
+import { act, render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { LiveCode } from './live-code.tsx';
@@ -89,11 +89,11 @@ describe('LiveCode', () => {
     const t = setup([() => ok(20_000), () => ok()]);
     const img = await screen.findByRole('img', { name: 'LiveCode' });
     await t.advance(20_000);
-    expect(screen.getByText('Code expired')).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent('Code expired');
     expect(img.className).toContain('opacity-[.12]');
     await userEvent.click(screen.getByRole('button', { name: 'Retry' }));
     await screen.findByText('1:00');
-    expect(screen.queryByText('Code expired')).toBeNull();
+    expect(screen.getByRole('status')).not.toHaveTextContent('Code expired');
   });
 
   it('says Offline when the browser is offline', async () => {
@@ -101,7 +101,7 @@ describe('LiveCode', () => {
     await screen.findByRole('img', { name: 'LiveCode' });
     vi.spyOn(navigator, 'onLine', 'get').mockReturnValue(false);
     await t.advance(20_000);
-    expect(screen.getByText('Offline')).toBeVisible();
+    expect(screen.getByRole('status')).toHaveTextContent('Offline');
     vi.restoreAllMocks();
   });
 
@@ -110,7 +110,7 @@ describe('LiveCode', () => {
     await screen.findByRole('img', { name: 'LiveCode' });
     await t.advance(60_000);
     expect(t.calls).toHaveLength(2);
-    expect(screen.queryByText('Offline')).toBeNull();
+    expect(screen.getByRole('status')).not.toHaveTextContent('Offline');
     await t.advance(29_000);
     expect(t.calls).toHaveLength(2);
     await t.advance(1000);
@@ -125,7 +125,7 @@ describe('LiveCode', () => {
     expect(t.calls).toHaveLength(1);
     t.view.unmount();
     const t2 = setup([() => status(404)]);
-    await screen.findByText('Code expired');
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Code expired'));
     expect(t2.calls).toHaveLength(1);
     expect(reload).toHaveBeenCalledTimes(1);
   });
@@ -134,7 +134,7 @@ describe('LiveCode', () => {
     const t = setup([() => ok(150_000), () => status(500)]);
     await screen.findByRole('img', { name: 'LiveCode' });
     await t.advance(60_000);
-    expect(await screen.findByText('Reconnecting')).toBeVisible();
+    await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent('Reconnecting'));
     expect(screen.getByRole('img', { name: 'LiveCode' })).toBeVisible();
   });
 

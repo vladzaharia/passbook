@@ -72,7 +72,7 @@ export function PresentationCode({
       >
         <div className="presentation-code presentation-live" data-square="true">
           <img data-live-img="" alt={HOLDER_COPY.passCode} hidden />
-          <p className="presentation-unavailable" data-live-note="" role="status">
+          <p className="presentation-unavailable" data-live-note="">
             {HOLDER_COPY.needsConnection}
           </p>
         </div>

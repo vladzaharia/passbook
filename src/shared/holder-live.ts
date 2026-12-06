@@ -192,10 +192,18 @@ export const HOLDER_LIVE_SOURCE = `(() => {
   const note = root.querySelector('[data-live-note]');
   const label = root.querySelector('[data-live-label]');
   const url = location.pathname.replace(/\\/barcode$/, '/code');
+  const status = root.querySelector('[data-live-status]');
+  const word = () => {
+    const n = root.getAttribute('data-net') || root.getAttribute('data-state');
+    const t = root.getAttribute('data-text-' + n) || '';
+    if (label) label.textContent = t;
+    if (status) status.textContent = t;
+  };
   const state = (s) => {
     root.setAttribute('data-state', s);
     root.removeAttribute('data-net');
-    if (label) label.textContent = root.getAttribute('data-text-' + s) || '';
+    if (navigator.onLine === false && s === 'stale') root.setAttribute('data-net', 'offline');
+    word();
     if (note) note.textContent = root.getAttribute('data-note-' + s) || '';
   };
   let gone = false;
@@ -226,7 +234,7 @@ export const HOLDER_LIVE_SOURCE = `(() => {
     onReconnecting: () => {
       const net = navigator.onLine === false ? 'offline' : 'reconnecting';
       root.setAttribute('data-net', net);
-      if (label) label.textContent = root.getAttribute('data-text-' + net) || '';
+      word();
     },
     wasGone: () => {
       if (gone) return true;
@@ -255,11 +263,10 @@ export const HOLDER_LIVE_SOURCE = `(() => {
     onGone: () => location.reload(),
   });
   const net = () => {
-    if (root.getAttribute('data-state') !== 'live') return;
+    if (root.getAttribute('data-state') === 'waiting') return;
     if (navigator.onLine === false) root.setAttribute('data-net', 'offline');
     else if (root.getAttribute('data-net') === 'offline') root.removeAttribute('data-net');
-    const n = root.getAttribute('data-net') || 'live';
-    if (label) label.textContent = root.getAttribute('data-text-' + n) || '';
+    word();
   };
   addEventListener('offline', net);
   addEventListener('online', net);

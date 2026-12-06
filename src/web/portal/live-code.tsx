@@ -96,7 +96,7 @@ export function LiveCode({
       ref={ref}
       aria-label={COPY.title}
       className={cn(
-        'relative mx-auto flex w-full max-w-[16rem] flex-col gap-2 rounded-lg border border-border bg-surface p-3',
+        'relative mx-auto flex w-full max-w-[16rem] flex-col gap-2 rounded-lg border border-border bg-surface-raised p-3',
         className,
       )}
     >
@@ -115,8 +115,8 @@ export function LiveCode({
           />
         )}
         {state.kind === 'stale' ? (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface/40">
-            <span className="rounded-md bg-surface">
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-surface-raised/40">
+            <span className="rounded-md bg-surface-raised">
               <Button size="sm" variant="outline" onClick={retry}>
                 {COPY.retry}
               </Button>

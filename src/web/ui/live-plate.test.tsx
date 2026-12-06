@@ -11,7 +11,11 @@ const WORDS: Record<LivePlateState, string> = {
 
 it.each(Object.entries(WORDS))('%s shows its word beside a decorative mark', (state, word) => {
   const { container } = render(<LivePlate state={state as LivePlateState} />);
-  expect(container.textContent).toBe(word);
+  expect(container.textContent).toBe(`${word}${word}`);
+  const status = container.querySelectorAll('[role="status"]');
+  expect(status).toHaveLength(1);
+  expect(status[0]?.textContent).toBe(word);
+  expect(status[0]?.className).toContain('sr-only');
   expect(container.querySelector('svg')?.getAttribute('aria-hidden')).toBe('true');
 });
 

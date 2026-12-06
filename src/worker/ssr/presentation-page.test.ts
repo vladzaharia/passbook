@@ -39,6 +39,10 @@ describe('presentation page', () => {
     expect(html).toContain('data-text-stale="Code expired"');
     expect(html).toContain('var(--lc-offline)');
     expect(html).toContain('/p/live.js');
+    // One status region carries the word; the visible word and the note stay silent.
+    expect(html.match(/role="status"/g)).toHaveLength(1);
+    expect(html).toMatch(/data-live-status="" class="sr-only" role="status"/);
+    expect(html).toMatch(/data-live-label="" aria-hidden="true"/);
   });
 
   it('forces the light theme, whatever the visitor chose', () => {

@@ -1,20 +1,15 @@
-import { HOLDER_COPY } from '../../shared/copy/holder.ts';
+import { LIVE_PLATE_MARK, LIVE_PLATE_WORD, type LivePlateState } from '../../shared/live-plate.ts';
 import { LiveCodeMark } from '../../web/ui/live-code-mark.tsx';
 
 /** Words the door script puts beside the mark, by state. */
 export const LIVE_PLATE_WORDS = {
-  live: HOLDER_COPY.liveCue,
-  stale: HOLDER_COPY.liveStale,
-  reconnecting: HOLDER_COPY.liveStaleCue,
-  offline: HOLDER_COPY.liveOffline,
+  live: LIVE_PLATE_WORD.live,
+  stale: LIVE_PLATE_WORD.expired,
+  reconnecting: LIVE_PLATE_WORD.reconnecting,
+  offline: LIVE_PLATE_WORD.offline,
 } as const;
 
-const MARKS = [
-  ['live', 'open'],
-  ['reconnecting', 'reconnecting'],
-  ['offline', 'offline'],
-  ['expired', 'expired'],
-] as const;
+const PLATES = Object.keys(LIVE_PLATE_MARK) as LivePlateState[];
 
 /**
  * The door view's plate: the mark and the word. One mark per state, the `[data-live]` attributes
@@ -23,12 +18,13 @@ const MARKS = [
 export function LivePlate() {
   return (
     <p className="live-cue" data-live-cue="">
-      {MARKS.map(([plate, state]) => (
+      {PLATES.map((plate) => (
         <span key={plate} data-plate={plate}>
-          <LiveCodeMark size={20} state={state} scheme="light" decorative />
+          <LiveCodeMark size={20} state={LIVE_PLATE_MARK[plate]} scheme="light" decorative />
         </span>
       ))}
-      <span data-live-label="" />
+      <span data-live-label="" aria-hidden="true" />
+      <span data-live-status="" className="sr-only" role="status" />
     </p>
   );
 }
