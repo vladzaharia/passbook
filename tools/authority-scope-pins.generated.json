@@ -293,7 +293,7 @@
     "src/worker/modules/retention/repo-receipts.ts": "24afe1d75889",
     "src/worker/modules/retention/repo-sweep.ts": "2c639378ffde",
     "src/worker/modules/scan/repo-act-claim.ts": "4d430a173da6",
-    "src/worker/modules/scan/repo-counts.ts": "c1e6645d48c0",
+    "src/worker/modules/scan/repo-counts.ts": "eba6855170be",
     "src/worker/modules/scan/repo-scans.ts": "2614237d9968",
     "src/worker/modules/webhooks/repo-retention.ts": "ecda8a90d6f1"
   }
