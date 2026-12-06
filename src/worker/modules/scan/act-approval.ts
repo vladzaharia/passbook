@@ -201,7 +201,9 @@ export async function executeApprovedAction(input: ActionApprovalInput): Promise
     ctes: staged.ctes,
     cteParams: staged.params,
   });
-  const practiceSam = approval ? await practicePinFor(ctx, authorityActor, approval.pin) : null;
+  const practiceSam = approval
+    ? await practicePinFor(ctx, authorityActor, approval.pin, found.pass.id)
+    : null;
   const reservation = approvalReservation(
     ctx,
     authorityActor,

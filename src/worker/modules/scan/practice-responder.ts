@@ -19,7 +19,7 @@ export const PRACTICE_RESPONDER_DELAY_MS = 3000;
  */
 async function answerable(ctx: ServiceContext, row: HelpRow): Promise<boolean> {
   if (row.mode !== 'test' || row.kind !== 'approval' || !row.pass_id) return false;
-  if (row.state !== 'open' && row.state !== 'claimed') return false;
+  if (row.state !== 'open') return false;
   if (row.raised_at + PRACTICE_RESPONDER_DELAY_MS > ctx.clock.now()) return false;
   if (row.expires_at <= ctx.clock.now()) return false;
   const kit = await kitByMirror(ctx.env.DB, row.org_id, row.session_id);

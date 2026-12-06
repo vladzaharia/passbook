@@ -17,6 +17,7 @@ import { HOUR_MS } from './override-caps.ts';
 import { adminGrant } from './repo-admin-grant.ts';
 import { approverGrantCountsSince } from './repo-override.ts';
 import { pinOnlyOff } from './repo-pin-only.ts';
+import { isPracticeStaff } from './repo-practice-sam.ts';
 import { getStaff, getStaffBase, type ScanStaffRow, staffSlot } from './repo-staff.ts';
 import { staffLinkOf, staffLinks } from './repo-staff-link.ts';
 import {
@@ -47,8 +48,12 @@ export async function staffRateLimit(ctx: ServiceContext, userId: string, write:
 }
 
 /** The staff row in the named organization, before any tenant authority exists for it. */
-export const staffTarget = (ctx: ServiceContext, orgId: string, id: string) =>
-  getStaff(ctx.env.DB, orgId, id);
+export async function staffTarget(ctx: ServiceContext, orgId: string, id: string) {
+  const staff = await getStaff(ctx.env.DB, orgId, id);
+  // Sam Practice is not a Console account: no PIN reset, role edit or badge/account link reaches it.
+  if (staff && (await isPracticeStaff(ctx.env.DB, orgId, id))) return null;
+  return staff;
+}
 
 type UpdateStaff = z.infer<typeof UpdateScanStaffSchema>;
 type StaffDto = z.infer<typeof ScanStaffSchema>;

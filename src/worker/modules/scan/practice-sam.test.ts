@@ -10,7 +10,10 @@ import {
   setupPairingAuthorityFixture,
   templateId,
 } from './repo-pairing-authority-split-test-fixtures.ts';
+import { managersStmt } from './repo-counts.ts';
+import { staffListStmt } from './repo-session.ts';
 import { pinOnlyCandidatesStatement } from './repo-staff.ts';
+import { staffTarget } from './staff-admin.ts';
 
 setupPairingAuthorityFixture();
 
@@ -277,6 +280,65 @@ describe('Sam Practice', () => {
       [kit.org.id],
     );
     expect(none?.n).toBe(0);
+  });
+});
+
+describe('Sam Practice stays out of Live', () => {
+  it('is left out of the sign-in roster and the approvals check', async () => {
+    const sam = await findPracticeManager(kit.ctx, kit.org.id);
+    const roster = await staffListStmt(kit.env.DB, kit.org.id).all<{ id: string }>();
+    expect(roster.results.some((r) => r.id === sam.id)).toBe(false);
+    const active = (
+      await all<{ id: string }>(
+        kit.env.DB,
+        'SELECT id FROM scan_staff WHERE org_id = ? AND practice = 0 AND disabled_at IS NULL',
+        [kit.org.id],
+      )
+    ).map((r) => r.id);
+    for (const id of active)
+      await run(kit.env.DB, 'UPDATE scan_staff SET disabled_at = 1 WHERE id = ?', [id]);
+    const has = await managersStmt(kit.env.DB, kit.org.id).first<{ has: number }>();
+    for (const id of active)
+      await run(kit.env.DB, 'UPDATE scan_staff SET disabled_at = NULL WHERE id = ?', [id]);
+    expect(has?.has).toBe(0);
+  });
+
+  it('refuses every admin write: the account is not found', async () => {
+    const sam = await findPracticeManager(kit.ctx, kit.org.id);
+    expect(await staffTarget(kit.ctx, kit.org.id, sam.id)).toBeNull();
+  });
+
+  it('cannot change its practice flag', async () => {
+    const sam = await findPracticeManager(kit.ctx, kit.org.id);
+    await expect(
+      run(kit.env.DB, 'UPDATE scan_staff SET practice = 0 WHERE id = ?', [sam.id]),
+    ).rejects.toThrow(/practice is fixed/);
+  });
+
+  it('is made again after it is disabled', async () => {
+    const old = await findPracticeManager(kit.ctx, kit.org.id);
+    await run(kit.env.DB, 'UPDATE scan_staff SET disabled_at = 1 WHERE id = ?', [old.id]);
+    const live = await liveSession();
+    await sync(await headers(), live);
+    const fresh = await findPracticeManager(kit.ctx, kit.org.id);
+    expect(fresh.id).not.toBe(old.id);
+  });
+
+  it('answers the practice PIN only for a practice pass', async () => {
+    const m = await mirror();
+    const scope = { orgId: kit.org.id, mode: 'test', sessionId: m.test };
+    expect(await practicePinApprover(kit.ctx, { ...scope, passId: m.pass }, PIN)).not.toBeNull();
+    expect(await practicePinApprover(kit.ctx, { ...scope, passId: 'real-pass' }, PIN)).toBeNull();
+  });
+
+  it('never answers a request a real manager has claimed', async () => {
+    const m = await mirror();
+    const id = await raised({ session: m.test, pass: m.pass });
+    await run(kit.env.DB, "UPDATE scan_help_requests SET state = 'claimed' WHERE id = ?", [id]);
+    kit.clock.advance(PRACTICE_RESPONDER_DELAY_MS);
+    const row = await read(id);
+    if (!row) throw new Error('no row');
+    expect(await respondIfDue(kit.ctx, row)).toBe(false);
   });
 });
 

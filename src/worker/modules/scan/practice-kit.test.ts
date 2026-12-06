@@ -112,7 +112,9 @@ it('creates a labelled Test mirror with every scanned persona and leaves Live un
   expect(body.edition).toMatch(/^[0-9A-F]{4}$/);
   expect(body.notFoundCode).toBeTruthy();
   expect(body.refill).toBe(false);
-  expect(body.passes.map((p) => p.personaId).sort()).toEqual([...SHARED, 'forms', 'p1', 'p9'].sort());
+  expect(body.passes.map((p) => p.personaId).sort()).toEqual(
+    [...SHARED, 'forms', 'p1', 'p9'].sort(),
+  );
   expect(body.passes.every((p) => p.mark === 'Practice' && p.codeDigest)).toBe(true);
   expect(
     body.passes
@@ -295,11 +297,12 @@ it('makes one forms pass per mirrored template, none for an unmirrored one, and 
   const formsQ =
     "SELECT pass_id, template_id, staff_id, archived_at FROM scan_practice_passes WHERE live_session_id=? AND persona_id='forms'";
   const forms = (active: boolean) =>
-    all<{ pass_id: string; template_id: string; staff_id: string | null; archived_at: number | null }>(
-      kit.env.DB,
-      `${formsQ} AND archived_at IS ${active ? '' : 'NOT '}NULL`,
-      [sessionId],
-    );
+    all<{
+      pass_id: string;
+      template_id: string;
+      staff_id: string | null;
+      archived_at: number | null;
+    }>(kit.env.DB, `${formsQ} AND archived_at IS ${active ? '' : 'NOT '}NULL`, [sessionId]);
   const one = await sync(h, sessionId);
   expect(one.status).toBe(200);
   const first1 = await forms(true);
@@ -311,7 +314,12 @@ it('makes one forms pass per mirrored template, none for an unmirrored one, and 
     first1.map((r) => r.pass_id).sort(),
   );
   const staffId = await staffMember('Forms Reset');
-  const reset = await request('POST', `/scan-practice/kits/${sessionId}/staff/${staffId}/reset`, h, {});
+  const reset = await request(
+    'POST',
+    `/scan-practice/kits/${sessionId}/staff/${staffId}/reset`,
+    h,
+    {},
+  );
   expect(reset.status).toBe(200);
   const fresh = await forms(true);
   expect(fresh).toHaveLength(2);

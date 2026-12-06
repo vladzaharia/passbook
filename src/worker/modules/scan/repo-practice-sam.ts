@@ -13,6 +13,16 @@ export const practiceManagerRow = (db: D1Database, orgId: string) =>
     [orgId],
   );
 
+/** Whether the row is the org's practice manager, disabled or not. */
+export async function isPracticeStaff(db: D1Database, orgId: string, id: string) {
+  const row = await first<{ n: number }>(
+    db,
+    'SELECT COUNT(*) AS n FROM scan_staff WHERE id=? AND org_id=? AND practice=1',
+    [id, orgId],
+  );
+  return (row?.n ?? 0) > 0;
+}
+
 /** Whether an active staff member already holds the name (the name trigger compares NOCASE). */
 export async function staffNameTaken(db: D1Database, orgId: string, name: string) {
   const row = await first<{ n: number }>(

@@ -4,7 +4,7 @@ import { safeEqual } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { kitByMirror } from './repo-practice.ts';
-import { practiceManagerRow } from './repo-practice-sam.ts';
+import { isPracticePass, practiceManagerRow } from './repo-practice-sam.ts';
 
 /** Sam Practice as the commit fences read a manager: the id, and the epoch the row stands at. */
 export interface PracticeManager {
@@ -54,19 +54,31 @@ export async function isPracticeMirror(
  */
 export async function practicePinApprover(
   ctx: ServiceContext,
-  scope: { orgId: string; mode: string; sessionId: string | null },
+  scope: { orgId: string; mode: string; sessionId: string | null; passId?: string },
   pin: string,
 ): Promise<PracticeManager | null> {
   if (scope.mode !== 'test' || !scope.sessionId) return null;
   if (!(await safeEqual(digitsOf(pin), PRACTICE_PIN_DIGITS))) return null;
-  if (!(await isPracticeMirror(ctx, scope.orgId, scope.sessionId))) return null;
+  const kit = await kitByMirror(ctx.env.DB, scope.orgId, scope.sessionId);
+  if (!kit) return null;
+  // Only a practice pass of that kit: a real pass in a mirror session is not Sam's to approve.
+  if (
+    scope.passId &&
+    !(await isPracticePass(ctx.env.DB, scope.orgId, kit.live_session_id, scope.passId))
+  )
+    return null;
   return findPracticeManager(ctx, scope.orgId);
 }
 
 /** The practice PIN as an approver for the device's own scope. */
-export const practicePinFor = (ctx: ServiceContext, actor: ScanActor, pin: string) =>
+export const practicePinFor = (
+  ctx: ServiceContext,
+  actor: ScanActor,
+  pin: string,
+  passId: string,
+) =>
   practicePinApprover(
     ctx,
-    { orgId: actor.orgId, mode: actor.mode, sessionId: scopeSessionId(actor) },
+    { orgId: actor.orgId, mode: actor.mode, sessionId: scopeSessionId(actor), passId },
     pin,
   );

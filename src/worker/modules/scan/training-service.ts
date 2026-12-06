@@ -71,10 +71,12 @@ async function retirePassesAtReset(
 ) {
   const sessionId = scopeSessionId(actor);
   const kit = sessionId ? await kitByMirror(ctx.env.DB, actor.orgId, sessionId) : null;
+  // Only the kit this device practises in: no mirror, no passes to retire.
+  if (!kit) return;
   await archivePracticePasses(ctx, {
     orgId: actor.orgId,
     staffId,
-    liveSessionId: kit?.live_session_id ?? sessionId,
+    liveSessionId: kit.live_session_id,
     chapter,
     actor: { type: 'scanner', id: actor.scanner?.id ?? staffId },
   });

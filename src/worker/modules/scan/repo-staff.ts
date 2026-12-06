@@ -112,7 +112,7 @@ export const approverStatement = (
   staffId
     ? stmt(
         db,
-        `${RACE_APPROVAL_READ} SELECT ${COLUMNS} FROM scan_staff WHERE id = ? AND org_id = ? AND pin_reset_required = 0`,
+        `${RACE_APPROVAL_READ} SELECT ${COLUMNS} FROM scan_staff WHERE id = ? AND org_id = ? AND pin_reset_required = 0 AND practice = 0`,
         [staffId, orgId],
       )
     : managerRosterStatement(db, orgId, deskOk);
