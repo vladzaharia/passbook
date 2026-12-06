@@ -1,5 +1,10 @@
 import { ART_COMPOSITOR_VERSION } from '../../../passkit/art/compose.ts';
-import { type LiveCodeArt, liveCodeInk } from '../../../passkit/art/mark.ts';
+import {
+  liveCodeCarrier,
+  liveCodeGround,
+  liveCodeInk,
+} from '../../../passkit/art/live-code-geometry.ts';
+import type { LiveCodeArt } from '../../../passkit/art/mark.ts';
 import {
   ArtBudgetError,
   LIVE_CODE_DROPPED,
@@ -31,8 +36,6 @@ export function liveCodeArtOf(template: ResolvedTemplate, ground: 'dark' | 'ligh
 /** The shared variants live under the org's pass-art prefix, which org purge already covers; no pass has this id. */
 const VARIANTS = '_variants';
 const THUMBNAIL_NAME = /^thumbnail(@[23]x)?\.png$/;
-const luma = (c: readonly [number, number, number]) =>
-  (0.299 * c[0] + 0.587 * c[1] + 0.114 * c[2]) / 255;
 
 const FIRST_BUILD_DELAY_S = 60;
 
@@ -67,8 +70,15 @@ export async function liveCodeVariant(
     if (slots.has('artwork')) return [];
     const [b2, b3] = await Promise.all([open('artwork@2x.png'), open('artwork@3x.png')]);
     const colors = colorsOf(template.passJson);
-    if (b2 && b3) {
-      const mark = liveCodeArtOf(template, luma(colors.background) < 0.5 ? 'dark' : 'light');
+    if (
+      liveCodeCarrier(
+        false,
+        template.assets.map((a) => a.name),
+      ) === 'lockup' &&
+      b2 &&
+      b3
+    ) {
+      const mark = liveCodeArtOf(template, liveCodeGround(colors.background));
       const base = { 2: b2, 3: b3 } as const;
       const key = await liveCodeArtworkKey({ base, mark });
       const prefix = passArtPrefix(who.orgId, VARIANTS);

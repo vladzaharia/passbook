@@ -11,6 +11,7 @@ export const MARQUEE_CASES = [
   'desk',
   'undone',
   'review',
+  'hold',
   'offline',
   'failed',
 ] as const;
@@ -18,19 +19,24 @@ export type MarqueeCase = (typeof MARQUEE_CASES)[number];
 
 const FIXTURE: Record<
   MarqueeCase,
-  Pick<MarqueeScreenProps, 'tone' | 'eyebrow' | 'note' | 'draft'>
+  Pick<MarqueeScreenProps, 'tone' | 'eyebrow' | 'note' | 'draft' | 'hold'>
 > = {
   idle: { tone: 'ready' },
   reading: { tone: 'checking' },
-  in: { tone: 'accepted', eyebrow: 'Welcome, Priya', note: 'Good until 10 PM' },
+  in: {
+    tone: 'accepted',
+    eyebrow: CUSTOMER_COPY.greet.replace('{name}', 'Priya'),
+    note: 'Good until 10 PM',
+  },
   out: { tone: 'checkedOut', eyebrow: 'See you soon' },
   desk: { tone: 'rejected' },
   undone: { tone: 'undone' },
   review: {
     tone: 'review',
-    draft: { label: CUSTOMER_COPY.eyebrowChecking, value: '$12.00' },
+    draft: { label: CUSTOMER_COPY.toPay, value: '$12.00' },
     note: 'Balance $3.00',
   },
+  hold: { tone: 'accepted', hold: true },
   offline: { tone: 'offline' },
   failed: { tone: 'failed' },
 };

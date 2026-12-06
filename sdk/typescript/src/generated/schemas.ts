@@ -21406,6 +21406,7 @@ export type ScanningSession = {
     closesAt: number | null;
   };
   remoteApprovals: boolean;
+  requirePractice: "off" | "offer" | "required";
   createdAt: number;
   updatedAt: number;
   deviceCount: number;
@@ -21503,6 +21504,7 @@ export type ScanningSessionDetail = {
     closesAt: number | null;
   };
   remoteApprovals: boolean;
+  requirePractice: "off" | "offer" | "required";
   createdAt: number;
   updatedAt: number;
   deviceCount: number;

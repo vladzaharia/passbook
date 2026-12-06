@@ -36,7 +36,7 @@ export const managersStmt = (db: Db, orgId: string, deskOk = false) =>
   stmt(
     db,
     `SELECT EXISTS (SELECT 1 FROM scan_staff
-       WHERE org_id = ? AND role IN ('manager'${deskOk ? ",'desk'" : ''}) AND disabled_at IS NULL) AS has`,
+       WHERE org_id = ? AND role IN ('manager'${deskOk ? ",'desk'" : ''}) AND disabled_at IS NULL AND practice = 0) AS has`,
     [orgId],
   );
 
