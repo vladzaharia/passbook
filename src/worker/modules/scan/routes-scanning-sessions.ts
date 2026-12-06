@@ -19,6 +19,7 @@ import { registerSessionArchive } from './routes-sessions-archive.ts';
 import { registerSessionDevices } from './routes-sessions-devices.ts';
 import { registerSessionReads, registerSessionWrites } from './routes-sessions-key.ts';
 import { registerStaffJoin } from './routes-staff-join.ts';
+import { registerTrainingSetupRoutes } from './routes-training-setup.ts';
 import { joinAdminScanningSession } from './scanning-devices.ts';
 import { captureConsoleSessionCountAuthority } from './scanning-session-dto.ts';
 import { assertWritable } from './scanning-session-fence.ts';
@@ -127,3 +128,4 @@ register(
 );
 
 registerStaffKitRoutes(scanningSessionsRoutes);
+registerTrainingSetupRoutes(scanningSessionsRoutes);

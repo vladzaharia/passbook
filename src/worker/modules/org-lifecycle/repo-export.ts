@@ -100,6 +100,7 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
     'scan_practice_kits',
     'live_session_id, test_session_id, template_id, edition, synced_at, created_at',
   ),
+  inOrg('scan_training_setups', 'session_id, setup, controls, printed_edition, updated_at, updated_by'),
   inOrg(
     'scan_practice_passes',
     'pass_id, live_session_id, persona_id, staff_id, template_id, slot, generation, created_at, archived_at, voided_at',

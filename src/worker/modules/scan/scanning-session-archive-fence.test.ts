@@ -105,6 +105,22 @@ describe('every write on an archived session is fenced', () => {
         `${base}/staff-kit/door-guide`,
         kitRequest,
       ],
+      'PUT /api/v1/scanning-sessions/:id/training-setup': [
+        `${base}/training-setup`,
+        {
+          setup: kitRequest.setup,
+          controls: {
+            pieces: kitRequest.pieces,
+            stations: kitRequest.stations,
+            cards: kitRequest.cards,
+            paper: kitRequest.paper,
+            cardStock: kitRequest.cardStock,
+            cover: kitRequest.cover,
+            size: kitRequest.size,
+            motif: kitRequest.motif,
+          },
+        },
+      ],
     };
     const app = createApp({ stores: fake.stores });
     const mounted = new Set(
