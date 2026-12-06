@@ -91,6 +91,8 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   ...API_KEY_BINDING_TABLES,
   scans: { org: 'org_id', mode: 'mode', conflict: ['actor_key', 'idempotency_key'] },
   scan_gates: { org: 'org_id', mode: 'mode', conflict: ['pass_id', 'action_id', 'scope'] },
+  // Identify ledger (0558): read-only lookups; a check-in made from one stamps `scans.identify_id` and sets `used_scan_id`.
+  scan_identifies: { org: 'org_id', mode: 'mode', conflict: ['actor_key', 'idempotency_key'] },
   // `mode` from 0074: the pass decides it (insert triggers). No holder writes, so no `pass` pin.
   scan_presence: { org: 'org_id', mode: 'mode', conflict: ['pass_id', 'scope'] },
   scan_staff: { org: 'org_id' },

@@ -278,6 +278,10 @@ export const EXPORT_ENTITIES: readonly ExportEntity[] = [
   ),
   // Internal kinds (not in `EVENT_KINDS`) stay out, as in the events API and the feed.
   inOrg(
+    'scan_identifies',
+    'id, mode, scanner_id, actor_key, staff_id, api_key_id, user_id, pass_id, template_id, outcome, reason, method, via, rolling_step, notes_shown, recent_shown, used_scan_id, idempotency_key, at',
+  ),
+  inOrg(
     'pass_events',
     'id, mode, pass_id, kind, device, actor_type, actor_id, data, at',
     'pass_events',
