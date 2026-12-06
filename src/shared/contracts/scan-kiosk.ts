@@ -218,6 +218,11 @@ export const KioskConfigSchema = z.strictObject({
   ...DeviceTypeStateSchema.shape,
 });
 export type KioskConfig = z.infer<typeof KioskConfigSchema>;
+/** What the kiosk client parses: unknown keys are dropped, so a newer server never blanks an older kiosk. */
+export const KioskConfigReadSchema = z.object({
+  ...KioskConfigSchema.shape,
+  walkIn: z.object(KioskConfigSchema.shape.walkIn.unwrap().shape).nullable(),
+});
 
 /** `POST /scan/kiosk/heartbeat` every 30 s. The screen is the current one or `home`; never PII. */
 export const KioskHeartbeatSchema = z.strictObject({

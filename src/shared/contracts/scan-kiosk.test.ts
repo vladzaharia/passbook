@@ -10,6 +10,7 @@ import {
 } from './scan-help.ts';
 import { KioskHostResultSchema, ScanHostCreateSchema } from './scan-hosts.ts';
 import {
+  KioskConfigReadSchema,
   KioskConfigSchema,
   KioskDeviceSettingsSchema,
   KioskHeartbeatSchema,
@@ -184,6 +185,18 @@ function paths(value: unknown, prefix = ''): string[] {
   return [];
 }
 const strays = (c: unknown) => paths(c).filter((p) => !ALLOWED.has(p));
+
+describe('KioskConfigReadSchema', () => {
+  it('drops unknown keys, top level and in the walk-in block, where the strict form refuses', () => {
+    const extra = {
+      ...config,
+      future: 1,
+      ...(config.walkIn ? { walkIn: { ...config.walkIn, future: 1 } } : {}),
+    };
+    expect(KioskConfigSchema.safeParse(extra).success).toBe(false);
+    expect(KioskConfigReadSchema.parse(extra)).toEqual(KioskConfigSchema.parse(config));
+  });
+});
 
 describe('KioskConfigSchema, the privacy boundary', () => {
   it('parses a projection whose every path is on the allow-list', () => {

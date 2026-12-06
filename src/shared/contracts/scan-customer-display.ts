@@ -37,40 +37,51 @@ export const MarqueePresetSchema = z.enum(MARQUEE_PRESETS);
 /** Which edge the reader sits on, so the idle cue points at it. Shared with Lobby. */
 export const ReaderEdgeSchema = z.enum(['auto', 'top', 'bottom', 'left', 'right', 'none']);
 
+/** A write is strict and linted; a read drops unknown keys and keeps stored words as they are. */
+const object = <T extends z.ZodRawShape>(write: boolean, shape: T) =>
+  (write ? z.strictObject(shape) : z.object(shape)) as z.ZodObject<T, z.core.$strict>;
+
 const ModuleBase = {
   on: z.boolean(),
   position: z.enum(['auto', 'start', 'end']),
 };
 /** At most one of each kind; array order is the order on screen. */
-export const ScreenModuleSchema = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('accepted'), ...ModuleBase, show: z.enum(['art', 'tiles']) }),
-  z.strictObject({ kind: z.literal('howto'), ...ModuleBase, motion: z.enum(['full', 'simple']) }),
-  z.strictObject({ kind: z.literal('hours'), ...ModuleBase }),
-  z.strictObject({ kind: z.literal('event'), ...ModuleBase }),
-  /** The link is built server-side from the org's join page; never a capability URL. */
-  z.strictObject({ kind: z.literal('getPass'), ...ModuleBase }),
-  z.strictObject({ kind: z.literal('message'), ...ModuleBase, text: PlainLineSchema(80) }),
-  /** The key shows on a public screen on purpose; it is never logged. */
-  z.strictObject({
-    kind: z.literal('wifi'),
-    ...ModuleBase,
-    network: PlainLineSchema(32),
-    key: z.string().max(63),
-    qr: z.boolean(),
-  }),
-  z.strictObject({ kind: z.literal('help'), ...ModuleBase }),
-]);
+const screenModule = (write: boolean) =>
+  z.discriminatedUnion('kind', [
+    object(write, { kind: z.literal('accepted'), ...ModuleBase, show: z.enum(['art', 'tiles']) }),
+    object(write, { kind: z.literal('howto'), ...ModuleBase, motion: z.enum(['full', 'simple']) }),
+    object(write, { kind: z.literal('hours'), ...ModuleBase }),
+    object(write, { kind: z.literal('event'), ...ModuleBase }),
+    /** The link is built server-side from the org's join page; never a capability URL. */
+    object(write, { kind: z.literal('getPass'), ...ModuleBase }),
+    object(write, { kind: z.literal('message'), ...ModuleBase, text: PlainLineSchema(80) }),
+    /** The key shows on a public screen on purpose; it is never logged. */
+    object(write, {
+      kind: z.literal('wifi'),
+      ...ModuleBase,
+      network: PlainLineSchema(32),
+      key: z.string().max(63),
+      qr: z.boolean(),
+    }),
+    object(write, { kind: z.literal('help'), ...ModuleBase }),
+  ]);
+export const ScreenModuleSchema = screenModule(true);
+/** A client reads a module it understands and skips one it does not (a newer kind, a bad field). */
+export const ScreenModuleReadSchema = z.preprocess(
+  (value) => (screenModule(false).safeParse(value).success ? value : null),
+  screenModule(false).nullable(),
+);
 export type ScreenModule = z.infer<typeof ScreenModuleSchema>;
 export const MAX_SCREEN_MODULES = 8;
 const uniqueKinds = (modules: { kind: string }[]) =>
   new Set(modules.map((module) => module.kind)).size === modules.length;
 
-const DwellSchema = z
-  .strictObject({
+const dwellOf = (write: boolean) =>
+  object(write, {
     okMs: z.number().int().min(1000).max(15000),
     seeDeskMs: z.number().int().min(2000).max(20000),
-  })
-  .partial();
+  }).partial();
+const DwellSchema = dwellOf(true);
 
 /** A verdict word as stored or received: plain text, no lint. The lint runs on write only. */
 const StoredWordSchema = PlainLineSchema(20);
@@ -104,44 +115,44 @@ export const VERDICT_ARROWS = [
 ] as const;
 const SideSchema = z.enum(['left', 'right', 'top', 'bottom']);
 /** An org mask, by sha; served by the screen art route. */
-const MaskSchema = z.strictObject({ mark: ScreenShaSchema });
+const maskOf = (write: boolean) => object(write, { mark: ScreenShaSchema });
 /** What sits under the word. `text` is the org's own line, linted per slot. */
-const SubSettingSchema = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.enum(['none', 'until', 'greet', 'lane', 'stayed']) }),
-  z.strictObject({ kind: z.literal('text'), text: PlainLineSchema(32) }),
-]);
+const subSettingOf = (write: boolean) =>
+  z.discriminatedUnion('kind', [
+    object(write, { kind: z.enum(['none', 'until', 'greet', 'lane', 'stayed']) }),
+    object(write, { kind: z.literal('text'), text: PlainLineSchema(32) }),
+  ]);
 /** A word, an icon and a sub line. Desk and hold carry no sub (05 §4.1), so they use `deskSlot`. */
-const slot = <G extends z.ZodType>(glyph: G, word: z.ZodType<string>) =>
-  z.strictObject({
+const slot = <G extends z.ZodType>(write: boolean, glyph: G, word: z.ZodType<string>) =>
+  object(write, {
     word: word.optional(),
-    icon: z.union([glyph, MaskSchema]).optional(),
-    sub: SubSettingSchema.optional(),
+    icon: z.union([glyph, maskOf(write)]).optional(),
+    sub: subSettingOf(write).optional(),
   });
-const deskSlot = <G extends z.ZodType>(glyph: G, word: z.ZodType<string>) =>
-  z.strictObject({ word: word.optional(), icon: z.union([glyph, MaskSchema]).optional() });
+const deskSlot = <G extends z.ZodType>(write: boolean, glyph: G, word: z.ZodType<string>) =>
+  object(write, { word: word.optional(), icon: z.union([glyph, maskOf(write)]).optional() });
 /** Which page of a template a rule may name: its pass, a scan-display variant, or a zone. Never a person. */
-const RouteRuleSchema = z.strictObject({
-  when: z.strictObject({
-    templates: z.array(IdSchema).max(8).optional(),
-    variants: z
-      .array(z.strictObject({ template: IdSchema, variant: IdSchema }))
-      .max(8)
-      .optional(),
-    zones: z.array(IdSchema).max(8).optional(),
-  }),
-  route: RouteSchema,
-  lane: LaneSchema.optional(),
-});
-const slotsOf = (word: z.ZodType<string>) =>
-  z
-    .strictObject({
-      in: slot(VerdictGlyphGoSchema, word),
-      out: slot(VerdictGlyphGoSchema, word),
-      value: slot(VerdictGlyphGoSchema, word),
-      hold: deskSlot(VerdictGlyphDeskSchema, word),
-      desk: deskSlot(VerdictGlyphDeskSchema, word),
-    })
-    .partial();
+const routeRuleOf = (write: boolean) =>
+  object(write, {
+    when: object(write, {
+      templates: z.array(IdSchema).max(8).optional(),
+      variants: z
+        .array(object(write, { template: IdSchema, variant: IdSchema }))
+        .max(8)
+        .optional(),
+      zones: z.array(IdSchema).max(8).optional(),
+    }),
+    route: RouteSchema,
+    lane: LaneSchema.optional(),
+  });
+const slotsOf = (write: boolean, word: z.ZodType<string>) =>
+  object(write, {
+    in: slot(write, VerdictGlyphGoSchema, word),
+    out: slot(write, VerdictGlyphGoSchema, word),
+    value: slot(write, VerdictGlyphGoSchema, word),
+    hold: deskSlot(write, VerdictGlyphDeskSchema, word),
+    desk: deskSlot(write, VerdictGlyphDeskSchema, word),
+  }).partial();
 /** Lint the words of a slot record; the issue lands on the field that broke it. */
 function lintVerdictWords(
   words: Partial<Record<VerdictWordSlot, string | undefined>>,
@@ -175,10 +186,6 @@ function lintSubLines(
   }
 }
 
-/** A write is strict and linted; a read drops unknown keys and keeps stored words as they are. */
-const object = <T extends z.ZodRawShape>(write: boolean, shape: T) =>
-  (write ? z.strictObject(shape) : z.object(shape)) as z.ZodObject<T, z.core.$strict>;
-
 function verdictSettings(write: boolean) {
   const word = write ? VerdictWordSchema : StoredWordSchema;
   const base = object(write, {
@@ -194,9 +201,9 @@ function verdictSettings(write: boolean) {
       desk: SideSchema,
       words: z.tuple([PlainLineSchema(12), PlainLineSchema(12)]),
     }),
-    slots: slotsOf(word),
+    slots: slotsOf(write, word),
     /** First match wins, at most 8. Resolved server-side; the screen gets only `route` and `lane`. */
-    routes: z.array(RouteRuleSchema).max(8),
+    routes: z.array(routeRuleOf(write)).max(8),
     /** One fixed route for desk and hold: a route that varied by refusal would be a reason. */
     deskRoute: RouteSchema.nullable(),
     holdRoute: RouteSchema.nullable(),
@@ -235,9 +242,9 @@ export type VerdictSettings = z.infer<typeof VerdictSettingsSchema>;
 /** The template doc's own words: in, out and value only, never desk or hold (`scan-display/schema.ts`). */
 export const TemplateVerdictSchema = z
   .strictObject({
-    in: slot(VerdictGlyphGoSchema, VerdictWordSchema),
-    out: slot(VerdictGlyphGoSchema, VerdictWordSchema),
-    value: slot(VerdictGlyphGoSchema, VerdictWordSchema),
+    in: slot(true, VerdictGlyphGoSchema, VerdictWordSchema),
+    out: slot(true, VerdictGlyphGoSchema, VerdictWordSchema),
+    value: slot(true, VerdictGlyphGoSchema, VerdictWordSchema),
   })
   .partial()
   .superRefine((verdict, ctx) => {
@@ -248,16 +255,16 @@ export const TemplateVerdictSchema = z
     lintSubLines(verdict, ctx, []);
   });
 
-const sessionWords = (word: z.ZodType<string>) =>
-  z.strictObject({ in: word, out: word, value: word, hold: word, desk: word }).partial();
+const sessionWords = (write: boolean, word: z.ZodType<string>) =>
+  object(write, { in: word, out: word, value: word, hold: word, desk: word }).partial();
 /** The session's own voice across its screens: one word per slot. `refusedLine` aliases `desk`. */
-export const SessionVerdictWordsSchema = sessionWords(VerdictWordSchema).superRefine((words, ctx) =>
-  lintVerdictWords(words, ctx),
+export const SessionVerdictWordsSchema = sessionWords(true, VerdictWordSchema).superRefine(
+  (words, ctx) => lintVerdictWords(words, ctx),
 );
 export const SessionVerdictSchema = z.strictObject({ words: SessionVerdictWordsSchema.optional() });
 /** A stored session word is kept on read; a screen falls back through `usableVerdictWord`. */
-export const SessionVerdictReadSchema = z.strictObject({
-  words: sessionWords(StoredWordSchema).optional(),
+export const SessionVerdictReadSchema = z.object({
+  words: sessionWords(false, StoredWordSchema).optional(),
 });
 
 /** What a customer screen says. Each field is optional; the defaults are in `copy/scan-customer.ts`. */
@@ -271,9 +278,11 @@ export const SessionCustomerSettingsSchema = z.strictObject({
 });
 export type SessionCustomerSettings = z.infer<typeof SessionCustomerSettingsSchema>;
 /** A stored session read: a verdict word that a later lint bans still parses. */
-export const SessionCustomerSettingsReadSchema = SessionCustomerSettingsSchema.extend({
-  verdict: SessionVerdictReadSchema.optional(),
-});
+export const SessionCustomerSettingsReadSchema = z
+  .object(SessionCustomerSettingsSchema.shape)
+  .extend({
+    verdict: SessionVerdictReadSchema.optional(),
+  });
 
 const PostersSchema = z.array(ScreenShaSchema).max(5).nullable();
 
@@ -301,8 +310,13 @@ export const CustomerDisplaySettingsReadSchema = z
   .object({
     preset: MarqueePresetSchema.optional().catch(undefined),
     readerEdge: ReaderEdgeSchema.optional().catch(undefined),
-    dwell: DwellSchema.optional().catch(undefined),
-    modules: z.array(ScreenModuleSchema).max(MAX_SCREEN_MODULES).optional().catch(undefined),
+    dwell: dwellOf(false).optional().catch(undefined),
+    modules: z
+      .array(ScreenModuleReadSchema)
+      .max(MAX_SCREEN_MODULES)
+      .transform((list) => list.filter((module) => module !== null))
+      .optional()
+      .catch(undefined),
     verdict: VerdictSettingsReadSchema.optional().catch(undefined),
   })
   .meta({

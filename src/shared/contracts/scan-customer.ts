@@ -1,6 +1,13 @@
 import { z } from 'zod';
 import { PlainLineSchema } from './common.ts';
-import { ScanChipSchema, ScanDisplayPanelSchema, ScanIconSchema } from './scan-display.ts';
+import {
+  ScanChipReadSchema,
+  ScanChipSchema,
+  ScanDisplayPanelReadSchema,
+  ScanDisplayPanelSchema,
+  ScanIconReadSchema,
+  ScanIconSchema,
+} from './scan-display.ts';
 import { ScreenShaSchema } from './scan-screen.ts';
 
 /** The verdict glyphs, in two families so a wrong pairing cannot be configured (05 §1.2). */
@@ -54,27 +61,36 @@ const ProgressSchema = z
   })
   .refine((p) => p.n <= p.goal, 'Progress cannot pass its goal.');
 
-const baseShape = {
+const baseShapeOf = (read: boolean) => ({
   v: z.literal(1),
   ref: z.string().min(1).max(64),
   at: z.number().int().nonnegative(),
   where: z.string().max(40),
-  band: z.strictObject({
+  band: (read ? z.object : z.strictObject)({
     headline: z.string().max(40),
     sub: z.string().max(40).nullable(),
   }),
   /** The first name only, on ok, review and ready. */
   greet: z.string().max(24).nullable(),
-  chips: z.array(ScanChipSchema).max(2),
-  panel: ScanDisplayPanelSchema.nullable(),
-  lines: z.array(z.strictObject({ icon: ScanIconSchema, text: z.string().max(40) })).max(2),
+  chips: z.array(read ? ScanChipReadSchema : ScanChipSchema).max(2),
+  panel: (read ? ScanDisplayPanelReadSchema : ScanDisplayPanelSchema).nullable(),
+  lines: z
+    .array(
+      (read ? z.object : z.strictObject)({
+        icon: read ? ScanIconReadSchema : ScanIconSchema,
+        text: z.string().max(40),
+      }),
+    )
+    .max(2),
   milestone: z.enum(['count', 'all_in', 'reward']).nullable(),
   test: z.boolean(),
   /** The figure of a review body ("$12.00"), for the screen to set large under the headline. */
   figure: z.string().max(24).optional(),
   /** The session's own welcome line. Absent: the fixed copy. */
   welcome: z.string().max(40).optional(),
-};
+});
+const baseShape = baseShapeOf(false);
+const baseShapeRead = baseShapeOf(true);
 
 /**
  * Level 2 (Marquee G13, every field optional, `v` stays 1). The server sends them only to a client
@@ -136,7 +152,7 @@ export type ScanCustomerView = z.infer<typeof ScanCustomerViewSchema>;
  */
 export const ScanCustomerViewReadSchema = z
   .object({
-    ...baseShape,
+    ...baseShapeRead,
     screen: z.enum(SCREENS).catch('see_desk'),
     partial: level2Shape.partial.catch(undefined),
     direction: level2Shape.direction.catch(undefined),

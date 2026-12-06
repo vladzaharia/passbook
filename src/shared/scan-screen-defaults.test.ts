@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { type BarFacts, waysOf as barWaysOf } from '../web/scan/ui/input-controls.ts';
 import {
   CustomerDisplaySettingsSchema,
   MARQUEE_PRESETS,
@@ -78,6 +79,24 @@ describe('kioskWaysOf', () => {
         ? { camera: 'available' }
         : { hardware: [{ kind: kind as ReportedHardware['kind'] }] };
     expect(kioskWaysOf(facts, true)).toEqual(staff);
+  });
+  // The input bar's own mapping (`input-controls.ts`): the bar has no barcode control, so a barcode
+  // reader gives no way there and `reader` on a kiosk only.
+  it.each(Object.keys(HARDWARE_WAY))('parity with the input bar: hardware kind %s', (kind) => {
+    const bar: BarFacts = {
+      hasCamera: kind === 'camera',
+      camera: 'live',
+      nfc: { enabled: kind === 'nfc', device: kind === 'nfc' ? 'continuous' : null },
+      reader: { paired: kind === 'nfc-reader' },
+      type: false,
+    };
+    const facts: KioskWayFacts =
+      kind === 'camera'
+        ? { camera: 'available' }
+        : { hardware: [{ kind: kind as ReportedHardware['kind'] }] };
+    const expected = kind === 'barcode' ? [] : barWaysOf(bar).ways;
+    const kiosk = kioskWaysOf(facts, true);
+    expect(kind === 'barcode' ? kiosk.filter((way) => way !== 'reader') : kiosk).toEqual(expected);
   });
   it('knows every way a hardware kind can give', () => {
     const given = new Set(Object.values(HARDWARE_WAY).filter(Boolean));

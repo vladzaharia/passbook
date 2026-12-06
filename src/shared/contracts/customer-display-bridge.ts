@@ -39,7 +39,7 @@ export const DisplayMessageSchema = z.object({
   /** The station's Sound setting (`ScannerSettings.sound`); absent keeps the last value, off at first. */
   sound: z.boolean().optional(),
   /** The body to draw; `null` is idle. Read tolerantly: a newer server's keys are dropped, not refused. */
-  view: ScanCustomerViewReadSchema.nullable().optional(),
+  view: ScanCustomerViewReadSchema.nullable().optional().catch(undefined),
   screenInfo: ScreenInfoReadSchema,
   display: CustomerDisplaySettingsReadSchema.optional(),
   /** The customer view level of `view`, echoing the page's hello (`DisplayPageHelloSchema`). Absent: 1. */
