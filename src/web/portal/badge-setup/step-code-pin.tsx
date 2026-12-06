@@ -1,6 +1,8 @@
 import { useRef } from 'react';
 import { BADGE_SETUP_COPY } from '@/shared/copy/scan-badges.ts';
+import { BRAND as BADGEIN } from '@/generated/brand-marks/badgein.ts';
 import { CodeField, crockfordCode } from '../../ui/code-field.tsx';
+import { BrandLockup } from '../../ui/brand-mark.tsx';
 import { FormField, Input } from '../../ui/index.ts';
 
 const SETUP_CODE_LENGTH = 8;
@@ -70,6 +72,7 @@ export function PinStep({
         onSubmit();
       }}
     >
+      <BrandLockup brand={BADGEIN} size={24} className="self-start" />
       <FormField label={BADGE_SETUP_COPY.pinTitle} error={error}>
         {(control) => (
           <Input
