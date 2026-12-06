@@ -22675,6 +22675,7 @@ type ScanSession struct {
 	NoteSuggestions   []string                   `json:"noteSuggestions,omitempty"`
 	ResultFrame       *bool                      `json:"resultFrame,omitempty"`
 	Inputs            *ScanSessionInputs         `json:"inputs,omitempty"`
+	Linked            []ScanSessionLinkedItem    `json:"linked,omitempty"`
 }
 
 type ScanSessionIdentify struct {
@@ -22691,6 +22692,12 @@ type ScanSessionLevels struct {
 	SignIn  string `json:"signIn"`
 	Approve string `json:"approve"`
 	Access  string `json:"access"`
+}
+
+type ScanSessionLinkedItem struct {
+	ID   string `json:"id"`
+	Name string `json:"name"`
+	Role string `json:"role"`
 }
 
 type ScanSessionOfflineSeal struct {

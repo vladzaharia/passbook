@@ -4253,7 +4253,14 @@
       "inputs": {
         "nfc": false,
         "externalReaders": false
-      }
+      },
+      "linked": [
+        {
+          "id": "0193a1b2-7c00-7000-8000-7aeab9f27f4c",
+          "name": "Evening shift",
+          "role": "scanner"
+        }
+      ]
     }
   },
   "scanners.postScanningSessionsByIdStaffKitDoorGuide": {

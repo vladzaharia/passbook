@@ -129,6 +129,10 @@ export const ScanSessionSchema = z.object({
   resultFrame: z.boolean().optional(),
   /** What the org's plan allows as input; an absent field means allowed. `false` hides the control. */
   inputs: ScanInputFactsSchema.optional(),
+  /** Operator only: the Scanner screens in its session, for the linked feed. Absent means none. */
+  linked: z
+    .array(z.object({ id: IdSchema, name: z.string(), role: z.literal('scanner') }))
+    .optional(),
 });
 export type ScanSession = z.infer<typeof ScanSessionSchema>;
 

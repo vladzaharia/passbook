@@ -1,0 +1,47 @@
+/* A slim line per linked Scanner: its last scan. */
+.op-linked {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 14px;
+  border: 1px solid var(--op-line);
+  border-radius: 12px;
+  background: var(--op-raised);
+}
+.op-linked-row {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0;
+  min-width: 0;
+  font-size: 13px;
+  line-height: 20px;
+}
+.op-linked-name {
+  flex: none;
+  color: var(--op-muted);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.op-linked-last {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.op-linked-last em {
+  font-style: normal;
+  font-weight: 600;
+}
+.op-linked-row[data-tone="ok"] em,
+.op-linked-row[data-tone="out"] em {
+  color: var(--scan-ok);
+}
+.op-linked-row[data-tone="hu"] em {
+  color: var(--scan-heads);
+}
+.op-linked-row[data-tone="no"] em {
+  color: var(--scan-refused);
+}

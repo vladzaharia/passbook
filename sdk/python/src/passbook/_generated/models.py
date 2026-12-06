@@ -2993,6 +2993,7 @@ __all__ = [
     "ScanSessionIdentify",
     "ScanSessionInputs",
     "ScanSessionLevels",
+    "ScanSessionLinkedItem",
     "ScanSessionOfflineSeal",
     "ScanSessionOrKiosk",
     "ScanSessionOrKiosk2",
@@ -22501,6 +22502,7 @@ class ScanSession(_Model):
     noteSuggestions: _List[str] | None = None
     resultFrame: bool | None = None
     inputs: ScanSessionInputs | None = None
+    linked: _List[ScanSessionLinkedItem] | None = None
 
 class ScanSessionIdentify(_Model):
     allowed: bool
@@ -22514,6 +22516,11 @@ class ScanSessionLevels(_Model):
     signIn: _Literal["low", "medium", "high", "top"] | str
     approve: _Literal["low", "medium", "high", "top"] | str
     access: _Literal["low", "medium"] | str
+
+class ScanSessionLinkedItem(_Model):
+    id: str
+    name: str
+    role: _Literal["scanner"] | str
 
 class ScanSessionOfflineSeal(_Model):
     kid: str

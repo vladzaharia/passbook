@@ -19595,6 +19595,11 @@ export type ScanSession = {
     nfc?: boolean;
     externalReaders?: boolean;
   };
+  linked?: Array<{
+    id: string;
+    name: string;
+    role: "scanner";
+  }>;
 };
 
 export type ScanSessionOrKiosk = ScanSession | {

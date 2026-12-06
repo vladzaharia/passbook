@@ -16472,6 +16472,33 @@
                 "type": "boolean"
               }
             }
+          },
+          "linked": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64
+                },
+                "name": {
+                  "type": "string"
+                },
+                "role": {
+                  "type": "string",
+                  "enum": [
+                    "scanner"
+                  ]
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "role"
+              ]
+            }
           }
         },
         "required": [
@@ -239996,7 +240023,14 @@
                   "inputs": {
                     "nfc": false,
                     "externalReaders": false
-                  }
+                  },
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-a7bf8d702faa",
+                      "name": "Front door",
+                      "role": "scanner"
+                    }
+                  ]
                 }
               }
             }
@@ -240536,7 +240570,14 @@
                   "inputs": {
                     "nfc": false,
                     "externalReaders": false
-                  }
+                  },
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-8a8e8dff591f",
+                      "name": "Front door",
+                      "role": "scanner"
+                    }
+                  ]
                 }
               }
             }
@@ -241165,7 +241206,14 @@
                   "inputs": {
                     "nfc": false,
                     "externalReaders": false
-                  }
+                  },
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-9ce8964dc90e",
+                      "name": "Front door",
+                      "role": "scanner"
+                    }
+                  ]
                 }
               }
             }
@@ -241683,7 +241731,14 @@
                   "inputs": {
                     "nfc": false,
                     "externalReaders": false
-                  }
+                  },
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-7b43793b08e2",
+                      "name": "Front door",
+                      "role": "scanner"
+                    }
+                  ]
                 }
               }
             }
@@ -242363,7 +242418,14 @@
                   "inputs": {
                     "nfc": false,
                     "externalReaders": false
-                  }
+                  },
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-3e16346e4b25",
+                      "name": "Front door",
+                      "role": "scanner"
+                    }
+                  ]
                 }
               }
             }
@@ -243007,7 +243069,14 @@
                   "inputs": {
                     "nfc": false,
                     "externalReaders": false
-                  }
+                  },
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-108d25dad527",
+                      "name": "Front door",
+                      "role": "scanner"
+                    }
+                  ]
                 }
               }
             }
@@ -243488,7 +243557,14 @@
                   "inputs": {
                     "nfc": false,
                     "externalReaders": false
-                  }
+                  },
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-98524b531238",
+                      "name": "Front door",
+                      "role": "scanner"
+                    }
+                  ]
                 }
               }
             }
@@ -243978,7 +244054,14 @@
                     "inputs": {
                       "nfc": false,
                       "externalReaders": false
-                    }
+                    },
+                    "linked": [
+                      {
+                        "id": "0193a1b2-7c00-7000-8000-d0c946320afb",
+                        "name": "Front door",
+                        "role": "scanner"
+                      }
+                    ]
                   }
                 }
               }
@@ -244481,7 +244564,14 @@
                   "inputs": {
                     "nfc": false,
                     "externalReaders": false
-                  }
+                  },
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-23173dd17fd8",
+                      "name": "Front door",
+                      "role": "scanner"
+                    }
+                  ]
                 }
               }
             }
@@ -275797,7 +275887,14 @@
                   "inputs": {
                     "nfc": false,
                     "externalReaders": false
-                  }
+                  },
+                  "linked": [
+                    {
+                      "id": "0193a1b2-7c00-7000-8000-7aeab9f27f4c",
+                      "name": "Evening shift",
+                      "role": "scanner"
+                    }
+                  ]
                 }
               }
             }

@@ -307,6 +307,8 @@ export const OPERATOR_COPY = {
     closeCamera: 'Close',
     reader: 'Reader',
     readerReady: 'Ready · scan a code',
+    linked: 'Linked scanners',
+    linkedNone: 'No scans yet',
     checkInRow: 'Check in {name}',
     undoLast: 'Undo',
     undoLastLabel: 'Undo {what}',
