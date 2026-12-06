@@ -3096,7 +3096,7 @@ class NfcTagProgramsResource:
         body: m.NfcTagProgramsStartBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.NfcTagProgramsStartResult:
-        """Start setting up a TrueTag `POST /api/v1/nfc/tag-programs`"""
+        """Start setting up a Secure tag `POST /api/v1/nfc/tag-programs`"""
         return self._core.request("POST", "/api/v1/nfc/tag-programs", body=body, result=m.NfcTagProgramsStartResult, **opts)
 
     def verify(

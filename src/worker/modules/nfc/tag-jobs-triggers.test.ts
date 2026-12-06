@@ -189,7 +189,7 @@ describe('device caps', () => {
   });
 });
 
-// 0561 (L4): a resumed program takes the current job's id, and only a live job of its own scanner.
+// 0556 (L4): a resumed program takes the current job's id, and only a live job of its own scanner.
 describe('program job_id may move to a live job of the same scanner', () => {
   it('moves once, and refuses another scanner, an ended job, no job and a foreign org', async () => {
     const d = await f.device();

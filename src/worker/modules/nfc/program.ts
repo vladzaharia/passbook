@@ -292,7 +292,7 @@ async function resume(
     session: await sealSession(ring, scopeOf(open), open.id, hold),
     attempt: { cap: ATTEMPT_CAP },
     fence: open.session,
-    // The row's own device only: 0561 refuses a job of another scanner.
+    // The row's own device only: 0556 refuses a job of another scanner.
     ...(a.jobId && open.actorKey === by ? { jobId: a.jobId } : {}),
   });
   grantedAudit(

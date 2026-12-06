@@ -3351,7 +3351,7 @@ func (r *NfcTagProgramsResource) Probe(ctx context.Context, id string, body *Nfc
 	return out, err
 }
 
-// Start Start setting up a TrueTag `POST /api/v1/nfc/tag-programs`
+// Start Start setting up a Secure tag `POST /api/v1/nfc/tag-programs`
 func (r *NfcTagProgramsResource) Start(ctx context.Context, body *NfcTagProgramsStartBody, opts ...RequestOption) (*NfcTagProgramsStartResult, error) {
 	var out NfcTagProgramsStartResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/nfc/tag-programs", body: body}, &out, opts); err != nil {
