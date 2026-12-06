@@ -23,7 +23,7 @@ function svgElement(markup: string, instance?: string): ReactElement {
   const hit = own ? undefined : parsed.get(markup);
   if (hit) return hit;
   if (own) markup = withUniqueIds(markup, instance);
-  const stack: { tag: string; props: Record<string, string>; kids: ReactNode[] }[] = [];
+  const stack: { tag: string; props: Record<string, unknown>; kids: ReactNode[] }[] = [];
   let root: ReactElement | undefined;
   for (const [, close, tag = '', attrs = '', self] of markup.matchAll(
     /<(\/?)([a-zA-Z]+)([^>]*?)(\/?)>/g,
@@ -37,9 +37,13 @@ function svgElement(markup: string, instance?: string): ReactElement {
       else root = el;
       continue;
     }
-    const props: Record<string, string> = {};
-    for (const [, name = '', value = ''] of attrs.matchAll(/([a-zA-Z:-]+)="([^"]*)"/g))
-      props[name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())] = value;
+    const props: Record<string, unknown> = {};
+    for (const [, name = '', value = ''] of attrs.matchAll(/([a-zA-Z:-]+)="([^"]*)"/g)) {
+      if (name === 'style') props.style = styleObject(value);
+      else if (name === 'class') props.className = value;
+      else if (/^(data|aria)-/.test(name)) props[name] = value;
+      else props[name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase())] = value;
+    }
     if (!self) {
       stack.push({ tag, props, kids: [] });
       continue;
@@ -53,6 +57,24 @@ function svgElement(markup: string, instance?: string): ReactElement {
   if (!own) parsed.set(markup, root);
   return root;
 }
+
+/** `a:b;c:d` as a style object. Custom properties keep their name; a repeated property keeps the last. */
+const styleObject = (css: string): Record<string, string> =>
+  Object.fromEntries(
+    css
+      .split(';')
+      .filter((d) => d.includes(':'))
+      .map((d) => {
+        const at = d.indexOf(':');
+        const name = d.slice(0, at).trim();
+        return [
+          name.startsWith('--')
+            ? name
+            : name.replace(/-([a-z])/g, (_, c: string) => c.toUpperCase()),
+          d.slice(at + 1).trim(),
+        ];
+      }),
+  );
 
 /** Two copies of an icon on one page must not share mask ids: `~<instance>` goes on every id and reference. */
 const withUniqueIds = (markup: string, instance: string): string =>
