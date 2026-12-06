@@ -23,10 +23,16 @@ import { liveAdminGrant } from '../repo-platform-admin.ts';
 import { platformInvitationEmail } from './platform-email.ts';
 import { dto } from './platform-list.ts';
 import { platformInviteOf } from './platform-resolve.ts';
-import { assertLive, detailOf, endRow, type Issued, orgsOfRow } from './platform-rows.ts';
+import {
+  assertLive,
+  checkOrgAt,
+  detailOf,
+  endRow,
+  type Issued,
+  orgsOfRow,
+} from './platform-rows.ts';
 import {
   assertSupportSignsIn,
-  checkProvisionOrg,
   checkProvisionRate,
   type PreparedOrg,
   prepareProvisionOrg,
@@ -207,7 +213,7 @@ export async function createPlatformInvitation(
   await assertLive(ctx, { developer, org: input.orgs.length > 0 });
   await assertGroupsKnown(ctx, input.groups);
   const orgNames: (string | null)[] = [];
-  for (const o of input.orgs) orgNames.push(await checkProvisionOrg(ctx, actor, o));
+  for (const [i, o] of input.orgs.entries()) orgNames.push(await checkOrgAt(ctx, actor, o, i));
   if (await openPlatformFor(ctx.env.DB, input.email, ctx.clock.now())) throw pending();
   await checkProvisionRate(
     ctx,
@@ -244,7 +250,7 @@ export async function resendPlatformInvitation(
   await assertLive(ctx, { developer: invite.developer, org: orgs.length > 0 });
   // Every check runs before the old row ends, so a refusal leaves it as it was.
   const orgNames: (string | null)[] = [];
-  for (const o of orgs) orgNames.push(await checkProvisionOrg(ctx, actor, o, id));
+  for (const [i, o] of orgs.entries()) orgNames.push(await checkOrgAt(ctx, actor, o, i, id));
   await checkProvisionRate(ctx, actor);
   if (!(await endRow(ctx, actor, old)))
     throw new ConflictError('This invitation has ended.', 'PLATFORM_INVITE_CONFLICT');

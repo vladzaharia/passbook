@@ -267,4 +267,27 @@ describe('multi-org accept', () => {
       await rowsOf(r, 'SELECT id FROM platform_invitations WHERE email = ?', [r.addr(EMAIL)]),
     ).toEqual([]);
   });
+
+  it('names the field of a refusal on a later row as orgs.<index>.<field>', async () => {
+    const owner = await makeUser(f());
+    const personal = await makeOrg(f(), { personalUserId: owner.id });
+    const bad = await invite({
+      orgs: [
+        { mode: 'existing', orgId: r.orgId, roles: ['pass_operator'] },
+        { mode: 'existing', orgId: personal.id, roles: ['pass_operator'] },
+      ],
+    });
+    const body = (await bad.res.json()) as { issues?: { path: string }[] };
+    expect(bad.res.status).toBe(409);
+    expect(body.issues?.map((x) => x.path)).toEqual(['orgs.1.orgId']);
+    const dup = await invite({
+      orgs: [
+        { mode: 'existing', orgId: r.orgId, roles: ['pass_operator'] },
+        { mode: 'existing', orgId: r.orgId, roles: ['read_only'] },
+      ],
+    });
+    const dupBody = (await dup.res.json()) as { issues?: { path: string }[] };
+    expect(dup.res.status).toBe(422);
+    expect(dupBody.issues?.map((x) => x.path)).toEqual(['orgs.1.orgId']);
+  });
 });

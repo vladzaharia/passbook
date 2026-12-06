@@ -62,18 +62,20 @@ export const CreatePlatformInvitationSchema = z
     message: 'Send orgs, not org and orgs.',
     path: ['orgs'],
   })
-  .refine(
-    (v) => {
-      const ids = [...(v.org ? [v.org] : []), ...v.orgs].flatMap((o) =>
-        o.mode === 'existing' ? [o.orgId] : [],
-      );
-      const slugs = [...(v.org ? [v.org] : []), ...v.orgs].flatMap((o) =>
-        o.mode === 'new' ? [o.slug] : [],
-      );
-      return new Set(ids).size === ids.length && new Set(slugs).size === slugs.length;
-    },
-    { message: 'Each organization once.', path: ['orgs'] },
-  )
+  .superRefine((v, ctx) => {
+    const seen = new Set<string>();
+    (v.org ? [v.org] : v.orgs).forEach((o, i) => {
+      const field = o.mode === 'existing' ? 'orgId' : 'slug';
+      const key = `${o.mode}:${o.mode === 'existing' ? o.orgId : o.slug}`;
+      if (seen.has(key))
+        ctx.addIssue({
+          code: 'custom',
+          message: 'Each organization once.',
+          path: ['orgs', i, field],
+        });
+      seen.add(key);
+    });
+  })
   .transform(({ org, orgs, ...v }) => ({ ...v, orgs: org ? [org] : orgs }))
   .refine(
     (v) =>

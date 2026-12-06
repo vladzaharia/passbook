@@ -70,8 +70,7 @@
       "org_memberships:24e4f387f05b",
       "org_memberships:24e4f387f05b@use",
       "orgs:a2406fa1c99f",
-      "scan_staff:7e2ce3e64c3b",
-      "scan_staff:7e2ce3e64c3b@use"
+      "scan_staff:ae3fee9e2d22"
     ],
     "src/worker/modules/idp/invitations/repo-writes.ts": [
       "developer_invitations:c329d239065d",
@@ -286,7 +285,7 @@
   },
   "opaque": {
     "src/worker/modules/events/repo.ts": "720b72bb98bf",
-    "src/worker/modules/idp/invitations/repo-provision-accept.ts": "464a5873e33e",
+    "src/worker/modules/idp/invitations/repo-provision-accept.ts": "cde850f6a4ab",
     "src/worker/modules/passes/repo-connection-state.ts": "b1d5f4260a65",
     "src/worker/modules/passes/repo-history-assets.ts": "f794a8c86ec3",
     "src/worker/modules/passes/repo-member-photo.ts": "926ac2322c1b",

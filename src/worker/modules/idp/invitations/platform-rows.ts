@@ -1,11 +1,10 @@
 import type { PlatformInvitationOrgInput } from '../../../../shared/contracts/platform-invitations.ts';
 import type { Actor } from '../../../platform/actor.ts';
-import { ConflictError, UnavailableError } from '../../../platform/errors.ts';
+import { AppError, ConflictError, UnavailableError } from '../../../platform/errors.ts';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { idpReady } from '../../dev-access/availability.ts';
 import { idpClient, idpConfigured } from '../client.ts';
-import type { PreparedOrg } from './provision-org.ts';
-import { undoProvisionOrg } from './provision-org.ts';
+import { checkProvisionOrg, type PreparedOrg, undoProvisionOrg } from './provision-org.ts';
 import { type PlatformRow, revokePlatform } from './repo-platform.ts';
 import { moreOrgsOf, type NewOrgSpec, platformOrg } from './repo-platform-row.ts';
 import { withdrawSetups } from './withdraw.ts';
@@ -108,4 +107,31 @@ export function detailOf(op: string, input: Issued, prepared: readonly PreparedO
       })),
     }),
   };
+}
+
+/** A refusal about one org row names its field as `orgs.<index>.<field>`, as a schema issue would. */
+export async function checkOrgAt(
+  ctx: ServiceContext,
+  actor: Actor,
+  org: PlatformInvitationOrgInput,
+  index: number,
+  replacing: string | null = null,
+): Promise<string | null> {
+  try {
+    return await checkProvisionOrg(ctx, actor, org, replacing);
+  } catch (e) {
+    if (!(e instanceof AppError)) throw e;
+    const field = /SLUG/.test(e.code)
+      ? 'slug'
+      : /ROLE|ENTITL/.test(e.code) || e.feature
+        ? 'roles'
+        : org.mode === 'new'
+          ? 'slug'
+          : 'orgId';
+    const issues = e.issues?.length
+      ? e.issues.map((i) => ({ ...i, path: `orgs.${index}.${i.path}` }))
+      : [{ path: `orgs.${index}.${field}`, message: e.message }];
+    Object.defineProperty(e, 'issues', { value: issues });
+    throw e;
+  }
 }
