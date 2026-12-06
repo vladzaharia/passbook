@@ -74,7 +74,11 @@ describe('scan_staff.identify', () => {
       [id, o.orgId],
     );
     const epoch = async () =>
-      (await all<{ auth_epoch: number }>(db(), 'SELECT auth_epoch FROM scan_staff WHERE id = ?', [id]))[0]?.auth_epoch ?? -1;
+      (
+        await all<{ auth_epoch: number }>(db(), 'SELECT auth_epoch FROM scan_staff WHERE id = ?', [
+          id,
+        ])
+      )[0]?.auth_epoch ?? -1;
     const before = await epoch();
     await run(db(), 'UPDATE scan_staff SET identify = 0 WHERE id = ?', [id]);
     expect(await epoch()).toBe(before);
