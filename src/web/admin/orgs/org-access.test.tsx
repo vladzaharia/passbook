@@ -2,9 +2,17 @@ import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
+import type { OrgCapability } from '@/shared/contracts/org-membership.ts';
 import { json, membershipFixture, problem } from '@/web/lib/test-utils.tsx';
 import { toast } from '@/web/ui/toaster.tsx';
-import { handlers, invitation, lists, member, renderMembers } from './org-access-fixtures.ts';
+import {
+  handlers,
+  invitation,
+  lists,
+  member,
+  openRoles,
+  renderMembers,
+} from './org-access-fixtures.ts';
 
 afterEach(() => vi.restoreAllMocks());
 
@@ -60,7 +68,11 @@ describe('Members page', () => {
     expect(within(section).getByText('pending@example.test')).toBeInTheDocument();
     expect(within(section).queryByText('accepted@example.test')).toBeNull();
     expect(within(section).queryByText('revoked@example.test')).toBeNull();
-    expect(section).toHaveTextContent('Viewer');
+    const pendingRow = within(section)
+      .getByText('pending@example.test')
+      .closest('li') as HTMLElement;
+    expect(pendingRow.querySelector('[data-role-chip="read_only"]')).toHaveTextContent('Viewer');
+    expect(pendingRow).toHaveTextContent(/Sent .* · Expires/);
     expect((await axe(container)).violations).toEqual([]);
   });
 
@@ -238,6 +250,44 @@ describe('Members page', () => {
     await waitFor(() => expect(success).toHaveBeenCalledWith('Roles saved'));
     expect(patches).toEqual([['PATCH', { roles: ['template_author', 'integration_admin'] }]]);
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
+  });
+
+  describe('a role the plan lacks', () => {
+    const locked = () => {
+      const base = openRoles();
+      return {
+        ...base,
+        addOns: base.addOns.map((a) =>
+          a.role === 'billing'
+            ? { ...a, available: false, includedFrom: { id: 'backstage', name: 'Backstage' } }
+            : a,
+        ),
+      };
+    };
+    const openDialog = async (capabilities: OrgCapability[]) => {
+      await renderMembers({
+        session: 'user',
+        memberships: [membershipFixture('o1', { capabilities })],
+        handlers: handlers({ ...lists([pat, ada]), '/api/v1/orgs/o1/roles': () => json(locked()) }),
+      });
+      const user = userEvent.setup();
+      await openMenu(user, 'Ada Lovelace');
+      await user.click(await screen.findByRole('menuitem', { name: 'Change roles' }));
+      return screen.findByRole('dialog', { name: 'Change roles for Ada Lovelace' });
+    };
+
+    it('links Upgrade to the plan page with org:manage', async () => {
+      const dialog = await openDialog(['org:read', 'members:manage', 'org:manage']);
+      expect(
+        await within(dialog).findByRole('link', { name: 'Upgrade to Backstage' }),
+      ).toHaveAttribute('href', '/admin/o/o1/plan');
+    });
+
+    it('has no link without org:manage', async () => {
+      const dialog = await openDialog(['org:read', 'members:manage']);
+      await within(dialog).findAllByText(/Included from/);
+      expect(within(dialog).queryByRole('link', { name: /Upgrade/ })).toBeNull();
+    });
   });
 
   it('shows a server error rather than an empty list', async () => {

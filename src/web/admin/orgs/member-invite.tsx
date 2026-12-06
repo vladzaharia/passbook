@@ -61,7 +61,7 @@ export function MemberInviteWizard({
           <div className="flex flex-col gap-4">
             <OrgRolePicker
               orgId={orgId}
-              {...(planHref ? { planHref } : {})}
+              planHref={planHref}
               roles={roles}
               onChange={setRoles}
               error={errors.access}

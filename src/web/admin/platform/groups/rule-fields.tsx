@@ -50,13 +50,21 @@ export function RuleOrgPicker({
 export function RoleChips({
   value,
   onChange,
-  label = 'Org roles (any if none)',
+  label = 'Org roles',
 }: {
   value: readonly OrgRole[];
   onChange: (next: OrgRole[]) => void;
   label?: string;
 }) {
-  return <RolePicker roles={value} onChange={onChange} idPrefix="rule-role" legend={label} />;
+  return (
+    <RolePicker
+      roles={value}
+      onChange={onChange}
+      idPrefix="rule-role"
+      legend={label}
+      any="Any role"
+    />
+  );
 }
 
 /** "Any role" or the picked roles, for a rule that exists. */

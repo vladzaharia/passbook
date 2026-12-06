@@ -1,10 +1,11 @@
 import { Link } from '@tanstack/react-router';
 import { ArrowRight } from 'lucide-react';
 import { type CSSProperties, useId } from 'react';
+import type { OrgRole } from '@/shared/contracts/org-membership.ts';
 import { cn } from '../../lib/cn.ts';
 import { hueOf } from '../avatar.tsx';
 import { Badge } from '../badge.tsx';
-import { RoleSummary } from '../roles/index.ts';
+import { addOnsOf, levelOf, ROLE_LABELS, RoleSummary } from '../roles/index.ts';
 import type { Choice } from './org-chooser-model.ts';
 import { OrgMark, PlatformMark } from './scope-switcher.tsx';
 
@@ -18,6 +19,12 @@ function bandStyle(choice: Choice, index: number): CSSProperties {
   const { membership } = choice;
   const hue = membership.personal ? PERSONAL_HUE : hueOf(membership.orgId);
   return { '--i': index, '--h': hue } as CSSProperties;
+}
+
+/** The level, then each add-on, as text for the card's description. */
+function roleNames(roles: readonly OrgRole[]): string {
+  const level = levelOf(roles);
+  return [...(level ? [level] : []), ...addOnsOf(roles)].map((r) => ROLE_LABELS[r]).join(', ');
 }
 
 /**
@@ -62,7 +69,16 @@ export function OrgKeycard({ choice, index }: { choice: Choice; index: number })
           </span>
           <span className="flex min-w-0 flex-col gap-2">
             <span id={`${id}-r`} className="min-w-0 text-xs text-fg-muted">
-              {org ? <RoleSummary roles={org.roles} /> : 'Platform admin'}
+              {org ? (
+                <>
+                  <span className="sr-only">{roleNames(org.roles)}</span>
+                  <span aria-hidden>
+                    <RoleSummary roles={org.roles} />
+                  </span>
+                </>
+              ) : (
+                'Platform admin'
+              )}
             </span>
             {choice.last ? (
               <span className="flex flex-wrap gap-1.5">

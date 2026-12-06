@@ -60,7 +60,7 @@ export function ChangeRolesDialog({
         <Form id="change-roles" {...check.form} onValid={save}>
           <OrgRolePicker
             orgId={orgId}
-            {...(planHref ? { planHref } : {})}
+            planHref={planHref}
             roles={roles}
             onChange={(next) => member && setPicked({ id: member.id, roles: next })}
             error={check.errors.roles}

@@ -16,7 +16,11 @@ export interface RolePickerProps {
   /** What the org's plan allows (`useOrgRoleCatalog`); absent, every role is open. */
   catalog?: OrgRoleCatalog | undefined;
   /** The Plan page, linked as Upgrade from a role the plan lacks. Pass it only with `org:manage`. */
-  planHref?: string;
+  planHref?: string | undefined;
+  /** Roles are still loading: every role not held stays disabled. */
+  pending?: boolean;
+  /** Filter mode (a rule, not a grant): a first choice that clears every role, and no Admin implication. */
+  any?: string;
   /** The group's heading; defaults to Roles. */
   legend?: string;
 }
@@ -32,6 +36,8 @@ export function RolePicker({
   idPrefix = 'role',
   catalog,
   planHref,
+  pending = false,
+  any,
   legend = 'Roles',
 }: RolePickerProps) {
   const exclusive = exclusiveOf(roles);
@@ -43,9 +49,9 @@ export function RolePicker({
   function row(info: OrgRoleInfo, isAddOn: boolean) {
     const { role } = info;
     const checked = roles.includes(role);
-    const covered = exclusive !== null && exclusive !== role && isAddOn;
+    const covered = !any && exclusive !== null && exclusive !== role && isAddOn;
     const locked = !info.available && !checked;
-    const off = covered || locked;
+    const off = covered || locked || (pending && !checked);
     const id = `${idPrefix}-${role}`;
     const line = covered && isAddOn ? 'Included in Admin' : null;
     return (
@@ -99,6 +105,33 @@ export function RolePicker({
     );
   }
 
+  function anyRow(label: string) {
+    const checked = roles.length === 0;
+    const id = `${idPrefix}-any`;
+    return (
+      <label
+        htmlFor={id}
+        data-checked={checked || undefined}
+        className={cn(
+          'flex min-h-11 items-center gap-3 bg-surface-raised px-3 py-2.5 wl-colors',
+          'has-[:focus-visible]:outline-2 has-[:focus-visible]:-outline-offset-2 has-[:focus-visible]:outline-focus',
+          checked
+            ? 'cursor-not-allowed bg-accent-subtle'
+            : 'cursor-pointer hover:bg-state-hover-tint',
+        )}
+      >
+        <Checkbox
+          id={id}
+          checked={checked}
+          disabled={checked}
+          onCheckedChange={() => onChange([])}
+          className="pointer-coarse:-my-3 pointer-coarse:-ml-3"
+        />
+        <span className="text-sm font-medium text-fg-strong">{label}</span>
+      </label>
+    );
+  }
+
   return (
     <fieldset aria-describedby={error ? errorId : undefined} className="flex flex-col gap-2">
       <legend className="mb-2 text-sm font-medium text-fg">{legend}</legend>
@@ -108,6 +141,7 @@ export function RolePicker({
           error ? 'border-danger' : 'border-border-strong',
         )}
       >
+        {any ? anyRow(any) : null}
         <fieldset className="m-0 min-w-0 divide-y divide-border border-0 p-0">
           <legend className="sr-only">Level</legend>
           {levels.map((info) => row(info, false))}
