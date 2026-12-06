@@ -39,8 +39,6 @@ export class Flow {
   readonly sections: Section[] = [];
   page!: KitPage;
   y = 0;
-  /** The side of the next single code: codes alternate, so vertical neighbours sit diagonally. */
-  side: 'L' | 'R' = 'L';
   private last: Record<'L' | 'R', number> = { L: -1e9, R: -1e9 };
   private section: Section | null = null;
   readonly g: Grid;

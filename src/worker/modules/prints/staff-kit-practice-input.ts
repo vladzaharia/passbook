@@ -16,10 +16,20 @@ export interface PracticeCodes {
   notFound: string;
 }
 
+/** What a form page draws of a template's own pass. */
+export interface PassArt {
+  bg: string;
+  fg: string;
+  label: string;
+  logo: string;
+  fields: { label: string; value: string }[];
+}
+
 export interface PracticeTemplate {
   id: string;
   name: string;
   forms: KitForm[];
+  art: PassArt;
   /** `null` when the form pages draw no Paper (a Paper size is not known). */
   paperSize: string | null;
 }

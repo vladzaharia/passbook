@@ -41,9 +41,8 @@ export function row(f: Flow, r: RowSpec): void {
   const first = codes[0];
   const co = first ? codeOuter(first.drawing, area).outer : 0;
   const colW = first ? co + 2 * BRACKET + 4 : 0;
-  const bw = g.w - colW * (codes.length > 1 ? 2 : codes.length);
-  const left = codes.length > 1 || (codes.length === 1 && f.side === 'L');
-  const bx = g.x + (left ? colW : 0);
+  const bw = g.w - colW * codes.length;
+  const bx = g.x + colW * codes.length;
   const body = typeStyle('body', size);
   const cap = typeStyle('caption', size);
   const head = typeStyle('action', size);
@@ -56,9 +55,7 @@ export function row(f: Flow, r: RowSpec): void {
   else if (r.seeText) bodyH += f.page.pen.wrap(r.seeText, bw, cap, 3).length * lh(cap) + 1;
   const labelH = first ? 2 * lh(cap) : 0;
   const rowH = Math.max(bodyH, first ? co + LABEL_GAP + labelH : 0, 14) + PAD;
-  const sides: ('L' | 'R')[] = codes.length > 1 ? ['L', 'R'] : [f.side];
-  const shift = () => (first ? Math.max(0, ...sides.map((s) => f.codeY(s, f.y) - f.y)) : 0);
-  let lift = shift();
+  let lift = first ? Math.max(0, f.codeY('L', f.y) - f.y) : 0;
   if (f.y + lift + rowH > contentBottom(f.g)) {
     f.next();
     lift = 0;
@@ -66,13 +63,11 @@ export function row(f: Flow, r: RowSpec): void {
   const top = f.y + lift;
   const page = f.page;
   codes.forEach((c, i) => {
-    const side = sides[i] ?? 'L';
-    const x = side === 'L' ? g.x + BRACKET : g.x + g.w - co - BRACKET;
+    const x = g.x + BRACKET + i * colW;
     putCode(page, c.drawing, x, top, area);
-    f.noteCode(side, top + co + BRACKET);
+    f.noteCode('L', top + co + BRACKET);
     page.para(c.label, x, top + co + LABEL_GAP, co, cap, 2);
   });
-  if (codes.length === 1) f.side = f.side === 'L' ? 'R' : 'L';
   let y = top;
   if (r.disc) {
     page.rect({ x: bx, y, w: DISC, h: DISC }, { fill: meta.accent, r: DISC / 2 });
@@ -82,7 +77,7 @@ export function row(f: Flow, r: RowSpec): void {
   const tx = bx + (r.disc ? DISC + 2 : 0);
   page.text(r.title, tx, y + (DISC - lh(head)) / 2, head);
   if (r.tick) {
-    const tb = { x: bx + bw - TICK, y: y, w: TICK, h: TICK };
+    const tb = { x: g.x + g.w - TICK, y: y, w: TICK, h: TICK };
     page.rect(tb, { stroke: COLORS.ink, w: pt(0.75), r: 1 });
     page.text(PACK_COPY.trainer, tb.x - 2, y + (TICK - lh(cap)) / 2, cap, 'right', 0);
   }

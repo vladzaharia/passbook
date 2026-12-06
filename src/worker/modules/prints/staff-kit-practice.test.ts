@@ -1,9 +1,12 @@
 import { env } from 'cloudflare:test';
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
+import { embedFonts } from './pdf-fonts.ts';
+import { Pen, PT } from './pdf-kit.ts';
 import { pdfText } from './pdf-read.ts';
-import { renderPracticePack } from './staff-kit-practice.ts';
+import { layoutPracticePack, renderPracticePack } from './staff-kit-practice.ts';
 import { practiceInput } from './staff-kit-practice-fixtures.ts';
+import { KIT_PAPER_MM } from './staff-kit-tokens.ts';
 
 const render = (load: 'min' | 'typical' | 'max', paper: 'letter' | 'tabloid' = 'letter') =>
   renderPracticePack(env.ASSETS, practiceInput(load, paper), { greyscale: false });
@@ -28,6 +31,11 @@ describe('the Practice pack', () => {
 
   it('goes compact so a maximal pack stays short', async () => {
     expect((await PDFDocument.load(await render('max'))).getPageCount()).toBeLessThanOrEqual(18);
+  });
+
+  it('prints no placeholder braces', async () => {
+    for (const load of ['min', 'typical', 'max'] as const)
+      expect(await pdfText(await render(load))).not.toMatch(/[{}]/);
   });
 
   it('has a Lobby round only with a kiosk role', async () => {
@@ -56,5 +64,24 @@ describe('the Practice pack', () => {
     const lines = (s: string) => s.split('Scan the code on the card').length - 1;
     expect(lines(withCodes)).toBeGreaterThan(0);
     expect(lines(bare)).toBeLessThan(lines(withCodes));
+  });
+
+  it('keeps every Trainer box in one right-hand column', async () => {
+    const doc = await PDFDocument.create({ updateMetadata: false });
+    const size = KIT_PAPER_MM.letter;
+    const probe = await embedFonts(doc, env.ASSETS, true);
+    const pen = new Pen(
+      doc.addPage([size.w * PT, size.h * PT]),
+      probe,
+      false,
+      { lossy: false },
+      size.h,
+    );
+    const { pages } = layoutPracticePack(pen, 'letter', practiceInput('typical'));
+    const xs = new Set<number>();
+    for (const p of pages)
+      for (const it of p.items)
+        if (it.k === 'text' && it.text === 'Trainer') xs.add(Math.round(it.x * 100));
+    expect(xs.size).toBe(1);
   });
 });

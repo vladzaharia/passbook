@@ -1,4 +1,5 @@
 import type { TrainingRole } from '../../../shared/contracts/scan-practice.ts';
+import { SCAN_REASON_VARIANTS, TYPED_NUMBER_FLAG } from '../../../shared/copy/scan.ts';
 import { ROUND_COPY } from '../../../shared/copy/scan-practice.ts';
 import { ROLE_NAME } from '../../../shared/copy/scan-practice-cards.ts';
 import { PRESET_COPY } from '../../../shared/copy/scan-practice-presets.ts';
@@ -12,8 +13,16 @@ import {
 } from '../../../shared/staff-training/personas.ts';
 import type { PracticeStepDef } from '../../../shared/staff-training/round-types.ts';
 import { ROUNDS, scannerRoundSteps } from '../../../shared/staff-training/rounds.ts';
+import type { VerdictRef } from '../../../shared/staff-training/rule.ts';
 import { COLORS } from './pdf-kit.ts';
-import { fillExample, PACK_COPY, SOUND, verdictWords } from './staff-kit-practice-copy.ts';
+import { contentBottom } from './staff-kit-furniture.ts';
+import {
+  fillExample,
+  PACK_COPY,
+  SOUND,
+  type TagWords,
+  verdictWords,
+} from './staff-kit-practice-copy.ts';
 import { codeDrawing, type Flow } from './staff-kit-practice-flow.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';
 import { type RowCode, row } from './staff-kit-practice-row.ts';
@@ -34,6 +43,7 @@ export const personaLabel = (id: PersonaId): string =>
   [PERSONAS[id].label, PERSONAS[id].name].filter(Boolean).join(' · ');
 
 function personaCode(input: PracticeInput, id: PersonaId): RowCode | null {
+  if (id === 'morgan') return null;
   const text = id === 'p4' ? input.codes.notFound : input.codes.byPersona[id];
   return text ? { drawing: codeDrawing(text), label: personaLabel(id) } : null;
 }
@@ -50,10 +60,24 @@ export const roundsOn = (input: PracticeInput): RoundId[] =>
 export const roundName = (id: RoundId): string =>
   id === 'kiosk' ? PACK_COPY.lobby : ROUND_COPY[id].name;
 
+/** A typed number reads Typed number, Check ID. The app picks that line from the flag. */
+function stepWords(id: string, v: VerdictRef, template: string): TagWords {
+  if (id === 'scanner.wont_scan')
+    return {
+      ...verdictWords(v, { template }),
+      head: TYPED_NUMBER_FLAG,
+      sub: SCAN_REASON_VARIANTS.check_required.typedNumber,
+    };
+  return verdictWords(v, { template });
+}
+
+/** "Track ticked." is a UI state, not print copy. */
+const happenedOf = (id: string, text: string): string =>
+  id === 'kiosk.recover' ? PACK_COPY.lostTablet : text;
+
 /** One practice round: each step with its code, its action and the verdict it ends on. */
 export function round(f: Flow, input: PracticeInput, id: RoundId): void {
   f.start(roundName(id));
-  f.side = 'L';
   const body = typeStyle('body', f.meta.size);
   f.page.icon('flask-conical', f.g.x, f.y, 4.5, COLORS.ink);
   f.y +=
@@ -68,11 +92,6 @@ export function round(f: Flow, input: PracticeInput, id: RoundId): void {
         2,
       ),
     ) + 3;
-  if (id === 'scanner') {
-    f.page.text(PACK_COPY.aim, f.g.x, f.y, body);
-    f.page.text(PACK_COPY.noCode, f.g.x + f.g.w / 2, f.y, body);
-    f.y += 6;
-  }
   const steps = stepsOf(id, input);
   if (steps.some((s) => s.actions.includes('manager_pin'))) {
     f.y +=
@@ -107,9 +126,9 @@ export function round(f: Flow, input: PracticeInput, id: RoundId): void {
           notes.push(PACK_COPY.type.replace('{name}', PERSONAS[p].name.split(' ')[0] ?? ''));
       }
     }
-    let doText = fillExample(copy.instruction, { scenario, n: '3' });
+    let doText = fillExample(copy.instruction, { scenario, n: '3', action: 'Check in' });
     if (notes.length > 0) doText += ` (${notes.join(', ')})`;
-    const v = s.verdict ? verdictWords(s.verdict, { template }) : null;
+    const v = s.verdict ? stepWords(s.id, s.verdict, template) : null;
     row(f, {
       disc: String(i + 1),
       title: copy.title,
@@ -117,9 +136,16 @@ export function round(f: Flow, input: PracticeInput, id: RoundId): void {
       doText,
       ...(v && s.verdict
         ? { tag: v, tone: s.verdict.tone, sound: SOUND[s.verdict.tone] }
-        : { seeText: fillExample(copy.happened, { scenario, n: '3' }) }),
+        : { seeText: happenedOf(s.id, fillExample(copy.happened, { scenario, n: '3' })) }),
       codes: codes.slice(0, 2),
       tick: true,
     });
   });
+  if (id === 'scanner') {
+    const lh = f.page.pen.lineHeight(body);
+    f.need(lh + 2);
+    const y = Math.max(f.y + 2, contentBottom(f.g) - lh);
+    f.page.text(PACK_COPY.aim, f.g.x, y, body);
+    f.page.text(PACK_COPY.noCode, f.g.x + f.g.w / 2, y, body);
+  }
 }

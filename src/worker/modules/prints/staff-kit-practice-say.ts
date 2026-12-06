@@ -2,24 +2,26 @@ import { SCAN_REASON_COPY } from '../../../shared/copy/scan.ts';
 import { GUEST_SENTENCES, RULE_COPY } from '../../../shared/copy/scan-practice.ts';
 import type { PersonaId } from '../../../shared/staff-training/personas.ts';
 import {
-  OCCUPANCY_KEYS,
   type ReasonKey,
   RULE,
-  reasonTone,
   type VerdictRef,
   verdict,
 } from '../../../shared/staff-training/rule.ts';
+import { ACCESS_WAIVABLE } from '../scan/access.ts';
 import { fillExample, PACK_COPY, SOUND, verdictWords } from './staff-kit-practice-copy.ts';
 import type { Flow } from './staff-kit-practice-flow.ts';
 import { codeDrawing } from './staff-kit-practice-flow.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';
 import { personaLabel } from './staff-kit-practice-rounds.ts';
 import { row } from './staff-kit-practice-row.ts';
+import { type SayVerdict, sayVerdicts } from './staff-kit-practice-verdicts.ts';
 import { tagBox, tagHeight } from './staff-kit-tag.ts';
 import { typeStyle } from './staff-kit-tokens.ts';
 
-const REASONS = [...Object.keys(SCAN_REASON_COPY), ...OCCUPANCY_KEYS] as ReasonKey[];
-const GREEN: VerdictRef[] = [
+/** A refusal a manager may let through, per the access rules. */
+const isWaivable = (v: SayVerdict) => 'reason' in v.ref && ACCESS_WAIVABLE.has(v.ref.reason);
+
+const GREEN: Extract<VerdictRef, { tone: 'green' }>[] = [
   { tone: 'green', word: 'checkedIn' },
   { tone: 'green', word: 'checkedOut' },
 ];
@@ -32,10 +34,13 @@ export function sayPages(f: Flow, input: PracticeInput): void {
   const gap = 4;
   const colW = (f.g.w - gap) / 2;
   for (const r of RULE) {
-    const list: VerdictRef[] =
+    const list: SayVerdict[] =
       r.tone === 'green'
-        ? GREEN
-        : REASONS.filter((k) => reasonTone(k) === r.tone).map((k) => verdict(k));
+        ? GREEN.filter(
+            (v) => v.word === 'checkedIn' || input.door.modules.includes('ins_outs'),
+          ).map((ref) => ({ ref, words: verdictWords(ref, { template }) }))
+        : sayVerdicts(r.tone, input.door.modules, template, input.door.offline);
+    if (list.length === 0) continue;
     f.need(28);
     const hs = typeStyle('heading', f.meta.size);
     f.page.text(RULE_COPY[r.id].heading, f.g.x, f.y, hs);
@@ -50,15 +55,35 @@ export function sayPages(f: Flow, input: PracticeInput): void {
       .filter(Boolean)
       .join(' · ');
     f.y += f.page.para(line, f.g.x, f.y, f.g.w, cap, 3) + 2;
-    const rest = list;
-    const h = tagHeight(f.meta.size) + 1;
-    for (let i = 0; i < rest.length; i += 2) {
-      f.need(h);
-      rest.slice(i, i + 2).forEach((v, j) => {
-        const w = verdictWords(v, { template });
-        tagBox(f.page, { ...w, tone: v.tone }, f.g.x + j * (colW + gap), f.y, colW, f.meta.size);
-      });
-      f.y += h;
+    const groups: [string | null, SayVerdict[]][] =
+      r.tone === 'red'
+        ? [
+            [PACK_COPY.final, list.filter((v) => !isWaivable(v))],
+            [PACK_COPY.managerCan, list.filter(isWaivable)],
+          ]
+        : [[null, list]];
+    for (const [label, rest] of groups) {
+      if (rest.length === 0) continue;
+      if (label) {
+        f.need(tagHeight(f.meta.size) + 8);
+        f.page.text(label, f.g.x, f.y, typeStyle('heading', f.meta.size));
+        f.y += f.page.pen.lineHeight(typeStyle('heading', f.meta.size)) + 1;
+      }
+      const h = tagHeight(f.meta.size) + 1;
+      for (let i = 0; i < rest.length; i += 2) {
+        f.need(h);
+        rest.slice(i, i + 2).forEach((v, j) => {
+          tagBox(
+            f.page,
+            { ...v.words, tone: v.ref.tone },
+            f.g.x + j * (colW + gap),
+            f.y,
+            colW,
+            f.meta.size,
+          );
+        });
+        f.y += h;
+      }
     }
     f.y += 1;
   }
@@ -76,7 +101,6 @@ const RED: { reason: ReasonKey; icon: string; persona?: PersonaId }[] = [
 /** Red: no entry. The six red verdicts with their pictogram and, where there is one, the code. */
 export function redPage(f: Flow, input: PracticeInput): void {
   f.start(PACK_COPY.red);
-  f.side = 'L';
   const body = typeStyle('body', f.meta.size);
   f.y +=
     f.page.para(

@@ -10,6 +10,7 @@ import { passTemplates } from './repo-staff-kit-practice.ts';
 import { formTemplates } from './repo-staff-kit-signals.ts';
 import { editionOf } from './staff-kit-edition.ts';
 import { acceptedForms } from './staff-kit-forms.ts';
+import { passArtOf } from './staff-kit-practice-art-load.ts';
 import { PACK_COPY } from './staff-kit-practice-copy.ts';
 import type { PracticeCodes, PracticeInput } from './staff-kit-practice-input.ts';
 import { loadDoorInput } from './staff-kit-session.ts';
@@ -109,6 +110,12 @@ export async function loadPracticeInput(
     rows.map(async (r) => ({
       id: r.id,
       name: names.find((n) => n.id === r.id)?.name ?? r.id,
+      art: await passArtOf(
+        ctx,
+        r.id,
+        names.find((n) => n.id === r.id)?.name ?? r.id,
+        door.meta.orgName,
+      ),
       forms: (await acceptedForms(ctx, row.org_id, row.mode, [r.id])).forms,
       paperSize: r.has_paper === 1 ? r.paper_size : null,
     })),

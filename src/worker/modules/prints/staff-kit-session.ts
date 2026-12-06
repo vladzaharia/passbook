@@ -3,6 +3,7 @@ import type { KitPrintRequest } from '../../../shared/contracts/scan-practice.ts
 import { SessionHoursSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import { KIT_COPY } from '../../../shared/copy/scan-practice.ts';
 import { parseColor, type Rgb } from '../../../shared/pass-view/color.ts';
+import { offlineModeOf } from '../../../shared/scan-offline.ts';
 import { localDate } from '../../../shared/zoned.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -105,6 +106,7 @@ export async function loadDoorInput(
     forms: forms.forms,
     doorRows: doorRows(settings.data, undo),
     approvers,
+    offline: offlineModeOf(settings.data),
     modules: effectiveModules(
       req.setup,
       new Set([
