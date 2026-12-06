@@ -65,7 +65,7 @@ export const OTHER_STEP_COPY = {
     title: 'Who decides',
     instruction: 'Read the page. Then tap Next.',
     happened:
-      "Door decides yellow within the door's rules. Desk adds Let in with a reason. Manager approves. Red is final for everyone. Grey lets nobody in.",
+      "Door decides yellow within the door's rules. Desk adds Let in with a reason. A manager gives the Greenlight. Red is final for everyone. Grey lets nobody in.",
   },
   'approval.your_turn': {
     title: 'Your turn',
