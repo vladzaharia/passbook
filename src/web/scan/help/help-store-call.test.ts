@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { ScanApiError } from '../api/errors.ts';
 import { flush, req, setup } from './help-store.test-support.ts';
 
@@ -59,6 +59,95 @@ describe('Call manager', () => {
     await store.refreshMine();
     await flush();
     expect(store.getSnapshot().scannerHelp.s).toBe('expired');
+  });
+});
+
+describe('Call manager: retries, cancel, expiry, notes', () => {
+  afterEach(() => vi.useRealTimers());
+  const lost = () => new ScanApiError({ status: 0, code: 'network' });
+
+  it('keeps the key across a lost response and mints a new one after a refusal', async () => {
+    const { api, store } = setup();
+    api.raiseHelp.mockRejectedValueOnce(lost());
+    await expect(store.raiseScannerHelp()).rejects.toBeInstanceOf(ScanApiError);
+    api.raiseHelp.mockRejectedValueOnce(new ScanApiError({ status: 403, code: 'HELP_FORBIDDEN' }));
+    await expect(store.raiseScannerHelp()).rejects.toBeInstanceOf(ScanApiError);
+    api.raiseHelp.mockResolvedValue({ request: call(), responders: 1 } as never);
+    await store.raiseScannerHelp();
+    const keys = api.raiseHelp.mock.calls.map(
+      (c) => (c[0] as { idempotencyKey: string }).idempotencyKey,
+    );
+    expect(keys[1]).toBe(keys[0]);
+    expect(keys[2]).not.toBe(keys[1]);
+  });
+
+  it('cancel during an in-flight raise waits for it, then cancels', async () => {
+    const { api, store } = setup();
+    let land: (v: never) => void = () => undefined;
+    api.raiseHelp.mockReturnValue(new Promise((r) => (land = r as never)));
+    const raising = store.raiseScannerHelp();
+    const cancelling = store.cancelScannerHelp();
+    await Promise.resolve();
+    expect(api.cancelHelp).not.toHaveBeenCalled();
+    api.cancelHelp.mockResolvedValue(call({ state: 'cancelled', version: 1 }) as never);
+    land({ request: call(), responders: 1 } as never);
+    await raising;
+    await cancelling;
+    expect(api.cancelHelp).toHaveBeenCalledWith('c1');
+    expect(store.getSnapshot().scannerHelp).toEqual({ s: 'cancelled' });
+  });
+
+  it('shows expiry at expiresAt without another change, and not after dispose', async () => {
+    vi.useFakeTimers();
+    const { api, store, tick } = setup();
+    api.raiseHelp.mockResolvedValue({ request: call({ expiresAt: 5000 }), responders: 1 } as never);
+    const seen = vi.fn();
+    store.subscribe(seen);
+    await store.raiseScannerHelp();
+    seen.mockClear();
+    tick(4000);
+    vi.advanceTimersByTime(3000);
+    expect(seen).toHaveBeenCalledTimes(1);
+    expect(store.getSnapshot().scannerHelp.s).toBe('expired');
+    store.dispose();
+    expect(vi.getTimerCount()).toBe(0);
+  });
+
+  it('reads a 404 as expired, and does not cancel what is not live', async () => {
+    const { api, store } = setup();
+    api.raiseHelp.mockResolvedValue({ request: call(), responders: 1 } as never);
+    await store.raiseScannerHelp();
+    api.helpDetail.mockRejectedValue(new ScanApiError({ status: 404, code: 'not_found' }));
+    await store.stateChanged('c1');
+    expect(store.getSnapshot().scannerHelp).toEqual({ s: 'expired' });
+    await store.cancelScannerHelp();
+    expect(api.cancelHelp).not.toHaveBeenCalled();
+  });
+
+  it('logs a read failure that is not a 404 or a network error', async () => {
+    const { api, store } = setup();
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
+    api.helpDetail.mockRejectedValue(new ScanApiError({ status: 500, code: 'server' }));
+    await store.stateChanged('h1');
+    api.helpDetail.mockRejectedValue(lost());
+    await store.stateChanged('h1');
+    expect(log).toHaveBeenCalledTimes(1);
+    expect(log).toHaveBeenCalledWith('scan.help.read_failed', { status: 500 });
+    log.mockRestore();
+  });
+
+  it('adds a note to the live call, and none when there is no call', async () => {
+    const { api, store } = setup();
+    await store.addScannerHelpNote('jam');
+    expect(api.addHelpNote).not.toHaveBeenCalled();
+    api.raiseHelp.mockResolvedValue({ request: call(), responders: 1 } as never);
+    await store.raiseScannerHelp();
+    await store.addScannerHelpNote('jam');
+    expect(api.addHelpNote).toHaveBeenCalledWith('c1', {
+      body: 'jam',
+      idempotencyKey: expect.any(String),
+    });
+    expect(api.helpDetail).toHaveBeenCalledWith('c1', expect.anything());
   });
 });
 

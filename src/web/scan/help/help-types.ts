@@ -17,6 +17,7 @@ type HelpApi = Pick<
   | 'releaseHelp'
   | 'resolveHelp'
   | 'cancelHelp'
+  | 'addHelpNote'
   | 'approvalReceipts'
 >;
 

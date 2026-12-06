@@ -272,6 +272,7 @@ describe('createScanApi', () => {
         'approvalNotMe',
         'approvalReceipts',
         'activity',
+        'addHelpNote',
         'appDiagnostics',
         'addNote',
         'addPhoto',

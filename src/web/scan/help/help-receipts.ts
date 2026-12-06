@@ -1,6 +1,7 @@
 import type { z } from 'zod';
 import type { ScanApprovalReceiptSchema } from '../../../shared/contracts/scan-badges.ts';
 import type { ScanApi } from '../api/scan-api.ts';
+import { isExpectedHelpError, logHelpError } from './help-log.ts';
 
 export type ApprovalReceipt = z.infer<typeof ScanApprovalReceiptSchema>;
 
@@ -15,8 +16,9 @@ export function createReceipts(api: Pick<ScanApi, 'approvalReceipts'>, changed: 
       try {
         const read = await api.approvalReceipts(signal ? { signal } : {});
         items = [...read.items].sort((a, b) => b.at - a.at);
-      } catch {
-        // A device without a bound badge is refused; the next doorbell or open reads again.
+      } catch (error) {
+        // A device without a bound badge is refused (403); the next doorbell or open reads again.
+        if (!isExpectedHelpError(error, 403)) logHelpError('scan.help.receipts_failed', error);
         return;
       }
       changed();

@@ -6,9 +6,12 @@ import {
 } from '../../../shared/contracts/scan-help.ts';
 import { createRedeemer } from './auto-redeem.ts';
 import { withStepUp } from './help-api.ts';
+import { createCallManager } from './call-manager.ts';
+import { createExpiryTimer } from './expiry-timer.ts';
+import { isExpectedHelpError, logHelpError } from './help-log.ts';
 import { createReceipts } from './help-receipts.ts';
+import { buildSnapshot } from './help-snapshot.ts';
 import type { HelpDeps, HelpDetail, HelpRing, HelpSnapshot } from './help-types.ts';
-import { scannerHelpOf } from './requester.ts';
 
 /** A second doorbell for the same request inside this window is the same ring (socket and poll). */
 export const RING_DEDUPE_MS = 2000;
@@ -39,11 +42,6 @@ export function createHelpStore(d: HelpDeps) {
   const details = new Map<string, HelpDetail>();
   /** What each raise of ours found: how many were rung and whether the level could be reached. */
   const reach = new Map<string, { responders: number; reachable: boolean | null }>();
-  /** The Call manager request, and the raise in flight (a second tap joins it). */
-  let callId: string | null = null;
-  /** The Call manager request lapsed unanswered; the screen shows it until the next call. */
-  let lapsed = false;
-  let calling: Promise<ScanHelpRequest> | null = null;
   let snapshot: HelpSnapshot | null = null;
 
   const redeemer = createRedeemer({
@@ -68,16 +66,15 @@ export function createHelpStore(d: HelpDeps) {
         rung.delete(id);
         details.delete(id);
         reach.delete(id);
-        if (callId === id) {
-          callId = null;
-          lapsed = !isTerminal(r) || r.state === 'expired';
-        }
+        callManager.gone(id, !isTerminal(r) || r.state === 'expired');
       }
     }
   };
   const receipts = createReceipts(d.api, () => emit());
+  const expiry = createExpiryTimer(d.now, () => emit());
   const emit = () => {
     prune();
+    expiry.arm([...byId.values()].map((r) => r.expiresAt));
     snapshot = null;
     for (const l of listeners) l();
   };
@@ -98,11 +95,11 @@ export function createHelpStore(d: HelpDeps) {
       details.set(id, detail);
       merge(detail.request);
     } catch (error) {
-      // A 404 or a dropped connection leaves the row as it was: the next read decides.
       if ((error as { status?: number } | null)?.status === 404) {
         byId.delete(id);
         details.delete(id);
-      }
+        callManager.gone(id, true);
+      } else if (!isExpectedHelpError(error)) logHelpError('scan.help.read_failed', error);
     }
     emit();
   }
@@ -121,7 +118,8 @@ export function createHelpStore(d: HelpDeps) {
     let items: ScanHelpRequest[];
     try {
       items = (await d.api.listHelp({ open: true }, signal ? { signal } : {})).items;
-    } catch {
+    } catch (error) {
+      if (!isExpectedHelpError(error)) logHelpError('scan.help.list_failed', error);
       return;
     }
     const seen = new Set(byId.keys());
@@ -143,10 +141,10 @@ export function createHelpStore(d: HelpDeps) {
       for (const r of items) {
         mine.add(r.id);
         merge(r);
-        if (r.topic === 'scanner_help' && live(r)) callId ??= r.id;
+        if (r.topic === 'scanner_help' && live(r)) callManager.adopt(r.id);
       }
-    } catch {
-      // The poll or the next doorbell reads again.
+    } catch (error) {
+      if (!isExpectedHelpError(error)) logHelpError('scan.help.mine_failed', error);
     }
     emit();
   }
@@ -162,6 +160,11 @@ export function createHelpStore(d: HelpDeps) {
     return request;
   }
 
+  const isWaiting = (id: string) => {
+    const r = byId.get(id);
+    return r !== undefined && !isTerminal(r);
+  };
+
   const change = async (run: () => Promise<ScanHelpRequest>) => {
     try {
       return merge(await run());
@@ -169,33 +172,31 @@ export function createHelpStore(d: HelpDeps) {
       emit();
     }
   };
+  const callManager = createCallManager({
+    d,
+    request: (id) => byId.get(id),
+    live,
+    send,
+    change,
+    refresh: (id) => refreshOne(id),
+  });
 
   return {
     getSnapshot(): HelpSnapshot {
-      snapshot ??= {
-        open: [...byId.values()]
-          .filter((r) => live(r) && !mine.has(r.id))
-          .sort((a, b) => a.raisedAt - b.raisedAt),
-        mine: [...mine]
-          .map((id) => byId.get(id))
-          .filter((r): r is ScanHelpRequest => r !== undefined)
-          .sort((a, b) => b.raisedAt - a.raisedAt),
+      snapshot ??= buildSnapshot({
+        byId,
+        mine,
+        details,
+        reach,
+        receipts: receipts.items,
+        callId: callManager.id,
+        lapsed: callManager.lapsed,
         lastResponders,
         lastReachable,
         lastNeedsLevel,
-        details: Object.fromEntries(details),
-        receipts: receipts.items,
-        scannerHelp: callId
-          ? scannerHelpOf(
-              byId.get(callId) ?? null,
-              reach.get(callId)?.reachable ?? null,
-              reach.get(callId)?.responders ?? null,
-              d.now(),
-            )
-          : lapsed
-            ? { s: 'expired' }
-            : { s: 'idle' },
-      };
+        now: d.now(),
+        live,
+      });
       for (const r of snapshot.mine) if (isTerminal(r)) shown.add(r.id);
       return snapshot;
     },
@@ -215,35 +216,10 @@ export function createHelpStore(d: HelpDeps) {
       redeemer.hold(request.id, body);
       return change(async () => request);
     },
-    /**
-     * Call manager: one tap, no confirmation. A second tap while one is in flight or open joins it,
-     * and a retry of the raise carries the same key, so the server never holds two.
-     */
-    raiseScannerHelp(o: { note?: string } = {}): Promise<ScanHelpRequest> {
-      const held = callId ? byId.get(callId) : undefined;
-      if (held && live(held)) return Promise.resolve(held);
-      if (calling) return calling;
-      const body: ScanHelpRaise = {
-        kind: 'help',
-        topic: 'scanner_help',
-        idempotencyKey: d.newKey(),
-        ...(o.note ? { note: o.note } : {}),
-      };
-      calling = (async () => {
-        const request = await send(body);
-        callId = request.id;
-        lapsed = false;
-        return change(async () => request);
-      })().finally(() => {
-        calling = null;
-      });
-      return calling;
-    },
-    /** Takes back the Call manager request, if one is open. */
-    async cancelScannerHelp(): Promise<void> {
-      const id = callId;
-      if (id) await change(() => d.api.cancelHelp(id));
-    },
+    /** Call manager: one tap; a second tap joins the request open or in flight. */
+    raiseScannerHelp: (o: { note?: string } = {}) => callManager.raise(o),
+    cancelScannerHelp: () => callManager.cancel(),
+    addScannerHelpNote: (note: string) => callManager.addNote(note),
     cancel: (id: string) => change(() => d.api.cancelHelp(id)),
     claim: (id: string, version: number) => change(() => d.api.claimHelp(id, version)),
     release: (id: string) => change(() => d.api.releaseHelp(id)),
@@ -280,22 +256,17 @@ export function createHelpStore(d: HelpDeps) {
     refreshOne,
     /** One poll cycle: the open list for a responder, each waiting request of ours, and a retry of a held redeem. */
     async poll(signal?: AbortSignal) {
-      const waiting = [...mine].filter((id) => {
-        const r = byId.get(id);
-        return r !== undefined && !isTerminal(r);
-      });
+      const waiting = [...mine].filter(isWaiting);
       await Promise.all([refreshOpen(signal), ...waiting.map((id) => refreshOne(id, signal))]);
     },
     /** Ms until the next poll while the hub is away; null while the hub is up or nothing is waiting. */
     pollDelay(): number | null {
       if (hubUp) return null;
-      const waiting = [...mine].some((id) => {
-        const r = byId.get(id);
-        return r !== undefined && !isTerminal(r);
-      });
-      if (waiting) return REQUESTER_POLL_MS;
+      if ([...mine].some(isWaiting)) return REQUESTER_POLL_MS;
       return responder ? RESPONDER_POLL_MS : null;
     },
     holds: redeemer.holds,
+    /** Stops the expiry timeout when the screens leave. */
+    dispose: expiry.clear,
   };
 }

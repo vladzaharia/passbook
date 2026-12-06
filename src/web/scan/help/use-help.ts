@@ -93,5 +93,7 @@ export function useHelp(o: UseHelpOptions): {
     };
   }, [enabled, store]);
 
+  useEffect(() => () => store.dispose(), [store]);
+
   return { store, snapshot };
 }

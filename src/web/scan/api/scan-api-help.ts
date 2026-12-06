@@ -5,6 +5,10 @@ import {
   type ScanDeviceNotMeSchema,
 } from '../../../shared/contracts/scan-badges.ts';
 import {
+  ScanHelpNoteSchema,
+  type ScanHelpNoteRequestSchema,
+} from '../../../shared/contracts/scan-help-notes.ts';
+import {
   ScanHelpDetailSchema,
   ScanHelpListSchema,
   ScanHelpRaiseResponseSchema,
@@ -44,6 +48,8 @@ export function helpCalls(request: ScanRequest) {
       request('POST', path(id, 'resolve'), ScanHelpRequestSchema, body, call),
     cancelHelp: (id: string, call?: Call) =>
       request('POST', path(id, 'cancel'), ScanHelpRequestSchema, {}, call),
+    addHelpNote: (id: string, body: z.infer<typeof ScanHelpNoteRequestSchema>, call?: Call) =>
+      request('POST', path(id, 'notes'), ScanHelpNoteSchema, body, call),
     /** The approvals this person's badge gave in the last 24 h (the receipts). */
     approvalReceipts: (call?: Call) =>
       request('GET', '/approvals/receipts', ScanApprovalReceiptsSchema, undefined, call),

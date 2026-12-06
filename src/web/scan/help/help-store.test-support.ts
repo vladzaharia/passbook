@@ -54,6 +54,7 @@ export function setup() {
     releaseHelp: vi.fn(async () => req()),
     resolveHelp: vi.fn(async () => req({ state: 'approved', version: 2 })),
     cancelHelp: vi.fn(async () => req({ state: 'cancelled', version: 1 })),
+    addHelpNote: vi.fn(async () => ({}) as never),
     approvalReceipts: vi.fn(async () => ({ items: [] as never[] })),
   };
   const onRing = vi.fn();
