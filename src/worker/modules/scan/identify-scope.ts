@@ -4,7 +4,10 @@ import type { ScanActor } from './actor.ts';
 import { effectiveRole } from './rules.ts';
 
 /** The slice of an actor `mayIdentify` reads. */
-export type IdentifyActor = Pick<ScanActor, 'principal' | 'settings' | 'staff' | 'scanner' | 'scanningSession'>;
+export type IdentifyActor = Pick<
+  ScanActor,
+  'principal' | 'settings' | 'staff' | 'scanner' | 'scanningSession'
+>;
 
 /**
  * Who may use identify mode. A Console admin, a manager, a staff member with the `identify` flag,

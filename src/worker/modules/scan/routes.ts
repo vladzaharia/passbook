@@ -32,6 +32,7 @@ import { registerScanEnrollmentRoutes } from './routes-enrollment.ts';
 import { mountScanGuards } from './routes-guards.ts';
 import { registerScanHelpRoutes } from './routes-help.ts';
 import { registerScanHistoryRoutes } from './routes-history.ts';
+import { registerScanIdentifyRoutes } from './routes-identify.ts';
 import { registerScanOccupancyRoutes } from './routes-occupancy.ts';
 import { registerScanOfflineRoutes } from './routes-offline.ts';
 import { registerScanOverrideRoutes } from './routes-override.ts';
@@ -185,6 +186,7 @@ register(
 );
 
 registerScanReadRoutes(scanRoutes);
+registerScanIdentifyRoutes(scanRoutes);
 
 registerScanAssetRoute(scanRoutes);
 
