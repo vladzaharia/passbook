@@ -135,8 +135,15 @@ export function PairView({
         </div>
       )}
       {scanning ? null : (
-        <p className="scan-card-line text-center" data-testid="pair-legal">
-          {LEGAL_LINKS_TEXT.join(' | ').replaceAll('https://', '')}
+        <p
+          className="scan-card-line flex flex-wrap justify-center gap-x-4 text-center"
+          data-testid="pair-legal"
+        >
+          {LEGAL_LINKS_TEXT.map((line) => (
+            <span className="whitespace-nowrap" key={line}>
+              {line.replace('https://', '')}
+            </span>
+          ))}
         </p>
       )}
     </StageCard>
