@@ -1,0 +1,74 @@
+/* P7 Strip: one row. The short side is the whole layout, so type and spacing scale off height. */
+.cstage .layer.p7 {
+  --sp: calc(4 * var(--u));
+  --s1: calc(var(--sp) * 0.5);
+  --s2: var(--sp);
+  --s3: calc(var(--sp) * 1.5);
+  --s4: calc(var(--sp) * 2);
+  --pad: calc(var(--fw) + 9 * var(--u));
+  --mq-meta: calc(7 * var(--u));
+  --mq-line: calc(9 * var(--u));
+  --mq-greet: calc(11 * var(--u));
+  --mq-verdict: calc(20 * var(--u));
+  --mq-figure: calc(24 * var(--u));
+  --gl: calc(var(--mq-verdict) * 1.4);
+  grid-template-rows: 1fr;
+}
+.cstage .p7 .st {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  gap: var(--s4);
+  min-width: 0;
+  min-height: 0;
+}
+.cstage .p7 .st .tx {
+  align-items: flex-start;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+}
+.cstage .p7 .st .hl {
+  overflow-wrap: anywhere;
+}
+.cstage .p7 .st .ld {
+  border-width: clamp(3px, calc(0.9 * var(--u)), 8px);
+}
+.cstage .p7 .st h1.cstage-draft {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+.cstage .p7 .st .cstage-draft-label {
+  display: inline;
+  font-size: var(--mq-verdict);
+  font-weight: 700;
+}
+.cstage .p7 .st .cstage-draft-figure {
+  font-size: var(--mq-figure);
+}
+/* Below the strip aspect the short side is tall: keep one row and the word on one line. */
+@media (max-aspect-ratio: 12 / 5) {
+  .cstage .layer.p7 {
+    --sp: calc(2 * var(--u));
+    --mq-verdict: calc(11 * var(--u));
+    --mq-figure: calc(13 * var(--u));
+  }
+}
+@media (max-aspect-ratio: 1 / 1) {
+  .cstage .p7 .st {
+    justify-content: center;
+  }
+  .cstage .p7 .st h1.cstage-draft {
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: center;
+    gap: var(--s2);
+  }
+  .cstage .layer.p7 {
+    --mq-verdict: calc(10 * var(--u));
+    --mq-figure: calc(16 * var(--u));
+  }
+}

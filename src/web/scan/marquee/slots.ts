@@ -35,10 +35,14 @@ export const SLOT: Record<ScreenTone, Slot> = {
   checkedOut: { kind: 'out', tone: 'neu', bg: 'wash', frame: true, glyph: 'door' },
   rejected: { kind: 'desk', tone: 'neu', bg: 'sheet', frame: true, glyph: 'bell' },
   attention: { kind: 'desk', tone: 'neu', bg: 'sheet', frame: true, glyph: 'bell' },
-  undone: { kind: 'undone', tone: 'neu', bg: 'sheet', frame: true, glyph: 'undo' },
-  failed: { kind: 'offline', tone: 'off', bg: 'offline', frame: false, glyph: 'dots' },
+  undone: { kind: 'undone', tone: 'neu', bg: 'sheet', frame: false, glyph: 'undo' },
+  // A system failure reads as see-desk to the guest: never an error message on a public screen.
+  failed: { kind: 'desk', tone: 'neu', bg: 'sheet', frame: true, glyph: 'bell' },
   offline: { kind: 'offline', tone: 'off', bg: 'offline', frame: false, glyph: 'dots' },
 };
+
+/** Already in: a calm card on a verdict, never framed. Reached with `hold`, until MQ10 gives it a tone. */
+export const HOLD: Slot = { kind: 'hold', tone: 'neu', bg: 'sheet', frame: false, glyph: 'bell' };
 
 const VERDICT = new Set<SlotKind>(['in', 'out', 'desk', 'undone']);
 export const isVerdict = (tone: ScreenTone): boolean => VERDICT.has(SLOT[tone].kind);

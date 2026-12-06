@@ -17,6 +17,7 @@ export const MARQUEE_CASES = [
   'desk',
   'undone',
   'review',
+  'hold',
   'offline',
   'failed',
 ] as const;
@@ -24,7 +25,7 @@ export type MarqueeCase = (typeof MARQUEE_CASES)[number];
 
 const FIXTURE: Record<
   MarqueeCase,
-  Pick<MarqueeScreenProps, 'tone' | 'eyebrow' | 'note' | 'draft' | 'nfc' | 'paused'>
+  Pick<MarqueeScreenProps, 'tone' | 'eyebrow' | 'note' | 'draft' | 'hold' | 'nfc' | 'paused'>
 > = {
   idle: { tone: 'ready' },
   'idle-tap': { tone: 'ready', nfc: true },
@@ -32,15 +33,20 @@ const FIXTURE: Record<
   staff: { tone: 'ready' },
   'staff-pin': { tone: 'ready' },
   reading: { tone: 'checking' },
-  in: { tone: 'accepted', eyebrow: 'Welcome, Priya', note: 'Good until 10 PM' },
+  in: {
+    tone: 'accepted',
+    eyebrow: CUSTOMER_COPY.greet.replace('{name}', 'Priya'),
+    note: 'Good until 10 PM',
+  },
   out: { tone: 'checkedOut', eyebrow: 'See you soon' },
   desk: { tone: 'rejected' },
   undone: { tone: 'undone' },
   review: {
     tone: 'review',
-    draft: { label: CUSTOMER_COPY.eyebrowChecking, value: '$12.00' },
+    draft: { label: CUSTOMER_COPY.toPay, value: '$12.00' },
     note: 'Balance $3.00',
   },
+  hold: { tone: 'accepted', hold: true },
   offline: { tone: 'offline' },
   failed: { tone: 'failed' },
 };
@@ -81,11 +87,19 @@ function staffFor(scenario: MarqueeCase) {
   return undefined;
 }
 
-export function MarqueeVisual({ name }: { name: string | null }) {
-  const scenario = MARQUEE_CASES.find((c) => c === name) ?? 'in';
+const ROWS = [
+  { label: 'Ticket', value: 'General' },
+  { label: 'Section', value: 'B' },
+  { label: 'Row', value: '12' },
+  { label: 'Seat', value: '7' },
+];
+
+export function MarqueeVisual({ params }: { params: URLSearchParams }) {
+  const scenario = MARQUEE_CASES.find((c) => c === params.get('case')) ?? 'in';
   return (
     <MarqueeScreen
       {...FIXTURE[scenario]}
+      rows={ROWS}
       replay={1}
       clock={frozenClock}
       brandName="Rain City Fit"

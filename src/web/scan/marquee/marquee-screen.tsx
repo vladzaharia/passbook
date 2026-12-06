@@ -1,5 +1,7 @@
 import type { CustomerSub } from '../../../shared/copy/scan-customer.ts';
 import { SCREEN, type ScreenTone } from '../result/screen-look.ts';
+import type { LayerContent, PresetId } from './content.ts';
+import { usePreset } from './defaults.ts';
 import { Layer } from './layer.tsx';
 import './shared.css';
 import './type.css';
@@ -26,6 +28,12 @@ export interface MarqueeScreenProps {
   draft?: { label: string; value: string } | undefined;
   /** The draft is fading out: it was cancelled. */
   leaving?: boolean | undefined;
+  /** The idle reader cue (MQ5), drawn in the preset's cue slot. */
+  cue?: React.ReactNode;
+  /** The idle info modules (MQ7), drawn in the preset's modules slot. */
+  modules?: React.ReactNode;
+  /** Draw the Already-in card instead of the tone's own. */
+  hold?: boolean | undefined;
   /** The greeting line under the verdict, for example "Hi, Sam". */
   eyebrow?: string | undefined;
   /** The one line under the greeting. */
@@ -42,6 +50,14 @@ export interface MarqueeScreenProps {
   staff?: React.ReactNode;
   /** Time seam for the attract dwell and the pixel shift. */
   clock?: IdleClock | undefined;
+  /** Which layout to draw; when absent, the dev override or the default for the window's size. */
+  preset?: PresetId | undefined;
+  /** Details beside the verdict, for the presets that have room (Split, Desk). */
+  rows?: LayerContent['rows'];
+  /** Art for the poster pane (Split, Desk). */
+  poster?: LayerContent['poster'];
+  /** The org's time zone, for the Desk clock. */
+  timeZone?: LayerContent['timeZone'];
   style?: React.CSSProperties | undefined;
 }
 
@@ -50,7 +66,15 @@ export interface MarqueeScreenProps {
  * wash move around them. Held and refused cards are anonymous: the person and the reason never reach a
  * public wall.
  */
-export function MarqueeScreen({ style, staff, clock = realClock, ...content }: MarqueeScreenProps) {
+export function MarqueeScreen({
+  style,
+  staff,
+  clock = realClock,
+  preset: chosen,
+  ...rest
+}: MarqueeScreenProps) {
+  const preset = usePreset(chosen, true);
+  const content = { ...rest, preset };
   const handoff = useHandoff(content);
   const look = SCREEN[content.tone];
   const resting = content.paused || content.tone === 'ready';
