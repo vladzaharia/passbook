@@ -74,9 +74,7 @@ describe('Call manager: retries, cancel, expiry, notes', () => {
     await expect(store.raiseScannerHelp()).rejects.toBeInstanceOf(ScanApiError);
     api.raiseHelp.mockResolvedValue({ request: call(), responders: 1 } as never);
     await store.raiseScannerHelp();
-    const keys = api.raiseHelp.mock.calls.map(
-      (c) => (c[0] as { idempotencyKey: string }).idempotencyKey,
-    );
+    const keys = api.raiseHelp.mock.calls.map((c) => c[0]?.idempotencyKey);
     expect(keys[1]).toBe(keys[0]);
     expect(keys[2]).not.toBe(keys[1]);
   });

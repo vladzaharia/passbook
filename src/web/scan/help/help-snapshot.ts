@@ -1,6 +1,6 @@
 import type { ScanHelpRequest } from '../../../shared/contracts/scan-help.ts';
-import type { HelpDetail, HelpSnapshot } from './help-types.ts';
 import type { ApprovalReceipt } from './help-receipts.ts';
+import type { HelpDetail, HelpSnapshot } from './help-types.ts';
 import { scannerHelpOf } from './requester.ts';
 
 /** What the store holds, read once to build the snapshot the screens see. */

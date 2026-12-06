@@ -681,6 +681,7 @@
   "scan.postScanHelp",
   "scan.postScanHelpByIdCancel",
   "scan.postScanHelpByIdClaim",
+  "scan.postScanHelpByIdNotes",
   "scan.postScanHelpByIdRelease",
   "scan.postScanHelpByIdResolve",
   "scan.postScanKioskApprove",

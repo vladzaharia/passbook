@@ -5,10 +5,6 @@ import {
   type ScanDeviceNotMeSchema,
 } from '../../../shared/contracts/scan-badges.ts';
 import {
-  ScanHelpNoteSchema,
-  type ScanHelpNoteRequestSchema,
-} from '../../../shared/contracts/scan-help-notes.ts';
-import {
   ScanHelpDetailSchema,
   ScanHelpListSchema,
   ScanHelpRaiseResponseSchema,
@@ -16,6 +12,10 @@ import {
   ScanHelpRequestSchema,
   type ScanHelpResolveSchema,
 } from '../../../shared/contracts/scan-help.ts';
+import {
+  type ScanHelpNoteRequestSchema,
+  ScanHelpNoteSchema,
+} from '../../../shared/contracts/scan-help-notes.ts';
 import type { Call, ScanRequest } from './scan-api-support.ts';
 
 const path = (id: string, verb?: string) =>

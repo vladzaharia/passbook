@@ -44,7 +44,10 @@ export function setup() {
   const api = {
     act: vi.fn(async () => ({ kind: 'ok' }) as never),
     undo: vi.fn(async () => ({ kind: 'ok' }) as never),
-    raiseHelp: vi.fn(async () => ({ request: req(), responders: 2 })),
+    raiseHelp: vi.fn(async (_body?: { idempotencyKey: string }) => ({
+      request: req(),
+      responders: 2,
+    })),
     listHelp: vi.fn(async () => ({ items: [] as ScanHelpRequest[], nextCursor: null })),
     helpDetail: vi.fn(async () => ({
       request: req(),

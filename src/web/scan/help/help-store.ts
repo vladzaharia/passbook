@@ -5,9 +5,9 @@ import {
   type ScanHelpResolve,
 } from '../../../shared/contracts/scan-help.ts';
 import { createRedeemer } from './auto-redeem.ts';
-import { withStepUp } from './help-api.ts';
 import { createCallManager } from './call-manager.ts';
 import { createExpiryTimer } from './expiry-timer.ts';
+import { withStepUp } from './help-api.ts';
 import { isExpectedHelpError, logHelpError } from './help-log.ts';
 import { createReceipts } from './help-receipts.ts';
 import { buildSnapshot } from './help-snapshot.ts';

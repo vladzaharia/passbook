@@ -5,10 +5,10 @@ import {
   type ScanHelpNoteRequestSchema,
 } from '../../../shared/contracts/scan-help-notes.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { isKioskDevice } from '../kiosk/help-view.ts';
 import type { ScanActor } from './guard.ts';
 import { assertLive, helpInReach } from './help-claim.ts';
 import { helpError, ringHelp } from './help-raise-errors.ts';
-import { isKioskDevice } from '../kiosk/help-view.ts';
 import { type HelpNoteRow, helpNoteByKey, helpNotesOf, insertHelpNote } from './repo-help-notes.ts';
 
 const noteOf = (n: HelpNoteRow, by: string): ScanHelpNote => ({
