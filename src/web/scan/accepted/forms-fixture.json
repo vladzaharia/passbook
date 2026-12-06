@@ -1,0 +1,809 @@
+{
+  "org": { "name": "Northwind Climbing", "color": "#b5400a" },
+  "template": "Day pass",
+  "holder": "Robin Practice",
+  "passJson": {
+    "formatVersion": 1,
+    "description": "Day pass",
+    "organizationName": "Northwind Climbing",
+    "backgroundColor": "rgb(3,82,142)",
+    "foregroundColor": "rgb(255,255,255)",
+    "labelColor": "rgb(191,228,251)",
+    "logoText": "Northwind Climbing",
+    "sharingProhibited": true,
+    "barcodes": [
+      {
+        "format": "PKBarcodeFormatQR",
+        "message": "SCAN-XYZ-0001",
+        "messageEncoding": "iso-8859-1",
+        "altText": "DAY-0001"
+      }
+    ],
+    "posterGeneric": {
+      "headerFields": [{ "key": "plan-poster", "label": "Pass", "value": "Day pass" }],
+      "primaryFields": [{ "key": "holder-poster", "value": "Robin Practice" }],
+      "footerFields": [{ "key": "member-poster", "label": "Pass ID", "value": "DAY-0001" }],
+      "backFields": [
+        { "key": "message-poster", "label": "Message", "value": "" },
+        {
+          "key": "hours-poster",
+          "label": "Hours",
+          "value": "Until midnight on the day of the first visit."
+        },
+        {
+          "key": "terms-poster",
+          "label": "Terms",
+          "value": "Good for one day, any number of entries. It's for you only."
+        },
+        { "key": "contact-poster", "label": "Contact", "value": "" },
+        { "key": "pass-service-poster", "label": "Pass service", "value": "" }
+      ]
+    },
+    "generic": {
+      "headerFields": [{ "key": "plan", "label": "Pass", "value": "Day pass" }],
+      "primaryFields": [{ "key": "holder", "label": "Name", "value": "Robin Practice" }],
+      "secondaryFields": [],
+      "auxiliaryFields": [{ "key": "member", "label": "Pass ID", "value": "DAY-0001" }],
+      "backFields": [
+        { "key": "message", "label": "Message", "value": "", "changeMessage": "%@" },
+        {
+          "key": "hours",
+          "label": "Hours",
+          "value": "Until midnight on the day of the first visit."
+        },
+        {
+          "key": "terms",
+          "label": "Terms",
+          "value": "Good for one day, any number of entries. It's for you only."
+        },
+        { "key": "contact", "label": "Contact", "value": "" },
+        { "key": "pass-service", "label": "Pass service", "value": "" }
+      ]
+    },
+    "passTypeIdentifier": "pass.im.plrs.wallet",
+    "teamIdentifier": "48H7CLBV8Y",
+    "serialNumber": "SER-0001",
+    "authenticationToken": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "webServiceURL": "https://wallet.example/wallet"
+  },
+  "view": {
+    "style": "posterGeneric",
+    "target": "ios27",
+    "layout": {
+      "target": "ios27",
+      "style": "posterGeneric",
+      "poster": false,
+      "degraded": false,
+      "header": [
+        {
+          "key": "plan-poster",
+          "label": "Pass",
+          "text": "Day pass",
+          "segments": [{ "text": "Day pass" }],
+          "align": "natural"
+        }
+      ],
+      "primary": [
+        {
+          "key": "holder-poster",
+          "text": "Robin Practice",
+          "segments": [{ "text": "Robin Practice" }],
+          "align": "natural"
+        }
+      ],
+      "secondary": [],
+      "auxiliary": [],
+      "footer": [
+        {
+          "key": "member-poster",
+          "label": "Pass ID",
+          "text": "DAY-0001",
+          "segments": [{ "text": "DAY-0001" }],
+          "align": "natural"
+        }
+      ],
+      "back": [
+        {
+          "key": "message-poster",
+          "label": "Message",
+          "text": "",
+          "segments": [],
+          "align": "natural"
+        },
+        {
+          "key": "hours-poster",
+          "label": "Hours",
+          "text": "Until midnight on the day of the first visit.",
+          "segments": [{ "text": "Until midnight on the day of the first visit." }],
+          "align": "natural"
+        },
+        {
+          "key": "terms-poster",
+          "label": "Terms",
+          "text": "Good for one day, any number of entries. It's for you only.",
+          "segments": [{ "text": "Good for one day, any number of entries. It's for you only." }],
+          "align": "natural"
+        },
+        {
+          "key": "contact-poster",
+          "label": "Contact",
+          "text": "",
+          "segments": [],
+          "align": "natural"
+        },
+        {
+          "key": "pass-service-poster",
+          "label": "Pass service",
+          "text": "",
+          "segments": [],
+          "align": "natural"
+        }
+      ],
+      "additionalInfo": [],
+      "overflow": [],
+      "barcode": {
+        "format": "PKBarcodeFormatQR",
+        "bcid": "qrcode",
+        "message": "SCAN-XYZ-0001",
+        "square": true,
+        "altText": "DAY-0001"
+      },
+      "actions": [],
+      "approximate": false
+    },
+    "layouts": {
+      "ios27": {
+        "target": "ios27",
+        "style": "posterGeneric",
+        "poster": false,
+        "degraded": false,
+        "header": [
+          {
+            "key": "plan-poster",
+            "label": "Pass",
+            "text": "Day pass",
+            "segments": [{ "text": "Day pass" }],
+            "align": "natural"
+          }
+        ],
+        "primary": [
+          {
+            "key": "holder-poster",
+            "text": "Robin Practice",
+            "segments": [{ "text": "Robin Practice" }],
+            "align": "natural"
+          }
+        ],
+        "secondary": [],
+        "auxiliary": [],
+        "footer": [
+          {
+            "key": "member-poster",
+            "label": "Pass ID",
+            "text": "DAY-0001",
+            "segments": [{ "text": "DAY-0001" }],
+            "align": "natural"
+          }
+        ],
+        "back": [
+          {
+            "key": "message-poster",
+            "label": "Message",
+            "text": "",
+            "segments": [],
+            "align": "natural"
+          },
+          {
+            "key": "hours-poster",
+            "label": "Hours",
+            "text": "Until midnight on the day of the first visit.",
+            "segments": [{ "text": "Until midnight on the day of the first visit." }],
+            "align": "natural"
+          },
+          {
+            "key": "terms-poster",
+            "label": "Terms",
+            "text": "Good for one day, any number of entries. It's for you only.",
+            "segments": [{ "text": "Good for one day, any number of entries. It's for you only." }],
+            "align": "natural"
+          },
+          {
+            "key": "contact-poster",
+            "label": "Contact",
+            "text": "",
+            "segments": [],
+            "align": "natural"
+          },
+          {
+            "key": "pass-service-poster",
+            "label": "Pass service",
+            "text": "",
+            "segments": [],
+            "align": "natural"
+          }
+        ],
+        "additionalInfo": [],
+        "overflow": [],
+        "barcode": {
+          "format": "PKBarcodeFormatQR",
+          "bcid": "qrcode",
+          "message": "SCAN-XYZ-0001",
+          "square": true,
+          "altText": "DAY-0001"
+        },
+        "actions": [],
+        "approximate": false
+      },
+      "legacy": {
+        "target": "legacy",
+        "style": "generic",
+        "poster": false,
+        "degraded": false,
+        "header": [
+          {
+            "key": "plan",
+            "label": "Pass",
+            "text": "Day pass",
+            "segments": [{ "text": "Day pass" }],
+            "align": "natural"
+          }
+        ],
+        "primary": [
+          {
+            "key": "holder",
+            "label": "Name",
+            "text": "Robin Practice",
+            "segments": [{ "text": "Robin Practice" }],
+            "align": "natural"
+          }
+        ],
+        "secondary": [],
+        "auxiliary": [
+          [
+            {
+              "key": "member",
+              "label": "Pass ID",
+              "text": "DAY-0001",
+              "segments": [{ "text": "DAY-0001" }],
+              "align": "natural"
+            }
+          ]
+        ],
+        "footer": [],
+        "back": [
+          { "key": "message", "label": "Message", "text": "", "segments": [], "align": "natural" },
+          {
+            "key": "hours",
+            "label": "Hours",
+            "text": "Until midnight on the day of the first visit.",
+            "segments": [{ "text": "Until midnight on the day of the first visit." }],
+            "align": "natural"
+          },
+          {
+            "key": "terms",
+            "label": "Terms",
+            "text": "Good for one day, any number of entries. It's for you only.",
+            "segments": [{ "text": "Good for one day, any number of entries. It's for you only." }],
+            "align": "natural"
+          },
+          { "key": "contact", "label": "Contact", "text": "", "segments": [], "align": "natural" },
+          {
+            "key": "pass-service",
+            "label": "Pass service",
+            "text": "",
+            "segments": [],
+            "align": "natural"
+          }
+        ],
+        "additionalInfo": [],
+        "overflow": [],
+        "barcode": {
+          "format": "PKBarcodeFormatQR",
+          "bcid": "qrcode",
+          "message": "SCAN-XYZ-0001",
+          "square": true,
+          "altText": "DAY-0001"
+        },
+        "actions": [],
+        "approximate": false
+      }
+    },
+    "hasAlternate": true,
+    "organizationName": "Northwind Climbing",
+    "description": "Day pass",
+    "logoText": "Northwind Climbing",
+    "colors": {
+      "background": "rgb(3, 82, 142)",
+      "foreground": "rgb(255, 255, 255)",
+      "label": "rgb(191, 228, 251)",
+      "dark": true
+    },
+    "images": {},
+    "upcoming": [],
+    "voided": false,
+    "expired": false,
+    "invalid": null,
+    "suppressHeaderDarkening": false,
+    "locations": [],
+    "locale": "en",
+    "warnings": []
+  },
+  "now": "2026-10-31T12:00:00.000Z",
+  "timeZone": "America/Los_Angeles",
+  "card": {
+    "content": {
+      "brand": "Northwind Climbing",
+      "kind": "membership",
+      "ink": "colour",
+      "colors": { "bg": "#03528e", "fg": "#ffffff", "label": "#bfe4fb" },
+      "logo": true,
+      "title": "Robin Practice",
+      "kicker": "Day pass",
+      "noun": "pass",
+      "once": false,
+      "schedule": [
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      ],
+      "zoneNamed": false,
+      "holder": "Robin Practice",
+      "type": "Day pass",
+      "facts": [],
+      "info": { "typeLabel": "Pass" },
+      "photo": false,
+      "bring": ["Your card or phone pass"],
+      "help": [],
+      "terms": "Good for one day, any number of entries. It's for you only.",
+      "extras": [],
+      "mrz": [
+        "P<PBKPRACTICE<<ROBIN<<<<<<<<<<<<<<<<<<<<<<<<",
+        "00000000000000<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<"
+      ]
+    },
+    "design": {
+      "size": "cr80",
+      "barcode": "qr",
+      "fields": [],
+      "holder": true,
+      "kind": "membership",
+      "ink": "colour",
+      "fold": true,
+      "buddy": false,
+      "derived": false
+    },
+    "code": "H6K34V5JW3T834MM494VM3W59W3WWK9J",
+    "drawing": {
+      "viewBox": "-16 -16 132 132",
+      "paths": [
+        {
+          "d": "M0 100L28 100L28 72L0 72ZM32 100L52 100L52 96L56 96L56 92L44 92L44 88L40 88L40 92L36 92L36 96L32 96ZM64 100L72 100L72 96L68 96L68 92L60 92L60 96L64 96ZM84 100L92 100L92 96L84 96ZM96 100L100 100L100 92L96 92ZM4 96L4 76L24 76L24 96ZM72 96L76 96L76 92L72 92ZM80 96L84 96L84 92L80 92ZM8 92L20 92L20 80L8 80ZM32 92L36 92L36 84L32 84ZM56 92L60 92L60 88L56 88ZM68 92L72 92L72 88L68 88ZM84 92L88 92L88 88L84 88ZM92 92L96 92L96 88L100 88L100 84L92 84ZM72 88L76 88L76 84L80 84L80 88L84 88L84 72L88 72L88 80L96 80L96 76L92 76L92 72L96 72L96 76L100 76L100 68L96 68L96 64L92 64L92 68L84 68L84 64L80 64L80 56L76 56L76 52L72 52L72 60L76 60L76 64L68 64L68 52L72 52L72 44L64 44L64 52L60 52L60 60L64 60L64 80L60 80L60 84L72 84ZM36 84L44 84L44 80L40 80L40 72L44 72L44 68L32 68L32 80L36 80ZM52 84L56 84L56 80L52 80ZM44 80L48 80L48 76L44 76ZM56 80L60 80L60 68L52 68L52 72L56 72ZM68 80L68 68L80 68L80 80ZM72 76L76 76L76 72L72 72ZM12 68L16 68L16 64L12 64ZM24 68L28 68L28 64L24 64ZM48 68L52 68L52 64L48 64ZM0 64L4 64L4 60L0 60ZM16 64L20 64L20 56L16 56L16 52L20 52L20 56L24 56L24 52L28 52L28 48L24 48L24 44L28 44L28 48L32 48L32 44L36 44L36 40L24 40L24 36L32 36L32 32L20 32L20 40L16 40L16 32L8 32L8 40L12 40L12 48L8 48L8 44L0 44L0 52L8 52L8 56L4 56L4 60L16 60ZM44 64L48 64L48 56L52 56L52 44L48 44L48 40L44 40L44 56L32 56L32 52L28 52L28 56L24 56L24 60L44 60ZM52 64L56 64L56 56L52 56ZM88 64L92 64L92 56L88 56ZM96 64L100 64L100 60L96 60ZM80 56L88 56L88 52L84 52L84 48L80 48ZM96 56L100 56L100 44L96 44L96 40L92 40L92 36L88 36L88 52L96 52ZM32 52L36 52L36 48L32 48ZM56 52L60 52L60 48L56 48ZM16 48L16 44L20 44L20 48ZM76 48L80 48L80 44L76 44ZM52 44L56 44L56 40L52 40ZM72 44L76 44L76 40L72 40ZM36 40L40 40L40 36L44 36L44 32L48 32L48 28L44 28L44 20L48 20L48 28L52 28L52 24L56 24L56 28L52 28L52 32L56 32L56 40L60 40L60 36L64 36L64 40L68 40L68 24L64 24L64 32L60 32L60 20L52 20L52 16L40 16L40 32L36 32ZM96 40L100 40L100 32L92 32L92 36L96 36ZM0 36L4 36L4 32L0 32ZM48 36L52 36L52 32L48 32ZM72 36L76 36L76 32L72 32ZM84 36L88 36L88 32L84 32ZM32 32L36 32L36 24L32 24ZM0 28L28 28L28 0L0 0ZM72 28L100 28L100 0L72 0ZM4 24L4 4L24 4L24 24ZM76 24L76 4L96 4L96 24ZM8 20L20 20L20 8L8 8ZM60 20L64 20L64 16L60 16ZM80 20L92 20L92 8L80 8ZM32 16L40 16L40 8L36 8L36 12L32 12ZM44 12L48 12L48 8L52 8L52 0L44 0L44 4L40 4L40 8L44 8ZM52 12L60 12L60 8L52 8ZM64 12L68 12L68 4L60 4L60 8L64 8ZM32 8L36 8L36 0L32 0ZM56 4L60 4L60 0L56 0Z",
+          "fillRule": "evenodd"
+        }
+      ],
+      "kind": "qr",
+      "modules": 25,
+      "quiet": 4,
+      "symbol": 100,
+      "whole": 132
+    },
+    "mark": "full"
+  },
+  "paper": {
+    "content": {
+      "brand": "Northwind Climbing",
+      "kind": "membership",
+      "ink": "colour",
+      "colors": { "bg": "#03528e", "fg": "#ffffff", "label": "#bfe4fb" },
+      "logo": true,
+      "title": "Robin Practice",
+      "kicker": "Day pass",
+      "noun": "pass",
+      "once": false,
+      "schedule": [
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ],
+        [
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true
+        ]
+      ],
+      "zoneNamed": false,
+      "holder": "Robin Practice",
+      "type": "Day pass",
+      "facts": [],
+      "info": { "typeLabel": "Pass" },
+      "photo": false,
+      "bring": ["Your card or phone pass"],
+      "help": [],
+      "terms": "Good for one day, any number of entries. It's for you only.",
+      "extras": [],
+      "mrz": [
+        "P<PBKPRACTICE<<ROBIN<<<<<<<<<<<<<<<<<<<<<<<<",
+        "00000000000000<<<<<<<<<<<<<<<<<<<<<<<<<<<<<<"
+      ]
+    },
+    "design": {
+      "size": "letter",
+      "barcode": "qr",
+      "fields": [],
+      "holder": true,
+      "kind": "membership",
+      "ink": "colour",
+      "fold": true,
+      "buddy": false,
+      "derived": false
+    },
+    "code": "H6K34V5JW3T834MM494VM3W59W3WWK9J",
+    "drawing": {
+      "viewBox": "-16 -16 132 132",
+      "paths": [
+        {
+          "d": "M0 100L28 100L28 72L0 72ZM32 100L52 100L52 96L56 96L56 92L44 92L44 88L40 88L40 92L36 92L36 96L32 96ZM64 100L72 100L72 96L68 96L68 92L60 92L60 96L64 96ZM84 100L92 100L92 96L84 96ZM96 100L100 100L100 92L96 92ZM4 96L4 76L24 76L24 96ZM72 96L76 96L76 92L72 92ZM80 96L84 96L84 92L80 92ZM8 92L20 92L20 80L8 80ZM32 92L36 92L36 84L32 84ZM56 92L60 92L60 88L56 88ZM68 92L72 92L72 88L68 88ZM84 92L88 92L88 88L84 88ZM92 92L96 92L96 88L100 88L100 84L92 84ZM72 88L76 88L76 84L80 84L80 88L84 88L84 72L88 72L88 80L96 80L96 76L92 76L92 72L96 72L96 76L100 76L100 68L96 68L96 64L92 64L92 68L84 68L84 64L80 64L80 56L76 56L76 52L72 52L72 60L76 60L76 64L68 64L68 52L72 52L72 44L64 44L64 52L60 52L60 60L64 60L64 80L60 80L60 84L72 84ZM36 84L44 84L44 80L40 80L40 72L44 72L44 68L32 68L32 80L36 80ZM52 84L56 84L56 80L52 80ZM44 80L48 80L48 76L44 76ZM56 80L60 80L60 68L52 68L52 72L56 72ZM68 80L68 68L80 68L80 80ZM72 76L76 76L76 72L72 72ZM12 68L16 68L16 64L12 64ZM24 68L28 68L28 64L24 64ZM48 68L52 68L52 64L48 64ZM0 64L4 64L4 60L0 60ZM16 64L20 64L20 56L16 56L16 52L20 52L20 56L24 56L24 52L28 52L28 48L24 48L24 44L28 44L28 48L32 48L32 44L36 44L36 40L24 40L24 36L32 36L32 32L20 32L20 40L16 40L16 32L8 32L8 40L12 40L12 48L8 48L8 44L0 44L0 52L8 52L8 56L4 56L4 60L16 60ZM44 64L48 64L48 56L52 56L52 44L48 44L48 40L44 40L44 56L32 56L32 52L28 52L28 56L24 56L24 60L44 60ZM52 64L56 64L56 56L52 56ZM88 64L92 64L92 56L88 56ZM96 64L100 64L100 60L96 60ZM80 56L88 56L88 52L84 52L84 48L80 48ZM96 56L100 56L100 44L96 44L96 40L92 40L92 36L88 36L88 52L96 52ZM32 52L36 52L36 48L32 48ZM56 52L60 52L60 48L56 48ZM16 48L16 44L20 44L20 48ZM76 48L80 48L80 44L76 44ZM52 44L56 44L56 40L52 40ZM72 44L76 44L76 40L72 40ZM36 40L40 40L40 36L44 36L44 32L48 32L48 28L44 28L44 20L48 20L48 28L52 28L52 24L56 24L56 28L52 28L52 32L56 32L56 40L60 40L60 36L64 36L64 40L68 40L68 24L64 24L64 32L60 32L60 20L52 20L52 16L40 16L40 32L36 32ZM96 40L100 40L100 32L92 32L92 36L96 36ZM0 36L4 36L4 32L0 32ZM48 36L52 36L52 32L48 32ZM72 36L76 36L76 32L72 32ZM84 36L88 36L88 32L84 32ZM32 32L36 32L36 24L32 24ZM0 28L28 28L28 0L0 0ZM72 28L100 28L100 0L72 0ZM4 24L4 4L24 4L24 24ZM76 24L76 4L96 4L96 24ZM8 20L20 20L20 8L8 8ZM60 20L64 20L64 16L60 16ZM80 20L92 20L92 8L80 8ZM32 16L40 16L40 8L36 8L36 12L32 12ZM44 12L48 12L48 8L52 8L52 0L44 0L44 4L40 4L40 8L44 8ZM52 12L60 12L60 8L52 8ZM64 12L68 12L68 4L60 4L60 8L64 8ZM32 8L36 8L36 0L32 0ZM56 4L60 4L60 0L56 0Z",
+          "fillRule": "evenodd"
+        }
+      ],
+      "kind": "qr",
+      "modules": 25,
+      "quiet": 4,
+      "symbol": 100,
+      "whole": 132
+    },
+    "mark": "full"
+  }
+}

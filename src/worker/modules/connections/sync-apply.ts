@@ -1,11 +1,8 @@
 import type { UpstreamRecord } from '../../connectors/types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { getDeps } from './deps.ts';
-import { applyInboundDelete } from './ops-inbound.ts';
 import { noteUnboundRecord } from './record-gates.ts';
-import type { Incoming } from './record-helpers.ts';
 import {
-  applyIncoming,
   type ConnectionReleaseSnapshot,
   emptyTotals,
   type ReleaseBlockCode,
@@ -16,14 +13,13 @@ import type { ConnectionRow } from './repo.ts';
 import { sameSyncPass } from './repo-pass-snapshot.ts';
 import { listPassesByRefs } from './repo-passes.ts';
 import { type Failure, type Prepared, paceMs } from './runtime.ts';
+import { applyOne } from './sync-apply-one.ts';
 import { type StaleCode, syncKeysetCurrent } from './sync-context.ts';
 import {
   type ApplyExtra,
   type ChangeItemResult,
-  fetchAndApply,
   markStale,
   prefetchPasses,
-  recordOutcome,
   stalePassCode,
 } from './sync-fetch.ts';
 import { finishObservedChange } from './sync-observed.ts';
@@ -42,6 +38,8 @@ export type Change = {
   ref: string;
   record?: UpstreamRecord | undefined;
   deleted?: boolean;
+  /** The source no longer lists a linked ref: onMissing applies and the link stays, so a restored row updates the same pass. */
+  missing?: boolean;
   /** False: only an update; a missing pass is not created. Absent: may create. */
   create?: boolean;
   /** Source order (ms) and the delivery's event id (tie-break). */
@@ -193,7 +191,12 @@ export async function applyChanges(
       } else if (pass && pass.credentialKeysetCommitment !== credentialKeysetCommitment) {
         markStale(extra);
         return;
-      } else if (!change.deleted && !change.record && staleFetchRefs.has(change.ref)) {
+      } else if (
+        !change.deleted &&
+        !change.missing &&
+        !change.record &&
+        staleFetchRefs.has(change.ref)
+      ) {
         markStale(extra, staleFetchRefs.get(change.ref));
         return;
       }
@@ -207,26 +210,17 @@ export async function applyChanges(
       };
       let result: ChangeItemResult;
       try {
-        if (change.deleted) {
-          result = await applyInboundDelete(sctx, workConn, change.ref, itemOptions);
-          recordOutcome(totals, extra, result);
-        } else if (change.record) {
-          const incoming: Incoming = { kind: 'record', record: change.record };
-          result = await applyIncoming(sctx, workConn, change.ref, incoming, itemOptions);
-          recordOutcome(totals, extra, result);
-        } else {
-          result = await fetchAndApply(
-            sctx,
-            workConn,
-            prep,
-            change.ref,
-            'connection',
-            totals,
-            failures,
-            extra,
-            retained,
-          );
-        }
+        result = await applyOne(
+          sctx,
+          workConn,
+          prep,
+          change,
+          itemOptions,
+          retained,
+          totals,
+          failures,
+          extra,
+        );
       } catch (error) {
         if (observer && token !== null) {
           if (error instanceof ReleaseContentRetryError) {
@@ -241,12 +235,18 @@ export async function applyChanges(
         await finishObservedChange(observer, index, token, result, change.ref, extra);
       }
     },
-    (c) => !c.deleted && !c.record,
+    (c) => !c.deleted && !c.missing && !c.record,
     observer
       ? undefined
       : async (batch) => {
           const refs = batch
-            .filter((change) => !change.deleted && !change.record && extra.passes.get(change.ref))
+            .filter(
+              (change) =>
+                !change.deleted &&
+                !change.missing &&
+                !change.record &&
+                extra.passes.get(change.ref),
+            )
             .map((change) => change.ref);
           staleFetchRefs.clear();
           if (!refs.length) return;

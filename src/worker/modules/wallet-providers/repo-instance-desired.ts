@@ -132,13 +132,14 @@ export async function grantDesiredOperation(
         (id, instance_id, version, kind, request_hash, pass_version, pass_revision, lifecycle_generation,
          pass_credential_generation, issuing_release_id, projection_release_id, account_revision, adapter_revision, policy_revision,
          credential_keyset_commitment, created_at, credential_version_id, pass_row_version, account_epoch)
-      SELECT ?, i.id, ?, '${p.kind}', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${pinnedKeysetSql}, ?, ${sourcePinSql('i.account_id', true)}, ?, ?
+      SELECT ?, i.id, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ${pinnedKeysetSql}, ?, ${sourcePinSql('i.account_id', true)}, ?, ?
       FROM wallet_provider_instances i
       WHERE i.id = ? AND i.desired_operation_id = ? AND i.org_id = {org} AND i.mode = {mode}
         AND i.credential_keyset_commitment = ${pinnedKeysetSql} AND {grant}`,
       [
         p.operationId,
         next,
+        p.kind,
         p.requestHash,
         p.passVersion,
         p.passRevision,

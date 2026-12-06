@@ -1,5 +1,6 @@
 import type { PlannedPass } from '@/passkit/build.ts';
 import type { ShippedAsset } from '@/passkit/build-assets.ts';
+import { rollingOf } from '@/passkit/template/scan-rolling.ts';
 import type { AssetEntry, TemplateManifest } from '@/passkit/types.ts';
 import { fidelityReport } from '@/passkit/wallets/fidelity.ts';
 import { googleCompiler } from '@/passkit/wallets/google/compilers.ts';
@@ -81,6 +82,7 @@ export function compileWallets(
     const compiled = compiler.compile(view, {
       now,
       omit,
+      ...(rollingOf(manifest) ? { liveCode: true } : {}),
       portalUrl: samsungPortalUrl(origin, where.website),
     } as Parameters<WalletCompiler['compile']>[1]);
     const report = fidelityReport({
@@ -88,6 +90,7 @@ export function compileWallets(
       compiler,
       views: [view],
       ...(manifest.wallets ? { wallets: manifest.wallets } : {}),
+      ...(rollingOf(manifest) ? { liveCode: true } : {}),
       now,
       ...(target === 'samsung'
         ? { compile: { portalUrl: samsungPortalUrl(origin, where.website) } }

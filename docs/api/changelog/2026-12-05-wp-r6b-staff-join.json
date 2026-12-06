@@ -1,0 +1,21 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "GET /api/v1/scan/me/access new operation",
+      "class": "additive",
+      "operationId": "scan.getScanMeAccess",
+      "op": "GET /api/v1/scan/me/access",
+      "change": "new operation",
+      "note": "Lists the organizations and open events a signed-in staff person can join as a scanner."
+    },
+    {
+      "key": "POST /api/v1/scanning-sessions/join-staff new operation",
+      "class": "additive",
+      "operationId": "scanners.postScanningSessionsJoinStaff",
+      "op": "POST /api/v1/scanning-sessions/join-staff",
+      "change": "new operation",
+      "note": "Binds a signed-in staff person to a scanning session as a scanner device."
+    }
+  ]
+}

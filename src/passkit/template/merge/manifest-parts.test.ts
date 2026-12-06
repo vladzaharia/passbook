@@ -53,6 +53,22 @@ describe('manifest.meta, inputs, sample, lookups', () => {
     );
     expect(kinds(r)).toEqual({ 'manifest.meta:future': 'add-add' });
   });
+  it('liveCode is one atomic placement: a one-sided move lands whole, two moves conflict', () => {
+    const r = run(
+      (d) => (m(d).description = 'O'),
+      (d) => (m(d).liveCode = { anchor: 'top-left', inset: { x: 24, y: 70 } }),
+    );
+    expect(r.status).toBe('clean');
+    expect(man(r).liveCode).toEqual({ anchor: 'top-left', inset: { x: 24, y: 70 } });
+    expect(
+      kinds(
+        run(
+          (d) => (m(d).liveCode = { anchor: 'top-left' }),
+          (d) => (m(d).liveCode = { anchor: 'top-centre', size: 24 }),
+        ),
+      ),
+    ).toEqual({ 'manifest.meta:liveCode': 'add-add' });
+  });
   it('inputs merge by name, order is the form order, required is a set', () => {
     const r = run(
       (d) => {

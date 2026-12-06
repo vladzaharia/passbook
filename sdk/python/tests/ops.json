@@ -5948,6 +5948,204 @@
   }
  },
  {
+  "id": "nfc-tags.postNfcTagJobs",
+  "call": "nfc.tag_jobs.create",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-jobs",
+  "pathParams": [],
+  "query": [],
+  "body": {
+   "deviceId": "x",
+   "kind": "write"
+  },
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "write",
+   "state": "pending",
+   "mode": "live",
+   "deviceId": "x",
+   "deviceName": "x",
+   "passId": "x",
+   "passTitle": "x",
+   "tagId": "x",
+   "binding": "pass",
+   "lock": "none",
+   "targetCount": 0,
+   "doneCount": 0,
+   "tagHint": "x",
+   "createdAt": 0,
+   "expiresAt": 0,
+   "shownAt": 0,
+   "lastDeviceAt": 0,
+   "endedAt": 0,
+   "endedBy": "creator",
+   "errorCode": "TAG_JOB_REQUIRED",
+   "lastItem": {
+    "via": "write",
+    "state": "started",
+    "reason": "moved",
+    "errorCode": "TAG_JOB_REQUIRED",
+    "at": 0
+   },
+   "takeOver": false
+  }
+ },
+ {
+  "id": "nfc-tags.getNfcTagJobsById",
+  "call": "nfc.tag_jobs.retrieve",
+  "published": true,
+  "http": "GET",
+  "path": "/api/v1/nfc/tag-jobs/{id}",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "write",
+   "state": "pending",
+   "mode": "live",
+   "deviceId": "x",
+   "deviceName": "x",
+   "passId": "x",
+   "passTitle": "x",
+   "tagId": "x",
+   "binding": "pass",
+   "lock": "none",
+   "targetCount": 0,
+   "doneCount": 0,
+   "tagHint": "x",
+   "createdAt": 0,
+   "expiresAt": 0,
+   "shownAt": 0,
+   "lastDeviceAt": 0,
+   "endedAt": 0,
+   "endedBy": "creator",
+   "errorCode": "TAG_JOB_REQUIRED",
+   "lastItem": {
+    "via": "write",
+    "state": "started",
+    "reason": "moved",
+    "errorCode": "TAG_JOB_REQUIRED",
+    "at": 0
+   },
+   "takeOver": false
+  }
+ },
+ {
+  "id": "nfc-tags.postNfcTagJobsByIdCancel",
+  "call": "nfc.tag_jobs.cancel",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-jobs/{id}/cancel",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "write",
+   "state": "pending",
+   "mode": "live",
+   "deviceId": "x",
+   "deviceName": "x",
+   "passId": "x",
+   "passTitle": "x",
+   "tagId": "x",
+   "binding": "pass",
+   "lock": "none",
+   "targetCount": 0,
+   "doneCount": 0,
+   "tagHint": "x",
+   "createdAt": 0,
+   "expiresAt": 0,
+   "shownAt": 0,
+   "lastDeviceAt": 0,
+   "endedAt": 0,
+   "endedBy": "creator",
+   "errorCode": "TAG_JOB_REQUIRED",
+   "lastItem": {
+    "via": "write",
+    "state": "started",
+    "reason": "moved",
+    "errorCode": "TAG_JOB_REQUIRED",
+    "at": 0
+   },
+   "takeOver": false
+  }
+ },
+ {
+  "id": "nfc-tags.postNfcTagJobsByIdTakeOver",
+  "call": "nfc.tag_jobs.take_over",
+  "published": true,
+  "http": "POST",
+  "path": "/api/v1/nfc/tag-jobs/{id}/take-over",
+  "pathParams": [
+   {
+    "name": "id",
+    "py": "id",
+    "integer": false
+   }
+  ],
+  "query": [],
+  "binary": false,
+  "idempotent": false,
+  "raw": false,
+  "cursor": null,
+  "result": {
+   "id": "x",
+   "kind": "write",
+   "state": "pending",
+   "mode": "live",
+   "deviceId": "x",
+   "deviceName": "x",
+   "passId": "x",
+   "passTitle": "x",
+   "tagId": "x",
+   "binding": "pass",
+   "lock": "none",
+   "targetCount": 0,
+   "doneCount": 0,
+   "tagHint": "x",
+   "createdAt": 0,
+   "expiresAt": 0,
+   "shownAt": 0,
+   "lastDeviceAt": 0,
+   "endedAt": 0,
+   "endedBy": "creator",
+   "errorCode": "TAG_JOB_REQUIRED",
+   "lastItem": {
+    "via": "write",
+    "state": "started",
+    "reason": "moved",
+    "errorCode": "TAG_JOB_REQUIRED",
+    "at": 0
+   },
+   "takeOver": false
+  }
+ },
+ {
   "id": "nfc-programs.postNfcTagPrograms",
   "call": "nfc.tag_programs.start",
   "published": true,
@@ -10166,39 +10364,6 @@
     }
    ],
    "nextCursor": null
-  }
- },
- {
-  "id": "pass-imports.postPassImportsByIdUndo",
-  "call": "pass_imports.undo",
-  "published": true,
-  "http": "POST",
-  "path": "/api/v1/pass-imports/{id}/undo",
-  "pathParams": [
-   {
-    "name": "id",
-    "py": "id",
-    "integer": false
-   }
-  ],
-  "query": [],
-  "body": {},
-  "binary": false,
-  "idempotent": false,
-  "raw": false,
-  "cursor": null,
-  "result": {
-   "state": "running",
-   "removed": 0,
-   "restored": 0,
-   "keptTotal": 0,
-   "kept": [
-    {
-     "passId": "x",
-     "code": "x"
-    }
-   ],
-   "emailsCancelled": 0
   }
  },
  {

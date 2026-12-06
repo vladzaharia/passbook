@@ -197,7 +197,7 @@ describe('kiosk daily PIN budget', () => {
     const res = await miss(k.headers);
     expect(res.code).toBe('KIOSK_STAFF_SIGN_IN_OFF');
     expect(JSON.stringify(res)).toContain(
-      'Staff sign-in is off on this kiosk. Use a staff device.',
+      'Staff sign-in is off on this Lobby. Use a staff device.',
     );
     const staffDevice = await kit.scanner({ settings: { staffSignIn: true } });
     expect((await miss(staffDevice.headers)).code).toBe('STAFF_NAME_REQUIRED');
