@@ -19,6 +19,14 @@ export interface QuadPlan {
   expiresAt: number | null;
 }
 
+/** A pass that may not hold a static code: its live static row is retired and none is added. */
+export interface QuadRetirePlan {
+  retireOnly: true;
+  passId: string;
+}
+
+export type PassQuadPlan = QuadPlan | QuadRetirePlan;
+
 const COLUMNS = [
   'id',
   'source',
@@ -86,7 +94,7 @@ export function retireQuadRows(
  */
 export function rotateQuadRow(
   g: Grant,
-  plan: QuadPlan,
+  plan: PassQuadPlan,
   digest: string,
   version: number,
   now: number,
@@ -96,7 +104,7 @@ export function rotateQuadRow(
     where: { pass_id: plan.passId, source: 'pass', retired_at: null },
     when: [exists('passes', { id: plan.passId, scan_code: digest, version })],
   });
-  insertQuadRow(g, plan, now, digest);
+  if (!('retireOnly' in plan)) insertQuadRow(g, plan, now, digest);
 }
 
 /** Which of these references are taken, retired rows included. */

@@ -6,7 +6,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import type { AuditEntry } from '../audit/types.ts';
 import { grantTransferFinish } from '../delivery/repo-issuance.ts';
-import { type QuadPlan, rotateQuadRow } from '../quad-codes/repo.ts';
+import { type PassQuadPlan, rotateQuadRow } from '../quad-codes/repo.ts';
 import { CONFLICT_CODES, transferGrant } from './credential-transfer-grant.ts';
 import { transferAssetRetirement } from './repo-credential-transfer-assets.ts';
 import {
@@ -41,7 +41,7 @@ export interface FinishTransferInput {
   /** The column value for the new code (its digest), and its sealed copy. */
   scanCodeDigest: string;
   scanCodeSeal: ScanCodeSeal;
-  quad: QuadPlan;
+  quad: PassQuadPlan;
   barcodeHash: string | null;
   lookupHash: string | null;
   targetRefs: string[];

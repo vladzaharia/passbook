@@ -1,9 +1,11 @@
 import type { GuestCodeRotated } from '../../../shared/contracts/guest-codes.ts';
+import { grant } from '../../platform/authority.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { getPassForWrite } from '../passes/pass-access.ts';
+import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import { publishPass } from '../passes/publish.ts';
 import { GUEST_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 import type { ScopeArg } from '../passes/scope.ts';
@@ -26,7 +28,7 @@ export async function rotateGuestCode(
   actor: Actor,
   passId: string,
   scope: ScopeArg,
-  authority?: TenantPassWrite,
+  authority: TenantPassWrite,
 ): Promise<GuestCodeRotated> {
   const pass = await getPassForWrite(ctx.env.DB, passId, scope);
   if (pass.removedAt !== null || pass.status !== 'active')
@@ -47,7 +49,15 @@ export async function rotateGuestCode(
       return planGuestQuad(ctx, pass, slot.expiresAt);
     },
     async (planned) => {
-      await swapGuestRow(ctx.env.DB, oldId, planned, ctx.clock.now());
+      const g = grant(ctx, {
+        purpose: 'org_mode.pass.guest_code_rotate',
+        principal: tenantPrincipal(authority),
+        target: pass.id,
+        checks: capabilityChecks(authority),
+        tables: ['pass_quad_codes'],
+      });
+      swapGuestRow(g, oldId, planned, ctx.clock.now());
+      await g.commit();
       return planned;
     },
   );
@@ -58,7 +68,7 @@ export async function rotateGuestCode(
       cause: causeOf(actor),
       allowGuestCode: true,
       actor,
-      ...(authority ? { authority } : {}),
+      authority,
       mutate: (current) => ({
         personalization: { ...current.personalization, [slot.field]: GUEST_CODE_SENTINEL },
         fieldSources: { ...current.fieldSources },

@@ -199,8 +199,9 @@ export function createOfflineController(d: OfflineDeps) {
           return;
         }
         if (verdict.markIn) {
-          const via = quadCode ? (found as QuadFound | null)?.via : undefined;
-          const marked = via ? [via] : hashes;
+          const quadFound = quadCode ? (found as QuadFound | null) : null;
+          // Several passes under one tag: none is marked, the door checks the pass.
+          const marked = quadCode ? (quadFound?.vias.length === 1 ? quadFound.vias : []) : hashes;
           for (const h of marked) await d.roster.markIn(h, dayOf(now));
         }
       }

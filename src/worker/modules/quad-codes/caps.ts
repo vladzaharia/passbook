@@ -1,11 +1,11 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
 import { normaliseQuadCode } from '../../../shared/quad-code.ts';
-import { type GrantPart, writePart } from '../../platform/authority-include.ts';
-import { bumpIfSql, read } from '../../platform/counters.ts';
-import { first } from '../../platform/db.ts';
+import type { GrantPart } from '../../platform/authority-include.ts';
+import { read } from '../../platform/counters.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { quadRefsOf } from './derive.ts';
+import { bumpMissCounter, missGrantParts } from './repo-caps.ts';
 
 /** Misses of typed QuadCode entry for a whole org and mode, every staff device together. */
 export const QUAD_ORG_MISSES_PER_HOUR = 600;
@@ -80,13 +80,7 @@ export async function countOrgQuadMiss(
     { key: hourKey(orgId, mode), at: now - (now % HOUR_MS), cap: QUAD_ORG_MISSES_PER_HOUR },
     { key: dayKey(orgId, mode), at: now - (now % DAY_MS), cap: QUAD_ORG_MISSES_PER_DAY },
   ];
-  for (const { key, at, cap } of budgets) {
-    const { sql, params } = bumpIfSql(key, at, {
-      sql: 'COALESCE((SELECT count FROM counters WHERE key = ? AND window_start = ?), 0) < ?',
-      params: [key, at, cap],
-    });
-    await first<{ count: number }>(ctx.env.DB, sql, params);
-  }
+  for (const budget of budgets) await bumpMissCounter(ctx.env.DB, budget);
 }
 
 /**
@@ -94,14 +88,8 @@ export async function countOrgQuadMiss(
  * before it changed a row. A counter at its cap stays there but still changes a row, so the chain holds.
  */
 export function orgQuadMissParts(orgId: string, mode: Mode, now: number): GrantPart[] {
-  return [
+  return missGrantParts([
     { key: hourKey(orgId, mode), at: now - (now % HOUR_MS), cap: QUAD_ORG_MISSES_PER_HOUR },
     { key: dayKey(orgId, mode), at: now - (now % DAY_MS), cap: QUAD_ORG_MISSES_PER_DAY },
-  ].map(({ key, at, cap }) =>
-    writePart(
-      `INSERT INTO counters (key, window_start, count) SELECT ?, ?, 1 WHERE changes()=1 AND {grant}
-    ON CONFLICT (key, window_start) DO UPDATE SET count=MIN(count+1, ?) RETURNING count`,
-      [key, at, cap],
-    ),
-  );
+  ]);
 }

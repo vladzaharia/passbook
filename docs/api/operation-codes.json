@@ -4311,6 +4311,10 @@
   "me get /": [
     "UNAUTHENTICATED"
   ],
+  "me get /access": [
+    "FORBIDDEN",
+    "UNAUTHENTICATED"
+  ],
   "me get /approvals": [
     "UNAUTHENTICATED"
   ],

@@ -39,6 +39,8 @@ export const JobSchema = z.discriminatedUnion('kind', [
   z.object({ kind: z.literal('join.resend'), passId: z.string(), linkId: z.string() }),
   /** A guest pass's window inputs changed: its lent tags end with the new window. */
   z.object({ kind: z.literal('tags.lent_window'), passId: z.string(), orgId: z.string() }),
+  /** A guest pass's window inputs changed: its live guest code row moves to the new window end. */
+  z.object({ kind: z.literal('kiosk.guest_window'), passId: z.string(), orgId: z.string() }),
   /** Re-keys one page of an org's passes for kiosk Find me, then queues the next page after `after`. */
   z.object({
     kind: z.literal('kiosk.lookup_backfill'),

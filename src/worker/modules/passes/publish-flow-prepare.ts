@@ -5,8 +5,8 @@ import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { withoutPersonalizationFiles } from '../apple/personalize-files.ts';
 import { keepGuestCode } from '../kiosk/guest-code-keep.ts';
-import type { QuadPlan } from '../quad-codes/repo.ts';
-import { planPassQuad } from '../quad-codes/service.ts';
+import type { PassQuadPlan } from '../quad-codes/repo.ts';
+import { planRotatedPassQuad } from '../quad-codes/service.ts';
 import { assertAccessInput } from './access-input.ts';
 import { brandedOrg } from './brand-layer.ts';
 import { type BuildRequest, buildArtifact } from './builder.ts';
@@ -54,7 +54,7 @@ export interface PreparedPublishAttempt extends PublishAttempt {
   /** A new scan code: the keyed hash of the code it replaces. */
   rotation: { oldCodeHash: string; oldRosterHash: string } | undefined;
   /** The QuadCode row of a new scan code. */
-  quad: QuadPlan | undefined;
+  quad: PassQuadPlan | undefined;
 }
 
 export async function preparePublishAttempt(
@@ -244,7 +244,7 @@ export async function preparePublishAttempt(
     scanCode,
     scanCodeDigest: minted?.digest ?? (current.scanCodeDigest as string),
     newScanCodeSeal: minted?.seal ?? null,
-    quad: minted ? await planPassQuad(ctx, current, minted.code) : undefined,
+    quad: minted ? await planRotatedPassQuad(ctx, current, minted.code) : undefined,
     credentialKeysetCommitment,
     buildCtx,
     buildRequest,

@@ -18,6 +18,7 @@ const TABLES = [
   'sandbox_forwards',
   'webhook_captures',
   'connection_webhook_items',
+  'pass_quad_codes',
 ] as const;
 
 /** The scrub's grant: the request's org, the tables the phase writes, one step per purpose. */
@@ -35,7 +36,7 @@ function scrubGrant(ctx: ServiceContext, orgId: string, requestId: string, step:
 const total = (results: { meta: { changes?: number } }[]) =>
   results.reduce((n, r) => n + (r.meta.changes ?? 0), 0);
 
-/** The guarded rows of one deleted pass: its import rows lose their person, its connection links go. */
+/** The guarded rows of one deleted pass: its import rows lose their person, its connection links and QuadCode rows go. */
 export async function scrubPassGuarded(
   ctx: ServiceContext,
   orgId: string,
@@ -48,6 +49,7 @@ export async function scrubPassGuarded(
     set: { holder_email: null, external_id: null, input: '{}', before: '{}', problems: null },
   });
   g.delete('connection_links', { where: { local_id: passId } });
+  g.delete('pass_quad_codes', { where: { pass_id: passId } });
   return total(await g.commit());
 }
 

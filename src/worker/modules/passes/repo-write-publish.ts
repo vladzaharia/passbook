@@ -5,7 +5,7 @@ import { coalesceTo, type SetValue } from '../../platform/authority-expr.ts';
 import type { HolderPrincipal } from '../../platform/authority-principal.ts';
 import type { Clock } from '../../platform/clock.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import type { QuadPlan } from '../quad-codes/repo.ts';
+import type { PassQuadPlan } from '../quad-codes/repo.ts';
 import type { TenantPassWrite } from './http.ts';
 import type { ConnectionPassContext } from './repo-connection-context.ts';
 import type { FieldSources, PassCause, PassStatus } from './repo-map.ts';
@@ -52,7 +52,7 @@ export interface PublishWrite {
   /** The sealed copy of a newly minted code, written with the pass update. */
   scanCodeSeal?: ScanCodeSeal | null | undefined;
   /** The QuadCode row of a newly minted code. */
-  quad?: QuadPlan | undefined;
+  quad?: PassQuadPlan | undefined;
   /** Replaces the stored scan code instead of filling it once (a new code), with its mark. */
   rotation?:
     | {
@@ -209,7 +209,7 @@ export async function casMeta(
     lookupHash: string | null;
     scanCode: string;
     scanCodeSeal?: ScanCodeSeal | null | undefined;
-    quad?: QuadPlan | undefined;
+    quad?: PassQuadPlan | undefined;
     /** The object key the pass keeps (a metadata write adds no object). */
     objectKey: string;
     expectedPass: PublishPassSnapshot;

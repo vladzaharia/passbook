@@ -1,7 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { makeOrg, makeScanner, setLimit } from '../../../../test/helpers/index.ts';
-import { run } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
 import { guestTextOfPass } from '../quad-codes/guest-text.ts';
+import { planPrintQuad, quadCodeOfPass, quadCodesOfPrints } from '../quad-codes/service.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
@@ -26,6 +27,33 @@ const view = async (body: unknown, headers = kiosk) =>
     rows?: { handle: string; firstName: string; serialTail: string }[];
   }>;
 const WRONG = { code: '2222 2222' };
+
+/** The `XXXX XXXX` of a print of a pass, minted straight into the tables. */
+async function printCodeOf(pass: { id: string; orgId: string; mode: 'live' | 'test' }) {
+  const id = `print-${pass.id}`;
+  await run(
+    kit.env.DB,
+    `INSERT INTO pass_prints (id, pass_id, org_id, mode, print_code_hash, roster_hash, generation, status, created_by, created_at)
+     VALUES (?, ?, ?, ?, ?, ?, 1, 'active', 'test', 1)`,
+    [id, pass.id, pass.orgId, pass.mode, 'a'.repeat(64), 'b'.repeat(32)],
+  );
+  const plan = await planPrintQuad(kit.ctx, {
+    id,
+    passId: pass.id,
+    orgId: pass.orgId,
+    mode: pass.mode,
+    keyVersion: 1,
+  });
+  await run(
+    kit.env.DB,
+    `INSERT INTO pass_quad_codes (id, org_id, mode, source, pass_id, print_id, quad_ref, gen, salt, key_version, created_at)
+     VALUES (?, ?, ?, 'print', ?, ?, ?, ?, ?, ?, 1)`,
+    [plan.id, pass.orgId, pass.mode, pass.id, id, plan.ref, plan.gen, plan.salt, plan.keyVersion],
+  );
+  const text = (await quadCodesOfPrints(kit.ctx, pass, [{ id, codeKeyVersion: 1 }])).get(id);
+  if (!text) throw new Error('no print code');
+  return text;
+}
 
 async function issue(mode: 'live' | 'test' = 'live') {
   const pass = await kit.scanPass(tpl, { plan: 'guest', firstName: 'Anna' }, { mode });
@@ -95,26 +123,43 @@ describe('guest code entry', () => {
       kit.clock.now(),
       expired.pass.id,
     ]);
-    const { quadText } = await import('../../../shared/quad-code.ts');
-    const { quadOf } = await import('../quad-codes/derive.ts');
-    const printOf = quadText(
-      await quadOf(kit.env, {
-        source: 'pass',
-        orgId: kit.org.id,
-        mode: 'live',
-        fullKey: nonGuest.id,
-        gen: 0,
-        salt: 0,
-      }),
-    );
-    const bodies: string[] = [];
-    for (const code of [retired.code, expired.code, voided.code, printOf, '2222 2222']) {
-      const device = await pairKiosk(kit, tpl, withCode);
-      const res = await post({ code }, device.headers);
-      bodies.push(`${res.status} ${await res.text()}`);
+    const passCode = await quadCodeOfPass(kit.ctx, {
+      id: nonGuest.id,
+      orgId: kit.org.id,
+      mode: 'live',
+      scanCode: await kit.codeOf(nonGuest.id),
+    });
+    expect(passCode).not.toBeNull();
+    const printCode = await printCodeOf(nonGuest);
+    const codes = [retired.code, expired.code, voided.code, passCode ?? '', printCode, '2222 2222'];
+    const missesOf = async () =>
+      (
+        await first<{ n: number }>(
+          kit.env.DB,
+          'SELECT COALESCE(SUM(count), 0) AS n FROM counters WHERE key = ?',
+          [`kiosk:miss:${kioskId}`],
+        )
+      )?.n ?? 0;
+    const answers: string[] = [];
+    let misses = 0;
+    for (const code of codes) {
+      const res = await post({ code });
+      answers.push(
+        [
+          res.status,
+          res.headers.get('content-type'),
+          res.headers.get('cache-control'),
+          await res.text(),
+        ].join(' | '),
+      );
+      misses += 1;
+      expect(await missesOf()).toBe(misses);
+      // One device: let the 60 s lock lapse so the next code is answered, not locked.
+      kit.clock.advance(LOCK_MS + 1);
     }
-    expect(new Set(bodies).size).toBe(1);
-    expect(bodies[0]).toContain('see_desk');
+    expect(new Set(answers).size).toBe(1);
+    expect(answers[0]).toContain('see_desk');
+    expect(answers[0]).toContain('application/json');
   });
 
   it('hashes the unspaced code: spacing, case and hyphens all reach the same row', async () => {

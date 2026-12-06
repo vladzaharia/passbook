@@ -496,7 +496,7 @@ const FIELD: Record<string, Maker> = {
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29"><path d="M0 0h7v7H0z"/></svg>',
   ),
   setupCode: t('7KCM-4XHF'),
-  quadKey: t('BwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSY'),
+  quadKey: t('demoQuadKeydemoQuadKeydemoQuadKeydemoQuadKe'),
   kid: t('k7Qm2xVd9LpA'),
   spki: t(
     'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w==',
@@ -789,6 +789,7 @@ function str(ctx: Ctx, s: Json, key: string, path: string, kind: string): string
           ? '#ffc400'
           : '#112a4a';
   if (s.pattern === '^[0-9]{2}$') return '42';
+  if (s.pattern === '^[0-9a-f]{6}$') return 'a1b2c3';
   if (s.pattern === '^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$') return 'K7M2 R9WX';
   if (key === 'quadCode') return 'K7M2 R9WX';
   if (key === 'maskedEmail' || key === 'holderEmailMasked')

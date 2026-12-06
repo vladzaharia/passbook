@@ -1,10 +1,13 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { jobGrant } from '../../platform/authority.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { ruleKit } from '../message-rules/test-kit.ts';
 import { newPassCode } from '../passes/new-code.ts';
+import { scanCodeOf } from '../passes/stored-pass-json.ts';
 import { kit as scanKit, setupActionFixture, tpl } from '../scan/act-test-fixtures.ts';
 import { clearSettingsCache } from '../settings/service.ts';
+import { seedRolling } from '../wallet-providers/rolling-google-test-fixtures.ts';
 import { handleQuadBackfill } from './jobs.ts';
 import { swapGuestRow } from './repo-guest.ts';
 import {
@@ -57,12 +60,17 @@ describe(`QuadCode storage (${MIGRATION_QUAD})`, () => {
     const res = await api('GET', `/passes/${pass.id}`);
     const body = (await res.json()) as { quadCode: string | null };
     expect(body.quadCode).toMatch(TEXT);
-    const fresh = await first<{ scan_code: string }>(
+    const column = await first<{ scan_code: string }>(
       kit.env.DB,
       'SELECT scan_code FROM passes WHERE id = ?',
       [pass.id],
     );
-    expect(body.quadCode).not.toContain(fresh?.scan_code ?? '-');
+    const code = await scanCodeOf(jobCtxOf(kit), {
+      id: pass.id,
+      orgId: pass.orgId,
+      scanCode: column?.scan_code ?? null,
+    });
+    expect(body.quadCode).not.toContain(code ?? '-');
   });
 
   it('skips a taken code by salt, and refuses when every salt is taken', async () => {
@@ -130,7 +138,11 @@ describe(`QuadCode storage (${MIGRATION_QUAD})`, () => {
       id: pass.id,
       orgId: pass.orgId,
       mode: pass.mode,
-      scanCode: stored?.scan_code ?? null,
+      scanCode: await scanCodeOf(ctx, {
+        id: pass.id,
+        orgId: pass.orgId,
+        scanCode: stored?.scan_code ?? null,
+      }),
     });
     expect(after).toBe(before);
     expect(before).toMatch(TEXT);
@@ -139,13 +151,16 @@ describe(`QuadCode storage (${MIGRATION_QUAD})`, () => {
   it('a guest pass has no static code and the backfill skips it', async () => {
     const { kit, pass, rows } = await setup();
     await run(kit.env.DB, 'DELETE FROM pass_quad_codes WHERE pass_id = ?', [pass.id]);
-    await swapGuestRow(
-      kit.env.DB,
-      null,
-      await planGuestQuad(jobCtxOf(kit), pass, 9999999999999),
-      kit.clock.now(),
-    );
     const ctx = jobCtxOf(kit);
+    const g = jobGrant(ctx, {
+      purpose: 'org_mode.job.kiosk.guest_mint',
+      job: 'kiosk.guest_mint',
+      orgId: pass.orgId,
+      mode: pass.mode,
+      tables: ['pass_quad_codes'],
+    });
+    swapGuestRow(g, null, await planGuestQuad(ctx, pass, 9999999999999), kit.clock.now());
+    await g.commit();
     await handleQuadBackfill({ kind: 'quad.backfill', orgId: pass.orgId, after: '' }, ctx);
     expect((await rows(pass.id)).map((r) => r.source)).toEqual(['guest']);
     expect(
@@ -274,5 +289,36 @@ describe('QuadCode rotation', () => {
     const after = await rows();
     expect(after).toHaveLength(2);
     expect(after.filter((r) => r.retired_at === null)).toMatchObject([{ gen: 1 }]);
+  });
+
+  const liveStatic = (id: string) =>
+    all<{ id: string }>(
+      scanKit.env.DB,
+      "SELECT id FROM pass_quad_codes WHERE pass_id = ? AND source = 'pass' AND retired_at IS NULL",
+      [id],
+    );
+
+  it('a new scan code leaves a rolling pass no live static row', async () => {
+    const pass = await scanKit.scanPass(tpl, {}, { holderEmail: 'holder@example.com' });
+    expect(await liveStatic(pass.id)).toHaveLength(1);
+    await seedRolling(scanKit, pass.id);
+    await newPassCode(jobCtxOf({ ctx: scanKit.ctx }), { type: 'system', id: null }, pass.id, null);
+    expect(await liveStatic(pass.id)).toHaveLength(0);
+  });
+
+  it('a new scan code leaves a guest pass no live static row', async () => {
+    const pass = await scanKit.scanPass(tpl, {}, { holderEmail: 'holder@example.com' });
+    const ctx = jobCtxOf({ ctx: scanKit.ctx });
+    const g = jobGrant(ctx, {
+      purpose: 'org_mode.job.kiosk.guest_mint',
+      job: 'kiosk.guest_mint',
+      orgId: pass.orgId,
+      mode: pass.mode,
+      tables: ['pass_quad_codes'],
+    });
+    swapGuestRow(g, null, await planGuestQuad(ctx, pass, 9999999999999), scanKit.clock.now());
+    await g.commit();
+    await newPassCode(ctx, { type: 'system', id: null }, pass.id, null);
+    expect(await liveStatic(pass.id)).toHaveLength(0);
   });
 });

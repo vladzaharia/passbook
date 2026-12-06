@@ -1,3 +1,4 @@
+import type { OrgBrand } from '../../../shared/contracts/brand.ts';
 import { PublicAssetParamSchema, PublicTokenParamSchema } from '../../../shared/contracts/index.ts';
 import { passDevice } from '../../../shared/device.ts';
 import { normalize } from '../../../shared/pass-view/index.ts';
@@ -12,6 +13,7 @@ import {
   gateMisses,
   rateLimit,
 } from '../../platform/rate-limit.ts';
+import { errorSeen } from '../../ssr/error-response.ts';
 import { requestTheme } from '../../ssr/head.ts';
 import { renderNotFoundPage, renderPassPage } from '../../ssr/pass-page.tsx';
 import {
@@ -94,6 +96,7 @@ register(
   async (c) => {
     const svcCtx = svc(c);
     const theme = requestTheme(c);
+    let brand: OrgBrand | undefined;
     try {
       const { token } = c.req.valid('param');
       const pass = await passForToken(svcCtx, token);
@@ -122,6 +125,7 @@ register(
         : model.rolling
           ? await holderQuadCode(svcCtx, pass)
           : await quadCodeOfPass(svcCtx, pass);
+      brand = await orgBrandOf(svcCtx, pass.orgId, pass.brandId);
       const html = renderPassPage({
         view,
         passJson: model.passJson,
@@ -130,7 +134,7 @@ register(
         nonce: c.var.nonce,
         theme,
         orgName: view.organizationName || model.orgName,
-        brand: await orgBrandOf(svcCtx, pass.orgId, pass.brandId),
+        brand,
         orgLabel: model.orgName,
         passTitle: pass.displayTitle ?? view.description ?? model.orgName,
         downloadHref: model.channels.effective.apple.on ? `${page}/pass.pkpass` : null,
@@ -167,10 +171,13 @@ register(
       return new Response(html, { headers: PAGE_HEADERS });
     } catch (error) {
       if (error instanceof AppError && error.status === 404)
-        return new Response(renderNotFoundPage(c.var.nonce, theme, { drop: true }), {
-          status: 404,
-          headers: PAGE_HEADERS,
-        });
+        return new Response(
+          renderNotFoundPage(c.var.nonce, theme, { drop: true, brand, ...errorSeen(c) }),
+          {
+            status: 404,
+            headers: PAGE_HEADERS,
+          },
+        );
       throw error;
     }
   },
@@ -211,10 +218,13 @@ register(
       return new Response(html, { headers: presentationHeaders(model.expiresAt, rolling) });
     } catch (error) {
       if (error instanceof AppError && error.status === 404) {
-        return new Response(renderNotFoundPage(c.var.nonce, theme, { replay: false, drop: true }), {
-          status: 404,
-          headers: PRESENTATION_HEADERS,
-        });
+        return new Response(
+          renderNotFoundPage(c.var.nonce, theme, { drop: true, ...errorSeen(c) }),
+          {
+            status: 404,
+            headers: PRESENTATION_HEADERS,
+          },
+        );
       }
       throw error;
     }

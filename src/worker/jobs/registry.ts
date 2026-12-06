@@ -12,6 +12,7 @@ import { handleDataRequestErase } from '../modules/data-requests/jobs.ts';
 import { handleEmailSend, handlePushDeliver } from '../modules/delivery/jobs.ts';
 import { handleJoinResend } from '../modules/join/jobs.ts';
 import { handleKioskHostNotice } from '../modules/kiosk/host-notice.ts';
+import { handleGuestWindow } from '../modules/kiosk/guest-code-jobs.ts';
 import { handleKioskLookupBackfill } from '../modules/kiosk/jobs.ts';
 import { handleHolderMail } from '../modules/me/jobs.ts';
 import { handleMessageRuleCheck } from '../modules/message-rules/jobs.ts';
@@ -58,6 +59,7 @@ export const JOB_HANDLERS: { [K in JobKind]: JobHandler<K> } = {
   'email.send': handleEmailSend,
   'join.resend': handleJoinResend,
   'tags.lent_window': handleLentWindow,
+  'kiosk.guest_window': handleGuestWindow,
   'kiosk.lookup_backfill': handleKioskLookupBackfill,
   'scan.retention_audit': handleScanRetentionAudit,
   'kiosk.host_notice': handleKioskHostNotice,
@@ -104,6 +106,8 @@ export function runJob(job: Job, ctx: ServiceContext): Promise<void> {
     case 'join.resend':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'tags.lent_window':
+      return JOB_HANDLERS[job.kind](job, ctx);
+    case 'kiosk.guest_window':
       return JOB_HANDLERS[job.kind](job, ctx);
     case 'passes.rolling_reseed':
       return JOB_HANDLERS[job.kind](job, ctx);

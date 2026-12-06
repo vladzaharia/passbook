@@ -131,7 +131,6 @@ export function passStatements(
       orgId,
       passId,
     ),
-    one('DELETE FROM pass_quad_codes WHERE org_id = ? AND pass_id = ?', orgId, passId),
     one(
       `DELETE FROM pass_transfer_asset_recoveries WHERE pass_id = ? AND ${inOrgSnapshot('pass_transfer_asset_recoveries.pass_id')}`,
       passId,

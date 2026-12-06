@@ -1,9 +1,12 @@
 import { beforeAll, describe, expect, it } from 'vitest';
 import { first, run } from '../../platform/db.ts';
+import { pairKiosk } from '../kiosk/lookup-test-fixtures.ts';
 import { QUAD_ORG_MISSES_PER_HOUR } from '../quad-codes/caps.ts';
 import { quadCodeOfPass } from '../quad-codes/service.ts';
+import { seedRolling } from '../wallet-providers/rolling-google-test-fixtures.ts';
+import { type ScanActor, scannerActor } from './actor.ts';
 import { type ResolveKit, resolveKit } from './badge-resolve-test-fixtures.ts';
-import type { ScanActor } from './guard.ts';
+import { getScanner } from './repo-device.ts';
 
 let bk: ResolveKit;
 beforeAll(async () => {
@@ -41,13 +44,42 @@ describe('badge read of a QuadCode', () => {
     }
   });
 
-  it('a kiosk never resolves one', async () => {
+  it('a paired kiosk never resolves one and spends no typed-entry budget', async () => {
     const { pass } = await bk.linked();
     const code = await quadFor(pass);
-    const kiosk = { role: 'kiosk' } as unknown as ScanActor;
+    const templateId = await bk.kit.scanTemplate('Kiosk', {
+      actions: [{ id: 'enter', label: 'Check in', kind: 'check_in' }],
+    });
+    const paired = await pairKiosk(bk.kit, templateId);
+    const row = await getScanner(bk.db, paired.id);
+    if (!row) throw new Error('no kiosk row');
+    const kiosk: ScanActor = scannerActor(bk.kit.ctx, row, 'live', 'bearer', {
+      event: null,
+      templateIds: [templateId],
+    });
+    expect(kiosk.scanner?.deviceRole).toBe('kiosk');
+    const count = async () =>
+      (
+        await first<{ count: number }>(
+          bk.db,
+          'SELECT count FROM counters WHERE key = ? AND window_start = ?',
+          [hourKey(pass.orgId), hourAt()],
+        )
+      )?.count ?? 0;
+    const before = await count();
     expect(await bk.resolve({ code, method: 'wedge' }, { burnAs: kiosk })).toMatchObject({
       ok: false,
     });
+    const miss = `${code.slice(0, -1)}${code.endsWith('2') ? '3' : '2'}`;
+    await bk.resolve({ code: miss, method: 'wedge' }, { burnAs: kiosk });
+    expect(await count()).toBe(before);
+  });
+
+  it('a rolling pass signs no one in by its static QuadCode', async () => {
+    const { pass } = await bk.linked();
+    const code = await quadFor(pass);
+    await seedRolling(bk.kit, pass.id);
+    expect(await bk.resolve({ code, method: 'wedge' })).toMatchObject({ ok: false });
   });
 
   it('a guest QuadCode is never a badge', async () => {

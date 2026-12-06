@@ -1,6 +1,8 @@
 import { unzipSync } from 'fflate';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+import { setAtRest } from '../../../../test/helpers/at-rest.ts';
 import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
+import { persistTemplate } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
@@ -8,6 +10,8 @@ import { getHolderPass } from '../holders/repo.ts';
 import { createPassRow } from '../passes/create.ts';
 import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { startCredentialTransfer } from '../passes/credential-transfer.ts';
+import { ICON_PNG } from '../passes/pass-test-fixtures.ts';
+import { publishPass } from '../passes/publish.ts';
 import { listPasses } from '../passes/repo-list.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { GUEST_CODE_SENTINEL, toStoredGuestJson } from '../passes/scan-code-at-rest.ts';
@@ -18,6 +22,7 @@ import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
+import { approveScanReleases } from '../scan/test-kit-release-fixtures.ts';
 import { requireApprovedRelease } from '../templates/releases.ts';
 
 let kit: ScanKit;
@@ -89,7 +94,19 @@ async function textValues(): Promise<string[]> {
   return out;
 }
 
-const forms = (text: string) => [text, text.replace(/\s+/g, '')];
+/** Every way the code can be written, lower case: spaced, joined and hyphenated. */
+const forms = (text: string) =>
+  [text, text.replace(/\s+/g, ''), text.replace(/\s+/g, '-')].map((f) => f.toLowerCase());
+
+/** Tables that hold the code nowhere: no stored text value contains any form of it, in any case. */
+async function expectNotStored(codes: string[]) {
+  const stored = (await textValues()).map((v) => v.toLowerCase());
+  for (const code of codes)
+    for (const form of forms(code))
+      expect(stored.filter((v) => v.includes(form)).map((v) => v.split(':')[0])).toEqual([]);
+}
+
+afterEach(() => setAtRest());
 
 async function pkpassJson(passId: string): Promise<string> {
   const pass = await getPass(kit.env.DB, passId);
@@ -118,10 +135,7 @@ describe('guest code at emit', () => {
     const rotated = (await getPass(kit.env.DB, pass.id)) as NonNullable<typeof live>;
     expect(JSON.stringify((await pageModel(kit.ctx, rotated)).passJson)).toContain(second);
 
-    const stored = await textValues();
-    for (const code of [first1, second])
-      for (const form of forms(code))
-        expect(stored.filter((v) => v.includes(form)).map((v) => v.split(':')[0])).toEqual([]);
+    await expectNotStored([first1, second]);
     expect(
       (
         await first<{ n: number }>(
@@ -131,6 +145,44 @@ describe('guest code at emit', () => {
         )
       )?.n,
     ).toBeGreaterThan(0);
+  });
+});
+
+describe('guest code at emit: switches and publishes', () => {
+  it('stores it nowhere with both at-rest switches on', async () => {
+    setAtRest({ column: true, redact: true });
+    const pass = await kit.scanPass(tpl, { plan: 'guest' });
+    const text = (await guestTextOfPass(kit.ctx, pass)) as string;
+    expect(await pkpassJson(pass.id)).toContain(text);
+    const { code: second } = (await (await rotate(pass.id)).json()) as { code: string };
+    await expectNotStored([text, second]);
+  });
+
+  it('stores it nowhere after a publish from a template version bump', async () => {
+    const pass = await kit.scanPass(tpl, { plan: 'guest' });
+    const text = (await guestTextOfPass(kit.ctx, pass)) as string;
+    const v1 = await kit.registry.resolve(tpl);
+    const v2 = kit.registry.add({
+      id: tpl,
+      orgId: kit.org.id,
+      version: 'v2',
+      manifest: v1.manifest,
+      passJson: { ...v1.passJson, description: 'Updated description' },
+      assets: { 'icon.png': ICON_PNG },
+    });
+    await persistTemplate(kit.fx, v2, { registry: kit.registry });
+    await approveScanReleases(kit, tpl, { version: 'v2' });
+    const release = await requireApprovedRelease(kit.ctx, tpl, kit.org.id, 'live', 'apple');
+    await publishPass(jobCtxOf(kit), {
+      passId: pass.id,
+      cause: 'template_upgrade',
+      actor: { type: 'system', id: null },
+      expectedRelease: { id: release.id, generation: release.generation },
+      mutate: () => ({ templateVersion: 'v2' }),
+    });
+    expect((await getPass(kit.env.DB, pass.id))?.templateVersion).toBe('v2');
+    expect(await pkpassJson(pass.id)).toContain(text);
+    await expectNotStored([text]);
   });
 });
 

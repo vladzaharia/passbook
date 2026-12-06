@@ -17,6 +17,7 @@ import {
   codePassIds,
   livePrintQuadRows,
   liveQuadRow,
+  type PassQuadPlan,
   type QuadPlan,
   staticQuadEligible,
   takenRefs,
@@ -118,6 +119,17 @@ export async function planPassQuad(
     fullKey: scanCode,
     gen,
   });
+}
+
+/** The plan for a rotated scan code: a rolling or guest pass gets no static row, and its live one is retired. */
+export async function planRotatedPassQuad(
+  ctx: ServiceContext,
+  pass: { id: string; orgId: string; mode: Mode },
+  scanCode: string,
+): Promise<PassQuadPlan> {
+  if (!(await staticQuadEligible(ctx.env.DB, pass.orgId, pass.id)))
+    return { retireOnly: true, passId: pass.id };
+  return planPassQuad(ctx, pass, scanCode);
 }
 
 /** The plan for a new print's code (the 32-character print code is the full key). */

@@ -27,7 +27,7 @@ function blocks(text: string): [string, string][] {
 describe('brand mark sheet', () => {
   const top = blocks(css);
 
-  it('moves only under no-preference: the hello, and the hover on fine pointers', () => {
+  it('moves only under no-preference: the hover on fine pointers', () => {
     for (const [sel, body] of top) {
       if (sel.startsWith('@keyframes')) continue;
       if (/(^|[\s;{])(animation|transition)(-[a-z]+)?\s*:/.test(body)) {
@@ -39,24 +39,15 @@ describe('brand mark sheet', () => {
         );
       }
     }
-    expect(css).toMatch(/\.wl-mark\[data-hello\] \[data-p\] \{\s*animation: wl-mark-pop /);
-    expect(css).toMatch(/\.wl-mark\[data-hello\] \[data-wink\] \{\s*animation: wl-mark-wink /);
     expect(css).not.toMatch(/infinite/);
   });
 
-  it('animates transforms only, once', () => {
-    const frames = top.filter(([sel]) => sel.startsWith('@keyframes'));
-    expect(frames.map(([sel]) => sel)).toEqual([
-      '@keyframes wl-mark-pop',
-      '@keyframes wl-mark-wink',
-    ]);
-    for (const [, body] of frames) {
-      for (const [, frame] of blocks(body)) {
-        for (const decl of frame.split(';').filter((d) => d.trim())) {
-          expect(['translate', 'scale']).toContain(decl.split(':')[0]?.trim());
-        }
-      }
-    }
+  it('has no keyframes: the hello is the motion chunk, which moves transform and opacity only', () => {
+    expect(top.filter(([sel]) => sel.startsWith('@keyframes'))).toEqual([]);
+    expect(css).not.toMatch(/data-hello\]\s*[[{]/);
+    expect(css).toMatch(
+      /\.wl-mark\[data-logo-motion\] :is\(\[data-p\], path\) \{\s*transition: none;/,
+    );
   });
 
   it('is the one mark: SSR renders the same component with the same sheet', () => {

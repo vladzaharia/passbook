@@ -1,13 +1,16 @@
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
-import { setLimit } from '../../../../test/helpers/index.ts';
+import { makeOrg, setLimit, setOrgStatus } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
+import { jobGrant } from '../../platform/authority.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
+import { retireGuestRows, setGuestExpiry } from '../quad-codes/repo-guest.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
-import { sweepGuestCodes } from './guest-code-jobs.ts';
+import { handleGuestWindow, SWEEP_MAX_COMMITS, sweepGuestCodes } from './guest-code-jobs.ts';
 import { mintGuest } from './guest-test-fixtures.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
@@ -110,6 +113,10 @@ describe('the code field of a pass', () => {
       input: { validUntil: until },
     });
     expect(res.status).toBe(200);
+    await handleGuestWindow(
+      { kind: 'kiosk.guest_window', passId: pass.id, orgId: pass.orgId },
+      jobCtxOf(kit),
+    );
     expect((await rowsOf(pass.id))[0]?.expires_at).toBe(Date.parse(until));
   });
 });
@@ -121,9 +128,96 @@ describe('sweep', () => {
     const gone = await kit.scanPass(tpl, { plan: 'guest' });
     await mintGuest(kit, gone, kit.clock.now() + 1_000);
     kit.clock.advance(2_000);
-    await sweepGuestCodes(kit.ctx);
+    await sweepGuestCodes(jobCtxOf(kit));
     expect(await rowsOf(live.id)).toHaveLength(1);
     expect(await rowsOf(gone.id)).toHaveLength(0);
+  });
+
+  const liveRows = (passId: string) =>
+    all<{ id: string }>(
+      kit.env.DB,
+      `SELECT id FROM pass_quad_codes WHERE pass_id = ? AND source = 'guest' AND retired_at IS NULL`,
+      [passId],
+    );
+
+  it("retires a suspended org's expired rows and still reaches the other orgs", async () => {
+    const other = await makeOrg(kit.fx);
+    const otherTpl = await kit.scanTemplate(
+      'Guest other',
+      { actions: [CHECK_IN], access: ACCESS, roles: { guestCode: 'memberNo' } },
+      { orgId: other.id },
+    );
+    const a = await kit.scanPass(tpl, { plan: 'guest' });
+    const b = await kit.scanPass(otherTpl, { plan: 'guest' }, { orgId: other.id });
+    await mintGuest(kit, a, kit.clock.now() + 1_000);
+    await mintGuest(kit, b, kit.clock.now() + 1_000);
+    await setOrgStatus(kit.env.DB, other.id, 'suspended', kit.clock.now());
+    kit.clock.advance(2_000);
+    await sweepGuestCodes(jobCtxOf(kit));
+    expect(await liveRows(a.id)).toHaveLength(0);
+    expect(await liveRows(b.id)).toHaveLength(0);
+  });
+
+  it('stops at its query allowance and leaves the rest for the next run', async () => {
+    expect(SWEEP_MAX_COMMITS).toBeGreaterThan(0);
+    const one = await kit.scanPass(tpl, { plan: 'guest' });
+    const two = await kit.scanPass(tpl, { plan: 'guest' }, { mode: 'test' });
+    await mintGuest(kit, one, kit.clock.now() + 1_000);
+    await mintGuest(kit, two, kit.clock.now() + 1_000);
+    kit.clock.advance(2_000);
+    // Live and Test rows are two groups, so two commits; the allowance admits one.
+    let n = 0;
+    const ctx = { ...jobCtxOf(kit), queries: () => (n += 200) };
+    await sweepGuestCodes(ctx);
+    const left = (await liveRows(one.id)).length + (await liveRows(two.id)).length;
+    expect(left).toBe(1);
+    await sweepGuestCodes(jobCtxOf(kit));
+    expect((await liveRows(one.id)).length + (await liveRows(two.id)).length).toBe(0);
+  });
+
+  it('keeps a row whose window was extended after the select', async () => {
+    const pass = await kit.scanPass(tpl, { plan: 'guest' });
+    await mintGuest(kit, pass, kit.clock.now() + 1_000);
+    kit.clock.advance(2_000);
+    await run(kit.env.DB, 'UPDATE pass_quad_codes SET expires_at = ? WHERE pass_id = ?', [
+      kit.clock.now() + 60_000,
+      pass.id,
+    ]);
+    const g = jobGrant(jobCtxOf(kit), {
+      purpose: 'org_mode.job.kiosk.guest_sweep',
+      job: 'kiosk.guest_sweep',
+      orgId: pass.orgId,
+      mode: pass.mode,
+      inactiveOk: true,
+      tables: ['pass_quad_codes'],
+    });
+    const [row] = await liveRows(pass.id);
+    retireGuestRows(g, [row?.id ?? ''], kit.clock.now());
+    await g.commit();
+    expect(await liveRows(pass.id)).toHaveLength(1);
+  });
+});
+
+describe('guest window', () => {
+  it('lets a stale job lose to a newer one', async () => {
+    const pass = await kit.scanPass(tpl, { plan: 'guest' });
+    await mintGuest(kit, pass);
+    const from = (await rowsOf(pass.id))[0]?.expires_at ?? null;
+    const write = async (to: number) => {
+      const g = jobGrant(jobCtxOf(kit), {
+        purpose: 'org_mode.job.kiosk.guest_window',
+        job: 'kiosk.guest_window',
+        orgId: pass.orgId,
+        mode: pass.mode,
+        target: pass.id,
+        tables: ['pass_quad_codes'],
+      });
+      setGuestExpiry(g, pass.id, to, from);
+      await g.commit();
+    };
+    await write(from === null ? 0 : from + 5_000);
+    await write(from === null ? 0 : from + 9_000);
+    expect((await rowsOf(pass.id))[0]?.expires_at).toBe((from ?? 0) + 5_000);
   });
 });
 

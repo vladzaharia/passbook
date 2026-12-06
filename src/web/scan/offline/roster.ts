@@ -17,14 +17,14 @@ export type RosterEntry = Pick<Page['entries'][number], 'status' | 'state' | 'da
   q?: string;
 };
 
-/** A row a typed QuadCode finds: it points at the pass's own entry, so status and state live in one place. */
+/** A row a typed QuadCode finds: it points at the pass's own entries, so status and state live in one place. A 6-hex tag is shared by about one pass in 1,500, so it can point at several. */
 export interface QuadPointer {
-  via: string;
+  vias: string[];
 }
 
 export const QUAD_ROW = 'q:';
 export const QUAD_KEY = 'quadKey';
-const QUAD_TAG_LENGTH = 32;
+const QUAD_TAG_LENGTH = 6;
 
 const fromBase64Url = (text: string): Uint8Array => {
   const padded = text
@@ -44,7 +44,7 @@ export const importQuadKey = (wire: string): Promise<CryptoKey> =>
     ['sign'],
   );
 
-/** HMAC(K_dev, canonical Q), 32 hex: what the list holds as `q`. */
+/** HMAC(K_dev, canonical Q), 6 hex: what the list holds as `q`. */
 export async function quadTag(key: CryptoKey, quad: string): Promise<string> {
   const mac = new Uint8Array(await crypto.subtle.sign('HMAC', key, new TextEncoder().encode(quad)));
   return Array.from(mac, (b) => b.toString(16).padStart(2, '0'))
@@ -52,8 +52,8 @@ export async function quadTag(key: CryptoKey, quad: string): Promise<string> {
     .slice(0, QUAD_TAG_LENGTH);
 }
 
-/** A listed pass found by its QuadCode; `via` is the hash of the entry it points at. */
-export type QuadFound = RosterEntry & { via: string };
+/** A listed pass found by its QuadCode; `via` is the hash of its entry. Several hits are listed but not told apart: `vias` holds them all and the entry reads as active and not in. */
+export type QuadFound = RosterEntry & { via: string; vias: string[] };
 
 /** The window of the last download, with the server's signature of it, which `batch` echoes. */
 export interface RosterMeta {
@@ -114,8 +114,23 @@ export function createRosterStore(
       const pointer = (await rows.get(QUAD_ROW + (await quadTag(key, quad)))) as
         | QuadPointer
         | undefined;
-      const found = pointer ? await entry(pointer.via) : undefined;
-      return pointer && found ? { ...found, via: pointer.via } : null;
+      const hits: { via: string; found: RosterEntry }[] = [];
+      for (const via of pointer?.vias ?? []) {
+        const found = await entry(via);
+        if (found) hits.push({ via, found });
+      }
+      const [first] = hits;
+      if (!first) return null;
+      const vias = hits.map((h) => h.via);
+      if (hits.length === 1) return { ...first.found, via: first.via, vias };
+      // Listed, but which pass is not known offline: the door checks the pass itself.
+      const active = hits.some((h) => h.found.status === 'active');
+      return {
+        status: active ? 'active' : first.found.status,
+        state: null,
+        via: first.via,
+        vias,
+      };
     },
     async markIn(hash, day) {
       const found = await entry(hash);
@@ -132,7 +147,8 @@ export function createRosterStore(
       const delta =
         before !== undefined && before.scopeKey === scopeKey && now - before.fullAt < FULL_EVERY_MS;
       const since = delta ? Math.max(0, before.asOf - OVERLAP_MS) : undefined;
-      const fetched: (readonly [string, RosterEntry | QuadPointer])[] = [];
+      const fetched: (readonly [string, RosterEntry])[] = [];
+      const links: (readonly [string, string])[] = [];
       const dropped: string[] = [];
       let first: Page | null = null;
       let quadKey: string | undefined;
@@ -159,25 +175,44 @@ export function createRosterStore(
               ...(e.q ? { q: e.q } : {}),
             },
           ]);
-          if (e.q) fetched.push([QUAD_ROW + e.q, { via: e.h }]);
+          if (e.q) links.push([e.q, e.h]);
         }
         cursor = page.cursor ?? undefined;
       } while (cursor);
       if (!first?.sig) return;
       if (!delta) await rows.clear();
-      // A rotated or retired quad leaves its old pointer behind unless it goes with the entry's update.
+      const unlink = async (tag: string, via: string) => {
+        const p = (await rows.get(QUAD_ROW + tag)) as QuadPointer | undefined;
+        if (!p) return;
+        const vias = p.vias.filter((v) => v !== via);
+        if (vias.length > 0) await rows.set(QUAD_ROW + tag, { vias });
+        else await rows.remove(QUAD_ROW + tag);
+      };
+      // A rotated or retired quad leaves its old link behind unless it goes with the entry's update.
       if (delta)
         for (const [h, e] of fetched) {
-          if (h.startsWith(QUAD_ROW)) continue;
           const old = (await entry(h))?.q;
-          if (old && old !== (e as RosterEntry).q) await rows.remove(QUAD_ROW + old);
+          if (old && old !== e.q) await unlink(old, h);
         }
       await rows.setMany(fetched);
       for (const h of dropped) {
         const gone = await entry(h);
-        if (gone?.q) await rows.remove(QUAD_ROW + gone.q);
+        if (gone?.q) await unlink(gone.q, h);
         await rows.remove(h);
       }
+      const pointers = new Map<string, string[]>();
+      for (const [tag, via] of links) {
+        let vias = pointers.get(tag);
+        if (!vias) {
+          const held = delta
+            ? ((await rows.get(QUAD_ROW + tag)) as QuadPointer | undefined)
+            : undefined;
+          vias = (held?.vias ?? []).filter((v) => v !== via);
+          pointers.set(tag, vias);
+        }
+        if (!vias.includes(via)) vias.push(via);
+      }
+      await rows.setMany([...pointers].map(([tag, vias]) => [QUAD_ROW + tag, { vias }] as const));
       // A new epoch brings a new key; a list with none leaves the device with none.
       if (keys) {
         if (quadKey) await keys.set(QUAD_KEY, await importQuadKey(quadKey));

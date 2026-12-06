@@ -20,5 +20,5 @@ export const QuadCodeInputSchema = z
   })
   .pipe(QuadCodeSchema);
 
-/** An offline roster entry's tag: HMAC(quadKey, QuadCode), 32 hex. */
-export const QuadRosterTagSchema = z.string().regex(/^[0-9a-f]{32}$/);
+/** An offline roster entry's tag: HMAC(quadKey, QuadCode), 6 hex. About 1,500 codes share a tag, so a tag cannot recover a code. */
+export const QuadRosterTagSchema = z.string().regex(/^[0-9a-f]{6}$/);

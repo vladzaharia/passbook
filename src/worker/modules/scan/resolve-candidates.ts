@@ -131,6 +131,7 @@ export async function planCandidateReads(
         serial: input.method === 'manual' ? clean : null,
         printRefs,
         quadRefs,
+        quadNow: ctx.clock.now(),
       };
       if (scanCode && scanCodeDigest) {
         stmts.push(byScanCodeStmt(db, actor.orgId, scanCodeDigest, actor.mode));

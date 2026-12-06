@@ -42,6 +42,7 @@ export async function inputMatch(
         serial: input.method === 'manual' ? keys.clean : null,
         printRefs: await printCodeRefs(ctx.env, actor.orgId, actor.mode, keys.clean),
         quadRefs: await typedQuadRefs(ctx.env, actor.orgId, actor.mode, input),
+        quadNow: ctx.clock.now(),
       }
     : null;
 }

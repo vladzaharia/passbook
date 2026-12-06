@@ -13,6 +13,8 @@ export type CandidateMatchInput =
       printRefs?: readonly string[];
       /** Keyed refs of a typed QuadCode, one per live key version. */
       quadRefs?: readonly string[];
+      /** The read's time: a quad row past its `expires_at` does not match. */
+      quadNow?: number;
     };
 
 /** Match the same credential alternatives used by candidate reads, over a `passes` row aliased `p`. */
@@ -44,8 +46,9 @@ export function candidateMatchPredicate(input: CandidateMatchInput): {
     }
     if (input.quadRefs?.length) {
       matches.push(
-        `p.id IN (SELECT pass_id FROM pass_quad_codes WHERE org_id=p.org_id AND mode=p.mode AND retired_at IS NULL AND quad_ref IN (${input.quadRefs.map(() => '?').join(',')}))`,
+        `p.id IN (SELECT pass_id FROM pass_quad_codes WHERE org_id=p.org_id AND mode=p.mode AND retired_at IS NULL${input.quadNow === undefined ? '' : ' AND (expires_at IS NULL OR expires_at > ?)'} AND quad_ref IN (${input.quadRefs.map(() => '?').join(',')}))`,
       );
+      if (input.quadNow !== undefined) params.push(input.quadNow);
       params.push(...input.quadRefs);
     }
   }

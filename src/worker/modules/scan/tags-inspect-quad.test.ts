@@ -37,4 +37,34 @@ describe('a tag is never assigned through a replaced code', () => {
     expect(await res.clone().json()).toMatchObject({ code: 'PASS_NOT_FOUND' });
     expect(res.status).toBe(404);
   });
+
+  it('a typed code that names no pass counts on the org budget', async () => {
+    const mgr = await f.kit.staff('manager');
+    const s = await f.desk();
+    const { pass } = await f.pass();
+    const text = await quadCodeOfPass(f.kit.ctx, {
+      id: pass.id,
+      orgId: f.kit.org.id,
+      mode: 'live',
+      scanCode: pass.scanCode ?? '',
+    });
+    const gone = `${(text ?? '').slice(0, -1)}${text?.endsWith('2') ? '3' : '2'}`;
+    const now = f.kit.clock.now();
+    const key = `quad:miss:h:${f.kit.org.id}:live`;
+    const count = async () =>
+      (
+        await first<{ count: number }>(
+          f.kit.env.DB,
+          'SELECT count FROM counters WHERE key = ? AND window_start = ?',
+          [key, now - (now % 3_600_000)],
+        )
+      )?.count ?? 0;
+    const before = await count();
+    const res = await f.bind(s, {
+      card: { code: gone, method: 'manual' },
+      approval: { staffId: mgr.id, pin: mgr.pin },
+    });
+    expect(res.status).toBe(404);
+    expect(await count()).toBe(before + 1);
+  });
 });

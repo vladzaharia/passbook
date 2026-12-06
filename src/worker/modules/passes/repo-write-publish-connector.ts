@@ -14,7 +14,7 @@ import type { SqlValue } from '../../platform/db.ts';
 import { RACE_PASS_PUBLISH } from '../../platform/race-tag.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { connectionIs } from '../connections/repo-grants.ts';
-import { type QuadPlan, rotateQuadRow } from '../quad-codes/repo.ts';
+import { type PassQuadPlan, rotateQuadRow } from '../quad-codes/repo.ts';
 import { CREATE_CODES, createRefusal } from './create-grant.ts';
 import type { TenantPassWrite } from './http.ts';
 import { capabilityChecks, tenantPrincipal } from './repo-authority.ts';
@@ -49,7 +49,7 @@ export interface ConnectorWrite {
   scanCodeSeal?: ScanCodeSeal | null | undefined;
   scanCodeDigest?: string | undefined;
   /** The QuadCode row of a newly minted code. */
-  quad?: QuadPlan | undefined;
+  quad?: PassQuadPlan | undefined;
 }
 
 /** What the connector's captured context pins on the pass row, beyond the publish snapshot. */
