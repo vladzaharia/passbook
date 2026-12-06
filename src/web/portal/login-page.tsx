@@ -119,6 +119,7 @@ export function LoginPage({
           <Wordmark
             hello={false}
             size="lg"
+            tight={operator !== null}
             surface={operator ? SURFACE_WORD_OF_SPACE[operator] : undefined}
           />
         </div>
