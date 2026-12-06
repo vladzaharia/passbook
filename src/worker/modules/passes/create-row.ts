@@ -68,7 +68,8 @@ export async function createPassRowWithRelease(
     await ensurePlatformIdentity(ctx.env, ctx.clock.now(), ctx.log);
 
   const id = p.reservedPassId ?? p.passId ?? ctx.ids.id();
-  assertNoGuestSentinel(stamped);
+  // An identity move carries the old pass's sentinel into its replacement; nothing supplied from outside may.
+  if (!(p.replacement && p.execution.kind === 'system')) assertNoGuestSentinel(stamped);
   const { input, ...code } = await withGuestCode(ctx, p, id, template.manifest, stamped);
   const minted = await mintScanCode(ctx, { passId: id, orgId: p.orgId });
   const scanCode = minted.code;

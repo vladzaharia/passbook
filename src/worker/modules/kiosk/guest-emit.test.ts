@@ -3,6 +3,11 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
+import { getHolderPass } from '../holders/repo.ts';
+import { createPassRow } from '../passes/create.ts';
+import { requireCredentialRefKeyset } from '../passes/credential-keyset.ts';
+import { startCredentialTransfer } from '../passes/credential-transfer.ts';
 import { listPasses } from '../passes/repo-list.ts';
 import { getPass } from '../passes/repo-read-pass.ts';
 import { GUEST_CODE_SENTINEL, toStoredGuestJson } from '../passes/scan-code-at-rest.ts';
@@ -13,6 +18,7 @@ import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
+import { requireApprovedRelease } from '../templates/releases.ts';
 
 let kit: ScanKit;
 let tpl: string;
@@ -174,12 +180,114 @@ describe('guest code at emit: display and input', () => {
   });
 
   it('redacts a code a template printed with extra text, or refuses to store a leftover half', () => {
-    const json = { fields: [{ value: 'Code ABCD-EFGH' }] } as never;
-    expect(() => toStoredGuestJson(json, 'ABCD EFGH')).toThrow();
+    const json = { fields: [{ key: 'code', value: 'Code ABCD-EFGH' }] } as never;
+    const scope = { keys: new Set(['code']), input: {} };
+    expect(() => toStoredGuestJson(json, 'ABCD EFGH', scope)).toThrow();
+  });
+
+  it('looks for the halves only in the guest fields and the supplied input', () => {
+    const json = {
+      expirationDate: '2026-12-06',
+      authenticationToken: 'ab3f-http-ABCD-9',
+      fields: [
+        { key: 'code', value: 'ABCD EFGH' },
+        { key: 'when', value: 'ABCD' },
+      ],
+    } as never;
+    const scope = { keys: new Set(['code']), input: { memberName: 'Ann' } };
+    expect(() => toStoredGuestJson(json, 'ABCD EFGH', scope)).not.toThrow();
+    const typed = { keys: scope.keys, input: { memberName: 'efgh' } };
+    expect(() => toStoredGuestJson(json, 'ABCD EFGH', typed)).toThrow();
   });
 });
 
 describe('guest code at emit: other paths', () => {
+  it('keeps the guest field through a connection credential transfer, and refuses a planted sentinel', async () => {
+    const pass = await kit.scanPass(tpl, { plan: 'guest' });
+    const connectionId = kit.ctx.ids.id();
+    const now = kit.clock.now();
+    await run(
+      kit.env.DB,
+      `INSERT INTO connections (id,org_id,connector_type,name,generation,created_at,updated_at)
+       VALUES (?,?,'demo','source',1,?,?)`,
+      [connectionId, pass.orgId, now, now],
+    );
+    await run(
+      kit.env.DB,
+      "UPDATE passes SET connection_id = ?, external_ref = 'ref' WHERE id = ?",
+      [connectionId, pass.id],
+    );
+    const live = (await getPass(kit.env.DB, pass.id)) as NonNullable<
+      Awaited<ReturnType<typeof getPass>>
+    >;
+    const expected = (await getHolderPass(kit.env.DB, pass.id, null)) as NonNullable<
+      Awaited<ReturnType<typeof getHolderPass>>
+    >;
+    const transfer = async (personalization: Record<string, unknown>) =>
+      startCredentialTransfer(
+        jobCtxOf(kit),
+        { type: 'connection', id: connectionId },
+        pass.id,
+        { holderEmail: 'next@example.test', ownerUserId: null },
+        null,
+        {
+          kind: 'connection',
+          expected,
+          connection: {
+            passId: live.id,
+            orgId: live.orgId,
+            identityId: live.identityId,
+            mode: 'live',
+            status: live.status,
+            expectedVersion: live.version,
+            ownerUserId: live.ownerUserId,
+            linkGeneration: live.linkGeneration,
+            credentialGeneration: live.credentialGeneration,
+            lifecycleGeneration: live.lifecycleGeneration,
+            credentialKeysetCommitment: await requireCredentialRefKeyset(kit.env.DB, kit.env),
+            transferPending: false,
+            connectionId,
+            externalRef: 'ref',
+            generation: 1,
+            expectedConnectionMode: 'poll',
+          },
+          content: { personalization: personalization as never, fieldSources: {} },
+        },
+      );
+    await expect(
+      transfer({ memberName: `x ${GUEST_CODE_SENTINEL}`, memberNo: 'FEED' }),
+    ).rejects.toMatchObject({ code: 'SCAN_CODE_RESERVED' });
+    await transfer({ memberName: 'Fed Name', memberNo: 'FEEDCODE' });
+    const after = await getPass(kit.env.DB, pass.id);
+    expect(after?.personalization.memberName).toBe('Fed Name');
+    expect(after?.personalization.memberNo).toBe(GUEST_CODE_SENTINEL);
+  });
+
+  it('carries the guest sentinel into an identity move replacement, and still refuses it elsewhere', async () => {
+    const old = await kit.scanPass(tpl, { plan: 'guest' });
+    expect(old.personalization.memberNo).toBe(GUEST_CODE_SENTINEL);
+    const release = await requireApprovedRelease(kit.ctx, tpl, kit.org.id, 'live', 'apple');
+    const base = {
+      orgId: kit.org.id,
+      templateId: tpl,
+      templateVersion: release.version,
+      releaseId: release.id,
+      releaseGeneration: release.generation,
+      input: old.personalization,
+      mode: 'live' as const,
+      source: 'manual' as const,
+      actor: { type: 'system' as const, id: null },
+      execution: { kind: 'system' as const },
+    };
+    await expect(createPassRow(jobCtxOf(kit), base)).rejects.toMatchObject({
+      code: 'SCAN_CODE_RESERVED',
+    });
+    const next = await createPassRow(jobCtxOf(kit), { ...base, replacement: true });
+    expect(next.personalization.memberNo).toBe(GUEST_CODE_SENTINEL);
+    expect(await guestTextOfPass(kit.ctx, next)).not.toBeNull();
+    expect(await guestTextOfPass(kit.ctx, next)).not.toBe(await guestTextOfPass(kit.ctx, old));
+  });
+
   it('hands the timed source the derived code, not the stored sentinel', async () => {
     const pass = await kit.scanPass(tpl, { plan: 'guest' });
     const text = (await guestTextOfPass(kit.ctx, pass)) as string;

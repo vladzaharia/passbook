@@ -38,6 +38,7 @@ import { createScannerStore } from './auth-store.ts';
 import { revealedCode } from './scan-code-test-fixtures.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
 import { captureTestEpochs, pinOrgClock } from './test-kit-epochs.ts';
+import { approveScanReleases } from './test-kit-release-fixtures.ts';
 
 export const ORIGIN = 'https://wallet.test';
 type Hdrs = Record<string, string>;

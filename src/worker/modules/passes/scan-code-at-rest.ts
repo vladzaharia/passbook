@@ -1,4 +1,4 @@
-import type { PassJson } from '../../../passkit/types.ts';
+import type { PassJson, TemplateManifest } from '../../../passkit/types.ts';
 import { ValidationError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { cleanCode, codeKeyOf } from '../scan/codes.ts';
@@ -140,16 +140,58 @@ function isDigestColumn(column: string): boolean {
   return atRest.column && /^[0-9a-f]{64}$/.test(column);
 }
 
+/** Where a guest code's halves are looked for after redaction: the wallet fields the guest input fills, and what came in as input. */
+export interface GuestScope {
+  /** Keys of the wallet fields bound to the guest input. */
+  readonly keys: ReadonlySet<string>;
+  /** The supplied input, without the guest slot. */
+  readonly input: unknown;
+}
+
+/** The keys of the fields a manifest binds, whole, to its guest input. */
+export function guestFieldKeys(manifest: TemplateManifest): Set<string> {
+  const name = manifest.scan?.roles?.guestCode;
+  const keys = new Set<string>();
+  if (!name) return keys;
+  const whole = new RegExp(`^\\{\\{\\s*${escapeRegExp(name)}\\s*\\}\\}$`);
+  for (const b of manifest.bindings) {
+    if (!('field' in b.to) || typeof b.value !== 'string' || !whole.test(b.value)) continue;
+    for (const k of [b.to.field].flat()) keys.add(k);
+  }
+  return keys;
+}
+
+function scopedStrings(json: unknown, scope: GuestScope): string[] {
+  const out: string[] = [];
+  mapStrings(scope.input, (s) => {
+    out.push(s);
+    return s;
+  });
+  const walk = (v: unknown): void => {
+    if (Array.isArray(v)) v.forEach(walk);
+    else if (v !== null && typeof v === 'object') {
+      const o = v as Record<string, unknown>;
+      if (typeof o.key === 'string' && scope.keys.has(o.key))
+        out.push(JSON.stringify(o.value ?? ''));
+      Object.values(o).forEach(walk);
+    }
+  };
+  walk(json);
+  return out;
+}
+
 /** A guest code in its spaced and unspaced forms. Both leave the stored JSON, whichever way a template prints it. */
-export function toStoredGuestJson<T extends PassJson>(json: T, text: string): T {
+export function toStoredGuestJson<T extends PassJson>(json: T, text: string, scope: GuestScope): T {
   const spaced = redactSecret(GUEST_CODE_KIND, json, text);
   // The sentinel the first pass wrote is not a clash: only the unspaced form is replaced here.
   const pattern = new RegExp(escapeRegExp(text.replace(/\s+/g, '')), 'gi');
   const stored = mapStrings(spaced, (s) => s.replace(pattern, () => GUEST_CODE_KIND.sentinel)) as T;
-  // Whatever the template did around the code, neither half of it may be left in what is stored.
+  // Neither half of the code may be left in the guest fields or the supplied input. The rest of the JSON
+  // (dates, ids, URLs) is not looked at: a half is four characters and would match them by chance.
   const halves = text.split(/\s+/).filter((h) => h.length > 0);
   const left = halves.map((h) => new RegExp(escapeRegExp(h), 'i'));
-  if (left.some((re) => JSON.stringify(stored).search(re) >= 0)) throw GUEST_CODE_KIND.reserved();
+  const checked = scopedStrings(stored, scope);
+  if (checked.some((s) => left.some((re) => re.test(s)))) throw GUEST_CODE_KIND.reserved();
   return stored;
 }
 

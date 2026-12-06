@@ -31,3 +31,13 @@ export async function keepGuestCode(
     return { personalization: next, template };
   return { personalization: { ...next, [field]: code }, template };
 }
+
+/** A feed's mapped content for a pass: the same checks and the same held code field as any other write. */
+export async function keepGuestContent<C extends { personalization: Personalization }>(
+  ctx: ServiceContext,
+  current: Pass,
+  content: C,
+): Promise<C> {
+  const kept = await keepGuestCode(ctx, current, content.personalization);
+  return { ...content, personalization: kept.personalization };
+}

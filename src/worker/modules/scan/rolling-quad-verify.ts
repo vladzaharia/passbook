@@ -61,7 +61,11 @@ export async function verifyRollingQuad(
 ): Promise<RollingQuadVerdict> {
   const raw = (result?.results ?? []) as unknown as RollingRaw[];
   if (raw.length > QUAD_LOC_MAX) {
-    ctx.log.warn('quad.loc_crowded', { orgId: actor.orgId, mode: actor.mode });
+    ctx.log.warn('quad.loc_crowded', {
+      orgId: actor.orgId,
+      mode: actor.mode,
+      code: 'QUAD_LOC_CROWDED',
+    });
     return { ok: false, reason: 'ambiguous' };
   }
   const ring = await loadKekRing(ctx.env);
@@ -83,7 +87,11 @@ export async function verifyRollingQuad(
       hits.push({ passId: row.passId, handleRef: row.handleRef, step: matched, mark: row.mark });
   }
   if (hits.length > 1) {
-    ctx.log.warn('quad.live_ambiguous', { orgId: actor.orgId, mode: actor.mode });
+    ctx.log.warn('quad.live_ambiguous', {
+      orgId: actor.orgId,
+      mode: actor.mode,
+      code: 'QUAD_LIVE_AMBIGUOUS',
+    });
     return { ok: false, reason: 'ambiguous' };
   }
   const hit = hits[0];

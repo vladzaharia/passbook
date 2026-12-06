@@ -14,7 +14,12 @@ import { issuerName } from './issuer.ts';
 import { applyRemoval } from './remove-build.ts';
 import type { AssetRow } from './repo-history-assets.ts';
 import { barcodeHashOf, lookupHashOf, lookupValueOf } from './scan-code.ts';
-import { type StoredPassJson, toStoredGuestJson, toStoredPassJson } from './scan-code-at-rest.ts';
+import {
+  guestFieldKeys,
+  type StoredPassJson,
+  toStoredGuestJson,
+  toStoredPassJson,
+} from './scan-code-at-rest.ts';
 
 export function displayOf(
   template: ResolvedTemplate,
@@ -97,7 +102,12 @@ export async function artifactOf(input: {
     ? toStoredPassJson(plainPassJson, req.scanCode)
     : (plainPassJson as StoredPassJson);
   // The guest code is derived at emit: the stored form holds only its sentinel.
-  const storedPassJson = req.guestText ? toStoredGuestJson(redacted, req.guestText) : redacted;
+  const storedPassJson = req.guestText
+    ? toStoredGuestJson(redacted, req.guestText, {
+        keys: guestFieldKeys(resolved.manifest),
+        input: req.displayInput ?? req.personalization,
+      })
+    : redacted;
   return {
     bytes: input.bytes,
     previewOnly: input.previewOnly,
