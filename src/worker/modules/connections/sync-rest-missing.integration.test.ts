@@ -342,7 +342,6 @@ describe('http-json removals through the sync engine', () => {
 
   it('rule 21a: records listed again while a hold waited are not voided by a late confirm', async () => {
     const { id } = await held();
-    kit.clock.advance(6 * 60_000);
     await resolveHeldVoids(kit.sctx, kit.actor, id, 'confirm');
     await sync(id, ids(100));
     expect(kit.seams.missing).toEqual([]);
@@ -351,7 +350,6 @@ describe('http-json removals through the sync engine', () => {
 
   it('rule 21b: a held connection past the window applies an updated record and the hold stands', async () => {
     const { id, passes } = await held();
-    kit.clock.advance(6 * 60_000);
     kit.seams.applied.length = 0;
     names['m-0'] = 'Renamed';
     await sync(id, ids(40));
@@ -372,5 +370,22 @@ describe('http-json removals through the sync engine', () => {
     await sync(id, ids(1));
     expect(kit.seams.missing).toHaveLength(249);
     expect((await state(id)).x).toBeUndefined();
+  });
+
+  it('rule 21d: removals run in the run that finished a slow listing, however long its last page took', async () => {
+    const config = { ...listConfig({ recordPointer: '/record' }), recordPath: '/members/{ref}' };
+    const { id, passes } = await connect('void', ids(3), config);
+    const info = vi.spyOn(kit.sctx.log, 'info');
+    let slow = false;
+    detail = (ref) => {
+      if (slow) kit.clock.advance(10 * 60_000);
+      return Response.json({ record: { id: ref, name: ref } });
+    };
+    await sync(id, ids(2));
+    expect(kit.seams.missing).toEqual([]);
+    slow = true;
+    await sync(id, ids(2));
+    expect(missingIds(passes)).toEqual(['m-2']);
+    expect(info.mock.calls.map((c) => c[0])).not.toContain('connector.rest.removals_relist');
   });
 });
