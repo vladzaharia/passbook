@@ -1,10 +1,8 @@
 import { Fragment } from 'react';
-import { chapterOf, REHEARSAL_COPY } from '../../../shared/copy/rehearsal.ts';
+import { CHAPTER_STATE, chapterOf, REHEARSAL_COPY } from '../../../shared/copy/rehearsal.ts';
 import { cn } from '../../lib/cn.ts';
 import { StepMarker } from '../step-marker.tsx';
 import type { LessonChapterView } from './store.ts';
-
-const WORD = { done: 'done', current: 'current', todo: 'to do', skipped: 'skipped' } as const;
 
 /** The lesson's chapters as one connected row of step markers, the current chapter named below. */
 export function ChapterStepper({ chapters }: { chapters: readonly LessonChapterView[] }) {
@@ -31,7 +29,7 @@ export function ChapterStepper({ chapters }: { chapters: readonly LessonChapterV
             <li aria-current={c.state === 'current' ? 'step' : undefined} className="flex">
               <StepMarker state={c.state} n={i + 1} size="sm" />
               <span className="sr-only">
-                {c.title}, {WORD[c.state]}
+                {c.title}, {CHAPTER_STATE[c.state]}
               </span>
             </li>
           </Fragment>

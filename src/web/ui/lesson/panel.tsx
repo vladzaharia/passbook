@@ -1,15 +1,31 @@
-import { type FocusEvent, useEffect, useLayoutEffect, useRef, useSyncExternalStore } from 'react';
+import {
+  type FocusEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { createPortal } from 'react-dom';
 import { REHEARSAL_COPY as C } from '../../../shared/copy/rehearsal.ts';
 import { cn } from '../../lib/cn.ts';
 import { BELOW_LG, BELOW_XL, useMediaQuery } from '../../lib/media.ts';
 import type { BuddyScene } from '../art/buddy.tsx';
 import { Buddy } from '../art/buddy.tsx';
+import { TooltipContainerContext } from '../tooltip-container.ts';
 import { ChapterStepper } from './chapter-stepper.tsx';
 import { FinishCard } from './finish-card.tsx';
-import { useLessonHost } from './host.ts';
+import { holdLessonFocus, useLessonHost } from './host.ts';
 import './lesson.css';
-import { CollapseButton, NoticeBody, PanelStep, QuickBar, StepFooter } from './panel-step.tsx';
+import {
+  CollapseButton,
+  NoticeBody,
+  PanelStep,
+  PauseButton,
+  QuickBar,
+  StepFooter,
+} from './panel-step.tsx';
 import { LessonPill } from './pill.tsx';
 import type { LessonActions, LessonPanelStore, LessonView } from './store.ts';
 
@@ -17,6 +33,8 @@ type Mode = 'dock' | 'compact' | 'sheet';
 
 /** Focus lost with a remounted panel, restored by the next one (a dialog opened or closed). */
 let carry: string | null = null;
+/** A panel has been shown and not yet gone: a remount for another host is a move, not an entrance. */
+let shown = false;
 
 const SCENE: Record<LessonView['phase'], BuddyScene> = {
   seeking: 'search',
@@ -41,6 +59,10 @@ export function LessonPanel({ store }: { store: LessonPanelStore }) {
   const host = useLessonHost();
   const sheet = useMediaQuery(BELOW_LG);
   const narrow = useMediaQuery(BELOW_XL);
+  const none = view === null;
+  useEffect(() => {
+    if (none) shown = false;
+  }, [none]);
   if (!view) return null;
   const mode: Mode = sheet ? 'sheet' : host && narrow ? 'compact' : 'dock';
   return createPortal(
@@ -62,7 +84,13 @@ function PanelShell(props: {
   hosted: boolean;
 }) {
   const { view, actions, mode, hosted } = props;
-  const ref = useRef<HTMLDivElement>(null);
+  const ref = useRef<HTMLElement | null>(null);
+  const [scope, setScope] = useState<HTMLElement | null>(null);
+  const attach = useCallback((el: HTMLElement | null) => {
+    ref.current = el;
+    setScope(el);
+  }, []);
+  const moved = useRef(shown).current;
   const within = useRef<string | null>(null);
   const { collapsed, phase } = view;
   // A finished lesson asks Keep or Discard: it does not fold away to the pill.
@@ -77,16 +105,21 @@ function PanelShell(props: {
   useLayoutEffect(() => {
     const el = ref.current;
     el?.showPopover?.();
+    shown = true;
     if (carry) {
       const id = carry;
       carry = null;
+      // The kit's close auto-focus keeps off until this lands (overlay.tsx).
+      holdLessonFocus(true);
       requestAnimationFrame(() => {
+        holdLessonFocus(false);
         if (document.activeElement && document.activeElement !== document.body) return;
         focusControl(el, id);
       });
     }
     return () => {
       if (within.current) carry = within.current;
+      if (el?.isConnected) el.hidePopover?.();
     };
   }, []);
 
@@ -104,7 +137,7 @@ function PanelShell(props: {
       const measure = () => {
         root.style.setProperty(
           '--lesson-bar',
-          `${Math.ceil(el.getBoundingClientRect().height) + 20}px`,
+          `${Math.ceil(el.getBoundingClientRect().height) + (mode === 'sheet' ? 0 : 20)}px`,
         );
       };
       root.setAttribute('data-lesson-bar', '');
@@ -121,7 +154,7 @@ function PanelShell(props: {
       root.style.removeProperty('--lesson-dock');
       root.style.removeProperty('--lesson-bar');
     };
-  }, [hosted, dock, reserve]);
+  }, [hosted, dock, reserve, mode]);
 
   // Esc folds the panel and goes no further, so an open dialog stays open. Window capture runs
   // before Radix's document listener.
@@ -168,50 +201,61 @@ function PanelShell(props: {
 
   const setCollapsed = (v: boolean) => actions.setCollapsed(v);
   return (
-    <aside
-      ref={ref}
-      popover="manual"
-      aria-label={`${C.panel}: ${view.title}`}
-      data-lesson-scope=""
-      data-lesson-panel=""
-      data-mode={mode}
-      data-pill={pill ? '' : undefined}
-      data-min={mode === 'sheet' && folded ? '' : undefined}
-      onFocus={onFocus}
-      onBlur={onBlur}
-    >
-      {pill ? (
-        <LessonPill view={view} onExpand={() => setCollapsed(false)} />
-      ) : (
-        <div
-          className={cn(
-            'rh-card relative border border-border bg-surface-overlay text-fg shadow-elevation-3',
-            mode === 'sheet' ? 'rounded-t-xl border-b-0' : 'rounded-lg',
-          )}
-        >
-          {bar ? (
-            <QuickBar view={view} actions={actions} collapsed={folded} onCollapse={setCollapsed} />
-          ) : (
-            <>
-              <Buddy key={SCENE[phase]} size="sm" at="end" scene={SCENE[phase]} immediate />
-              <div className="flex items-center gap-2 pt-3 pr-2 pl-4">
-                <h2 className="m-0 min-w-0 flex-1 truncate text-sm font-semibold text-fg-strong">
-                  {view.title}
-                </h2>
-                <CollapseButton collapsed={false} onChange={setCollapsed} />
-              </div>
-              <div className="rh-scroll">
-                <ChapterStepper chapters={view.chapters} />
-                <Body view={view} actions={actions} />
-              </div>
-              {phase === 'step' || phase === 'seeking' || phase === 'passed' ? (
-                <StepFooter view={view} actions={actions} />
-              ) : null}
-            </>
-          )}
-        </div>
-      )}
-    </aside>
+    <TooltipContainerContext value={scope}>
+      <aside
+        ref={attach}
+        popover="manual"
+        aria-label={`${C.panel}: ${view.title}`}
+        data-lesson-scope=""
+        data-lesson-panel=""
+        data-mode={mode}
+        data-pill={pill ? '' : undefined}
+        data-min={mode === 'sheet' && folded ? '' : undefined}
+        data-moved={moved ? '' : undefined}
+        onFocus={onFocus}
+        onBlur={onBlur}
+      >
+        {pill ? (
+          <LessonPill view={view} onExpand={() => setCollapsed(false)} />
+        ) : (
+          <div
+            className={cn(
+              'rh-card relative border border-border bg-surface-overlay text-fg shadow-elevation-3',
+              mode === 'sheet' ? 'rounded-t-xl border-b-0' : 'rounded-lg',
+            )}
+          >
+            {bar ? (
+              <QuickBar
+                view={view}
+                actions={actions}
+                collapsed={folded}
+                onCollapse={setCollapsed}
+              />
+            ) : (
+              <>
+                <Buddy key={SCENE[phase]} size="sm" at="end" scene={SCENE[phase]} immediate />
+                <div className="flex items-center gap-2 pt-3 pr-2 pl-4">
+                  <h2 className="m-0 min-w-0 flex-1 truncate text-sm font-semibold text-fg-strong">
+                    {view.title}
+                  </h2>
+                  {phase === 'step' || phase === 'seeking' || phase === 'passed' ? (
+                    <PauseButton onPause={actions.pause} />
+                  ) : null}
+                  <CollapseButton collapsed={false} onChange={setCollapsed} />
+                </div>
+                <div className="rh-scroll">
+                  <ChapterStepper chapters={view.chapters} />
+                  <Body view={view} actions={actions} />
+                </div>
+                {phase === 'step' || phase === 'seeking' || phase === 'passed' ? (
+                  <StepFooter view={view} actions={actions} />
+                ) : null}
+              </>
+            )}
+          </div>
+        )}
+      </aside>
+    </TooltipContainerContext>
   );
 }
 

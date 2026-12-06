@@ -1,6 +1,5 @@
 /** Words of the Rehearsal lesson panel (ui/lesson/*). Labels only; a lesson's own words live in its folder. */
 export const REHEARSAL_COPY = {
-  name: 'Rehearsal',
   panel: 'Lesson',
   chapters: 'Chapters',
   showMe: 'Show me',
@@ -23,7 +22,6 @@ export const REHEARSAL_COPY = {
   made: 'Made',
   keep: 'Keep',
   discard: 'Discard',
-  done: 'Done',
   sample: {
     title: 'Rehearsal sample',
     area: 'Rehearsal',
@@ -34,6 +32,14 @@ export const REHEARSAL_COPY = {
     open: 'Open it',
     openBody: 'Press the button in the account menu.',
   },
+} as const;
+
+/** Screen-reader words for a chapter marker's state. */
+export const CHAPTER_STATE = {
+  done: 'done',
+  current: 'current',
+  todo: 'to do',
+  skipped: 'skipped',
 } as const;
 
 export const stepOf = (n: number, m: number) => `Step ${n} of ${m}`;

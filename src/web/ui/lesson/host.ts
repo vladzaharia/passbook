@@ -45,3 +45,15 @@ export function LessonHost() {
   const ref = useCallback((el: HTMLDivElement | null) => (el ? registerHost(el) : undefined), []);
   return createElement('div', { ref, 'data-lesson-host': '', className: 'contents' });
 }
+
+let holding = false;
+
+/**
+ * True while a remounted panel is about to take back the focus it held (a dialog just closed). The
+ * kit's close auto-focus (overlay.tsx) leaves focus alone then, so it lands on the panel and not on
+ * the button that opened the dialog.
+ */
+export const lessonHoldsFocus = () => holding;
+export const holdLessonFocus = (v: boolean) => {
+  holding = v;
+};
