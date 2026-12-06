@@ -75,6 +75,7 @@
     "e2e/60-scan-draft-review.spec.ts": 27.8,
     "e2e/64-developer-home-stable.spec.ts": 8.9,
     "e2e/65-webhooks.spec.ts": 44.2,
+    "e2e/66-console-nav.spec.ts": 10.7,
     "e2e/66-webhooks-visual.spec.ts": 36.9,
     "e2e/67-api-key-wizard.spec.ts": 2.6,
     "e2e/67-marketing.spec.ts": 8.2,
@@ -232,7 +233,8 @@
       "e2e/95-admin-claims.spec.ts",
       "e2e/96-assistant-create-shots.spec.ts",
       "e2e/98-operator-compact.spec.ts",
-      "e2e/connections-file.spec.ts"
+      "e2e/connections-file.spec.ts",
+      "e2e/66-console-nav.spec.ts"
     ]
   ]
 }
