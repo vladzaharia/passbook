@@ -14,33 +14,11 @@ import {
   IconButton,
   type RowAction,
 } from '@/web/ui/index.ts';
+import { RoleSummary } from '@/web/ui/roles/index.ts';
 import { NO_EMAIL_LABEL } from '../../../shared/email.ts';
-import { ROLE_LABELS } from './org-roles.ts';
-
-const SHOWN_ROLES = 2;
 
 export const memberName = (member: OrgMember) =>
   member.userName ?? member.userEmail ?? NO_EMAIL_LABEL;
-
-/** The first two roles as badges, the rest behind "+N". */
-export function RoleBadges({ roles }: { roles: OrgMember['roles'] }) {
-  const rest = roles.slice(SHOWN_ROLES);
-  return (
-    <span className="flex w-max max-w-full flex-wrap items-center gap-1">
-      {roles.slice(0, SHOWN_ROLES).map((role) => (
-        <Badge key={role}>{ROLE_LABELS[role]}</Badge>
-      ))}
-      {rest.length > 0 ? (
-        <Badge
-          title={rest.map((role) => ROLE_LABELS[role]).join(', ')}
-          aria-label={`${rest.length} more: ${rest.map((role) => ROLE_LABELS[role]).join(', ')}`}
-        >
-          +{rest.length}
-        </Badge>
-      ) : null}
-    </span>
-  );
-}
 
 /** One kebab on every row, so rows with fewer actions keep the same control. */
 function MemberActions({ actions, label }: { actions: readonly RowAction[]; label: string }) {
@@ -116,7 +94,7 @@ export function MemberTable({
       id: 'roles',
       header: 'Roles',
       meta: { stackNoLabel: true },
-      cell: ({ row }) => <RoleBadges roles={row.original.roles} />,
+      cell: ({ row }) => <RoleSummary roles={row.original.roles} />,
     },
     {
       id: 'actions',

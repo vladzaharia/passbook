@@ -111,7 +111,10 @@ export const ROWS_V1_A: readonly PricingRow[] = [
     null,
   ]),
   wallets('Lent tags with a return time', [F, F, F, T, T, T]),
-  wallets('Copy-proof NFC tags', [F, F, ad('copy-proof-nfc'), ad('copy-proof-nfc'), T, T], F),
+  {
+    ...wallets('TrueTag', [F, F, ad('copy-proof-nfc'), ad('copy-proof-nfc'), T, T], F),
+    iconKey: 'copy-proof-nfc-tags',
+  },
   wallets("Tap with the phone's wallet", [F, F, F, ad('wallet-tap'), T, T], F),
 
   brand('Your logo, colours and support details', all(T)),

@@ -12,8 +12,8 @@ import {
   pushGraphicsState,
   setFillingGrayscaleColor,
 } from 'pdf-lib';
+import { drawPaperCode } from '../../../shared/paper-drawing.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
-import { drawPaperCode } from '../../../web/paper/drawing.ts';
 import { type AssetSource, embedFonts } from '../prints/pdf-fonts.ts';
 import { Pen, PT, type TextStyle } from '../prints/pdf-kit.ts';
 import {

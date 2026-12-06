@@ -34,6 +34,7 @@ import { withParentHint } from './occupancy/parent-hint.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import { actTag, resolveTag } from './resolve-tag.ts';
+import { registerScanAcceptedRoutes } from './routes-accepted.ts';
 import { registerScanApproverReceiptRoutes } from './routes-approver-receipts.ts';
 import { registerScanApproverRoutes } from './routes-approvers.ts';
 import { registerScanAssetRoute } from './routes-assets.ts';
@@ -43,6 +44,7 @@ import { registerScanDraftRoutes } from './routes-draft.ts';
 import { registerScanEnrollmentRoutes } from './routes-enrollment.ts';
 import { mountScanGuards } from './routes-guards.ts';
 import { registerScanHelpRoutes } from './routes-help.ts';
+import { registerScanScreenActRoutes } from './routes-screen-act.ts';
 import { registerScanHistoryRoutes } from './routes-history.ts';
 import { registerScanOccupancyRoutes } from './routes-occupancy.ts';
 import { registerScanOfflineRoutes } from './routes-offline.ts';
@@ -108,6 +110,7 @@ registerScanBrandingRoute(scanRoutes);
 registerScanPhotoRoute(scanRoutes);
 registerScanHistoryRoutes(scanRoutes);
 registerScanHelpRoutes(scanRoutes);
+registerScanScreenActRoutes(scanRoutes);
 registerScanOverrideRoutes(scanRoutes);
 registerScanApproverReceiptRoutes(scanRoutes);
 registerKioskLookupRoutes(scanRoutes);
@@ -116,6 +119,7 @@ registerScanApproverRoutes(scanRoutes);
 registerScanTrainingRoutes(scanRoutes);
 registerScanPushRoutes(scanRoutes);
 registerScanSessionInfoRoutes(scanRoutes);
+registerScanAcceptedRoutes(scanRoutes);
 
 register(
   scanRoutes,

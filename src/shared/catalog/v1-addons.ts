@@ -153,7 +153,7 @@ export const ADDONS_V1: readonly Addon[] = [
   addon({
     id: 'copy-proof-nfc',
     includedFrom: 'premium',
-    name: 'Copy-proof NFC tags',
+    name: 'TrueTag',
     kind: 'feature',
     grants: [{ key: 'nfc', set: 'secure' }],
     iconKey: 'copy-proof-nfc-tags',

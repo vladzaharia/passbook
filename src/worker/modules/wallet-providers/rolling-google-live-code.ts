@@ -1,6 +1,6 @@
-import { luma, type Rgb } from '../../../passkit/art/color.ts';
 import { ART_COMPOSITOR_VERSION } from '../../../passkit/art/compose.ts';
-import { drawLiveCode, liveCodeInk } from '../../../passkit/art/mark.ts';
+import { GOOGLE_HERO_LOCKUP } from '../../../passkit/art/live-code-geometry.ts';
+import { drawGoogleHeroLockup } from '../../../passkit/art/mark.ts';
 import { LIVE_CODE_SIZE } from '../../../passkit/art/placement.ts';
 import {
   ART_BASE_MAX_PIXELS,
@@ -12,8 +12,7 @@ import {
 } from '../../../passkit/art/render.ts';
 import { decodePng, encodePng, PngError, type Rgba } from '../../../passkit/stamps/png.ts';
 import { MAX_MODULES } from '../../../passkit/wallets/google/limits.ts';
-import { LIVE_CODE_COPY } from '../../../shared/copy/live-code.ts';
-import { liveCodeSvg } from '../../../shared/live-code-mark.ts';
+import { GOOGLE_LIVE_CODE_MODULE_ID, LIVE_CODE_COPY } from '../../../shared/copy/live-code.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { openWalletArt, storeWalletArt, walletArtExists } from './assets.ts';
@@ -21,10 +20,7 @@ import type { GoogleGenericProjection } from './google-projection.ts';
 import { recordProjectionArt } from './repo-projection-art.ts';
 
 /** The hero renders at the card's width; the lockup sits 16, 12 in from its top-left (plan 1.3). */
-const CARD_W = 358;
-const LOCKUP_AT = { x: 16, y: 12 } as const;
-
-export const GOOGLE_LIVE_CODE_MODULE_ID = 'live-code';
+const LOCKUP_AT = GOOGLE_HERO_LOCKUP.at;
 
 export interface LiveCodeModule {
   projection: GoogleGenericProjection;
@@ -85,25 +81,6 @@ export function withLiveCodeModule(projection: GoogleGenericProjection): LiveCod
 const HERO_PATH = /^(.*\/w\/i\/)([0-9a-f]{64})\.png$/u;
 /** Bump when the ink rule below changes: the ink follows from the source, so the key names the rule. */
 const INK_RULE = 1;
-/** The ink on a light hero: the dark the card uses for text. */
-const DARK_INK: Rgb = [28, 28, 30];
-
-/** Dark or light ink for the lockup box, from the hero's mean luminance under it (LC-A1's `liveCodeInk`). */
-function heroInk(img: Rgba, box: { x: number; y: number; w: number; h: number }): Rgb {
-  const x0 = Math.max(0, Math.floor(box.x));
-  const y0 = Math.max(0, Math.floor(box.y));
-  const x1 = Math.min(img.width, Math.ceil(box.x + box.w));
-  const y1 = Math.min(img.height, Math.ceil(box.y + box.h));
-  let sum = 0;
-  let n = 0;
-  for (let y = y0; y < y1; y++)
-    for (let x = x0; x < x1; x++) {
-      const i = (y * img.width + x) * 4;
-      sum += luma([img.data[i] as number, img.data[i + 1] as number, img.data[i + 2] as number]);
-      n++;
-    }
-  return liveCodeInk(DARK_INK, n > 0 && sum / n < 0.5 ? 'dark' : 'light');
-}
 
 /** Full colour while it fits the budget (a photo bands when paletted); the palette only as the fallback. */
 function encodeHero(img: Rgba, limit: number): Uint8Array {
@@ -145,16 +122,7 @@ async function renderHero(
   let png: Uint8Array;
   try {
     const img = decodePng(bytes, ART_BASE_MAX_PIXELS);
-    const height = LIVE_CODE_SIZE.default;
-    const s = img.width / CARD_W;
-    const width = Number(
-      liveCodeSvg({ form: 'lockup', tone: 'mono', state: 'open', size: height }).viewBox.split(
-        ' ',
-      )[2],
-    );
-    const at = { x: LOCKUP_AT.x * s, y: LOCKUP_AT.y * s, height: height * s, size: height };
-    const ink = heroInk(img, { x: at.x, y: at.y, w: (width * at.height) / 24, h: at.height });
-    drawLiveCode(img, 'lockup', at, ink);
+    drawGoogleHeroLockup(img);
     png = encodeHero(img, Math.max(ART_MAX_BYTES, bytes.length));
   } catch (error) {
     if (error instanceof PngError)

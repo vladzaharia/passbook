@@ -50,4 +50,27 @@ describe('no acting monitor (SD12)', () => {
     const signedIn = await station([tpl], [pool.id], { signedIn: true });
     expect((await kit.get(signedIn.headers, '/live/inside')).status).toBe(200);
   });
+
+  it('a customer screen reaches only the three screen-act routes', async () => {
+    const screen = await kit.scanner({ deviceRole: 'customer', templateIds: [tpl] });
+    for (const [path, body] of [
+      ['/actions', {}],
+      ['/lookup', { q: 'an' }],
+      ['/mark-out', {}],
+      ['/overrides', {}],
+      ['/sign-out', {}],
+      ['/roll-call', {}],
+      ['/staff/pin', {}],
+      ['/staff/badge', {}],
+    ] as const) {
+      const res = await kit.post(screen.headers, path, body);
+      expect(res.status, path).toBe(403);
+      expect(await res.text(), path).toContain('SCREEN_ONLY');
+    }
+    // the screen-act routes pass the device gate: a bad body is a 422, not SCREEN_ONLY
+    for (const path of ['/screen/act/read', '/screen/act/pin', '/screen/act']) {
+      const res = await kit.post(screen.headers, path, {});
+      expect(res.status, path).toBe(422);
+    }
+  });
 });

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { IdSchema, ModeSchema, TimestampSchema } from '../../../shared/contracts/common.ts';
+import { RequirePracticeSchema } from '../../../shared/contracts/scan-practice.ts';
 import { ScanningSessionStatusSchema } from '../../../shared/contracts/scanning-sessions.ts';
 import {
   StoredEffectiveSurfaceSchema,
@@ -102,6 +103,7 @@ const observedSessionSchema = z.object({
     hours: z.string().nullable().default(null),
     hold: z.string().nullable().default(null),
     remote_approvals: z.number().int().default(0),
+    require_practice: RequirePracticeSchema.default('off'),
     hours_next_at: z.number().int().nullable().default(null),
     created_at: TimestampSchema,
     updated_at: TimestampSchema,

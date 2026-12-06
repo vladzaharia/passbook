@@ -36,10 +36,10 @@ describe('session wizard rail and review', () => {
     const { user, dialog } = await openNew();
     await reachStep(user, dialog, 'Set check-in rules');
     await user.click(within(dialog).getByRole('radio', { name: /^Once per day/ }));
-    await reachStep(user, dialog, 'Set the customer screen');
+    await reachStep(user, dialog, 'Set the Marquee');
     expect(within(dialog).getByRole('button', { name: /^Passes\s*Evening entry/ })).toBeVisible();
     expect(within(dialog).getByRole('button', { name: /^Admission\s*Once per day/ })).toBeVisible();
-    await user.click(within(dialog).getByRole('switch', { name: 'Customise the customer screen' }));
+    await user.click(within(dialog).getByRole('switch', { name: 'Customise the Marquee' }));
     await user.type(within(dialog).getByRole('textbox', { name: 'Welcome' }), 'Hello');
     await reachStep(user, dialog, 'Check and create');
     for (const band of ['Passes', 'Admission', 'Access', 'Screen', 'Devices']) {
@@ -59,7 +59,7 @@ describe('session wizard rail and review', () => {
     await reachStep(user, dialog, 'Set device defaults');
     expect(within(dialog).getByRole('button', { name: /^Screen\s*Off/ })).toBeVisible();
     await user.click(within(dialog).getByRole('button', { name: /^Screen/ }));
-    await user.click(within(dialog).getByRole('switch', { name: 'Customise the customer screen' }));
+    await user.click(within(dialog).getByRole('switch', { name: 'Customise the Marquee' }));
     await reachStep(user, dialog, 'Set device defaults');
     expect(within(dialog).getByRole('button', { name: /^Screen\s*On/ })).toBeVisible();
   });

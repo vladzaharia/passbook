@@ -1,0 +1,132 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "POST /api/v1/scan/tag-jobs/{id}/tags new operation",
+      "class": "additive",
+      "operationId": "scan.postScanTagJobsByIdTags",
+      "op": "POST /api/v1/scan/tag-jobs/{id}/tags",
+      "change": "new operation",
+      "note": "New: a device starts writing one tag under its tag job; the job sets the pass, binding and lock."
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs body.auth1: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagPrograms",
+      "op": "POST /api/v1/scan/tag-programs",
+      "change": "body.auth1: input field removed",
+      "note": "Starting a program is a union now: a job-bound rekey start, or the key start; each variant keeps its own fields.",
+      "notice": "tag-program-start-job"
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs body.idem: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagPrograms",
+      "op": "POST /api/v1/scan/tag-programs",
+      "change": "body.idem: input field removed",
+      "note": "Starting a program is a union now: a job-bound rekey start, or the key start; each variant keeps its own fields.",
+      "notice": "tag-program-start-job"
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs body.keysetId: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagPrograms",
+      "op": "POST /api/v1/scan/tag-programs",
+      "change": "body.keysetId: input field removed",
+      "note": "Starting a program is a union now: a job-bound rekey start, or the key start; each variant keeps its own fields.",
+      "notice": "tag-program-start-job"
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs body.purpose: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagPrograms",
+      "op": "POST /api/v1/scan/tag-programs",
+      "change": "body.purpose: input field removed",
+      "note": "Starting a program is a union now: a job-bound rekey start, or the key start; each variant keeps its own fields.",
+      "notice": "tag-program-start-job"
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs body.scope: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagPrograms",
+      "op": "POST /api/v1/scan/tag-programs",
+      "change": "body.scope: input field removed",
+      "note": "Starting a program is a union now: a job-bound rekey start, or the key start; each variant keeps its own fields.",
+      "notice": "tag-program-start-job"
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs body.sig: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagPrograms",
+      "op": "POST /api/v1/scan/tag-programs",
+      "change": "body.sig: input field removed",
+      "note": "Starting a program is a union now: a job-bound rekey start, or the key start; each variant keeps its own fields.",
+      "notice": "tag-program-start-job"
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs body.transport: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagPrograms",
+      "op": "POST /api/v1/scan/tag-programs",
+      "change": "body.transport: input field removed",
+      "note": "Starting a program is a union now: a job-bound rekey start, or the key start; each variant keeps its own fields.",
+      "notice": "tag-program-start-job"
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs body.uid: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagPrograms",
+      "op": "POST /api/v1/scan/tag-programs",
+      "change": "body.uid: input field removed",
+      "note": "Starting a program is a union now: a job-bound rekey start, or the key start; each variant keeps its own fields.",
+      "notice": "tag-program-start-job"
+    },
+    {
+      "key": "POST /api/v1/scan/tag-programs body.version: input field removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagPrograms",
+      "op": "POST /api/v1/scan/tag-programs",
+      "change": "body.version: input field removed",
+      "note": "Starting a program is a union now: a job-bound rekey start, or the key start; each variant keeps its own fields.",
+      "notice": "tag-program-start-job"
+    },
+    {
+      "key": "POST /api/v1/scan/tags/writes operation removed",
+      "class": "breaking",
+      "operationId": "scan.postScanTagsWrites",
+      "op": "POST /api/v1/scan/tags/writes",
+      "change": "operation removed",
+      "note": "Removed: a tag write starts only under a Console tag job, at POST /api/v1/scan/tag-jobs/{id}/tags.",
+      "notice": "tag-write-start-removed"
+    }
+  ],
+  "breaking": [
+    {
+      "id": "tag-write-start-removed",
+      "title": "A scanner starts a tag write under a tag job",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Scanner apps that post POST /scan/tags/writes to start writing a tag.",
+      "before": "A scanner started a write by sending the tag read, the pass, the lock and an idempotency key.",
+      "after": "The write starts under a Console tag job at POST /scan/tag-jobs/{id}/tags with the tag read and an idempotency key; the job sets the pass, binding and lock. Complete, abort and the hold read are unchanged.",
+      "action": [
+        "Take the job from GET /scan/tag-jobs/current.",
+        "Start each tag at POST /scan/tag-jobs/{id}/tags with { idem, read }.",
+        "Complete and abort the write as before."
+      ]
+    },
+    {
+      "id": "tag-program-start-job",
+      "title": "A scanner starts a key change under a tag job",
+      "reach": "everyone",
+      "reason": "pre-ga",
+      "affects": "Scanner apps that post POST /scan/tag-programs to start a key change.",
+      "before": "A scanner started a key change on its own, with the tag, the purpose and a scope.",
+      "after": "The body names the tag job (jobId) and the tag; the job sets the purpose and the scope. A start without a job answers 403 TAG_JOB_REQUIRED.",
+      "action": [
+        "Take the key-change job from GET /scan/tag-jobs/current.",
+        "Send jobId with the tag details; leave out purpose and scope."
+      ]
+    }
+  ]
+}

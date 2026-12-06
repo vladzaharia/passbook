@@ -1,5 +1,6 @@
 import type { LayoutView, PassView, SemanticView } from '../../shared/pass-view/index.ts';
 import { BarcodeSvg } from './barcode.tsx';
+import { PosterLiveCode, ThumbLiveCode } from './live-code-art.tsx';
 import { Field, FieldRow, Img, LogoLine, TransitGlyph } from './parts.tsx';
 
 interface Props {
@@ -35,13 +36,26 @@ function Code({ layout }: { layout: LayoutView }) {
   ) : null;
 }
 
+/** The thumbnail; a rolling pass's carries the LiveCode badge, as its baked art does. */
+function Thumb({ view }: { view: PassView }) {
+  if (!view.images.thumbnail) return null;
+  if (view.liveCode?.carrier !== 'badge')
+    return <Img image={view.images.thumbnail} className="pc-thumb" />;
+  return (
+    <span className="pc-thumb-box">
+      <Img image={view.images.thumbnail} className="pc-thumb" />
+      <ThumbLiveCode mark={view.liveCode} />
+    </span>
+  );
+}
+
 function Generic({ view, layout }: Props) {
   return (
     <>
       <Top view={view} layout={layout} />
       <div className="pc-main">
         <FieldRow fields={layout.primary} className="pc-primary" />
-        <Img image={view.images.thumbnail} className="pc-thumb" />
+        <Thumb view={view} />
       </div>
       <Rows layout={layout} />
       <Code layout={layout} />
@@ -78,7 +92,7 @@ function EventTicket({ view, layout }: Props) {
       {blurred ? (
         <div className="pc-main">
           <FieldRow fields={layout.primary} className="pc-primary" />
-          <Img image={view.images.thumbnail} className="pc-thumb" />
+          <Thumb view={view} />
         </div>
       ) : (
         <Strip view={view} layout={layout} />
@@ -167,6 +181,9 @@ function Poster({ view, layout }: Props) {
     <>
       <Img image={art} className="pc-poster-blur" />
       <Img image={view.images.artwork} fallback={view.images.background} className="pc-art-img" />
+      {view.liveCode?.carrier === 'lockup' && view.images.artwork ? (
+        <PosterLiveCode mark={view.liveCode} />
+      ) : null}
       <div className="pc-poster-shade" data-darken={!view.suppressHeaderDarkening || undefined} />
       <div className="pc-poster-body">
         <div className="pc-art-top">

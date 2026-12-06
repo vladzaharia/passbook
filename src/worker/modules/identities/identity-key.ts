@@ -51,10 +51,12 @@ export async function loadIdentityKey(
 ): Promise<CryptoKey> {
   if (!row.credential_id) throw notFound();
   // `revision` moves on every change to the identity row, so a rotated or retired identity misses at once.
-  const cacheKey = `${row.credential_id}:${row.cert_sha256}:${row.revision}`;
+  const prefix = `${row.credential_id}:${row.cert_sha256}:`;
+  const cacheKey = `${prefix}${row.revision}`;
   dropExpiredKeys(now());
   const cached = keyCache.get(cacheKey);
   if (cached !== undefined) return cached.key;
+  for (const stale of keyCache.keys()) if (stale.startsWith(prefix)) keyCache.delete(stale);
   const pem = await openIdentityKeyPem(env, row);
   let key: CryptoKey;
   try {
