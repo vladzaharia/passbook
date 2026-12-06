@@ -98,7 +98,8 @@ function ruleRows(page: KitPage, g: Geo, c: CardContent, y0: number, y1: number)
     const used = drawLines(page, actLines, x, y + headH, act);
     const exLines =
       r.examples.length > 0
-        ? fitItems(page, r.examples, w, ex, Math.floor((room - used) / page.pen.lineHeight(ex))).lines
+        ? fitItems(page, r.examples, w, ex, Math.floor((room - used) / page.pen.lineHeight(ex)))
+            .lines
         : [];
     drawLines(page, exLines, x, y + headH + used + 0.3, ex);
   }
