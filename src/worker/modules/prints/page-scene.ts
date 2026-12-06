@@ -10,7 +10,7 @@ import type { Pass } from '../passes/repo-map.ts';
 import type { PrintPageModel } from './page.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
 import { type SpecSheet, specDesignOf } from './pdf-spec.ts';
-import { sampleCodeRefusal } from './pdf-spec-refuse.ts';
+import { sampleCodeRefusal } from './pdf-spec-sample.ts';
 import { specScene } from './pdf-spec-scene.ts';
 import { logSpecFallback, specSheetFor } from './pdf-spec-sheet.ts';
 

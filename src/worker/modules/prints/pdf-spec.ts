@@ -21,7 +21,7 @@ import { renderScene } from './pdf-scene.ts';
 import type { SceneDrawing } from './pdf-scene-code.ts';
 import { specDesignOf } from './pdf-spec-design.ts';
 import { imageRefs, type SpecSheet } from './pdf-spec-input.ts';
-import { sampleCodeRefusal } from './pdf-spec-refuse.ts';
+import { sampleCodeRefusal } from './pdf-spec-sample.ts';
 import { specScene } from './pdf-spec-scene.ts';
 import { logSpecFallback } from './pdf-spec-sheet.ts';
 
