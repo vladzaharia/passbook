@@ -23,7 +23,9 @@ import {
 } from './repo-credential-transfer-read.ts';
 import { getOrg } from './repo-read-issuance.ts';
 import type { PassReleaseSnapshot } from './repo-release.ts';
-import { lookupValueOf, newScanCode, primaryBarcodeMessage } from './scan-code.ts';
+import { lookupValueOf, primaryBarcodeMessage } from './scan-code.ts';
+import { openPassJson } from './scan-code-at-rest.ts';
+import { mintScanCode, revealScanCode, type ScanCodeSeal } from './scan-code-seal.ts';
 import { stampMovePlan } from './stamps-keep.ts';
 
 export const conflict = () =>
@@ -156,9 +158,13 @@ export async function transferContent(
 interface NewCredentials {
   serial: string;
   authToken: string;
+  /** The new code, for the credential references and the build only. */
   scanCode: string;
+  /** What the column stores for it. */
+  scanCodeDigest: string;
+  scanCodeSeal: ScanCodeSeal;
 }
-interface TransferBuild {
+export interface TransferBuild {
   credentials: NewCredentials;
   artifact: Artifact;
   content: ConnectionTransferContent;
@@ -189,15 +195,18 @@ export async function buildTransfer(
   const base = await getOrg(ctx.env.DB, p.orgId);
   if (base?.status !== 'active') throw conflict();
   const org = await brandedOrg(ctx.env.DB, base, p.brandId, ctx.log);
+  const minted = await mintScanCode(ctx, { passId: p.id, orgId: p.orgId });
   const credentials = {
     serial: ctx.ids.id(),
     authToken: ctx.ids.token(),
-    scanCode: newScanCode(ctx),
+    scanCode: minted.code,
+    scanCodeDigest: minted.digest,
+    scanCodeSeal: minted.seal,
   };
   if (
     credentials.serial === p.serial ||
     (await tokenMac(ctx.env, 'apple-auth', credentials.authToken)) === p.authToken ||
-    credentials.scanCode === p.scanCode
+    credentials.scanCodeDigest === p.scanCodeDigest
   )
     throw conflict();
   // The previous holder's personalization marker is retired at START and must not affect this build.
@@ -225,25 +234,36 @@ export async function buildTransfer(
     throw conflict();
   return { credentials, artifact, content };
 }
-function priorBarcode(source: TransferPass): string | null {
+/** The pre-transfer scan code: the opened seal, or the column while it still holds the code itself. */
+function priorScanCode(ctx: ServiceContext, source: TransferPass): Promise<string | null> {
+  const p = source.pass;
+  return revealScanCode(
+    ctx.env,
+    { id: p.id, orgId: p.orgId, scanCode: p.scanCodeDigest },
+    source.scanCodeSeal,
+  );
+}
+function priorBarcode(source: TransferPass, code: string | null): string | null {
   if (!source.priorPassJson) return null;
   try {
-    return primaryBarcodeMessage(JSON.parse(source.priorPassJson) as PassJson);
+    const prior = JSON.parse(source.priorPassJson) as PassJson;
+    return primaryBarcodeMessage(code === null ? prior : openPassJson(prior, code));
   } catch {
     throw conflict();
   }
 }
-export function retiredCredentials(
+export async function retiredCredentials(
   ctx: ServiceContext,
   source: TransferPass,
 ): Promise<CredentialReference[]> {
+  const code = await priorScanCode(ctx, source);
   const lookupValue = source.lookupInput
     ? lookupValueOf(source.pass.personalization, source.lookupInput)
     : null;
   return credentialReferences(ctx.env, source.pass.orgId, source.pass.mode, {
-    scanCode: source.pass.scanCode,
+    scanCode: code,
     serial: source.pass.serial,
-    barcodeMessage: priorBarcode(source),
+    barcodeMessage: priorBarcode(source, code),
     barcodeHash: source.pass.barcodeHash,
     lookupValue,
     lookupHash: source.lookupHash,
@@ -256,7 +276,7 @@ export async function newCredentialRefs(
 ): Promise<string[]> {
   return [...new Set((await newCredentialEntries(ctx, source, build)).map((entry) => entry.ref))];
 }
-async function newCredentialEntries(
+export async function newCredentialEntries(
   ctx: ServiceContext,
   source: TransferPass,
   build: TransferBuild,
@@ -271,56 +291,4 @@ async function newCredentialEntries(
     lookupValue,
     lookupHash: build.artifact.lookupHash,
   });
-}
-/**
- * The rebuilt credential cannot differ from the live one: every reference that is not freshly
- * random (the barcode and lookup values) is already one of the pass's current references.
- */
-export async function unchangedCredential(
-  ctx: ServiceContext,
-  source: TransferPass,
-  build: TransferBuild,
-  targetRefs: string[],
-  oldRefs: Set<string>,
-): Promise<UnchangedCredential | undefined> {
-  const fresh = new Set(
-    (
-      await credentialReferences(ctx.env, source.pass.orgId, source.pass.mode, {
-        serial: build.credentials.serial,
-        scanCode: build.credentials.scanCode,
-      })
-    ).map((entry) => entry.ref),
-  );
-  const stableRefs = targetRefs.filter((ref) => !fresh.has(ref));
-  return stableRefs.length > 0 && stableRefs.every((ref) => oldRefs.has(ref))
-    ? { source, stableRefs }
-    : undefined;
-}
-
-/**
- * A new code keeps the desk lookup value (member number, email): it is not a credential. A ref that
- * the barcode, scan code or serial shares with it (Henry's barcode is the member id) stays retired.
- */
-export async function settleRotation(
-  ctx: ServiceContext,
-  source: TransferPass,
-  build: TransferBuild,
-  authorityKind: string,
-): Promise<{ old: CredentialReference[]; targetRefs: string[] }> {
-  const retired = await retiredCredentials(ctx, source);
-  const built = await newCredentialRefs(ctx, source, build);
-  const shared = new Set(
-    [...retired, ...(await newCredentialEntries(ctx, source, build))]
-      .filter((e) => e.kind !== 'lookup')
-      .map((e) => e.ref),
-  );
-  const kept = new Set(
-    authorityKind === 'self-rotate'
-      ? retired.filter((e) => e.kind === 'lookup' && !shared.has(e.ref)).map((e) => e.ref)
-      : [],
-  );
-  return {
-    old: retired.filter((entry) => !kept.has(entry.ref)),
-    targetRefs: built.filter((ref) => !kept.has(ref)),
-  };
 }

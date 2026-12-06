@@ -16,6 +16,7 @@ import { modeOf } from '../../platform/auth.ts';
 import type { AppBindings } from '../../platform/context.ts';
 import { ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { assertKeyMayReadOrg, keyOrgNotFound } from '../../platform/repo-own-personal.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { peekBody, STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { requestActor } from '../audit/http.ts';
@@ -23,6 +24,7 @@ import { authOf, tenantAuthorityOf } from '../passes/http.ts';
 import { requireNotPersonal, requireNotPersonalFor } from './personal-guard.ts';
 import { listPresets, setPreset } from './presets-service.ts';
 import { orgEntitlementsRow, orgExists } from './repo-entitlements.ts';
+import { isPersonalOrg } from './repo-personal.ts';
 import { orgsOnPreset } from './repo-presets.ts';
 import { readOrgEntitlements, setOrgEntitlements } from './service-entitlements.ts';
 import { readOwnEntitlements } from './service-own-entitlements.ts';
@@ -67,7 +69,8 @@ register(
   },
   async (c) => {
     const { id } = c.req.valid('param');
-    // A key is nobody's owner: a personal org's features are its owner's.
+    // A key is nobody's owner: a personal org's features are its owner's, and it answers as an unknown org.
+    await assertKeyMayReadOrg(serviceContext(c), c.var.auth, id, keyOrgNotFound);
     await requireNotPersonalFor(c.env.DB, id, platformActorOf(c).userId ?? '');
     return c.json(await readOrgEntitlements(serviceContext(c), id));
   },
@@ -88,6 +91,7 @@ register(
     const { id } = c.req.valid('param');
     if (!(await orgExists(c.env.DB, id)))
       throw new NotFoundError('Organization not found.', 'ORG_NOT_FOUND');
+    await assertKeyMayReadOrg(serviceContext(c), c.var.auth, id, keyOrgNotFound);
     await requireNotPersonalFor(c.env.DB, id, platformActorOf(c).userId ?? '');
     return c.json(await readOrgPlan(serviceContext(c), id, 'live'));
   },
@@ -96,10 +100,13 @@ register(
 // An override or a move to another preset sets what an org gets outside its plan: a key needs the money scope and
 // a session a fresh sign-in.
 const setsEntitlements = async (c: Context<AppBindings>) => {
+  const id = c.req.param('id') ?? '';
+  // A personal and an unknown org both reach the handler's 404 for a key, so what it is asked for tells nothing.
+  if (!(await orgExists(c.env.DB, id)) || (await isPersonalOrg(c.env.DB, id))) return false;
   const { overrides, preset } = await peekBody(c);
   if (overrides !== null && typeof overrides === 'object' && Object.keys(overrides).length > 0)
     return true;
-  const stored = await orgEntitlementsRow(c.env.DB, c.req.param('id') ?? '');
+  const stored = await orgEntitlementsRow(c.env.DB, id);
   return typeof preset === 'string' && preset !== stored?.preset;
 };
 
@@ -116,6 +123,12 @@ register(
     auth: { platform: 'platform:orgs', key: true, money: { when: setsEntitlements } },
   },
   async (c) => {
+    await assertKeyMayReadOrg(
+      serviceContext(c),
+      c.var.auth,
+      c.req.valid('param').id,
+      keyOrgNotFound,
+    );
     await requireNotPersonal(c.env.DB, c.req.valid('param').id);
     return c.json(
       await setOrgEntitlements(

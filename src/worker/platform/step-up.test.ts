@@ -124,7 +124,13 @@ const INVITE = { email: 'new@example.test', roles: ['org_admin'] };
 const manyIds = Array.from({ length: 26 }, (_, i) => `p${i}`);
 const SENSITIVE: [string, string, unknown?][] = [
   ['POST', '/api/v1/passes/bulk', { orgId: 'o1', action: 'void', ids: manyIds }],
+  ['POST', '/api/v1/passes/bulk', { orgId: 'o1', action: 'unvoid', ids: manyIds }],
   ['POST', '/api/v1/passes/bulk', { orgId: 'o1', action: 'remove', ids: manyIds }],
+  [
+    'POST',
+    '/api/v1/passes/bulk',
+    { orgId: 'o1', action: 'unvoid', selection: { filter: {}, expectCount: 26 } },
+  ],
   [
     'POST',
     '/api/v1/passes/bulk',
@@ -223,6 +229,7 @@ const SENSITIVE: [string, string, unknown?][] = [
 // Calls that must not be asked: the same routes without the sensitive part.
 const NOT_ASKED: [string, string, unknown][] = [
   ['POST', '/api/v1/passes/bulk', { orgId: 'o1', action: 'void', ids: manyIds.slice(0, 25) }],
+  ['POST', '/api/v1/passes/bulk', { orgId: 'o1', action: 'unvoid', ids: manyIds.slice(0, 25) }],
   ['POST', '/api/v1/passes/bulk', { orgId: 'o1', action: 'send_email', ids: manyIds }],
   [
     'POST',
@@ -473,6 +480,9 @@ describe('step-up route inventory', () => {
         "POST /api/v1/scan-staff/:id/badges",
         "POST /api/v1/scan-staff/:id/badges/:badgeId/setup-code",
         "POST /api/v1/scan-staff/:id/reset-pin",
+        "POST /api/v1/scan-staff/:id/training/reset-practice",
+        "POST /api/v1/scan-staff/:id/training/sign-off",
+        "POST /api/v1/scan-staff/:id/training/undo-sign-off",
         "POST /api/v1/scanners",
         "POST /api/v1/scanners/:id/pair-here",
         "POST /api/v1/scanners/:id/pairing",

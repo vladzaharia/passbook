@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { IdSchema, JsonSchema } from './common.ts';
+import { IdSchema, JsonSchema, withinJsonDepth } from './common.ts';
 import { AssetEntrySchema, TemplateDetailSchema, ValidationReportSchema } from './templates.ts';
 
 const NameSchema = z.string().min(1).max(200);
@@ -12,8 +12,8 @@ export const VersionAssetInputSchema = z.union([
 ]);
 
 export const SaveVersionSchema = z.object({
-  passJson: z.record(z.string(), z.unknown()),
-  manifest: z.record(z.string(), JsonSchema),
+  passJson: z.record(z.string(), z.unknown()).superRefine(withinJsonDepth),
+  manifest: z.record(z.string(), JsonSchema).superRefine(withinJsonDepth),
   assets: z.array(VersionAssetInputSchema).max(60).default([]),
   /** Validate and build only; nothing is stored. */
   dryRun: z.boolean().default(false),

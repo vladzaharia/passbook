@@ -108,6 +108,32 @@ describe('POST /scan/kiosk/batch', () => {
     expect(await scansOf(pass.id)).toHaveLength(1);
   });
 
+  it('answers a re-send with no roster as its first run did', async () => {
+    const kiosk = await pair();
+    const pass = await kit.scanPass(tpl);
+    const one = item(codeOf(pass).code);
+    const r = (await (await kit.get(kiosk.headers, '/kiosk/roster')).json()) as {
+      asOf: number;
+      validUntil: number;
+      sig: string;
+    };
+    const roster = { asOf: r.asOf, validUntil: r.validUntil, sig: r.sig };
+    await kit.post(kiosk.headers, '/kiosk/batch', { items: [one], roster });
+    const again = await kit.post(kiosk.headers, '/kiosk/batch', { items: [one] });
+    expect(await again.json()).toEqual({
+      items: [{ idempotencyKey: one.idempotencyKey, synced: true }],
+    });
+    expect(await scansOf(pass.id)).toHaveLength(1);
+    const rows = await all<{ door: string; scan_id: string | null }>(
+      kit.env.DB,
+      'SELECT door, scan_id FROM scan_offline_reads WHERE idempotency_key = ?',
+      [one.idempotencyKey],
+    );
+    expect(rows).toHaveLength(1);
+    expect(rows[0]?.door).toBe('listed');
+    expect(rows[0]?.scan_id).not.toBeNull();
+  });
+
   it('records a read with no valid roster stamp as refused and acts on nothing', async () => {
     const kiosk = await pair();
     const pass = await kit.scanPass(tpl);

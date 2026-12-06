@@ -232,7 +232,10 @@ describe('0042 credential and lifecycle generations', () => {
       ).rejects.toThrow(/credential transfer required/);
     }
     // Old passes may receive their very first scan code without becoming a new holder.
-    await run(db, 'UPDATE passes SET scan_code = ? WHERE id = ?', ['BACKFILLEDCODE', pass.id]);
+    await run(db, 'UPDATE passes SET scan_code = ? WHERE id = ?', [
+      'BACKFILLEDCODEABCDEFGHIJKL',
+      pass.id,
+    ]);
     expect((await snapshot(db, pass.id)).credential_generation).toBe(before.credential_generation);
     await expect(
       run(db, 'UPDATE passes SET scan_code = ? WHERE id = ?', ['REPLACEMENT', pass.id]),
@@ -246,7 +249,7 @@ describe('0042 credential and lifecycle generations', () => {
       [pass.id],
     );
     expect(await snapshot(db, pass.id)).toMatchObject({
-      scan_code: 'BACKFILLEDCODE',
+      scan_code: 'BACKFILLEDCODEABCDEFGHIJKL',
       credential_generation: before.credential_generation,
       holder_email: before.holder_email,
     });

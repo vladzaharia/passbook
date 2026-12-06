@@ -1,5 +1,4 @@
 import { stampedView } from '../../../passkit/build-assets.ts';
-import type { PassJson } from '../../../passkit/types.ts';
 import type { PassSource } from '../../../shared/contracts/passes.ts';
 import { AppError, ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
@@ -24,9 +23,14 @@ import {
   isPersonalized,
   listBlockedUsers,
 } from './repo-read-pass.ts';
+import { rollingWalletState } from './rolling-wallets.ts';
 import type { ScopeArg } from './scope.ts';
 import { stampsOf } from './stamps-view.ts';
+import { openStoredPassJson, stripStoredPassJson } from './stored-pass-json.ts';
 import { termOf } from './term-view.ts';
+
+// Readers outside this module still import the older name from here.
+export { parseStoredPassJson } from './stored-pass-json.ts';
 
 export function holderStateOf(pass: Pass): 'unassigned' | 'waiting' | 'owned' {
   if (pass.ownerUserId) return 'owned';
@@ -95,15 +99,6 @@ export async function assetNamesOf(
   for (const a of overrides) names.add(a.name);
   return [...names];
 }
-
-/** The stored pass.json carries the device auth token; it never leaves the server. */
-export function parseStoredPassJson(raw: string | null): PassJson {
-  const json = (raw ? JSON.parse(raw) : {}) as PassJson;
-  delete json.authenticationToken;
-  return json;
-}
-
-const parseJson = parseStoredPassJson;
 
 function versionSummary(v: {
   version: number;
@@ -181,7 +176,7 @@ export async function detailOf(
     pass.ownerUserId ? getOwnerLabel(db, pass.ownerUserId) : null,
     pass.status === 'voided' ? lastVoidEvent(db, pass.id, withEmail) : null,
   ]);
-  const passJson = parseJson(json);
+  const passJson = await openStoredPassJson(ctx, pass, json);
   // A linked badge pass shows no live link or image base: an admin gets a link only by rotating it.
   const links = await passLinks(ctx, pass, 'view');
   const warnings = await warningsFor(ctx, pass, passJson);
@@ -201,6 +196,7 @@ export async function detailOf(
     channels: (await holderChannels(ctx, pass)).effective,
     assetNames: await assetNamesOf(ctx, pass),
     stamps: await stampsOf(ctx, pass),
+    rolling: await rollingWalletState(ctx, pass),
     term: await termOf(ctx, pass, passJson),
     blockedUsers,
     registrations: devices.length,
@@ -264,7 +260,7 @@ export async function getVersionDetail(
     ...detail,
     templateVersion: row.templateVersion,
     personalization: row.personalization,
-    passJson: parseJson(row.passJson),
+    passJson: stripStoredPassJson(row.passJson),
   };
 }
 

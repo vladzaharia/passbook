@@ -62,6 +62,7 @@ export function Tray({ label, onClose, height, children, testId, onEscapeKeyDown
           ref={swipe.ref}
           aria-describedby={undefined}
           className="scan-tray wl-dialog"
+          data-scan-tray=""
           data-fixed={height ? '' : undefined}
           data-testid={testId}
           style={style}

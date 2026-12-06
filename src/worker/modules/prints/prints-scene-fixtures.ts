@@ -43,6 +43,7 @@ export const sheet = (title: string, over: Partial<Parameters<typeof renderSpecP
   mark: 'none' as const,
   mode: 'live' as const,
   images: {},
+  secrets: { scanCode: pass.scanCode, barcodeMessages: [] },
   ...over,
 });
 export const stub = () => {

@@ -1,0 +1,84 @@
+import { describe, expect, it } from 'vitest';
+import { scanCodeViolations, unclassifiedPassJson } from './check-scan-code.ts';
+
+const OUTSIDE = 'src/worker/modules/me/service.ts';
+
+describe('check-scan-code', () => {
+  it('refuses a reveal, open or mint outside the reviewed callers', () => {
+    expect(scanCodeViolations(OUTSIDE, 'await revealScanCode(env, pass, seal);')).toHaveLength(1);
+    expect(scanCodeViolations(OUTSIDE, 'openPassJson(json, code);')).toHaveLength(1);
+    expect(scanCodeViolations(OUTSIDE, 'await mintScanCode(ctx, owner);')).toHaveLength(1);
+  });
+
+  it('refuses the sentinel literal and the code bytes outside the seam', () => {
+    expect(scanCodeViolations(OUTSIDE, "const s = '[[pb-scan-code]]';")).toHaveLength(1);
+    expect(scanCodeViolations(OUTSIDE, 'toBase32(fromBase64Url(x));')).toHaveLength(1);
+  });
+
+  it('refuses every seam function outside the reviewed callers', () => {
+    for (const name of ['freshScanCode', 'newScanCode', 'sealScanCode', 'readScanCodeSeal'])
+      expect(scanCodeViolations(OUTSIDE, `${name}(ctx);`), name).toHaveLength(1);
+  });
+
+  it('refuses the at-rest test switch in any non-test file, even a reviewed caller', () => {
+    const caller = 'src/worker/modules/passes/create-row.ts';
+    for (const text of [
+      "import { setAtRestForTests } from './scan-code-at-rest.ts';",
+      "import { setAtRestForTests as flip } from './scan-code-at-rest.ts';",
+      "import { setAtRest } from '../../../../test/helpers/at-rest.ts';",
+    ]) {
+      expect(scanCodeViolations(OUTSIDE, text), text).toHaveLength(1);
+      expect(scanCodeViolations(caller, text), text).toHaveLength(1);
+    }
+    expect(
+      scanCodeViolations(
+        'src/worker/modules/passes/x.test.ts',
+        "import { setAtRest } from '../../../../test/helpers/at-rest.ts';",
+      ),
+    ).toEqual([]);
+  });
+
+  it('refuses the scanner side, except its test kit and the legacy mint in jobs', () => {
+    const call = 'await revealScanCode(env, pass, seal);';
+    expect(scanCodeViolations('src/worker/modules/scan/act.ts', call)).toHaveLength(1);
+    expect(scanCodeViolations('src/worker/modules/scan/test-kit.ts', call)).toHaveLength(0);
+    expect(scanCodeViolations('src/worker/modules/scan/jobs.ts', 'newScanCode(ctx);')).toHaveLength(
+      0,
+    );
+  });
+
+  it('names the backfill, not a parameter, as the caller', () => {
+    expect(
+      scanCodeViolations('src/worker/modules/passes/repo-write-backfill.ts', 'mintScanCode(c, o);'),
+    ).toHaveLength(0);
+    expect(
+      scanCodeViolations('src/worker/modules/passes/repo-other.ts', 'mintScanCode(c, o);'),
+    ).toHaveLength(1);
+  });
+
+  it('exempts only tests from the seam rule, not a production fixtures file', () => {
+    const call = 'await mintScanCode(ctx, owner);';
+    expect(scanCodeViolations('src/worker/modules/me/service.test.ts', call)).toHaveLength(0);
+    expect(scanCodeViolations('test/helpers/factories.ts', call)).toHaveLength(0);
+    expect(scanCodeViolations('e2e/support/pass.ts', call)).toHaveLength(0);
+    expect(scanCodeViolations('src/worker/modules/me/pass-fixtures.ts', call)).toHaveLength(1);
+    expect(scanCodeViolations('src/worker/modules/me/pass-test-fixtures.ts', call)).toHaveLength(1);
+  });
+
+  it('allows the seam, its reviewed callers, tests and comments', () => {
+    const call = 'await mintScanCode(ctx, owner);';
+    expect(scanCodeViolations('src/worker/modules/passes/scan-code-seal.ts', call)).toHaveLength(0);
+    expect(scanCodeViolations('src/worker/modules/passes/create-row.ts', call)).toHaveLength(0);
+    expect(scanCodeViolations('src/worker/modules/me/service.test.ts', call)).toHaveLength(0);
+    expect(scanCodeViolations(OUTSIDE, '// revealScanCode opens it')).toHaveLength(0);
+  });
+
+  it('fails a new pass_json reader and passes a classified one', () => {
+    const sql = 'SELECT pass_json FROM pass_versions WHERE pass_id = ?';
+    expect(unclassifiedPassJson('src/worker/modules/foo/repo-new.ts', sql)).toHaveLength(1);
+    expect(unclassifiedPassJson('tools/dev/new.ts', sql)).toHaveLength(1);
+    expect(unclassifiedPassJson('src/worker/modules/passes/repo-history.ts', sql)).toHaveLength(0);
+    expect(unclassifiedPassJson('src/worker/modules/foo/repo-new.test.ts', sql)).toHaveLength(0);
+    expect(unclassifiedPassJson('src/worker/modules/foo/new-fixtures.ts', sql)).toHaveLength(0);
+  });
+});

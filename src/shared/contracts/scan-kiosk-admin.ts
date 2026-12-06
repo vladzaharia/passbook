@@ -10,7 +10,7 @@ import {
 } from './scan-kiosk.ts';
 import { CreateScanningDeviceSchema, UpdateScanningDeviceSchema } from './scanning-sessions.ts';
 
-const KIOSK_ONLY = 'A kiosk takes a name and kiosk settings; other devices take no kiosk settings.';
+const KIOSK_ONLY = 'A Lobby takes a name and Lobby settings; other devices take no Lobby settings.';
 
 /**
  * `POST …/devices`: a Staff device, a Screen, or a kiosk (`deviceRole: 'kiosk'` with `kiosk`). One flat

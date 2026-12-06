@@ -26,11 +26,12 @@ import { credentialReferences } from './credential-references.ts';
 import { depsOf } from './deps.ts';
 import { assertPassDetailReadable } from './detail.ts';
 import { assertExternalIdFree, uniqueExternalIds } from './external-id.ts';
-import { insertPass, type Pass } from './repo.ts';
+import { type IssuedPass, insertPass } from './repo.ts';
 import { tombstoneExists } from './repo-credential-transfer-read.ts';
 import { livePassesBy } from './repo-import-lookup.ts';
 import { getPass } from './repo-read-pass.ts';
-import { lookupValueOf, newScanCode, primaryBarcodeMessage } from './scan-code.ts';
+import { lookupValueOf, primaryBarcodeMessage } from './scan-code.ts';
+import { mintScanCode } from './scan-code-seal.ts';
 
 export async function createPassRowWithRelease(
   ctx: ServiceContext,
@@ -38,7 +39,7 @@ export async function createPassRowWithRelease(
   release: TemplateRelease,
   keysetCommitment: string,
   credentialEnv: object,
-): Promise<Pass> {
+): Promise<IssuedPass> {
   const db = ctx.env.DB;
   const { org, holderEmail, connectionGeneration } = await checkCreateTargets(db, p);
 
@@ -66,7 +67,8 @@ export async function createPassRowWithRelease(
 
   const id = p.reservedPassId ?? p.passId ?? ctx.ids.id();
   const { input, ...code } = await withGuestCode(ctx, p, id, template.manifest, stamped);
-  const scanCode = newScanCode(ctx);
+  const minted = await mintScanCode(ctx, { passId: id, orgId: p.orgId });
+  const scanCode = minted.code;
   // A personalizable pass is addressed by serial in Apple's personalize flow, so the caller never picks it.
   // Serials are unique per identity: on an identity shared by orgs they are server-generated, so
   // one org cannot probe or squat another's.
@@ -168,14 +170,15 @@ export async function createPassRowWithRelease(
       objectSize: artifact.bytes.length,
       contentHash: artifact.contentHash,
       createdBy: p.actor.type === 'user' ? p.actor.id : null,
-      passJson: JSON.stringify(artifact.passJson),
+      passJson: JSON.stringify(artifact.storedPassJson),
       actorType: p.actor.type,
       source: p.source,
       actorId: p.actor.id,
       requestId: ctx.requestId,
       mode: p.mode,
       ...(p.replacement ? { replacement: true } : {}),
-      scanCode,
+      scanCode: minted.digest,
+      scanCodeSeal: minted.seal,
       barcodeHash: artifact.barcodeHash,
       lookupHash: artifact.lookupHash,
       credentialKeysetCommitment: keysetCommitment,
@@ -271,7 +274,7 @@ export async function createPassRowWithRelease(
       pass.authToken !== authToken.mac ||
       pass.downloadToken !== downloadToken.mac ||
       pass.webServiceUrl !== webServiceUrl ||
-      pass.scanCode !== scanCode ||
+      pass.scanCodeDigest !== minted.digest ||
       pass.objectKey !== objectKey ||
       pass.objectSha256 !== artifact.sha256 ||
       pass.connectionId !== (p.connectionId ?? null) ||
@@ -288,5 +291,5 @@ export async function createPassRowWithRelease(
     tenant?.additionalAuthority,
   );
   await indexKioskLookup(ctx, pass);
-  return pass;
+  return { ...pass, scanCode };
 }

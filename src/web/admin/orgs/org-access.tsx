@@ -96,11 +96,13 @@ export function MembersPanel({ org, inviteOpen, onInviteOpenChange }: MembersPan
           onOpenChange={onInviteOpenChange}
           onInvite={access.sendInvite}
           developers={access.developersAvailable}
+          idpRoles={access.idpRoles}
         />
       )}
       <ChangeRolesDialog
         member={editing}
         name={editing ? memberName(editing) : ''}
+        idpRoles={access.idpRoles}
         onClose={() => setEditing(null)}
         onSave={async (member, roles) => {
           try {

@@ -32,10 +32,7 @@ describe('Scanning with nothing set up', () => {
     await settled();
     expect(await screen.findByRole('heading', { name: 'Set up scanning' })).toBeInTheDocument();
     for (const name of [/Front desk/, /Event night/, /Several areas/])
-      expect(screen.getByRole('link', { name })).toHaveAttribute(
-        'href',
-        expect.stringContaining('/scanning/setup?preset='),
-      );
+      expect(screen.getByRole('radio', { name })).toBeInTheDocument();
     expect(screen.queryByText('Set up a door')).toBeNull();
     expect(screen.queryByText('Create a session')).toBeNull();
     // Start blank is today's New session.
@@ -47,7 +44,8 @@ describe('Scanning with nothing set up', () => {
     const user = userEvent.setup();
     await renderApp('/admin/o/o1/scanning', { ...org, handlers });
     await settled();
-    await user.click(await screen.findByRole('link', { name: /Event night/ }));
+    await user.click(await screen.findByRole('radio', { name: /Event night/ }));
+    await user.click(screen.getByRole('button', { name: 'Start' }));
     expect(await screen.findByRole('textbox', { name: /Door name/ })).toHaveValue('Doors');
   });
 
@@ -60,7 +58,7 @@ describe('Scanning with nothing set up', () => {
       },
     });
     expect(await screen.findByRole('link', { name: 'Set up scanning' })).toBeInTheDocument();
-    expect(screen.queryByRole('link', { name: /Event night/ })).toBeNull();
+    expect(screen.queryByRole('radio', { name: /Event night/ })).toBeNull();
     expect(screen.getByRole('button', { name: 'New session' })).toBeInTheDocument();
   });
 

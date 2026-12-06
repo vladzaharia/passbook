@@ -2,11 +2,14 @@ import { CAPABILITY_SHAPES } from './capability-patterns.ts';
 
 /** Anchored where a loose match would hide an operational field (`unknownKey`, `cooldownKey`, `ownKey` counts, `pinSetAt`). */
 export const SENSITIVE_KEY =
-  /(authorization|cookie|token|secret|password|passphrase|private|credential|signature|csrf|api[-_]?key|session|bearer|email|personalization|userinfo|pushtoken|push_token|auth_token|download|scan[-_]?code|setup[-_]?code(?:[-_]?hash)?$|barcode|rolling[-_]?key|key[-_]?hex|totp[-_]?details|value[-_]?pattern|(?:^|[^a-zA-Z])(?:seed|handle)(?:[-_]?ref)?$|pair(?:ing)?[-_]?code$|(?:device|user)[-_]?code$|[a-zA-Z]hmac[-_]?key$|[a-zA-Z]private[-_]?key$|[a-zA-Z]secret$|(?:^|[^a-zA-Z])(?:file|meta|aes|hmac)[-_]?keys?(?![a-z])|[a-z](?:File|Meta|Aes|Hmac)Keys?$|^keys$|key[-_]?material)|^pairing$/i;
+  /(authorization|cookie|token|secret|password|passphrase|private|credential|signature|csrf|api[-_]?key|session|bearer|email|personalization|userinfo|pushtoken|push_token|auth_token|download|scan[-_]?code|setup[-_]?code(?:[-_]?hash)?$|barcode|rolling[-_]?key|(?:^|[^a-zA-Z])(?:seed|handle)(?:[-_]?ref)?$|pair(?:ing)?[-_]?code$|(?:device|user)[-_]?code$|[a-zA-Z]hmac[-_]?key$|[a-zA-Z]private[-_]?key$|[a-zA-Z]secret$|(?:^|[^a-zA-Z])(?:file|meta|aes|hmac)[-_]?keys?(?![a-z])|[a-z](?:File|Meta|Aes|Hmac)Keys?$|^keys$|key[-_]?material|key[-_]?hex|totp[-_]?details|value[-_]?pattern)|^pairing$/i;
 
 /** Staff and unlock PINs (`pin`, `newPIN`, `staffPins`, `pinHash`, `STAFF_PIN`) and camelCase rolling seeds and handles (`rollingSeed`, `rollingHandleRef`). Kept apart so `pinSetAt`, `pinOnly`, `pinMacVersion`, `staffPinId`, `shipping`, `mapping` and `reseedAt` stay readable. */
 export const PIN_KEY =
   /(?:^|[^a-zA-Z])[pP]in(?:[-_]?[hH]ash|[-_]?[cC]ode|s)?$|[a-z]Pin(?:Hash|Code|s)?$|(?:^|_)PINS?(?:_HASH)?$|[a-z]PINS?$|[a-z](?:Seed|Handle)(?:Ref)?$/;
+
+/** A code typed in groups of four (`ABCD-EFGH-...-YZ`): uppercase base32 only, one separator throughout. Nothing looser, so prose is never touched. */
+const GROUPED_CODE = /\b[A-Z2-7]{4}([\s-])(?:[A-Z2-7]{4}\1){5}[A-Z2-7]{2}\b/g;
 
 /** Capability URLs and tokens (`CAPABILITY_SHAPES`), ApplePass/Bearer headers, webhook secrets, JWTs, PEM blocks and emails. Shared with the developer request log. */
 export const VALUE_PATTERNS: [RegExp, string][] = [
@@ -15,6 +18,9 @@ export const VALUE_PATTERNS: [RegExp, string][] = [
   [/eyJ[\w-]+\.[\w-]+\.[\w-]+/g, '[redacted jwt]'],
   [/-----BEGIN [A-Z ]+-----[\s\S]*?-----END [A-Z ]+-----/g, '[redacted pem]'],
   [/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g, '[redacted email]'],
+  [/PBR1[GSAW][A-Z2-7]{26}[0-9]{8}/g, '[redacted code]'],
+  [/\b[A-Z2-7]{26}\b/gi, '[redacted code]'],
+  [GROUPED_CODE, '[redacted code]'],
 ];
 
 const MAX_DEPTH = 6;

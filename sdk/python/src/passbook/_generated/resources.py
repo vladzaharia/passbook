@@ -491,20 +491,6 @@ class PlatformOrgsRetentionReceiptsResource:
         return self._core.paginate("GET", f"/api/v1/platform/orgs/{_p(org_id)}/retention/receipts", query={"cursor": cursor, "limit": limit}, result=m.PlatformOrgsRetentionReceiptsListResult, cursor_param="cursor", **opts)
 
 
-class PlatformOrgsPersonalLabelsResource:
-    def __init__(self, core: Core) -> None:
-        self._core = core
-
-    def list(
-        self,
-        *,
-        cursor: str | None = None,
-        **opts: _Unpack[RequestOptions],
-    ) -> Page[m.PlatformOrgsPersonalLabelsListItem]:
-        """Names of the personal organizations, which are not listed, for views that show an org by id `GET /api/v1/platform/personal-org-labels`"""
-        return self._core.paginate("GET", "/api/v1/platform/personal-org-labels", query={"cursor": cursor}, result=m.PlatformOrgsPersonalLabelsListResult, cursor_param="cursor", **opts)
-
-
 class PlatformOrgsResource:
     def __init__(self, core: Core) -> None:
         self._core = core
@@ -515,7 +501,6 @@ class PlatformOrgsResource:
         self.usage = PlatformOrgsUsageResource(core)
         self.legal_holds = PlatformOrgsLegalHoldsResource(core)
         self.retention_receipts = PlatformOrgsRetentionReceiptsResource(core)
-        self.personal_labels = PlatformOrgsPersonalLabelsResource(core)
 
     def create(
         self,
@@ -2597,7 +2582,7 @@ class ScanningSessionsDevicesResource:
         device_id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.ScanningSessionsDevicesClearPinLockResult:
-        """Clear a kiosk’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`"""
+        """Clear a Lobby’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/clear-pin-lock", result=m.ScanningSessionsDevicesClearPinLockResult, **opts)
 
     def create(
@@ -2609,13 +2594,22 @@ class ScanningSessionsDevicesResource:
         """Add a device to a scanning session `POST /api/v1/scanning-sessions/{id}/devices`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices", body=body, result=m.ScanningSessionsDevicesCreateResult, **opts)
 
+    def forget_nfc_reader(
+        self,
+        id: str,
+        device_id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> None:
+        """Make a device forget its NFC reader `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/nfc-reader/forget`"""
+        return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/nfc-reader/forget", **opts)
+
     def kiosk_status(
         self,
         id: str,
         device_id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.ScanningSessionsDevicesKioskStatusResult:
-        """A kiosk’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status`"""
+        """A Lobby’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status`"""
         return self._core.request("GET", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/kiosk-status", result=m.ScanningSessionsDevicesKioskStatusResult, **opts)
 
     def pause(
@@ -2624,7 +2618,7 @@ class ScanningSessionsDevicesResource:
         device_id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.ScanningSessionsDevicesPauseResult:
-        """Pause a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause`"""
+        """Pause a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/pause", result=m.ScanningSessionsDevicesPauseResult, **opts)
 
     def reload(
@@ -2633,7 +2627,7 @@ class ScanningSessionsDevicesResource:
         device_id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.ScanningSessionsDevicesReloadResult:
-        """Reload a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload`"""
+        """Reload a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/reload", result=m.ScanningSessionsDevicesReloadResult, **opts)
 
     def resume(
@@ -2642,7 +2636,7 @@ class ScanningSessionsDevicesResource:
         device_id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.ScanningSessionsDevicesResumeResult:
-        """Resume a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`"""
+        """Resume a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`"""
         return self._core.request("POST", f"/api/v1/scanning-sessions/{_p(id)}/devices/{_p(device_id)}/resume", result=m.ScanningSessionsDevicesResumeResult, **opts)
 
     def set_network(
@@ -2693,7 +2687,7 @@ class ScanningSessionsResource:
         self,
         **opts: _Unpack[RequestOptions],
     ) -> m.ScanningSessionsKioskPresetsResult:
-        """Kiosk presets `GET /api/v1/kiosk-presets`"""
+        """Lobby presets `GET /api/v1/kiosk-presets`"""
         return self._core.request("GET", "/api/v1/kiosk-presets", result=m.ScanningSessionsKioskPresetsResult, **opts)
 
     def list(
@@ -2952,12 +2946,13 @@ class NfcTagsResource:
         pass_id: str | None = None,
         binding: _Literal["pass", "user"] | None = None,
         q: str | None = None,
+        keyed_by: str | None = None,
         cursor: str | None = None,
         limit: int | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.NfcTagsListItem]:
         """List tags `GET /api/v1/nfc/tags`"""
-        return self._core.paginate("GET", "/api/v1/nfc/tags", query={"status": status, "passId": pass_id, "binding": binding, "q": q, "cursor": cursor, "limit": limit}, result=m.NfcTagsListResult, cursor_param="cursor", **opts)
+        return self._core.paginate("GET", "/api/v1/nfc/tags", query={"status": status, "passId": pass_id, "binding": binding, "q": q, "keyedBy": keyed_by, "cursor": cursor, "limit": limit}, result=m.NfcTagsListResult, cursor_param="cursor", **opts)
 
     def list_for_pass(
         self,
@@ -3903,15 +3898,6 @@ class PassImportsResource:
         """Send now the mail of created passes not emailed (also held mail, ahead of its wait), 50 a call; a repeat emails nobody twice `POST /api/v1/pass-imports/{id}/email-rest`"""
         return self._core.request("POST", f"/api/v1/pass-imports/{_p(id)}/email-rest", body=body, result=m.PassImportsSendEmailsResult, **opts)
 
-    def undo(
-        self,
-        id: str,
-        body: m.PassImportsUndoBody | _Dict[str, _Any],
-        **opts: _Unpack[RequestOptions],
-    ) -> m.PassImportsUndoResult:
-        """Undo an ended import: remove the passes it made and restore the ones it changed, unless edited since `POST /api/v1/pass-imports/{id}/undo`"""
-        return self._core.request("POST", f"/api/v1/pass-imports/{_p(id)}/undo", body=body, result=m.PassImportsUndoResult, **opts)
-
 
 class PassesAgreementsResource:
     def __init__(self, core: Core) -> None:
@@ -4239,7 +4225,7 @@ class PassesResource:
         body: m.PassesBulkApplyBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.PassesBulkApplyResult:
-        """Void, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email) `POST /api/v1/passes/bulk`"""
+        """Void, unvoid, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email) `POST /api/v1/passes/bulk`"""
         return self._core.request("POST", "/api/v1/passes/bulk", body=body, idempotent=True, result=m.PassesBulkApplyResult, **opts)
 
     def bulk_reissue(
@@ -4281,6 +4267,8 @@ class PassesResource:
         template_id: str | None = None,
         connection_id: str | None = None,
         import_id: str | None = None,
+        voided_by: _Literal["connection"] | None = None,
+        voided_since: int | None | None = None,
         status: _Literal["active", "voided", "removed"] | None = None,
         holder_email: str | None = None,
         holder_state: _Literal["unassigned", "waiting", "owned"] | None = None,
@@ -4295,7 +4283,7 @@ class PassesResource:
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.PassSummary]:
         """List passes `GET /api/v1/passes`"""
-        return self._core.paginate("GET", "/api/v1/passes", query={"orgIds": org_ids, "templateId": template_id, "connectionId": connection_id, "importId": import_id, "status": status, "holderEmail": holder_email, "holderState": holder_state, "onDevice": on_device, "q": q, "externalId": external_id, "scan": scan, "match": match, "count": count, "cursor": cursor, "limit": limit}, result=m.PassesListResult, cursor_param="cursor", **opts)
+        return self._core.paginate("GET", "/api/v1/passes", query={"orgIds": org_ids, "templateId": template_id, "connectionId": connection_id, "importId": import_id, "voidedBy": voided_by, "voidedSince": voided_since, "status": status, "holderEmail": holder_email, "holderState": holder_state, "onDevice": on_device, "q": q, "externalId": external_id, "scan": scan, "match": match, "count": count, "cursor": cursor, "limit": limit}, result=m.PassesListResult, cursor_param="cursor", **opts)
 
     def match_photos(
         self,
@@ -4495,7 +4483,7 @@ class BulkRunsResource:
         body: m.BulkRunsStartBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.BulkRunsStartResult:
-        """Void, email or remove every pass a filter matches, in the background `POST /api/v1/passes/bulk-runs`"""
+        """Void, unvoid, email or remove every pass a filter matches, in the background `POST /api/v1/passes/bulk-runs`"""
         return self._core.request("POST", "/api/v1/passes/bulk-runs", body=body, result=m.BulkRunsStartResult, **opts)
 
     def stop(
@@ -4886,6 +4874,14 @@ class ScanStaffResource:
         """Replace a staff PIN and reveal it once `POST /api/v1/scan-staff/{id}/reset-pin`"""
         return self._core.request("POST", f"/api/v1/scan-staff/{_p(id)}/reset-pin", result=m.ScanStaffResetPinResult, **opts)
 
+    def retrieve(
+        self,
+        id: str,
+        **opts: _Unpack[RequestOptions],
+    ) -> m.ScanStaffRetrieveResult:
+        """Get one staff member `GET /api/v1/scan-staff/{id}`"""
+        return self._core.request("GET", f"/api/v1/scan-staff/{_p(id)}", result=m.ScanStaffRetrieveResult, **opts)
+
     def update(
         self,
         id: str,
@@ -5004,12 +5000,13 @@ class ScannersPairingResource:
     def create(
         self,
         id: str,
+        body: m.ScannersPairingCreateBody | _Dict[str, _Any] | None = None,
         *,
         restore: _Literal["true"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> m.ScannersPairingCreateResult:
         """A new pairing code (replaces any live one) `POST /api/v1/scanners/{id}/pairing`"""
-        return self._core.request("POST", f"/api/v1/scanners/{_p(id)}/pairing", query={"restore": restore}, result=m.ScannersPairingCreateResult, **opts)
+        return self._core.request("POST", f"/api/v1/scanners/{_p(id)}/pairing", body=body, query={"restore": restore}, result=m.ScannersPairingCreateResult, **opts)
 
     def retrieve(
         self,
@@ -5086,15 +5083,16 @@ class ScansResource:
         template_id: str | None = None,
         pass_id: str | None = None,
         outcome: _Literal["ok", "heads_up", "refused", "undone"] | None = None,
-        reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | None = None,
+        reason: _Literal["not_found", "code_replaced", "ambiguous", "test_pass", "live_pass", "not_accepted", "wrong_event", "removed", "voided", "expired", "no_balance", "card_full", "managed_elsewhere", "limit_reached", "zone_not_included", "outside_hours", "guest_expired", "guest_visits_used", "suspended", "tag_lost", "tag_not_allowed", "tag_invalid", "tag_expired", "channel_off", "print_replaced", "print_voided", "code_expired", "code_used", "level_too_low", "rolling_failed", "rolling_static", "already_done", "cooldown", "not_yet_valid", "ended", "capacity_full", "check_required", "needs_approval", "stale", "in_progress", "still_inside", "not_inside", "choose"] | None = None,
         from_: int | None | None = None,
         to: int | None | None = None,
         created_after: int | None | None = None,
         created_before: int | None | None = None,
+        kind: _Literal["scan", "identify", "all"] | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.ScanRecord | m.ScanFeedRow]:
         """List scans (admins) or the scan feed (API keys with scans:read) `GET /api/v1/scans`"""
-        return self._core.paginate("GET", "/api/v1/scans", query={"cursor": cursor, "limit": limit, "q": q, "scannerId": scanner_id, "staffId": staff_id, "eventId": event_id, "templateId": template_id, "passId": pass_id, "outcome": outcome, "reason": reason, "from": from_, "to": to, "createdAfter": created_after, "createdBefore": created_before}, result=m.ScansListResult, cursor_param="cursor", **opts)
+        return self._core.paginate("GET", "/api/v1/scans", query={"cursor": cursor, "limit": limit, "q": q, "scannerId": scanner_id, "staffId": staff_id, "eventId": event_id, "templateId": template_id, "passId": pass_id, "outcome": outcome, "reason": reason, "from": from_, "to": to, "createdAfter": created_after, "createdBefore": created_before, "kind": kind}, result=m.ScansListResult, cursor_param="cursor", **opts)
 
 
 class TemplatesReviewsResource:
