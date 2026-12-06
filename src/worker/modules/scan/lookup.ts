@@ -185,6 +185,7 @@ export async function lookup(
             uncertain = true;
             return null;
           }
+          found.presentedCode = keys.scanCode ?? undefined;
           const privacy = cardPrivacy(found, actor);
           const identity = visibleIdentity(found, actor, privacy);
           const prefix = q.toLowerCase();

@@ -215,7 +215,7 @@ export const byPrintHashStmt = (
   mode: 'live' | 'test',
 ) => stmt(db, printSelect(hashes.length), [orgId, ...hashes, mode]);
 
-const LOOKUP_COLUMNS = ['scan_code', 'barcode_hash', 'lookup_hash', 'serial', 'id'] as const;
+const LOOKUP_COLUMNS = ['barcode_hash', 'lookup_hash', 'serial', 'id'] as const;
 
 /** Prefer the actor's mode before the bounded cap; the other mode is only for a warning. */
 const lookup = (
@@ -232,8 +232,18 @@ const lookup = (
     mode ? [orgId, value, mode] : [orgId, value],
   );
 
-export const byScanCodeStmt = (db: Db, orgId: string, code: string, mode: 'live' | 'test') =>
-  lookup(db, orgId, 'scan_code', code, 2, mode);
+/** `scanCodeDigest` is the stored spelling of the presented code (the digest when the column holds one). */
+export const byScanCodeStmt = (
+  db: Db,
+  orgId: string,
+  scanCodeDigest: string,
+  mode: 'live' | 'test',
+) =>
+  stmt(db, `${SELECT} AND p.scan_code = ? ORDER BY (p.mode = ?) DESC LIMIT 2`, [
+    orgId,
+    scanCodeDigest,
+    mode,
+  ]);
 export const byBarcodeHashStmt = (db: Db, orgId: string, hash: string, mode: 'live' | 'test') =>
   lookup(db, orgId, 'barcode_hash', hash, 5, mode);
 export const byLookupHashStmt = (db: Db, orgId: string, hash: string, mode: 'live' | 'test') =>
