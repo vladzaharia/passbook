@@ -47,10 +47,10 @@ export async function cancelJobsOnDeviceChange(
   const jobs = scannerIds.length ? await liveJobsOf(ctx.env.DB, orgId, mode, scannerIds) : [];
   for (const job of jobs) cancelLiveTagJob(ctx, g, job, reason, now);
   if (conflict)
-    for (let i = 0; i < scannerIds.length; i += 30)
+    for (let i = 0; i < scannerIds.length; i += 20)
       g.assert(conflict, [
         notExists('nfc_tag_jobs', {
-          scanner_id: inList(scannerIds.slice(i, i + 30) as string[]),
+          scanner_id: inList(scannerIds.slice(i, i + 20) as string[]),
           state: inList(['pending', 'active']),
         }),
       ]);

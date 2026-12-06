@@ -16,8 +16,8 @@ import {
   RateLimitedError,
 } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { rawJobCancels } from '../auth/repo-sessions.ts';
 import { liveJobOf } from '../nfc/repo-tag-jobs.ts';
-import { rawJobCancels } from '../nfc/repo-tag-jobs-revoke.ts';
 import { getUser } from '../users/repo.ts';
 import { ringCancelledJobs } from './device-job-cancel.ts';
 import { type NewCredential, withCredential } from './pairing-token.ts';
