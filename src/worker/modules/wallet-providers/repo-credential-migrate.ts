@@ -2,6 +2,7 @@ import type { Grant } from '../../platform/authority.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import { writePart } from '../../platform/authority-include.ts';
 import { all, first } from '../../platform/db.ts';
+import { NOT_PERSONAL_ORG_SQL } from '../../platform/repo-own-personal.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { AccountRow } from './repo-accounts.ts';
 import { mapWalletWriteError } from './wallet-write-errors.ts';
@@ -20,17 +21,19 @@ export interface PendingAccount {
   provider: Provider;
 }
 
-/** The next page of pending accounts after `after` (an account id), in id order; `scope` narrows to one mode and provider. */
+/** The next page of pending accounts after `after` (an account id), in id order; `scope` narrows to one mode and provider, `notPersonal` drops personal orgs. */
 export function pendingAccounts(
   db: D1Database,
   after: string,
   limit: number,
   scope?: { mode: Mode; provider: Provider },
+  notPersonal = false,
 ): Promise<PendingAccount[]> {
   return all<PendingAccount>(
     db,
     `SELECT a.id, a.org_id, a.mode, a.provider FROM wallet_provider_accounts a
      WHERE ${PENDING} AND a.id > ?${scope ? ' AND a.mode = ? AND a.provider = ?' : ''}
+     ${notPersonal ? `AND a.${NOT_PERSONAL_ORG_SQL}` : ''}
      ORDER BY a.id LIMIT ?`,
     [after, ...(scope ? [scope.mode, scope.provider] : []), limit],
   );

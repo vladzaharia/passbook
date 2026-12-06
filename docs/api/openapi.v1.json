@@ -164711,6 +164711,7 @@
           "MISSING_SCOPE",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "ORG_NOT_FOUND",
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "UNAUTHENTICATED",
@@ -191171,6 +191172,7 @@
             "session": []
           }
         ],
+        "x-human-only": "apply",
         "x-platform-scope": "platform:orgs",
         "summary": "Change a preset, then move the organizations on it (a bounded number per call; repeat with no values to continue). A change that raises a feature for an organization needs a signed-in platform admin",
         "tags": [
