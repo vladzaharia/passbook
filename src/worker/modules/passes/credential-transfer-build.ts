@@ -239,7 +239,7 @@ function priorScanCode(ctx: ServiceContext, source: TransferPass): Promise<strin
   const p = source.pass;
   return revealScanCode(
     ctx.env,
-    { id: p.id, orgId: p.orgId, scanCode: p.scanCodeDigest },
+    { id: p.id, orgId: p.orgId, scanCodeDigest: p.scanCodeDigest },
     source.scanCodeSeal,
   );
 }

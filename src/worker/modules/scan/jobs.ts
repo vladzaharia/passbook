@@ -7,7 +7,7 @@ import { sweepEnrollments } from '../nfc/enrollment-retention.ts';
 import { ensureCredentialRefKeyset } from '../passes/credential-keyset.ts';
 import { credentialTombstoneRef } from '../passes/credential-tombstones.ts';
 import { primaryBarcodeMessage } from '../passes/scan-code.ts';
-import { atRest, codeHashOfColumn, SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
+import { codeHashOfColumn, SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 import { mintScanCode } from '../passes/scan-code-seal.ts';
 import { purgeTestScans } from '../retention/seal-purge.ts';
 import { sweepClass } from '../retention/sweep.ts';
@@ -146,8 +146,7 @@ async function deriveKeys(
     row.scanCode === null ? await mintScanCode(ctx, { passId: row.id, orgId: row.orgId }) : null;
   const scanCode = minted?.code ?? null;
   // A stored placeholder carries no hash of its own: the code's digest stands in for it.
-  const columnHash =
-    row.scanCode !== null && atRest.column ? await codeHashOfColumn(row.scanCode) : null;
+  const columnHash = row.scanCode !== null ? await codeHashOfColumn(row.scanCode) : null;
   const placeholder = message === SCAN_CODE_SENTINEL;
   const hashable = placeholder ? null : message;
   const [rawDigest, lookupHash, represented] = await Promise.all([
@@ -156,7 +155,7 @@ async function deriveKeys(
       ? lookupHashOf(typedValue)
       : Promise.resolve(null),
     Promise.all(
-      [row.serial, atRest.column ? null : row.scanCode, scanCode, hashable, typedValue]
+      [row.serial, scanCode, hashable, typedValue]
         .filter((value): value is string => value !== null)
         .map((value) =>
           scanCredentialKeys(credentialEnv, row.orgId, row.mode, value, false, undefined, keyset),

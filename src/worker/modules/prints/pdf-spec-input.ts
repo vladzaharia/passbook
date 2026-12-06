@@ -91,7 +91,7 @@ const MOTIFS: ReadonlyMap<string, PrintMotif> = new Map(
 
 /** The pass fields the credential guard needs: the playground has no pass, only samples. */
 export interface SpecPass {
-  scanCode: string | null;
+  scanCodeDigest: string | null;
   serial: string;
   authToken: string;
   downloadToken: string;

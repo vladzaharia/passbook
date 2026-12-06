@@ -70,7 +70,7 @@ export async function scanCredentialKeys(
   CredentialTombstoneSnapshot & {
     clean: string;
     scanCode: string | null;
-    /** The code's `passes.scan_code` column value: its digest, or the code itself while the column switch is off. */
+    /** The code's `passes.scan_code` column value: its digest (or a legacy code not yet converted). */
     scanCodeDigest: string | null;
     barcodeHash: string;
     lookupHash: string;
@@ -91,12 +91,11 @@ export async function scanCredentialKeys(
       credentialKeysetCommitment: observed.credentialKeysetCommitment,
       clean,
       scanCode,
-      scanCodeDigest:
-        scanCode && atRest.column
-          ? scanCode === clean
-            ? barcodeHash
-            : await sha256Hex(scanCode)
-          : scanCode,
+      scanCodeDigest: scanCode
+        ? scanCode === clean
+          ? barcodeHash
+          : await sha256Hex(scanCode)
+        : null,
       barcodeHash,
       lookupHash,
       credentialTombstoneRefs: observed.credentialTombstoneRefs,
@@ -125,7 +124,7 @@ export async function scanCredentialKeys(
   return {
     clean,
     scanCode,
-    scanCodeDigest: atRest.column ? scanHash : scanCode,
+    scanCodeDigest: scanHash,
     barcodeHash,
     lookupHash,
     credentialKeysetCommitment,

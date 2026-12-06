@@ -136,11 +136,11 @@ async function commitChunk(ctx: ServiceContext, items: PreparedConversion[]): Pr
 /**
  * Minute: moves passes that still hold their 26-character code to the digest with a seal, and takes
  * the code out of their stored JSON, older versions and captured mail. A pass with a pending
- * transfer waits. Runs only while both switches are on, and finishes by setting
+ * transfer waits. Runs only while the redaction switch is on, and finishes by setting
  * `passes.scanCodeAtRestDone` once no 26-character code remains and the key backfill is done.
  */
 export async function convertScanCodesAtRest(ctx: ServiceContext): Promise<void> {
-  if (!atRest.column || !atRest.redact) return;
+  if (!atRest.redact) return;
   const db = ctx.env.DB;
   if ((await readSystemValue(db, AT_REST_DONE)) === true) return;
   const backfillDone = (await readSystemValue(db, BACKFILL_DONE)) === true;

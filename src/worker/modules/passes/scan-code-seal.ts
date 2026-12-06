@@ -66,10 +66,10 @@ export const sealMissing = () =>
  */
 export async function revealScanCode(
   env: object,
-  pass: { id: string; orgId: string; scanCode: string | null },
+  pass: { id: string; orgId: string; scanCodeDigest: string | null },
   seal: ScanCodeSeal | null,
 ): Promise<string | null> {
-  const column = pass.scanCode;
+  const column = pass.scanCodeDigest;
   if (column === null) return null;
   const digested = DIGEST_SHAPE.test(column);
   if (!seal) {

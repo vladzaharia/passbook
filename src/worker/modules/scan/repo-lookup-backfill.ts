@@ -6,7 +6,6 @@ import { all, first } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { insertScanCodeSeal } from '../passes/repo-scan-code-seal.ts';
-import { atRest } from '../passes/scan-code-at-rest.ts';
 import type { ScanCodeSeal } from '../passes/scan-code-seal.ts';
 import {
   RACE_BACKFILL_CANDIDATES,
@@ -76,9 +75,8 @@ const TYPED_VALUE = `EXISTS (SELECT 1 FROM json_each(
 const NEEDS_KEYS = `(q.scan_code IS NULL
   OR (q.barcode_hash IS NULL AND q.removed_at IS NULL AND COALESCE(${BARCODE_MESSAGE}, '')!='')
   OR (q.lookup_hash IS NULL AND (${LOOKUP_INPUT}) IS NOT NULL AND ${TYPED_VALUE}))`;
-// With the column on, a plaintext code still waiting for its conversion is not this job's to key.
-const needsKeys = () =>
-  atRest.column ? `${NEEDS_KEYS} AND COALESCE(length(q.scan_code), 0) != 26` : NEEDS_KEYS;
+// A plaintext code still waiting for its conversion is not this job's to key.
+const needsKeys = () => `${NEEDS_KEYS} AND COALESCE(length(q.scan_code), 0) != 26`;
 const PENDING = `EXISTS (SELECT 1 FROM pass_credential_transfers transfer
   WHERE transfer.pass_id=q.id AND transfer.state='pending')`;
 
@@ -188,7 +186,7 @@ const noUnkeyedPass: Check = {
   reason: 'lineage',
   ok: () => `NOT EXISTS (SELECT 1 FROM passes q
     JOIN orgs qo ON qo.id = q.org_id AND qo.status = 'active'
-    WHERE (q.scan_code IS NULL${atRest.column ? ' OR length(q.scan_code) = 26' : ''}) AND q.deleted_at IS NULL AND q.test_data_quarantined = 0)`,
+    WHERE (q.scan_code IS NULL OR length(q.scan_code) = 26) AND q.deleted_at IS NULL AND q.test_data_quarantined = 0)`,
 };
 
 /** Mark the backfill finished and reset the sweep in one batch. False when a pass still needs a code. */

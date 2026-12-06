@@ -174,7 +174,7 @@ async function evaluateObserved(
     (matchedBy === 'scan_code' || matchedBy === 'barcode') &&
     'code' in input &&
     classifyRollingRead(input.code).kind !== 'rolling' &&
-    (await passHoldsCode(one.pass.scanCode, input.code)) &&
+    (await passHoldsCode(one.pass.scanCodeDigest, input.code)) &&
     // A void or removal is the stronger refusal: it shows its own reason.
     one.pass.status === 'active' &&
     one.pass.removedAt === null &&

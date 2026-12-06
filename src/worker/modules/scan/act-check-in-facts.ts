@@ -53,7 +53,7 @@ export async function credentialFacts(
   const key = codeKeyOf(clean);
   if (key) {
     const column = await scanCodeDigest(key);
-    if (pass.scanCode === column) return { scan_code: column };
+    if (pass.scanCodeDigest === column) return { scan_code: column };
   }
   const barcode = await barcodeHashOfCode(clean);
   if (pass.barcodeHash === barcode) return { barcode_hash: barcode };

@@ -59,17 +59,19 @@ export interface KitExtras {
 async function withCodes(ctx: ServiceContext, orgId: string, rows: PracticePassRow[]) {
   return Promise.all(
     rows.map(async (r) => {
-      const code = await scanCodeOf(ctx, { id: r.pass_id, orgId, scanCode: r.scan_code }).catch(
-        (error: unknown) => {
-          if (!(error instanceof AppError) || error.code !== 'SCAN_CODE_SEAL_MISSING') throw error;
-          ctx.log.error('scan.practice_code_unreadable', {
-            orgId,
-            passId: r.pass_id,
-            code: error.code,
-          });
-          return null;
-        },
-      );
+      const code = await scanCodeOf(ctx, {
+        id: r.pass_id,
+        orgId,
+        scanCodeDigest: r.scan_code,
+      }).catch((error: unknown) => {
+        if (!(error instanceof AppError) || error.code !== 'SCAN_CODE_SEAL_MISSING') throw error;
+        ctx.log.error('scan.practice_code_unreadable', {
+          orgId,
+          passId: r.pass_id,
+          code: error.code,
+        });
+        return null;
+      });
       return { ...r, code };
     }),
   );

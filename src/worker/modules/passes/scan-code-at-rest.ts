@@ -9,26 +9,20 @@ import { cleanCode, codeKeyOf } from '../scan/codes.ts';
  * Nothing here reads or writes a database or a key.
  */
 
-/** Column half: `passes.scan_code` holds the digest. Off, it holds the code itself. */
-export const SCAN_CODE_AT_REST = true;
-/** JSON half: the stored pass JSON holds the sentinel. Off, it holds the code itself. */
+/** `passes.scan_code` always holds the digest. JSON half: the stored pass JSON holds the sentinel; off, it holds the code itself. */
 export const SCAN_CODE_AT_REST_REDACT = true;
 
-const state = { column: SCAN_CODE_AT_REST, redact: SCAN_CODE_AT_REST_REDACT };
+const state = { redact: SCAN_CODE_AT_REST_REDACT };
 
-/** The switches in force, read-only. */
-export const atRest: Readonly<{ column: boolean; redact: boolean }> = Object.freeze({
-  get column() {
-    return state.column;
-  },
+/** The switch in force, read-only. */
+export const atRest: Readonly<{ redact: boolean }> = Object.freeze({
   get redact() {
     return state.redact;
   },
 });
 
-/** Tests only (the rule tool refuses any other caller): sets the switches; no argument restores the build values. */
-export function setAtRestForTests(next?: { column?: boolean; redact?: boolean }): void {
-  state.column = next?.column ?? SCAN_CODE_AT_REST;
+/** Tests only (the rule tool refuses any other caller): sets the switch; no argument restores the build value. */
+export function setAtRestForTests(next?: { redact?: boolean }): void {
   state.redact = next?.redact ?? SCAN_CODE_AT_REST_REDACT;
 }
 
@@ -97,13 +91,13 @@ export function canonicalScanCode(raw: string): string {
   return key;
 }
 
-/** The value of `passes.scan_code` for a code: its SHA-256 hex digest (the code itself while the column switch is off). */
+/** The value of `passes.scan_code` for a code: its SHA-256 hex digest. */
 export async function scanCodeDigest(raw: string): Promise<string> {
   const key = canonicalScanCode(raw);
-  return atRest.column ? sha256Hex(key) : key;
+  return sha256Hex(key);
 }
 
-/** The pass JSON as stored. While the JSON switch is off it is the JSON unchanged. */
+/** The pass JSON as stored. While the redaction switch is off it is the JSON unchanged. */
 export function toStoredPassJson(json: PassJson, code: string): StoredPassJson {
   return (atRest.redact ? redactSecret(SCAN_CODE_KIND, json, code) : json) as StoredPassJson;
 }
@@ -128,7 +122,7 @@ export async function rosterHashOfColumn(column: string): Promise<string> {
   return (await codeHashOfColumn(column)).slice(0, 32);
 }
 
-/** A converted row: the switch is on and the value is a digest. An unconverted row still holds the code. */
+/** A converted row: the value is a digest. An unconverted row still holds the code. */
 function isDigestColumn(column: string): boolean {
-  return atRest.column && /^[0-9a-f]{64}$/.test(column);
+  return /^[0-9a-f]{64}$/.test(column);
 }
