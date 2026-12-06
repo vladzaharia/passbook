@@ -76,9 +76,16 @@ async function requireDevicePolicy(
     await checkSignInFence(ctx, scanner, staff);
   } catch {
     // The fence audits and logs its own refusal; the screen learns nothing of it.
-    throw notAccepted();
+    throw alreadyAudited(notAccepted());
   }
 }
+
+/** Errors whose refusal row is already written, so `audited` adds none. */
+const written = new WeakSet<Error>();
+const alreadyAudited = <E extends Error>(error: E): E => {
+  written.add(error);
+  return error;
+};
 
 const policyOf = (ctx: ServiceContext, actor: ScanActor) => readBadgePolicy(ctx, actor.orgId);
 
@@ -99,7 +106,7 @@ async function audited<T>(
   try {
     return await run();
   } catch (error) {
-    if (error instanceof AppError && error.code !== 'RATE_LIMITED')
+    if (error instanceof AppError && error.code !== 'RATE_LIMITED' && !written.has(error))
       await refusal(ctx, actor, act, { code: error.code, cause: 'refused' });
     throw error;
   }
@@ -136,7 +143,7 @@ export function readForAct(
     );
     if (needed === null) {
       await refusal(ctx, actor, body.act, { code: 'LEVEL_TOO_LOW', cause: 'level_too_low' });
-      throw notAccepted();
+      throw alreadyAudited(notAccepted());
     }
     const { challenge, expiresAt } = await issueBadgeChallenge(ctx, actor, resolved, 'override', {
       requestHash: await hashOf('screen_act', body.act, scanner.id),

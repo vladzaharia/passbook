@@ -205,4 +205,34 @@ describe('screen act grants', () => {
     expect(res.status).toBeGreaterThanOrEqual(400);
     expect((await audits('scan.screen.act_refused', d.id))?.n).toBe(1);
   });
+
+  const refusalRows = (scannerId: string) =>
+    first<{ n: number }>(
+      f.db,
+      "SELECT COUNT(*) AS n FROM audit_log WHERE actor_id = ? AND action != 'scan.screen.act'",
+      [scannerId],
+    );
+
+  it('an unresolved read writes exactly one audit row', async () => {
+    const d = await screen();
+    await readAct(d, 'pause', { code: 'nope', method: 'camera' });
+    expect((await refusalRows(d.id))?.n).toBe(1);
+  });
+
+  it('a read that cannot meet the level writes exactly one audit row', async () => {
+    await f.policy('high');
+    const d = await screen();
+    const { read } = await f.person();
+    expect((await readAct(d, 'pause', read)).status).toBe(403);
+    expect((await audits('scan.screen.act_refused', d.id))?.n).toBe(1);
+    expect((await refusalRows(d.id))?.n).toBe(1);
+  });
+
+  it('a sign-in fence refusal writes exactly one audit row', async () => {
+    const d = await screen();
+    const { read } = await f.person('482913');
+    await run(f.db, "UPDATE scanners SET sign_in_ceiling = 'door' WHERE id = ?", [d.id]);
+    expect((await readAct(d, 'pause', read)).status).toBe(403);
+    expect((await refusalRows(d.id))?.n).toBe(1);
+  });
 });
