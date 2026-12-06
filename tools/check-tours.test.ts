@@ -122,6 +122,18 @@ describe('check-tours lesson rules', () => {
     expect(problems(ok)).toEqual([]);
   });
 
+  it('refuses a retired word that arrives through imported copy', () => {
+    const found = problems(withSteps([doStep({ body: 'Open the kiosk.' })]));
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('imported copy');
+  });
+
+  it('refuses paths that differ from paths.ts', () => {
+    const found = problems({ ...sample, paths: ['launch-a-pass'] });
+    expect(found).toHaveLength(1);
+    expect(found[0]).toContain('differ from paths.ts');
+  });
+
   it('refuses minutes outside 20 % of paths.ts', () => {
     const l = {
       ...withSteps([doStep()]),

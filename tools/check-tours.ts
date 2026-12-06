@@ -90,6 +90,18 @@ export function lintLesson(lesson: LessonDefinition, source: string, env: Lesson
     for (const re of RETIRED)
       if (re.test(text))
         out.push(`${at}: retired word ${re} typed in "${text}"; import it from the copy files`);
+  const resolved = [
+    lesson.title,
+    ...lesson.chapters.flatMap((c) => [
+      c.title,
+      c.result,
+      ...c.steps.flatMap((s) => [s.title, s.body, s.hint ?? '']),
+    ]),
+  ];
+  for (const text of resolved)
+    for (const re of RETIRED)
+      if (re.test(text))
+        out.push(`${at}: retired word ${re} in imported copy "${text}"; fix it in the copy file`);
   if (env.tourIds.has(lesson.id)) out.push(`${at}: id collides with a tour`);
   for (const cap of lesson.needs.caps)
     if (!OrgCapabilitySchema.safeParse(cap).success)

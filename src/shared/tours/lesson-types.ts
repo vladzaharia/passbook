@@ -1,3 +1,4 @@
+import type { EntitlementKey } from '../contracts/entitlements/registry.ts';
 import type { OrgCapability } from '../contracts/org-membership.ts';
 import type { TourStepKind } from './types.ts';
 
@@ -9,6 +10,13 @@ export type EntityKind = string;
 
 /** A kit piece key: `template`, or `pass:alex`. The part before the colon names the builder file. */
 export type KitPiece = string;
+
+/**
+ * What holds a lesson or chapter back: `flag:<name>` (a feature flag, resolved by the Console once the
+ * flag is on) or `marker:<name>` (a merged-PR marker in `blocked-markers`, removed when the work lands).
+ * A blocked chapter is skipped by the reducer and left out of the chapter count.
+ */
+export type BlockedUntil = `flag:${string}` | `marker:${string}`;
 
 /** A value read at run time: a kit piece, the launch context, or an item the lesson marked earlier. */
 export type Ref = { kit: string } | { context: string } | { made: string };
@@ -57,6 +65,8 @@ export interface LessonChapter {
   /** What the person has when the chapter ends. */
   result: string;
   minutes: number;
+  /** Held back until this resolves; the lesson's other chapters still run. */
+  blockedUntil?: BlockedUntil;
   /** Kit pieces made the first time this chapter needs them. */
   needs?: readonly KitPiece[];
   steps: readonly LessonStep[];
@@ -65,8 +75,8 @@ export interface LessonChapter {
 /** What a person must hold to run a lesson: capabilities and plan features, never role names. */
 export interface LessonNeeds {
   caps: readonly OrgCapability[];
-  /** Plan feature keys, for example `scanning.selfCheckIn`. */
-  features?: readonly string[];
+  /** Plan entitlement keys: a flag must be on, a limit above zero. */
+  features?: readonly EntitlementKey[];
 }
 
 export interface LessonDefinition {
@@ -85,8 +95,8 @@ export interface LessonDefinition {
   /** Console routes it teaches, for the page chip. */
   routes: readonly string[];
   needs: LessonNeeds;
-  /** A feature flag or a merged-PR marker; the lesson is hidden from paths and chips but still linted. */
-  blockedUntil?: string;
+  /** The whole lesson is hidden from paths and chips but still linted. */
+  blockedUntil?: BlockedUntil;
   chapters: readonly LessonChapter[];
 }
 
@@ -100,6 +110,7 @@ export interface LessonChapterMeta {
   title: string;
   minutes: number;
   steps: number;
+  blockedUntil?: BlockedUntil;
 }
 
 /** What the index keeps of a lesson, as literals the Worker can import. */
@@ -114,6 +125,6 @@ export interface LessonMeta {
   paths: readonly string[];
   routes: readonly string[];
   needs: LessonNeeds;
-  blockedUntil?: string;
+  blockedUntil?: BlockedUntil;
   chapters: readonly LessonChapterMeta[];
 }

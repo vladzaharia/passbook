@@ -18,9 +18,15 @@ export const PracticeKindSchema = z.string().regex(/^[a-z][a-z0-9-]{1,39}$/);
 /** A kit piece key: `template`, or `pass:alex`. */
 export const KitPieceKeySchema = z.string().regex(/^[a-z][a-z0-9-]{0,39}(:[a-z0-9-]{1,40})?$/);
 
+/** An entity id as the module that owns the kind stores it. */
+export const PracticeIdSchema = z.string().min(1).max(64);
+
+/** Why a discard left an item: it is Live, in use, or the delete failed. */
+export const PracticeFailCodeSchema = z.enum(['LIVE', 'IN_USE', 'FAILED']);
+
 export const PracticeItemSchema = z.strictObject({
   kind: PracticeKindSchema,
-  id: z.string().min(1).max(64),
+  id: PracticeIdSchema,
   label: z.string().max(120),
   lessonId: PracticeLessonIdSchema,
   piece: KitPieceKeySchema.nullable(),
@@ -42,7 +48,7 @@ export type PracticeKitRequest = z.infer<typeof PracticeKitRequestSchema>;
 export const PracticeKitSchema = z.strictObject({
   pieces: z.record(
     KitPieceKeySchema,
-    z.strictObject({ kind: PracticeKindSchema, id: z.string().min(1).max(64) }),
+    z.strictObject({ kind: PracticeKindSchema, id: PracticeIdSchema }),
   ),
 });
 export type PracticeKit = z.infer<typeof PracticeKitSchema>;
@@ -50,7 +56,7 @@ export type PracticeKit = z.infer<typeof PracticeKitSchema>;
 export const PracticeMarkRequestSchema = z.strictObject({
   lessonId: PracticeLessonIdSchema,
   kind: PracticeKindSchema,
-  id: z.string().min(1).max(64),
+  id: PracticeIdSchema,
 });
 export type PracticeMarkRequest = z.infer<typeof PracticeMarkRequestSchema>;
 
@@ -65,7 +71,13 @@ export type PracticeDiscardRequest = z.infer<typeof PracticeDiscardRequestSchema
 export const PracticeDiscardSchema = z.strictObject({
   discarded: z.number().int().min(0),
   failed: z
-    .array(z.strictObject({ kind: PracticeKindSchema, id: z.string(), code: z.string().max(64) }))
+    .array(
+      z.strictObject({
+        kind: PracticeKindSchema,
+        id: PracticeIdSchema,
+        code: PracticeFailCodeSchema,
+      }),
+    )
     .max(500),
 });
 export type PracticeDiscard = z.infer<typeof PracticeDiscardSchema>;

@@ -13,6 +13,8 @@ import {
   TourProgressSchema,
 } from './tours.ts';
 
+const ID = '0192f0a0-0000-7000-8000-000000000001';
+
 describe('lesson progress contract', () => {
   const row = { tourId: 'rehearsal-sample', status: 'started', step: 90, version: 1, updatedAt: 1 };
 
@@ -21,7 +23,7 @@ describe('lesson progress contract', () => {
       ...row,
       kind: 'lesson',
       chapter: 2,
-      context: { deviceId: 'd_1' },
+      context: { deviceId: '0192f0a0-0000-7000-8000-000000000001' },
     });
     expect(parsed.chapter).toBe(2);
   });
@@ -40,8 +42,16 @@ describe('lesson progress contract', () => {
   });
 
   it('refuses a fourth context key, a long value and a chapter above 20', () => {
-    expect(LessonContextSchema.safeParse({ a: '1', b: '2', c: '3', d: '4' }).success).toBe(false);
-    expect(LessonContextSchema.safeParse({ a: 'x'.repeat(65) }).success).toBe(false);
+    expect(
+      LessonContextSchema.safeParse({
+        deviceId: ID,
+        scannerId: ID,
+        sessionId: ID,
+        templateId: ID,
+      }).success,
+    ).toBe(false);
+    expect(LessonContextSchema.safeParse({ deviceId: 'x'.repeat(65) }).success).toBe(false);
+    expect(LessonContextSchema.safeParse({ token: ID }).success).toBe(false);
     expect(LessonContextSchema.safeParse({ deviceId: 'a b' }).success).toBe(false);
     expect(
       SetLessonProgressSchema.safeParse({ status: 'started', step: 1, version: 1, chapter: 21 })
