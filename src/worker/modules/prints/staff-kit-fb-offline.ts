@@ -7,7 +7,7 @@ import { SCAN_TAG_COPY } from '../../../shared/copy/scan-tags.ts';
 import type { OfflineMode } from '../../../shared/scan-offline.ts';
 import { type ReasonKey, verdict } from '../../../shared/staff-training/rule.ts';
 import { COLORS } from './pdf-kit.ts';
-import { type Box, miniTag, phone, tablet } from './staff-kit-draw-fb.ts';
+import { type Box, miniTag, tablet } from './staff-kit-draw-fb.ts';
 import { buddyFit } from './staff-kit-fb-cols.ts';
 import { phoneRow, type Screen, scanScreen } from './staff-kit-fb-screens.ts';
 import { contentBottom } from './staff-kit-furniture.ts';
@@ -172,7 +172,9 @@ export function offlinePage(f: Flow, input: PracticeInput): void {
   const scratch = f.blank();
   const oh = Math.max(...others.map((m) => modeBox(f, scratch, 0, 0, w, m, false)));
   f.need(oh + 3);
-  others.forEach((m, i) => modeBox(f, f.page, f.g.x + i * (w + 6), f.y, w, m, false, oh));
+  others.forEach((m, i) => {
+    modeBox(f, f.page, f.g.x + i * (w + 6), f.y, w, m, false, oh);
+  });
   f.y += oh + 4;
   if (mode !== 'stop') {
     heading(f, OFFLINE_COPY.back);

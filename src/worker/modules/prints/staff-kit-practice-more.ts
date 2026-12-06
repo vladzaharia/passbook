@@ -1,13 +1,14 @@
 import { CHAPTER_COPY } from '../../../shared/copy/scan-practice.ts';
 import { MODULE_COPY } from '../../../shared/copy/scan-practice-modules.ts';
-import type { PersonaId } from '../../../shared/staff-training/personas.ts';
+import { PERSONAS, type PersonaId } from '../../../shared/staff-training/personas.ts';
 import { MODULE_STEPS } from '../../../shared/staff-training/rounds.ts';
 import { KIT_PRINT_COPY } from './staff-kit-copy.ts';
+import { type SRow, stepPages } from './staff-kit-fb-steps.ts';
 import { SOUND } from './staff-kit-practice-copy.ts';
-import { codeAreaMm, type Flow } from './staff-kit-practice-flow.ts';
+import type { Flow } from './staff-kit-practice-flow.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';
 import { personaCode, stepsOf, stepWords } from './staff-kit-practice-rounds.ts';
-import { chip, drawTable, TABLE_COPY, type TRow } from './staff-kit-practice-table.ts';
+import { chip, TABLE_COPY } from './staff-kit-practice-table.ts';
 
 const CHAPTERS = [
   { m: 'ins_outs', persona: 'p1' },
@@ -19,9 +20,10 @@ const CHAPTERS = [
 const READ_ONLY = ['tags', 'badges', 'counter', 'pickup'] as const;
 
 /** Rows of More practice: the chapters the scanner round had no room for, then the read-only modules. */
-export function moreRows(input: PracticeInput): TRow[] {
+function moreRows(input: PracticeInput): SRow[] {
   const inRound = new Set(stepsOf('scanner', input).map((s) => s.id));
-  const rows: TRow[] = [];
+  const rows: SRow[] = [];
+  const used = new Set<PersonaId>();
   const template = input.templates[0]?.name ?? 'Pass';
   for (const { m, persona } of CHAPTERS) {
     if (!input.door.modules.includes(m)) continue;
@@ -29,13 +31,21 @@ export function moreRows(input: PracticeInput): TRow[] {
     if (step && inRound.has(step.id)) continue;
     const guide = MODULE_COPY[m].guide;
     const code = personaCode(input, persona);
+    const key = {
+      key: PERSONAS[persona].label ?? persona,
+      name: (PERSONAS[persona].name ?? '').replace(/ Practice$/, ''),
+    };
+    const fresh = code && !used.has(persona);
+    used.add(persona);
     const v = step?.verdict ? stepWords(step.id, step.verdict, template) : null;
     rows.push({
       disc: String(rows.length + 1),
       title: CHAPTER_COPY[m],
-      icon: step?.icon,
-      doText: guide?.body,
-      ...(code ? { code } : {}),
+      ...(step?.icon ? { icon: step.icon } : {}),
+      ...(guide?.body ? { doText: guide.body } : {}),
+      keys: code ? [key] : [],
+      notes: [],
+      codes: code && fresh ? [{ drawing: code.drawing, ...key }] : [],
       ...(v && step?.verdict
         ? { tag: v, tone: step.verdict.tone, sound: SOUND[step.verdict.tone] }
         : m === 'offline'
@@ -51,7 +61,10 @@ export function moreRows(input: PracticeInput): TRow[] {
       disc: String(rows.length + 1),
       title: guide.title,
       doText: guide.body,
-      read: true,
+      keys: [],
+      notes: [],
+      codes: [],
+      tick: false,
     });
   }
   return rows;
@@ -63,5 +76,5 @@ export function morePage(f: Flow, input: PracticeInput): void {
   if (rows.length === 0) return;
   f.start(TABLE_COPY.more);
   chip(f, TABLE_COPY.read);
-  drawTable(f, rows, codeAreaMm(f.meta.size, f.g.page.w > 250));
+  stepPages(f, rows);
 }

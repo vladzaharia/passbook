@@ -69,13 +69,17 @@ export function doorsPage(f: Flow, input: PracticeInput): void {
   const fills =
     (labels: readonly string[]): Visual =>
     (p, x, y, w) => {
-      labels.forEach((l, i) => fillLine(p, x, y + i * 7, w, l));
+      labels.forEach((l, i) => {
+        fillLine(p, x, y + i * 7, w, l);
+      });
       return labels.length * 7 - 2;
     };
   const visuals: Record<Key, Visual> = {
     tonight: fills([PACK_COPY.doorsOpen, PACK_COPY.managerOnDuty, PACK_COPY.deskIs]),
     rule: (p, x, y) => {
-      RULE.forEach((r, i) => verdictShape(p, r.shape, r.tone, x + i * 10, y, 7.5));
+      RULE.forEach((r, i) => {
+        verdictShape(p, r.shape, r.tone, x + i * 10, y, 7.5);
+      });
       return 7.5;
     },
     watch: (p, x, y) => {

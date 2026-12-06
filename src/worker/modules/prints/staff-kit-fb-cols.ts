@@ -42,7 +42,7 @@ export function columns(f: Flow, units: readonly Unit[], gap = COL_GAP): void {
   units.forEach((u, i) => {
     const next = units[i + 1];
     const h = hOf(u) + (u.keep && next ? hOf(next) : 0);
-    if (u.col && col === 0 && ys[0] > top) col = 1;
+    if (u.col && col === 0 && (ys[0] ?? 0) > top) col = 1;
     if ((ys[col] ?? 0) + h > contentBottom(f.g)) {
       if (col === 0) col = 1;
       if ((ys[col] ?? 0) + h > contentBottom(f.g)) {
@@ -143,9 +143,10 @@ export function codeStrip(
   f: Flow,
   codes: readonly { drawing: PaperDrawing; label: string }[],
 ): void {
-  if (codes.length === 0) return;
+  const c0 = codes[0];
+  if (!c0) return;
   const area = codeAreaMm(f.meta.size, f.g.page.w > 250);
-  const outer = codeOuter(codes[0]!.drawing, area).outer;
+  const outer = codeOuter(c0.drawing, area).outer;
   const lab = typeStyle('caption', f.meta.size);
   const h = outer + f.page.pen.lineHeight(lab) + 3;
   f.need(h);

@@ -1,7 +1,12 @@
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
 import { OPERATOR_COPY } from '../../../shared/copy/scan-operator.ts';
 import { GUEST_SENTENCES, RULE_COPY } from '../../../shared/copy/scan-practice.ts';
-import { RULE, type VerdictRef, verdict } from '../../../shared/staff-training/rule.ts';
+import {
+  RULE,
+  type RuleRow,
+  type VerdictRef,
+  verdict,
+} from '../../../shared/staff-training/rule.ts';
 import { ACCESS_WAIVABLE } from '../scan/access.ts';
 import { disc } from './staff-kit-draw-fb.ts';
 import {
@@ -50,7 +55,7 @@ const GREEN: VerdictRef[] = [
 ];
 
 /** The verdicts of one colour this door can give. */
-export function verdictsOf(f: Flow, input: PracticeInput, tone: VerdictRef['tone']): SayVerdict[] {
+export function verdictsOf(_f: Flow, input: PracticeInput, tone: VerdictRef['tone']): SayVerdict[] {
   const template = input.templates[0]?.name ?? 'Pass';
   if (tone !== 'green') return sayVerdicts(tone, input.door.modules, template, input.door.offline);
   return GREEN.filter(
@@ -58,7 +63,11 @@ export function verdictsOf(f: Flow, input: PracticeInput, tone: VerdictRef['tone
   ).map((ref) => ({ ref, words: verdictWords(ref, { template }) }));
 }
 
-const rowOf = (tone: VerdictRef['tone']) => RULE.find((r) => r.tone === tone) ?? RULE[0];
+const rowOf = (tone: VerdictRef['tone']): RuleRow => {
+  const r = RULE.find((x) => x.tone === tone);
+  if (!r) throw new Error(`no rule row for ${tone}`);
+  return r;
+};
 
 /** What the scanner will say: every verdict this door can give, in four colour groups over two columns. */
 export function sayPage(f: Flow, input: PracticeInput): void {

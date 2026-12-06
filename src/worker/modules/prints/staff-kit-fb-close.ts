@@ -25,7 +25,7 @@ const CLOSE_COPY = {
   before: 'Before you go',
   end: 'End shift',
   lobby: 'The Lobby shows',
-  then: 'Then',
+  thenWord: 'Then',
   menu: 'Menu',
   problems: 'Desk: {tab} is clear',
   problemsBody: 'It reads {empty} Or tell the next person.',
@@ -164,9 +164,9 @@ export function closePage(f: Flow, input: PracticeInput): void {
     const pair = list.slice(i, i + 2);
     const h = Math.max(...pair.map((c) => card(scratch, c, { x: 0, y: 0, w: cw }, acc, size)));
     f.need(h + 3);
-    pair.forEach((c, j) =>
-      card(f.page, c, { x: f.g.x + j * (cw + gap), y: f.y, w: cw }, acc, size, h),
-    );
+    pair.forEach((c, j) => {
+      card(f.page, c, { x: f.g.x + j * (cw + gap), y: f.y, w: cw }, acc, size, h);
+    });
     f.y += h + 3;
   }
   f.y += 2;
@@ -222,7 +222,7 @@ function foot(f: Flow, input: PracticeInput): void {
     });
     lh = y - y0 + tw2 * 0.6;
   }
-  let y = head(tx, tw, CLOSE_COPY.then);
+  let y = head(tx, tw, CLOSE_COPY.thenWord);
   const lw = f.page.text(CLOSE_COPY.shared, tx, y + 1, body) + 2;
   const sw = f.page.pen.measure(SCAN_HELP_COPY.shift.signOut, capB) + 5;
   f.page.rect({ x: tx + lw, y, w: sw, h: 6 }, { stroke: COLORS.ink, w: pt(1.25), r: 1.4 });

@@ -15,7 +15,7 @@ import {
   wordsScreen,
 } from './staff-kit-fb-screens.ts';
 import { ruleColor } from './staff-kit-guide.ts';
-import { PACK_COPY, verdictWords } from './staff-kit-practice-copy.ts';
+import { verdictWords } from './staff-kit-practice-copy.ts';
 import { MEET_COPY } from './staff-kit-practice-copy-meet.ts';
 import type { Flow } from './staff-kit-practice-flow.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';

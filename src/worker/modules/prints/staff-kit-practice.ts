@@ -9,6 +9,7 @@ import { drillPage } from './staff-kit-fb-drill.ts';
 import { guestsPage } from './staff-kit-fb-guests.ts';
 import { offlinePage } from './staff-kit-fb-offline.ts';
 import { redPage } from './staff-kit-fb-red.ts';
+import { roundPage } from './staff-kit-fb-rows.ts';
 import { sayPage } from './staff-kit-fb-says.ts';
 import { pictures } from './staff-kit-image.ts';
 import { KitPage } from './staff-kit-model.ts';
@@ -23,7 +24,6 @@ import { coloursPage, screensPage, signInPage } from './staff-kit-practice-meet-
 import { morePage } from './staff-kit-practice-more.ts';
 import { pocketPage } from './staff-kit-practice-pocket.ts';
 import { roundName, roundsOn } from './staff-kit-practice-rounds.ts';
-import { roundPage } from './staff-kit-practice-steps.ts';
 import { gridOf, KIT_PAPER_MM, type KitPaperId } from './staff-kit-tokens.ts';
 
 /** Above this many templates the forms pages go compact (02-content §2.3 H). */

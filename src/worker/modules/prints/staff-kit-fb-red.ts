@@ -8,7 +8,6 @@ import {
   codeGrid,
   codeStrip,
   columns,
-  fixed,
   groupUnit,
   personaOf,
   tagUnit,
@@ -29,7 +28,7 @@ import { typeStyle } from './staff-kit-tokens.ts';
 export const RED_COPY = {
   noOne: 'No one lets it in',
   pinInPerson: 'Manager PIN, in person',
-  then: 'Then',
+  thenWord: 'Then',
   thenLine: 'A manager fixes the pass in the Console. The scan stays red.',
   you: 'You',
   manager: 'Manager',
@@ -47,7 +46,8 @@ export function redPage(f: Flow, input: PracticeInput): void {
   f.start(PACK_COPY.red, true, MEET_COPY.part.real);
   chip(f, TABLE_COPY.read);
   const acc = ruleColor(f.meta);
-  const r = RULE.find((x) => x.tone === 'red') ?? RULE[0];
+  const r = RULE.find((x) => x.tone === 'red');
+  if (!r) throw new Error('no red rule row');
   const red = verdictsOf(f, input, 'red');
   const fin = red.filter((v) => !isWaivable(v));
   const can = red.filter(isWaivable);
@@ -68,7 +68,7 @@ export function redPage(f: Flow, input: PracticeInput): void {
       p.text(PACK_COPY.say, tx, ty, eb);
       ty += p.pen.lineHeight(eb) + 0.5;
       ty += p.para(`“${GUEST_SENTENCES.red}”`, tx, ty, tw, quote) + 2;
-      p.text(RED_COPY.then, tx, ty, eb);
+      p.text(RED_COPY.thenWord, tx, ty, eb);
       ty += p.pen.lineHeight(eb) + 0.5;
       ty += p.para(RED_COPY.thenLine, tx, ty, tw, cap);
       return Math.max(ph, ty - y) + 3;
