@@ -18,6 +18,9 @@ let kit: ScanKit;
 let app: ReturnType<typeof createApp>;
 let templateId: string;
 
+// A release makes an unshared platform template visible to its org, so a hidden one has none.
+const NO_RELEASE = { releaseModes: [] } as const;
+
 const SCAN: ScanManifest = {
   actions: [{ id: 'enter', label: 'Check in', kind: 'check_in' }],
 };
@@ -156,7 +159,7 @@ describe('KioskConfig.screen', () => {
     it('leaves out another org, a blueprint and an unshared platform template', async () => {
       const foreign = await kit.scanTemplate('Foreign', SCAN);
       const blueprint = await kit.scanTemplate('Blueprint', SCAN);
-      const hidden = await kit.scanTemplate('Hidden', SCAN);
+      const hidden = await kit.scanTemplate('Hidden', SCAN, NO_RELEASE);
       const k = await pairKiosk(
         kit,
         templateId,
@@ -173,7 +176,7 @@ describe('KioskConfig.screen', () => {
 
     it('lists a shared platform template and not an unshared one', async () => {
       const shared = await kit.scanTemplate('Shared', SCAN);
-      const hidden = await kit.scanTemplate('Hidden', SCAN);
+      const hidden = await kit.scanTemplate('Hidden', SCAN, NO_RELEASE);
       const k = await pairKiosk(kit, templateId, {}, { templateIds: [shared, hidden] });
       await mutate(shared, 'org_id = NULL, shared = 1');
       await mutate(hidden, 'org_id = NULL, shared = 0');
@@ -206,7 +209,7 @@ describe('KioskConfig.screen', () => {
 
     it('accept-all lists the org and shared platform templates only', async () => {
       const foreign = await kit.scanTemplate('Foreign', SCAN);
-      const hidden = await kit.scanTemplate('Hidden', SCAN);
+      const hidden = await kit.scanTemplate('Hidden', SCAN, NO_RELEASE);
       const blueprint = await kit.scanTemplate('Blueprint', SCAN);
       const shared = await kit.scanTemplate('Shared', SCAN);
       await mutate(foreign, "org_id = 'OTHER'");

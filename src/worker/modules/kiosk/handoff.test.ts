@@ -180,7 +180,9 @@ describe('/h/{token}', () => {
       const res = await openLink(h, token);
       bodies.set(name, {
         status: res.status,
-        body: (await res.text()).replace(/nonce="[^"]*"/g, ''),
+        body: (await res.text())
+          .replace(/nonce="[^"]*"/g, '')
+          .replace(/(Support code<\/span> <b dir="ltr">)[^<]*/, '$1'),
       });
     };
     await take('unknown', 'x'.repeat(43));
