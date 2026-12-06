@@ -6855,6 +6855,15 @@
       ]
     },
     {
+      "code": "QUAD_CODE_EXHAUSTED",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "quad-codes"
+      ]
+    },
+    {
       "code": "QUOTE_BELOW_FLOOR",
       "statuses": [
         422

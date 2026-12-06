@@ -7304,6 +7304,7 @@ export type PassDetail = {
     cap?: "org" | "recipient";
   };
   reissueRequired: boolean;
+  quadCode?: string | null;
   pushBudget?: {
     used: number;
     limit: number;
@@ -9950,6 +9951,7 @@ export type PassesPrintsCreateResponse = {
   voidCause: string | null;
   claimedAt: number | null;
   size?: string;
+  quadCode?: string | null;
   code: string;
 };
 
@@ -9966,6 +9968,7 @@ export type PassesPrintsListResponse = {
     voidCause: string | null;
     claimedAt: number | null;
     size?: string;
+    quadCode?: string | null;
   }>;
   size?: string;
 };
@@ -9982,6 +9985,7 @@ export type PassesPrintsMarkDrawnResponse = {
   voidCause: string | null;
   claimedAt: number | null;
   size?: string;
+  quadCode?: string | null;
 };
 
 export type PassesPrintsVoidResponse = {
@@ -9996,6 +10000,7 @@ export type PassesPrintsVoidResponse = {
   voidCause: string | null;
   claimedAt: number | null;
   size?: string;
+  quadCode?: string | null;
 };
 
 export type PassesRefreshResponse = {

@@ -10758,6 +10758,7 @@ class PassDetail(_Model):
     timeZone: str | None = None
     email: PassDetailEmail | None = None
     reissueRequired: bool
+    quadCode: str | None = None
     pushBudget: PassDetailPushBudget | None = None
     ownerName: str | None
     ownerEmail: str | None
@@ -13239,6 +13240,7 @@ class PassesPrintsCreateResponse(_Model):
     voidCause: str | None
     claimedAt: int | None
     size: str | None = None
+    quadCode: str | None = None
     code: str
 
 class PassesPrintsListResponse(_Model):
@@ -13257,6 +13259,7 @@ class PassesPrintsListResponsePrintsItem(_Model):
     voidCause: str | None
     claimedAt: int | None
     size: str | None = None
+    quadCode: str | None = None
 
 class PassesPrintsMarkDrawnResponse(_Model):
     id: str
@@ -13270,6 +13273,7 @@ class PassesPrintsMarkDrawnResponse(_Model):
     voidCause: str | None
     claimedAt: int | None
     size: str | None = None
+    quadCode: str | None = None
 
 class PassesPrintsVoidResponse(_Model):
     id: str
@@ -13283,6 +13287,7 @@ class PassesPrintsVoidResponse(_Model):
     voidCause: str | None
     claimedAt: int | None
     size: str | None = None
+    quadCode: str | None = None
 
 class PassesRefreshResponse(_Model):
     accepted: _Literal[True]

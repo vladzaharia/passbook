@@ -8542,6 +8542,7 @@ type PassDetail struct {
 	TimeZone         *string                          `json:"timeZone,omitempty"`
 	Email            *PassDetailEmail                 `json:"email,omitempty"`
 	ReissueRequired  bool                             `json:"reissueRequired"`
+	QuadCode         *string                          `json:"quadCode,omitempty"`
 	PushBudget       *PassDetailPushBudget            `json:"pushBudget,omitempty"`
 	OwnerName        *string                          `json:"ownerName"`
 	OwnerEmail       *string                          `json:"ownerEmail"`
@@ -11522,6 +11523,7 @@ type PassesPrintsCreateResponse struct {
 	VoidCause   *string `json:"voidCause"`
 	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
+	QuadCode    *string `json:"quadCode,omitempty"`
 	Code        string  `json:"code"`
 }
 
@@ -11549,6 +11551,7 @@ type PassesPrintsListResponsePrintsItem struct {
 	VoidCause   *string `json:"voidCause"`
 	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
+	QuadCode    *string `json:"quadCode,omitempty"`
 }
 
 type PassesPrintsListResult = PassesPrintsListResponse
@@ -11565,6 +11568,7 @@ type PassesPrintsMarkDrawnResponse struct {
 	VoidCause   *string `json:"voidCause"`
 	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
+	QuadCode    *string `json:"quadCode,omitempty"`
 }
 
 type PassesPrintsMarkDrawnResult = PassesPrintsMarkDrawnResponse
@@ -11581,6 +11585,7 @@ type PassesPrintsVoidResponse struct {
 	VoidCause   *string `json:"voidCause"`
 	ClaimedAt   *int64  `json:"claimedAt"`
 	Size        *string `json:"size,omitempty"`
+	QuadCode    *string `json:"quadCode,omitempty"`
 }
 
 type PassesPrintsVoidResult = PassesPrintsVoidResponse

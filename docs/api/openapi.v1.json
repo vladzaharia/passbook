@@ -11253,6 +11253,13 @@
           "reissueRequired": {
             "type": "boolean"
           },
+          "quadCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
+          },
           "pushBudget": {
             "type": "object",
             "properties": {
@@ -85515,7 +85522,7 @@
         "properties": {
           "code": {
             "type": "string",
-            "pattern": "^[0-9A-HJKMNP-TV-Z]{6}$"
+            "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
           },
           "expiresAt": {
             "type": "integer",
@@ -87978,6 +87985,13 @@
           "size": {
             "type": "string"
           },
+          "quadCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
+          },
           "code": {
             "type": "string"
           }
@@ -88062,6 +88076,13 @@
                 },
                 "size": {
                   "type": "string"
+                },
+                "quadCode": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
                 }
               },
               "required": [
@@ -88147,6 +88168,13 @@
           },
           "size": {
             "type": "string"
+          },
+          "quadCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
           }
         },
         "required": [
@@ -88223,6 +88251,13 @@
           },
           "size": {
             "type": "string"
+          },
+          "quadCode": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$"
           }
         },
         "required": [
@@ -203949,7 +203984,7 @@
                   "$ref": "#/components/schemas/PassesRotateGuestCodeResponse"
                 },
                 "example": {
-                  "code": "NW7K2Q",
+                  "code": "K7M2 R9WX",
                   "expiresAt": 1798790399999
                 }
               }
@@ -206278,7 +206313,8 @@
                       "voidedAt": null,
                       "voidCause": "refund",
                       "claimedAt": 1795570500000,
-                      "size": "letter"
+                      "size": "letter",
+                      "quadCode": "K7M2 R9WX"
                     }
                   ],
                   "size": "letter"
@@ -275118,6 +275154,7 @@
           "RATE_LIMITED",
           "SANDBOX_TEST_ONLY",
           "SCANNER_NOT_FOUND",
+          "SCANNING_SESSION_ARCHIVED",
           "SCANNING_SESSION_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION",
