@@ -11,9 +11,12 @@ import {
   setStrokingColor,
   stroke,
 } from 'pdf-lib';
+import { drawBuddy } from './pdf-buddy.ts';
+import { drawCodeBox } from './pdf-code.ts';
 import { passbookLine } from './pdf-draw-parts.ts';
 import { type Pen, PT } from './pdf-kit.ts';
 import { iconArt } from './staff-kit-icons.ts';
+import { drawImage, type PictureOf } from './staff-kit-image.ts';
 import type { KitItem } from './staff-kit-model.ts';
 
 type Poly = Extract<KitItem, { k: 'poly' }>;
@@ -58,7 +61,7 @@ function drawPoly(pen: Pen, p: Poly): void {
 }
 
 /** Replays a page's items on its pen. */
-export function drawItems(pen: Pen, items: readonly KitItem[]): void {
+export function drawItems(pen: Pen, items: readonly KitItem[], pictures?: PictureOf): void {
   for (const it of items) {
     if (it.k === 'rect') {
       if (it.fill) pen.fillBox(it.box, it.fill, it.r ?? 0);
@@ -79,7 +82,10 @@ export function drawItems(pen: Pen, items: readonly KitItem[]): void {
           borderWidth: (it.w * PT) / scale,
           borderLineCap: 1,
         });
-    } else if (it.k === 'credit')
+    } else if (it.k === 'code') drawCodeBox(pen, it.drawing, it.box);
+    else if (it.k === 'image') drawImage(pen, it, pictures);
+    else if (it.k === 'buddy') drawBuddy(pen, it.box, it.pose, pen.mono);
+    else if (it.k === 'credit')
       passbookLine(pen, it.mark, it.right, it.baseline, it.size, it.color);
   }
 }

@@ -56,6 +56,7 @@ export function doorInput(
     anyPass: false,
     forms: ['wallet', 'page', 'card', 'paper'],
     doorRows: doorRows(SETTINGS, 15),
+    offline: 'decide',
     approvers: Array.from({ length: max ? 6 : 2 }, (_, i) => ({
       name: max ? worst(`Manager ${i}`, 80) : `Manager ${String.fromCharCode(65 + i)}`,
       role: i < 4 ? ('manager' as const) : ('desk' as const),

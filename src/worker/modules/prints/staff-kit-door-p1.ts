@@ -1,5 +1,6 @@
 import type { TrainingModuleId, TrainingSetup } from '../../../shared/contracts/scan-practice.ts';
 import { KIT_COPY, ROLE_NAME, RULE_READ_LINE } from '../../../shared/copy/scan-practice.ts';
+import type { OfflineMode } from '../../../shared/scan-offline.ts';
 import { RULE } from '../../../shared/staff-training/rule.ts';
 import { COLORS, type TextStyle } from './pdf-kit.ts';
 import type { KitApproverRow } from './repo-staff-kit.ts';
@@ -22,6 +23,8 @@ export interface DoorInput extends WeAcceptInput {
   doorRows: DoorRow[];
   approvers: KitApproverRow[];
   modules: TrainingModuleId[];
+  /** What the door does with no connection, from the session's own settings. */
+  offline: OfflineMode;
   setup: Pick<TrainingSetup, 'roles' | 'houseRules' | 'contacts'>;
 }
 

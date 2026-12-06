@@ -1,5 +1,8 @@
 import type { BrandMark } from '../../../shared/contracts/orgs.ts';
+import type { BuddyPose } from '../../../shared/paper-buddy.ts';
+import type { PaperDrawing } from '../../../web/paper/drawing.ts';
 import type { Box, Pen, TextStyle } from './pdf-kit.ts';
+import type { KitImage } from './staff-kit-image.ts';
 
 /** One drawing instruction of a kit page, in millimetres from the top-left. The layout snapshot reads these. */
 export type KitItem =
@@ -42,6 +45,15 @@ export type KitItem =
       hatch?: { color: string; gap: number; w: number };
     }
   | { k: 'icon'; name: string; x: number; y: number; size: number; color: string; w: number }
+  | { k: 'code'; drawing: PaperDrawing; box: Box }
+  | {
+      k: 'image';
+      img: KitImage;
+      box: Box;
+      /** Drawn when the picture cannot be decoded: the accent square with its initial. */
+      alt: { letter: string; fill: string; st: TextStyle; r: number };
+    }
+  | { k: 'buddy'; box: Box; pose: BuddyPose }
   | { k: 'credit'; mark: BrandMark; right: number; baseline: number; size: number; color: string };
 
 const round = (n: number) => Math.round(n * 100) / 100;
@@ -81,6 +93,20 @@ export class KitPage {
 
   icon(name: string, x: number, y: number, size: number, color: string, w = size / 12) {
     this.items.push({ k: 'icon', name, x, y, size, color, w });
+  }
+
+  /** A real code, quiet zone included, drawn into `box`. */
+  code(drawing: PaperDrawing, box: Box) {
+    this.items.push({ k: 'code', drawing, box });
+  }
+
+  /** A shared picture (the org logo) in `box`, contained; `alt` draws instead when it is not a drawable PNG. */
+  image(img: KitImage, box: Box, alt: Extract<KitItem, { k: 'image' }>['alt']) {
+    this.items.push({ k: 'image', img, box, alt });
+  }
+
+  buddy(box: Box, pose: BuddyPose) {
+    this.items.push({ k: 'buddy', box, pose });
   }
 
   credit(mark: BrandMark, right: number, baseline: number, size: number, color: string) {
