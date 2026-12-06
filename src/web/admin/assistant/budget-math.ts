@@ -4,7 +4,7 @@ import { formatCalendarDate, formatMonthName } from '@/web/lib/format.ts';
 export const ALERTS = [
   { at: 50, action: 'Notify platform admins' },
   { at: 80, action: 'Notify platform admins' },
-  { at: 100, action: 'Pause the assistant' },
+  { at: 100, action: 'Pause Ask Buddy' },
 ] as const;
 
 export type AssistantState = 'on' | 'off' | 'paused';

@@ -1,7 +1,14 @@
 import { useState } from 'react';
+import {
+  GOOGLE_HERO_LOCKUP,
+  googleHeroInk,
+  googleHeroLockupBox,
+} from '@/passkit/art/live-code-geometry.ts';
 import { isDarkBackground } from '@/shared/pass-view/color.ts';
 import { TestBand } from '../../pass-card/test-band.tsx';
+import { LiveCodeLockup } from '../../ui/live-code-mark.tsx';
 import { WalletCode } from '../barcode.tsx';
+import { useHeroLuma } from './hero-luma.ts';
 import '../wallet-previews.css';
 import './google.css';
 import { googleModel } from './model.ts';
@@ -18,9 +25,32 @@ function Logo({ src, name }: { src: string | undefined; name: string }) {
   );
 }
 
-function Hero({ src }: { src: string }) {
+function Hero({ src, liveCode, dark }: { src: string; liveCode: boolean; dark: boolean }) {
   const [bad, setBad] = useState(false);
-  return bad ? null : <img className="wp-g-hero" src={src} alt="" onError={() => setBad(true)} />;
+  const sampled = useHeroLuma(src, liveCode);
+  if (bad) return null;
+  const box = googleHeroLockupBox();
+  const k = (n: number) => `calc(100cqw / ${GOOGLE_HERO_LOCKUP.cardW} * ${n})`;
+  const [r, g, b] = googleHeroInk(sampled ?? (dark ? 0 : 1));
+  return (
+    <div className="wp-g-herobox">
+      <img className="wp-g-hero" src={src} alt="" onError={() => setBad(true)} />
+      {liveCode ? (
+        <span
+          className="wp-g-lockup"
+          style={{
+            left: k(box.x),
+            top: k(box.y),
+            width: k(box.w),
+            height: k(box.h),
+            color: `rgb(${r}, ${g}, ${b})`,
+          }}
+        >
+          <LiveCodeLockup tone="mono" decorative size={box.h} />
+        </span>
+      ) : null}
+    </div>
+  );
 }
 
 /** The card as the Google Wallet app shows it, then the details a tap opens. */
@@ -85,7 +115,7 @@ export function GoogleCard({
           ) : null}
           {m.hero ? (
             <div data-wk="hero">
-              <Hero src={m.hero} />
+              <Hero src={m.hero} liveCode={m.liveCode} dark={tone === 'dark'} />
             </div>
           ) : null}
         </article>

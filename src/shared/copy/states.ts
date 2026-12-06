@@ -28,6 +28,9 @@ export const STATE_COPY = {
   badResponse: 'Could not read the response. Reload.',
   offline: 'You are offline',
   offlineLine: 'It loads again when you are back online.',
+  /** The stale-app card, also drawn from the entry chunk when the error pages did not load. */
+  staleApp: 'PassBook was updated',
+  staleAppLine: 'Reload to get the current version.',
   unavailable: 'Temporarily unavailable',
   retry: 'Try again',
   reload: 'Reload',

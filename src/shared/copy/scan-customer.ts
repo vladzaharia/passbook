@@ -18,6 +18,8 @@ export const CUSTOMER_COPY = {
   bye: 'Bye, {name}',
   checkedIn: 'Checked in',
   checkedOut: 'Checked out',
+  holdHeadline: 'Already in',
+  calmDesk: 'One moment please',
   stayed: 'Stayed {stay}',
   added: 'Added {amount}',
   paid: 'Paid {amount}',
@@ -32,6 +34,17 @@ export const CUSTOMER_COPY = {
   plus: '{label} +{n}',
   plusStamps: { one: '+{n} stamp', other: '+{n} stamps' },
   ofGoal: '{n} of {goal}',
+  acceptedHere: 'Accepted here',
+  mediaWallet: 'Phone wallet',
+  mediaTag: 'Card or tag',
+  mediaPrint: 'Printed pass',
+  mediaCode: 'Pass code',
+  acceptedMore: '+{n} more',
+  howToScan: 'How to scan',
+  wayTap: 'Tap your phone or card here',
+  wayCamera: 'Hold your code up to the camera',
+  wayReader: 'Hold your code under the light',
+  wayStaff: 'Show your pass to staff',
 } as const;
 
 /**

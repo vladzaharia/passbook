@@ -6,6 +6,7 @@ import { TAG_EXTRA_COPY } from '../assign/copy.ts';
 import { tagsPortOf } from '../assign/tags-port.ts';
 import { createCamera } from '../camera/controller.ts';
 import { createBus } from '../input/bus.ts';
+import { setNfcOn } from '../input/nfc-preference.ts';
 import type { RawRead } from '../input/types.ts';
 import { createWebNfcSource } from '../input/web-nfc-source.ts';
 import { createWedgeSource, WedgeFields } from '../input/wedge-source.ts';
@@ -19,6 +20,7 @@ import { sound } from '../sound/player.ts';
 import type { Announcement } from '../ui/live-announcer.tsx';
 import { cameraDisabledFor } from './camera-disabled.ts';
 import { createCameraMode, driveCamera } from './camera-mode.ts';
+import { setOwnCamera } from './camera-preference.ts';
 import { chipText } from './chip-text.ts';
 import { type ClaimsSlot, claimsOf } from './claims-slot.ts';
 import { consoleCamera } from './console-camera.ts';
@@ -240,6 +242,16 @@ export async function createRuntime(
     closeCamera: tapOnly.close,
     readNfc() {
       native?.readNfc();
+    },
+    /** The bar's NFC toggle: remembered here, sent as a v2 start or stop. */
+    setNfc(on: boolean) {
+      setNfcOn(on);
+      if (store.getSnapshot().state.started) native?.start();
+    },
+    /** The bar's camera toggle: remembered here, then the camera follows it. */
+    setCamera(on: boolean) {
+      setOwnCamera(on ? 'on' : 'off');
+      syncCameraMode();
     },
     /** Opens the system sheet for one tag (iPhone, iPad). False when the app cannot. */
     readTag(): boolean {

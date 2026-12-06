@@ -38,10 +38,10 @@ const keys = (digits: string) => {
 beforeEach(() => vi.useFakeTimers({ shouldAdvanceTime: true }));
 afterEach(() => vi.useRealTimers());
 
-describe('Manager PIN tray', () => {
+describe('Enter PIN tray', () => {
   it('names the action and the manager', () => {
     setup();
-    expect(screen.getByRole('dialog', { name: 'Manager PIN' })).toBeVisible();
+    expect(screen.getByRole('dialog', { name: 'Enter PIN' })).toBeVisible();
     expect(screen.getByText('Approves: Redeem 1 Free coffee')).toBeVisible();
     expect(screen.getByText('Maya Ruiz')).toBeVisible();
     expect(screen.queryByRole('button', { name: 'Change' })).toBeNull();
@@ -95,7 +95,7 @@ describe('Manager PIN tray', () => {
 
   it('a typed digit on a physical keyboard is not taken either', () => {
     const { onApprove } = setup();
-    const group = screen.getByRole('group', { name: 'Manager PIN' });
+    const group = screen.getByRole('group', { name: 'Enter PIN' });
     for (const d of '1234567') fireEvent.keyDown(group, { key: d });
     expect(onApprove).not.toHaveBeenCalled();
     expect(screen.getByRole('status')).toHaveTextContent('');
@@ -225,7 +225,7 @@ describe('Manager PIN tray', () => {
 
   it('with staff sign-in off the six digits alone find the manager', () => {
     const { onApprove } = setup({ managers: [], code: true });
-    expect(screen.getByRole('dialog', { name: 'Manager code' })).toBeVisible();
+    expect(screen.getByRole('dialog', { name: 'PIN' })).toBeVisible();
     expect(screen.queryByText('Manager', { exact: true })).toBeNull();
     keys('123456');
     expect(onApprove).toHaveBeenCalledWith(undefined, '123456');

@@ -46,5 +46,11 @@
     "operationId": "scan.postScanRole",
     "date": "2026-12-02",
     "reason": "owner decision 2026-12-01: device type changes only from the admin panel"
+  },
+  {
+    "op": "POST /api/v1/scan/tags/writes",
+    "operationId": "scan.postScanTagsWrites",
+    "date": "2026-12-05",
+    "reason": "pre-GA removal: tag writes start only from a job (CW-S2a)"
   }
 ]

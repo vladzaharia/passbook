@@ -5,7 +5,7 @@ export const SESSION_STEPS = [
   { id: 'passes', title: 'Passes', heading: 'Name it and pick passes' },
   { id: 'rules', title: 'Admission', heading: 'Set check-in rules' },
   { id: 'access', title: 'Access', heading: 'Set where it scans' },
-  { id: 'customer', title: 'Screen', heading: 'Set the customer screen' },
+  { id: 'customer', title: 'Screen', heading: 'Set the Marquee' },
   { id: 'defaults', title: 'Devices', heading: 'Set device defaults' },
   { id: 'requests', title: 'Requests', heading: 'Set requests' },
   { id: 'review', title: 'Review', heading: 'Check and create' },

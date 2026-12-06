@@ -1,61 +1,27 @@
 import { type ErrorComponentProps, Link, useRouter, useRouterState } from '@tanstack/react-router';
-import { LayoutDashboard, LogIn, Search, WalletCards } from 'lucide-react';
-import { useEffect } from 'react';
+import { LayoutDashboard, LogIn } from 'lucide-react';
+import type { ErrorAudience } from '@/shared/copy/error-card.ts';
 import { AUTH_PAGE_COPY } from '@/shared/copy/sign-in.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
+import { useOrgTimeZone } from '../../admin/settings/use-org-time-zone.ts';
+import { hasReloadedForChunk } from '../../lib/chunk-reload.ts';
 import { isApiError } from '../../lib/errors.ts';
 import { isAdminPath } from '../../lib/guards.ts';
 import { usePalette } from '../../lib/palette.ts';
+import { parseAdminPath } from '../../lib/scope.ts';
 import { signOut, useSession } from '../../lib/session.ts';
-import { StateArt } from '../art/state-art.tsx';
 import { Button } from '../button.tsx';
-import { ErrorState, isChunkLoadError } from '../error-state.tsx';
-import { HostedCard } from '../hosted-card.tsx';
+import { ErrorCard, type ErrorCardProps } from '../error-card/error-card.tsx';
+import { isChunkLoadError } from '../error-state.tsx';
 import { StateView } from '../state-view.tsx';
 import { AppShell } from './app-shell.tsx';
 import { PORTAL_BAR } from './portal-layout.tsx';
-import { Wordmark } from './wordmark.tsx';
 
-// Words, art and action weights match the SSR pages (worker/ssr/error-page.tsx): outline ways back.
+// Failures render the error card (ui/error-card); the pages below keep their own words for access.
 
-const useInAdmin = () => useRouterState({ select: (s) => isAdminPath(s.location.pathname) });
-
-const ToMyPasses = () => (
-  <Button variant="outline" asChild>
-    <Link to="/">
-      <WalletCards aria-hidden />
-      {STATE_COPY.goToMyPasses}
-    </Link>
-  </Button>
-);
-
+/** No access to this page: the card's `not-allowed` row, with the way back and switch account. */
 export function ForbiddenPage() {
-  const { authed } = useSession();
-  // Switching accounts comes back here.
-  const here = useRouterState({ select: (s) => s.location.href });
-  // A holder who followed an admin link gets a way back to their passes.
-  const holder = authed?.roles.includes('user') === true;
-  return (
-    <StateView
-      size="stage"
-      state="no-access"
-      art="lock"
-      heading
-      title={STATE_COPY.forbidden}
-      action={
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {holder ? <ToMyPasses /> : null}
-          <Button
-            variant="outline"
-            iconStart={<LogIn aria-hidden />}
-            onClick={() => void signOut(authed?.csrfToken, { next: here })}
-          >
-            {STATE_COPY.switchAccount}
-          </Button>
-        </div>
-      }
-    />
-  );
+  return <AppErrorCard slug="not-allowed" status={403} />;
 }
 
 /** An email-link session on a console page: only Polaris ID opens it. */
@@ -132,86 +98,104 @@ export function ScopeRefusal({
   );
 }
 
-/**
- * A route that is not there: the hosted card, the same markup and sheet as the SSR 404
- * (ui/hosted-card.tsx). Outside the console the page is bare, so the card's band is the one brand;
- * the console's header carries its own.
- */
-export function NotFoundPage() {
-  const inAdmin = useInAdmin();
-  const palette = usePalette();
-  const { session } = useSession();
-  const signedOut = session !== undefined && !session.authenticated;
-  return (
-    <HostedCard
-      inline={inAdmin}
-      state="lost"
-      brand={inAdmin ? null : <Wordmark hello={false} size="lg" />}
-      scene={<StateArt name="lost" size="xl" playOnLoad />}
-      title={STATE_COPY.pageNotFound}
-    >
-      {inAdmin ? (
-        <div className="flex flex-col gap-2">
-          {palette ? (
-            <Button variant="outline" iconStart={<Search aria-hidden />} onClick={palette.open}>
-              {STATE_COPY.search}
-            </Button>
-          ) : null}
-          <Button asChild variant="outline">
-            <Link to="/admin">
-              <LayoutDashboard aria-hidden />
-              {STATE_COPY.goToOverview}
-            </Link>
-          </Button>
-        </div>
-      ) : session === undefined ? null : signedOut ? (
-        <Button variant="outline" asChild>
-          <Link to="/login" reloadDocument>
-            <LogIn aria-hidden />
-            {AUTH_PAGE_COPY.signIn}
-          </Link>
-        </Button>
-      ) : (
-        <ToMyPasses />
-      )}
-    </HostedCard>
-  );
+/** The card's audience from where the failure happened. */
+function audienceOf(pathname: string): ErrorAudience {
+  if (isAdminPath(pathname)) return 'console';
+  return pathname.startsWith('/workbench') || pathname.startsWith('/developers')
+    ? 'developer'
+    : 'holder';
 }
 
 /**
- * Route error component: 403 gets the forbidden page; a chunk that failed to load (offline,
- * deploy) asks for a reload and keeps the shell; everything else is an ErrorState.
+ * The error card with this app's actions wired: search opens the palette, switching accounts signs
+ * out, Polaris ID or the holder sign-in opens from here. In the console the card sits in the page;
+ * elsewhere it is the page, with the stage mount behind it.
+ */
+function AppErrorCard(props: ErrorCardProps) {
+  const { pathname, href } = useRouterState({
+    select: (s) => ({ pathname: s.location.pathname, href: s.location.href }),
+  });
+  const palette = usePalette();
+  const { authed } = useSession();
+  const audience = audienceOf(pathname);
+  const inConsole = audience === 'console';
+  // The org's zone where the path names an org; the card falls back to America/Los_Angeles.
+  const scope = inConsole ? parseAdminPath(pathname).scope : undefined;
+  const orgZone = useOrgTimeZone(scope?.kind === 'org' ? scope.orgId : undefined);
+  const hrefs = {
+    home: inConsole ? '/admin' : '/',
+    'sign-in': inConsole ? `/auth/oidc/start?next=${encodeURIComponent(href)}` : '/login',
+    ...props.hrefs,
+  };
+  const onAction = (id: string) => {
+    if (id === 'search' && palette) palette.open();
+    else if (id === 'switch-account') void signOut(authed?.csrfToken, { next: href });
+    else return props.onAction?.(id);
+    return true;
+  };
+  return (
+    <ErrorCard
+      audience={audience}
+      size={inConsole ? 'embedded' : 'auto'}
+      stage={!inConsole}
+      landmark={false}
+      path={pathname}
+      {...(scope?.kind === 'org' ? { timeZone: orgZone } : {})}
+      {...props}
+      hrefs={hrefs}
+      onAction={onAction}
+    />
+  );
+}
+
+/** A route that is not there. */
+export function NotFoundPage() {
+  return <AppErrorCard slug="not-found" status={404} />;
+}
+
+/** A lazy chunk still fails after the one reload: a deploy replaced the build this page runs. One action, reload. */
+export function StaleAppPage() {
+  return <AppErrorCard slug="stale-app" onRetry={() => window.location.reload()} />;
+}
+
+/**
+ * Route error component: 403 gets the forbidden page; Polaris ID sign-in its own; everything else
+ * is the card for the error's status. Without a network (a page's chunk or its data) it is the
+ * offline card, which retries once when the connection returns; a chunk that fails while online
+ * is the stale-app card once chunk-reload has reloaded (before that, the page is about to reload and
+ * the card is the generic one). The shell stays.
  */
 export function RouteError({ error, reset }: ErrorComponentProps) {
   const router = useRouter();
   const chunk = isChunkLoadError(error);
-  // Back online, a page that failed for want of a network loads again with no click. Server
-  // answers (API errors) are not network failures and wait for Retry.
-  const offlineFailure = chunk || !isApiError(error);
-  useEffect(() => {
-    if (!offlineFailure) return;
-    const retry = () => {
-      if (chunk) window.location.reload();
-      else {
-        reset();
-        void router.invalidate();
-      }
-    };
-    window.addEventListener('online', retry);
-    return () => window.removeEventListener('online', retry);
-  }, [offlineFailure, chunk, reset, router]);
   if (isApiError(error) && error.code === 'IDP_SIGN_IN_REQUIRED') return <PolarisIdPage />;
   if (isApiError(error) && error.isForbidden) return <ForbiddenPage />;
+  const retry = () => {
+    reset();
+    void router.invalidate();
+  };
+  const down = typeof navigator !== 'undefined' && navigator.onLine === false;
   if (chunk) {
+    const reload = () => window.location.reload();
+    if (down) return <AppErrorCard slug="offline" onRetry={reload} />;
+    if (hasReloadedForChunk()) return <StaleAppPage />;
+    return <AppErrorCard slug="unknown" code="client_error" onRetry={reload} retryMode={null} />;
+  }
+  if (isApiError(error)) {
+    const wait = error.retryAfter;
     return (
-      <ErrorState
-        title={STATE_COPY.pageLoadFailed}
-        onRetry={() => window.location.reload()}
-        retryLabel={STATE_COPY.reload}
+      <AppErrorCard
+        status={error.status}
+        code={error.code}
+        requestId={error.requestId}
+        onRetry={retry}
+        retrySeconds={wait}
+        {...(error.status === 429 && wait ? { retryMode: 'wait' as const } : {})}
       />
     );
   }
-  return <ErrorState error={error} onRetry={reset} />;
+  if (down) return <AppErrorCard slug="offline" onRetry={retry} />;
+  return <AppErrorCard slug="unknown" code="client_error" onRetry={retry} retryMode={null} />;
 }
 
 /**

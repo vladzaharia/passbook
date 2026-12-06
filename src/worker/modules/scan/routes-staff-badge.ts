@@ -63,7 +63,7 @@ export function registerScanStaffBadgeRoutes(scanRoutes: OpenAPIHono<AppBindings
     {
       method: 'post',
       path: '/staff/badge/pin',
-      summary: 'Finish a badge sign-in with the personal PIN',
+      summary: 'Finish a BadgeIn sign-in with the personal PIN',
       body: BadgePinSchema,
       response: ScanSessionOrKioskSchema,
       codes: [

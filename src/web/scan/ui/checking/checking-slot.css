@@ -1,0 +1,17 @@
+/* Where the verdict will land: the sheet above the dock on a handheld, the result pane on a wide screen. */
+.scan-checking-slot {
+  display: grid;
+  place-items: center;
+  box-sizing: border-box;
+  width: min(100%, var(--scan-card-w));
+  min-height: 112px;
+  padding: 24px;
+  border-radius: 28px;
+  background: var(--scan-glass-solid);
+  box-shadow: inset 0 0.5px 0 var(--sd-line);
+  pointer-events: auto;
+}
+.scan-shell[data-surface="phone"] .scan-checking-slot {
+  width: 100%;
+  border-radius: 28px 28px 0 0;
+}

@@ -56,10 +56,13 @@ final class Ev2ZeroKeyTests: XCTestCase {
 
     private func session(_ part2Case: Bool, _ body: (TagSessionMachine, FakeTag, RecordingEmitter) async -> Void) async throws {
         let emitter = RecordingEmitter(), clock = FakeClock(), port = FakePort(), tag = FakeTag()
-        let machine = TagSessionMachine(emitter: emitter, clock: clock, makePort: { _, _ in port }, newSessionId: { "S1" })
+        let holds = StubHolds(now: { [clock] in clock.nowMs })
+        holds.intent = .program
+        let machine = TagSessionMachine(emitter: emitter, clock: clock, makePort: { _, _ in port }, newSessionId: { "S1" }, holds: holds)
         let request = TagSessionRequest(id: "r1", prompt: "Hold tag", timeoutMs: 20_000, intent: .program, hold: "h1", expiresAt: clock.nowMs + 60_000)
         XCTAssertEqual(machine.start(request), .started)
         machine.portDetected(tag)
+        for _ in 0..<40 { await Task.yield() }
         await body(machine, tag, emitter)
     }
 

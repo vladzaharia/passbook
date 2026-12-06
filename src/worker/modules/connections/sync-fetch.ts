@@ -163,21 +163,7 @@ export async function fetchAndApply(
     markStale(extra, context.staleCode);
     return 'uncertain';
   }
-  let result: RecordResult;
-  try {
-    result = await prep.def.fetchRecord(prep.cc, ref);
-  } catch (error) {
-    const failure = classify(error);
-    if (failure.code === 'INVALID_PAYLOAD') {
-      totals.seen += 1;
-      totals.errors += 1;
-      if (extra.samples.length < MAX_SAMPLES) extra.samples.push(`${ref}: INVALID_PAYLOAD`);
-    } else {
-      failures.first ??= failure;
-    }
-    return failure;
-  }
-  const applied = await applyIncoming(sctx, conn, ref, fromResult(result), {
+  const applyOptions = () => ({
     generation: conn.generation,
     cause,
     intervalMs: prep.intervalMs,
@@ -187,6 +173,26 @@ export async function fetchAndApply(
     samples: extra.samples,
     ...retained,
   });
+  let result: RecordResult;
+  try {
+    result = await prep.def.fetchRecord(prep.cc, ref);
+  } catch (error) {
+    const failure = classify(error);
+    if (failure.code === 'INVALID_PAYLOAD') {
+      if (pass) {
+        const invalid = await applyIncoming(sctx, conn, ref, { kind: 'invalid' }, applyOptions());
+        recordOutcome(totals, extra, invalid);
+      } else {
+        totals.seen += 1;
+        totals.errors += 1;
+        if (extra.samples.length < MAX_SAMPLES) extra.samples.push(`${ref}: INVALID_PAYLOAD`);
+      }
+    } else {
+      failures.first ??= failure;
+    }
+    return failure;
+  }
+  const applied = await applyIncoming(sctx, conn, ref, fromResult(result), applyOptions());
   recordOutcome(totals, extra, applied);
   return applied;
 }
