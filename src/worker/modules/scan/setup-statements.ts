@@ -12,6 +12,7 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { orgIsActive } from '../orgs/repo.ts';
 import { getUser } from '../users/repo.ts';
 import { DEFAULT_SETTINGS } from './dto-console.ts';
+import { assertIdentifySave } from './identify-save.ts';
 import { credentialKeyOf } from './key-credentials.ts';
 import { createPairing, hashPairCode, newPairCode, PAIR_TTL_MS, type Pairing } from './pairing.ts';
 import { TERMINAL_TTL_MS } from './pairing-token.ts';
@@ -146,6 +147,7 @@ export async function planSetup(
     ...input.settings,
     acceptAllTemplates: accepts === null,
   });
+  assertIdentifySave(deviceRole, input.settings?.identify);
   if (settings.checkIn?.eventId)
     await checkAccepts(ctx, orgId, mode, { eventId: settings.checkIn.eventId }, [], capture.events);
   const made = (id: string | null | undefined) => (id && capture.events.has(id) ? null : id);

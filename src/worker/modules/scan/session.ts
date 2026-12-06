@@ -2,6 +2,7 @@ import { OrgBrandingSchema } from '../../../shared/contracts/orgs.ts';
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
 import { ScanBrandingSchema, type ScanSession } from '../../../shared/contracts/scan-session.ts';
 import { knownEmail } from '../../../shared/email.ts';
+import { identifyOf } from '../../../shared/scan-defaults.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import {
   type AppError,
@@ -16,6 +17,7 @@ import { scanLogoOf } from '../orgs/brand.ts';
 import { planCounts } from './counts.ts';
 import { snapshotCredentialEnv } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
+import { mayIdentify } from './identify-scope.ts';
 import { sealKeyFor } from './offline-seal.ts';
 import { undoWindowMinutes } from './outcome.ts';
 import { pausedByOf } from './repo-device-pause.ts';
@@ -281,5 +283,16 @@ async function sessionFor(
     undoWindowMinutes: undoWindow,
     counts: read.counts,
     inputs: { nfc: nfcOn, externalReaders: nfcOn },
+    ...(mayIdentify(actor)
+      ? {
+          identify: {
+            allowed: true as const,
+            start:
+              identifyOf(actor.settings) === 'default'
+                ? ('identify' as const)
+                : ('check_in' as const),
+          },
+        }
+      : {}),
   };
 }
