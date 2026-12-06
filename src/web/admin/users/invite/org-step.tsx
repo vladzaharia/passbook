@@ -57,13 +57,18 @@ function SeatLine({
   );
 }
 
-function FixedOrg({ name }: { name?: string | undefined }) {
+function FixedOrg({ name, error }: { name?: string | undefined; error?: string | undefined }) {
   return (
     <div className="flex flex-col gap-1.5">
       <span className="text-sm font-medium">{COPY.orgLabel}</span>
       <div className="flex min-h-9 items-center rounded-md border border-border px-3 text-sm">
         {name}
       </div>
+      {error ? (
+        <p role="alert" className="text-xs text-danger">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -82,7 +87,7 @@ function ExistingOrg({
   return (
     <>
       {locked ? (
-        <FixedOrg name={row.orgLabel} />
+        <FixedOrg name={row.orgLabel} error={errors.orgId} />
       ) : (
         <FormField label={COPY.orgLabel} required error={errors.orgId}>
           {(p) => (
@@ -110,18 +115,28 @@ function ExistingOrg({
       {row.orgId && staff ? (
         <SeatLine orgId={row.orgId} seats={seats.staff} line={COPY.staffSeats} />
       ) : null}
-      <OrgRolePicker
-        orgId={row.orgId}
-        planHref={row.orgId ? `/admin/o/${row.orgId}/plan` : undefined}
-        roles={row.roles}
-        onChange={(roles) => {
-          patch({ roles });
-          clear('roles');
-        }}
-        error={errors.roles}
-        idPrefix={`provision-role-${row.orgId ?? 'new'}`}
-      />
-      {staff ? <StaffSwitch row={row} patch={patch} canSkip={canSkipStaff} /> : null}
+      {consoleOn ? (
+        <OrgRolePicker
+          orgId={row.orgId}
+          planHref={row.orgId ? `/admin/o/${row.orgId}/plan` : undefined}
+          roles={row.roles}
+          onChange={(roles) => {
+            patch({ roles });
+            clear('roles');
+          }}
+          error={errors.roles}
+          idPrefix={`provision-role-${row.orgId ?? 'new'}`}
+        />
+      ) : null}
+      {staff ? (
+        <StaffSwitch
+          row={row}
+          patch={patch}
+          canSkip={canSkipStaff}
+          error={errors.staff}
+          clear={clear}
+        />
+      ) : null}
     </>
   );
 }
@@ -147,6 +162,11 @@ export function OrgRowView(props: OrgRowProps) {
         />
       )}
       {row.mode === 'existing' || props.locked ? <ExistingOrg {...props} /> : <NewOrg {...props} />}
+      {props.errors.wait ? (
+        <p role="alert" className="text-xs text-danger">
+          {props.errors.wait}
+        </p>
+      ) : null}
     </div>
   );
 }

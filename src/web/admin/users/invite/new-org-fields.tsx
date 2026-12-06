@@ -25,18 +25,33 @@ export function StaffSwitch({
   row,
   patch,
   canSkip,
+  error,
+  clear,
 }: {
   row: OrgRow;
   patch: (next: Partial<OrgRow>) => void;
   canSkip: boolean;
+  error?: string | undefined;
+  clear: (field: string) => void;
 }) {
   return (
-    <SwitchRow
-      label={COPY.staffLink}
-      checked={canSkip ? row.staff : true}
-      disabled={!canSkip}
-      onCheckedChange={(staff) => patch({ staff })}
-    />
+    <div className="flex flex-col gap-1">
+      <SwitchRow
+        label={COPY.staffLink}
+        checked={canSkip ? row.staff : true}
+        disabled={!canSkip}
+        aria-invalid={error ? true : undefined}
+        onCheckedChange={(staff) => {
+          patch({ staff });
+          clear('staff');
+        }}
+      />
+      {error ? (
+        <p role="alert" className="text-xs text-danger">
+          {error}
+        </p>
+      ) : null}
+    </div>
   );
 }
 
@@ -108,7 +123,15 @@ export function NewOrg({
           />
         )}
       </fieldset>
-      {staff ? <StaffSwitch row={row} patch={patch} canSkip={canSkipStaff} /> : null}
+      {staff ? (
+        <StaffSwitch
+          row={row}
+          patch={patch}
+          canSkip={canSkipStaff}
+          error={errors.staff}
+          clear={clear}
+        />
+      ) : null}
       {comparing ? (
         <PlanCompareSheet
           plans={plans}

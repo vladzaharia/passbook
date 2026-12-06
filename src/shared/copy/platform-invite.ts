@@ -93,6 +93,7 @@ export const PROVISION_COPY = {
     personal: { name: 'Personal', meaning: 'Their own personal organization' },
   },
   noRole: 'Choose a role.',
+  wait: 'Still loading. Try again in a moment.',
   required: 'Required.',
   slugFormat: 'Use 2 to 64 lowercase letters, digits or hyphens.',
   chooseOrg: 'Choose an organization.',

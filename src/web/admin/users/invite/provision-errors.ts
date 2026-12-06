@@ -8,7 +8,7 @@ const status = (e: ApiError) => e.status;
 /** A row's error key: the first row's are bare, later rows' are `<index>.<field>`. */
 export const rowKey = (index: number, field: string) => (index === 0 ? field : `${index}.${field}`);
 
-const ROW_FIELDS = ['orgId', 'roles', 'name', 'slug', 'wait'] as const;
+const ROW_FIELDS = ['orgId', 'roles', 'name', 'slug', 'staff', 'wait'] as const;
 /** Every key a row error can take, for the wizard's field-to-step map. */
 export const rowFieldKeys = (rows: number) =>
   Array.from({ length: Math.max(rows, 1) }, (_, i) => ROW_FIELDS.map((f) => rowKey(i, f))).flat();
@@ -29,6 +29,16 @@ function rowOf(cause: ApiError, d: ProvisionDraft | undefined, field: string): n
 /** One sentence per code; a refusal about a field comes back as that field, so the wizard returns to its step. */
 export function provisionError(cause: unknown, d?: ProvisionDraft): unknown {
   if (!isApiError(cause)) return cause;
+  // Staff eligibility is refused per row: `orgs.<i>.staff` lands on that row's switch.
+  for (const [key, message] of Object.entries(cause.fields)) {
+    const named = /^(?:orgs\.)?(\d+)\.staff$/.exec(key);
+    if (named?.[1])
+      return new ApiError({
+        status: status(cause),
+        code: cause.code,
+        fields: { [rowKey(Number(named[1]), 'staff')]: String(message) },
+      });
+  }
   const field = (name: string, message: string) =>
     new ApiError({
       status: status(cause),
