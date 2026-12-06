@@ -14,9 +14,14 @@ import './scan-phone.css';
 import './scan-landscape.css';
 import './scan-sun.css';
 import './scan-tokens.css';
+// After scan-tokens.css: its :root reticle values must lose to the short overrides.
+import './scan-short.css';
 import { duoDivision, panesOf } from '../platform/duo-division.ts';
+import { useWideLayout } from '../result/pane.ts';
 import { ResultFrame, type Tint, useResultFrameSetting } from '../result/result-frame.tsx';
+import { ResultPane } from '../result/result-pane.tsx';
 import { ResultSheet } from '../result/result-sheet.tsx';
+import { ThermalCard, type ThermalLevel } from '../result/thermal-card.tsx';
 import { SCAN_TIMING } from '../timing.ts';
 import { type Announcement, LiveAnnouncer } from './live-announcer.tsx';
 
@@ -72,6 +77,10 @@ export interface ScanShellProps {
   buddy?: ReactNode;
   capsule?: ReactNode;
   announcement?: Announcement | null;
+  /** Wide screens: Recent, under the verdict in the result pane. */
+  recent?: ReactNode;
+  /** The phone is hot: a card in the pane, and the camera dims at `off`. Preview and gallery wiring only: no real heat signal exists yet, so the shipped scan path never sets it. */
+  thermal?: { level: ThermalLevel; onCameraOff?: () => void; onType?: () => void } | undefined;
 }
 
 /**
@@ -99,11 +108,15 @@ export function ScanShell({
   capsule,
   announcement = null,
   branding,
+  recent,
+  thermal,
 }: ScanShellProps) {
   const frameOn = useResultFrameSetting();
   // The thick frame is for scanner devices (handheld and tablet) only; desk and operator get a light wash.
   const phone = surface === 'phone';
-  const inSheet = phone && cardMode === 'result' && sheet && Boolean(card);
+  // From the console floor a scanner device shows the result in a side pane; desk, operator and duo keep their own layouts.
+  const wide = useWideLayout() && phone && cardMode === 'result';
+  const inSheet = !wide && phone && cardMode === 'result' && sheet && Boolean(card);
   const style = {
     '--sheet-in': `${SCAN_TIMING.CARD_RISE}ms`,
     '--sheet-out': `${SCAN_TIMING.CARD_TUCK}ms`,
@@ -117,6 +130,8 @@ export function ScanShell({
       className="scan-shell"
       data-surface={surface}
       data-tint={tint}
+      data-wide={wide ? '' : undefined}
+      data-thermal={thermal?.level}
       data-sun={look?.sun ? '' : undefined}
       data-hand={look?.leftHand ? 'left' : undefined}
       style={style}
@@ -127,7 +142,22 @@ export function ScanShell({
       </div>
       <ResultFrame tint={tint} windowed={phone} frame={phone && frameOn} restartKey={tintKey} />
       <div className="scan-layer scan-card-layer" data-mode={cardMode}>
-        {inSheet ? (
+        {wide ? (
+          <ResultPane
+            recent={recent}
+            note={
+              thermal ? (
+                <ThermalCard
+                  level={thermal.level}
+                  onCameraOff={thermal.onCameraOff}
+                  onType={thermal.onType}
+                />
+              ) : null
+            }
+          >
+            {card}
+          </ResultPane>
+        ) : inSheet ? (
           <ResultSheet onRetract={onRetract} resetKey={tintKey} actions={actions}>
             {card}
           </ResultSheet>

@@ -186,8 +186,8 @@ export interface NewWrite {
   hint: string;
   refHash: string | null;
   chip: string | null;
-  passId: string;
-  scope: 'pass' | 'user';
+  passId: string | null;
+  scope: 'pass' | 'user' | null;
   typeId: string | null;
   idem: string;
   /** The tag job this item belongs to; null for a write started outside a job. */
@@ -299,4 +299,20 @@ export async function foreignOpenedRefs(
     [orgId, mode, jobId],
   );
   return rows.map((r) => r.tag_ref);
+}
+
+/** Whether this job already completed a write of this tag: one tag counts once. */
+export async function jobWroteRef(
+  db: D1Database,
+  orgId: string,
+  mode: Mode,
+  jobId: string,
+  ref: string,
+): Promise<boolean> {
+  const r = await first<{ n: number }>(
+    db,
+    `SELECT 1 AS n FROM nfc_tag_writes WHERE org_id = ? AND mode = ? AND job_id = ? AND tag_ref = ? AND state = 'completed' LIMIT 1`,
+    [orgId, mode, jobId, ref],
+  );
+  return r !== null;
 }

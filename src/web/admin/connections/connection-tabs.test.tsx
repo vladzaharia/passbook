@@ -393,7 +393,7 @@ describe('settings tab with a list that cannot show removals', () => {
       c: connectionDetail({
         mode: 'poll',
         onMissing: 'void',
-        config: { baseUrl: 'https://old.example', list: { path: '/members' } },
+        config: { baseUrl: 'https://old.example', list: { path: '/members', listing: 'feed' } },
       }),
     };
     await renderApp('/admin/connections/c1?tab=settings', {

@@ -15,6 +15,7 @@ import {
 } from './practice-kit.ts';
 import { claimOwnPasses, swapOwnPasses } from './practice-passes.ts';
 import {
+  archiveForms,
   archiveStaffStmt,
   currentPasses,
   kitByMirror,
@@ -114,6 +115,7 @@ export async function resetPractice(
   if (!(await staffExists(db, live.org_id, staffId)))
     throw new NotFoundError('Staff member not found.', 'SCAN_STAFF_NOT_FOUND');
   if (actor.authority.mode !== 'test' || actor.authority.orgId !== live.org_id) throw testOnly();
+  await archiveForms(db, live.org_id, live.id, ctx.clock.now());
   const synced = await syncPracticeKit(ctx, live, actor, null);
   const kit = await kitRow(db, live.org_id, live.id);
   if (!kit) throw noKit();

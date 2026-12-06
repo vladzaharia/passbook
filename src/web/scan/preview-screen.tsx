@@ -16,7 +16,6 @@ import { duoPosture } from './platform/duo-division.ts';
 import type { ScanRuntime } from './platform/runtime.ts';
 import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useNativeCapabilities } from './platform/use-native-capabilities.ts';
-import { CheckingCard } from './result/checking-card.tsx';
 import type { Tint } from './result/result-frame.tsx';
 import { SheetActions } from './result/sheet-actions.tsx';
 import { VerdictCard } from './result/verdict-card.tsx';
@@ -24,7 +23,9 @@ import type { DockApproval } from './ui/approval-dock.tsx';
 import { BarControls } from './ui/bar-controls.tsx';
 import { BarExtras } from './ui/bar-extras.tsx';
 import { barControlsOf } from './ui/input-controls.ts';
+import { CheckingSlot } from './ui/checking/checking-slot.tsx';
 import type { StripEntry } from './ui/last-scan-strip.tsx';
+import { RecentList } from './ui/recent-scans.tsx';
 import './visual-gallery.css';
 
 const DEMO_BRANDING: ScanBranding = {
@@ -44,7 +45,7 @@ function useStaticStore(recent: Recent[], at: number) {
 export interface ScanPreviewScreenProps {
   /** None: the door is ready for the next code. */
   outcome: ScanOutcome | null;
-  /** The read is out and the verdict is not back: the card slot shows Checking… */
+  /** The read is out and the verdict is not back: the card slot shows the Checking pass indicator */
   checking?: boolean;
   /** The camera layer; a plain stage when absent. */
   camera?: ReactNode;
@@ -79,6 +80,8 @@ export interface ScanPreviewScreenProps {
   clock?: number;
   /** The device's recent scans, for the pass sheet's Recent tab. */
   recent?: Recent[];
+  /** The phone-heat state, shown in the wide pane. */
+  thermal?: ScanAppViewProps['thermal'];
   /** Sunlight mode and the mirrored thumb row, as a handheld's device settings set them. */
   look?: ScanAppViewProps['look'];
   /** A handheld's Manager PIN: the dock offers the tray for a `needs_approval` hold. */
@@ -193,6 +196,7 @@ export function ScanPreviewScreen({
   approvedBy,
   look,
   controls,
+  thermal,
   children,
 }: ScanPreviewScreenProps) {
   const store = useStaticStore(recent, clock ?? Date.now());
@@ -217,6 +221,8 @@ export function ScanPreviewScreen({
         look={look}
         controls={controls ?? <DefaultControls />}
         extras={<BarExtras canTorch />}
+        thermal={thermal}
+        paneRecent={<RecentList onPick={() => undefined} />}
         {...(onRetract ? { onRetract } : {})}
         capsule={{
           name: scannerName,
@@ -249,7 +255,7 @@ export function ScanPreviewScreen({
         }
         card={
           checking ? (
-            <CheckingCard />
+            <CheckingSlot />
           ) : outcome ? (
             <VerdictCard
               outcome={outcome}

@@ -84,7 +84,7 @@ describe('the assign card', () => {
   it('staff sign-in shows the move line beside the named manager', () => {
     show('assign-pin-staff');
     expect(
-      screen.getByText('Moving this tag from Leo Park to Maya Okafor needs a manager.'),
+      screen.getByText('Moving this tag from Leo Park to Maya Okafor needs a Greenlight.'),
     ).toBeTruthy();
     expect(screen.getByTestId('scan-approval').textContent).toContain('Manager');
   });
@@ -99,9 +99,9 @@ describe('the assign card', () => {
     show('assign-confirm-lost-pin');
     expect(screen.getByText(/Moving this lost tag to Maya Okafor/)).toBeTruthy();
   });
-  it('while the PIN form is open the dock has no Ask a manager', () => {
+  it('while the PIN form is open the dock has no Ask remotely', () => {
     show('assign-confirm-lost-pin');
-    expect(screen.queryByRole('button', { name: 'Ask a manager' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ask remotely' })).toBeNull();
     expect(screen.getByRole('button', { name: 'Back' })).toBeTruthy();
   });
   it('a tag held by a pass with no holder name does not read "someone\'s"', () => {
@@ -144,10 +144,10 @@ describe('the assign card', () => {
     expect(screen.getByLabelText(/All of Maya Okafor's passes/)).toBeTruthy();
     expect(screen.getByTestId('scan-assign-info').textContent).toBe(SCAN_TAG_COPY.confirm.basic);
   });
-  it("another holder's tag: warning, and a desk is asked to Ask a manager", () => {
+  it("another holder's tag: warning, and a desk is asked to Ask remotely", () => {
     show('assign-confirm-other');
     expect(screen.getByTestId('scan-assign-info').textContent).toContain("Leo Park's Pool day");
-    expect(screen.getByRole('button', { name: 'Ask a manager' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Ask remotely' })).toBeTruthy();
     expect(screen.queryByRole('button', { name: SCAN_TAG_COPY.confirm.move })).toBeNull();
   });
   it('moving your own tag says Move tag', () => {

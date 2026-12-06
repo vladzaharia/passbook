@@ -4,7 +4,7 @@
  * that the rest are folded into the last one as labelled lines. Links past 10 are folded the same way.
  */
 
-import { LIVE_CODE_COPY } from '../../../shared/copy/live-code.ts';
+import { GOOGLE_LIVE_CODE_MODULE_ID, LIVE_CODE_COPY } from '../../../shared/copy/live-code.ts';
 import { fitText } from '../text.ts';
 import {
   type CapabilityId,
@@ -282,7 +282,7 @@ export function moduleBodies(
   const m = new Modules(ctx);
   // LiveCode leads; the template's modules fold into the last one past the cap, and the report says so.
   if (ctx.options.liveCode)
-    m.add('live-code', LIVE_CODE_COPY.name, LIVE_CODE_COPY.detail, 'liveCode');
+    m.add(GOOGLE_LIVE_CODE_MODULE_ID, LIVE_CODE_COPY.name, LIVE_CODE_COPY.detail, 'liveCode');
   fieldModules(ctx, m);
   roleModules(ctx, m);
   upcoming(ctx, m, options);

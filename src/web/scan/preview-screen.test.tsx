@@ -25,8 +25,9 @@ describe('the Console shows each verdict action once', () => {
     expect(count(/^(Turn away|Dismiss|Try again|Ask a manager)$/)).toBe(0);
     if (!outcome.card && outcome.kind !== 'heads_up') expect(count(/^Let in$/)).toBe(0);
   });
-  it('checking keeps the verdict band and no actions', () => {
+  it('checking shows the indicator and no actions', () => {
     render(<ScanPreviewScreen outcome={null} checking surface="operator" />);
-    expect(screen.getByTestId('scan-verdict').dataset.phase).toBe('checking');
+    expect(screen.getByTestId('scan-checking')).toBeInTheDocument();
+    expect(screen.queryByTestId('scan-verdict')).toBeNull();
   });
 });

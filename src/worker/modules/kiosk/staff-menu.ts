@@ -28,7 +28,12 @@ type View = z.infer<typeof KioskViewSchema>;
 type Body = z.infer<typeof KioskStaffAdmitSchema>;
 
 /** Admit anyway is for soft refusals only; anything else stays refused. */
-const SOFT_REASONS = new Set(['capacity_full', 'already_done', 'still_inside', 'outside_hours']);
+export const SOFT_REASONS = new Set([
+  'capacity_full',
+  'already_done',
+  'still_inside',
+  'outside_hours',
+]);
 const SEE_DESK: View = { screen: 'see_desk' };
 
 /** The signed-in person, at or above the role the kiosk's own settings name; no settings fails closed. */
@@ -46,7 +51,7 @@ export function requireMenuRole(
 }
 
 /** The scan's own act as the signed-in person; true when it let the pass in. */
-async function admitPass(
+export async function admitPass(
   ctx: ServiceContext,
   actor: ScanActor,
   passId: string,

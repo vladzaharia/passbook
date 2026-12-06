@@ -1,7 +1,7 @@
 {
   "set": "C",
   "picked": true,
-  "note": "Alignment pass (final/tools/foils.mjs, variant final) over Set C. mjs. stops/oklch per theme; face = middle stop; lip = face x0.68 per channel; pillBg at LiveCode pill L/C on the face hue; mono = face hue at >=4.5:1 on both surfaces of its theme; gradient = linear-gradient(115deg, s1, s2 55%, s3).",
+  "note": "final/tools/foils.mjs, variant unify, over Set C. stops/oklch per theme; face = middle stop; lip = face x0.68 per channel; mono = face hue at >=4.5:1 on both surfaces of its theme; gradient = linear-gradient(115deg, s1, s2 55%, s3). Pill background is one value for every brand (pill). Distances: final/tools/distance.mjs.",
   "brands": {
     "livecode": {
       "name": "LiveCode",
@@ -11,7 +11,6 @@
         "accent": "#E07800",
         "face": "#2F5BFF",
         "lip": "#203EAD",
-        "pillBg": "#ECEEFB",
         "gradient": "linear-gradient(115deg, #7A2FFF, #2F5BFF 55%, #00A08A)",
         "oklch": [[0.545, 0.274, 290.3], [0.552, 0.247, 266.2], [0.632, 0.116, 178.3]],
         "mono": "#2F5BFF",
@@ -22,7 +21,6 @@
         "accent": "#FFC24D",
         "face": "#5C8BFF",
         "lip": "#3F5FAD",
-        "pillBg": "#1A1F38",
         "gradient": "linear-gradient(115deg, #A383FF, #5C8BFF 55%, #2EE6C8)",
         "oklch": [[0.695, 0.177, 293.1], [0.661, 0.179, 265.2], [0.831, 0.145, 178.1]],
         "mono": "#5C8BFF",
@@ -33,234 +31,216 @@
       "name": "TrueTag",
       "word": "teal",
       "light": {
-        "stops": ["#007555", "#008870", "#009F9C"],
+        "stops": ["#007555", "#008C74", "#009F9A"],
         "accent": "#013B3E",
-        "face": "#008870",
-        "lip": "#005C4C",
-        "pillBg": "#E4F3EE",
-        "gradient": "linear-gradient(115deg, #007555, #008870 55%, #009F9C)",
-        "oklch": [[0.499, 0.104, 166], [0.559, 0.106, 174.5], [0.635, 0.109, 192.4]],
-        "mono": "#00816A",
+        "face": "#008C74",
+        "lip": "#005F4F",
+        "gradient": "linear-gradient(115deg, #007555, #008C74 55%, #009F9A)",
+        "oklch": [[0.499, 0.104, 166], [0.571, 0.108, 174.9], [0.634, 0.109, 190.8]],
+        "mono": "#00816B",
         "accentOklch": [0.67, 0.164, 350.2]
       },
       "dark": {
-        "stops": ["#00AC7F", "#00C09E", "#00E8E3"],
+        "stops": ["#00A579", "#00BC9D", "#00E4DD"],
         "accent": "#DFFCFB",
-        "face": "#00C09E",
-        "lip": "#00836B",
-        "pillBg": "#00281F",
-        "gradient": "linear-gradient(115deg, #00AC7F, #00C09E 55%, #00E8E3)",
-        "oklch": [[0.66, 0.137, 166.2], [0.721, 0.137, 173.9], [0.841, 0.144, 192]],
-        "mono": "#00C09E",
+        "face": "#00BC9D",
+        "lip": "#00806B",
+        "gradient": "linear-gradient(115deg, #00A579, #00BC9D 55%, #00E4DD)",
+        "oklch": [[0.64, 0.133, 165.8], [0.71, 0.134, 175.2], [0.83, 0.143, 190.8]],
+        "mono": "#00BC9D",
         "accentOklch": [0.848, 0.098, 350.2]
       }
     },
     "quadcode": {
       "name": "QuadCode",
-      "word": "cyan",
+      "word": "pass-code brand colour",
       "light": {
-        "stops": ["#007A9D", "#009DB3", "#009FA2"],
-        "accent": "#E76655",
-        "face": "#009DB3",
-        "lip": "#006B7A",
-        "pillBg": "#E2F2F6",
-        "gradient": "linear-gradient(115deg, #007A9D, #009DB3 55%, #009FA2)",
-        "oklch": [[0.54, 0.104, 226.6], [0.639, 0.111, 212.1], [0.637, 0.108, 197.2]],
-        "mono": "#007E90",
-        "accentOklch": [0.666, 0.164, 29.7]
+        "stops": ["#006EDC", "#008EE9", "#009DB3"],
+        "accent": "#8981F2",
+        "face": "#008EE9",
+        "lip": "#00619E",
+        "gradient": "linear-gradient(115deg, #006EDC, #008EE9 55%, #009DB3)",
+        "oklch": [[0.551, 0.188, 256], [0.631, 0.169, 247.8], [0.639, 0.111, 212.1]],
+        "mono": "#0076C3",
+        "accentOklch": [0.662, 0.164, 284.2]
       },
       "dark": {
-        "stops": ["#00AEDF", "#00D5F2", "#34FBFF"],
-        "accent": "#FFBAAE",
-        "face": "#00D5F2",
-        "lip": "#0091A5",
-        "pillBg": "#00262D",
-        "gradient": "linear-gradient(115deg, #00AEDF, #00D5F2 55%, #34FBFF)",
-        "oklch": [[0.7, 0.135, 226.9], [0.801, 0.14, 212], [0.9, 0.145, 197]],
-        "mono": "#00D5F2",
-        "accentOklch": [0.85, 0.082, 30]
+        "stops": ["#63A6FF", "#85C4FF", "#99EEFF"],
+        "accent": "#C7C7FF",
+        "face": "#85C4FF",
+        "lip": "#5A85AD",
+        "gradient": "linear-gradient(115deg, #63A6FF, #85C4FF 55%, #99EEFF)",
+        "oklch": [[0.72, 0.147, 256.1], [0.8, 0.106, 247.7], [0.901, 0.085, 211.6]],
+        "mono": "#85C4FF",
+        "accentOklch": [0.849, 0.078, 284.6]
       }
     },
     "passprint": {
       "name": "PassPrint",
       "word": "red",
       "light": {
-        "stops": ["#970052", "#CD004C", "#FA0024"],
-        "accent": "#009F9C",
+        "stops": ["#8E004E", "#CD004C", "#F90035"],
+        "accent": "#009F9A",
         "face": "#CD004C",
         "lip": "#8B0034",
-        "pillBg": "#FBEAEC",
-        "gradient": "linear-gradient(115deg, #970052, #CD004C 55%, #FA0024)",
-        "oklch": [[0.44, 0.179, 358], [0.541, 0.216, 12.1], [0.62, 0.252, 26]],
+        "gradient": "linear-gradient(115deg, #8E004E, #CD004C 55%, #F90035)",
+        "oklch": [[0.421, 0.172, 357.3], [0.541, 0.216, 12.1], [0.62, 0.25, 22.9]],
         "mono": "#CD004C",
-        "accentOklch": [0.635, 0.109, 192.4]
+        "accentOklch": [0.634, 0.109, 190.8]
       },
       "dark": {
-        "stops": ["#EB0083", "#FF6682", "#FFB0A7"],
-        "accent": "#00EBE6",
-        "face": "#FF6682",
-        "lip": "#AD4558",
-        "pillBg": "#34171B",
-        "gradient": "linear-gradient(115deg, #EB0083, #FF6682 55%, #FFB0A7)",
-        "oklch": [[0.611, 0.249, 357.9], [0.71, 0.187, 12.1], [0.83, 0.094, 26.5]],
-        "mono": "#FF6682",
-        "accentOklch": [0.849, 0.146, 192]
+        "stops": ["#D60079", "#FF5679", "#FFA5A0"],
+        "accent": "#00EBE4",
+        "face": "#FF5679",
+        "lip": "#AD3A52",
+        "gradient": "linear-gradient(115deg, #D60079, #FF5679 55%, #FFA5A0)",
+        "oklch": [[0.57, 0.233, 357.1], [0.69, 0.204, 12.1], [0.81, 0.108, 23.2]],
+        "mono": "#FF5679",
+        "accentOklch": [0.849, 0.146, 190.9]
       }
     },
     "badgein": {
       "name": "BadgeIn",
       "word": "orange",
       "light": {
-        "stops": ["#BA5D00", "#DA5700", "#FF503C"],
-        "accent": "#0098D3",
+        "stops": ["#B65B00", "#DA5700", "#FF5040"],
+        "accent": "#009BBE",
         "face": "#DA5700",
         "lip": "#943B00",
-        "pillBg": "#FAECE6",
-        "gradient": "linear-gradient(115deg, #BA5D00, #DA5700 55%, #FF503C)",
-        "oklch": [[0.58, 0.146, 53.8], [0.619, 0.181, 43.8], [0.674, 0.214, 30.1]],
+        "gradient": "linear-gradient(115deg, #B65B00, #DA5700 55%, #FF5040)",
+        "oklch": [[0.571, 0.143, 53.9], [0.619, 0.181, 43.8], [0.674, 0.214, 29.1]],
         "mono": "#C34D00",
-        "accentOklch": [0.642, 0.136, 235.1]
+        "accentOklch": [0.639, 0.117, 221.4]
       },
       "dark": {
-        "stops": ["#F87F00", "#FF8E5C", "#FFC9BF"],
-        "accent": "#94D7FF",
-        "face": "#FF8E5C",
-        "lip": "#AD613F",
-        "pillBg": "#34190D",
-        "gradient": "linear-gradient(115deg, #F87F00, #FF8E5C 55%, #FFC9BF)",
-        "oklch": [[0.721, 0.18, 54.2], [0.76, 0.152, 43.8], [0.881, 0.063, 30.4]],
-        "mono": "#FF8E5C",
-        "accentOklch": [0.849, 0.088, 235.4]
+        "stops": ["#F87F00", "#FF9464", "#FFCDC5"],
+        "accent": "#75DEFF",
+        "face": "#FF9464",
+        "lip": "#AD6544",
+        "gradient": "linear-gradient(115deg, #F87F00, #FF9464 55%, #FFCDC5)",
+        "oklch": [[0.721, 0.18, 54.2], [0.77, 0.144, 44.3], [0.89, 0.058, 28.8]],
+        "mono": "#FF9464",
+        "accentOklch": [0.85, 0.107, 220.9]
       }
     },
     "autoup": {
       "name": "AutoUp",
       "word": "green",
       "light": {
-        "stops": ["#00835C", "#0F9400", "#7C9900"],
-        "accent": "#BE70D5",
-        "face": "#0F9400",
-        "lip": "#0A6500",
-        "pillBg": "#E9F2E7",
-        "gradient": "linear-gradient(115deg, #00835C, #0F9400 55%, #7C9900)",
-        "oklch": [[0.54, 0.115, 163.8], [0.579, 0.195, 142], [0.638, 0.155, 122.1]],
-        "mono": "#0C8500",
-        "accentOklch": [0.669, 0.164, 318.2]
+        "stops": ["#00870B", "#00A610", "#00A461"],
+        "accent": "#009BBC",
+        "face": "#00A610",
+        "lip": "#00710B",
+        "gradient": "linear-gradient(115deg, #00870B, #00A610 55%, #00A461)",
+        "oklch": [[0.54, 0.181, 143], [0.629, 0.21, 143], [0.632, 0.153, 156.1]],
+        "mono": "#00850A",
+        "accentOklch": [0.638, 0.116, 220.1]
       },
       "dark": {
-        "stops": ["#00AC7B", "#17BF00", "#AFD700"],
-        "accent": "#EDB5FF",
-        "face": "#17BF00",
-        "lip": "#108200",
-        "pillBg": "#132711",
-        "gradient": "linear-gradient(115deg, #00AC7B, #17BF00 55%, #AFD700)",
-        "oklch": [[0.659, 0.14, 164.3], [0.699, 0.235, 142], [0.821, 0.199, 122.2]],
-        "mono": "#17BF00",
-        "accentOklch": [0.848, 0.117, 317.8]
+        "stops": ["#009F0F", "#00C014", "#00E98B"],
+        "accent": "#71DEFF",
+        "face": "#00C014",
+        "lip": "#00830E",
+        "gradient": "linear-gradient(115deg, #009F0F, #00C014 55%, #00E98B)",
+        "oklch": [[0.609, 0.204, 143], [0.7, 0.235, 143], [0.821, 0.2, 155.9]],
+        "mono": "#00C014",
+        "accentOklch": [0.848, 0.11, 220.2]
       }
     },
     "montage": {
       "name": "Montage",
       "word": "hot pink",
       "light": {
-        "stops": ["#BD0098", "#FA028B", "#FF4B68"],
-        "accent": "#009F99",
-        "face": "#FA028B",
-        "lip": "#AA015F",
-        "pillBg": "#FAEAEF",
-        "gradient": "linear-gradient(115deg, #BD0098, #FA028B 55%, #FF4B68)",
-        "oklch": [[0.539, 0.234, 339.9], [0.64, 0.26, 358.2], [0.676, 0.215, 16.1]],
-        "mono": "#DE007A",
-        "accentOklch": [0.634, 0.109, 190]
+        "stops": ["#BE0096", "#F71DA5", "#FF4C66"],
+        "accent": "#009F9C",
+        "face": "#F71DA5",
+        "lip": "#A81470",
+        "gradient": "linear-gradient(115deg, #BE0096, #F71DA5 55%, #FF4C66)",
+        "oklch": [[0.54, 0.234, 340.8], [0.651, 0.26, 350], [0.676, 0.214, 17]],
+        "mono": "#DA008F",
+        "accentOklch": [0.635, 0.109, 192.4]
       },
       "dark": {
-        "stops": ["#B90094", "#E60080", "#FF6E7E"],
-        "accent": "#00EBE3",
-        "face": "#E60080",
-        "lip": "#9C0057",
-        "pillBg": "#331721",
-        "gradient": "linear-gradient(115deg, #B90094, #E60080 55%, #FF6E7E)",
-        "oklch": [[0.53, 0.23, 340.1], [0.601, 0.245, 357.9], [0.719, 0.177, 16]],
-        "mono": "#EF1A87",
-        "accentOklch": [0.848, 0.146, 190.4]
+        "stops": ["#BA0093", "#EF0A9F", "#FF828B"],
+        "accent": "#00EBE6",
+        "face": "#EF0A9F",
+        "lip": "#A3076C",
+        "gradient": "linear-gradient(115deg, #BA0093, #EF0A9F 55%, #FF828B)",
+        "oklch": [[0.532, 0.23, 340.7], [0.63, 0.26, 349.8], [0.75, 0.152, 16.9]],
+        "mono": "#EF0A9F",
+        "accentOklch": [0.849, 0.146, 192]
       }
     },
     "marquee": {
       "name": "Marquee",
       "word": "purple",
       "light": {
-        "stops": ["#5D51FF", "#A06FFF", "#CD59FF"],
-        "accent": "#00A275",
-        "face": "#A06FFF",
-        "lip": "#6D4BAD",
-        "pillBg": "#F0EDFA",
-        "gradient": "linear-gradient(115deg, #5D51FF, #A06FFF 55%, #CD59FF)",
-        "oklch": [[0.559, 0.247, 277.9], [0.66, 0.206, 296], [0.68, 0.246, 314]],
-        "mono": "#8754E2",
-        "accentOklch": [0.631, 0.133, 165]
+        "stops": ["#775FFF", "#A66BFF", "#CD59FF"],
+        "accent": "#00A273",
+        "face": "#A66BFF",
+        "lip": "#7149AD",
+        "gradient": "linear-gradient(115deg, #775FFF, #A66BFF 55%, #CD59FF)",
+        "oklch": [[0.599, 0.227, 284], [0.66, 0.212, 298.8], [0.68, 0.246, 314]],
+        "mono": "#8D50E2",
+        "accentOklch": [0.631, 0.134, 164]
       },
       "dark": {
-        "stops": ["#7479FF", "#B495FF", "#E9BEFF"],
-        "accent": "#5AECB5",
-        "face": "#B495FF",
-        "lip": "#7A65AD",
-        "pillBg": "#231C35",
-        "gradient": "linear-gradient(115deg, #7479FF, #B495FF 55%, #E9BEFF)",
-        "oklch": [[0.64, 0.195, 277.8], [0.74, 0.152, 296], [0.86, 0.099, 314.1]],
-        "mono": "#B495FF",
-        "accentOklch": [0.85, 0.148, 164.7]
+        "stops": ["#948DFF", "#BE9BFF", "#ECC7FF"],
+        "accent": "#5DEBB4",
+        "face": "#BE9BFF",
+        "lip": "#8169AD",
+        "gradient": "linear-gradient(115deg, #948DFF, #BE9BFF 55%, #ECC7FF)",
+        "oklch": [[0.7, 0.163, 284.1], [0.76, 0.144, 299.1], [0.879, 0.085, 314.1]],
+        "mono": "#BE9BFF",
+        "accentOklch": [0.848, 0.146, 164.3]
       }
     },
     "lobby": {
       "name": "Lobby",
       "word": "azure",
       "light": {
-        "stops": ["#0051A0", "#0075B2", "#0093C0"],
-        "accent": "#E86566",
-        "face": "#0075B2",
-        "lip": "#005079",
-        "pillBg": "#E5F1FA",
-        "gradient": "linear-gradient(115deg, #0051A0, #0075B2 55%, #0093C0)",
-        "oklch": [[0.441, 0.145, 254.9], [0.539, 0.129, 242.2], [0.62, 0.122, 228.7]],
-        "mono": "#0075B2",
-        "accentOklch": [0.669, 0.163, 22.1]
+        "stops": ["#0051A0", "#006FA9", "#008CB8"],
+        "accent": "#00A275",
+        "face": "#006FA9",
+        "lip": "#004B73",
+        "gradient": "linear-gradient(115deg, #0051A0, #006FA9 55%, #008CB8)",
+        "oklch": [[0.441, 0.145, 254.9], [0.519, 0.124, 242.2], [0.599, 0.118, 229.3]],
+        "mono": "#006FA9",
+        "accentOklch": [0.631, 0.133, 165]
       },
       "dark": {
         "stops": ["#0062C0", "#007BBB", "#00A7DA"],
-        "accent": "#FFB9B5",
+        "accent": "#5AECB5",
         "face": "#007BBB",
         "lip": "#00547F",
-        "pillBg": "#082336",
         "gradient": "linear-gradient(115deg, #0062C0, #007BBB 55%, #00A7DA)",
         "oklch": [[0.504, 0.166, 255.1], [0.559, 0.133, 242.3], [0.681, 0.134, 228.9]],
         "mono": "#1884C5",
-        "accentOklch": [0.85, 0.082, 22.6]
+        "accentOklch": [0.85, 0.148, 164.7]
       }
     },
     "rehearsal": {
       "name": "Rehearsal",
-      "word": "magenta",
+      "word": "orchid",
       "light": {
-        "stops": ["#B227DE", "#EF3FD8", "#FF3DA8"],
-        "accent": "#20A450",
-        "face": "#EF3FD8",
-        "lip": "#A32B93",
-        "pillBg": "#F7EBF4",
-        "gradient": "linear-gradient(115deg, #B227DE, #EF3FD8 55%, #FF3DA8)",
-        "oklch": [[0.58, 0.26, 315.9], [0.68, 0.26, 334], [0.682, 0.244, 352.1]],
-        "mono": "#CE09BA",
-        "accentOklch": [0.632, 0.164, 149.9]
+        "stops": ["#D92CCF", "#FF70D6", "#FF4588"],
+        "accent": "#00A363",
+        "face": "#FF70D6",
+        "lip": "#AD4C92",
+        "gradient": "linear-gradient(115deg, #D92CCF, #FF70D6 55%, #FF4588)",
+        "oklch": [[0.63, 0.26, 330.8], [0.749, 0.207, 340], [0.678, 0.225, 3.9]],
+        "mono": "#C3369F",
+        "accentOklch": [0.63, 0.15, 157]
       },
       "dark": {
-        "stops": ["#A914D4", "#E532CE", "#FF86BF"],
-        "accent": "#81E899",
-        "face": "#E532CE",
-        "lip": "#9C228C",
-        "pillBg": "#2F182A",
-        "gradient": "linear-gradient(115deg, #A914D4, #E532CE 55%, #FF86BF)",
-        "oklch": [[0.551, 0.26, 316.1], [0.651, 0.26, 334.2], [0.77, 0.159, 351.9]],
-        "mono": "#E532CE",
-        "accentOklch": [0.849, 0.147, 149.9]
+        "stops": ["#D92CCF", "#FF70D6", "#FFC1CF"],
+        "accent": "#6FEAA6",
+        "face": "#FF70D6",
+        "lip": "#AD4C92",
+        "gradient": "linear-gradient(115deg, #D92CCF, #FF70D6 55%, #FFC1CF)",
+        "oklch": [[0.63, 0.26, 330.8], [0.749, 0.207, 340], [0.871, 0.073, 3.7]],
+        "mono": "#FF70D6",
+        "accentOklch": [0.849, 0.147, 156.9]
       }
     },
     "askbuddy": {
@@ -271,7 +251,6 @@
         "accent": "#E0348A",
         "face": "#7A2FFF",
         "lip": "#5320AD",
-        "pillBg": "#EEEDFA",
         "gradient": "linear-gradient(115deg, #0F766E, #7A2FFF 55%, #D07A00)",
         "oklch": [[0.511, 0.086, 186.4], [0.545, 0.274, 290.3], [0.659, 0.15, 63.5]],
         "mono": "#7A2FFF",
@@ -282,12 +261,64 @@
         "accent": "#FF6FA6",
         "face": "#9A5CFF",
         "lip": "#693FAD",
-        "pillBg": "#241C35",
         "gradient": "linear-gradient(115deg, #2DD4BF, #9A5CFF 55%, #FFC24D)",
         "oklch": [[0.785, 0.133, 181.9], [0.627, 0.23, 296.7], [0.849, 0.147, 80.4]],
         "mono": "#9A5CFF",
         "accentOklch": [0.731, 0.183, 358.7]
       }
+    },
+    "passbook": {
+      "name": "PassBook",
+      "word": "teal-violet-gold",
+      "light": {
+        "stops": ["#0F766E", "#7A2FFF", "#D07A00"],
+        "accent": "#E0348A",
+        "face": "#7A2FFF",
+        "lip": "#5320AD",
+        "gradient": "linear-gradient(115deg, #0F766E, #7A2FFF 55%, #D07A00)",
+        "oklch": [[0.511, 0.086, 186.4], [0.545, 0.274, 290.3], [0.659, 0.15, 63.5]],
+        "mono": "#7A2FFF",
+        "accentOklch": [0.615, 0.217, 355.5]
+      },
+      "dark": {
+        "stops": ["#2DD4BF", "#9A5CFF", "#FFC24D"],
+        "accent": "#FF6FA6",
+        "face": "#9A5CFF",
+        "lip": "#693FAD",
+        "gradient": "linear-gradient(115deg, #2DD4BF, #9A5CFF 55%, #FFC24D)",
+        "oklch": [[0.785, 0.133, 181.9], [0.627, 0.23, 296.7], [0.849, 0.147, 80.4]],
+        "mono": "#9A5CFF",
+        "accentOklch": [0.731, 0.183, 358.7]
+      }
+    },
+    "greenlight": {
+      "name": "Greenlight",
+      "word": "grape-lime",
+      "light": {
+        "stops": ["#7900BF", "#AF18D3", "#DD31D2"],
+        "accent": "#6E8E00",
+        "face": "#AF18D3",
+        "lip": "#77108F",
+        "gradient": "linear-gradient(115deg, #7900BF, #AF18D3 55%, #DD31D2)",
+        "oklch": [[0.461, 0.239, 305], [0.56, 0.26, 318.1], [0.64, 0.26, 331.1]],
+        "mono": "#AF18D3",
+        "accentOklch": [0.6, 0.149, 124]
+      },
+      "dark": {
+        "stops": ["#921EE1", "#AF18D3", "#EB42E0"],
+        "accent": "#B7EA00",
+        "face": "#AF18D3",
+        "lip": "#77108F",
+        "gradient": "linear-gradient(115deg, #921EE1, #AF18D3 55%, #EB42E0)",
+        "oklch": [[0.534, 0.26, 305.1], [0.56, 0.26, 318.1], [0.68, 0.26, 330.9]],
+        "mono": "#C53AEA",
+        "accentOklch": [0.87, 0.216, 124]
+      }
     }
+  },
+  "fixed": ["livecode", "passbook", "askbuddy", "greenlight"],
+  "pill": {
+    "light": "#ECEEFB",
+    "dark": "#1A1F38"
   }
 }

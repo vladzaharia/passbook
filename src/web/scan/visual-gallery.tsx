@@ -21,6 +21,7 @@ import { lookFromUrl, recentRows, TINT, withCard, withGroup, withKind } from './
 import { BarVisual, barCase, pick } from './visual-input-bar.tsx';
 import { KioskVisual } from './visual-kiosk.tsx';
 import { VisualLookup } from './visual-lookup.tsx';
+import { MarqueeVisual } from './visual-marquee.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
 import { OPERATOR_CASES, OperatorVisual } from './visual-operator.tsx';
 import { OVERRIDE_CASES, OverrideVisual } from './visual-override.tsx';
@@ -29,6 +30,7 @@ import { SoundVisual } from './visual-sound.tsx';
 import { PinResetVisual, StaffVisual } from './visual-staff.tsx';
 import { STAGE_KINDS, StageVisual } from './visual-stage.tsx';
 import { TAG_SCENARIOS, TagVisual } from './visual-tags.tsx';
+import { thermalFromUrl } from './visual-thermal.ts';
 import { TRAY_CASES, TrayVisual } from './visual-trays.tsx';
 import './visual-gallery.css';
 
@@ -198,8 +200,6 @@ function ScanResultVisual({
 }) {
   const params = new URLSearchParams(location.search);
   const sheet = params.get('sheet');
-  // Everything but the operator pane is the handheld at any width, as in the live loop.
-  const handheld = surface !== 'operator';
   const [inspection, setInspection] = useState<PassInspection | null>(
     sheet === 'pass' || sheet === 'recent'
       ? { ...withCard(withKind(selected, params)), live: true, tab: sheet }
@@ -214,11 +214,12 @@ function ScanResultVisual({
       checking={params.get('kind') === 'checking'}
       surface={surface === 'operator' ? 'operator' : 'phone'}
       phase={phase}
-      density={handheld ? 'glance' : 'full'}
+      density={surface !== 'operator' ? 'glance' : 'full'}
       recent={recentRows(!params.has('kind') || params.has('more'))}
       clock={FIXTURE_NOW}
       tint={params.has('tint') ? TINT[outcome.kind] : 'none'}
       look={lookFromUrl(params)}
+      thermal={thermalFromUrl(params)}
       chips={<CountChip count={312} capacity={500} />}
       menu={<MenuTrigger />}
       onPass={(_card, shown) => setInspection({ ...withCard(shown), live: true })}
@@ -274,6 +275,7 @@ export function ScanVisualGallery() {
       />
     );
   if (surface === 'duo') return <DuoVisual status={status} />;
+  if (surface === 'marquee') return <MarqueeVisual name={params.get('case')} />;
   if (surface === 'override')
     return <OverrideVisual name={OVERRIDE_CASES.find((c) => c === params.get('case')) ?? 'dock'} />;
   if (surface === 'tray')

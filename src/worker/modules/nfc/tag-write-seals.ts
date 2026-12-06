@@ -3,9 +3,10 @@ import type { Grant } from '../../platform/authority.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import { inList, isNotNull, ne } from '../../platform/authority-expr.ts';
 import { loadKekRing } from '../../platform/crypto.ts';
-import { ConflictError } from '../../platform/errors.ts';
+import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
+import { capCheck } from './repo-tag-write-cap.ts';
 import {
   boundPassOf,
   endWrite,
@@ -98,19 +99,19 @@ export async function previousPasswords(
     const bound = await boundPassOf(ctx.env.DB, hold.orgId, hold.mode, hold.tagRef);
     if (bound === null || (a.passwords.passId !== null && bound === a.passwords.passId)) {
       const opened = await foreignOpenedRefs(ctx.env.DB, hold.orgId, hold.mode, a.jobId);
-      if (!opened.includes(hold.tagRef) && opened.length >= a.passwords.cap) {
-        const g = writeGrant(ctx, a);
-        endWrite(g, hold.id, 'aborted', ctx.clock.now());
-        await g.commit();
-        throw new ConflictError(
-          'This tag is locked. Ask a manager to write it.',
-          'TAG_PASSWORD_LOCKED',
-        );
-      }
+      if (!opened.includes(hold.tagRef) && opened.length >= a.passwords.cap)
+        await locked(ctx, a, hold);
       foreign = true;
     }
   }
   const { last, attempts } = splitSeals(sealed.filter((r) => foreign || isOwn(r)));
+  const offerable = (all: WriteRow[]) => {
+    const parts = splitSeals(all);
+    return parts.last || parts.attempts.length > 0;
+  };
+  // N2: seals this job may not open, and none it may, answer locked at start (§4.1).
+  if (a.jobId && !foreign && foreignAny && !offerable(sealed.filter(isOwn)) && offerable(sealed))
+    await locked(ctx, a, hold);
   const keepLast =
     last &&
     (attempts.some((r) => r.state === 'completed') ||
@@ -123,7 +124,14 @@ export async function previousPasswords(
     if (r.password)
       out.push(await openTagPassword(ring, { id: r.id, orgId: r.orgId, mode: r.mode }, r.password));
   const retained = rows.some((r) => !isOwn(r));
-  const g = writeGrant(ctx, a);
+  const cap = a.passwords?.cap ?? 0;
+  const g = writeGrant(
+    ctx,
+    a,
+    retained && a.jobId ? [capCheck(a.jobId, hold.tagRef, cap)] : [],
+    ['nfc_tag_writes'],
+    { ...LOCKED_CODES },
+  );
   grantedAudit(
     g,
     ctx,
@@ -144,6 +152,27 @@ export async function previousPasswords(
     },
     [exists('nfc_tag_writes', { id: hold.id, state: 'started' })],
   );
-  await g.commit();
+  try {
+    await g.commit();
+  } catch (error) {
+    // Two starts raced past the cap together: the grant let one through.
+    if (error instanceof AppError && error.code === 'TAG_PASSWORD_LOCKED')
+      await locked(ctx, a, hold);
+    throw error;
+  }
   return out;
+}
+
+const LOCKED_CODES = {
+  lineage: 'TAG_HOLDER_CHANGED',
+  stale: 'TAG_HOLDER_CHANGED',
+  retention: 'TAG_PASSWORD_LOCKED',
+} as const;
+
+/** Lets go of the hold and refuses the start. */
+async function locked(ctx: ServiceContext, a: WriteAuthority, hold: WriteRow): Promise<never> {
+  const g = writeGrant(ctx, a);
+  endWrite(g, hold.id, 'aborted', ctx.clock.now());
+  await g.commit();
+  throw new ConflictError('This tag is locked. Ask a manager to write it.', 'TAG_PASSWORD_LOCKED');
 }

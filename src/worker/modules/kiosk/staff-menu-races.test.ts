@@ -44,7 +44,7 @@ const changes: [string, Change, string, string][] = [
 
 describe('the binding ending between the guard and the write', () => {
   it.each(changes)('Unpair writes nothing when %s', async (_name, change, code) => {
-    const { staff, k } = await boundKiosk(m(), 'desk');
+    const { staff, k } = await boundKiosk(m(), 'manager');
     const res = await atCommit(
       m(),
       'revoked_reason',
@@ -64,7 +64,7 @@ describe('the binding ending between the guard and the write', () => {
   });
 
   it.each(changes)('self-pause writes nothing when %s', async (_name, change, _unpair, code) => {
-    const { staff, k } = await boundKiosk(m(), 'desk');
+    const { staff, k } = await boundKiosk(m(), 'manager');
     const res = await atCommit(
       m(),
       'paused_at',

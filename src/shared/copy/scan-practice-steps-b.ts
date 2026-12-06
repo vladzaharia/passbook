@@ -1,7 +1,7 @@
 import type { PracticeStepId } from '../contracts/scan-practice.ts';
 import type { StepCopy } from './scan-practice-steps.ts';
 
-/** Desk practice (8 chapters), Approval practice (A to E) and Opening the kiosk (7 steps). `{key}` is the keys instruction, `{touch}` the touch one. */
+/** Desk practice (8 chapters), Approval practice (A to E) and Opening the Lobby screen (7 steps). `{key}` is the keys instruction, `{touch}` the touch one. */
 export const OTHER_STEP_COPY = {
   'desk.find': {
     title: 'Find and check in',
@@ -81,13 +81,13 @@ export const OTHER_STEP_COPY = {
   'kiosk.guest_view': {
     title: 'What guests see',
     instruction:
-      'Walk through as a guest. On the kiosk, tap Find me with the practice email. Tap Yes, check in.',
+      'Walk through as a guest. On the Lobby screen, tap Find me with the practice email. Tap Yes, check in.',
     happened: 'Guests check themselves in.',
   },
   'kiosk.refusal': {
     title: 'A refusal',
-    instruction: 'Scan Jordan on the kiosk. Then scan Jordan on your device.',
-    happened: 'The kiosk never says why. Your device does.',
+    instruction: 'Scan Jordan on the Lobby screen. Then scan Jordan on your device.',
+    happened: 'The Lobby screen never says why. Your device does.',
   },
   'kiosk.hours': {
     title: 'When it calls you',
