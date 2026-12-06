@@ -1,3 +1,4 @@
+import { groupQuadCode } from '../quad-code.ts';
 import { printLabel } from './print-stock.ts';
 
 /** Words on the print page, the admin Print card and the designer's print tab. */
@@ -133,17 +134,16 @@ export function groupPrintCode(code: string): string {
   return code.match(/.{1,4}/g)?.join(' ') ?? code;
 }
 
-/** The code in rows of `perRow` groups of 4 (never ragged for 32 characters: 8 groups divide by 1, 2, 4, 8). */
-export function printCodeRows(code: string, perRow: number): string[] {
-  const groups = groupPrintCode(code).split(' ');
+/** The QuadCode in rows of `perRow` groups of 4: one row of two, or two rows of one. Never one run of eight. */
+export function quadCodeRows(quad: string, perRow: number): string[] {
+  const { groups } = groupQuadCode(quad);
   const rows: string[] = [];
   for (let i = 0; i < groups.length; i += perRow) rows.push(groups.slice(i, i + perRow).join(' '));
   return rows;
 }
 
-/** The code as a screen reader should say it: each character on its own, groups as phrases. */
-export const spellPrintCode = (code: string): string =>
-  groupPrintCode(code)
-    .split(' ')
-    .map((g) => [...g].join(' '))
+/** The QuadCode as a screen reader should say it: each character on its own, the two groups as phrases. */
+export const spellQuad = (quad: string): string =>
+  groupQuadCode(quad)
+    .groups.map((g) => [...g].join(' '))
     .join(', ');

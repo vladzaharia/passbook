@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEMO_PRINT_CODE } from '../../shared/print-code.ts';
+import { DEMO_QUAD_CODE } from '../../shared/quad-code.ts';
 import { type Credentials, guard } from './guard.ts';
 
 const CODE = DEMO_PRINT_CODE;
@@ -57,9 +58,11 @@ describe('guard', () => {
     expect(guard(value, creds)).toBeUndefined();
   });
 
-  it('lets the print code into code and typed only', () => {
+  it('lets the print code into the symbol only and the QuadCode into typed', () => {
     expect(guard(CODE, creds, 'code')).toBe(CODE);
-    expect(guard(CODE.replace(/(.{4})/g, '$1 ').trim(), creds, 'typed')).toBeDefined();
+    expect(guard(DEMO_QUAD_CODE, creds, 'typed')).toBe(DEMO_QUAD_CODE);
+    expect(guard(CODE, creds, 'typed')).toBeUndefined();
+    expect(guard(CODE.replace(/(.{4})/g, '$1 ').trim(), creds, 'typed')).toBeUndefined();
     expect(guard(CODE, creds, 'text')).toBeUndefined();
   });
 
