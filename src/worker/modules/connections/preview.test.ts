@@ -7,12 +7,12 @@ import {
   type SessionFixture,
 } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
+import { encodeCursor } from '../../connectors/http-json/cursor.ts';
 import { denyAllStores } from '../../platform/auth.ts';
 import { first, run } from '../../platform/db.ts';
 import { ConflictError } from '../../platform/errors.ts';
 import { createApiKeyStore } from '../api-keys/service.ts';
 import { createSessionStore } from '../auth/sessions.ts';
-import { encodeCursor } from '../../connectors/http-json/cursor.ts';
 import { getDeps, resetDeps, setDeps } from './deps.ts';
 import * as service from './service.ts';
 import { addMembership, createDemo, type Kit, linkedPass, makeKit } from './test-kit.ts';
