@@ -1,4 +1,5 @@
-import { expect, it } from 'vitest';
+import { afterEach, expect, it } from 'vitest';
+import { setAtRest } from '../../../../test/helpers/at-rest.ts';
 import { countD1 } from '../../../../test/helpers/count-d1.ts';
 import { installKeysetTestEnv } from '../../../../test/helpers/credential-keyset.ts';
 import { withKitDatabase } from '../passes/pass-test-fixtures.ts';
@@ -38,7 +39,9 @@ async function fixture() {
 
 const normalize = (sql: string) => sql.replace(/\s+/g, ' ').trim();
 
-it('plans the same statements and match kinds for every kind of read', async () => {
+afterEach(() => setAtRest());
+
+async function plansOf() {
   const { kit, pass, actor } = await fixture();
   const printCode = await printCodeOf(kit.env, {
     id: 'print-1',
@@ -124,5 +127,15 @@ it('plans the same statements and match kinds for every kind of read', async () 
       rolling: !!plan.rolling,
     };
   }
-  expect(plans).toMatchSnapshot();
+  return plans;
+}
+
+it('plans the same statements and match kinds for every kind of read', async () => {
+  expect(await plansOf()).toMatchSnapshot();
+});
+
+it('plans the same statements and match kinds with the switches on', async () => {
+  const off = await plansOf();
+  setAtRest({ column: true, redact: true });
+  expect(await plansOf()).toEqual(off);
 });

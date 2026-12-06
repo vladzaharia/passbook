@@ -91,6 +91,7 @@ export function passSecretSpellings(found: Found): string[] {
     pass.webServiceUrl,
     pass.scanCode,
     SCAN_CODE_SENTINEL,
+    found.presentedCode,
     pass.holderEmail,
     passJson.serialNumber,
     passJson.authenticationToken,
