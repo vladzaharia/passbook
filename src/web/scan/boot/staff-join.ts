@@ -7,6 +7,7 @@ import {
 import { SessionResponseSchema } from '../../../shared/contracts/session.ts';
 import { api } from '../../lib/api.ts';
 import { errorMessage, isApiError, UserMessageError } from '../../lib/errors.ts';
+import { logNativeCode } from '../platform/native-shell-log.ts';
 import { UI_COPY } from '../ui/copy.ts';
 import { scanDeviceKey } from './device-key.ts';
 
@@ -69,7 +70,7 @@ export function suppressStaffAutoStart() {
   try {
     sessionStorage.setItem(NO_AUTO_START, '1');
   } catch {
-    // storage unavailable: the in-page guard still holds
+    logNativeCode('scan.staff.auto_start_storage_unavailable');
   }
 }
 
@@ -77,6 +78,7 @@ export function staffAutoStartSuppressed() {
   try {
     return sessionStorage.getItem(NO_AUTO_START) === '1';
   } catch {
+    logNativeCode('scan.staff.auto_start_storage_unavailable');
     return false;
   }
 }

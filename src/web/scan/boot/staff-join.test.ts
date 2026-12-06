@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { ApiError } from '../../lib/errors.ts';
 import { sessionFixture } from '../../lib/test-utils.tsx';
-import { joinStaff, staffJoinMessage, staffOrgs } from './staff-join.ts';
+import {
+  joinStaff,
+  staffAutoStartSuppressed,
+  staffJoinMessage,
+  staffOrgs,
+  suppressStaffAutoStart,
+} from './staff-join.ts';
 
 const fail = (status: number, code: string) => new ApiError({ status, code, detail: 'x' });
 
@@ -83,5 +89,23 @@ describe('joinStaff', () => {
     });
     expect(new Headers(post?.init?.headers).get('x-csrf-token')).toBe('tok');
     vi.unstubAllGlobals();
+  });
+});
+
+describe('auto-start flag without storage', () => {
+  it('logs a stable code and treats the flag as unset', () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+    const spy = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('denied');
+    });
+    const get = vi.spyOn(Storage.prototype, 'getItem').mockImplementation(() => {
+      throw new Error('denied');
+    });
+    suppressStaffAutoStart();
+    expect(staffAutoStartSuppressed()).toBe(false);
+    expect(log).toHaveBeenCalledWith('scan.staff.auto_start_storage_unavailable');
+    spy.mockRestore();
+    get.mockRestore();
+    log.mockRestore();
   });
 });
