@@ -9,27 +9,27 @@ import type { ServiceContext } from '../../platform/service-context.ts';
 import { type ScanActor, scopeSessionId } from './actor.ts';
 import { cleanCode, codeKeyOf } from './codes.ts';
 import { blankOutcome } from './outcome.ts';
-import { livecodePersonaByCode, livecodePersonaByPass } from './repo-practice-livecode.ts';
+import { livecodePersonaByCode } from './repo-practice-livecode.ts';
 
 /**
- * The LiveCode practice case a read names, only on a Test mirror's own practice pass. A Live actor, a tag
- * and any other pass return null with no read, so the door's own resolve and act are the only path there.
+ * The LiveCode practice case a camera or reader read names, only for a Test mirror's own practice pass.
+ * Null with no read for a Live actor, an admin, a terminal or key, an admin scope, a tag, a typed code or
+ * a lookup pick (those take the door's normal path), and for a pass that has a rolling row.
  */
 export async function livecodeCaseOf(
   ctx: ServiceContext,
   actor: ScanActor,
   input: ScanCodeInput | { tag: unknown },
+  scope?: unknown,
 ): Promise<LiveCodeCase | null> {
-  if (actor.mode !== 'test' || 'tag' in input) return null;
+  if (actor.mode !== 'test' || actor.principal !== 'scanner' || actor.terminal || actor.apiKeyId)
+    return null;
+  if (scope || !('code' in input) || (input.method !== 'camera' && input.method !== 'wedge'))
+    return null;
   const sessionId = scopeSessionId(actor);
-  if (!sessionId) return null;
-  let row: { persona_id: string } | null = null;
-  if ('passId' in input)
-    row = await livecodePersonaByPass(ctx.env.DB, actor.orgId, sessionId, input.passId);
-  else if ('code' in input) {
-    const key = codeKeyOf(cleanCode(input.code));
-    if (key) row = await livecodePersonaByCode(ctx.env.DB, actor.orgId, sessionId, key);
-  }
+  const key = sessionId ? codeKeyOf(cleanCode(input.code)) : null;
+  if (!sessionId || !key) return null;
+  const row = await livecodePersonaByCode(ctx.env.DB, actor.orgId, sessionId, key);
   return row && isLiveCodePersona(row.persona_id) ? LIVECODE_CASE_BY_PERSONA[row.persona_id] : null;
 }
 

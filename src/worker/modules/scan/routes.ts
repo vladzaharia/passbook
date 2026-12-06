@@ -136,7 +136,7 @@ register(
       req = c.req.valid('json');
     const input = req.input;
     assertPickAllowed(actor, input);
-    const lc = await livecodeCaseOf(ctx, actor, input);
+    const lc = await livecodeCaseOf(ctx, actor, input, req.scope);
     if (lc?.reason) return c.json(forcedLiveCodeRefusal(lc));
     const evaluation =
       'tag' in input
@@ -181,7 +181,7 @@ register(
         req = deepFreeze({ ...body, ...approvalOf(body.approval, { approveAs: true }) });
       const input = req.input;
       assertPickAllowed(actor, input);
-      const lc = await livecodeCaseOf(ctx, actor, input);
+      const lc = await livecodeCaseOf(ctx, actor, input, req.scope);
       if (lc?.reason) return c.json(forcedLiveCodeRefusal(lc));
       const { outcome, evaluatedSnapshot, credentialContext } =
         'tag' in input
