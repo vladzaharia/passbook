@@ -50,6 +50,8 @@ async function spaPage(c: Context<AppBindings>): Promise<Response | null> {
   const request = new Request(c.req.raw);
   request.headers.delete('if-none-match');
   request.headers.delete('if-modified-since');
+  request.headers.delete('range');
+  request.headers.delete('if-range');
   const res = await assetFetch(c, request);
   if (!(res.headers.get('content-type') ?? '').startsWith('text/html')) return staticAsset(res);
   const out = new HTMLRewriter()

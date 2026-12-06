@@ -76,7 +76,8 @@ export function requestContext(options: ContextOptions) {
     c.header('x-request-id', requestId);
     const started = clock.now();
     await next();
-    if (build) {
+    // An upgrade response (101 with a socket) is returned untouched.
+    if (build && c.res.status !== 101 && !(c.res as { webSocket?: unknown }).webSocket) {
       // Copied: a static-asset response has immutable headers.
       c.res = new Response(c.res.body, c.res);
       c.res.headers.set('x-passbook-build', build);
