@@ -1,0 +1,149 @@
+import { z } from 'zod';
+import type { PassJson } from '../../../passkit/types.ts';
+import {
+  KIOSK_ACCEPTED_PASS_CAP,
+  type KioskAcceptedPass,
+  type KioskScreenInfo,
+} from '../../../shared/contracts/scan-kiosk-screen.ts';
+import { PassStyleSchema } from '../../../shared/contracts/templates.ts';
+import { keyedDigest } from '../../platform/crypto.ts';
+import { entitledIn } from '../../platform/feature-guard.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { orgBrandOf } from '../orgs/brand.ts';
+import { isNotFound, resolveTemplate } from '../passes/builder.ts';
+import type { ScanActor } from '../scan/guard.ts';
+import { scanningSessionForDevice } from '../scan/repo-scanning-sessions.ts';
+import { styleOf } from '../scan/resolve.ts';
+import { kioskSettingsOf } from './lookup-gate.ts';
+import {
+  activeOrgTemplates,
+  activeTemplatesByIds,
+  type ScreenTemplateRow,
+} from './repo-config-screen.ts';
+import { kioskStatusRow } from './repo-status.ts';
+import { hexOf, kioskMediaOf, kioskWaysOf, readerOfStored } from './screen-ways.ts';
+
+const NEUTRAL = { bg: '#ffffff', fg: '#111111', label: '#555555' };
+const PLAIN = z.string().trim().min(1).max(40);
+
+/** A line cut to 40 characters on a word-free boundary, or null when nothing plain is left. */
+function lineOf(value: unknown): string | null {
+  if (typeof value !== 'string') return null;
+  const cut = [
+    ...value
+      .normalize()
+      .replace(/[\p{Cc}\p{Zl}\p{Zp}]+/gu, ' ')
+      .trim(),
+  ]
+    .slice(0, 40)
+    .join('')
+    .trim();
+  return PLAIN.safeParse(cut).success ? cut : null;
+}
+
+/** Template ids this door accepts, in the session's list order; `all` when it takes any pass type. */
+async function acceptedIds(
+  ctx: ServiceContext,
+  actor: ScanActor,
+): Promise<{ sessionKey: string; ids: string[] | 'all' }> {
+  const scanner = actor.scanner;
+  const session = scanner
+    ? await scanningSessionForDevice(ctx.env.DB, actor.orgId, scanner.id)
+    : null;
+  if (session) {
+    const accepts = session.accepts
+      ? (JSON.parse(session.accepts) as { templateIds?: string[] })
+      : null;
+    if (accepts) return { sessionKey: session.id, ids: accepts.templateIds ?? [] };
+    const settings = JSON.parse(session.settings) as { acceptAllTemplates?: boolean };
+    return { sessionKey: session.id, ids: settings.acceptAllTemplates === true ? 'all' : [] };
+  }
+  const key = scanner?.id ?? actor.actorKey;
+  if (actor.templateIds.length > 0) return { sessionKey: key, ids: actor.templateIds };
+  return { sessionKey: key, ids: actor.settings.acceptAllTemplates === true ? 'all' : [] };
+}
+
+async function passOf(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  row: ScreenTemplateRow,
+  sessionKey: string,
+  accent: string | null,
+): Promise<KioskAcceptedPass | null> {
+  let passJson: PassJson;
+  try {
+    passJson = (await resolveTemplate(ctx, actor.orgId, row.id)).passJson;
+  } catch (error) {
+    if (isNotFound(error)) return null;
+    throw error;
+  }
+  const json = passJson as Record<string, unknown>;
+  const logoText = lineOf(json.logoText);
+  const fallback = accent ? { ...NEUTRAL, bg: hexOf(accent, NEUTRAL.bg) } : NEUTRAL;
+  const style = PassStyleSchema.safeParse(styleOf(passJson));
+  return {
+    key: (await keyedDigest(ctx.env, 'kiosk.screen-pass.v1', `${sessionKey}|${row.id}`)).slice(
+      0,
+      16,
+    ),
+    name: lineOf(json.description) ?? logoText ?? lineOf(row.name) ?? 'Pass',
+    style: style.success ? style.data : 'generic',
+    colors: {
+      bg: hexOf(json.backgroundColor, fallback.bg),
+      fg: hexOf(json.foregroundColor, fallback.fg),
+      label: hexOf(json.labelColor, fallback.label),
+    },
+    art: { logo: null, strip: null, background: null, icon: null, logoText },
+  };
+}
+
+/** A 16-hex digest of the parts that make up the screen, so the Lobby redraws only on a change. */
+async function revOf(ctx: ServiceContext, body: Omit<KioskScreenInfo, 'rev'>): Promise<string> {
+  return (await keyedDigest(ctx.env, 'kiosk.screen-rev.v1', JSON.stringify(body))).slice(0, 16);
+}
+
+/**
+ * `KioskConfig.screen`: what Accepted here and How to scan draw. The forms lead, pass types follow; no
+ * template id leaves the server (G13 contract 1.2, 2).
+ */
+export async function kioskScreenInfo(
+  ctx: ServiceContext,
+  actor: ScanActor,
+): Promise<KioskScreenInfo> {
+  const scanner = actor.scanner;
+  const settings = kioskSettingsOf(actor);
+  const status = scanner
+    ? await kioskStatusRow(ctx.env.DB, actor.orgId, actor.mode, scanner.id)
+    : null;
+  const ways = kioskWaysOf(
+    status ? { camera: status.camera, nfcReader: readerOfStored(status.nfc_reader) } : null,
+    settings?.nfcReader.use ?? false,
+  );
+  const { sessionKey, ids } = await acceptedIds(ctx, actor);
+  const rows = ids === 'all' ? await activeOrgTemplates(ctx.env.DB, actor.orgId) : [];
+  const named = ids === 'all' ? [] : await activeTemplatesByIds(ctx.env.DB, actor.orgId, ids);
+  const byId = new Map(named.map((r) => [r.id, r] as const));
+  const ordered =
+    ids === 'all'
+      ? rows
+      : ids.flatMap((id) => {
+          const row = byId.get(id);
+          return row ? [row] : [];
+        });
+  const accent = (await orgBrandOf(ctx, actor.orgId)).accent;
+  const resolved = (
+    await Promise.all(ordered.map((r) => passOf(ctx, actor, r, sessionKey, accent)))
+  ).filter((p): p is KioskAcceptedPass => p !== null);
+  // The session's order holds; an `all` door lists by name, which the query already did.
+  const nfcTags =
+    ways.includes('nfc') && (await entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic'));
+  const body = {
+    media: kioskMediaOf({ ways, hasPasses: resolved.length > 0, nfcTags }),
+    passes: resolved.slice(0, KIOSK_ACCEPTED_PASS_CAP),
+    more: Math.min(100, Math.max(0, resolved.length - KIOSK_ACCEPTED_PASS_CAP)),
+    ways,
+    // LiveCode wiring arrives with G13.
+    liveCodeMark: false,
+  };
+  return { rev: await revOf(ctx, body), ...body };
+}
