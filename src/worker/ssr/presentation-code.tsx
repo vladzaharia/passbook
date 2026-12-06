@@ -1,4 +1,5 @@
 import { renderToStaticMarkup } from 'react-dom/server';
+import type { LivePaint } from '../../shared/contracts/rolling-wallets.ts';
 import { HOLDER_COPY } from '../../shared/copy/holder.ts';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
 import { type BarcodeDrawing, parseBarcodeSvg } from '../../web/pass-card/barcode.tsx';
@@ -30,11 +31,13 @@ export function PresentationCode({
   orgName,
   rolling = false,
   label,
+  livePaint,
 }: {
   barcode: PresentationBarcode | null;
   orgName: string;
   rolling?: boolean;
   label?: string;
+  livePaint?: LivePaint | null | undefined;
 }) {
   const text = barcode ? encodePresentationText(barcode.message, barcode.encoding) : null;
   let drawing: BarcodeDrawing | undefined;
@@ -76,7 +79,7 @@ export function PresentationCode({
             {HOLDER_COPY.needsConnection}
           </p>
         </div>
-        <LivePlate />
+        <LivePlate paint={livePaint} />
       </figure>
     );
   }

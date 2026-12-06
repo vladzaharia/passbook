@@ -74,6 +74,12 @@ if (import.meta.main) {
         const file = state === 'open' ? `${shape}-${name}` : `${state}-${shape}-${name}`;
         put(file, liveCodeSvgString({ tone, scheme, state, size, bake: true }));
       }
+      if (shape === 'modules') {
+        put(
+          `sealed-modules-${name}`,
+          liveCodeSvgString({ tone, scheme, state: 'sealed', size, bake: true }),
+        );
+      }
     }
     put(`lockup-${name}`, liveCodeSvgString({ form: 'lockup', tone, scheme, bake: true }));
   }

@@ -6,6 +6,7 @@ import {
 } from '../contracts/scan-practice.ts';
 import { ALL_STEPS } from '../staff-training/rounds.ts';
 import { BRIEFING_IDS, POCKET_ROW_IDS, ROLE_CARD_ROW_IDS } from '../staff-training/situations.ts';
+import { SCAN_COPY } from './scan.ts';
 import {
   BRIEFING_COPY,
   BRIEFING_SCRIPT,
@@ -83,5 +84,21 @@ describe('staff training copy', () => {
     expect(RULE_COPY.no.action).toBe('No entry. Not even a manager.');
     expect(COACH_COPY.practiceFirst).toBe('Practice first. Ask a manager for a test scanner.');
     expect(RULE_READ_LINE).toBe('Read the second line. It tells you what to do.');
+  });
+
+  it('names the real scanner approval buttons and Greenlight wording', () => {
+    expect(OTHER_STEP_COPY['approval.ask'].instruction).toContain(
+      `Tap ${SCAN_COPY.actions.askManager}.`,
+    );
+    expect(OTHER_STEP_COPY['approval.pin'].instruction).toContain(
+      `Tap ${SCAN_COPY.actions.managerPin}.`,
+    );
+    expect(SCANNER_STEP_COPY['scanner.manager'].instruction).toContain(
+      SCAN_COPY.actions.askManager,
+    );
+    expect(POCKET_ROW_COPY.needs_manager.title).toBe('Needs a Greenlight');
+    expect(ROLE_CARD_COPY.needs_manager.body).toBe('Get a Greenlight: Ask remotely or Enter PIN.');
+    expect(MODULE_COPY.approval.name).toBe('Greenlight');
+    expect(MODULE_COPY.approval.needs).toBe('Needs a Greenlight in this session');
   });
 });

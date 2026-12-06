@@ -22,6 +22,8 @@
     "src/web/lib/change-count.ts",
     "src/web/lib/cn.ts",
     "src/web/ui/art/base.tsx",
+    "src/web/ui/art/buddy-motion-context.ts",
+    "src/web/ui/use-buddy-inflate.ts",
     "src/web/ui/art/wallet.tsx",
     "src/web/ui/art/face-art.tsx",
     "src/web/ui/art/face.tsx",

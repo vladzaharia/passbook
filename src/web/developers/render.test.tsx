@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { MOVED, PATHS } from '../../shared/developers.ts';
@@ -183,6 +184,13 @@ describe('the prerendered portal', () => {
     expect(bar).toMatch(/class="wl-lk"/);
     expect(bar).toMatch(/wl-lk-bar/);
     expect(bar).toMatch(/wl-lk-word[^>]*><span>Developers</);
+  });
+
+  it('links the lockup rules: the build strips CSS imports, so dev-base.css must import them', () => {
+    const base = readFileSync(resolve(root, 'src/web/developers/styles/dev-base.css'), 'utf8');
+    expect(base).toMatch(/@import "\.\.\/\.\.\/ui\/layout\/wordmark\.css";/);
+    const css = readFileSync(resolve(root, 'src/web/ui/layout/wordmark.css'), 'utf8');
+    expect(css).toMatch(/\.wl-lk > \.wl-mark\s*\{[^}]*width:[^}]*height:/);
   });
 });
 

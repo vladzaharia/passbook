@@ -32,22 +32,8 @@
   transform-origin: 50% 0;
 }
 
-/* Hello, once per session (wordmark.tsx): the passes pop out of the pocket left to right, then a
-   wink. SSR pages never play it. */
-@media (prefers-reduced-motion: no-preference) {
-  .wl-mark[data-hello] [data-p] {
-    animation: wl-mark-pop 420ms var(--wl-ease-bounce, ease-out) 120ms backwards;
-  }
-  .wl-mark[data-hello] [data-p="2"] {
-    animation-delay: 180ms;
-  }
-  .wl-mark[data-hello] [data-p="3"] {
-    animation-delay: 240ms;
-  }
-  .wl-mark[data-hello] [data-wink] {
-    animation: wl-mark-wink 200ms var(--wl-ease-move, ease-in-out) 640ms;
-  }
-}
+/* Hello, once per session (wordmark.tsx): the lazy brand motion chunk plays Clasp, a hold and the
+   wink on this svg (lib/brand-motion/logo.ts). It is the rest pose until then; SSR pages never play it. */
 
 /* Hover, fine pointers: the passes perk up and the smile widens. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -61,15 +47,13 @@
   a:hover > .wl-mark path {
     scale: 1.2 1.4;
   }
-}
-
-@keyframes wl-mark-pop {
-  from {
-    translate: 0 8px;
+  /* The engine writes translate and scale each frame: a transition would lag them. */
+  .wl-mark[data-logo-motion] :is([data-p], path) {
+    transition: none;
   }
-}
-@keyframes wl-mark-wink {
-  50% {
-    scale: 1 0.12;
+  /* The hello waits hidden, space kept, until the chunk is ready (use-logo-motion.ts). */
+  .wl-mark[data-logo-motion="wait"],
+  .wl-mark[data-logo-motion="wait"] + * {
+    opacity: 0;
   }
 }

@@ -334,7 +334,7 @@ describe('Sam Practice stays out of Live', () => {
       } as never,
       'org' as never,
     );
-    const alone = await first<{ ok: number }>(kit.env.DB, `SELECT ${sql} AS ok`, values);
+    const alone = await first<{ ok: number }>(kit.env.DB, `SELECT ${sql} AS ok`, values as never);
     const intent = (await activeStaff(kit.env.DB, kit.org.id)).map((r) => r.id);
     for (const r of real)
       await run(kit.env.DB, 'UPDATE scan_staff SET disabled_at = NULL WHERE id = ?', [r.id]);

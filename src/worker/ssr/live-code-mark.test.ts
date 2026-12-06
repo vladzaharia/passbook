@@ -17,4 +17,11 @@ describe('live-code SSR markup', () => {
       expect(html).toContain('lc-ring');
     }
   });
+  it('draws the sealed state: closed ring, still squares, no check', () => {
+    const html = liveCodeMarkHtml({ state: 'sealed' });
+    expect(html).toContain('lc-sealed');
+    expect(html).toContain('lc-closed');
+    expect(html).not.toContain('lc-check');
+    expect(html).toBe(renderToStaticMarkup(createElement(LiveCodeMark, { state: 'sealed' })));
+  });
 });

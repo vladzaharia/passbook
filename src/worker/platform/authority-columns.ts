@@ -198,6 +198,8 @@ export const EPOCH_TABLES: EpochTable[] = [
         'auth_bump',
         // The staff link (0537): a link set, moved or cleared ends every binding (0544).
         'user_id',
+        // Identify mode (0559): the flag also grants writing person notes, so it controls writes and ends bindings.
+        'identify',
       ],
     },
     volatile: [
@@ -213,7 +215,7 @@ export const EPOCH_TABLES: EpochTable[] = [
       'pin_issued_binding',
       'pin_issue_repeats',
     ],
-    // practice (0556): set once at insert for the Test kit's practice manager; a trigger refuses any change.
+    // practice (0558): set once at insert for the Test kit's practice manager; a trigger refuses any change.
     fixed: ['id', 'created_at', 'created_by', 'practice'],
   },
   {
@@ -258,7 +260,7 @@ export const EPOCH_TABLES: EpochTable[] = [
       'setup_template_id',
       'archived_at',
       'deleted_at',
-      // Read fresh at each sign-in, never captured into a fence (0556).
+      // Read fresh at each sign-in, never captured into a fence (0558).
       'require_practice',
     ],
     fixed: ['id', 'created_at', 'created_by'],

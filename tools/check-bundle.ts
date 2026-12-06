@@ -15,10 +15,12 @@ const dist = join(root, 'dist/client');
 // there to catch a library or a contract pulled into a first load, not a sweep's few hundred bytes.
 // When one trips on ordinary growth, measure and reset it with the same headroom.
 
-/** Console entry: 184.8 kB measured (tooltip loads after first paint); the account menu and its Radix chunks load after first paint.
- * Scanning pages, pass inspection, tables and search controls remain lazy. Route search schemas import
- * only light contract files (pass-list-status.ts), never the pass, scan or template contracts. */
-export const BUDGET_BYTES = 230_000;
+/** Console entry, gzip: 230,260 B measured (229,555 B before the offline and stale-app wiring: +0.7 kB for
+ * the entry still and the reload marker; the idle prefetch is a lazy chunk). The tooltip, the account menu
+ * and its Radix chunks load after first paint. Scanning pages, pass inspection, tables and search controls
+ * remain lazy. Route search schemas import only light contract files (pass-list-status.ts), never the
+ * pass, scan or template contracts. Budget about 10 % over. */
+export const BUDGET_BYTES = 254_000;
 /** The scanner's initial load (scan.html), in gzip bytes: 134.1 kB measured (the scan copy tables load with the screens, not with the first paint). The session and native-capability
  * schemas load on demand (they pull most of the contracts): keep new static imports of contracts out of /scan.
  * 135_000 since 2026-12-03: 134,685 B measured in sweep 24 (NX7a's fold and surface rules at 134,372, then the override and guest-code copy).
@@ -79,10 +81,11 @@ export const TOUR_BUDGET_BYTES = 58_000;
 export const TOUR_CHUNK = 'engine';
 /**
  * The brand motion engine (web/lib/brand-motion/**: feature-mark in, out and signatures), loaded by
- * a MotionBrandMark (or lockup, pill) and never under reduced motion, in gzip bytes. 6.6 kB measured
- * (esbuild, minified). Found by file name; absent until a placement sets `motion`.
+ * a MotionBrandMark (or lockup, pill, logo, Buddy) and never under reduced motion, in gzip bytes.
+ * 8,416 B measured (2 files); Snap's dust chunk (1.2 kB, first Snap only) is its own file and not
+ * counted (esbuild, minified). Found by file name; absent until a placement sets `motion`.
  */
-export const BRAND_MOTION_BUDGET_BYTES = 7_300;
+export const BRAND_MOTION_BUDGET_BYTES = 9_300;
 /** Carried only by the brand motion chunk (BRAND_MOTION_MARKER in brand-motion.ts); no initial load may contain it. */
 export const BRAND_MOTION_MARKER = 'pb-brand-motion:engine';
 /** The shared Workbench chunks: no entry (SPA, scanner, docs, site) loads one. */

@@ -147,7 +147,7 @@ function markNodes({ shape, tone, state, scheme, paint, bake }: MarkOptions): Li
         });
     return [ringG(kids), { tag: 'g', a: { opacity: 0.35 }, kids: [core(shape, ink)] }];
   }
-  if (state === 'closed' || state === 'verified') {
+  if (state === 'closed' || state === 'sealed' || state === 'verified') {
     const kids = mono
       ? [closedSeg('currentColor')]
       : pal.closed.map((stroke, i) =>
@@ -161,6 +161,7 @@ function markNodes({ shape, tone, state, scheme, paint, bake }: MarkOptions): Li
         );
     const nodes = [ringG(kids), hidden(head)];
     if (state === 'verified') nodes.push(glyph('lc-check', check.d, ok, check.strokeWidth));
+    if (state === 'sealed') nodes.push(core(shape, ink));
     return nodes;
   }
   const kids = mono
@@ -224,12 +225,14 @@ export function liveCodeSvg(spec: LiveCodeSpec = {}): LiveCodeSvg {
   const size = spec.size ?? 24;
   const shape = liveCodeShape(size);
   const name = LIVE_CODE_COPY.name;
-  const label = state === 'open' || state === 'closed' ? name : `${name} ${state}`;
+  const label =
+    state === 'open' || state === 'closed' || state === 'sealed' ? name : `${name} ${state}`;
   const { paint, bake } = spec;
   const mono = tone === 'mono';
   const suffix: Record<LiveCodeState, string> = {
     open: '',
     closed: ' lc-closed',
+    sealed: ' lc-closed lc-sealed',
     verified: ' lc-ok',
     offline: ' lc-closed lc-off',
     expired: ' lc-closed lc-exp',

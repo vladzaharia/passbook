@@ -304,6 +304,41 @@ describe('owed removal', () => {
     ).not.toBeNull();
   });
 
+  it('shows the grant and the owed removal in the access view', async () => {
+    const { c, t } = await revokedWhileFrozen();
+    const view = async () =>
+      (await (await rig.h.call(`/api/v1/users/${t.id}/access`, { headers: c.headers })).json()) as {
+        adminGrant: boolean;
+        adminPending: boolean;
+      };
+    expect(await view()).toMatchObject({ adminGrant: false, adminPending: true });
+    rig.idp.frozen = false;
+    const u = await candidate();
+    await start(grantUrl(u.id), 'POST', c.headers);
+    const granted = (await (
+      await rig.h.call(`/api/v1/users/${u.id}/access`, { headers: c.headers })
+    ).json()) as { adminGrant: boolean; adminPending: boolean; platformAdmin: boolean };
+    expect(granted).toMatchObject({ adminGrant: true, adminPending: false, platformAdmin: false });
+  });
+
+  it('lists the member with name, email and the pin', async () => {
+    const c = await caller();
+    const t = await candidate();
+    await start(grantUrl(t.id), 'POST', c.headers);
+    (rig.h.env as { OIDC_PLATFORM_ADMIN_SUBJECTS?: string }).OIDC_PLATFORM_ADMIN_SUBJECTS =
+      t.subject;
+    const list = (await (await rig.h.call(membersUrl, { headers: c.headers })).json()) as {
+      items: { subject: string; email: string | null; pinned: boolean }[];
+    };
+    (rig.h.env as { OIDC_PLATFORM_ADMIN_SUBJECTS?: string }).OIDC_PLATFORM_ADMIN_SUBJECTS = '';
+    expect(list.items).toContainEqual(
+      expect.objectContaining({ subject: t.subject, email: t.email, pinned: true }),
+    );
+    expect(list.items).toContainEqual(
+      expect.objectContaining({ subject: c.subject, pinned: false }),
+    );
+  });
+
   it('shows pending in the members and refuses Confirm', async () => {
     const { c, t } = await revokedWhileFrozen();
     rig.idp.frozen = false;

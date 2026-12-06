@@ -2844,7 +2844,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.idp.retrieve", "GET", "/api/v1/platform/idp", false,
-		"", `{"connected":false,"state":"absent","transport":"service_binding","layout":"x","origin":"x","mode":"dry_run","frozen":false,"keyExpiresAt":0,"problems":["x"],"setupBlock":["x"],"issues":[{"code":"x","role":"x","severity":"blocks_setup","fix":"setup"}],"signup":{"allowUserSignups":"disabled","emailVerification":"disabled","requireUserEmail":false,"emailsVerified":false,"defaultGroups":0,"mail":false},"client":{"name":"x","id":"x","restricted":false,"allowedRoles":["x"],"logo":false,"callbacks":0},"budget":{},"lastScimAt":0,"drift":{},"breakerOpen":false}`,
+		"", `{"connected":false,"state":"absent","transport":"service_binding","layout":"x","origin":"x","mode":"dry_run","frozen":false,"keyExpiresAt":0,"problems":["x"],"setupBlock":["x"],"issues":[{"code":"x","role":"x","severity":"blocks_setup","fix":"setup"}],"signup":{"allowUserSignups":"disabled","emailVerification":"disabled","requireUserEmail":false,"emailsVerified":false,"defaultGroups":0,"mail":false},"client":{"name":"x","id":"x","restricted":false,"allowedRoles":["x"],"logo":false,"callbacks":0},"budget":{},"lastScimAt":0,"drift":{},"breakerOpen":false,"protectedMembers":false}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Idp.Retrieve(ctx)
 		},
@@ -2894,7 +2894,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.admins.list", "GET", "/api/v1/platform/idp/groups/platform_admin/members", false,
-		"", `{"items":[{"subject":"x","userId":"x","source":"passbook","createdAt":0,"pending":false}],"nextCursor":null}`,
+		"", `{"items":[{"subject":"x","userId":"x","name":"x","email":"x","pinned":false,"source":"passbook","createdAt":0,"pending":false}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Admins.List(ctx, nil).All(ctx)
 		},
@@ -2937,7 +2937,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.groups.members.list", "GET", "/api/v1/platform/idp/groups/id1/members", false,
-		"", `{"items":[{"id":"x","subject":"x","userId":"x","source":"manual","createdAt":0}],"nextCursor":null}`,
+		"", `{"items":[{"id":"x","subject":"x","userId":"x","name":"x","email":"x","source":"manual","createdAt":0}],"nextCursor":null}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Groups.Members.List(ctx, "id1", nil).All(ctx)
 		},
@@ -4233,7 +4233,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.users.access.retrieve", "GET", "/api/v1/users/id1/access", false,
-		"", `{"userId":"x","connected":false,"platformAdmin":false,"disabled":false,"linked":false,"account":{"class":"created","disabledInIdp":false},"roles":[{"role":"console","wanted":false,"present":false,"presence":"none","held":false,"memberships":[{"org":{"id":"x","name":"x"}}],"sponsorships":[{"org":{"id":"x","name":"x"}}],"grantedAt":0,"error":"x"}]}`,
+		"", `{"userId":"x","connected":false,"platformAdmin":false,"adminGrant":false,"adminPending":false,"inUsersGroup":false,"disabled":false,"linked":false,"account":{"class":"created","disabledInIdp":false},"roles":[{"role":"console","wanted":false,"present":false,"presence":"none","held":false,"memberships":[{"org":{"id":"x","name":"x"}}],"sponsorships":[{"org":{"id":"x","name":"x"}}],"grantedAt":0,"error":"x"}]}`,
 		func(ctx context.Context, c *Client, _ []byte) (any, error) {
 			return c.Platform.Users.Access.Retrieve(ctx, "id1")
 		},
@@ -4276,7 +4276,7 @@ var generatedOps = []opCase{
 	},
 	{
 		"platform.users.roles.set", "POST", "/api/v1/users/id1/roles", false,
-		`{"role":"developer","grant":false}`, `{"userId":"x","connected":false,"platformAdmin":false,"disabled":false,"linked":false,"account":{"class":"created","disabledInIdp":false},"roles":[{"role":"console","wanted":false,"present":false,"presence":"none","held":false,"memberships":[{"org":{"id":"x","name":"x"}}],"sponsorships":[{"org":{"id":"x","name":"x"}}],"grantedAt":0,"error":"x"}]}`,
+		`{"role":"developer","grant":false}`, `{"userId":"x","connected":false,"platformAdmin":false,"adminGrant":false,"adminPending":false,"inUsersGroup":false,"disabled":false,"linked":false,"account":{"class":"created","disabledInIdp":false},"roles":[{"role":"console","wanted":false,"present":false,"presence":"none","held":false,"memberships":[{"org":{"id":"x","name":"x"}}],"sponsorships":[{"org":{"id":"x","name":"x"}}],"grantedAt":0,"error":"x"}]}`,
 		func(ctx context.Context, c *Client, body []byte) (any, error) {
 			var b PlatformUsersRolesSetBody
 			if err := json.Unmarshal(body, &b); err != nil {

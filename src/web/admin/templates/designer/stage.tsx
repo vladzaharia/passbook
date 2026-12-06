@@ -1,5 +1,6 @@
 import { lazy, Suspense, useMemo } from 'react';
 import { resolvePaper } from '@/passkit/template/paper-schema.ts';
+import type { TemplateManifest } from '@/passkit/types.ts';
 import {
   CHANNELS,
   type ChannelStatus,
@@ -120,6 +121,7 @@ export function DesignerStage({
         <DesignerPreview
           {...card}
           assetOverrides={assetOverrides}
+          manifest={manifest as unknown as TemplateManifest}
           {...(target ? { target } : {})}
         />
       }

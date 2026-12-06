@@ -20,6 +20,8 @@ export interface ScanStaffRow {
   pinResetRequired: boolean;
   disabledAt: number | null;
   updatedAt: number;
+  /** The person may use identify mode on a device that does not allow it for everyone. */
+  identify: boolean;
   /** The PassBook person linked to this staff row, or null while unlinked. */
   userId: string | null;
   /** Trigger-owned; read in the same row as the PIN hash and role (non-enumerable). */
@@ -38,6 +40,7 @@ export interface StaffRaw {
   pin_reset_required: number;
   disabled_at: number | null;
   updated_at: number;
+  identify: number;
   user_id: string | null;
   auth_epoch: number;
   auth_bump?: number;
@@ -55,6 +58,7 @@ export const toStaff = (r: StaffRaw): ScanStaffRow =>
       pinResetRequired: r.pin_reset_required === 1,
       updatedAt: r.updated_at,
       disabledAt: r.disabled_at,
+      identify: r.identify === 1,
       userId: r.user_id ?? null,
     } satisfies Omit<ScanStaffRow, 'authEpoch' | 'authBump'>,
     {
@@ -64,7 +68,7 @@ export const toStaff = (r: StaffRaw): ScanStaffRow =>
   ) as ScanStaffRow;
 
 export const COLUMNS =
-  'id, org_id, name, role, pin_hash, pin_set_at, pin_reset_required, disabled_at, updated_at, user_id, auth_epoch, auth_bump';
+  'id, org_id, name, role, pin_hash, pin_set_at, pin_reset_required, disabled_at, updated_at, identify, user_id, auth_epoch, auth_bump';
 
 export const staffStatement = (db: Db, orgId: string, id: string, tag = ''): D1PreparedStatement =>
   stmt(db, `${tag}SELECT ${COLUMNS} FROM scan_staff WHERE id = ? AND org_id = ?`, [id, orgId]);
