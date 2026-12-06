@@ -138,11 +138,19 @@ async function buildScreen(ctx: ServiceContext, actor: ScanActor): Promise<Kiosk
           const row = byId.get(id);
           return row ? [row] : [];
         });
-  const shown = ordered.slice(0, KIOSK_ACCEPTED_PASS_CAP);
   const accent = (await orgBrandOf(ctx, actor.orgId)).accent;
-  const resolved = (
-    await Promise.all(shown.map((r) => passOf(ctx, actor, r, sessionKey, accent)))
-  ).filter((p): p is KioskAcceptedPass => p !== null);
+  // Skipped templates make room for the next ones, within two batches so a config load stays cheap.
+  const resolved: KioskAcceptedPass[] = [];
+  for (
+    let at = 0;
+    at < KIOSK_ACCEPTED_PASS_CAP * 2 && resolved.length < KIOSK_ACCEPTED_PASS_CAP;
+  ) {
+    const batch = ordered.slice(at, at + KIOSK_ACCEPTED_PASS_CAP - resolved.length);
+    if (batch.length === 0) break;
+    at += batch.length;
+    const got = await Promise.all(batch.map((r) => passOf(ctx, actor, r, sessionKey, accent)));
+    resolved.push(...got.filter((p): p is KioskAcceptedPass => p !== null));
+  }
   // The session's order holds; an `all` door lists by name, which the query already did.
   const nfcTags =
     (settings?.nfcReader.use ?? false) &&

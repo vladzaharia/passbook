@@ -133,6 +133,25 @@ describe('KioskConfig.screen', () => {
     }
   });
 
+  it('fills the list past a pass that cannot be resolved', async () => {
+    const ids = [templateId];
+    for (let i = 0; i < 13; i++) ids.push(await kit.scanTemplate(`Pass ${i}`, SCAN));
+    const k = await pairKiosk(kit, templateId, {}, { templateIds: ids });
+    const real = builder.resolveTemplate;
+    const spy = vi
+      .spyOn(builder, 'resolveTemplate')
+      .mockImplementation((ctx, orgId, id) =>
+        id === ids[1] ? Promise.reject({ status: 404 }) : real(ctx, orgId, id),
+      );
+    try {
+      const screen = (await configOf(k.headers)).config.screen;
+      expect(screen?.passes).toHaveLength(KIOSK_ACCEPTED_PASS_CAP);
+      expect(screen?.more).toBe(2);
+    } finally {
+      spy.mockRestore();
+    }
+  });
+
   it('accept-all query puts the org templates before platform ones', async () => {
     const platform = await kit.scanTemplate('A platform', SCAN);
     const own = await kit.scanTemplate('Z own', SCAN);
