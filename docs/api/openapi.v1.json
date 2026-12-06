@@ -156033,7 +156033,7 @@
                           "step": {
                             "type": "integer",
                             "minimum": 0,
-                            "maximum": 50
+                            "maximum": 120
                           },
                           "version": {
                             "type": "integer",
@@ -156042,6 +156042,55 @@
                           },
                           "updatedAt": {
                             "type": "integer"
+                          },
+                          "kind": {
+                            "type": "string",
+                            "enum": [
+                              "tour",
+                              "lesson"
+                            ]
+                          },
+                          "chapter": {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 20
+                          },
+                          "context": {
+                            "type": [
+                              "object",
+                              "null"
+                            ],
+                            "properties": {
+                              "deviceId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              },
+                              "scannerId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              },
+                              "sessionId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              },
+                              "templateId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              },
+                              "passId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              },
+                              "eventId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              },
+                              "bundleId": {
+                                "type": "string",
+                                "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                              }
+                            },
+                            "additionalProperties": false
                           }
                         },
                         "required": [
@@ -156049,11 +156098,14 @@
                           "status",
                           "step",
                           "version",
-                          "updatedAt"
+                          "updatedAt",
+                          "kind",
+                          "chapter",
+                          "context"
                         ],
                         "additionalProperties": false
                       },
-                      "maxItems": 100
+                      "maxItems": 200
                     }
                   },
                   "required": [
@@ -156064,11 +156116,22 @@
                 "example": {
                   "items": [
                     {
-                      "tourId": "northwind",
+                      "tourId": "console",
                       "status": "done",
                       "step": 39,
                       "version": 3,
-                      "updatedAt": 1795399200000
+                      "updatedAt": 1795399200000,
+                      "kind": "tour",
+                      "chapter": 20,
+                      "context": {
+                        "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                        "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                        "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                        "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                        "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                        "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
+                        "bundleId": "0193a1b2-7c00-7000-8000-000000000032"
+                      }
                     }
                   ]
                 }
@@ -156123,6 +156186,17 @@
             "required": true,
             "name": "tourId",
             "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": false,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
           }
         ],
         "requestBody": {
@@ -156144,12 +156218,55 @@
                   "step": {
                     "type": "integer",
                     "minimum": 0,
-                    "maximum": 50
+                    "maximum": 120
                   },
                   "version": {
                     "type": "integer",
                     "minimum": 1,
                     "maximum": 10000
+                  },
+                  "chapter": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 20,
+                    "default": 0
+                  },
+                  "context": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "deviceId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      },
+                      "scannerId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      },
+                      "sessionId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      },
+                      "templateId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      },
+                      "passId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      },
+                      "eventId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      },
+                      "bundleId": {
+                        "type": "string",
+                        "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                      }
+                    },
+                    "additionalProperties": false
                   }
                 },
                 "required": [
@@ -156162,7 +156279,12 @@
               "example": {
                 "status": "done",
                 "step": 39,
-                "version": 3
+                "version": 3,
+                "chapter": 20,
+                "context": {
+                  "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                  "scannerId": "0193a1b2-7c00-7000-8000-000000000031"
+                }
               }
             }
           }
@@ -156191,7 +156313,7 @@
                     "step": {
                       "type": "integer",
                       "minimum": 0,
-                      "maximum": 50
+                      "maximum": 120
                     },
                     "version": {
                       "type": "integer",
@@ -156200,6 +156322,55 @@
                     },
                     "updatedAt": {
                       "type": "integer"
+                    },
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "tour",
+                        "lesson"
+                      ]
+                    },
+                    "chapter": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 20
+                    },
+                    "context": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "properties": {
+                        "deviceId": {
+                          "type": "string",
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                        },
+                        "scannerId": {
+                          "type": "string",
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                        },
+                        "sessionId": {
+                          "type": "string",
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                        },
+                        "templateId": {
+                          "type": "string",
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                        },
+                        "passId": {
+                          "type": "string",
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                        },
+                        "eventId": {
+                          "type": "string",
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                        },
+                        "bundleId": {
+                          "type": "string",
+                          "pattern": "^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                        }
+                      },
+                      "additionalProperties": false
                     }
                   },
                   "required": [
@@ -156207,16 +156378,30 @@
                     "status",
                     "step",
                     "version",
-                    "updatedAt"
+                    "updatedAt",
+                    "kind",
+                    "chapter",
+                    "context"
                   ],
                   "additionalProperties": false
                 },
                 "example": {
-                  "tourId": "northwind",
+                  "tourId": "console",
                   "status": "done",
                   "step": 39,
                   "version": 3,
-                  "updatedAt": 1795399200000
+                  "updatedAt": 1795399200000,
+                  "kind": "tour",
+                  "chapter": 20,
+                  "context": {
+                    "deviceId": "0193a1b2-7c00-7000-8000-000000000012",
+                    "scannerId": "0193a1b2-7c00-7000-8000-000000000031",
+                    "sessionId": "0193a1b2-7c00-7000-8000-000000000091",
+                    "templateId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                    "passId": "0193a1b2-7c00-7000-8000-0000000000c1",
+                    "eventId": "0193a1b2-7c00-7000-8000-0000000000e1",
+                    "bundleId": "0193a1b2-7c00-7000-8000-000000000032"
+                  }
                 }
               }
             }
@@ -156241,13 +156426,18 @@
         },
         "x-sign-in": "idp",
         "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
           "FORBIDDEN",
           "IDP_SIGN_IN_REQUIRED",
+          "LESSON_CONTEXT_NOT_FOUND",
           "NOT_FOUND",
+          "ORG_FORBIDDEN",
           "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
           "TOUR_NOT_FOUND",
           "UNAUTHENTICATED",
-          "VALIDATION"
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
         ]
       }
     },
@@ -157662,6 +157852,689 @@
           "SESSION_NOT_FOUND",
           "UNAUTHENTICATED",
           "VALIDATION"
+        ]
+      }
+    },
+    "/api/v1/practice": {
+      "get": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "List my practice items",
+        "tags": [
+          "rehearsal"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9-]{1,39}$"
+            },
+            "required": false,
+            "name": "lessonId",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{1,39}$"
+                          },
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "label": {
+                            "type": "string",
+                            "maxLength": 120
+                          },
+                          "lessonId": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{1,39}$"
+                          },
+                          "piece": {
+                            "type": [
+                              "string",
+                              "null"
+                            ],
+                            "pattern": "^[a-z][a-z0-9-]{0,39}(:[a-z0-9-]{1,40})?$"
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "label",
+                          "lessonId",
+                          "piece"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 500
+                    }
+                  },
+                  "required": [
+                    "items"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "items": [
+                    {
+                      "kind": "northwind",
+                      "id": "0193a1b2-7c00-7000-8000-4d5a5008d182",
+                      "label": "Test template",
+                      "lessonId": "first-pass",
+                      "piece": "pass:alex"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "rehearsal.getPractice",
+        "x-sdk": {
+          "resource": "rehearsal.practice",
+          "method": "list",
+          "sdk": false,
+          "reason": "Signed-in people only; API keys are refused."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PRACTICE_NOT_FOUND",
+          "PRACTICE_TEST_ONLY",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/practice/kit": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Make the practice kit of a lesson",
+        "tags": [
+          "rehearsal"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lessonId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{1,39}$"
+                  },
+                  "pieces": {
+                    "type": "array",
+                    "items": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{0,39}(:[a-z0-9-]{1,40})?$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 12
+                  }
+                },
+                "required": [
+                  "lessonId",
+                  "pieces"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "lessonId": "first-pass",
+                "pieces": [
+                  "pass:alex"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "pieces": {
+                      "type": "object",
+                      "additionalProperties": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{1,39}$"
+                          },
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id"
+                        ],
+                        "additionalProperties": false
+                      }
+                    }
+                  },
+                  "required": [
+                    "pieces"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "pieces": {
+                    "tier": {
+                      "kind": "northwind",
+                      "id": "0193a1b2-7c00-7000-8000-fd68903952ff"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "rehearsal.postPracticeKit",
+        "x-sdk": {
+          "resource": "rehearsal.practice",
+          "method": "makeKit",
+          "sdk": false,
+          "reason": "Signed-in people only; API keys are refused."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PRACTICE_NOT_FOUND",
+          "PRACTICE_PIECE_UNKNOWN",
+          "PRACTICE_TEST_ONLY",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/practice/items": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Mark something I made in a lesson as practice",
+        "tags": [
+          "rehearsal"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lessonId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{1,39}$"
+                  },
+                  "kind": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{1,39}$"
+                  },
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "lessonId",
+                  "kind",
+                  "id"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "lessonId": "first-pass",
+                "kind": "northwind",
+                "id": "0193a1b2-7c00-7000-8000-415a24de3aec"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{1,39}$"
+                    },
+                    "id": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 64
+                    },
+                    "label": {
+                      "type": "string",
+                      "maxLength": 120
+                    },
+                    "lessonId": {
+                      "type": "string",
+                      "pattern": "^[a-z][a-z0-9-]{1,39}$"
+                    },
+                    "piece": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[a-z][a-z0-9-]{0,39}(:[a-z0-9-]{1,40})?$"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "id",
+                    "label",
+                    "lessonId",
+                    "piece"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "kind": "northwind",
+                  "id": "0193a1b2-7c00-7000-8000-415a24de3aec",
+                  "label": "Test pass",
+                  "lessonId": "first-pass",
+                  "piece": "pass:alex"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "rehearsal.postPracticeItems",
+        "x-sdk": {
+          "resource": "rehearsal.practice",
+          "method": "mark",
+          "sdk": false,
+          "reason": "Signed-in people only; API keys are refused."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PRACTICE_LESSON_NOT_STAMPED",
+          "PRACTICE_NOT_FOUND",
+          "PRACTICE_TEST_ONLY",
+          "PRACTICE_TOO_OLD",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/practice/keep": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Keep what a lesson made",
+        "tags": [
+          "rehearsal"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lessonId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{1,39}$"
+                  }
+                },
+                "required": [
+                  "lessonId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "lessonId": "first-pass"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "kept": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "kept"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "kept": 14
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "rehearsal.postPracticeKeep",
+        "x-sdk": {
+          "resource": "rehearsal.practice",
+          "method": "keep",
+          "sdk": false,
+          "reason": "Signed-in people only; API keys are refused."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PRACTICE_NOT_FOUND",
+          "PRACTICE_TEST_ONLY",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
+        ]
+      }
+    },
+    "/api/v1/practice/discard": {
+      "post": {
+        "security": [
+          {
+            "session": []
+          }
+        ],
+        "x-human-only": true,
+        "summary": "Discard what a lesson made",
+        "tags": [
+          "rehearsal"
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "orgId",
+            "in": "query",
+            "x-platform-only": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "lessonId": {
+                    "type": "string",
+                    "pattern": "^[a-z][a-z0-9-]{1,39}$"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "example": {
+                "lessonId": "first-pass"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "discarded": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "failed": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "kind": {
+                            "type": "string",
+                            "pattern": "^[a-z][a-z0-9-]{1,39}$"
+                          },
+                          "id": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 64
+                          },
+                          "reason": {
+                            "type": "string",
+                            "enum": [
+                              "LIVE",
+                              "IN_USE",
+                              "FAILED"
+                            ]
+                          }
+                        },
+                        "required": [
+                          "kind",
+                          "id",
+                          "reason"
+                        ],
+                        "additionalProperties": false
+                      },
+                      "maxItems": 500
+                    }
+                  },
+                  "required": [
+                    "discarded",
+                    "failed"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "discarded": 5,
+                  "failed": [
+                    {
+                      "kind": "northwind",
+                      "id": "0193a1b2-7c00-7000-8000-0f6bc4898b42",
+                      "reason": "LIVE"
+                    }
+                  ]
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        },
+        "operationId": "rehearsal.postPracticeDiscard",
+        "x-sdk": {
+          "resource": "rehearsal.practice",
+          "method": "discard",
+          "sdk": false,
+          "reason": "Signed-in people only; API keys are refused."
+        },
+        "x-sign-in": "idp",
+        "x-codes": [
+          "CONSOLE_ACCESS_REQUIRED",
+          "FORBIDDEN",
+          "IDP_SIGN_IN_REQUIRED",
+          "NOT_FOUND",
+          "ORG_FORBIDDEN",
+          "PRACTICE_NOT_FOUND",
+          "PRACTICE_TEST_ONLY",
+          "RATE_LIMITED",
+          "SANDBOX_TEST_ONLY",
+          "UNAUTHENTICATED",
+          "VALIDATION",
+          "WORKBENCH_TEST_ONLY"
         ]
       }
     },

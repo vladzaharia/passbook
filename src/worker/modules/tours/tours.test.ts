@@ -1,6 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { expectProblem } from '../../../../test/helpers/denial.ts';
-import { fixtures, makeApiKey, makeSession, makeUser } from '../../../../test/helpers/index.ts';
+import {
+  fixtures,
+  makeApiKey,
+  makeOrg,
+  makeSession,
+  makeUser,
+} from '../../../../test/helpers/index.ts';
+import { run } from '../../platform/db.ts';
 import { harness, type TestHarness } from '../auth/test-support.ts';
 
 let h: TestHarness;
@@ -111,7 +118,7 @@ describe('my tours', () => {
   it('bounds step and version', async () => {
     const s = await consoleUser();
     for (const body of [
-      { ...state, step: 51 },
+      { ...state, step: 121 },
       { ...state, version: 0 },
       { ...state, version: 10_001 },
     ])
@@ -132,5 +139,56 @@ describe('my tours', () => {
     const s = await makeSession(f(), { userId: user.id, amr: 'magic_link' });
     expect((await h.call('/api/v1/me/tours', { headers: s.headers })).status).toBe(403);
     expect((await put(s.headers, 'console', state)).status).toBe(403);
+  });
+});
+
+async function grantMember(userId: string, orgId: string) {
+  const fx = f();
+  const invitationId = fx.ids.id();
+  const now = h.clock.now();
+  await run(
+    h.env.DB,
+    `INSERT INTO org_invitations
+      (id, org_id, email, roles, token_hash, created_at, expires_at, accepted_at)
+     SELECT ?, ?, primary_email, ?, ?, ?, ?, ? FROM users WHERE id = ?`,
+    [invitationId, orgId, '["org_admin"]', fx.ids.token(), now, now + 3600_000, now, userId],
+  );
+  await run(
+    h.env.DB,
+    `INSERT INTO org_memberships (id, org_id, user_id, invitation_id, roles, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)`,
+    [fx.ids.id(), orgId, userId, invitationId, '["org_admin"]', now],
+  );
+}
+
+describe('lessons', () => {
+  const lesson = (headers: Record<string, string>, orgId: string, body: object) =>
+    h.call(`/api/v1/me/tours/rehearsal-sample?orgId=${orgId}`, {
+      method: 'PUT',
+      headers,
+      json: body,
+    });
+  const base = { status: 'started', step: 0, version: 1, chapter: 0, context: null };
+
+  it('refuses a context id that is not in the org', async () => {
+    const s = await consoleUser();
+    const org = await makeOrg(f());
+    await grantMember(s.userId, org.id);
+    const res = await lesson(s.headers, org.id, {
+      ...base,
+      context: { passId: '0191a000-0000-7000-8000-000000000001' },
+    });
+    await expectProblem(res, 404, 'LESSON_CONTEXT_NOT_FOUND');
+  });
+
+  it('never lets an offer replace progress, and resumes after a version bump', async () => {
+    const s = await consoleUser();
+    const org = await makeOrg(f());
+    await grantMember(s.userId, org.id);
+    await lesson(s.headers, org.id, { ...base, step: 2, chapter: 1 });
+    await lesson(s.headers, org.id, { ...base, status: 'offered', step: 0 });
+    expect((await list(s.headers)).items[0]).toMatchObject({ status: 'started', step: 2 });
+    await lesson(s.headers, org.id, { ...base, version: 2, step: 0, chapter: 0 });
+    expect((await list(s.headers)).items[0]).toMatchObject({ status: 'started', step: 0 });
   });
 });

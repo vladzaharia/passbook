@@ -4531,8 +4531,16 @@
     "STEP_UP_REQUIRED"
   ],
   "me put /tours/{tourId}": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "LESSON_CONTEXT_NOT_FOUND",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "SANDBOX_TEST_ONLY",
     "TOUR_NOT_FOUND",
-    "UNAUTHENTICATED"
+    "UNAUTHENTICATED",
+    "VALIDATION",
+    "WORKBENCH_TEST_ONLY"
   ],
   "message-rules delete /{id}": [
     "CONSOLE_ACCESS_REQUIRED",
@@ -8884,6 +8892,64 @@
   ],
   "public post /{token}": [
     "TOKEN_SEAL_MISMATCH"
+  ],
+  "rehearsal get /": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PRACTICE_NOT_FOUND",
+    "PRACTICE_TEST_ONLY",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "rehearsal post /discard": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PRACTICE_NOT_FOUND",
+    "PRACTICE_TEST_ONLY",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "rehearsal post /items": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PRACTICE_LESSON_NOT_STAMPED",
+    "PRACTICE_NOT_FOUND",
+    "PRACTICE_TEST_ONLY",
+    "PRACTICE_TOO_OLD",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "rehearsal post /keep": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PRACTICE_NOT_FOUND",
+    "PRACTICE_TEST_ONLY",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
+  ],
+  "rehearsal post /kit": [
+    "CONSOLE_ACCESS_REQUIRED",
+    "FORBIDDEN",
+    "NOT_FOUND",
+    "ORG_FORBIDDEN",
+    "PRACTICE_NOT_FOUND",
+    "PRACTICE_PIECE_UNKNOWN",
+    "PRACTICE_TEST_ONLY",
+    "SANDBOX_TEST_ONLY",
+    "UNAUTHENTICATED",
+    "WORKBENCH_TEST_ONLY"
   ],
   "retention get /orgs/{orgId}/retention/holds": [
     "ORG_NOT_FOUND"
