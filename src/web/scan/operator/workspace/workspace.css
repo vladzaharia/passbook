@@ -130,6 +130,11 @@
 .op-app[data-input="touch"] {
   grid-template-rows: 56px minmax(0, 1fr);
 }
+/* Touch keeps the status row only for Call manager, at a touch height. */
+.op-app[data-input="touch"][data-call] {
+  grid-template-rows: 56px minmax(0, 1fr) 44px;
+}
+
 /* The on-screen keyboard only pads the scroll extent: no layout moves. */
 .op-app[data-input="touch"] .op-panel {
   padding-bottom: var(--kb);
