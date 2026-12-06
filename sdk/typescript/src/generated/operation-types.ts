@@ -2405,6 +2405,242 @@ export type TerminalActBody = TerminalActParams;
 /** Response of `terminal.act`. */
 export type TerminalActResult = ScanOutcome;
 
+/** Request body of `terminal.identify`. */
+export type TerminalIdentifyBody = {
+  idempotencyKey: string;
+  input: {
+    code: string;
+    method: "camera" | "wedge" | "nfc" | "manual";
+  } | {
+    passId: string;
+    method: "manual";
+  } | {
+    tag: {
+      uid?: string;
+      uidRandom?: boolean;
+      tech: "a" | "b" | "isodep" | "v" | "f" | "unknown";
+      type?: "type2" | "type3" | "type4" | "type5" | "classic" | "unknown";
+      chip?: string;
+      ndefWritable?: boolean;
+      capacity?: number;
+      locked?: boolean;
+      ndef?: {
+        type: "U" | "T";
+        value: string;
+      };
+      incomplete?: boolean;
+      record?: string;
+      source: "native" | "webnfc" | "reader" | "keyboard";
+    };
+    method: "nfc";
+    passId?: string;
+    chooseOf?: string;
+    choice?: number;
+  };
+  clientTs: number;
+  dayStart?: number;
+  scope?: {
+    setupId?: string;
+    orgId: string;
+    eventId?: string;
+    templateIds?: Array<string>;
+    timeZone: string;
+  };
+  via: "scan" | "lookup" | "help";
+  helpRequestId?: string;
+};
+
+/** Response of `terminal.identify`. */
+export type TerminalIdentifyResult = {
+  id: string;
+  at: number;
+  outcome: "identified" | "not_found" | "refused";
+  reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose";
+  record?: {
+    holder: {
+      title: string;
+      subtitle: string | null;
+      photoUrl: string | null;
+      display: {
+        v: 1;
+        screen: "ready" | "ok" | "heads_up" | "refused";
+        templateVersion: string;
+        variant: string | null;
+        identity: {
+          holder: string;
+          initials: string;
+          photo: {
+            url: string | null;
+            alt: string;
+          } | null;
+        };
+        header: {
+          icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+          title: string | null;
+          titleLines: 1 | 2;
+          meta: string | null;
+          chips: Array<{
+            id: string;
+            text: string;
+            tone: "neutral" | "teal" | "violet" | "gold";
+            icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+          }>;
+        };
+        panels: Array<{
+          id: string;
+          kind: "membership" | "loyalty" | "balance" | "ticket" | "offer" | "access" | "details" | "note" | "custom";
+          title: string | null;
+          icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+          tone: "neutral" | "teal" | "violet" | "gold" | null;
+          rows: Array<{
+            type: "heading";
+            id: string;
+            text: string;
+            detail: string | null;
+          } | {
+            type: "field";
+            id: string;
+            label: string;
+            value: string;
+            icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+            strong: boolean;
+          } | {
+            type: "big";
+            id: string;
+            label: string | null;
+            value: string;
+            unit: string | null;
+            tone: "neutral" | "teal" | "violet" | "gold" | null;
+          } | {
+            type: "columns";
+            id: string;
+            size: "big" | "normal";
+            oneLine: boolean;
+            items: Array<{
+              label: string;
+              value: string;
+            }>;
+          } | {
+            type: "progress";
+            id: string;
+            value: number;
+            goal: number;
+            before: number | null;
+            style: "stamps" | "bar";
+            icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+            rewards: number;
+            caption: string;
+          } | {
+            type: "money";
+            id: string;
+            label: string | null;
+            amount: number;
+            currency: string | null;
+            text: string;
+            before: number | null;
+            change: number | null;
+            low: boolean;
+            pending: Array<string>;
+          } | {
+            type: "history";
+            id: string;
+            items: Array<{
+              at: number | null;
+              when: string | null;
+              amount: string | null;
+              delta: number | null;
+              where: string | null;
+              label: string | null;
+              elsewhere: boolean;
+            }>;
+            empty: string | null;
+          } | {
+            type: "image";
+            id: string;
+            source: "thumbnail" | "strip";
+            url: string | null;
+            alt: string;
+            title: string | null;
+            detail: string | null;
+          } | {
+            type: "chips";
+            id: string;
+            items: Array<{
+              id: string;
+              text: string;
+              tone: "neutral" | "teal" | "violet" | "gold";
+              icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+            }>;
+          } | {
+            type: "list";
+            id: string;
+            pair: boolean;
+            oneLine: boolean;
+            items: Array<{
+              id: string;
+              icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+              text: string;
+              detail: string | null;
+            }>;
+          } | {
+            type: "note";
+            id: string;
+            text: string;
+            tone: "neutral" | "info" | "attention";
+            icon?: "user" | "users" | "child" | "accessible" | "id-card" | "crown" | "star" | "gem" | "award" | "medal" | "trophy" | "sparkles" | "ticket" | "door-open" | "armchair" | "map-pin" | "mic" | "music" | "parking" | "key" | "cloakroom" | "coffee" | "utensils" | "wine" | "cake" | "vegetarian" | "gluten-free" | "gift" | "stamp" | "coins" | "wallet" | "card" | "percent" | "tag" | "dumbbell" | "pool" | "health" | "info" | "hand" | "calendar" | "infinity" | "clock" | "plane" | null;
+          } | {
+            type: "divider";
+            id: string;
+          }>;
+        }>;
+        notes: {
+          staff: string | null;
+          refused: string | null;
+        };
+      } | null;
+    };
+    passes: Array<{
+      passId: string;
+      title: string;
+      status: "active" | "voided" | "expired" | "removed";
+      validity: {
+        from: number | null;
+        until: number | null;
+      };
+      inNow: {
+        since: number;
+      } | null;
+      rolling?: {
+        fresh: true;
+      };
+      actions: Array<{
+        id: "check_in";
+        label: string;
+        allowed: boolean;
+        reason?: "not_found" | "code_replaced" | "ambiguous" | "test_pass" | "live_pass" | "not_accepted" | "wrong_event" | "removed" | "voided" | "expired" | "no_balance" | "card_full" | "managed_elsewhere" | "limit_reached" | "zone_not_included" | "outside_hours" | "guest_expired" | "guest_visits_used" | "suspended" | "tag_lost" | "tag_not_allowed" | "tag_invalid" | "tag_expired" | "channel_off" | "print_replaced" | "print_voided" | "code_expired" | "code_used" | "level_too_low" | "rolling_failed" | "rolling_static" | "already_done" | "cooldown" | "not_yet_valid" | "ended" | "capacity_full" | "check_required" | "needs_approval" | "stale" | "in_progress" | "still_inside" | "not_inside" | "choose";
+      }>;
+    }>;
+    recent: Array<{
+      scanId: string;
+      at: number;
+      actionLabel: string;
+      outcome: "ok" | "heads_up" | "refused" | "ready";
+      scannerName: string;
+    }>;
+    notes?: {
+      items: Array<{
+        id: string;
+        at: number;
+        body: string;
+        by: string;
+        own: boolean;
+        edited: boolean;
+      }>;
+      total: number;
+    };
+  };
+};
+
 /** Request body of `terminal.resolve`. */
 export type TerminalResolveBody = TerminalResolveParams;
 
