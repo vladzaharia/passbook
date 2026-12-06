@@ -15,9 +15,11 @@ async function sessionOf(f: Awaited<ReturnType<typeof activityFixture>>) {
 }
 
 const asOperator = (f: Awaited<ReturnType<typeof activityFixture>>) =>
-  run(f.kit.env.DB, "UPDATE scanning_devices SET effective_surface='operator' WHERE scanner_id=?", [
-    f.scanner.id,
-  ]);
+  run(
+    f.kit.env.DB,
+    "UPDATE scanning_devices SET surface='operator', effective_surface='operator' WHERE scanner_id=?",
+    [f.scanner.id],
+  );
 
 async function insertScan(
   f: Awaited<ReturnType<typeof activityFixture>>,
