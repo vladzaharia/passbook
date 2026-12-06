@@ -35,10 +35,7 @@ import { TRAY_CASES, TrayVisual } from './visual-trays.tsx';
 import './visual-gallery.css';
 
 const ID = '01900000-0000-7000-8000-000000000001';
-const BRANDING = {
-  accent: '#0f766e',
-  logo: { sha: 'a'.repeat(64), w: 480, h: 150 },
-};
+const BRANDING = { accent: '#0f766e', logo: { sha: 'a'.repeat(64), w: 480, h: 150 } };
 
 class VisualSocket {
   static readonly OPEN = 1;
