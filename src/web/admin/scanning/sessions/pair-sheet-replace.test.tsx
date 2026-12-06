@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
 import { resetModeForTests } from '@/web/lib/mode.ts';
-import { json, membershipFixture, renderApp } from '@/web/lib/test-utils.tsx';
+import { json, membershipFixture, problem, renderApp } from '@/web/lib/test-utils.tsx';
 import { pairingFixture, scannerFixture } from '../test-fixtures.ts';
 import { managedSession } from './test-fixtures.ts';
 
@@ -122,5 +122,66 @@ describe('Add scanner replacing a device', () => {
     const sheet = await open(srv);
     await sheet.findByText('0 paired');
     expect(sheet.queryByRole('combobox', { name: /^Replace device/ })).not.toBeInTheDocument();
+  });
+});
+
+describe('Add scanner picking among devices', () => {
+  it('keeps at most one copy and leaves none after A, B, A and Close', async () => {
+    const session = structuredClone(managedSession);
+    const first = session.devices[0] as ScanningDevice;
+    Object.assign(first, { signIn: 'paired', name: 'Front door' });
+    session.devices.push({ ...first, id: 'device-2', name: 'Gate 2' });
+    const live = new Map<string, string>();
+    let made = 0;
+    let collisions = 0;
+    const list = () => json({ items: [], nextCursor: null });
+    const handlers: Record<string, (url: URL, init?: RequestInit) => Response> = {
+      '/api/v1/scan-setups': list,
+      '/api/v1/templates/eligible': list,
+      '/api/v1/scan-events': list,
+      '/api/v1/scanning-sessions': () => json({ items: [session], nextCursor: null }),
+      '/api/v1/scanning-sessions/session-1': () => json(session),
+      '/api/v1/scanning-sessions/session-1/devices': (_url, init) => {
+        const name: string = JSON.parse(String(init?.body)).name ?? 'Phone';
+        if ([...live.values()].includes(name)) {
+          collisions += 1;
+          return problem(409, 'SCANNER_NAME_TAKEN', 'Name taken');
+        }
+        made += 1;
+        live.set(`c${made}`, name);
+        return json(
+          { ...first, id: `c${made}`, name, paired: false, pairing: pairingFixture() },
+          201,
+        );
+      },
+    };
+    for (let n = 1; n <= 12; n++) {
+      handlers[`/api/v1/scanners/c${n}/pairing`] = (_u, init) =>
+        init?.method === 'POST' ? json(pairingFixture()) : json({ state: 'waiting', device: null });
+      handlers[`/api/v1/scanners/c${n}/revoke`] = () => {
+        live.delete(`c${n}`);
+        return json(scannerFixture({ id: `c${n}`, status: 'revoked' }));
+      };
+    }
+    await renderApp('/admin/scanning/sessions/session-1?pair=1', {
+      session: 'admin',
+      memberships: [membershipFixture('o1', { orgName: 'Northwind', orgSlug: 'northwind' })],
+      selectedOrg: 'o1',
+      handlers,
+    });
+    const sheet = within(await screen.findByRole('dialog', { name: 'Pair devices' }));
+    const user = userEvent.setup();
+    const choose = async (label: string) => {
+      await user.click(await sheet.findByRole('combobox', { name: /^Replace device/ }));
+      await user.click(await screen.findByRole('option', { name: label }));
+    };
+    await choose('Replace Front door');
+    await choose('Replace Gate 2');
+    await choose('Replace Front door');
+    await waitFor(() => expect(live.size).toBe(1));
+    expect([...live.values()]).toEqual(['Front door (new)']);
+    await user.click(screen.getAllByRole('button', { name: 'Close' }).at(-1) as HTMLElement);
+    await waitFor(() => expect(live.size).toBe(0));
+    expect(collisions).toBe(0);
   });
 });

@@ -99,25 +99,39 @@ export function PairSheet({
   const live = useRef<string | null>(null);
   const row = useRef<Row | null>(null);
 
-  const mint = useCallback(async () => {
+  // Mints and revokes run one at a time, so a copy's name is free before the next copy is made.
+  const chain = useRef<Promise<unknown>>(Promise.resolve());
+  const serial = useCallback(<T,>(step: () => Promise<T>) => {
+    const run = chain.current.then(step);
+    chain.current = run.catch(() => undefined);
+    return run;
+  }, []);
+  // Bumped by every pick: a mint that finishes under an older pick is revoked, not shown.
+  const pickNo = useRef(0);
+
+  const mint = useCallback(() => {
     setError('');
-    try {
-      const old = targetRef.current;
-      const made =
-        old && session
-          ? await replacement(session, old)
-          : await add.mutateAsync({ surface: 'phone' });
-      if (closed.current) {
-        void revoke.mutateAsync(made.id).catch(() => undefined);
-        return;
+    const no = pickNo.current;
+    return serial(async () => {
+      if (closed.current || no !== pickNo.current) return;
+      try {
+        const old = targetRef.current;
+        const made =
+          old && session
+            ? await replacement(session, old)
+            : await add.mutateAsync({ surface: 'phone' });
+        if (closed.current || no !== pickNo.current) {
+          await revoke.mutateAsync(made.id).catch(() => undefined);
+          return;
+        }
+        live.current = made.id;
+        row.current = { id: made.id, name: made.name };
+        setCurrent({ id: made.id, name: made.name, pairing: made.pairing });
+      } catch (cause) {
+        setError(errorMessage(cause));
       }
-      live.current = made.id;
-      row.current = { id: made.id, name: made.name };
-      setCurrent({ id: made.id, name: made.name, pairing: made.pairing });
-    } catch (cause) {
-      setError(errorMessage(cause));
-    }
-  }, [add, revoke, session]);
+    });
+  }, [add, revoke, session, serial]);
   // A mint needs a recent sign-in: ask first, with the mint as the retry.
   const next = useCallback(
     () => runFresh(mint, { label: ADD_SCANNER_LABEL }).then(() => undefined),
@@ -170,7 +184,8 @@ export function PairSheet({
     const old = replaceable.find((d) => d.id === id);
     const gone = live.current;
     live.current = null;
-    if (gone) void revoke.mutateAsync(gone).catch(() => undefined);
+    pickNo.current += 1;
+    if (gone) void serial(() => revoke.mutateAsync(gone).catch(() => undefined));
     setCurrent(null);
     setTarget(old);
     targetRef.current = old;
@@ -204,6 +219,7 @@ export function PairSheet({
           {replaceable.length ? (
             <Select
               aria-label={COPY.action}
+              className="max-sm:min-h-11"
               value={target?.id ?? NEW}
               options={[
                 { value: NEW, label: 'New device' },
