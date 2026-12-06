@@ -17214,6 +17214,7 @@ class PlatformInvitationsCreateParams(_Model):
     developer: bool | None = None
     support: bool | None = None
     personal: bool | None = None
+    platformAdmin: bool | None = None
     org: PlatformInvitationsCreateParamsOrg1 | PlatformInvitationsCreateParamsOrg2 | None = None
 
 class PlatformInvitationsCreateParamsOrg1(_Model):
@@ -17235,6 +17236,7 @@ class PlatformInvitationsCreateResponse(_Model):
     developer: bool
     support: bool
     personal: bool
+    platformAdmin: bool
     org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
@@ -17257,6 +17259,7 @@ class PlatformInvitationsListItem(_Model):
     developer: bool
     support: bool
     personal: bool
+    platformAdmin: bool
     org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
@@ -17282,6 +17285,7 @@ class PlatformInvitationsListResponseItemsItem(_Model):
     developer: bool
     support: bool
     personal: bool
+    platformAdmin: bool
     org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int
@@ -17303,6 +17307,7 @@ class PlatformInvitationsResendResponse(_Model):
     developer: bool
     support: bool
     personal: bool
+    platformAdmin: bool
     org: _Dict[str, _Any] | None
     state: _Literal["pending", "accepted", "expired", "revoked"] | str
     createdAt: int

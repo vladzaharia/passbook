@@ -71050,6 +71050,10 @@
             "type": "boolean",
             "default": false
           },
+          "platformAdmin": {
+            "type": "boolean",
+            "default": false
+          },
           "org": {
             "oneOf": [
               {
@@ -71170,6 +71174,9 @@
           "personal": {
             "type": "boolean"
           },
+          "platformAdmin": {
+            "type": "boolean"
+          },
           "org": {
             "type": [
               "object",
@@ -71289,6 +71296,7 @@
           "developer",
           "support",
           "personal",
+          "platformAdmin",
           "org",
           "state",
           "createdAt",
@@ -71333,6 +71341,9 @@
                   "type": "boolean"
                 },
                 "personal": {
+                  "type": "boolean"
+                },
+                "platformAdmin": {
                   "type": "boolean"
                 },
                 "org": {
@@ -71451,6 +71462,7 @@
                 "developer",
                 "support",
                 "personal",
+                "platformAdmin",
                 "org",
                 "state",
                 "createdAt",
@@ -71517,6 +71529,9 @@
             "type": "boolean"
           },
           "personal": {
+            "type": "boolean"
+          },
+          "platformAdmin": {
             "type": "boolean"
           },
           "org": {
@@ -71638,6 +71653,7 @@
           "developer",
           "support",
           "personal",
+          "platformAdmin",
           "org",
           "state",
           "createdAt",
@@ -188208,6 +188224,7 @@
                   "developer": false,
                   "support": false,
                   "personal": false,
+                  "platformAdmin": false,
                   "org": {
                     "mode": "existing",
                     "id": "0193a1b2-7c00-7000-8000-0000000000a1",
@@ -188271,6 +188288,7 @@
           "ORG_SLUG_RESERVED",
           "ORG_SLUG_TAKEN",
           "PERSON_REQUIRED",
+          "PLATFORM_ADMIN_REQUIRED",
           "PLATFORM_INVITE_PENDING",
           "PROVISION_ORG_NOT_FOUND",
           "PROVISION_ORG_PERSONAL",
@@ -188361,6 +188379,7 @@
                       "developer": false,
                       "support": false,
                       "personal": false,
+                      "platformAdmin": false,
                       "org": {
                         "mode": "existing",
                         "id": "0193a1b2-7c00-7000-8000-0000000000a1",
@@ -188539,6 +188558,7 @@
                   "developer": false,
                   "support": false,
                   "personal": false,
+                  "platformAdmin": false,
                   "org": {
                     "mode": "existing",
                     "id": "0193a1b2-7c00-7000-8000-0000000000a1",
@@ -188602,6 +188622,7 @@
           "ORG_SLUG_RESERVED",
           "ORG_SLUG_TAKEN",
           "PERSON_REQUIRED",
+          "PLATFORM_ADMIN_REQUIRED",
           "PLATFORM_INVITE_CONFLICT",
           "PLATFORM_INVITE_PENDING",
           "PROVISION_ORG_NOT_FOUND",

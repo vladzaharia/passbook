@@ -20,6 +20,8 @@ export interface FakeAccount {
   confirmedAt: Map<string, number>;
   disabled: boolean;
   isAdmin: boolean;
+  /** A member of a legacy admin group, which the binding never edits. */
+  legacyAdmin?: boolean;
   email?: string;
   emailVerified: boolean;
   /** Claims other apps set: kept byte for byte, counted, never shown. */
@@ -53,7 +55,7 @@ export const RESERVED_CLAIMS = new Set(
 export const GROUP_KEY = /^[a-z][a-z0-9_]{1,39}$/;
 export const CUSTOM_PREFIX = 'passbook_g_';
 const CLAIM_KEY = /^passbook_[a-z0-9_]{1,48}$/;
-const ROLES = ['console', 'developer', 'support', 'personal'];
+const ROLES = ['console', 'developer', 'support', 'personal', 'staff', 'beta'];
 
 export interface GroupEnv {
   accounts: Map<string, FakeAccount>;
@@ -66,7 +68,7 @@ export interface GroupEnv {
   write(): void;
   refuse(code: string): never;
   account(subject: string): FakeAccount;
-  protect(subject: string, a: FakeAccount): void;
+  protect(subject: string, a: FakeAccount, roleEdit?: boolean): void;
   lease(key: string): void;
   /** Counts a live removal toward the breaker; over its limit answers `IDP_BREAKER`. */
   removal(): void;

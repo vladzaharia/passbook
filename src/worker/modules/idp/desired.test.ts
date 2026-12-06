@@ -134,7 +134,7 @@ describe('desired state: overrides', () => {
     expect((await wants(p.subject)).d.skip).toBeNull();
   });
 
-  it('a platform admin is skipped: no console, developer, support or group', async () => {
+  it('a platform admin without a live grant is skipped: no console, developer, support or group', async () => {
     const org = await standardOrg(f);
     const p = await person(f, { lastRoles: ['admin', 'developer', 'console'] });
     await membership(f, org.id, p);
@@ -149,6 +149,71 @@ describe('desired state: overrides', () => {
     await rule(f, 'g_admins', org.id, p.id);
     const { d } = await wants(p.subject);
     expect(d.skip).toBe('platform_admin');
+    expect(d.targets.size).toBe(0);
+  });
+
+  it('a platform admin with a live grant selects every role, and no org group', async () => {
+    const org = await standardOrg(f);
+    const p = await person(f, { lastRoles: ['admin'] });
+    await membership(f, org.id, p);
+    await group(f, 'g_admins_rule');
+    await rule(f, 'g_admins_rule', org.id, p.id);
+    const grantId = f.ids.id();
+    await run(
+      db(),
+      "INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at) VALUES (?, ?, 'platform_admin', ?, ?)",
+      [grantId, p.id, p.id, now],
+    );
+    const { d, targets } = await wants(p.subject);
+    expect(d.skip).toBeNull();
+    expect(d.users).toBe(true);
+    expect(targets).toEqual(['beta', 'console', 'developer', 'personal', 'staff', 'support']);
+    expect(d.targets.get('console')).toEqual([
+      { kind: 'platform_admin' },
+      { kind: 'membership', orgId: org.id },
+    ]);
+    expect(d.targets.get('beta')).toEqual([{ kind: 'platform_admin' }]);
+  });
+
+  it('revoking the admin grant drops every role no other source grants', async () => {
+    const org = await standardOrg(f);
+    const p = await person(f, { lastRoles: ['admin'] });
+    await membership(f, org.id, p);
+    await insertGrant(db(), {
+      id: f.ids.id(),
+      userId: p.id,
+      role: 'support',
+      grantedBy: p.id,
+      now,
+    });
+    const grantId = f.ids.id();
+    await run(
+      db(),
+      "INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at) VALUES (?, ?, 'platform_admin', ?, ?)",
+      [grantId, p.id, p.id, now],
+    );
+    expect((await wants(p.subject)).targets).toHaveLength(6);
+    await run(db(), 'UPDATE platform_role_grants SET revoked_at = ?, revoked_by = ? WHERE id = ?', [
+      now,
+      p.id,
+      grantId,
+    ]);
+    await run(db(), 'UPDATE users SET last_roles = ? WHERE id = ?', ['["user"]', p.id]);
+    const { d, targets } = await wants(p.subject);
+    expect(d.skip).toBeNull();
+    expect(targets).toEqual(['console', 'support']);
+  });
+
+  it('a disabled admin wants nothing', async () => {
+    const p = await person(f, { lastRoles: ['admin'] });
+    await run(
+      db(),
+      "INSERT INTO platform_role_grants (id, user_id, role, granted_by, created_at) VALUES (?, ?, 'platform_admin', ?, ?)",
+      [f.ids.id(), p.id, p.id, now],
+    );
+    await run(db(), "UPDATE users SET status = 'disabled' WHERE id = ?", [p.id]);
+    const { d } = await wants(p.subject);
+    expect(d.skip).toBe('disabled');
     expect(d.targets.size).toBe(0);
   });
 

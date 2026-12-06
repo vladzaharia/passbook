@@ -6510,6 +6510,15 @@
       ]
     },
     {
+      "code": "PLATFORM_ADMIN_REQUIRED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "PLATFORM_INVITE_CONFLICT",
       "statuses": [
         409
