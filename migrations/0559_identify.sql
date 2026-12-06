@@ -36,3 +36,8 @@ ALTER TABLE scan_staff ADD COLUMN identify INTEGER NOT NULL DEFAULT 0 CHECK (ide
 
 -- The identify a check-in was made from ("Checked in from Identify").
 ALTER TABLE scans ADD COLUMN identify_id TEXT;
+
+-- The flag also grants writing person notes: a change ends every binding of the staff row (beside scan_staff_link_epoch, 0544).
+CREATE TRIGGER scan_staff_identify_epoch AFTER UPDATE OF identify ON scan_staff
+WHEN NEW.auth_epoch = OLD.auth_epoch AND NEW.identify IS NOT OLD.identify
+BEGIN UPDATE scan_staff SET auth_epoch = auth_epoch + 1 WHERE rowid = NEW.rowid; END;

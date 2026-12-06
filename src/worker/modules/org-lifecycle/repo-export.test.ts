@@ -90,6 +90,29 @@ describe('the export against the migrated schema', () => {
   });
 });
 
+describe('identify mode in the export', () => {
+  const columns = (name: string) => {
+    const e = EXPORT_ENTITIES.find((x) => x.name === name);
+    const sel = e?.select ?? '';
+    return sel
+      .slice(sel.indexOf('SELECT') + 6, sel.indexOf(' FROM '))
+      .split(',')
+      .map((c) => c.trim().replace(/^.*\./, ''));
+  };
+
+  it('carries scans.identify_id and scan_staff.identify', () => {
+    expect(columns('scans')).toContain('identify_id');
+    expect(columns('scan_staff')).toContain('identify');
+  });
+
+  it('exports identify rows without the actor key or the idempotency key', () => {
+    const cols = columns('scan_identifies');
+    expect(cols).toContain('pass_id');
+    expect(cols).not.toContain('actor_key');
+    expect(cols).not.toContain('idempotency_key');
+  });
+});
+
 describe('internal event kinds in the export filter', () => {
   it('are plain words, safe to inline in SQL', () => {
     for (const k of INTERNAL_EVENT_KINDS) expect(k).toMatch(/^[a-z_]+$/);
