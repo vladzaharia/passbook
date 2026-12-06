@@ -268,6 +268,8 @@ describe('createScanApi', () => {
     expect(Object.keys(api).sort()).toEqual(
       [
         'act',
+        'approvalNotMe',
+        'approvalReceipts',
         'activity',
         'appDiagnostics',
         'addNote',

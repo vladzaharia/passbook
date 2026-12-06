@@ -1,4 +1,9 @@
 import type { z } from 'zod';
+import { OkSchema } from '../../../shared/contracts/common.ts';
+import {
+  ScanApprovalReceiptsSchema,
+  type ScanDeviceNotMeSchema,
+} from '../../../shared/contracts/scan-badges.ts';
 import {
   ScanHelpDetailSchema,
   ScanHelpListSchema,
@@ -39,5 +44,14 @@ export function helpCalls(request: ScanRequest) {
       request('POST', path(id, 'resolve'), ScanHelpRequestSchema, body, call),
     cancelHelp: (id: string, call?: Call) =>
       request('POST', path(id, 'cancel'), ScanHelpRequestSchema, {}, call),
+    /** The approvals this person's badge gave in the last 24 h (the receipts). */
+    approvalReceipts: (call?: Call) =>
+      request('GET', '/approvals/receipts', ScanApprovalReceiptsSchema, undefined, call),
+    /** "Not me" on a receipt: the personal PIN, sent once and never replayed. */
+    approvalNotMe: (id: string, body: z.infer<typeof ScanDeviceNotMeSchema>, call?: Call) =>
+      request('POST', `/approvals/${encodeURIComponent(id)}/not-me`, OkSchema, body, {
+        ...call,
+        sensitive: true,
+      }),
   };
 }
