@@ -38,4 +38,11 @@ describe('marquee slots', () => {
     expect([...UNDER].sort()).toEqual(['calm', 'drop', 'leave']);
     for (const kind of UNDER) expect(DROP_MS[kind]).toBeGreaterThan(0);
   });
+
+  it('draws the full-display frame only on in, out and desk', () => {
+    const framed = Object.values(SLOT)
+      .filter((s) => s.frame)
+      .map((s) => s.kind);
+    expect([...new Set(framed)].sort()).toEqual(['desk', 'in', 'out']);
+  });
 });
