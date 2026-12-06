@@ -517,8 +517,7 @@ describe('Groups and Claims', () => {
       await open({
         ...ready,
         '/api/v1/users/u2/access': () => json(access()),
-        '/api/v1/users/u2/platform-admin': () =>
-          problem(503, 'IDP_UNAVAILABLE', C.unavailable),
+        '/api/v1/users/u2/platform-admin': () => problem(503, 'IDP_UNAVAILABLE', C.unavailable),
       });
       const ui = userEvent.setup();
       await ui.click(await screen.findByRole('button', { name: C.makeAdmin }));
