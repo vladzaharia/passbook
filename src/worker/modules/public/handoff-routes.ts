@@ -7,7 +7,6 @@ import { sha256Hex } from '../../platform/ids.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { ASSET_MISSES_PER_MINUTE, gateMisses, rateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
-import { errorSeen } from '../../ssr/error-response.ts';
 import { requestTheme } from '../../ssr/head.ts';
 import { hostedPage, postButton } from '../../ssr/hosted.ts';
 import { renderNotFoundPage } from '../../ssr/pass-page.tsx';
@@ -30,9 +29,9 @@ handoffRoutes.use('/:token', gateMisses(ASSET_MISSES_PER_MINUTE));
 handoffRoutes.use('/:token', rateLimit('RL_PUBLIC'));
 handoffRoutes.use('/:token', sameOriginOnly);
 
-// Unknown, malformed, used, revoked, expired, voided and inactive-org links all end here, with one page.
+// Unknown, malformed, used, revoked, expired, voided and inactive-org links all end here, with one page: no request id or time, which differ per request.
 const refused = (c: Context<AppBindings>) =>
-  new Response(renderNotFoundPage(c.var.nonce, requestTheme(c), { drop: true, ...errorSeen(c) }), {
+  new Response(renderNotFoundPage(c.var.nonce, requestTheme(c), { drop: true }), {
     status: 404,
     headers: PAGE_HEADERS,
   });
