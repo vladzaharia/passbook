@@ -9,9 +9,9 @@ import type {
 } from '../../../shared/tours/lesson-types.ts';
 import type { EntityAdapter, EntityScope } from './adapter.ts';
 import { entityKinds, type Mark, type Row, type Snapshot } from './evaluate.ts';
-import type { RouteRef } from './machine.ts';
+import { locate, type RouteRef } from './machine.ts';
 import { readFields, readOpen } from './probes.ts';
-import type { LessonPanelStore } from './store.ts';
+import type { LessonMadeView, LessonPanelStore } from './store.ts';
 
 export interface StoreDeps {
   qc: QueryClient;
@@ -64,7 +64,7 @@ const KIND_LABEL: Record<string, string> = {
   pass: 'Pass',
   'api-key': 'API key',
 };
-export const kindLabel = (k: string) => KIND_LABEL[k] ?? k.charAt(0).toUpperCase() + k.slice(1);
+const kindLabel = (k: string) => KIND_LABEL[k] ?? k.charAt(0).toUpperCase() + k.slice(1);
 export const labelOfRow = (row: Row | undefined, id: string) =>
   String(row?.name ?? row?.title ?? row?.label ?? id);
 
@@ -103,3 +103,39 @@ export function buildSnapshot(
     next: from.next,
   };
 }
+
+export const madeViewsOf = (made: readonly Made[]): LessonMadeView[] =>
+  made.map((m) => ({ id: m.id, kind: kindLabel(m.kind), label: m.label }));
+
+/** The chapters as the reducer plans them: how many steps, and whether a flag still holds each back. */
+export const planOf = (def: LessonDefinition, isBlocked: StoreDeps['isBlocked']) =>
+  def.chapters.map((c) => ({
+    steps: c.steps.length,
+    blocked: isBlocked(def.blockedUntil) || isBlocked(c.blockedUntil),
+  }));
+
+/** Marks a check made, one per name; `added` are the ones not seen before. */
+export function rememberMarks(made: readonly Made[], marks: readonly Mark[], snap: Snapshot) {
+  let next = [...made];
+  const added: Mark[] = [];
+  for (const mark of marks) {
+    if (next.some((m) => m.name === mark.name && m.id === mark.id)) continue;
+    const row = snap.entities[mark.kind]?.find((r) => r.id === mark.id);
+    next = [
+      ...next.filter((m) => m.name !== mark.name),
+      { ...mark, label: labelOfRow(row, mark.id) },
+    ];
+    added.push(mark);
+  }
+  return { made: next, added };
+}
+
+/** Where a stored row puts the lesson: its step when the version holds, else the start of its chapter. */
+export const resumeAt = (
+  plan: ReadonlyArray<{ steps: number; blocked: boolean }>,
+  version: number,
+  resume: StartOptions['resume'],
+) => {
+  if (!resume) return undefined;
+  return resume.version === version ? locate(plan, resume.step) : { chapter: resume.chapter };
+};

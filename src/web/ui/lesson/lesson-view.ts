@@ -23,7 +23,9 @@ export function toView(
 ): LessonView | null {
   if (state.phase === 'idle') return null;
   const chapter = def.chapters[state.chapter];
-  const step = state.phase === 'finished' ? undefined : chapter?.steps[state.step];
+  const current = chapter?.steps[state.step];
+  // A blocked chapter is already out of the count, so there is no "n of m" to show.
+  const step = state.phase === 'finished' || state.phase === 'blocked' ? undefined : current;
   const { n, of } = position(state);
   return {
     lessonId: def.id,
@@ -52,7 +54,7 @@ export function toView(
     blocked:
       state.phase === 'blocked' && state.lack
         ? {
-            need: step?.title ?? state.lack.need,
+            need: current?.title ?? state.lack.need,
             next: state.lack.next === null ? null : chapterId(state.lack.next),
           }
         : null,

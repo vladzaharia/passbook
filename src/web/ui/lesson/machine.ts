@@ -49,7 +49,7 @@ export interface LessonState {
   lack: { need: TargetId; next: number | null } | null;
   /** Counts up on every passed step. */
   tick: number;
-  outcome: 'done' | 'dismissed' | 'quiet' | null;
+  outcome: 'done' | 'quiet' | null;
 }
 
 export type LessonAction =
@@ -59,7 +59,7 @@ export type LessonAction =
       plan: readonly ChapterPlan[];
       at?: { chapter: number; step?: number };
     }
-  /** The control is on screen. */
+  /** The control is on screen; from `blocked` it brings the chapter back. */
   | { type: 'found'; route: RouteRef }
   /** The control never appeared. */
   | { type: 'missing'; need: TargetId }
@@ -76,7 +76,6 @@ export type LessonAction =
   | { type: 'pause' }
   | { type: 'resume' }
   | { type: 'nextChapter' }
-  | { type: 'end' }
   | { type: 'reset' };
 
 export const IDLE: LessonState = {
@@ -128,9 +127,17 @@ function toChapter(s: LessonState, from: number): LessonState {
   return next === null ? finish(s) : enter(s, next, 0);
 }
 
+/** A chapter whose every step was skipped is left behind, not done. */
+function closeChapter(s: LessonState): LessonState {
+  const skipped = s.skipped.filter((k) => k.startsWith(`${s.chapter}.`)).length;
+  return skipped >= stepsOf(s.plan, s.chapter)
+    ? { ...s, left: [...s.left, s.chapter] }
+    : { ...s, done: [...s.done, s.chapter] };
+}
+
 function after(s: LessonState): LessonState {
   if (s.step + 1 < stepsOf(s.plan, s.chapter)) return enter(s, s.chapter, s.step + 1);
-  return toChapter({ ...s, done: [...s.done, s.chapter] }, s.chapter);
+  return toChapter(closeChapter(s), s.chapter);
 }
 
 const MOVING: readonly LessonPhase[] = ['seeking', 'step', 'wrongTurn'];
@@ -138,7 +145,7 @@ const MOVING: readonly LessonPhase[] = ['seeking', 'step', 'wrongTurn'];
 export function lessonReducer(s: LessonState, a: LessonAction): LessonState {
   if (a.type === 'start') {
     const base = { ...IDLE, lessonId: a.lessonId, plan: a.plan };
-    if (!a.plan.length) return finish(base);
+    if (reachableSteps(base) < MIN_REACHABLE) return finish(base);
     const at = Math.min(Math.max(a.at?.chapter ?? 0, 0), Math.max(a.plan.length - 1, 0));
     const chapter = reachable(base, at) ? at : nextReachable(base, at);
     if (chapter === null) return finish(base);
@@ -150,7 +157,13 @@ export function lessonReducer(s: LessonState, a: LessonAction): LessonState {
   if (s.phase === 'idle' || s.phase === 'finished') return s;
   switch (a.type) {
     case 'found':
-      return s.phase === 'seeking' ? { ...s, phase: 'step', anchor: a.route } : s;
+      if (s.phase === 'seeking') return { ...s, phase: 'step', anchor: a.route };
+      // A slow page: the control turned up after the chapter was given up, so it comes back.
+      if (s.phase === 'blocked' && s.lack) {
+        const missed = s.missed.filter((c) => c !== s.chapter);
+        return { ...s, phase: 'step', anchor: a.route, lack: null, missed };
+      }
+      return s;
     case 'missing': {
       if (s.phase !== 'seeking') return s;
       const missed = { ...s, missed: [...s.missed, s.chapter] };
@@ -170,7 +183,8 @@ export function lessonReducer(s: LessonState, a: LessonAction): LessonState {
         ? after({ ...s, skipped: [...s.skipped, `${s.chapter}.${s.step}`] })
         : s;
     case 'route':
-      if (s.phase === 'step' && !a.ok) return { ...s, phase: 'wrongTurn' };
+      if ((s.phase === 'step' || s.phase === 'seeking') && !a.ok)
+        return { ...s, phase: 'wrongTurn' };
       return s.phase === 'wrongTurn' && a.ok ? { ...s, phase: 'seeking' } : s;
     case 'back':
       return s.phase === 'wrongTurn' ? { ...s, phase: 'seeking' } : s;
@@ -184,8 +198,6 @@ export function lessonReducer(s: LessonState, a: LessonAction): LessonState {
       const left = s.phase === 'blocked' ? s.left : [...s.left, s.chapter];
       return toChapter({ ...s, left }, s.chapter);
     }
-    case 'end':
-      return { ...IDLE, outcome: 'dismissed' };
   }
 }
 

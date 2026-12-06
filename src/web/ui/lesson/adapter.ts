@@ -22,6 +22,8 @@ interface AdapterConfig {
   roots: readonly QueryKey[];
   /** Which of the feature's cached queries hold rows of this kind (a list, a detail), by key. */
   accept?: (key: QueryKey) => boolean;
+  /** Whether a row counts; a revoked key, say, is as good as absent. */
+  rowOk?: (row: Row) => boolean;
   fetch(scope: EntityScope, signal: AbortSignal): Promise<unknown>;
 }
 
@@ -48,6 +50,10 @@ function unique(rows: readonly Row[]): Row[] {
 
 export function createAdapter(cfg: AdapterConfig): EntityAdapter {
   const accept = cfg.accept ?? (() => true);
+  const rowOk = cfg.rowOk ?? (() => true);
+  /** Rows of another organization (a platform admin who switched orgs) never count. */
+  const mine = (rows: readonly Row[], scope: EntityScope) =>
+    rows.filter((r) => (typeof r.orgId !== 'string' || r.orgId === scope.orgId) && rowOk(r));
   return {
     roots: cfg.roots,
     read(qc, scope) {
@@ -57,7 +63,9 @@ export function createAdapter(cfg: AdapterConfig): EntityAdapter {
           .filter(([key]) => accept(key))
           .flatMap(([, data]) => rowsOf(data)),
       );
-      return unique([...fromFeature, ...rowsOf(qc.getQueryData(lessonKey(cfg.kind, scope)))]);
+      return unique(
+        mine([...fromFeature, ...rowsOf(qc.getQueryData(lessonKey(cfg.kind, scope)))], scope),
+      );
     },
     async refresh(qc, scope) {
       const data = await qc.fetchQuery({
@@ -66,7 +74,7 @@ export function createAdapter(cfg: AdapterConfig): EntityAdapter {
         staleTime: 0,
         gcTime: 60_000,
       });
-      return rowsOf(data);
+      return mine(rowsOf(data), scope);
     },
   };
 }

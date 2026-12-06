@@ -1,7 +1,7 @@
 import { QueryClient } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createAdapter, type EntityAdapter } from './adapter.ts';
-import { createObserver, OBSERVE_DEBOUNCE_MS } from './observe.ts';
+import { createObserver, OBSERVE_DEBOUNCE_MS, OBSERVE_MAX_WAIT_MS } from './observe.ts';
 
 const SCOPE = { orgId: 'o1' };
 let qc: QueryClient;
@@ -116,6 +116,59 @@ describe('mutations', () => {
     expect(onChange).toHaveBeenCalledTimes(1);
   });
 
+  it('refreshes again when a mutation lands while a refresh is in flight', async () => {
+    const releases: Array<() => void> = [];
+    const seen: string[][] = [];
+    const slow = thing({
+      fetch: () =>
+        new Promise((resolve) => {
+          const snapshot = [...rows];
+          releases.push(() => resolve({ items: snapshot }));
+        }),
+    });
+    const { onChange, observer } = setup({ adapters: { thing: slow } });
+    onChange.mockImplementation(() =>
+      seen.push(
+        (
+          qc.getQueryData(['lesson', 'entity', 'thing', 'o1']) as { items: { id: string }[] }
+        ).items.map((r) => r.id),
+      ),
+    );
+    await mutate();
+    await flush();
+    expect(releases).toHaveLength(1);
+    rows = [{ id: 'a' }, { id: 'b' }];
+    await mutate();
+    await flush();
+    expect(releases).toHaveLength(1);
+    releases[0]?.();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(releases).toHaveLength(2);
+    releases[1]?.();
+    await vi.advanceTimersByTimeAsync(0);
+    expect(seen).toEqual([['a', 'b']]);
+    observer.stop();
+  });
+
+  it('ignores the lesson own writes, and still counts every other mutation', async () => {
+    const { onChange } = setup();
+    await qc
+      .getMutationCache()
+      .build(qc, { mutationKey: ['lesson', 'progress'], mutationFn: async () => 'ok' })
+      .execute(undefined);
+    await flush();
+    expect(fetches).toBe(0);
+    expect(onChange).not.toHaveBeenCalled();
+    await qc
+      .getMutationCache()
+      .build(qc, { mutationKey: ['admin', 'passes'], mutationFn: async () => 'ok' })
+      .execute(undefined);
+    await flush();
+    expect(fetches).toBe(1);
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
   it('a failed mutation changes nothing', async () => {
     const { onChange } = setup();
     await qc
@@ -220,6 +273,19 @@ describe('trigger', () => {
     expect(onChange).not.toHaveBeenCalled();
     await vi.advanceTimersByTimeAsync(1);
     expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('runs within the max wait even when changes never stop', async () => {
+    const { onChange, observer } = setup();
+    for (let spent = 0; spent < OBSERVE_MAX_WAIT_MS - 100; spent += 100) {
+      observer.trigger();
+      await vi.advanceTimersByTimeAsync(100);
+    }
+    expect(onChange).not.toHaveBeenCalled();
+    observer.trigger();
+    await vi.advanceTimersByTimeAsync(100);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    observer.stop();
   });
 
   it('honours a custom wait', async () => {

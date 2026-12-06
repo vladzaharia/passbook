@@ -72,7 +72,11 @@ describe('start', () => {
 
   it('finishes quietly on an empty plan or a single reachable step', () => {
     expect(start([])).toMatchObject({ phase: 'finished', outcome: 'quiet' });
-    expect(start([{ steps: 1, blocked: false }])).toMatchObject({ phase: 'seeking' });
+    expect(start([{ steps: 1, blocked: false }])).toMatchObject({
+      phase: 'finished',
+      outcome: 'quiet',
+    });
+    expect(start([{ steps: 2, blocked: false }])).toMatchObject({ phase: 'seeking' });
     expect(start([{ steps: 3, blocked: true }])).toMatchObject({
       phase: 'finished',
       outcome: 'quiet',
@@ -150,7 +154,51 @@ describe('transitions', () => {
     const s = onStep();
     expect(lessonReducer(s, { type: 'route', ok: true })).toBe(s);
     const seek = seeking();
-    expect(lessonReducer(seek, { type: 'route', ok: false })).toBe(seek);
+    expect(lessonReducer(seek, { type: 'route', ok: true })).toBe(seek);
+  });
+
+  it('a seek on the wrong page is a wrong turn, never a missing control', () => {
+    const wrong = lessonReducer(seeking(), { type: 'route', ok: false });
+    expect(wrong).toMatchObject({ phase: 'wrongTurn', missed: [], anchor: null });
+    expect(lessonReducer(wrong, { type: 'route', ok: true }).phase).toBe('seeking');
+  });
+
+  it('a late control brings a blocked chapter back and takes it off missed', () => {
+    const blocked = run([{ type: 'missing', need: 'x' }], seeking());
+    expect(blocked).toMatchObject({ phase: 'blocked', missed: [0] });
+    const back = lessonReducer(blocked, { type: 'found', route });
+    expect(back).toMatchObject({
+      phase: 'step',
+      anchor: route,
+      lack: null,
+      missed: [],
+      chapter: 0,
+    });
+    expect(reachableSteps(back)).toBe(4);
+    expect(chapterState(back, 0)).toBe('current');
+  });
+
+  it('found in blocked is ignored once the lesson moved on', () => {
+    const moved = run([{ type: 'missing', need: 'x' }, { type: 'nextChapter' }], seeking());
+    expect(moved.phase).toBe('seeking');
+    expect(lessonReducer(moved, { type: 'found', route }).chapter).toBe(2);
+    const paused = run([{ type: 'pause' }], seeking());
+    expect(lessonReducer(paused, { type: 'found', route })).toBe(paused);
+  });
+
+  it('a chapter with every step skipped is left, not done', () => {
+    const plan = [
+      { steps: 2, blocked: false },
+      { steps: 2, blocked: false },
+    ];
+    const s = run([{ type: 'skip' }, { type: 'skip' }], start(plan));
+    expect(s).toMatchObject({ chapter: 1, done: [], left: [0] });
+    expect(chapterState(s, 0)).toBe('skipped');
+    const some = run(
+      [{ type: 'skip' }, { type: 'found', route }, { type: 'passed' }, { type: 'advance' }],
+      start(plan),
+    );
+    expect(some).toMatchObject({ chapter: 1, done: [0], left: [] });
   });
 
   it('back returns a wrong turn to seeking, nothing else', () => {
@@ -172,9 +220,8 @@ describe('transitions', () => {
     expect(lessonReducer(s, { type: 'resume' })).toBe(s);
   });
 
-  it('reset and end', () => {
+  it('reset goes back to idle', () => {
     expect(lessonReducer(onStep(), { type: 'reset' })).toBe(IDLE);
-    expect(lessonReducer(onStep(), { type: 'end' })).toEqual({ ...IDLE, outcome: 'dismissed' });
   });
 
   it('every action is ignored when idle or finished', () => {
@@ -190,7 +237,6 @@ describe('transitions', () => {
       { type: 'pause' },
       { type: 'resume' },
       { type: 'nextChapter' },
-      { type: 'end' },
     ] as const) {
       expect(lessonReducer(IDLE, a)).toBe(IDLE);
       expect(lessonReducer(fin, a)).toBe(fin);

@@ -10,6 +10,8 @@ export const adapter = createAdapter({
   kind: 'template',
   roots: [templateKeys.all],
   accept: (key) => HOLDS_ROWS.has(String(key[2])),
+  // A built-in template has no org; it is not something the lesson's person made.
+  rowOk: (row) => row.orgId !== null,
   fetch: ({ orgId }, signal) =>
     api.get('/api/v1/templates', TemplateListSchema, { query: { orgId, limit: 200 }, signal }),
 });

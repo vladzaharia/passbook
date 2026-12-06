@@ -33,7 +33,54 @@ describe('readFields', () => {
   });
 });
 
+describe('readFields on aria and data-state', () => {
+  it('reads a switch, a checkbox, a tab and a radio from their attributes', () => {
+    html(`
+      <button data-tour="sw" role="switch" aria-checked="true" data-state="checked"></button>
+      <button data-tour="off" role="switch" aria-checked="false" data-state="unchecked"></button>
+      <button data-tour="mixed" role="checkbox" aria-checked="mixed"></button>
+      <button data-tour="tab" role="tab" aria-selected="true" data-state="active">Keys</button>
+      <button data-tour="idle" role="tab" aria-selected="false" data-state="inactive">Other</button>
+      <button data-tour="radio" role="radio" data-state="checked" data-value="gold">Gold</button>
+      <div data-tour="group"><button role="tab" aria-selected="false">A</button><button role="tab" aria-selected="true">B</button></div>`);
+    expect(readFields()).toEqual({
+      sw: { value: '', checked: true },
+      off: { value: '', checked: false },
+      mixed: { value: '', checked: false },
+      tab: { value: 'Keys', checked: true },
+      idle: { value: '', checked: false },
+      radio: { value: 'gold', checked: true },
+      group: { value: 'B', checked: true },
+    });
+  });
+
+  it('reads a select trigger as its chosen label, and empty with its placeholder', () => {
+    html(`
+      <button data-tour="kind" role="combobox" data-state="closed">Gold</button>
+      <button data-tour="none" role="combobox" data-state="closed" data-placeholder>Select</button>`);
+    expect(readFields()).toEqual({
+      kind: { value: 'Gold', checked: false },
+      none: { value: '', checked: false },
+    });
+  });
+
+  it('skips the lesson panel and a target with nothing to read', () => {
+    html(`
+      <div data-lesson-host><button data-tour="mine" role="switch" aria-checked="true"></button></div>
+      <button data-tour="plain">x</button>`);
+    expect(readFields()).toEqual({});
+  });
+});
+
 describe('wizardStepOf', () => {
+  it('counts every step on the rail, skipped ones too, and ignores the lesson panel', () => {
+    html(`<div id="d"><div data-lesson-host><ol><li aria-current="step">c</li></ol></div>
+      <ol><li data-skipped>a</li><li>b</li><li><span aria-current="step">c</span></li></ol></div>`);
+    expect(wizardStepOf(document.getElementById('d') as Element)).toBe(3);
+    html(`<div id="d"><div data-lesson-host><ol><li aria-current="step">c</li></ol></div></div>`);
+    expect(wizardStepOf(document.getElementById('d') as Element)).toBeNull();
+  });
+
   it('is the 1-based place of the current step in its list', () => {
     html(
       `<div id="d"><ol><li>a</li><li><span aria-current="step">b</span></li><li>c</li></ol></div>`,
@@ -69,6 +116,14 @@ describe('readOpen', () => {
       { kind: 'dialog', targets: [], wizardStep: null },
       { kind: 'menu', targets: ['item'], wizardStep: null },
     ]);
+  });
+});
+
+describe('readOpen and the lesson panel', () => {
+  it('leaves the panel own targets and stepper out of a dialog', () => {
+    html(`<div role="dialog" data-state="open"><button data-tour="real">x</button>
+      <div data-lesson-host data-tour="panel"><ol><li aria-current="step">1</li></ol><button data-tour="own">x</button></div></div>`);
+    expect(readOpen()).toEqual([{ kind: 'dialog', targets: ['real'], wizardStep: null }]);
   });
 });
 

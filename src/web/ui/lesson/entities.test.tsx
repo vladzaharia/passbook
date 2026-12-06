@@ -139,6 +139,19 @@ describe('template adapter', () => {
   });
 });
 
+describe('template adapter scope', () => {
+  it('leaves out built-in templates and other orgs', () => {
+    qc.setQueryData(['admin', 'templates', 'list', 'x'], {
+      items: [
+        templateRow('t1', 'Mine'),
+        { ...templateRow('t2', 'Built in'), orgId: null },
+        { ...templateRow('t3', 'Theirs'), orgId: 'o2' },
+      ],
+    });
+    expect(template.read(qc, scope).map((r) => r.name)).toEqual(['Mine']);
+  });
+});
+
 describe('pass adapter', () => {
   it('reads the infinite list the real hook caches, and refreshes', async () => {
     const { result } = renderHook(() => usePassList({ orgId: 'o1' }), { wrapper });
@@ -160,6 +173,24 @@ describe('api-key adapter', () => {
     server.keys = [...server.keys, keyRow('k2', 'Deploy')];
     await apiKey.refresh(qc, scope);
     expect(apiKey.read(qc, scope).map((r) => r.name)).toEqual(['Build', 'Deploy']);
+  });
+
+  it('leaves out other orgs, platform keys, revoked keys and the revoked list', () => {
+    qc.setQueryData(['api-keys', 'context', 'u1', 'o1', 'live'], {
+      items: [
+        keyRow('k1', 'Build'),
+        { ...keyRow('k2', 'Elsewhere'), orgId: 'o2' },
+        { ...keyRow('k3', 'Platform'), orgId: null },
+        { ...keyRow('k4', 'Old'), revokedAt: 5 },
+      ],
+    });
+    qc.setQueryData(['api-keys', 'context', 'u1', 'o1', 'revoked'], {
+      items: [keyRow('k5', 'Gone')],
+    });
+    qc.setQueryData(['api-keys', 'context', 'u1', 'o2', 'live'], {
+      items: [{ ...keyRow('k6', 'Other org list'), orgId: 'o2' }],
+    });
+    expect(apiKey.read(qc, scope).map((r) => r.name)).toEqual(['Build']);
   });
 
   it('counts a row held by two caches once', async () => {

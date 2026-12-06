@@ -7,6 +7,9 @@ import { createAdapter } from '../adapter.ts';
 export const adapter = createAdapter({
   kind: 'api-key',
   roots: [API_KEYS_ROOT],
+  // The key lists end in their state; only the live one holds usable keys, and a platform key is not the org's.
+  accept: (key) => key.at(-1) === 'live',
+  rowOk: (row) => !row.revokedAt && row.orgId !== null,
   fetch: ({ orgId }, signal) =>
     api.get('/api/v1/api-keys', ApiKeyListSchema, {
       query: { orgId, state: 'live', limit: 50 },

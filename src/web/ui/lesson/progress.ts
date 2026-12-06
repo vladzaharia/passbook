@@ -15,7 +15,10 @@ import { mayWriteProgress } from '../tour/progress.ts';
 /** A person's lesson progress by lesson id. */
 export type LessonProgressMap = Readonly<Record<string, LessonProgress>>;
 
-export const LESSONS_KEY = ['me', 'lessons'] as const;
+/** Under `['me','tours']` so a mode change keeps it (see the reset predicate in `lib/query-client.ts`). */
+export const LESSONS_KEY = ['me', 'tours', 'lessons'] as const;
+/** The key the observer skips: a lesson's own write is not a change a check reads. */
+export const LESSON_MUTATION_KEY = ['lesson', 'progress'] as const;
 const PATH = '/api/v1/me/tours';
 const storeKey = () => personKey('wl-lessons');
 
@@ -111,6 +114,7 @@ export function useLessonProgress(enabled = true): {
 export function useSetLessonProgress(): (lessonId: string, next: SetLessonProgress) => void {
   const qc = useQueryClient();
   const { mutate } = useMutation({
+    mutationKey: LESSON_MUTATION_KEY,
     // One write at a time, in the order made, so a late step cannot land after the end.
     scope: { id: 'lessons' },
     mutationFn: ({ lessonId, next }: { lessonId: string; next: SetLessonProgress }) =>

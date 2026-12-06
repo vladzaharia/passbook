@@ -112,7 +112,7 @@ describe('toView', () => {
   });
 
   it('has no step once finished', () => {
-    const s = lessonReducer(start(), { type: 'end' });
+    const s = lessonReducer(start(), { type: 'reset' });
     expect(toView(def, s, extras)).toBeNull();
     const done = { ...start(), phase: 'finished' as const, outcome: 'done' as const };
     expect(toView(def, done, extras)?.step).toBeNull();

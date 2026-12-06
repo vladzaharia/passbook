@@ -6,10 +6,45 @@ const TOUR = '[data-tour]';
 
 const tourId = (el: Element) => el.getAttribute('data-tour') ?? '';
 
-/** Every `data-tour` form control (input, select, textarea) with its value and checked state. */
+/** The panel's own controls and stepper are never the page's. */
+const HOST = '[data-lesson-host]';
+
+/** What a Radix control wears instead of a native input (spec 1.4). */
+const ARIA_STATE =
+  '[aria-checked], [aria-selected], [role="switch"], [role="checkbox"], [role="radio"], [role="tab"], [role="combobox"], [data-state="checked"], [data-state="on"], [data-state="active"]';
+const ON_STATE = new Set(['checked', 'on', 'active']);
+
+const isOn = (el: Element) => {
+  const flag = el.getAttribute('aria-checked') ?? el.getAttribute('aria-selected');
+  return flag !== null ? flag === 'true' : ON_STATE.has(el.getAttribute('data-state') ?? '');
+};
+
+/** A Switch, Checkbox, RadioGroup item, Tab or Select trigger: its state from the attributes. */
+function readAria(el: HTMLElement): FieldState | null {
+  const found = Array.from(el.querySelectorAll<HTMLElement>(ARIA_STATE)).filter(
+    (c) => !c.closest(HOST),
+  );
+  const all = el.matches(ARIA_STATE) ? [el, ...found] : found;
+  // A group (radios, tabs) reads as its selected item.
+  const pick = all.find(isOn) ?? all[0];
+  if (!pick) return null;
+  const on = isOn(pick);
+  const text = (pick.textContent ?? '').trim();
+  const empty = pick.hasAttribute('data-placeholder');
+  const choice = pick.getAttribute('role') === 'combobox' ? !empty : on;
+  return { value: pick.getAttribute('data-value') ?? (choice ? text : ''), checked: on };
+}
+
+/**
+ * Every `data-tour` form control with its value and checked state. A native input, select or
+ * textarea reads as itself; a kit control (Switch, Checkbox, Select, Tabs) reads from `aria-checked`,
+ * `aria-selected` and `data-state`: `checked` is whether it is on, `value` is `data-value`, else the
+ * text of what is selected (a Select shows its chosen option's label).
+ */
 export function readFields(root: ParentNode = document): Record<TargetId, FieldState> {
   const out: Record<TargetId, FieldState> = {};
   for (const el of root.querySelectorAll<HTMLElement>(TOUR)) {
+    if (el.closest(HOST)) continue;
     const control =
       el instanceof HTMLInputElement ||
       el instanceof HTMLSelectElement ||
@@ -18,18 +53,27 @@ export function readFields(root: ParentNode = document): Record<TargetId, FieldS
         : el.querySelector<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>(
             'input, select, textarea',
           );
-    if (!control) continue;
-    out[tourId(el)] = {
-      value: control.value,
-      checked: control instanceof HTMLInputElement ? control.checked : false,
-    };
+    if (control) {
+      out[tourId(el)] = {
+        value: control.value,
+        checked: control instanceof HTMLInputElement ? control.checked : false,
+      };
+      continue;
+    }
+    const aria = readAria(el);
+    if (aria) out[tourId(el)] = aria;
   }
   return out;
 }
 
-/** The wizard step shown inside `el`, 1-based, or null when it holds no wizard. */
+/**
+ * The wizard step shown inside `el`: 1-based, counting every step on the rail (skipped ones too),
+ * or null when it holds no wizard. The lesson panel's own chapter stepper is not a wizard.
+ */
 export function wizardStepOf(el: Element): number | null {
-  const mark = el.querySelector('[aria-current="step"]');
+  const mark = Array.from(el.querySelectorAll('[aria-current="step"]')).find(
+    (m) => !m.closest(HOST),
+  );
   if (!mark) return null;
   const item = mark.closest('li') ?? mark;
   // `mark` sits inside `el`, so its list item always has a parent.
@@ -37,7 +81,10 @@ export function wizardStepOf(el: Element): number | null {
 }
 
 const targetsIn = (el: Element): string[] =>
-  Array.from(el.querySelectorAll(TOUR), tourId).concat(el.matches(TOUR) ? [tourId(el)] : []);
+  Array.from(el.querySelectorAll(TOUR))
+    .filter((t) => !t.closest(HOST))
+    .map(tourId)
+    .concat(el.matches(TOUR) ? [tourId(el)] : []);
 
 /** The dialogs, sheets and menus open now, with the lesson targets inside each. */
 export function readOpen(root: ParentNode = document): OpenState[] {
@@ -93,7 +140,7 @@ export function watchDom(watch: DomWatch, root: Document = document): () => void
     subtree: true,
     childList: true,
     attributes: true,
-    attributeFilter: ['data-state', 'aria-current'],
+    attributeFilter: ['data-state', 'aria-current', 'aria-checked', 'aria-selected'],
   });
   return () => {
     root.removeEventListener('click', click, true);

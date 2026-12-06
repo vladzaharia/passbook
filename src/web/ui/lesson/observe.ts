@@ -4,6 +4,8 @@ import type { EntityAdapter, EntityScope } from './adapter.ts';
 
 /** How long changes are batched before the check runs again. */
 export const OBSERVE_DEBOUNCE_MS = 120;
+/** The longest a run can be put off by a page that never stops changing. */
+export const OBSERVE_MAX_WAIT_MS = 500;
 
 export interface ObserverDeps {
   qc: QueryClient;
@@ -15,6 +17,7 @@ export interface ObserverDeps {
   /** The check should run again: the cache moved, or a refresh landed. */
   onChange(): void;
   debounceMs?: number;
+  maxWaitMs?: number;
   /** A refresh that failed; logged with a stable code, never thrown. */
   warn?(code: string, err: unknown): void;
 }
@@ -39,13 +42,18 @@ const logWarn = (code: string, err: unknown) => console.warn(code, err);
  * Re-runs the current check when the data it reads moves: a successful query in a watched feature
  * cache, or any successful mutation. A mutation also refreshes the watched kinds into the lesson's own
  * keys, so the check sees the new row even when no page that lists it is mounted. All of it is
- * debounced into one run.
+ * debounced into one run, and never put off for longer than `maxWaitMs`. A mutation that lands while
+ * a refresh is in flight is refreshed again once that one settles, so a check never reads rows older
+ * than the last write. The lesson's own writes (mutation keys starting with `lesson`) are not changes.
  */
 export function createObserver(deps: ObserverDeps): Observer {
   const wait = deps.debounceMs ?? OBSERVE_DEBOUNCE_MS;
+  const maxWait = deps.maxWaitMs ?? OBSERVE_MAX_WAIT_MS;
   const warn = deps.warn ?? logWarn;
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let firstAt: number | null = null;
   let refresh = false;
+  let running = false;
   let stopped = false;
 
   const watched = () =>
@@ -56,24 +64,32 @@ export function createObserver(deps: ObserverDeps): Observer {
 
   async function run() {
     timer = null;
-    if (stopped) return;
-    if (refresh) {
-      refresh = false;
-      const scope = deps.scope();
-      if (scope) {
+    firstAt = null;
+    // The run in flight reads `refresh` again when its fetch settles, then calls `onChange`.
+    if (stopped || running) return;
+    running = true;
+    try {
+      while (refresh) {
+        refresh = false;
+        const scope = deps.scope();
+        if (!scope) break;
         const results = await Promise.allSettled(watched().map((a) => a.refresh(deps.qc, scope)));
         for (const r of results)
           if (r.status === 'rejected') warn('lesson.refresh_failed', r.reason);
         if (stopped) return;
       }
+    } finally {
+      running = false;
     }
     deps.onChange();
   }
 
   function trigger() {
     if (stopped) return;
+    const now = Date.now();
+    firstAt ??= now;
     if (timer) clearTimeout(timer);
-    timer = setTimeout(() => void run(), wait);
+    timer = setTimeout(() => void run(), Math.min(wait, Math.max(firstAt + maxWait - now, 0)));
   }
 
   const offQueries = deps.qc.getQueryCache().subscribe((event) => {
@@ -82,6 +98,7 @@ export function createObserver(deps: ObserverDeps): Observer {
   });
   const offMutations = deps.qc.getMutationCache().subscribe((event) => {
     if (event.type !== 'updated' || event.action.type !== 'success') return;
+    if (event.mutation.options.mutationKey?.[0] === 'lesson') return;
     refresh = true;
     trigger();
   });

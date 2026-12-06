@@ -1,30 +1,47 @@
-import type { LessonContext, SetLessonProgress } from '../../../shared/contracts/tours.ts';
+import type { LessonContext } from '../../../shared/contracts/tours.ts';
 import type { LessonDefinition, LessonStep } from '../../../shared/tours/lesson-types.ts';
-import { TARGET_WAIT_MS } from '../tour/engine/targets.ts';
 import { entityKinds, evaluate, type Mark, type Snapshot } from './evaluate.ts';
 import { toView } from './lesson-view.ts';
-import { flatIndex, IDLE, type LessonAction, lessonReducer, locate } from './machine.ts';
+import { IDLE, type LessonAction, lessonReducer } from './machine.ts';
 import { createObserver, type Observer } from './observe.ts';
 import { findTarget, labelOf, watchDom } from './probes.ts';
-import type { LessonMadeView, LessonView } from './store.ts';
+import { progressFor, rowAt } from './progress-writes.ts';
+import {
+  firstRoute,
+  onAnchor,
+  onLessonRoute,
+  routeKey,
+  seekGaveUp,
+  wandered,
+} from './route-guard.ts';
+import type { LessonView } from './store.ts';
 import {
   buildSnapshot,
   checkOf,
-  kindLabel,
   type LessonEngine,
-  labelOfRow,
   type Made,
+  madeViewsOf,
+  planOf,
+  rememberMarks,
+  resumeAt,
   type StoreDeps,
 } from './store-support.ts';
 
 export type { LessonEngine, StartOptions, StoreDeps } from './store-support.ts';
 
+// No screen consumes the engine yet: RH5 wires it in, then removes the knip.json ignores for it.
+
 /** How long a passed step stays on screen before the next one. */
 export const SETTLE_MS = 600;
+/**
+ * How long a control may take to appear before its chapter is given up. Longer than the v1 tour's
+ * wait: a lesson's next page may load data first. The wait starts over when the page changes.
+ */
+export const LESSON_WAIT_MS = 4500;
 
 export function createLessonStore(deps: StoreDeps): LessonEngine {
   const root = deps.root ?? document;
-  const waitMs = deps.waitMs ?? TARGET_WAIT_MS;
+  const waitMs = deps.waitMs ?? LESSON_WAIT_MS;
   const settleMs = deps.settleMs ?? SETTLE_MS;
   const listeners = new Set<() => void>();
   let def: LessonDefinition | null = null;
@@ -37,6 +54,7 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
   let pressedNext = false;
   let view: LessonView | null = null;
   let seekTimer: ReturnType<typeof setTimeout> | null = null;
+  let seekKey = '';
   let settleTimer: ReturnType<typeof setTimeout> | null = null;
   let watchers: Array<() => void> = [];
   let observer: Observer | null = null;
@@ -46,48 +64,16 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
   function emit() {
     const current = step();
     const finished = state.phase === 'finished';
-    const madeViews: LessonMadeView[] = made.map((m) => ({
-      id: m.id,
-      kind: kindLabel(m.kind),
-      label: m.label,
-    }));
     view = def
       ? toView(def, state, {
           hintOpen,
           collapsed,
           control: current ? labelOf(current.target, root) : null,
-          made: madeViews,
+          made: madeViewsOf(made),
           upNext: finished ? (deps.upNext?.(def.id) ?? null) : null,
         })
       : null;
     for (const l of listeners) l();
-  }
-
-  function write(status: SetLessonProgress['status'], chapter: number, at: number) {
-    if (!def) return;
-    const plan = state.plan;
-    deps.save(def.id, {
-      status,
-      step: flatIndex(plan, chapter, at),
-      chapter,
-      version: def.version,
-      context,
-    });
-  }
-
-  function persist(prev: typeof state) {
-    if (!def) return;
-    if (state.phase === 'finished') {
-      if (state.outcome === 'done') {
-        const last = state.plan.length - 1;
-        write('done', last, Math.max((state.plan[last]?.steps ?? 1) - 1, 0));
-      }
-    } else if (
-      state.phase === 'seeking' &&
-      (prev.phase === 'idle' || prev.chapter !== state.chapter || prev.step !== state.step)
-    ) {
-      write('started', state.chapter, state.step);
-    }
   }
 
   function clearTimers() {
@@ -114,34 +100,26 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       pressedNext = false;
       hintOpen = false;
     }
-    persist(prev);
+    const row = def ? progressFor(def, context, prev, state) : null;
+    if (def && row) deps.save(def.id, row);
     if (state.phase === 'finished' || state.phase === 'idle') unwatch();
     emit();
   }
 
   function remember(marks: readonly Mark[], snap: Snapshot) {
-    let changed = false;
-    for (const mark of marks) {
-      if (made.some((m) => m.name === mark.name && m.id === mark.id)) continue;
-      const row = snap.entities[mark.kind]?.find((r) => r.id === mark.id);
-      made = [
-        ...made.filter((m) => m.name !== mark.name),
-        { ...mark, label: labelOfRow(row, mark.id) },
-      ];
-      if (def) deps.onMade?.(def.id, mark);
-      changed = true;
-    }
-    return changed;
+    const next = rememberMarks(made, marks, snap);
+    made = next.made;
+    for (const mark of next.added) if (def) deps.onMade?.(def.id, mark);
   }
 
   /** One look at the page for the current phase. */
   function look() {
     const current = step();
-    if (!current) return;
-    const here = deps.route.current().id;
-    if (state.phase === 'seeking') {
-      if (findTarget(current.target, root).length)
-        dispatch({ type: 'found', route: deps.route.current() });
+    if (!current || !def) return;
+    const here = deps.route.current();
+    if (state.phase === 'seeking' || state.phase === 'blocked') {
+      // From `blocked` a late control brings the chapter back.
+      if (findTarget(current.target, root).length) dispatch({ type: 'found', route: here });
     } else if (state.phase === 'step') {
       const check = checkOf(current);
       const snap = buildSnapshot(deps, root, {
@@ -155,11 +133,12 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       if (verdict.ok) {
         remember(verdict.marks, snap);
         dispatch({ type: 'passed' });
-      } else if (here !== state.anchor?.id) {
+      } else if (wandered(current, state.anchor, here, clicked)) {
         dispatch({ type: 'route', ok: false });
       }
     } else if (state.phase === 'wrongTurn') {
-      if (here === state.anchor?.id) dispatch({ type: 'route', ok: true });
+      const back = state.anchor ? onAnchor(state.anchor, here) : onLessonRoute(def.routes, here);
+      if (back) dispatch({ type: 'route', ok: true });
     } else if (state.phase === 'passed' && current.kind === 'point') {
       dispatch({ type: 'advance' });
     }
@@ -168,11 +147,20 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
   function arm() {
     const current = step();
     if (state.phase === 'seeking') {
+      const at = routeKey(deps.route.current());
+      // A new page gets the whole wait again.
+      if (seekTimer && seekKey !== at) {
+        clearTimeout(seekTimer);
+        seekTimer = null;
+      }
+      seekKey = at;
       seekTimer ??= setTimeout(() => {
         seekTimer = null;
         look();
-        if (state.phase === 'seeking' && current)
-          dispatch({ type: 'missing', need: current.target });
+        if (state.phase === 'seeking' && current && def) {
+          // Off the pages the lesson teaches the person is lost, not the chapter missing.
+          dispatch(seekGaveUp(def.routes, deps.route.current(), current.target));
+        }
         settle();
       }, waitMs);
     } else if (state.phase === 'passed') {
@@ -240,16 +228,8 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       reset();
       def = next;
       context = opts.context ?? opts.resume?.context ?? null;
-      const plan = next.chapters.map((c) => ({
-        steps: c.steps.length,
-        blocked: deps.isBlocked(next.blockedUntil) || deps.isBlocked(c.blockedUntil),
-      }));
-      const r = opts.resume;
-      const at = r
-        ? r.version === next.version
-          ? locate(plan, r.step)
-          : { chapter: r.chapter }
-        : undefined;
+      const plan = planOf(next, deps.isBlocked);
+      const at = resumeAt(plan, next.version, opts.resume);
       dispatch({ type: 'start', lessonId: next.id, plan, at });
       if (state.phase === 'seeking') {
         watch();
@@ -257,8 +237,8 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
       }
     },
     end() {
-      if (state.phase !== 'idle' && state.phase !== 'finished')
-        write('dismissed', state.chapter, state.step);
+      if (def && state.phase !== 'idle' && state.phase !== 'finished')
+        deps.save(def.id, rowAt(def, context, state, 'dismissed', state.chapter, state.step));
       reset();
     },
     stop: reset,
@@ -272,13 +252,9 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
         emit();
       },
       skip() {
-        if (step()?.kind === 'point' && state.phase === 'step') {
-          pressedNext = true;
-          settle();
-        } else {
-          dispatch({ type: 'skip' });
-          settle();
-        }
+        if (step()?.kind === 'point' && state.phase === 'step') pressedNext = true;
+        else dispatch({ type: 'skip' });
+        settle();
       },
       pause() {
         dispatch({ type: 'pause' });
@@ -288,7 +264,10 @@ export function createLessonStore(deps: StoreDeps): LessonEngine {
         settle();
       },
       back() {
-        if (state.phase === 'wrongTurn' && state.anchor) deps.navigate?.(state.anchor);
+        if (state.phase === 'wrongTurn') {
+          const to = state.anchor ?? (def ? firstRoute(def.routes) : null);
+          if (to) deps.navigate?.(to);
+        }
         dispatch({ type: 'back' });
         settle();
       },
