@@ -24531,6 +24531,12 @@
                         "null"
                       ]
                     },
+                    "approvedFor": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
                     "reason": {
                       "type": [
                         "string",
@@ -29627,6 +29633,12 @@
             "default": null
           },
           "approvedBy": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "approvedFor": {
             "type": [
               "string",
               "null"
@@ -294776,6 +294788,7 @@
                       "staffName": "Sam Rivera",
                       "apiKeyId": "0193a1b2-7c00-7000-8000-000000000021",
                       "approvedBy": "Sam Rivera",
+                      "approvedFor": "Priya Nair",
                       "method": "camera",
                       "amount": 14,
                       "before": null,
@@ -295140,6 +295153,7 @@
                   "staffName": "Sam Rivera",
                   "apiKeyId": "0193a1b2-7c00-7000-8000-000000000021",
                   "approvedBy": "Sam Rivera",
+                  "approvedFor": "Priya Nair",
                   "method": "camera",
                   "amount": 14,
                   "before": null,

@@ -22413,6 +22413,7 @@ class ScanRecord(_Model):
     staffName: str | None
     apiKeyId: str | None = None
     approvedBy: str | None
+    approvedFor: str | None = None
     method: _Literal["camera", "wedge", "nfc", "manual", "auto"] | str
     amount: float | None
     before: _Any | None = None
@@ -23474,6 +23475,7 @@ class ScanSummaryOverridesLatestItem(_Model):
     at: int
     staffName: str | None
     approvedBy: str | None
+    approvedFor: str | None = None
     reason: str | None
 
 class ScanWorkspaceOrKiosk2(_Model):
