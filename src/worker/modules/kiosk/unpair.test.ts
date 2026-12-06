@@ -43,6 +43,23 @@ describe('Unpair', () => {
     expect((await send(m(), 'GET', '/kiosk/config', k.headers)).status).not.toBe(401);
   });
 
+  it('a Manager with no personal PIN is told so and spends no attempt', async () => {
+    const { staff, k } = await boundKiosk(m(), 'manager', {}, {}, false);
+    const res = await send(m(), 'POST', '/kiosk/staff/exit', k.headers, { pin: staff.pin });
+    const body = (await res.json()) as { code: string; detail: string };
+    expect([res.status, body.code, body.detail]).toEqual([
+      409,
+      'BADGE_PIN_NOT_SET',
+      'Set a personal PIN first',
+    ]);
+    const tries = await all<{ count: number }>(
+      m().kit.env.DB,
+      "SELECT count FROM counters WHERE key LIKE '%pin%' AND key LIKE ?",
+      [`%${staff.id}%`],
+    );
+    expect(tries.reduce((n, r) => n + r.count, 0)).toBe(0);
+  });
+
   it('locks after repeated wrong PINs', async () => {
     const { staff, k } = await boundKiosk(m(), 'manager');
     const codes: (string | undefined)[] = [];

@@ -1,3 +1,4 @@
+import { KIOSK_COPY } from '../../../shared/copy/scan-kiosk.ts';
 import { grant } from '../../platform/authority.ts';
 import { exactlyOne } from '../../platform/authority-checks.ts';
 import { AppError, ForbiddenError } from '../../platform/errors.ts';
@@ -6,6 +7,7 @@ import { scanActorChecks } from '../scan/authority-checks.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { verifyOverridePin } from '../scan/override-pin.ts';
 import { audited } from '../scan/repo-admin-grant.ts';
+import { getBadgePin } from '../scan/repo-badge-pin.ts';
 import { scannerEpochsOf } from '../scan/repo-device.ts';
 import { addScannerRevoke } from '../scan/repo-scanner-state.ts';
 import { addAdminDeviceRelease } from '../scan/repo-scanning-devices.ts';
@@ -32,6 +34,9 @@ export async function kioskUnpair(
     throw new ForbiddenError('A more senior person needs to do this.', 'KIOSK_NOT_ALLOWED');
   const device = actor.scanner;
   if (!device) throw new AppError('STAFF_NOT_BOUND', 403, 'Sign in first.');
+  // No personal PIN is not a wrong PIN: refuse it without spending an attempt.
+  if (!(await getBadgePin(ctx.env.DB, actor.orgId, staffId))?.hash)
+    throw new AppError('BADGE_PIN_NOT_SET', 409, KIOSK_COPY.staff.setPinFirst);
   await verifyOverridePin(ctx, { orgId: actor.orgId, scannerId, staffId }, pin);
   const g = grant(ctx, {
     purpose: 'org_mode.scan.device.unpair',

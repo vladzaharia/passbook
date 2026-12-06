@@ -62,9 +62,10 @@ export async function boundKiosk(
   role: 'door' | 'desk' | 'manager',
   kiosk: Parameters<typeof pairKiosk>[2] = {},
   settings: Record<string, unknown> = {},
+  withBadgePin = true,
 ) {
   const staff = await m.kit.staff(role);
-  if (role === 'manager')
+  if (role === 'manager' && withBadgePin)
     await run(
       m.kit.env.DB,
       'UPDATE scan_staff SET badge_pin_hash = ?, badge_pin_set_at = 1, badge_pin_mac_version = ? WHERE id = ?',

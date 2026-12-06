@@ -167,4 +167,29 @@ describe('badge approval rules', () => {
     expect((await f.body<{ code: string }>(tap)).code).toBe('STAFF_SIGN_IN_DISABLED');
     expect(await approvedAdmits()).toBe(0);
   });
+
+  it('junk grants hit the limit and add a bounded number of audit rows', async () => {
+    await f.policy('low');
+    const k = await kiosk();
+    const statuses: number[] = [];
+    for (let i = 0; i < BADGE_LIMITS.readsPerDevice + 20; i++)
+      statuses.push((await f.post(k, '/kiosk/approve', { grant: 'x'.repeat(40) })).status);
+    expect(statuses).toContain(429);
+    const rows = await f.countOf(
+      'audit_log',
+      "action = 'scan.kiosk.approval_refused' AND org_id = ?",
+      [f.kit.org.id],
+    );
+    expect(rows).toBeLessThanOrEqual(BADGE_LIMITS.readsPerDevice);
+  });
+
+  it('a second refusal in the same millisecond kills the grant', async () => {
+    await f.policy('low');
+    const k = await kiosk();
+    const { sheet } = await sheetFor(k);
+    await refused(k);
+    const tap = await f.post(k, '/kiosk/approve', { grant: sheet.approval?.grant });
+    expect(tap.status).toBe(400);
+    expect(await approvedAdmits()).toBe(0);
+  });
 });

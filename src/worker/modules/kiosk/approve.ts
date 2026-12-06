@@ -5,8 +5,7 @@ import type {
   KioskViewSchema,
 } from '../../../shared/contracts/scan-kiosk.ts';
 import { LAST_REFUSAL_FRESH_MS } from '../../../shared/kiosk-refusal.ts';
-import { notExists } from '../../platform/authority-cond.ts';
-import { gt } from '../../platform/authority-expr.ts';
+import { tenantSql } from '../../platform/authority-cond.ts';
 import { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
@@ -31,7 +30,7 @@ import {
   reserveKioskBadgeReadBudget,
   reserveKioskPinStepBudget,
 } from '../scan/kiosk-badge-budget.ts';
-import { auditApprovalRefused } from '../scan/staff-badge-refusals.ts';
+import { auditApprovalRefused, limitBadgeReads } from '../scan/staff-badge-refusals.ts';
 import { challengeInvalid, commitOfChallenge } from '../scan/staff-badge-sign-in.ts';
 import { requireSignIn } from '../scan/staff-session.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
@@ -80,11 +79,14 @@ async function audited<T>(
   try {
     return await run();
   } catch (error) {
-    if (error instanceof AppError)
+    if (error instanceof AppError && !UNAUDITED.has(error.code))
       await auditApprovalRefused(ctx, actor, { code: error.code, cause: 'refused' });
     throw error;
   }
 }
+
+/** Limit and cap refusals are counted, not written down: junk requests add no rows. */
+const UNAUDITED = new Set(['KIOSK_APPROVAL_CAPPED', 'RATE_LIMITED']);
 
 async function sheet(
   ctx: ServiceContext,
@@ -162,7 +164,7 @@ export async function issueApproval(
   } catch (error) {
     const shown = noteOf(error);
     if (!shown) throw error;
-    if (error instanceof AppError)
+    if (error instanceof AppError && !UNAUDITED.has(error.code))
       await auditApprovalRefused(ctx, actor, { code: error.code, cause: 'refused' });
     return note(shown);
   }
@@ -197,6 +199,7 @@ async function pinStep(
   body: z.infer<typeof KioskApprovePinSchema>,
 ): Promise<View> {
   const scanner = scannerOf(actor);
+  await limitBadgeReads(ctx, scanner.id);
   requireSignIn(actor);
   const refusal = await currentRefusal(ctx, actor, scanner.id);
   if (!refusal || !SOFT_REASONS.has(refusal.reason)) throw stale(ctx, actor);
@@ -234,6 +237,7 @@ async function redeemStep(
   body: z.infer<typeof KioskApproveSchema>,
 ): Promise<View> {
   const scanner = scannerOf(actor);
+  await limitBadgeReads(ctx, scanner.id);
   // A bearer terminal skips the staff checks, so only a cookie session takes an approver; no grant is spent before this.
   if (actor.terminal) throw challengeInvalid();
   requireSignIn(actor);
@@ -275,8 +279,14 @@ async function redeemStep(
   try {
     admitted = await admitPass(ctx, approver, refusal.passId, refusal.id, (g, _scanId, won) => {
       // The refusal must still be the kiosk's newest scan when the admit commits.
+      // Newer is (at, id), the order lastRefusalOf reads the kiosk's newest scan in.
       won.push(
-        notExists('scans', { actor_key: `s:${scanner.id}`, state: 'done', at: gt(refusal.at) }),
+        tenantSql(
+          `NOT EXISTS (SELECT 1 FROM scans x WHERE x.org_id = {org} AND x.mode = {mode}
+             AND x.actor_key = ? AND x.state = 'done'
+             AND (x.at > ? OR (x.at = ? AND x.id > ?)))`,
+          [`s:${scanner.id}`, refusal.at, refusal.at, refusal.id],
+        ),
       );
       grantedAudit(g, ctx, audit, won);
     });
