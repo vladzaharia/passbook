@@ -168,3 +168,12 @@ export class KitPage {
     );
   }
 }
+
+/** A staff member who can approve at the door, as the run sheet lists them. */
+export interface KitApproverRow {
+  name: string;
+  role: 'desk' | 'manager';
+}
+
+/** The forms "We accept" can name; Email is drawn apart, as the form with no code. */
+export type KitForm = 'wallet' | 'page' | 'card' | 'paper';

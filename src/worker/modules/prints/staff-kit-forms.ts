@@ -4,9 +4,8 @@ import type { Mode } from '../../../shared/contracts/common.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { loadTemplate } from '../channels/service.ts';
 import { formTemplates } from './repo-staff-kit-signals.ts';
+import type { KitForm } from './staff-kit-model.ts';
 
-/** The forms "We accept" can name; Email is drawn apart, as the form with no code. */
-export type KitForm = 'wallet' | 'page' | 'card' | 'paper';
 export const KIT_FORMS: readonly KitForm[] = ['wallet', 'page', 'card', 'paper'];
 
 export interface AcceptedForms {

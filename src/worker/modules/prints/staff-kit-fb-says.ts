@@ -7,7 +7,6 @@ import {
   type VerdictRef,
   verdict,
 } from '../../../shared/staff-training/rule.ts';
-import { ACCESS_WAIVABLE } from '../scan/access.ts';
 import { disc } from './staff-kit-draw-fb.ts';
 import {
   buddyFit,
@@ -31,6 +30,7 @@ import { chip, TABLE_COPY } from './staff-kit-practice-table.ts';
 import { type SayVerdict, sayVerdicts } from './staff-kit-practice-verdicts.ts';
 import { tagBox, tagFit } from './staff-kit-tag.ts';
 import { typeStyle } from './staff-kit-tokens.ts';
+import { PRINT_WAIVABLE } from './staff-kit-waivable.ts';
 
 /** Words this page prints beside the app's own verdict lines. */
 const SAYS_COPY = {
@@ -48,7 +48,7 @@ const SAYS_COPY = {
 } as const;
 
 export const isWaivable = (v: SayVerdict): boolean =>
-  'reason' in v.ref && ACCESS_WAIVABLE.has(v.ref.reason);
+  'reason' in v.ref && PRINT_WAIVABLE.has(v.ref.reason);
 
 const GREEN: VerdictRef[] = [
   { tone: 'green', word: 'checkedIn' },

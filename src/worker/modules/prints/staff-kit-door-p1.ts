@@ -3,7 +3,6 @@ import { KIT_COPY, ROLE_NAME, RULE_READ_LINE } from '../../../shared/copy/scan-p
 import type { OfflineMode } from '../../../shared/scan-offline.ts';
 import { RULE } from '../../../shared/staff-training/rule.ts';
 import { COLORS, type TextStyle } from './pdf-kit.ts';
-import type { KitApproverRow } from './repo-staff-kit.ts';
 import { type DoorRow, fill, KIT_PRINT_COPY } from './staff-kit-copy.ts';
 import { type WeAcceptInput, weAccept } from './staff-kit-door-accept.ts';
 import {
@@ -14,7 +13,7 @@ import {
   runningHead,
   section,
 } from './staff-kit-furniture.ts';
-import type { KitPage } from './staff-kit-model.ts';
+import type { KitApproverRow, KitPage } from './staff-kit-model.ts';
 import { verdictTag } from './staff-kit-tag.ts';
 import { type Grid, pt, typeStyle } from './staff-kit-tokens.ts';
 

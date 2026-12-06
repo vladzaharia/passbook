@@ -1,7 +1,7 @@
 import type { TrainingPresetId } from '../../../shared/contracts/scan-practice.ts';
 import type { PersonaId } from '../../../shared/staff-training/personas.ts';
 import type { DoorInput } from './staff-kit-door-p1.ts';
-import type { KitForm } from './staff-kit-forms.ts';
+import type { KitForm } from './staff-kit-model.ts';
 import type { PracticeFacts } from './staff-kit-practice-facts.ts';
 
 /**

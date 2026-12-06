@@ -3,7 +3,6 @@ import { OPERATOR_COPY } from '../../../shared/copy/scan-operator.ts';
 import { BUTTON_COPY, RULE_COPY, RULE_READ_LINE } from '../../../shared/copy/scan-practice.ts';
 import { PERSONAS } from '../../../shared/staff-training/personas.ts';
 import { RULE, type RuleRow } from '../../../shared/staff-training/rule.ts';
-import { ACCESS_WAIVABLE } from '../scan/access.ts';
 import { COLORS } from './pdf-kit.ts';
 import { ruleColor } from './staff-kit-guide.ts';
 import { PACK_COPY } from './staff-kit-practice-copy.ts';
@@ -18,9 +17,10 @@ import { type SayVerdict, sayVerdicts } from './staff-kit-practice-verdicts.ts';
 import { type ChipStyle, chip, chipSize } from './staff-kit-shapes.ts';
 import { verdictShape } from './staff-kit-tag.ts';
 import { pt, TAG_BORDER, typeStyle, VERDICT_COLORS } from './staff-kit-tokens.ts';
+import { PRINT_WAIVABLE } from './staff-kit-waivable.ts';
 
 type Cell = { rule: RuleRow; action: string; chips: string[] };
-const waivable = (v: SayVerdict): boolean => 'reason' in v.ref && ACCESS_WAIVABLE.has(v.ref.reason);
+const waivable = (v: SayVerdict): boolean => 'reason' in v.ref && PRINT_WAIVABLE.has(v.ref.reason);
 
 /** One verdict cell: the big shape at left, then heading, action, the unsure line and its verdict chips. Returns its height; draws only when `draw`. */
 function cell(f: Flow, c: Cell, x: number, y: number, w: number, h: number | null): number {

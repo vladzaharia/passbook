@@ -5,6 +5,7 @@ import { drawHappened, happenedHeight, type StepKeys } from './staff-kit-fb-happ
 import type { Screen } from './staff-kit-fb-screens.ts';
 import { contentBottom, readableOn } from './staff-kit-furniture.ts';
 import { ruleColor, tickBox } from './staff-kit-guide.ts';
+import { planPages } from './staff-kit-page-plan.ts';
 import { PACK_COPY, type TagWords } from './staff-kit-practice-copy.ts';
 import {
   CODE_CLEAR,
@@ -16,7 +17,6 @@ import {
 } from './staff-kit-practice-flow.ts';
 import { TABLE_COPY } from './staff-kit-practice-table.ts';
 import { tagBox, tagFit } from './staff-kit-tag.ts';
-import { planPages } from './staff-kit-page-plan.ts';
 import { pt, typeStyle, type VERDICT_COLORS } from './staff-kit-tokens.ts';
 
 /** A code in the strip on top of a steps page: the drawing, its key chip (P1) and the short name. */

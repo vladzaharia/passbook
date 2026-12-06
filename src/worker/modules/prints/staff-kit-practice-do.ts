@@ -1,10 +1,11 @@
 import { RULE_COPY } from '../../../shared/copy/scan-practice.ts';
-import { ACCESS_WAIVABLE } from '../scan/access.ts';
+
 import { PACK_COPY } from './staff-kit-practice-copy.ts';
+import { PRINT_WAIVABLE } from './staff-kit-waivable.ts';
 
 /** True when any of the listed red reasons is one a manager may waive at this door. */
 export function anyWaivable(reasons: Iterable<string>): boolean {
-  for (const r of reasons) if (ACCESS_WAIVABLE.has(r)) return true;
+  for (const r of reasons) if (PRINT_WAIVABLE.has(r)) return true;
   return false;
 }
 
