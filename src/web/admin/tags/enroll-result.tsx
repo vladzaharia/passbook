@@ -9,13 +9,15 @@ import { EnrollArt } from './enroll-art.tsx';
 import { TagCode } from './tag-code.tsx';
 import { tagName, worksWithLabel } from './words.ts';
 
-/** TrueTag or Basic tag as the brand pill. */
+const BASIC_BRAND = { ...TAG, name: `${TAG_COPY.kind.basic} tag` };
+
+/** TrueTag, or the copyable Basic tag: the brand pill with its words from TAG_COPY. */
 export function KindPill({ assurance }: { assurance: Tag['assurance'] }) {
   return assurance === 'secure' ? (
-    <BrandPill brand={TRUETAG} size={24} />
+    <BrandPill brand={{ ...TRUETAG, name: TAG_COPY.kind.secure }} size={24} />
   ) : (
     <span title={TAG_COPY.basicTip} aria-description={TAG_COPY.basicTip} className="inline-flex">
-      <BrandPill brand={TAG} size={24} />
+      <BrandPill brand={BASIC_BRAND} size={24} />
     </span>
   );
 }

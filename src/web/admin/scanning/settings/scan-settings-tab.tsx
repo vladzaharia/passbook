@@ -67,8 +67,8 @@ export function ScanSettingsTab({ orgId }: { orgId: string }) {
           <SwitchRow
             label={
               <span className="inline-flex items-center gap-1.5">
-                {C.badgeSignIn}
                 <BrandMark brand={BADGEIN} size={20} />
+                {C.badgeSignIn}
               </span>
             }
             checked={enabled}

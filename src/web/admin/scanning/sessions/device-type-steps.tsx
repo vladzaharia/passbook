@@ -1,6 +1,4 @@
 import { Check, MonitorCheck, Smartphone, Tablet, UserRound } from 'lucide-react';
-import { BRAND as LOBBY } from '@/generated/brand-marks/lobby.ts';
-import { BRAND as MARQUEE } from '@/generated/brand-marks/marquee.ts';
 import type { DeviceTypeOption } from '@/shared/contracts/scan-device-type.ts';
 import type { DeviceTypeSwitchResult } from '@/shared/contracts/scan-device-type-switch.ts';
 import type { ScanningDevice } from '@/shared/contracts/scanning-sessions.ts';
@@ -10,6 +8,7 @@ import { cn } from '@/web/lib/cn.ts';
 import { BrandMark } from '@/web/ui/brand-mark.tsx';
 import { firstPlan } from '@/web/ui/included-gate.tsx';
 import { Callout } from '@/web/ui/index.ts';
+import { brandOfDeviceName } from '../device-kind-brand.ts';
 import { TYPE_REFUSAL, TYPE_WARNING } from './device-type-copy.ts';
 
 /** The four types an admin picks; Monitor is the Customer screen's old feed. */
@@ -20,7 +19,6 @@ export const PICKABLE_TYPES = [
   'kiosk',
 ] as const satisfies readonly DeviceType[];
 const ICON = { scanner: Smartphone, operator: MonitorCheck, customer: UserRound, kiosk: Tablet };
-const BRAND = { customer: MARQUEE, kiosk: LOBBY } as const;
 
 /** Plan is the same for every device of an org: the first selected device's options speak for it. */
 export function planOption(
@@ -44,6 +42,7 @@ export function TypeStep({
     <div className="grid gap-2 sm:grid-cols-2">
       {PICKABLE_TYPES.map((type) => {
         const Icon = ICON[type];
+        const brand = brandOfDeviceName(DEVICE_TYPE_COPY.names[type]);
         const locked = planOption(devices, type);
         const plan = locked?.key ? firstPlan(locked.key) : undefined;
         const on = value === type;
@@ -63,8 +62,8 @@ export function TypeStep({
             )}
           >
             <span className="shrink-0 rounded-md bg-surface-sunken p-2">
-              {type === 'customer' || type === 'kiosk' ? (
-                <BrandMark brand={BRAND[type]} size={20} />
+              {brand ? (
+                <BrandMark brand={brand} size={20} />
               ) : (
                 <Icon aria-hidden className="size-5 text-fg-muted" />
               )}

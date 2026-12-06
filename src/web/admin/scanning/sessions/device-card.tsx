@@ -87,7 +87,7 @@ export function DeviceCard({
                     : 'Needs pairing'}
           </StatusPill>
           <Badge>
-            <DeviceKindMark kind={device.deviceRole} />
+            <DeviceKindMark kind={device.deviceRole} size={14} />
             {SCAN_HELP_COPY.kind[device.deviceRole]}
           </Badge>
           {device.deviceRole === 'scan' ? (

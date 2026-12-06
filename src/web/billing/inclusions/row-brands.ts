@@ -1,5 +1,4 @@
 import { BRAND as LIVECODE } from '@/generated/brand-marks/livecode.ts';
-import { BRAND as LOBBY } from '@/generated/brand-marks/lobby.ts';
 import { BRAND as MARQUEE } from '@/generated/brand-marks/marquee.ts';
 import { BRAND as PASSPRINT } from '@/generated/brand-marks/passprint.ts';
 import { BRAND as TAG } from '@/generated/brand-marks/tag.ts';
@@ -11,8 +10,6 @@ const BY_KEY: Record<string, BrandMarkData> = {
   'brand.liveCode': LIVECODE,
   print: PASSPRINT,
   'scanning.display': MARQUEE,
-  'scanning.selfCheckIn': LOBBY,
-  'scanning.kioskWalkIn': LOBBY,
 };
 const NFC: Record<string, BrandMarkData> = { basic: TAG, secure: TRUETAG };
 
