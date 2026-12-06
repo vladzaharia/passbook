@@ -131,9 +131,9 @@ async function withGuestText(ctx: ServiceContext, req: BuildRequest): Promise<Bu
 export async function buildArtifact(ctx: ServiceContext, input: BuildRequest): Promise<Artifact> {
   const guested = await withGuestText(ctx, input);
   const deps = depsOf(ctx.env);
-  const held = req.prefetched?.template;
+  const held = guested.prefetched?.template;
   const resolved =
-    held && held.id === req.templateId && held.version === req.templateVersion
+    held && held.id === guested.templateId && held.version === guested.templateVersion
       ? held
       : await resolveTemplate(ctx, guested.orgId, guested.templateId, guested.templateVersion);
   const quad =
