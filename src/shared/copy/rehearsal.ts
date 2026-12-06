@@ -44,5 +44,6 @@ export const CHAPTER_STATE = {
 } as const;
 
 export const stepOf = (n: number, m: number) => `Step ${n} of ${m}`;
+export const chaptersDone = (n: number, m: number) => `${n} of ${m} chapters done`;
 export const chapterOf = (n: number, m: number) => `Chapter ${n} of ${m}`;
 export const nextLesson = (title: string) => `Next: ${title}`;

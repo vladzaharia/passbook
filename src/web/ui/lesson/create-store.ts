@@ -27,9 +27,7 @@ import {
   type StoreDeps,
 } from './store-support.ts';
 
-export type { LessonEngine, StartOptions, StoreDeps } from './store-support.ts';
-
-// No screen consumes the engine yet: RH5 wires it in, then removes the knip.json ignores for it.
+export type { LessonEngine, StoreDeps } from './store-support.ts';
 
 /** How long a passed step stays on screen before the next one. */
 export const SETTLE_MS = 600;
