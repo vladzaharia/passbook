@@ -247,7 +247,6 @@ export interface ModeMarkData {
 }
 
 export const MODE_IDS = ${JSON.stringify(Object.keys(modes), null, 2)} as const;
-export type ModeId = (typeof MODE_IDS)[number];
 
 export const BRAND_IDS = ${JSON.stringify(ids, null, 2)} as const;
 export type BrandId = (typeof BRAND_IDS)[number];

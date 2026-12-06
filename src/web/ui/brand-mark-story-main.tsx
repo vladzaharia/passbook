@@ -2,10 +2,10 @@
 // /tools/dev/brand-marks-story/ (add ?theme=dark via the app's theme key to check dark). Dev only: nothing here ships.
 import type { CSSProperties } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BRAND_IDS, BRAND_MARKS } from '@/generated/brand-marks.ts';
 import { MODE as badge } from '@/generated/brand-marks/greenlight-badge.ts';
 import { MODE as pin } from '@/generated/brand-marks/greenlight-pin.ts';
 import { MODE as remote } from '@/generated/brand-marks/greenlight-remote.ts';
+import { BRAND_IDS, BRAND_MARKS } from '@/generated/brand-marks.ts';
 import { ThemeProvider } from '../lib/theme.tsx';
 import '../styles/app.css';
 import { BrandLockup, BrandMark, BrandPill, BrandTicket } from './brand-mark.tsx';

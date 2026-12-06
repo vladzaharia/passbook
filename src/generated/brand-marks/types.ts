@@ -28,7 +28,6 @@ export const MODE_IDS = [
   "greenlight-remote",
   "greenlight-pin"
 ] as const;
-export type ModeId = (typeof MODE_IDS)[number];
 
 export const BRAND_IDS = [
   "livecode",
