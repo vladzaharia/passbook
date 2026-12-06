@@ -3,11 +3,12 @@ import { fakeAuth } from '../../../../test/helpers/fake-auth.ts';
 import { setLimit } from '../../../../test/helpers/index.ts';
 import { createApp } from '../../app.ts';
 import { all, first, run } from '../../platform/db.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { ACCESS } from '../scan/access-test-fixtures.ts';
 import { CHECK_IN } from '../scan/act-test-fixtures.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
-import { sweepGuestCodes } from './guest-code-jobs.ts';
+import { handleGuestWindow, sweepGuestCodes } from './guest-code-jobs.ts';
 import { mintGuest } from './guest-test-fixtures.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 
@@ -110,6 +111,10 @@ describe('the code field of a pass', () => {
       input: { validUntil: until },
     });
     expect(res.status).toBe(200);
+    await handleGuestWindow(
+      { kind: 'kiosk.guest_window', passId: pass.id, orgId: pass.orgId },
+      jobCtxOf(kit),
+    );
     expect((await rowsOf(pass.id))[0]?.expires_at).toBe(Date.parse(until));
   });
 });
@@ -121,7 +126,7 @@ describe('sweep', () => {
     const gone = await kit.scanPass(tpl, { plan: 'guest' });
     await mintGuest(kit, gone, kit.clock.now() + 1_000);
     kit.clock.advance(2_000);
-    await sweepGuestCodes(kit.ctx);
+    await sweepGuestCodes(jobCtxOf(kit));
     expect(await rowsOf(live.id)).toHaveLength(1);
     expect(await rowsOf(gone.id)).toHaveLength(0);
   });
