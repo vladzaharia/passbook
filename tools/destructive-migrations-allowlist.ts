@@ -14,6 +14,13 @@ export interface DestructiveAllowance {
 
 export const DESTRUCTIVE_ALLOWLIST: readonly DestructiveAllowance[] = [
   {
+    file: '0570_quad_codes.sql',
+    kind: 'drop-table',
+    table: 'pass_guest_codes',
+    reason:
+      'Guest codes move to pass_quad_codes (source guest) as QuadCodes; prod has no guest passes, so nothing is carried over.',
+  },
+  {
     file: '0450_usage_event_emails.sql',
     kind: 'upsert-select',
     table: 'usage_daily',

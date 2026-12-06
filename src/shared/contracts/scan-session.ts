@@ -2,6 +2,7 @@ import { z } from 'zod';
 import { SessionLevelsSchema, StaffAssuranceSchema } from './assurance.ts';
 import { IdSchema, ModeSchema, pageOf, TimestampSchema } from './common.ts';
 import { BrandingImageSchema, OrgBrandingSchema } from './orgs.ts';
+import { QuadRosterTagSchema } from './quad-code.ts';
 import {
   CodeFormatSchema,
   ScanActionKindSchema,
@@ -294,10 +295,7 @@ export const ScanRosterSchema = z.object({
         .regex(/^[0-9]{1,6}$/)
         .optional(),
       /** Static passes only: HMAC(quadKey, QuadCode), 32 hex. Typed quads match it offline as "listed", never as a verified pass. */
-      q: z
-        .string()
-        .regex(/^[0-9a-f]{32}$/)
-        .optional(),
+      q: QuadRosterTagSchema.optional(),
     }),
   ),
   cursor: z.string().nullable(),
