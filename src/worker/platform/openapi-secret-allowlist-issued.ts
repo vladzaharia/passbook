@@ -178,4 +178,22 @@ export const ISSUED: readonly Allowed[] = [
       types: ['object'],
     },
   ),
+  once(
+    'quadCode',
+    [
+      'passes.getPassesById',
+      'passes.getPassesByIdVersionsByVersion',
+      'passes.patchPassesById',
+      'passes.postPasses',
+      'passes.postPassesByIdPrintDrawn',
+      'passes.postPassesByIdPrints',
+      'passes.postPassesByIdPrintsByPrintIdVoid',
+      'passes.postPassesByIdRenew',
+      'passes.postPassesByIdStamps',
+      'passes.putPassesByIdConnection',
+      'passes.getPassesByIdPrints',
+    ],
+    'short typed code for staff, derived on read from the stored key and never stored itself; it is the wallet pass code, not a login secret',
+    { at: ['', 'prints'] },
+  ),
 ];

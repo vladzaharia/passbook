@@ -49,6 +49,8 @@ export const JobSchema = z.discriminatedUnion('kind', [
     /** Re-queues of a one-pass job after its guarded write was skipped; stops at 3. */
     attempt: z.number().int().min(0).max(3).optional(),
   }),
+  /** Gives one page of an org's passes their QuadCode row, then queues the next page after `after`. */
+  z.object({ kind: z.literal('quad.backfill'), orgId: IdSchema, after: z.string() }),
   /** Tells the host of a kiosk guest they have arrived. Ids only: the handler reads the address. */
   z.object({
     kind: z.literal('kiosk.host_notice'),

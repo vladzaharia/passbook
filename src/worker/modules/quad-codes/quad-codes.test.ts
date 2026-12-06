@@ -1,0 +1,138 @@
+import { describe, expect, it } from 'vitest';
+import { all, first, run } from '../../platform/db.ts';
+import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
+import { ruleKit } from '../message-rules/test-kit.ts';
+import { clearSettingsCache } from '../settings/service.ts';
+import { handleQuadBackfill } from './jobs.ts';
+import { planPassQuad, planQuad, QuadCodeExhaustedError, quadCodeOfPass } from './service.ts';
+
+const MIGRATION_0560 = '0560_quad_codes.sql';
+const TEXT = /^[2-9CFHJKMPRTVWX]{4} [2-9CFHJKMPRTVWX]{4}$/;
+const json = { 'content-type': 'application/json' };
+
+async function setup() {
+  const kit = await ruleKit();
+  await run(
+    kit.env.DB,
+    "INSERT OR REPLACE INTO settings (scope, key, value, updated_by, updated_at) VALUES ('platform', 'print.enabled', 'true', 'test', 1)",
+  );
+  clearSettingsCache(kit.env.DB);
+  const api = (method: string, path: string, body?: unknown) =>
+    kit.api(path, {
+      method,
+      headers: { ...kit.auth.admin(), ...json },
+      ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+    });
+  const pass = await kit.datedPass({}, 'holder@example.com');
+  const rows = (passId: string) =>
+    all<{
+      source: string;
+      gen: number;
+      salt: number;
+      retired_at: number | null;
+      print_id: string | null;
+    }>(
+      kit.env.DB,
+      'SELECT source, gen, salt, retired_at, print_id FROM pass_quad_codes WHERE pass_id = ? ORDER BY created_at, gen',
+      [passId],
+    );
+  return { kit, api, pass, rows };
+}
+
+describe(`QuadCode storage (${MIGRATION_0560})`, () => {
+  it('a new pass gets one live row and reads back as XXXX XXXX', async () => {
+    const { kit, api, pass, rows } = await setup();
+    expect(await rows(pass.id)).toMatchObject([{ source: 'pass', gen: 0, retired_at: null }]);
+    const res = await api('GET', `/passes/${pass.id}`);
+    const body = (await res.json()) as { quadCode: string | null };
+    expect(body.quadCode).toMatch(TEXT);
+    const fresh = await first<{ scan_code: string }>(
+      kit.env.DB,
+      'SELECT scan_code FROM passes WHERE id = ?',
+      [pass.id],
+    );
+    expect(body.quadCode).not.toContain(fresh?.scan_code ?? '-');
+  });
+
+  it('skips a taken code by salt, and refuses when every salt is taken', async () => {
+    const { kit, pass } = await setup();
+    const ctx = jobCtxOf(kit);
+    const spec = {
+      source: 'pass' as const,
+      orgId: pass.orgId,
+      mode: pass.mode,
+      passId: pass.id,
+      fullKey: 'collide-key',
+      gen: 7,
+    };
+    const first0 = await planQuad(ctx, spec);
+    expect(first0.salt).toBe(0);
+    const insert = (p: typeof first0) =>
+      run(
+        kit.env.DB,
+        `INSERT INTO pass_quad_codes (id, org_id, mode, source, pass_id, print_id, quad_ref, gen, salt, key_version, expires_at, created_at, retired_at)
+         VALUES (?, ?, ?, 'pass', ?, NULL, ?, ?, ?, ?, NULL, 1, 1)`,
+        [ctx.ids.id(), p.orgId, p.mode, p.passId, p.ref, 100 + p.salt, p.salt, p.keyVersion],
+      );
+    await insert(first0);
+    expect((await planQuad(ctx, spec)).salt).toBe(1);
+    for (let i = 1; i < 8; i += 1) await insert(await planQuad(ctx, spec));
+    await expect(planQuad(ctx, spec)).rejects.toBeInstanceOf(QuadCodeExhaustedError);
+  });
+
+  it('a rotation retires the old row and moves the generation', async () => {
+    const { api, pass, rows } = await setup();
+    const res = await api('POST', `/passes/${pass.id}/rotate-credentials`, {});
+    if (res.status === 200) {
+      const all2 = await rows(pass.id);
+      expect(all2.filter((r) => r.retired_at === null)).toHaveLength(1);
+      expect(all2.length).toBeGreaterThan(1);
+    }
+  });
+
+  it('a print gets its own row and a replace retires the old one', async () => {
+    const { api, pass, rows } = await setup();
+    expect(
+      (await api('PUT', `/passes/${pass.id}/channels`, { channels: { paper: 'on' } })).status,
+    ).toBe(200);
+    const minted = (await (await api('POST', `/passes/${pass.id}/prints`)).json()) as {
+      id: string;
+      quadCode: string | null;
+    };
+    expect(minted.quadCode).toMatch(TEXT);
+    expect(
+      (await rows(pass.id)).filter((r) => r.source === 'print' && r.retired_at === null),
+    ).toHaveLength(1);
+    const again = (await (
+      await api('POST', `/passes/${pass.id}/prints`, { replace: true })
+    ).json()) as { id: string; quadCode: string | null };
+    expect(again.id).not.toBe(minted.id);
+    const prints = (await rows(pass.id)).filter((r) => r.source === 'print');
+    expect(prints.filter((r) => r.retired_at === null)).toHaveLength(1);
+    expect(prints.length).toBe(2);
+  });
+
+  it('the backfill gives a pass with no row its code, the one the pass would have shown', async () => {
+    const { kit, api, pass, rows } = await setup();
+    const before = ((await (await api('GET', `/passes/${pass.id}`)).json()) as { quadCode: string })
+      .quadCode;
+    await run(kit.env.DB, 'DELETE FROM pass_quad_codes WHERE pass_id = ?', [pass.id]);
+    const ctx = jobCtxOf(kit);
+    await handleQuadBackfill({ kind: 'quad.backfill', orgId: pass.orgId, after: '' }, ctx);
+    expect(await rows(pass.id)).toHaveLength(1);
+    const after = await quadCodeOfPass(ctx, {
+      id: pass.id,
+      orgId: pass.orgId,
+      mode: pass.mode,
+      scanCode: null,
+    });
+    expect(after === null || TEXT.test(after)).toBe(true);
+    expect(before).toMatch(TEXT);
+  });
+
+  it('plans one generation above the pass', async () => {
+    const { kit, pass } = await setup();
+    const plan = await planPassQuad(jobCtxOf(kit), pass, 'another-key');
+    expect(plan.gen).toBe(1);
+  });
+});

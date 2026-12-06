@@ -1,0 +1,154 @@
+import type { Mode } from '../../../shared/contracts/common.ts';
+import { quadText } from '../../../shared/quad-code.ts';
+import { ConflictError } from '../../platform/errors.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+import { scanCodeOf } from '../passes/stored-pass-json.ts';
+import { printCodeOf } from '../prints/codes.ts';
+import { currentQuadKeyVersion, QUAD_SALTS, type QuadSource, quadOf, quadRefOf } from './derive.ts';
+import { livePrintQuadRows, liveQuadRow, type QuadPlan, takenRefs, topGen } from './repo.ts';
+
+/** Every salt of a generation names a code that is taken: the caller retries, a new generation clears it. */
+export class QuadCodeExhaustedError extends ConflictError {
+  constructor() {
+    super('A code could not be made. Try again.', 'QUAD_CODE_EXHAUSTED');
+  }
+}
+
+export interface QuadSpec {
+  source: QuadSource;
+  orgId: string;
+  mode: Mode;
+  passId: string;
+  printId?: string;
+  fullKey: string;
+  gen: number;
+  expiresAt?: number | null;
+}
+
+/**
+ * Picks the first salt whose code is free in the org and mode and returns the row to insert. Retired rows keep
+ * their references, so a code is never handed out twice. Async work belongs here, before the grant is built.
+ */
+export async function planQuad(ctx: ServiceContext, spec: QuadSpec): Promise<QuadPlan> {
+  const keyVersion = currentQuadKeyVersion(ctx.env);
+  const refs: string[] = [];
+  for (let salt = 0; salt < QUAD_SALTS; salt += 1) {
+    const q = await quadOf(ctx.env, { ...spec, salt, keyVersion });
+    refs.push(await quadRefOf(ctx.env, spec.orgId, spec.mode, q, keyVersion));
+  }
+  const taken = await takenRefs(ctx.env.DB, spec.orgId, spec.mode, refs);
+  const salt = refs.findIndex((r) => !taken.has(r));
+  if (salt < 0) {
+    ctx.log.error('quad.mint_exhausted', {
+      code: 'QUAD_CODE_EXHAUSTED',
+      orgId: spec.orgId,
+      source: spec.source,
+    });
+    throw new QuadCodeExhaustedError();
+  }
+  return {
+    id: ctx.ids.id(),
+    orgId: spec.orgId,
+    mode: spec.mode,
+    source: spec.source,
+    passId: spec.passId,
+    printId: spec.printId ?? null,
+    ref: refs[salt] as string,
+    gen: spec.gen,
+    salt,
+    keyVersion,
+    expiresAt: spec.expiresAt ?? null,
+  };
+}
+
+/** The plan for a pass's code after a new scan code: one generation above any the pass has had. */
+export async function planPassQuad(
+  ctx: ServiceContext,
+  pass: { id: string; orgId: string; mode: Mode },
+  scanCode: string,
+): Promise<QuadPlan> {
+  const gen = (await topGen(ctx.env.DB, pass.orgId, pass.id, 'pass')) + 1;
+  return planQuad(ctx, {
+    source: 'pass',
+    orgId: pass.orgId,
+    mode: pass.mode,
+    passId: pass.id,
+    fullKey: scanCode,
+    gen,
+  });
+}
+
+/** The plan for a new print's code (the 32-character print code is the full key). */
+export async function planPrintQuad(
+  ctx: ServiceContext,
+  print: { id: string; passId: string; orgId: string; mode: Mode; keyVersion: number },
+): Promise<QuadPlan> {
+  const fullKey = await printCodeOf(ctx.env, print);
+  return planQuad(ctx, {
+    source: 'print',
+    orgId: print.orgId,
+    mode: print.mode,
+    passId: print.passId,
+    printId: print.id,
+    fullKey,
+    gen: 0,
+  });
+}
+
+/** `XXXX XXXX` of a pass, recomputed from its scan code; null when the pass has no live row yet. */
+export async function quadCodeOfPass(
+  ctx: ServiceContext,
+  pass: { id: string; orgId: string; mode: Mode; scanCode: string | null },
+): Promise<string | null> {
+  const row = await liveQuadRow(ctx.env.DB, pass.orgId, pass.id, 'pass');
+  if (!row) return null;
+  const fullKey = await scanCodeOf(ctx, pass);
+  if (fullKey === null) return null;
+  return quadText(
+    await quadOf(ctx.env, {
+      source: 'pass',
+      orgId: pass.orgId,
+      mode: pass.mode,
+      fullKey,
+      gen: row.gen,
+      salt: row.salt,
+      keyVersion: row.keyVersion,
+    }),
+  );
+}
+
+/** `XXXX XXXX` of each live print of a pass, by print id; a print with no row is left out. */
+export async function quadCodesOfPrints(
+  ctx: ServiceContext,
+  pass: { id: string; orgId: string; mode: Mode },
+  prints: { id: string; codeKeyVersion: number }[],
+): Promise<Map<string, string>> {
+  const rows = await livePrintQuadRows(ctx.env.DB, pass.orgId, pass.id);
+  const out = new Map<string, string>();
+  for (const print of prints) {
+    const row = rows.get(print.id);
+    if (!row) continue;
+    const fullKey = await printCodeOf(ctx.env, {
+      id: print.id,
+      passId: pass.id,
+      orgId: pass.orgId,
+      mode: pass.mode,
+      keyVersion: print.codeKeyVersion,
+    });
+    out.set(
+      print.id,
+      quadText(
+        await quadOf(ctx.env, {
+          source: 'print',
+          orgId: pass.orgId,
+          mode: pass.mode,
+          fullKey,
+          gen: row.gen,
+          salt: row.salt,
+          keyVersion: row.keyVersion,
+        }),
+      ),
+    );
+  }
+  return out;
+}
