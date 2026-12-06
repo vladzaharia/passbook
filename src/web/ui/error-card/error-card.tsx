@@ -2,6 +2,7 @@ import { Check, Copy } from 'lucide-react';
 import { type CSSProperties, useEffect, useId, useRef, useState } from 'react';
 import type { ErrorAction } from '@/shared/copy/error-card.ts';
 import { copyText } from '../../lib/clipboard.ts';
+import { useDocumentTitle } from '../../lib/route-focus.tsx';
 import './error-card.css';
 import './error-card-face.css';
 import './error-card-stub.css';
@@ -28,6 +29,8 @@ export interface ErrorCardProps extends ErrorCardInput {
   landmark?: boolean | undefined;
   /** Mounts the empty stage that package 8 fills with the slug's scene. */
   stage?: boolean | undefined;
+  /** Jitter source for the automatic back-off; tests inject one. */
+  random?: (() => number) | undefined;
 }
 
 const wideNow = () =>
@@ -39,12 +42,13 @@ const wideNow = () =>
  * say "Reported": only a server-logged one sets `reported`.
  */
 export function ErrorCard(props: ErrorCardProps) {
-  const { onAction, hrefs = {}, onRetry, landmark, stage, ...input } = props;
+  const { onAction, hrefs = {}, onRetry, landmark, stage, random, ...input } = props;
   const id = useId();
   const [time] = useState(() => Date.now());
   const [build] = useState(readBuildId);
   const m = buildModel({ build, path: window.location.pathname, ...input }, time);
   const embedded = m.size === 'embedded';
+  useDocumentTitle(m.title);
   const wide =
     m.size === 'column' || m.size === 'inline' || embedded || (m.size === 'auto' && wideNow());
   const [open, setOpen] = useState(
@@ -62,6 +66,8 @@ export function ErrorCard(props: ErrorCardProps) {
     untilText: m.untilText,
     hasStatusPage: actionHref(m, 'status') !== null,
     onRetry: onRetry ?? reload,
+    memory: m.path,
+    random,
   });
 
   useEffect(() => {
@@ -117,7 +123,6 @@ export function ErrorCard(props: ErrorCardProps) {
   const showChip = m.audience === 'console' || m.audience === 'developer';
   const chip =
     m.audience === 'developer' ? m.statusLine : m.row.code ? String(m.status) : m.row.chip;
-  const Title = embedded ? 'h2' : 'h1';
   const Root = (landmark ?? !(embedded || m.size === 'inline')) ? 'main' : 'section';
   const supportLink = supportHref(m);
   const statusLink = m.audience === 'staff' ? null : actionHref(m, 'status');
@@ -156,9 +161,9 @@ export function ErrorCard(props: ErrorCardProps) {
               </div>
               {showChip ? <span className="ec-chip">{chip}</span> : null}
             </div>
-            <Title className="ec-title" id={`${id}t`} tabIndex={-1}>
+            <h1 className="ec-title" id={`${id}t`} tabIndex={-1}>
               {m.title}
-            </Title>
+            </h1>
             <p className="ec-sentence">{m.sentence}</p>
             {m.retryMode ? (
               <p
@@ -179,7 +184,7 @@ export function ErrorCard(props: ErrorCardProps) {
           <button
             type="button"
             className="ec-grab"
-            aria-label="Full card"
+            aria-label="Show full card"
             aria-expanded={!peek}
             onClick={() => setPeek((p) => !p)}
           />

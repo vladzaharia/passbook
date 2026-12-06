@@ -44,12 +44,7 @@ describe('route guards in the app', () => {
     expect(
       await screen.findByRole('heading', { name: 'You do not have access', level: 1 }),
     ).toBeInTheDocument();
-    // The buddy is sad beside the lock.
-    expect(container.querySelector('[data-buddy] [data-part="w"]')).toHaveAttribute(
-      'data-mood',
-      'sad',
-    );
-    expect(container.querySelector('[data-buddy] [data-art="lock"]')).not.toBeNull();
+    expect(container.querySelector('.ec[data-slug="not-allowed"]')).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Sign in as someone else' })).toBeInTheDocument();
     expect(screen.queryByRole('navigation', { name: 'Admin' })).toBeNull();
   });

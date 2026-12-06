@@ -1,12 +1,14 @@
 import { type ErrorComponentProps, Link, useRouter, useRouterState } from '@tanstack/react-router';
-import { LayoutDashboard, LogIn, WalletCards } from 'lucide-react';
+import { LayoutDashboard, LogIn } from 'lucide-react';
 import { useEffect } from 'react';
 import type { ErrorAudience } from '@/shared/copy/error-card.ts';
 import { AUTH_PAGE_COPY } from '@/shared/copy/sign-in.ts';
 import { STATE_COPY } from '@/shared/copy/states.ts';
+import { useOrgTimeZone } from '../../admin/settings/use-org-time-zone.ts';
 import { isApiError } from '../../lib/errors.ts';
 import { isAdminPath } from '../../lib/guards.ts';
 import { usePalette } from '../../lib/palette.ts';
+import { parseAdminPath } from '../../lib/scope.ts';
 import { signOut, useSession } from '../../lib/session.ts';
 import { Button } from '../button.tsx';
 import { ErrorCard, type ErrorCardProps } from '../error-card/error-card.tsx';
@@ -17,42 +19,9 @@ import { PORTAL_BAR } from './portal-layout.tsx';
 
 // Failures render the error card (ui/error-card); the pages below keep their own words for access.
 
-const ToMyPasses = () => (
-  <Button variant="outline" asChild>
-    <Link to="/">
-      <WalletCards aria-hidden />
-      {STATE_COPY.goToMyPasses}
-    </Link>
-  </Button>
-);
-
+/** No access to this page: the card's `not-allowed` row, with the way back and switch account. */
 export function ForbiddenPage() {
-  const { authed } = useSession();
-  // Switching accounts comes back here.
-  const here = useRouterState({ select: (s) => s.location.href });
-  // A holder who followed an admin link gets a way back to their passes.
-  const holder = authed?.roles.includes('user') === true;
-  return (
-    <StateView
-      size="stage"
-      state="no-access"
-      art="lock"
-      heading
-      title={STATE_COPY.forbidden}
-      action={
-        <div className="flex flex-wrap items-center justify-center gap-2">
-          {holder ? <ToMyPasses /> : null}
-          <Button
-            variant="outline"
-            iconStart={<LogIn aria-hidden />}
-            onClick={() => void signOut(authed?.csrfToken, { next: here })}
-          >
-            {STATE_COPY.switchAccount}
-          </Button>
-        </div>
-      }
-    />
-  );
+  return <AppErrorCard slug="not-allowed" status={403} />;
 }
 
 /** An email-link session on a console page: only Polaris ID opens it. */
@@ -150,6 +119,9 @@ function AppErrorCard(props: ErrorCardProps) {
   const { authed } = useSession();
   const audience = audienceOf(pathname);
   const inConsole = audience === 'console';
+  // The org's zone where the path names an org; the card falls back to America/Los_Angeles.
+  const scope = inConsole ? parseAdminPath(pathname).scope : undefined;
+  const orgZone = useOrgTimeZone(scope?.kind === 'org' ? scope.orgId : undefined);
   const hrefs = {
     home: inConsole ? '/admin' : '/',
     'sign-in': inConsole ? `/auth/oidc/start?next=${encodeURIComponent(href)}` : '/login',
@@ -168,6 +140,7 @@ function AppErrorCard(props: ErrorCardProps) {
       stage={!inConsole}
       landmark={false}
       path={pathname}
+      {...(scope?.kind === 'org' ? { timeZone: orgZone } : {})}
       {...props}
       hrefs={hrefs}
       onAction={onAction}

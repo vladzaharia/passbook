@@ -76,4 +76,15 @@ describe('support details', () => {
       ),
     ).toBe('mailto:a@b.co');
   });
+
+  it('links an org support page only over https or mailto', () => {
+    const href = (supportUrl: string) =>
+      supportHref(buildModel({ status: 500, audience: 'holder', org: { supportUrl } }, AT));
+    expect(href('https://help.example.com/x')).toBe('https://help.example.com/x');
+    expect(href('mailto:a@b.co')).toBe('mailto:a@b.co');
+    expect(href('javascript:alert(1)')).toBeNull();
+    expect(href('data:text/html,x')).toBeNull();
+    expect(href('http://example.com')).toBeNull();
+    expect(href('not a url')).toBeNull();
+  });
 });

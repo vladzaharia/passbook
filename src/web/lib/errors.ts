@@ -101,6 +101,13 @@ function refusedDevices(body: unknown): { devices?: { id: string; code: string }
   return found.success ? { devices: found.data.devices } : {};
 }
 
+const REQUEST_ID = /^[\w.-]{1,64}$/;
+
+/** A request id fit to show and put in a support mail: 64 characters of letters, digits, _ . -. */
+export function cleanRequestId(id: string | null | undefined): string | undefined {
+  return id && REQUEST_ID.test(id) ? id : undefined;
+}
+
 /**
  * Maps a non-2xx response body (problem+json or anything else) to an ApiError. `headerRequestId` is
  * the response's `x-request-id` or `cf-ray`, used when the body names none.
@@ -123,7 +130,7 @@ export function problemToError(
       code: p.code,
       title: p.title,
       detail: p.detail,
-      requestId: p.requestId ?? headerRequestId,
+      requestId: cleanRequestId(p.requestId) ?? cleanRequestId(headerRequestId),
       fields,
       issues: p.issues ?? [],
       signInUrl: p.signInUrl,
@@ -135,11 +142,12 @@ export function problemToError(
       ...(retryAfter !== undefined ? { retryAfter } : {}),
     });
   }
+  const fallbackId = cleanRequestId(headerRequestId);
   return new ApiError({
     status,
     code: status >= 500 ? 'server_error' : 'request_failed',
     detail: status >= 500 ? STATE_COPY.error : 'Request failed.',
-    ...(headerRequestId ? { requestId: headerRequestId } : {}),
+    ...(fallbackId ? { requestId: fallbackId } : {}),
     ...(retryAfter !== undefined ? { retryAfter } : {}),
   });
 }

@@ -199,9 +199,22 @@ export function detailsText(m: ErrorCardModel): string {
   return lines.join('\n');
 }
 
+/** An org's support link, only when it opens a web page or a mail: never javascript: or data:. */
+function safeSupportUrl(raw: string | undefined): string | null {
+  if (!raw) return null;
+  try {
+    const u = new URL(raw);
+    return u.protocol === 'https:' || u.protocol === 'mailto:' ? u.href : null;
+  } catch {
+    // Not a URL: no link rather than a broken one.
+    return null;
+  }
+}
+
 export function supportHref(m: ErrorCardModel): string | null {
   if (m.audience === 'holder') {
-    if (m.org.supportUrl) return m.org.supportUrl;
+    const url = safeSupportUrl(m.org.supportUrl);
+    if (url) return url;
     return m.org.supportEmail ? `mailto:${m.org.supportEmail}` : null;
   }
   if (m.audience === 'staff') return null;

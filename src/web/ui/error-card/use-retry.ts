@@ -1,7 +1,46 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { RetryMode } from '@/shared/errors/slugs.ts';
 
-const BACKOFF = [15, 30, 60];
+const BASE_SECONDS = 15;
+const CAP_SECONDS = 120;
+/** Automatic tries before the card stops and leaves the manual retry. */
+export const MAX_AUTO_TRIES = 5;
+const MEMORY_MS = 10 * 60_000;
+const memoryKey = (path: string) => `pb-retry:${path}`;
+
+/** Automatic tries already made for this page, kept across the remounts a retry causes. */
+export function readTries(path: string, now = Date.now()): number {
+  try {
+    const raw = JSON.parse(sessionStorage.getItem(memoryKey(path)) ?? 'null') as {
+      n?: number;
+      at?: number;
+    } | null;
+    return raw &&
+      typeof raw.n === 'number' &&
+      typeof raw.at === 'number' &&
+      now - raw.at < MEMORY_MS
+      ? raw.n
+      : 0;
+  } catch {
+    // Storage blocked or garbled: count from zero; the per-mount count still bounds the page.
+    return 0;
+  }
+}
+
+export function writeTries(path: string, n: number, now = Date.now()): void {
+  try {
+    if (n <= 0) sessionStorage.removeItem(memoryKey(path));
+    else sessionStorage.setItem(memoryKey(path), JSON.stringify({ n, at: now }));
+  } catch {
+    // Not remembered: at worst the back-off restarts on the next mount.
+  }
+}
+
+/** Exponential back-off, 15 s doubling to 120 s, with up to a quarter taken off for jitter. */
+export function backoffSeconds(tries: number, random: () => number): number {
+  const base = Math.min(CAP_SECONDS, BASE_SECONDS * 2 ** tries);
+  return Math.max(1, Math.round(base * (1 - 0.25 * random())));
+}
 
 export interface RetryOptions {
   mode: RetryMode | null;
@@ -12,6 +51,10 @@ export interface RetryOptions {
   untilText: string;
   hasStatusPage: boolean;
   onRetry: () => unknown;
+  /** Keys the remembered try count (the page path); without it the count lives in the mount. */
+  memory?: string | undefined;
+  /** Source of jitter in [0, 1). */
+  random?: (() => number) | undefined;
 }
 
 export interface RetryView {
@@ -29,7 +72,7 @@ export interface RetryView {
 const IDLE: RetryView = { text: '', idle: true, now: false, held: false, wait: 0, key: 0 };
 
 /**
- * The retry line of an error card. auto: count down, retry, back off 15, 30, 60 s. wait: hold the
+ * The retry line of an error card. auto: count down, retry, back off 15 s doubling to 120 s with jitter, give up after MAX_AUTO_TRIES (kept across remounts). wait: hold the
  * primary action for Retry-After. until: a known return time. online: wait for the connection.
  * `say` is the live-region text: announced at the start and at the retry, not every second.
  */
@@ -39,11 +82,13 @@ export function useRetry(o: RetryOptions) {
   const run = useRef<() => void>(() => {});
   const onRetry = useRef(o.onRetry);
   onRetry.current = o.onRetry;
-  const { mode, seconds, until, untilText, hasStatusPage } = o;
+  const random = useRef(o.random ?? Math.random);
+  random.current = o.random ?? Math.random;
+  const { mode, seconds, until, untilText, hasStatusPage, memory } = o;
 
   useEffect(() => {
     if (!mode) return;
-    let attempt = 0;
+    let attempt = memory && mode === 'auto' ? readTries(memory) : 0;
     let busy = false;
     let tick: number | undefined;
     let timer: number | undefined;
@@ -78,13 +123,13 @@ export function useRetry(o: RetryOptions) {
     const schedule = () => {
       busy = false;
       if (mode === 'auto') {
+        if (attempt >= MAX_AUTO_TRIES) {
+          show({ text: 'Stopped retrying' });
+          announce('Stopped retrying. You can try again.');
+          return;
+        }
         const first = attempt === 0 && seconds ? seconds : undefined;
-        countdown(
-          first ?? BACKOFF[Math.min(attempt, BACKOFF.length - 1)] ?? 60,
-          'Retrying in',
-          false,
-          retryNow,
-        );
+        countdown(first ?? backoffSeconds(attempt, random.current), 'Retrying in', false, retryNow);
       } else if (mode === 'wait') {
         countdown(seconds ?? 30, 'Try again in', true, () => {
           setView((v) => ({ ...v, idle: true, held: false }));
@@ -107,6 +152,7 @@ export function useRetry(o: RetryOptions) {
       busy = true;
       stop();
       attempt += 1;
+      if (memory && mode === 'auto') writeTries(memory, attempt);
       show({ text: 'Retrying…', now: true });
       announce('Retrying now');
       const result = onRetry.current();
@@ -121,7 +167,7 @@ export function useRetry(o: RetryOptions) {
       window.removeEventListener('online', retryNow);
       run.current = () => {};
     };
-  }, [mode, seconds, until, untilText, hasStatusPage]);
+  }, [mode, seconds, until, untilText, hasStatusPage, memory]);
 
   const retryNow = useCallback(() => {
     if (o.mode) run.current();
