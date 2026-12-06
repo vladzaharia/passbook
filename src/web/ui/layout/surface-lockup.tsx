@@ -98,6 +98,7 @@ export function SurfaceLockup({
     >
       <BrandMark hello={hello} className={'text-accent-fg'} />
       <span className={cn('wl-lk-name', nameClassName)}>PassBook</span>
+      {/* The space keeps the visible text inside the link's accessible name ("PassBook Console"). */}{' '}
       <span aria-hidden className="wl-lk-bar" />
       <span aria-hidden className="wl-lk-word">
         <span>{word}</span>
