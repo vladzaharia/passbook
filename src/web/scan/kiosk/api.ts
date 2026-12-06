@@ -2,6 +2,8 @@ import type { z } from 'zod';
 import type { BadgePinSchema, BadgeSignInSchema } from '../../../shared/contracts/scan-badges.ts';
 import { KioskHostResultSchema } from '../../../shared/contracts/scan-hosts.ts';
 import {
+  type KioskApprovePinSchema,
+  type KioskApproveSchema,
   type KioskCodeSchema,
   KioskConfigSchema,
   type KioskConfirmSchema,
@@ -52,6 +54,11 @@ export function createKioskApi(api: Pick<ScanApi, 'request'>) {
       request('POST', '/kiosk/heartbeat', KioskHeartbeatResultSchema, body, call),
     scan: (body: Body<typeof KioskScanSchema>, call?: Call) =>
       request('POST', '', KioskViewSchema, body, call),
+    /** The grant calls never auto-retry: a grant is single use. */
+    approve: (body: Body<typeof KioskApproveSchema>, call?: Call) =>
+      request('POST', '/kiosk/approve', KioskViewSchema, body, { ...call, retry: false }),
+    approvePin: (body: Body<typeof KioskApprovePinSchema>, call?: Call) =>
+      request('POST', '/kiosk/approve/pin', KioskViewSchema, body, { ...call, retry: false }),
     lookup: (body: Body<typeof KioskLookupSchema>, call?: Call) =>
       request('POST', '/kiosk/lookup', KioskViewSchema, body, { ...call, retry: false }),
     code: (body: Body<typeof KioskCodeSchema>, call?: Call) =>
