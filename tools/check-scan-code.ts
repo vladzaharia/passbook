@@ -50,20 +50,16 @@ const SCANNER_ALLOWED = new Set([
   'src/worker/modules/scan/jobs.ts',
   // Reveals a practice pass's code through the seam to compute the kit's salted digest; the code goes no further.
   'src/worker/modules/scan/practice-kit.ts',
-  // Mints the practice kit's not-found code: a code that belongs to no pass, with no seal.
-  'src/worker/modules/scan/practice-mirror.ts',
 ]);
 
 /** The request contracts a scanner or tag reader posts to. A digest or roster hash is never a code input. */
 const CODE_CONTRACT =
   /^src\/shared\/contracts\/(?:scan[a-z-]*|scanners[a-z-]*|scanning[a-z-]*|tag-records|nfc[a-z-]*|guest-codes)\.ts$/;
 /** The reviewed hash fields: an approval request's `requestHash`, and a tag choice's `entryHash` (no server code reads it). */
-const REVIEWED_HASH_FIELDS = new Set([
-  'requestHash',
-  'entryHash',
-  // The practice kit's salted digest of a practice code, computed server-side from the revealed code.
-  'codeDigest',
-  'hash',
+const REVIEWED_HASH_FIELDS = new Set(['requestHash', 'entryHash']);
+/** The practice kit's salted digest of a practice code, computed server-side from the revealed code: reviewed in this contract only. */
+const REVIEWED_HASH_FIELDS_BY_FILE = new Map([
+  ['src/shared/contracts/scan-practice-kit.ts', new Set(['codeDigest', 'hash'])],
 ]);
 
 /** Every non-test file that names `pass_json`, each classified in the design's table of stores and readers. */
@@ -114,14 +110,23 @@ const PASS_JSON_READERS = new Set([
   'tools/lib/bootstrap-tenancy.ts',
 ]);
 
-/** SQL that compares `scan_code` with a parameter: the parameter must be the stored spelling (digest when the column is on). */
-const SCAN_CODE_COMPARE = /scan_code\s*(?:=|IS|IN)\s*\(?\s*\?/i;
+/** SQL that compares `scan_code` with a parameter (`?`, `?1`, the column on either side), or a builder object keyed `scan_code`: the parameter must be the stored spelling (digest when the column is on). */
+const SCAN_CODE_COMPARE =
+  /scan_code\s*(?:=|IS|IN)\s*\(?\s*\?|\?\d*\s*=\s*\w*\.?scan_code\b|\bscan_code\??[ \t]*:[ \t]*(?![ \t]|string\b)/i;
 /** Files that do, each reviewed to pass the stored spelling and nothing else. A new one fails until reviewed. */
 const SCAN_CODE_COMPARERS = new Set([
   'src/worker/modules/scan/repo-resolve-candidates.ts',
   'src/worker/modules/scan/repo-spec-pass.ts',
   'src/worker/modules/scan/repo-badge-reads.ts',
   'src/worker/modules/scan/repo-search.ts',
+  'src/worker/modules/scan/repo-lookup.ts',
+  // These match or set the column through a builder object, each with the stored spelling.
+  'src/worker/modules/passes/repo-scan-code-seal.ts',
+  'src/worker/modules/passes/repo-credential-transfer-finish.ts',
+  'src/worker/modules/passes/repo-write-backfill.ts',
+  'src/worker/modules/passes/repo-write-publish.ts',
+  'src/worker/modules/scan/act-check-in-facts.ts',
+  'src/worker/modules/scan/repo-lookup-backfill.ts',
   // These two match a pass by its own stored columns, not by a presented code.
   'src/worker/modules/public/repo.ts',
   'src/worker/modules/wallet-providers/repo-offers.ts',
@@ -161,7 +166,11 @@ export function contractCodeFields(rel: string, text: string): string[] {
   const out: string[] = [];
   for (const name of names) {
     if (/scan_?code/i.test(name)) out.push(`${rel}: field ${name} names the scan code`);
-    else if (/hash|digest/i.test(name) && !REVIEWED_HASH_FIELDS.has(name))
+    else if (
+      /hash|digest/i.test(name) &&
+      !REVIEWED_HASH_FIELDS.has(name) &&
+      !REVIEWED_HASH_FIELDS_BY_FILE.get(rel)?.has(name)
+    )
       out.push(`${rel}: field ${name} is a hash or digest outside the reviewed list`);
   }
   return out;

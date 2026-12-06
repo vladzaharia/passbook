@@ -43,6 +43,15 @@ describe('check-scan-code', () => {
     ).toEqual([]);
   });
 
+  it('refuses the practice mirror, which takes its not-found code from the seam helper', () => {
+    expect(
+      scanCodeViolations('src/worker/modules/scan/practice-mirror.ts', 'newScanCode(ctx);'),
+    ).toHaveLength(1);
+    expect(
+      scanCodeViolations('src/worker/modules/scan/practice-mirror.ts', 'absentScanCode(ctx);'),
+    ).toHaveLength(0);
+  });
+
   it('refuses the scanner side, except its test kit and the legacy mint in jobs', () => {
     const call = 'await revealScanCode(env, pass, seal);';
     expect(scanCodeViolations('src/worker/modules/scan/act.ts', call)).toHaveLength(1);
@@ -120,6 +129,18 @@ describe('check-scan-code', () => {
     ).toHaveLength(0);
   });
 
+  it('catches the other spellings of a scan_code compare', () => {
+    const file = 'src/worker/modules/foo/repo-new.ts';
+    for (const sql of [
+      'WHERE p.scan_code = ?1',
+      'WHERE ? = p.scan_code',
+      'WHERE ?2 = scan_code',
+      'exists("passes", { id, scan_code: digest })',
+    ])
+      expect(unreviewedScanCodeCompare(file, sql), sql).toHaveLength(1);
+    expect(unreviewedScanCodeCompare(file, 'row: { scan_code: string | null }')).toHaveLength(0);
+  });
+
   it('fails a new pass_json reader and passes a classified one', () => {
     const sql = 'SELECT pass_json FROM pass_versions WHERE pass_id = ?';
     expect(unclassifiedPassJson('src/worker/modules/foo/repo-new.ts', sql)).toHaveLength(1);
@@ -142,6 +163,9 @@ describe('check-scan-code', () => {
         'z.object({ entryHash: z.string(), requestHash: z.string() })',
       ),
     ).toHaveLength(0);
+    const digest = 'z.object({ codeDigest: z.string(), hash: z.string() })';
+    expect(contractCodeFields('src/shared/contracts/scan-practice-kit.ts', digest)).toHaveLength(0);
+    expect(contractCodeFields('src/shared/contracts/scan.ts', digest)).toHaveLength(2);
     for (const other of ['nfc-tags.ts', 'guest-codes.ts', 'scan-help.ts', 'scanners.ts'])
       expect(
         contractCodeFields(`src/shared/contracts/${other}`, 'a: { passHash: 1 }'),
