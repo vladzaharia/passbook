@@ -32,6 +32,11 @@ const load = () =>
     },
   ));
 
+/** The lazy chunk for other motion hooks (logo, Buddy); null when it cannot load. */
+export const loadBrandMotion = load;
+/** The chunk once loaded, so a caller can start synchronously, before paint. */
+export const loadedBrandMotion = () => chunk;
+
 const svgOf = (host: HTMLElement | null) => host?.querySelector('svg') ?? null;
 
 /**

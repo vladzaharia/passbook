@@ -13,6 +13,7 @@ import { createQueryClient } from './lib/query-client.ts';
 import { sessionQuery } from './lib/session.ts';
 import { setStepUpSession } from './lib/step-up.ts';
 import { createAppRouter } from './router.tsx';
+import { BuddyMotionProvider } from './ui/buddy-motion-provider.tsx';
 import './styles/app.css';
 
 // zod's JIT probes new Function(), which the CSP (no unsafe-eval) reports on every page.
@@ -60,11 +61,13 @@ createRoot(root).render(
       <Suspense fallback={null}>{createElement(visualGallery)}</Suspense>
     ) : (
       <AppProviders queryClient={queryClient}>
-        {visualPrint ? (
-          <Suspense fallback={null}>{createElement(visualPrint)}</Suspense>
-        ) : (
-          <RouterProvider router={router} />
-        )}
+        <BuddyMotionProvider>
+          {visualPrint ? (
+            <Suspense fallback={null}>{createElement(visualPrint)}</Suspense>
+          ) : (
+            <RouterProvider router={router} />
+          )}
+        </BuddyMotionProvider>
       </AppProviders>
     )}
   </StrictMode>,

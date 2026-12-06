@@ -2,8 +2,11 @@
 // the scanner, Lobby or Marquee screens, and never under reduced motion. Placements use the
 // BrandMark `motion` prop, not this module.
 import { askBuddyIn, askBuddyOut, wink } from './ask-buddy.ts';
+import { buddyIn, buddyTuck } from './buddy.ts';
 import { reset } from './core.ts';
+import { buddySnap } from './dust.ts';
 import { grow, type LeaveStyle, leave } from './engine.ts';
+import { logoIn, logoOut } from './logo.ts';
 import {
   autoUp,
   badgeIn,
@@ -74,5 +77,39 @@ async function play(svg: SVGSVGElement, brand: string, kind: MotionKind, style: 
 /** Stop any motion and return the mark to its rest pose. */
 export function stopBrandMotion(svg: SVGSVGElement): void {
   delete (svg as Marked)[BRAND_MOTION_MARKER];
+  reset(svg);
+}
+
+/** The logo: in ends on the rest pose, out ends with the mark still (the page leaves). */
+export async function playLogo(svg: SVGSVGElement, kind: 'in' | 'out'): Promise<void> {
+  reset(svg);
+  if (kind === 'out') return void (await logoOut(svg));
+  await logoIn(svg);
+  reset(svg);
+}
+
+/**
+ * Buddy motions. Inflate ends on the rest pose; Tuck and Snap end with the Buddy gone. `onStart`
+ * fires once the first frame is posed, so the caller can lift its hiding rule without a flash.
+ */
+export async function playBuddy(
+  svg: SVGSVGElement,
+  kind: 'in' | 'tuck' | 'snap',
+  onStart?: () => void,
+): Promise<void> {
+  reset(svg);
+  if (kind === 'tuck') {
+    const p = buddyTuck(svg);
+    onStart?.();
+    return void (await p);
+  }
+  if (kind === 'snap') {
+    const p = buddySnap(svg);
+    onStart?.();
+    return void (await p);
+  }
+  const p = buddyIn(svg);
+  onStart?.();
+  await p;
   reset(svg);
 }

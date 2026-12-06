@@ -79,10 +79,10 @@ export const TOUR_BUDGET_BYTES = 58_000;
 export const TOUR_CHUNK = 'engine';
 /**
  * The brand motion engine (web/lib/brand-motion/**: feature-mark in, out and signatures), loaded by
- * a MotionBrandMark (or lockup, pill) and never under reduced motion, in gzip bytes. 6.6 kB measured
+ * a MotionBrandMark (or lockup, pill, logo, Buddy) and never under reduced motion, in gzip bytes. 8.4 kB measured
  * (esbuild, minified). Found by file name; absent until a placement sets `motion`.
  */
-export const BRAND_MOTION_BUDGET_BYTES = 7_300;
+export const BRAND_MOTION_BUDGET_BYTES = 9_300;
 /** Carried only by the brand motion chunk (BRAND_MOTION_MARKER in brand-motion.ts); no initial load may contain it. */
 export const BRAND_MOTION_MARKER = 'pb-brand-motion:engine';
 /** The shared Workbench chunks: no entry (SPA, scanner, docs, site) loads one. */

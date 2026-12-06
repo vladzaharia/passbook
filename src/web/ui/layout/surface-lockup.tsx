@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { LOGO_IN_MS } from '../../lib/brand-timing.ts';
 import { cn } from '../../lib/cn.ts';
 import { prefersReducedMotion } from '../../lib/motion.ts';
+import { useLogoHello } from '../use-logo-motion.ts';
 import { BrandMark } from './brand-mark.tsx';
 import './wordmark.css';
 
-/** Where the word and bar motion waits for the mark: brand-mark.css ends its pop (420 ms from 120) and wink (200 ms from 640) at 840. */
-export const LOGO_MS = 840;
+/** Where the word and bar motion waits for the mark: the logo's Clasp, hold and wink end here (lib/brand-timing.ts). */
+export const LOGO_MS = LOGO_IN_MS;
 /** The old word going back into the bar (wl-lk-back); a cross-fade is two halves of 75. */
 export const OUT_MS = 240;
 export const FADE_MS = 75;
@@ -49,6 +51,7 @@ export function SurfaceLockup({
   const root = useRef<HTMLSpanElement>(null);
   const motionNow = useRef(motion);
   motionNow.current = motion;
+  const markRef = useLogoHello(hello);
   const reduced = useReduced();
   const outMs = reduced ? FADE_MS : OUT_MS;
   const inMs = reduced ? FADE_MS : IN_MS;
@@ -96,7 +99,7 @@ export function SurfaceLockup({
         } as React.CSSProperties
       }
     >
-      <BrandMark hello={hello} className={'text-accent-fg'} />
+      <BrandMark ref={markRef} hello={hello} className={'text-accent-fg'} />
       <span className={cn('wl-lk-name', nameClassName)}>PassBook</span>
       {/* The space keeps the visible text inside the link's accessible name ("PassBook Console"). */}{' '}
       <span aria-hidden className="wl-lk-bar" />

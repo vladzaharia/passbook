@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { cn } from '../../lib/cn.ts';
+import { useLogoHello } from '../use-logo-motion.ts';
 import { BrandMark } from './brand-mark.tsx';
 import { SurfaceLockup } from './surface-lockup.tsx';
 
@@ -70,6 +71,7 @@ export function Wordmark({
     shown = true;
     markSeen();
   }, [play]);
+  const markRef = useLogoHello(play && !surface);
   const className = cn(
     'inline-flex min-h-8 min-w-8 shrink-0 items-center justify-center rounded-md font-semibold text-fg-strong pointer-coarse:min-h-11 pointer-coarse:min-w-11',
     SIZES[size].link,
@@ -79,7 +81,7 @@ export function Wordmark({
     <SurfaceLockup surface={surface} hello={play} nameClassName={nameClass} />
   ) : (
     <>
-      <BrandMark hello={play} className={cn('text-accent-fg', SIZES[size].icon)} />
+      <BrandMark ref={markRef} hello={play} className={cn('text-accent-fg', SIZES[size].icon)} />
       <span>PassBook</span>
     </>
   );

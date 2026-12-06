@@ -288,3 +288,27 @@
     transform: translateX(1.5px);
   }
 }
+
+/* Inflate (lib/brand-motion/buddy.ts) owns the entrance while data-inflate is set: the CSS entrance
+   and the mood's beat stay off, and the art is hidden until the chunk poses its first frame. The
+   attribute stays after the run, so the CSS entrance never replays. Scenes (0,5,0) still win. */
+@media (prefers-reduced-motion: no-preference) {
+  .wl-buddy[data-inflate] .wl-art [data-part]:not([data-b]),
+  .wl-buddy[data-inflate] [data-art="wallet"] [data-mood] > [data-body],
+  .wl-buddy[data-inflate] [data-art="wallet"] [data-mood="curious"] [data-fan] {
+    animation: none;
+  }
+  /* The idle beat stays; only the entrance (the first of the two) goes. */
+  .wl-buddy[data-inflate] .wl-art [data-b] {
+    animation-name: none, var(--bk, wl-a-beat);
+  }
+  .wl-buddy[data-inflate] .wl-art[data-beat="a"] [data-b] {
+    animation-name: none, var(--bk2, wl-a-beat2);
+  }
+  .wl-buddy[data-inflate] .wl-art[data-beat="off"] [data-b] {
+    animation-name: none, none;
+  }
+  .wl-buddy[data-inflate="pending"] svg {
+    opacity: 0;
+  }
+}
