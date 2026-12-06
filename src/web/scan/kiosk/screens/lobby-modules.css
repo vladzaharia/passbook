@@ -54,10 +54,52 @@
   height: 34px;
 }
 
-/* Portrait: under the finder. Pass names go before the tiles when the screen is short. */
-@media (max-aspect-ratio: 1 / 1) and (max-height: 899px) {
-  .kstage-modules .sm-names,
+/* Portrait: under the finder, as information not buttons: flat, small, quiet, apart from the actions. */
+@media (max-aspect-ratio: 1 / 1) {
+  .kstage-modules {
+    margin-block: 0.2em 0.9em;
+    --th: 52px;
+  }
+  .kstage-modules .sm-acc {
+    gap: 6px;
+  }
   .kstage-modules .sm-title {
+    font-size: 0.7rem;
+    font-weight: 650;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--pk-text-muted, var(--pk-text-strong));
+    opacity: 0.8;
+  }
+  .kstage-modules .sm-tiles {
+    gap: 0 1.6em;
+    grid-template-columns: repeat(var(--t), auto);
+  }
+  .kstage-modules .sm-tile {
+    height: auto;
+    padding: 0;
+    gap: 4px;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    cursor: default;
+  }
+  .kstage-modules .sm-tile svg {
+    height: 30px;
+  }
+  .kstage-modules .sm-names {
+    font-size: 0.75rem;
+    font-weight: 500;
+    opacity: 0.8;
+  }
+  .kstage-modules .sm-tile b {
+    font-size: 0.72rem;
+    font-weight: 600;
+    opacity: 0.85;
+  }
+}
+@media (max-aspect-ratio: 1 / 1) and (max-height: 899px) {
+  .kstage-modules .sm-names {
     display: none;
   }
 }
@@ -88,7 +130,10 @@
     flex: 1 1 0;
     flex-direction: column;
     justify-content: center;
+    padding-inline: 0.3em;
+    font-size: clamp(0.8em, 1.7vw, 1em);
     text-align: center;
+    white-space: nowrap;
   }
 }
 @media (min-aspect-ratio: 1 / 1) and (max-height: 520px) {
