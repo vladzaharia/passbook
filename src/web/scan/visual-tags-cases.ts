@@ -299,7 +299,6 @@ export const doors: Record<
 export const TAG_SCENARIOS = [
   ...Object.keys(assigns),
   ...Object.keys(doors),
-  'door-tap-to-read',
   'request-chip-waiting',
   'request-strip',
 ] as const;

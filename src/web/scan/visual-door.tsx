@@ -241,7 +241,6 @@ export function DoorVisual({ scenario }: { scenario: DoorCase }) {
           status="live"
           checking={false}
           result={outcome !== null}
-          reader={false}
           out={direction?.value === 'out'}
         />
       }

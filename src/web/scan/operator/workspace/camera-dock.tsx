@@ -95,8 +95,11 @@ export function CameraDock({
                 status={state.camera}
                 checking={false}
                 result={false}
-                reader={false}
-                onRetry={runtime.camera.start}
+                stage={{
+                  controls: { camera: 'off', nfc: null, type: false, reader: false },
+                  nfcOn: false,
+                  onAction: runtime.camera.start,
+                }}
               />
               <button type="button" className="op-camera-close" onClick={camera.close}>
                 <X aria-hidden />
