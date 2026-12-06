@@ -43,7 +43,7 @@ export function offsetItems(items: readonly KitItem[], dx: number, dy: number): 
       case 'image':
       case 'buddy':
         return { ...it, box: { ...it.box, x: it.box.x + dx, y: it.box.y + dy } };
-      case 'credit':
+      default:
         return { ...it, right: it.right + dx, baseline: it.baseline + dy };
     }
   });
