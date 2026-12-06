@@ -94,6 +94,8 @@ describe('scan shell worker and the accepted passes feed', () => {
       respondWith,
     });
     expect(respondWith).toHaveBeenCalledOnce();
+  });
+});
 
 describe('scan shell worker and practice codes', () => {
   it('lets the practice codes request through: it never answers or caches it', () => {
