@@ -1,4 +1,5 @@
 import type { ScanRole } from '../../../shared/contracts/scan.ts';
+import type { ScanCameraSetting } from '../../../shared/contracts/scan-base.ts';
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
 import type { Check } from '../../platform/authority-checks.ts';
 import { coalesceTo, maxNow, type SetValue } from '../../platform/authority-expr.ts';
@@ -22,6 +23,8 @@ export interface ScanStaffRow {
   updatedAt: number;
   /** The PassBook person linked to this staff row, or null while unlinked. */
   userId: string | null;
+  /** The camera this person starts with; null follows the device. */
+  cameraDefault: ScanCameraSetting | null;
   /** Trigger-owned; read in the same row as the PIN hash and role (non-enumerable). */
   authEpoch: number;
   /** Trigger input: a badge unlink or forced sign-out moves it (non-enumerable). */
@@ -39,6 +42,7 @@ export interface StaffRaw {
   disabled_at: number | null;
   updated_at: number;
   user_id: string | null;
+  camera_default?: ScanCameraSetting | null;
   auth_epoch: number;
   auth_bump?: number;
 }
@@ -56,6 +60,7 @@ export const toStaff = (r: StaffRaw): ScanStaffRow =>
       updatedAt: r.updated_at,
       disabledAt: r.disabled_at,
       userId: r.user_id ?? null,
+      cameraDefault: r.camera_default ?? null,
     } satisfies Omit<ScanStaffRow, 'authEpoch' | 'authBump'>,
     {
       authEpoch: { value: r.auth_epoch, enumerable: false },
@@ -64,7 +69,7 @@ export const toStaff = (r: StaffRaw): ScanStaffRow =>
   ) as ScanStaffRow;
 
 export const COLUMNS =
-  'id, org_id, name, role, pin_hash, pin_set_at, pin_reset_required, disabled_at, updated_at, user_id, auth_epoch, auth_bump';
+  'id, org_id, name, role, pin_hash, pin_set_at, pin_reset_required, disabled_at, updated_at, user_id, camera_default, auth_epoch, auth_bump';
 
 export const staffStatement = (db: Db, orgId: string, id: string, tag = ''): D1PreparedStatement =>
   stmt(db, `${tag}SELECT ${COLUMNS} FROM scan_staff WHERE id = ? AND org_id = ?`, [id, orgId]);
@@ -143,6 +148,7 @@ export interface NewStaff {
   pinTag: string;
   /** The MAC root the hash was made under. */
   pinMacVersion: number;
+  cameraDefault?: ScanCameraSetting | null | undefined;
   createdBy: string | null;
   now: number;
 }
@@ -168,6 +174,7 @@ export const addStaffInsert = (g: Grant, row: NewStaff): GrantedStatement =>
       'pin_tag',
       'pin_mac_version',
       'pin_set_at',
+      'camera_default',
       'created_by',
       'created_at',
       'updated_at',
@@ -180,6 +187,7 @@ export const addStaffInsert = (g: Grant, row: NewStaff): GrantedStatement =>
       row.pinTag,
       row.pinMacVersion,
       row.now,
+      row.cameraDefault ?? null,
       row.createdBy,
       row.now,
       row.now,
@@ -190,12 +198,18 @@ export const addStaffInsert = (g: Grant, row: NewStaff): GrantedStatement =>
 export function addStaffUpdate(
   g: Grant,
   id: string,
-  input: { name?: string | undefined; role?: ScanRole | undefined; disabled?: boolean | undefined },
+  input: {
+    name?: string | undefined;
+    role?: ScanRole | undefined;
+    disabled?: boolean | undefined;
+    cameraDefault?: ScanCameraSetting | null | undefined;
+  },
   now: number,
 ): GrantedStatement {
   const set: Record<string, SetValue> = { updated_at: maxNow(now) };
   if (input.name !== undefined) set.name = input.name;
   if (input.role !== undefined) set.role = input.role;
+  if (input.cameraDefault !== undefined) set.camera_default = input.cameraDefault;
   if (input.disabled === true) {
     set.disabled_at = coalesceTo(now);
     // A revoked person holds no link: re-enabling must not collide with a link made since.
@@ -245,13 +259,30 @@ export interface StaffBase {
   pinSetAt: number;
   pinResetRequired: boolean;
   disabledAt: number | null;
+  cameraDefault?: ScanCameraSetting;
+}
+
+/** Stored camera defaults by staff id: the activity read is at SQLite's column limit, so this rides beside it. */
+export async function readStaffCameras(
+  db: Db,
+  orgId: string,
+  ids: string[],
+): Promise<Map<string, ScanCameraSetting>> {
+  if (ids.length === 0) return new Map();
+  const marks = ids.map(() => '?').join(',');
+  const { results } = await stmt(
+    db,
+    `SELECT id, camera_default FROM scan_staff WHERE org_id = ? AND camera_default IS NOT NULL AND id IN (${marks})`,
+    [orgId, ...ids],
+  ).all<{ id: string; camera_default: ScanCameraSetting }>();
+  return new Map(results.map((r) => [r.id, r.camera_default]));
 }
 
 /** The account itself, with no activity: what a mutation answers when the activity read is unavailable. */
 export async function getStaffBase(db: Db, orgId: string, id: string): Promise<StaffBase | null> {
   const r = await stmt(
     db,
-    'SELECT id, org_id, name, role, pin_set_at, pin_reset_required, disabled_at FROM scan_staff WHERE id = ? AND org_id = ?',
+    'SELECT id, org_id, name, role, pin_set_at, pin_reset_required, disabled_at, camera_default FROM scan_staff WHERE id = ? AND org_id = ?',
     [id, orgId],
   ).first<{
     id: string;
@@ -261,6 +292,7 @@ export async function getStaffBase(db: Db, orgId: string, id: string): Promise<S
     pin_set_at: number;
     pin_reset_required: number;
     disabled_at: number | null;
+    camera_default: ScanCameraSetting | null;
   }>();
   return r
     ? {
@@ -271,6 +303,7 @@ export async function getStaffBase(db: Db, orgId: string, id: string): Promise<S
         pinSetAt: r.pin_set_at,
         pinResetRequired: r.pin_reset_required === 1,
         disabledAt: r.disabled_at,
+        ...(r.camera_default ? { cameraDefault: r.camera_default } : {}),
       }
     : null;
 }
