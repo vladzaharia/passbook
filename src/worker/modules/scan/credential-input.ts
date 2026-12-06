@@ -10,6 +10,7 @@ import {
   requireCredentialRefKeyset,
 } from '../passes/credential-keyset.ts';
 import { credentialTombstoneRef } from '../passes/credential-tombstones.ts';
+import { atRest, scanCodeDigest } from '../passes/scan-code-at-rest.ts';
 import { barcodeHashOfCode, cleanCode, codeKeyOf, lookupHashOf } from './codes.ts';
 import {
   validCredentialKeysetCommitment,
@@ -67,6 +68,8 @@ export async function scanCredentialKeys(
   CredentialTombstoneSnapshot & {
     clean: string;
     scanCode: string | null;
+    /** The code's `passes.scan_code` column value: its digest, or the code itself while the column switch is off. */
+    scanCodeDigest: string | null;
     barcodeHash: string;
     lookupHash: string;
   }
@@ -84,6 +87,12 @@ export async function scanCredentialKeys(
       credentialKeysetCommitment: observed.credentialKeysetCommitment,
       clean,
       scanCode,
+      scanCodeDigest:
+        scanCode && atRest.column
+          ? scanCode === clean
+            ? barcodeHash
+            : await sha256Hex(scanCode)
+          : scanCode,
       barcodeHash,
       lookupHash,
       credentialTombstoneRefs: observed.credentialTombstoneRefs,
@@ -112,6 +121,7 @@ export async function scanCredentialKeys(
   return {
     clean,
     scanCode,
+    scanCodeDigest: atRest.column ? scanHash : scanCode,
     barcodeHash,
     lookupHash,
     credentialKeysetCommitment,
@@ -165,4 +175,10 @@ export function credentialInputValid(
   return 'code' in input
     ? own.length > 0 && other.length > 0
     : own.length === 0 && other.length === 0;
+}
+
+/** Whether the pass's `scan_code` column is the column value of this typed code. */
+export async function passHoldsCode(column: string | null, code: string): Promise<boolean> {
+  const key = codeKeyOf(cleanCode(code));
+  return key !== null && column === (await scanCodeDigest(key));
 }

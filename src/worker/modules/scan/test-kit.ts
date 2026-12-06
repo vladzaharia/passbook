@@ -14,7 +14,7 @@ import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
 import type { PassJson, ScanManifest, TemplateManifest } from '../../../passkit/types.ts';
 import type { OrgRole } from '../../../shared/contracts/org-membership.ts';
 import { createApp } from '../../app.ts';
-import { batch, first, run, stmt } from '../../platform/db.ts';
+import { batch, first, stmt } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
@@ -34,11 +34,12 @@ import {
   startCredentialTransfer,
 } from '../passes/credential-transfer.ts';
 import { ICON_PNG, type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
-import type { Pass } from '../passes/repo.ts';
+import type { IssuedPass } from '../passes/repo-map.ts';
 import { requireApprovedRelease } from '../templates/releases.ts';
 import { type ScanActor, scanScannerCsrfProof } from './actor.ts';
 import { createScannerStore } from './auth-store.ts';
 import { cloneObservedScanActor } from './scanning-workspace-observation.ts';
+import { revealedCode } from './test-kit-code.ts';
 import { captureTestEpochs, pinOrgClock } from './test-kit-epochs.ts';
 
 export const ORIGIN = 'https://wallet.test';
@@ -65,7 +66,9 @@ export interface ScanKit extends Kit {
     templateId: string,
     input?: Record<string, unknown>,
     options?: { mode?: 'live' | 'test'; orgId?: string; holderEmail?: string },
-  ): Promise<Pass>;
+  ): Promise<IssuedPass>;
+  /** The scan code of a stored pass, opened from its seal when the column holds a digest. */
+  codeOf(passId: string, orgId?: string): Promise<string>;
   scanner(options?: Partial<Parameters<typeof makeScanner>[1]>): ReturnType<typeof makeScanner>;
   staff: (role: 'door' | 'desk' | 'manager', name?: string) => ReturnType<typeof makeScanStaff>;
   event: (
@@ -299,6 +302,7 @@ export async function setupScanKit(options: Parameters<typeof setupKit>[0] = {})
         execution: { kind: 'system' },
       });
     },
+    codeOf: (passId, orgId) => revealedCode(kit, passId, orgId),
     scanner: (options = {}) => makeScanner(kit.fx, { orgId: kit.org.id, ...options }),
     staff: (role, name) =>
       makeScanStaff(kit.fx, { orgId: kit.org.id, role, ...(name ? { name } : {}) }),
@@ -321,10 +325,5 @@ export function key(): string {
     Array.from({ length: n }, () => Math.floor(Math.random() * 16).toString(16)).join('');
   return `${hex(8)}-${hex(4)}-7${hex(3)}-a${hex(3)}-${hex(12)}`;
 }
-export const codeOf = (pass: Pass) => ({ code: pass.scanCode ?? '', method: 'camera' as const });
-
-/** Sets a column the service would not let a test reach, for staging a state. */
-export const setPass = (kit: Kit, id: string, set: string, params: (string | number | null)[]) =>
-  run(kit.env.DB, `UPDATE passes SET ${set} WHERE id = ?`, [...params, id]);
-
+export { codeOf, setPass } from './test-kit-code.ts';
 export { DAY };

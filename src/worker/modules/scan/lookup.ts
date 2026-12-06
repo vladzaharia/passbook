@@ -125,7 +125,7 @@ export async function lookup(
     candidate.pass.serial === q ||
     candidate.pass.externalId === q ||
     (keys !== undefined &&
-      ((keys.scanCode !== null && candidate.pass.scanCode === keys.scanCode) ||
+      ((keys.scanCodeDigest !== null && candidate.pass.scanCode === keys.scanCodeDigest) ||
         candidate.pass.barcodeHash === keys.barcodeHash ||
         candidate.lookupHash === keys.lookupHash));
   const firstRows: SearchRow[] = search ? searchRowsOf(results[5]) : [];

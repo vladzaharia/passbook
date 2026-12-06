@@ -7,12 +7,12 @@ import { paperOff, printRefusal } from '../prints/door.ts';
 import { accessStop, joinReads, planAccessReads } from './access.ts';
 import { passRulesOf, planAdmission } from './admission.ts';
 import type { AdmissionPreread } from './admission-types.ts';
-import { cleanCode, codeKeyOf } from './codes.ts';
 import {
   type CredentialTombstoneSnapshot,
   captureCredentialTombstoneSnapshot,
   credentialInputValid,
   credentialTombstoneRefsForInput,
+  passHoldsCode,
   snapshotCredentialEnv,
 } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
@@ -173,7 +173,7 @@ async function evaluateObserved(
     (matchedBy === 'scan_code' || matchedBy === 'barcode') &&
     'code' in input &&
     classifyRollingRead(input.code).kind !== 'rolling' &&
-    codeKeyOf(cleanCode(input.code)) === one.pass.scanCode &&
+    (await passHoldsCode(one.pass.scanCode, input.code)) &&
     // A void or removal is the stronger refusal: it shows its own reason.
     one.pass.status === 'active' &&
     one.pass.removedAt === null &&

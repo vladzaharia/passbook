@@ -44,8 +44,15 @@ const SCANNER = 'src/worker/modules/scan/';
 /** The only scanner files that name the seam: the test kit, and the legacy mint in `jobs.ts` (removed in W5). */
 const SCANNER_ALLOWED = new Set([
   'src/worker/modules/scan/test-kit.ts',
+  'src/worker/modules/scan/test-kit-code.ts',
   'src/worker/modules/scan/jobs.ts',
 ]);
+
+/** The request contracts a scanner or tag reader posts to. A digest or roster hash is never a code input. */
+const CODE_CONTRACT =
+  /^src\/shared\/contracts\/(?:scan[a-z-]*|scanners[a-z-]*|scanning[a-z-]*|tag-records|nfc[a-z-]*|guest-codes)\.ts$/;
+/** The reviewed hash fields: an approval request's `requestHash`, and a tag choice's `entryHash` (no server code reads it). */
+const REVIEWED_HASH_FIELDS = new Set(['requestHash', 'entryHash']);
 
 /** Every non-test file that names `pass_json`, each classified in the design's table of stores and readers. */
 const PASS_JSON_READERS = new Set([
@@ -114,6 +121,23 @@ export function scanCodeViolations(rel: string, text: string): string[] {
   return out;
 }
 
+/** A hash or digest field in a code-bearing contract that is not on the reviewed list, or any field named for the scan code. */
+export function contractCodeFields(rel: string, text: string): string[] {
+  if (!CODE_CONTRACT.test(rel) || TEST_FILE.test(rel)) return [];
+  const names = new Set(
+    [...stripComments(text).text.matchAll(/\b([A-Za-z_][A-Za-z0-9_]*)\s*:/g)].map(
+      (m) => m[1] ?? '',
+    ),
+  );
+  const out: string[] = [];
+  for (const name of names) {
+    if (/scan_?code/i.test(name)) out.push(`${rel}: field ${name} names the scan code`);
+    else if (/hash|digest/i.test(name) && !REVIEWED_HASH_FIELDS.has(name))
+      out.push(`${rel}: field ${name} is a hash or digest outside the reviewed list`);
+  }
+  return out;
+}
+
 /** A non-test worker or tools file that names `pass_json` and has no class. */
 export function unclassifiedPassJson(rel: string, text: string): string[] {
   if (PASS_JSON_TEST_FILE.test(rel) || !/^(?:src\/worker|tools)\//.test(rel)) return [];
@@ -140,7 +164,11 @@ if (import.meta.main) {
     for (const file of sources(join(root, top))) {
       const rel = relative(root, file);
       const text = readFileSync(file, 'utf8');
-      problems.push(...scanCodeViolations(rel, text), ...unclassifiedPassJson(rel, text));
+      problems.push(
+        ...scanCodeViolations(rel, text),
+        ...unclassifiedPassJson(rel, text),
+        ...contractCodeFields(rel, text),
+      );
     }
   if (problems.length > 0) {
     process.stderr.write(`${problems.join('\n')}\n`);

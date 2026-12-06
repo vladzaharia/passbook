@@ -118,6 +118,11 @@ export function stripScanCode(stored: PassJson): PassJson {
   return stripSecret(SCAN_CODE_KIND, stored);
 }
 
+/** The SHA-256 hex of the code behind a `passes.scan_code` column value. */
+export async function codeHashOfColumn(column: string): Promise<string> {
+  return atRest.column ? column : sha256Hex(column);
+}
+
 /** The 32-character roster hash of a `passes.scan_code` column value. */
 export async function rosterHashOfColumn(column: string): Promise<string> {
   return atRest.column ? column.slice(0, 32) : (await sha256Hex(column)).slice(0, 32);
