@@ -107,7 +107,9 @@ describe('Scanning staff', () => {
     expect(within(form).getByRole('radio', { name: 'Device default' })).toBeChecked();
     await user.click(within(form).getByRole('radio', { name: 'On' }));
     await user.click(within(form).getByRole('button', { name: 'Save changes' }));
-    await waitFor(() => expect(changes).toEqual([{ name: 'Sam K.', role: 'door', cameraDefault: 'on' }]));
+    await waitFor(() =>
+      expect(changes).toEqual([{ name: 'Sam K.', role: 'door', cameraDefault: 'on' }]),
+    );
     await openAction('Sam K.', 'Edit');
     const again = screen.getByRole('dialog', { name: 'Edit Sam K.' });
     await user.click(within(again).getByRole('radio', { name: /Manager/ }));
