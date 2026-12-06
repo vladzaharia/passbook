@@ -50,7 +50,7 @@ describe('step-up dialog facts', () => {
     act(() => requestStepUp());
     const panel = await screen.findByRole('alertdialog');
     act(() => setStepUpPhase('confirmed'));
-    expect(panel).toHaveTextContent('Elevated · 10 min');
+    expect(panel).toHaveTextContent('Elevated');
     expect(panel).toHaveTextContent('Valid');
     act(() => setStepUpPhase('wrong_account'));
     expect(panel).toHaveTextContent('Use');

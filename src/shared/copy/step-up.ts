@@ -7,7 +7,7 @@ export const STEP_UP_COPY = {
   band: {
     check: 'Security check',
     emergency: 'Emergency sign-in',
-    elevated: 'Elevated · 10 min',
+    elevated: 'Elevated',
     notConfirmed: 'Not confirmed',
     wrongAccount: 'Different account',
     failed: 'Check failed',
@@ -24,12 +24,11 @@ export const STEP_UP_COPY = {
   },
   /** The Console header chip while the sign-in is fresh: `Elevated 9:41`. */
   chip: { label: 'Elevated', title: 'Recently confirmed: sensitive actions need no new sign-in' },
-  /** One per state; `asked` takes the caller's label as `{label} needs a recent sign-in.` */
+  /** One per state. */
   states: {
     asked: {
       title: "Confirm it's you",
       line: 'This needs a recent sign-in.',
-      labelLine: (label: string) => `${label} needs a recent sign-in.`,
       primary: 'Continue with Polaris ID',
       primaryBreakGlass: 'Continue',
     },
@@ -40,7 +39,7 @@ export const STEP_UP_COPY = {
     },
     confirmed: {
       title: 'Confirmed',
-      line: 'Good for 10 minutes.',
+      line: 'You can continue.',
       primary: 'Done',
     },
     not_confirmed: {

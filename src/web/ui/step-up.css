@@ -169,3 +169,7 @@
   position: relative;
   margin-top: -1.5rem;
 }
+
+.step-up-panel .body {
+  gap: 1rem;
+}

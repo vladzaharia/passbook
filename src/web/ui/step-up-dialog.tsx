@@ -73,8 +73,6 @@ export function StepUpDialog({ size = 'auto' }: { size?: 'auto' | 'sheet' }) {
   if (phase === 'idle') return null;
   const copy = STEP_UP_COPY.states[phase];
   const breakGlass = state.signInUrl.startsWith('/auth/breakglass');
-  const line =
-    phase === 'asked' && state.label ? STEP_UP_COPY.states.asked.labelLine(state.label) : copy.line;
   const primaryLabel =
     phase === 'asked'
       ? breakGlass
@@ -128,7 +126,7 @@ export function StepUpDialog({ size = 'auto' }: { size?: 'auto' | 'sheet' }) {
             lede={
               <DialogPrimitive.Description asChild>
                 {/* Two lines tall in every state, so nothing moves between them. */}
-                <span className="line-clamp-2 block min-h-10">{line}</span>
+                <span className="line-clamp-2 block min-h-10">{copy.line}</span>
               </DialogPrimitive.Description>
             }
           >
