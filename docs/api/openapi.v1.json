@@ -16461,6 +16461,17 @@
           },
           "resultFrame": {
             "type": "boolean"
+          },
+          "inputs": {
+            "type": "object",
+            "properties": {
+              "nfc": {
+                "type": "boolean"
+              },
+              "externalReaders": {
+                "type": "boolean"
+              }
+            }
           }
         },
         "required": [
@@ -239335,7 +239346,11 @@
                   "noteSuggestions": [
                     "noteSuggestion"
                   ],
-                  "resultFrame": false
+                  "resultFrame": false,
+                  "inputs": {
+                    "nfc": false,
+                    "externalReaders": false
+                  }
                 }
               }
             }
@@ -239871,7 +239886,11 @@
                   "noteSuggestions": [
                     "noteSuggestion"
                   ],
-                  "resultFrame": false
+                  "resultFrame": false,
+                  "inputs": {
+                    "nfc": false,
+                    "externalReaders": false
+                  }
                 }
               }
             }
@@ -240496,7 +240515,11 @@
                   "noteSuggestions": [
                     "noteSuggestion"
                   ],
-                  "resultFrame": false
+                  "resultFrame": false,
+                  "inputs": {
+                    "nfc": false,
+                    "externalReaders": false
+                  }
                 }
               }
             }
@@ -241010,7 +241033,11 @@
                   "noteSuggestions": [
                     "noteSuggestion"
                   ],
-                  "resultFrame": false
+                  "resultFrame": false,
+                  "inputs": {
+                    "nfc": false,
+                    "externalReaders": false
+                  }
                 }
               }
             }
@@ -241686,7 +241713,11 @@
                   "noteSuggestions": [
                     "noteSuggestion"
                   ],
-                  "resultFrame": false
+                  "resultFrame": false,
+                  "inputs": {
+                    "nfc": false,
+                    "externalReaders": false
+                  }
                 }
               }
             }
@@ -242326,7 +242357,11 @@
                   "noteSuggestions": [
                     "noteSuggestion"
                   ],
-                  "resultFrame": false
+                  "resultFrame": false,
+                  "inputs": {
+                    "nfc": false,
+                    "externalReaders": false
+                  }
                 }
               }
             }
@@ -242803,7 +242838,11 @@
                   "noteSuggestions": [
                     "noteSuggestion"
                   ],
-                  "resultFrame": false
+                  "resultFrame": false,
+                  "inputs": {
+                    "nfc": false,
+                    "externalReaders": false
+                  }
                 }
               }
             }
@@ -243289,7 +243328,11 @@
                     "noteSuggestions": [
                       "noteSuggestion"
                     ],
-                    "resultFrame": false
+                    "resultFrame": false,
+                    "inputs": {
+                      "nfc": false,
+                      "externalReaders": false
+                    }
                   }
                 }
               }
@@ -243788,7 +243831,11 @@
                   "noteSuggestions": [
                     "noteSuggestion"
                   ],
-                  "resultFrame": false
+                  "resultFrame": false,
+                  "inputs": {
+                    "nfc": false,
+                    "externalReaders": false
+                  }
                 }
               }
             }
@@ -274277,7 +274324,11 @@
                   "noteSuggestions": [
                     "noteSuggestion"
                   ],
-                  "resultFrame": false
+                  "resultFrame": false,
+                  "inputs": {
+                    "nfc": false,
+                    "externalReaders": false
+                  }
                 }
               }
             }

@@ -1248,7 +1248,11 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false
+      "resultFrame": false,
+      "inputs": {
+        "nfc": false,
+        "externalReaders": false
+      }
     }
   },
   "scan.getScanSession": {
@@ -1635,7 +1639,11 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false
+      "resultFrame": false,
+      "inputs": {
+        "nfc": false,
+        "externalReaders": false
+      }
     }
   },
   "scan.getScanStaff": {
@@ -2043,7 +2051,11 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false
+      "resultFrame": false,
+      "inputs": {
+        "nfc": false,
+        "externalReaders": false
+      }
     }
   },
   "scan.deleteScanStaff": {
@@ -2430,7 +2442,11 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false
+      "resultFrame": false,
+      "inputs": {
+        "nfc": false,
+        "externalReaders": false
+      }
     }
   },
   "scan.postScanStaffPin": {
@@ -2819,7 +2835,11 @@
           "start": "check_in"
         },
         "noteSuggestions": ["noteSuggestion"],
-        "resultFrame": false
+        "resultFrame": false,
+        "inputs": {
+          "nfc": false,
+          "externalReaders": false
+        }
       }
     }
   },
@@ -5550,7 +5570,11 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false
+      "resultFrame": false,
+      "inputs": {
+        "nfc": false,
+        "externalReaders": false
+      }
     }
   },
   "scan.postScanDevicesByIdSignOut": {
@@ -6498,7 +6522,11 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false
+      "resultFrame": false,
+      "inputs": {
+        "nfc": false,
+        "externalReaders": false
+      }
     }
   },
   "scan.postScanStaffBadgePin": {
@@ -6889,7 +6917,11 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false
+      "resultFrame": false,
+      "inputs": {
+        "nfc": false,
+        "externalReaders": false
+      }
     }
   },
   "scan.postScanStaffStepUp": {
@@ -7279,7 +7311,11 @@
         "start": "check_in"
       },
       "noteSuggestions": ["noteSuggestion"],
-      "resultFrame": false
+      "resultFrame": false,
+      "inputs": {
+        "nfc": false,
+        "externalReaders": false
+      }
     }
   },
   "scan.postScanApprovalsOverride": {

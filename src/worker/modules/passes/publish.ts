@@ -90,6 +90,8 @@ export interface PublishOptions {
   extraChecks?: readonly Check[];
   /** Rows that commit in the tenant pass write's batch, when it writes (an unchanged publish does not run it). */
   alsoCommit?: (g: Grant, version: number) => void;
+  /** The pass starts rolling in this write: its build already carries the LiveCode mark. */
+  rolling?: boolean;
   /** Rotate only: lets this write change the guest code field, which every other write keeps. */
   allowGuestCode?: true;
   /** Mints a new scan code in place; the pass keeps its serial, token and holder. */
