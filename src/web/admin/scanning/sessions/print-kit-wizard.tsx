@@ -16,7 +16,8 @@ import {
   setupOf,
 } from './print-kit-draft.ts';
 import { PrintKitReview } from './print-kit-review.tsx';
-import { PaperStep, PIECE_LABEL, PiecesStep, TextStep, UseStep } from './print-kit-steps.tsx';
+import { PIECE_LABEL, PiecesStep, UseStep } from './print-kit-steps.tsx';
+import { PaperStep, TextStep } from './print-kit-text-paper.tsx';
 import {
   PIECE_FILE,
   renderPiece,
