@@ -7,6 +7,10 @@
 .wl-buddy:not([data-pose="sleep"]) [data-k="lids"] {
   opacity: 0;
 }
+/* The Zs sit up and right of the card fan, on the background. */
+.wl-buddy[data-pose="sleep"] [data-k="zz"] {
+  translate: 9px -7px;
+}
 @keyframes wl-b-breathe {
   50% {
     scale: 1.012 1.022;
