@@ -17,6 +17,7 @@ import { StaffHotspot } from './staff-hotspot.tsx';
 import { StaffPanel } from './staff-panel.tsx';
 import { useBurnIn } from './use-burn-in.ts';
 import { nfcWired, useKioskInput } from './use-kiosk-input.ts';
+import '../../marquee/shared.css';
 import './kiosk-screens.css';
 import './kiosk-home.css';
 import { useKioskCue } from './use-kiosk-cue.ts';
