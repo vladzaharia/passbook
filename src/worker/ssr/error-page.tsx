@@ -45,10 +45,18 @@ export const backToSignIn = (href = '/login'): PageAction => ({
   icon: ArrowLeft,
 });
 
+// The card's 502 and 504 words say the page retries by itself; this page runs no script.
+const NO_SCRIPT_LINE: Record<number, string> = {
+  502: 'Try again in a minute.',
+  504: 'Try again in a minute.',
+};
+
 export function renderErrorPage(input: ErrorPageInput): string {
   // Switch account is a plain form: save.js clears this phone's saved passes before it posts.
   const forbidden = input.status === 403 && !input.action;
-  const sentence = input.line ?? (input.status === 429 ? waitLine(input.retryAfter) : undefined);
+  const sentence =
+    input.line ??
+    (input.status === 429 ? waitLine(input.retryAfter) : NO_SCRIPT_LINE[input.status]);
   return renderErrorCardPage({
     status: input.status,
     nonce: input.nonce,

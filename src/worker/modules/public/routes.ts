@@ -1,3 +1,4 @@
+import type { OrgBrand } from '../../../shared/contracts/brand.ts';
 import { PublicAssetParamSchema, PublicTokenParamSchema } from '../../../shared/contracts/index.ts';
 import { passDevice } from '../../../shared/device.ts';
 import { normalize } from '../../../shared/pass-view/index.ts';
@@ -93,6 +94,7 @@ register(
   async (c) => {
     const svcCtx = svc(c);
     const theme = requestTheme(c);
+    let brand: OrgBrand | undefined;
     try {
       const { token } = c.req.valid('param');
       const pass = await passForToken(svcCtx, token);
@@ -116,6 +118,7 @@ register(
         showZone: true,
         ...stateWordOption(pass),
       });
+      brand = await orgBrandOf(svcCtx, pass.orgId, pass.brandId);
       const html = renderPassPage({
         view,
         passJson: model.passJson,
@@ -124,7 +127,7 @@ register(
         nonce: c.var.nonce,
         theme,
         orgName: view.organizationName || model.orgName,
-        brand: await orgBrandOf(svcCtx, pass.orgId, pass.brandId),
+        brand,
         orgLabel: model.orgName,
         passTitle: pass.displayTitle ?? view.description ?? model.orgName,
         downloadHref: model.channels.effective.apple.on ? `${page}/pass.pkpass` : null,
@@ -161,7 +164,7 @@ register(
     } catch (error) {
       if (error instanceof AppError && error.status === 404)
         return new Response(
-          renderNotFoundPage(c.var.nonce, theme, { drop: true, ...errorSeen(c) }),
+          renderNotFoundPage(c.var.nonce, theme, { drop: true, brand, ...errorSeen(c) }),
           {
             status: 404,
             headers: PAGE_HEADERS,

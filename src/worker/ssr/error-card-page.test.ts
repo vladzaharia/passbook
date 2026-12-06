@@ -75,3 +75,24 @@ describe('SSR error card: details left out when unknown', () => {
     expect(html).not.toContain('<dt>Time</dt>');
   });
 });
+
+describe('SSR error card: words that fit a page with no script', () => {
+  it.each([502, 504])('%i says to try again, not that the page does', (status) => {
+    const html = renderErrorPage({ status, nonce: 'n', requestId, now });
+    expect(html).toContain('Try again in a minute.');
+    expect(html).not.toContain('by itself');
+  });
+});
+
+describe('SSR error card: back and support actions', () => {
+  it('sends back to the holder home', () => {
+    const html = renderErrorPage({ status: 404, nonce: 'n', requestId, now });
+    expect(html).toMatch(/<a class="ec-btn" data-kind="secondary" data-action="back" href="\/">/);
+  });
+  it('links support to the org contact, and omits it without one', () => {
+    const withContact = renderErrorPage({ status: 451, nonce: 'n', brand, requestId, now });
+    expect(withContact).toMatch(/data-action="support" href="mailto:help@northwind\.test"/);
+    const without = renderErrorPage({ status: 451, nonce: 'n', requestId, now });
+    expect(without).not.toContain('data-action="support"');
+  });
+});

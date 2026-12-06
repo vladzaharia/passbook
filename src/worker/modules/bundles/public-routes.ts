@@ -14,6 +14,7 @@ import {
   gateMisses,
   rateLimit,
 } from '../../platform/rate-limit.ts';
+import { errorSeen } from '../../ssr/error-response.ts';
 import { requestTheme } from '../../ssr/head.ts';
 import { renderNotFoundPage } from '../../ssr/pass-page.tsx';
 import {
@@ -196,10 +197,13 @@ register(
       return new Response(html, { headers: presentationHeaders(model.expiresAt, rolling) });
     } catch (error) {
       if (error instanceof AppError && error.status === 404) {
-        return new Response(renderNotFoundPage(c.var.nonce, theme, { what: 'bundle' }), {
-          status: 404,
-          headers: PRESENTATION_HEADERS,
-        });
+        return new Response(
+          renderNotFoundPage(c.var.nonce, theme, { what: 'bundle', ...errorSeen(c) }),
+          {
+            status: 404,
+            headers: PRESENTATION_HEADERS,
+          },
+        );
       }
       throw error;
     }

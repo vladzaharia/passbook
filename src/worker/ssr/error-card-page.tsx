@@ -49,12 +49,21 @@ const SIGN_OUT = '/auth/logout?next=%2Flogin';
 
 const HREFS: Record<string, string> = {
   home: '/',
+  back: '/',
   'sign-in': '/login',
   retry: '',
   reload: '',
 };
 
-function Action({ action, kind }: { action: ErrorAction | null; kind: 'primary' | 'secondary' }) {
+function Action({
+  action,
+  kind,
+  contact,
+}: {
+  action: ErrorAction | null;
+  kind: 'primary' | 'secondary';
+  contact: string | null;
+}) {
   if (!action) return null;
   if (action.id === 'switch-account') {
     // A plain form: save.js (the page's `after`) clears this phone's saved passes before it posts.
@@ -66,8 +75,8 @@ function Action({ action, kind }: { action: ErrorAction | null; kind: 'primary' 
       </form>
     );
   }
-  const href = HREFS[action.id];
-  if (href === undefined) return null;
+  const href = action.id === 'support' ? contact : HREFS[action.id];
+  if (href === undefined || href === null) return null;
   return (
     <a className="ec-btn" data-kind={kind} data-action={action.id} href={href}>
       {action.label}
@@ -159,8 +168,8 @@ function CardPage({ input, m }: { input: ErrorCardPageInput; m: CardModel }) {
                 </a>
               ) : (
                 <>
-                  <Action action={m.copy.primary} kind="primary" />
-                  <Action action={m.copy.secondary} kind="secondary" />
+                  <Action action={m.copy.primary} kind="primary" contact={link} />
+                  <Action action={m.copy.secondary} kind="secondary" contact={link} />
                 </>
               )}
             </div>

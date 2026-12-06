@@ -1,8 +1,8 @@
 /** The error card's model: what every page, web or server-rendered, says and shows. No DOM here. */
 
-import { formatTime as formatClock, formatDateTimeIn, formatZoneAbbr } from '../web/lib/format.ts';
 import { type ErrorAudience, type ErrorCardCopy, errorCardCopy } from './copy/error-card.ts';
 import { type ErrorRow, resolve } from './errors/slugs.ts';
+import { formatDateTimeIn, formatTimeIn, formatZoneAbbr } from './format-zoned.ts';
 import { supportCode } from './support-code.ts';
 import { DEFAULT_TIME_ZONE } from './time-zone.ts';
 
@@ -105,7 +105,7 @@ export function safePath(path: string): string {
 /** "Dec 5, 2026, 2:53 PM PST" on the org's clock; the default zone when the zone is not valid. */
 export function formatTime(ms: number, timeZone: string, timeOnly = false): string {
   const at = (zone: string) =>
-    `${timeOnly ? formatClock(ms, zone) : formatDateTimeIn(ms, zone)} ${formatZoneAbbr(ms, zone)}`;
+    `${timeOnly ? formatTimeIn(ms, zone) : formatDateTimeIn(ms, zone)} ${formatZoneAbbr(ms, zone)}`;
   try {
     return at(timeZone);
   } catch {

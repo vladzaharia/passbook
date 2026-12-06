@@ -259,11 +259,14 @@ export function renderNotFoundPage(
     drop = false,
     requestId,
     now,
+    brand,
   }: {
     what?: 'pass' | 'bundle';
     drop?: boolean;
     requestId?: string | undefined;
     now?: number | undefined;
+    /** The org, when the route had already loaded it (no extra query on an error path). */
+    brand?: OrgBrand | undefined;
   } = {},
 ): string {
   return renderErrorCardPage({
@@ -273,6 +276,7 @@ export function renderNotFoundPage(
     theme,
     requestId,
     now,
+    brand,
     title: HOLDER_COPY.deadLinkTitle(what),
     sentence: HOLDER_COPY.deadLinkLine,
     action: { label: DEAD_LINK_ACTION.label, href: DEAD_LINK_ACTION.href },
