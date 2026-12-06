@@ -158168,6 +158168,7 @@
           "IDP_SIGN_IN_REQUIRED",
           "NOT_FOUND",
           "ORG_FORBIDDEN",
+          "PRACTICE_LESSON_NOT_STAMPED",
           "PRACTICE_NOT_FOUND",
           "PRACTICE_TEST_ONLY",
           "PRACTICE_TOO_OLD",

@@ -136,7 +136,7 @@ describe('practice pass kind', () => {
     expect(await discard(c)).toEqual({ discarded: 0, failed: [] });
   });
 
-  it('does not find a Live pass, a colleague\'s pass or one made before the lesson', async () => {
+  it("does not find a Live pass, a colleague's pass or one made before the lesson", async () => {
     const c = await setup();
     const colleague = await makeUser(f());
     for (const pass of [await testPass(c, 'live'), await testPass(c, 'test', colleague.id)])
@@ -172,7 +172,7 @@ describe('practice template kind', () => {
     expect(await discard(c)).toEqual({ discarded: 0, failed: [] });
   });
 
-  it('does not find a colleague\'s template or one made before the lesson', async () => {
+  it("does not find a colleague's template or one made before the lesson", async () => {
     const c = await setup();
     const colleague = await makeUser(f());
     const theirs = await testTemplate(c, colleague.id);

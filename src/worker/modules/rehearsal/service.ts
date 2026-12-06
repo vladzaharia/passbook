@@ -177,10 +177,7 @@ export async function markPractice(
   if (!started) throw notFound();
   const startedAt = started.startedAt;
   if (startedAt === null)
-    throw new ConflictError(
-      'Restart the lesson to practise in it.',
-      'PRACTICE_LESSON_NOT_STAMPED',
-    );
+    throw new ConflictError('Restart the lesson to practise in it.', 'PRACTICE_LESSON_NOT_STAMPED');
   // However a kind words its own miss, the caller sees one code.
   const entity = await kind.verify(scope, input.id).catch((e: unknown) => {
     throw e instanceof NotFoundError ? notFound() : e;

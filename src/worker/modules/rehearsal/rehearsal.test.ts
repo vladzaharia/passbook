@@ -100,7 +100,7 @@ describe('practice routes', () => {
     expect((await post(c, '/keep', { lessonId: LESSON }, c.test, other.id)).status).toBe(403);
   });
 
-  it('does not find another org\'s entity through my own org', async () => {
+  it("does not find another org's entity through my own org", async () => {
     const c = await setup();
     await startLesson(c);
     h.clock.set(h.clock.now() + 1000);
@@ -113,7 +113,7 @@ describe('practice routes', () => {
     );
   });
 
-  it('does not find a colleague\'s item, however new', async () => {
+  it("does not find a colleague's item, however new", async () => {
     const c = await setup();
     await startLesson(c);
     h.clock.set(h.clock.now() + 1000);

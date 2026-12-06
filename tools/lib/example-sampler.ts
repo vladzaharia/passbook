@@ -261,7 +261,9 @@ function contextString(key: string, kind: string, path: string, ctx: Ctx): strin
     case 'url':
       return kind === 'endpoint' ? 'https://hooks.example.com/passbook' : undefined;
     case 'kind':
-      return ctx.doc?.info?.['x-area'] === 'rehearsal' || path.includes('/practice') ? 'pass' : undefined;
+      return ctx.doc?.info?.['x-area'] === 'rehearsal' || path.includes('/practice')
+        ? 'pass'
+        : undefined;
     case 'holderEmailField':
       return '/Holder email';
     case 'connectorType':
