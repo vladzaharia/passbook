@@ -78,7 +78,8 @@ export function MarqueeScreen({
 }: MarqueeScreenProps) {
   // A verdict style is drawn on the Validator, not on the size's preset, unless one was picked.
   const preset = usePreset(chosen, !rest.vstyle);
-  const content = { ...rest, preset };
+  const brand = (style as { '--scan-org-accent'?: string } | undefined)?.['--scan-org-accent'];
+  const content = { ...rest, preset, brand };
   const handoff = useHandoff(content);
   const look = SCREEN[content.tone];
   const resting = content.paused || content.tone === 'ready';
