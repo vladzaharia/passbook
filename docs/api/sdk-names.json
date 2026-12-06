@@ -3887,6 +3887,18 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.postScanKioskApprove": {
+    "resource": "terminal.kiosk",
+    "method": "approve",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskApprovePin": {
+    "resource": "terminal.kiosk",
+    "method": "approvePin",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanKioskLookup": {
     "resource": "terminal.kiosk",
     "method": "lookup",

@@ -4877,6 +4877,15 @@
       ]
     },
     {
+      "code": "KIOSK_APPROVAL_CAPPED",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "KIOSK_FIELDS_UNAVAILABLE",
       "statuses": [
         422

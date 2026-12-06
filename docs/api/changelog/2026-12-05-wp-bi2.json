@@ -1,0 +1,189 @@
+{
+  "date": "2026-12-05",
+  "changes": [
+    {
+      "key": "GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status 200.screen|0: enum value \"staff_approve\" added",
+      "class": "notable",
+      "operationId": "scanners.getScanningSessionsByIdDevicesByDeviceIdKioskStatus",
+      "op": "GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status",
+      "change": "200.screen|0: enum value \"staff_approve\" added",
+      "note": "Kiosk screen shown when a staff badge read awaits approval."
+    },
+    {
+      "key": "POST /api/v1/scan 200.approval: field added",
+      "class": "additive",
+      "operationId": "scan.postScan",
+      "op": "POST /api/v1/scan",
+      "change": "200.approval: field added",
+      "note": "Approval details the kiosk shows for a staff badge read."
+    },
+    {
+      "key": "POST /api/v1/scan 200.screen: enum value \"staff_approve\" added",
+      "class": "notable",
+      "operationId": "scan.postScan",
+      "op": "POST /api/v1/scan",
+      "change": "200.screen: enum value \"staff_approve\" added",
+      "note": "Kiosk screen shown when a staff badge read awaits approval."
+    },
+    {
+      "key": "POST /api/v1/scan 200.staffNote: field added",
+      "class": "additive",
+      "operationId": "scan.postScan",
+      "op": "POST /api/v1/scan",
+      "change": "200.staffNote: field added",
+      "note": "Short note on a refused staff badge read."
+    },
+    {
+      "key": "POST /api/v1/scan body.approves: optional input field added",
+      "class": "additive",
+      "operationId": "scan.postScan",
+      "op": "POST /api/v1/scan",
+      "change": "body.approves: optional input field added",
+      "note": "Badge read the kiosk submits for staff approval."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/approve new operation",
+      "class": "additive",
+      "operationId": "scan.postScanKioskApprove",
+      "op": "POST /api/v1/scan/kiosk/approve",
+      "change": "new operation",
+      "note": "Kiosk staff badge approval step."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/approve/pin new operation",
+      "class": "additive",
+      "operationId": "scan.postScanKioskApprovePin",
+      "op": "POST /api/v1/scan/kiosk/approve/pin",
+      "change": "new operation",
+      "note": "Kiosk staff badge approval PIN step."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/code 200.approval: field added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskCode",
+      "op": "POST /api/v1/scan/kiosk/code",
+      "change": "200.approval: field added",
+      "note": "Approval details the kiosk shows for a staff badge read."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/code 200.screen: enum value \"staff_approve\" added",
+      "class": "notable",
+      "operationId": "scan.postScanKioskCode",
+      "op": "POST /api/v1/scan/kiosk/code",
+      "change": "200.screen: enum value \"staff_approve\" added",
+      "note": "Kiosk screen shown when a staff badge read awaits approval."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/code 200.staffNote: field added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskCode",
+      "op": "POST /api/v1/scan/kiosk/code",
+      "change": "200.staffNote: field added",
+      "note": "Short note on a refused staff badge read."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/confirm 200.approval: field added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskConfirm",
+      "op": "POST /api/v1/scan/kiosk/confirm",
+      "change": "200.approval: field added",
+      "note": "Approval details the kiosk shows for a staff badge read."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/confirm 200.screen: enum value \"staff_approve\" added",
+      "class": "notable",
+      "operationId": "scan.postScanKioskConfirm",
+      "op": "POST /api/v1/scan/kiosk/confirm",
+      "change": "200.screen: enum value \"staff_approve\" added",
+      "note": "Kiosk screen shown when a staff badge read awaits approval."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/confirm 200.staffNote: field added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskConfirm",
+      "op": "POST /api/v1/scan/kiosk/confirm",
+      "change": "200.staffNote: field added",
+      "note": "Short note on a refused staff badge read."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/heartbeat body.screen|0: enum value \"staff_approve\" added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskHeartbeat",
+      "op": "POST /api/v1/scan/kiosk/heartbeat",
+      "change": "body.screen|0: enum value \"staff_approve\" added",
+      "note": "Kiosk screen shown when a staff badge read awaits approval."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/lookup 200.approval: field added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskLookup",
+      "op": "POST /api/v1/scan/kiosk/lookup",
+      "change": "200.approval: field added",
+      "note": "Approval details the kiosk shows for a staff badge read."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/lookup 200.screen: enum value \"staff_approve\" added",
+      "class": "notable",
+      "operationId": "scan.postScanKioskLookup",
+      "op": "POST /api/v1/scan/kiosk/lookup",
+      "change": "200.screen: enum value \"staff_approve\" added",
+      "note": "Kiosk screen shown when a staff badge read awaits approval."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/lookup 200.staffNote: field added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskLookup",
+      "op": "POST /api/v1/scan/kiosk/lookup",
+      "change": "200.staffNote: field added",
+      "note": "Short note on a refused staff badge read."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/staff/admit 200.approval: field added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskStaffAdmit",
+      "op": "POST /api/v1/scan/kiosk/staff/admit",
+      "change": "200.approval: field added",
+      "note": "Approval details the kiosk shows for a staff badge read."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/staff/admit 200.screen: enum value \"staff_approve\" added",
+      "class": "notable",
+      "operationId": "scan.postScanKioskStaffAdmit",
+      "op": "POST /api/v1/scan/kiosk/staff/admit",
+      "change": "200.screen: enum value \"staff_approve\" added",
+      "note": "Kiosk screen shown when a staff badge read awaits approval."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/staff/admit 200.staffNote: field added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskStaffAdmit",
+      "op": "POST /api/v1/scan/kiosk/staff/admit",
+      "change": "200.staffNote: field added",
+      "note": "Short note on a refused staff badge read."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/walk-in 200.approval: field added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskWalkIn",
+      "op": "POST /api/v1/scan/kiosk/walk-in",
+      "change": "200.approval: field added",
+      "note": "Approval details the kiosk shows for a staff badge read."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/walk-in 200.screen: enum value \"staff_approve\" added",
+      "class": "notable",
+      "operationId": "scan.postScanKioskWalkIn",
+      "op": "POST /api/v1/scan/kiosk/walk-in",
+      "change": "200.screen: enum value \"staff_approve\" added",
+      "note": "Kiosk screen shown when a staff badge read awaits approval."
+    },
+    {
+      "key": "POST /api/v1/scan/kiosk/walk-in 200.staffNote: field added",
+      "class": "additive",
+      "operationId": "scan.postScanKioskWalkIn",
+      "op": "POST /api/v1/scan/kiosk/walk-in",
+      "change": "200.staffNote: field added",
+      "note": "Short note on a refused staff badge read."
+    }
+  ]
+}

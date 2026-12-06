@@ -25,6 +25,11 @@ export const KIOSK_ACTIONS = {
   'scan.screen.network_update': a('Screen network changed', Settings2, 'info'),
   'scan.kiosk.reload': a('Kiosk reloaded', RefreshCw, 'info'),
   'scan.kiosk.admit': a('Guest admitted from the kiosk', UserCheck, 'info'),
+  'scan.kiosk.approval_refused': a(
+    'Staff badge approval refused at the kiosk',
+    UserCheck,
+    'warning',
+  ),
   'scan.kiosk.unpair': a('Kiosk unpaired at the device', Unplug, 'warning'),
   'scanning.session_archive': a('Scanning session archived', Archive, 'neutral'),
   'scanning.session_restore': a('Scanning session restored', ArchiveRestore, 'info'),
