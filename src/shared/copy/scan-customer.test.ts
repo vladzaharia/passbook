@@ -44,5 +44,7 @@ describe('every reason has scanner and customer copy', () => {
     expect(CUSTOMER_COPY.refusedLine).toBe('Please see the desk');
     expect(CUSTOMER_COPY.welcome).toBe('Hold up your pass');
     expect(CUSTOMER_COPY.checkedOut).toBe('Checked out');
+    expect(CUSTOMER_COPY.holdHeadline).toBe('Already in');
+    expect(CUSTOMER_COPY.calmDesk).toBe('One moment please');
   });
 });

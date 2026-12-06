@@ -6,10 +6,12 @@ import { requireUser } from '../users/service.ts';
 import { idpClient, idpConfigured } from './client.ts';
 import { isPlatformAdmin } from './desired.ts';
 import { idpCodeOf } from './errors.ts';
+import { liveAdminGrant, owedGroupRemoval } from './repo-platform-admin.ts';
 import { activePlatformGrants } from './repo-role-grants.ts';
 import { membershipSources, subjectsOfUser } from './repo-sources.ts';
 import { statesOfUser } from './repo-state.ts';
 import { orgInfo } from './repo-user-access.ts';
+import { usersMemberOfUser } from './repo-users-member.ts';
 import { WRITABLE_ROLES } from './types.ts';
 
 /** The account's class and state, from Polaris ID. A failed read is logged with its code and leaves them unknown. */
@@ -36,13 +38,17 @@ export async function accessView(ctx: ServiceContext, userId: string): Promise<A
   const admin = isPlatformAdmin(user.last_roles);
   const disabled = user.status === 'disabled';
   const live = !admin && !disabled;
-  const [memberships, sponsorships, grants, states, subjects] = await Promise.all([
-    membershipSources(db, userId),
-    liveSponsorsOfUser(db, userId),
-    activePlatformGrants(db, userId),
-    statesOfUser(db, userId),
-    subjectsOfUser(db, userId),
-  ]);
+  const [memberships, sponsorships, grants, states, subjects, adminLive, adminOwed, inUsers] =
+    await Promise.all([
+      membershipSources(db, userId),
+      liveSponsorsOfUser(db, userId),
+      activePlatformGrants(db, userId),
+      statesOfUser(db, userId),
+      subjectsOfUser(db, userId),
+      liveAdminGrant(db, userId),
+      owedGroupRemoval(db, userId),
+      usersMemberOfUser(db, userId),
+    ]);
   const names = await orgInfo(db, [
     ...memberships.map((m) => m.org_id),
     ...sponsorships.map((s) => s.org_id),
@@ -76,6 +82,9 @@ export async function accessView(ctx: ServiceContext, userId: string): Promise<A
     userId,
     connected: idpConfigured(ctx.env),
     platformAdmin: admin,
+    adminGrant: adminLive !== null,
+    adminPending: adminLive === null && adminOwed.length > 0,
+    inUsersGroup: inUsers !== null,
     disabled,
     linked: subjects.length > 0,
     account: await accountOf(ctx, subjects),

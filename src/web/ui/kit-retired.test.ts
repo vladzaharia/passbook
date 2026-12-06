@@ -173,7 +173,7 @@ const RETIRED: readonly Retired[] = [
   {
     path: 'scan/customer-stage',
     symbols: ['CustomerStage'],
-    replacement: 'VerdictCard.Screen (scan/result/verdict-card.tsx)',
+    replacement: 'MarqueeScreen (scan/marquee/marquee-screen.tsx)',
     pending: [],
   },
   {

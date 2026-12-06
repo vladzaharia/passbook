@@ -10,7 +10,7 @@ beforeEach(async () => {
 });
 
 const base = { baseUrl: 'https://api.example.com/v1' };
-const list = { ...base, list: { path: '/members' } };
+const list = { ...base, list: { path: '/members', listing: 'feed' } };
 const withFlag = { ...base, list: { path: '/members', deletedPointer: '/gone' } };
 
 const input = (over: Record<string, unknown>) =>

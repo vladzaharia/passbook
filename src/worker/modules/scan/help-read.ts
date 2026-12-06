@@ -11,6 +11,7 @@ import { helpInReach, responderOf } from './help-claim.ts';
 import { expireIfLapsed } from './help-expire.ts';
 import { helpError } from './help-raise-errors.ts';
 import { helpDetail } from './help-read-detail.ts';
+import { answered } from './practice-responder.ts';
 import { helpOf } from './repo-help.ts';
 import { listHelpRead } from './repo-help-read.ts';
 import { scanReadAuthority } from './repo-read-authority.ts';
@@ -38,8 +39,9 @@ function assertDesk(actor: ScanActor): void {
 }
 
 export async function getHelp(ctx: ServiceContext, actor: ScanActor, id: string) {
-  const row = await helpInReach(ctx, actor, id);
-  assertMay(actor, row.requester_scanner_id);
+  const found = await helpInReach(ctx, actor, id);
+  assertMay(actor, found.requester_scanner_id);
+  const row = owns(actor, found.requester_scanner_id) ? await answered(ctx, found) : found;
   return {
     request: helpOf(row),
     ...(await helpDetail(ctx, actor, row, !owns(actor, row.requester_scanner_id))),
@@ -68,7 +70,9 @@ export async function listHelpFor(
   );
   const more = rows.length > query.limit;
   const page = rows.slice(0, query.limit);
-  const live = await Promise.all(page.map((r) => expireIfLapsed(ctx, r)));
+  const live = await Promise.all(
+    page.map(async (r) => expireIfLapsed(ctx, mine ? await answered(ctx, r) : r)),
+  );
   return {
     nextCursor: more ? (page.at(-1)?.id ?? null) : null,
     items: live

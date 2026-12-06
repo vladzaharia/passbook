@@ -1,0 +1,120 @@
+/* Transitions, transform and opacity only. The verdict word and glyph are never faded in: they paint at frame 0
+   and the frame and wash move around them. The old layer carries .to-<kind>, the new one .tn-<kind>. */
+.cstage .to-drop > :not(.fr, .bloom),
+.cstage .to-tone > :not(.fr, .bloom) {
+  opacity: 0;
+}
+.cstage .late {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .cstage .late {
+    opacity: 0;
+    animation: mq-late 140ms linear 300ms forwards;
+  }
+  .cstage .tn-enter .fr {
+    animation: mq-fr-in 180ms var(--e-out) both;
+  }
+  .cstage .tn-enter .bloom {
+    animation: mq-bloom 560ms var(--e-out) both;
+  }
+  .cstage .tn-enter .stg:not(.hl),
+  .cstage .tn-tone .stg:not(.hl) {
+    animation: mq-stg 200ms var(--e-out) both;
+    animation-delay: calc(60ms + var(--i, 0) * 30ms);
+  }
+  .cstage .tn-enter .gl svg,
+  .cstage .tn-tone .gl svg {
+    animation: mq-gl-in 220ms var(--e-out) both;
+  }
+  .cstage .tn-swap .stg:not(.hl) {
+    animation: mq-stg 160ms var(--e-out) both;
+    animation-delay: calc(var(--i, 0) * 24ms);
+  }
+  .cstage .tn-swap .gl svg {
+    animation: mq-gl-in 180ms var(--e-out) both;
+  }
+  .cstage .tn-tone::before,
+  .cstage .tn-tone .fr {
+    animation: mq-soft-in 200ms var(--e-out) both;
+  }
+  .cstage .to-leave .fr {
+    animation: mq-fr-out 200ms var(--e-in) both;
+  }
+  .cstage .to-leave > :not(.fr, .bloom) {
+    animation: mq-out 160ms var(--e-in) 200ms both;
+  }
+  .cstage .to-leave::before {
+    animation: mq-out 360ms linear 200ms both;
+  }
+  .cstage .tn-leave > :not(.fr, .bloom),
+  .cstage .tn-soft > :not(.fr, .bloom) {
+    animation: mq-stg 240ms var(--e-out) 380ms both;
+  }
+  .cstage .tn-soft > :not(.fr, .bloom) {
+    animation-delay: 0ms;
+  }
+  .cstage .to-drop .fr {
+    animation: mq-fr-out 160ms var(--e-in) both;
+  }
+  .cstage .to-drop::before {
+    animation: mq-out 160ms linear both;
+  }
+  .cstage .to-calm > :not(.bloom) {
+    animation: mq-out 200ms var(--e-in) both;
+  }
+  .cstage .to-calm::before {
+    animation: mq-out 440ms linear both;
+  }
+  .cstage .tn-calm > :not(.bloom) {
+    animation: mq-soft-in 280ms var(--e-out) 220ms both;
+  }
+}
+@keyframes mq-fr-in {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@keyframes mq-fr-out {
+  to {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+@keyframes mq-stg {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@keyframes mq-bloom {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.15);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.4);
+  }
+}
+@keyframes mq-gl-in {
+  from {
+    transform: scale(0.92);
+  }
+}
+@keyframes mq-soft-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes mq-out {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes mq-late {
+  to {
+    opacity: 1;
+  }
+}

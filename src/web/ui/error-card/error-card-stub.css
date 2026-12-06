@@ -1,0 +1,291 @@
+/* Error card: stub, sheet, audiences and the embedded and inline variants. */
+/* ---------- Stub: the part you hand to support ---------- */
+
+.ec-details > summary {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-block-size: var(--ec-ctl-sm);
+  margin-inline-end: 140px;
+  border-radius: 6px;
+  font: 500 13px / 20px var(--ec-sans);
+  color: var(--ec-text);
+  list-style: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ec-details > summary::-webkit-details-marker {
+  display: none;
+}
+.ec-details > summary::before {
+  content: "";
+  flex: none;
+  inline-size: 7px;
+  block-size: 7px;
+  margin-inline: 2px 3px;
+  border: solid var(--ec-muted);
+  border-width: 0 1.5px 1.5px 0;
+  transform: rotate(-45deg);
+  transition: transform 120ms;
+}
+.ec[dir="rtl"] .ec-details > summary::before {
+  transform: rotate(135deg);
+}
+.ec-details[open] > summary::before,
+.ec[dir="rtl"] .ec-details[open] > summary::before {
+  transform: translateY(-2px) rotate(45deg);
+}
+.ec-details > summary:hover {
+  color: var(--ec-strong);
+}
+
+.ec-bar {
+  position: relative;
+}
+.ec-copy {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  flex: none;
+  min-inline-size: 128px;
+  min-block-size: var(--ec-ctl-sm);
+  padding: 2px 10px;
+  font-size: 13px;
+  background: var(--ec-face);
+}
+.ec-copy > svg {
+  flex: none;
+  inline-size: 14px;
+  block-size: 14px;
+}
+.ec-copy .ec-ico-done,
+.ec-copy[data-copied] .ec-ico-copy {
+  display: none;
+}
+.ec-copy[data-copied] .ec-ico-done {
+  display: block;
+  color: var(--ec-accent);
+}
+
+.ec-rows {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 4px 14px;
+  margin: 6px 0 0;
+  padding-block: 10px 4px;
+  border-block-start: 1px solid var(--ec-rule);
+}
+.ec-rows > dt {
+  font: 400 12px / 18px var(--ec-sans);
+  color: var(--ec-muted);
+}
+.ec-rows > dd {
+  margin: 0;
+  font: 500 12px / 18px var(--ec-mono);
+  color: var(--ec-strong);
+  overflow-wrap: anywhere;
+  -webkit-user-select: all;
+  user-select: all;
+}
+.ec-rows > dd[data-plain] {
+  font: 400 13px / 18px var(--ec-sans);
+}
+
+.ec-json {
+  margin: 6px 0 0;
+  padding: 10px 12px;
+  border: 1px solid var(--ec-rule);
+  border-radius: 6px;
+  background: var(--ec-sunken);
+  font: 400 12px / 18px var(--ec-mono);
+  color: var(--ec-strong);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  direction: ltr;
+  text-align: left;
+  tab-size: 2;
+}
+.ec-json + .ec-rows {
+  border-block-start: 0;
+  margin-block-start: 0;
+}
+
+.ec-note {
+  margin: 6px 0 0;
+  font: 400 12px / 18px var(--ec-sans);
+  color: var(--ec-muted);
+}
+
+.ec-fallback {
+  margin-block-start: 6px;
+}
+.ec-fallback[hidden] {
+  display: none;
+}
+.ec-fallback > label {
+  display: block;
+  font: 500 12px / 18px var(--ec-sans);
+  color: var(--ec-text);
+}
+.ec-fallback > textarea {
+  display: block;
+  inline-size: 100%;
+  margin-block-start: 4px;
+  padding: 8px 10px;
+  border: 1px solid var(--ec-ctl-edge);
+  border-radius: 6px;
+  background: var(--ec-face);
+  font: 400 12px / 18px var(--ec-mono);
+  color: var(--ec-strong);
+  resize: none;
+  direction: ltr;
+}
+
+.ec-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 16px;
+  margin-block-start: 6px;
+  padding-block-start: 4px;
+  border-block-start: 1px solid var(--ec-rule);
+}
+.ec-links:empty {
+  display: none;
+}
+.ec-links > a,
+.ec-links > span {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: var(--ec-ctl-sm);
+  font: 500 13px / 20px var(--ec-sans);
+}
+.ec-links > a {
+  color: var(--ec-accent);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  border-radius: 4px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.ec-links > a:hover {
+  color: var(--ec-strong);
+}
+.ec-links > span {
+  color: var(--ec-muted);
+  font-weight: 400;
+}
+
+.ec-sr {
+  position: absolute;
+  inline-size: 1px;
+  block-size: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Short support code: read aloud by holders and door staff. */
+.ec-code {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  padding-block: 2px 6px;
+}
+.ec-code > span {
+  font: 400 12px / 18px var(--ec-sans);
+  color: var(--ec-muted);
+}
+.ec-code > b {
+  font: 600 28px / 34px var(--ec-mono);
+  letter-spacing: 0.06em;
+  color: var(--ec-strong);
+  -webkit-user-select: all;
+  user-select: all;
+}
+
+/* ---------- Bottom sheet: grabber and peek ---------- */
+
+.ec-grab {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline: 0;
+  z-index: 2;
+  display: none;
+  block-size: 22px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ec-radius) var(--ec-radius) 0 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.ec-grab::before {
+  content: "";
+  position: absolute;
+  inset: -4px 0 -14px;
+}
+.ec-grab::after {
+  content: "";
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: calc(50% - 18px);
+  inline-size: 36px;
+  block-size: 4px;
+  border-radius: 2px;
+  background: var(--ec-ctl-edge);
+}
+.ec-grab:focus-visible {
+  outline-offset: -4px;
+}
+.ec[data-js][data-size="auto"] .ec-grab,
+.ec[data-js][data-size="sheet"] .ec-grab {
+  display: block;
+}
+.ec[data-js][data-size="auto"] .ec-face,
+.ec[data-js][data-size="sheet"] .ec-face {
+  padding-block-start: 26px;
+}
+@media (min-width: 900px) {
+  .ec[data-js][data-size="auto"] .ec-grab {
+    display: none;
+  }
+  .ec[data-js][data-size="auto"] .ec-face {
+    padding-block-start: 20px;
+  }
+}
+
+/* Peek: title and actions only, so the scene can be seen. */
+.ec[data-peek] .ec-top,
+.ec[data-peek] .ec-sentence,
+.ec[data-peek] .ec-perf,
+.ec[data-peek] .ec-stub {
+  display: none;
+}
+.ec[data-peek] .ec-face {
+  border-block-end: 1px solid var(--ec-edge);
+  border-radius: var(--ec-radius);
+  padding-block-end: 16px;
+  -webkit-mask: none;
+  mask: none;
+}
+.ec[data-peek] .ec-title {
+  font-size: 18px;
+  line-height: 24px;
+}
+.ec[data-peek] .ec-actions {
+  margin-block-start: 12px;
+}
+
+/* Without script (old browser, before hydration): details are native, copy and peek are absent. */
+.ec:not([data-js]) .ec-copy {
+  display: none;
+}
+.ec:not([data-js]) .ec-details > summary {
+  margin-inline-end: 0;
+}
