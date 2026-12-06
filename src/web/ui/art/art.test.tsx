@@ -308,7 +308,8 @@ describe('entity art', () => {
   // scanner, stub and badge arts. Then to 16.5 kB (16,846 B measured) for the portal buddy kit
   // (BX1): the catch scene's envelope, the face's brows, look group and hop. The lazy scenes rose to 10.75 kB (10,602 B measured) for
   // listen, catch and explain. Then to 16.75 kB (16,995 B measured) for the face's flat and sad moods (BX2, Status).
-  it('fits the 16.75 kB gzip budget; the lazy scenes fit 10.75 kB; the state parts 3.25 kB', () => {
+  // Then to 18.5 kB (17,593 B measured, 8% headroom) for Inflate: the Buddy's motion context and the data-inflate rules; its hook lives in ui/use-buddy-inflate.ts.
+  it('fits the 18.5 kB gzip budget; the lazy scenes fit 10.75 kB; the state parts 3.25 kB', () => {
     // css.ts is SSR glue: the browser bundle never loads it. The state parts and compositions load
     // with the sign-in page and on SSR pages only.
     const states = ['wallet-states.tsx', 'wallet-states.css', 'state-art.tsx', 'state-props.tsx'];
@@ -320,7 +321,7 @@ describe('entity art', () => {
     const kit = [...files, join(DIR, 'scenes/rest.css')];
     const gz = (paths: string[]) =>
       gzipSync(paths.map((f) => readFileSync(f, 'utf8')).join('\n'), { level: 9 }).length;
-    expect(gz(kit)).toBeLessThanOrEqual(16.75 * 1024);
+    expect(gz(kit)).toBeLessThanOrEqual(18.5 * 1024);
     expect(gz(states.map((f) => join(DIR, f)))).toBeLessThanOrEqual(3.25 * 1024);
     // Nothing in the kit's entry pulls them in.
     for (const f of ['index.ts', 'buddy.tsx', 'buddy-art.tsx', 'wallet.tsx'])

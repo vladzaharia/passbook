@@ -39,7 +39,7 @@ import { MenuTrigger } from './capsule.tsx';
 import { UI_COPY } from './copy.ts';
 import { CheckItem } from './menu-check-item.tsx';
 
-const PRACTICE_MENU = { label: 'Practice', approval: 'Manager approval' } as const;
+const PRACTICE_MENU = { label: 'Practice', approval: 'Greenlight practice' } as const;
 
 export type CameraChoice = 'back' | 'back-wide' | 'front';
 

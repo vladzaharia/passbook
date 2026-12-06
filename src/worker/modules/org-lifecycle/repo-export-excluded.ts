@@ -110,6 +110,7 @@ export const EXPORT_EXCLUDED: Readonly<Record<string, string>> = {
   pass_bulk_runs: BOOKKEEPING,
   pass_bulk_locks: BOOKKEEPING,
   pass_views: 'saved list filters: settings of the console, not records',
+  rehearsal_practice: 'lesson practice marks in Test mode: bookkeeping for Keep and Discard',
   pass_issuance_deliveries: BOOKKEEPING,
   pass_personalization_windows: BOOKKEEPING,
   pass_personalizations: SEALED,

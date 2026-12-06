@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { EffectiveChannelsSchema } from './channels.ts';
 import { IdSchema, ModeSchema, OkSchema, pageOf, TimestampSchema } from './common.ts';
-import { RollingWalletStateSchema } from './rolling-wallets.ts';
+import { LivePaintSchema, RollingWalletStateSchema } from './rolling-wallets.ts';
 import { WalletProviderIssuanceSchema, WalletProviderSchema } from './wallet-providers.ts';
 
 /** A capability link to an available native wallet; installation is not known. */
@@ -77,6 +77,8 @@ export const MyPassSchema = z.object({
   tags: z.array(MyTagSchema).default([]),
   /** Per-wallet state of a rolling code; null when the pass does not roll. */
   rolling: RollingWalletStateSchema.nullable().optional(),
+  /** Org LiveCode colours for the portal plate; absent for Foil Run. */
+  livePaint: LivePaintSchema.nullable().optional(),
   /** Apple device registration was reported; current installation is unknown (leaves Add all). */
   inWallet: z.boolean(),
   /** An ended pass listed before it was attached to this account: no refresh, remove or download. */

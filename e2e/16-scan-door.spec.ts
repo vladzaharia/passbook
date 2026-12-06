@@ -133,6 +133,11 @@ test('pair, Android barcode check-in, duplicate protection and undo', async ({ b
       await page.emulateMedia({ colorScheme });
       for (const width of [320, 390, 820, 1180]) {
         await page.setViewportSize({ width, height: width === 1180 ? 820 : 844 });
+        // Crossing the console floor swaps the sheet for the pane in a later render; measure only once the shell has switched and the card is back.
+        const shell = page.getByRole('main', { name: 'Scanner' });
+        if (width < CONSOLE_MIN_WIDTH) await expect(shell).not.toHaveAttribute('data-wide');
+        else await expect(shell).toHaveAttribute('data-wide', '');
+        await expect(page.getByTestId('scan-result')).toBeVisible();
         const box = await page.getByTestId('scan-result').boundingBox();
         const dock = await page.getByTestId('scan-input-bar').boundingBox();
         if (width < CONSOLE_MIN_WIDTH) {

@@ -36,6 +36,7 @@ export * from './idp-access.ts';
 export * from './idp-ops.ts';
 export * from './invitations.ts';
 export * from './me.ts';
+export * from './me-access.ts';
 export * from './message-rules.ts';
 export * from './metrics.ts';
 export * from './nfc.ts';
