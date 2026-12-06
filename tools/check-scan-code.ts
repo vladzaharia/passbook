@@ -46,6 +46,8 @@ const SCANNER_ALLOWED = new Set([
   'src/worker/modules/scan/test-kit.ts',
   'src/worker/modules/scan/scan-code-test-fixtures.ts',
   'src/worker/modules/scan/jobs.ts',
+  // Mints the practice kit's not-found code: a code that belongs to no pass, with no seal.
+  'src/worker/modules/scan/practice-mirror.ts',
 ]);
 
 /** The request contracts a scanner or tag reader posts to. A digest or roster hash is never a code input. */
