@@ -233,3 +233,38 @@ describe('Generic', () => {
     ).toEqual(['nfc', 'personalization', 'relevance.beacons']);
   });
 });
+
+describe('LiveCode module', () => {
+  const opts = { now: NOW, omit: [], liveCode: true };
+  it('leads the text modules when the template rolls, and not otherwise', async () => {
+    const view = await googleView('starter-event-ticket', {});
+    const on = object(GOOGLE_COMPILERS.event.compile(view, opts));
+    expect(on.textModulesData[0]).toMatchObject({ id: 'live-code', header: 'LiveCode' });
+    const off = object(GOOGLE_COMPILERS.event.compile(view, { now: NOW, omit: [] }));
+    expect((off.textModulesData ?? []).map((m: { id: string }) => m.id)).not.toContain('live-code');
+  });
+  it('past the module cap the template modules fold into the last one and the report says so', async () => {
+    const view = await googleView('starter-generic', {
+      patch: (v) => {
+        v.fields = Array.from({ length: 11 }, (_, i) => ({
+          group: 'back' as const,
+          key: `x${i}`,
+          path: `backFields.x${i}`,
+          order: 100 + i,
+          label: `Label ${i}`,
+          value: `value ${i}`,
+          text: `value ${i}`,
+          links: [],
+        }));
+      },
+    });
+    const r = GOOGLE_COMPILERS.generic.compile(view, opts);
+    const list = object(r).textModulesData as { id: string; body: string }[];
+    expect(list).toHaveLength(10);
+    expect(list[0]?.id).toBe('live-code');
+    expect(list[9]?.body).toContain('value 10');
+    expect(r.items.some((i) => i.support === 'difference' && i.capability === 'field.back')).toBe(
+      true,
+    );
+  });
+});

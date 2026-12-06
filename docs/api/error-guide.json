@@ -947,6 +947,12 @@
     "fix": "Disconnect the connection, then connect it again.",
     "retryable": false
   },
+  "ON_MISSING_UNSUPPORTED": {
+    "title": "Removals cannot be seen",
+    "when": "The list has no Deleted flag, so a record that is removed upstream is never reported, and flag or void would never fire.",
+    "fix": "Set a Deleted flag on the list, or keep passes.",
+    "retryable": false
+  },
   "IF_MATCH_REQUIRED": {
     "title": "If-Match required",
     "when": "A draft edit carries no If-Match header.",
@@ -2873,10 +2879,28 @@
     "fix": "Drop the cursor and list again from the start.",
     "retryable": false
   },
+  "SCAN_STAFF_DEVICE_EXISTS": {
+    "title": "Staff device already set up",
+    "when": "A staff device for this person and event was set up at the same moment.",
+    "fix": "Send the request again.",
+    "retryable": true
+  },
+  "SCAN_STAFF_LINK_NONE": {
+    "title": "No staff access found",
+    "when": "The caller has no staff link to this event, or the event is not open to staff sign-in.",
+    "fix": "Ask an admin to link your account to the event's staff list.",
+    "retryable": false
+  },
   "SCAN_STAFF_NOT_FOUND": {
     "title": "Staff member not found",
     "when": "No staff member with this id exists.",
     "fix": "Check the id with the scanner's staff list.",
+    "retryable": false
+  },
+  "SCAN_STAFF_SIGN_IN_OFF": {
+    "title": "Staff sign-in off",
+    "when": "Staff sign-in is turned off for this event.",
+    "fix": "Ask an admin to turn on staff sign-in for the event.",
     "retryable": false
   },
   "SCAN_SUMMARY_SESSION_FORBIDDEN": {
@@ -3039,6 +3063,12 @@
     "title": "Staff sign-in off",
     "when": "Staff sign-in is not turned on for this scanner.",
     "fix": "Turn on staff sign-in in the scanner's settings.",
+    "retryable": false
+  },
+  "STAFF_SIGN_IN_OIDC": {
+    "title": "Polaris ID required",
+    "when": "The caller's session was not started with Polaris ID.",
+    "fix": "Sign in with Polaris ID, then retry.",
     "retryable": false
   },
   "STAFF_SIGN_IN_REQUIRED": {
@@ -3759,6 +3789,12 @@
     "title": "No void hold",
     "when": "The connection has no held sync to confirm or discard.",
     "fix": "Check the connection's sync status with GET /api/v1/connections/{id}.",
+    "retryable": false
+  },
+  "VOIDED_BY_NEEDS_CONNECTION": {
+    "title": "Connection needed",
+    "when": "The voidedBy filter was sent without connectionId.",
+    "fix": "Add connectionId to the filter, or drop voidedBy.",
     "retryable": false
   },
   "WALLET_ACCOUNT_CONFLICT": {
@@ -5631,6 +5667,24 @@
     "title": "Role set not allowed",
     "when": "The roles sent hold more than one level, Admin with an add-on, or nothing.",
     "fix": "Send one level with any add-ons, or Admin alone.",
+    "retryable": false
+  },
+  "PRACTICE_KIT_NOT_FOUND": {
+    "title": "No practice kit",
+    "when": "The Live scan session has no practice kit yet.",
+    "fix": "Create the kit with POST /api/v1/scan-practice/kits, then send the request again.",
+    "retryable": false
+  },
+  "PRACTICE_SETTINGS": {
+    "title": "Practice settings not mirrorable",
+    "when": "The Live session's settings cannot be copied to a Test session.",
+    "fix": "Fix the session's settings in Live, then sync the kit again.",
+    "retryable": false
+  },
+  "PRACTICE_TEST_MODE": {
+    "title": "Test mode required",
+    "when": "The request was not made in Test mode.",
+    "fix": "Send the request with the x-passbook-mode: test header.",
     "retryable": false
   },
   "BILLING_PROVIDER_CONFLICT": {

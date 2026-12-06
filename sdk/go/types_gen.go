@@ -8827,6 +8827,8 @@ type PassFilter struct {
 	TemplateID   *string `json:"templateId,omitempty"`
 	ConnectionID *string `json:"connectionId,omitempty"`
 	ImportID     *string `json:"importId,omitempty"`
+	VoidedBy     *string `json:"voidedBy,omitempty"`
+	VoidedSince  *int64  `json:"voidedSince,omitempty"`
 	Status       *string `json:"status,omitempty"`
 	HolderEmail  *string `json:"holderEmail,omitempty"`
 	HolderState  *string `json:"holderState,omitempty"`
@@ -9726,11 +9728,7 @@ type PassImportsSendEmailsResponse struct {
 
 type PassImportsSendEmailsResult = PassImportsSendEmailsResponse
 
-type PassImportsUndoBody = PassImportsUndoParams
-
 type PassImportsUndoParams struct{}
-
-type PassImportsUndoResult = PassImportUndo
 
 type PassInstalledEvent struct {
 	ID          string                         `json:"id"`
@@ -11550,6 +11548,8 @@ type PassesListQuery struct {
 	TemplateID   *string `json:"templateId,omitempty"`
 	ConnectionID *string `json:"connectionId,omitempty"`
 	ImportID     *string `json:"importId,omitempty"`
+	VoidedBy     *string `json:"voidedBy,omitempty"`
+	VoidedSince  *int64  `json:"voidedSince,omitempty"`
 	Status       *string `json:"status,omitempty"`
 	HolderEmail  *string `json:"holderEmail,omitempty"`
 	HolderState  *string `json:"holderState,omitempty"`
@@ -11914,6 +11914,31 @@ type PassesVersionsDiffResult = PassesVersionsDiffResponse
 type PassesVersionsRetrieveResult = PassDetail
 
 type PassesVoidResult = PassSummary
+
+type PlatformAdminsListItem struct {
+	Subject   string  `json:"subject"`
+	UserID    *string `json:"userId"`
+	Source    string  `json:"source"`
+	CreatedAt *int64  `json:"createdAt"`
+	Pending   bool    `json:"pending"`
+}
+
+type PlatformAdminsListQuery struct {
+	Cursor *string `json:"cursor,omitempty"`
+}
+
+type PlatformAdminsListResponse struct {
+	Items      []PlatformAdminsListResponseItemsItem `json:"items"`
+	NextCursor *string                               `json:"nextCursor"`
+}
+
+type PlatformAdminsListResponseItemsItem struct {
+	Subject   string  `json:"subject"`
+	UserID    *string `json:"userId"`
+	Source    string  `json:"source"`
+	CreatedAt *int64  `json:"createdAt"`
+	Pending   bool    `json:"pending"`
+}
 
 type PlatformAlertsSendTestResponse struct {
 	Ok bool `json:"ok"`
@@ -25504,6 +25529,50 @@ type ScanningSessionsDevicesUpdateParamsOverridesDisplay struct {
 }
 
 type ScanningSessionsDevicesUpdateResult = ScanningDevice
+
+type ScanningSessionsDownloadDoorGuideParams struct {
+	Pieces    []string                                        `json:"pieces"`
+	Stations  ScanningSessionsDownloadDoorGuideParamsStations `json:"stations"`
+	Cards     ScanningSessionsDownloadDoorGuideParamsCards    `json:"cards"`
+	Setup     ScanningSessionsDownloadDoorGuideParamsSetup    `json:"setup"`
+	Paper     string                                          `json:"paper"`
+	CardStock string                                          `json:"cardStock"`
+	Cover     string                                          `json:"cover"`
+	Size      string                                          `json:"size"`
+	Motif     string                                          `json:"motif"`
+	Greyscale *bool                                           `json:"greyscale,omitempty"`
+}
+
+type ScanningSessionsDownloadDoorGuideParamsCards struct {
+	Scanner *int64 `json:"scanner,omitempty"`
+	Desk    *int64 `json:"desk,omitempty"`
+	Kiosk   *int64 `json:"kiosk,omitempty"`
+	Manager *int64 `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDownloadDoorGuideParamsSetup struct {
+	Roles           []string                                                 `json:"roles"`
+	Preset          string                                                   `json:"preset"`
+	ModulesOn       []string                                                 `json:"modulesOn"`
+	ModulesOff      []string                                                 `json:"modulesOff"`
+	HouseRules      []string                                                 `json:"houseRules"`
+	Contacts        []string                                                 `json:"contacts"`
+	ReplacedRows    ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows `json:"replacedRows"`
+	RequirePractice string                                                   `json:"requirePractice"`
+}
+
+type ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows struct {
+	Scanner []string `json:"scanner,omitempty"`
+	Desk    []string `json:"desk,omitempty"`
+	Kiosk   []string `json:"kiosk,omitempty"`
+	Manager []string `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDownloadDoorGuideParamsStations struct {
+	Door  *int64 `json:"door,omitempty"`
+	Desk  *int64 `json:"desk,omitempty"`
+	Kiosk *int64 `json:"kiosk,omitempty"`
+}
 
 type ScanningSessionsKioskPresetsResponse struct {
 	Items []ScanningSessionsKioskPresetsResponseItemsItem `json:"items"`

@@ -18,6 +18,15 @@ function name(entries: [string, string][]): pki.RelativeDistinguishedNames {
   });
 }
 
+/** The extension Apple puts on every pass type certificate. */
+export function passTypeExtension(): pki.Extension {
+  return new pki.Extension({
+    extnID: '1.2.840.113635.100.6.1.16',
+    critical: false,
+    extnValue: new asn1.Null().toBER(false),
+  });
+}
+
 export interface FakeWwdr {
   certificate: pki.Certificate;
   /** PEM, for `intermediatePem`. */
@@ -49,7 +58,7 @@ export async function issueFromCsr(
   csrDer: Uint8Array,
   ca: FakeWwdr,
   subject: { passTypeIdentifier: string; teamIdentifier: string },
-  options: { now: number; days?: number },
+  options: { now: number; days?: number; withoutPassTypeExtension?: boolean },
 ): Promise<Uint8Array> {
   const parsed = asn1.fromBER(
     csrDer.buffer.slice(csrDer.byteOffset, csrDer.byteOffset + csrDer.byteLength) as ArrayBuffer,
@@ -67,6 +76,7 @@ export async function issueFromCsr(
   cert.notBefore.value = new Date(options.now - 3600_000);
   cert.notAfter.value = new Date(options.now + (options.days ?? 365) * 86400_000);
   cert.subjectPublicKeyInfo = request.subjectPublicKeyInfo;
+  if (!options.withoutPassTypeExtension) cert.extensions = [passTypeExtension()];
   await cert.sign(ca.key, 'SHA-256', engine);
   return new Uint8Array(cert.toSchema(true).toBER(false));
 }

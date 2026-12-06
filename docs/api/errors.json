@@ -3746,6 +3746,15 @@
       ]
     },
     {
+      "code": "IDP_ADMIN_REVOKE_LIMIT",
+      "statuses": [
+        429
+      ],
+      "modules": [
+        "idp"
+      ]
+    },
+    {
       "code": "IDP_APPLY_FAILED",
       "statuses": [
         502
@@ -5583,6 +5592,15 @@
       ]
     },
     {
+      "code": "ON_MISSING_UNSUPPORTED",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "connections"
+      ]
+    },
+    {
       "code": "OPERATION_KIND_UNKNOWN",
       "statuses": [
         500
@@ -6501,9 +6519,36 @@
       ]
     },
     {
+      "code": "PRACTICE_KIT_NOT_FOUND",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_SETTINGS",
+      "statuses": [
+        422
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "PRACTICE_STEP_NOT_IN_ROUND",
       "statuses": [
         400
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "PRACTICE_TEST_MODE",
+      "statuses": [
+        422
       ],
       "modules": [
         "scan"
@@ -8305,9 +8350,36 @@
       ]
     },
     {
+      "code": "SCAN_STAFF_DEVICE_EXISTS",
+      "statuses": [
+        409
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCAN_STAFF_LINK_NONE",
+      "statuses": [
+        404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
       "code": "SCAN_STAFF_NOT_FOUND",
       "statuses": [
         404
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "SCAN_STAFF_SIGN_IN_OFF",
+      "statuses": [
+        409
       ],
       "modules": [
         "scan"
@@ -8738,6 +8810,15 @@
     },
     {
       "code": "STAFF_SIGN_IN_DISABLED",
+      "statuses": [
+        403
+      ],
+      "modules": [
+        "scan"
+      ]
+    },
+    {
+      "code": "STAFF_SIGN_IN_OIDC",
       "statuses": [
         403
       ],
@@ -10117,6 +10198,7 @@
         422
       ],
       "modules": [
+        "idp",
         "passes",
         "platform",
         "templates"
@@ -10163,6 +10245,15 @@
       "code": "VIEWS_CHANGED",
       "statuses": [
         409
+      ],
+      "modules": [
+        "passes"
+      ]
+    },
+    {
+      "code": "VOIDED_BY_NEEDS_CONNECTION",
+      "statuses": [
+        422
       ],
       "modules": [
         "passes"

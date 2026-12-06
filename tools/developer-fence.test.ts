@@ -93,6 +93,10 @@ const EXEMPT: Record<string, Exempt> = {
     reason:
       'mails a platform invitation to a Polaris ID group, no org: only a platform admin issues one, and a developer org has no platform role to send it',
   },
+  'src/worker/modules/idp/service-platform-admin.ts': {
+    reason:
+      'mails platform admins about a platform admin grant, confirm or revoke, no org: only a platform admin with a step-up acts, and a developer org has no platform role to send it',
+  },
   'src/worker/modules/identities/certificates.ts': {
     reason:
       'signs a probe manifest to prove an uploaded certificate matches its key: the signature is checked and dropped, never stored, served or sent',

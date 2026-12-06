@@ -55,7 +55,8 @@ describe('the kiosk gate: default deny', () => {
     const seen: string[] = [];
     for (const r of app.routes) {
       if (r.method === 'ALL' || !/^\/api\/v1\/scan(?:\/|$)/.test(r.path)) continue;
-      if (/^\/api\/v1\/scan\/(?:pair|unpair)/.test(r.path)) continue;
+      // me/access is a person's session route outside the scanner guard: a kiosk token gets 401.
+      if (/^\/api\/v1\/scan\/(?:pair|unpair|me\/access)/.test(r.path)) continue;
       const route = r.path.replace('/api/v1', '').replace(/:([A-Za-z]+)(?:\{[^}]*\})?/g, '{$1}');
       const key = `${r.method} ${norm(route)}`;
       if (seen.includes(key)) continue;

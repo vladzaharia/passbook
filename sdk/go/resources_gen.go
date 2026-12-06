@@ -1201,6 +1201,21 @@ func (r *PlatformGroupsResource) Update(ctx context.Context, key string, body *P
 	return &out, nil
 }
 
+type PlatformAdminsResource struct {
+	c *core
+}
+
+func newPlatformAdminsResource(c *core) *PlatformAdminsResource {
+	return &PlatformAdminsResource{
+		c: c,
+	}
+}
+
+// List Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`). `GET /api/v1/platform/idp/groups/platform_admin/members`
+func (r *PlatformAdminsResource) List(ctx context.Context, query *PlatformAdminsListQuery, opts ...RequestOption) *Pager[PlatformAdminsListItem] {
+	return newPager[PlatformAdminsListItem](r.c, call{method: "GET", path: "/api/v1/platform/idp/groups/platform_admin/members", query: queryValues(query)}, "cursor", opts)
+}
+
 type PlatformInvitationsResource struct {
 	c *core
 }
@@ -1658,6 +1673,7 @@ type PlatformResource struct {
 	EntitlementPresets *PlatformEntitlementPresetsResource
 	Idp                *PlatformIdpResource
 	Groups             *PlatformGroupsResource
+	Admins             *PlatformAdminsResource
 	Invitations        *PlatformInvitationsResource
 	WalletAccounts     *PlatformWalletAccountsResource
 	RetentionReceipts  *PlatformRetentionReceiptsResource
@@ -1683,6 +1699,7 @@ func newPlatformResource(c *core) *PlatformResource {
 		EntitlementPresets: newPlatformEntitlementPresetsResource(c),
 		Idp:                newPlatformIdpResource(c),
 		Groups:             newPlatformGroupsResource(c),
+		Admins:             newPlatformAdminsResource(c),
 		Invitations:        newPlatformInvitationsResource(c),
 		WalletAccounts:     newPlatformWalletAccountsResource(c),
 		RetentionReceipts:  newPlatformRetentionReceiptsResource(c),
@@ -2829,7 +2846,7 @@ func (r *ScanningSessionsDevicesResource) BulkSetType(ctx context.Context, id st
 	return &out, nil
 }
 
-// ClearPINLock Clear a kiosk’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`
+// ClearPINLock Clear a Lobby’s PIN lock `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/clear-pin-lock`
 func (r *ScanningSessionsDevicesResource) ClearPINLock(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesClearPinLockResult, error) {
 	var out ScanningSessionsDevicesClearPinLockResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/clear-pin-lock"}, &out, opts); err != nil {
@@ -2852,7 +2869,7 @@ func (r *ScanningSessionsDevicesResource) ForgetNFCReader(ctx context.Context, i
 	return r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/nfc-reader/forget"}, nil, opts)
 }
 
-// KioskStatus A kiosk’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status`
+// KioskStatus A Lobby’s live state and today’s counts `GET /api/v1/scanning-sessions/{id}/devices/{deviceId}/kiosk-status`
 func (r *ScanningSessionsDevicesResource) KioskStatus(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesKioskStatusResult, error) {
 	var out ScanningSessionsDevicesKioskStatusResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/kiosk-status"}, &out, opts); err != nil {
@@ -2861,7 +2878,7 @@ func (r *ScanningSessionsDevicesResource) KioskStatus(ctx context.Context, id st
 	return &out, nil
 }
 
-// Pause Pause a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause`
+// Pause Pause a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/pause`
 func (r *ScanningSessionsDevicesResource) Pause(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesPauseResult, error) {
 	var out ScanningSessionsDevicesPauseResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/pause"}, &out, opts); err != nil {
@@ -2870,7 +2887,7 @@ func (r *ScanningSessionsDevicesResource) Pause(ctx context.Context, id string, 
 	return &out, nil
 }
 
-// Reload Reload a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload`
+// Reload Reload a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/reload`
 func (r *ScanningSessionsDevicesResource) Reload(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesReloadResult, error) {
 	var out ScanningSessionsDevicesReloadResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/reload"}, &out, opts); err != nil {
@@ -2879,7 +2896,7 @@ func (r *ScanningSessionsDevicesResource) Reload(ctx context.Context, id string,
 	return &out, nil
 }
 
-// Resume Resume a kiosk `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`
+// Resume Resume a Lobby `POST /api/v1/scanning-sessions/{id}/devices/{deviceId}/resume`
 func (r *ScanningSessionsDevicesResource) Resume(ctx context.Context, id string, deviceId string, opts ...RequestOption) (*ScanningSessionsDevicesResumeResult, error) {
 	var out ScanningSessionsDevicesResumeResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/scanning-sessions/" + pathEscape(id) + "/devices/" + pathEscape(deviceId) + "/resume"}, &out, opts); err != nil {
@@ -2936,7 +2953,7 @@ func (r *ScanningSessionsResource) Archive(ctx context.Context, id string, opts 
 	return &out, nil
 }
 
-// KioskPresets Kiosk presets `GET /api/v1/kiosk-presets`
+// KioskPresets Lobby presets `GET /api/v1/kiosk-presets`
 func (r *ScanningSessionsResource) KioskPresets(ctx context.Context, opts ...RequestOption) (*ScanningSessionsKioskPresetsResult, error) {
 	var out ScanningSessionsKioskPresetsResult
 	if err := r.c.do(ctx, call{method: "GET", path: "/api/v1/kiosk-presets"}, &out, opts); err != nil {
@@ -4261,15 +4278,6 @@ func (r *PassImportsResource) SendEmails(ctx context.Context, id string, body *P
 	return &out, nil
 }
 
-// Undo Undo an ended import: remove the passes it made and restore the ones it changed, unless edited since `POST /api/v1/pass-imports/{id}/undo`
-func (r *PassImportsResource) Undo(ctx context.Context, id string, body *PassImportsUndoBody, opts ...RequestOption) (*PassImportsUndoResult, error) {
-	var out PassImportsUndoResult
-	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/pass-imports/" + pathEscape(id) + "/undo", body: body}, &out, opts); err != nil {
-		return nil, err
-	}
-	return &out, nil
-}
-
 type PassesAgreementsResource struct {
 	c *core
 }
@@ -4632,7 +4640,7 @@ func newPassesResource(c *core) *PassesResource {
 	}
 }
 
-// BulkApply Void, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email) `POST /api/v1/passes/bulk`
+// BulkApply Void, unvoid, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email) `POST /api/v1/passes/bulk`
 func (r *PassesResource) BulkApply(ctx context.Context, body *PassesBulkApplyBody, opts ...RequestOption) (*PassesBulkApplyResult, error) {
 	var out PassesBulkApplyResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/bulk", body: body, idempotent: true}, &out, opts); err != nil {
@@ -4896,7 +4904,7 @@ func (r *BulkRunsResource) Retrieve(ctx context.Context, id string, opts ...Requ
 	return &out, nil
 }
 
-// Start Void, email or remove every pass a filter matches, in the background `POST /api/v1/passes/bulk-runs`
+// Start Void, unvoid, email or remove every pass a filter matches, in the background `POST /api/v1/passes/bulk-runs`
 func (r *BulkRunsResource) Start(ctx context.Context, body *BulkRunsStartBody, opts ...RequestOption) (*BulkRunsStartResult, error) {
 	var out BulkRunsStartResult
 	if err := r.c.do(ctx, call{method: "POST", path: "/api/v1/passes/bulk-runs", body: body}, &out, opts); err != nil {
