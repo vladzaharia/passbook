@@ -6,6 +6,7 @@ import { BrandMark } from '../../../ui/brand-mark.tsx';
 import { Button } from '../../../ui/button.tsx';
 import { Input } from '../../../ui/input.tsx';
 import { Popover, PopoverContent, PopoverTrigger } from '../../../ui/popover.tsx';
+import { toast } from '../../../ui/toaster.tsx';
 import { serverNow } from '../../api/server-clock.ts';
 import type { CallManager } from './use-call-manager.ts';
 import './call-manager.css';
@@ -40,7 +41,11 @@ function Details({ m, close }: { m: CallManager; close: () => void }) {
   const submit = () => {
     const body = text.trim();
     if (!body) return;
-    void m.note(body).then(() => {
+    void m.note(body).then((ok) => {
+      if (!ok) {
+        toast.error(C.noteFailed);
+        return;
+      }
       setText('');
       setAdding(false);
       setSent(true);
@@ -48,7 +53,11 @@ function Details({ m, close }: { m: CallManager; close: () => void }) {
   };
   return (
     <div className="op-call-pop">
-      <p className="op-call-elapsed">{C.elapsed.replace('{time}', elapsed)}</p>
+      <p className="op-call-elapsed">
+        {m.state === 'none'
+          ? C.none
+          : (m.state === 'claimed' ? C.elapsedComing : C.elapsedWaiting).replace('{time}', elapsed)}
+      </p>
       {adding ? (
         <form
           className="op-call-note"
@@ -104,12 +113,14 @@ export function CallManagerControl({ m }: { m: CallManager }) {
   const label = SCAN_HELP_COPY.requester.callManager;
   return (
     <span className="op-status-call" data-state={m.state}>
+      <span className="op-call-live" role="status" aria-label={C.status}>
+        {active ? lineOf(m) : ''}
+      </span>
       <button
         type="button"
         className="op-call-btn"
         data-state={m.state}
         aria-busy={m.busy || undefined}
-        aria-pressed={active}
         onClick={() => {
           if (!active && !m.busy) m.send();
         }}
@@ -123,14 +134,19 @@ export function CallManagerControl({ m }: { m: CallManager }) {
         {label}
       </button>
       {active ? (
-        <span className="op-call-pill" data-state={m.state} role="status" aria-label={C.status}>
+        <span className="op-call-pill" data-state={m.state}>
           <Popover open={open} onOpenChange={setOpen}>
             <PopoverTrigger asChild>
               <button type="button" className="op-call-line">
                 {lineOf(m)}
               </button>
             </PopoverTrigger>
-            <PopoverContent align="start" side="top" collisionPadding={8} className="op-call-popover">
+            <PopoverContent
+              align="start"
+              side="top"
+              collisionPadding={8}
+              className="op-call-popover"
+            >
               <Details m={m} close={() => setOpen(false)} />
             </PopoverContent>
           </Popover>
