@@ -172,6 +172,16 @@ button.scan-tag-flag::after {
 .scan-result.scan-assign {
   max-height: min(100%, var(--assign-room, 100%));
 }
+/* The sheet's detent caps (result-sheet.css) are more specific; the keyboard room still wins when smaller. */
+.scan-sheet[data-detent] .scan-result.scan-assign {
+  max-height: min(var(--sheet-cap, 100%), var(--assign-room, 9999px));
+}
+.scan-sheet[data-detent="compact"] .scan-result.scan-assign {
+  --sheet-cap: var(--sheet-compact-max);
+}
+.scan-sheet[data-detent="expanded"] .scan-result.scan-assign {
+  --sheet-cap: calc(100dvh - var(--scan-card-top) - var(--bar-h));
+}
 .scan-assign .scan-assign-body {
   min-height: 0;
   overflow-y: auto;
@@ -198,8 +208,9 @@ button.scan-tag-flag::after {
     zoom: 1.3;
   }
   /* The zoom scales the cap too: ask for 1/1.3 of the room. */
-  .scan-result.scan-assign {
-    max-height: min(100%, calc(var(--assign-room, 9999px) / 1.3));
+  .scan-result.scan-assign,
+  .scan-sheet[data-detent] .scan-result.scan-assign {
+    max-height: min(var(--sheet-cap, 100%), calc(var(--assign-room, 9999px) / 1.3));
   }
 }
 @media (min-width: 1024px) {

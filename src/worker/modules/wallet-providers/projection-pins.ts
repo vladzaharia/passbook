@@ -1,6 +1,7 @@
 import type { PlannedPass } from '../../../passkit/build.ts';
 import { evaluate } from '../../../passkit/template/expr.ts';
 import { applyDefaults } from '../../../passkit/template/manifest.ts';
+import { rollingOf } from '../../../passkit/template/scan-rolling.ts';
 import type { Personalization } from '../../../passkit/types.ts';
 import { fidelityReport, omissionKeys, reportHash } from '../../../passkit/wallets/fidelity.ts';
 import { samsungPortalUrl } from '../../../passkit/wallets/samsung/index.ts';
@@ -110,6 +111,7 @@ export async function computeProjectionPins(
     views: [view],
     now,
     wallets,
+    ...(rollingOf(template.manifest) ? { liveCode: true } : {}),
     ...(provider === 'samsung'
       ? {
           compile: {
