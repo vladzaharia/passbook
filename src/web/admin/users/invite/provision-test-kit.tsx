@@ -20,6 +20,7 @@ export const created = {
   groups: [],
   developer: true,
   support: false,
+  platformAdmin: false,
   personal: true,
   org: null,
   state: 'pending',

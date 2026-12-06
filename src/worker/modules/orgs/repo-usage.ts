@@ -40,7 +40,7 @@ export async function orgUsage(db: D1Database, orgId: string, now: number): Prom
        (SELECT COUNT(*) FROM webhook_endpoints we WHERE we.org_id = o.id
          AND we.owner_connection_id IS NULL) AS endpoints,
        (SELECT COUNT(*) FROM connections cn WHERE cn.org_id = o.id) AS connections,
-       (SELECT COUNT(*) FROM scan_staff st WHERE st.org_id = o.id AND st.disabled_at IS NULL) AS staff,
+       (SELECT COUNT(*) FROM scan_staff st WHERE st.org_id = o.id AND st.disabled_at IS NULL AND st.practice = 0) AS staff,
        (SELECT COUNT(*) FROM scan_zones z WHERE z.org_id = o.id AND z.archived_at IS NULL) AS zones,
        (SELECT COUNT(*) FROM nfc_tags nt WHERE nt.org_id = o.id AND nt.status = 'active') AS tags,
        (SELECT COUNT(*) FROM message_rules r WHERE r.org_id = o.id AND r.mode = 'live' AND r.state = 'on') AS rules,

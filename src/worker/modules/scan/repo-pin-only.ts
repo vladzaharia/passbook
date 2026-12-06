@@ -48,9 +48,11 @@ export async function pinOnlyOff(db: D1Database, orgId: string): Promise<boolean
 
 /** The number of active people (the budget scales with it). */
 export const pinOnlyStaffCountStatement = (db: D1Database, orgId: string) =>
-  stmt(db, 'SELECT COUNT(*) AS count FROM scan_staff WHERE org_id = ? AND disabled_at IS NULL', [
-    orgId,
-  ]);
+  stmt(
+    db,
+    'SELECT COUNT(*) AS count FROM scan_staff WHERE org_id = ? AND disabled_at IS NULL AND practice = 0',
+    [orgId],
+  );
 
 /** The flag and the number of active people, in one batch. */
 export const pinOnlyGateStatements = (db: D1Database, orgId: string) => [
@@ -168,3 +170,7 @@ export const refundSlot = (db: D1Database, c: Slot) =>
     },
     -1,
   );
+
+/** A slot's count in its window, read without taking anything. */
+export const slotCount = (db: D1Database, c: Slot) =>
+  stmt(db, 'SELECT count FROM counters WHERE key=? AND window_start=?', [c.key, c.window]);

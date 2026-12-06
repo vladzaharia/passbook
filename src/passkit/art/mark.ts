@@ -3,7 +3,17 @@
 // Static open pose only: a pass image cannot move.
 import { type LiveCodeNode, liveCodeSvg } from '../../shared/live-code-mark.ts';
 import type { Rgba } from '../stamps/png.ts';
-import { blend, luma, parseColor, type Rgb, WHITE } from './color.ts';
+import { blend, parseColor, type Rgb } from './color.ts';
+import {
+  GOOGLE_HERO_LOCKUP,
+  googleHeroInk,
+  googleHeroLockupBox,
+  LIVE_CODE_BADGE,
+  type LiveCodeGround,
+  liveCodeBadgeBoxes,
+  liveCodeInk,
+  meanLumaIn,
+} from './live-code-geometry.ts';
 import {
   dashes,
   flattenPath,
@@ -15,18 +25,6 @@ import {
 import { type LiveCodePlacement, liveCodeBox } from './placement.ts';
 import { fillCoverage } from './raster.ts';
 import { POSTER } from './schema.ts';
-
-/** What lies under the mark: the template's own ground, or a photo. */
-export type LiveCodeGround = 'light' | 'dark' | 'photo';
-
-/**
- * The mark's one ink. Light grounds take the pass's foreground; dark and photo grounds take the
- * foreground when it is already light, else white. There is no coloured form on a wallet.
- */
-export function liveCodeInk(foreground: Rgb, ground: LiveCodeGround): Rgb {
-  if (ground === 'light') return foreground;
-  return ground === 'dark' && luma(foreground) >= 0.6 ? foreground : WHITE;
-}
 
 /** A mark to draw into poster art: where, and its single mono ink (the type has no other paint). */
 export interface LiveCodeArt {
@@ -174,15 +172,6 @@ export function drawLiveCodeLockup(img: Rgba, mark: LiveCodeArt): void {
   );
 }
 
-/** The legacy thumbnail badge, in points from the thumbnail's bottom-right corner. */
-export const LIVE_CODE_BADGE = {
-  plate: 18,
-  inset: 4,
-  radius: 5,
-  mark: 14,
-  fill: '#0B1426',
-} as const;
-
 /**
  * The badge on a legacy front's thumbnail, in place: an 18 pt plate 4 pt in from the bottom-right
  * corner with the 14 pt Tick in the pass's ink, made light as the navy plate needs. `scale` is pixels
@@ -190,22 +179,31 @@ export const LIVE_CODE_BADGE = {
  */
 export function drawLiveCodeBadge(img: Rgba, scale: number, ink: Rgb): void {
   const b = LIVE_CODE_BADGE;
-  const x = img.width / scale - b.inset - b.plate;
-  const y = img.height / scale - b.inset - b.plate;
+  const { plate: p, mark: m } = liveCodeBadgeBoxes({ w: img.width / scale, h: img.height / scale });
   const grid = {
-    gx: Math.floor(x * scale),
-    gy: Math.floor(y * scale),
+    gx: Math.floor(p.x * scale),
+    gy: Math.floor(p.y * scale),
     gw: Math.ceil(b.plate * scale) + 2,
     gh: Math.ceil(b.plate * scale) + 2,
   };
-  const plate = roundRect(x * scale, y * scale, b.plate * scale, b.plate * scale, b.radius * scale);
+  const plate = roundRect(p.x * scale, p.y * scale, p.w * scale, p.h * scale, b.radius * scale);
   const fill = parseColor(b.fill) as Rgb;
   paintCover(img, grid, fillCoverage([plate], grid.gx, grid.gy, grid.gw, grid.gh), fill);
-  const inset = (b.plate - b.mark) / 2;
   drawLiveCode(
     img,
     'mark',
-    { x: (x + inset) * scale, y: (y + inset) * scale, height: b.mark * scale, size: b.mark },
+    { x: m.x * scale, y: m.y * scale, height: m.h * scale, size: b.mark },
     liveCodeInk(ink, 'dark'),
   );
 }
+
+/** The lockup on a Google hero, in place: at the card's 16, 12 in the ink its own backdrop asks for. */
+export function drawGoogleHeroLockup(img: Rgba): void {
+  const s = img.width / GOOGLE_HERO_LOCKUP.cardW;
+  const box = googleHeroLockupBox();
+  const px = { x: box.x * s, y: box.y * s, w: box.w * s, h: box.h * s };
+  const ink = googleHeroInk(meanLumaIn(img.data, img.width, img.height, px));
+  drawLiveCode(img, 'lockup', { x: px.x, y: px.y, height: px.h, size: box.h }, ink);
+}
+
+export { LIVE_CODE_BADGE, type LiveCodeGround, liveCodeInk };
