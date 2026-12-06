@@ -97,7 +97,8 @@ describe('help store: inbox, receipts, step-up', () => {
     await store.resolve('h1', body);
     expect(stepUp).toHaveBeenCalledWith({ required: 'pin', have: 'badge' });
     expect(api.resolveHelp).toHaveBeenCalledTimes(2);
-    expect(api.resolveHelp.mock.calls[1]?.[1]).toMatchObject({ stepUp: { pin: '1234' } });
+    const calls = api.resolveHelp.mock.calls as unknown as unknown[][];
+    expect(calls[1]?.[1]).toMatchObject({ stepUp: { pin: '1234' } });
   });
 
   it('does not ask when stepUp is false or the tray is dismissed', async () => {

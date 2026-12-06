@@ -6,7 +6,7 @@ import type { StepUpAsk, StepUpBody } from './help-api.ts';
 import type { ApprovalReceipt } from './help-receipts.ts';
 import type { ScannerHelpState } from './requester.ts';
 
-export type HelpApi = Pick<
+type HelpApi = Pick<
   ScanApi,
   | 'act'
   | 'undo'

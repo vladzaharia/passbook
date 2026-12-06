@@ -19,7 +19,7 @@ export const RESPONDER_POLL_MS = 10_000;
 const isTerminal = (r: ScanHelpRequest) =>
   (SCAN_HELP_TERMINAL_STATES as readonly string[]).includes(r.state);
 
-export type { HelpApi, HelpDeps, HelpDetail, HelpRing, HelpSnapshot } from './help-types.ts';
+export type { HelpDeps, HelpDetail, HelpRing, HelpSnapshot } from './help-types.ts';
 
 export type HelpStore = ReturnType<typeof createHelpStore>;
 

@@ -1,9 +1,5 @@
-import type { z } from 'zod';
-import type { StaffAssuranceSchema } from '../../../shared/contracts/assurance.ts';
 import type { ScanHelpResolve } from '../../../shared/contracts/scan-help.ts';
 import { ScanApiError } from '../api/errors.ts';
-
-type StaffAssurance = z.infer<typeof StaffAssuranceSchema>;
 
 export type StepUpBody = NonNullable<ScanHelpResolve['stepUp']>;
 
@@ -32,14 +28,4 @@ export async function withStepUp<T>(
     }
     throw error;
   }
-}
-
-/** The live step-up for the ring: when it lapses unless a gesture touches it, or null when none is live. */
-export function stepRingOf(
-  assurance: Pick<StaffAssurance, 'stepLevel' | 'stepUntil'> | null | undefined,
-  now: number,
-): { level: NonNullable<StaffAssurance['stepLevel']>; until: number; leftMs: number } | null {
-  if (!assurance?.stepLevel || assurance.stepUntil === undefined) return null;
-  const leftMs = assurance.stepUntil - now;
-  return leftMs > 0 ? { level: assurance.stepLevel, until: assurance.stepUntil, leftMs } : null;
 }
