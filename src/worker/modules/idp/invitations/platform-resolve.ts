@@ -13,6 +13,7 @@ export interface PlatformInvite {
   groups: string[];
   developer: boolean;
   personal: boolean;
+  platformAdmin: boolean;
 }
 
 export function platformInviteOf(row: PlatformRow, now: number): PlatformInvite | null {
@@ -39,6 +40,7 @@ export function platformInviteOf(row: PlatformRow, now: number): PlatformInvite 
     groups,
     developer: row.developer === 1,
     personal: row.personal === 1,
+    platformAdmin: row.platform_admin === 1,
   };
 }
 

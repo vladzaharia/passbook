@@ -267,7 +267,10 @@ describe('createScanApi', () => {
     const { api } = setup(() => json({}));
     expect(Object.keys(api).sort()).toEqual(
       [
+        'acceptedPasses',
         'act',
+        'approvalNotMe',
+        'approvalReceipts',
         'activity',
         'appDiagnostics',
         'addNote',

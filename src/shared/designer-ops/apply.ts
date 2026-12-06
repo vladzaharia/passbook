@@ -14,6 +14,7 @@ import {
   setFieldValue,
   updateField,
 } from '@/shared/designer-ops/apply-fields.ts';
+import { setLiveCodeAnchor } from '@/shared/designer-ops/apply-live-code.ts';
 import {
   addInput,
   moveInput,
@@ -152,6 +153,8 @@ export function applyOpWith(doc: DesignDoc, o: Op, ctx?: OpContext): DesignDoc {
       return setBarcode(doc, o.settings);
     case 'scan-lookup':
       return setLookupInput(doc, o.input);
+    case 'live-code':
+      return setLiveCodeAnchor(doc, o.anchor);
     case 'scan-rolling':
       return setRolling(doc, o.interval);
     case 'list':

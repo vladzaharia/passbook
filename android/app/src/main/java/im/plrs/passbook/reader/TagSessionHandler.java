@@ -4,6 +4,7 @@ import android.nfc.Tag;
 import android.os.Handler;
 import android.os.SystemClock;
 import im.plrs.passbook.reader.protocol.NdefReader;
+import im.plrs.passbook.reader.protocol.TagHold;
 import im.plrs.passbook.reader.protocol.TagSession;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,6 +24,7 @@ import org.json.JSONObject;
  */
 final class TagSessionHandler implements BridgeHandler, TagSession.Out {
     private static final String FEATURE = "tagProgram";
+    private static final String HOLD_FEATURE = "tagHold";
     private static final int ID_MAX = 100;
 
     private final ReaderContext ctx;
@@ -30,6 +32,8 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
     private final TagSession session = new TagSession(this, SystemClock::elapsedRealtime, () -> UUID.randomUUID().toString());
     /** One at a time: a relay never overlaps another, and the main thread never waits on a tag. */
     private final ExecutorService io = Executors.newSingleThreadExecutor();
+    /** The hold fetch blocks on the network: its own thread, so a relay never waits behind it. */
+    private final ExecutorService fetches = Executors.newSingleThreadExecutor();
     private final Handler handler;
     /** Written on main, read on the reader thread. */
     private volatile boolean readNdef;
@@ -46,14 +50,15 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
     /** The held tag; read on the main thread. */
     TagSessionIo.Held held() { return held; }
 
-    @Override public Set<String> ops() { return Set.of("tagSession", "apdu", "tagSessionEnd"); }
-    @Override public List<String> features() { return nfc.supported() ? List.of(FEATURE) : List.of(); }
+    @Override public Set<String> ops() { return Set.of("tagSession", "apdu", "tagSessionEnd", "tagSessionHold"); }
+    @Override public List<String> features() { return nfc.supported() ? List.of(FEATURE, HOLD_FEATURE) : List.of(); }
 
     @Override public void handle(JSONObject message, BridgeEmitter reply) {
         if (ctx.version() != 2 || !ctx.feature(FEATURE)) return;
         switch (message.optString("op")) {
             case "tagSession" -> start(message);
             case "apdu" -> relay(message);
+            case "tagSessionHold" -> hold(message);
             default -> session.end(message.optString("session"));
         }
     }
@@ -73,6 +78,15 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
             String prompt = message.optString("prompt");
             if (!prompt.isEmpty()) ctx.notice(prompt);
         }
+    }
+
+    private void hold(JSONObject message) {
+        String id = message.optString("id"), forSession = message.optString("session");
+        if (!validId(id)) return;
+        Long expires = message.opt("expiresAt") instanceof Number number ? Long.valueOf(number.longValue()) : null;
+        String hold = message.optString("hold", "");
+        if (!validId(forSession) || hold.isEmpty() || hold.length() > ID_MAX || !ctx.page.open()) { holdFailed(id, validId(forSession) ? forSession : id, "SESSION_NOT_READ"); return; }
+        session.holdOp(id, forSession, hold, expires, message.optString("intent"), System.currentTimeMillis());
     }
 
     private void relay(JSONObject message) {
@@ -121,15 +135,46 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
     }
 
     @Override public void apdu(String id, String forSession, List<String> responses, boolean refused) {
-        handler.post(() -> sendApdu(id, forSession, responses, refused));
+        handler.post(() -> sendApdu(id, forSession, responses, refused ? "APDU_REFUSED" : null));
     }
 
-    private void sendApdu(String id, String forSession, List<String> responses, boolean refused) {
+    private void sendApdu(String id, String forSession, List<String> responses, String refused) {
         JSONObject event = ctx.message("apdu");
         ReaderContext.put(event, "id", id); ReaderContext.put(event, "session", forSession);
         ReaderContext.put(event, "responses", new JSONArray(responses));
-        if (refused) ReaderContext.put(event, "refused", "APDU_REFUSED");
+        if (refused != null) ReaderContext.put(event, "refused", refused);
         ctx.send(event);
+    }
+
+    @Override public void verify(String opId, String sessionId, String holdId, String intent, String uid, long seq) {
+        HoldVerifier.Source source = ctx.holds();
+        try {
+            fetches.execute(() -> {
+                TagHold.Verdict verdict = HoldVerifier.verify(source, holdId, intent, uid, System::currentTimeMillis);
+                handler.post(() -> session.holdResult(sessionId, seq, verdict, System.currentTimeMillis()));
+            });
+        } catch (RejectedExecutionException destroyed) { /* the app is closing: the session ends with it */ }
+    }
+
+    @Override public void hold(String opId, String sessionId, String intent, String lock, long expiresAt) {
+        handler.post(() -> {
+            JSONObject event = ctx.message("tagSessionHold");
+            ReaderContext.put(event, "id", opId); ReaderContext.put(event, "session", sessionId);
+            ReaderContext.put(event, "intent", intent); ReaderContext.put(event, "lock", lock); ReaderContext.put(event, "expiresAt", expiresAt);
+            ctx.send(event);
+        });
+    }
+
+    @Override public void holdFailed(String opId, String sessionId, String code) {
+        handler.post(() -> {
+            JSONObject event = ctx.message("tagHoldFailed");
+            ReaderContext.put(event, "id", opId); ReaderContext.put(event, "session", sessionId); ReaderContext.put(event, "code", code);
+            ctx.send(event);
+        });
+    }
+
+    @Override public void apduExpired(String id, String forSession, List<String> responses) {
+        handler.post(() -> sendApdu(id, forSession, responses, "HOLD_EXPIRED"));
     }
 
     @Override public void lost(String id) { handler.post(() -> sendLost(id)); }
@@ -161,5 +206,5 @@ final class TagSessionHandler implements BridgeHandler, TagSession.Out {
     @Override public void onReset() { session.cancel(); }
     @Override public void onPause() { session.cancelAndNotify(); }
     @Override public void onRendererGone(boolean crashed) { session.cancel(); }
-    @Override public void onDestroy() { session.cancel(); io.shutdownNow(); }
+    @Override public void onDestroy() { session.cancel(); io.shutdownNow(); fetches.shutdownNow(); }
 }

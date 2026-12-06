@@ -165,3 +165,14 @@ describe('badge flow: platform step-up', () => {
     expect(stepUpState().retry).toBeUndefined();
   });
 });
+
+describe('badge flow: server clock', () => {
+  it('counts the PIN challenge against the server clock, not the device clock', async () => {
+    // The device says 1000, the server 3000, the challenge ends at 5000 server time: 2000 ms left.
+    const t = setup(() => pinRequired(), { serverOffset: 2_000 });
+    t.open({ kind: 'sign_in' });
+    t.present();
+    await t.flush();
+    expect(t.untils).toEqual([3_000]);
+  });
+});

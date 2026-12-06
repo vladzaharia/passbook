@@ -27,7 +27,7 @@ export function useAssistantStatus(orgId: string | undefined) {
 }
 
 /**
- * Whether "Describe it" is offered: the member may author templates and the assistant is not
+ * Whether "Ask Buddy" is offered: the member may author templates and the assistant is not
  * off (platform or org). A paused budget still shows it; the wizard says why Create is off.
  */
 export function useDescribeEntry(): { visible: boolean; orgId: string | undefined } {

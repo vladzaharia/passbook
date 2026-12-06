@@ -20,6 +20,8 @@ export const SCAN_HELP_COPY = {
   requester: {
     ask: 'Ask a manager',
     askHelp: 'Get help',
+    callManager: 'Call manager',
+    claimedBy: '{name} is coming',
     waiting: 'Waiting for a manager',
     claimed: 'A manager is coming',
     redeeming: 'Approved. Finishing.',
@@ -52,7 +54,7 @@ export const SCAN_HELP_COPY = {
     unstaffed: 'No one at the desk',
     callLine: 'Call {phone}.',
   },
-  kind: { scan: 'Staff device', customer: 'Customer screen', monitor: 'Monitor', kiosk: 'Kiosk' },
+  kind: { scan: 'Staff device', customer: 'Marquee', monitor: 'Monitor', kiosk: 'Kiosk' },
   layout: { auto: 'Automatic', phone: 'Handheld', operator: 'Console' },
   input: { label: 'Input', auto: 'Automatic', touch: 'Touch', keys: 'Keyboard' },
   ownership: { shared: 'Shared', personal: 'Personal' },

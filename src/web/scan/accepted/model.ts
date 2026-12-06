@@ -1,4 +1,4 @@
-import type { FormKind, FormsData } from '../../pass-forms/index.ts';
+import type { FormKind, FormsData } from '../../pass-forms/types.ts';
 
 /** One accepted template and the forms its pass takes at the door. */
 export interface AcceptedPass {

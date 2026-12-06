@@ -53,7 +53,7 @@ export function registerWebhookRetentionRoutes(router: OpenAPIHono<AppBindings>)
       const { id } = c.req.valid('param');
       const connection = await service.requireConnection(ctx, id);
       await authorizeStoredConnection(ctx, c.var.auth, connection.orgId, 'integrations:read');
-      const result = await listRetainedWebhooks(ctx, id);
+      const result = await listRetainedWebhooks(ctx, connection.orgId, id);
       return c.json({
         items: result.items.map(
           ({

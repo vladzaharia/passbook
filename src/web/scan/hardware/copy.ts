@@ -16,7 +16,7 @@ export const HARDWARE_COPY = {
     bluetooth: 'Bluetooth',
     battery: 'Battery',
     screens: 'Screens',
-    display: 'Customer display',
+    display: 'Second display',
     network: 'Network',
     sound: 'Sound',
     haptics: 'Vibration',

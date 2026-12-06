@@ -16283,13 +16283,14 @@ type PlatformIdpSetupStartResponseOperationStepsItem struct {
 type PlatformIdpSetupStartResult = PlatformIdpSetupStartResponse
 
 type PlatformInvitationsCreateParams struct {
-	Email     string   `json:"email"`
-	Name      *string  `json:"name,omitempty"`
-	Groups    []string `json:"groups,omitempty"`
-	Developer *bool    `json:"developer,omitempty"`
-	Support   *bool    `json:"support,omitempty"`
-	Personal  *bool    `json:"personal,omitempty"`
-	Org       any      `json:"org,omitempty"`
+	Email         string   `json:"email"`
+	Name          *string  `json:"name,omitempty"`
+	Groups        []string `json:"groups,omitempty"`
+	Developer     *bool    `json:"developer,omitempty"`
+	Support       *bool    `json:"support,omitempty"`
+	Personal      *bool    `json:"personal,omitempty"`
+	PlatformAdmin *bool    `json:"platformAdmin,omitempty"`
+	Org           any      `json:"org,omitempty"`
 }
 
 type PlatformInvitationsCreateParamsOrg1 struct {
@@ -16306,21 +16307,22 @@ type PlatformInvitationsCreateParamsOrg2 struct {
 }
 
 type PlatformInvitationsCreateResponse struct {
-	ID         string                                     `json:"id"`
-	Email      string                                     `json:"email"`
-	Name       *string                                    `json:"name"`
-	Groups     []string                                   `json:"groups"`
-	Developer  bool                                       `json:"developer"`
-	Support    bool                                       `json:"support"`
-	Personal   bool                                       `json:"personal"`
-	Org        map[string]any                             `json:"org"`
-	State      string                                     `json:"state"`
-	CreatedAt  int64                                      `json:"createdAt"`
-	ExpiresAt  int64                                      `json:"expiresAt"`
-	AcceptedAt *int64                                     `json:"acceptedAt"`
-	RevokedAt  *int64                                     `json:"revokedAt"`
-	CreatedBy  PlatformInvitationsCreateResponseCreatedBy `json:"createdBy"`
-	Link       *string                                    `json:"link,omitempty"`
+	ID            string                                     `json:"id"`
+	Email         string                                     `json:"email"`
+	Name          *string                                    `json:"name"`
+	Groups        []string                                   `json:"groups"`
+	Developer     bool                                       `json:"developer"`
+	Support       bool                                       `json:"support"`
+	Personal      bool                                       `json:"personal"`
+	PlatformAdmin bool                                       `json:"platformAdmin"`
+	Org           map[string]any                             `json:"org"`
+	State         string                                     `json:"state"`
+	CreatedAt     int64                                      `json:"createdAt"`
+	ExpiresAt     int64                                      `json:"expiresAt"`
+	AcceptedAt    *int64                                     `json:"acceptedAt"`
+	RevokedAt     *int64                                     `json:"revokedAt"`
+	CreatedBy     PlatformInvitationsCreateResponseCreatedBy `json:"createdBy"`
+	Link          *string                                    `json:"link,omitempty"`
 }
 
 type PlatformInvitationsCreateResponseCreatedBy struct {
@@ -16330,20 +16332,21 @@ type PlatformInvitationsCreateResponseCreatedBy struct {
 }
 
 type PlatformInvitationsListItem struct {
-	ID         string                               `json:"id"`
-	Email      string                               `json:"email"`
-	Name       *string                              `json:"name"`
-	Groups     []string                             `json:"groups"`
-	Developer  bool                                 `json:"developer"`
-	Support    bool                                 `json:"support"`
-	Personal   bool                                 `json:"personal"`
-	Org        map[string]any                       `json:"org"`
-	State      string                               `json:"state"`
-	CreatedAt  int64                                `json:"createdAt"`
-	ExpiresAt  int64                                `json:"expiresAt"`
-	AcceptedAt *int64                               `json:"acceptedAt"`
-	RevokedAt  *int64                               `json:"revokedAt"`
-	CreatedBy  PlatformInvitationsListItemCreatedBy `json:"createdBy"`
+	ID            string                               `json:"id"`
+	Email         string                               `json:"email"`
+	Name          *string                              `json:"name"`
+	Groups        []string                             `json:"groups"`
+	Developer     bool                                 `json:"developer"`
+	Support       bool                                 `json:"support"`
+	Personal      bool                                 `json:"personal"`
+	PlatformAdmin bool                                 `json:"platformAdmin"`
+	Org           map[string]any                       `json:"org"`
+	State         string                               `json:"state"`
+	CreatedAt     int64                                `json:"createdAt"`
+	ExpiresAt     int64                                `json:"expiresAt"`
+	AcceptedAt    *int64                               `json:"acceptedAt"`
+	RevokedAt     *int64                               `json:"revokedAt"`
+	CreatedBy     PlatformInvitationsListItemCreatedBy `json:"createdBy"`
 }
 
 type PlatformInvitationsListItemCreatedBy struct {
@@ -16364,20 +16367,21 @@ type PlatformInvitationsListResponse struct {
 }
 
 type PlatformInvitationsListResponseItemsItem struct {
-	ID         string                                            `json:"id"`
-	Email      string                                            `json:"email"`
-	Name       *string                                           `json:"name"`
-	Groups     []string                                          `json:"groups"`
-	Developer  bool                                              `json:"developer"`
-	Support    bool                                              `json:"support"`
-	Personal   bool                                              `json:"personal"`
-	Org        map[string]any                                    `json:"org"`
-	State      string                                            `json:"state"`
-	CreatedAt  int64                                             `json:"createdAt"`
-	ExpiresAt  int64                                             `json:"expiresAt"`
-	AcceptedAt *int64                                            `json:"acceptedAt"`
-	RevokedAt  *int64                                            `json:"revokedAt"`
-	CreatedBy  PlatformInvitationsListResponseItemsItemCreatedBy `json:"createdBy"`
+	ID            string                                            `json:"id"`
+	Email         string                                            `json:"email"`
+	Name          *string                                           `json:"name"`
+	Groups        []string                                          `json:"groups"`
+	Developer     bool                                              `json:"developer"`
+	Support       bool                                              `json:"support"`
+	Personal      bool                                              `json:"personal"`
+	PlatformAdmin bool                                              `json:"platformAdmin"`
+	Org           map[string]any                                    `json:"org"`
+	State         string                                            `json:"state"`
+	CreatedAt     int64                                             `json:"createdAt"`
+	ExpiresAt     int64                                             `json:"expiresAt"`
+	AcceptedAt    *int64                                            `json:"acceptedAt"`
+	RevokedAt     *int64                                            `json:"revokedAt"`
+	CreatedBy     PlatformInvitationsListResponseItemsItemCreatedBy `json:"createdBy"`
 }
 
 type PlatformInvitationsListResponseItemsItemCreatedBy struct {
@@ -16387,21 +16391,22 @@ type PlatformInvitationsListResponseItemsItemCreatedBy struct {
 }
 
 type PlatformInvitationsResendResponse struct {
-	ID         string                                     `json:"id"`
-	Email      string                                     `json:"email"`
-	Name       *string                                    `json:"name"`
-	Groups     []string                                   `json:"groups"`
-	Developer  bool                                       `json:"developer"`
-	Support    bool                                       `json:"support"`
-	Personal   bool                                       `json:"personal"`
-	Org        map[string]any                             `json:"org"`
-	State      string                                     `json:"state"`
-	CreatedAt  int64                                      `json:"createdAt"`
-	ExpiresAt  int64                                      `json:"expiresAt"`
-	AcceptedAt *int64                                     `json:"acceptedAt"`
-	RevokedAt  *int64                                     `json:"revokedAt"`
-	CreatedBy  PlatformInvitationsResendResponseCreatedBy `json:"createdBy"`
-	Link       *string                                    `json:"link,omitempty"`
+	ID            string                                     `json:"id"`
+	Email         string                                     `json:"email"`
+	Name          *string                                    `json:"name"`
+	Groups        []string                                   `json:"groups"`
+	Developer     bool                                       `json:"developer"`
+	Support       bool                                       `json:"support"`
+	Personal      bool                                       `json:"personal"`
+	PlatformAdmin bool                                       `json:"platformAdmin"`
+	Org           map[string]any                             `json:"org"`
+	State         string                                     `json:"state"`
+	CreatedAt     int64                                      `json:"createdAt"`
+	ExpiresAt     int64                                      `json:"expiresAt"`
+	AcceptedAt    *int64                                     `json:"acceptedAt"`
+	RevokedAt     *int64                                     `json:"revokedAt"`
+	CreatedBy     PlatformInvitationsResendResponseCreatedBy `json:"createdBy"`
+	Link          *string                                    `json:"link,omitempty"`
 }
 
 type PlatformInvitationsResendResponseCreatedBy struct {
@@ -22581,6 +22586,7 @@ type ScanRecord struct {
 	StaffName        *string         `json:"staffName"`
 	APIKeyID         *string         `json:"apiKeyId,omitempty"`
 	ApprovedBy       *string         `json:"approvedBy"`
+	ApprovedFor      *string         `json:"approvedFor,omitempty"`
 	Method           string          `json:"method"`
 	Amount           *float64        `json:"amount"`
 	Before           any             `json:"before,omitempty"`
@@ -22668,11 +22674,17 @@ type ScanSession struct {
 	Identify          *ScanSessionIdentify       `json:"identify,omitempty"`
 	NoteSuggestions   []string                   `json:"noteSuggestions,omitempty"`
 	ResultFrame       *bool                      `json:"resultFrame,omitempty"`
+	Inputs            *ScanSessionInputs         `json:"inputs,omitempty"`
 }
 
 type ScanSessionIdentify struct {
 	Allowed bool   `json:"allowed"`
 	Start   string `json:"start"`
+}
+
+type ScanSessionInputs struct {
+	NFC             *bool `json:"nfc,omitempty"`
+	ExternalReaders *bool `json:"externalReaders,omitempty"`
 }
 
 type ScanSessionLevels struct {
@@ -23813,11 +23825,12 @@ type ScanSummaryOverrides struct {
 }
 
 type ScanSummaryOverridesLatestItem struct {
-	ScanID     string  `json:"scanId"`
-	At         int64   `json:"at"`
-	StaffName  *string `json:"staffName"`
-	ApprovedBy *string `json:"approvedBy"`
-	Reason     *string `json:"reason"`
+	ScanID      string  `json:"scanId"`
+	At          int64   `json:"at"`
+	StaffName   *string `json:"staffName"`
+	ApprovedBy  *string `json:"approvedBy"`
+	ApprovedFor *string `json:"approvedFor,omitempty"`
+	Reason      *string `json:"reason"`
 }
 
 type ScanTemplateRef = map[string]any
@@ -24642,6 +24655,7 @@ type ScanningSession struct {
 	Hold            map[string]any          `json:"hold,omitempty"`
 	Window          *ScanningSessionWindow  `json:"window,omitempty"`
 	RemoteApprovals bool                    `json:"remoteApprovals"`
+	RequirePractice string                  `json:"requirePractice"`
 	CreatedAt       int64                   `json:"createdAt"`
 	UpdatedAt       int64                   `json:"updatedAt"`
 	DeviceCount     int64                   `json:"deviceCount"`
@@ -24680,6 +24694,7 @@ type ScanningSessionDetail struct {
 	Hold            map[string]any                      `json:"hold,omitempty"`
 	Window          *ScanningSessionDetailWindow        `json:"window,omitempty"`
 	RemoteApprovals bool                                `json:"remoteApprovals"`
+	RequirePractice string                              `json:"requirePractice"`
 	CreatedAt       int64                               `json:"createdAt"`
 	UpdatedAt       int64                               `json:"updatedAt"`
 	DeviceCount     int64                               `json:"deviceCount"`
@@ -25569,6 +25584,94 @@ type ScanningSessionsDownloadDoorGuideParamsSetupReplacedRows struct {
 }
 
 type ScanningSessionsDownloadDoorGuideParamsStations struct {
+	Door  *int64 `json:"door,omitempty"`
+	Desk  *int64 `json:"desk,omitempty"`
+	Kiosk *int64 `json:"kiosk,omitempty"`
+}
+
+type ScanningSessionsDownloadLobbyCardParams struct {
+	Pieces    []string                                        `json:"pieces"`
+	Stations  ScanningSessionsDownloadLobbyCardParamsStations `json:"stations"`
+	Cards     ScanningSessionsDownloadLobbyCardParamsCards    `json:"cards"`
+	Setup     ScanningSessionsDownloadLobbyCardParamsSetup    `json:"setup"`
+	Paper     string                                          `json:"paper"`
+	CardStock string                                          `json:"cardStock"`
+	Cover     string                                          `json:"cover"`
+	Size      string                                          `json:"size"`
+	Motif     string                                          `json:"motif"`
+	Greyscale *bool                                           `json:"greyscale,omitempty"`
+}
+
+type ScanningSessionsDownloadLobbyCardParamsCards struct {
+	Scanner *int64 `json:"scanner,omitempty"`
+	Desk    *int64 `json:"desk,omitempty"`
+	Kiosk   *int64 `json:"kiosk,omitempty"`
+	Manager *int64 `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDownloadLobbyCardParamsSetup struct {
+	Roles           []string                                                 `json:"roles"`
+	Preset          string                                                   `json:"preset"`
+	ModulesOn       []string                                                 `json:"modulesOn"`
+	ModulesOff      []string                                                 `json:"modulesOff"`
+	HouseRules      []string                                                 `json:"houseRules"`
+	Contacts        []string                                                 `json:"contacts"`
+	ReplacedRows    ScanningSessionsDownloadLobbyCardParamsSetupReplacedRows `json:"replacedRows"`
+	RequirePractice string                                                   `json:"requirePractice"`
+}
+
+type ScanningSessionsDownloadLobbyCardParamsSetupReplacedRows struct {
+	Scanner []string `json:"scanner,omitempty"`
+	Desk    []string `json:"desk,omitempty"`
+	Kiosk   []string `json:"kiosk,omitempty"`
+	Manager []string `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDownloadLobbyCardParamsStations struct {
+	Door  *int64 `json:"door,omitempty"`
+	Desk  *int64 `json:"desk,omitempty"`
+	Kiosk *int64 `json:"kiosk,omitempty"`
+}
+
+type ScanningSessionsDownloadPocketCardsParams struct {
+	Pieces    []string                                          `json:"pieces"`
+	Stations  ScanningSessionsDownloadPocketCardsParamsStations `json:"stations"`
+	Cards     ScanningSessionsDownloadPocketCardsParamsCards    `json:"cards"`
+	Setup     ScanningSessionsDownloadPocketCardsParamsSetup    `json:"setup"`
+	Paper     string                                            `json:"paper"`
+	CardStock string                                            `json:"cardStock"`
+	Cover     string                                            `json:"cover"`
+	Size      string                                            `json:"size"`
+	Motif     string                                            `json:"motif"`
+	Greyscale *bool                                             `json:"greyscale,omitempty"`
+}
+
+type ScanningSessionsDownloadPocketCardsParamsCards struct {
+	Scanner *int64 `json:"scanner,omitempty"`
+	Desk    *int64 `json:"desk,omitempty"`
+	Kiosk   *int64 `json:"kiosk,omitempty"`
+	Manager *int64 `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDownloadPocketCardsParamsSetup struct {
+	Roles           []string                                                   `json:"roles"`
+	Preset          string                                                     `json:"preset"`
+	ModulesOn       []string                                                   `json:"modulesOn"`
+	ModulesOff      []string                                                   `json:"modulesOff"`
+	HouseRules      []string                                                   `json:"houseRules"`
+	Contacts        []string                                                   `json:"contacts"`
+	ReplacedRows    ScanningSessionsDownloadPocketCardsParamsSetupReplacedRows `json:"replacedRows"`
+	RequirePractice string                                                     `json:"requirePractice"`
+}
+
+type ScanningSessionsDownloadPocketCardsParamsSetupReplacedRows struct {
+	Scanner []string `json:"scanner,omitempty"`
+	Desk    []string `json:"desk,omitempty"`
+	Kiosk   []string `json:"kiosk,omitempty"`
+	Manager []string `json:"manager,omitempty"`
+}
+
+type ScanningSessionsDownloadPocketCardsParamsStations struct {
 	Door  *int64 `json:"door,omitempty"`
 	Desk  *int64 `json:"desk,omitempty"`
 	Kiosk *int64 `json:"kiosk,omitempty"`

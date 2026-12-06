@@ -22,6 +22,7 @@ import { VerdictCard } from './result/verdict-card.tsx';
 import type { DockApproval } from './ui/approval-dock.tsx';
 import { DoorDock } from './ui/door-dock.tsx';
 import type { StripEntry } from './ui/last-scan-strip.tsx';
+import { RecentList } from './ui/recent-scans.tsx';
 import './visual-gallery.css';
 
 const DEMO_BRANDING: ScanBranding = {
@@ -76,6 +77,8 @@ export interface ScanPreviewScreenProps {
   clock?: number;
   /** The device's recent scans, for the pass sheet's Recent tab. */
   recent?: Recent[];
+  /** The phone-heat state, shown in the wide pane. */
+  thermal?: ScanAppViewProps['thermal'];
   /** Sunlight mode and the mirrored thumb row, as a handheld's device settings set them. */
   look?: ScanAppViewProps['look'];
   /** A handheld's Manager PIN: the dock offers the tray for a `needs_approval` hold. */
@@ -86,6 +89,8 @@ export interface ScanPreviewScreenProps {
   onLookup?: () => void;
   /** A Manager's PIN let this through: the sub names them. */
   approvedBy?: string;
+  /** The input bar's left controls. */
+  controls?: ReactNode;
   /** Rendered inside the scan store: sheets that read it. */
   children?: ReactNode;
 }
@@ -167,6 +172,8 @@ export function ScanPreviewScreen({
   onLookup,
   approvedBy,
   look,
+  controls,
+  thermal,
   children,
 }: ScanPreviewScreenProps) {
   const store = useStaticStore(recent, clock ?? Date.now());
@@ -189,6 +196,9 @@ export function ScanPreviewScreen({
         branding={branding}
         tint={tint}
         look={look}
+        controls={controls}
+        thermal={thermal}
+        paneRecent={<RecentList onPick={() => undefined} />}
         {...(onRetract ? { onRetract } : {})}
         capsule={{
           name: scannerName,

@@ -1,3 +1,3 @@
 export const LABEL_AI = {
-  'ai.credits': 'Assistant credits',
+  'ai.credits': 'Ask Buddy credits',
 } as const;
