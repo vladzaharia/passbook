@@ -69,3 +69,26 @@ test('Back restores the scroll of the page it returns to', async ({ page }) => {
   await expect(page.getByRole('heading', { name: 'Audit log', level: 1 })).toBeVisible();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(300);
 });
+
+test('a click from a scrolled page shows the skeleton in the viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 500 });
+  await page.goto('/admin/platform/audit');
+  await expect(page.getByRole('heading', { name: 'Audit log', level: 1 })).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollHeight))
+    .toBeGreaterThan(900);
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(300);
+  // Hold the destination's data so the skeleton stays up.
+  await page.route('**/api/**/users**', () => {});
+  await page
+    .getByRole('navigation', { name: 'Admin' })
+    .getByRole('link', { name: 'Users' })
+    .click();
+  const skeleton = page.locator('[data-loading="content"]').first();
+  await expect(skeleton).toBeAttached();
+  const box = await skeleton.boundingBox();
+  expect(box).not.toBeNull();
+  expect(box?.y ?? -1).toBeGreaterThanOrEqual(0);
+  expect(box?.y ?? 9999).toBeLessThan(500);
+});

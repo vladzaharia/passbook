@@ -12,7 +12,7 @@ import { SkeletonRows } from '../skeleton.tsx';
  * unsaved-changes blocker and the scroll position the router saved at the click are untouched.
  * It stays laid out (invisible, not display:none) so the scroll the router restores on Back and
  * Forward, which runs before React renders the next page, still has its height to land in. The
- * skeleton overlays it, hidden from assistive tech (RouteAnnouncer speaks the arrival). A
+ * skeleton sticks under the top bar over it, hidden from assistive tech (RouteAnnouncer speaks the arrival). A
  * navigation that showed the skeleton skips the view transition, whose slide would start from it.
  * A search-only change (filters, tabs) keeps the page as it is.
  */
@@ -23,17 +23,19 @@ export function RouteOutlet() {
   });
   useLayoutEffect(() => {
     markOutletHeld(swapping);
+    return () => markOutletHeld(false);
   }, [swapping]);
   return (
     <div className="relative">
-      <div className={swapping ? 'invisible' : 'contents'} inert={swapping}>
-        <Outlet />
-      </div>
       {swapping ? (
-        <div aria-hidden="true" className="absolute inset-x-0 top-0">
+        // Zero-height sticky anchor just under the 56 px bar: the skeleton shows wherever the page is scrolled.
+        <div aria-hidden="true" className="sticky top-16 z-10 h-0">
           <SkeletonRows rows={6} label="Loading" />
         </div>
       ) : null}
+      <div className={swapping ? 'invisible' : 'contents'} inert={swapping}>
+        <Outlet />
+      </div>
     </div>
   );
 }

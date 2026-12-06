@@ -5,9 +5,10 @@ import {
   createRouter,
   RouterProvider,
 } from '@tanstack/react-router';
-import { act, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import '../../lib/test-utils.tsx';
+import { routeTransitionTypes } from '../../lib/motion.ts';
 import { RouteOutlet } from './route-outlet.tsx';
 
 function setup() {
@@ -64,5 +65,29 @@ describe('RouteOutlet', () => {
     });
     expect(page.closest('[inert]')).toBeNull();
     expect(screen.queryByRole('status')).toBeNull();
+  });
+
+  it('stops holding view transitions when it unmounts mid-navigation', async () => {
+    const info = {
+      fromLocation: { pathname: '/a' },
+      toLocation: { pathname: '/a/b' },
+      pathChanged: true,
+    };
+    const media = window.matchMedia;
+    window.matchMedia = ((q: string) => ({ ...media(q), matches: false })) as typeof media;
+    try {
+      const { router } = setup();
+      await screen.findByRole('heading', { name: 'Home page' });
+      expect(routeTransitionTypes(info)).toEqual(['forward']);
+      await act(async () => {
+        void router.navigate({ to: '/slow' } as never);
+      });
+      await waitFor(() => expect(document.querySelector('[data-loading]')).not.toBeNull());
+      expect(routeTransitionTypes(info)).toBe(false);
+      cleanup();
+      expect(routeTransitionTypes(info)).toEqual(['forward']);
+    } finally {
+      window.matchMedia = media;
+    }
   });
 });
