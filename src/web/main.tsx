@@ -6,6 +6,7 @@ import { z } from 'zod';
 import type { SessionResponse } from '@/shared/contracts/session.ts';
 import './pass-card/barcode-loader.ts';
 import { installChunkReload } from './lib/chunk-reload.ts';
+import { isAdminPath } from './lib/guards.ts';
 import { installInputModality } from './lib/input-modality.ts';
 import { isNativeApp } from './lib/native-app.ts';
 import { AppProviders } from './lib/providers.tsx';
@@ -21,6 +22,9 @@ z.config({ jitless: true });
 installInputModality();
 
 installChunkReload();
+// The Console shows no stage; everywhere else the offline card is warmed at idle (its own chunk).
+if (!isAdminPath(location.pathname))
+  void import('./ui/error-stage/prefetch.ts').then((m) => m.prefetchOfflineCard());
 
 const queryClient = createQueryClient();
 setStepUpSession({
