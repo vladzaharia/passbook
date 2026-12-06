@@ -11,8 +11,8 @@ import { lookFromUrl, recentRows } from './visual-handheld.ts';
 const FULL: BarFacts = {
   hasCamera: true,
   camera: 'live',
-  nfc: { plan: true, enabled: true, device: 'continuous' },
-  reader: { paired: true, plan: true },
+  nfc: { enabled: true, device: 'continuous' },
+  reader: { paired: true },
   type: true,
 };
 
@@ -21,7 +21,7 @@ const CASES: Record<string, { facts: BarFacts; nfcOn?: boolean; desk?: boolean }
   'nfc-android-off': { facts: FULL, nfcOn: false },
   'nfc-ios': { facts: { ...FULL, nfc: { ...FULL.nfc, device: 'sheet' } } },
   'no-nfc': { facts: { ...FULL, nfc: { ...FULL.nfc, enabled: false } } },
-  'no-reader': { facts: { ...FULL, reader: { paired: false, plan: true } } },
+  'no-reader': { facts: { ...FULL, reader: { paired: false } } },
   'no-camera': { facts: { ...FULL, hasCamera: false, camera: 'off' } },
   'off-off': { facts: { ...FULL, camera: 'disabled' } },
   'off-denied': { facts: { ...FULL, camera: 'blocked' } },
@@ -33,7 +33,7 @@ const CASES: Record<string, { facts: BarFacts; nfcOn?: boolean; desk?: boolean }
       hasCamera: false,
       camera: 'off',
       nfc: { ...FULL.nfc, device: null },
-      reader: { paired: false, plan: true },
+      reader: { paired: false },
     },
     desk: true,
   },
