@@ -194,7 +194,7 @@ button.scan-tag-flag::after {
 /* A short landscape screen: while the Manager PIN form is open it takes the dock's room (the form has
    its own Cancel), so the field and its error line are whole. */
 @media (max-height: 500px) {
-  body:has(.scan-assign .scan-approval) .scan-dock {
+  body:has(.scan-assign .scan-approval) .scan-input-bar {
     display: none;
   }
   .scan-card-layer:has(.scan-assign .scan-approval) {

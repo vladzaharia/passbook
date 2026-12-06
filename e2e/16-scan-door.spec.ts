@@ -132,7 +132,7 @@ test('pair, Android barcode check-in, duplicate protection and undo', async ({ b
       for (const width of [320, 390, 820, 1180]) {
         await page.setViewportSize({ width, height: width === 1180 ? 820 : 844 });
         const box = await page.getByTestId('scan-result').boundingBox();
-        const dock = await page.getByTestId('scan-dock').boundingBox();
+        const dock = await page.getByTestId('scan-input-bar').boundingBox();
         // Camera-first: the verdict is a bottom sheet joined to the input bar; the buddy steps aside.
         const top = width < 640 ? 117 : width >= 1024 ? 108 : 117;
         const bottom = Math.round((box?.y ?? 0) + (box?.height ?? 0));

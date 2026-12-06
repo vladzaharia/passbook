@@ -93,6 +93,8 @@ export interface ScanMenuProps {
   onSound: (v: boolean) => void;
   holdResults: boolean;
   onHoldResults: (v: boolean) => void;
+  /** Opens the Sound sheet; the menu row then leads there instead of toggling. */
+  onSoundSheet?: () => void;
   /** A handheld: its own settings, and a note when the device cannot buzz. */
   handheld?: {
     sunlight: boolean;
@@ -171,14 +173,22 @@ export function ScanMenu(p: ScanMenuProps) {
             ) : null}
           </DropdownMenuItem>
         ) : null}
-        <CheckItem icon={<Volume2 aria-hidden />} checked={p.sound} onCheckedChange={p.onSound}>
-          Sound
-          {p.handheld && !p.handheld.canBuzz ? (
-            <span className="block text-sm text-fg-muted">
-              {SCAN_HANDHELD_COPY.menu.noVibration}
-            </span>
-          ) : null}
-        </CheckItem>
+        {p.onSoundSheet ? (
+          <DropdownMenuItem onSelect={p.onSoundSheet} data-testid="scan-menu-sound">
+            <Volume2 aria-hidden />
+            Sound
+            <span className="ms-auto text-sm text-fg-muted">{p.sound ? 'On' : 'Off'}</span>
+          </DropdownMenuItem>
+        ) : (
+          <CheckItem icon={<Volume2 aria-hidden />} checked={p.sound} onCheckedChange={p.onSound}>
+            Sound
+            {p.handheld && !p.handheld.canBuzz ? (
+              <span className="block text-sm text-fg-muted">
+                {SCAN_HANDHELD_COPY.menu.noVibration}
+              </span>
+            ) : null}
+          </CheckItem>
+        )}
         <CheckItem
           icon={<Hand aria-hidden />}
           checked={p.holdResults}

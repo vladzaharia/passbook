@@ -8,22 +8,18 @@ import { fixtureOutcome, states } from '../machine/fixtures.test-support.ts';
 import { fakeDeps } from '../machine/store.test-support.ts';
 import { createScanStore } from '../machine/store.ts';
 import { ScanStoreContext } from '../machine/use-scan-machine.ts';
-import type { ScanRuntime } from '../platform/runtime.ts';
+import { SheetActions } from '../result/sheet-actions.tsx';
 import { ApprovalDock } from '../ui/approval-dock.tsx';
-import { DoorDock } from '../ui/door-dock.tsx';
+import { BarControls } from '../ui/bar-controls.tsx';
 import { LastScanStrip } from '../ui/last-scan-strip.tsx';
 import { PracticeVisual } from '../visual-practice.tsx';
 import { RING_TARGET, RINGLESS } from './coach-ring.tsx';
-
-const runtime = {
-  camera: { hasTorch: () => false, toggleTorch: vi.fn() },
-} as unknown as ScanRuntime;
 
 function dock(outcome: ReturnType<typeof heldIn> | null): ReactNode {
   const store = createScanStore(fakeDeps().deps, states.ready());
   return (
     <ScanStoreContext.Provider value={store}>
-      <DoorDock outcome={outcome} runtime={runtime} open={vi.fn()} onError={vi.fn()} handheld />
+      <SheetActions outcome={outcome} handheld />
     </ScanStoreContext.Provider>
   );
 }
@@ -42,8 +38,17 @@ describe('Show me ring targets resolve in the real scanner DOM', () => {
     const { container } = render(<PracticeVisual scenario="resume" />);
     expect(resolves('start_scanning', container)).toBe(true);
   });
-  it('look_up is in the scanning thumb row', () => {
-    const { container } = render(dock(null));
+  it('look_up is the bar Type control', () => {
+    const { container } = render(
+      <BarControls
+        controls={{ camera: null, nfc: null, type: true, reader: false }}
+        nfcOn={false}
+        onCamera={vi.fn()}
+        onNfc={vi.fn()}
+        onType={vi.fn()}
+        onReader={vi.fn()}
+      />,
+    );
     expect(resolves('look_up', container)).toBe(true);
   });
   it('undo is on an undoable last-scan strip', () => {

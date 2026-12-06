@@ -7,7 +7,7 @@ import '../display/display.css';
 import '../display/display-rows.css';
 import './scan.css';
 import './scan-capsule.css';
-import './scan-dock.css';
+import './scan-actions.css';
 import './scan-dock-tail.css';
 import './scan-duo.css';
 import './scan-phone.css';
@@ -58,11 +58,16 @@ export interface ScanShellProps {
   tintKey?: string | number | undefined;
   /** Boot cards and the result card, in the card layer. */
   card?: ReactNode;
-  /** `boot` centres the card; `result` pins it above the dock. */
+  /** `boot` centres the card; `result` pins it above the bar. */
   cardMode?: 'boot' | 'result';
   /** A phone's result card is a sheet; false for the sr-only idle title. */
   sheet?: boolean;
+  /** The input bar. */
   dock?: ReactNode;
+  /** The result's actions: in the sheet on a phone, a tray over the bar elsewhere. */
+  actions?: ReactNode;
+  /** The last scan's strip, over the bar while no card is up (Undo, the queue line). */
+  tray?: ReactNode;
   /** The buddy's seat (BU draws into it). */
   buddy?: ReactNode;
   capsule?: ReactNode;
@@ -71,7 +76,7 @@ export interface ScanShellProps {
 
 /**
  * The scanner's layers in BF z-order: camera (0), scrim and washes (0), lock and reticle (4-6, in
- * the camera), a tucking card (9), dock (10), card (11), buddy (12), capsule (20).
+ * the camera), a tucking card (9), bar (10), card (11), buddy (12), capsule (20).
  * DOM order below is paint order; z-index settles the rest. Direction B lives in this shell, the
  * result, display, desk and buddy folders only.
  */
@@ -88,6 +93,8 @@ export function ScanShell({
   cardMode = 'result',
   sheet = true,
   dock,
+  actions,
+  tray,
   buddy,
   capsule,
   announcement = null,
@@ -96,6 +103,7 @@ export function ScanShell({
   const frameOn = useResultFrameSetting();
   // The thick frame is for scanner devices (handheld and tablet) only; desk and operator get a light wash.
   const phone = surface === 'phone';
+  const inSheet = phone && cardMode === 'result' && sheet && Boolean(card);
   const style = {
     '--sheet-in': `${SCAN_TIMING.CARD_RISE}ms`,
     '--sheet-out': `${SCAN_TIMING.CARD_TUCK}ms`,
@@ -119,14 +127,20 @@ export function ScanShell({
       </div>
       <ResultFrame tint={tint} windowed={phone} frame={phone && frameOn} restartKey={tintKey} />
       <div className="scan-layer scan-card-layer" data-mode={cardMode}>
-        {phone && cardMode === 'result' && sheet && card ? (
-          <ResultSheet onRetract={onRetract} resetKey={tintKey}>
+        {inSheet ? (
+          <ResultSheet onRetract={onRetract} resetKey={tintKey} actions={actions}>
             {card}
           </ResultSheet>
         ) : (
           card
         )}
       </div>
+      {inSheet ? null : (
+        <div className="scan-actions-tray" data-testid="scan-actions-tray">
+          <div className="scan-dock-row">{actions}</div>
+          {tray}
+        </div>
+      )}
       {dock}
       <div aria-hidden className="scan-buddy-seat">
         {buddy}

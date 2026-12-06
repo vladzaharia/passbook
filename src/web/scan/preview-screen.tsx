@@ -18,9 +18,12 @@ import { scanBrandLogoUrl } from './platform/scan-branding.tsx';
 import { useNativeCapabilities } from './platform/use-native-capabilities.ts';
 import { CheckingCard } from './result/checking-card.tsx';
 import type { Tint } from './result/result-frame.tsx';
+import { SheetActions } from './result/sheet-actions.tsx';
 import { VerdictCard } from './result/verdict-card.tsx';
 import type { DockApproval } from './ui/approval-dock.tsx';
-import { DoorDock } from './ui/door-dock.tsx';
+import { BarControls } from './ui/bar-controls.tsx';
+import { BarExtras } from './ui/bar-extras.tsx';
+import { barControlsOf } from './ui/input-controls.ts';
 import type { StripEntry } from './ui/last-scan-strip.tsx';
 import './visual-gallery.css';
 
@@ -83,7 +86,6 @@ export interface ScanPreviewScreenProps {
   /** The console card's Manager PIN and Ask a manager. */
   desk?: ComponentProps<typeof VerdictCard>['desk'];
   /** The dock's Look up; the gallery opens its fixture lookup, a preview leaves it inert. */
-  onLookup?: () => void;
   /** A Manager's PIN let this through: the sub names them. */
   approvedBy?: string;
   /** The input bar's left controls. */
@@ -142,6 +144,28 @@ function OperatorSidebar({
  * with nothing live behind them. The visual gallery and the template designer's scan preview both
  * paint through it, so a screen cannot look different in the two.
  */
+const noop = () => undefined;
+const DEFAULT_BAR = barControlsOf({
+  hasCamera: true,
+  camera: 'live',
+  nfc: { enabled: true, device: 'continuous' },
+  reader: { paired: true },
+  type: true,
+});
+/** The bar every preview shows unless it names its own. */
+function DefaultControls() {
+  return (
+    <BarControls
+      controls={DEFAULT_BAR}
+      nfcOn
+      onCamera={noop}
+      onNfc={noop}
+      onType={noop}
+      onReader={noop}
+    />
+  );
+}
+
 export function ScanPreviewScreen({
   outcome,
   checking = false,
@@ -166,7 +190,6 @@ export function ScanPreviewScreen({
   clock,
   approval,
   desk,
-  onLookup,
   approvedBy,
   look,
   controls,
@@ -192,7 +215,8 @@ export function ScanPreviewScreen({
         branding={branding}
         tint={tint}
         look={look}
-        controls={controls}
+        controls={controls ?? <DefaultControls />}
+        extras={<BarExtras canTorch />}
         {...(onRetract ? { onRetract } : {})}
         capsule={{
           name: scannerName,
@@ -215,12 +239,9 @@ export function ScanPreviewScreen({
           <Buddy scene="scan" size="xl-scan" mood={mood === 'neutral' ? 'flat' : mood} immediate />
         }
         strip={strip}
-        dockRow={
-          <DoorDock
+        actions={
+          <SheetActions
             outcome={outcome}
-            runtime={runtime}
-            open={onLookup ?? (() => undefined)}
-            onError={() => undefined}
             approval={approval}
             handheld={density === 'glance'}
             direction={direction}

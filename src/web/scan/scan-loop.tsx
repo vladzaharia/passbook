@@ -9,11 +9,13 @@ import { ScanAppView } from './app.tsx';
 import { useTagUi } from './assign/use-tag-ui.tsx';
 import { feelOf } from './help/requester.ts';
 import { useHoldHelp } from './help/use-hold-help.ts';
+import { LoopActions } from './loop-actions.tsx';
 import { loopCard } from './loop-card.tsx';
 import { useEscapeKey, useLoopFlags, useOverlayReset, useSessionRefetch } from './loop-flags.ts';
 import { useLoopLayers } from './loop-layers.ts';
 import { LoopMenu } from './loop-menu.tsx';
 import { capsuleStateOf, loopScreen, tagExtraActions, tintDismisses } from './loop-screen.tsx';
+import { stripActions } from './loop-strip.ts';
 import { nextChecking } from './machine/derive.ts';
 import type { ScanOutcome } from './machine/types.ts';
 import { useScanMachine } from './machine/use-scan-machine.ts';
@@ -28,8 +30,8 @@ import type { PassInspection } from './result/pass-inspector.tsx';
 import { useHoldBadge } from './result/use-hold-badge.ts';
 import { CameraLayer } from './ui/camera-layer.tsx';
 import { NextChip, SyncChip, syncChipOf, TestChip } from './ui/chips.tsx';
-import { DoorDock } from './ui/door-dock.tsx';
 import type { Announcement } from './ui/live-announcer.tsx';
+import { LoopBarExtras } from './ui/loop-bar-extras.tsx';
 import { modeLabel } from './ui/mode-label.ts';
 import type { CameraChoice } from './ui/scan-menu.tsx';
 import { ScanOverlays, type ScanPanel } from './ui/scan-overlays.tsx';
@@ -168,6 +170,7 @@ export function ScanLoop({
       {practice.chip}
     </>
   );
+  const { openRecent, undo } = stripActions({ last, tag: tags, dispatch, setPass });
   const screen = loopScreen(session, s.started || auto);
   const screenOf =
     screen.s === 'start' ? { ...screen, extra: practice.startExtra, ...acc.start } : screen;
@@ -240,27 +243,31 @@ export function ScanLoop({
           immediate
         />
       }
-      dockRow={
-        <>
-          {practice.coach}
-          {tags.dock ?? (
-            <DoorDock
-              outcome={result}
-              runtime={runtime}
-              open={open}
-              onError={setCameraError}
-              inside={access.inside}
-              tags={tags}
-              approval={handheld ? desk : undefined}
-              approving={approving !== null}
-              handheld={handheld}
-              direction={access.direction}
-              accepted={acc.button}
-            />
-          )}
-        </>
+      actions={
+        <LoopActions
+          coach={practice.coach}
+          tagRow={tags.dock}
+          outcome={result}
+          handheld={handheld}
+          direction={access.direction}
+          approval={handheld ? desk : undefined}
+          approving={approving !== null}
+          tags={tags}
+          onUndo={lastUndo ? undo : undefined}
+          onRecent={openRecent}
+        />
       }
       controls={<BarControlsHost bar={bar} onType={() => open(true)} />}
+      extras={
+        <LoopBarExtras
+          runtime={runtime}
+          onError={setCameraError}
+          inside={access.inside}
+          handheld={handheld}
+          direction={access.direction}
+          accepted={acc.button}
+        />
+      }
       strip={
         tags.strip ??
         dockStrip(s, last, Boolean(lastUndo), now, handheld ? { since: offlineSince } : undefined)
@@ -271,16 +278,9 @@ export function ScanLoop({
           setShiftStart(Date.now());
           runtime.start();
         },
-        openRecent: () => {
-          const o = last?.outcome ?? null;
-          setPass({ outcome: o, card: o?.card ?? null, tab: o ? 'pass' : 'recent' });
-          dispatch({ type: 'overlay', open: 'recent' });
-        },
+        openRecent,
         viewQueue: () => showPanel('queue'),
-        undo: () => {
-          if (tags.strip && tags.onUndo) tags.onUndo();
-          else if (last?.scanId) dispatch({ type: 'undo', scanId: last.scanId });
-        },
+        undo,
       }}
     />
   );
