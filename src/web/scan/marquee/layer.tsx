@@ -1,5 +1,9 @@
 import type { ComponentType, ReactNode } from 'react';
-import { CUSTOMER_REASON_SUB, type CustomerSub } from '../../../shared/copy/scan-customer.ts';
+import {
+  CUSTOMER_COPY,
+  CUSTOMER_REASON_SUB,
+  type CustomerSub,
+} from '../../../shared/copy/scan-customer.ts';
 import { CustomerBuddy } from '../live/customer-buddy.tsx';
 import { figureSlots } from '../live/customer-draft.ts';
 import { ScanOrgLogo } from '../platform/scan-branding.tsx';
@@ -72,7 +76,10 @@ export function wordsOf(c: LayerContent) {
   const allowed =
     c.sub && (Object.values(CUSTOMER_REASON_SUB) as unknown[]).includes(c.sub) ? c.sub : '';
   return {
-    words: (anonymous ? undefined : c.title) || look.title,
+    words:
+      c.tone === 'failed'
+        ? CUSTOMER_COPY.refusedLine
+        : (anonymous ? undefined : c.title) || look.title,
     greet: anonymous ? '' : c.eyebrow,
     line: anonymous ? allowed || look.hint : c.note || look.hint,
   };

@@ -33,7 +33,7 @@ export const POCKET_ROW_COPY: Record<PocketRowId, Line> = {
 
 type RoleCardId = (typeof ROLE_CARD_ROW_IDS)[Exclude<TrainingRole, 'scanner'>][number];
 
-/** Desk, Kiosk and Manager pocket card back rows. */
+/** Desk, Lobby and Manager pocket card back rows. */
 export const ROLE_CARD_COPY: Record<RoleCardId, Line> = {
   no_phone: { title: 'No phone', body: 'Type their name or email.' },
   family: { title: 'Family', body: 'Check in family · {n}.' },
@@ -41,7 +41,7 @@ export const ROLE_CARD_COPY: Record<RoleCardId, Line> = {
   undo: { title: 'Undo', body: 'Reverses your last check-in.' },
   whos_in: { title: "Who's in", body: 'The room right now.' },
   mark_out: { title: 'Mark out', body: "Pick them in Who's in." },
-  kiosk_sent: { title: 'Kiosk sent them', body: 'Scan their pass here.' },
+  kiosk_sent: { title: 'Lobby sent them', body: 'Scan their pass here.' },
   needs_manager: { title: 'Needs a manager', body: 'Ask a manager or Manager PIN.' },
   open: { title: 'Open', body: 'Online. Hold up your pass showing. Guided Access on.' },
   close: { title: 'Close', body: 'Pause on the device page. Do not revoke.' },
@@ -86,7 +86,7 @@ export const ROLE_CARD_FOOT: Record<TrainingRole, string> = {
 export const ROLE_NAME: Record<TrainingRole, string> = {
   scanner: 'Scanner',
   desk: 'Desk',
-  kiosk: 'Kiosk',
+  kiosk: 'Lobby',
   manager: 'Manager',
 };
 

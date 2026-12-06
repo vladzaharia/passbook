@@ -64,6 +64,12 @@ Send an `Idempotency-Key`. The same key and body replays the answer.
 
 A stale `expectedRevision` is `409` [PASS_SETUP_CHANGED](/developers/errors/PASS_SETUP_CHANGED): read again and resend. An empty body is `422` [PASS_SETUP_EMPTY](/developers/errors/PASS_SETUP_EMPTY).
 
+## Set LiveCode colours
+
+The `branding.liveCode` setting picks the LiveCode colours: `foil` (Foil Run, the default) or `brand` (the organization's colours). `brand` needs the `brand.liveCode` feature (Backstage and up). Pass setup does not carry it, and API keys cannot write it: set it in the Console under Settings, or with `PUT /api/v1/settings` from an admin session, as `scope: "org:<orgId>"` and `values: { "branding.liveCode": "brand" }`.
+
+Without the feature the write is `403` [FEATURE_NOT_INCLUDED](/developers/errors/FEATURE_NOT_INCLUDED) with `feature` set to `brand.liveCode`, and nothing changes. Writing `foil` never needs it. If the plan drops the feature later, the stored `brand` is kept and LiveCode renders as Foil Run until it returns; the setting reads `blockedByPlan`.
+
 ## Result
 
 Read the setup again. `brand.passColors.source` is `org`, `revision` has moved, and `checks` still lists `SUPPORT_MISSING`. Clear it: add `"support": { "email": "help@harborhall.example" }` under `brand` and apply again with the new revision. `checks` is empty: Ready. A Test key does this in a sandbox. In your own organization, support needs a live key.

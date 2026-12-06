@@ -2901,6 +2901,12 @@
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
+  "scan.getScanPracticeKitCodes": {
+    "resource": "terminal.practice",
+    "method": "list",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
   "scan.postScanPracticeKitReset": {
     "resource": "terminal.practice",
     "method": "reset",
@@ -3884,6 +3890,18 @@
   "scan.postScanKioskConfirm": {
     "resource": "terminal.kiosk",
     "method": "confirm",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskApprove": {
+    "resource": "terminal.kiosk",
+    "method": "approve",
+    "sdk": false,
+    "reason": "Scanner device protocol; needs a paired scanner session."
+  },
+  "scan.postScanKioskApprovePin": {
+    "resource": "terminal.kiosk",
+    "method": "approvePin",
     "sdk": false,
     "reason": "Scanner device protocol; needs a paired scanner session."
   },
