@@ -6,9 +6,9 @@ import type { ResolvedTemplate } from '../../../passkit/template/registry.ts';
 import type { PassJson } from '../../../passkit/types.ts';
 import type { BrandMark } from '../../../shared/contracts/orgs.ts';
 import type { AcceptedTicket } from '../../../shared/contracts/scan-accepted.ts';
+import { drawPaperCode } from '../../../shared/paper-drawing.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
 import { DEMO_PRINT_CODE } from '../../../shared/print-code.ts';
-import { drawPaperCode } from '../../../web/paper/drawing.ts';
 import { specDesignOf } from '../prints/pdf-spec-design.ts';
 import { PREVIEW_SCAN_CODE } from '../templates/build-check.ts';
 
