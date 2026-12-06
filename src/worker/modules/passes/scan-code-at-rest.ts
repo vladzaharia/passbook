@@ -45,6 +45,13 @@ export const SCAN_CODE_KIND: SecretKind = {
 };
 export const SCAN_CODE_SENTINEL = SCAN_CODE_KIND.sentinel;
 
+/** The guest slot's kind: the value is derived at emit from the pass's guest row, so storage holds only this. */
+export const GUEST_CODE_KIND: SecretKind = {
+  sentinel: '[[pb-guest-code]]',
+  reserved: () => new ValidationError('That value is reserved.', [], 'SCAN_CODE_RESERVED'),
+};
+export const GUEST_CODE_SENTINEL = GUEST_CODE_KIND.sentinel;
+
 declare const storedBrand: unique symbol;
 declare const openedBrand: unique symbol;
 /** A pass JSON that may be written to the database: the secret is replaced by its sentinel. */
@@ -127,3 +134,23 @@ export async function codeHashOfColumn(column: string): Promise<string> {
 export async function rosterHashOfColumn(column: string): Promise<string> {
   return atRest.column ? column.slice(0, 32) : (await sha256Hex(column)).slice(0, 32);
 }
+
+/** A guest code in its spaced and unspaced forms. Both leave the stored JSON, whichever way a template prints it. */
+export function toStoredGuestJson<T extends PassJson>(json: T, text: string): T {
+  const spaced = redactSecret(GUEST_CODE_KIND, json, text);
+  return redactSecret(GUEST_CODE_KIND, spaced, text.replace(/\s+/g, '')) as unknown as T;
+}
+
+/** The inverse of `toStoredGuestJson`: the spaced code in place of the sentinel. */
+export function openGuestJson<T extends PassJson>(stored: T, text: string): T {
+  return openSecret(GUEST_CODE_KIND, stored, text) as unknown as T;
+}
+
+/** The guest sentinel mapped to "": what a surface that never shows the code reads. */
+export function stripGuestJson<T extends PassJson>(stored: T): T {
+  return stripSecret(GUEST_CODE_KIND, stored) as unknown as T;
+}
+
+/** True when the JSON holds the guest sentinel. */
+export const hasGuestSentinel = (json: unknown): boolean =>
+  JSON.stringify(json).includes(GUEST_CODE_SENTINEL);

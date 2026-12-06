@@ -1,56 +1,25 @@
-import type { Mode } from '../../../shared/contracts/common.ts';
 import type { GuestCodeRotated } from '../../../shared/contracts/guest-codes.ts';
-import { ConflictError } from '../../platform/errors.ts';
+import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { recordAudit } from '../audit/service.ts';
 import type { TenantPassWrite } from '../passes/http.ts';
 import { getPassForWrite } from '../passes/pass-access.ts';
 import { publishPass } from '../passes/publish.ts';
+import { GUEST_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 import type { ScopeArg } from '../passes/scope.ts';
 import type { Actor } from '../passes/service.ts';
 import { resolveTemplate } from '../passes/template-resolve.ts';
-import { guestCodeDigest, guestCodeSlot, reserveGuestCode } from './guest-code.ts';
+import { liveGuestRow, swapGuestRow } from '../quad-codes/repo.ts';
+import { guestTextOfPlan, planGuestQuad, withQuadRetry } from '../quad-codes/service.ts';
+import { guestCodeSlot } from './guest-code.ts';
 import { countGuestCodeRotate } from './guest-code-limits.ts';
-import { deleteOtherGuestCodes, insertGuestCodeIfMissing } from './repo-guest-codes.ts';
 
 const causeOf = (actor: Actor) => (actor.type === 'api_key' ? 'api' : 'admin');
 
 /**
- * Whatever code the pass's field holds when the publish is over is the one valid code: the reservation of a
- * rotate that lost the race, or one whose publish failed before it committed, goes with the other old rows.
- * The field is re-read until two reads agree, so two rotates at once end with one live code.
- */
-async function settle(
-  ctx: ServiceContext,
-  scope: ScopeArg,
-  pass: { id: string; orgId: string; mode: Mode },
-  slot: { field: string; expiresAt: number },
-): Promise<string | null> {
-  let last: string | null = null;
-  for (let n = 0; n < 4; n++) {
-    const current = await getPassForWrite(ctx.env.DB, pass.id, scope);
-    const code = current.personalization[slot.field];
-    if (typeof code !== 'string') return null;
-    if (code === last) return code;
-    const digest = await guestCodeDigest(ctx.env, pass.orgId, pass.mode, code);
-    await insertGuestCodeIfMissing(ctx.env.DB, {
-      orgId: pass.orgId,
-      mode: pass.mode,
-      passId: pass.id,
-      digest,
-      expiresAt: slot.expiresAt,
-      now: ctx.clock.now(),
-    });
-    await deleteOtherGuestCodes(ctx.env.DB, pass, digest);
-    last = code;
-  }
-  return last;
-}
-
-/**
- * A new code replaces the pass's old one: the new digest is reserved first, the pass is republished with
- * the new code in its field, then the rows settle on the code the field holds. The audit row never carries a
- * code.
+ * A new code replaces the pass's old one: the live row is retired and the next generation's row takes its
+ * place in one batch, then the pass is republished (its field holds only the sentinel; the code is derived at
+ * emit). The audit row never carries a code.
  */
 export async function rotateGuestCode(
   ctx: ServiceContext,
@@ -71,13 +40,17 @@ export async function rotateGuestCode(
   });
   if (!slot) throw new ConflictError('This pass has no guest code.', 'GUEST_CODE_NOT_ENABLED');
   await countGuestCodeRotate(ctx, pass.orgId, actor);
-  const reserved = await reserveGuestCode(ctx, {
-    orgId: pass.orgId,
-    mode: pass.mode,
-    passId: pass.id,
-    expiresAt: slot.expiresAt,
-  });
-  let failure: unknown;
+  let oldId: string | null = null;
+  const plan = await withQuadRetry(
+    async () => {
+      oldId = (await liveGuestRow(ctx.env.DB, pass.orgId, pass.id))?.id ?? null;
+      return planGuestQuad(ctx, pass, slot.expiresAt);
+    },
+    async (planned) => {
+      await swapGuestRow(ctx.env.DB, oldId, planned, ctx.clock.now());
+      return planned;
+    },
+  );
   try {
     await publishPass(ctx, {
       passId,
@@ -87,22 +60,18 @@ export async function rotateGuestCode(
       actor,
       ...(authority ? { authority } : {}),
       mutate: (current) => ({
-        personalization: { ...current.personalization, [slot.field]: reserved.code },
+        personalization: { ...current.personalization, [slot.field]: GUEST_CODE_SENTINEL },
         fieldSources: { ...current.fieldSources },
       }),
     });
   } catch (error) {
-    failure = error;
-  }
-  const held = await settle(ctx, scope, pass, slot);
-  // A publish that threw after its commit leaves the new code on the pass: that is a rotate that worked.
-  if (failure !== undefined) {
-    if (held !== reserved.code) throw failure;
+    // The swap committed, so the new code is the live one; the wallet copy catches up on the next publish.
     ctx.log.warn('guest_code.rotate_publish_error', {
       code: 'GUEST_CODE_ROTATE_PUBLISH_ERROR',
       orgId: pass.orgId,
       passId: pass.id,
     });
+    if (!(error instanceof AppError)) throw error;
   }
   await recordAudit(ctx, {
     orgId: pass.orgId,
@@ -113,5 +82,5 @@ export async function rotateGuestCode(
     targetId: pass.id,
     detail: { expiresAt: slot.expiresAt },
   });
-  return { code: held ?? reserved.code, expiresAt: slot.expiresAt };
+  return { code: await guestTextOfPlan(ctx, plan), expiresAt: slot.expiresAt };
 }

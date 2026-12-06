@@ -6,7 +6,9 @@ import { newPassCode } from '../passes/new-code.ts';
 import { kit as scanKit, setupActionFixture, tpl } from '../scan/act-test-fixtures.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 import { handleQuadBackfill } from './jobs.ts';
+import { swapGuestRow } from './repo.ts';
 import {
+  planGuestQuad,
   planPassQuad,
   planQuad,
   QuadCodeExhaustedError,
@@ -137,10 +139,11 @@ describe(`QuadCode storage (${MIGRATION_0560})`, () => {
   it('a guest pass has no static code and the backfill skips it', async () => {
     const { kit, pass, rows } = await setup();
     await run(kit.env.DB, 'DELETE FROM pass_quad_codes WHERE pass_id = ?', [pass.id]);
-    await run(
+    await swapGuestRow(
       kit.env.DB,
-      "INSERT INTO pass_guest_codes (org_id, mode, code_digest, pass_id, expires_at, created_at) VALUES (?, ?, 'd', ?, 9999999999999, 1)",
-      [pass.orgId, pass.mode, pass.id],
+      null,
+      await planGuestQuad(jobCtxOf(kit), pass, 9999999999999),
+      kit.clock.now(),
     );
     const ctx = jobCtxOf(kit);
     await handleQuadBackfill({ kind: 'quad.backfill', orgId: pass.orgId, after: '' }, ctx);

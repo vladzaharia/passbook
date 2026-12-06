@@ -214,3 +214,39 @@ export async function quadCodesOfPrints(
   }
   return out;
 }
+
+/**
+ * The plan for a guest pass's code. The full key is the pass id: nothing secret is stored, the server's key
+ * makes the code, and a rotation moves `gen`.
+ */
+export async function planGuestQuad(
+  ctx: ServiceContext,
+  pass: { id: string; orgId: string; mode: Mode },
+  expiresAt: number,
+): Promise<QuadPlan> {
+  const gen = (await topGen(ctx.env.DB, pass.orgId, pass.id, 'guest')) + 1;
+  return planQuad(ctx, {
+    source: 'guest',
+    orgId: pass.orgId,
+    mode: pass.mode,
+    passId: pass.id,
+    fullKey: pass.id,
+    gen,
+    expiresAt,
+  });
+}
+
+/** `XXXX XXXX` of a planned guest row, for the build that goes with its insert. */
+export async function guestTextOfPlan(ctx: ServiceContext, plan: QuadPlan): Promise<string> {
+  return quadText(
+    await quadOf(ctx.env, {
+      source: 'guest',
+      orgId: plan.orgId,
+      mode: plan.mode,
+      fullKey: plan.passId,
+      gen: plan.gen,
+      salt: plan.salt,
+      keyVersion: plan.keyVersion,
+    }),
+  );
+}
