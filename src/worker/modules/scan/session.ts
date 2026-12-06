@@ -10,6 +10,7 @@ import {
   UnauthenticatedError,
   UnavailableError,
 } from '../../platform/errors.ts';
+import { entitledIn } from '../../platform/feature-guard.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanLogoOf } from '../orgs/brand.ts';
 import { planCounts } from './counts.ts';
@@ -140,7 +141,7 @@ async function sessionFor(
     actor.scanner?.kind === 'device' && actor.principal === 'scanner' && !actor.apiKeyId
       ? sealKeyStmt(db, actor.scanner.id)
       : null;
-  const [results, undoWindow] = await Promise.all([
+  const [results, undoWindow, nfcOn] = await Promise.all([
     db.batch([
       scanAuthorizedStmt(db, countAuthority.at(now)),
       orgNameStmt(db, actor.orgId),
@@ -150,6 +151,7 @@ async function sessionFor(
       ...(counts?.stmts ?? []),
     ]),
     undoWindowMinutes(ctx),
+    entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic'),
   ]);
   if ((results[0]?.results?.[0] as { authorized?: number } | undefined)?.authorized !== 1)
     throw await authorityLost(ctx, sourceActor);
@@ -277,5 +279,6 @@ async function sessionFor(
     csrfToken: null,
     undoWindowMinutes: undoWindow,
     counts: read.counts,
+    inputs: { nfc: nfcOn, externalReaders: nfcOn },
   };
 }

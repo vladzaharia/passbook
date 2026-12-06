@@ -656,6 +656,24 @@ describe('db identity resolver', () => {
     });
   });
 
+  it('drops a cached key when the identity revision changes', async () => {
+    const f = await acme();
+    const dto = (await (await upload(f)).json()) as Dto;
+    const row = await getIdentityRow(env.DB, dto.id);
+    if (!row) throw new Error('no identity row');
+    clearIdentityKeyCache();
+    const key = await loadIdentityKey(appEnv, row, () => 1_000);
+    await run(
+      env.DB,
+      'UPDATE credentials SET ciphertext = zeroblob(64) WHERE id = (SELECT credential_id FROM signing_identities WHERE id = ?)',
+      [dto.id],
+    );
+    expect(await loadIdentityKey(appEnv, row, () => 2_000)).toBe(key);
+    await expect(
+      loadIdentityKey(appEnv, { ...row, revision: row.revision + 1 }, () => 2_000),
+    ).rejects.toMatchObject({ code: 'IDENTITY_KEY_UNREADABLE' });
+  });
+
   it('misses the cache when the identity revision changes', async () => {
     const f = await acme();
     const dto = (await (await upload(f)).json()) as Dto;

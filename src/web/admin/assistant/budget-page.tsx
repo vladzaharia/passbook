@@ -19,24 +19,24 @@ export function AssistantBudgetPage() {
   const state = budget ? assistantState(budget) : undefined;
   return (
     <>
-      <PageHeader title="Assistant" meta={state ? STATE_BADGE[state] : undefined} />
+      <PageHeader title="Ask Buddy" meta={state ? STATE_BADGE[state] : undefined} />
       {query.isPending ? (
-        <SkeletonRows rows={4} label="Loading assistant budget" />
+        <SkeletonRows rows={4} label="Loading Ask Buddy budget" />
       ) : budget === undefined ? (
         <QueryFailed
-          subject="assistant budget"
+          subject="Ask Buddy budget"
           error={query.error}
           onRetry={() => query.refetch()}
         />
       ) : (
         <div className="flex flex-col gap-4">
           {state === 'off' ? (
-            <Callout tone="warning" title="Assistant is off">
+            <Callout tone="warning" title="Ask Buddy is off">
               New runs are blocked in every org. Runs in progress stop and are not charged.
             </Callout>
           ) : null}
           {state === 'paused' ? (
-            <Callout tone="info" title={`Assistant is paused until ${resetDate(budget.month)}.`}>
+            <Callout tone="info" title={`Ask Buddy is paused until ${resetDate(budget.month)}.`}>
               Hit the monthly cap. Granted credits stay.
             </Callout>
           ) : null}

@@ -1,0 +1,16 @@
+/* Checking pass: timing, size and colour tokens. The numbers mirror checking-timing.ts. */
+:root {
+  --chk-quiet: 120ms;
+  --chk-in: 80ms;
+  --chk-label-delay: 300ms;
+  --chk-label-in: 120ms;
+  --chk-sweep: 900ms;
+  --chk-sweep-long: 1600ms;
+  --chk-hand: var(--lc-t-fade);
+  --chk-ease: var(--lc-ease-out);
+  --chk-ease-sweep: var(--lc-ease-check);
+  --chk-k: 1;
+  --chk-m: 1;
+  --chk-ink: var(--w-neu-frame);
+  --chk-off: var(--w-off-frame);
+}

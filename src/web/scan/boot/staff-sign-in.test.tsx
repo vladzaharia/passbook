@@ -19,7 +19,6 @@ installDomShims();
 const held: { claims: InputClaims | null } = { claims: null };
 const input = vi.hoisted(() => ({
   nfc: false,
-  tapToRead: null as (() => void) | null,
   onCamera: undefined as ((status: CameraStatus) => void) | undefined,
 }));
 vi.mock('./use-badge-input.ts', async (load) => {
@@ -42,7 +41,7 @@ vi.mock('./use-badge-input.ts', async (load) => {
       onCamera: (status: CameraStatus) => void,
     ) => {
       input.onCamera = onCamera;
-      return { nfc: input.nfc, tapToRead: input.tapToRead };
+      return { nfc: input.nfc };
     },
   };
 });
@@ -51,7 +50,6 @@ afterEach(() => {
   held.claims?.dispose();
   held.claims = null;
   input.nfc = false;
-  input.tapToRead = null;
   vi.useRealTimers();
 });
 
@@ -215,7 +213,7 @@ describe('badge sign-in sheet', () => {
     expect(t.bodies.some((b) => b.includes('"pin"'))).toBe(false);
   });
 
-  it('shows the NFC glyph only while NFC is live, and Tap to read when the app reads one at a time', async () => {
+  it('shows the NFC glyph only while NFC is live, and no Tap to read button', async () => {
     const user = userEvent.setup();
     mount(() => json(500, {}));
     await user.click(screen.getByTestId('scan-badge-use'));
@@ -223,12 +221,10 @@ describe('badge sign-in sheet', () => {
     expect(screen.queryByTestId('scan-badge-tap')).toBeNull();
     cleanup();
     input.nfc = true;
-    input.tapToRead = vi.fn();
     mount(() => json(500, {}));
     await user.click(screen.getByTestId('scan-badge-use'));
     expect(screen.getByTestId('scan-badge-nfc')).toBeInTheDocument();
-    await user.click(screen.getByTestId('scan-badge-tap'));
-    expect(input.tapToRead).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('scan-badge-tap')).toBeNull();
   });
 
   it('a camera that cannot open, with no NFC, goes to Name and PIN', async () => {

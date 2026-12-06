@@ -77,7 +77,9 @@ test('Not now leaves the pointer at the Tours button', async ({ page }) => {
   await expect(welcome(page)).toBeVisible({ timeout: 20_000 });
   await page.getByRole('button', { name: 'Not now' }).click();
   await expect(welcome(page)).toHaveCount(0);
-  await expect(page.getByText('Tours are here').locator('visible=true')).toBeVisible();
+  const pointer = page.getByText('Tours are here').locator('visible=true');
+  await expect(pointer).toBeVisible();
+  await expect(pointer).toHaveCount(0, { timeout: 12_000 });
 });
 
 test('Esc ends the tour; the Tours menu continues it', async ({ page }) => {

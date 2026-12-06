@@ -1,12 +1,10 @@
 import { transportAllows } from '../../../shared/contracts/reader-bridge.ts';
-import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
 import type { AuthContext } from '../../platform/auth-types.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { keysetOf } from '../api-keys/repo-family.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import { capabilityChecks, tenantPrincipal } from '../passes/repo-authority.ts';
 import type { ScanActor } from '../scan/actor.ts';
-import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from '../scan/authority-checks.ts';
 import { tagRights } from '../scan/tags-inspect.ts';
 import { programError } from './program-recover.ts';
 import type { ProgramRelay } from './program-seal.ts';
@@ -30,42 +28,6 @@ export function bindRights(actor: ScanActor): { assign: boolean; assignAll: bool
     // tagRights refuses an admin, a role below Desk and `never`: each means no binding here.
     return { assign: false, assignAll: false };
   }
-}
-
-/**
- * Who may rekey a keyed Secure tag from a scanner credential: a staff device with a Manager bound on it, or an
- * admin signed in to that device's own managed setup, over any reader transport. A rekey authenticates under the
- * tag's stored K0, so the relay sees ciphertext only: no flag, report or transport is asked.
- * `blank` is never accepted here (`routes-programs.ts`, `refuseScannerBlank`): the factory K0 is public, so a
- * first keying hands every key to whatever carries it. `transport` is null on a continuation:
- * the hold's sealed state carries the one it started with.
- */
-export async function scannerProgramAuthority(
-  ctx: ServiceContext,
-  actor: ScanActor,
-  transport: string | null,
-): Promise<ProgramAuthority> {
-  const { scanner, orgId } = actor;
-  if (actor.terminal || actor.apiKeyId) throw refuseRelay(ctx, orgId, 'principal');
-  if (!scanner || !isStaffDeviceRole(scanner.deviceRole)) throw refuseRelay(ctx, orgId, 'device');
-  const admin = actor.principal === 'admin';
-  // An admin counts only through a managed setup (it carries the scanner); a bare admin session has no device.
-  if (!admin && (!actor.staff || actor.role !== 'manager')) throw refuseRelay(ctx, orgId, 'staff');
-  return {
-    orgId,
-    mode: actor.mode,
-    principal: scanPrincipal(actor),
-    checks: [...scanCapabilityChecks(actor), ...scanActorChecks(actor, { now: ctx.clock.now() })],
-    actor: {
-      type: 'scanner',
-      id: scanner.id,
-      staffId: actor.staff?.id ?? null,
-      userId: admin ? actor.actor.id : null,
-    },
-    relay: { platform: 'device', transport: transport ?? '' },
-    manager: !admin && actor.role === 'manager',
-    rights: bindRights(actor),
-  };
 }
 
 /**

@@ -97,11 +97,14 @@ export async function issueBadgeChallenge(
   ctx: ServiceContext,
   actor: ScanActor,
   resolved: ResolvedBadge,
-  purpose: 'sign_in' | 'step_up',
+  purpose: 'sign_in' | 'step_up' | 'override',
+  /** An `override` challenge made for one action: its hash and lifetime. */
+  bound?: { requestHash: string; ttlMs: number },
 ): Promise<BadgePinRequired> {
   const scanner = actor.scanner;
   if (!scanner) throw notAccepted();
   const now = ctx.clock.now();
+  const ttlMs = bound?.ttlMs ?? BADGE_LIMITS.challengeMs;
   const id = ctx.ids.token();
   const insert = badgeChallengeStmt(ctx.env.DB, actor.orgId, {
     id,
@@ -110,6 +113,7 @@ export async function issueBadgeChallenge(
     badgeId: resolved.badgeId,
     purpose,
     factor: resolved.factor,
+    requestHash: bound?.requestHash,
     fence: {
       bindingId: resolved.commit.bindingId,
       credentialGeneration: resolved.commit.credentialGeneration,
@@ -117,7 +121,7 @@ export async function issueBadgeChallenge(
       configRevision: resolved.commit.configRevision,
     },
     now,
-    ttlMs: BADGE_LIMITS.challengeMs,
+    ttlMs,
   });
   const epochs = scannerEpochsOf(scanner);
   const done = badgeCommitGrant(
@@ -142,7 +146,7 @@ export async function issueBadgeChallenge(
     if (error instanceof AppError && error.code === 'BADGE_NOT_ACCEPTED') throw notAccepted();
     throw error;
   }
-  return { code: 'BADGE_PIN_REQUIRED', challenge: id, expiresAt: now + BADGE_LIMITS.challengeMs };
+  return { code: 'BADGE_PIN_REQUIRED', challenge: id, expiresAt: now + ttlMs };
 }
 
 /**

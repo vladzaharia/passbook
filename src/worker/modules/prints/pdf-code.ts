@@ -14,7 +14,7 @@ import {
 } from 'pdf-lib';
 import type { PaperSpec } from '../../../passkit/template/paper.ts';
 import { codeSymbolMm } from '../../../passkit/template/paper-geometry-sizes.ts';
-import type { PaperDrawing } from '../../../web/paper/drawing.ts';
+import type { PaperDrawing } from '../../../shared/paper-drawing.ts';
 import type { Box, Pen } from './pdf-kit.ts';
 
 /** The marked-content tag around a code's operators, so a test can find them. */

@@ -15,6 +15,18 @@ async function serious(page: Page) {
     .map((v) => ({ id: v.id, nodes: v.nodes.slice(0, 3).map((n) => n.target.join(' ')) }));
 }
 
+/** Every finite animation (the #1242 lockup's word, entrances) is over; looping ones are left running. */
+async function settled(page: Page) {
+  await page.evaluate(() =>
+    Promise.all(
+      document
+        .getAnimations()
+        .filter((a) => a.effect?.getComputedTiming().iterations !== Infinity)
+        .map((a) => a.finished.catch(() => undefined)),
+    ),
+  );
+}
+
 /** Axe at the two ends of the widths, in both themes; the shots helper takes the pictures. */
 async function check(page: Page, name: string) {
   // Settled: the step's entrance has finished before the pictures.
@@ -27,6 +39,8 @@ async function check(page: Page, name: string) {
     for (const scheme of ['light', 'dark'] as const) {
       await page.setViewportSize({ width, height });
       await page.emulateMedia({ colorScheme: scheme });
+      // The layout swaps at a breakpoint and the lockup's entrance runs again; axe reads colours after it.
+      await settled(page);
       expect(await serious(page), `${name} ${width} ${scheme}`).toEqual([]);
     }
   }

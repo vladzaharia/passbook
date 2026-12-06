@@ -1,6 +1,6 @@
 import type { BrandMark } from '../../../shared/contracts/orgs.ts';
 import type { KitCover, KitSize } from '../../../shared/contracts/scan-practice.ts';
-import { COLORS, type TextStyle } from './pdf-kit.ts';
+import { COLORS, type Pen, type TextStyle } from './pdf-kit.ts';
 import { fill, KIT_PRINT_COPY } from './staff-kit-copy.ts';
 import { type KitImage, logoTile } from './staff-kit-image.ts';
 import type { KitPage } from './staff-kit-model.ts';
@@ -41,6 +41,32 @@ export function readableOn(hex: string): string {
 const hex = (c: string | null | undefined) => (c && /^#[0-9a-f]{6}$/i.test(c) ? c : DEFAULT_ACCENT);
 export const accentOf = hex;
 
+/**
+ * One line of `text` within `w`: shrunk in half points down to `minSize`, then cut at a word with an
+ * ellipsis. A single word that is still too wide is cut at a character, with the ellipsis.
+ */
+export function fitLine(
+  pen: Pen,
+  text: string,
+  w: number,
+  st: TextStyle,
+  minSize: number,
+): { text: string; st: TextStyle } {
+  const floor = Math.min(minSize, st.size);
+  for (let size = st.size; size > floor + 1e-6; size -= pt(0.5)) {
+    const s = { ...st, size };
+    if (pen.measure(text, s) <= w) return { text, st: s };
+  }
+  const s = { ...st, size: floor };
+  if (pen.measure(text, s) <= w) return { text, st: s };
+  const words = text.split(/\s+/).filter(Boolean);
+  for (let n = words.length - 1; n > 0; n--) {
+    const cut = `${words.slice(0, n).join(' ')}…`;
+    if (pen.measure(cut, s) <= w) return { text: cut, st: s };
+  }
+  return { text: pen.wrap(text, w, s, 1)[0] ?? '', st: s };
+}
+
 /** The running head: the org's initial in an accent square, the org name, the session at the right. */
 export function runningHead(page: KitPage, g: Grid, m: KitMeta): number {
   const s = pt(18);
@@ -48,12 +74,8 @@ export function runningHead(page: KitPage, g: Grid, m: KitMeta): number {
   logoTile(page, { x: g.x, y, w: s, h: s }, m, readableOn(m.accent), m.size);
   const name = typeStyle('action', 'standard');
   const nameStyle = { ...name, size: pt(9), lh: 1.2 };
-  page.text(
-    page.pen.wrap(m.orgName, g.w / 2 - s, nameStyle, 1)[0] ?? '',
-    g.x + s + pt(6),
-    y + (s - page.pen.lineHeight(nameStyle)) / 2,
-    nameStyle,
-  );
+  const fitted = fitLine(page.pen, m.orgName, g.w / 2 - s - pt(6), nameStyle, pt(7));
+  page.text(fitted.text, g.x + s + pt(6), y + (s - page.pen.lineHeight(fitted.st)) / 2, fitted.st);
   const right = { ...typeStyle('caption'), size: pt(9), lh: 1.2 };
   const sess = page.pen.wrap(m.sessionName, g.w / 2, right, 1)[0] ?? '';
   page.text(

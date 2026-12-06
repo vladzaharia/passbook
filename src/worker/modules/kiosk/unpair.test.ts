@@ -1,14 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { localDate, startOfDay } from '../../../shared/zoned.ts';
 import { all, run } from '../../platform/db.ts';
-import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
-import { kioskDailyCap } from '../scan/staff-pin-only.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
 import { auditsOf, boundKiosk, codeFrom, menuKit, send } from './staff-menu-test-fixtures.ts';
 
 const m = menuKit();
 
-const spent = async (id: string) =>
+const _spent = async (id: string) =>
   (
     await all<{ count: number }>(
       m().kit.env.DB,
@@ -19,7 +16,7 @@ const spent = async (id: string) =>
 
 describe('Unpair', () => {
   it('revokes the token, keeps the row a kiosk, and the next call is a 401 that says unpaired', async () => {
-    const { staff, k } = await boundKiosk(m(), 'desk');
+    const { staff, k } = await boundKiosk(m(), 'manager');
     const res = await send(m(), 'POST', '/kiosk/staff/exit', k.headers, { pin: staff.pin });
     expect([res.status, await res.json()]).toEqual([200, { unpaired: true }]);
     const row = (
@@ -39,36 +36,41 @@ describe('Unpair', () => {
     expect(audit?.actor_id).toBe(k.id);
   });
 
-  it('refuses a wrong PIN and counts it against the kiosk budget', async () => {
-    const { k } = await boundKiosk(m(), 'desk');
-    const before = await spent(k.id);
+  it('refuses a wrong PIN and stays paired', async () => {
+    const { k } = await boundKiosk(m(), 'manager');
     const res = await send(m(), 'POST', '/kiosk/staff/exit', k.headers, { pin: '999999' });
     expect([res.status, await codeFrom(res)]).toEqual([400, 'PIN_INVALID']);
-    expect(await spent(k.id)).toBeGreaterThan(before);
     expect((await send(m(), 'GET', '/kiosk/config', k.headers)).status).not.toBe(401);
   });
 
-  it("refuses another person's valid PIN and counts the miss", async () => {
-    const { k } = await boundKiosk(m(), 'desk');
-    const other = await m().kit.staff('desk', 'Other Person');
-    const before = await spent(k.id);
-    const res = await send(m(), 'POST', '/kiosk/staff/exit', k.headers, { pin: other.pin });
-    expect([res.status, await codeFrom(res)]).toEqual([400, 'PIN_INVALID']);
-    expect(await spent(k.id)).toBeGreaterThan(before);
+  it('a Manager with no personal PIN is told so and spends no attempt', async () => {
+    const { staff, k } = await boundKiosk(m(), 'manager', {}, {}, false);
+    const res = await send(m(), 'POST', '/kiosk/staff/exit', k.headers, { pin: staff.pin });
+    const body = (await res.json()) as { code: string; detail: string };
+    expect([res.status, body.code, body.detail]).toEqual([
+      409,
+      'BADGE_PIN_NOT_SET',
+      'Set a personal PIN first',
+    ]);
+    const tries = await all<{ count: number }>(
+      m().kit.env.DB,
+      "SELECT count FROM counters WHERE key LIKE '%pin%' AND key LIKE ?",
+      [`%${staff.id}%`],
+    );
+    expect(tries.reduce((n, r) => n + r.count, 0)).toBe(0);
   });
 
-  it('stops at the kiosk budget like any other PIN miss', async () => {
-    const { k } = await boundKiosk(m(), 'desk');
-    const zone = await readOrgTimeZone(m().kit.env.DB, m().kit.org.id);
-    await run(m().kit.env.DB, 'INSERT INTO counters (key, window_start, count) VALUES (?, ?, ?)', [
-      `scan:pinonly:d:kiosk:${k.id}`,
-      startOfDay(localDate(m().kit.clock.now(), zone), zone),
-      kioskDailyCap(1) - 1,
-    ]);
-    const wrong = async () =>
-      codeFrom(await send(m(), 'POST', '/kiosk/staff/exit', k.headers, { pin: '999999' }));
-    expect(await wrong()).toBe('PIN_INVALID');
-    expect(await wrong()).toBe('KIOSK_PIN_LOCKED');
+  it('locks after repeated wrong PINs', async () => {
+    const { staff, k } = await boundKiosk(m(), 'manager');
+    const codes: (string | undefined)[] = [];
+    for (let i = 0; i < 12; i++)
+      codes.push(
+        await codeFrom(await send(m(), 'POST', '/kiosk/staff/exit', k.headers, { pin: '999999' })),
+      );
+    expect(codes).toContain('PIN_LOCKED');
+    expect(
+      (await send(m(), 'POST', '/kiosk/staff/exit', k.headers, { pin: staff.pin })).status,
+    ).toBe(429);
   });
 
   it('needs the exit role', async () => {
@@ -77,9 +79,24 @@ describe('Unpair', () => {
     expect([res.status, await codeFrom(res)]).toEqual([403, 'KIOSK_NOT_ALLOWED']);
   });
 
+  it('is for a Manager whatever the exit role says', async () => {
+    const { staff, k } = await boundKiosk(m(), 'desk', { kioskExitRole: 'desk' });
+    const res = await send(m(), 'POST', '/kiosk/staff/exit', k.headers, { pin: staff.pin });
+    expect([res.status, await codeFrom(res)]).toEqual([403, 'KIOSK_NOT_ALLOWED']);
+    expect((await send(m(), 'GET', '/kiosk/config', k.headers)).status).not.toBe(401);
+  });
+
+  it('a Manager needs the fresh PIN, and the right one unpairs', async () => {
+    const { staff, k } = await boundKiosk(m(), 'manager', { kioskExitRole: 'desk' });
+    const wrong = await send(m(), 'POST', '/kiosk/staff/exit', k.headers, { pin: '999999' });
+    expect([wrong.status, await codeFrom(wrong)]).toEqual([400, 'PIN_INVALID']);
+    const right = await send(m(), 'POST', '/kiosk/staff/exit', k.headers, { pin: staff.pin });
+    expect(right.status).toBe(200);
+  });
+
   it('does not touch a kiosk of another org or a scanner of the same org', async () => {
-    const { staff, k } = await boundKiosk(m(), 'desk');
-    const other = await boundKiosk(m(), 'desk');
+    const { staff, k } = await boundKiosk(m(), 'manager');
+    const other = await boundKiosk(m(), 'manager');
     const plain = await m().kit.scanner({ templateIds: [m().templateId] });
     await send(m(), 'POST', '/kiosk/staff/exit', k.headers, { pin: staff.pin });
     const rows = await all<{ id: string; revoked_at: number | null }>(

@@ -92,7 +92,7 @@ export function DescribePage() {
     return (
       <>
         {header}
-        <StateView state="empty" art="lock" title="The assistant is off" />
+        <StateView state="empty" art="lock" title="Ask Buddy is off" />
       </>
     );
   }

@@ -233,6 +233,7 @@ describe('reconcile: platform admins', () => {
     expect(await liveGrantOf(env.DB, p.id, 'platform_admin')).toBeNull();
     expect(await liveGrantOf(env.DB, keeper.id, 'platform_admin')).not.toBeNull();
     expect(await auditActions(p.id)).toContain('idp.platform_admin_ended');
+    expect(await dirtyRow(p.subject)).not.toBeNull();
     expect(
       (
         await first<{ last_roles: string }>(env.DB, 'SELECT last_roles FROM users WHERE id = ?', [
