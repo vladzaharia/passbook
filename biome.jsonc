@@ -28,6 +28,7 @@
       "!docs/audits",
       "!docs/design/scanner/buddy-draft",
       "!templates",
+      "!assets/error-scenes",
       "!public/templates",
       "!public/fonts",
       "!public/pass-tilt.js",

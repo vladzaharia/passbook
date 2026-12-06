@@ -7,6 +7,7 @@ import './error-card.css';
 import './error-card-face.css';
 import './error-card-stub.css';
 import './error-card-variants.css';
+import { ErrorStage } from '../error-stage/error-stage.tsx';
 import {
   actionHref,
   buildModel,
@@ -27,7 +28,7 @@ export interface ErrorCardProps extends ErrorCardInput {
   onRetry?: (() => unknown) | undefined;
   /** An `<h1>` in a `<main>` (a whole page); false when a shell already has one. */
   landmark?: boolean | undefined;
-  /** Mounts the empty stage that package 8 fills with the slug's scene. */
+  /** Mounts the stage behind the card: the slug's still, then its scene. */
   stage?: boolean | undefined;
   /** Jitter source for the automatic back-off; tests inject one. */
   random?: (() => number) | undefined;
@@ -137,7 +138,7 @@ export function ErrorCard(props: ErrorCardProps) {
 
   return (
     <>
-      {stage ? <div className="ec-stage" data-error-stage={m.row.slug} aria-hidden="true" /> : null}
+      {stage ? <ErrorStage slug={m.row.slug} /> : null}
       <Root
         className="ec"
         data-size={m.size}
