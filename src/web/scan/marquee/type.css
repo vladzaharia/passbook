@@ -1,0 +1,74 @@
+/* Marquee type and spacing: one family, one scale. u is 1vmin, so a TV, a tablet and a phone on a stand share one rhythm. */
+.cstage {
+  --u: 1vmin;
+  --fw: clamp(8px, calc(1.2 * var(--u)), 18px);
+  --sp: clamp(8px, calc(1.5 * var(--u)), 24px);
+  --s1: calc(var(--sp) * 0.5);
+  --s2: var(--sp);
+  --s3: calc(var(--sp) * 1.5);
+  --s4: calc(var(--sp) * 2);
+  --s6: calc(var(--sp) * 3);
+  --s8: calc(var(--sp) * 4);
+  --pad: calc(var(--fw) + clamp(16px, calc(4 * var(--u)), 64px));
+  --mq-meta: clamp(14px, calc(2 * var(--u)), 28px);
+  --mq-line: clamp(20px, calc(3.2 * var(--u)), 48px);
+  --mq-greet: clamp(28px, calc(5.5 * var(--u)), 96px);
+  --mq-verdict: clamp(44px, calc(9 * var(--u)), 160px);
+  --mq-figure: clamp(64px, calc(14 * var(--u)), 240px);
+  --gl: calc(var(--mq-verdict) * 1.6);
+}
+.cstage .hl {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--mq-verdict);
+  font-weight: 800;
+  line-height: 1.05;
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+.cstage .gw {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--mq-greet);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.012em;
+}
+.cstage .eb,
+.cstage .sb,
+.cstage .lb {
+  margin: 0;
+  color: var(--ink2);
+  font-size: var(--mq-greet);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.cstage .ln {
+  display: flex;
+  align-items: center;
+  gap: var(--s1);
+  margin: 0;
+  color: var(--ink2);
+  font-size: var(--mq-line);
+  font-weight: 600;
+  line-height: 1.2;
+}
+.cstage .ln svg {
+  flex: none;
+  width: 1.1em;
+  height: 1.1em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.cstage .fg {
+  margin: 0;
+  color: var(--ink);
+  font-size: var(--mq-figure);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}

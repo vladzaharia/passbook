@@ -107,7 +107,7 @@ afterEach(() => {
 });
 
 describe('customer screen draft', () => {
-  it('shows the amount and the balance over the ready card, with the inspect buddy', () => {
+  it('shows the amount and the balance over the ready card, without a buddy', () => {
     const { socket, hero, getByTestId } = screen();
     act(() => socket.say({ cursor: READY, rows: [ready()] }));
     act(() => socket.say(draft(READY, Date.now())));
@@ -116,8 +116,7 @@ describe('customer screen draft', () => {
       'To pay $12.00',
     );
     expect(hero).toHaveTextContent('Balance after: $30.50');
-    expect(hero).toHaveTextContent('Hi, Sam');
-    expect(hero?.querySelector('[data-buddy]')).toHaveAttribute('data-scene', 'inspect');
+    expect(hero?.querySelector('[data-buddy]')).toBeNull();
     act(() => socket.say(draft(READY, Date.now() + 5, '$15.00')));
     expect(getByTestId('customer-draft')).toHaveTextContent('$15.00');
   });

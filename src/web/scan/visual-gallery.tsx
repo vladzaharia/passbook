@@ -21,6 +21,7 @@ import { lookFromUrl, recentRows, TINT, withCard, withGroup, withKind } from './
 import { BarVisual, barCase, pick } from './visual-input-bar.tsx';
 import { KioskVisual } from './visual-kiosk.tsx';
 import { VisualLookup } from './visual-lookup.tsx';
+import { MarqueeVisual } from './visual-marquee.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
 import { OPERATOR_CASES, OperatorVisual } from './visual-operator.tsx';
 import { OVERRIDE_CASES, OverrideVisual } from './visual-override.tsx';
@@ -274,6 +275,7 @@ export function ScanVisualGallery() {
       />
     );
   if (surface === 'duo') return <DuoVisual status={status} />;
+  if (surface === 'marquee') return <MarqueeVisual name={params.get('case')} />;
   if (surface === 'override')
     return <OverrideVisual name={OVERRIDE_CASES.find((c) => c === params.get('case')) ?? 'dock'} />;
   if (surface === 'tray')

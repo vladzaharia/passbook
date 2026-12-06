@@ -8,8 +8,9 @@ import { isCustomerRole } from '../../../shared/scan-roles.ts';
 import { Button } from '../../ui/button.tsx';
 import { ScanOrgLogo, scanBrandLogoUrl, scanBrandStyle } from '../platform/scan-branding.tsx';
 import type { ScreenTone } from '../result/screen-look.ts';
-import { VerdictScreen } from '../result/verdict-card-screen.tsx';
 import './live-screen.css';
+import { CUSTOMER_HOLD_MS } from '../marquee/holds.ts';
+import { MarqueeScreen } from '../marquee/marquee-screen.tsx';
 import { MonitorHardware } from '../hardware/hardware-control.tsx';
 import {
   DRAFT_HOLD_MS,
@@ -39,13 +40,6 @@ function stageTone(row: ScanLiveRow | undefined): ScreenTone {
   }
 }
 
-const CUSTOMER_HOLD_MS: Record<ScanLiveRow['kind'], number> = {
-  ok: 4_000,
-  heads_up: 6_000,
-  refused: 6_000,
-  ready: 60_000,
-  undo: 2_400,
-};
 const SETUP_HOLD_MS = 900;
 /** Hooks run for every monitor; without an API there is nothing to call and the buttons never show. */
 const SETUP_SHOW_MS = 12_000;
@@ -124,7 +118,7 @@ export function LiveScreen({
 
   if (customer)
     return (
-      <VerdictScreen
+      <MarqueeScreen
         tone={
           !connected && wasUp.current
             ? 'offline'
