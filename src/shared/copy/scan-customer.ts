@@ -18,6 +18,8 @@ export const CUSTOMER_COPY = {
   bye: 'Bye, {name}',
   checkedIn: 'Checked in',
   checkedOut: 'Checked out',
+  holdHeadline: 'Already in',
+  calmDesk: 'One moment please',
   stayed: 'Stayed {stay}',
   added: 'Added {amount}',
   paid: 'Paid {amount}',

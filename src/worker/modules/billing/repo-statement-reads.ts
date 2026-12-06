@@ -4,12 +4,15 @@ import type {
 } from '../../../shared/contracts/billing-statement-actions.ts';
 import type { StatementStatus } from '../../../shared/contracts/billing-statements.ts';
 import { all, first } from '../../platform/db.ts';
+import { NOT_PERSONAL_ORG_SQL } from '../../platform/repo-own-personal.ts';
 import { STATEMENT_COLUMNS, type StatementRow, statementDto } from './repo-statements.ts';
 
 export interface StatementListQuery {
   status?: StatementStatus | undefined;
   kind?: StatementRow['kind'] | undefined;
   orgId?: string | undefined;
+  /** An org-less API key lists no statement of a personal organization. */
+  forKey?: boolean | undefined;
   after: { createdAt: number; id: string } | null;
   limit: number;
 }
@@ -33,6 +36,7 @@ export async function listStatementRows(
     where.push('org_id = ?');
     params.push(q.orgId);
   }
+  if (q.forKey) where.push(NOT_PERSONAL_ORG_SQL);
   if (q.after) {
     where.push('(created_at < ? OR (created_at = ? AND id < ?))');
     params.push(q.after.createdAt, q.after.createdAt, q.after.id);

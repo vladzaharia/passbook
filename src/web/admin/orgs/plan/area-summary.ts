@@ -34,7 +34,7 @@ const LEADS: Record<string, readonly (readonly [key: string, noun?: string])[]> 
   ],
   Data: [['audit.retentionDays', 'audit log'], ['audit.export'], ['reports.full']],
   'Brand and identity': [['brand.mark'], ['domains', 'custom domains']],
-  'Pass assistant': [['ai.credits', 'assistant credits']],
+  'Ask Buddy': [['ai.credits', 'Ask Buddy credits']],
 };
 
 const CHANNELS = [

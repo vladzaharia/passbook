@@ -81,26 +81,6 @@
   white-space: nowrap;
   font: 500 15px / 20px var(--pk-font-sans);
 }
-.scan-reader-stage {
-  position: absolute;
-  inset: 24% 24px auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 12px;
-  text-align: center;
-  color: white;
-}
-.scan-reader-stage p {
-  font: 600 22px / 28px var(--pk-font-sans);
-  margin: 0;
-}
-.scan-reader-stage span {
-  max-width: 320px;
-  font-size: 15px;
-  line-height: 20px;
-  color: #c3cbe0;
-}
 @media (prefers-reduced-motion: reduce) {
   .scan-aim {
     transition: none;
@@ -113,15 +93,4 @@
   width: 100%;
   height: 100%;
   object-fit: contain;
-}
-
-.scan-reader-stage[data-hidden] {
-  opacity: 0;
-}
-
-/* The stage is always dark: the button takes its own light-on-dark colours, not the theme's. */
-.scan-reader-stage button {
-  pointer-events: auto;
-  background: rgb(255 255 255 / 0.16);
-  color: white;
 }

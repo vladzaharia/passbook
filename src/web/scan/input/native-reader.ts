@@ -17,6 +17,7 @@ import {
   type ReaderOutcome,
   type ReadResult,
 } from './native-settle.ts';
+import { nfcOff } from './nfc-preference.ts';
 import type { RawRead } from './types.ts';
 
 /** The bridge versions this page speaks. The app answers `ready` with the highest it shares. */
@@ -173,6 +174,8 @@ export function connectNativeReader(
       return;
     }
     if (readers?.handle(message) || shell.handle(message)) return;
+    // A read already in flight keeps its own verdict; the toggle stays tappable.
+    if (message.event === 'busy') return;
     if (message.event !== 'scan') {
       logNativeCode('scan.native_shell_unknown_event');
       return;
@@ -263,7 +266,9 @@ export function connectNativeReader(
     },
     /** A buzz at the negotiated version. */
     haptic,
-    start: () => send({ op: 'start', ...formats() }),
+    /** An NFC the person turned off sends `stop` with the same formats, so a page `start` never restarts it. */
+    start: () =>
+      send({ op: tagFormats && version >= 2 && nfcOff() ? 'stop' : 'start', ...formats() }),
     /** The verdict for a tracked read: `result` once, then `revise` when it changes. */
     result: settle.answer,
     /** End a tracked read that got no verdict. */

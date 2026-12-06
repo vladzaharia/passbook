@@ -115,4 +115,27 @@ public final class TagSessionHandlerTest {
         assertEquals(1, sent.size());
         tags.onDestroy();
     }
+
+    @Test public void holdUpgradeOfAnUnknownSessionAnswersTagHoldFailed() throws Exception {
+        Handler handler = mock(Handler.class);
+        when(handler.post(any())).thenAnswer(call -> { ((Runnable) call.getArgument(0)).run(); return true; });
+        ReaderContext ctx = new ReaderContext(mock(Activity.class), handler, mock(ReaderContext.Ui.class));
+        List<JSONObject> sent = new ArrayList<>();
+        ctx.out = new BridgeEmitter() {
+            @Override public boolean send(JSONObject message) { sent.add(message); return true; }
+            @Override public int version() { return 2; }
+            @Override public boolean feature(String name) { return true; }
+            @Override public boolean isReady() { return true; }
+        };
+        NfcController nfc = mock(NfcController.class);
+        when(nfc.available()).thenReturn(true);
+        TagSessionHandler tags = new TagSessionHandler(ctx, nfc);
+        JSONObject up = new JSONObject().put("op", "tagSessionHold").put("id", "u1").put("session", "nope").put("intent", "write")
+            .put("hold", "01890000-0000-7000-8000-000000000001").put("expiresAt", System.currentTimeMillis() + 60_000);
+        tags.handle(up, ctx);
+        assertEquals(1, sent.size());
+        assertEquals("tagHoldFailed", sent.get(0).getString("event"));
+        assertEquals("SESSION_NOT_READ", sent.get(0).getString("code"));
+        tags.onDestroy();
+    }
 }

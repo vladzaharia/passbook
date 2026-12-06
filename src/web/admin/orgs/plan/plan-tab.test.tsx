@@ -262,15 +262,13 @@ describe('Plan tab', () => {
     const user = userEvent.setup();
     const server: Server = { current: state('trial'), puts: [] };
     await open(server);
-    await addOverride(user, 'Paper and card');
-    const form = await screen.findByRole('dialog', { name: 'Override Paper and card' });
+    await addOverride(user, 'PassPrint');
+    const form = await screen.findByRole('dialog', { name: 'Override PassPrint' });
     await user.click(within(form).getByRole('radio', { name: 'On' }));
     await user.type(within(form).getByLabelText('Note'), 'Pilot with Northwind');
     await user.click(within(form).getByRole('button', { name: 'Continue' }));
     const confirm = await screen.findByRole('alertdialog');
-    expect(
-      within(confirm).getByRole('heading', { name: 'Override Paper and card?' }),
-    ).toBeVisible();
+    expect(within(confirm).getByRole('heading', { name: 'Override PassPrint?' })).toBeVisible();
     expect(within(confirm).getByText('Changes 1 feature: 1 turns on.')).toBeVisible();
     expect(server.puts).toHaveLength(0);
     await user.click(within(confirm).getByRole('button', { name: 'Override' }));
@@ -288,8 +286,8 @@ describe('Plan tab', () => {
     const user = userEvent.setup();
     await open({ current: state('trial'), puts: [] });
     await user.click(await screen.findByRole('button', { name: 'Expand all' }));
-    await user.click(screen.getByRole('button', { name: 'Override Paper and card' }));
-    expect(await screen.findByRole('dialog', { name: 'Override Paper and card' })).toBeVisible();
+    await user.click(screen.getByRole('button', { name: 'Override PassPrint' }));
+    expect(await screen.findByRole('dialog', { name: 'Override PassPrint' })).toBeVisible();
   });
 
   it('sets a limit, and refuses one that is not a number', async () => {
@@ -318,10 +316,10 @@ describe('Plan tab', () => {
       puts: [],
     };
     await open(server);
-    await user.click(await screen.findByRole('button', { name: 'Reset Paper and card' }));
+    await user.click(await screen.findByRole('button', { name: 'Reset PassPrint' }));
     const confirm = await screen.findByRole('alertdialog');
     expect(
-      within(confirm).getByRole('heading', { name: 'Reset Paper and card to Stub?' }),
+      within(confirm).getByRole('heading', { name: 'Reset PassPrint to Stub?' }),
     ).toBeVisible();
     expect(within(confirm).getByText(/1 turns off/)).toBeVisible();
     await user.click(within(confirm).getByRole('button', { name: 'Reset' }));
@@ -391,7 +389,7 @@ describe('Plan tab', () => {
       puts: [],
     };
     await open(server);
-    await user.click(await screen.findByRole('button', { name: 'Reset Paper and card' }));
+    await user.click(await screen.findByRole('button', { name: 'Reset PassPrint' }));
     await user.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Reset' }),
     );
@@ -406,8 +404,8 @@ describe('Plan tab', () => {
   it('opens the override form from Edit on the Changed card', async () => {
     const user = userEvent.setup();
     await open({ current: state('trial', { print: { value: 1 } }), puts: [] });
-    await user.click(await screen.findByRole('button', { name: 'Edit Paper and card' }));
-    expect(await screen.findByRole('dialog', { name: 'Override Paper and card' })).toBeVisible();
+    await user.click(await screen.findByRole('button', { name: 'Edit PassPrint' }));
+    expect(await screen.findByRole('dialog', { name: 'Override PassPrint' })).toBeVisible();
   });
 
   it('disables the Changed card controls while a save is pending', async () => {
@@ -429,15 +427,15 @@ describe('Plan tab', () => {
         },
       },
     });
-    await user.click(await screen.findByRole('button', { name: 'Reset Paper and card' }));
+    await user.click(await screen.findByRole('button', { name: 'Reset PassPrint' }));
     await user.click(
       within(await screen.findByRole('alertdialog')).getByRole('button', { name: 'Reset' }),
     );
     const hidden = { hidden: true };
     await waitFor(() =>
-      expect(screen.getByRole('button', { name: 'Edit Paper and card', ...hidden })).toBeDisabled(),
+      expect(screen.getByRole('button', { name: 'Edit PassPrint', ...hidden })).toBeDisabled(),
     );
-    expect(screen.getByRole('button', { name: 'Reset Paper and card', ...hidden })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Reset PassPrint', ...hidden })).toBeDisabled();
     expect(screen.getByRole('button', { name: 'Add override', ...hidden })).toBeDisabled();
     release();
   });

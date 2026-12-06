@@ -15,36 +15,24 @@
   --hw-red-fill: rgb(248 113 113 / 0.16);
 }
 
-/* The pill: 28 tall like the chips, a 44 hit area. */
-.hw-pill {
-  position: relative;
+/* The monitor's hardware button: it has no input bar. */
+.hw-open {
   display: inline-flex;
   flex: none;
   align-items: center;
-  gap: 7px;
+  justify-content: center;
   box-sizing: border-box;
-  height: 28px;
-  padding: 0 9px;
-  border: 0;
-  border-radius: 14px;
-  background: var(--sd-fill-gray);
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--pk-border-subtle, var(--sd-line));
+  border-radius: 18px;
+  background: var(--pk-surface-raised, var(--sd-fill-gray));
   color: var(--sd-strong);
   cursor: pointer;
 }
-.hw-pill::before {
-  content: "";
-  position: absolute;
-  inset-block: -8px;
-  inset-inline: -6px;
-}
-.hw-pill:focus-visible {
+.hw-open:focus-visible {
   outline: 2px solid var(--sd-accent);
   outline-offset: 2px;
-}
-@media (hover: hover) {
-  .hw-pill:hover {
-    background: color-mix(in oklab, var(--sd-fill-gray) 100%, var(--sd-strong) 8%);
-  }
 }
 .hw-glyph {
   position: relative;
@@ -121,19 +109,4 @@
     transform: scale(1.3) rotate(-8deg);
     filter: drop-shadow(0 0 6px var(--sd-accent));
   }
-}
-
-/* In the operator's top bar: an op chip. */
-.op-top .hw-pill {
-  border: 1px solid var(--op-line);
-  background: var(--op-raised);
-}
-/* On the monitor's header: a touch larger, it is read from a distance. */
-.scan-live-header .hw-pill {
-  height: 36px;
-  padding-inline: 12px;
-  gap: 9px;
-  border-radius: 18px;
-  border: 1px solid var(--pk-border-subtle, var(--sd-line));
-  background: var(--pk-surface-raised, var(--sd-fill-gray));
 }

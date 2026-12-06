@@ -2,6 +2,7 @@ import { OpenAPIHono } from '@hono/zod-openapi';
 import type { Context } from 'hono';
 import { getCookie } from 'hono/cookie';
 import { createMiddleware } from 'hono/factory';
+import { safeBuildId } from '../shared/support-code.ts';
 import { hooksMounts } from './app-routes-hooks.ts';
 import { platformMounts } from './app-routes-platform.ts';
 import { publicMounts } from './app-routes-public.ts';
@@ -43,7 +44,27 @@ const WORKER_ONLY = /^\/(?:api|auth|wallet|p|b|j|u|w|hooks|scim|assets|health|ma
 async function spaPage(c: Context<AppBindings>): Promise<Response | null> {
   if (c.req.method !== 'GET' && c.req.method !== 'HEAD') return null;
   if (WORKER_ONLY.test(c.req.path) || c.req.path.includes('.')) return null;
-  return staticAsset(await assetFetch(c));
+  const build = safeBuildId(c.env.CF_VERSION?.id);
+  if (!build) return staticAsset(await assetFetch(c));
+  // The body is rewritten per build, so the asset's validators no longer describe it.
+  const request = new Request(c.req.raw);
+  request.headers.delete('if-none-match');
+  request.headers.delete('if-modified-since');
+  request.headers.delete('range');
+  request.headers.delete('if-range');
+  const res = await assetFetch(c, request);
+  if (!(res.headers.get('content-type') ?? '').startsWith('text/html')) return staticAsset(res);
+  const out = new HTMLRewriter()
+    .on('head', {
+      element(head) {
+        head.append(`<meta name="passbook-build" content="${build}">`, { html: true });
+      },
+    })
+    .transform(res);
+  const etag = res.headers.get('etag');
+  if (etag) out.headers.set('etag', `W/"${etag.replace(/^W\//, '').replace(/"/g, '')}-${build}"`);
+  out.headers.delete('last-modified');
+  return staticAsset(out);
 }
 
 /** The scanner's document and the files only it loads. */

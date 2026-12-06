@@ -48,6 +48,21 @@ vi.mock('./rolling-move.ts', async (importOriginal) => {
   };
 });
 
+/** What each build of a pass was told about rolling: the replacement's builds come before its seed row. */
+const builds = vi.hoisted(() => new Map<string, (boolean | undefined)[]>());
+vi.mock('./builder.ts', async (importOriginal) => {
+  const original = await importOriginal<typeof import('./builder.ts')>();
+  return {
+    ...original,
+    buildArtifact: (...a: Parameters<typeof original.buildArtifact>) => {
+      const list = builds.get(a[1].passId) ?? [];
+      list.push(a[1].rolling);
+      builds.set(a[1].passId, list);
+      return original.buildArtifact(...a);
+    },
+  };
+});
+
 let kit: BroadcastKit;
 beforeAll(async () => {
   kit = await moveKit();
@@ -83,6 +98,18 @@ describe('identity move and rolling seeds', () => {
     ).not.toBeNull();
   });
 
+  it('builds the replacement of a rolling pass as rolling, and one of a plain pass as plain', async () => {
+    const { org, passes } = await orgWithPasses(kit, 2);
+    const [rolls, plain] = passes;
+    if (!rolls || !plain) throw new Error('Missing seeded pass');
+    await startRolling(kit, rolls);
+    await startAndRun(kit, org.id);
+    const first = await replacement(kit, rolls);
+    const second = await replacement(kit, plain);
+    expect(builds.get(first.id)?.[0]).toBe(true);
+    expect(builds.get(second.id)?.[0]).not.toBe(true);
+  });
+
   it('gives an org without passes.rolling a static replacement', async () => {
     const { org, passes } = await orgWithPasses(kit, 1);
     const [old] = passes;
@@ -90,6 +117,7 @@ describe('identity move and rolling seeds', () => {
     await startRolling(kit, old);
     await setLimit(kit.env.DB, org.id, 'passes.rolling', 0);
     const made = await moveAndVoid(org.id, old);
+    expect(builds.get(made.id)?.[0]).not.toBe(true);
     expect(await seedRows(made.id)).toBe(0);
     expect(await seedRows(old.id)).toBe(0);
   });

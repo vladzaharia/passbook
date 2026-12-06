@@ -249,6 +249,8 @@ export function addUndoWrites(g: Grant, c: UndoCommit): Grant {
       detail: JSON.stringify({
         kind: target.actionKind ?? 'check_in',
         ...(actor.apiKeyId ? { apiKeyId: actor.apiKeyId } : {}),
+        ...(approver ? { approvedBy: approver.id } : {}),
+        ...(actor.staff ? { staffId: actor.staff.id } : {}),
       }),
     }),
   ];

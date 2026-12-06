@@ -20,6 +20,16 @@ const PNG_1PX =
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==';
 
 const RULES: Rule[] = [
+  // The accepted passes feed (modules/scan/accepted-passes.ts): the org's brand and zone, and the clock the forms
+  // draw their dates at.
+  [/^scan\.getScanAcceptedPasses$/, /^org\.color$/, '#1f2937'],
+  [/^scan\.getScanAcceptedPasses$/, /^timeZone$/, 'America/Los_Angeles'],
+  [/^scan\.getScanAcceptedPasses$/, /(^|\.)now$/, '2026-12-05T18:00:00.000Z'],
+  [
+    /^scan\.getScanAcceptedPasses$/,
+    /(^|\.)assets\.(logo|art)$/,
+    '/api/v1/scan/accepted-passes/tpl/assets/logo.png?v=1',
+  ],
   // Training progress and sign-off (modules/scan/training-service.ts): the kit edition a person practised on, and the
   // console user who signed them off.
   [/^scan(-staff)?\./, /(^|\.)(progress\[\d+\]\.|items\[\d+\]\.)?kitEdition$/, '2026-12'],

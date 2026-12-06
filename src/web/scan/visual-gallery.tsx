@@ -18,6 +18,7 @@ import { ClosedVisual } from './visual-closed.tsx';
 import { DESK_PRACTICE_CASES, DeskPracticeVisual } from './visual-desk-practice.tsx';
 import { DOOR_CASES, DoorVisual } from './visual-door.tsx';
 import { lookFromUrl, recentRows, TINT, withCard, withGroup, withKind } from './visual-handheld.ts';
+import { BarVisual, barCase, pick } from './visual-input-bar.tsx';
 import { KioskVisual } from './visual-kiosk.tsx';
 import { VisualLookup } from './visual-lookup.tsx';
 import { OFFLINE_SCENARIOS, OfflineVisual } from './visual-offline.tsx';
@@ -276,7 +277,7 @@ export function ScanVisualGallery() {
   if (surface === 'override')
     return <OverrideVisual name={OVERRIDE_CASES.find((c) => c === params.get('case')) ?? 'dock'} />;
   if (surface === 'tray')
-    return <TrayVisual tray={TRAY_CASES.find((c) => c === params.get('case')) ?? 'enter'} />;
+    return <TrayVisual tray={pick(TRAY_CASES, params.get('case'), 'enter')} />;
   if (surface === 'accepted')
     return (
       <AcceptedVisual scenario={ACCEPTED_CASES.find((c) => c === params.get('case')) ?? 'start'} />
@@ -288,15 +289,12 @@ export function ScanVisualGallery() {
       />
     );
   if (surface === 'practice')
-    return (
-      <PracticeVisual scenario={PRACTICE_CASES.find((c) => c === params.get('case')) ?? 'start'} />
-    );
+    return <PracticeVisual scenario={pick(PRACTICE_CASES, params.get('case'), 'start')} />;
   if (surface === 'access')
-    return (
-      <AccessVisual scenario={ACCESS_SCENARIOS.find((c) => c === params.get('case')) ?? 'grant'} />
-    );
+    return <AccessVisual scenario={pick(ACCESS_SCENARIOS, params.get('case'), 'grant')} />;
   if (surface === 'door')
-    return <DoorVisual scenario={DOOR_CASES.find((c) => c === params.get('case')) ?? 'ready'} />;
+    return <DoorVisual scenario={pick(DOOR_CASES, params.get('case'), 'ready')} />;
+  if (surface === 'bar') return <BarVisual scenario={barCase(params.get('case'))} />;
   if (surface === 'offline')
     return (
       <OfflineVisual
