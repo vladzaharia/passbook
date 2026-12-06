@@ -83,7 +83,9 @@ export async function loadLobbyCard(
 ): Promise<LobbyInput> {
   const door = await loadDoorInput(ctx, row, req);
   const lobby = await lobbyHours(ctx.env.DB, row.org_id, row.mode, row.id);
-  const hours = weekLines(lobby?.hours ?? row.hours);
+  const hours = weekLines(lobby?.hours ?? row.hours, row.time_zone, ctx.clock.now());
+  if (hours.length > 0 && lobby?.name)
+    hours.push(CARD_COPY.hoursFrom.replace('{name}', lobby.name));
   const outside = lobby?.unstaffedText ?? null;
   const edition = editionOf({
     kind: 'lobby',

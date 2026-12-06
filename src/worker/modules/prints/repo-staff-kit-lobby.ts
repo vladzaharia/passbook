@@ -8,6 +8,8 @@ export interface LobbyHours {
   hours: string | null;
   /** What guests read outside them. */
   unstaffedText: string | null;
+  /** The Lobby's name, when its own hours were used. */
+  name: string | null;
 }
 
 /**
@@ -20,9 +22,9 @@ export async function lobbyHours(
   mode: Mode,
   sessionId: string,
 ): Promise<LobbyHours | null> {
-  const rows = await all<{ settings: string }>(
+  const rows = await all<{ settings: string; name: string }>(
     db,
-    `SELECT s.settings
+    `SELECT s.settings, s.name
        FROM scanning_devices d
        JOIN scanners s ON s.id = d.scanner_id AND s.org_id = d.org_id AND s.mode = d.mode
       WHERE d.session_id = ? AND d.org_id = ? AND d.mode = ?
@@ -38,7 +40,11 @@ export async function lobbyHours(
     if (!parsed.success) continue;
     const k = parsed.data;
     const own = k.staffedHours ?? k.hours;
-    return { hours: own ? JSON.stringify(own) : null, unstaffedText: k.help.unstaffedText || null };
+    return {
+      hours: own ? JSON.stringify(own) : null,
+      unstaffedText: k.help.unstaffedText || null,
+      name: own ? r.name : null,
+    };
   }
   return null;
 }

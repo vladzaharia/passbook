@@ -65,7 +65,7 @@ export function drawLines(
   return lines.length * lh;
 }
 
-/** The most whole items that join into `max` lines; no item is cut. */
+/** The most whole items that join into `max` lines; when some do not fit, the last line ends in "…". */
 export function fitItems(
   page: KitPage,
   items: readonly string[],
@@ -74,10 +74,35 @@ export function fitItems(
   max: number,
 ): string[] {
   for (let n = items.length; n > 0; n--) {
-    const lines = page.pen.wrap(items.slice(0, n).join(' · '), w, st);
+    const text = `${items.slice(0, n).join(' · ')}${n < items.length ? ' · …' : ''}`;
+    const lines = page.pen.wrap(text, w, st);
     if (lines.length <= max) return lines;
   }
-  return [];
+  return items.length > 0 ? page.pen.wrap(items.join(' · '), w, st, max) : [];
+}
+
+/**
+ * `text` in at most `max` lines. When it does not fit, whole sentences are kept, else whole words,
+ * and the last line ends in "…". Nothing is cut inside a word and no word is repeated.
+ */
+export function cutText(
+  page: KitPage,
+  text: string,
+  w: number,
+  st: TextStyle,
+  max: number,
+): string[] {
+  const all = page.pen.wrap(text, w, st);
+  if (all.length <= max) return all;
+  const sentences = text.split(/(?<=[.!?])\s+/).filter(Boolean);
+  const words = text.split(/\s+/).filter(Boolean);
+  for (const parts of [sentences, words]) {
+    for (let n = parts.length - 1; n > 0; n--) {
+      const lines = page.pen.wrap(`${parts.slice(0, n).join(' ')} …`, w, st);
+      if (lines.length <= max) return lines;
+    }
+  }
+  return page.pen.wrap(text, w, st, max);
 }
 
 /** The org's initial in an accent square. */

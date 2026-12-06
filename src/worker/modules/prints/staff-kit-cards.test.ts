@@ -1,72 +1,14 @@
-import { env } from 'cloudflare:test';
-import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
-import { embedFonts } from './pdf-fonts.ts';
-import { Pen } from './pdf-kit.ts';
 import { CARD_COPY } from './staff-kit-cards-copy.ts';
-import { cardsInput, lobbyInput } from './staff-kit-cards-fixtures.ts';
-import { weekLines } from './staff-kit-cards-hours.ts';
+import { cardsInput } from './staff-kit-cards-fixtures.ts';
 import { examplesOf } from './staff-kit-cards-rows.ts';
+import { boundsOf, iconsOf, pen, textsOf } from './staff-kit-cards-test-support.ts';
 import { iconArt } from './staff-kit-icons.ts';
-import { BLOCK_ICON, LOBBY_FACE, layoutLobbyCard } from './staff-kit-lobby.ts';
-import type { KitItem, KitPage } from './staff-kit-model.ts';
+import type { KitPage } from './staff-kit-model.ts';
 import { layoutPocketCards, PIECE, PIECE_GAP } from './staff-kit-pocket.ts';
 import { drawBack, drawFront } from './staff-kit-pocket-face.ts';
 import { type CardStock, FACE, INSET, SLOT } from './staff-kit-pocket-ui.ts';
-import { KIT_PAPER_MM, pt } from './staff-kit-tokens.ts';
-
-async function pen() {
-  const doc = await PDFDocument.create({ updateMetadata: false });
-  const fonts = await embedFonts(doc, env.ASSETS, true);
-  const dim = KIT_PAPER_MM.letter;
-  const page = doc.addPage([dim.w * 2.8346, dim.h * 2.8346]);
-  return new Pen(page, fonts, false, { lossy: false }, dim.h);
-}
-
-const textsOf = (items: readonly KitItem[]) =>
-  items.flatMap((i) => (i.k === 'text' ? [i.text] : []));
-const iconsOf = (items: readonly KitItem[]) =>
-  items.flatMap((i) => (i.k === 'icon' ? [i.name] : []));
-
-/** x, y, right and bottom of every item that puts ink down. */
-function boundsOf(p: Pen, items: readonly KitItem[]) {
-  return items.map((i) => {
-    switch (i.k) {
-      case 'rect':
-        return { x: i.box.x, y: i.box.y, r: i.box.x + i.box.w, b: i.box.y + i.box.h, i };
-      case 'text': {
-        const w = p.measure(i.text, i.st);
-        const bw = i.boxW ?? w;
-        const x =
-          i.align === 'center' ? i.x + (bw - w) / 2 : i.align === 'right' ? i.x + bw - w : i.x;
-        return { x, y: i.y, r: x + w, b: i.y + p.lineHeight(i.st), i };
-      }
-      case 'line':
-        return {
-          x: Math.min(i.x1, i.x2),
-          y: Math.min(i.y1, i.y2),
-          r: Math.max(i.x1, i.x2),
-          b: Math.max(i.y1, i.y2),
-          i,
-        };
-      case 'poly': {
-        const xs = i.pts.map((q) => q[0]);
-        const ys = i.pts.map((q) => q[1]);
-        return {
-          x: Math.min(...xs),
-          y: Math.min(...ys),
-          r: Math.max(...xs),
-          b: Math.max(...ys),
-          i,
-        };
-      }
-      case 'icon':
-        return { x: i.x, y: i.y, r: i.x + i.size, b: i.y + i.size, i };
-      default:
-        return { x: 0, y: 0, r: 0, b: 0, i };
-    }
-  });
-}
+import { pt } from './staff-kit-tokens.ts';
 
 describe('pocket card faces', () => {
   const draw = async (stock: CardStock, load: 'typical' | 'max') => {
@@ -175,14 +117,28 @@ describe('pocket card faces', () => {
     }
   });
 
-  it('never prints a cut rule on the CR80 front', async () => {
+  it('prints no cut text on any CR80 face at the typical load', async () => {
     const { out } = await draw('cr80', 'typical');
     for (const o of out) {
-      const cut = textsOf(o.page.items).filter(
-        (t) => t.endsWith('\u2026') && !t.includes('Northwind'),
-      );
-      expect(cut, o.role).toEqual([]);
+      const cut = textsOf(o.page.items).filter((t) => t.endsWith('\u2026'));
+      expect(cut, `${o.role} ${o.side}`).toEqual([]);
     }
+  });
+
+  it('shrinks a long org name to the minimum, then cuts it at a word with an ellipsis', async () => {
+    const p = await pen();
+    const { KitPage: Page } = await import('./staff-kit-model.ts');
+    const input = cardsInput('badge_insert');
+    const c = input.cards[0];
+    if (!c) throw new Error('no card');
+    const name = 'Northwind Westbrook Harbourside Community Wellness Collective';
+    const page = new Page(p, FACE.badge_insert);
+    drawFront(page, 'badge_insert', { ...input.meta, orgName: name }, c);
+    const shown = textsOf(page.items).find((t) => t.startsWith('Northwind'));
+    expect(shown?.endsWith('\u2026')).toBe(true);
+    const words = (shown ?? '').slice(0, -1).split(' ');
+    expect(name.startsWith(words.join(' '))).toBe(true);
+    expect(name.split(' ').slice(0, words.length)).toEqual(words);
   });
 
   it('carries the org name, accent and initial of each org', async () => {
@@ -241,71 +197,5 @@ describe('pocket card sheet', () => {
     const pages = layoutPocketCards(await pen(), cardsInput('cr80'));
     expect(pages).toHaveLength(8);
     for (const pg of pages) expect(pg.size).toEqual(FACE.cr80);
-  });
-});
-
-describe('Lobby card', () => {
-  it('is half-Letter landscape, two per sheet, with a dashed cut between', async () => {
-    expect(LOBBY_FACE).toEqual({ w: 215.9, h: 139.7 });
-    const sheets = layoutLobbyCard(await pen(), lobbyInput());
-    expect(sheets).toHaveLength(1);
-    const cut = sheets[0]?.items.find((i) => i.k === 'line' && i.dash);
-    expect(cut && cut.k === 'line' ? cut.y1 : 0).toBeCloseTo(139.7, 2);
-  });
-
-  it.each([
-    ['typical', 'standard'],
-    ['max', 'standard'],
-    ['max', 'large'],
-  ] as const)(
-    '%s load, %s size: six blocks, each with a 0.35 in icon, no codes, inside the page',
-    async (load, size) => {
-      const p = await pen();
-      const sheet = layoutLobbyCard(p, lobbyInput(load, size))[0];
-      const items = sheet?.items ?? [];
-      const text = textsOf(items)
-        .filter((t) => !/Printed /.test(t))
-        .join('\n');
-      for (const t of Object.values(CARD_COPY.blocks)) expect(text).toContain(t);
-      const blockIcons = items.filter(
-        (i) => i.k === 'icon' && Math.abs(i.size - BLOCK_ICON) < 0.01,
-      );
-      expect(blockIcons).toHaveLength(12);
-      for (const name of iconsOf(blockIcons))
-        expect(iconArt(name), name).not.toEqual(iconArt('no-such-icon'));
-      expect(text.match(/\b\d{4,}\b|[{}]|kiosk|customer/i)?.[0]).toBeUndefined();
-      for (const b of boundsOf(
-        p,
-        items.filter((i) => i.k !== 'line' || !i.dash),
-      )) {
-        expect(b.r).toBeLessThanOrEqual(215.9 + 0.01);
-        expect(b.b).toBeLessThanOrEqual(279.4 - 12.7 + 0.01);
-      }
-      const boxes = items.filter((i) => i.k === 'rect' && i.stroke && !i.fill);
-      expect(boxes.length).toBeGreaterThan(0);
-      for (const bx of boxes) if (bx.k === 'rect') expect(bx.box.w).toBeCloseTo(bx.box.h, 3);
-    },
-  );
-
-  it('keeps each face above its footer at the large size or falls back to standard', async () => {
-    const sheet = layoutLobbyCard(await pen(), lobbyInput('max', 'large'))[0];
-    const last = Math.max(
-      ...boundsOf(await pen(), sheet?.items ?? [])
-        .filter((b) => b.y < 139.7 - 1)
-        .map((b) => b.b),
-    );
-    expect(last).toBeLessThanOrEqual(139.7);
-  });
-
-  it('summarises a week of hours by runs of days', () => {
-    const raw = JSON.stringify({
-      mon: ['06:00-22:00'],
-      tue: ['06:00-22:00'],
-      wed: ['06:00-22:00'],
-      sat: ['08:00-18:00'],
-    });
-    expect(weekLines(raw)).toEqual(['Mon to Wed: 6 am to 10 pm', 'Sat: 8 am to 6 pm']);
-    expect(weekLines(null)).toEqual([]);
-    expect(weekLines('not json')).toEqual([]);
   });
 });

@@ -33,6 +33,7 @@ const WEEKDAY = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 
 /** "18:30" as "6:30 pm". */
 export function clock(hhmm: string): string {
+  if (hhmm === '24:00') return 'midnight';
   const [h = 0, m = 0] = hhmm.split(':').map(Number);
   const hour = h % 12 === 0 ? 12 : h % 12;
   return `${hour}${m ? `:${String(m).padStart(2, '0')}` : ''} ${h < 12 ? 'am' : 'pm'}`;

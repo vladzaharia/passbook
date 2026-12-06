@@ -115,16 +115,21 @@ function roleRows(role: Exclude<TrainingRole, 'scanner'>, inp: CardRowInput): Ca
     if (ids.length > MAX_BACK_ROWS) ids = ids.filter((id) => id !== 'mark_out');
   }
   if (role === 'manager' && !on.has('capacity')) ids = ids.filter((id) => id !== 'full');
-  return ids.slice(0, MAX_BACK_ROWS).map((id) => {
+  return ids.slice(0, MAX_BACK_ROWS).flatMap((id): CardRow[] => {
     const key = id as RoleId & keyof typeof ROLE_CARD_COPY;
     const copy = ROLE_CARD_COPY[key];
-    return {
-      id,
-      icon: printIcon(ROLE_CARD_ROW_ICONS[key]),
-      title: key === 'kiosk_sent' ? CARD_COPY.lobbySentTitle : copy.title,
-      body: key === 'open' ? '' : (resolve(copy.body, inp) ?? ''),
-      ...(key === 'open' ? { checks: CARD_COPY.openChecks } : {}),
-    };
+    // A row with nothing to say is left out, never printed as a bare title.
+    const body = key === 'open' ? '' : resolve(copy.body, inp);
+    if (body === null || (body === '' && key !== 'open')) return [];
+    return [
+      {
+        id,
+        icon: printIcon(ROLE_CARD_ROW_ICONS[key]),
+        title: key === 'kiosk_sent' ? CARD_COPY.lobbySentTitle : copy.title,
+        body,
+        ...(key === 'open' ? { checks: CARD_COPY.openChecks } : {}),
+      },
+    ];
   });
 }
 
@@ -132,9 +137,11 @@ function roleRows(role: Exclude<TrainingRole, 'scanner'>, inp: CardRowInput): Ca
 export function backRows(role: TrainingRole, inp: CardRowInput): CardRow[] {
   const rows = role === 'scanner' ? scannerRows(inp) : roleRows(role, inp);
   const picked = (inp.replaced[role] ?? []).slice(0, MAX_REPLACED) as readonly string[];
+  // A house rule a row already prints is not used again for a replaced row.
+  const spare = inp.houseRules.filter((t) => !rows.some((r) => r.body === t));
   let line = 0;
   return rows.map((r) => {
-    const text = inp.houseRules[line];
+    const text = spare[line];
     if (!picked.includes(r.id) || text === undefined) return r;
     line += 1;
     return { id: r.id, icon: CARD_COPY.houseRuleIcon, title: CARD_COPY.houseRule, body: text };
@@ -196,5 +203,5 @@ export function frontRows(
 export function footLine(role: TrainingRole, undoMinutes: number): string | null {
   if (role === 'kiosk') return null;
   // The print font has no command-key glyph.
-  return fill(ROLE_CARD_FOOT[role], undoMinutes).replace('\u2318', 'Cmd ');
+  return fill(ROLE_CARD_FOOT[role], undoMinutes).replace('\u2318', 'Ctrl or Cmd ');
 }

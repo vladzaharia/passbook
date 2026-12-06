@@ -6,7 +6,7 @@ import { drawItems } from './staff-kit-draw.ts';
 import { footer, type KitMeta, runningHead } from './staff-kit-furniture.ts';
 import { KitPage } from './staff-kit-model.ts';
 import { offsetItems } from './staff-kit-pocket.ts';
-import { blankLine, checkLine, drawLines } from './staff-kit-pocket-ui.ts';
+import { blankLine, checkLine, cutText, drawLines } from './staff-kit-pocket-ui.ts';
 import {
   type Grid,
   gridOfPage,
@@ -41,6 +41,7 @@ interface Ctx {
   body: ReturnType<typeof typeStyle>;
   box: number;
   input: LobbyInput;
+  outsideMax: number;
 }
 
 const lines = (c: Ctx, items: readonly string[], x: number, y: number, w: number) => {
@@ -74,7 +75,7 @@ const BLOCKS: Block[] = [
   {
     icon: 'square-pause',
     title: CARD_COPY.blocks.close,
-    draw: (c, x, y, w) => checks(c, CARD_COPY.close, x, y, w),
+    draw: (c, x, y, w) => lines(c, CARD_COPY.close, x, y, w),
   },
   {
     icon: 'clock',
@@ -84,7 +85,9 @@ const BLOCKS: Block[] = [
       let h = lines(c, hours.length > 0 ? hours : [CARD_COPY.hoursNone], x, y, w);
       if (outside) {
         h += lines(c, [CARD_COPY.outside], x, y + h + 0.8, w) + 0.8;
-        h += drawLines(c.page, c.page.pen.wrap(outside, w, c.body, 2), x, y + h, c.body) + 0.8;
+        h +=
+          drawLines(c.page, cutText(c.page, outside, w, c.body, c.outsideMax), x, y + h, c.body) +
+          0.8;
       }
       return h;
     },
@@ -105,6 +108,7 @@ function face(
   pen: Pen,
   input: LobbyInput,
   size: KitMeta['size'],
+  outsideMax = 3,
 ): { page: KitPage; bottom: number; limit: number } {
   const meta = { ...input.meta, size };
   const page = new KitPage(pen, LOBBY_FACE);
@@ -120,6 +124,7 @@ function face(
     body: typeStyle('caption', size),
     box: size === 'large' ? 3.2 : 2.8,
     input,
+    outsideMax,
   };
   const head = typeStyle('action', size);
   const w = g.span(4);
@@ -153,8 +158,11 @@ function face(
 /** The face at the card's size, or at the standard size when the large one does not fit. */
 export function layoutLobbyFace(pen: Pen, input: LobbyInput): KitPage {
   const first = face(pen, input, input.meta.size);
-  if (first.bottom <= first.limit || input.meta.size === 'standard') return first.page;
-  return face(pen, input, 'standard').page;
+  if (first.bottom <= first.limit) return first.page;
+  const std = input.meta.size === 'standard' ? first : face(pen, input, 'standard');
+  if (std.bottom <= std.limit) return std.page;
+  // Last resort: the unstaffed text gives up a line.
+  return face(pen, input, 'standard', 2).page;
 }
 
 /** Two faces per sheet, centred on the paper with a dashed cut line between them. */
@@ -169,8 +177,11 @@ export function layoutLobbyCard(pen: Pen, input: LobbyInput): KitPage[] {
     const page = new KitPage(pen, size);
     for (let j = 0; j < Math.min(2, n - i); j++)
       page.items.push(...offsetItems(f.items, x, y0 + j * LOBBY_FACE.h));
-    const cy = y0 + LOBBY_FACE.h;
-    page.line(x, cy, x + LOBBY_FACE.w, cy, COLORS.rule, pt(0.5), [1.5, 1.2]);
+    // The cut line only where a second face shares the sheet.
+    if (n - i > 1) {
+      const cy = y0 + LOBBY_FACE.h;
+      page.line(x, cy, x + LOBBY_FACE.w, cy, COLORS.rule, pt(0.5), [1.5, 1.2]);
+    }
     sheets.push(page);
   }
   return sheets;

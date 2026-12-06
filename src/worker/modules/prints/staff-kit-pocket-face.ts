@@ -1,7 +1,7 @@
 import { COLORS } from './pdf-kit.ts';
 import { CARD_COPY } from './staff-kit-cards-copy.ts';
 import { KIT_PRINT_COPY } from './staff-kit-copy.ts';
-import { type KitMeta, readableOn } from './staff-kit-furniture.ts';
+import { fitLine, type KitMeta, readableOn } from './staff-kit-furniture.ts';
 import type { KitPage } from './staff-kit-model.ts';
 import {
   blankLine,
@@ -18,6 +18,7 @@ import {
   sized,
 } from './staff-kit-pocket-ui.ts';
 import { verdictShape } from './staff-kit-tag.ts';
+import { pt } from './staff-kit-tokens.ts';
 
 /** The live area of a face: nothing is drawn outside it, and a badge insert keeps its top clear. */
 interface Geo {
@@ -50,10 +51,17 @@ function header(page: KitPage, g: Geo, meta: KitMeta, c: CardContent): number {
   const x = g.x + s + 2;
   const w = g.w - s - 2;
   const name = sized('semibold', 8.5, 1.15);
-  page.text(page.pen.wrap(meta.orgName, w, name, 1)[0] ?? '', x, g.top, name);
+  const fitted = fitLine(page.pen, meta.orgName, w, name, pt(6.5));
+  page.text(fitted.text, x, g.top, fitted.st);
   const eyebrow = sized('semibold', 7.5, 1.15, true);
-  const line = page.pen.wrap(`${CARD_COPY.role[c.role]} · ${meta.sessionName}`, w, eyebrow, 1)[0];
-  page.text(line ?? '', x, g.top + page.pen.lineHeight(name) + 0.3, eyebrow);
+  const line = fitLine(
+    page.pen,
+    `${CARD_COPY.role[c.role]} · ${meta.sessionName}`,
+    w,
+    eyebrow,
+    pt(6),
+  );
+  page.text(line.text, x, g.top + page.pen.lineHeight(fitted.st) + 0.3, line.st);
   rule(page, g, g.top + s + 1.2, meta.accent, 0.5);
   return g.top + s + 1.2 + 0.5 + 1.8;
 }
