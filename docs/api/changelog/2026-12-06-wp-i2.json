@@ -2,6 +2,30 @@
   "date": "2026-12-06",
   "changes": [
     {
+      "key": "GET /api/v1/me/access operation removed",
+      "class": "breaking",
+      "operationId": "me.getMeAccess",
+      "op": "GET /api/v1/me/access",
+      "change": "operation removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes 200.items[].livePaint: field removed",
+      "class": "breaking",
+      "operationId": "me.getMePasses",
+      "op": "GET /api/v1/me/passes",
+      "change": "200.items[].livePaint: field removed",
+      "note": ""
+    },
+    {
+      "key": "GET /api/v1/me/passes/{id} 200.livePaint: field removed",
+      "class": "breaking",
+      "operationId": "me.getMePassesById",
+      "op": "GET /api/v1/me/passes/{id}",
+      "change": "200.livePaint: field removed",
+      "note": ""
+    },
+    {
       "key": "POST /api/v1/scan/identify new operation",
       "class": "additive",
       "operationId": "scan.postScanIdentify",

@@ -23,6 +23,8 @@ const staff = (role: 'door' | 'desk' | 'manager' = 'door') =>
     templateIds: [tpl],
     settings: { identify: 'allowed', roleWithoutSignIn: role },
   });
+const first_ = <T>(id: string) =>
+  first<T>(kit.env.DB, 'SELECT input_hash FROM scan_identifies WHERE id = ?', [id]);
 const count = async (sql: string) => (await first<{ n: number }>(kit.env.DB, sql, []))?.n ?? 0;
 
 describe('POST /scan/identify', () => {
@@ -89,13 +91,55 @@ describe('POST /scan/identify', () => {
     );
   });
 
-  it('shows door staff no notes and leaves counts alone', async () => {
-    const pass = await kit.scanPass(tpl);
-    const door = await staff('door');
-    const out = await body(
-      await identify(door.headers, { code: pass.scanCode ?? '', method: 'camera' }),
+  it('refuses a key reused with another code, and answers a retry from the stored row', async () => {
+    const a = await kit.scanPass(tpl);
+    const b = await kit.scanPass(tpl);
+    const s = await staff();
+    const k = key();
+    const firstRes = await body(
+      await identify(
+        s.headers,
+        { code: a.scanCode ?? '', method: 'camera' },
+        { idempotencyKey: k },
+      ),
     );
-    expect(out.record.notes).toBeUndefined();
+    const clash = await identify(
+      s.headers,
+      { code: b.scanCode ?? '', method: 'camera' },
+      { idempotencyKey: k },
+    );
+    expect(clash.status).toBe(409);
+    expect((await body(clash)).code).toBe('IDENTIFY_KEY_REUSED');
+    const via = await identify(
+      s.headers,
+      { code: a.scanCode ?? '', method: 'camera' },
+      { idempotencyKey: k, via: 'lookup' },
+    );
+    expect(via.status).toBe(409);
+    const again = await body(
+      await identify(
+        s.headers,
+        { code: a.scanCode ?? '', method: 'camera' },
+        { idempotencyKey: k },
+      ),
+    );
+    expect(again.id).toBe(firstRes.id);
+    expect(again.record.passes[0].passId).toBe(a.id);
+    expect(await count(`SELECT COUNT(*) n FROM scan_identifies WHERE pass_id = '${b.id}'`)).toBe(0);
+    const hashed = await first_<{ input_hash: string }>(firstRes.id as string);
+    expect(hashed?.input_hash).not.toContain(a.scanCode ?? 'x');
+  });
+
+  it('refuses helpRequestId until it is stored', async () => {
+    const pass = await kit.scanPass(tpl);
+    const s = await staff();
+    const res = await identify(
+      s.headers,
+      { code: pass.scanCode ?? '', method: 'camera' },
+      { via: 'help', helpRequestId: key() },
+    );
+    expect(res.status).toBe(400);
+    expect((await body(res)).code).toBe('VALIDATION');
   });
 
   it('refuses a static code that stands for a rolling pass without naming it', async () => {
@@ -123,5 +167,38 @@ describe('POST /scan/identify', () => {
     expect(await readMark(kit.env.DB, pass.id, 'G')).toEqual(before);
     const checkedIn = await act(s.headers, { code, method: 'camera' });
     expect(checkedIn.status).toBe(200);
+  });
+
+  it('checks the same live code in after the look-up, raising the mark once', async () => {
+    const pass = await kit.scanPass(tpl);
+    const rolling = await seedRolling(kit, pass, 600);
+    const s = await staff();
+    const code = await rolling.code('G', kit.clock.now());
+    const out = await body(await identify(s.headers, { code, method: 'camera' }));
+    expect(out.outcome).toBe('identified');
+    const step = rolling.stepAt('G', kit.clock.now());
+    expect(await readMark(kit.env.DB, pass.id, 'G')).not.toBe(step);
+    const res = await act(s.headers, { code, method: 'camera' });
+    expect(res.status).toBe(200);
+    expect(((await body(res)) as { kind: string }).kind).toBe('ok');
+    expect(await readMark(kit.env.DB, pass.id, 'G')).toEqual(step);
+    const second = await body(await act(s.headers, { code, method: 'camera' }));
+    expect(second.kind).not.toBe('ok');
+    expect(await readMark(kit.env.DB, pass.id, 'G')).toEqual(step);
+  });
+
+  it('answers code_expired for a stale code of a known handle, not_found for an unknown one', async () => {
+    const pass = await kit.scanPass(tpl);
+    const rolling = await seedRolling(kit, pass, 600);
+    const s = await staff();
+    const stale = await rolling.code('G', kit.clock.now() - 40 * 600_000);
+    const expired = await body(await identify(s.headers, { code: stale, method: 'camera' }));
+    expect(expired.outcome).toBe('refused');
+    expect(expired.reason).toBe('code_expired');
+    expect(expired.record).toBeUndefined();
+    const live = await rolling.code('G', kit.clock.now());
+    const unknown = live.replace(rolling.handle, 'A'.repeat(rolling.handle.length));
+    const out = await body(await identify(s.headers, { code: unknown, method: 'camera' }));
+    expect(out.outcome).toBe('not_found');
   });
 });

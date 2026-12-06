@@ -17,13 +17,23 @@ export interface IdentifyLedgerRow {
   notesShown: number;
   recentShown: number;
   idempotencyKey: string;
+  inputHash: string;
 }
 
 /** The ledger row a retried read already wrote: the same actor and key. */
 export const identifyByKey = (db: D1Database, actorKey: string, key: string) =>
-  first<{ id: string; at: number }>(
+  first<{
+    id: string;
+    at: number;
+    outcome: IdentifyOutcome;
+    reason: string | null;
+    pass_id: string | null;
+    rolling_step: number | null;
+    input_hash: string | null;
+  }>(
     db,
-    'SELECT id, at FROM scan_identifies WHERE actor_key = ? AND idempotency_key = ?',
+    `SELECT id, at, outcome, reason, pass_id, rolling_step, input_hash FROM scan_identifies
+     WHERE actor_key = ? AND idempotency_key = ?`,
     [actorKey, key],
   );
 
@@ -61,6 +71,7 @@ export async function recordIdentify(
       'notes_shown',
       'recent_shown',
       'idempotency_key',
+      'input_hash',
       'at',
     ],
     [
@@ -80,6 +91,7 @@ export async function recordIdentify(
       row.notesShown,
       row.recentShown,
       row.idempotencyKey,
+      row.inputHash,
       row.at,
     ],
     { returning: ['id'] },
@@ -90,7 +102,7 @@ export async function recordIdentify(
     if (classifyD1Error(error)?.kind !== 'unique') throw error;
     const twin = await identifyByKey(ctx.env.DB, actor.actorKey, row.idempotencyKey);
     if (!twin) throw error;
-    return twin;
+    return { id: twin.id, at: twin.at };
   }
   return { id: row.id, at: row.at };
 }

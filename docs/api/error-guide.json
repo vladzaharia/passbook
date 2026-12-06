@@ -929,6 +929,12 @@
     "fix": "Use a staff scanner or the Console.",
     "retryable": false
   },
+  "IDENTIFY_KEY_REUSED": {
+    "title": "Request key already used",
+    "when": "The idempotency key was already used for a different code, pass or start.",
+    "fix": "Send the read again with a new idempotency key.",
+    "retryable": false
+  },
   "IDENTIFY_NOT_ALLOWED": {
     "title": "Look up not allowed",
     "when": "Neither this staff member nor this device may look people up.",

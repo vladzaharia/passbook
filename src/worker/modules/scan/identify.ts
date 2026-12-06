@@ -10,16 +10,18 @@ import {
 import { SCAN_IDENTIFY_COPY } from '../../../shared/copy/scan-identify.ts';
 import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import { isStaffDeviceRole } from '../../../shared/scan-roles.ts';
-import { ForbiddenError } from '../../platform/errors.ts';
+import { keyedDigest } from '../../platform/crypto.ts';
+import { BadRequestError, ConflictError, ForbiddenError } from '../../platform/errors.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import type { ScanActor } from './actor.ts';
 import { mayReadNotes } from './history-scope.ts';
+import type { ScanReason } from '../../../shared/contracts/scan-reasons.ts';
 import { classify, holderOf, passOf } from './identify-project.ts';
 import { mayIdentify } from './identify-scope.ts';
 import { noteOf } from './notes.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
-import { recordIdentify } from './repo-identify.ts';
+import { identifyByKey, recordIdentify } from './repo-identify.ts';
 import { readNotes } from './repo-notes.ts';
 import { scanReadAuthority } from './repo-read-authority.ts';
 import { HISTORY_READ } from './repo-scan-history.ts';
@@ -29,24 +31,22 @@ import { verifyRollingRead } from './rolling-verify.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 import { staleScanRead } from './stale-read.ts';
 
-const unknownRead = (ev: ScanEvaluation): ScanEvaluation => ({
-  outcome: { ...ev.outcome, kind: 'refused', reason: 'not_found', card: null, display: null },
-  evaluatedSnapshot: null,
-  credentialContext: null,
-});
+type Kind = ReturnType<typeof classify>;
+type Live = { kind: 'plain' } | { kind: 'live'; step: number } | { kind: 'failed'; known: boolean };
 
 /**
  * A code that is a rolling one must be live now. This reads the sealed row and checks the value; it
- * never raises the channel's mark, so the same step still checks the person in afterwards.
+ * never raises the channel's mark, so the same step still checks the person in afterwards. A value that
+ * fails on a handle that exists is `known`, as at the door: `code_expired`; otherwise the code is not found.
  */
 async function liveRolling(
   ctx: ServiceContext,
   actor: ScanActor,
   code: string,
-  passId: string,
-): Promise<{ step: number } | null | 'plain'> {
+  passId: string | null,
+): Promise<Live> {
   const rolled = classifyRollingRead(code);
-  if (rolled.kind !== 'rolling') return 'plain';
+  if (rolled.kind !== 'rolling') return { kind: 'plain' };
   const verdict = await verifyRollingRead(
     ctx,
     { orgId: actor.orgId, mode: actor.mode },
@@ -54,8 +54,14 @@ async function liveRolling(
     'access',
     ctx.clock.now(),
   );
-  return verdict.ok && verdict.passId === passId ? { step: verdict.step } : null;
+  if (verdict.ok && passId !== null && verdict.passId === passId)
+    return { kind: 'live', step: verdict.step };
+  return { kind: 'failed', known: verdict.ok || verdict.reason !== 'not_found' };
 }
+
+/** What a retry of a key must repeat: the same code, pass or tag, and the same start. A hash, never the code. */
+const inputHash = (ctx: ServiceContext, input: ScanIdentifyRequest['input'], via: string) =>
+  keyedDigest(ctx.env, 'scan-identify-input.v1', JSON.stringify({ input, via }));
 
 /** A tag linked to a person: the passes the resolve tried after the one it chose, up to the cap. */
 async function otherPasses(
@@ -76,9 +82,54 @@ async function otherPasses(
   return more;
 }
 
+type ResolveReq = Omit<Parameters<typeof resolveOutcome>[2], 'input'>;
+
+/** The record of one identified read: its passes, holder and recent scans, and the notes this actor may read. */
+async function project(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  base: ResolveReq,
+  input: ScanIdentifyRequest['input'],
+  first: ScanEvaluation,
+  step: number | null,
+): Promise<{ record: IdentifyRecord; notesShown: number } | null> {
+  const snapshot = first.evaluatedSnapshot?.pass;
+  if (!snapshot) return null;
+  const now = ctx.clock.now();
+  const rest = 'tag' in input ? await otherPasses(ctx, actor, base, first) : [];
+  const passes = [passOf(first, step !== null), ...rest.map((ev) => passOf(ev, false))].filter(
+    (p) => p !== null,
+  );
+  const head = holderOf(first);
+  const record: IdentifyRecord = {
+    holder: head.holder,
+    passes,
+    recent: head.recent.slice(0, IDENTIFY_RECENT_CAP),
+  };
+  let notesShown = 0;
+  if (mayReadNotes(actor, now)) {
+    const read = await readNotes(
+      ctx.env.DB,
+      scanReadAuthority(actor, { now, read: HISTORY_READ, templateId: snapshot.templateId }),
+      {
+        passId: snapshot.id,
+        templateId: snapshot.templateId,
+        generation: snapshot.credentialGeneration,
+        limit: PASS_NOTE_CAP,
+      },
+    );
+    if (!read.authorized) throw await staleScanRead(ctx, actor);
+    const items = read.rows.slice(0, IDENTIFY_NOTE_CAP).map((row) => noteOf(actor, row));
+    notesShown = items.length;
+    record.notes = { items, total: read.rows.length };
+  }
+  return { record, notesShown };
+}
+
 /**
  * `POST /scan/identify`: who is this, read-only. It resolves like the door does and shows the same
  * facts, but never writes a scan, a count, usage or a hub event, and never uses up a rolling step.
+ * A retried key is looked up first: the same input answers from the stored row, another input is refused.
  */
 export async function identify(
   ctx: ServiceContext,
@@ -92,71 +143,78 @@ export async function identify(
       SCAN_IDENTIFY_COPY.errors.IDENTIFY_NOT_ALLOWED,
       'IDENTIFY_NOT_ALLOWED',
     );
-  const { via, helpRequestId: _help, ...base } = req;
+  const { via, helpRequestId, ...base } = req;
+  if (helpRequestId !== undefined)
+    throw new BadRequestError('helpRequestId is not accepted yet.', 'VALIDATION');
   const input = base.input;
   assertPickAllowed(actor, input);
   await enforceRateLimit(ctx.env, 'RL_SCAN_LOOKUP', `identify:${actor.actorKey}`);
-  let first =
+  const hash = await inputHash(ctx, input, via);
+  const prior = await identifyByKey(ctx.env.DB, actor.actorKey, base.idempotencyKey);
+  if (prior && prior.input_hash !== hash)
+    throw new ConflictError(SCAN_IDENTIFY_COPY.errors.IDENTIFY_KEY_REUSED, 'IDENTIFY_KEY_REUSED');
+  const stored = prior?.outcome === 'identified' ? prior.pass_id : null;
+  const read = (): Promise<ScanEvaluation> =>
     'tag' in input
-      ? await resolveTag(ctx, actor, { ...base, input })
-      : await resolveOutcome(ctx, actor, { ...base, input });
-  let step: number | null = null;
-  let kind = classify(first);
-  if (kind.outcome === 'identified' && first.evaluatedSnapshot && 'code' in input) {
-    const rolled = await liveRolling(ctx, actor, input.code, first.evaluatedSnapshot.pass.id);
-    if (rolled === null) {
-      first = unknownRead(first);
-      kind = classify(first);
-    } else if (rolled !== 'plain') step = rolled.step;
-  }
-  const now = ctx.clock.now();
-  const method = 'tag' in input ? 'nfc' : input.method;
-  let record: IdentifyRecord | undefined;
-  let notesShown = 0;
-  if (kind.outcome === 'identified' && first.evaluatedSnapshot) {
-    const snapshot = first.evaluatedSnapshot.pass;
-    const rest = 'tag' in input ? await otherPasses(ctx, actor, base, first) : [];
-    const passes = [passOf(first, step !== null), ...rest.map((ev) => passOf(ev, false))].filter(
-      (p) => p !== null,
+      ? resolveTag(ctx, actor, { ...base, input })
+      : resolveOutcome(ctx, actor, {
+          ...base,
+          input: stored ? { passId: stored, method: input.method } : input,
+        });
+  if (prior && stored === null)
+    return {
+      id: prior.id,
+      at: prior.at,
+      outcome: prior.outcome,
+      ...(prior.reason ? { reason: prior.reason as ScanReason } : {}),
+    };
+  const first = await read();
+  let step: number | null = prior ? prior.rolling_step : null;
+  let kind: Kind = classify(first);
+  if (!prior && 'code' in input && classifyRollingRead(input.code).kind === 'rolling') {
+    const live = await liveRolling(
+      ctx,
+      actor,
+      input.code,
+      kind.outcome === 'identified' ? (first.evaluatedSnapshot?.pass.id ?? null) : null,
     );
-    const head = holderOf(first);
-    record = { holder: head.holder, passes, recent: head.recent.slice(0, IDENTIFY_RECENT_CAP) };
-    if (mayReadNotes(actor, now) || actor.staff?.identify === true) {
-      const read = await readNotes(
-        ctx.env.DB,
-        scanReadAuthority(actor, { now, read: HISTORY_READ, templateId: snapshot.templateId }),
-        {
-          passId: snapshot.id,
-          templateId: snapshot.templateId,
-          generation: snapshot.credentialGeneration,
-          limit: PASS_NOTE_CAP,
-        },
-      );
-      if (!read.authorized) throw await staleScanRead(ctx, actor);
-      const items = read.rows.slice(0, IDENTIFY_NOTE_CAP).map((row) => noteOf(actor, row));
-      notesShown = items.length;
-      record.notes = { items, total: read.rows.length };
-    }
+    if (live.kind === 'live') step = live.step;
+    else if (live.kind === 'failed' && kind.outcome !== 'refused')
+      kind = live.known
+        ? { outcome: 'refused', reason: 'code_expired' }
+        : { outcome: 'not_found', reason: 'not_found' };
   }
+  const shown =
+    kind.outcome === 'identified' ? await project(ctx, actor, base, input, first, step) : null;
+  if (prior)
+    return {
+      id: prior.id,
+      at: prior.at,
+      outcome: kind.outcome,
+      ...(kind.reason ? { reason: kind.reason } : {}),
+      ...(shown ? { record: shown.record } : {}),
+    };
+  const now = ctx.clock.now();
   const row = await recordIdentify(ctx, actor, {
     id: ctx.ids.ordered(now),
     at: now,
     outcome: kind.outcome,
     reason: kind.reason ?? null,
-    passId: record ? (first.evaluatedSnapshot?.pass.id ?? null) : null,
-    templateId: record ? (first.evaluatedSnapshot?.pass.templateId ?? null) : null,
-    method,
+    passId: shown ? (first.evaluatedSnapshot?.pass.id ?? null) : null,
+    templateId: shown ? (first.evaluatedSnapshot?.pass.templateId ?? null) : null,
+    method: 'tag' in input ? 'nfc' : input.method,
     via,
     rollingStep: step,
-    notesShown,
-    recentShown: record?.recent.length ?? 0,
+    notesShown: shown?.notesShown ?? 0,
+    recentShown: shown?.record.recent.length ?? 0,
     idempotencyKey: base.idempotencyKey,
+    inputHash: hash,
   });
   return {
     id: row.id,
     at: row.at,
     outcome: kind.outcome,
     ...(kind.reason ? { reason: kind.reason } : {}),
-    ...(record ? { record } : {}),
+    ...(shown ? { record: shown.record } : {}),
   };
 }

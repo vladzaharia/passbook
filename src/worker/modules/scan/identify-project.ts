@@ -50,7 +50,7 @@ export function passOf(ev: ScanEvaluation, rollingFresh: boolean): IdentifyPass 
   const reason = allowed ? undefined : (outcome.reason ?? undefined);
   return {
     passId: snapshot.pass.id,
-    title: card?.title ?? outcome.display?.identity.holder ?? snapshot.pass.displayTitle ?? '',
+    title: card?.title ?? outcome.display?.identity.holder ?? '',
     status: card?.status ?? statusOf(outcome.reason),
     validity: {
       from: card?.validFrom ?? checkIn?.validFrom ?? null,
