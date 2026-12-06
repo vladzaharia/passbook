@@ -114,7 +114,7 @@ export function StaffRosterRow({
         {hours}
       </div>
       <div role="cell" className="wl-c-trn">
-        {training ? <StaffTrainingCell rounds={training.rounds} /> : null}
+        {training ? <StaffTrainingCell rounds={training.rounds} zone={zone} /> : null}
       </div>
       <div role="cell" className="wl-c-today">
         {person.today > 0 ? (

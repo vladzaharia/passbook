@@ -3,6 +3,7 @@ import { Plus } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import type { BadgePolicy } from '@/shared/contracts/scan-badges.ts';
 import type { TrainingStaffRow } from '@/shared/contracts/scan-training-progress.ts';
+import { STAFF_TRAINING_COPY as TC } from '@/shared/copy/scan-practice-staff.ts';
 import { Button, InfoTip, Skeleton } from '@/web/ui/index.ts';
 import { StateView } from '@/web/ui/state-view.tsx';
 import { BADGE_ADMIN_COPY as C } from './badges/badge-copy.ts';
@@ -95,11 +96,11 @@ export function StaffRoster({
           <div className="wl-rgrid wl-rhead" role="row">
             <span role="columnheader">{C.headStaff}</span>
             <span role="columnheader">{C.headSignIn}</span>
-            <span role="columnheader" className={policy ? undefined : 'sr-only'}>
-              {C.headOverrides}
+            <span role="columnheader">
+              <span className={policy ? undefined : 'sr-only'}>{C.headOverrides}</span>
             </span>
             <span role="columnheader" className="wl-htrn">
-              Trained
+              {TC.head}
             </span>
             <span role="columnheader" className="wl-r wl-ctd">
               <span className="inline-flex items-center justify-end gap-1">

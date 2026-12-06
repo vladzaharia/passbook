@@ -12,6 +12,7 @@ import {
   UserRoundCheck,
 } from 'lucide-react';
 import type { TrainingStaffRow } from '@/shared/contracts/scan-training-progress.ts';
+import { STAFF_TRAINING_COPY as C } from '@/shared/copy/scan-practice-staff.ts';
 import { RowActions } from '@/web/ui/index.ts';
 import { BADGE_ADMIN_COPY } from './badges/badge-copy.ts';
 import type { ScanStaff } from './staff-dialogs.tsx';
@@ -78,7 +79,7 @@ export function StaffRowActions({
               ...(canSignOff(training) && !disabled
                 ? [
                     {
-                      label: 'Sign off',
+                      label: C.actionSignOff,
                       icon: UserRoundCheck,
                       onSelect: () =>
                         setDialog({
@@ -93,7 +94,7 @@ export function StaffRowActions({
               ...(canUndo(training)
                 ? [
                     {
-                      label: 'Undo sign-off',
+                      label: C.actionUndo,
                       icon: Undo2,
                       onSelect: () =>
                         setDialog({
@@ -108,7 +109,7 @@ export function StaffRowActions({
               ...(canReset(training)
                 ? [
                     {
-                      label: 'Reset practice',
+                      label: C.actionReset,
                       icon: RotateCcw,
                       onSelect: () =>
                         setDialog({

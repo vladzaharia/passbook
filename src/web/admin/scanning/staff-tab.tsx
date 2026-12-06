@@ -1,5 +1,5 @@
 import { keepPreviousData, useInfiniteQuery, useQueryClient } from '@tanstack/react-query';
-import { useCallback, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useOrgTimeZone } from '@/web/admin/settings/use-org-time-zone.ts';
 import { api } from '@/web/lib/api.ts';
 import { useDebounced } from '@/web/lib/debounce.ts';
@@ -26,13 +26,7 @@ import { StaffPinToolDialog } from './staff-pin-cells.tsx';
 import { StaffPinOnlyNotice } from './staff-pin-only-notice.tsx';
 import { StaffRoster } from './staff-roster.tsx';
 import type { StaffDialog } from './staff-row-actions.tsx';
-import {
-  matchesTrained,
-  TRAINED_OPTIONS,
-  type TrainedFilter,
-  trainingKey,
-  useTraining,
-} from './staff-training.ts';
+import { TRAINED_OPTIONS, type TrainedFilter, trainingKey, useTraining } from './staff-training.ts';
 import { StaffTrainingDialogs } from './staff-training-dialogs.tsx';
 
 const PAGE = 50;
@@ -105,8 +99,14 @@ function OrganizationStaff({
     placeholderData: keepPreviousData,
     refetchInterval: 30_000,
   });
-  const training = useTraining(orgId);
   const [trained, setTrained] = useState<TrainedFilter>('any');
+  const training = useTraining(orgId, { enabled: canRead });
+  const narrowed = trained === 'any' ? undefined : trained;
+  const matching = useTraining(orgId, {
+    enabled: canRead && narrowed !== undefined,
+    ...(narrowed ? { filter: narrowed } : {}),
+    q,
+  });
   const refresh = () => {
     void client.invalidateQueries({ queryKey });
     void client.invalidateQueries({ queryKey: trainingKey(orgId) });
@@ -116,8 +116,13 @@ function OrganizationStaff({
   const all =
     staff.data?.pages.flatMap((page) => page.items).filter((person) => person.orgId === orgId) ??
     [];
-  const rows =
-    trained === 'any' ? all : all.filter((p) => matchesTrained(training.byId.get(p.id), trained));
+  const rows = narrowed ? all.filter((p) => matching.byId.has(p.id)) : all;
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = staff;
+  // A filtered view reads on until every match is found, so a short first page never hides one.
+  useEffect(() => {
+    if (narrowed && matching.ready && hasNextPage && !isFetchingNextPage) void fetchNextPage();
+  }, [narrowed, matching.ready, hasNextPage, isFetchingNextPage, fetchNextPage]);
+  const settling = narrowed !== undefined && (!matching.ready || Boolean(hasNextPage));
   // No staff yet: the empty state and its Add button stand alone, without a banner or a search.
   const bare = !staff.isPending && !staff.isError && all.length === 0 && !q;
   return (
@@ -176,9 +181,9 @@ function OrganizationStaff({
             zone={zone}
             policy={policy}
             canManage={canManage}
-            loading={staff.isPending}
+            loading={staff.isPending || settling}
             fetching={staff.isFetching && !staff.isPending}
-            hasMore={staff.hasNextPage}
+            hasMore={narrowed ? false : staff.hasNextPage}
             loadingMore={staff.isFetchingNextPage}
             onLoadMore={() => void staff.fetchNextPage()}
             searching={Boolean(q) || trained !== 'any'}

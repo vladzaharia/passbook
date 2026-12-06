@@ -4,6 +4,7 @@ import {
   TrainingDetailSchema,
   type TrainingStaffRow,
 } from '@/shared/contracts/scan-training-progress.ts';
+import { STAFF_TRAINING_COPY as C } from '@/shared/copy/scan-practice-staff.ts';
 import { api } from '@/web/lib/api.ts';
 import { resetPracticeConfirm, undoSignOffConfirm } from '@/web/lib/confirms.ts';
 import { CheckboxField, ConfirmDialog, FormDialog, toast } from '@/web/ui/index.ts';
@@ -53,18 +54,18 @@ function SignOffDialog({
     <FormDialog
       open
       onOpenChange={(o) => !o && onClose()}
-      title={`Sign off ${dialog.name}`}
+      title={C.signOffTitle(dialog.name)}
       size="sm"
-      submitLabel="Sign off"
+      submitLabel={C.actionSignOff}
       busy={false}
       onSubmit={async () => {
-        if (picked.size === 0) throw new Error('Choose a round.');
+        if (picked.size === 0) throw new Error(C.chooseRound);
         try {
           await post(orgId, dialog.id, 'sign-off', [...picked]);
         } finally {
           onDone();
         }
-        toast.success('Signed off');
+        toast.success(C.toastSignedOff);
         onClose();
       }}
     >
@@ -118,7 +119,7 @@ export function StaffTrainingDialogs({
         } finally {
           onDone();
         }
-        toast.success(undo ? 'Sign-off undone' : 'Practice reset');
+        toast.success(undo ? C.toastUndone : C.toastReset);
       }}
     />
   );
