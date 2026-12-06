@@ -152,16 +152,19 @@ export async function runFresh<T>(
 /** The last minute of the window: the header chip turns gold. */
 export const ELEVATION_LAST_MS = 60_000;
 
+/** The window a confirmed sign-in counts for: the same one `isFreshSession` applies. */
+export const ELEVATION_WINDOW_MS = STEP_UP_SECONDS * 1000 - STEP_UP_MARGIN_MS;
+
 /** When the session's last proven sign-in stops counting as recent (ms), or null when it never counted. */
 export function elevationEndsAt(session: SessionResponse | undefined): number | null {
   if (!session?.authenticated || session.authTime == null) return null;
-  return session.authTime + STEP_UP_SECONDS * 1000;
+  return session.authTime + ELEVATION_WINDOW_MS;
 }
 
-/** Time left on the window, in ms; 0 once it lapsed or when there is none. */
+/** Time left on the window, in ms, within [0, window] (a skewed clock cannot overshoot); 0 when lapsed or none. */
 export function elevationLeftMs(session: SessionResponse | undefined, now: number): number {
   const ends = elevationEndsAt(session);
-  return ends == null ? 0 : Math.max(0, ends - now);
+  return ends == null ? 0 : Math.min(ELEVATION_WINDOW_MS, Math.max(0, ends - now));
 }
 
 /** `m:ss`, rounding up so the last second still reads 0:01. */

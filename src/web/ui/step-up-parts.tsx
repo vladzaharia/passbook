@@ -1,8 +1,7 @@
 import { KeyRound, Lock, ShieldAlert, ShieldCheck, ShieldHalf } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { STEP_UP_COPY } from '@/shared/copy/step-up.ts';
-import { STEP_UP_SECONDS } from '@/shared/sign-in.ts';
-import type { StepUpPhase } from '../lib/step-up.ts';
+import { ELEVATION_WINDOW_MS, type StepUpPhase } from '../lib/step-up.ts';
 import './step-up.css';
 
 type Shown = Exclude<StepUpPhase, 'idle'>;
@@ -72,10 +71,13 @@ export function StepUpBand({
   phase,
   breakGlass,
   leftMs,
+  known,
 }: {
   phase: Shown;
   breakGlass: boolean;
   leftMs: number;
+  /** False while the session is not cached yet: the ring keeps its slot but stays empty. */
+  known: boolean;
 }) {
   const b = bandFor(phase, breakGlass);
   const Icon = b.icon;
@@ -84,7 +86,9 @@ export function StepUpBand({
       <Icon aria-hidden className="size-4 shrink-0" />
       <span className="truncate">{b.label}</span>
       {phase === 'confirmed' ? (
-        <CountdownRing fraction={leftMs / (STEP_UP_SECONDS * 1000)} />
+        <span className={known ? undefined : 'invisible'}>
+          <CountdownRing fraction={leftMs / ELEVATION_WINDOW_MS} />
+        </span>
       ) : b.note ? (
         <span className="step-up-band-note">{b.note}</span>
       ) : null}
@@ -108,6 +112,7 @@ export function StepUpFacts({
   email,
   origin,
   validText,
+  known,
 }: {
   phase: Shown;
   label: string | undefined;
@@ -116,17 +121,19 @@ export function StepUpFacts({
   origin: string;
   /** Time left, shown on Confirmed in place of the destination. */
   validText: string;
+  /** False while the session is not cached yet: values keep their slots but stay blank. */
+  known: boolean;
 }) {
   const wrong = phase === 'wrong_account';
   return (
     <dl className="step-up-facts" data-phase={phase}>
       {label ? <Row k={FACTS.action}>{label}</Row> : null}
       <Row k={wrong ? FACTS.use : FACTS.account} hot={wrong}>
-        {email ?? ''}
+        {known ? (email ?? '') : ''}
       </Row>
       {phase === 'confirmed' ? (
         <Row k={FACTS.valid}>
-          <span className="font-mono tabular-nums">{FACTS.left(validText)}</span>
+          <span className="font-mono tabular-nums">{known ? FACTS.left(validText) : ''}</span>
         </Row>
       ) : (
         <Row k={FACTS.opens}>

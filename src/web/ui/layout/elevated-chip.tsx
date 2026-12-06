@@ -21,7 +21,7 @@ export function ElevatedChip({ now: fixed }: { now?: number }) {
     >
       <WalletArt size="xs" mood="happy" still beat={false} className="size-6 shrink-0" />
       <span className="max-sm:sr-only">{STEP_UP_COPY.chip.label}</span>
-      <span className="font-mono tabular-nums" role="timer" aria-label={STEP_UP_COPY.chip.label}>
+      <span className="font-mono tabular-nums" role="timer">
         {formatCountdown(left)}
       </span>
     </span>

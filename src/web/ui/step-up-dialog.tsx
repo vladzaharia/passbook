@@ -82,6 +82,7 @@ export function StepUpDialog({ size = 'auto' }: { size?: 'auto' | 'sheet' }) {
         ? (state.retry?.label ?? STEP_UP_COPY.states.confirmed.primary)
         : STEP_UP_COPY.states[phase].primary;
   const session = stepUpSessionPort()?.read();
+  const known = session?.authenticated === true;
   const origin = breakGlass ? window.location.host : STEP_UP_COPY.facts.polaris;
   const validText = formatCountdown(elevationLeftMs(session, now));
   const onPrimary = () => {
@@ -113,6 +114,7 @@ export function StepUpDialog({ size = 'auto' }: { size?: 'auto' | 'sheet' }) {
             phase={phase}
             breakGlass={breakGlass}
             leftMs={elevationLeftMs(session, now)}
+            known={known}
           />
           <HostedCard
             size="dialog"
@@ -136,6 +138,7 @@ export function StepUpDialog({ size = 'auto' }: { size?: 'auto' | 'sheet' }) {
               email={session?.authenticated ? session.user.primaryEmail : undefined}
               origin={origin}
               validText={validText}
+              known={known}
             />
             <div className={cn(DIALOG_ACTIONS, 'min-h-9')}>
               <Button ref={close} variant="outline" onClick={dismissStepUp}>

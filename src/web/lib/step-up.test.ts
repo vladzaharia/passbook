@@ -3,6 +3,7 @@ import type { SessionResponse } from '@/shared/contracts/session.ts';
 import { STEP_UP_SECONDS } from '@/shared/sign-in.ts';
 import {
   dismissStepUp,
+  ELEVATION_WINDOW_MS,
   elevationEndsAt,
   elevationLeftMs,
   formatCountdown,
@@ -11,6 +12,7 @@ import {
   requestStepUp,
   runFresh,
   runStepUpRetry,
+  STEP_UP_MARGIN_MS,
   setStepUpPhase,
   setStepUpSession,
   stepUpState,
@@ -146,12 +148,15 @@ describe('runFresh', () => {
 describe('elevation window', () => {
   it('counts the shared window from the last proven sign-in', () => {
     const ends = elevationEndsAt(session(1_000));
-    expect(ends).toBe(1_000 + STEP_UP_SECONDS * 1000);
-    expect(elevationLeftMs(session(1_000), 1_000 + 60_000)).toBe((STEP_UP_SECONDS - 60) * 1000);
+    expect(ends).toBe(1_000 + ELEVATION_WINDOW_MS);
+    expect(ELEVATION_WINDOW_MS).toBe(STEP_UP_SECONDS * 1000 - STEP_UP_MARGIN_MS);
+    expect(elevationLeftMs(session(1_000), 1_000 + 60_000)).toBe(ELEVATION_WINDOW_MS - 60_000);
+    // A client clock behind the server cannot overshoot the window.
+    expect(elevationLeftMs(session(1_000), 0)).toBe(ELEVATION_WINDOW_MS);
   });
 
   it('is zero once lapsed, without a sign-in time, or signed out', () => {
-    expect(elevationLeftMs(session(1_000), 1_000 + STEP_UP_SECONDS * 1000 + 1)).toBe(0);
+    expect(elevationLeftMs(session(1_000), 1_000 + ELEVATION_WINDOW_MS + 1)).toBe(0);
     expect(elevationLeftMs(session(null), 5)).toBe(0);
     expect(elevationLeftMs(undefined, 5)).toBe(0);
     expect(elevationEndsAt({ authenticated: false } as never)).toBeNull();

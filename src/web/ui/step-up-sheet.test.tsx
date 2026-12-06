@@ -1,6 +1,13 @@
 import { act, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
-import { dismissStepUp, requestStepUp, setStepUpPhase } from '../lib/step-up.ts';
+import type { SessionResponse } from '@/shared/contracts/session.ts';
+import {
+  dismissStepUp,
+  ELEVATION_WINDOW_MS,
+  requestStepUp,
+  setStepUpPhase,
+  setStepUpSession,
+} from '../lib/step-up.ts';
 import { StepUpDialog } from './step-up-dialog.tsx';
 
 afterEach(dismissStepUp);
@@ -45,13 +52,38 @@ describe('step-up dialog facts', () => {
     expect(panel).toHaveTextContent('Skips Polaris ID');
   });
 
-  it('turns the band to Elevated on Confirmed and Different account on wrong_account', async () => {
+  it('shows the live time left and ring on Confirmed, blank while the session is not cached', async () => {
+    const authTime = Date.now() - 60_000;
+    const session = {
+      authenticated: true,
+      user: { id: 'u', name: null, primaryEmail: 'sam@acme.example' },
+      roles: [],
+      csrfToken: 'c',
+      amr: 'oidc',
+      authTime,
+      expiresAt: authTime + 1e9,
+    } as unknown as SessionResponse;
+    let cached: SessionResponse | undefined;
+    setStepUpSession({ read: () => cached, refetch: async () => session });
     render(<StepUpDialog />);
     act(() => requestStepUp());
     const panel = await screen.findByRole('alertdialog');
     act(() => setStepUpPhase('confirmed'));
     expect(panel).toHaveTextContent('Elevated');
     expect(panel).toHaveTextContent('Valid');
+    expect(panel).not.toHaveTextContent('left');
+    expect(panel).not.toHaveTextContent('sam@acme.example');
+    cached = session;
+    act(() => setStepUpPhase('wrong_account'));
+    act(() => setStepUpPhase('confirmed'));
+    const minutes = Math.floor((ELEVATION_WINDOW_MS - 60_000) / 60_000);
+    expect(panel).toHaveTextContent(`${minutes}:`);
+    expect(panel).toHaveTextContent('left');
+    expect(panel).toHaveTextContent('sam@acme.example');
+    const ring = panel.querySelectorAll('.step-up-band circle')[1];
+    const dash = Number(ring?.getAttribute('stroke-dashoffset'));
+    const c = 2 * Math.PI * 7;
+    expect(dash / c).toBeCloseTo(60_000 / ELEVATION_WINDOW_MS, 1);
     act(() => setStepUpPhase('wrong_account'));
     expect(panel).toHaveTextContent('Use');
   });
