@@ -10593,6 +10593,7 @@
     "WALLET_PROJECTION_UNSUPPORTED"
   ],
   "scan post /kiosk/staff/exit": [
+    "BADGE_PIN_NOT_SET",
     "KIOSK_NOT_ALLOWED",
     "KIOSK_ONLY",
     "PIN_INVALID",
