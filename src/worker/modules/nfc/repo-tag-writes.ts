@@ -284,7 +284,7 @@ export async function boundPassOf(
   return r?.pass_id ?? null;
 }
 
-/** The tags of this job whose retained (foreign) seals were already opened: what the §4.1 cap counts. */
+/** The tags of this job whose retained (foreign) seals were opened and that are not completed yet: what the §4.1 cap counts. */
 export async function foreignOpenedRefs(
   db: D1Database,
   orgId: string,
@@ -295,7 +295,9 @@ export async function foreignOpenedRefs(
     db,
     `SELECT DISTINCT w.tag_ref FROM nfc_tag_writes w
      JOIN audit_log a ON a.target_id = w.id AND a.action = 'tag.password.opened'
-     WHERE w.org_id = ? AND w.mode = ? AND w.job_id = ? AND json_extract(a.detail, '$.source') = 'retained'`,
+     WHERE w.org_id = ? AND w.mode = ? AND w.job_id = ? AND json_extract(a.detail, '$.source') = 'retained'
+       AND NOT EXISTS (SELECT 1 FROM nfc_tag_writes c WHERE c.org_id = w.org_id AND c.mode = w.mode AND c.job_id = w.job_id
+       AND c.tag_ref = w.tag_ref AND c.state = 'completed')`,
     [orgId, mode, jobId],
   );
   return rows.map((r) => r.tag_ref);
