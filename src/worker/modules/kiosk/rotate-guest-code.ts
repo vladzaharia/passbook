@@ -9,7 +9,7 @@ import { GUEST_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 import type { ScopeArg } from '../passes/scope.ts';
 import type { Actor } from '../passes/service.ts';
 import { resolveTemplate } from '../passes/template-resolve.ts';
-import { liveGuestRow, swapGuestRow } from '../quad-codes/repo.ts';
+import { liveGuestRow, swapGuestRow } from '../quad-codes/repo-guest.ts';
 import { guestTextOfPlan, planGuestQuad, withQuadRetry } from '../quad-codes/service.ts';
 import { guestCodeSlot } from './guest-code.ts';
 import { countGuestCodeRotate } from './guest-code-limits.ts';

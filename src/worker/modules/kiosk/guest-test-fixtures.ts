@@ -1,5 +1,5 @@
 import type { Mode } from '../../../shared/contracts/common.ts';
-import { liveGuestRow, swapGuestRow } from '../quad-codes/repo.ts';
+import { liveGuestRow, swapGuestRow } from '../quad-codes/repo-guest.ts';
 import { guestTextOfPlan, planGuestQuad } from '../quad-codes/service.ts';
 import type { ScanKit } from '../scan/test-kit.ts';
 

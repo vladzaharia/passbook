@@ -1,7 +1,7 @@
 import { quadText } from '../../../shared/quad-code.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { quadOf } from './derive.ts';
-import { liveGuestRow } from './repo.ts';
+import { liveGuestRow } from './repo-guest.ts';
 
 /** `XXXX XXXX` of a pass's live guest code, derived at emit; null when the pass has none. */
 export async function guestTextOfPass(

@@ -19,10 +19,7 @@ import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { getHolderPass } from '../holders/repo.ts';
-import {
-  approveAppleRelease,
-  prepareAppleReleaseVersion,
-} from '../passes/apple-release-test-fixtures.ts';
+import { prepareAppleReleaseVersion } from '../passes/apple-release-test-fixtures.ts';
 import { createPassRow } from '../passes/create.ts';
 import {
   captureCredentialKeyEnv,
@@ -189,29 +186,6 @@ export async function makeLegacyScanPass(
     ),
   ]);
   return pass;
-}
-
-/** Publish scoped Apple heads, including a new generation when a head already exists. */
-export async function approveScanReleases(
-  kit: Kit,
-  templateId: string,
-  options: {
-    orgId?: string;
-    version?: string;
-    modes?: readonly ('live' | 'test')[];
-    db?: D1Database;
-  } = {},
-) {
-  const version = options.version ?? (await kit.registry.resolve(templateId)).version;
-  for (const mode of options.modes ?? ['live', 'test']) {
-    await approveAppleRelease(kit, {
-      templateId,
-      orgId: options.orgId ?? kit.org.id,
-      mode,
-      version,
-      db: options.db,
-    });
-  }
 }
 
 /** The passes kit plus a scan template factory, a real app with the scanner store, and fixtures. */

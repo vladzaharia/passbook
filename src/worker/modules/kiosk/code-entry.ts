@@ -3,7 +3,7 @@ import type { KioskCodeSchema, KioskViewSchema } from '../../../shared/contracts
 import { normaliseQuadCode } from '../../../shared/quad-code.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { quadRefsOf } from '../quad-codes/derive.ts';
-import { livePassOfGuestRefs } from '../quad-codes/repo.ts';
+import { livePassOfGuestRefs } from '../quad-codes/repo-guest.ts';
 import type { ScanActor } from '../scan/guard.ts';
 import { type OrgCodeReservation, refundOrgCodeMiss, reserveOrgCodeMiss } from './code-caps.ts';
 import {

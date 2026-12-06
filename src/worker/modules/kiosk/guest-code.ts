@@ -9,7 +9,8 @@ import { getPassForWrite } from '../passes/pass-access.ts';
 import { GUEST_CODE_KIND, GUEST_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 import type { ScopeArg } from '../passes/scope.ts';
 import { resolveTemplate } from '../passes/template-resolve.ts';
-import { type QuadPlan, setGuestExpiry } from '../quad-codes/repo.ts';
+import type { QuadPlan } from '../quad-codes/repo.ts';
+import { setGuestExpiry } from '../quad-codes/repo-guest.ts';
 import { guestTextOfPlan, planGuestQuad } from '../quad-codes/service.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 

@@ -1,5 +1,5 @@
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { retireExpiredGuestRows } from '../quad-codes/repo.ts';
+import { retireExpiredGuestRows } from '../quad-codes/repo-guest.ts';
 
 const BATCH = 500;
 

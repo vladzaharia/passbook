@@ -6,7 +6,7 @@ import { newPassCode } from '../passes/new-code.ts';
 import { kit as scanKit, setupActionFixture, tpl } from '../scan/act-test-fixtures.ts';
 import { clearSettingsCache } from '../settings/service.ts';
 import { handleQuadBackfill } from './jobs.ts';
-import { swapGuestRow } from './repo.ts';
+import { swapGuestRow } from './repo-guest.ts';
 import {
   planGuestQuad,
   planPassQuad,
