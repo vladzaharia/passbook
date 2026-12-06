@@ -1,4 +1,9 @@
-import type { OrgInvitation, OrgMember } from '@/shared/contracts/org-membership.ts';
+import {
+  ORG_ADD_ONS,
+  ORG_LEVELS,
+  type OrgInvitation,
+  type OrgMember,
+} from '@/shared/contracts/org-membership.ts';
 import {
   type FetchHandler,
   json,
@@ -6,6 +11,7 @@ import {
   type RenderAppOptions,
   renderApp as renderBaseApp,
 } from '@/web/lib/test-utils.tsx';
+import { fallbackInfo } from '@/web/ui/roles/role-set.ts';
 
 export function renderMembers(options: RenderAppOptions = {}) {
   return renderBaseApp('/admin/o/o1/members', {
@@ -57,7 +63,15 @@ export const invitation = (overrides: Partial<OrgInvitation> = {}): OrgInvitatio
   ...overrides,
 });
 
+/** The org's role catalogue with every role open. */
+export const openRoles = (orgId = 'o1') => ({
+  orgId,
+  levels: ORG_LEVELS.map(fallbackInfo),
+  addOns: ORG_ADD_ONS.map(fallbackInfo),
+});
+
 export const handlers = (extra: Record<string, FetchHandler> = {}) => ({
+  '/api/v1/orgs/o1/roles': () => json(openRoles()),
   '/api/v1/orgs/o1': () => json(org),
   '/api/v1/orgs/o1/workspace': () => json(org),
   '/api/v1/wallet-providers/accounts': (url: URL) =>

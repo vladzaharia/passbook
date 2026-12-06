@@ -11,7 +11,7 @@ const NAME: Record<ReportedHardware['kind'], string> = {
   hid: 'HID device',
   serial: 'Serial scanner',
   bluetooth: 'Bluetooth device',
-  display: 'Customer display',
+  display: 'Second display',
 };
 const STATE: Partial<Record<ReportedHardware['state'], string>> = {
   'needs-permission': 'needs access',

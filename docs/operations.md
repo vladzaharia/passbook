@@ -470,6 +470,10 @@ Spec and guide: `docs/importing-passes.md`, `docs/api.md` ("Import passes").
   sheet follows the connection's missing-record setting. Removals pause for a sheet version and log
   `CSV_EMPTY_SHEET` (no rows), `CSV_NO_LINKED_MATCH` (no linked pass is in the sheet) or `CSV_ROW_SHORT` (a row is
   shorter than the ID column); the run detail names the code.
+- **API connection** (`http-json`, full list): a linked record counts as gone after two complete runs in a row
+  without it, then follows the missing-record setting. Removals pause and log `REST_EMPTY_LIST` (empty list) or
+  `REST_NO_LINKED_MATCH` (no linked record listed); log events `connector.rest.empty_list`,
+  `connector.rest.no_linked_match`, `connector.rest.removals_relist`.
 - **Redirects**: `maxRedirects` on `createSafeFetch` (default 0, at most 5). A hop to another host drops every
   header except accept, accept-language and user-agent. Only GET and HEAD follow redirects; `Location` is
   never echoed.
