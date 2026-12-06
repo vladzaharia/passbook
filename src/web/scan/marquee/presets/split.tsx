@@ -1,6 +1,7 @@
+import { CustomerBuddy } from '../../live/customer-buddy.tsx';
 import { Body, Brand, Copy, type PresetComponent } from '../layer.tsx';
 import { SLOT } from '../slots.ts';
-import { DetailRows, PosterPane } from './parts.tsx';
+import { DetailRows, IdleBody, PosterPane } from './parts.tsx';
 import './split.css';
 
 /**
@@ -16,7 +17,18 @@ export const Split: PresetComponent = ({ c, live }) => {
         {showRows && c.rows ? <DetailRows rows={c.rows} /> : <PosterPane art={c.poster} />}
       </div>
       <Copy live={live} className="sp-v">
-        <Body c={c} />
+        {SLOT[c.tone].kind === 'idle' ? (
+          <IdleBody
+            c={c}
+            buddy={
+              <div aria-hidden="true" className="cstage-buddy">
+                <CustomerBuddy className="cstage-buddy-art" status="ready" replay={c.replay} />
+              </div>
+            }
+          />
+        ) : (
+          <Body c={c} />
+        )}
       </Copy>
     </>
   );

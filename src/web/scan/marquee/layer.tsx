@@ -25,6 +25,8 @@ export interface LayerContent {
   rows?: readonly { label: string; value: string }[] | undefined;
   /** Art for the poster pane (Split, Desk); the fixture art stands in until posters ship. */
   poster?: ReactNode | undefined;
+  /** The time of day beside the brand (Desk). */
+  clock?: string | undefined;
 }
 
 /** A preset lays out the whole layer: it gets the content and whether this is the live layer. */

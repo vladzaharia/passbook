@@ -3,7 +3,7 @@ import type { ScreenTone } from '../../result/screen-look.ts';
 import { Glyph } from '../glyphs.tsx';
 import { Body, Brand, Copy, type PresetComponent, wordsOf } from '../layer.tsx';
 import { SLOT } from '../slots.ts';
-import { DetailRows, PosterPane } from './parts.tsx';
+import { DetailRows, IdleBody, PosterPane } from './parts.tsx';
 import './desk.css';
 
 const BUDDY: Record<ScreenTone, CustomerBuddyStatus> = {
@@ -40,7 +40,10 @@ export const Desk: PresetComponent = ({ c, live }) => {
   return (
     <>
       <div className="dk-words">
-        <Brand c={c} />
+        <div className="dk-hd">
+          <Brand c={c} />
+          {c.clock ? <span className="clk">{c.clock}</span> : null}
+        </div>
         <Copy live={live} className="dk-copy">
           {verdict ? (
             <div className="bdy dk-vd">
@@ -71,17 +74,8 @@ export const Desk: PresetComponent = ({ c, live }) => {
             </div>
           ) : (
             <div className="dk-plain" data-kind={slot.kind}>
-              {slot.kind === 'idle' ? (
-                <div className="bdy">
-                  <div className="tx">
-                    <h1 className="hl">{words}</h1>
-                    {c.note ? <p className="ln">{c.note}</p> : null}
-                  </div>
-                </div>
-              ) : (
-                <Body c={c} />
-              )}
-              {buddy}
+              {slot.kind === 'idle' ? <IdleBody c={c} buddy={buddy} /> : <Body c={c} />}
+              {slot.kind === 'idle' ? null : buddy}
             </div>
           )}
         </Copy>

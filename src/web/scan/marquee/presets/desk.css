@@ -50,7 +50,6 @@
 }
 .cstage [data-preset="desk"] .dk-cols {
   display: grid;
-  flex: 1;
   align-self: stretch;
   align-items: stretch;
   min-height: 0;
@@ -65,7 +64,6 @@
   justify-content: space-between;
   gap: var(--s6);
   min-width: 0;
-  height: 100%;
 }
 .cstage [data-preset="desk"] .dk-plain {
   display: flex;
@@ -76,6 +74,22 @@
 .cstage [data-preset="desk"] .dk-plain > .bdy {
   flex: 1;
   justify-content: center;
+}
+.cstage [data-preset="desk"] .dk-hd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s4);
+}
+.cstage [data-preset="desk"] .dk-hd .clk {
+  color: var(--ink2);
+  font-size: var(--mq-meta);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.cstage [data-preset="desk"] .bdy.idle {
+  justify-content: space-between;
+  gap: var(--s6);
 }
 .cstage [data-preset="desk"] .dk-plain[data-kind="reading"] > .bdy {
   align-items: center;
@@ -107,4 +121,11 @@
   .cstage [data-preset="desk"] > .mq-poster {
     display: none;
   }
+}
+.cstage [data-preset="desk"] .mq-bfoot > .dk-buddy {
+  margin: 0;
+}
+.cstage [data-preset="desk"] .mq-bfoot > .dk-buddy .wl-buddy {
+  left: auto;
+  right: 0;
 }

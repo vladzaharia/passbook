@@ -37,7 +37,8 @@
   gap: 0;
   justify-content: center;
   padding: var(--s4) var(--s6);
-  background: var(--pk-surface-page);
+  font-size: var(--mq-line);
+  background: var(--pk-surface-raised);
   border: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
 }
 .cstage .mq-rows .sd-field {
@@ -56,10 +57,34 @@
   font: inherit;
 }
 .cstage .mq-rows .sd-field-label {
-  font-weight: 600;
+  font-weight: 500;
   color: var(--sd-muted);
 }
 .cstage .mq-rows .sd-field-value {
   color: var(--sd-strong);
   font-weight: 800;
+}
+/* Empty slots the Accepted here module (MQ7) and the reader cue (MQ5) fill; the preset only places them. */
+.cstage .mq-slot {
+  position: relative;
+  min-width: 0;
+}
+.cstage .mq-slot:empty {
+  min-height: 0;
+}
+.cstage .mq-bfoot {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--s4);
+  align-self: stretch;
+}
+.cstage .mq-bfoot > .mq-slot-cue {
+  flex: 1;
+}
+/* The amount label reads on dark: the accent lightened toward the text colour. */
+@media (prefers-color-scheme: dark) {
+  .cstage [data-preset] .cstage-draft-label {
+    color: color-mix(in srgb, var(--org) 55%, white);
+  }
 }

@@ -32,6 +32,7 @@ export interface MarqueeScreenProps {
   preset?: string | undefined;
   rows?: LayerContent['rows'];
   poster?: LayerContent['poster'];
+  clock?: string | undefined;
   style?: React.CSSProperties | undefined;
 }
 

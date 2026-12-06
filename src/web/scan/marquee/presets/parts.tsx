@@ -2,7 +2,8 @@ import type { ReactNode } from 'react';
 import { DisplayRowView } from '../../display/panel.tsx';
 import '../../display/display.css';
 import './parts.css';
-import type { LayerContent } from '../layer.tsx';
+import { ClockIcon } from '../glyphs.tsx';
+import { type LayerContent, wordsOf } from '../layer.tsx';
 
 /**
  * The poster pane. Posters (G6) are not in this wave: a layer's `poster` replaces the fixture art,
@@ -51,6 +52,32 @@ export function DetailRows({ rows }: { rows: NonNullable<LayerContent['rows']> }
           }}
         />
       ))}
+    </div>
+  );
+}
+
+/**
+ * The idle body shared by Split and Desk: welcome, the hours line, and two empty slots for the
+ * Accepted here module (MQ7) and the reader cue (MQ5). The Buddy sits with the cue.
+ */
+export function IdleBody({ c, buddy }: { c: LayerContent; buddy: ReactNode }) {
+  const { words } = wordsOf(c);
+  return (
+    <div className="bdy idle">
+      <div className="tx">
+        <h1 className="hl">{words}</h1>
+        {c.note ? (
+          <p className="ln">
+            <ClockIcon />
+            {c.note}
+          </p>
+        ) : null}
+      </div>
+      <div className="mq-slot mq-slot-accepted" />
+      <div className="mq-bfoot">
+        <div className="mq-slot mq-slot-cue" />
+        {buddy}
+      </div>
     </div>
   );
 }

@@ -1,5 +1,6 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
+import { CUSTOMER_COPY } from '../../../../shared/copy/scan-customer.ts';
 import { SCREEN, type ScreenTone } from '../../result/screen-look.ts';
 import { MarqueeScreen } from '../marquee-screen.tsx';
 import { SLOT } from '../slots.ts';
@@ -48,10 +49,46 @@ describe.each(['split', 'desk'])('%s preset', (preset) => {
     expect(container.textContent).not.toMatch(/Dana|expired/i);
     expect(container.textContent).toContain(SCREEN.rejected.title);
   });
+  it('puts the idle line and two empty slots on the idle screen', () => {
+    const { container } = render(
+      <MarqueeScreen {...base} preset={preset} tone="ready" note="Open until 10 PM" />,
+    );
+    expect(container.textContent).toContain('Open until 10 PM');
+    expect(container.querySelector('.mq-slot-accepted')?.childElementCount).toBe(0);
+    expect(container.querySelector('.mq-slot-cue')?.childElementCount).toBe(0);
+  });
+  it('holds with Already in, no frame and no times', () => {
+    const { container } = render(
+      <MarqueeScreen {...base} preset={preset} tone="undone" title="Already in" />,
+    );
+    expect(container.textContent).toContain('Already in');
+    expect(container.querySelector('.fr')).toBeNull();
+    expect(container.textContent).not.toMatch(/\d:\d\d|\bAM\b|\bPM\b/);
+  });
+  it('reads To pay on a review draft', () => {
+    const { container } = render(
+      <MarqueeScreen
+        {...base}
+        preset={preset}
+        tone="review"
+        draft={{ label: CUSTOMER_COPY.toPay, value: '$12.00' }}
+      />,
+    );
+    expect(container.textContent).toContain('To pay');
+  });
   it('swaps the poster art', () => {
     const { container } = render(
       <MarqueeScreen {...base} preset={preset} tone="ready" poster={<i data-testid="art" />} />,
     );
     expect(container.querySelector('[data-testid="art"]')).not.toBeNull();
+  });
+});
+
+describe('desk clock', () => {
+  it('shows the clock beside the brand, only on Desk', () => {
+    const desk = render(<MarqueeScreen {...base} preset="desk" tone="ready" clock="7:15 PM" />);
+    expect(desk.container.querySelector('.dk-hd .clk')?.textContent).toBe('7:15 PM');
+    const split = render(<MarqueeScreen {...base} preset="split" tone="ready" clock="7:15 PM" />);
+    expect(split.container.querySelector('.clk')).toBeNull();
   });
 });

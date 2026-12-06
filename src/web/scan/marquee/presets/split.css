@@ -49,3 +49,6 @@
     font-size: calc(var(--mq-verdict) * 1.3);
   }
 }
+.cstage [data-preset="split"] .bdy.idle {
+  justify-content: space-between;
+}
