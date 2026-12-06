@@ -54,17 +54,20 @@ export function setup() {
     releaseHelp: vi.fn(async () => req()),
     resolveHelp: vi.fn(async () => req({ state: 'approved', version: 2 })),
     cancelHelp: vi.fn(async () => req({ state: 'cancelled', version: 1 })),
+    approvalReceipts: vi.fn(async () => ({ items: [] as never[] })),
   };
   const onRing = vi.fn();
   const onRedeemed = vi.fn();
+  const stepUp = vi.fn(async () => null as never);
   const store = createHelpStore({
     api,
+    stepUp,
     now: () => now,
     newKey: () => `k${++keys}`,
     onRing,
     onRedeemed,
   });
-  return { api, store, onRing, onRedeemed, tick: (ms: number) => (now += ms) };
+  return { api, store, stepUp, onRing, onRedeemed, tick: (ms: number) => (now += ms) };
 }
 
 export const act = {

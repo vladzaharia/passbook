@@ -20,6 +20,8 @@ export const SCAN_HELP_COPY = {
   requester: {
     ask: 'Ask a manager',
     askHelp: 'Get help',
+    callManager: 'Call manager',
+    claimedBy: '{name} is coming',
     waiting: 'Waiting for a manager',
     claimed: 'A manager is coming',
     redeeming: 'Approved. Finishing.',

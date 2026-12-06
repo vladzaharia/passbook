@@ -149,10 +149,17 @@ describe('device socket', () => {
       data: JSON.stringify({ help: { id: 'h1', expiresAt: 9, level: 'escalated' } }),
     });
     s?.onmessage?.({ data: JSON.stringify({ help: { id: 'h1', state: 'approved' } }) });
+    s?.onmessage?.({ data: JSON.stringify({ help: { id: 'h1', state: 'coming' } }) });
+    s?.onmessage?.({ data: JSON.stringify({ help: { id: 'h1', noteId: 'n1' } }) });
+    s?.onmessage?.({ data: JSON.stringify({ approval: { id: 'o1' } }) });
+    s?.onmessage?.({ data: JSON.stringify({ approval: {} }) });
     s?.onmessage?.({ data: JSON.stringify({ help: { id: 'h1', level: 'loud' } }) });
     expect(onNudge.mock.calls).toEqual([
       [{ kind: 'helpRing', id: 'h1', expiresAt: 9, level: 'escalated' }],
-      [{ kind: 'helpState', id: 'h1' }],
+      [{ kind: 'helpState', id: 'h1', state: 'approved' }],
+      [{ kind: 'helpState', id: 'h1', state: 'coming' }],
+      [{ kind: 'helpNote', id: 'h1' }],
+      [{ kind: 'approval', id: 'o1' }],
     ]);
   });
 
