@@ -3,13 +3,14 @@ import {
   type TagWriteComplete,
   type TagWriteDone,
 } from '../../../shared/contracts/nfc-tag-writes.ts';
-import { exists, tenantCheck } from '../../platform/authority-cond.ts';
+import { exists } from '../../platform/authority-cond.ts';
 import { gte, lt } from '../../platform/authority-expr.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import { jobRow } from './repo-tag-jobs.ts';
+import { spareCheck } from './repo-tag-write-cap.ts';
 import { endWrite, type WriteRow } from './repo-tag-writes.ts';
 import { tagByRef, tagView } from './repo-tags.ts';
 import { addBind, tagSlot } from './repo-tags-write.ts';
@@ -83,17 +84,6 @@ async function bindOrSpare(
   };
 }
 
-/** A spare tag is unbound and not yet written in this job, at the moment of the commit (§1.3). */
-const spareChecks = (row: WriteRow) =>
-  tenantCheck(
-    'stale',
-    `NOT EXISTS (SELECT 1 FROM nfc_tags t JOIN tag_bindings b ON b.tag_id = t.id AND b.ended_at IS NULL
-        WHERE t.org_id = {org} AND t.mode = {mode} AND t.tag_ref = ?)
-      AND NOT EXISTS (SELECT 1 FROM nfc_tag_writes w WHERE w.org_id = {org} AND w.mode = {mode}
-        AND w.job_id = ? AND w.tag_ref = ? AND w.state = 'completed' AND w.id <> ?)`,
-    [row.tagRef, row.jobId, row.tagRef, row.id],
-  );
-
 async function commitWrite(
   ctx: ServiceContext,
   a: WriteAuthority,
@@ -112,7 +102,7 @@ async function commitWrite(
     [
       ...bind.checks,
       ...(bind.newTag && !bind.plan ? [tagSlot()] : []),
-      ...(spares ? [spareChecks(row)] : []),
+      ...(spares ? [spareCheck(row.jobId, row.tagRef, row.id)] : []),
     ],
     ['nfc_tag_writes', 'nfc_tags', 'tag_bindings', ...(job ? ['nfc_tag_jobs'] : [])],
     spares ? { lineage: 'TAG_HOLDER_CHANGED', stale: 'TAG_ALREADY_ASSIGNED' } : undefined,

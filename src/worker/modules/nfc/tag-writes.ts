@@ -7,7 +7,6 @@ import type {
   TagWriteStarted,
   TagWriteTier,
 } from '../../../shared/contracts/nfc-tag-writes.ts';
-import { tenantCheck } from '../../platform/authority-cond.ts';
 import { loadKekRing } from '../../platform/crypto.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import {
@@ -19,6 +18,7 @@ import {
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tagsRefusal } from './policy.ts';
 import { activeBinding } from './repo-tag-bindings.ts';
+import { oneHoldCheck } from './repo-tag-write-cap.ts';
 import {
   endWrite,
   insertWrite,
@@ -259,20 +259,10 @@ export async function startWrite(
     now,
     expiresAt: now + WRITE_HOLD_MS,
   };
-  // A write job takes one tag at a time: no other open hold of the job, checked where the hold is inserted.
   const g = writeGrant(
     ctx,
     a,
-    !spare && a.jobId
-      ? [
-          tenantCheck(
-            'stale',
-            `NOT EXISTS (SELECT 1 FROM nfc_tag_writes o WHERE o.org_id = {org} AND o.mode = {mode}
-              AND o.job_id = ? AND o.state = 'started' AND o.expires_at > ?)`,
-            [a.jobId, now],
-          ),
-        ]
-      : [],
+    !spare && a.jobId ? [oneHoldCheck(a.jobId, now)] : [],
     ['nfc_tag_writes'],
     { lineage: 'TAG_HOLDER_CHANGED', stale: 'TAG_WRITE_BUSY' },
   );
