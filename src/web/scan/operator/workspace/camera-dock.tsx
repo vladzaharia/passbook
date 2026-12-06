@@ -1,4 +1,4 @@
-import { Camera, X } from 'lucide-react';
+import { X } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { createPortal, flushSync } from 'react-dom';
 import { OPERATOR_COPY } from '../../../../shared/copy/scan-operator.ts';
@@ -56,56 +56,34 @@ export function useCamera(
   return { available, open, paused, start, close, videoRef };
 }
 
-/**
- * The camera over the record pane, and in the wide tier the dock button under the list that opens it.
- */
+/** Compact: the camera over the record pane. Wide, it is a card over the field (input-cards.tsx). */
 export function CameraDock({
   op,
   camera,
-  button,
 }: {
   op: ReturnType<typeof useOperator>;
   camera: CameraControl;
-  button: boolean;
 }) {
   const { state, runtime } = op;
-  if (!camera.available || !camera.videoRef) return null;
+  if (!camera.available || !camera.videoRef || !camera.open) return null;
   const pane = document.querySelector('[data-operator-record]');
-  return (
-    <>
-      {button ? (
-        <div className="op-dock">
-          <button
-            type="button"
-            className="op-dock-btn"
-            aria-disabled={camera.paused || undefined}
-            data-disabled={camera.paused || undefined}
-            onClick={camera.start}
-          >
-            <Camera aria-hidden />
-            {C.camera}
+  return pane
+    ? createPortal(
+        <div className="op-camera" data-testid="op-camera">
+          <CameraLayer
+            videoRef={camera.videoRef}
+            status={state.camera}
+            checking={false}
+            result={false}
+            reader={false}
+            onRetry={runtime.camera.start}
+          />
+          <button type="button" className="op-camera-close" onClick={camera.close}>
+            <X aria-hidden />
+            {C.closeCamera}
           </button>
-        </div>
-      ) : null}
-      {camera.open && pane
-        ? createPortal(
-            <div className="op-camera" data-testid="op-camera">
-              <CameraLayer
-                videoRef={camera.videoRef}
-                status={state.camera}
-                checking={false}
-                result={false}
-                reader={false}
-                onRetry={runtime.camera.start}
-              />
-              <button type="button" className="op-camera-close" onClick={camera.close}>
-                <X aria-hidden />
-                {C.closeCamera}
-              </button>
-            </div>,
-            pane,
-          )
-        : null}
-    </>
-  );
+        </div>,
+        pane,
+      )
+    : null;
 }
