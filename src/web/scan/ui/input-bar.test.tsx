@@ -160,6 +160,15 @@ describe('the input bar controls show only when they work', () => {
     expect(h.onReader).toHaveBeenCalledTimes(1);
   });
 
+  it('a tag write offers no camera, typing or reader, and labels NFC as writing', () => {
+    const facts = { ...factsOf({ reader: 'nfc' }, {}), writing: true };
+    const c = barControlsOf(facts);
+    expect(c).toEqual({ camera: null, nfc: 'write', type: false, reader: false });
+    render(<BarControls controls={c} nfcOn {...handlersOf()} />);
+    expect(screen.queryByTestId('bar-camera')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Writing NFC tag' })).toBeInTheDocument();
+  });
+
   it('NFC is enabled by a reader setting or a tags setting', () => {
     expect(nfcEnabled(sessionOf({ reader: 'nfc' }))).toBe(true);
     expect(nfcEnabled(sessionOf({ tags: { assign: 'desk' } }))).toBe(true);

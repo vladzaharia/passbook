@@ -19,6 +19,8 @@ export interface BarFacts {
   type: boolean;
   /** Another scanner feeds this device's scans (an Operator linked to a Scanner). */
   linked?: boolean;
+  /** A Console-started tag write holds the camera and screen: no camera, typing or reader, NFC writes. */
+  writing?: boolean;
 }
 
 /** The ways a device takes input: the shared list a screen shows, plus whether another scanner feeds it. */
@@ -42,7 +44,7 @@ export function waysOf(f: BarFacts): Ways {
 }
 
 export type CameraControl = 'on' | 'off' | 'unavailable';
-export type NfcControl = 'toggle' | 'read';
+export type NfcControl = 'toggle' | 'read' | 'write';
 
 export interface BarControls {
   camera: CameraControl | null;
@@ -56,6 +58,8 @@ export interface BarControls {
  * camera; a blocked or busy camera shows as unavailable, never hidden.
  */
 export function barControlsOf(f: BarFacts): BarControls {
+  if (f.writing && f.nfc.device !== null)
+    return { camera: null, nfc: 'write', type: false, reader: false };
   const camera: CameraControl | null = !f.hasCamera
     ? null
     : f.camera === 'disabled' || f.camera === 'off'

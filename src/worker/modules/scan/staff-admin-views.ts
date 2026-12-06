@@ -12,6 +12,7 @@ import {
   withKeyset,
 } from './history-row-evidence.ts';
 import { readOrgTimeZone } from './repo-org-clock.ts';
+import { readStaffCameras } from './repo-staff.ts';
 import { readStaffActivity, staffTimeZones } from './repo-staff-activity.ts';
 import type { StaffPage } from './repo-staff-page.ts';
 import { type AdminStaffResult, noStaff, staffItem } from './repo-staff-rows.ts';
@@ -39,10 +40,11 @@ export async function staffViews<T = never>(
     throw error;
   }
   const now = ctx.clock.now();
-  // One trip: the scanner zones, the org's own and `beside`.
-  const [zones, orgZone, extra] = await Promise.all([
+  // One trip: the scanner zones, the org's own, the stored camera defaults and `beside`.
+  const [zones, orgZone, cameras, extra] = await Promise.all([
     staffTimeZones(ctx.env.DB, consoleReadAuthority(ctx, actor)),
     readOrgTimeZone(ctx.env.DB, actor.orgId),
+    readStaffCameras(ctx.env.DB, actor.orgId),
     beside?.(),
   ]);
   const raws = await readStaffActivity(
@@ -80,7 +82,8 @@ export async function staffViews<T = never>(
           ? passless || evidence.get(raw.id)?.policy?.scannerNameVisible(name)
           : false;
       const item = staffItem(raw, shown ? name : null);
-      return item ? [item] : [];
+      const camera = item ? cameras.get(item.id) : undefined;
+      return item ? [camera ? { ...item, cameraDefault: camera } : item] : [];
     }),
   };
 }

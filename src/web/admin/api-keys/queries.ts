@@ -19,6 +19,8 @@ export type ApiKey = z.infer<typeof ApiKeySchema>;
 type Page = z.infer<typeof ApiKeyListSchema>;
 type KeyState = 'live' | 'revoked';
 const BASE = ['api-keys', 'context'] as const;
+/** The key every key list is cached under, for the lesson engine's reads. */
+export const API_KEYS_ROOT = BASE;
 
 /** The cache root: the host's client and mode follow `context`, so two clients never share an entry. */
 export function useKeysRoot() {
