@@ -3,6 +3,7 @@ import { HOLDER_COPY } from '../../shared/copy/holder.ts';
 import { toSvg } from '../../shared/pass-view/barcode-svg.ts';
 import { type BarcodeDrawing, parseBarcodeSvg } from '../../web/pass-card/barcode.tsx';
 import type { PresentationBarcode } from '../modules/public/presentation.ts';
+import { LiveCodeLockup } from '../../web/ui/live-code-mark.tsx';
 import { LIVE_PLATE_WORDS, LivePlate } from './live-plate.tsx';
 import { encodePresentationText } from './presentation-encoding.ts';
 
@@ -77,6 +78,9 @@ export function PresentationCode({
           </p>
         </div>
         <LivePlate />
+        <p className="live-brand" data-live-brand="">
+          <LiveCodeLockup size={24} scheme="light" decorative />
+        </p>
       </figure>
     );
   }

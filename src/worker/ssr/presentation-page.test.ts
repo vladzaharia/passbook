@@ -45,6 +45,15 @@ describe('presentation page', () => {
     expect(html).toMatch(/data-live-label="" aria-hidden="true"/);
   });
 
+  it('a rolling door view carries the LiveCode lockup under the code, hidden while waiting', () => {
+    const html = renderPresentationPage({ ...props, barcode: null, rolling: true });
+    expect(html).toMatch(/<p class="live-brand" data-live-brand=""><svg[^>]*height="24"/);
+    expect(html).toContain(
+      '[data-live][data-state=waiting] :is(.live-cue,.live-brand){display:none}',
+    );
+    expect(renderPresentationPage(props)).not.toContain('data-live-brand');
+  });
+
   it('forces the light theme, whatever the visitor chose', () => {
     expect(renderPresentationPage({ ...props, theme: 'dark' })).toContain('data-theme="light"');
   });

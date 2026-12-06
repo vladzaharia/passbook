@@ -1,0 +1,14 @@
+/* The pass code as text (pass-code-text.tsx, and its SSR twin in worker/ssr/pass-code-text.tsx). */
+.pb-code {
+  display: inline-flex;
+  gap: 0.5em;
+  font: 700 1.5rem / 1.2 "JetBrains Mono", ui-monospace, monospace;
+  letter-spacing: 0.02em;
+  color: inherit;
+}
+.pb-code-digit {
+  color: var(--pb-code-digit, var(--brand-quadcode-digit, #0076c3));
+}
+[data-theme="dark"] .pb-code-digit {
+  color: var(--pb-code-digit, var(--brand-quadcode-digit, #85c4ff));
+}

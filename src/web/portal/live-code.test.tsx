@@ -73,6 +73,14 @@ describe('LiveCode', () => {
     expect(screen.getByText('1:00')).toBeVisible();
   });
 
+  it('shows the LiveCode lockup, 24 px, under the code', async () => {
+    const { view } = setup([() => ok()]);
+    await screen.findByRole('img', { name: 'LiveCode' });
+    const lockup = view.container.querySelector('section > div:last-child svg');
+    expect(lockup?.getAttribute('height')).toBe('24');
+    expect(lockup?.getAttribute('aria-hidden')).toBe('true');
+  });
+
   it('never counts down past the rotation interval, even when the code stays valid longer', async () => {
     const reply = () =>
       new Response(JSON.stringify({ svg: SVG, refreshInMs: 61_500, validForMs: 165_000 }), {

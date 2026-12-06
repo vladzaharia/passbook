@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { HOLDER_LIVE_COPY as COPY } from '@/shared/copy/holder-live.ts';
 import { cn } from '../lib/cn.ts';
+import { useResolvedTheme } from '../lib/theme.tsx';
 import { Button, LivePlate, Skeleton } from '../ui/index.ts';
+import { LiveCodeLockup } from '../ui/live-code-mark.tsx';
 import { realClock, type TileClock, useHolderLive } from './use-holder-live.ts';
 
 const onNet = (cb: () => void) => {
@@ -77,6 +79,7 @@ export function LiveCode({
   className?: string;
 }) {
   const { state, retry, ref } = useHolderLive(passId, { clock, intervalS });
+  const theme = useResolvedTheme();
   const offline = useSyncExternalStore(onNet, isOffline, () => false);
   const live = state.kind === 'live';
   const now = useNow(clock, live);
@@ -154,6 +157,9 @@ export function LiveCode({
         >
           {live && !state.reconnecting ? clockText(left) : ''}
         </span>
+      </div>
+      <div className="flex justify-center pt-1">
+        <LiveCodeLockup size={24} scheme={theme} decorative />
       </div>
     </section>
   );
