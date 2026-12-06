@@ -111,12 +111,22 @@ describe('StaffStart', () => {
     expect(s.joinStaff).toHaveBeenCalledTimes(1);
   });
 
+  it('does not start by itself when linked to two organizations and only one has an event', async () => {
+    const s = setup({
+      orgs: [org(O1, 'Henry', [ev(S1, 'Front door')]), org(O2, 'Rain City', [])],
+    });
+    expect(await screen.findByRole('button', { name: 'Start' })).toBeInTheDocument();
+    expect(s.joins).toEqual([]);
+  });
+
   it('shows the sheet for several events and joins the chosen one', async () => {
     const user = userEvent.setup();
     const s = setup({
       orgs: [org(O1, 'Henry', [ev(S1, 'Front door'), ev(S2, 'Rear door', 'test')])],
     });
     await user.click(await screen.findByRole('combobox', { name: /Event/ }));
+    expect(screen.getByRole('option', { name: /Rear door/ })).toHaveTextContent('Test');
+    expect(screen.getByRole('option', { name: /Front door/ })).not.toHaveTextContent('Test');
     await user.click(screen.getByRole('option', { name: /Rear door/ }));
     await user.click(screen.getByRole('button', { name: 'Start' }));
     await waitFor(() => expect(s.joins).toEqual([S2]));

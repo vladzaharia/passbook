@@ -155,11 +155,10 @@ function ScanBoot() {
       />
     );
   // A scanner that ended (revoked, expired, signed out) sends a Polaris ID sign-in back to its events.
-  const staffEntry =
-    oidc &&
-    (session.phase === 'unpaired' ||
-      (session.phase === 'blocked' &&
-        (session.block === 'revoked' || session.block === 'signed_out')));
+  const endedScanner =
+    session.phase === 'blocked' && (session.block === 'revoked' || session.block === 'signed_out');
+  const staffEntry = oidc && (session.phase === 'unpaired' || (endedScanner && hasStaffLink));
+  const staffChecking = oidc && endedScanner && staffAccess.isPending;
   const card = preview ? (
     <PairConfirm
       scannerName={preview.scannerName}
@@ -193,13 +192,13 @@ function ScanBoot() {
         location.assign(`/scan?${query}`);
       }}
     />
-  ) : staffEntry && platform && !manageSettled ? (
+  ) : staffChecking || (staffEntry && platform && !manageSettled) ? (
     <StageChecking />
   ) : staffEntry && platform && (staffView === 'sheet' || (staffView === 'auto' && !canManage)) ? (
     <StaffStart
       userId={platform.user.id}
       join={session.joinStaff}
-      autoStart={!canManage}
+      autoStart={!canManage && session.phase === 'unpaired'}
       autoStarted={staffAutoStarted}
       onCancel={leavePairing}
       onUnavailable={leavePairing}

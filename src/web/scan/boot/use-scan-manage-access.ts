@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { useRef } from 'react';
 import { OrgMembershipListSchema } from '../../../shared/contracts/org-membership.ts';
 import { api } from '../../lib/api.ts';
 
@@ -13,7 +14,11 @@ export function useScanManageState(userId: string | undefined) {
     refetchOnWindowFocus: true,
     retry: false,
   });
-  const settled = !userId || (memberships.isFetchedAfterMount && !memberships.isFetching);
+  // Latched: a focus refetch must not unsettle the screen and drop what the person picked.
+  const latch = useRef<string | undefined>(undefined);
+  if (!userId || (memberships.isFetchedAfterMount && !memberships.isFetching))
+    latch.current = userId;
+  const settled = !userId || latch.current === userId;
   const canManage =
     !!userId &&
     memberships.isSuccess &&

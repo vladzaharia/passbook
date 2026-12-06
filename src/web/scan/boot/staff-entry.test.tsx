@@ -84,6 +84,35 @@ describe('staff entry on /scan', () => {
     expect(await screen.findByTestId('scan-staff-scope')).toBeInTheDocument();
   });
 
+  it('does not rejoin by itself after the link scanner was revoked', async () => {
+    const s = setup({
+      scanner: () => problem(401, 'SCANNER_REVOKED', 'Revoked.'),
+      access: linked(ev(S1, 'Front door')),
+    });
+    expect(await screen.findByTestId('scan-staff-scope')).toBeInTheDocument();
+    expect(await screen.findByRole('button', { name: 'Start' })).toBeEnabled();
+    expect(s.joins).toEqual([]);
+  });
+
+  it('keeps Scanner unavailable for a removed scanner of a person with no staff link', async () => {
+    setup({ scanner: () => problem(401, 'SCANNER_REVOKED', 'Revoked.') });
+    expect(await screen.findByText('Scanner unavailable')).toBeInTheDocument();
+    expect(screen.queryByText(/No scanning access/)).toBeNull();
+  });
+
+  it('keeps the sheet and the chosen event across a window focus refetch', async () => {
+    const user = userEvent.setup();
+    setup({ access: linked(ev(S1, 'Front door'), ev(S2, 'Rear door')) });
+    await user.click(await screen.findByRole('combobox', { name: /Event/ }));
+    await user.click(screen.getByRole('option', { name: /Rear door/ }));
+    await act(async () => {
+      window.dispatchEvent(new Event('focus'));
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    expect(screen.queryByTestId('scan-checking')).toBeNull();
+    expect(screen.getByRole('combobox', { name: /Event/ })).toHaveTextContent('Rear door');
+  });
+
   it('starts a staff-only person at once with one event', async () => {
     const s = setup({ access: linked(ev(S1, 'Front door')) });
     await waitFor(() =>

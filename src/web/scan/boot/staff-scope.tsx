@@ -159,7 +159,10 @@ export function StaffStart({
       .finally(() => setBusy(false));
   };
   const orgs = access.data ? staffOrgs(access.data) : null;
-  const only = orgs?.length === 1 && orgs[0]?.sessions.length === 1 ? orgs[0].sessions[0] : null;
+  const only =
+    access.data?.orgs.length === 1 && orgs?.length === 1 && orgs[0]?.sessions.length === 1
+      ? orgs[0].sessions[0]
+      : null;
   const refused = isApiError(access.error) && [401, 403].includes(access.error.status);
   useEffect(() => {
     if (refused) onUnavailable();
