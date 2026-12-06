@@ -1,5 +1,5 @@
-import { beforeEach, describe, expect, it } from 'vitest';
-import { fakeAuth } from '../../../../test/helpers/index.ts';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { fakeAuth, makeOrg } from '../../../../test/helpers/index.ts';
 import type { ScanManifest } from '../../../passkit/types.ts';
 import { KioskConfigSchema } from '../../../shared/contracts/scan-kiosk.ts';
 import {
@@ -7,7 +7,8 @@ import {
   KioskScreenInfoSchema,
 } from '../../../shared/contracts/scan-kiosk-screen.ts';
 import { createApp } from '../../app.ts';
-import { run } from '../../platform/db.ts';
+import { first, run } from '../../platform/db.ts';
+import * as builder from '../passes/builder.ts';
 import { createScannerStore } from '../scan/auth-store.ts';
 import { ORIGIN, type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import { pairKiosk } from './lookup-test-fixtures.ts';
@@ -107,5 +108,106 @@ describe('KioskConfig.screen', () => {
     await run(kit.env.DB, "UPDATE templates SET status = 'archived' WHERE id = ?", [ids[1] ?? '']);
     screen = (await configOf(k.headers)).config.screen;
     expect((screen?.passes.length ?? 0) + (screen?.more ?? 0)).toBe(13);
+  });
+
+  describe('scope', () => {
+    const noIds = (text: string, ...ids: string[]) => {
+      for (const id of ids) expect(text).not.toContain(id);
+    };
+    const mutate = async (id: string, set: string) => {
+      const other = await makeOrg(kit.fx);
+      await run(kit.env.DB, `UPDATE templates SET ${set.replace('OTHER', other.id)} WHERE id = ?`, [
+        id,
+      ]);
+    };
+
+    it('leaves out another org, a blueprint and an unshared platform template', async () => {
+      const foreign = await kit.scanTemplate('Foreign', SCAN);
+      const blueprint = await kit.scanTemplate('Blueprint', SCAN);
+      const hidden = await kit.scanTemplate('Hidden', SCAN);
+      const k = await pairKiosk(
+        kit,
+        templateId,
+        {},
+        { templateIds: [templateId, foreign, blueprint, hidden] },
+      );
+      await mutate(foreign, "org_id = 'OTHER'");
+      await mutate(blueprint, 'blueprint = 1');
+      await mutate(hidden, 'org_id = NULL, shared = 0');
+      const { config, text } = await configOf(k.headers);
+      expect(config.screen?.passes.length ?? 0).toBeLessThanOrEqual(1);
+      noIds(text, templateId, foreign, blueprint, hidden);
+    });
+
+    it('lists a shared platform template and not an unshared one', async () => {
+      const shared = await kit.scanTemplate('Shared', SCAN);
+      const hidden = await kit.scanTemplate('Hidden', SCAN);
+      const k = await pairKiosk(kit, templateId, {}, { templateIds: [shared, hidden] });
+      await mutate(shared, 'org_id = NULL, shared = 1');
+      await mutate(hidden, 'org_id = NULL, shared = 0');
+      const { config, text } = await configOf(k.headers);
+      expect(config.screen?.passes.length ?? 0).toBeLessThanOrEqual(1);
+      noIds(text, shared, hidden);
+    });
+
+    it('lists an event-only door by the event templates', async () => {
+      const other = await kit.scanTemplate('Event pass', SCAN);
+      const event = await kit.event({ templateIds: [other] });
+      const k = await pairKiosk(kit, templateId, {}, { templateIds: [], eventId: event.id });
+      const { config, text } = await configOf(k.headers);
+      expect(config.screen?.passes).toHaveLength(1);
+      noIds(text, other, templateId, event.id);
+    });
+
+    it('does not widen a restricted door that has accept-all on', async () => {
+      const extra = await kit.scanTemplate('Extra', SCAN);
+      const k = await pairKiosk(
+        kit,
+        templateId,
+        {},
+        { templateIds: [templateId], settings: { acceptAllTemplates: true } },
+      );
+      const { config, text } = await configOf(k.headers);
+      expect(config.screen?.passes).toHaveLength(1);
+      noIds(text, extra, templateId);
+    });
+
+    it('accept-all lists the org and shared platform templates only', async () => {
+      const foreign = await kit.scanTemplate('Foreign', SCAN);
+      const hidden = await kit.scanTemplate('Hidden', SCAN);
+      const blueprint = await kit.scanTemplate('Blueprint', SCAN);
+      const shared = await kit.scanTemplate('Shared', SCAN);
+      await mutate(foreign, "org_id = 'OTHER'");
+      await mutate(hidden, 'org_id = NULL, shared = 0');
+      await mutate(blueprint, 'blueprint = 1');
+      await mutate(shared, 'org_id = NULL, shared = 1');
+      const k = await pairKiosk(
+        kit,
+        templateId,
+        {},
+        { templateIds: [], settings: { acceptAllTemplates: true } },
+      );
+      const { config, text } = await configOf(k.headers);
+      const eligible = await first<{ n: number }>(
+        kit.env.DB,
+        `SELECT COUNT(*) AS n FROM templates WHERE status = 'active' AND blueprint = 0
+           AND id IN (?, ?, ?, ?, ?, ?) AND (org_id = ? OR (org_id IS NULL AND shared = 1))`,
+        [templateId, foreign, hidden, blueprint, shared, kit.template.id, kit.org.id],
+      );
+      expect(eligible?.n).toBeGreaterThanOrEqual(2);
+      expect(config.screen?.passes).toHaveLength(eligible?.n ?? -1);
+      noIds(text, templateId, foreign, hidden, blueprint, shared);
+    });
+
+    it('returns the config without a screen when the build fails', async () => {
+      const k = await pairKiosk(kit, templateId);
+      const spy = vi.spyOn(builder, 'resolveTemplate').mockRejectedValue(new Error('boom'));
+      try {
+        const { config } = await configOf(k.headers);
+        expect(config.screen).toBeUndefined();
+      } finally {
+        spy.mockRestore();
+      }
+    });
   });
 });

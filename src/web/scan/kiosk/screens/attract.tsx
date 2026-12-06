@@ -92,7 +92,10 @@ export function Attract({
   const offline = !state.net.online;
   const info = lobbyScreen(
     cfg?.screen,
-    camera !== 'unavailable' && camera !== 'disabled' && camera !== 'blocked',
+    camera !== 'unavailable' &&
+      camera !== 'disabled' &&
+      camera !== 'blocked' &&
+      camera !== 'decoder_failed',
     nfc,
   );
   const size = useModuleSize();

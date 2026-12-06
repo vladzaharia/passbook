@@ -41,7 +41,7 @@ function lineOf(value: unknown): string | null {
   return PLAIN.safeParse(cut).success ? cut : null;
 }
 
-/** Template ids this door accepts, in the session's list order; `all` when it takes any pass type. */
+/** Template ids this door accepts, in the resolved scope's order; `all` when it takes any pass type. */
 async function acceptedIds(
   ctx: ServiceContext,
   actor: ScanActor,
@@ -50,17 +50,12 @@ async function acceptedIds(
   const session = scanner
     ? await scanningSessionForDevice(ctx.env.DB, actor.orgId, scanner.id)
     : null;
-  if (session) {
-    const accepts = session.accepts
-      ? (JSON.parse(session.accepts) as { templateIds?: string[] })
-      : null;
-    if (accepts) return { sessionKey: session.id, ids: accepts.templateIds ?? [] };
-    const settings = JSON.parse(session.settings) as { acceptAllTemplates?: boolean };
-    return { sessionKey: session.id, ids: settings.acceptAllTemplates === true ? 'all' : [] };
-  }
-  const key = scanner?.id ?? actor.actorKey;
-  if (actor.templateIds.length > 0) return { sessionKey: key, ids: actor.templateIds };
-  return { sessionKey: key, ids: actor.settings.acceptAllTemplates === true ? 'all' : [] };
+  const sessionKey = session?.id ?? scanner?.id ?? actor.actorKey;
+  const ids = [
+    ...new Set([...actor.templateIds, ...(actor.events ?? []).flatMap((e) => e.templateIds)]),
+  ];
+  if (ids.length > 0) return { sessionKey, ids };
+  return { sessionKey, ids: actor.settings.acceptAllTemplates === true ? 'all' : [] };
 }
 
 async function passOf(
@@ -104,12 +99,21 @@ async function revOf(ctx: ServiceContext, body: Omit<KioskScreenInfo, 'rev'>): P
 
 /**
  * `KioskConfig.screen`: what Accepted here and How to scan draw. The forms lead, pass types follow; no
- * template id leaves the server (G13 contract 1.2, 2).
+ * template id leaves the server (G13 contract 1.2, 2). A failure leaves the screen out, not the config.
  */
 export async function kioskScreenInfo(
   ctx: ServiceContext,
   actor: ScanActor,
-): Promise<KioskScreenInfo> {
+): Promise<KioskScreenInfo | undefined> {
+  try {
+    return await buildScreen(ctx, actor);
+  } catch {
+    ctx.log.error('kiosk.screen_failed', { orgId: actor.orgId, code: 'KIOSK_SCREEN_FAILED' });
+    return undefined;
+  }
+}
+
+async function buildScreen(ctx: ServiceContext, actor: ScanActor): Promise<KioskScreenInfo> {
   const scanner = actor.scanner;
   const settings = kioskSettingsOf(actor);
   const status = scanner
@@ -130,9 +134,10 @@ export async function kioskScreenInfo(
           const row = byId.get(id);
           return row ? [row] : [];
         });
+  const shown = ordered.slice(0, KIOSK_ACCEPTED_PASS_CAP);
   const accent = (await orgBrandOf(ctx, actor.orgId)).accent;
   const resolved = (
-    await Promise.all(ordered.map((r) => passOf(ctx, actor, r, sessionKey, accent)))
+    await Promise.all(shown.map((r) => passOf(ctx, actor, r, sessionKey, accent)))
   ).filter((p): p is KioskAcceptedPass => p !== null);
   // The session's order holds; an `all` door lists by name, which the query already did.
   const nfcTags =
@@ -140,8 +145,8 @@ export async function kioskScreenInfo(
     (await entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic'));
   const body = {
     media: kioskMediaOf({ hasPasses: resolved.length > 0, nfcTags }),
-    passes: resolved.slice(0, KIOSK_ACCEPTED_PASS_CAP),
-    more: Math.min(100, Math.max(0, resolved.length - KIOSK_ACCEPTED_PASS_CAP)),
+    passes: resolved,
+    more: Math.min(100, Math.max(0, ordered.length - shown.length)),
     ways,
     // LiveCode wiring arrives with G13.
     liveCodeMark: false,

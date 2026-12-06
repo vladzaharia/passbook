@@ -16,7 +16,7 @@ afterEach(cleanup);
 
 const draw = (
   screen: typeof SCREEN_INFO | undefined,
-  camera: 'live' | 'unavailable',
+  camera: 'live' | 'unavailable' | 'decoder_failed',
   nfc = false,
 ) =>
   render(
@@ -56,6 +56,13 @@ describe('Lobby accepted here and how to scan', () => {
     const c = draw(SCREEN_CAMERA_ONLY, 'live');
     expect(c.querySelector('[data-testid="kiosk-accepted"]')?.textContent).not.toContain(
       'Card or tag',
+    );
+  });
+
+  it('a camera that failed to decode is not live: no print tile', () => {
+    const c = draw(SCREEN_INFO, 'decoder_failed', true);
+    expect(c.querySelector('[data-testid="kiosk-accepted"]')?.textContent).not.toContain(
+      'Printed pass',
     );
   });
 

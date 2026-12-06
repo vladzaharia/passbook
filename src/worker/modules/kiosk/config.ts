@@ -75,6 +75,7 @@ export async function kioskConfig(ctx: ServiceContext, actor: ScanActor): Promis
           agreements: await agreementTexts(ctx, actor, settings.walkIn.agreementIds),
         }
       : null;
+  const screen = await kioskScreenInfo(ctx, actor);
   return KioskConfigSchema.parse({
     name: scanner.name,
     mode,
@@ -94,6 +95,6 @@ export async function kioskConfig(ctx: ServiceContext, actor: ScanActor): Promis
     readerEpoch: await readerEpochOf(ctx.env.DB, actor.orgId, scanner.id),
     type: 'kiosk',
     view: typeView('kiosk', entitlements, mode),
-    screen: await kioskScreenInfo(ctx, actor),
+    ...(screen ? { screen } : {}),
   });
 }
