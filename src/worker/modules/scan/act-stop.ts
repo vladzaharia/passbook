@@ -39,6 +39,8 @@ export interface StopContext {
   history?: PreloadedDisplayHistory;
   photo: PreparedPhotoGrant | null;
   countMiss?: boolean;
+  /** The missed code was a typed QuadCode. */
+  quadMiss?: boolean;
   suppressCounts?: boolean;
   dayStart?: number;
   action: ResolvedScanAction | null;
@@ -125,7 +127,9 @@ export async function finishStop(
       : {}),
   });
   // Counted by the same batch, right after the statement that closes the scan.
-  const miss = s.countMiss ? grantMiss(g, finalized, ctx, authority.actor, ctx.clock.now()) : null;
+  const miss = s.countMiss
+    ? grantMiss(g, finalized, ctx, authority.actor, ctx.clock.now(), s.quadMiss === true)
+    : null;
   if (ledger && retention) {
     ledgerEvent(g, ledger, s.scanId, stop.kind, stop.reason);
     g.include(...retentionProofParts(retention));

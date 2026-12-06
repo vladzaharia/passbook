@@ -2,7 +2,7 @@ import { stmt } from '../../platform/db.ts';
 import { ELIGIBLE, JOINS, PROJECTION } from './repo-lookup.ts';
 
 /**
- * The pass behind a typed QuadCode, by its keyed reference under every live key version. A retired row is
+ * The pass behind a typed QuadCode, by its keyed reference under every live key version. An expired row is a miss. A retired row is
  * returned too, flagged, so the door can say the code was replaced; a print row carries the print's state.
  * A live row is preferred over a retired one.
  */
@@ -11,6 +11,7 @@ export const byQuadRefStmt = (
   orgId: string,
   mode: 'live' | 'test',
   refs: readonly string[],
+  now: number,
 ) =>
   stmt(
     db,
@@ -21,7 +22,8 @@ export const byQuadRefStmt = (
     )} FROM pass_quad_codes q JOIN passes p ON p.id = q.pass_id
   LEFT JOIN pass_prints pr ON pr.id = q.print_id AND q.source = 'print' ${JOINS}
   WHERE q.org_id = ? AND q.mode = ? AND p.org_id = q.org_id AND p.mode = q.mode
+    AND (q.expires_at IS NULL OR q.expires_at > ?)
     AND q.quad_ref IN (${refs.map(() => '?').join(',')}) AND ${ELIGIBLE}
   ORDER BY q.retired_at IS NULL DESC LIMIT 1`,
-    [orgId, mode, ...refs],
+    [orgId, mode, now, ...refs],
   );

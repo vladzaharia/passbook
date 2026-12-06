@@ -3,11 +3,12 @@ import type { ScanCodeInput } from '../../../shared/contracts/scan-act.ts';
 import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import { loadKekRing } from '../../platform/crypto.ts';
 import { type SqlValue, stmt } from '../../platform/db.ts';
+import type { AppError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { credentialRefKeysetInitializeStmt } from '../passes/repo-credential-keyset.ts';
 import type { Pass } from '../passes/repo-map.ts';
 import { printCodeRefs } from '../prints/codes.ts';
-import { refuseOverQuadCap, typedQuadRefs } from '../quad-codes/caps.ts';
+import { quadCapError, typedQuadRefs } from '../quad-codes/caps.ts';
 import {
   type CredentialTombstoneSnapshot,
   captureCredentialTombstoneSnapshot,
@@ -101,6 +102,7 @@ export async function planCandidateReads(
   ];
   const matchKinds: NonNullable<Candidate['matchedBy']>[] = [];
   let rollingRead: RollingParsed | null = null;
+  let capError: AppError | null = null;
   let capacityInput: CandidateMatchInput | null = null;
   if ('passId' in input) {
     stmts.push(byIdStmt(db, actor.orgId, input.passId));
@@ -137,9 +139,12 @@ export async function planCandidateReads(
         matchKinds.push('serial');
       }
       if (quadRefs.length > 0) {
-        await refuseOverQuadCap(ctx, actor.orgId, actor.mode);
-        stmts.push(byQuadRefStmt(db, actor.orgId, actor.mode, quadRefs));
-        matchKinds.push('quad');
+        // Over the cap only the quad read is skipped: a number or code of the same shape still resolves.
+        capError = await quadCapError(ctx, actor.orgId, actor.mode);
+        if (!capError) {
+          stmts.push(byQuadRefStmt(db, actor.orgId, actor.mode, quadRefs, ctx.clock.now()));
+          matchKinds.push('quad');
+        }
       }
       if (printRefs.length > 0) {
         stmts.push(byPrintHashStmt(db, actor.orgId, printRefs, actor.mode));
@@ -208,7 +213,10 @@ export async function planCandidateReads(
           return current.map((candidate) => Object.assign(candidate, refs, { matchedBy }));
         if (!otherMode.length) otherMode = hit.map((c) => Object.assign(c, { matchedBy }));
       }
-      return otherMode.map((candidate) => Object.assign(candidate, refs));
+      const found = otherMode.map((candidate) => Object.assign(candidate, refs));
+      // Nothing else matched while typed quads are closed: the read says so instead of a plain miss.
+      if (capError && found.length === 0) throw capError;
+      return found;
     },
   };
 }
@@ -217,9 +225,12 @@ export async function findCandidates(
   actor: ScanActor,
   input: ScanCodeInput,
   refs: CredentialTombstoneSnapshot,
+  /** Only resolve keeps a retired QuadCode row, to answer that the code was replaced. */
+  keepReplaced = false,
 ): Promise<Candidate[] | null> {
   const plan = await planCandidateReads(ctx, actor, input, refs);
-  return plan.stmts.length ? plan.finish(await ctx.env.DB.batch(plan.stmts)) : null;
+  const found = plan.stmts.length ? plan.finish(await ctx.env.DB.batch(plan.stmts)) : null;
+  return keepReplaced || !found ? found : found.filter((candidate) => !candidate.quadRetired);
 }
 
 export const accepts = (actor: ScanActor, pass: Pass) =>

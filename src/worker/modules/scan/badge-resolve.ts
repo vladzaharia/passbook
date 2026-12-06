@@ -2,10 +2,11 @@ import type { BadgeFactor } from '../../../shared/contracts/assurance.ts';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import { type BadgePolicy, BadgeReadSchema } from '../../../shared/contracts/scan-badges.ts';
 import { classifyRollingRead } from '../../../shared/rolling-code.ts';
+import { isKioskRole } from '../../../shared/scan-roles.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { scanCodeDigest } from '../passes/scan-code-at-rest.ts';
 import { printCodeRefs } from '../prints/codes.ts';
-import { typedQuadRefs } from '../quad-codes/caps.ts';
+import { countOrgQuadMiss, refuseOverQuadCap, typedQuadRefs } from '../quad-codes/caps.ts';
 import { type BadgeCommit, type BadgeSunUse, badgeCommit } from './badge-commit.ts';
 import { passActive } from './badge-pass-active.ts';
 import {
@@ -94,6 +95,7 @@ async function codeTarget(
   ctx: ServiceContext,
   scope: BadgeScope,
   raw: string,
+  method: 'camera' | 'wedge' | 'nfc',
 ): Promise<Target | BadgeRefusal> {
   const rolling = classifyRollingRead(raw);
   if (rolling.kind === 'rolling')
@@ -120,14 +122,25 @@ async function codeTarget(
     }
     return { factor: 'static', passId: facts.id, facts, sun: null };
   }
-  const quadRefs = await typedQuadRefs(ctx.env, scope.orgId, scope.mode, {
-    method: 'manual',
-    code: raw,
-  });
+  // A QuadCode is typed: only a keyboard wedge, and never on a kiosk, reads one as a badge.
+  const quadRefs =
+    method === 'wedge' && !isKioskRole(scope.burnAs?.role)
+      ? await typedQuadRefs(ctx.env, scope.orgId, scope.mode, { method: 'manual', code: raw })
+      : [];
   if (quadRefs.length > 0) {
+    await refuseOverQuadCap(ctx, scope.orgId, scope.mode);
     // A typed QuadCode is a static factor, or a printed one for a print's row: neither rolls.
-    const quad = await badgePassByQuadRef(ctx.env.DB, scope.orgId, scope.mode, quadRefs);
-    if (!quad) return notAccepted('not_found');
+    const quad = await badgePassByQuadRef(
+      ctx.env.DB,
+      scope.orgId,
+      scope.mode,
+      quadRefs,
+      ctx.clock.now(),
+    );
+    if (!quad) {
+      await countOrgQuadMiss(ctx, scope.orgId, scope.mode);
+      return notAccepted('not_found');
+    }
     return {
       factor: quad.printStatus === undefined ? 'static' : 'printed',
       passId: quad.id,
@@ -151,7 +164,7 @@ function tagTarget(
 ): Promise<Target | BadgeRefusal> | BadgeRefusal {
   const read = tagReadOf(tag, ctx.env);
   if (!read) return notAccepted('tag_refused');
-  if ('code' in read) return codeTarget(ctx, scope, read.code);
+  if ('code' in read) return codeTarget(ctx, scope, read.code, 'nfc');
   return tagIdentityTarget(ctx, scope, tag, 'sun' in read);
 }
 
@@ -194,7 +207,7 @@ async function classify(
   const target =
     'tag' in parsed.data
       ? await tagTarget(ctx, scope, parsed.data.tag)
-      : await codeTarget(ctx, scope, parsed.data.code);
+      : await codeTarget(ctx, scope, parsed.data.code, parsed.data.method);
   if ('ok' in target) return target;
   if (!target.passId) return notAccepted('not_linked');
   const db = ctx.env.DB;

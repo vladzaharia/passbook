@@ -102,7 +102,7 @@ async function evaluateObserved(
     return stop('refused', 'not_accepted');
   const all =
     options.candidateRead === undefined
-      ? await findCandidates(ctx, actor, input, refs)
+      ? await findCandidates(ctx, actor, input, refs, true)
       : options.candidateRead.candidates;
   if (!all) return stop('refused', 'not_found', { stale: true });
   const sameRefs = (left: readonly string[], right: readonly string[]) =>
