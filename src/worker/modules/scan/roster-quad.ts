@@ -4,11 +4,11 @@ import { all } from '../../platform/db.ts';
 import { AppError } from '../../platform/errors.ts';
 import { toBase64Url, toHex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { quadOf } from '../quad-codes/derive.ts';
 import { scanCodeOf } from '../passes/stored-pass-json.ts';
+import { quadOf } from '../quad-codes/derive.ts';
 import type { ScanActor } from './actor.ts';
 
-/** The derived-key label of the per-device offline QuadCode key. Not rotatable: a printed code must not move. */
+/** The derived-key label of the per-device offline QuadCode key. Not in ROTATABLE_LABELS: K_dev is derived per roster epoch, so an epoch bump rotates it. It does not feed Q, which printed codes come from. */
 export const QUAD_OFFLINE_LABEL = 'quad-offline-v1';
 
 const encoder = new TextEncoder();
@@ -30,7 +30,7 @@ async function tagOf(key: CryptoKey, quad: string): Promise<string> {
   return toHex(new Uint8Array(mac)).slice(0, 32);
 }
 
-/** Passes in scope with a live pass-source row. Guest and rolling passes never qualify. */
+/** Passes in scope with a live pass-source row. Guest codes are source 'guest' rows, so they never match; rolling passes are left out. */
 async function liveRows(
   ctx: ServiceContext,
   orgId: string,
@@ -43,8 +43,7 @@ async function liveRows(
     `SELECT q.pass_id, q.gen, q.salt, q.key_version FROM pass_quad_codes q
      WHERE q.org_id = ? AND q.mode = ? AND q.source = 'pass' AND q.retired_at IS NULL
        AND q.pass_id IN (SELECT value FROM json_each(?))
-       AND NOT EXISTS (SELECT 1 FROM pass_rolling r WHERE r.pass_id = q.pass_id)
-       AND NOT EXISTS (SELECT 1 FROM pass_guest_codes g WHERE g.pass_id = q.pass_id)`,
+       AND NOT EXISTS (SELECT 1 FROM pass_rolling r WHERE r.pass_id = q.pass_id)`,
     [orgId, mode, JSON.stringify(passIds)],
   );
   return new Map(

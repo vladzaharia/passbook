@@ -62,8 +62,14 @@ describe('the offline roster quad tags', () => {
     const guest = await kit.scanPass(tpl);
     await run(
       kit.env.DB,
-      'INSERT INTO pass_guest_codes (org_id, mode, code_digest, pass_id, expires_at, created_at) VALUES (?, ?, ?, ?, 9, 1)',
-      [kit.org.id, 'live', `digest-${guest.id}`, guest.id],
+      "INSERT INTO pass_quad_codes (id, org_id, mode, source, pass_id, quad_ref, key_version, created_at) VALUES (?, ?, 'live', 'guest', ?, ?, 1, 1)",
+      [`guest-${guest.id}`, kit.org.id, guest.id, `ref-${guest.id}`],
+    );
+    // A guest pass has a guest row and no live pass row: the roster tags only pass-source rows.
+    await run(
+      kit.env.DB,
+      "UPDATE pass_quad_codes SET retired_at = 1 WHERE pass_id = ? AND source = 'pass'",
+      [guest.id],
     );
     const door = await kit.scanner({ templateIds: [tpl], settings: LIST });
     const body = (await rosterOf(door.headers)) as Body;

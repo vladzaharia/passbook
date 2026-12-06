@@ -3738,13 +3738,15 @@
           "state": "in",
           "day": false,
           "gone": false,
-          "g": "1"
+          "g": "1",
+          "q": "0dd3a25af2ddfbef0ee0876a85e60327"
         }
       ],
       "cursor": "c1.4812",
       "asOf": 1795570500000,
       "validUntil": 1798790399999,
       "sig": "9db483c0e33113df3e1659edd78fb536e9be76096a47a85918fc853c98c31aa0",
+      "quadKey": "BwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSY",
       "keys": [
         {
           "kid": 33,

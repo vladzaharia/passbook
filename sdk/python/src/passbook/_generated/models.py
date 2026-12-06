@@ -22435,6 +22435,7 @@ class ScanRoster(_Model):
     asOf: int
     validUntil: int
     sig: str | None = None
+    quadKey: str | None = None
     keys: _List[ScanRosterKeysItem] | None = None
     subjects: _List[ScanRosterSubjectsItem] | None = None
     subjectsEnded: _List[str] | None = None
@@ -22446,6 +22447,7 @@ class ScanRosterEntriesItem(_Model):
     day: bool | None = None
     gone: bool | None = None
     g: str | None = None
+    q: str | None = None
 
 class ScanRosterKeysItem(_Model):
     kid: int

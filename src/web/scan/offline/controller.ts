@@ -4,9 +4,9 @@
  */
 
 import { normalisePrintCode } from '../../../shared/print-code.ts';
+import { QUAD_LENGTH } from '../../../shared/quad-code.ts';
 import type { OfflineMode } from '../../../shared/scan-offline.ts';
 import { todayKey } from '../../lib/format.ts';
-import { QUAD_LENGTH } from '../../../shared/quad-code.ts';
 import { typedCode } from '../input/typed-print-code.ts';
 import { localOutcome } from '../machine/outcome.ts';
 import type { ClockPort } from '../machine/ports.ts';
@@ -15,7 +15,7 @@ import { decide } from './decide.ts';
 import { rollingRosterForm, rosterHash } from './hash.ts';
 import { pendingOf, QueueRefusedError, type QueueStore } from './queue-store.ts';
 import { type QueueView, queueView } from './queue-view.ts';
-import type { RosterApi, RosterStore } from './roster.ts';
+import type { QuadFound, RosterApi, RosterStore } from './roster.ts';
 import { type BatchApi, syncQueue } from './sync.ts';
 import type { KeyValue } from './wipe.ts';
 
@@ -198,7 +198,11 @@ export function createOfflineController(d: OfflineDeps) {
           d.emit.outcome(key, localOutcome('system', 'network', d.counts()));
           return;
         }
-        if (verdict.markIn) for (const h of hashes) await d.roster.markIn(h, dayOf(now));
+        if (verdict.markIn) {
+          const via = quadCode ? (found as QuadFound | null)?.via : undefined;
+          const marked = via ? [via] : hashes;
+          for (const h of marked) await d.roster.markIn(h, dayOf(now));
+        }
       }
       d.emit.outcome(key, verdict.outcome);
       await publish();

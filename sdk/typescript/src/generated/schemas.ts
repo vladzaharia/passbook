@@ -19469,11 +19469,13 @@ export type ScanRoster = {
     day?: boolean;
     gone?: boolean;
     g?: string;
+    q?: string;
   }>;
   cursor: string | null;
   asOf: number;
   validUntil: number;
   sig?: string;
+  quadKey?: string;
   keys?: Array<{
     kid: number;
     use: "sign" | "seal";

@@ -22615,6 +22615,7 @@ type ScanRoster struct {
 	AsOf          int64                    `json:"asOf"`
 	ValidUntil    int64                    `json:"validUntil"`
 	Sig           *string                  `json:"sig,omitempty"`
+	QuadKey       *string                  `json:"quadKey,omitempty"`
 	Keys          []ScanRosterKeysItem     `json:"keys,omitempty"`
 	Subjects      []ScanRosterSubjectsItem `json:"subjects,omitempty"`
 	SubjectsEnded []string                 `json:"subjectsEnded,omitempty"`
@@ -22627,6 +22628,7 @@ type ScanRosterEntriesItem struct {
 	Day    *bool   `json:"day,omitempty"`
 	Gone   *bool   `json:"gone,omitempty"`
 	G      *string `json:"g,omitempty"`
+	Q      *string `json:"q,omitempty"`
 }
 
 type ScanRosterKeysItem struct {

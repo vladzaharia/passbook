@@ -53,7 +53,7 @@ function quadListed(i: DecideInput): Decision {
   return {
     outcome: localOutcome('queued', 'saved_offline', i.counts, { at: i.now, action: CHECK_IN }),
     door: 'unverified',
-    markIn: false,
+    markIn: true,
   };
 }
 

@@ -45,7 +45,7 @@ describe('kiosk api', () => {
     await a.heartbeat({ screen: 'home', camera: 'unknown' });
     await a.scan({ code: 'X', method: 'camera' });
     await a.lookup({ kind: 'email', value: 'a@b.co' });
-    await a.code({ code: 'ab-c2de' });
+    await a.code({ code: 'h6k3-4v5j' });
     await a.confirm({ handles: ['h'] });
     await a.revokeHandoff('ho1');
     await a.roster();

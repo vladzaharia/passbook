@@ -489,6 +489,7 @@ const FIELD: Record<string, Maker> = {
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 29 29"><path d="M0 0h7v7H0z"/></svg>',
   ),
   setupCode: t('7KCM-4XHF'),
+  quadKey: t('BwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSY'),
   kid: t('k7Qm2xVd9LpA'),
   spki: t(
     'MFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEq7Hn2vT0cYb3mXrKpLd8eWg4UoNfJ1sZ6iR9tAyBhCxVkMwPzQe5lDjGuO7aSnFcYr2bXtIvH3E0wZ4pK8mL1w==',

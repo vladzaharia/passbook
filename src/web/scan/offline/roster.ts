@@ -22,8 +22,8 @@ export interface QuadPointer {
   via: string;
 }
 
-const QUAD_ROW = 'q:';
-const QUAD_KEY = 'quadKey';
+export const QUAD_ROW = 'q:';
+export const QUAD_KEY = 'quadKey';
 const QUAD_TAG_LENGTH = 32;
 
 const fromBase64Url = (text: string): Uint8Array => {
@@ -52,6 +52,9 @@ export async function quadTag(key: CryptoKey, quad: string): Promise<string> {
     .slice(0, QUAD_TAG_LENGTH);
 }
 
+/** A listed pass found by its QuadCode; `via` is the hash of the entry it points at. */
+export type QuadFound = RosterEntry & { via: string };
+
 /** The window of the last download, with the server's signature of it, which `batch` echoes. */
 export interface RosterMeta {
   asOf: number;
@@ -78,7 +81,7 @@ export interface RosterStore {
   /** The entry of the first hash that is on the list. */
   find(hashes: readonly string[]): Promise<RosterEntry | null>;
   /** The entry a typed QuadCode (canonical, 8 characters) is listed as; null when it is not, or no key is held. */
-  findQuad(quad: string): Promise<RosterEntry | null>;
+  findQuad(quad: string): Promise<QuadFound | null>;
   /** The door let this hash in: the next read of it is a repeat. */
   markIn(hash: string, day: string): Promise<void>;
   refresh(
@@ -111,7 +114,8 @@ export function createRosterStore(
       const pointer = (await rows.get(QUAD_ROW + (await quadTag(key, quad)))) as
         | QuadPointer
         | undefined;
-      return pointer ? ((await entry(pointer.via)) ?? null) : null;
+      const found = pointer ? await entry(pointer.via) : undefined;
+      return pointer && found ? { ...found, via: pointer.via } : null;
     },
     async markIn(hash, day) {
       const found = await entry(hash);
@@ -161,6 +165,13 @@ export function createRosterStore(
       } while (cursor);
       if (!first?.sig) return;
       if (!delta) await rows.clear();
+      // A rotated or retired quad leaves its old pointer behind unless it goes with the entry's update.
+      if (delta)
+        for (const [h, e] of fetched) {
+          if (h.startsWith(QUAD_ROW)) continue;
+          const old = (await entry(h))?.q;
+          if (old && old !== (e as RosterEntry).q) await rows.remove(QUAD_ROW + old);
+        }
       await rows.setMany(fetched);
       for (const h of dropped) {
         const gone = await entry(h);
