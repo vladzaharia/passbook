@@ -50,7 +50,7 @@ export const OPERATOR_COPY = {
     sent: 'Note sent',
     elapsedWaiting: 'Waiting {time}',
     elapsedComing: 'Coming · {time}',
-    noteFailed: 'Note not sent. Try again.',
+    noteFailed: ['Note not sent', 'Try again.'],
     status: 'Manager call',
   },
   inside: { empty: 'No one is in.', in: 'In {time}' },

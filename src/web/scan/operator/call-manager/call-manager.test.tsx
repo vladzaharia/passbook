@@ -85,7 +85,7 @@ describe('Call manager control', () => {
     fireEvent.click(await screen.findByRole('button', { name: 'Add note' }));
     fireEvent.change(screen.getByLabelText('Note'), { target: { value: 'Door 2' } });
     fireEvent.click(screen.getByRole('button', { name: 'Send' }));
-    await vi.waitFor(() => expect(err).toHaveBeenCalledWith('Note not sent. Try again.'));
+    await vi.waitFor(() => expect(err).toHaveBeenCalledWith('Try again.', 'Note not sent'));
     expect(screen.getByLabelText('Note')).toHaveValue('Door 2');
     expect(screen.queryByText('Note sent')).toBeNull();
     err.mockRestore();

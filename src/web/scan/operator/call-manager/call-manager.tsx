@@ -43,7 +43,7 @@ function Details({ m, close }: { m: CallManager; close: () => void }) {
     if (!body) return;
     void m.note(body).then((ok) => {
       if (!ok) {
-        toast.error(C.noteFailed);
+        toast.error(C.noteFailed[1], C.noteFailed[0]);
         return;
       }
       setText('');
