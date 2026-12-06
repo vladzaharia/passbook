@@ -3,9 +3,9 @@ import { BRAND } from '@/generated/brand-marks/greenlight.ts';
 import { NOTE_MAX } from '../../../shared/contracts/scan-history.ts';
 import { SCAN_HELP_COPY } from '../../../shared/copy/scan-help.ts';
 import { BrandMark } from '../../ui/brand-mark.tsx';
-import { Input } from '../../ui/input.tsx';
 import { serverNow } from '../api/server-clock.ts';
 import { type CallManagerHandle, callLine } from '../help/use-call-manager.ts';
+import { ScanTextField } from '../input/wedge-field.tsx';
 import { Tray } from './tray.tsx';
 import './call-manager.css';
 
@@ -111,12 +111,13 @@ export function CallManager({
             <p className="scan-cm-sheet-line">
               <span>{sheetLine}</span>
             </p>
-            <Input
+            <ScanTextField
               aria-label={C.addNote}
               placeholder={C.addNote}
               maxLength={NOTE_MAX}
               value={text}
               onChange={(e) => setText(e.target.value)}
+              onValueRestore={setText}
             />
             <button
               type="button"
