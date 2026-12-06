@@ -10,7 +10,6 @@ import { GUEST_CODE_KIND, GUEST_CODE_SENTINEL } from '../passes/scan-code-at-res
 import type { ScopeArg } from '../passes/scope.ts';
 import { resolveTemplate } from '../passes/template-resolve.ts';
 import type { QuadPlan } from '../quad-codes/repo.ts';
-import { setGuestExpiry } from '../quad-codes/repo-guest.ts';
 import { guestTextOfPlan, planGuestQuad } from '../quad-codes/service.ts';
 import { readOrgTimeZone } from '../scan/repo-org-clock.ts';
 
@@ -72,25 +71,12 @@ export async function withGuestCode(
   };
 }
 
-/** Moves the rows of a pass to its new guest window, after a publish changed the window inputs. */
+/** Queues the move of a pass's guest rows to its new window, after a publish changed the window inputs. */
 export async function syncGuestCodeExpiry(
   ctx: ServiceContext,
-  pass: {
-    id: string;
-    orgId: string;
-    mode: Mode;
-    createdAt: number;
-    personalization: Personalization;
-  },
-  manifest: TemplateManifest,
+  pass: { id: string; orgId: string },
 ): Promise<void> {
-  const slot = await guestCodeSlot(ctx, {
-    orgId: pass.orgId,
-    manifest,
-    input: pass.personalization,
-    createdAt: pass.createdAt,
-  });
-  if (slot) await setGuestExpiry(ctx.env.DB, pass.orgId, pass.id, slot.expiresAt);
+  await ctx.env.JOBS.send({ kind: 'kiosk.guest_window', passId: pass.id, orgId: pass.orgId });
 }
 
 /** The guest sentinel is the server's alone: no supplied input may carry it, except the guest field when `keep` says it is held. */

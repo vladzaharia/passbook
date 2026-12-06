@@ -1,4 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
+import { jobGrant } from '../../platform/authority.ts';
 import { all, first, run } from '../../platform/db.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
 import { ruleKit } from '../message-rules/test-kit.ts';
@@ -139,13 +140,16 @@ describe(`QuadCode storage (${MIGRATION_QUAD})`, () => {
   it('a guest pass has no static code and the backfill skips it', async () => {
     const { kit, pass, rows } = await setup();
     await run(kit.env.DB, 'DELETE FROM pass_quad_codes WHERE pass_id = ?', [pass.id]);
-    await swapGuestRow(
-      kit.env.DB,
-      null,
-      await planGuestQuad(jobCtxOf(kit), pass, 9999999999999),
-      kit.clock.now(),
-    );
     const ctx = jobCtxOf(kit);
+    const g = jobGrant(ctx, {
+      purpose: 'org_mode.job.kiosk.guest_mint',
+      job: 'kiosk.guest_mint',
+      orgId: pass.orgId,
+      mode: pass.mode,
+      tables: ['pass_quad_codes'],
+    });
+    swapGuestRow(g, null, await planGuestQuad(ctx, pass, 9999999999999), kit.clock.now());
+    await g.commit();
     await handleQuadBackfill({ kind: 'quad.backfill', orgId: pass.orgId, after: '' }, ctx);
     expect((await rows(pass.id)).map((r) => r.source)).toEqual(['guest']);
     expect(
