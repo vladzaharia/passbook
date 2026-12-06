@@ -21,12 +21,12 @@ describe('the glance card', () => {
   });
   it('names the manager whose PIN let it through', () => {
     render(<VerdictCard outcome={ok} density="glance" approvedBy="Maya R." />);
-    expect(screen.getByText('Approved by Maya R.')).toBeVisible();
+    expect(screen.getByText('Greenlight from Maya R.')).toBeVisible();
   });
   it('says nothing of an approval on a hold', () => {
     const hold = fixtureOutcome('heads_up', 'already_done', { card: fixtureCard() });
     render(<VerdictCard outcome={hold} density="glance" approvedBy="Maya R." />);
-    expect(screen.queryByText(/Approved by/)).toBeNull();
+    expect(screen.queryByText(/Greenlight from/)).toBeNull();
   });
   it('is one button that opens the pass with its outcome', () => {
     const onPass = vi.fn();
