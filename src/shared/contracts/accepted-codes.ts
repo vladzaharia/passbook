@@ -8,6 +8,14 @@ export const ACCEPTED_CODE_KINDS = ['live', 'secure-nfc', 'basic-nfc', 'typed', 
 export const AcceptedCodeKindSchema = z.enum(ACCEPTED_CODE_KINDS);
 export type AcceptedCodeKind = z.infer<typeof AcceptedCodeKindSchema>;
 
+/** A field a write refuses with `message` until it is stored; any value but absent fails. */
+export const refusedField = (message: string) =>
+  z
+    .unknown()
+    .refine((v) => v === undefined, message)
+    .optional()
+    .meta({ deprecated: true, description: message });
+
 /** A layer's set; absent inherits. Never empty. */
 export const AcceptedCodesSchema = z
   .array(AcceptedCodeKindSchema)

@@ -4,6 +4,7 @@ import {
   ScannerSettingsSchema,
   type ScanRole,
 } from '../../../shared/contracts/scan.ts';
+import { withLegacyTagTier } from '../../../shared/legacy-tag-tier.ts';
 import { isKioskRole } from '../../../shared/scan-roles.ts';
 import type { SessionAuth } from '../../platform/auth.ts';
 import { derivedHmacKey } from '../../platform/crypto.ts';
@@ -216,10 +217,20 @@ const LOCKED_SETTINGS: ScannerSettings = {
   lookup: false,
 };
 
+/** Remove in LC1: a stored `tags.level` keeps its effect as a tier in the accepted codes. */
+function withLegacyLevel(settings: ScannerSettings, raw: unknown): ScannerSettings {
+  const level = (raw as { tags?: { level?: unknown } } | null)?.tags?.level;
+  const acceptedCodes = withLegacyTagTier(settings.checkIn?.acceptedCodes, level);
+  return acceptedCodes === settings.checkIn?.acceptedCodes
+    ? settings
+    : { ...settings, checkIn: { ...settings.checkIn, acceptedCodes } };
+}
+
 function settingsOf(ctx: ServiceContext, row: ScannerRow): ScannerSettings {
   try {
-    const parsed = ScannerSettingsSchema.safeParse(JSON.parse(row.settings));
-    if (parsed.success) return parsed.data;
+    const raw: unknown = JSON.parse(row.settings);
+    const parsed = ScannerSettingsSchema.safeParse(raw);
+    if (parsed.success) return withLegacyLevel(parsed.data, raw);
   } catch {
     // falls through to the log below
   }
