@@ -1,5 +1,5 @@
 import { SCAN_COPY, SCAN_OCCUPANCY_COPY, SCAN_REASON_COPY } from '../../../shared/copy/scan.ts';
-import type { ReasonKey, VerdictRef } from '../../../shared/staff-training/rule.ts';
+import type { VerdictRef } from '../../../shared/staff-training/rule.ts';
 
 /** Words only the Practice pack prints. Verdict words come from the app's own copy. */
 export const PACK_COPY = {
@@ -133,5 +133,3 @@ export function verdictWords(v: VerdictRef, extra: Record<string, string> = {}):
     shape: SHAPE[v.tone],
   };
 }
-
-export type { ReasonKey };
