@@ -243,6 +243,7 @@ export const PUBLIC: readonly Allowed[] = [
   typed('pinLockScope', ['enum'], 'lock scope'),
   typed('pinOnlyOff', ['enum'], 'policy flag'),
   typed('pinResetRequired', ['boolean', 'enum'], 'reset flag'),
+  typed('needsPin', ['boolean', 'enum'], 'whether an approval needs a PIN, never the PIN'),
   typed('hasSecret', ['boolean'], 'whether a secret exists'),
   typed('hasWebhookSecret', ['boolean'], 'whether a webhook secret exists'),
   typed('pasteSecret', ['boolean'], 'whether the connector takes a pasted secret'),
