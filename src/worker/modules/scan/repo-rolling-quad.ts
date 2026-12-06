@@ -1,4 +1,5 @@
 import type { Grant, GrantedStatement } from '../../platform/authority.ts';
+import type { Check } from '../../platform/authority-checks.ts';
 
 /**
  * The sealed rows of the passes whose typed locator has one of `refs`, in the device's org and mode, with the typed
@@ -38,3 +39,10 @@ export function raiseQuadMark(
     raise: { key: [], update: ['step', 'updated_at'], raise: 'step' },
   });
 }
+
+/** A typed use needs a step above the mark: refuses the batch if the mark reached `step` since the read. */
+export const quadStepCheck = (passId: string, step: number): Check => ({
+  reason: 'stale',
+  ok: (b) =>
+    `NOT EXISTS (SELECT 1 FROM pass_rolling_quad_marks qm WHERE qm.pass_id = ${b.bind(passId)} AND qm.step >= ${b.bind(step)})`,
+});

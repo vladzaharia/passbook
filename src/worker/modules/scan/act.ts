@@ -24,6 +24,7 @@ import {
 } from './act-claim-grant.ts';
 import {
   executeClaimedAction,
+  releaseStaleClaim,
   replayOrReopenClaim,
   settingsMissing,
   staleScanAuthority,
@@ -43,13 +44,14 @@ import {
 } from './credential-input.ts';
 import type { ScanActor } from './guard.ts';
 import { refuseKeyApproval } from './guard-api-key.ts';
+import { missCounterRead, refuseOverCap } from './misses.ts';
 import { notAcceptedOutcome, unknownOutcome } from './outcome.ts';
 import { isOverrideOnceViolation } from './override-scope.ts';
 import { replayScanByKeyStmt, replayScanFromResult } from './repo-act-authority.ts';
 import { approverForRequest } from './repo-staff.ts';
 import { findCandidates, planCandidateReads } from './resolve-candidates.ts';
 import { verifyDoorRolling } from './rolling-door.ts';
-import { spendRollingQuad } from './rolling-quad-verify.ts';
+import { readRollingQuad, spendRollingQuad } from './rolling-quad-verify.ts';
 import { afterReads, capturingContext } from './scan-capture.ts';
 import type { ScanEvaluation } from './scan-evaluation.ts';
 import { scannerRefusal } from './scanner-credential-lost.ts';
@@ -216,6 +218,7 @@ async function actOnce(
             ? [platformSettingsStmt(ctx.env.DB), entitlementRowsStmt(ctx.env.DB, actor.orgId)]
             : []),
           ...(spec?.stmts ?? []),
+          ...(plan.rollingQuad ? [missCounterRead(ctx.env.DB, actor, plan.now)] : []),
         ]),
       );
     } catch (error) {
@@ -240,10 +243,26 @@ async function actOnce(
       | { id?: unknown; at?: unknown }
       | undefined;
     const found = plan.finish(results.slice(0, plan.stmts.length));
-    const candidates = plan.rolling
+    // A typed QuadCode is read only below the actor's miss cap; its step is spent once the claim is held.
+    const capRow = plan.rollingQuad ? results[results.length - 1]?.results?.[0] : undefined;
+    const quadResults = plan.rollingQuad ? results.slice(0, -1) : results;
+    let capped: AppError | null = null;
+    if (plan.rollingQuad) {
+      try {
+        refuseOverCap(capRow, plan.now);
+      } catch (error) {
+        if (!(error instanceof AppError)) throw error;
+        capped = error;
+      }
+    }
+    const quad =
+      found && plan.rollingQuad && !capped
+        ? await readRollingQuad(ctx, actor, plan.rollingQuad, quadResults)
+        : null;
+    let candidates = plan.rolling
       ? await verifyDoorRolling(ctx, actor, plan.rolling, results, found)
-      : found && plan.rollingQuad
-        ? [...found, ...(await spendRollingQuad(ctx, actor, plan.rollingQuad, results))]
+      : found && quad
+        ? [...found, ...quad.candidates]
         : found;
     if (plan.capacityStmt) rememberHistoryCapacities(candidates, results[plan.stmts.length]);
     const overrideIndex = plan.stmts.length + (plan.capacityStmt ? 1 : 0);
@@ -258,7 +277,19 @@ async function actOnce(
         (results[collisionIndex + 2]?.results ?? []) as { key: string; value: string }[],
       );
     }
-    spec?.load(results.slice(collisionIndex + 3));
+    spec?.load(quadResults.slice(collisionIndex + 3));
+    if (capped) {
+      if (acquired)
+        await releaseStaleClaim(
+          ctx,
+          actor,
+          req,
+          acquired.id as string,
+          acquired.at as number,
+          hash,
+        );
+      throw capped;
+    }
     if (!acquired) {
       return await replayOrReopenClaim(ctx, actor, req, hash, captured, undoWindow, {
         row: replayScanFromResult(results[collisionIndex]),
@@ -272,6 +303,8 @@ async function actOnce(
       !Number.isSafeInteger(acquired.at)
     )
       throw staleScanAuthority();
+    if (quad?.spend && !(await spendRollingQuad(ctx, actor, quad.spend)) && candidates)
+      candidates = candidates.filter((c) => c.matchedBy !== 'quad');
     return await executeClaimedAction(
       ctx,
       actor,

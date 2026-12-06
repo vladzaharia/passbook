@@ -106,6 +106,7 @@ export async function readRollingSealed(
   envelope: Envelope;
   keyVersion: number;
   intervalS: number;
+  quadLocRef: string | null;
 } | null> {
   const r = await first<{
     kek_version: number;
@@ -114,9 +115,10 @@ export async function readRollingSealed(
     ciphertext: unknown;
     key_version: number;
     interval_s: number;
+    quad_loc_ref: string | null;
   }>(
     db,
-    `SELECT kek_version, iv, wrapped_dek, ciphertext, key_version, interval_s
+    `SELECT kek_version, iv, wrapped_dek, ciphertext, key_version, interval_s, quad_loc_ref
      FROM pass_rolling WHERE pass_id = ? AND org_id = ? AND mode = ?`,
     [passId, orgId, mode],
   );
@@ -133,6 +135,7 @@ export async function readRollingSealed(
         },
         keyVersion: r.key_version,
         intervalS: r.interval_s,
+        quadLocRef: r.quad_loc_ref,
       }
     : null;
 }

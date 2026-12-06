@@ -112,7 +112,7 @@ export async function holderQuadCode(
   pass: { id: string; orgId: string; mode: string },
 ): Promise<string | null> {
   const row = await readRollingSealed(ctx.env.DB, pass.orgId, pass.mode, pass.id);
-  if (!row) return null;
+  if (!row?.quadLocRef) return null;
   const { master, seed, handle } = await rollingQuadKeys(ctx.env, await loadKekRing(ctx.env), row);
   const step = stepFor(ctx.clock.now(), periodFor('A', row.intervalS));
   return (await quadLocator(master, handle)) + (await liveQuad(master, seed, step));

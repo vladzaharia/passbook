@@ -8,7 +8,7 @@ import { liveQuad, QUAD_HALF, quadLocator, quadLocRefs } from '../passes/rolling
 import type { ScanActor } from './guard.ts';
 import { type Candidate, candidatesByScopes } from './repo-lookup.ts';
 import { type RollingRaw, rollingSeedCheck, rowOf } from './repo-rolling-marks.ts';
-import { byQuadLocStmt, QUAD_LOC_MAX, raiseQuadMark } from './repo-rolling-quad.ts';
+import { byQuadLocStmt, QUAD_LOC_MAX, quadStepCheck, raiseQuadMark } from './repo-rolling-quad.ts';
 import { scanWriteGrant } from './scan-write-grant.ts';
 
 /** A typed rolling QuadCode at the door: its sealed rows are the last statement of the plan. */
@@ -119,16 +119,16 @@ export async function peekRollingQuad(
   return verdict.ok ? asCandidates(ctx, actor, verdict.passId, read.refs) : [];
 }
 
-/**
- * A claiming read: as `peekRollingQuad`, then the step is spent with one conditional write fenced on the seed that
- * was read. A second entry within the step, or a re-seed since the read, finds no candidate.
- */
-export async function spendRollingQuad(
+/** What a claiming read verified and still has to spend. */
+export type QuadSpend = Extract<RollingQuadVerdict, { ok: true }> & { refs?: object };
+
+/** A claiming read, first half: the candidates the code names and the step to spend once the claim is held. Writes nothing. */
+export async function readRollingQuad(
   ctx: ServiceContext,
   actor: ScanActor,
   read: RollingQuadRead,
   results: readonly D1Result[],
-): Promise<Candidate[]> {
+): Promise<{ candidates: Candidate[]; spend: QuadSpend | null }> {
   const verdict = await verifyRollingQuad(
     ctx,
     actor,
@@ -139,22 +139,40 @@ export async function spendRollingQuad(
   if (!verdict.ok) {
     if (verdict.reason === 'used')
       ctx.log.info('scan.rolling_refused', { orgId: actor.orgId, code: 'ROLLING_USED' });
-    return [];
+    return { candidates: [], spend: null };
   }
+  return {
+    candidates: await asCandidates(ctx, actor, verdict.passId, read.refs),
+    spend: { ...verdict, ...(read.refs ? { refs: read.refs } : {}) },
+  };
+}
+
+/**
+ * A claiming read, second half: the step is spent with one write fenced on the seed that was read and on the mark
+ * still being below the step. False when another entry spent it first or the seed changed: nothing is admitted.
+ */
+export async function spendRollingQuad(
+  ctx: ServiceContext,
+  actor: ScanActor,
+  spend: QuadSpend,
+): Promise<boolean> {
   try {
     const now = ctx.clock.now();
     const g = scanWriteGrant(ctx, actor, {
       purpose: 'org_mode.scan.rolling_quad_mark',
       now,
       tables: ['pass_rolling_quad_marks'],
-      checks: [rollingSeedCheck(verdict.passId, verdict.handleRef)],
+      checks: [
+        rollingSeedCheck(spend.passId, spend.handleRef),
+        quadStepCheck(spend.passId, spend.step),
+      ],
     });
-    raiseQuadMark(g, verdict.passId, verdict.step, now);
+    raiseQuadMark(g, spend.passId, spend.step, now);
     await g.commit();
+    return true;
   } catch (error) {
     if (!(error instanceof AppError)) throw error;
     ctx.log.info('scan.rolling_refused', { orgId: actor.orgId, code: error.code });
-    return [];
+    return false;
   }
-  return asCandidates(ctx, actor, verdict.passId, read.refs);
 }

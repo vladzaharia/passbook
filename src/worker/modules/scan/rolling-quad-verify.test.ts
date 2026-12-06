@@ -6,6 +6,7 @@ import { quadLocRefs } from '../passes/rolling-quad.ts';
 import { act, kit, out, setupActionFixture } from './act-test-fixtures.ts';
 import { ticketTemplate } from './offline-test-fixtures.ts';
 import { seedRolling } from './rolling-test-fixtures.ts';
+import { key } from './test-kit.ts';
 
 beforeAll(setupActionFixture);
 // 30 s into a 30 min boundary: the Apple period is 1800 s for every interval.
@@ -148,5 +149,41 @@ describe('typed rolling QuadCode', () => {
     const { pass, rolling } = await setup();
     const shown = await holderQuadCode(kit.ctx, pass);
     expect(shown).toBe(await rolling.quadAtStep(rolling.quadStepAt(NOW)));
+  });
+
+  it('two doors racing on one step admit exactly once', async () => {
+    const { tpl, headers, pass, rolling } = await setup();
+    const second = await kit.scanner({ templateIds: [tpl] });
+    const code = await rolling.quadAtStep(rolling.quadStepAt(NOW));
+    const [a, b] = await Promise.all([
+      act(headers, typed(code)).then(out),
+      act(second.headers, typed(code)).then(out),
+    ]);
+    expect([a.kind, b.kind].filter((k) => k === 'ok')).toHaveLength(1);
+    expect(await markOf(pass.id)).toBe(rolling.quadStepAt(NOW));
+  });
+
+  it('refuses an actor over its miss cap even with the right code, and spends nothing', async () => {
+    const { tpl, pass, rolling } = await setup();
+    const scanner = await kit.scanner({ templateIds: [tpl] });
+    await run(kit.env.DB, 'INSERT INTO counters (key,window_start,count) VALUES (?,?,31)', [
+      `scan:miss:${JSON.stringify([pass.orgId, pass.mode, `s:${scanner.id}`])}`,
+      NOW - (NOW % 600_000),
+    ]);
+    const code = await rolling.quadAtStep(rolling.quadStepAt(NOW));
+    const res = await act(scanner.headers, typed(code));
+    expect(res.status).toBe(429);
+    expect(await markOf(pass.id)).toBeNull();
+  });
+
+  it('a claim that is not acquired leaves the step unspent', async () => {
+    const { headers, pass, rolling } = await setup();
+    const code = await rolling.quadAtStep(rolling.quadStepAt(NOW));
+    const idem = key();
+    expect((await out(await act(headers, typed(code), { idempotencyKey: idem }))).kind).toBe('ok');
+    await run(kit.env.DB, 'DELETE FROM pass_rolling_quad_marks WHERE pass_id = ?', [pass.id]);
+    // The same key again replays the first scan and must not spend the step a second time.
+    await act(headers, typed(code), { idempotencyKey: idem });
+    expect(await markOf(pass.id)).toBeNull();
   });
 });
