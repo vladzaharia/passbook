@@ -47,11 +47,12 @@ describe('RouteOutlet', () => {
     });
     // The path has changed and the loader has not resolved: no visible old page, a skeleton instead.
     await waitFor(() => expect(old.closest('[inert]')).not.toBeNull());
-    expect(screen.getByRole('status')).toHaveTextContent('Loading');
+    expect(document.querySelector('[data-loading]')).not.toBeNull();
+    expect(screen.queryByRole('status')).toBeNull();
 
     await act(async () => release());
     expect(await screen.findByRole('heading', { name: 'Slow page' })).toBeVisible();
-    expect(screen.queryByRole('status')).toBeNull();
+    expect(document.querySelector('[data-loading]')).toBeNull();
     expect(screen.getByRole('heading', { name: 'Slow page' }).closest('[inert]')).toBeNull();
   });
 

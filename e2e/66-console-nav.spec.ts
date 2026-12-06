@@ -21,7 +21,8 @@ test('a sidebar click never shows the old page under the new path', async ({ pag
         const w = window as unknown as { __stale: string[]; __done: boolean };
         w.__stale = [];
         w.__done = false;
-        const visible = (el: Element) => (el as HTMLElement).checkVisibility?.() ?? true;
+        const visible = (el: Element) =>
+          (el as HTMLElement).checkVisibility?.({ visibilityProperty: true }) ?? true;
         const sample = () => {
           const h1 = [...document.querySelectorAll('h1')].filter(visible).map((h) => h.textContent);
           if (location.pathname === path && h1.includes('Overview'))
@@ -48,4 +49,23 @@ test('a sidebar click never shows the old page under the new path', async ({ pag
       [],
     );
   }
+});
+
+test('Back restores the scroll of the page it returns to', async ({ page }) => {
+  await page.setViewportSize({ width: 1440, height: 500 });
+  await page.goto('/admin/platform/audit');
+  await expect(page.getByRole('heading', { name: 'Audit log', level: 1 })).toBeVisible();
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollHeight))
+    .toBeGreaterThan(900);
+  await page.evaluate(() => window.scrollTo(0, 300));
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(300);
+  await page
+    .getByRole('navigation', { name: 'Admin' })
+    .getByRole('link', { name: 'Users' })
+    .click();
+  await expect(page.getByRole('heading', { name: 'Users', level: 1 })).toBeVisible();
+  await page.goBack();
+  await expect(page.getByRole('heading', { name: 'Audit log', level: 1 })).toBeVisible();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(300);
 });
