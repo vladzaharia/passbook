@@ -3,7 +3,7 @@
 // - Lessons: src/shared/tours/lessons/<id>/lesson.ts (each exports `lesson`); paths: src/shared/tours/paths.ts.
 // - Adapters and kit: files under src/web/ui/lesson/entities/, src/worker/modules/rehearsal/{kit,kinds}/.
 // tour-index.ts holds literals only, so the Worker can import it; tour-loaders.ts is the web's lazy
-// import of each tour's and lesson's steps and copy; lesson-registry.ts lists paths, adapters and kit builders.
+// import of each tour's and lesson's steps and copy; lesson-paths.ts (shared), lesson-adapters.ts (web) and rehearsal-kit.ts (Worker) list paths, adapters and kit builders.
 import { existsSync, readdirSync, writeFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -76,6 +76,7 @@ export function lessonMeta(l: LessonDefinition): LessonMeta {
       title: c.title,
       minutes: c.minutes,
       steps: c.steps.length,
+      ...(c.blockedUntil ? { blockedUntil: c.blockedUntil } : {}),
     })),
   };
 }
@@ -89,7 +90,7 @@ export function indexSource(
       `  ${JSON.stringify({ id: t.id, version: t.version, title: t.title, where: t.where, scope: t.scope, offer: t.offer, steps: t.steps.length })},`,
   );
   const meta = lessons.map((l) => `  ${JSON.stringify(lessonMeta(l))},`);
-  return `${HEADER}export const TOUR_INDEX = [\n${rows.join('\n')}\n] as const;\n\nexport type TourId = (typeof TOUR_INDEX)[number]['id'];\n\nexport const LESSON_META = [\n${meta.join('\n')}\n] as const;\n\nexport type LessonId = (typeof LESSON_META)[number]['id'];\n\n/** One id space: tours and lessons. */\nexport const TOUR_IDS: readonly string[] = [...TOUR_INDEX.map((t) => t.id), ...LESSON_META.map((l) => l.id)];\n`;
+  return `${HEADER}import type { LessonMeta } from '../shared/tours/lesson-types.ts';\n\nexport const TOUR_INDEX = [\n${rows.join('\n')}\n] as const;\n\nexport type TourId = (typeof TOUR_INDEX)[number]['id'];\n\nexport const LESSON_META = [\n${meta.join('\n')}\n] as const satisfies readonly LessonMeta[];\n\nexport type LessonId = (typeof LESSON_META)[number]['id'];\n\n/** One id space: tours and lessons. */\nexport const TOUR_IDS: readonly string[] = [...TOUR_INDEX.map((t) => t.id), ...LESSON_META.map((l) => l.id)];\n`;
 }
 
 export function loadersSource(
@@ -129,7 +130,7 @@ export function discover(): Discovered {
   };
 }
 
-export function registrySource(lessons: readonly LessonDefinition[], found: Discovered): string {
+export function pathsSource(lessons: readonly LessonDefinition[]): string {
   const authored = new Set(lessons.map((l) => l.id));
   const blocked = new Map(lessons.map((l) => [l.id, Boolean(l.blockedUntil)]));
   const paths = PATHS.map(
@@ -150,9 +151,20 @@ export function registrySource(lessons: readonly LessonDefinition[], found: Disc
         })),
       })},`,
   );
-  const loaders = (names: readonly string[], base: string) =>
-    names.map((n) => `  ${JSON.stringify(n)}: () => import('${base}/${n}.ts'),`).join('\n');
-  return `${HEADER}/** The paths of src/shared/tours/paths.ts, with each entry's authoring state. */\nexport const PATH_INDEX = [\n${paths.join('\n')}\n] as const;\n\n/** Web adapters, one per entity kind a check can read: src/web/ui/lesson/entities/<kind>.ts. */\nexport const ENTITY_ADAPTERS = {\n${loaders(found.adapters, '../web/ui/lesson/entities')}\n} as const;\n\n/** Worker kit builders, one per piece family: src/worker/modules/rehearsal/kit/<piece>.ts. */\nexport const KIT_BUILDERS = {\n${loaders(found.kit, '../worker/modules/rehearsal/kit')}\n} as const;\n\n/** Worker practice kinds (verify and discard): src/worker/modules/rehearsal/kinds/<kind>.ts. */\nexport const PRACTICE_KINDS = {\n${loaders(found.kinds, '../worker/modules/rehearsal/kinds')}\n} as const;\n`;
+  return `${HEADER}/** Shared (web and Worker). The paths of src/shared/tours/paths.ts, with each entry's authoring state. */\nexport const PATH_INDEX = [\n${paths.join('\n')}\n] as const;\n`;
+}
+
+const loaders = (names: readonly string[], base: string) =>
+  names.map((n) => `  ${JSON.stringify(n)}: () => import('${base}/${n}.ts'),`).join('\n');
+
+/** Web only: imports React code, so tsconfig.worker.json excludes it. */
+export function adaptersSource(found: Discovered): string {
+  return `${HEADER}/** Web adapters, one per entity kind a check can read: src/web/ui/lesson/entities/<kind>.ts. */\nexport const ENTITY_ADAPTERS = {\n${loaders(found.adapters, '../web/ui/lesson/entities')}\n} as const;\n`;
+}
+
+/** Worker only: tsconfig.web.json excludes it. */
+export function kitSource(found: Discovered): string {
+  return `${HEADER}/** Worker kit builders, one per piece family: src/worker/modules/rehearsal/kit/<piece>.ts. */\nexport const KIT_BUILDERS = {\n${loaders(found.kit, '../worker/modules/rehearsal/kit')}\n} as const;\n\n/** Worker practice kinds (verify and discard): src/worker/modules/rehearsal/kinds/<kind>.ts. */\nexport const PRACTICE_KINDS = {\n${loaders(found.kinds, '../worker/modules/rehearsal/kinds')}\n} as const;\n`;
 }
 
 if (import.meta.main) {
@@ -160,8 +172,8 @@ if (import.meta.main) {
   const lessons = await loadLessons();
   writeFileSync(resolve(root, 'src/generated/tour-index.ts'), indexSource(tours, lessons));
   writeFileSync(resolve(root, 'src/generated/tour-loaders.ts'), loadersSource(tours, lessons));
-  writeFileSync(
-    resolve(root, 'src/generated/lesson-registry.ts'),
-    registrySource(lessons, discover()),
-  );
+  const found = discover();
+  writeFileSync(resolve(root, 'src/generated/lesson-paths.ts'), pathsSource(lessons));
+  writeFileSync(resolve(root, 'src/generated/lesson-adapters.ts'), adaptersSource(found));
+  writeFileSync(resolve(root, 'src/generated/rehearsal-kit.ts'), kitSource(found));
 }

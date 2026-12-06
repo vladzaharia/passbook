@@ -34,12 +34,22 @@ export const LESSON_STEP_MAX = 120;
 export const LESSON_CHAPTER_MAX = 20;
 export const LESSON_CONTEXT_BYTES = 256;
 
-/** What a lesson was launched with, for example `{ deviceId }`: at most three id-valued keys, 256 bytes as JSON. */
+/** What a lesson was launched with, for example `{ deviceId }`: at most three allowlisted keys with UUID values, 256 bytes as JSON. */
+const ContextId = z
+  .string()
+  .regex(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i);
+
+/** The ids a lesson may be launched with. The service checks each belongs to the current org (RH2). */
 export const LessonContextSchema = z
-  .record(
-    z.string().regex(/^[a-zA-Z][a-zA-Z0-9]{0,31}$/),
-    z.string().regex(/^[A-Za-z0-9_-]{1,64}$/),
-  )
+  .strictObject({
+    deviceId: ContextId.optional(),
+    scannerId: ContextId.optional(),
+    sessionId: ContextId.optional(),
+    templateId: ContextId.optional(),
+    passId: ContextId.optional(),
+    eventId: ContextId.optional(),
+    bundleId: ContextId.optional(),
+  })
   .refine((c) => Object.keys(c).length <= 3, 'At most three keys.')
   .refine(
     (c) => new TextEncoder().encode(JSON.stringify(c)).length <= LESSON_CONTEXT_BYTES,

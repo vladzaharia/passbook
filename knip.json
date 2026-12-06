@@ -59,6 +59,6 @@
     "src/web/ui/tour/tour-chip.tsx": ["files"],
     "src/generated/tour-index.ts": ["types"],
     "src/generated/tour-loaders.ts": ["exports"],
-    "src/generated/lesson-registry.ts": ["files", "exports", "types"]
+    "src/generated/{lesson-paths,lesson-adapters,rehearsal-kit}.ts": ["files", "exports", "types"]
   }
 }

@@ -1,3 +1,4 @@
+import type { EntitlementKey } from '../contracts/entitlements/registry.ts';
 import type { OrgCapability } from '../contracts/org-membership.ts';
 
 /** One entry of a path: a lesson, or a page tour (`tour: true`). */
@@ -16,8 +17,8 @@ export interface PathAccess {
   scope: 'org' | 'platform';
   /** The person must hold every one of these. */
   caps: readonly OrgCapability[];
-  /** Plan features the org must have. A lesson runs in Test, so a Live-only gate does not hide a tile. */
-  features?: readonly string[];
+  /** Plan features the org must have: a flag is on, a limit is above zero. A lesson runs in Test, so a Live-only gate does not hide a tile. */
+  features?: readonly EntitlementKey[];
   /** Shown to a sandbox (`membership.testOnly`). */
   sandbox?: true;
 }
@@ -72,11 +73,7 @@ export const PATHS: readonly LessonPath[] = [
     title: 'Print cards and paper',
     outcome: 'A card design on your template and one printed practice pass.',
     art: 'print',
-    access: {
-      scope: 'org',
-      caps: ['templates:author', 'passes:operate'],
-      features: ['print.paperAndCard'],
-    },
+    access: { scope: 'org', caps: ['templates:author', 'passes:operate'] },
     entries: [lesson('start-from-blueprint', 5), lesson('design-a-card', 18)],
   },
   {
@@ -129,7 +126,7 @@ export const PATHS: readonly LessonPath[] = [
     access: {
       scope: 'org',
       caps: ['passes:operate', 'messages:manage'],
-      features: ['messages.send'],
+      features: ['messages.perDay'],
     },
     entries: [
       lesson('send-messages', 11),
