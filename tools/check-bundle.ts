@@ -4,6 +4,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { gzipSync } from 'node:zlib';
+import { brandMotionAssets, brandMotionPlacements } from './lib/brand-motion-assets.ts';
 import { e2eReleaseProblems } from './lib/e2e-release.ts';
 import { markedAssets, namedAssets } from './lib/marked-assets.ts';
 
@@ -76,6 +77,14 @@ export const WB_KIT_CHUNK = 'wb-kit';
  */
 export const TOUR_BUDGET_BYTES = 58_000;
 export const TOUR_CHUNK = 'engine';
+/**
+ * The brand motion engine (web/lib/brand-motion/**: feature-mark in, out and signatures), loaded by
+ * a MotionBrandMark (or lockup, pill) and never under reduced motion, in gzip bytes. 6.6 kB measured
+ * (esbuild, minified). Found by file name; absent until a placement sets `motion`.
+ */
+export const BRAND_MOTION_BUDGET_BYTES = 7_300;
+/** Carried only by the brand motion chunk (BRAND_MOTION_MARKER in brand-motion.ts); no initial load may contain it. */
+export const BRAND_MOTION_MARKER = 'pb-brand-motion:engine';
 /** The shared Workbench chunks: no entry (SPA, scanner, docs, site) loads one. */
 const WB_CHUNK = new RegExp(`/(${[WB_BENCH_CHUNK, WB_HOST_CHUNK, WB_KIT_CHUNK].join('|')})-`);
 /**
@@ -134,6 +143,7 @@ export const FORBIDDEN = [
   WB_SHELL_MARKER,
   PRINT_DESIGNS_MARKER,
   PRINT_DESIGN_MARKER,
+  BRAND_MOTION_MARKER,
 ] as const;
 
 /** The chunks carrying the print engine and their gzip total, and each design's chunk against its own budget. */
@@ -461,6 +471,27 @@ if (import.meta.main) {
     tour.errors.push(`tour engine gzip ${tourTotal} B exceeds budget ${TOUR_BUDGET_BYTES} B`);
   if (tour.errors.length > 0) {
     process.stderr.write(`${tour.errors.join('\n')}\n`);
+    failed = true;
+  }
+  const motion = brandMotionAssets(
+    read,
+    assets,
+    entry,
+    BRAND_MOTION_MARKER,
+    brandMotionPlacements(join(root, 'src/web')),
+  );
+  const motionTotal = gz(motion.files);
+  process.stdout.write(
+    motion.present
+      ? `brand motion gzip: ${motionTotal} B (${motion.files.length} files)\n`
+      : 'brand motion: absent\n',
+  );
+  if (motionTotal > BRAND_MOTION_BUDGET_BYTES)
+    motion.errors.push(
+      `brand motion gzip ${motionTotal} B exceeds budget ${BRAND_MOTION_BUDGET_BYTES} B`,
+    );
+  if (motion.errors.length > 0) {
+    process.stderr.write(`${motion.errors.join('\n')}\n`);
     failed = true;
   }
   // Google and Samsung stay dark in every deployable Worker (docs/design/wallet-providers/e2e-release.md).
