@@ -91,3 +91,10 @@ export function barOthers<T extends { id: string }>(acts: T[]): T[] {
   const out = acts.filter((a) => a.id === 'out');
   return [...acts.filter((a) => a.id !== 'out').slice(0, 3 - out.length), ...out];
 }
+
+/** Refusals that staff settle by checking the pass themselves, then letting in. */
+export const STAFF_CHECKS: ReadonlySet<string> = new Set([
+  'check_required',
+  'offline_decide',
+  'quad_listed',
+]);
