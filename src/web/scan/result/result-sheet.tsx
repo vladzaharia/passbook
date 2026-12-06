@@ -36,46 +36,46 @@ export function ResultSheet({
   const style: SheetStyle = drag ? { '--sheet-drag': `${drag}px` } : {};
   return (
     <CueSlotContext.Provider value={{ el: cueEl }}>
-    <div
-      className="scan-sheet"
-      data-testid="scan-sheet"
-      data-detent={detent}
-      data-dragging={drag !== null ? '' : undefined}
-      data-settled={settled ? '' : undefined}
-      style={style}
-      onAnimationEnd={(e) => {
-        if (e.animationName === 'scan-sheet-in') setSettled(true);
-      }}
-    >
-      <div className="lcr-slot" ref={setCueEl} />
-      <button
-        type="button"
-        className="scan-result-grab"
-        aria-label="Result details"
-        aria-expanded={detent === 'expanded'}
-        onKeyUp={(e) => {
-          if (e.key === ' ') e.preventDefault();
+      <div
+        className="scan-sheet"
+        data-testid="scan-sheet"
+        data-detent={detent}
+        data-dragging={drag !== null ? '' : undefined}
+        data-settled={settled ? '' : undefined}
+        style={style}
+        onAnimationEnd={(e) => {
+          if (e.animationName === 'scan-sheet-in') setSettled(true);
         }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter' || e.key === ' ') {
-            e.preventDefault();
-            setDetent(detent === 'compact' ? 'expanded' : 'compact');
-          }
-          if (e.key === 'ArrowUp') setDetent('expanded');
-          if (e.key === 'ArrowDown') {
-            if (detent === 'expanded') setDetent('compact');
-            else onRetract?.();
-          }
-        }}
-        {...handlers}
       >
-        <i />
-      </button>
-      <div className="scan-sheet-body">{children}</div>
-      <div className="scan-sheet-actions scan-dock-row" data-testid="scan-sheet-actions">
-        {actions}
+        <div className="lcr-slot" ref={setCueEl} />
+        <button
+          type="button"
+          className="scan-result-grab"
+          aria-label="Result details"
+          aria-expanded={detent === 'expanded'}
+          onKeyUp={(e) => {
+            if (e.key === ' ') e.preventDefault();
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              setDetent(detent === 'compact' ? 'expanded' : 'compact');
+            }
+            if (e.key === 'ArrowUp') setDetent('expanded');
+            if (e.key === 'ArrowDown') {
+              if (detent === 'expanded') setDetent('compact');
+              else onRetract?.();
+            }
+          }}
+          {...handlers}
+        >
+          <i />
+        </button>
+        <div className="scan-sheet-body">{children}</div>
+        <div className="scan-sheet-actions scan-dock-row" data-testid="scan-sheet-actions">
+          {actions}
+        </div>
       </div>
-    </div>
     </CueSlotContext.Provider>
   );
 }

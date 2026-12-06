@@ -1,5 +1,5 @@
-import { RING } from '../../../shared/live-code-mark-paint.ts';
 import type { LiveCodeCueStatus } from '../../../shared/copy/scan-livecode-cue.ts';
+import { RING } from '../../../shared/live-code-mark-paint.ts';
 import { useResolvedTheme } from '../../lib/theme.tsx';
 import { LiveCodeMark } from '../../ui/live-code-mark.tsx';
 
@@ -31,9 +31,22 @@ export function CueMark({ status, admit }: { status: LiveCodeCueStatus; admit: b
   if (status === 'expired' || status === 'offline')
     return <LiveCodeMark size={24} tone="mono" state={status} className="lcr-svg" decorative />;
   return (
-    <svg className="lcr-svg lc lcr-glyph" width={24} height={24} viewBox="0 0 24 24" fill="none" aria-hidden>
+    <svg
+      className="lcr-svg lc lcr-glyph"
+      width={24}
+      height={24}
+      viewBox="0 0 24 24"
+      fill="none"
+      aria-hidden
+    >
       <path className="lcr-ring" d={RING} pathLength={100} strokeWidth={2} />
-      <path className="lcr-glyph-path" d={GLYPH[status]} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+      <path
+        className="lcr-glyph-path"
+        d={GLYPH[status]}
+        strokeWidth={2}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
     </svg>
   );
 }

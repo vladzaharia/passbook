@@ -80,7 +80,9 @@ describe('LiveCodeCue', () => {
 
   it('wears the sealed mark beside an admit check and the plain check elsewhere', () => {
     motion(false);
-    const { container, rerender } = render(<LiveCodeCue outcome={{ liveCode: 'verified' }} admit />);
+    const { container, rerender } = render(
+      <LiveCodeCue outcome={{ liveCode: 'verified' }} admit />,
+    );
     expect(container.querySelector('.lc-sealed')).not.toBeNull();
     rerender(<LiveCodeCue outcome={{ liveCode: 'verified' }} admit={false} />);
     expect(container.querySelector('.lc-sealed')).toBeNull();
@@ -119,7 +121,10 @@ describe('LiveCodeCue', () => {
   });
 
   it('keeps timing and colour literals out of its CSS', () => {
-    const css = readFileSync(join(__dirname, 'livecode-cue.css'), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    const css = readFileSync(join(__dirname, 'livecode-cue.css'), 'utf8').replace(
+      /\/\*[\s\S]*?\*\//g,
+      '',
+    );
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i);
     expect(css).not.toMatch(/\b(rgb|rgba|hsl|hsla)\(/i);
     expect(css).not.toMatch(/\d(ms|s)\b/);

@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { cueStatus, cueWords, type CueOutcome } from './livecode-cue-status.ts';
-import { CueMark } from './livecode-cue-mark.tsx';
 import { useCueSlot } from './cue-slot.tsx';
+import { CueMark } from './livecode-cue-mark.tsx';
+import { type CueOutcome, cueStatus, cueWords } from './livecode-cue-status.ts';
 import './livecode-cue.css';
 
 const reduced = (): boolean =>

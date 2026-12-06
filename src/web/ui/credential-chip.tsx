@@ -17,20 +17,18 @@ const LiveCodeChipIcon: ChipIcon = () => (
 );
 
 /** Dynamic credentials are teal, a held secret violet, an unchecked read gold; the rest neutral. */
-export const CREDENTIAL_CHIP: Record<
-  CredentialChipKind,
-  { tone: CredentialTone; icon: ChipIcon }
-> = {
-  rolling: { tone: 'teal', icon: LiveCodeChipIcon },
-  'secure-nfc': { tone: 'teal', icon: Nfc },
-  static: { tone: 'neutral', icon: QrCode },
-  printed: { tone: 'neutral', icon: Printer },
-  'basic-nfc': { tone: 'neutral', icon: Nfc },
-  'staff-pin': { tone: 'neutral', icon: Grid3x3 },
-  polaris: { tone: 'violet', icon: ShieldCheck },
-  pin: { tone: 'violet', icon: KeyRound },
-  notVerified: { tone: 'gold', icon: WifiOff },
-};
+export const CREDENTIAL_CHIP: Record<CredentialChipKind, { tone: CredentialTone; icon: ChipIcon }> =
+  {
+    rolling: { tone: 'teal', icon: LiveCodeChipIcon },
+    'secure-nfc': { tone: 'teal', icon: Nfc },
+    static: { tone: 'neutral', icon: QrCode },
+    printed: { tone: 'neutral', icon: Printer },
+    'basic-nfc': { tone: 'neutral', icon: Nfc },
+    'staff-pin': { tone: 'neutral', icon: Grid3x3 },
+    polaris: { tone: 'violet', icon: ShieldCheck },
+    pin: { tone: 'violet', icon: KeyRound },
+    notVerified: { tone: 'gold', icon: WifiOff },
+  };
 
 /**
  * The chips a credential shows, in order: the factor, "+ PIN" for a personal PIN only, then "Not
