@@ -208,13 +208,13 @@ describe('the password lock', () => {
 });
 
 describe('the permanent lock', () => {
-  it('is refused to a Manager and a Desk on a scanner', async () => {
+  it('is the job’s alone: a job with another lock refuses it at complete', async () => {
     const p = await k.f.pass();
-    for (const s of [mgr, desk]) {
-      const r = await k.start(s, p.pass.id, k.ntag(), { lock: 'permanent' });
-      expect(r.status).toBe(403);
-      expect((await j(r)).code).toBe('TAG_LOCK_FORBIDDEN');
-    }
+    const uid = k.uidOf();
+    const start = await j(await k.start(mgr, p.pass.id, k.ntag(uid)));
+    const r = await k.complete(mgr, start.id, k.ntag(uid, { ndef: start.payload }), 'permanent');
+    expect(r.status).toBe(409);
+    expect((await j(r)).code).toBe('TAG_LOCK_FORBIDDEN');
   });
 
   it('is planned only for an authority that may lock for good, on a chip that takes it', () => {
@@ -247,13 +247,16 @@ describe('the start key', () => {
   it('opens nothing on a replay after the writer lost its device', async () => {
     const s = await k.staffed('manager');
     const p = await k.f.pass();
+    const jobId = await k.jobFor(s, p.pass.id, 'password');
     const req = TagWriteStartSchema.parse({
       tag: k.ntag(k.uidOf()),
       lock: 'password',
       idem: k.idem(),
       bind: { passId: p.pass.id, scope: 'pass' },
     });
-    const started = await j(await k.f.kit.post(s.headers, '/tags/writes', req));
+    const started = await j(
+      await k.f.kit.post(s.headers, `/tag-jobs/${jobId}/tags`, { idem: req.idem, read: req.tag }),
+    );
     expect(started.password.pwd).toBeTruthy();
     const row = await first<{ org_id: string; mode: WriteAuthority['mode'] }>(
       k.db(),
@@ -272,6 +275,7 @@ describe('the start key', () => {
       rights: { assign: true, assignAll: true },
       limited: false,
       source: 'scanner',
+      jobId,
     };
     expect((await startWrite(k.f.kit.ctx, a, req)).id).toBe(started.id);
     await run(k.db(), 'UPDATE scanners SET revoked_at = ? WHERE id = ?', [1, s.id]);
@@ -296,12 +300,7 @@ describe('the start key', () => {
     const pass = await k.start(mgr, q.pass.id, k.ntag(uid), body);
     expect(pass.status).toBe(409);
     expect((await j(pass)).code).toBe('TAG_WRITE_BUSY');
-    const scope = await k.f.kit.post(mgr.headers, '/tags/writes', {
-      tag: k.ntag(uid),
-      lock: 'none',
-      idem: body.idem,
-      bind: { passId: p.pass.id, scope: 'user' },
-    });
+    const scope = await k.start(mgr, p.pass.id, k.ntag(uid), { ...body, scope: 'user' });
     expect(scope.status).toBeGreaterThanOrEqual(400);
     expect(scope.status).not.toBe(200);
   });
@@ -327,7 +326,8 @@ describe('the hold', () => {
     const late = await k.complete(mgr, a.id, k.ntag(uid, { ndef: a.payload }));
     expect(late.status).toBe(409);
     expect((await j(late)).code).toBe('TAG_WRITE_EXPIRED');
-    expect((await k.start(mgr, p.pass.id, k.ntag(uid))).status).toBe(200);
+    // The job lapsed with the hold; a new job takes the tag again.
+    expect((await k.start(mgr, p.pass.id, k.ntag(uid), { lock: 'permanent' })).status).toBe(200);
   });
 
   it('is the writer’s alone', async () => {
@@ -371,7 +371,7 @@ describe('the door', () => {
 });
 
 describe('on a scanner', () => {
-  it('starts, completes and aborts through /scan/tags/writes', async () => {
+  it('starts through the job, then completes and aborts through /scan/tags/writes', async () => {
     const p = await k.f.pass();
     const uid = k.uidOf();
     const start = await j(await k.start(mgr, p.pass.id, k.ntag(uid)));
@@ -384,11 +384,11 @@ describe('on a scanner', () => {
     expect(await j(await k.abort(mgr, s2.id))).toMatchObject({ state: 'aborted' });
   });
 
-  it('refuses a device with nobody signed in', async () => {
+  it('takes a device with nobody signed in: the job, not the staff, is the authority', async () => {
     const p = await k.f.pass();
-    const bare = await k.f.desk();
+    const bare = await k.f.kit.scanner({ templateIds: [k.f.tpl] });
     const r = await k.start(bare, p.pass.id, k.ntag());
-    expect(r.status).toBe(403);
+    expect(r.status).toBe(200);
   });
 });
 

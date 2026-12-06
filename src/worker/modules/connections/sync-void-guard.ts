@@ -95,6 +95,6 @@ export async function applyVoidHold(
   return voidHoldFailure(
     sctx,
     conn,
-    Math.max(live ? live.size : 0, conn.onMissing === 'void' ? (missingTotal ?? 0) : 0),
+    Math.max(live ? live.size : 0, onMissing === 'void' ? (missingTotal ?? 0) : 0),
   );
 }

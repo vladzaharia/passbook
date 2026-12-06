@@ -182,7 +182,6 @@ function BadgeSignIn({ session, api, refetch, claims: slot, initial = {} }: Prop
               line={s.line}
               video={video}
               nfc={input.nfc}
-              onTapToRead={input.tapToRead}
               onName={toName}
               onClose={s.close}
             />

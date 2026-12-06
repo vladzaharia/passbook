@@ -4,7 +4,14 @@ import { practiceCodeDigest } from '../../../shared/contracts/scan-practice-kit.
 import { all, first, run, type SqlValue } from '../../platform/db.ts';
 import { practicePrintCodes } from './practice-kit.ts';
 import { PRACTICE_PASS_PERSONAS, spareTarget } from './practice-passes.ts';
-import { headers, liveSession, NOW, staffMember, sync } from './practice-test-fixtures.ts';
+import {
+  headers,
+  liveSession,
+  NOW,
+  releasedTemplate,
+  staffMember,
+  sync,
+} from './practice-test-fixtures.ts';
 import { RACE_PRACTICE_KIT_INSERT, RACE_PRACTICE_PASS_INSERT } from './race-tags.ts';
 import {
   kit,
@@ -105,7 +112,9 @@ it('creates a labelled Test mirror with every scanned persona and leaves Live un
   expect(body.edition).toMatch(/^[0-9A-F]{4}$/);
   expect(body.notFoundCode).toBeTruthy();
   expect(body.refill).toBe(false);
-  expect(body.passes.map((p) => p.personaId).sort()).toEqual([...SHARED, 'p1', 'p9'].sort());
+  expect(body.passes.map((p) => p.personaId).sort()).toEqual(
+    [...SHARED, 'forms', 'p1', 'p9'].sort(),
+  );
   expect(body.passes.every((p) => p.mark === 'Practice' && p.codeDigest)).toBe(true);
   expect(
     body.passes
@@ -127,7 +136,7 @@ it('creates a labelled Test mirror with every scanned persona and leaves Live un
   );
   // Shared, plus a full set of spares for each per-staff persona (one of each now claimed).
   expect(rows).toHaveLength(
-    SHARED.length + 2 * spareTarget(await activeStaffCount(kit.env.DB, kit.org.id)),
+    SHARED.length + 1 + 2 * spareTarget(await activeStaffCount(kit.env.DB, kit.org.id)),
   );
   expect(rows.every((r) => r.mode === 'test')).toBe(true);
   const jordan = body.passes.find((p) => p.personaId === 'p2');
@@ -201,7 +210,7 @@ it('runs two first syncs at once into one kit and one pass per shared persona', 
      AND staff_id IS NULL AND archived_at IS NULL GROUP BY persona_id`,
     [sessionId],
   );
-  expect(active).toHaveLength(SHARED.length);
+  expect(active).toHaveLength(SHARED.length + 1);
   expect(active.every((r) => r.n === 1)).toBe(true);
   // The loser ended its own mirror.
   expect(
@@ -279,4 +288,41 @@ it('resets a person to a new generation and shows their practice scans', async (
   expect(
     await count("SELECT COUNT(*) AS n FROM scans WHERE mode='live' AND session_id=?", [sessionId]),
   ).toBe(0);
+});
+
+it('makes one forms pass per mirrored template, none for an unmirrored one, and none twice', async () => {
+  const h = await headers();
+  const other = await releasedTemplate('Second sample');
+  const sessionId = await liveSession({ templateIds: [templateId, other, 'tpl-unreleased'] });
+  const formsQ =
+    "SELECT pass_id, template_id, staff_id, archived_at FROM scan_practice_passes WHERE live_session_id=? AND persona_id='forms'";
+  const forms = (active: boolean) =>
+    all<{
+      pass_id: string;
+      template_id: string;
+      staff_id: string | null;
+      archived_at: number | null;
+    }>(kit.env.DB, `${formsQ} AND archived_at IS ${active ? '' : 'NOT '}NULL`, [sessionId]);
+  const one = await sync(h, sessionId);
+  expect(one.status).toBe(200);
+  const first1 = await forms(true);
+  expect(first1.map((r) => r.template_id).sort()).toEqual([templateId, other].sort());
+  expect(first1.every((r) => r.staff_id === null)).toBe(true);
+  expect(one.body.unmirroredTemplateIds).toEqual(['tpl-unreleased']);
+  await sync(h, sessionId);
+  expect((await forms(true)).map((r) => r.pass_id).sort()).toEqual(
+    first1.map((r) => r.pass_id).sort(),
+  );
+  const staffId = await staffMember('Forms Reset');
+  const reset = await request(
+    'POST',
+    `/scan-practice/kits/${sessionId}/staff/${staffId}/reset`,
+    h,
+    {},
+  );
+  expect(reset.status).toBe(200);
+  const fresh = await forms(true);
+  expect(fresh).toHaveLength(2);
+  expect(fresh.some((r) => first1.some((o) => o.pass_id === r.pass_id))).toBe(false);
+  expect(await forms(false)).toHaveLength(2);
 });

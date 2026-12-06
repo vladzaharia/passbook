@@ -1,10 +1,10 @@
-/** Admin words for Secure tag keysets (Scanning > Tags > Secure keys). `{name}` marks a value. */
+/** Admin words for TrueTag keysets (Scanning > Tags > TrueTag keys). `{name}` marks a value. */
 export const KEYSET_COPY = {
-  tabs: { tags: 'Tags', keys: 'Secure keys' },
-  title: 'Secure keys',
+  tabs: { tags: 'Tags', keys: 'TrueTag keys' },
+  title: 'TrueTag keys',
   add: 'New keyset',
   empty: {
-    title: 'No Secure keys',
+    title: 'No TrueTag keys',
   },
   kind: {
     diversified: 'Key per tag, derived',

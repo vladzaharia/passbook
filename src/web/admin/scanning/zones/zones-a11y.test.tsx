@@ -79,10 +79,10 @@ describe.each(COMBOS)('axe at %i, %s theme', (width, theme) => {
     await user.click(await screen.findByRole('checkbox', { name: 'Pool' }));
     expect((await axe(document.body)).violations).toEqual([]);
     await user.keyboard('{Escape}');
-    await reachStep(user, dialog, 'Set the customer screen');
+    await reachStep(user, dialog, 'Set the Marquee');
     expect((await axe(document.body)).violations).toEqual([]);
     expect(
-      within(dialog).getByRole('switch', { name: 'Customise the customer screen' }),
+      within(dialog).getByRole('switch', { name: 'Customise the Marquee' }),
     ).toBeInTheDocument();
   });
 });

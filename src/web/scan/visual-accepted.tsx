@@ -62,7 +62,6 @@ export function AcceptedVisual({ scenario }: { scenario: AcceptedCase }) {
             status="live"
             checking={false}
             result={false}
-            reader={false}
             out={false}
           />
         }

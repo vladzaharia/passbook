@@ -19,7 +19,13 @@ export class HttpRefusal extends Error {
  */
 export function httpPort(
   post: Post,
-  opts: { transport?: string; extra?: Record<string, unknown>; base?: string } = {},
+  opts: {
+    transport?: string;
+    extra?: Record<string, unknown>;
+    base?: string;
+    /** A tag job's start: the job rides on the start body, which then carries no purpose. */
+    jobId?: string;
+  } = {},
 ): RelayPort {
   const base = opts.base ?? '/tag-programs';
   const call = async (path: string, body: unknown) => {
@@ -28,12 +34,14 @@ export function httpPort(
     return r.json();
   };
   return {
-    start: (req) =>
-      call(base, {
-        ...req,
+    start: (req) => {
+      const { purpose: _purpose, ...rest } = req as typeof req & { purpose?: string };
+      return call(base, {
+        ...(opts.jobId ? { ...rest, jobId: opts.jobId } : req),
         ...(opts.transport ? { transport: opts.transport } : {}),
         ...opts.extra,
-      }) as ReturnType<RelayPort['start']>,
+      }) as ReturnType<RelayPort['start']>;
+    },
     auth: (id, req) => call(`${base}/${id}/auth`, req),
     reauth: (id, req) => call(`${base}/${id}/reauth`, req),
     probe: (id, req) => call(`${base}/${id}/probe`, req),

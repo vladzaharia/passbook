@@ -18,6 +18,7 @@ export function dto(row: PlatformRow, now: number): PlatformInvitation {
     developer: row.developer === 1,
     support: row.support === 1,
     personal: row.personal === 1,
+    platformAdmin: row.platform_admin === 1,
     org: platformOrg(row),
     state: invite?.state ?? 'revoked',
     createdAt: row.created_at,

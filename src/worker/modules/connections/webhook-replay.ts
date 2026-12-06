@@ -27,10 +27,14 @@ import { pinWebhookKeyContext } from './webhook-key-context.ts';
 import { decryptRetainedPayload } from './webhook-payload.ts';
 
 /** Only metadata leaves the service; event IDs and refs are sender-controlled. */
-export async function listRetainedWebhooks(sctx: ServiceContext, connectionId: string) {
+export async function listRetainedWebhooks(
+  sctx: ServiceContext,
+  orgId: string,
+  connectionId: string,
+) {
   const keyEnv = captureCredentialKeyEnv(sctx.env);
   await requireCredentialRefKeyset(sctx.env.DB, keyEnv);
-  const rows = await listRetained(sctx.env.DB, connectionId);
+  const rows = await listRetained(sctx.env.DB, orgId, connectionId);
   const key = await derivedHmacKey(keyEnv, 'connection.webhook.event-ref.v1');
   const encoder = new TextEncoder();
   return {
@@ -74,7 +78,7 @@ export async function replayRetainedWebhook(
   authority: ConnectionAuthority,
 ): Promise<void> {
   sctx = pinWebhookKeyContext(sctx);
-  const row = await retainedById(sctx.env.DB, connectionId, id);
+  const row = await retainedById(sctx.env.DB, authority.orgId, connectionId, id);
   if (!row) throw new NotFoundError('Webhook work not found.', 'WEBHOOK_NOT_FOUND');
   if (authority.orgId !== row.orgId || authority.mode !== 'live') throw new ForbiddenError();
   await assertConnectionAuthority(sctx, authority);

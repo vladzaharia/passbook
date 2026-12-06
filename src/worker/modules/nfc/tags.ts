@@ -156,7 +156,7 @@ export async function bindTag(
     const tag = await tagByRef(ctx.env.DB, orgId, mode, ref);
     // A typed ID is a UID, and a Secure tag is never its UID: it must be tapped.
     if (tag && tag.system !== 'uid')
-      throw conflict('This is a Secure tag. Tap it on a scanner.', 'TAG_SECURE_NEEDS_TAP');
+      throw conflict('This is a TrueTag. Tap it on a scanner.', 'TAG_SECURE_NEEDS_TAP');
     const active = tag ? await activeBinding(ctx.env.DB, tag.id) : null;
     const decision = decideBind(tag, active, pass, req, ctx.clock.now());
     if (decision.status === 'already_bound')
