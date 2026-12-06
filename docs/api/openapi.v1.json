@@ -251850,6 +251850,7 @@
           "SCANNER_NOT_FOUND",
           "SCANNER_UNAUTHENTICATED",
           "TAGS_OFF",
+          "TAG_ALREADY_ASSIGNED",
           "TAG_ASSIGN_FORBIDDEN",
           "TAG_ASSURANCE_LOW",
           "TAG_JOB_ENDED",
