@@ -57,7 +57,7 @@ export async function creatorIsActive(
     );
     return user !== null;
   }
-  return true;
+  return row.created_by_type === 'system';
 }
 
 /**
@@ -80,7 +80,7 @@ export function creatorLive(
           ${keyScopes(row.kind)
             .map((s) => `AND ${withParams(b.params, keyHoldsScope('k', s))}`)
             .join(' ')})`;
-      if (row.created_by_type !== 'user') return '1 = 1';
+      if (row.created_by_type !== 'user') return row.created_by_type === 'system' ? '1 = 1' : '1 = 0';
       const holds = (capability: 'messages:manage' | 'passes:operate') =>
         `EXISTS (SELECT 1 FROM json_each(m.roles) r WHERE r.type = 'text'
           AND r.value IN (SELECT value FROM json_each(${b.bind(JSON.stringify(rolesGranting(capability)))})))`;
