@@ -1,9 +1,15 @@
-import { TOUR_IDS } from '../../../generated/tour-index.ts';
-import type { MyTours, SetTourProgress, TourProgress } from '../../../shared/contracts/tours.ts';
+import { LESSON_META, TOUR_IDS } from '../../../generated/tour-index.ts';
+import type {
+  LessonProgress,
+  MyLessonProgress,
+  SetLessonProgress,
+} from '../../../shared/contracts/tours.ts';
 import { writeEvent } from '../../platform/analytics.ts';
-import { NotFoundError } from '../../platform/errors.ts';
+import type { AuthContext } from '../../platform/auth.ts';
+import { NotFoundError, ValidationError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
-import { tourOfUser, toursOfUser, upsertTour } from './repo.ts';
+import { tenantAuthorityOf } from '../passes/http.ts';
+import { CONTEXT_KEYS, contextIdInOrg, tourOfUser, toursOfUser, upsertTour } from './repo.ts';
 
 const EVENT_OF = {
   started: 'tour.started',
@@ -11,24 +17,73 @@ const EVENT_OF = {
   dismissed: 'tour.dismissed',
 } as const;
 
-export async function listMyTours(ctx: ServiceContext, userId: string): Promise<MyTours> {
+const LESSON_EVENT_OF = {
+  started: 'lesson.started',
+  done: 'lesson.finished',
+  dismissed: 'tour.dismissed',
+} as const;
+
+export async function listMyTours(ctx: ServiceContext, userId: string): Promise<MyLessonProgress> {
   return { items: await toursOfUser(ctx.env.DB, userId) };
 }
 
-/** Records progress; a change of status to started, done or dismissed is counted, a step within one is not. */
+/**
+ * A launch context holds ids that belong to one org; progress spans orgs, so each id is checked against the
+ * org the lesson runs in before it is stored.
+ */
+async function checkContext(
+  ctx: ServiceContext,
+  auth: AuthContext,
+  orgId: string | undefined,
+  context: NonNullable<SetLessonProgress['context']>,
+): Promise<void> {
+  const entries = Object.entries(context);
+  if (entries.length === 0) return;
+  if (!orgId) throw new ValidationError('A lesson context needs the org it runs in.');
+  await tenantAuthorityOf(ctx, auth, orgId, 'org:read');
+  for (const [key, id] of entries) {
+    const known = CONTEXT_KEYS.includes(key);
+    const owned = known && (await contextIdInOrg(ctx.env.DB, orgId, key as never, id));
+    if (!owned) throw new NotFoundError('Lesson context not found.', 'LESSON_CONTEXT_NOT_FOUND');
+  }
+}
+
+/**
+ * Records progress; a change of status to started, done or dismissed is counted, a step within one is not.
+ * Lessons also count each chapter finished. `kind` comes from the registry, never from the client.
+ */
 export async function setMyTour(
   ctx: ServiceContext,
+  auth: AuthContext,
   userId: string,
   tourId: string,
-  input: SetTourProgress,
-): Promise<TourProgress> {
+  input: SetLessonProgress,
+  orgId?: string,
+): Promise<LessonProgress> {
   if (!TOUR_IDS.includes(tourId)) throw new NotFoundError('Tour not found.', 'TOUR_NOT_FOUND');
-  const progress: TourProgress = { tourId, ...input, updatedAt: ctx.clock.now() };
+  const isLesson = LESSON_META.some((l) => l.id === tourId);
+  const context = input.context ?? null;
+  if (context) await checkContext(ctx, auth, orgId, context);
+  const before = isLesson ? await tourOfUser(ctx.env.DB, userId, tourId) : null;
+  const progress: LessonProgress = {
+    tourId,
+    status: input.status,
+    step: input.step,
+    version: input.version,
+    updatedAt: ctx.clock.now(),
+    kind: isLesson ? 'lesson' : 'tour',
+    chapter: isLesson ? input.chapter : 0,
+    context: isLesson ? context : null,
+  };
   const changed = await upsertTour(ctx.env.DB, userId, progress);
   if (changed && input.status !== 'offered') {
+    const event = (isLesson ? LESSON_EVENT_OF : EVENT_OF)[input.status];
+    writeEvent(ctx.env, { event, outcome: tourId, value: input.step }, ctx.log);
+  }
+  if (isLesson && input.status === 'started' && input.chapter > (before?.chapter ?? 0)) {
     writeEvent(
       ctx.env,
-      { event: EVENT_OF[input.status], outcome: tourId, value: input.step },
+      { event: 'lesson.chapter_done', outcome: tourId, value: input.chapter },
       ctx.log,
     );
   }

@@ -23,6 +23,7 @@ export const PracticeIdSchema = z.string().min(1).max(64);
 
 /** Why a discard left an item: it is Live, in use, or the delete failed. */
 export const PracticeFailCodeSchema = z.enum(['LIVE', 'IN_USE', 'FAILED']);
+export type PracticeFailCode = z.infer<typeof PracticeFailCodeSchema>;
 
 export const PracticeItemSchema = z.strictObject({
   kind: PracticeKindSchema,
@@ -33,7 +34,10 @@ export const PracticeItemSchema = z.strictObject({
 });
 export type PracticeItem = z.infer<typeof PracticeItemSchema>;
 
-export const PracticeListQuerySchema = z.strictObject({
+/** Every practice route names the org it works in: a session carries a mode, not an org. */
+export const PracticeOrgQuerySchema = z.strictObject({ orgId: z.string().min(1).max(64) });
+
+export const PracticeListQuerySchema = PracticeOrgQuerySchema.extend({
   lessonId: PracticeLessonIdSchema.optional(),
 });
 export const PracticeListSchema = z.strictObject({ items: z.array(PracticeItemSchema).max(500) });
@@ -62,6 +66,9 @@ export type PracticeMarkRequest = z.infer<typeof PracticeMarkRequestSchema>;
 
 export const PracticeKeepRequestSchema = z.strictObject({ lessonId: PracticeLessonIdSchema });
 export type PracticeKeepRequest = z.infer<typeof PracticeKeepRequestSchema>;
+
+export const PracticeKeptSchema = z.strictObject({ kept: z.number().int().min(0) });
+export type PracticeKept = z.infer<typeof PracticeKeptSchema>;
 
 export const PracticeDiscardRequestSchema = z.strictObject({
   lessonId: PracticeLessonIdSchema.optional(),

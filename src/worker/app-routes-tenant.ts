@@ -51,6 +51,7 @@ import { orgEntitlementsRoutes } from './modules/orgs/routes-entitlements.ts';
 import { orgRolesRoutes } from './modules/orgs/routes-roles.ts';
 import { passesRoutes } from './modules/passes/routes.ts';
 import { passImportRoutes } from './modules/passes/routes-import.ts';
+import { practiceRoutes } from './modules/rehearsal/routes.ts';
 import { printDesignsRoutes } from './modules/print-designs/routes.ts';
 import { retentionRoutes } from './modules/retention/routes.ts';
 import { sandboxRoutes } from './modules/sandbox/routes.ts';
@@ -104,6 +105,7 @@ export const tenantMounts: readonly (readonly Mount[])[] = [
     ['/api/v1/session', sessionRoutes],
     ['/api/v1/me/data-requests', myDataRequestRoutes],
     ['/api/v1/me', meRoutes],
+    ['/api/v1/practice', practiceRoutes],
     ['/api/v1/scanner-apps', scannerAppRoutes],
     ['/api/v1/developer', developerRoutes],
     ['/api/v1/workbench', workbenchRoutes],

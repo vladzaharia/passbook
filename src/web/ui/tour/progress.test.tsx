@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { TourProgress } from '../../../shared/contracts/tours.ts';
+import type { LessonProgress as TourProgress } from '../../../shared/contracts/tours.ts';
 import { setPerson } from '../../lib/person.ts';
 import {
   mayDismissWelcome,
@@ -25,6 +25,9 @@ const row = (over: Partial<TourProgress> = {}): TourProgress => ({
   step: 1,
   version: 1,
   updatedAt: 10,
+  kind: 'tour',
+  chapter: 0,
+  context: null,
   ...over,
 });
 

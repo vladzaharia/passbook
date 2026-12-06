@@ -1,0 +1,30 @@
+import type { SessionAuth } from '../../platform/auth.ts';
+import type { ServiceContext } from '../../platform/service-context.ts';
+
+/** Who acts and where: a signed-in person in one org's Test mode. */
+export interface PracticeScope {
+  ctx: ServiceContext;
+  auth: SessionAuth;
+  orgId: string;
+}
+
+/** What `verify` finds: the entity exists in this org's Test mode, and when it was made. */
+export interface PracticeEntity {
+  createdAt: number;
+}
+
+/**
+ * One practice kind (`kinds/<kind>.ts`). Both calls go through the owning module's service, never its repo.
+ * `verify` throws `NotFoundError` for a missing entity, another org's, or a Live one. `discard` is idempotent.
+ */
+export interface PracticeKind {
+  /** What the person sees in a list: a short noun. */
+  label: string;
+  verify(scope: PracticeScope, id: string): Promise<PracticeEntity>;
+  discard(scope: PracticeScope, id: string): Promise<void>;
+}
+
+/** One kit piece builder (`kit/<piece>.ts`); `piece` is the full key, for example `pass:alex`. */
+export interface KitBuilder {
+  build(scope: PracticeScope, piece: string): Promise<{ kind: string; id: string }>;
+}

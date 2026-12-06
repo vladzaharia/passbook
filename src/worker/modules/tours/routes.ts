@@ -1,10 +1,11 @@
 import { z } from 'zod';
 import {
-  MyToursSchema,
-  SetTourProgressSchema,
+  LessonProgressSchema,
+  MyLessonProgressSchema,
+  SetLessonProgressSchema,
   TourIdSchema,
-  TourProgressSchema,
 } from '../../../shared/contracts/tours.ts';
+import type { AuthContext } from '../../platform/auth-types.ts';
 import { currentUserId } from '../../platform/auth.ts';
 import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
@@ -22,7 +23,7 @@ export function registerMyTours(router: Router): void {
       path: '/tours',
       summary: 'My console tours',
       auth: { human: true },
-      response: MyToursSchema,
+      response: MyLessonProgressSchema,
     },
     async (c) => {
       c.header('Cache-Control', 'private, no-store');
@@ -38,17 +39,20 @@ export function registerMyTours(router: Router): void {
       summary: 'Record my progress in a console tour',
       auth: { human: true },
       params: z.object({ tourId: TourIdSchema }),
-      body: SetTourProgressSchema,
-      response: TourProgressSchema,
+      query: z.strictObject({ orgId: z.string().min(1).max(64).optional() }),
+      body: SetLessonProgressSchema,
+      response: LessonProgressSchema,
     },
     async (c) => {
       c.header('Cache-Control', 'no-store');
       return c.json(
         await setMyTour(
           serviceContext(c),
+          c.var.auth as AuthContext,
           currentUserId(c),
           c.req.valid('param').tourId,
           c.req.valid('json'),
+          c.req.valid('query').orgId,
         ),
       );
     },

@@ -1,15 +1,20 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
+import type { z } from 'zod';
 import {
-  MyToursSchema,
-  type SetTourProgress,
-  type TourProgress,
-  TourProgressSchema,
+  type LessonProgress,
+  LessonProgressSchema,
+  MyLessonProgressSchema,
+  type SetLessonProgressSchema,
 } from '../../../shared/contracts/tours.ts';
 import { api } from '../../lib/api.ts';
 import { personKey } from '../../lib/person.ts';
 
-/** A person's progress by tour id. */
+type TourProgress = LessonProgress;
+/** What the console sends: `chapter` and `context` default to the start of a tour. */
+type SetTourProgress = z.input<typeof SetLessonProgressSchema>;
+
+/** A person's progress by tour or lesson id. */
 export type ProgressMap = Readonly<Record<string, TourProgress>>;
 
 export const TOURS_KEY = ['me', 'tours'] as const;
@@ -22,7 +27,13 @@ export function readLocal(): ProgressMap {
     const raw = JSON.parse(localStorage.getItem(storeKey()) ?? '{}') as Record<string, unknown>;
     const out: Record<string, TourProgress> = {};
     for (const [id, row] of Object.entries(raw)) {
-      const parsed = TourProgressSchema.safeParse(row);
+      // Rows saved before lessons have no kind, chapter or context.
+      const parsed = LessonProgressSchema.safeParse({
+        kind: 'tour',
+        chapter: 0,
+        context: null,
+        ...(row as object),
+      });
       if (parsed.success && parsed.data.tourId === id) out[id] = parsed.data;
     }
     return out;
@@ -61,7 +72,7 @@ export function mergeProgress(server: readonly TourProgress[], local: ProgressMa
 }
 
 async function fetchProgress(signal: AbortSignal): Promise<ProgressMap> {
-  const { items } = await api.get(PATH, MyToursSchema, { signal });
+  const { items } = await api.get(PATH, MyLessonProgressSchema, { signal });
   const merged = mergeProgress(items, readLocal());
   writeLocal(merged);
   return merged;
@@ -105,7 +116,7 @@ export function useSetTourProgress(): (tourId: string, next: SetTourProgress) =>
     // One write at a time, in the order made, so a late step cannot land after the end.
     scope: { id: 'tours' },
     mutationFn: ({ tourId, next }: { tourId: string; next: SetTourProgress }) =>
-      api.put(`${PATH}/${encodeURIComponent(tourId)}`, TourProgressSchema, next),
+      api.put(`${PATH}/${encodeURIComponent(tourId)}`, LessonProgressSchema, next),
     onSuccess: (row) => {
       const map = mergeProgress([row], qc.getQueryData<ProgressMap>(TOURS_KEY) ?? readLocal());
       qc.setQueryData(TOURS_KEY, map);
@@ -116,7 +127,14 @@ export function useSetTourProgress(): (tourId: string, next: SetTourProgress) =>
   });
   return useCallback(
     (tourId, next) => {
-      const row: TourProgress = { tourId, ...next, updatedAt: Date.now() };
+      const row: TourProgress = {
+        kind: 'tour',
+        chapter: 0,
+        context: null,
+        ...next,
+        tourId,
+        updatedAt: Date.now(),
+      };
       const map = { ...(qc.getQueryData<ProgressMap>(TOURS_KEY) ?? readLocal()), [tourId]: row };
       qc.setQueryData(TOURS_KEY, map);
       writeLocal(map);
