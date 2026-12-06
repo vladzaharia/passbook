@@ -235,4 +235,22 @@ describe('screen act grants', () => {
     expect((await readAct(d, 'pause', read)).status).toBe(403);
     expect((await refusalRows(d.id))?.n).toBe(1);
   });
+
+  it('a sign-in fence refusal at the act writes exactly one audit row', async () => {
+    const d = await screen();
+    const grant = await granted(d, 'pause');
+    await run(f.db, "UPDATE scanners SET sign_in_ceiling = 'door' WHERE id = ?", [d.id]);
+    const before = (await refusalRows(d.id))?.n ?? 0;
+    expect((await redeem(d, grant, 'pause')).status).toBe(400);
+    expect(((await refusalRows(d.id))?.n ?? 0) - before).toBe(1);
+  });
+
+  it('a lockout refusal at the act writes exactly one audit row', async () => {
+    const d = await screen();
+    const grant = await granted(d, 'pause');
+    await f.setting('scan.pinOnly', false);
+    const before = (await refusalRows(d.id))?.n ?? 0;
+    expect((await redeem(d, grant, 'pause')).status).toBe(400);
+    expect(((await refusalRows(d.id))?.n ?? 0) - before).toBe(1);
+  });
 });

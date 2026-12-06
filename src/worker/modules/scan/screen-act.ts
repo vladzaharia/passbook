@@ -74,16 +74,17 @@ async function requireDevicePolicy(
   if (await pinOnlyOff(ctx.env.DB, scanner.orgId)) throw notAccepted();
   try {
     await checkSignInFence(ctx, scanner, staff);
-  } catch {
+  } catch (error) {
+    if (!(error instanceof AppError)) throw error;
     // The fence audits and logs its own refusal; the screen learns nothing of it.
     throw alreadyAudited(notAccepted());
   }
 }
 
 /** Errors whose refusal row is already written, so `audited` adds none. */
-const written = new WeakSet<Error>();
+const auditedErrors = new WeakSet<Error>();
 const alreadyAudited = <E extends Error>(error: E): E => {
-  written.add(error);
+  auditedErrors.add(error);
   return error;
 };
 
@@ -106,7 +107,7 @@ async function audited<T>(
   try {
     return await run();
   } catch (error) {
-    if (error instanceof AppError && error.code !== 'RATE_LIMITED' && !written.has(error))
+    if (error instanceof AppError && error.code !== 'RATE_LIMITED' && !auditedErrors.has(error))
       await refusal(ctx, actor, act, { code: error.code, cause: 'refused' });
     throw error;
   }
@@ -267,8 +268,10 @@ export function redeemForAct(
       throw challengeInvalid();
     try {
       await requireDevicePolicy(ctx, scanner, staff);
-    } catch {
-      throw challengeInvalid();
+    } catch (error) {
+      if (!(error instanceof AppError)) throw error;
+      // Keep the one-row rule: a refusal the fence already wrote stays written.
+      throw auditedErrors.has(error) ? alreadyAudited(challengeInvalid()) : challengeInvalid();
     }
     const now = ctx.clock.now();
     const epochs = scannerEpochsOf(scanner);
