@@ -1,9 +1,7 @@
-import { setAtRest } from '../../../../test/helpers/at-rest.ts';
 import type { TestTemplate } from '../../../../test/helpers/index.ts';
 import { InMemoryTemplateRegistry } from '../../../passkit/template/in-memory-registry.ts';
 import { approveAppleRelease } from '../passes/apple-release-test-fixtures.ts';
 import { ICON_PNG, type Kit, setupKit } from '../passes/pass-test-fixtures.ts';
-import type { AT_REST_STATES } from '../passes/scan-code-test-fixtures.ts';
 
 /** The provider test template with the scan code in its barcode and in a field, as a template that prints it does. */
 function codeTemplate(id: string): TestTemplate {
@@ -44,9 +42,9 @@ function codeTemplate(id: string): TestTemplate {
   return { resolved, registry };
 }
 
-/** A reviewed Apple source whose pass was made under the given scan-code switches (call setAtRest() after the test). */
+/** A reviewed Apple source whose pass is made after `setSwitches` sets the scan-code switches (the test resets them). */
 export async function codeSource(
-  state: (typeof AT_REST_STATES)[number],
+  setSwitches: () => void,
   db: D1Database,
 ): Promise<{
   kit: Kit;
@@ -56,7 +54,7 @@ export async function codeSource(
   const kit = await setupKit({ db, template: codeTemplate });
   kit.env.KEK_V1 = btoa(String.fromCharCode(...new Uint8Array(32).fill(7)));
   const apple = await approveAppleRelease(kit);
-  setAtRest({ column: state.column, redact: state.redact });
+  setSwitches();
   const pass = await kit.pass({});
   return { kit, apple, pass };
 }

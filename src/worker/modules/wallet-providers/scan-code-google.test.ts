@@ -23,7 +23,10 @@ afterEach(() => {
 
 async function googleFixture(state: (typeof AT_REST_STATES)[number]) {
   routeFetchToMock();
-  const source = await codeSource(state, (await testEnv()).DB);
+  const source = await codeSource(
+    () => setAtRest({ column: state.column, redact: state.redact }),
+    (await testEnv()).DB,
+  );
   const f = await setupWalletOfferKit({
     google: 'configured',
     samsung: 'absent',

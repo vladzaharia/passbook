@@ -14,7 +14,10 @@ beforeAll(() => {
 afterEach(() => setAtRest());
 
 async function samsung(state: (typeof AT_REST_STATES)[number]) {
-  const source = await codeSource(state, (await testEnv()).DB);
+  const source = await codeSource(
+    () => setAtRest({ column: state.column, redact: state.redact }),
+    (await testEnv()).DB,
+  );
   return setupSamsungCallbacks({ source: { ...source, barcode: 'none' } as never });
 }
 
