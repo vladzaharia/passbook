@@ -139,6 +139,10 @@ it('refuses a Live-paired device with the same answer as every other refusal', a
     1,
     deleted.liveSessionId,
   ]);
+  const endedLive = await ready();
+  await run(kit.env.DB, `UPDATE scanning_sessions SET status='ended' WHERE id=?`, [
+    endedLive.liveSessionId,
+  ]);
   const terminal = await makeScanner(kit.fx, {
     orgId: kit.org.id,
     mode: 'test',
@@ -154,6 +158,7 @@ it('refuses a Live-paired device with the same answer as every other refusal', a
     terminal: terminal.headers,
     endedSession: ended.headers,
     deletedLiveSession: deleted.headers,
+    endedLiveSession: endedLive.headers,
     live: await device(r.liveSessionId, { mode: 'live', staffId: r.staffId }),
     liveOtherSession: await device(plainTest, { mode: 'live', staffId: r.staffId }),
     otherOrg: await device(otherLive, { orgId: other.id, mode: 'live' }),

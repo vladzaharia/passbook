@@ -29,7 +29,14 @@ export async function practiceCodes(ctx: ServiceContext, actor: ScanActor): Prom
       ? await kitByMirror(db, actor.orgId, session.id)
       : null;
   const live = kit ? await scanningSessionRow(db, actor.orgId, kit.live_session_id) : null;
-  if (!staff || !session || !kit?.template_id || !live || live.deleted_at !== null) {
+  if (
+    !staff ||
+    !session ||
+    !kit?.template_id ||
+    !live ||
+    live.deleted_at !== null ||
+    live.status === 'ended'
+  ) {
     ctx.log.info('scan.practice_codes_refused', { orgId: actor.orgId });
     throw unavailable();
   }
