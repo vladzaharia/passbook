@@ -27,6 +27,23 @@ export interface WriteAuthority {
   source: 'scanner' | 'admin';
   /** The tag job this write runs under: its actor key is `job:<jobId>:scanner:<id>`. */
   jobId?: string;
+  /** The job's creator: the audit principal of a job's events, the device riding in the detail. */
+  creator?: { type: 'user' | 'api_key'; id: string };
+}
+
+/** Who the audit names: the job's creator when there is one (the device and job ride in the detail), else the actor. */
+export function auditWho(a: {
+  actor: { type: string; id: string };
+  creator?: { type: 'user' | 'api_key'; id: string };
+  jobId?: string;
+}): { type: string; id: string; detail: Record<string, unknown> } {
+  return a.creator
+    ? {
+        type: a.creator.type,
+        id: a.creator.id,
+        detail: { scannerId: a.actor.id, ...(a.jobId ? { jobId: a.jobId } : {}) },
+      }
+    : { type: a.actor.type, id: a.actor.id, detail: {} };
 }
 
 const CODES = { lineage: 'TAG_HOLDER_CHANGED', stale: 'TAG_HOLDER_CHANGED' } as const;

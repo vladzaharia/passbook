@@ -72,10 +72,9 @@ export async function tagHoldOf(
     tagRef(ctx.env, orgId, mode, uid ?? '00000000'),
   ]);
   // A `rekey` job's pre-hold: the id is the job's, served before part 1 starts the program row.
-  const jobTag =
-    job?.kind === 'rekey' && job.tagId
-      ? await tagRefOfTag(ctx.env.DB, orgId, mode, job.tagId)
-      : null;
+  // The read runs for every id, so its cost does not tell a rekey job from the rest.
+  const tagOfJob = await tagRefOfTag(ctx.env.DB, orgId, mode, job?.tagId ?? '');
+  const jobTag = job?.kind === 'rekey' && job.tagId ? tagOfJob : null;
   const row = write
     ? {
         kind: 'write' as const,

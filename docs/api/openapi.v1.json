@@ -251707,7 +251707,8 @@
                     },
                     "part2Sha256": {
                       "type": "string",
-                      "pattern": "^[0-9a-fA-F]{64}$"
+                      "pattern": "^[0-9a-fA-F]{64}$",
+                      "description": "SHA-256 of the part-2 frame the hold allows, hex"
                     }
                   },
                   "required": [
@@ -251730,7 +251731,7 @@
                   "state": "started",
                   "purpose": "rekey",
                   "challenge": "c04aa53a15455baf1defe570b257b38d",
-                  "part2Sha256": "part2Sha256"
+                  "part2Sha256": "9d9486604c7bfe89c4500d5897746cd992df4e558ffbacf5c0e71effdee86c20"
                 }
               }
             }

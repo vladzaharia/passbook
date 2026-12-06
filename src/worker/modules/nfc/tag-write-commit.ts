@@ -12,7 +12,7 @@ import { endWrite, type WriteRow } from './repo-tag-writes.ts';
 import { tagByRef, tagView } from './repo-tags.ts';
 import { addBind, tagSlot } from './repo-tags-write.ts';
 import { tagRef } from './tag-ref.ts';
-import { type WriteAuthority, writeGrant } from './tag-write-authority.ts';
+import { auditWho, type WriteAuthority, writeGrant } from './tag-write-authority.ts';
 import { asRefusal, planWriteBind, type WriteBind } from './tag-write-bind.ts';
 import { WRITE_PREFIX, writeRef } from './tag-write-ref.ts';
 import { clearOthers } from './tag-write-seals.ts';
@@ -122,8 +122,8 @@ async function commitWrite(
     ctx,
     {
       orgId: a.orgId,
-      actorType: a.actor.type,
-      actorId: a.actor.id,
+      actorType: auditWho(a).type as 'scanner' | 'api_key' | 'user',
+      actorId: auditWho(a).id,
       action: 'tag.written',
       targetType: 'tag',
       targetId: bind.tagId,
@@ -131,6 +131,7 @@ async function commitWrite(
         tier: row.tier,
         chip,
         lock: req.lockApplied,
+        ...auditWho(a).detail,
         ...(a.actor.staffId ? { staffId: a.actor.staffId } : {}),
       },
     },

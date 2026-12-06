@@ -38,6 +38,8 @@ export interface ProgramAuthority {
   manager: boolean;
   /** The tag job this call runs under; every scanner call has one. */
   jobId?: string;
+  /** The job's creator: the audit principal of a job's events, the device riding in the detail. */
+  creator?: { type: 'user' | 'api_key'; id: string };
   /** What the actor may assign: to a pass, and to a person. The bind checks them. */
   rights: { assign: boolean; assignAll: boolean };
 }

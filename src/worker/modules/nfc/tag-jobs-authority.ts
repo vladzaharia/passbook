@@ -7,6 +7,7 @@ import { scanActorChecks, scanCapabilityChecks, scanPrincipal } from '../scan/au
 import { refuseRelay } from './program-relay.ts';
 import { reportedCapabilities } from './repo-program-device.ts';
 import type { ProgramAuthority } from './repo-programs.ts';
+import { creatorStands } from './repo-tag-creator.ts';
 import { type JobRow, jobRow } from './repo-tag-jobs.ts';
 import { writeById } from './repo-tag-writes.ts';
 import type { WriteAuthority } from './tag-write-authority.ts';
@@ -54,7 +55,10 @@ export async function jobTagAuthority(
       ...scanCapabilityChecks(actor),
       ...scanActorChecks(actor, { now: ctx.clock.now() }),
       ...(options.live
-        ? [exactlyOne('nfc_tag_jobs', { id: job.id, state: job.state }, undefined, 'stale')]
+        ? [
+            exactlyOne('nfc_tag_jobs', { id: job.id, state: job.state }, undefined, 'stale'),
+            ...creatorStands(job, ctx.clock.now()),
+          ]
         : []),
     ],
     actor: {
@@ -66,7 +70,12 @@ export async function jobTagAuthority(
     scannerId: scanner.id,
     mayLockForever: job.lock === 'permanent',
     mayOpenPasswords: admin || actor.role === 'manager' || actor.role === 'desk',
-    rights: { assign: true, assignAll: true },
+    // The device's own setting now, not the job's: a device set to `never` after the job was made binds nothing (D11).
+    rights: {
+      assign: actor.settings.tags?.assign !== 'never',
+      assignAll: (actor.settings.tags?.assignAll ?? 'manager') !== 'never',
+    },
+    creator: { type: job.createdByType, id: job.createdById },
     limited: false,
     source: 'scanner',
     relay: { platform: 'device', transport: options.transport ?? '' },

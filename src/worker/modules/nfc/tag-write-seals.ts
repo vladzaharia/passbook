@@ -6,7 +6,7 @@ import { loadKekRing } from '../../platform/crypto.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
 import { recordedLock, sealedWrites, type WriteRow } from './repo-tag-writes.ts';
-import { type WriteAuthority, writeGrant } from './tag-write-authority.ts';
+import { auditWho, type WriteAuthority, writeGrant } from './tag-write-authority.ts';
 import { openTagPassword } from './tag-write-seal.ts';
 
 /**
@@ -100,12 +100,16 @@ export async function previousPasswords(
     ctx,
     {
       orgId: a.orgId,
-      actorType: a.actor.type,
-      actorId: a.actor.id,
+      actorType: auditWho(a).type as 'scanner' | 'api_key' | 'user',
+      actorId: auditWho(a).id,
       action: 'tag.password.opened',
       targetType: 'tag_write',
       targetId: hold.id,
-      detail: { count: out.length, ...(a.actor.staffId ? { staffId: a.actor.staffId } : {}) },
+      detail: {
+        count: out.length,
+        ...auditWho(a).detail,
+        ...(a.actor.staffId ? { staffId: a.actor.staffId } : {}),
+      },
     },
     [exists('nfc_tag_writes', { id: hold.id, state: 'started' })],
   );
