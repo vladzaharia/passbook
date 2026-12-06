@@ -12,7 +12,7 @@ import {
   type UpstreamRecord,
 } from '../types.ts';
 import { type Config, config, type Secrets, secrets } from './config.ts';
-import { decodeCursor, encodeCursor } from './cursor.ts';
+import { decodeCursor, encodeCursor, runDigest } from './cursor.ts';
 import { highest, maxOf, sinceParam } from './incremental.ts';
 import { migrate } from './migrate.ts';
 import { advance, pageUrl, repeatOf } from './pagination.ts';
@@ -134,8 +134,9 @@ const definition: ConnectorDefinition<Config, Secrets> = {
     const decoded = decodeCursor(cursor);
     let { state } = decoded;
     if (decoded.damaged) ctx.log('rest.cursor_reset');
+    const run = ctx.runId === undefined ? undefined : await runDigest(ctx.runId);
     if (state.x !== undefined && ctx.linked) {
-      if (ctx.runId !== undefined && state.r === ctx.runId) return gone(ctx, state);
+      if (run !== undefined && state.r === run) return gone(ctx, state, run);
       ctx.log('rest.removals_relist');
       const { h, g, z, w } = state;
       state = {
@@ -215,7 +216,7 @@ const definition: ConnectorDefinition<Config, Secrets> = {
       const end = maxOf(h, m);
       return {
         changes,
-        ...endOfPass(marks, { ...(end === undefined ? {} : { h: end }), ...keep }, ctx.runId),
+        ...endOfPass(marks, { ...(end === undefined ? {} : { h: end }), ...keep }, run),
       };
     }
     return {

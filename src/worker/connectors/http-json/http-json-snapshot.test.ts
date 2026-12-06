@@ -6,10 +6,11 @@ import {
   encodeCursor,
   MAX_CURSOR_CHARS,
   MAX_GONE_CHARS,
+  runDigest,
 } from './cursor.ts';
 import { harness } from './harness.ts';
 import connector from './index.ts';
-import { skipped } from './snapshot.ts';
+import { endOfPass, skipped } from './snapshot.ts';
 
 const base = { baseUrl: 'https://api.example.com/v1' };
 const config = (extra: Record<string, unknown> = {}) => ({
@@ -182,13 +183,8 @@ describe('http-json snapshot passes', () => {
     expect(out.trace.map((p) => p.state.g)).toEqual([10000, 10000, 10000, 10000, 20000]);
     expect(out.trace[1]?.state.x).toBe('');
     // Rule 18c: every cursor that leaves a removals phase unfinished carries the run id.
-    expect(out.trace.map((p) => p.state.r)).toEqual([
-      undefined,
-      'run-1',
-      'run-1',
-      'run-1',
-      undefined,
-    ]);
+    const digest = await runDigest('run-1');
+    expect(out.trace.map((p) => p.state.r)).toEqual([undefined, digest, digest, digest, undefined]);
     expect(out.missing).toHaveLength(450);
     expect(decodeCursor(out.cursor).state).toEqual({ p: null, g: 20000 });
   });
@@ -203,8 +199,16 @@ describe('http-json snapshot passes', () => {
   });
 
   describe('rule 18: removals continue only inside the run that finished the listing', () => {
-    const at = (r?: string) =>
-      encodeCursor({ p: null, f: 10000, g: 5000, t: 2, x: '', ...(r === undefined ? {} : { r }) });
+    const at = async (runId?: string, extra: Partial<CursorState> = {}) =>
+      encodeCursor({
+        p: null,
+        f: 10000,
+        g: 5000,
+        t: 2,
+        x: '',
+        ...(runId === undefined ? {} : { r: await runDigest(runId) }),
+        ...extra,
+      });
     const seeded = () => {
       const s = setup(['a', 'b', 'c']);
       s.stamp.set('a', 10000);
@@ -214,39 +218,60 @@ describe('http-json snapshot passes', () => {
 
     it('the same run id goes straight to removals however much time has passed', async () => {
       const s = seeded();
-      const out = await s.run(at('run-x'), 20000 + 3_600_000, ['a', 'b'], 'run-x');
+      const out = await s.run(await at('run-x'), 20000 + 3_600_000, ['a', 'b'], 'run-x');
       expect(out.missing).toEqual(['c']);
       expect(s.logs).not.toContain('rest.removals_relist');
     });
 
+    it.each([
+      ['69 characters', `${'a'.repeat(60)}-17000000`],
+      ['other characters', 'op:abc:2'],
+    ])('a run id of %s continues into removals in the same run', async (_name, runId) => {
+      const s = seeded();
+      const out = await s.run(await at(runId), 20000, ['a', 'b'], runId);
+      expect(out.missing).toEqual(['c']);
+      expect(s.logs).not.toContain('rest.removals_relist');
+    });
+
+    it('the cursor keeps 32 hex characters, never the run id', async () => {
+      const runId = 'op:abc:2';
+      const s = setup(Array.from({ length: 250 }, (_, i) => `r${i}`));
+      const out = await s.run(encodeCursor({ p: null, g: 5000 }), 20000, ['x'], runId);
+      const marks = out.trace.map((p) => p.state.r).filter((r) => r !== undefined);
+      expect(marks.length).toBeGreaterThan(0);
+      for (const r of marks) expect(r).toMatch(/^[0-9a-f]{32}$/);
+      expect(JSON.stringify(out.trace)).not.toContain(runId);
+    });
+
     it('a different run id lists again', async () => {
       const s = setup(['a', 'b', 'c']);
-      const out = await s.run(at('run-x'), 20000, ['a', 'b', 'c'], 'run-y');
+      const out = await s.run(await at('run-x'), 20000, ['a', 'b', 'c'], 'run-y');
       expect(out.missing).toEqual([]);
       expect(s.logs).toContain('rest.removals_relist');
     });
 
     it('no context run id lists again', async () => {
       const s = setup(['a', 'b', 'c']);
-      const out = await s.run(at('run-x'), 20000, ['a', 'b', 'c'], undefined);
+      const out = await s.run(await at('run-x'), 20000, ['a', 'b', 'c'], undefined);
       expect(out.missing).toEqual([]);
       expect(s.logs).toContain('rest.removals_relist');
     });
 
     it('the relist keeps the wait mark', async () => {
       const s = setup(['a', 'b']);
-      const run = s.run(
-        encodeCursor({ p: null, f: 10000, g: 5000, t: 2, x: '', r: 'run-x', w: 20000 + 3_600_000 }),
-        20000,
-        ['a', 'b'],
-        'run-y',
-      );
+      const run = s.run(await at('run-x', { w: 20000 + 3_600_000 }), 20000, ['a', 'b'], 'run-y');
       await expect(run).rejects.toMatchObject({ code: 'RATE_LIMITED' });
       expect(s.logs).toContain('rest.removals_relist');
     });
 
+    it('without a run id the end of a pass opens no removals phase and keeps g', () => {
+      const out = endOfPass({ f: 10000, g: 5000, t: 2 }, { h: 3 }, undefined);
+      expect(out.hasMore).toBe(false);
+      expect(decodeCursor(out.cursor).state).toEqual({ p: null, h: 3, g: 5000 });
+    });
+
     it('a held removals phase drops the run id', () => {
-      const state = { p: null, f: 1, g: 2, x: '', r: 'run-x', h: 4 };
+      const state = { p: null, f: 1, g: 2, x: '', r: 'a'.repeat(32), h: 4 };
       expect(skipped(state)).toEqual({ p: null, h: 4, g: 2 });
     });
 
@@ -258,11 +283,11 @@ describe('http-json snapshot passes', () => {
           .replace(/=+$/, '')}`;
         return decodeCursor(raw).state.r;
       };
-      expect(bad('run-1_ok')).toBe('run-1_ok');
+      expect(bad('0123456789abcdef0123456789abcdef')).toBe('0123456789abcdef0123456789abcdef');
       expect(bad(7)).toBeUndefined();
-      expect(bad('a'.repeat(65))).toBeUndefined();
-      expect(bad('a b')).toBeUndefined();
-      expect(bad('a.b')).toBeUndefined();
+      expect(bad('a'.repeat(31))).toBeUndefined();
+      expect(bad('A'.repeat(32))).toBeUndefined();
+      expect(bad('run-1_ok')).toBeUndefined();
     });
   });
 });

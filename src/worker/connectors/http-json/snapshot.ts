@@ -47,12 +47,19 @@ export function carry(
 export function endOfPass(
   marks: Pick<CursorState, 'f' | 'g' | 't' | 'z'>,
   base: Pick<CursorState, 'h' | 'w'>,
-  runId: string | undefined,
+  run: string | undefined,
 ): { cursor: string; hasMore: boolean } {
   const { f, g, z } = marks;
   if (z !== undefined) {
     return {
       cursor: encodeCursor({ p: null, ...base, ...(g === undefined ? {} : { g }), z }),
+      hasMore: false,
+    };
+  }
+  // Without a run id (a preview) no removals phase can follow, so the pass ends here and is not a reference.
+  if (run === undefined) {
+    return {
+      cursor: encodeCursor({ p: null, ...base, ...(g === undefined ? {} : { g }) }),
       hasMore: false,
     };
   }
@@ -69,7 +76,7 @@ export function endOfPass(
       ...base,
       ...marks,
       x: '',
-      ...(runId === undefined ? {} : { r: runId }),
+      r: run,
     }),
     hasMore: true,
   };
@@ -93,7 +100,7 @@ export function skipped(cursor: CursorState): CursorState | null {
  * removals until the connection is edited, since the passes a wrong ID creates would soon look like a match.
  * `g` moves to this pass's start only when the phase ends whole.
  */
-export async function gone(ctx: Ctx, state: CursorState): Promise<Listed> {
+export async function gone(ctx: Ctx, state: CursorState, run: string | undefined): Promise<Listed> {
   const { linked } = ctx;
   const { f, g } = state;
   const hold = state.h === undefined ? {} : { h: state.h };
@@ -141,7 +148,7 @@ export async function gone(ctx: Ctx, state: CursorState): Promise<Listed> {
       g,
       t: state.t ?? 0,
       x: b64urlEncode(last),
-      ...(ctx.runId === undefined ? {} : { r: ctx.runId }),
+      ...(run === undefined ? {} : { r: run }),
     }),
     hasMore: true,
     missingTotal: total,

@@ -24,7 +24,7 @@ export const MAX_GONE_CHARS = 280;
  * `p` page state (null: start at page one), `h` high-water mark, `m` highest seen this run, `w` wait until (ms).
  * Snapshot passes: `f` start of this pass, `g` start of the previous complete pass, `t` records listed in this
  * pass, `x` the removals phase: the last ref emitted, base64url, empty at its start, `z` 1 while removals are
- * paused until the connection is edited, `r` the id of the sync run that finished the listing (removals
+ * paused until the connection is edited, `r` a digest of the id of the sync run that finished the listing (removals
  * continue only inside it).
  */
 export interface CursorState {
@@ -92,7 +92,7 @@ export function decodeCursor(raw: string | null): { state: CursorState; damaged:
       if (v !== undefined) state[key] = v;
     }
     if (typeof o.x === 'string' && o.x.length <= MAX_GONE_CHARS) state.x = o.x;
-    if (typeof o.r === 'string' && o.r.length <= 64 && /^[A-Za-z0-9_-]+$/.test(o.r)) state.r = o.r;
+    if (typeof o.r === 'string' && /^[0-9a-f]{32}$/.test(o.r)) state.r = o.r;
     return { state, damaged: false };
   } catch {
     return { state: { p: null }, damaged: true };
@@ -117,4 +117,12 @@ export function encodeCursor(state: CursorState): string {
   const out = `${PREFIX}${b64urlEncode(JSON.stringify(body))}`;
   if (out.length > MAX_CURSOR_CHARS) throw tooLong();
   return out;
+}
+
+/** What the cursor keeps of a run id: 32 hex characters, whatever the id's length or characters. */
+export async function runDigest(runId: string): Promise<string> {
+  const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(runId));
+  return [...new Uint8Array(bytes).subarray(0, 16)]
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('');
 }
