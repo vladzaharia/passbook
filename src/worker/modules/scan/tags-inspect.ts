@@ -4,7 +4,8 @@ import type {
   TagAssignRoleSchema,
   TagRead,
 } from '../../../shared/contracts/nfc-tags.ts';
-import type { ScanCodeInput, ScanRole } from '../../../shared/contracts/scan.ts';
+import type { ScanRole } from '../../../shared/contracts/scan.ts';
+import type { ScanCodeInput } from '../../../shared/contracts/scan-act.ts';
 import { validityOf } from '../../../shared/pass-view/validity.ts';
 import { classifyRollingRead } from '../../../shared/rolling-code.ts';
 import { ConflictError, ForbiddenError, NotFoundError } from '../../platform/errors.ts';

@@ -12,6 +12,7 @@ import {
 } from '../../platform/errors.ts';
 import { enforceRateLimit } from '../../platform/rate-limit.ts';
 import { serviceContext } from '../../platform/service-context.ts';
+import { withKioskRefusal } from '../kiosk/network-refusal.ts';
 import { getOrgAccess } from '../orgs/access.ts';
 import { tenantAuthorityOf } from '../passes/http.ts';
 import {
@@ -33,13 +34,7 @@ import { keyActor } from './guard-api-key.ts';
 import { cacheEvict, servedOf } from './guard-cache.ts';
 import { revalidateHit } from './guard-cache-hit.ts';
 import { type Credential, credentialOf, type GuardOptions } from './guard-credential.ts';
-import {
-  assertDeviceRole,
-  type KioskGate,
-  kioskGate,
-  kioskRole,
-  withKioskRefusal,
-} from './guard-kiosk.ts';
+import { assertDeviceRole, type KioskGate, kioskGate, kioskRole } from './guard-kiosk.ts';
 import { pinResetExempt, pinResetRequired } from './guard-pin-reset.ts';
 import { guardWithStaleFence, registerGuardRedo } from './guard-retry.ts';
 import { rowMatchesAuth } from './guard-row.ts';
@@ -58,6 +53,13 @@ import {
 } from './scanning-workspace-observation.ts';
 import { rawScopeOf, resolveAdminScope } from './scope.ts';
 import { bindingExpired, boundStaff, markGuestRoute, nextStamping } from './staff-binding.ts';
+
+const ownBudget = (namespace: 'draft' | 'image' | undefined, id: string) =>
+  namespace === 'draft'
+    ? { limiter: 'RL_SCAN_DRAFT' as const, key: `d:${id}` }
+    : namespace === 'image'
+      ? { limiter: 'RL_SCAN_IMAGE' as const, key: `i:${id}` }
+      : undefined;
 
 export type { ScanActor } from './actor.ts';
 export type { GuardOptions } from './guard-credential.ts';
@@ -180,7 +182,7 @@ async function establish(
         c,
         auth.orgId,
         key ? `k:${key.keyId}:s:${auth.scannerId}` : `s:${auth.scannerId}`,
-        options.rateNamespace === 'draft' ? `d:${auth.scannerId}` : undefined,
+        ownBudget(options.rateNamespace, auth.scannerId),
         key?.row
           ? async () => {
               reads = await scannerGuardReads(ctx.env.DB, auth, key.row);
@@ -193,8 +195,9 @@ async function establish(
       assertDeviceRole(c, auth, options);
       const row = resolvedRow ?? (await getScanner(ctx.env.DB, auth.scannerId));
       if (!row || !rowMatchesAuth(row, auth)) throw unauthenticated();
-      if (isKioskRole(auth.deviceRole)) gate = await kioskGate(c, ctx, auth, row, reads?.pausedAt);
-      else if (isScreenRole(auth.deviceRole)) screenGate(c, ctx, auth, row);
+      if (isKioskRole(auth.deviceRole)) {
+        gate = await kioskGate(c, ctx, auth, row, reads?.pausedAt);
+      } else if (isScreenRole(auth.deviceRole)) screenGate(c, ctx, auth, row);
       const epochRow = storeRow ?? row;
       scannerEpochs = scannerEpochsOf(epochRow);
       const terminal = auth.transport === 'bearer';
@@ -260,12 +263,7 @@ async function establish(
       actor.amr = session.amr;
       actor.role = role;
       actor.tenantAuthority = await captureScanTenantAuthority(ctx, session, authority);
-      await admit(
-        c,
-        actor.orgId,
-        actor.actorKey,
-        options.rateNamespace === 'draft' ? `d:${session.userId}` : undefined,
-      );
+      await admit(c, actor.orgId, actor.actorKey, ownBudget(options.rateNamespace, session.userId));
       if (
         actor.scanner &&
         !isStaffDeviceRole(actor.scanner.deviceRole) &&

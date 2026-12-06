@@ -22,9 +22,10 @@ import {
   useFormErrors,
 } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
+import { RoleSummary } from '@/web/ui/roles/index.ts';
 import { useOrgNames } from '../../orgs/queries.ts';
 import { useGroupActions, useGroupRules } from './queries.ts';
-import { RoleChips, RuleOrgPicker, rolesText } from './rule-fields.tsx';
+import { RoleChips, RuleOrgPicker } from './rule-fields.tsx';
 
 /** Members of an org join the group while they hold an active membership; ending a rule removes what it added. */
 export function GroupRulesCard({ groupKey }: { groupKey: string }) {
@@ -70,7 +71,7 @@ export function GroupRulesCard({ groupKey }: { groupKey: string }) {
                 rowId={rule.id}
                 leading={<ENTITY.org.icon aria-hidden className="size-4 text-fg-muted" />}
                 title={orgName(rule.orgId)}
-                meta={rolesText(rule.orgRoles)}
+                meta={rule.orgRoles?.length ? <RoleSummary roles={rule.orgRoles} /> : 'Any role'}
                 trailing={
                   <RowActions
                     label={`Actions for ${orgName(rule.orgId)}`}

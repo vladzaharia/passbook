@@ -247,7 +247,7 @@ export class PassesResource {
     this.stamps = new PassesStampsResource(core);
   }
 
-  /** Void, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email) `POST /api/v1/passes/bulk` */
+  /** Void, unvoid, email or remove up to 100 passes of one org, or all passes a filter matches (Idempotency-Key for email) `POST /api/v1/passes/bulk` */
   bulkApply(body: PassesBulkApplyBody, options?: RequestOptions): Promise<PassesBulkApplyResult> {
     return this.core.request({ method: 'POST', path: '/api/v1/passes/bulk', body, idempotent: true }, options);
   }
@@ -342,7 +342,7 @@ export class PassesResource {
     return this.core.request({ method: 'POST', path: `/api/v1/passes/${encodeURIComponent(id)}/simulate`, body }, options);
   }
 
-  /** Start rolling wallet codes on a pass whose template rolls `POST /api/v1/passes/{id}/rolling` */
+  /** Start LiveCode on a pass whose template rolls `POST /api/v1/passes/{id}/rolling` */
   startRolling(id: string, options?: RequestOptions): Promise<PassesStartRollingResult> {
     return this.core.request({ method: 'POST', path: `/api/v1/passes/${encodeURIComponent(id)}/rolling` }, options);
   }

@@ -7,6 +7,7 @@ export const PLATFORM_ADMIN_PURPOSES: readonly string[] = [
   'org_mode.wallet.enrolment_hold',
   'org_mode.wallet.enrolment_release',
   'org_mode.wallet.migration_resolve',
+  'platform.user.admin_role_drop',
 ];
 
 /** The purposes a platform admin may run on a suspended org: offboarding ends what the user holds there. */

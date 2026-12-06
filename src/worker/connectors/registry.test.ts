@@ -80,7 +80,7 @@ describe('built-in capability declarations', () => {
       [
         'csv-url',
         {
-          read: { fetch: true, list: true, objects: ['records'] },
+          read: { fetch: true, list: true, missingFromSnapshot: true, objects: ['records'] },
           auth: 'none',
           poll: true,
         },
@@ -105,7 +105,13 @@ describe('built-in capability declarations', () => {
       [
         'http-json',
         {
-          read: { fetch: true, list: true, delta: true, objects: ['records'] },
+          read: {
+            fetch: true,
+            list: true,
+            delta: true,
+            missingFromSnapshot: true,
+            objects: ['records'],
+          },
           inbound: { webhook: 'manual' },
           auth: 'secret',
           poll: true,

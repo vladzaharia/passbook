@@ -139,6 +139,8 @@ describe('guard', () => {
   it.each([
     ['a holder link', 'x.example/p/AbCdEf1234Ab'],
     ['a join link', 'x.example/join/AbCdEf1234Ab'],
+    ['an invitation link', `x.example/invite#d_${'a'.repeat(32)}`],
+    ['an unprefixed invitation link', `x.example/invite#${'a'.repeat(43)}`],
     ['a bundle link', 'x.example/b/AbCdEf1234Ab'],
     ['a device link', 'x.example/d/AbCdEf1234Ab'],
     ['a preview link', 'x.example/preview/AbCdEf1234Ab'],

@@ -1,25 +1,27 @@
+import { useQuery } from '@tanstack/react-query';
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { z } from 'zod';
 import { DEFAULT_TIME_ZONE } from '@/shared/time-zone.ts';
 import type { ScanAdminScopeSchema } from '../../shared/contracts/scan.ts';
 import { SESSION_ENDED_COPY, TRY_AGAIN_COPY } from '../../shared/copy/scan-ended.ts';
-import { isStaffDeviceRole } from '../../shared/scan-roles.ts';
 import { errorMessage } from '../lib/errors.ts';
 import { buttonVariants } from '../ui/button-variants.ts';
+import { useAcceptedFeed } from './accepted/use-feed-source.ts';
 import { createLazyScanApi } from './api/lazy-api.ts';
 import { blockedCopy } from './boot/blocked-copy.ts';
-import { isKioskDevice } from './boot/kiosk-select.ts';
-import { needsPinReset } from './boot/pin-reset-state.ts';
+import { KioskBootLazy } from './boot/kiosk-boot-lazy.tsx';
+import { ReadyScreen } from './boot/ready-screen.tsx';
+import { staffAccessQuery, staffAutoStartSuppressed } from './boot/staff-join.ts';
 import { useDeviceReport } from './boot/use-device-report.ts';
 import { usePlatformSession } from './boot/use-platform-session.ts';
-import { useScanManageAccess } from './boot/use-scan-manage-access.ts';
+import { useScanManageState } from './boot/use-scan-manage-access.ts';
 import { createCsrfHolder, useScanSession } from './boot/use-scan-session.ts';
 import { useWindowEdge } from './boot/use-window-edge.ts';
 import type { ScanState } from './machine/types.ts';
 import type { ClaimsSlot } from './platform/claims-slot.ts';
 import { requestTypeCheck, watch } from './type-switch/state.ts';
 import { useTypeWatch } from './type-switch/use-type-watch.ts';
-import { pausedLine, UI_COPY } from './ui/copy.ts';
+import { UI_COPY } from './ui/copy.ts';
 import { ScanShell } from './ui/scan-shell.tsx';
 import { Stage, StageChecking } from './ui/stage.tsx';
 
@@ -27,31 +29,17 @@ const PairView = lazy(() => import('./boot/pair-view.tsx').then((m) => ({ defaul
 const PairConfirm = lazy(() =>
   import('./boot/pair-confirm.tsx').then((m) => ({ default: m.PairConfirm })),
 );
-const Paired = lazy(() => import('./paired.tsx').then((m) => ({ default: m.Paired })));
 const AdminStart = lazy(() =>
   import('./boot/admin-start.tsx').then((m) => ({ default: m.AdminStart })),
 );
-const KioskBoot = lazy(() =>
-  import('./boot/kiosk-boot.tsx').then((m) => ({ default: m.KioskBoot })),
+const StaffStart = lazy(() =>
+  import('./boot/staff-scope.tsx').then((m) => ({ default: m.StaffStart })),
 );
-const LiveScreen = lazy(() =>
-  import('./live/live-screen.tsx').then((m) => ({ default: m.LiveScreen })),
-);
-
-const ClosedCard = lazy(() =>
-  import('./boot/closed-card.tsx').then((m) => ({ default: m.ClosedCard })),
-);
-const StaffPinReset = lazy(() =>
-  import('./boot/staff-pin-reset.tsx').then((m) => ({ default: m.StaffPinReset })),
-);
-
-const StaffSignIn = lazy(() =>
-  import('./boot/staff-sign-in.tsx').then((m) => ({ default: m.StaffSignIn })),
-);
-
 function ScanBoot() {
   const platform = usePlatformSession();
-  const canManage = useScanManageAccess(platform?.user.id);
+  const { canManage, settled: manageSettled } = useScanManageState(platform?.user.id);
+  const oidc = platform?.amr === 'oidc';
+  const staffAccess = useQuery({ ...staffAccessQuery(platform?.user.id ?? ''), enabled: oidc });
   const csrf = useMemo(createCsrfHolder, []);
   // One claims for sign-in and the door after it: a badge still held stays out of the door.
   const claims = useRef<ClaimsSlot>({ claims: null }).current;
@@ -61,6 +49,11 @@ function ScanBoot() {
   const eventId = params.get('eventId');
   const setupId = params.get('setupId');
   const [adminStart, setAdminStart] = useState(params.get('admin') === '1');
+  // 'auto': staff-only people start at once; 'sheet': a manager chose their events; 'pair': the pairing screen.
+  const [staffView, setStaffView] = useState<'auto' | 'sheet' | 'pair'>('auto');
+  const staffAutoStarted = useRef(false);
+  const leavePairing = useCallback(() => setStaffView('pair'), []);
+  const hasStaffLink = (staffAccess.data?.orgs.length ?? 0) > 0;
   const scope = useRef<z.infer<typeof ScanAdminScopeSchema> | undefined>(
     orgId && setupId
       ? {
@@ -92,11 +85,13 @@ function ScanBoot() {
   const { refetch } = session;
   const exitKiosk = useCallback(() => void refetch(), [refetch]);
   useDeviceReport(api, session.session, session.refetch);
+  useAcceptedFeed(api, session.session);
   const unknownType = useTypeWatch(
     api,
     session.session,
     session.phase === 'error',
     session.refetch,
+    session.kiosk,
   );
   useWindowEdge(session.session?.workspace?.session.window, session.refetch);
   const [preview, setPreview] = useState<{
@@ -135,123 +130,35 @@ function ScanBoot() {
     }
   }, [session.pairCode, previewPair]);
   if (unknownType) return unknownType;
-  if (session.phase === 'ready' && session.session && !preview && !adminStart) {
-    if (session.session.workspace && session.session.workspace.session.status !== 'active')
-      return (
-        <ScanShell
-          branding={session.session.branding}
-          cardMode="boot"
-          card={
-            <Stage
-              kind={session.session.workspace.session.status === 'paused' ? 'paused' : 'ended'}
-              testId="scan-session-state"
-              title={
-                session.session.workspace.session.status === 'paused'
-                  ? UI_COPY.paused
-                  : SESSION_ENDED_COPY.title
-              }
-              line={
-                session.session.workspace.session.status === 'paused'
-                  ? pausedLine(session.session.pausedBy)
-                  : SESSION_ENDED_COPY.line
-              }
-              {...(session.session.workspace.session.status !== 'paused' && canManage
-                ? {
-                    action: (
-                      <button
-                        className={buttonVariants()}
-                        type="button"
-                        onClick={() => setAdminStart(true)}
-                      >
-                        {UI_COPY.chooseEvent}
-                      </button>
-                    ),
-                  }
-                : {})}
-            />
-          }
-        />
-      );
-    if (isKioskDevice(session.session))
-      return (
-        <Suspense fallback={null}>
-          <KioskBoot session={session.session} api={api} onExit={exitKiosk} />
-        </Suspense>
-      );
-    if (!isStaffDeviceRole(session.session.scanner?.deviceRole) && session.session.scanner !== null)
-      return (
-        <LiveScreen session={session.session} refetch={session.refetch} heartbeat={screenBeat} />
-      );
-    if (session.session.state === 'staff_required')
-      return (
-        <Suspense fallback={<ScanShell branding={session.session.branding} cardMode="boot" />}>
-          <StaffSignIn
-            session={session.session}
-            api={api}
-            refetch={session.refetch}
-            claims={claims}
-          />
-        </Suspense>
-      );
-    if (needsPinReset(session.session))
-      return (
-        <ScanShell
-          branding={session.session.branding}
-          cardMode="boot"
-          card={
-            <Suspense fallback={null}>
-              <StaffPinReset session={session.session} api={api} refetch={session.refetch} />
-            </Suspense>
-          }
-        />
-      );
-    if (session.session.state === 'unassigned')
-      return (
-        <ScanShell
-          branding={session.session.branding}
-          cardMode="boot"
-          card={
-            <Stage
-              kind="plain"
-              title="Not set up"
-              line="Assign templates in Scanning."
-              action={
-                <button
-                  className={buttonVariants()}
-                  type="button"
-                  onClick={() => void session.refetch()}
-                >
-                  Try again
-                </button>
-              }
-            />
-          }
-        />
-      );
-    const hours = session.session.workspace?.session.window;
-    if (hours && !hours.open)
-      return (
-        <ScanShell
-          branding={session.session.branding}
-          cardMode="boot"
-          card={
-            <Suspense fallback={null}>
-              <ClosedCard session={session.session} api={api} refetch={session.refetch} />
-            </Suspense>
-          }
-        />
-      );
+  if (session.kiosk && !session.session && !preview)
     return (
-      <Paired
-        key={session.session.scanner?.id ?? 'admin'}
-        session={session.session}
+      <KioskBootLazy
+        scannerId={session.kiosk.id}
+        session={null}
+        brand={session.kiosk.brand}
         api={api}
-        refetch={session.refetch}
-        claims={claims}
-        onMachine={setMachine}
+        onExit={exitKiosk}
       />
     );
-  }
+  if (session.phase === 'ready' && session.session && !preview && !adminStart)
+    return (
+      <ReadyScreen
+        session={session.session}
+        api={api}
+        claims={claims}
+        canManage={canManage}
+        onChoose={() => setAdminStart(true)}
+        onMachine={setMachine}
+        refetch={session.refetch}
+        heartbeat={screenBeat}
+        exitKiosk={exitKiosk}
+      />
+    );
+  // A scanner that ended (revoked, expired, signed out) sends a Polaris ID sign-in back to its events.
+  const endedScanner =
+    session.phase === 'blocked' && (session.block === 'revoked' || session.block === 'signed_out');
+  const staffEntry = oidc && (session.phase === 'unpaired' || (endedScanner && hasStaffLink));
+  const staffChecking = oidc && endedScanner && staffAccess.isPending;
   const card = preview ? (
     <PairConfirm
       scannerName={preview.scannerName}
@@ -285,6 +192,17 @@ function ScanBoot() {
         location.assign(`/scan?${query}`);
       }}
     />
+  ) : staffChecking || (staffEntry && platform && !manageSettled) ? (
+    <StageChecking />
+  ) : staffEntry && platform && (staffView === 'sheet' || (staffView === 'auto' && !canManage)) ? (
+    <StaffStart
+      userId={platform.user.id}
+      join={session.joinStaff}
+      autoStart={!canManage && session.phase === 'unpaired' && !staffAutoStartSuppressed()}
+      autoStarted={staffAutoStarted}
+      onCancel={leavePairing}
+      onUnavailable={leavePairing}
+    />
   ) : session.phase === 'loading' ? (
     <StageChecking />
   ) : session.ended ? (
@@ -296,7 +214,7 @@ function ScanBoot() {
       line={UI_COPY.waiting}
       onRetry={() => session.refetch()}
     />
-  ) : session.phase === 'blocked' ? (
+  ) : session.phase === 'blocked' && !staffEntry ? (
     <Stage
       kind="blocked"
       {...blockedCopy(session.block)}
@@ -313,8 +231,13 @@ function ScanBoot() {
       error={error}
       busy={busy}
       onAdmin={canManage ? () => setAdminStart(true) : undefined}
+      onStaff={
+        oidc && hasStaffLink && (canManage || staffView === 'pair')
+          ? () => setStaffView('sheet')
+          : undefined
+      }
       adminWho={platform?.user.name ?? platform?.user.primaryEmail}
-      hasPolarisSession={Boolean(platform)}
+      hasPolarisSession={oidc}
     />
   );
   return <ScanShell branding={session.session?.branding} cardMode="boot" card={card} />;

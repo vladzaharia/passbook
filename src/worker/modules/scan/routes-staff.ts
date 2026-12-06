@@ -1,3 +1,4 @@
+import type { MiddlewareHandler } from 'hono';
 import { z } from 'zod';
 import { IdParamSchema } from '../../../shared/contracts/common.ts';
 import { ScanStaffSchema } from '../../../shared/contracts/scanners.ts';
@@ -14,9 +15,11 @@ import { registerStaffBadgeInvite } from './routes-staff-badge-invite.ts';
 import { registerStaffBadgeReads, registerStaffBadgeWrites } from './routes-staff-badges.ts';
 import { registerStaffLink } from './routes-staff-link.ts';
 import { registerStaffOne } from './routes-staff-one.ts';
-import { registerTrainingAdmin } from './routes-training-admin.ts';
+import { registerTrainingAdmin, registerTrainingList } from './routes-training-admin.ts';
 import { committedStaffOf, staffRateLimit } from './staff-admin.ts';
 import { resetUntaggedPins, unlockStaffPin } from './staff-admin-pins.ts';
+
+const ADMIN = { human: true, requestMode: true } as const;
 
 /** Console staff: /api/v1/scan-staff. Staff records are shared by an org's modes. */
 export const scanStaffRoutes = createRouter();
@@ -25,8 +28,19 @@ scanStaffRoutes.use('*', async (c, next) => {
   await next();
 });
 scanStaffRoutes.use('*', limitBody(16 * 1024));
+const staffLimit: MiddlewareHandler = async (c, next) => {
+  await staffRateLimit(
+    serviceContext(c),
+    currentUserId(c),
+    c.req.method !== 'GET' && c.req.method !== 'HEAD',
+  );
+  await next();
+};
 /** List, create, edit and reset take a session or a `scanning:admin` key: they register before the session guard. */
 registerStaffAdmin(scanStaffRoutes);
+/** The literal `/training` registers ahead of `/{id}`, behind the same session guard and rate limit. */
+scanStaffRoutes.use('/training', requireTenantSession, staffLimit);
+registerTrainingList(scanStaffRoutes);
 /** One person: the list's callers, a session or a `scanning:admin` key. */
 registerStaffOne(scanStaffRoutes);
 /** Badge link, unlink and personal-PIN reset: human only, so a key gets 401 before the service runs. */
@@ -35,14 +49,7 @@ registerStaffBadgeWrites(scanStaffRoutes);
 registerStaffBadgeInvite(scanStaffRoutes);
 // Dedicated prefix: the session guard covers every path (an anonymous unknown path is a 401), and the rate limit below needs the session.
 wholeMountUse(scanStaffRoutes, requireTenantSession);
-scanStaffRoutes.use('*', async (c, next) => {
-  await staffRateLimit(
-    serviceContext(c),
-    currentUserId(c),
-    c.req.method !== 'GET' && c.req.method !== 'HEAD',
-  );
-  await next();
-});
+scanStaffRoutes.use('*', staffLimit);
 registerStaffBadgeReads(scanStaffRoutes);
 registerStaffLink(scanStaffRoutes);
 registerTrainingAdmin(scanStaffRoutes);
@@ -54,6 +61,7 @@ register(
     method: 'post',
     path: '/{id}/unlock-pin',
     summary: 'Lift a staff member’s daily PIN lock',
+    auth: ADMIN,
     params: IdParamSchema,
     query: OrgQuery,
     response: ScanStaffSchema,
@@ -79,6 +87,7 @@ register(
     method: 'post',
     path: '/reset-untagged',
     summary: 'Ask everyone whose PIN predates PIN tags for a new PIN at their next sign-in',
+    auth: ADMIN,
     query: OrgQuery,
     response: z.object({ flagged: z.number().int() }),
   },

@@ -8,8 +8,10 @@
     "src/web/developers/render.tsx!",
     "src/web/scan/camera/decode-worker.ts!",
     "src/web/ui/operation/{index,story-main,story-jobs-main}.ts*",
+    "src/web/ui/brand-mark-story-main.tsx",
     "src/web/ui/webhook-setup/{index,story-main}.ts*",
     "tools/dev/operation-story/vite.config.ts",
+    "tools/dev/brand-marks-story/vite.config.ts",
     "tools/dev/webhook-setup-story/vite.config.ts",
     "tools/*.ts",
     "tools/lib/render-print-engine.ts",
@@ -51,10 +53,20 @@
     "src/web/ui/operation/**": ["exports", "types"],
     "src/web/ui/webhook-setup/**": ["exports", "types"],
     "src/web/pass-card/index.tsx": ["types"],
+    "src/web/pass-forms/index.ts": ["files", "exports", "types"],
     "src/web/admin/passes/schema-form/index.ts": ["types"],
     "src/web/billing/sleeve/index.ts": ["files", "exports", "types"],
     "src/web/billing/inclusions/item.ts": ["exports", "types"],
+    "src/web/ui/lesson/{panel.tsx,fake-store.ts,store.ts}": ["files", "exports", "types"],
+    "src/web/ui/lesson/{adapter,create-store,evaluate,lesson-view,machine,observe,probes,progress,progress-writes,route-guard,store-support}.ts": [
+      "files",
+      "exports",
+      "types"
+    ],
+    "src/web/ui/lesson/entities/*.ts": ["files", "exports", "types"],
     "src/web/ui/tour/tour-chip.tsx": ["files"],
-    "src/generated/tour-index.ts": ["types"]
+    "src/generated/tour-index.ts": ["types"],
+    "src/generated/tour-loaders.ts": ["exports"],
+    "src/generated/{lesson-paths,lesson-adapters,rehearsal-kit}.ts": ["files", "exports", "types"]
   }
 }

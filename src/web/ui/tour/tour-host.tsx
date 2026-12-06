@@ -82,6 +82,14 @@ const WELCOME_DELAY_MS = 600;
 const pointerKey = () => personKey('wl-tours-pointer');
 const versionOf = (id: string) => TOUR_INDEX.find((t) => t.id === id)?.version ?? 1;
 
+function markPointerSeen() {
+  try {
+    localStorage.setItem(pointerKey(), '1');
+  } catch {
+    // Storage blocked: the pointer may show once more.
+  }
+}
+
 function pointerSeen(): boolean {
   try {
     return localStorage.getItem(pointerKey()) === '1';
@@ -121,7 +129,9 @@ export function TourHost({ children }: { children: ReactNode }) {
   }, [authed, inOrg, row, settled, request, pathname, save]);
 
   const raisePointer = useCallback(() => {
-    if (!pointerSeen()) setPointer(true);
+    if (pointerSeen()) return;
+    markPointerSeen();
+    setPointer(true);
   }, []);
 
   const api = useMemo<ToursApi>(
@@ -135,11 +145,7 @@ export function TourHost({ children }: { children: ReactNode }) {
       },
       clearPointer: () => {
         setPointer(false);
-        try {
-          localStorage.setItem(pointerKey(), '1');
-        } catch {
-          // Storage blocked: the pointer may show once more.
-        }
+        markPointerSeen();
       },
       openWelcome: () => setWelcome(true),
       menuOpen,

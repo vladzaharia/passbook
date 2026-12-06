@@ -1,7 +1,7 @@
 import type { CSSProperties } from 'react';
 import { AREA_ACCENTS, ROW_ICONS } from '@/generated/plan-icons.ts';
 import { cn } from '@/web/lib/cn.ts';
-import { useSvg } from './plan-icon.tsx';
+import { useSvg } from './svg-markup.tsx';
 
 export interface RowIconProps {
   /** Pricing-row key, such as live-passes or area-use. */

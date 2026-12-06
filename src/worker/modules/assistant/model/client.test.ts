@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { createModelClient, RETRY_DELAYS_MS } from './client.ts';
+import { createModelClient, isApiError, RETRY_DELAYS_MS } from './client.ts';
 import { buildRequest } from './request.ts';
 
 const params = buildRequest({
@@ -108,5 +108,14 @@ describe('model client', () => {
     expect(() => createModelClient({})).toThrowError(
       expect.objectContaining({ code: 'AI_UNAVAILABLE' }),
     );
+  });
+
+  it('classifies a non-retryable API error synchronously, for the loop catch', async () => {
+    fetchMock.mockResolvedValueOnce(failure(400, 'invalid_request_error'));
+    const error = await client()
+      .create(params)
+      .catch((e: unknown) => e);
+    expect(isApiError(error)).toBe(true);
+    expect(isApiError(new Error('x'))).toBe(false);
   });
 });

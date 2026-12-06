@@ -16,9 +16,12 @@ import {
   UuidV7Schema,
 } from './scan.ts';
 import { ScanTypeCountSchema } from './scan-admit.ts';
+import { ScanCameraSettingSchema } from './scan-base.ts';
 import { ScanBatchItemSchema } from './scan-batch-item.ts';
 import * as seal from './scan-batch-seal.ts';
 import { DeviceTypeStateSchema } from './scan-device-type.ts';
+import { NOTE_SUGGESTION_CAP, NoteSchema } from './scan-history.ts';
+import { ScanIdentifyAccessSchema } from './scan-identify.ts';
 import { DeviceRoleSchema, ScannerKindSchema } from './scanners.ts';
 import { ScanWorkspaceSchema } from './scanning-sessions.ts';
 import { ScanRosterTagShape } from './tag-records.ts';
@@ -38,6 +41,8 @@ const SignedInStaffSchema = SessionStaffSchema.extend({
   pinResetRequired: z.literal(true).optional(),
   /** Level, how they signed in and any step-up: from the server's facts, never the client's. */
   assurance: StaffAssuranceSchema.optional(),
+  /** This person's camera default; null or absent follows the device. Their own last choice on the device wins. */
+  cameraDefault: ScanCameraSettingSchema.nullable().optional(),
 });
 
 /** Before sign-in only a role that can approve is named (manager, desk); anyone else's duties stay hidden. */
@@ -54,6 +59,14 @@ export type ScanBranding = z.infer<typeof ScanBrandingSchema>;
 
 export const PausedByRoleSchema = z.enum([...ScanRoleSchema.options, 'admin']);
 export type PausedByRole = z.infer<typeof PausedByRoleSchema>;
+
+export const ScanInputFactsSchema = z.object({
+  /** `nfc` entitlement at least `basic`: tag taps. */
+  nfc: z.boolean().optional(),
+  /** Same entitlement: external NFC readers deliver tag reads. */
+  externalReaders: z.boolean().optional(),
+});
+export type ScanInputFacts = z.infer<typeof ScanInputFactsSchema>;
 
 export const ScanSessionSchema = z.object({
   workspace: ScanWorkspaceSchema.nullable().optional(),
@@ -108,6 +121,14 @@ export const ScanSessionSchema = z.object({
   csrfToken: z.string().nullable(),
   undoWindowMinutes: z.number().int(),
   counts: ScanCountsSchema,
+  /** The effective Identify access for this device and the signed-in person. Absent: off. */
+  identify: ScanIdentifyAccessSchema.optional(),
+  /** The org's one-tap note chips (`scan.noteSuggestions`). */
+  noteSuggestions: z.array(NoteSchema).max(NOTE_SUGGESTION_CAP).optional(),
+  /** The org's `scan.resultFrame`; the device's `settings.resultFrame` overrides it (`resultFrameOf`). */
+  resultFrame: z.boolean().optional(),
+  /** What the org's plan allows as input; an absent field means allowed. `false` hides the control. */
+  inputs: ScanInputFactsSchema.optional(),
 });
 export type ScanSession = z.infer<typeof ScanSessionSchema>;
 
@@ -247,6 +268,7 @@ export const ScanSummarySchema = z.object({
           at: TimestampSchema,
           staffName: z.string().nullable(),
           approvedBy: z.string().nullable(),
+          approvedFor: z.string().nullable().optional(),
           reason: z.string().nullable(),
         }),
       ),

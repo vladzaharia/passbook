@@ -3,6 +3,8 @@
  * the email renderer and the console's preview of the pass email, and the Apple badge's box.
  */
 
+import type { BrandId } from '../generated/brand-marks/types.ts';
+
 /** The moods the emails use: happy for a link sent, curious for "is this you?". */
 export const EMAIL_MOODS = ['happy', 'curious'] as const;
 export type EmailMood = (typeof EMAIL_MOODS)[number];
@@ -51,6 +53,13 @@ export const EMAIL_BADGE = {
 export const EMAIL_MARK = { size: 18 } as const;
 export const markPath = (scheme: EmailScheme, density: 2 | 3) =>
   `/email/mark/passbook-${scheme}-${density}x.png`;
+
+/** A feature brand's ticket icon for email, from tools/gen-email-icons.ts: shown at SIZE px, files at 2x and 3x. */
+export const EMAIL_BRAND_ICON = { size: 32 } as const;
+/** Brands with no email ticket icon: Greenlight is staff-only and never appears in an email. */
+export const EMAIL_BRAND_EXCLUDED: readonly string[] = ['greenlight'];
+
+export const brandIconPath = (id: BrandId, density: 2 | 3) => `/email/brands/${id}-${density}x.png`;
 
 export const sliceHeight = (tier: BuddyTier, slice: BuddySlice) =>
   slice === 'top' ? EMAIL_BUDDY[tier].seam : EMAIL_BUDDY[tier].legs;

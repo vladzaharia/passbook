@@ -3,6 +3,7 @@ import type { ScanDeviceCapabilities } from '@/shared/contracts/scanning-session
 import { SCAN_SURFACE_LABELS, type StoredSurface } from '@/shared/scan-surfaces.ts';
 import { cn } from '@/web/lib/cn.ts';
 import { FormField, Select } from '@/web/ui/index.ts';
+import { DeviceKindMark } from '../device-kind-mark.tsx';
 
 export const SURFACE_ICON = {
   phone: Smartphone,
@@ -11,7 +12,7 @@ export const SURFACE_ICON = {
   customer: UserRound,
 };
 type SurfaceChoice = Exclude<StoredSurface, 'desk' | 'auto'>;
-const LABELS = { ...SCAN_SURFACE_LABELS, customer: 'Customer screen' };
+const LABELS = { ...SCAN_SURFACE_LABELS, customer: 'Marquee' };
 
 function SurfacePreview({ surface }: { surface: SurfaceChoice }) {
   return (
@@ -89,7 +90,7 @@ export function SurfacePicker({
       <legend className="mb-2 text-sm font-medium text-fg">Device layout</legend>
       {capabilities?.native?.layout?.posture === 'half-folded' ||
       capabilities?.native?.layout?.posture === 'unfolded' ? (
-        <p className="text-xs text-fg-muted">Customer display makes this Duo screen-only.</p>
+        <p className="text-xs text-fg-muted">Marquee makes this Duo screen-only.</p>
       ) : null}
       <div className="grid min-w-0 gap-3">
         <div className="grid min-w-0 content-start gap-2">
@@ -99,7 +100,10 @@ export function SurfacePicker({
         </div>
         {staffOnly ? null : (
           <div className="grid min-w-0 content-start gap-2">
-            <p className="text-xs font-semibold text-fg-muted">CUSTOMER DISPLAY</p>
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-fg-muted">
+              <DeviceKindMark kind="customer" />
+              MARQUEE
+            </p>
             {choice('customer')}
           </div>
         )}

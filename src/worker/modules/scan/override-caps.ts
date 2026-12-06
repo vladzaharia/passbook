@@ -29,7 +29,7 @@ export const capsOf = (
   });
 
 export const overrideFactorRefusal = (): AppError =>
-  new AppError('OVERRIDE_FACTOR', 403, 'Use a rolling code or a secure tag.');
+  new AppError('OVERRIDE_FACTOR', 403, 'Use a rolling code or a TrueTag.');
 
 /** The approver's hourly cap (D16) and the org's override budget. */
 export async function checkCaps(

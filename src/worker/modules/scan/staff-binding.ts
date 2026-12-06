@@ -39,9 +39,21 @@ export interface BoundStaff {
   updatedAt: number;
   /** The person has not taken the new PIN the server set: nothing but the reset goes through. */
   pinResetRequired: boolean;
+  /** The person may use identify mode on a device that does not allow it for everyone. */
+  identify: boolean;
+  /** The camera this person starts with; null follows the device. */
+  cameraDefault?: 'on' | 'off' | null;
   /** A badge sign-in's level, raised by a live step-up; null for a PIN sign-in (its level is the staff PIN's). */
   level: AssuranceLevel | null;
 }
+
+/** The camera this person starts with: their own setting, else off for a manager, else the device's. */
+export const cameraDefaultOf = (
+  staff: Pick<BoundStaff, 'role' | 'cameraDefault'>,
+): { cameraDefault: 'on' | 'off' } | Record<string, never> => {
+  const v = staff.cameraDefault ?? (staff.role === 'manager' ? 'off' : null);
+  return v ? { cameraDefault: v } : {};
+};
 
 /** When a binding ends: its `staffUntil`, else 12 hours after sign-in. */
 export const bindingEnd = (scanner: ScannerRow): number => {
@@ -171,6 +183,8 @@ function endReason(
   if (bindingExpired(scanner, now)) return null;
   if (!staff || staff.id !== scanner.staffId || staff.orgId !== scanner.orgId) return 'removed';
   if (staff.disabledAt !== null) return 'disabled';
+  // A link sign-in lives only while the staff row is linked to someone.
+  if (scanner.staffVia === 'link' && staff.userId === null) return 'unlinked';
   // A PIN set after this sign-in began (an admin reset, or the person's own) ends it everywhere else.
   if (staff.pinSetAt > (scanner.staffSince ?? 0)) return 'pin_changed';
   if (staff.authEpoch === undefined || staff.authEpoch !== scanner.staffAuthEpoch)
@@ -218,6 +232,8 @@ export async function boundStaff(
     role: staff.role,
     updatedAt: staff.updatedAt,
     pinResetRequired: staff.pinResetRequired,
+    identify: staff.identify,
+    cameraDefault: staff.cameraDefault,
     level: bindingLevel(scanner, now),
   };
 }

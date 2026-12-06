@@ -4,6 +4,9 @@
       "userId": "0193a1b2-7c00-7000-8000-000000000011",
       "connected": false,
       "platformAdmin": false,
+      "adminGrant": false,
+      "adminPending": false,
+      "inUsersGroup": false,
       "disabled": false,
       "linked": false,
       "account": {
@@ -48,6 +51,9 @@
       "userId": "0193a1b2-7c00-7000-8000-000000000011",
       "connected": false,
       "platformAdmin": false,
+      "adminGrant": false,
+      "adminPending": false,
+      "inUsersGroup": false,
       "disabled": false,
       "linked": false,
       "account": {
@@ -88,6 +94,9 @@
       "userId": "0193a1b2-7c00-7000-8000-000000000011",
       "connected": false,
       "platformAdmin": false,
+      "adminGrant": false,
+      "adminPending": false,
+      "inUsersGroup": false,
       "disabled": false,
       "linked": false,
       "account": {
@@ -222,6 +231,20 @@
         "revision": 3,
         "pollAfterMs": 1471
       }
+    }
+  },
+  "polaris-access.postUsersByIdPlatformAdmin": {
+    "response": {
+      "userId": "0193a1b2-7c00-7000-8000-000000000011",
+      "platformAdmin": false,
+      "group": "in"
+    }
+  },
+  "polaris-access.deleteUsersByIdPlatformAdmin": {
+    "response": {
+      "userId": "0193a1b2-7c00-7000-8000-000000000011",
+      "platformAdmin": false,
+      "group": "in"
     }
   }
 }

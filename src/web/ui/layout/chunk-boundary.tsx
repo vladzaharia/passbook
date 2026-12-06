@@ -1,20 +1,51 @@
-import { Component, type ReactNode, Suspense } from 'react';
+import { Component, type ReactNode, Suspense, useEffect, useState } from 'react';
 import { STATE_COPY } from '@/shared/copy/states.ts';
+import { hasReloadedForChunk } from '../../lib/chunk-reload.ts';
+import { AppStill } from './app-still.tsx';
 
-/** Plain markup and no kit imports: it must render when the chunk that holds the kit did not load. */
+/**
+ * Plain markup and no kit imports: it must render when the chunk that holds the kit did not load,
+ * with no network. A lazy chunk that fails online right after chunk-reload's reload is the stale-app
+ * card (a deploy replaced it); online with no reload yet it is a plain failure; offline it is the
+ * offline card, and coming back online reloads once.
+ */
 export function ChunkFallback() {
+  const [online] = useState(() => navigator.onLine !== false);
+  useEffect(() => {
+    if (online) return;
+    const again = () => window.location.reload();
+    window.addEventListener('online', again, { once: true });
+    return () => window.removeEventListener('online', again);
+  }, [online]);
+  const [reloaded] = useState(hasReloadedForChunk);
+  const kind = !online ? 'offline' : reloaded ? 'stale-app' : 'failed';
+  const title =
+    kind === 'offline'
+      ? STATE_COPY.offline
+      : kind === 'stale-app'
+        ? STATE_COPY.staleApp
+        : STATE_COPY.errorTitle;
+  const line =
+    kind === 'offline'
+      ? STATE_COPY.offlineLine
+      : kind === 'stale-app'
+        ? STATE_COPY.staleAppLine
+        : null;
   return (
     <div
       role="alert"
+      data-error-card={kind}
       className="mx-auto grid min-h-[50dvh] max-w-sm place-content-center justify-items-center gap-4 p-6 text-center text-fg"
     >
-      <p>{STATE_COPY.pageLoadFailed}</p>
+      {kind === 'failed' ? null : <AppStill kind={kind} />}
+      <h1 className="font-medium">{title}</h1>
+      {line ? <p className="text-sm text-fg-muted">{line}</p> : null}
       <button
         type="button"
         onClick={() => window.location.reload()}
         className="h-9 rounded-md bg-accent px-4 text-sm font-medium text-accent-on pointer-coarse:h-11"
       >
-        {STATE_COPY.reload}
+        {kind === 'offline' ? STATE_COPY.retry : STATE_COPY.reload}
       </button>
     </div>
   );

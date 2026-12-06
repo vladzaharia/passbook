@@ -44,7 +44,7 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   org_memberships: { org: 'org_id' },
   org_invitations: { org: 'org_id' },
   api_keys: { org: 'org_id', mode: 'mode' },
-  users: { org: null, platform: { columns: ['status'] } },
+  users: { org: null, platform: { columns: ['status', 'last_roles'] } },
   sessions: { org: null, platform: { columns: ['revoked_at'] } },
   passes: { org: 'org_id', mode: 'mode', pass: 'id' },
   pass_assets: { org: null, edges: [edge('pass_id', 'passes')], pass: 'pass_id' },
@@ -91,6 +91,8 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   ...API_KEY_BINDING_TABLES,
   scans: { org: 'org_id', mode: 'mode', conflict: ['actor_key', 'idempotency_key'] },
   scan_gates: { org: 'org_id', mode: 'mode', conflict: ['pass_id', 'action_id', 'scope'] },
+  // Identify ledger (0559): read-only lookups; a check-in made from one stamps `scans.identify_id` and sets `used_scan_id`.
+  scan_identifies: { org: 'org_id', mode: 'mode', conflict: ['actor_key', 'idempotency_key'] },
   // `mode` from 0074: the pass decides it (insert triggers). No holder writes, so no `pass` pin.
   scan_presence: { org: 'org_id', mode: 'mode', conflict: ['pass_id', 'scope'] },
   scan_staff: { org: 'org_id' },
@@ -146,6 +148,9 @@ export const GUARDED_TABLES: Readonly<Record<string, TableScope>> = {
   nfc_tag_programs: { org: 'org_id', mode: 'mode' },
   // Writing a Basic tag (0531): a hold per write, with the tag's sealed password.
   nfc_tag_writes: { org: 'org_id', mode: 'mode' },
+  // Console tag jobs (0552): one live job per device, and what a device reports it can write.
+  nfc_tag_jobs: { org: 'org_id', mode: 'mode' },
+  nfc_tag_device_caps: { org: 'org_id', mode: 'mode', conflict: ['scanner_id'] },
   nfc_tag_admin_keys: { org: null, edges: [edge('tag_id', 'nfc_tags')] },
   // Outbound webhooks (0090): endpoints and secrets via grants, delivery bookkeeping via the raw-write allowlist, event_feed by the pass_events trigger.
   webhook_endpoints: { org: 'org_id', mode: 'mode' },

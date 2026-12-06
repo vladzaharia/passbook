@@ -1,0 +1,184 @@
+/* Error card: the face, what happened and what to do. */
+/* ---------- Face: what happened, what to do ---------- */
+
+.ec-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  min-block-size: 22px;
+  margin-block-end: 14px;
+}
+.ec-lockup {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  font: 600 14px / 20px var(--ec-sans);
+  color: var(--ec-strong);
+  white-space: nowrap;
+}
+.ec-lockup > b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* The kit lockup (layout/surface-lockup.tsx) at S 16; the card only sets its type and foil. */
+.ec-lockup > .wl-lk {
+  font: 600 16px / 1 var(--ec-sans);
+  color: var(--ec-strong);
+}
+.ec-lockup .wl-lk-word {
+  color: var(--ec-muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  /* Bar 240 ms, then the word from +160 ms over 462 ms. */
+  .ec-lockup .wl-lk[data-motion="arrive"] .wl-lk-bar {
+    animation: wl-lk-grow 240ms var(--wl-lk-emph) backwards;
+  }
+  .ec-lockup .wl-lk[data-motion="arrive"] .wl-lk-word > span {
+    animation-delay: 160ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .ec-lockup .wl-lk[data-motion="arrive"] :is(.wl-lk-bar, .wl-lk-word) {
+    animation: wl-lk-fade 120ms linear backwards;
+  }
+}
+.ec-chip {
+  flex: none;
+  max-inline-size: 100%;
+  padding: 2px 8px;
+  border: 1px solid var(--ec-rule);
+  border-radius: 4px;
+  background: var(--ec-sunken);
+  font: 500 12px / 16px var(--ec-mono);
+  color: var(--ec-strong);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ec-title {
+  margin: 0;
+  font: 600 24px / 30px var(--ec-sans);
+  letter-spacing: -0.015em;
+  color: var(--ec-strong);
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+.ec-sentence {
+  margin: 8px 0 0;
+  font: 400 14px / 20px var(--ec-sans);
+  color: var(--ec-text);
+  text-wrap: pretty;
+  overflow-wrap: anywhere;
+}
+
+/* The retry line keeps its row whether or not a countdown is running, so nothing jumps. */
+.ec-retry {
+  position: relative;
+  margin: 12px 0 0;
+  padding-block-end: 6px;
+  font: 500 13px / 20px var(--ec-sans);
+  color: var(--ec-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ec-retry[data-idle] {
+  visibility: hidden;
+}
+.ec-retry > i {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  block-size: 2px;
+  border-radius: 1px;
+  background: var(--ec-rule);
+  overflow: hidden;
+}
+.ec-retry > i::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--ec-accent);
+  transform-origin: 0 50%;
+  animation: ec-drain var(--ec-wait, 15s) linear both;
+}
+.ec[dir="rtl"] .ec-retry > i::after {
+  transform-origin: 100% 50%;
+}
+.ec-retry[data-idle] > i::after,
+.ec-retry[data-now] > i::after {
+  animation: none;
+  transform: scaleX(0);
+}
+@keyframes ec-drain {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+.ec-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block-start: 20px;
+}
+.ec-retry + .ec-actions {
+  margin-block-start: 12px;
+}
+
+.ec-btn {
+  flex: 1 1 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: var(--ec-ctl);
+  padding: 4px 14px;
+  border: 1px solid var(--ec-ctl-edge);
+  border-radius: 6px;
+  background: transparent;
+  font: 500 14px / 20px var(--ec-sans);
+  color: var(--ec-strong);
+  text-align: center;
+  text-decoration: none;
+  cursor: pointer;
+  transition:
+    background-color 120ms,
+    border-color 120ms;
+  -webkit-tap-highlight-color: transparent;
+}
+.ec-btn:hover {
+  background: var(--ec-hover);
+}
+.ec-btn[data-kind="primary"] {
+  border-color: var(--ec-accent);
+  background: var(--ec-accent);
+  color: var(--ec-on-accent);
+}
+.ec-btn[data-kind="primary"]:hover {
+  border-color: var(--ec-accent-hover);
+  background: var(--ec-accent-hover);
+}
+.ec-btn[aria-disabled="true"],
+.ec-btn[aria-disabled="true"]:hover {
+  border-color: var(--ec-rule);
+  background: var(--ec-sunken);
+  color: var(--ec-muted);
+  cursor: not-allowed;
+}
+.ec :focus-visible {
+  outline: 2px solid var(--ec-focus);
+  outline-offset: 2px;
+}
+/* The title takes focus on load so a screen reader starts there; it is not a control. */
+.ec .ec-title:focus-visible {
+  outline: none;
+}

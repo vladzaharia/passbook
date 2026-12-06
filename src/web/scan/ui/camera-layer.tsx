@@ -1,30 +1,40 @@
-import { Camera, ScanBarcode } from 'lucide-react';
 import { useEffect, useRef } from 'react';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
-import { Button } from '../../ui/button.tsx';
 import type { CameraStatus } from '../machine/types.ts';
+import { CameraOffStage, type StageRecent } from './camera-off-stage.tsx';
+import type { BarControls } from './input-controls.ts';
 import './camera.css';
 import './scan-direction.css';
+
+export interface StageProps {
+  controls: BarControls;
+  nfcOn: boolean;
+  recent?: StageRecent | null;
+  onAction?: () => void;
+  /** An Operator desk: with no camera it has none to turn on, so no stage stands in for it. */
+  desk?: boolean;
+}
+const NO_INPUTS: BarControls = { camera: 'off', nfc: null, type: false, reader: false };
 
 export function CameraLayer({
   videoRef,
   status,
   checking,
   result,
-  reader,
-  onRetry,
+  stage,
   out = false,
 }: {
-  /** The door is checking people out: dashed marks, and the pill says so. */
+  /** The door is checking people out: the pill says so. */
   out?: boolean;
   videoRef: { current: HTMLVideoElement | null };
   status: CameraStatus;
   checking: boolean;
   result: boolean;
-  reader: boolean;
-  onRetry?: () => void;
+  /** What the stage shows when the camera is not live; without it, a bare "Camera off". */
+  stage?: StageProps;
 }) {
-  const live = status === 'live';
+  const writing = stage?.controls.nfc === 'write';
+  const live = status === 'live' && !writing;
   const frozen = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const video = videoRef.current;
@@ -59,7 +69,6 @@ export function CameraLayer({
           className="scan-aim"
           aria-hidden={result || undefined}
           data-hidden={result || undefined}
-          data-checking={checking || undefined}
           data-direction={out ? 'out' : undefined}
         >
           <div className="scan-reticle" aria-hidden>
@@ -68,47 +77,17 @@ export function CameraLayer({
             <i />
             <i />
           </div>
-          {checking || out ? (
-            <p className="scan-live-pill">{checking ? 'Checking…' : SCAN_HANDHELD_COPY.aimOut}</p>
-          ) : null}
+          {out ? <p className="scan-live-pill">{SCAN_HANDHELD_COPY.aimOut}</p> : null}
         </div>
-      ) : (
-        <div
-          className="scan-reader-stage"
-          inert={result}
-          aria-hidden={result || undefined}
-          data-hidden={result || undefined}
-        >
-          {reader ? <ScanBarcode size={48} aria-hidden /> : <Camera size={48} aria-hidden />}
-          <p>
-            {status === 'starting'
-              ? 'Opening camera…'
-              : status === 'blocked'
-                ? 'Camera access blocked'
-                : status === 'unavailable' || status === 'decoder_failed'
-                  ? 'Camera unavailable'
-                  : reader
-                    ? 'Ready for the reader'
-                    : 'Camera is off'}
-          </p>
-          <span>
-            {status === 'blocked'
-              ? 'Allow camera access in your browser settings, or type a code.'
-              : status === 'decoder_failed'
-                ? 'Camera reader unavailable. Enter the code instead.'
-                : status === 'unavailable'
-                  ? 'Could not open the camera. Close other camera apps and try again.'
-                  : reader
-                    ? null
-                    : 'Start scanning to open the camera.'}
-          </span>
-          {onRetry &&
-          ['blocked', 'unavailable', 'decoder_failed', 'off', 'disabled'].includes(status) ? (
-            <Button variant="secondary" onClick={onRetry}>
-              {status === 'off' || status === 'disabled' ? 'Use camera' : 'Retry camera'}
-            </Button>
-          ) : null}
-        </div>
+      ) : stage?.desk && stage.controls.camera === null && !writing ? null : (
+        <CameraOffStage
+          status={status}
+          controls={stage?.controls ?? NO_INPUTS}
+          nfcOn={stage?.nfcOn ?? false}
+          recent={stage?.recent ?? null}
+          hidden={result}
+          onAction={stage?.onAction}
+        />
       )}
     </>
   );

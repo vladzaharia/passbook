@@ -1,5 +1,5 @@
 import type { Channel } from '../../../shared/contracts/channels.ts';
-import type { ScanCodeInput } from '../../../shared/contracts/scan.ts';
+import type { ScanCodeInput } from '../../../shared/contracts/scan-act.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { doorChannels } from '../channels/door.ts';
 import type { Candidate } from './repo-lookup.ts';

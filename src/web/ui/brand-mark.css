@@ -1,0 +1,58 @@
+/* Brand marks (brand-mark.tsx). Colours come from src/generated/brand-marks.css via [data-brand]. */
+.pb-brand {
+  --ink: #060912;
+  --pb-size: 24px;
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  color: var(--ink);
+  line-height: 1;
+}
+[data-theme="dark"] .pb-brand {
+  --ink: #fff;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .pb-brand {
+    --ink: #fff;
+  }
+}
+.pb-brand svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.pb-brand-mark,
+.pb-brand-ticket {
+  width: var(--pb-size);
+  height: var(--pb-size);
+}
+.pb-brand-lockup {
+  gap: calc(var(--pb-size) * 0.29);
+  height: var(--pb-size);
+}
+.pb-brand-name {
+  font:
+    600 calc(var(--pb-size) * 0.79) / 1 Rubik,
+    "Rubik Fallback",
+    sans-serif;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.pb-brand-pill {
+  gap: calc(var(--pb-size) * 0.25);
+  height: var(--pb-size);
+  padding-inline: calc(var(--pb-size) * 0.25) calc(var(--pb-size) * 0.5);
+  border-radius: calc(var(--pb-size) / 2);
+  background: var(--pill);
+}
+.pb-brand-pill .pb-brand-mark {
+  width: calc(var(--pb-size) * 0.583);
+  height: calc(var(--pb-size) * 0.583);
+}
+.pb-brand-pill .pb-brand-name {
+  font-size: calc(var(--pb-size) * 0.5);
+}
+/* Held hidden from the first paint until a mount-triggered in starts (use-brand-motion.ts). */
+[data-brand-motion="pending"] svg {
+  opacity: 0;
+}

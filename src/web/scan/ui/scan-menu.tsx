@@ -4,19 +4,23 @@ import {
   ArrowLeftRight,
   BellRing,
   BookOpen,
-  CameraOff,
   Check,
+  ChevronRight,
+  GraduationCap,
   Hand,
   LayoutDashboard,
   LogOut,
   Nfc,
   QrCode,
+  ScanBarcode,
+  ShieldUser,
   Sun,
   Timer,
   Unplug,
   UserRoundCog,
   UserRoundX,
   Volume2,
+  Wallet,
 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { SCAN_COPY } from '../../../shared/copy/scan.ts';
@@ -37,6 +41,8 @@ import { PUSH_COPY } from '../push/copy.ts';
 import type { PushControl } from '../push/use-push.ts';
 import { MenuTrigger } from './capsule.tsx';
 import { UI_COPY } from './copy.ts';
+
+const PRACTICE_MENU = { label: 'Practice', approval: 'Greenlight practice' } as const;
 
 export type CameraChoice = 'back' | 'back-wide' | 'front';
 
@@ -99,11 +105,11 @@ export interface ScanMenuProps {
   cameraAvailable?: boolean;
   hasWide?: boolean;
   onCamera: (v: CameraChoice) => void;
-  /** The scanner has a reader: Camera off and Reader tips show. */
+  /** The scanner has a reader: Reader tips shows. */
   hasReader?: boolean;
-  cameraOff?: boolean;
-  onCameraOff?: (v: boolean) => void;
   onReaderTips?: () => void;
+  /** The hardware sheet, from the menu where there is no input bar (the operator desk). */
+  onReader?: () => void;
   /** Staff sign-in is on. */
   canSwitchStaff?: boolean;
   onSwitchStaff?: () => void;
@@ -117,6 +123,10 @@ export interface ScanMenuProps {
   onAddScanner?: () => void;
   /** An admin session exists: ends it. */
   onPolarisSignOut?: () => void;
+  /** Accepted passes: absent where the sheet is hidden. */
+  onAccepted?: (() => void) | undefined;
+  /** Practice: replay a round, disabled with its reason while it cannot run; `approval` for managers. */
+  practice?: { label: string; note?: string; onSelect: () => void; approval?: () => void } | null;
   onShift: () => void;
   onEndShift: () => void;
   /** The last item: a paired device unpairs, an admin stops scanning as admin. */
@@ -141,6 +151,13 @@ export function ScanMenu(p: ScanMenuProps) {
           <Activity aria-hidden />
           This shift
         </DropdownMenuItem>
+        {p.onAccepted ? (
+          <DropdownMenuItem onSelect={p.onAccepted} data-testid="scan-menu-accepted">
+            <Wallet aria-hidden />
+            Accepted passes
+            <ChevronRight aria-hidden className="ms-auto" />
+          </DropdownMenuItem>
+        ) : null}
         {p.tags ? (
           <DropdownMenuItem
             disabled={p.tags.offline}
@@ -216,19 +233,42 @@ export function ScanMenu(p: ScanMenuProps) {
             </DropdownMenuRadioGroup>
           </>
         ) : null}
+        {p.onReader ? (
+          <DropdownMenuItem onSelect={p.onReader} data-testid="scan-menu-reader">
+            <ScanBarcode aria-hidden />
+            Reader
+          </DropdownMenuItem>
+        ) : null}
         {p.hasReader && p.cameraAvailable !== false ? (
+          <DropdownMenuItem onSelect={p.onReaderTips}>
+            <BookOpen aria-hidden />
+            Reader tips
+          </DropdownMenuItem>
+        ) : null}
+        {p.practice ? (
           <>
-            <CheckItem
-              icon={<CameraOff aria-hidden />}
-              checked={p.cameraOff ?? false}
-              onCheckedChange={(v) => p.onCameraOff?.(v)}
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel>{PRACTICE_MENU.label}</DropdownMenuLabel>
+            <DropdownMenuItem
+              disabled={Boolean(p.practice.note)}
+              onSelect={p.practice.onSelect}
+              data-testid="scan-menu-practice"
             >
-              Camera off
-            </CheckItem>
-            <DropdownMenuItem onSelect={p.onReaderTips}>
-              <BookOpen aria-hidden />
-              Reader tips
+              <GraduationCap aria-hidden />
+              {p.practice.label}
+              {p.practice.note ? (
+                <span className="ms-auto text-xs text-fg-muted">{p.practice.note}</span>
+              ) : null}
             </DropdownMenuItem>
+            {p.practice.approval ? (
+              <DropdownMenuItem
+                onSelect={p.practice.approval}
+                data-testid="scan-menu-practice-approval"
+              >
+                <ShieldUser aria-hidden />
+                {PRACTICE_MENU.approval}
+              </DropdownMenuItem>
+            ) : null}
           </>
         ) : null}
         <DropdownMenuSeparator />

@@ -26,8 +26,8 @@ export async function updateSessionDevice(
   const isKiosk = device?.device_role === 'kiosk';
   if (input.kiosk !== undefined && device && !isKiosk)
     throw new ValidationError(
-      'Only a kiosk has kiosk settings.',
-      [{ path: 'kiosk', message: 'Only a kiosk has kiosk settings.' }],
+      'Only a Lobby has Lobby settings.',
+      [{ path: 'kiosk', message: 'Only a Lobby has Lobby settings.' }],
       'KIOSK_SETTINGS_NOT_KIOSK',
     );
   if (
@@ -35,7 +35,7 @@ export async function updateSessionDevice(
     Object.keys(input).some((k) => k !== 'name' && k !== 'revision' && k !== 'kiosk')
   )
     throw new ValidationError(
-      'A kiosk takes its name and kiosk settings.',
+      'A Lobby takes its name and Lobby settings.',
       [],
       'KIOSK_FIELDS_UNAVAILABLE',
     );

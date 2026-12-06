@@ -104,7 +104,7 @@ function JoinForm(page: Extract<JoinPage, { kind: 'form' }>) {
       <OrgBar orgName={page.orgName} brand={page.brand} />
       {page.test ? <TestStrip>{JOIN_COPY.page.testStrip}</TestStrip> : null}
       <main className="jn-main">
-        <h1>{JOIN_COPY.page.title.replace('{org}', page.orgName)}</h1>
+        <h1>{JOIN_COPY.page.title.replace('{org}', () => page.orgName)}</h1>
         <div className="jn-grid">
           <div className="jn-host" data-art-host="">
             <BuddyArt mood="happy" size="lg" at="end" scene="beat" />
@@ -202,13 +202,13 @@ export function renderJoinPage(page: JoinPage, nonce: string, theme?: PageTheme)
       art: 'confirm',
       lede: escapeHtml(
         JOIN_COPY.page.checkEmail.body
-          .replace('{org}', page.orgName)
-          .replace('{email}', page.email),
+          .replace('{org}', () => page.orgName)
+          .replace('{email}', () => page.email),
       ),
       body: `<p class="lede">${escapeHtml(JOIN_COPY.page.checkEmail.hint)}</p><a class="btn outline" href="">${escapeHtml(JOIN_COPY.page.checkEmail.another)}</a>`,
     });
   }
-  const title = JOIN_COPY.page.title.replace('{org}', page.orgName);
+  const title = JOIN_COPY.page.title.replace('{org}', () => page.orgName);
   const head = `<meta name="robots" content="noindex, nofollow, noarchive"><meta name="referrer" content="strict-origin"><meta property="og:type" content="website"><meta property="og:title" content="${escapeHtml(title)}">`;
   return `${documentStart(theme, page.brand)}${head}<title>${escapeHtml(title)}</title>${SCRIPT}${REPLAY_SCRIPT}<style nonce="${nonce}">${JOIN_PAGE_CSS}${brandCss(page.brand)}</style></head><body>${renderToStaticMarkup(<JoinForm {...page} />)}</body></html>`;
 }

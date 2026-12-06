@@ -72,6 +72,7 @@ export function staffStatements(
     pinHash,
     pinTag: tag,
     pinMacVersion: macKeyVersion(ctx.env),
+    cameraDefault: input.cameraDefault,
     createdBy: createdByOf(capture.authority, capture.userId),
     now: ctx.clock.now(),
   });

@@ -83,6 +83,39 @@ describe('Scanning staff', () => {
     await waitFor(() => expect(gets).toBeGreaterThan(1));
   });
 
+  it('sends the camera default from the staff form and labels the manager default', async () => {
+    let current = person();
+    const changes: unknown[] = [];
+    await renderApp('/admin/scanning?tab=staff&orgId=o1', {
+      session: 'admin',
+      memberships: [northwind],
+      selectedOrg: 'o1',
+      handlers: {
+        ...otherHandlers,
+        '/api/v1/scan-staff': () => json({ items: [current] }),
+        '/api/v1/scan-staff/staff-1': (_url, init) => {
+          const body = JSON.parse(String(init?.body));
+          changes.push(body);
+          current = { ...current, ...body };
+          return json(current);
+        },
+      },
+    });
+    const user = userEvent.setup();
+    await openAction('Sam K.', 'Edit');
+    const form = screen.getByRole('dialog', { name: 'Edit Sam K.' });
+    expect(within(form).getByRole('radio', { name: 'Device default' })).toBeChecked();
+    await user.click(within(form).getByRole('radio', { name: 'On' }));
+    await user.click(within(form).getByRole('button', { name: 'Save changes' }));
+    await waitFor(() =>
+      expect(changes).toEqual([{ name: 'Sam K.', role: 'door', cameraDefault: 'on' }]),
+    );
+    await openAction('Sam K.', 'Edit');
+    const again = screen.getByRole('dialog', { name: 'Edit Sam K.' });
+    await user.click(within(again).getByRole('radio', { name: /Manager/ }));
+    expect(within(again).getByRole('radio', { name: 'On' })).toBeChecked();
+  });
+
   it('confirms disabling and enabling, preserves scans, and refreshes the access status', async () => {
     let current = person();
     const changes: unknown[] = [];
@@ -122,7 +155,7 @@ describe('Scanning staff', () => {
     confirm = screen.getByRole('alertdialog', { name: 'Enable Sam K.?' });
     expect(confirm).toHaveTextContent('existing PIN');
     await user.click(within(confirm).getByRole('button', { name: 'Enable' }));
-    expect(await screen.findByText('Active')).toBeInTheDocument();
+    await vi.waitFor(() => expect(screen.queryByText('Disabled')).not.toBeInTheDocument());
     expect(changes).toEqual([{ disabled: true }, { disabled: false }]);
   });
 

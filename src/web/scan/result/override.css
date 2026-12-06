@@ -109,7 +109,7 @@
 /* Handheld: Use badge, or a refused badge's line, takes its own row over the other buttons (D12). */
 @media (max-width: 639px) {
   :root:has(.scan-dock-row > :is(.scan-ovr-lead, .scan-badge-note:not([hidden]))) {
-    --scan-dock-h: 226px;
+    --dock-h: calc(226px + var(--bar-row));
   }
   .scan-dock-row:has(> :is(.scan-ovr-lead, .scan-badge-note:not([hidden]))) {
     flex-wrap: wrap;

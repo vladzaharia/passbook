@@ -384,3 +384,30 @@ describe('configuration tab', () => {
     });
   });
 });
+
+describe('settings tab with a list that cannot show removals', () => {
+  it('moves a stored void to keep, so the save cannot be refused', async () => {
+    const user = userEvent.setup();
+    const patches: Record<string, unknown>[] = [];
+    const state = {
+      c: connectionDetail({
+        mode: 'poll',
+        onMissing: 'void',
+        config: { baseUrl: 'https://old.example', list: { path: '/members', listing: 'feed' } },
+      }),
+    };
+    await renderApp('/admin/connections/c1?tab=settings', {
+      session: 'admin',
+      memberships: [membership],
+      selectedOrg: ORG.id,
+      handlers: handlers(state, patches),
+    });
+    const name = await screen.findByLabelText(/^Name/);
+    await user.clear(name);
+    await user.type(name, 'Renamed');
+    expect(screen.getByText('Needs a Deleted flag on this list.')).toBeInTheDocument();
+    await user.click(screen.getByRole('button', { name: 'Save' }));
+    await waitFor(() => expect(patches).toHaveLength(1));
+    expect(patches[0]).toMatchObject({ name: 'Renamed', onMissing: 'keep' });
+  });
+});

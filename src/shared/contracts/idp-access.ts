@@ -111,6 +111,12 @@ export const AccessViewSchema = z.object({
   /** False while the Polaris ID binding is absent: the card stays hidden. */
   connected: z.boolean(),
   platformAdmin: z.boolean(),
+  /** A live PassBook grant (not just the sign-in roles). */
+  adminGrant: z.boolean(),
+  /** Removed in PassBook; the Polaris ID group change is still owed. */
+  adminPending: z.boolean(),
+  /** In the derived users group. */
+  inUsersGroup: z.boolean(),
   disabled: z.boolean(),
   /** The user has a Polaris ID account linked. */
   linked: z.boolean(),
@@ -283,6 +289,9 @@ export const GroupMemberSchema = z.object({
   /** The Polaris ID subject. */
   subject: z.string(),
   userId: IdSchema.nullable(),
+  /** The person's name and email when the member is a PassBook user; set for the users group. */
+  name: z.string().nullable(),
+  email: z.string().nullable(),
   /** `derived`: the users group, which follows PassBook access. */
   source: z.enum(['manual', 'invitation', 'derived']),
   createdAt: TimestampSchema,
@@ -301,4 +310,5 @@ export const GroupRuleParamSchema = z.object({
   id: IdSchema,
 });
 
+export * from './idp-platform-admin.ts';
 export * from './idp-status.ts';
