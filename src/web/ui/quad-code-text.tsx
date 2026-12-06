@@ -31,15 +31,15 @@ export function QuadCodeText({
         data-layout={layout}
         data-tone={tone}
       >
-      {parts.map((g) => (
-        <span key={g.id} className="wl-quad-group">
-          {g.cells.map((c) => (
-            <span key={c.id} className="wl-quad-ch" data-kind={c.digit ? 'digit' : 'letter'}>
-              {c.ch}
-            </span>
-          ))}
-        </span>
-      ))}
+        {parts.map((g) => (
+          <span key={g.id} className="wl-quad-group">
+            {g.cells.map((c) => (
+              <span key={c.id} className="wl-quad-ch" data-kind={c.digit ? 'digit' : 'letter'}>
+                {c.ch}
+              </span>
+            ))}
+          </span>
+        ))}
       </span>
     </span>
   );

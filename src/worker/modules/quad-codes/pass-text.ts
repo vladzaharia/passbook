@@ -16,7 +16,7 @@ interface LiveRow {
 async function liveRow(db: D1Database, orgId: string, passId: string): Promise<LiveRow | null> {
   return first<LiveRow>(
     db,
-    `SELECT q.gen, q.salt, q.key_version, q.ref, p.mode FROM pass_quad_codes q
+    `SELECT q.gen, q.salt, q.key_version, q.quad_ref AS ref, p.mode FROM pass_quad_codes q
      JOIN passes p ON p.id = q.pass_id AND p.org_id = q.org_id
      WHERE q.org_id = ? AND q.pass_id = ? AND q.source = 'pass' AND q.retired_at IS NULL`,
     [orgId, passId],

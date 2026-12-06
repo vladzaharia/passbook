@@ -21,7 +21,7 @@
   display: inline-flex;
 }
 .wl-quad[data-tone="two-tone"] .wl-quad-ch[data-kind="digit"] {
-  color: var(--quad-digit, light-dark(#0076C3, #85C4FF));
+  color: var(--quad-digit, light-dark(#0076c3, #85c4ff));
 }
 @container (max-width: 359px) {
   .wl-quad[data-layout="auto"] {

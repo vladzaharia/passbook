@@ -172,9 +172,9 @@ export function SourcePicker({
         ? SCAN
         : source.kind === 'quadCode'
           ? QUAD
-        : source.kind === 'expr'
-          ? EXPR
-          : STATIC;
+          : source.kind === 'expr'
+            ? EXPR
+            : STATIC;
   const known = options.some((o) => o.value === value);
   if (!known) options.push({ value, label: `Input: ${value.slice(3)} (missing)` });
   return (

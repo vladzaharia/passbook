@@ -165,6 +165,16 @@ describe('accent', () => {
     expect(css).toContain('--pk-accent:#10131c');
   });
 
+  it('sets the org accent as --quad-digit where it reads at 4.5:1, else falls back to ink', () => {
+    const teal = brandCss({ accent: '#0b5f6e' });
+    expect(teal).toMatch(/:root\[data-theme="light"\]\{[^}]*--quad-digit:#0b5f6e/);
+    expect(teal).toMatch(/:root\[data-theme="dark"\]\{[^}]*--quad-digit:var\(--pk-text-strong\)/);
+    const pale = brandCss({ accent: '#7fd6e4' });
+    expect(pale).toMatch(/:root\[data-theme="light"\]\{[^}]*--quad-digit:var\(--pk-text-strong\)/);
+    expect(pale).toMatch(/:root\[data-theme="dark"\]\{[^}]*--quad-digit:#7fd6e4/);
+    expect(brandCss(undefined)).not.toContain('--quad-digit');
+  });
+
   it('ignores anything that is not a six digit hex', () => {
     expect(brandCss({ accent: 'red; } body { display:none' })).toBe('');
     expect(brandCss({ accent: null })).toBe('');

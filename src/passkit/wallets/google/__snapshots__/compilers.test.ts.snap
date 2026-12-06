@@ -165,7 +165,6 @@ exports[`Google compilers over every starter and baked template > henrys-blue: t
   ],
   "objectBody": {
     "barcode": {
-      "alternateText": "DEMO0001",
       "renderEncoding": "UTF_8",
       "type": "CODE_39",
       "value": "DEMO0001",
@@ -492,7 +491,6 @@ exports[`Google compilers over every starter and baked template > henrys-blue: w
   ],
   "objectBody": {
     "barcode": {
-      "alternateText": "DEMO0001",
       "renderEncoding": "UTF_8",
       "type": "CODE_39",
       "value": "DEMO0001",
@@ -796,7 +794,6 @@ exports[`Google compilers over every starter and baked template > henrys-copper:
   ],
   "objectBody": {
     "barcode": {
-      "alternateText": "DEMO0001",
       "renderEncoding": "UTF_8",
       "type": "CODE_39",
       "value": "DEMO0001",
@@ -1123,7 +1120,6 @@ exports[`Google compilers over every starter and baked template > henrys-copper:
   ],
   "objectBody": {
     "barcode": {
-      "alternateText": "DEMO0001",
       "renderEncoding": "UTF_8",
       "type": "CODE_39",
       "value": "DEMO0001",

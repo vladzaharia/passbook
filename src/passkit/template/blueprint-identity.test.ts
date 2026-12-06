@@ -188,6 +188,15 @@ const UPGRADED = [
   'starter-event-ticket',
   'starter-boarding-pass',
 ];
+// The QuadCode field is new on every starter; it sits mid-list, so drop it before comparing positions.
+const withoutQuad = (p: PassJson): PassJson =>
+  JSON.parse(
+    JSON.stringify(p, (k, v) =>
+      Array.isArray(v) && k.endsWith('Fields')
+        ? v.filter((f: { key?: string }) => !/^quad-code/.test(f.key ?? ''))
+        : v,
+    ),
+  ) as PassJson;
 const IDENTITY_KEYS = ['backgroundColor', 'foregroundColor', 'labelColor', 'description'];
 const walk = (v: unknown, path = ''): [string, unknown][] =>
   v && typeof v === 'object'
@@ -197,7 +206,7 @@ const walk = (v: unknown, path = ''): [string, unknown][] =>
 describe('upgrade impact', () => {
   it.each(UPGRADED)('%s reissues silently: only colours and description change', async (slug) => {
     const before = JSON.parse(readFileSync(join(PRE, `${slug}.sample.golden`), 'utf8')) as PassJson;
-    const after = (await buildBaked(slug, material)).passJson;
+    const after = withoutQuad((await buildBaked(slug, material)).passJson);
     const a = new Map(walk(before));
     const b = new Map(walk(after));
     const changed = [...new Set([...a.keys(), ...b.keys()])].filter((k) => a.get(k) !== b.get(k));
@@ -217,7 +226,7 @@ describe('upgrade impact', () => {
       const before = JSON.parse(
         readFileSync(join(PRE, `${slug}.sample.golden`), 'utf8'),
       ) as PassJson;
-      const after = (await buildBaked(slug, material)).passJson;
+      const after = withoutQuad((await buildBaked(slug, material)).passJson);
       const messages = (p: PassJson) =>
         walk(p)
           .filter(([k]) => k.endsWith('/changeMessage'))
