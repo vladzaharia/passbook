@@ -33,7 +33,7 @@ export const SCAN_BADGE_COPY = {
   goToNamed: 'Go to {device}',
   needsScanCode: 'Needs a scan-code barcode.',
   thisHour: 'This hour',
-  badgesOff: 'Badge sign-in is off',
+  badgesOff: 'BadgeIn is off',
   needsConnection: 'Needs a connection',
   signedIn: 'Signed in',
   wrongPin: 'Wrong PIN.',

@@ -90,14 +90,7 @@ describe('PlanPicker', () => {
       tile('Unlimited')
         .getAllByRole('listitem')
         .map((i) => i.textContent),
-    ).toEqual([
-      'Apple',
-      'Google',
-      'Samsung',
-      'Paper and card',
-      'Basic NFC tags',
-      'Secure NFC tags',
-    ]);
+    ).toEqual(['Apple', 'Google', 'Samsung', 'Paper and card', 'Basic NFC tags', 'TrueTags']);
     expect(screen.queryByRole('button', { name: /Where PassBook shows/ })).toBeNull();
     expect(screen.queryByText(/organization/)).toBeNull();
   });

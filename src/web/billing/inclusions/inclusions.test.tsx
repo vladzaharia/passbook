@@ -127,7 +127,7 @@ describe('InclusionsByArea', () => {
     );
     const row = (id: string) => document.querySelector(`[data-row-id="${id}"]`) as HTMLElement;
     expect(row('nfc#basic').textContent).toContain('On');
-    expect(row('nfc#secure').textContent).toContain('Secure NFC tags');
+    expect(row('nfc#secure').textContent).toContain('TrueTags');
     expect(row('api#read').textContent).toContain('API read');
     expect(row('api#full')).toBeNull();
     expect(row('scanning.rules#basic').textContent).toContain('Check-in');

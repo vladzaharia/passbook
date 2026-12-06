@@ -7,7 +7,7 @@ const cell = (key: string, before: unknown, after: unknown) =>
 describe('linesOf', () => {
   it('is one line per changed option', () => {
     expect(linesOf(cell('nfc', 'basic', 'secure'))).toEqual([
-      { id: 'planValues.p1.nfc#nfc#secure', label: 'Secure NFC tags', before: 'Off', after: 'On' },
+      { id: 'planValues.p1.nfc#nfc#secure', label: 'TrueTags', before: 'Off', after: 'On' },
     ]);
   });
 

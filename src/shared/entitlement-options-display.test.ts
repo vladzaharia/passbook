@@ -16,7 +16,7 @@ describe('optionRows', () => {
     optionRows(key, value)?.map((r) => `${r.line.label}=${r.read.state}`);
 
   it('reads every option of a split feature, the base line on', () => {
-    expect(ids('nfc', 'basic')).toEqual(['Basic NFC tags=on', 'Secure NFC tags=off']);
+    expect(ids('nfc', 'basic')).toEqual(['Basic NFC tags=on', 'TrueTags=off']);
     expect(ids('scanning.rules', 'inout')).toEqual([
       'Check-in=on',
       'Check-out=on',
@@ -41,7 +41,7 @@ describe('optionRows', () => {
 describe('changedOptions', () => {
   it('names each option whose state changed, with its words', () => {
     expect(changedOptions('nfc', 'basic', 'secure')).toMatchObject([
-      { line: { label: 'Secure NFC tags' }, from: 'Off', to: 'On' },
+      { line: { label: 'TrueTags' }, from: 'Off', to: 'On' },
     ]);
     expect(changedOptions('templates.stylesBlocked', [], ['coupon'])).toMatchObject([
       { line: { label: 'Coupons' }, from: 'On', to: 'Off' },

@@ -71,7 +71,7 @@ async function bindOrSpare(
     }
   const tag = await tagByRef(ctx.env.DB, a.orgId, a.mode, row.tagRef);
   if (tag && tag.system !== 'uid')
-    throw new ConflictError('This is a Secure tag. Tap it on a scanner.', 'TAG_SECURE_NEEDS_TAP');
+    throw new ConflictError('This is a TrueTag. Tap it on a scanner.', 'TAG_SECURE_NEEDS_TAP');
   const newTag = tag
     ? null
     : { ref: row.tagRef, hint: row.hint, label: null, system: 'uid' as const, typeId: null };
@@ -173,10 +173,7 @@ export async function completeWrite(
     throw writeGone();
   }
   if (row.tier === 'secure')
-    throw new ConflictError(
-      'This is a Secure tag. Set it up by programming.',
-      'TAG_SECURE_NEEDS_TAP',
-    );
+    throw new ConflictError('This is a TrueTag. Set it up by programming.', 'TAG_SECURE_NEEDS_TAP');
   await verifyReadback(ctx, a, row, req);
   let { bind, refusal } = await bindOrSpare(ctx, a, row, null);
   try {

@@ -38,7 +38,7 @@ describe('ImpactList', () => {
   it('prints one line per changed option and the old text for other features', () => {
     render(<ImpactList impact={impact} />);
     const rows = screen.getAllByRole('listitem').map((r) => r.textContent);
-    expect(rows[0]).toBe('Secure NFC tagsOffOn');
+    expect(rows[0]).toBe('TrueTagsOffOn');
     expect(rows[1]).toMatch(/^Live passes?|5.*10/);
     expect(rows[2]).toBe('ShopifyOffLimited: orders');
     expect(rows[3]).toBe('Poster passesOnOff');

@@ -171,7 +171,7 @@ export const TAG_COPY = {
     },
     readerTags: { label: 'Tags', help: 'A USB reader that types tag IDs.' },
     reads: {
-      all: 'Reads TrueTag and basic tags.',
+      all: 'Reads TrueTags and Basic tags.',
       secure: 'Reads TrueTags only (Chrome).',
       none: "Can't read tags in this browser.",
     },

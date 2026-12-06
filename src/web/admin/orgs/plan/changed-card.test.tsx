@@ -42,7 +42,7 @@ describe('ChangedCard', () => {
     const nfc: ChangedRow = { ...row, key: 'nfc', planValue: 'basic', value: 'secure' };
     render(<ChangedCard rows={[nfc]} {...props} />);
     const r = document.querySelector('[data-row-id="nfc"]') as HTMLElement;
-    expect(within(r).getByText('Secure NFC tags')).toBeTruthy();
+    expect(within(r).getByText('TrueTags')).toBeTruthy();
     expect(within(r).queryByText('Basic NFC tags')).toBeNull();
     expect(r.querySelector('s')?.textContent).toBe('Off');
   });

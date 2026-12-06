@@ -52,7 +52,7 @@ const TILE_LIMITS = [
   'api.keys',
 ] as const satisfies readonly EntitlementKey[];
 
-/** The options a held level of a split feature includes, one name each: Basic NFC tags, Secure NFC tags. */
+/** The options a held level of a split feature includes, one name each: Basic NFC tags, TrueTags. */
 const optionNames = (key: string, level: string): string[] =>
   (optionRows(key, level) ?? []).filter((r) => r.read.state === 'on').map((r) => r.line.label);
 
