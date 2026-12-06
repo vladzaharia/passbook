@@ -17,7 +17,7 @@ export const PRINT_CODE_PATTERN = /^[2-9CFHJKMPRTVWX]{32}$/;
 export const DEMO_PRINT_CODE = 'H6K34V5JW3T834MM494VM3W59W3WWK9J';
 
 /** Look-alikes whose cluster has one member in the alphabet. A wrong guess still fails the check. */
-const ALIASES: Readonly<Record<string, string>> = {
+export const PRINT_CODE_ALIASES: Readonly<Record<string, string>> = {
   B: '8',
   S: '5',
   Z: '2',
@@ -77,7 +77,7 @@ export function normalisePrintCode(raw: string): NormalisedPrintCode {
     .replace(/[\s\-._]/g, '');
   let code = '';
   for (const ch of cleaned) {
-    const mapped = ALIASES[ch] ?? ch;
+    const mapped = PRINT_CODE_ALIASES[ch] ?? ch;
     if (indexIn(mapped) < 0) return { error: 'char' };
     code += mapped;
   }
@@ -96,7 +96,7 @@ export function normaliseSetupCode(raw: string): string | null {
     .replace(/[\s\-._]/g, '');
   let code = '';
   for (const ch of cleaned) {
-    const mapped = ALIASES[ch] ?? ch;
+    const mapped = PRINT_CODE_ALIASES[ch] ?? ch;
     if (indexIn(mapped) < 0) return null;
     code += mapped;
   }
