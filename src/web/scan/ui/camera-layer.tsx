@@ -33,7 +33,8 @@ export function CameraLayer({
   /** What the stage shows when the camera is not live; without it, a bare "Camera off". */
   stage?: StageProps;
 }) {
-  const live = status === 'live';
+  const writing = stage?.controls.nfc === 'write';
+  const live = status === 'live' && !writing;
   const frozen = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const video = videoRef.current;
@@ -81,7 +82,7 @@ export function CameraLayer({
             <p className="scan-live-pill">{checking ? 'Checking…' : SCAN_HANDHELD_COPY.aimOut}</p>
           ) : null}
         </div>
-      ) : stage?.desk && stage.controls.camera === null ? null : (
+      ) : stage?.desk && stage.controls.camera === null && !writing ? null : (
         <CameraOffStage
           status={status}
           controls={stage?.controls ?? NO_INPUTS}

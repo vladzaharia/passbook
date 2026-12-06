@@ -1,4 +1,5 @@
 import { screen } from '@testing-library/react';
+import userEvent from '@testing-library/user-event';
 import { afterEach, describe, expect, it } from 'vitest';
 import { resetModeForTests } from '@/web/lib/mode.ts';
 import { json, membershipFixture, renderApp } from '@/web/lib/test-utils.tsx';
@@ -31,5 +32,8 @@ describe('Camera default', () => {
     const group = await screen.findByRole('radiogroup', { name: 'Camera starts' });
     expect(group).toBeInTheDocument();
     expect(screen.getByRole('radio', { name: 'Off' })).toBeChecked();
+    await userEvent.click(screen.getByRole('radio', { name: 'On' }));
+    expect(screen.getByRole('radio', { name: 'On' })).toBeChecked();
+    expect(screen.getByRole('radio', { name: 'Off' })).not.toBeChecked();
   });
 });

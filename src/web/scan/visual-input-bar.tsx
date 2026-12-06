@@ -41,13 +41,13 @@ const CASES: Record<
     desk: true,
   },
   // A Console-started tag write: the device is on its write screen, the camera is off and NFC is engaged.
-  'tag-write-android': { facts: { ...FULL, camera: 'disabled' }, nfcOn: true },
+  'tag-write-android': { facts: { ...FULL, camera: 'disabled', writing: true }, nfcOn: true },
   'tag-write-ios': {
-    facts: { ...FULL, camera: 'disabled', nfc: { ...FULL.nfc, device: 'sheet' } },
+    facts: { ...FULL, camera: 'disabled', writing: true, nfc: { ...FULL.nfc, device: 'sheet' } },
     reading: true,
   },
   'tag-write-desk': {
-    facts: { ...FULL, hasCamera: false, camera: 'off', reader: { paired: false } },
+    facts: { ...FULL, hasCamera: false, camera: 'off', writing: true, reader: { paired: false } },
     desk: true,
     reading: true,
   },
