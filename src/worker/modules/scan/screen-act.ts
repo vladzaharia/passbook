@@ -10,12 +10,15 @@ import {
   type ScreenActRedeemSchema,
 } from '../../../shared/contracts/scan-screen-act.ts';
 import { isCustomerRole } from '../../../shared/scan-roles.ts';
+import { grant } from '../../platform/authority.ts';
+import { grantedBatchWith } from '../../platform/authority-batch.ts';
 import { AppError, ForbiddenError } from '../../platform/errors.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { auditStmt } from '../audit/repo.ts';
 import { readBadgePolicy } from '../settings/badge-settings.ts';
 import type { ScanActor } from './actor.ts';
+import { badgeCommitGrant } from './badge-commit.ts';
 import { checkLevel, pinNeeded } from './badge-level.ts';
 import { type ResolvedBadge, resolveBadgeRead } from './badge-resolve.ts';
 import {
@@ -29,8 +32,9 @@ import {
   peekBadgeChallenge,
   takeBadgeChallengeTry,
 } from './repo-badge-challenges.ts';
-import type { ScannerRow } from './repo-device.ts';
-import { getStaff } from './repo-staff.ts';
+import { type ScannerRow, scannerEpochsOf } from './repo-device.ts';
+import { pinOnlyOff } from './repo-pin-only.ts';
+import { getStaff, type ScanStaffRow } from './repo-staff.ts';
 import { ROLE_RANK } from './rules.ts';
 import { verifyBadgePin } from './staff-badge-pin.ts';
 import {
@@ -39,6 +43,7 @@ import {
   limitBadgeReads,
   notAccepted,
 } from './staff-badge-refusals.ts';
+import { checkSignInFence } from './staff-sign-in-fence.ts';
 import { challengeInvalid, commitOfChallenge, issueBadgeChallenge } from './staff-badge-sign-in.ts';
 
 type Grant = z.infer<typeof ScreenActGrantSchema>;
@@ -58,6 +63,21 @@ function screenOf(actor: ScanActor): ScannerRow {
   if (!actor.scanner || !isCustomerRole(actor.scanner.deviceRole) || actor.terminal)
     throw new ForbiddenError('This device cannot do this.', 'SCREEN_ACT_NOT_ALLOWED');
   return actor.scanner;
+}
+
+/** The device's sign-in policy for this person (practice, ceiling, owner) and the org's lockout switch; every miss is the one neutral refusal. */
+async function requireDevicePolicy(
+  ctx: ServiceContext,
+  scanner: ScannerRow,
+  staff: ScanStaffRow,
+): Promise<void> {
+  if (await pinOnlyOff(ctx.env.DB, scanner.orgId)) throw notAccepted();
+  try {
+    await checkSignInFence(ctx, scanner, staff);
+  } catch {
+    // The fence audits and logs its own refusal; the screen learns nothing of it.
+    throw notAccepted();
+  }
 }
 
 const policyOf = (ctx: ServiceContext, actor: ScanActor) => readBadgePolicy(ctx, actor.orgId);
@@ -102,13 +122,11 @@ export function readForAct(
       body.read,
       policy,
     );
-    if (!resolved.ok) {
-      await refusal(ctx, actor, body.act, resolved);
-      throw badgeRefusal(resolved);
-    }
+    if (!resolved.ok) throw badgeRefusal(resolved);
     const staff = await getStaff(ctx.env.DB, actor.orgId, resolved.staffId);
     if (!staff || staff.disabledAt !== null || ROLE_RANK[staff.role] < ROLE_RANK[MIN_ROLE])
       throw notAccepted();
+    await requireDevicePolicy(ctx, scanner, staff);
     const needed = pinNeeded(
       resolved.factor,
       'signIn',
@@ -148,6 +166,7 @@ async function openGrant(
   const pinned = row.requestHash === pinnedHash;
   if (row.requestHash !== plain && !pinned) throw challengeInvalid();
   const { policy } = await policyOf(ctx, actor);
+  if (!policy.enabled) throw challengeInvalid();
   const factor: BadgeFactor = row.factor;
   const alone = checkLevel({ factor, pin: 'none' }, 'signIn', policy, FLOOR).ok;
   const withPin = checkLevel({ factor, pin: 'personal' }, 'signIn', policy, FLOOR).ok;
@@ -239,23 +258,51 @@ export function redeemForAct(
       ROLE_RANK[staff.role] < ROLE_RANK[MIN_ROLE]
     )
       throw challengeInvalid();
-    await ctx.env.DB.batch([
-      auditStmt(ctx.env.DB, ctx, {
-        orgId: actor.orgId,
-        actorType: 'scanner',
-        actorId: scanner.id,
-        action: 'scan.screen.act',
-        targetType: 'scanner',
-        targetId: scanner.id,
-        detail: {
-          scannerId: scanner.id,
-          staffId: staff.id,
-          act: body.act,
-          factor: taken.factor,
-          level: pinned ? 'personal_pin' : 'badge',
-        },
-      }),
-    ]);
+    try {
+      await requireDevicePolicy(ctx, scanner, staff);
+    } catch {
+      throw challengeInvalid();
+    }
+    const now = ctx.clock.now();
+    const epochs = scannerEpochsOf(scanner);
+    // The commit's checks (link, PIN stamp, pass generations, config revision) and the audit row ride one batch.
+    const done = badgeCommitGrant(
+      commit,
+      (checks) =>
+        grant(ctx, {
+          purpose: 'org_mode.scan.staff.badge_challenge',
+          principal: { kind: 'scanner', scannerId: scanner.id, credentialEpoch: epochs.credential },
+          checks,
+          target: staff.id,
+          codes: {
+            stale: 'BADGE_NOT_ACCEPTED',
+            staff: 'BADGE_NOT_ACCEPTED',
+            org: 'BADGE_NOT_ACCEPTED',
+          },
+        }),
+      now,
+    );
+    const written = auditStmt(ctx.env.DB, ctx, {
+      orgId: actor.orgId,
+      actorType: 'scanner',
+      actorId: scanner.id,
+      action: 'scan.screen.act',
+      targetType: 'scanner',
+      targetId: scanner.id,
+      detail: {
+        scannerId: scanner.id,
+        staffId: staff.id,
+        act: body.act,
+        factor: taken.factor,
+        level: pinned ? 'personal_pin' : 'badge',
+      },
+    });
+    try {
+      await grantedBatchWith(ctx.env.DB, [done.g], [], [written]);
+    } catch (error) {
+      if (error instanceof AppError && error.code === 'BADGE_NOT_ACCEPTED') throw challengeInvalid();
+      throw error;
+    }
     ctx.log.info('scan.screen.act', { orgId: actor.orgId, scannerId: scanner.id, code: body.act });
     return { ok: true as const, act: body.act };
   });

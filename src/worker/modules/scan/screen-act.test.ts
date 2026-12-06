@@ -139,4 +139,67 @@ describe('screen act grants', () => {
       .all();
     expect(JSON.stringify(rows.results)).not.toContain('482913');
   });
+
+  it('two redeems at once: one succeeds', async () => {
+    const d = await screen();
+    const grant = await granted(d, 'pause');
+    const res = await Promise.all([redeem(d, grant, 'pause'), redeem(d, grant, 'pause')]);
+    expect(res.map((r) => r.status).sort()).toEqual([200, 400]);
+    expect((await audits('scan.screen.act', d.id))?.n).toBe(1);
+  });
+
+  it('a role change after the read is refused at the act', async () => {
+    const d = await screen();
+    const { read, staffId } = await f.person('482913');
+    const asked = await f.body<{ grant: string }>(await readAct(d, 'pause', read));
+    const pinned = await f.body<{ grant: string }>(
+      await f.post(d, '/screen/act/pin', { act: 'pause', grant: asked.grant, pin: '482913' }),
+    );
+    await run(f.db, "UPDATE scan_staff SET role = 'door', auth_epoch = auth_epoch + 1 WHERE id = ?", [
+      staffId,
+    ]);
+    expect((await redeem(d, pinned.grant, 'pause')).status).toBe(400);
+    expect((await audits('scan.screen.act', d.id))?.n).toBe(0);
+  });
+
+  it('an ended badge link is refused at the act', async () => {
+    const d = await screen();
+    const { read, staffId } = await f.person('482913');
+    const asked = await f.body<{ grant: string }>(await readAct(d, 'pause', read));
+    const pinned = await f.body<{ grant: string }>(
+      await f.post(d, '/screen/act/pin', { act: 'pause', grant: asked.grant, pin: '482913' }),
+    );
+    await run(f.db, "UPDATE scan_staff_badges SET ended_at = ?, end_cause = 'unlinked' WHERE staff_id = ?", [
+      f.kit.clock.now(),
+      staffId,
+    ]);
+    expect((await redeem(d, pinned.grant, 'pause')).status).toBe(400);
+    expect((await audits('scan.screen.act', d.id))?.n).toBe(0);
+  });
+
+  it('staff locked out: refused at the read and at the act', async () => {
+    const d = await screen();
+    const { read } = await f.person('482913');
+    const grant = await granted(d, 'pause');
+    await f.setting('scan.pinOnly', false);
+    expect((await readAct(d, 'pause', read)).status).toBe(403);
+    expect((await redeem(d, grant, 'pause')).status).toBe(400);
+    expect((await audits('scan.screen.act', d.id))?.n).toBe(0);
+  });
+
+  it('a person above the device ceiling is refused at the read and at the act', async () => {
+    const d = await screen();
+    const { read } = await f.person('482913');
+    const grant = await granted(d, 'pause');
+    await run(f.db, "UPDATE scanners SET sign_in_ceiling = 'door' WHERE id = ?", [d.id]);
+    expect((await readAct(d, 'pause', read)).status).toBe(403);
+    expect((await redeem(d, grant, 'pause')).status).toBe(400);
+  });
+
+  it('a failed read is audited once', async () => {
+    const d = await screen();
+    const res = await readAct(d, 'pause', { code: 'nope', method: 'camera' });
+    expect(res.status).toBeGreaterThanOrEqual(400);
+    expect((await audits('scan.screen.act_refused', d.id))?.n).toBe(1);
+  });
 });
