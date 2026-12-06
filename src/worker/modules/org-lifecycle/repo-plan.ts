@@ -27,6 +27,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   { table: 'pass_transfer_asset_recoveries', where: passesOf },
   inOrg('pass_notes'),
   { ...inOrg('scans'), slices: true },
+  inOrg('scan_identifies'),
   inOrg('scan_help_requests'),
   inOrg('scan_kiosk_status'),
   // Acceptances first: they point at versions, passes and scanners.
@@ -102,6 +103,7 @@ export const PURGE_STEPS: readonly (PurgeStep | readonly PurgeStep[])[] = [
   inOrg('pass_bulk_runs'),
   inOrg('pass_bulk_locks'),
   inOrg('pass_views'),
+  inOrg('rehearsal_practice'),
   inOrg('template_imports'),
   inOrg('workflow_runs'),
   inOrg('identity_runs'),

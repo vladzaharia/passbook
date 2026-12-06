@@ -71,7 +71,7 @@ export const COACH_COPY = {
 export const ROUND_COPY = {
   scanner: { name: 'Practice round', unit: 'steps', minutes: 5 },
   desk: { name: 'Desk practice', unit: 'chapters', minutes: 10 },
-  approval: { name: 'Approval practice', unit: 'steps', minutes: 4 },
+  approval: { name: 'Greenlight practice', unit: 'steps', minutes: 4 },
   kiosk: { name: 'Opening the Lobby screen', unit: 'steps', minutes: 6 },
 } as const;
 

@@ -27,6 +27,8 @@
 @media (prefers-color-scheme: light){:root:not([data-theme="dark"]){--w-ok-wash:rgb(22 163 74 / 0.34);--w-ok-frame:#15803d;--w-ok-on:#0b3d1c;--w-ok-bd:#a6dcb8;--w-ok-sheet:#e6f6ec;--w-warn-wash:rgb(245 158 11 / 0.36);--w-warn-frame:#b45309;--w-warn-on:#4a2c00;--w-warn-bd:#f0cf94;--w-warn-sheet:#fff3dc;--w-bad-wash:rgb(220 38 38 / 0.34);--w-bad-frame:#b91c1c;--w-bad-on:#5c0f0f;--w-bad-bd:#f0b4b4;--w-bad-sheet:#fcebeb;--w-neu-wash:rgb(2 132 199 / 0.3);--w-neu-frame:#0369a1;--w-neu-on:#082f49;--w-neu-bd:#a9d3ea;--w-neu-sheet:#ffffff;--w-dec-wash:rgb(79 70 229 / 0.32);--w-dec-frame:#4338ca;--w-dec-on:#1e1b4b;--w-dec-bd:#c4c0f2;--w-dec-sheet:#ecebff;--w-off-wash:rgb(107 114 128 / 0.3);--w-off-frame:#6b7280;--w-off-on:#1f2937;--w-off-bd:#c9ccd2;--w-off-sheet:#f1f2f4;--lc-ok:var(--w-ok-frame);--lc-caution:var(--w-warn-frame);--lc-error:var(--w-bad-frame);--lc-neutral:var(--w-neu-frame);--lc-decide:var(--w-dec-frame);--lc-offline:var(--w-off-frame)}}
 [data-theme="light"],.lc-on-light{--w-ok-wash:rgb(22 163 74 / 0.34);--w-ok-frame:#15803d;--w-ok-on:#0b3d1c;--w-ok-bd:#a6dcb8;--w-ok-sheet:#e6f6ec;--w-warn-wash:rgb(245 158 11 / 0.36);--w-warn-frame:#b45309;--w-warn-on:#4a2c00;--w-warn-bd:#f0cf94;--w-warn-sheet:#fff3dc;--w-bad-wash:rgb(220 38 38 / 0.34);--w-bad-frame:#b91c1c;--w-bad-on:#5c0f0f;--w-bad-bd:#f0b4b4;--w-bad-sheet:#fcebeb;--w-neu-wash:rgb(2 132 199 / 0.3);--w-neu-frame:#0369a1;--w-neu-on:#082f49;--w-neu-bd:#a9d3ea;--w-neu-sheet:#ffffff;--w-dec-wash:rgb(79 70 229 / 0.32);--w-dec-frame:#4338ca;--w-dec-on:#1e1b4b;--w-dec-bd:#c4c0f2;--w-dec-sheet:#ecebff;--w-off-wash:rgb(107 114 128 / 0.3);--w-off-frame:#6b7280;--w-off-on:#1f2937;--w-off-bd:#c9ccd2;--w-off-sheet:#f1f2f4;--lc-ok:var(--w-ok-frame);--lc-caution:var(--w-warn-frame);--lc-error:var(--w-bad-frame);--lc-neutral:var(--w-neu-frame);--lc-decide:var(--w-dec-frame);--lc-offline:var(--w-off-frame)}
 :root{--lc-ease-out:cubic-bezier(0.2, 0, 0, 1);--lc-ease-in:cubic-bezier(0.4, 0, 1, 1);--lc-ease-check:cubic-bezier(0.3, 0.7, 0.2, 1);--lc-ease-stop:cubic-bezier(0.33, 0.66, 0.66, 1);--lc-t-verify:780ms;--lc-t-travel:418ms;--lc-t-seal-at:418ms;--lc-t-seal:216ms;--lc-t-head-out:563ms;--lc-t-centre-at:440ms;--lc-t-centre:200ms;--lc-t-mark-at:520ms;--lc-t-mark:260ms;--lc-t-cross-b-at:607ms;--lc-t-word-at:580ms;--lc-t-word:220ms;--lc-t-expired:720ms;--lc-t-expired-stop:240ms;--lc-t-expired-drain:360ms;--lc-t-expired-centre-at:300ms;--lc-t-expired-centre:200ms;--lc-t-expired-hands-at:460ms;--lc-t-expired-hands:260ms;--lc-t-offline:740ms;--lc-t-dot:120ms;--lc-t-dot-at:460ms;--lc-t-dot-step:80ms;--lc-t-reconnect:240ms;--lc-t-reconnect-pulse:1600ms;--lc-t-resume:200ms;--lc-t-live-out:120ms;--lc-t-live-in:150ms;--lc-t-fade:120ms}
+[data-lc-run]{--lp-t:0.788}
+@media (prefers-reduced-motion: reduce){[data-lc-run]{--lp-t:0.788}}
 
 *,::before,::after{box-sizing:border-box}
 html{font-family:var(--pk-font-sans);-webkit-text-size-adjust:100%}
@@ -1530,6 +1532,30 @@ button{border:0;background:none;cursor:pointer}
   }
   70% {
     transform: translateX(1.5px);
+  }
+}
+
+/* Inflate (lib/brand-motion/buddy.ts) owns the entrance while data-inflate is set: the CSS entrance
+   and the mood's beat stay off, and the art is hidden until the chunk poses its first frame. The
+   attribute stays after the run, so the CSS entrance never replays. Scenes (0,5,0) still win. */
+@media (prefers-reduced-motion: no-preference) {
+  .wl-art[data-inflate] [data-part]:not([data-b]),
+  .wl-art[data-inflate][data-art="wallet"] [data-mood] > [data-body],
+  .wl-art[data-inflate][data-art="wallet"] [data-mood="curious"] [data-fan] {
+    animation: none;
+  }
+  /* The idle beat stays; only the entrance (the first of the two) goes. */
+  .wl-art[data-inflate] [data-b] {
+    animation-name: none, var(--bk, wl-a-beat);
+  }
+  .wl-art[data-inflate][data-beat="a"] [data-b] {
+    animation-name: none, var(--bk2, wl-a-beat2);
+  }
+  .wl-art[data-inflate][data-beat="off"] [data-b] {
+    animation-name: none, none;
+  }
+  .wl-art[data-inflate="pending"] {
+    opacity: 0;
   }
 }
 
@@ -4025,22 +4051,8 @@ span[data-replay] .wl-art > :not([data-part="sd"], defs) {
   transform-origin: 50% 0;
 }
 
-/* Hello, once per session (wordmark.tsx): the passes pop out of the pocket left to right, then a
-   wink. SSR pages never play it. */
-@media (prefers-reduced-motion: no-preference) {
-  .wl-mark[data-hello] [data-p] {
-    animation: wl-mark-pop 420ms var(--wl-ease-bounce, ease-out) 120ms backwards;
-  }
-  .wl-mark[data-hello] [data-p="2"] {
-    animation-delay: 180ms;
-  }
-  .wl-mark[data-hello] [data-p="3"] {
-    animation-delay: 240ms;
-  }
-  .wl-mark[data-hello] [data-wink] {
-    animation: wl-mark-wink 200ms var(--wl-ease-move, ease-in-out) 640ms;
-  }
-}
+/* Hello, once per session (wordmark.tsx): the lazy brand motion chunk plays Clasp, a hold and the
+   wink on this svg (lib/brand-motion/logo.ts). It is the rest pose until then; SSR pages never play it. */
 
 /* Hover, fine pointers: the passes perk up and the smile widens. */
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
@@ -4054,16 +4066,14 @@ span[data-replay] .wl-art > :not([data-part="sd"], defs) {
   a:hover > .wl-mark path {
     scale: 1.2 1.4;
   }
-}
-
-@keyframes wl-mark-pop {
-  from {
-    translate: 0 8px;
+  /* The engine writes translate and scale each frame: a transition would lag them. */
+  .wl-mark[data-logo-motion] :is([data-p], path) {
+    transition: none;
   }
-}
-@keyframes wl-mark-wink {
-  50% {
-    scale: 1 0.12;
+  /* The hello waits hidden, space kept, until the chunk is ready (use-logo-motion.ts). */
+  .wl-mark[data-logo-motion="wait"],
+  .wl-mark[data-logo-motion="wait"] + * {
+    opacity: 0;
   }
 }
 
