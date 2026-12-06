@@ -85,6 +85,11 @@ describe('brand marks', () => {
           ?.outerHTML.replace(/~\S+?(?=["')])/g, '');
       const brand = BRAND_MARKS[id];
       const small = svg(<BrandMark brand={brand} mono size={14} />);
+      expect(brand.smallMono, `${id} has a small mono form`).toBeTruthy();
+      expect(small, id).toBeTruthy();
+      expect(small?.match(/<path\b/g)?.length ?? 0, `${id} small mono has paths`).toBeGreaterThan(
+        0,
+      );
       expect(small, id).not.toBe(svg(<BrandMark brand={brand} mono />));
       expect(svg(<BrandPill brand={brand} mono />), id).toBe(small);
     }

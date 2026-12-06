@@ -99,26 +99,62 @@ describe('brand marks against the designer files', () => {
   const file = (brand: string, name: string) =>
     readFileSync(resolve(dir, brand, name), 'utf8').trim();
 
-  it('has svg/** in step with brands.json', () => {
-    const forms = {
-      mark: 'mark-light',
-      markMono: 'mark-mono',
-      markSmall: 'small-light',
-      ticket: 'ticket',
-      ticketMono: 'ticket-mono',
-    };
-    for (const b of source.brands) {
+  const forms = {
+    mark: 'mark-light',
+    markMono: 'mark-mono',
+    markSmall: 'small-light',
+    ticket: 'ticket',
+    ticketMono: 'ticket-mono',
+  };
+  const inner = (svg: string) => svg.slice(svg.indexOf('>') + 1);
+  const fallbacks = (svg: string) => svg.replace(/#[0-9A-Fa-f]{3,8}\b/g, '#');
+  const entries = source.brands.flatMap((b) => [
+    { dir: b.id, id: b.id, json: b },
+    ...(b.pair ? [{ dir: b.id, id: (b.pair as { id: string }).id, json: b.pair as typeof b }] : []),
+  ]);
+
+  it('has svg/** in step with brands.json, for the pair too', () => {
+    for (const { dir, id, json } of entries)
       for (const [key, suffix] of Object.entries(forms)) {
-        const json = b[key];
-        if (typeof json !== 'string') continue;
-        expect(file(b.id, `${b.id}-${suffix}.svg`), `${b.id} ${key}`).toBe(json.trim());
+        const text = json[key];
+        if (typeof text !== 'string') continue;
+        expect(file(dir, `${id}-${suffix}.svg`), `${id} ${key}`).toBe(text.trim());
       }
+  });
+
+  it('has the small mono form on disk as the generated one', () => {
+    for (const { dir, id } of entries)
+      expect(inner(file(dir, `${id}-small-mono.svg`)), id).toBe(inner(marks[id]?.smallMono ?? ''));
+  });
+
+  it('has dark forms that differ from the light ones only in colour values', () => {
+    for (const { dir, id } of entries)
+      for (const form of ['mark', 'small', 'pill', 'lockup']) {
+        const light = file(dir, `${id}-${form}-light.svg`);
+        const dark = file(dir, `${id}-${form}-dark.svg`);
+        expect(fallbacks(dark), `${id} ${form}`).toBe(fallbacks(light));
+      }
+  });
+
+  it('has a small one-colour form, drawn in currentColor, for every entry', () => {
+    for (const [id, m] of Object.entries(marks)) {
+      expect(m.smallMono, id).toBeTruthy();
+      expect(m.smallMono, id).toContain('currentColor');
     }
   });
 
-  it('keeps the small one-colour form currentColor wherever one is drawn', () => {
-    for (const [id, m] of Object.entries(marks))
-      if (m.smallMono) expect(m.smallMono, id).toContain('currentColor');
+  it('emits the Ask Buddy paint per theme and scopes it on the mark host', () => {
+    const css = brandMarksCss(brands);
+    const light = css.split('[data-theme="dark"]')[0] ?? '';
+    const dark = css.split('[data-theme="dark"] {')[1]?.split('}')[0] ?? '';
+    for (const k of ['l', 'o', 'a', 'ink']) {
+      expect(light).toContain(`--brand-askbuddy-${k}:`);
+      expect(dark).toContain(`--brand-askbuddy-${k}:`);
+    }
+    expect(light).toContain('--brand-askbuddy-o: #FFFFFF');
+    expect(dark).toContain('--brand-askbuddy-o: #0D111B');
+    const hook = css.match(/\[data-brand="askbuddy"\] \{([^}]*)\}/)?.[1] ?? '';
+    for (const k of ['l', 'o', 'a']) expect(hook).toContain(`--${k}: var(--brand-askbuddy-${k});`);
   });
 
   it('emits no element with a repeated attribute', () => {

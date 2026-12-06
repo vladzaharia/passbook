@@ -1,5 +1,6 @@
 // The brand marks' story page: `npx vite --config tools/dev/brand-marks-story/vite.config.ts`, then
 // /tools/dev/brand-marks-story/ (add ?theme=dark via the app's theme key to check dark). Dev only: nothing here ships.
+import type { CSSProperties } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BRAND_IDS, BRAND_MARKS } from '@/generated/brand-marks.ts';
 import { ThemeProvider } from '../lib/theme.tsx';
@@ -23,6 +24,16 @@ function Story() {
           </button>
         ))}
       </div>
+      <section
+        className="flex flex-wrap items-center gap-x-6 gap-y-3 rounded border p-3"
+        data-story-art-container=""
+        style={{ '--o': '50% 100%', '--l': 'red', '--a': 'red' } as CSSProperties}
+      >
+        <BrandMark brand={BRAND_MARKS.askbuddy} size={48} />
+        <BrandLockup brand={BRAND_MARKS.askbuddy} />
+        <BrandPill brand={BRAND_MARKS.askbuddy} />
+        <BrandTicket brand={BRAND_MARKS.askbuddy} />
+      </section>
       {BRAND_IDS.map((id) => (
         <section
           key={id}

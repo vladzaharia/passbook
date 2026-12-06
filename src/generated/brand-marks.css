@@ -51,6 +51,10 @@
   --brand-lobby-f3: #0093C0;
   --brand-lobby-fa: #E86566;
   --brand-lobby-pill: #E5F1FA;
+  --brand-askbuddy-l: #7E8699;
+  --brand-askbuddy-o: #FFFFFF;
+  --brand-askbuddy-a: #0F766E;
+  --brand-askbuddy-ink: #060912;
   --brand-askbuddy-f1: #0F766E;
   --brand-askbuddy-f2: #7A2FFF;
   --brand-askbuddy-f3: #D07A00;
@@ -114,6 +118,10 @@
   --brand-lobby-f3: #00A7DA;
   --brand-lobby-fa: #FFB9B5;
   --brand-lobby-pill: #082336;
+  --brand-askbuddy-l: #61697B;
+  --brand-askbuddy-o: #0D111B;
+  --brand-askbuddy-a: #2DD4BF;
+  --brand-askbuddy-ink: #FFFFFF;
   --brand-askbuddy-f1: #2DD4BF;
   --brand-askbuddy-f2: #9A5CFF;
   --brand-askbuddy-f3: #FFC24D;
@@ -178,6 +186,10 @@
     --brand-lobby-f3: #00A7DA;
     --brand-lobby-fa: #FFB9B5;
     --brand-lobby-pill: #082336;
+    --brand-askbuddy-l: #61697B;
+    --brand-askbuddy-o: #0D111B;
+    --brand-askbuddy-a: #2DD4BF;
+    --brand-askbuddy-ink: #FFFFFF;
     --brand-askbuddy-f1: #2DD4BF;
     --brand-askbuddy-f2: #9A5CFF;
     --brand-askbuddy-f3: #FFC24D;
@@ -267,6 +279,10 @@
   --f3: var(--brand-askbuddy-f3);
   --fa: var(--brand-askbuddy-fa);
   --pill: var(--brand-askbuddy-pill);
+  --l: var(--brand-askbuddy-l);
+  --o: var(--brand-askbuddy-o);
+  --a: var(--brand-askbuddy-a);
+  --ink: var(--brand-askbuddy-ink);
 }
 [data-brand="rehearsal"] {
   --f1: var(--brand-rehearsal-f1);
