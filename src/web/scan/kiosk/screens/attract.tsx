@@ -1,6 +1,5 @@
-import { ArrowUp, DoorOpen, Hash, HelpCircle, Search, UserPlus, WifiOff } from 'lucide-react';
-import type { ReactNode, RefObject } from 'react';
-import { SCAN_HANDHELD_COPY } from '../../../../shared/copy/scan-handheld.ts';
+import { DoorOpen, Hash, HelpCircle, Search, UserPlus, WifiOff } from 'lucide-react';
+import { type ReactNode, type RefObject, useSyncExternalStore } from 'react';
 import { KIOSK_COPY } from '../../../../shared/copy/scan-kiosk.ts';
 import type { CameraStatus } from '../../machine/types.ts';
 import { entriesOf, offlineDesk } from '../reduce.ts';
@@ -9,6 +8,7 @@ import { Checkpoint } from './checkpoint.tsx';
 import { Finder } from './finder.tsx';
 import { type Brand, type Dispatch, KioskBrand } from './kiosk-chrome.tsx';
 import { KioskPictogram } from './kiosk-pictogram.tsx';
+import { LobbyAccepted, LobbyHowTo, lobbyScreen } from './lobby-modules.tsx';
 import { actionsOf, type KioskPanels } from './panels.ts';
 
 function Action({
@@ -41,6 +41,17 @@ function Action({
     </button>
   );
 }
+
+const LANDSCAPE = '(min-aspect-ratio: 1/1)';
+const query = () => window.matchMedia?.(LANDSCAPE);
+const watch = (cb: () => void) => {
+  const m = query();
+  m?.addEventListener('change', cb);
+  return () => m?.removeEventListener('change', cb);
+};
+/** Accepted here: L in the panel beside the finder in landscape, S under it in portrait. */
+const useModuleSize = (): 'S' | 'L' =>
+  useSyncExternalStore(watch, () => query()?.matches ?? false) ? 'L' : 'S';
 
 const offlineWalkIn = (state: KioskState, panels: KioskPanels): boolean =>
   panels.walkin &&
@@ -79,6 +90,13 @@ export function Attract({
   const anyAction = Object.values(act).some(Boolean) || walkOff;
   const kind = cfg?.findMeKinds[0];
   const offline = !state.net.online;
+  const info = lobbyScreen(
+    cfg?.screen,
+    camera !== 'unavailable' && camera !== 'disabled' && camera !== 'blocked',
+    nfc,
+  );
+  const size = useModuleSize();
+  const accepted = entries.pass && info.media.length > 0;
   return (
     <main
       className="kstage"
@@ -86,6 +104,7 @@ export function Attract({
       data-kiosk-screen="attract"
       data-checking={checking ? '' : undefined}
       data-actions={anyAction ? '' : undefined}
+      data-modules={accepted ? '' : undefined}
     >
       <div className="kstage-top">
         <KioskBrand brand={brand} />
@@ -107,14 +126,9 @@ export function Attract({
         </h1>
       </section>
       {entries.pass ? (
-        <div className="kstage-finder">
+        <div className="kstage-finder" data-howto={info.ways.length > 0 ? '' : undefined}>
+          <LobbyHowTo info={info} />
           <div className="kstage-frame">
-            {nfc ? null : (
-              <span aria-hidden className="kiosk-lens">
-                <ArrowUp />
-                {SCAN_HANDHELD_COPY.queue.method.camera}
-              </span>
-            )}
             <Finder video={video} park={park} status={camera} nfc={nfc} />
             {camera === 'live' ? null : (
               <div className="kiosk-hero" data-testid="kiosk-hero">
@@ -124,7 +138,11 @@ export function Attract({
           </div>
         </div>
       ) : null}
-      {entries.pass ? <Checkpoint status={checking ? 'checking' : 'ready'} /> : null}
+      {accepted ? (
+        <LobbyAccepted info={info} size={size} />
+      ) : entries.pass ? (
+        <Checkpoint status={checking ? 'checking' : 'ready'} />
+      ) : null}
       {anyAction ? (
         <nav className="kstage-actions" aria-label={KIOSK_COPY.home.eyebrow}>
           {act.findMe && kind ? (

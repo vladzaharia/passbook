@@ -1,0 +1,78 @@
+import './lobby-modules.css';
+import type {
+  KioskAcceptedPass,
+  KioskScreenInfo,
+} from '../../../../shared/contracts/scan-kiosk-screen.ts';
+import {
+  AcceptedHere,
+  type AcceptedPass,
+  HowToScan,
+  mediaForWays,
+  type ReaderEdge,
+  type ScreenWay,
+} from '../../screen-modules/index.ts';
+
+const pass = (p: KioskAcceptedPass): AcceptedPass => ({
+  key: p.key,
+  name: p.name,
+  style: p.style,
+  colors: p.colors,
+  art: { logoText: p.art.logoText },
+});
+
+/** What the door offers: the server's `screen`, else what this device itself can do (old server). */
+export function lobbyScreen(
+  screen: KioskScreenInfo | undefined,
+  camera: boolean,
+  nfc: boolean,
+): {
+  media: ReturnType<typeof mediaForWays>;
+  passes: AcceptedPass[];
+  more: number;
+  ways: ScreenWay[];
+} {
+  if (screen)
+    return {
+      media: screen.media,
+      passes: screen.passes.map(pass),
+      more: screen.more,
+      ways: screen.ways,
+    };
+  const ways: ScreenWay[] = [
+    ...(camera ? (['camera'] as const) : []),
+    ...(nfc ? (['nfc'] as const) : []),
+  ];
+  return { media: mediaForWays(ways), passes: [], more: 0, ways };
+}
+
+/** Accepted here: beside the finder in landscape (L), under it in portrait (S below 900 px tall, else M). */
+export function LobbyAccepted({
+  info,
+  size,
+}: {
+  info: ReturnType<typeof lobbyScreen>;
+  size: 'S' | 'L';
+}) {
+  if (info.media.length === 0) return null;
+  return (
+    <div className="kstage-modules" data-testid="kiosk-accepted">
+      <AcceptedHere media={info.media} passes={info.passes} more={info.more} size={size} />
+    </div>
+  );
+}
+
+/** How to scan, with the arrow toward the reader: it takes the place of the old Camera chip. */
+export function LobbyHowTo({
+  info,
+  edge = 'top',
+}: {
+  info: ReturnType<typeof lobbyScreen>;
+  edge?: ReaderEdge;
+}) {
+  if (info.ways.length === 0) return null;
+  return (
+    <div className="kstage-howto" data-testid="kiosk-howto">
+      <HowToScan ways={info.ways} edge={edge} simple />
+    </div>
+  );
+}
