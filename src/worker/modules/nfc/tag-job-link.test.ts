@@ -202,4 +202,44 @@ describe('a write job meets a prepared Secure spare (D10)', () => {
     expect((await bindings(tagId))?.n).toBe(0);
     expect(await jobRow(jobId)).toMatchObject({ done_count: 0 });
   });
+
+  it('refuses a link while a blank tag holds the job: one tag per pass', async () => {
+    const dev = await k.staffed('manager');
+    const p = await k.f.pass();
+    const uid = sunUid();
+    const tagId = await spare(ks, uid);
+    const jobId = await k.jobFor(dev, p.pass.id);
+    const started = await k.f.kit.post(dev.headers, `/tag-jobs/${jobId}/tags`, {
+      idem: k.idem(),
+      read: k.ntag(),
+    });
+    expect(started.status, await started.clone().text()).toBe(200);
+    const r = await k.f.kit.post(dev.headers, `/tag-jobs/${jobId}/tags`, {
+      idem: k.idem(),
+      read: await sunTap(ks, uid, 2),
+    });
+    expect(r.status).toBe(409);
+    expect((await k.j(r)).code).toBe('TAG_WRITE_BUSY');
+    expect((await bindings(tagId))?.n).toBe(0);
+    expect(await jobRow(jobId)).toMatchObject({ done_count: 0, state: 'pending' });
+  });
+
+  it('answers TAG_JOB_ENDED for a link to an ended job', async () => {
+    const dev = await k.staffed('manager');
+    const p = await k.f.pass();
+    const uid = sunUid();
+    const tagId = await spare(ks, uid);
+    const jobId = await k.jobFor(dev, p.pass.id);
+    await run(
+      k.db(),
+      "UPDATE nfc_tag_jobs SET state = 'cancelled', ended_at = ?, ended_by = 'system' WHERE id = ?",
+      [k.f.kit.clock.now(), jobId],
+    );
+    const r = await k.f.kit.post(dev.headers, `/tag-jobs/${jobId}/tags`, {
+      idem: k.idem(),
+      read: await sunTap(ks, uid, 2),
+    });
+    expect((await k.j(r)).code).toBe('TAG_JOB_ENDED');
+    expect((await bindings(tagId))?.n).toBe(0);
+  });
 });
