@@ -2,26 +2,27 @@ import { Duplex, PDFDocument, PrintScaling } from 'pdf-lib';
 import { type AssetSource, embedFonts } from './pdf-fonts.ts';
 import { Pen, PT } from './pdf-kit.ts';
 import { drawItems } from './staff-kit-draw.ts';
+import { askPage, asksForHelp } from './staff-kit-fb-ask.ts';
+import { closePage } from './staff-kit-fb-close.ts';
+import { doorsPage } from './staff-kit-fb-doors.ts';
+import { drillPage } from './staff-kit-fb-drill.ts';
+import { guestsPage } from './staff-kit-fb-guests.ts';
+import { offlinePage } from './staff-kit-fb-offline.ts';
+import { redPage } from './staff-kit-fb-red.ts';
+import { sayPage } from './staff-kit-fb-says.ts';
 import { pictures } from './staff-kit-image.ts';
 import { KitPage } from './staff-kit-model.ts';
-import { askPage, asksForHelp } from './staff-kit-practice-ask.ts';
-import { closePage } from './staff-kit-practice-close.ts';
 import { MEET_COPY } from './staff-kit-practice-copy-meet.ts';
-import { doorsPage } from './staff-kit-practice-doors.ts';
 import { factsOf } from './staff-kit-practice-facts.ts';
 import { Flow } from './staff-kit-practice-flow.ts';
 import { compactForms, formsPage } from './staff-kit-practice-forms.ts';
-import { guestsPage } from './staff-kit-practice-guests.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';
 import { acceptedPage, codesPage } from './staff-kit-practice-meet-codes.ts';
 import { coverPage, type PackParts, runSheet } from './staff-kit-practice-meet-cover.ts';
 import { coloursPage, screensPage, signInPage } from './staff-kit-practice-meet-rule.ts';
 import { morePage } from './staff-kit-practice-more.ts';
-import { offlinePage } from './staff-kit-practice-offline.ts';
 import { pocketPage } from './staff-kit-practice-pocket.ts';
 import { roundName, roundsOn } from './staff-kit-practice-rounds.ts';
-import { redPage, sayPage } from './staff-kit-practice-says.ts';
-import { drillPage } from './staff-kit-practice-situations.ts';
 import { roundPage } from './staff-kit-practice-steps.ts';
 import { gridOf, KIT_PAPER_MM, type KitPaperId } from './staff-kit-tokens.ts';
 
@@ -68,7 +69,7 @@ function build(pen: Pen, paper: KitPaperId, input: PracticeInput, compact: boole
   }
   wrong = [wrongFrom, f.pages.length];
   const curtain = f.pages.length + 1;
-  closePage(f);
+  closePage(f, input);
   doorsPage(f, input);
   pocketPage(f, input);
   const startOf = (name: string): number | undefined => {
