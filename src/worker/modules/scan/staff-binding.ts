@@ -39,6 +39,8 @@ export interface BoundStaff {
   updatedAt: number;
   /** The person has not taken the new PIN the server set: nothing but the reset goes through. */
   pinResetRequired: boolean;
+  /** The person may use identify mode on a device that does not allow it for everyone. */
+  identify: boolean;
   /** A badge sign-in's level, raised by a live step-up; null for a PIN sign-in (its level is the staff PIN's). */
   level: AssuranceLevel | null;
 }
@@ -220,6 +222,7 @@ export async function boundStaff(
     role: staff.role,
     updatedAt: staff.updatedAt,
     pinResetRequired: staff.pinResetRequired,
+    identify: staff.identify,
     level: bindingLevel(scanner, now),
   };
 }

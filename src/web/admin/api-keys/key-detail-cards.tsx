@@ -14,7 +14,7 @@ import {
   StatusPill,
 } from '@/web/ui/index.ts';
 import { QueryFailed } from '@/web/ui/query-failed.tsx';
-import { ROLE_LABELS } from '../orgs/org-roles.ts';
+import { RoleChip } from '@/web/ui/roles/index.ts';
 import type { ApiKeyActivity, ApiKeyDetail } from './detail-queries.ts';
 import { keyPrefix, STATE_TONE } from './key-columns.tsx';
 import { keyReach } from './key-kind-fields.ts';
@@ -55,13 +55,16 @@ export function AccessCard({
       label: 'Permissions',
       value: (
         <ul className="flex flex-wrap gap-1.5">
-          {[...k.roles.map((r) => ROLE_LABELS[r]), ...k.scopes.map((s) => SCOPE_LABEL[s] ?? s)].map(
-            (label) => (
-              <li key={label}>
-                <Badge>{label}</Badge>
-              </li>
-            ),
-          )}
+          {k.roles.map((r) => (
+            <li key={r}>
+              <RoleChip value={r} />
+            </li>
+          ))}
+          {k.scopes.map((s) => (
+            <li key={s}>
+              <Badge>{SCOPE_LABEL[s] ?? s}</Badge>
+            </li>
+          ))}
         </ul>
       ),
     },

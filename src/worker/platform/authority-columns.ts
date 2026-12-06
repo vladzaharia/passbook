@@ -198,6 +198,8 @@ export const EPOCH_TABLES: EpochTable[] = [
         'auth_bump',
         // The staff link (0537): a link set, moved or cleared ends every binding (0544).
         'user_id',
+        // Identify mode (0559): the flag also grants writing person notes, so it controls writes and ends bindings.
+        'identify',
       ],
     },
     volatile: [
