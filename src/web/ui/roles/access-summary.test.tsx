@@ -60,6 +60,37 @@ describe('AccessSummary', () => {
     expect(container.querySelector('time')).toBeNull();
   });
 
+  it('words the how line per kind and dates it in the shared format', async () => {
+    const { container } = render(<AccessSummary access={platformAdminAccess} />);
+    const lines = [...container.querySelectorAll('li[data-open] p')].map((p) => p.textContent);
+    expect(lines.some((t) => /^Invited\s*Joined \w{3} \d/.test(t ?? ''))).toBe(true);
+    expect(lines.some((t) => /^Personal organization\s*Created /.test(t ?? ''))).toBe(true);
+    expect(lines.some((t) => /^Sponsored developer\s*Joined /.test(t ?? ''))).toBe(true);
+  });
+
+  it('names a badge-only staff org "Staff badge" with no date', () => {
+    const [org] = staffOnlyAccess.orgs;
+    if (!org?.staff) throw new Error('fixture');
+    const access = {
+      ...staffOnlyAccess,
+      orgs: [{ ...org, staff: { ...org.staff, via: 'badge' as const } }],
+    };
+    const { container } = render(<AccessSummary access={access} />);
+    const line = container.querySelector('li[data-open] p');
+    expect(line).toHaveTextContent('Staff badge');
+    expect(line?.querySelector('time')).toBeNull();
+  });
+
+  it('toggles an org row from the keyboard', async () => {
+    render(<AccessSummary access={platformAdminAccess} />);
+    const row = screen.getByRole('button', { name: /Harbor & Pine Events/ });
+    row.focus();
+    await userEvent.keyboard('{Enter}');
+    expect(row).toHaveAttribute('aria-expanded', 'true');
+    await userEvent.keyboard(' ');
+    expect(row).toHaveAttribute('aria-expanded', 'false');
+  });
+
   it('has no axe violations', async () => {
     const { container } = render(<AccessSummary access={platformAdminAccess} />);
     expect((await axe(container)).violations).toEqual([]);

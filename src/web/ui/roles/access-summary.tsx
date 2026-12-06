@@ -9,8 +9,9 @@ import type {
   MyAccessOrgSchema,
   MyAccessPlatformRoleIdSchema,
 } from '@/shared/contracts/me-access.ts';
+import { ORG_VIA_LABELS, STAFF_VIA_LABELS } from '@/shared/copy/my-access.ts';
 import { cn } from '@/web/lib/cn.ts';
-import { formatDateTime, formatDay } from '@/web/lib/format.ts';
+import { formatDay } from '@/web/lib/format.ts';
 import { Badge } from '../badge.tsx';
 import { PlanIcon } from '../plan-icon.tsx';
 import { RoleIcon } from '../role-icon.tsx';
@@ -61,12 +62,6 @@ const STATIONS = {
   desk: { label: 'Desk', icon: 'desk' },
   manager: { label: 'Manager', icon: 'station_manager' },
 } as const;
-const ORG_VIA: Record<Org['via']['kind'], string> = {
-  invitation: 'Invited',
-  personal: 'Created at first sign-in',
-  sponsor: 'Sponsored',
-  staff: 'Staff link',
-};
 const KIND_LABELS: Record<Org['kind'], string> = {
   org: 'Organization',
   personal: 'Personal',
@@ -132,6 +127,11 @@ function StaffChip({ staff }: { staff: NonNullable<Org['staff']> }) {
 function OrgRow({ org, defaultOpen }: { org: Org; defaultOpen: boolean }) {
   const [open, setOpen] = useState(defaultOpen);
   const body = useId();
+  const kind = ORG_VIA_LABELS[org.via.kind];
+  const via =
+    org.via.kind === 'staff' && org.staff
+      ? { label: STAFF_VIA_LABELS[org.staff.via], date: null }
+      : { label: kind.label, date: kind.dated };
   const roles = [...(org.level ? [org.level] : []), ...org.addOns];
   return (
     <li data-open={open} className="border-t border-border">
@@ -194,11 +194,11 @@ function OrgRow({ org, defaultOpen }: { org: Org; defaultOpen: boolean }) {
           <div className="flex flex-col gap-3 px-4 pb-4 pt-1">
             <AreaStrip areas={org.areas} />
             <p className="m-0 flex flex-wrap items-center gap-x-2 text-xs text-fg-muted">
-              <b className="font-medium text-fg-strong">
-                {org.staff && org.via.kind === 'staff' ? 'Staff link' : ORG_VIA[org.via.kind]}
-              </b>
-              {org.via.at ? (
-                <time className="tabular-nums">{formatDateTime(org.via.at)}</time>
+              <b className="font-medium text-fg-strong">{via.label}</b>
+              {org.via.at && via.date ? (
+                <time className="tabular-nums">
+                  {via.date} {formatDay(org.via.at)}
+                </time>
               ) : null}
             </p>
           </div>
