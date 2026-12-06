@@ -12,6 +12,10 @@ export type PlatformAdminResult = z.infer<typeof PlatformAdminResultSchema>;
 export const PlatformAdminMemberSchema = z.object({
   subject: z.string(),
   userId: IdSchema.nullable(),
+  name: z.string().nullable(),
+  email: z.string().nullable(),
+  /** Named in the configuration pin; cannot be removed here. */
+  pinned: z.boolean(),
   source: z.enum(['passbook', 'polaris_id']),
   createdAt: TimestampSchema.nullable(),
   /** The Polaris ID group change is still owed (PassBook added it and has not removed it yet). */

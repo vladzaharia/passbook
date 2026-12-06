@@ -27,6 +27,8 @@ export const toMember = (m: GroupMemberRow): GroupMember => ({
   id: m.id,
   subject: m.subject,
   userId: m.user_id,
+  name: null,
+  email: null,
   source: m.source,
   createdAt: m.created_at,
 });

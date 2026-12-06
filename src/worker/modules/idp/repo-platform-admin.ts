@@ -68,19 +68,26 @@ export const adminSubjects = async (db: D1Database): Promise<string[]> =>
     )
   ).map((r) => r.subject);
 
-/** The users behind some Polaris ID subjects, one query a chunk. */
-export async function userIdsOfSubjects(
+/** Name and email of the accounts behind these Polaris ID subjects, one query a chunk. */
+export async function peopleOfSubjects(
   db: D1Database,
   subjects: string[],
-): Promise<Map<string, string>> {
-  const out = new Map<string, string>();
+): Promise<Map<string, { userId: string; name: string | null; email: string | null }>> {
+  const out = new Map<string, { userId: string; name: string | null; email: string | null }>();
   for (const part of chunk(subjects))
-    for (const r of await all<{ subject: string; user_id: string }>(
+    for (const r of await all<{
+      subject: string;
+      user_id: string;
+      name: string | null;
+      email: string | null;
+    }>(
       db,
-      `SELECT subject, user_id FROM auth_identities WHERE provider = 'pocketid' AND subject IN (${placeholders(part.length)})`,
+      `SELECT a.subject, a.user_id, u.name AS name, u.primary_email AS email FROM auth_identities a
+       JOIN users u ON u.id = a.user_id
+       WHERE a.provider = 'pocketid' AND a.subject IN (${placeholders(part.length)})`,
       part,
     ))
-      out.set(r.subject, r.user_id);
+      out.set(r.subject, { userId: r.user_id, name: r.name, email: r.email });
   return out;
 }
 
@@ -91,9 +98,12 @@ export const adminMembers = (db: D1Database, limit: number, offset: number) =>
     subject: string;
     created_at: number;
     idp_group: GroupMark;
+    name: string | null;
+    email: string | null;
   }>(
     db,
-    `SELECT g.user_id, a.subject, g.created_at, g.idp_group FROM platform_role_grants g
+    `SELECT g.user_id, a.subject, g.created_at, g.idp_group, u.name AS name, u.primary_email AS email
+     FROM platform_role_grants g
      JOIN users u ON u.id = g.user_id AND u.status = 'active'
      JOIN auth_identities a ON a.user_id = g.user_id AND a.provider = 'pocketid'
      WHERE g.role = 'platform_admin' AND g.revoked_at IS NULL

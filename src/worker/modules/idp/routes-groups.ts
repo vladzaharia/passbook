@@ -217,10 +217,9 @@ register(
   },
   async (c) => {
     platformActorOf(c);
-    return c.json({
-      items: await listMembers(serviceContext(c), c.req.valid('param').key),
-      nextCursor: null,
-    });
+    return c.json(
+      await listMembers(serviceContext(c), c.req.valid('param').key, c.req.valid('query').cursor),
+    );
   },
 );
 

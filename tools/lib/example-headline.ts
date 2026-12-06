@@ -64,6 +64,8 @@ const MEMBER = {
   id: '0193a1b2-7c00-7000-8000-4e9c1a7b5d32',
   subject: 'b8e3f1c2-5d4a-4e7b-9c1d-2a3b4c5d6e7f',
   userId: '0193a1b2-7c00-7000-8000-0000000000b1',
+  name: 'Ada Okafor',
+  email: 'ada@example.com',
   source: 'manual',
   createdAt: 1764000000000,
 };

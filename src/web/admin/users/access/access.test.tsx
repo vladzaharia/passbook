@@ -3,8 +3,10 @@ import userEvent from '@testing-library/user-event';
 import { describe, expect, it, vi } from 'vitest';
 import { axe } from 'vitest-axe';
 import { IDP_COPY } from '@/shared/copy/idp.ts';
+import { PLATFORM_ADMIN_COPY as C } from '@/shared/copy/platform-admin.ts';
 import { STEP_UP_COPY } from '@/shared/copy/step-up.ts';
-import { dismissStepUp, stepUpState } from '@/web/lib/step-up.ts';
+import { STEP_UP_ACTIONS } from '@/shared/copy/step-up-actions.ts';
+import { dismissStepUp, runStepUpRetry, setStepUpPhase, stepUpState } from '@/web/lib/step-up.ts';
 import { json, problem, renderApp, sessionFixture } from '@/web/lib/test-utils.tsx';
 
 const NOW = 1_700_000_000_000;
@@ -40,6 +42,9 @@ const access = (over: Record<string, unknown> = {}) => ({
   userId: 'u2',
   connected: true,
   platformAdmin: false,
+  adminGrant: false,
+  adminPending: false,
+  inUsersGroup: true,
   disabled: false,
   linked: true,
   account: { class: 'created', disabledInIdp: false },
@@ -360,7 +365,17 @@ describe('Groups and Claims', () => {
         }),
       '/api/v1/platform/idp/groups/staff/members': () =>
         json({
-          items: [{ id: 'gm1', subject: 's1', userId: 'u2', source: 'manual', createdAt: NOW }],
+          items: [
+            {
+              id: 'gm1',
+              subject: 's1',
+              userId: 'u2',
+              source: 'manual',
+              createdAt: NOW,
+              name: null,
+              email: null,
+            },
+          ],
           nextCursor: null,
         }),
       '/api/v1/users/u2/claims': (_u, init) => {
@@ -385,18 +400,40 @@ describe('Groups and Claims', () => {
   });
 
   describe('platform admin and users group', () => {
-    const grantable = {
-      '/api/v1/platform/idp/groups/users/members': () =>
+    const status =
+      (over: Record<string, unknown> = {}) =>
+      () =>
         json({
-          items: [{ id: 'm1', subject: 's', userId: 'u2', source: 'derived', createdAt: NOW }],
-          nextCursor: null,
-        }),
+          connected: true,
+          state: 'ok',
+          transport: 'service_binding',
+          layout: 'v2',
+          origin: 'https://id.example.test',
+          mode: 'live',
+          frozen: false,
+          keyExpiresAt: null,
+          problems: [],
+          setupBlock: [],
+          issues: [],
+          signup: null,
+          client: null,
+          budget: {},
+          lastScimAt: null,
+          drift: {},
+          breakerOpen: false,
+          protectedMembers: true,
+          ...over,
+        });
+    const ready = { '/api/v1/platform/idp': status() };
+    const confirmIn = async (ui: ReturnType<typeof userEvent.setup>, label: string) => {
+      const dialog = await screen.findByRole('alertdialog');
+      await ui.click(within(dialog).getByRole('button', { name: label }));
     };
 
-    it('shows the users group as read-only and makes an admin after a confirm', async () => {
+    it('shows the users group from the access view and makes an admin after a confirm', async () => {
       const calls: string[] = [];
       await open({
-        ...grantable,
+        ...ready,
         '/api/v1/users/u2/access': () => json(access()),
         '/api/v1/users/u2/platform-admin': (_u, init) => {
           calls.push(String(init?.method));
@@ -404,43 +441,109 @@ describe('Groups and Claims', () => {
         },
       });
       const ui = userEvent.setup();
-      expect(await screen.findByText('In the group')).toBeInTheDocument();
-      await ui.click(screen.getByRole('button', { name: 'Make admin' }));
-      const dialog = await screen.findByRole('alertdialog');
-      await ui.click(within(dialog).getByRole('button', { name: 'Make admin' }));
+      expect(await screen.findByText(C.inGroup)).toBeInTheDocument();
+      await ui.click(await screen.findByRole('button', { name: C.makeAdmin }));
+      await confirmIn(ui, C.makeAdmin);
       await waitFor(() => expect(calls).toEqual(['POST']));
+      expect(await screen.findByText(C.made)).toBeInTheDocument();
+    });
+
+    it('reads the live grant, not the roles at last sign-in', async () => {
+      await open({
+        ...ready,
+        '/api/v1/users/u2/access': () => json(access({ adminGrant: true, platformAdmin: false })),
+      });
+      const row = (await screen.findByText(C.grantRow)).closest('li') as HTMLElement;
+      expect(within(row).getByText(C.on)).toBeInTheDocument();
+      expect(within(row).getByRole('button', { name: C.remove })).toBeInTheDocument();
     });
 
     it('revokes an admin and warns when the Polaris ID group still holds them', async () => {
       const calls: string[] = [];
       await open({
-        ...grantable,
-        '/api/v1/users/u2/access': () => json(access({ platformAdmin: true })),
+        ...ready,
+        '/api/v1/users/u2/access': () => json(access({ adminGrant: true })),
         '/api/v1/users/u2/platform-admin': (_u, init) => {
           calls.push(String(init?.method));
           return json({ userId: 'u2', platformAdmin: false, group: 'external' });
         },
       });
       const ui = userEvent.setup();
-      await ui.click(await screen.findByRole('button', { name: 'Remove' }));
-      const dialog = await screen.findByRole('alertdialog');
-      await ui.click(within(dialog).getByRole('button', { name: 'Remove' }));
+      await ui.click(await screen.findByRole('button', { name: C.remove }));
+      await confirmIn(ui, C.remove);
       await waitFor(() => expect(calls).toEqual(['DELETE']));
-      expect(await screen.findByText(/Still in the Polaris ID group/)).toBeInTheDocument();
+      expect(await screen.findByText(`${C.removed}. ${C.stillIn}`)).toBeInTheDocument();
     });
 
-    it('opens step-up when the grant needs a fresh sign-in', async () => {
+    it('offers Confirm and Remove in Polaris ID for an admin added there', async () => {
+      const urls: string[] = [];
       await open({
-        ...grantable,
+        ...ready,
         '/api/v1/users/u2/access': () => json(access({ platformAdmin: true })),
-        '/api/v1/users/u2/platform-admin': () => problem(403, 'STEP_UP_REQUIRED', 'Confirm.'),
+        '/api/v1/users/u2/platform-admin': (u, init) => {
+          urls.push(`${init?.method} ${u.search}`);
+          return json({ userId: 'u2', platformAdmin: false, group: 'in' });
+        },
       });
       const ui = userEvent.setup();
-      await ui.click(await screen.findByRole('button', { name: 'Remove' }));
-      const dialog = await screen.findByRole('alertdialog');
-      await ui.click(within(dialog).getByRole('button', { name: 'Remove' }));
+      expect(await screen.findByText(C.source.polaris_id)).toBeInTheDocument();
+      await ui.click(await screen.findByRole('button', { name: `${C.grantRow} actions` }));
+      expect(await screen.findByRole('menuitem', { name: C.confirm })).toBeInTheDocument();
+      await ui.click(screen.getByRole('menuitem', { name: C.removeExternal }));
+      await confirmIn(ui, C.remove);
+      await waitFor(() => expect(urls).toEqual(['DELETE ?group=remove_external']));
+    });
+
+    it('shows a pending removal with no action', async () => {
+      await open({
+        ...ready,
+        '/api/v1/users/u2/access': () => json(access({ adminGrant: false, adminPending: true })),
+      });
+      const row = (await screen.findByText(C.grantRow)).closest('li') as HTMLElement;
+      expect(within(row).getByText(C.pending)).toBeInTheDocument();
+      expect(within(row).queryByRole('button')).toBeNull();
+    });
+
+    it('hides the write controls without protected members', async () => {
+      await open({
+        '/api/v1/platform/idp': status({ protectedMembers: false }),
+        '/api/v1/users/u2/access': () => json(access()),
+      });
+      await screen.findByText(C.grantRow);
+      expect(screen.queryByRole('button', { name: C.makeAdmin })).toBeNull();
+    });
+
+    it('shows the unavailable sentence on a 503', async () => {
+      await open({
+        ...ready,
+        '/api/v1/users/u2/access': () => json(access()),
+        '/api/v1/users/u2/platform-admin': () =>
+          problem(503, 'IDP_UNAVAILABLE', 'Polaris ID cannot change admins yet.'),
+      });
+      const ui = userEvent.setup();
+      await ui.click(await screen.findByRole('button', { name: C.makeAdmin }));
+      await confirmIn(ui, C.makeAdmin);
+      expect(await screen.findByText(C.unavailable)).toBeInTheDocument();
+    });
+
+    it('opens step-up on remove, then reports the outcome after the retry', async () => {
+      let n = 0;
+      await open({
+        ...ready,
+        '/api/v1/users/u2/access': () => json(access({ adminGrant: true })),
+        '/api/v1/users/u2/platform-admin': () =>
+          ++n === 1
+            ? problem(403, 'STEP_UP_REQUIRED', 'Confirm.')
+            : json({ userId: 'u2', platformAdmin: false, group: 'in' }),
+      });
+      const ui = userEvent.setup();
+      await ui.click(await screen.findByRole('button', { name: C.remove }));
+      await confirmIn(ui, C.remove);
       await waitFor(() => expect(stepUpState().phase).toBe('asked'));
-      expect(stepUpState().label).toBe('Removing a platform admin');
+      expect(stepUpState().label).toBe(STEP_UP_ACTIONS.revokeAdmin.label);
+      setStepUpPhase('confirmed');
+      await runStepUpRetry();
+      expect(await screen.findByText(C.removed)).toBeInTheDocument();
       dismissStepUp();
     });
   });

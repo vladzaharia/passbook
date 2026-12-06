@@ -1,12 +1,14 @@
-import { Pause, ShieldCheck, ShieldOff, UserMinus, UserPlus } from 'lucide-react';
+import { Check, Pause, ShieldCheck, ShieldOff, UserMinus, UserPlus, Users } from 'lucide-react';
 import { useState } from 'react';
 import type { AccessView } from '@/shared/contracts/idp-access.ts';
 import { IDP_COPY, idpPlural } from '@/shared/copy/idp.ts';
-import { ADMIN_COPY as C } from '@/shared/copy/platform-admin-pages.ts';
+import { PLATFORM_ADMIN_COPY as C } from '@/shared/copy/platform-admin.ts';
 import { STEP_UP_ACTIONS } from '@/shared/copy/step-up-actions.ts';
 import {
+  confirmAdminConfirm,
   makeAdminConfirm,
   removeAdminConfirm,
+  removeExternalAdminConfirm,
   removeExternalConfirm,
   restoreRoleConfirm,
   revokeRoleConfirm,
@@ -26,9 +28,10 @@ import {
   RowActions,
   toast,
 } from '@/web/ui/index.ts';
+import { useIdpStatus } from '../../idp/status-queries.ts';
 import {
+  toastRemoved,
   useAdminActions,
-  useUsersMembers,
   withStepUp,
 } from '../../polaris-id/groups/admin-queries.ts';
 import { useAccessActions } from './queries.ts';
@@ -36,7 +39,7 @@ import { useAccessActions } from './queries.ts';
 type Role = AccessView['roles'][number];
 type GrantableRole = 'developer' | 'support' | 'personal';
 type Act = { kind: 'restore' | 'revoke' | 'remove'; role: Role['role'] };
-type AdminAct = 'make' | 'remove';
+type AdminAct = 'make' | 'remove' | 'confirm' | 'external';
 
 /** Why the role is on: the sources PassBook counted, or what Polaris ID showed. */
 function why(r: Role): string {
@@ -79,41 +82,70 @@ export function AccessCard({
   const [asking, setAsking] = useState<Act | null>(null);
   const [askingAdmin, setAskingAdmin] = useState<AdminAct | null>(null);
   const admin = useAdminActions();
-  const usersGroup = useUsersMembers();
-  const inUsers = usersGroup.data?.items.some((m) => m.userId === userId);
-  const usersKnown = inUsers === true || (usersGroup.data && !usersGroup.data.nextCursor);
+  const canWrite = useIdpStatus().data?.protectedMembers === true;
   const adminCopy =
-    askingAdmin === 'remove' ? removeAdminConfirm(person) : makeAdminConfirm(person);
+    askingAdmin === 'remove'
+      ? removeAdminConfirm(person)
+      : askingAdmin === 'external'
+        ? removeExternalAdminConfirm(person)
+        : askingAdmin === 'confirm'
+          ? confirmAdminConfirm(person)
+          : makeAdminConfirm(person);
   const runAdmin = async () => {
-    if (askingAdmin === 'make') {
-      const done = await withStepUp(STEP_UP_ACTIONS.grantAdmin, () =>
-        admin.grant.mutateAsync(userId),
+    if (askingAdmin === 'make')
+      return withStepUp(
+        STEP_UP_ACTIONS.grantAdmin,
+        () => admin.grant.mutateAsync(userId),
+        () => toast.success(C.made),
       );
-      if (done) toast.success(C.made);
-      return;
-    }
-    const done = await withStepUp(STEP_UP_ACTIONS.revokeAdmin, () =>
-      admin.revoke.mutateAsync({ userId }),
+    if (askingAdmin === 'confirm')
+      return withStepUp(
+        STEP_UP_ACTIONS.grantAdmin,
+        () => admin.confirm.mutateAsync(userId),
+        () => toast.success(C.confirmed),
+      );
+    const external = askingAdmin === 'external';
+    return withStepUp(
+      STEP_UP_ACTIONS.revokeAdmin,
+      () => admin.revoke.mutateAsync({ userId, external }),
+      toastRemoved,
     );
-    if (!done) return;
-    if (done.group === 'external') toast.warning(`${C.removed}. ${C.stillIn}`);
-    else if (done.group === 'queued') toast.warning(`${C.removed}. ${C.queued}`);
-    else toast.success(C.removed);
   };
-  const adminActions: RowAction[] = self
-    ? []
-    : access.platformAdmin
-      ? [
-          {
-            label: C.remove,
-            icon: UserMinus,
-            destructive: true,
-            onSelect: () => setAskingAdmin('remove'),
-          },
-        ]
-      : access.linked && !access.disabled
-        ? [{ label: 'Make admin', icon: UserPlus, onSelect: () => setAskingAdmin('make') }]
-        : [];
+  const addedInPolaris = !access.adminGrant && access.platformAdmin;
+  const adminActions: RowAction[] =
+    self || !canWrite || access.adminPending
+      ? []
+      : access.adminGrant
+        ? [
+            {
+              label: C.remove,
+              icon: UserMinus,
+              destructive: true,
+              onSelect: () => setAskingAdmin('remove'),
+            },
+          ]
+        : addedInPolaris
+          ? [
+              { label: C.confirm, icon: Check, onSelect: () => setAskingAdmin('confirm') },
+              {
+                label: C.removeExternal,
+                icon: ShieldOff,
+                destructive: true,
+                onSelect: () => setAskingAdmin('external'),
+              },
+            ]
+          : access.linked && !access.disabled
+            ? [{ label: C.makeAdmin, icon: UserPlus, onSelect: () => setAskingAdmin('make') }]
+            : [];
+  const adminBadge = access.adminPending ? (
+    <Badge tone="danger">{C.pending}</Badge>
+  ) : access.adminGrant ? (
+    <Badge tone="success">{C.on}</Badge>
+  ) : addedInPolaris ? (
+    <Badge tone="warning">{C.source.polaris_id}</Badge>
+  ) : (
+    <Badge>{C.off}</Badge>
+  );
   const copy = asking
     ? asking.kind === 'restore'
       ? restoreRoleConfirm(asking.role, person)
@@ -211,26 +243,24 @@ export function AccessCard({
             <ListRow
               leading={<ShieldCheck aria-hidden />}
               title={C.grantRow}
-              pills={access.platformAdmin ? <Badge tone="success">On</Badge> : <Badge>Off</Badge>}
+              pills={adminBadge}
               trailing={
                 adminActions.length ? (
                   <RowActions label={`${C.grantRow} actions`} actions={adminActions} />
                 ) : null
               }
             />
-            {usersKnown ? (
-              <ListRow
-                leading={<ShieldCheck aria-hidden />}
-                title={C.usersRow}
-                pills={
-                  inUsers ? (
-                    <Badge tone="success">{C.derivedOn}</Badge>
-                  ) : (
-                    <Badge>{C.derivedOff}</Badge>
-                  )
-                }
-              />
-            ) : null}
+            <ListRow
+              leading={<Users aria-hidden />}
+              title={C.usersRow}
+              pills={
+                access.inUsersGroup ? (
+                  <Badge tone="success">{C.inGroup}</Badge>
+                ) : (
+                  <Badge>{C.notInGroup}</Badge>
+                )
+              }
+            />
           </ListRows>
           <ListRows label="Roles">
             {access.roles.map((r) => (
@@ -259,7 +289,7 @@ export function AccessCard({
         open={askingAdmin !== null}
         onOpenChange={(open) => !open && setAskingAdmin(null)}
         {...adminCopy}
-        destructive={askingAdmin === 'remove'}
+        destructive={askingAdmin !== 'make' && askingAdmin !== 'confirm'}
         onConfirm={runAdmin}
       />
     </Card>

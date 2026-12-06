@@ -16,6 +16,29 @@ beforeEach(async () => {
 afterEach(() => h.restore());
 
 describe('users group members', () => {
+  it('pages the members with name and email', async () => {
+    const f = fixtures(h.env, h.clock);
+    const user = await makeUser(f);
+    for (let i = 0; i < 101; i++) {
+      await recordUsersPending(h.env.DB, `sub-${String(i).padStart(3, '0')}`, user.id, i);
+      await setUsersState(h.env.DB, `sub-${String(i).padStart(3, '0')}`, 'confirmed');
+    }
+    const admin = await makeSession(f, { userId: user.id, roles: ['admin', 'user'] });
+    const one = (await (await h.call(URL, { headers: admin.headers })).json()) as {
+      items: { name: string | null; email: string | null }[];
+      nextCursor: string | null;
+    };
+    expect(one.items).toHaveLength(100);
+    expect(one.nextCursor).toBe('100');
+    expect(one.items[0]).toMatchObject({ email: user.primaryEmail });
+    const two = (await (await h.call(`${URL}?cursor=100`, { headers: admin.headers })).json()) as {
+      items: unknown[];
+      nextCursor: string | null;
+    };
+    expect(two.items).toHaveLength(1);
+    expect(two.nextCursor).toBeNull();
+  });
+
   it('lists what PassBook added as derived, to an admin and to a groups key', async () => {
     const f = fixtures(h.env, h.clock);
     const user = await makeUser(f);

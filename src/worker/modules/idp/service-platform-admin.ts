@@ -119,7 +119,7 @@ export async function grantPlatformAdmin(
   needBinding(ctx);
   const rpc = idpClient(ctx.env, ctx.log);
   if (!(await rpc.health()).features.protectedMembers)
-    throw new UnavailableError('Polaris ID cannot change admins yet.', 'IDP_UNAVAILABLE');
+    throw new UnavailableError(COPY.unavailable, 'IDP_UNAVAILABLE');
   const db = ctx.env.DB;
   const { user, subject } = await targetSubject(ctx, userId);
   const live = await liveAdminGrant(db, userId);

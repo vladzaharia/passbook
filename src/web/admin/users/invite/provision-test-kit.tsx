@@ -47,6 +47,7 @@ const status = (connected: boolean, mode = 'live') => ({
   lastScimAt: null,
   drift: {},
   breakerOpen: false,
+  protectedMembers: true,
 });
 const org = (id: string, name: string, personal = false) => ({
   id,

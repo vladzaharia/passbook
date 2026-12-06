@@ -70216,6 +70216,12 @@
           },
           "breakerOpen": {
             "type": "boolean"
+          },
+          "protectedMembers": {
+            "type": [
+              "boolean",
+              "null"
+            ]
           }
         },
         "required": [
@@ -70235,7 +70241,8 @@
           "budget",
           "lastScimAt",
           "drift",
-          "breakerOpen"
+          "breakerOpen",
+          "protectedMembers"
         ]
       },
       "PlatformIdpDriftListResponse": {
@@ -70406,6 +70413,21 @@
                   "minLength": 1,
                   "maxLength": 64
                 },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "pinned": {
+                  "type": "boolean"
+                },
                 "source": {
                   "type": "string",
                   "enum": [
@@ -70427,6 +70449,9 @@
               "required": [
                 "subject",
                 "userId",
+                "name",
+                "email",
+                "pinned",
                 "source",
                 "createdAt",
                 "pending"
@@ -70861,6 +70886,18 @@
                   "minLength": 1,
                   "maxLength": 64
                 },
+                "name": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
+                "email": {
+                  "type": [
+                    "string",
+                    "null"
+                  ]
+                },
                 "source": {
                   "type": "string",
                   "enum": [
@@ -70878,6 +70915,8 @@
                 "id",
                 "subject",
                 "userId",
+                "name",
+                "email",
                 "source",
                 "createdAt"
               ]
@@ -70946,6 +70985,18 @@
             "minLength": 1,
             "maxLength": 64
           },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
           "source": {
             "type": "string",
             "enum": [
@@ -70963,6 +71014,8 @@
           "id",
           "subject",
           "userId",
+          "name",
+          "email",
           "source",
           "createdAt"
         ]
@@ -116783,6 +116836,15 @@
           "platformAdmin": {
             "type": "boolean"
           },
+          "adminGrant": {
+            "type": "boolean"
+          },
+          "adminPending": {
+            "type": "boolean"
+          },
+          "inUsersGroup": {
+            "type": "boolean"
+          },
           "disabled": {
             "type": "boolean"
           },
@@ -116940,6 +117002,9 @@
           "userId",
           "connected",
           "platformAdmin",
+          "adminGrant",
+          "adminPending",
+          "inUsersGroup",
           "disabled",
           "linked",
           "account",
@@ -116981,6 +117046,15 @@
           "platformAdmin": {
             "type": "boolean"
           },
+          "adminGrant": {
+            "type": "boolean"
+          },
+          "adminPending": {
+            "type": "boolean"
+          },
+          "inUsersGroup": {
+            "type": "boolean"
+          },
           "disabled": {
             "type": "boolean"
           },
@@ -117138,6 +117212,9 @@
           "userId",
           "connected",
           "platformAdmin",
+          "adminGrant",
+          "adminPending",
+          "inUsersGroup",
           "disabled",
           "linked",
           "account",
@@ -117158,6 +117235,15 @@
           "platformAdmin": {
             "type": "boolean"
           },
+          "adminGrant": {
+            "type": "boolean"
+          },
+          "adminPending": {
+            "type": "boolean"
+          },
+          "inUsersGroup": {
+            "type": "boolean"
+          },
           "disabled": {
             "type": "boolean"
           },
@@ -117315,6 +117401,9 @@
           "userId",
           "connected",
           "platformAdmin",
+          "adminGrant",
+          "adminPending",
+          "inUsersGroup",
           "disabled",
           "linked",
           "account",
@@ -183887,7 +183976,8 @@
                   "drift": {
                     "tier": 8
                   },
-                  "breakerOpen": false
+                  "breakerOpen": false,
+                  "protectedMembers": false
                 }
               }
             }
@@ -184238,6 +184328,9 @@
                     {
                       "subject": "Your Northwind Climbing pass",
                       "userId": "0193a1b2-7c00-7000-8000-000000000011",
+                      "name": "Route setters",
+                      "email": "ada@example.com",
+                      "pinned": false,
                       "source": "passbook",
                       "createdAt": 1794362400000,
                       "pending": false
@@ -185361,6 +185454,8 @@
                       "id": "0193a1b2-7c00-7000-8000-4e9c1a7b5d32",
                       "subject": "b8e3f1c2-5d4a-4e7b-9c1d-2a3b4c5d6e7f",
                       "userId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                      "name": "Ada Okafor",
+                      "email": "ada@example.com",
                       "source": "manual",
                       "createdAt": 1764000000000
                     }
@@ -185448,6 +185543,8 @@
                   "id": "0193a1b2-7c00-7000-8000-4e9c1a7b5d32",
                   "subject": "b8e3f1c2-5d4a-4e7b-9c1d-2a3b4c5d6e7f",
                   "userId": "0193a1b2-7c00-7000-8000-0000000000b1",
+                  "name": "Ada Okafor",
+                  "email": "ada@example.com",
                   "source": "manual",
                   "createdAt": 1764000000000
                 }
@@ -230383,6 +230480,9 @@
                   "userId": "0193a1b2-7c00-7000-8000-000000000011",
                   "connected": false,
                   "platformAdmin": false,
+                  "adminGrant": false,
+                  "adminPending": false,
+                  "inUsersGroup": false,
                   "disabled": false,
                   "linked": false,
                   "account": {
@@ -230515,6 +230615,9 @@
                   "userId": "0193a1b2-7c00-7000-8000-000000000011",
                   "connected": false,
                   "platformAdmin": false,
+                  "adminGrant": false,
+                  "adminPending": false,
+                  "inUsersGroup": false,
                   "disabled": false,
                   "linked": false,
                   "account": {
@@ -230653,6 +230756,9 @@
                   "userId": "0193a1b2-7c00-7000-8000-000000000011",
                   "connected": false,
                   "platformAdmin": false,
+                  "adminGrant": false,
+                  "adminPending": false,
+                  "inUsersGroup": false,
                   "disabled": false,
                   "linked": false,
                   "account": {

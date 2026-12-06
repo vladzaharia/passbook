@@ -8198,7 +8198,8 @@
     "FORBIDDEN",
     "GROUP_NOT_FOUND",
     "MISSING_SCOPE",
-    "UNAUTHENTICATED"
+    "UNAUTHENTICATED",
+    "VALIDATION"
   ],
   "polaris groups get /idp/groups/{key}/rules": [
     "FORBIDDEN",

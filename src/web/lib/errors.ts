@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ProblemSchema } from '@/shared/contracts/common.ts';
+import { PLATFORM_ADMIN_COPY } from '@/shared/copy/platform-admin.ts';
 import { FORBIDDEN_MESSAGE, STATE_COPY } from '@/shared/copy/states.ts';
 
 const RefusedDevicesSchema = z.object({
@@ -147,6 +148,8 @@ export function errorMessage(error: unknown): string {
     if (error.code === 'invalid_response') return STATE_COPY.badResponse;
     if (error.status === 0) return STATE_COPY.network;
     if (error.status === 403) return FORBIDDEN_MESSAGE;
+    if (error.status === 503 && error.code === 'IDP_UNAVAILABLE')
+      return PLATFORM_ADMIN_COPY.unavailable;
     if (error.status >= 500) return STATE_COPY.error;
     return error.message;
   }
