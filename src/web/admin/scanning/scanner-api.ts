@@ -73,6 +73,10 @@ export function usePairingState(id: string, active: boolean, pollMs = PAIRING_PO
   });
 }
 
+/** The pairing state once, outside the poll. */
+export const getPairingState = (id: string) =>
+  api.get(`${base(id)}/pairing`, ScannerPairingStateSchema);
+
 /** Pair the admin's own browser: sets the scanner cookie here. */
 export function usePairHere(id: string) {
   return useMutation({ mutationFn: () => api.action('POST', `${base(id)}/pair-here`) });
