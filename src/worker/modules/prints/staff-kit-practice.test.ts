@@ -1,6 +1,7 @@
 import { env } from 'cloudflare:test';
 import { PDFDocument } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
+import { SCAN_REASON_COPY } from '../../../shared/copy/scan.ts';
 import { embedFonts } from './pdf-fonts.ts';
 import { Pen, PT } from './pdf-kit.ts';
 import { pdfText } from './pdf-read.ts';
@@ -26,12 +27,19 @@ describe('the Practice pack', () => {
     expect((await PDFDocument.load(bytes)).getTitle()).toBe('Northwind Staff Rehearsal Guide');
   });
 
-  it('keeps a Scanner-only pack with two templates to 24 Letter pages', async () => {
-    expect((await PDFDocument.load(await render('min'))).getPageCount()).toBeLessThanOrEqual(24);
+  it('keeps a Scanner-only pack with two templates to 21 Letter pages', async () => {
+    expect((await PDFDocument.load(await render('min'))).getPageCount()).toBeLessThanOrEqual(21);
   });
 
   it('goes compact so a maximal pack stays short', async () => {
-    expect((await PDFDocument.load(await render('max'))).getPageCount()).toBeLessThanOrEqual(37);
+    expect((await PDFDocument.load(await render('max'))).getPageCount()).toBeLessThanOrEqual(34);
+  });
+
+  it('prints the Test pass body whole, wrapped and never cut', async () => {
+    const text = (await pdfText(await render('max'))).replace(/\s+/g, ' ');
+    expect(text).toContain(SCAN_REASON_COPY.test_pass.headline);
+    expect(text).toContain(SCAN_REASON_COPY.test_pass.sub.replace(/\s+/g, ' '));
+    expect(text).not.toContain('…');
   });
 
   it('prints no placeholder braces', async () => {

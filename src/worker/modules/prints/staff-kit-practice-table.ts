@@ -5,7 +5,7 @@ import { ruleColor, SPIKE_OUT, tickBox } from './staff-kit-guide.ts';
 import { PACK_COPY, type TagWords } from './staff-kit-practice-copy.ts';
 import { codeOuter, type Flow, putCode } from './staff-kit-practice-flow.ts';
 import type { RowCode } from './staff-kit-practice-row.ts';
-import { tagBox, tagHeight } from './staff-kit-tag.ts';
+import { tagBox, tagFit, tagHeight } from './staff-kit-tag.ts';
 import { pt, typeStyle, type VERDICT_COLORS } from './staff-kit-tokens.ts';
 
 /** Words only the rehearsal tables print. Verdict words, sounds and step text come from the app's constants. */
@@ -160,7 +160,8 @@ function plan(f: Flow, l: Layout, r: TRow, area: number): Plan {
     const th = tagHeight(size);
     const need = th + pt(12) + Math.max(pen.measure(r.tag.head, act), pen.measure(r.tag.sub, cap));
     tagBelow = need > l.seeW;
-    seeH = th + 1 + (r.sound ? pen.lineHeight(cap) : 0);
+    const tw = tagBelow ? l.seeX + l.seeW - l.doX : l.seeW;
+    seeH = tagFit(f.page, r.tag, tw, size) + 1 + (r.sound ? pen.lineHeight(cap) : 0);
   } else if (r.seeText) seeH = pen.wrap(r.seeText, l.seeW, cap, 8).length * pen.lineHeight(cap);
   let scanH = 0;
   if (r.code) {
@@ -223,14 +224,13 @@ export function drawTable(f: Flow, rows: readonly TRow[], area: number): void {
     if (wide(r)) {
       // drawn above
     } else if (r.tag) {
-      const th = tagHeight(size);
       const x = p.tagBelow ? l.doX : l.seeX;
       const y = p.tagBelow ? top + p.doH + 1.5 : top;
       const w = p.tagBelow ? l.seeX + l.seeW - l.doX : l.seeW;
-      tagBox(pg, { ...r.tag, tone: r.tone ?? 'green' }, x, y, w, size);
+      const bh = tagBox(pg, { ...r.tag, tone: r.tone ?? 'green' }, x, y, w, size);
       if (r.sound) {
-        pg.icon('volume-2', x, y + th + 1, 3.2, COLORS.ink);
-        pg.text(r.sound, x + 4.5, y + th + 1, cap);
+        pg.icon('volume-2', x, y + bh + 1, 3.2, COLORS.ink);
+        pg.text(r.sound, x + 4.5, y + bh + 1, cap);
       }
     } else if (r.seeText) pg.para(r.seeText, l.seeX, top, l.seeW, cap, 8);
     if (r.tick) tickBox(pg, l.tick + (l.tickW - pt(10)) / 2, top + 0.5, ruleColor(f.meta));

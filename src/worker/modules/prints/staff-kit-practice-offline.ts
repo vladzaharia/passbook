@@ -10,7 +10,7 @@ import { PACK_COPY, verdictWords } from './staff-kit-practice-copy.ts';
 import type { Flow } from './staff-kit-practice-flow.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';
 import { buddyNote, fillWith, heading, items } from './staff-kit-practice-parts.ts';
-import { tagBox, tagHeight } from './staff-kit-tag.ts';
+import { tagBox, tagFit } from './staff-kit-tag.ts';
 
 const H = SCAN_HANDHELD_COPY;
 const WORDS = {
@@ -41,18 +41,15 @@ const MODE_REASONS: Record<OfflineMode, ReasonKey[]> = {
 /** Tags, two to a row, from the verdict constants. */
 function tags(f: Flow, reasons: readonly ReasonKey[]): void {
   const colW = (f.g.w - 4) / 2;
-  const h = tagHeight(f.meta.size) + 1.5;
   for (let i = 0; i < reasons.length; i += 2) {
+    const row = reasons.slice(i, i + 2).map((r) => ({
+      ...verdictWords(verdict(r), { action: 'Check in', time: '6:00 PM' }),
+      tone: 'grey' as const,
+    }));
+    const h = Math.max(...row.map((t) => tagFit(f.page, t, colW, f.meta.size))) + 1.5;
     f.need(h);
-    reasons.slice(i, i + 2).forEach((r, j) => {
-      tagBox(
-        f.page,
-        { ...verdictWords(verdict(r), { action: 'Check in', time: '6:00 PM' }), tone: 'grey' },
-        f.g.x + j * (colW + 4),
-        f.y,
-        colW,
-        f.meta.size,
-      );
+    row.forEach((t, j) => {
+      tagBox(f.page, t, f.g.x + j * (colW + 4), f.y, colW, f.meta.size);
     });
     f.y += h;
   }

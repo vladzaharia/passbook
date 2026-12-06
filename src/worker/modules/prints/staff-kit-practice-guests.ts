@@ -3,14 +3,8 @@ import { KIOSK_COPY } from '../../../shared/copy/scan-kiosk.ts';
 import { PACK_COPY } from './staff-kit-practice-copy.ts';
 import type { Flow } from './staff-kit-practice-flow.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';
-import {
-  buddyNote,
-  fillWith,
-  heading,
-  type Item,
-  items,
-  pills,
-} from './staff-kit-practice-parts.ts';
+import { pillRow } from './staff-kit-practice-meet-ui.ts';
+import { buddyNote, fillWith, heading, type Item, items } from './staff-kit-practice-parts.ts';
 
 const K = KIOSK_COPY;
 const NAME = { name: 'Taylor' };
@@ -43,7 +37,7 @@ export function guestsPage(f: Flow, input: PracticeInput): void {
   const visitors = mods.includes('visitors');
   f.start(PACK_COPY.lobby);
   heading(f, WORDS.guestsCan);
-  pills(f, [
+  pillRow(f, [
     K.home.welcome,
     K.home.findMe,
     ...(visitors ? [K.home.haveCode, K.home.newHere] : []),
@@ -67,7 +61,7 @@ export function guestsPage(f: Flow, input: PracticeInput): void {
   items(f, says, 'dot');
   if (visitors) {
     heading(f, WORDS.guestCodes);
-    pills(f, [
+    pillRow(f, [
       K.code.title,
       fillWith(K.code.guestOf, { host: 'a host' }),
       fillWith(K.code.hostTold, { host: 'them' }),
@@ -81,7 +75,7 @@ export function guestsPage(f: Flow, input: PracticeInput): void {
   }
   if (mods.includes('groups')) {
     heading(f, WORDS.groups);
-    pills(f, [K.group.whosHere, K.group.howMany, fillWith(K.group.checkInN, { n: '3' })]);
+    pillRow(f, [K.group.whosHere, K.group.howMany, fillWith(K.group.checkInN, { n: '3' })]);
   }
   heading(f, WORDS.menu);
   items(f, [

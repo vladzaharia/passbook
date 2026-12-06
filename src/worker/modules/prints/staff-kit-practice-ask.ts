@@ -6,7 +6,8 @@ import { SCAN_TRAY_COPY } from '../../../shared/copy/scan-tray.ts';
 import { fillExample, PACK_COPY } from './staff-kit-practice-copy.ts';
 import type { Flow } from './staff-kit-practice-flow.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';
-import { buddyNote, fillWith, heading, items, pills } from './staff-kit-practice-parts.ts';
+import { pillRow } from './staff-kit-practice-meet-ui.ts';
+import { buddyNote, fillWith, heading, items } from './staff-kit-practice-parts.ts';
 
 const R = SCAN_HELP_COPY.requester;
 const WORDS = {
@@ -39,9 +40,9 @@ export function askPage(f: Flow, input: PracticeInput): void {
       text: `On ${fillExample(SCAN_REASON_COPY.needs_approval.headline)}, tap ${R.ask}. ${WORDS.keep}`,
     },
   ]);
-  pills(f, [R.waiting, R.claimed, R.redeeming]);
+  pillRow(f, [R.waiting, R.claimed, R.redeeming]);
   items(f, [{ lead: `${R.denied}.`, text: 'Why:' }]);
-  pills(f, Object.values(SCAN_HELP_COPY.denyWhy));
+  pillRow(f, Object.values(SCAN_HELP_COPY.denyWhy));
   items(f, [
     { lead: `${R.expired}.`, text: R.askAgain },
     { text: R.noManager },

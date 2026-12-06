@@ -4,7 +4,8 @@ import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
 import { SCAN_HELP_COPY } from '../../../shared/copy/scan-help.ts';
 import { PAUSED_COPY } from '../../../shared/copy/scan-paused.ts';
 import type { Flow } from './staff-kit-practice-flow.ts';
-import { buddyNote, fillWith, heading, items, pills } from './staff-kit-practice-parts.ts';
+import { pillRow } from './staff-kit-practice-meet-ui.ts';
+import { buddyNote, fillWith, heading, items } from './staff-kit-practice-parts.ts';
 
 const SHIFT = SCAN_HANDHELD_COPY.shift;
 const WORDS = {
@@ -32,7 +33,7 @@ export function closePage(f: Flow): void {
   );
   heading(f, WORDS.end);
   items(f, [{ lead: `${SHIFT.ending}`, text: `${SHIFT.end} · ${SHIFT.keep}` }], 'dot');
-  pills(f, [SHIFT.end, SHIFT.keep, SHIFT.endNote]);
+  pillRow(f, [SHIFT.end, SHIFT.keep, SHIFT.endNote]);
   heading(f, WORDS.after);
   items(f, [
     {
@@ -47,7 +48,7 @@ export function closePage(f: Flow): void {
     { text: SCAN_COPY.undo.tooLate },
   ]);
   heading(f, WORDS.happened);
-  pills(f, [
+  pillRow(f, [
     SCAN_HELP_COPY.shift.reauth,
     SCAN_HELP_COPY.shift.extend,
     SCAN_HELP_COPY.shift.lockNow,

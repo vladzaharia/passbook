@@ -15,11 +15,12 @@ import { anyWaivable, redDoLine } from './staff-kit-practice-do.ts';
 import type { Flow } from './staff-kit-practice-flow.ts';
 import { codeDrawing } from './staff-kit-practice-flow.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';
-import { buddyNote, fillWith, items, pills } from './staff-kit-practice-parts.ts';
+import { pillRow } from './staff-kit-practice-meet-ui.ts';
+import { buddyNote, fillWith, items } from './staff-kit-practice-parts.ts';
 import { personaLabel } from './staff-kit-practice-rounds.ts';
 import { row } from './staff-kit-practice-row.ts';
 import { type SayVerdict, sayVerdicts } from './staff-kit-practice-verdicts.ts';
-import { tagBox, tagHeight, verdictShape } from './staff-kit-tag.ts';
+import { tagBox, tagFit, tagHeight, verdictShape } from './staff-kit-tag.ts';
 import { pt, typeStyle, VERDICT_COLORS } from './staff-kit-tokens.ts';
 
 /** A refusal a manager may let through, per the access rules. */
@@ -63,13 +64,14 @@ function groupHead(f: Flow, r: RuleRow, say: string | null, doLine: string): voi
   f.y += 1.5;
 }
 
-/** Tags two to a row. */
+/** Tags two to a row; a tag grows with its words, which are never cut. */
 function tagGrid(f: Flow, list: readonly SayVerdict[]): void {
   const colW = (f.g.w - GAP) / 2;
-  const h = tagHeight(f.meta.size) + 1.5;
   for (let i = 0; i < list.length; i += 2) {
+    const pair = list.slice(i, i + 2);
+    const h = Math.max(...pair.map((v) => tagFit(f.page, v.words, colW, f.meta.size))) + 1.5;
     f.need(h);
-    list.slice(i, i + 2).forEach((v, j) => {
+    for (const [j, v] of pair.entries())
       tagBox(
         f.page,
         { ...v.words, tone: v.ref.tone },
@@ -78,7 +80,6 @@ function tagGrid(f: Flow, list: readonly SayVerdict[]): void {
         colW,
         f.meta.size,
       );
-    });
     f.y += h;
   }
 }
@@ -134,7 +135,7 @@ function operatorBlock(f: Flow): void {
     ],
     'dot',
   );
-  pills(f, [
+  pillRow(f, [
     `${OPERATOR_COPY.tabs.problems} · ${needs}`,
     ...Object.values(SCAN_COPY.overrideNotes),
   ]);

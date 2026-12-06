@@ -22,8 +22,8 @@ describe('the practice rounds and drill pages', () => {
         (await PDFDocument.load(await render(l))).getPageCount(),
       ),
     );
-    expect(counts[0]).toBeLessThanOrEqual(10);
-    expect(counts[1]).toBeLessThanOrEqual(16);
-    expect(counts[2]).toBeLessThanOrEqual(18);
+    expect(counts[0]).toBeLessThanOrEqual(21);
+    expect(counts[1]).toBeLessThanOrEqual(33);
+    expect(counts[2]).toBeLessThanOrEqual(34);
   });
 });

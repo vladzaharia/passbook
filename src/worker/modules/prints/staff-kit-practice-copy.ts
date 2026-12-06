@@ -58,6 +58,16 @@ export const PACK_COPY = {
   answer: 'Read the second line. It tells you what to do.',
 } as const;
 
+/** The timings of the briefing script (spec section 4.4). */
+export const BRIEFING_TIMES = [
+  { at: '0:00', key: 'tonight', secs: 30 },
+  { at: '0:30', key: 'rule', secs: 60 },
+  { at: '1:30', key: 'watch', secs: 60 },
+  { at: '2:30', key: 'yourCall', secs: 90 },
+  { at: '4:00', key: 'newTonight', secs: 45 },
+  { at: '4:45', key: 'signOffHead', secs: 15 },
+] as const;
+
 /** Sounds by tone. The app plays them; no shared copy holds them. */
 export const SOUND = {
   green: 'High tone',

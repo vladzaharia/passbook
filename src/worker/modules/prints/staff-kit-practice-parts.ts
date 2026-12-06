@@ -65,34 +65,6 @@ export function items(
   f.y += 1.5;
 }
 
-/** A pill with a short label, left-aligned at x; returns its width. */
-export function pill(f: Flow, label: string, x: number, y: number): number {
-  const st = typeStyle('caption', f.meta.size);
-  const w = f.page.pen.measure(label, st) + 4;
-  const h = f.page.pen.lineHeight(st) + 1.2;
-  f.page.rect({ x, y, w, h }, { fill: COLORS.white, stroke: COLORS.ink, w: pt(0.75), r: h / 2 });
-  f.page.text(label, x + 2, y + 0.6, st);
-  return w;
-}
-
-/** A row of pills that wraps inside the grid; advances the cursor. */
-export function pills(f: Flow, labels: readonly string[]): void {
-  const st = typeStyle('caption', f.meta.size);
-  const h = f.page.pen.lineHeight(st) + 1.2;
-  let x = f.g.x;
-  f.need(h + 2);
-  for (const l of labels) {
-    const w = f.page.pen.measure(l, st) + 4;
-    if (x + w > f.g.x + f.g.w) {
-      x = f.g.x;
-      f.y += h + 1.5;
-      f.need(h + 2);
-    }
-    x += pill(f, l, x, f.y) + 2;
-  }
-  f.y += h + 2;
-}
-
 /** The Buddy and a speech tag of eight words or fewer, at the foot of the page's content. */
 export function buddyNote(f: Flow, pose: BuddyPose, line: string): void {
   const s = 16;

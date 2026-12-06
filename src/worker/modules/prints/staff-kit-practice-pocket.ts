@@ -24,10 +24,10 @@ import { pt, typeStyle } from './staff-kit-tokens.ts';
 
 /** A 6 x 4 in piece, two to a Letter page, with crop marks and a fold tick. */
 const PIECE = { w: 152.4, h: 101.6 };
-const CROP = { off: 3.175, len: 6.35 };
+const CROP = { off: 2, len: 4 };
 const ROLES: readonly TrainingRole[] = ['scanner', 'desk', 'manager', 'kiosk'];
 const PAD = 5;
-const GAP = 12;
+const GAP = 3;
 
 interface Line {
   icon: string;
@@ -166,7 +166,7 @@ export function pocketPage(f: Flow, input: PracticeInput): void {
   roles.forEach((role, i) => {
     if (i > 0 && i % 2 === 0) f.start(name);
     const room = contentBottom(f.g) - f.y;
-    const gap = Math.min(GAP, Math.max(8, room - 2 * PIECE.h));
+    const gap = Math.min(GAP, Math.max(3, room - 2 * PIECE.h));
     const top = f.y + CROP.off + CROP.len + 2 + (i % 2) * (PIECE.h + gap);
     piece(f, input, role, x, top);
   });

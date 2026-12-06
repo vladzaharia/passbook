@@ -22,12 +22,14 @@ const LABEL: Record<string, { label: string; icon: string }> = Object.fromEntrie
 ]);
 
 /** The form's pictogram and name; returns its height. */
-function head(f: Flow, id: string, x: number, y: number, w: number): number {
+function head(f: Flow, id: string, x: number, y: number, w: number, draw = true): number {
   const st = typeStyle('action', f.meta.size);
   const l = LABEL[id];
   if (!l) return 0;
-  f.page.icon(l.icon, x, y, 4.5, COLORS.ink);
-  f.page.text(l.label, x + 6, y, st, 'left', w - 6);
+  if (draw) {
+    f.page.icon(l.icon, x, y, 4.5, COLORS.ink);
+    f.page.text(l.label, x + 6, y, st, 'left', w - 6);
+  }
   return f.page.pen.lineHeight(st) + 2;
 }
 
@@ -77,7 +79,7 @@ export function formsPage(
   ];
   const pw = PHONE.w * k;
   const gap = phones.length > 1 ? (f.g.w - phones.length * pw) / (phones.length - 1) : 0;
-  const used = head(f, 'wallet', 0, 0, 1);
+  const used = head(f, 'wallet', 0, 0, 1, false);
   const askH = Math.max(0, ...phones.map((id) => ask(f, id, 0, 0, pw, code, false)));
   let bottom = f.y;
   phones.forEach((id, i) => {
