@@ -83,15 +83,13 @@ describe('CheckingTicket', () => {
     else expect(container.querySelector(`[data-glyph="${g}"].chk-ic`)).not.toBeNull();
   });
 
-  it('is replaced by the ghost on hand-off and by nothing once unmounted', () => {
-    const since = Date.now();
-    const { rerender, queryByRole } = render(<CheckingTicket since={since} glyph="camera" />);
-    act(() => void vi.advanceTimersByTime(400));
-    rerender(<CheckingTicket since={since} glyph="camera" handoff />);
-    expect(queryByRole('status')).toBeNull();
-    expect(screen.getByTestId('checking-ghost')).toBeInTheDocument();
-    rerender(<div />);
-    expect(screen.queryByTestId('checking-ghost')).toBeNull();
+  it.each([
+    ['scanner', 'Offline'],
+    ['operator', "Can't reach the server"],
+    ['customer', 'Please see staff'],
+  ] as const)('says the %s offline words', (surface, words) => {
+    render(<CheckingTicket since={Date.now()} glyph="pass" surface={surface} offline />);
+    expect(screen.getByText(words)).toBeInTheDocument();
   });
 
   it('does not tick after unmount', () => {

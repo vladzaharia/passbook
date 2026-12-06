@@ -95,14 +95,14 @@
   border-radius: 50%;
   background: currentColor;
 }
-/* The ghost of the checking card: the verdict is already on screen, this fades out over it. */
+/* The hand-off ghost: an outline that grows from the ticket to the result while it fades. */
 .chk-ghost {
-  position: absolute;
-  inset: 0;
+  position: fixed;
+  z-index: var(--scan-z-card);
+  box-sizing: border-box;
   pointer-events: none;
   border: 2px solid var(--chk-ink);
   border-radius: calc(16 * var(--chk-m) * var(--chk-k) * 1px);
-  animation: chk-ghost var(--chk-hand) var(--chk-ease) forwards;
 }
 .chk[data-reduced] .chk-band,
 .chk[data-reduced] .chk-label,
@@ -127,9 +127,6 @@
   .chk .chk-fill {
     opacity: 0.18;
   }
-  .chk-ghost {
-    display: none;
-  }
 }
 @keyframes chk-in {
   from {
@@ -148,13 +145,5 @@
   }
   to {
     transform: translateX(62px);
-  }
-}
-@keyframes chk-ghost {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
   }
 }

@@ -3,6 +3,8 @@ export const CHECKING_QUIET_MS = 120;
 export const CHECKING_LABEL_MS = 300;
 export const CHECKING_LONG_MS = 1500;
 export const CHECKING_OFFLINE_MS = 5000;
+/** The hand-off: the ghost outline grows from the ticket to the result. Mirrors `--chk-hand`. */
+export const CHECKING_HANDOFF_MS = 120;
 
 export type CheckingPhase = 'quiet' | 'checking' | 'long' | 'offline';
 

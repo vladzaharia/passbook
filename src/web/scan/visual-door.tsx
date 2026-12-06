@@ -236,6 +236,7 @@ export function DoorVisual({ scenario }: { scenario: DoorCase }) {
   return (
     <ScanPreviewScreen
       outcome={outcome}
+      checking={scenario === 'checking'}
       camera={
         <CameraLayer
           videoRef={{ current: null }}

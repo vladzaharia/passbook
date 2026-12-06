@@ -3,7 +3,6 @@ import { useEffect, useRef } from 'react';
 import { SCAN_HANDHELD_COPY } from '../../../shared/copy/scan-handheld.ts';
 import { Button } from '../../ui/button.tsx';
 import type { CameraStatus } from '../machine/types.ts';
-import { CheckingTicket, useCheckingSince } from './checking/checking-ticket.tsx';
 import './camera.css';
 import './scan-direction.css';
 
@@ -26,7 +25,6 @@ export function CameraLayer({
   onRetry?: () => void;
 }) {
   const live = status === 'live';
-  const since = useCheckingSince(checking);
   const frozen = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const video = videoRef.current;
@@ -61,7 +59,6 @@ export function CameraLayer({
           className="scan-aim"
           aria-hidden={result || undefined}
           data-hidden={result || undefined}
-          data-checking={checking || undefined}
           data-direction={out ? 'out' : undefined}
         >
           <div className="scan-reticle" aria-hidden>
@@ -70,13 +67,7 @@ export function CameraLayer({
             <i />
             <i />
           </div>
-          {since !== null ? (
-            <div className="scan-checking">
-              <CheckingTicket since={since} glyph="camera" />
-            </div>
-          ) : out ? (
-            <p className="scan-live-pill">{SCAN_HANDHELD_COPY.aimOut}</p>
-          ) : null}
+          {out ? <p className="scan-live-pill">{SCAN_HANDHELD_COPY.aimOut}</p> : null}
         </div>
       ) : (
         <div

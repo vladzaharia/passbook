@@ -1,16 +1,13 @@
 import { Camera, Keyboard, Nfc, ScanLine } from 'lucide-react';
 import { useEffect, useId, useState } from 'react';
+import { SCAN_CHECKING_COPY } from '../../../../shared/copy/scan-checking.ts';
 import { CHECKING_LABEL_MS, checkingPhase, nextCheckingEdge } from './checking-timing.ts';
 import './checking-tokens.css';
 import './checking-ticket.css';
 
 export type CheckingGlyph = 'camera' | 'tag' | 'reader' | 'typed' | 'pass';
 
-const LABELS = {
-  checking: 'Checking pass',
-  long: 'Still checking…',
-  offline: 'Offline',
-} as const;
+export type CheckingSurface = keyof typeof SCAN_CHECKING_COPY.offline;
 
 function usePrefersReducedMotion(): boolean {
   const query = '(prefers-reduced-motion: reduce)';
@@ -78,14 +75,14 @@ function Glyph({ glyph }: { glyph: CheckingGlyph }) {
  * The shared "Checking pass" indicator: a ticket outline with a neutral sweep, held in the slot where the
  * verdict will appear. Nothing shows for 120 ms; the label follows at 300 ms, "Still checking…" at 1.5 s and
  * the offline ticket at 5 s. Staff surfaces pass the input as `glyph`; customer-facing ones pass `pass`.
- * Size comes from `--chk-m` x `--chk-k` on an ancestor. `handoff` swaps it for the ghost outline that the
- * verdict takes over from; unmounting it is just as valid. No sound or haptics, ever.
+ * Size comes from `--chk-m` x `--chk-k` on an ancestor. The verdict takes over through `CheckingHandoff`;
+ * unmounting stops the timer. The offline words come from `surface`. No sound or haptics, ever.
  */
 export function CheckingTicket({
   since,
   glyph,
   offline = false,
-  handoff = false,
+  surface = 'scanner',
   stack = false,
   labelDelay = CHECKING_LABEL_MS,
   now = Date.now,
@@ -93,7 +90,7 @@ export function CheckingTicket({
   since: number;
   glyph: CheckingGlyph;
   offline?: boolean;
-  handoff?: boolean;
+  surface?: CheckingSurface;
   /** Label under the ticket instead of beside it. */
   stack?: boolean;
   labelDelay?: number;
@@ -104,9 +101,13 @@ export function CheckingTicket({
   const elapsed = useElapsed(since, now, delay);
   const phase = checkingPhase(elapsed, offline);
   const id = useId();
-  if (handoff) return <span className="chk-ghost" data-testid="checking-ghost" aria-hidden />;
   const labelShown = phase !== 'quiet' && (phase !== 'checking' || elapsed >= delay);
-  const label = phase === 'quiet' || phase === 'checking' ? LABELS.checking : LABELS[phase];
+  const label =
+    phase === 'offline'
+      ? SCAN_CHECKING_COPY.offline[surface]
+      : phase === 'long'
+        ? SCAN_CHECKING_COPY.long
+        : SCAN_CHECKING_COPY.checking;
   return (
     <div
       className="chk"

@@ -40,21 +40,21 @@ export function ListenPulse({
   nfc?: boolean;
 }) {
   const since = useCheckingSince(checking);
+  if (since !== null)
+    return (
+      <div className="scan-listen" data-testid="scan-checking">
+        <CheckingTicket since={since} glyph={nfc ? 'tag' : 'reader'} stack />
+      </div>
+    );
   return (
-    <div className="scan-listen" data-checking={checking ? '' : undefined}>
-      <div className="scan-listen-rings" aria-hidden={since === null || undefined}>
-        {since !== null ? (
-          <CheckingTicket since={since} glyph={nfc ? 'tag' : 'reader'} />
-        ) : (
-          <>
-            <i />
-            <i />
-            <i />
-            <span className="scan-listen-tile">
-              <ScanLine size={30} />
-            </span>
-          </>
-        )}
+    <div className="scan-listen">
+      <div className="scan-listen-rings" aria-hidden>
+        <i />
+        <i />
+        <i />
+        <span className="scan-listen-tile">
+          <ScanLine size={30} />
+        </span>
       </div>
       <span className="scan-listen-src" aria-hidden>
         <ScanLine size={18} />
