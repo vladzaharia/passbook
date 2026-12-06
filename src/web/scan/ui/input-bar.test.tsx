@@ -172,4 +172,61 @@ describe('the input bar controls show only when they work', () => {
     expect(autoOpensTag('continuous', true)).toBe(false);
     expect(autoOpensTag(null, true)).toBe(false);
   });
+
+  describe('the plan hides inputs through session.inputs', () => {
+    const planned = (inputs?: object, device: Partial<Device> = {}) => ({
+      session: { scanner: { settings: { reader: 'nfc' } }, inputs } as never,
+      device: { ...live, ...device },
+    });
+    const shown = (inputs?: object, device: Partial<Device> = {}) => {
+      const p = planned(inputs, device);
+      const facts = barFactsOf(p.session, p.device);
+      render(<BarControls controls={barControlsOf(facts)} nfcOn {...handlersOf()} />);
+      return facts;
+    };
+    const present = (id: string) => screen.queryByTestId(id) !== null;
+
+    it('inputs absent keeps every control', () => {
+      shown(undefined);
+      expect(['bar-nfc', 'reader-chip'].every(present)).toBe(true);
+    });
+
+    it('nfc false removes the NFC control, not disables it', () => {
+      shown({ nfc: false });
+      expect(screen.queryByTestId('bar-nfc')).toBeNull();
+      expect(present('reader-chip')).toBe(true);
+    });
+
+    it('externalReaders false removes the reader chip', () => {
+      shown({ externalReaders: false });
+      expect(screen.queryByTestId('reader-chip')).toBeNull();
+      expect(present('bar-nfc')).toBe(true);
+    });
+
+    it('both false remove both and keep camera and type', () => {
+      shown({ nfc: false, externalReaders: false });
+      expect(screen.queryByTestId('bar-nfc')).toBeNull();
+      expect(screen.queryByTestId('reader-chip')).toBeNull();
+      expect(present('bar-camera')).toBe(true);
+      expect(present('bar-type')).toBe(true);
+    });
+
+    it('nfc false stops the iPhone sheet from opening for a staff badge', () => {
+      const p = planned({ nfc: false }, { nfc: 'sheet' });
+      expect(autoOpensTag(barFactsOf(p.session, p.device).nfc.device, true)).toBe(false);
+      const q = planned({}, { nfc: 'sheet' });
+      expect(autoOpensTag(barFactsOf(q.session, q.device).nfc.device, true)).toBe(true);
+    });
+
+    it('an Operator with no inputs shows no bar chrome beyond typing', () => {
+      shown(
+        { nfc: false, externalReaders: false },
+        { hasCamera: false, camera: 'off', nfc: null, readerPaired: false },
+      );
+      expect(screen.getByTestId('bar-controls').children).toHaveLength(1);
+      expect(present('bar-type')).toBe(true);
+      for (const id of ['bar-camera', 'bar-nfc', 'reader-chip'])
+        expect(screen.queryByTestId(id)).toBeNull();
+    });
+  });
 });
