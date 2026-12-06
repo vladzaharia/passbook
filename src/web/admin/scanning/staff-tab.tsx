@@ -26,6 +26,14 @@ import { StaffPinToolDialog } from './staff-pin-cells.tsx';
 import { StaffPinOnlyNotice } from './staff-pin-only-notice.tsx';
 import { StaffRoster } from './staff-roster.tsx';
 import type { StaffDialog } from './staff-row-actions.tsx';
+import {
+  matchesTrained,
+  TRAINED_OPTIONS,
+  type TrainedFilter,
+  trainingKey,
+  useTraining,
+} from './staff-training.ts';
+import { StaffTrainingDialogs } from './staff-training-dialogs.tsx';
 
 const PAGE = 50;
 
@@ -97,14 +105,21 @@ function OrganizationStaff({
     placeholderData: keepPreviousData,
     refetchInterval: 30_000,
   });
-  const refresh = () => void client.invalidateQueries({ queryKey });
+  const training = useTraining(orgId);
+  const [trained, setTrained] = useState<TrainedFilter>('any');
+  const refresh = () => {
+    void client.invalidateQueries({ queryKey });
+    void client.invalidateQueries({ queryKey: trainingKey(orgId) });
+  };
   const openBadge = useCallback((person: ScanStaff) => onBadge(person.id), [onBadge]);
   const policy = useBadgePolicy(orgId);
-  const rows =
+  const all =
     staff.data?.pages.flatMap((page) => page.items).filter((person) => person.orgId === orgId) ??
     [];
+  const rows =
+    trained === 'any' ? all : all.filter((p) => matchesTrained(training.byId.get(p.id), trained));
   // No staff yet: the empty state and its Add button stand alone, without a banner or a search.
-  const bare = !staff.isPending && !staff.isError && rows.length === 0 && !q;
+  const bare = !staff.isPending && !staff.isError && all.length === 0 && !q;
   return (
     <div className="grid gap-4">
       {staff.data?.pages[0]?.pinOnlyOff ? (
@@ -135,8 +150,24 @@ function OrganizationStaff({
           {bare ? null : (
             <FilterBar
               search={{ value: text, onChange: setText, placeholder: 'Search staff' }}
-              filters={[]}
-              onClear={() => setText('')}
+              filters={
+                training.byId.size > 0
+                  ? [
+                      {
+                        id: 'trained',
+                        label: 'Trained',
+                        value: trained,
+                        defaultValue: 'any',
+                        options: TRAINED_OPTIONS,
+                        onChange: (v) => setTrained(v as TrainedFilter),
+                      },
+                    ]
+                  : []
+              }
+              onClear={() => {
+                setText('');
+                setTrained('any');
+              }}
             />
           )}
           <StaffRoster
@@ -150,7 +181,8 @@ function OrganizationStaff({
             hasMore={staff.hasNextPage}
             loadingMore={staff.isFetchingNextPage}
             onLoadMore={() => void staff.fetchNextPage()}
-            searching={Boolean(q)}
+            searching={Boolean(q) || trained !== 'any'}
+            training={training.byId}
             setDialog={setDialog}
             onBadge={canRead ? openBadge : undefined}
           />
@@ -237,6 +269,17 @@ function OrganizationStaff({
           canLink={canManage && canTurnOnPinOnly}
           onClose={() => onBadge(undefined)}
           onChanged={refresh}
+        />
+      ) : null}
+      {canManage &&
+      (dialog?.type === 'train-signoff' ||
+        dialog?.type === 'train-undo' ||
+        dialog?.type === 'train-reset') ? (
+        <StaffTrainingDialogs
+          orgId={orgId}
+          dialog={dialog}
+          onClose={() => setDialog(undefined)}
+          onDone={refresh}
         />
       ) : null}
       {canManage && dialog?.type === 'pin' ? (

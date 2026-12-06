@@ -77,7 +77,7 @@
 }
 .wl-rgrid {
   display: grid;
-  grid-template-columns: minmax(220px, 1fr) 236px 150px 92px 40px;
+  grid-template-columns: minmax(200px, 1fr) 236px 150px 230px 92px 40px;
   column-gap: 20px;
   align-items: center;
   padding: 0 12px 0 16px;
@@ -215,9 +215,9 @@
 .wl-roster[data-dense] .wl-si-mt:not([data-tone]) {
   display: none;
 }
-@container (max-width: 860px) {
+@container (max-width: 1100px) {
   .wl-rgrid {
-    grid-template-columns: minmax(180px, 1fr) 214px 128px 40px;
+    grid-template-columns: minmax(180px, 1fr) 214px 128px 220px 40px;
   }
   .wl-c-today,
   .wl-rhead .wl-ctd {
@@ -230,13 +230,38 @@
     display: inline;
   }
 }
+@container (max-width: 860px) {
+  .wl-rgrid {
+    grid-template-columns: minmax(180px, 1fr) 214px 128px 40px;
+    grid-template-areas: "id sg hr act" "id tr tr tr";
+    row-gap: 8px;
+  }
+  .wl-rgrid > :nth-child(1) {
+    grid-area: id;
+  }
+  .wl-rgrid > .wl-c-sign {
+    grid-area: sg;
+  }
+  .wl-rgrid > .wl-c-hr {
+    grid-area: hr;
+  }
+  .wl-rgrid > .wl-c-trn {
+    grid-area: tr;
+  }
+  .wl-rgrid > .wl-act {
+    grid-area: act;
+  }
+  .wl-rhead .wl-htrn {
+    display: none;
+  }
+}
 @container (max-width: 600px) {
   .wl-rhead {
     display: none;
   }
   .wl-rgrid {
     grid-template-columns: 1fr auto;
-    grid-template-areas: "id act" "sg sg";
+    grid-template-areas: "id act" "sg sg" "tr tr";
     row-gap: 8px;
     padding: 12px 8px 12px 14px;
   }
@@ -254,12 +279,57 @@
   .wl-rgrid > .wl-c-hr {
     display: none;
   }
+  .wl-rgrid > .wl-c-trn {
+    padding-left: 48px;
+  }
   .wl-c-sign .wl-hm-m {
     display: inline-grid;
   }
   .wl-roster[data-dense] .wl-c-sign {
     padding-left: 40px;
   }
+}
+.wl-c-trn {
+  min-width: 0;
+}
+.wl-trn {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.wl-trn-chip {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  font-size: 12px;
+  line-height: 16px;
+  color: var(--pk-text-muted);
+}
+.wl-trn-chip b {
+  flex: none;
+  width: 56px;
+  font-weight: 600;
+  color: var(--pk-text-default);
+}
+.wl-trn-chip span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wl-trn-chip[data-tone="done"] span {
+  color: var(--pk-success);
+  font-weight: 500;
+}
+.wl-trn-chip[data-tone="part"] span {
+  color: var(--pk-text-strong);
+}
+.wl-trn-none {
+  font-size: 13px;
+  color: var(--pk-text-muted);
 }
 @media (prefers-reduced-motion: no-preference) {
   .wl-rrow[data-enter] {

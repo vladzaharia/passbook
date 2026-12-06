@@ -1,6 +1,7 @@
 // biome-ignore-all lint/a11y/useSemanticElements lint/a11y/useFocusableInteractive lint/a11y/useKeyWithClickEvents lint/a11y/noStaticElementInteractions: a CSS-grid table needs ARIA roles, not table elements
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import type { BadgePolicy } from '@/shared/contracts/scan-badges.ts';
+import type { TrainingStaffRow } from '@/shared/contracts/scan-training-progress.ts';
 import { BadgeStateChip } from '@/web/ui/badge-state-chip.tsx';
 import { HourMeter } from '@/web/ui/hour-meter.tsx';
 import { LevelGlyph } from '@/web/ui/level-glyph.tsx';
@@ -13,6 +14,7 @@ import type { ScanStaff } from './staff-dialogs.tsx';
 import { linkIcon, linkPart } from './staff-link.tsx';
 import { StaffTodayCell } from './staff-pin-cells.tsx';
 import { type StaffDialog, StaffRowActions } from './staff-row-actions.tsx';
+import { StaffTrainingCell } from './staff-training-cell.tsx';
 import './staff-roster.css';
 
 function metaOf(
@@ -52,6 +54,7 @@ export function StaffRosterRow({
   canManage,
   setDialog,
   onBadge,
+  training,
 }: {
   person: ScanStaff;
   index: number;
@@ -61,6 +64,7 @@ export function StaffRosterRow({
   canManage: boolean;
   setDialog: (dialog: StaffDialog) => void;
   onBadge: ((person: ScanStaff) => void) | undefined;
+  training: TrainingStaffRow | undefined;
 }) {
   const meta = metaOf(person, now, zone);
   const hours =
@@ -109,6 +113,9 @@ export function StaffRosterRow({
       <div role="cell" className="wl-c-hr">
         {hours}
       </div>
+      <div role="cell" className="wl-c-trn">
+        {training ? <StaffTrainingCell rounds={training.rounds} /> : null}
+      </div>
       <div role="cell" className="wl-c-today">
         {person.today > 0 ? (
           <>
@@ -128,7 +135,12 @@ export function StaffRosterRow({
       </div>
       <div role="cell" className="wl-act" onClick={(e) => e.stopPropagation()}>
         {canManage ? (
-          <StaffRowActions person={person} setDialog={setDialog} onBadge={onBadge} />
+          <StaffRowActions
+            person={person}
+            setDialog={setDialog}
+            onBadge={onBadge}
+            training={training}
+          />
         ) : null}
       </div>
     </div>
