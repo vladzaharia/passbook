@@ -1,9 +1,10 @@
 import { CREDENTIAL_SCOPES } from '../../../shared/contracts/api-keys.ts';
 import { runOp } from '../../workbench/console/run-spec.ts';
 import { buildBreaking, buildChangelog } from './changelog.ts';
+import { errorFix, errorWhat } from './error-example.ts';
 import { errorStatuses, errorStatusLabels } from './error-status.ts';
 import { minimalExample } from './example.ts';
-import { GROUP_ORDER, groupOf, labelOf, slugOf } from './resources.ts';
+import { groupOf, labelOf, orderGroups, slugOf } from './resources.ts';
 import { bodyFields, paramFields, refName, resolve } from './schema.ts';
 import {
   type ApiVersion,
@@ -73,13 +74,14 @@ function errorRows(
   return raw.flatMap((c): ErrorRow[] => {
     const e = typeof c === 'string' ? { code: c } : asDict(c);
     if (typeof e.code !== 'string') return [];
-    const fix = e.fix ?? guide[e.code]?.fix;
+    const shown = typeof e.status === 'number' ? e.status : (status.get(e.code) ?? null);
+    const statusText = typeof e.status === 'number' ? undefined : labels.get(e.code);
     return [
       {
         code: e.code,
-        status: typeof e.status === 'number' ? e.status : (status.get(e.code) ?? null),
-        statusText: typeof e.status === 'number' ? undefined : labels.get(e.code),
-        fix: typeof fix === 'string' ? fix : '',
+        status: shown,
+        statusText,
+        fix: errorFix(e.fix ?? guide[e.code]?.fix, shown),
       },
     ];
   });
@@ -292,13 +294,6 @@ export function buildSite(inputs: Inputs): Site {
   };
 }
 
-const orderGroups = (labels: string[]) =>
-  [...labels].sort(
-    (a, b) =>
-      GROUP_ORDER.indexOf(a as (typeof GROUP_ORDER)[number]) -
-      GROUP_ORDER.indexOf(b as (typeof GROUP_ORDER)[number]),
-  );
-
 function errorEntries(
   pages: ResourcePage[],
   status: Map<string, number>,
@@ -321,8 +316,8 @@ function errorEntries(
       status: status.get(code) ?? null,
       statusText: labels.get(code),
       title: typeof g.title === 'string' ? g.title : code,
-      when: typeof g.when === 'string' ? g.when : '',
-      fix: typeof g.fix === 'string' ? g.fix : '',
+      when: errorWhat(g.when, status.get(code) ?? null),
+      fix: errorFix(g.fix, status.get(code) ?? null),
       retryable: typeof g.retryable === 'boolean' ? g.retryable : null,
       usedBy: used.get(code) ?? [],
     };

@@ -32,30 +32,39 @@ const STATUS_FIX: Record<number, string> = {
   429: 'Wait for Retry-After, then send the request again.',
 };
 
-export function errorFix(e: ErrorEntry): string {
-  if (e.fix) return e.fix;
-  const s = e.status ?? 0;
+export function errorFix(fix: unknown, status: number | null): string {
+  if (typeof fix === 'string' && fix) return fix;
+  const s = status ?? 0;
   if (s >= 500)
     return 'Send the request again. If it keeps failing, quote the requestId to support.';
   return STATUS_FIX[s] ?? 'Check the request and send it again.';
 }
 
-export function errorWhat(e: ErrorEntry): string {
-  if (e.when) return e.when;
-  return (e.status ?? 0) >= 500
+export function errorWhat(when: unknown, status: number | null): string {
+  if (typeof when === 'string' && when) return when;
+  return (status ?? 0) >= 500
     ? 'The API could not complete the request.'
     : 'The API refused the request.';
 }
 
-/** The body the API returns for the code: the same members, in the same order, with a sample request id. */
+/** The base members of the body the API returns for the code, with a sample request id. `detail` is the page's sentence; the API sends the message of the raise, and some codes add members. */
 export function errorExample(e: ErrorEntry): Record<string, unknown> {
   const status = e.status ?? 500;
+  return {
+    ...base(e, status),
+    ...(status === 422
+      ? { issues: [{ path: 'name', message: 'Required', code: 'invalid_type' }] }
+      : {}),
+    requestId: '0193c1a2-7e4b-7c10-9a52-3f0d6b8e41aa',
+  };
+}
+
+function base(e: ErrorEntry, status: number) {
   return {
     type: `${PROBLEM_TYPE_BASE}${e.code}`,
     title: STATUS_TITLES[status] ?? 'Error',
     status,
     code: e.code,
-    detail: errorWhat(e),
-    requestId: '0193c1a2-7e4b-7c10-9a52-3f0d6b8e41aa',
+    detail: errorWhat(e.when, e.status),
   };
 }
