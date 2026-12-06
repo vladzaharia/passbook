@@ -32,6 +32,7 @@ import { liveReadyId, publishScan } from './live.ts';
 import { lookup } from './lookup.ts';
 import { withParentHint } from './occupancy/parent-hint.ts';
 import { assertPickAllowed } from './pick-lookup.ts';
+import { forcedLiveCodeRefusal, livecodeCaseOf, withLiveCodeFact } from './practice-livecode.ts';
 import { resolveOutcome } from './resolve-outcome.ts';
 import { actTag, resolveTag } from './resolve-tag.ts';
 import { registerScanAcceptedRoutes } from './routes-accepted.ts';
@@ -135,6 +136,8 @@ register(
       req = c.req.valid('json');
     const input = req.input;
     assertPickAllowed(actor, input);
+    const lc = await livecodeCaseOf(ctx, actor, input);
+    if (lc?.reason) return c.json(forcedLiveCodeRefusal(lc));
     const evaluation =
       'tag' in input
         ? await resolveTag(ctx, actor, { ...req, input })
@@ -152,7 +155,9 @@ register(
       'code' in input,
       actor.scanner ? { id: await liveReadyId(actor.scanner.id, req.idempotencyKey) } : {},
     );
-    return c.json('tag' in input ? outcome : await withBundle(ctx, actor, evaluation));
+    return c.json(
+      'tag' in input ? outcome : withLiveCodeFact(lc, await withBundle(ctx, actor, evaluation)),
+    );
   },
 );
 
@@ -176,6 +181,8 @@ register(
         req = deepFreeze({ ...body, ...approvalOf(body.approval, { approveAs: true }) });
       const input = req.input;
       assertPickAllowed(actor, input);
+      const lc = await livecodeCaseOf(ctx, actor, input);
+      if (lc?.reason) return c.json(forcedLiveCodeRefusal(lc));
       const { outcome, evaluatedSnapshot, credentialContext } =
         'tag' in input
           ? await actTag(ctx, actor, { ...req, input })
@@ -193,7 +200,12 @@ register(
         );
       // The door asks which bundle only for a pass that is in one (read with the pass, no extra trip).
       const shown = evaluatedSnapshot?.inBundle ? { ...outcome, inBundle: true } : outcome;
-      return c.json(await withParentHint(ctx.env.DB, actor.orgId, personAct(c, req, shown)));
+      return c.json(
+        withLiveCodeFact(
+          lc,
+          await withParentHint(ctx.env.DB, actor.orgId, personAct(c, req, shown)),
+        ),
+      );
     }),
 );
 
