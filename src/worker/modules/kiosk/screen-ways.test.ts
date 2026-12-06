@@ -41,20 +41,12 @@ describe('kioskWaysOf', () => {
 });
 
 describe('kioskMediaOf', () => {
-  const base = { ways: ['camera'] as const, hasPasses: true, nfcTags: false };
-  it('leads with the phone wallet, then tag, then print; never code', () => {
-    expect(kioskMediaOf({ ways: ['nfc', 'camera'], hasPasses: true, nfcTags: true })).toEqual([
-      'wallet',
-      'tag',
-      'print',
-    ]);
-    expect(kioskMediaOf(base)).toEqual(['wallet', 'print']);
-    expect(kioskMediaOf({ ...base, ways: ['nfc'] })).toEqual(['wallet']);
-    expect(kioskMediaOf({ ...base, ways: ['nfc'], nfcTags: true })).toEqual(['wallet', 'tag']);
+  it('leads with the phone wallet, then tag when entitled, then print; never code', () => {
+    expect(kioskMediaOf({ hasPasses: true, nfcTags: true })).toEqual(['wallet', 'tag', 'print']);
+    expect(kioskMediaOf({ hasPasses: true, nfcTags: false })).toEqual(['wallet', 'print']);
   });
-  it('is empty with no way or no pass', () => {
-    expect(kioskMediaOf({ ...base, ways: [] })).toEqual([]);
-    expect(kioskMediaOf({ ...base, hasPasses: false })).toEqual([]);
+  it('is empty with no pass', () => {
+    expect(kioskMediaOf({ hasPasses: false, nfcTags: true })).toEqual([]);
   });
 });
 

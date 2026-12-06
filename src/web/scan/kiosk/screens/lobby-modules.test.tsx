@@ -8,6 +8,7 @@ import {
   SCREEN_INFO,
 } from '../fixtures.test-support.ts';
 import { Attract } from './attract.tsx';
+import { lobbyScreen } from './lobby-modules.tsx';
 
 const brand = { name: 'Rain City Fit', logoUrl: null };
 
@@ -34,7 +35,7 @@ const draw = (
 
 describe('Lobby accepted here and how to scan', () => {
   it('draws the tiles and the pass names from config.screen', () => {
-    const c = draw(SCREEN_INFO, 'live');
+    const c = draw(SCREEN_INFO, 'live', true);
     const mod = c.querySelector('[data-testid="kiosk-accepted"]');
     expect(mod?.textContent).toContain('Phone wallet');
     expect(mod?.textContent).toContain('Card or tag');
@@ -59,7 +60,7 @@ describe('Lobby accepted here and how to scan', () => {
   });
 
   it('draws no module when media and ways are empty, and keeps the strip', () => {
-    const c = draw(SCREEN_EMPTY, 'live');
+    const c = draw(SCREEN_EMPTY, 'unavailable');
     expect(c.querySelector('[data-testid="kiosk-accepted"]')).toBeNull();
     expect(c.querySelector('[data-testid="kiosk-howto"]')).toBeNull();
     expect(c.querySelector('[data-testid="kiosk-checkpoint"]')).not.toBeNull();
@@ -75,5 +76,22 @@ describe('Lobby accepted here and how to scan', () => {
     expect(c.innerHTML).not.toMatch(/aaaaaaaaaaaaaaa|data-key|template/i);
     expect(c.querySelector('.kiosk-lens')).toBeNull();
     expect(c.innerHTML).not.toContain('innerHTML');
+  });
+});
+
+describe('lobbyScreen', () => {
+  it('uses the live ways, not the server ways', () => {
+    const info = lobbyScreen({ ...SCREEN_INFO, ways: ['nfc'] }, true, false);
+    expect(info.ways).toEqual(['camera']);
+  });
+
+  it('drops tag without live nfc, keeps order', () => {
+    expect(lobbyScreen(SCREEN_INFO, true, false).media).toEqual(['wallet', 'print']);
+    expect(lobbyScreen(SCREEN_INFO, true, true).media).toEqual(['wallet', 'tag', 'print']);
+  });
+
+  it('drops print when the camera is lost', () => {
+    expect(lobbyScreen(SCREEN_INFO, false, true).media).toEqual(['wallet', 'tag']);
+    expect(lobbyScreen(SCREEN_INFO, false, false).media).toEqual([]);
   });
 });

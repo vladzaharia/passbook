@@ -16,7 +16,10 @@ const pass = (p: KioskAcceptedPass): AcceptedPass => ({
   art: { logoText: p.art.logoText },
 });
 
-/** What the door offers: the server's `screen`, else what this device itself can do (old server). */
+/**
+ * The device is the authority for what it reads now (How to scan); the server's `screen` for what the door
+ * accepts (Accepted here), cut to the forms this device can still read. No `screen` (old server): device only.
+ */
 export function lobbyScreen(
   screen: KioskScreenInfo | undefined,
   camera: boolean,
@@ -27,18 +30,15 @@ export function lobbyScreen(
   more: number;
   ways: ScreenWay[];
 } {
-  if (screen)
-    return {
-      media: screen.media,
-      passes: screen.passes.map(pass),
-      more: screen.more,
-      ways: screen.ways,
-    };
   const ways: ScreenWay[] = [
     ...(camera ? (['camera'] as const) : []),
     ...(nfc ? (['nfc'] as const) : []),
   ];
-  return { media: mediaForWays(ways), passes: [], more: 0, ways };
+  if (!screen) return { media: mediaForWays(ways), passes: [], more: 0, ways };
+  const media = screen.media.filter(
+    (m) => (m === 'wallet' && ways.length > 0) || (m === 'tag' && nfc) || (m === 'print' && camera),
+  );
+  return { media, passes: screen.passes.map(pass), more: screen.more, ways };
 }
 
 /** Accepted here: beside the finder in landscape (L), under it in portrait (S below 900 px tall, else M). */

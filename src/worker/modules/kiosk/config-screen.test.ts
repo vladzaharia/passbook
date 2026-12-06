@@ -56,10 +56,15 @@ const configOf = async (headers: Record<string, string>) => {
   return { text, config: KioskConfigSchema.parse(JSON.parse(text)) };
 };
 describe('KioskConfig.screen', () => {
-  it('has no ways before a heartbeat, so Accepted here and How to scan hide', async () => {
+  it('has no ways before a heartbeat but still lists what the door accepts', async () => {
     const k = await pairKiosk(kit, templateId);
     const { config } = await configOf(k.headers);
-    expect(config.screen).toMatchObject({ media: [], ways: [], more: 0, liveCodeMark: false });
+    expect(config.screen).toMatchObject({
+      media: ['wallet', 'print'],
+      ways: [],
+      more: 0,
+      liveCodeMark: false,
+    });
     expect(config.screen?.passes).toHaveLength(1);
   });
 

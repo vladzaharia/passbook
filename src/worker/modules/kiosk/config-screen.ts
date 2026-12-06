@@ -136,9 +136,10 @@ export async function kioskScreenInfo(
   ).filter((p): p is KioskAcceptedPass => p !== null);
   // The session's order holds; an `all` door lists by name, which the query already did.
   const nfcTags =
-    ways.includes('nfc') && (await entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic'));
+    (settings?.nfcReader.use ?? false) &&
+    (await entitledIn(ctx, actor.orgId, 'nfc', actor.mode, 'basic'));
   const body = {
-    media: kioskMediaOf({ ways, hasPasses: resolved.length > 0, nfcTags }),
+    media: kioskMediaOf({ hasPasses: resolved.length > 0, nfcTags }),
     passes: resolved.slice(0, KIOSK_ACCEPTED_PASS_CAP),
     more: Math.min(100, Math.max(0, resolved.length - KIOSK_ACCEPTED_PASS_CAP)),
     ways,

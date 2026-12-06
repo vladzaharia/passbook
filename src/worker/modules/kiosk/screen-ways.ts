@@ -41,21 +41,13 @@ export function kioskWaysOf(report: KioskReport | null, readerInUse: boolean): W
 }
 
 /**
- * The tiles of Accepted here, leading with the forms. Provisional until LC0's `acceptedCodesFor` gives
- * per-template kinds: a wallet pass is assumed for every template, a printed one scans by camera or wedge.
- * Never `code` on a Lobby.
+ * The tiles of Accepted here, leading with the forms; what the door accepts, not what the device reads
+ * now (the Lobby filters by its live inputs). Provisional until LC0's `acceptedCodesFor` gives per-template
+ * kinds: a wallet pass is assumed for every template. Never `code` on a Lobby.
  */
-export function kioskMediaOf(args: {
-  ways: readonly Way[];
-  hasPasses: boolean;
-  nfcTags: boolean;
-}): Media[] {
-  const { ways, hasPasses, nfcTags } = args;
-  if (!hasPasses || ways.length === 0) return [];
-  const out: Media[] = ['wallet'];
-  if (ways.includes('nfc') && nfcTags) out.push('tag');
-  if (ways.includes('camera') || ways.includes('reader')) out.push('print');
-  return out;
+export function kioskMediaOf(args: { hasPasses: boolean; nfcTags: boolean }): Media[] {
+  if (!args.hasPasses) return [];
+  return args.nfcTags ? ['wallet', 'tag', 'print'] : ['wallet', 'print'];
 }
 
 const HEX = /^#([0-9a-f]{6})$/i;
