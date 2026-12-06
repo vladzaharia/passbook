@@ -2,6 +2,7 @@ import type { z } from 'zod';
 import { ScannerSettingsSchema } from '../../../shared/contracts/scan.ts';
 import type { JoinStaffScanningSessionSchema } from '../../../shared/contracts/scan-staff-access.ts';
 import { grant } from '../../platform/authority.ts';
+import { grantedBatchWith } from '../../platform/authority-batch.ts';
 import { rowIs } from '../../platform/authority-checks.ts';
 import { maxNow } from '../../platform/authority-expr.ts';
 import { STAFF_LINK_PURPOSE, STAFF_LINK_TABLES } from '../../platform/authority-staff-link.ts';
@@ -15,7 +16,10 @@ import {
   RateLimitedError,
 } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { liveJobOf } from '../nfc/repo-tag-jobs.ts';
+import { rawJobCancels } from '../nfc/repo-tag-jobs-revoke.ts';
 import { getUser } from '../users/repo.ts';
+import { ringCancelledJobs } from './device-job-cancel.ts';
 import { type NewCredential, withCredential } from './pairing-token.ts';
 import { audited } from './repo-admin-grant.ts';
 import { scannerSlot } from './repo-scanners.ts';
@@ -248,7 +252,19 @@ async function join(
           detail: { staffId: staff.id, sessionId: session.id, rejoin: !!existing },
         }),
       );
-      await g.commit();
+      // D15: a new credential on the same scanner id is a re-pair, so its live tag job ends in the same batch. The
+      // staff-link grant cannot write the job table, so the cancel rides as caller statements before it.
+      const job = existing ? await liveJobOf(db, session.org_id, session.mode, target) : null;
+      await grantedBatchWith(
+        db,
+        [g],
+        [],
+        job ? rawJobCancels(db, ctx, [job], 'DEVICE_REPAIRED', c.now) : [],
+      );
+      if (job)
+        await ringCancelledJobs(ctx, [
+          { orgId: job.orgId, mode: job.mode, scannerId: target, jobId: job.id },
+        ]);
       return { scannerId: target, token: c.token, csrfSecret: c.csrfSecret ?? '' };
     });
   } catch (error) {
