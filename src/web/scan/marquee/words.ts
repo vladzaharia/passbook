@@ -1,0 +1,27 @@
+import { CUSTOMER_REASON_SUB } from '../../../shared/copy/scan-customer.ts';
+import { SCREEN, SCREEN_ANONYMOUS } from '../result/screen-look.ts';
+import type { LayerContent } from './content.ts';
+import { SLOT, type Slot } from './slots.ts';
+
+export interface SlotWords {
+  slot: Slot;
+  words: string;
+  /** The greeting line; empty on a public card. */
+  greet: string;
+  /** The one line under it; on a public card only an allowed customer sub or the fixed hint. */
+  line: string;
+}
+
+/** What a layer says, once, for every preset. Held and refused cards never carry the person or the reason. */
+export function slotWords(c: LayerContent): SlotWords {
+  const look = SCREEN[c.tone];
+  const anonymous = SCREEN_ANONYMOUS.includes(c.tone);
+  const allowed =
+    c.sub && (Object.values(CUSTOMER_REASON_SUB) as unknown[]).includes(c.sub) ? c.sub : '';
+  return {
+    slot: SLOT[c.tone],
+    words: (anonymous ? undefined : c.title) || look.title,
+    greet: anonymous ? '' : (c.eyebrow ?? ''),
+    line: anonymous ? allowed || look.hint : c.note || look.hint,
+  };
+}

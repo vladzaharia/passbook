@@ -1,6 +1,8 @@
 import type { CustomerSub } from '../../../shared/copy/scan-customer.ts';
 import { SCREEN, type ScreenTone } from '../result/screen-look.ts';
-import { Layer, type LayerContent } from './layer.tsx';
+import type { PresetId } from './content.ts';
+import { usePreset } from './defaults.ts';
+import { Layer } from './layer.tsx';
 import './shared.css';
 import './type.css';
 import './stage.css';
@@ -28,6 +30,8 @@ export interface MarqueeScreenProps {
   note?: string | undefined;
   /** A public card's only reason line: one of the allowed customer subs, never free text. */
   sub?: CustomerSub | undefined;
+  /** Which layout to draw; when absent, the dev override or the default for the window's size. */
+  preset?: PresetId | undefined;
   style?: React.CSSProperties | undefined;
 }
 
@@ -36,7 +40,9 @@ export interface MarqueeScreenProps {
  * wash move around them. Held and refused cards are anonymous: the person and the reason never reach a
  * public wall.
  */
-export function MarqueeScreen({ style, ...content }: MarqueeScreenProps) {
+export function MarqueeScreen({ style, preset: chosen, ...rest }: MarqueeScreenProps) {
+  const preset = usePreset(chosen);
+  const content = { ...rest, preset };
   const handoff = useHandoff(content);
   const look = SCREEN[content.tone];
   return (
