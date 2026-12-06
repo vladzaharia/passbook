@@ -19587,6 +19587,10 @@ export type ScanSession = {
   };
   noteSuggestions?: Array<string>;
   resultFrame?: boolean;
+  inputs?: {
+    nfc?: boolean;
+    externalReaders?: boolean;
+  };
 };
 
 export type ScanSessionOrKiosk = ScanSession | {
