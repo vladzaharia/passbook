@@ -166,7 +166,7 @@ export const MEET_COPY = {
     ],
     quad: [
       'QuadCode',
-      'Eight groups of four, printed under the code.',
+      'Two groups of four, printed under the code.',
       'Tap Look up. Type it.',
       reason('ambiguous'),
     ],
