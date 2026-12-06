@@ -150,3 +150,7 @@ export const refundSlot = (db: D1Database, c: Slot) =>
     },
     -1,
   );
+
+/** A slot's count in its window, read without taking anything. */
+export const slotCount = (db: D1Database, c: Slot) =>
+  stmt(db, 'SELECT count FROM counters WHERE key=? AND window_start=?', [c.key, c.window]);
