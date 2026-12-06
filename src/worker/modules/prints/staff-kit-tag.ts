@@ -83,7 +83,19 @@ export function verdictShape(
   }
 }
 
-/** A tag with any words: the body, the silhouette on the left, the head and the line beside it. Returns the tag height. */
+const PAD_Y = 4;
+
+/** The tag's height: the standard one, taller when its line wraps; the words are never cut. */
+export function tagFit(page: KitPage, tag: { sub: string }, w: number, size: KitSize): number {
+  const base = tagHeight(size);
+  const head = typeStyle('action', size);
+  const sub = typeStyle('caption', size);
+  const lines = page.pen.wrap(tag.sub, w - base - pt(12), sub).length;
+  const need = page.pen.lineHeight(head) + lines * page.pen.lineHeight(sub) + 2 * PAD_Y;
+  return Math.max(base, need);
+}
+
+/** A tag with any words: the body, the silhouette on the left, the head and the line beside it. Returns the tag height. It grows with a wrapping line unless `grow` is false (the door guide's fixed tag). */
 export function tagBox(
   page: KitPage,
   tag: { shape: RuleRow['shape']; tone: RuleTone; head: string; sub: string },
@@ -91,8 +103,10 @@ export function tagBox(
   y: number,
   w: number,
   size: KitSize,
+  grow = true,
 ): number {
-  const h = tagHeight(size);
+  const band = tagHeight(size);
+  const h = grow ? tagFit(page, tag, w, size) : band;
   const edge = TAG_BORDER[tag.tone];
   page.rect(
     { x, y, w, h },
@@ -104,16 +118,24 @@ export function tagBox(
       ...(tag.tone === 'grey' ? { dash: [pt(3), pt(2)] as [number, number] } : {}),
     },
   );
-  page.line(x + h, y + pt(0.5), x + h, y + h - pt(0.5), edge, pt(1));
+  page.line(x + band, y + pt(0.5), x + band, y + h - pt(0.5), edge, pt(1));
   const s = pt(size === 'large' ? 28 : 24);
-  verdictShape(page, tag.shape, tag.tone, x + (h - s) / 2, y + (h - s) / 2, s);
+  verdictShape(page, tag.shape, tag.tone, x + (band - s) / 2, y + (h - s) / 2, s);
   const head = typeStyle('action', size);
   const sub = typeStyle('caption', size);
-  const tx = x + h + pt(8);
-  const block = page.pen.lineHeight(head) + page.pen.lineHeight(sub);
+  const tx = x + band + pt(8);
+  const subLines = grow ? page.pen.wrap(tag.sub, w - band - pt(12), sub).length : 1;
+  const block = page.pen.lineHeight(head) + subLines * page.pen.lineHeight(sub);
   const top = y + (h - block) / 2;
   page.text(tag.head, tx, top, head);
-  page.para(tag.sub, tx, top + page.pen.lineHeight(head), w - h - pt(12), sub, 1);
+  page.para(
+    tag.sub,
+    tx,
+    top + page.pen.lineHeight(head),
+    w - band - pt(12),
+    sub,
+    grow ? undefined : 1,
+  );
   return h;
 }
 
@@ -137,6 +159,7 @@ export function verdictTag(
     y,
     w,
     size,
+    false,
   );
   if (copy.unsure) {
     used += pt(2);

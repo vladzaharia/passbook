@@ -2,6 +2,7 @@ import type { TrainingPresetId } from '../../../shared/contracts/scan-practice.t
 import type { PersonaId } from '../../../shared/staff-training/personas.ts';
 import type { DoorInput } from './staff-kit-door-p1.ts';
 import type { KitForm } from './staff-kit-forms.ts';
+import type { PracticeFacts } from './staff-kit-practice-facts.ts';
 
 /**
  * The practice codes' text, server side only. They never reach the API or a contract: a pack is the one
@@ -44,4 +45,6 @@ export interface PracticeInput {
   codes: PracticeCodes;
   /** The Lobby round needs a kiosk station in the roles. */
   lobby: boolean;
+  /** Show-rule signals the session knows beyond its roles and modules. */
+  facts?: Partial<PracticeFacts>;
 }

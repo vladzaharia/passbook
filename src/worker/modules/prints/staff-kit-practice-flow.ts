@@ -35,6 +35,7 @@ export class Flow {
   y = 0;
   private last: Record<'L' | 'R', number> = { L: -1e9, R: -1e9 };
   private section: Section | null = null;
+  private eyebrow = '';
   readonly g: Grid;
   readonly meta: KitMeta;
   readonly blank: () => KitPage;
@@ -48,7 +49,7 @@ export class Flow {
   }
 
   /** A new page for `name`; the title repeats with "n/m" when the section runs over. */
-  start(name: string, repeat = true): void {
+  start(name: string, repeat = true, eyebrow: string = PACK_COPY.eyebrow): void {
     if (!repeat && this.section?.name === name) return;
     this.section = this.section?.name === name ? this.section : { name, pages: [], titles: [] };
     if (!this.sections.includes(this.section)) this.sections.push(this.section);
@@ -58,7 +59,8 @@ export class Flow {
     const y = this.furniture();
     const title = { text: name };
     const before = this.page.items.length;
-    this.y = guideTitle(this.page, this.g, this.meta, y, name, PACK_COPY.eyebrow);
+    this.y = guideTitle(this.page, this.g, this.meta, y, name, eyebrow);
+    this.eyebrow = eyebrow;
     const item = this.page.items[before];
     if (item && item.k === 'text') this.section.titles.push(item);
     else this.section.titles.push(title);
@@ -79,7 +81,22 @@ export class Flow {
 
   /** A fresh page of the current section. */
   next(): void {
-    if (this.section) this.start(this.section.name);
+    if (this.section) this.start(this.section.name, true, this.eyebrow);
+  }
+
+  /** The cursor of the page just started, to come back to with `at`. */
+  mark(): { page: KitPage; y: number } {
+    return { page: this.page, y: this.y };
+  }
+
+  /** Runs `draw` on an earlier page, from where `mark` left the cursor. */
+  at(m: { page: KitPage; y: number }, draw: () => void): void {
+    const keep = { page: this.page, y: this.y };
+    this.page = m.page;
+    this.y = m.y;
+    draw();
+    this.page = keep.page;
+    this.y = keep.y;
   }
 
   need(h: number): void {

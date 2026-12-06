@@ -74,6 +74,7 @@ export function practiceInput(
   return {
     door: {
       ...door,
+      meta: { ...door.meta, printed: `${door.meta.printed} PST` },
       modules:
         load === 'min' || door.modules.includes('approval')
           ? door.modules

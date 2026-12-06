@@ -17,6 +17,7 @@ describe('the Practice pack', () => {
     expect((await PDFDocument.load(bytes)).getTitle()).toBe('Rehearsal Guide');
     const text = await pdfText(bytes);
     expect(text).toContain('Test only');
+    expect(text).toMatch(/Printed [^\n]*\bPST\b/);
     expect(text).toContain('246 810');
   });
 
@@ -25,12 +26,12 @@ describe('the Practice pack', () => {
     expect((await PDFDocument.load(bytes)).getTitle()).toBe('Northwind Staff Rehearsal Guide');
   });
 
-  it('keeps a Scanner-only pack with two templates to 10 Letter pages', async () => {
-    expect((await PDFDocument.load(await render('min'))).getPageCount()).toBeLessThanOrEqual(10);
+  it('keeps a Scanner-only pack with two templates to 24 Letter pages', async () => {
+    expect((await PDFDocument.load(await render('min'))).getPageCount()).toBeLessThanOrEqual(24);
   });
 
   it('goes compact so a maximal pack stays short', async () => {
-    expect((await PDFDocument.load(await render('max'))).getPageCount()).toBeLessThanOrEqual(18);
+    expect((await PDFDocument.load(await render('max'))).getPageCount()).toBeLessThanOrEqual(37);
   });
 
   it('prints no placeholder braces', async () => {

@@ -12,6 +12,7 @@ import { editionOf } from './staff-kit-edition.ts';
 import { acceptedForms } from './staff-kit-forms.ts';
 import { passArtOf } from './staff-kit-practice-art-load.ts';
 import { PACK_COPY } from './staff-kit-practice-copy.ts';
+import { factsOfSettings } from './staff-kit-practice-facts.ts';
 import type { PracticeCodes, PracticeInput } from './staff-kit-practice-input.ts';
 import { loadDoorInput } from './staff-kit-session.ts';
 
@@ -134,5 +135,6 @@ export async function loadPracticeInput(
     templates,
     codes,
     lobby: req.setup.roles.includes('kiosk'),
+    facts: factsOfSettings(row.settings),
   };
 }

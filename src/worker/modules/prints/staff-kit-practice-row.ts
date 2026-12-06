@@ -3,8 +3,14 @@ import { COLORS } from './pdf-kit.ts';
 import { contentBottom, readableOn } from './staff-kit-furniture.ts';
 import { ruleColor, SPIKE_OUT, tickBox } from './staff-kit-guide.ts';
 import { PACK_COPY, type TagWords } from './staff-kit-practice-copy.ts';
-import { codeAreaMm, codeOuter, type Flow, putCode } from './staff-kit-practice-flow.ts';
-import { tagBox, tagHeight } from './staff-kit-tag.ts';
+import {
+  CODE_CLEAR,
+  codeAreaMm,
+  codeOuter,
+  type Flow,
+  putCode,
+} from './staff-kit-practice-flow.ts';
+import { tagBox, tagFit } from './staff-kit-tag.ts';
 import { pt, typeStyle, type VERDICT_COLORS } from './staff-kit-tokens.ts';
 
 export interface RowCode {
@@ -41,7 +47,7 @@ export function row(f: Flow, r: RowSpec): void {
   const codes = r.codes ?? [];
   const first = codes[0];
   const co = first ? codeOuter(first.drawing, area).outer : 0;
-  const colW = first ? co + 2 * BRACKET + 4 : 0;
+  const colW = first ? co + (codes.length > 1 ? CODE_CLEAR + 0.5 : 2 * BRACKET + 4) : 0;
   const bw = g.w - colW * codes.length;
   const bx = g.x + colW * codes.length;
   const body = typeStyle('body', size);
@@ -52,7 +58,8 @@ export function row(f: Flow, r: RowSpec): void {
   const doLines = r.doText ? f.page.pen.wrap(r.doText, doW, body, 3).length : 0;
   let bodyH = Math.max(DISC, lh(head)) + 2;
   if (r.doText) bodyH += doLines * lh(body) + 2;
-  if (r.tag) bodyH += tagHeight(size) + 1 + lh(cap) + (r.say ? lh(cap) : 0) + 1;
+  const tagW = Math.min(bw, 80);
+  if (r.tag) bodyH += tagFit(f.page, r.tag, tagW, size) + 1 + lh(cap) + (r.say ? lh(cap) : 0) + 1;
   else if (r.seeText) bodyH += f.page.pen.wrap(r.seeText, bw, cap, 3).length * lh(cap) + 1;
   const labelH = first ? 2 * lh(cap) : 0;
   const rowH = Math.max(bodyH, first ? co + LABEL_GAP + labelH : 0, 14) + PAD;
@@ -88,8 +95,7 @@ export function row(f: Flow, r: RowSpec): void {
     y += page.para(r.doText, bx + 7, y, doW, body, 3) + 2;
   }
   if (r.tag) {
-    const w = Math.min(bw, 80);
-    y += tagBox(page, { ...r.tag, tone: r.tone ?? 'green' }, bx, y, w, size) + 1;
+    y += tagBox(page, { ...r.tag, tone: r.tone ?? 'green' }, bx, y, tagW, size) + 1;
     const sound = r.sound ? `${PACK_COPY.sound}: ${r.sound}` : '';
     page.text(sound, bx, y, cap);
     y += lh(cap);

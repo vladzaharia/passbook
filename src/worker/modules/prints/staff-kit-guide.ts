@@ -1,4 +1,5 @@
 import { passbookCredit } from '../../../shared/copy/passbook-credit.ts';
+import type { BuddyPose } from '../../../shared/paper-buddy.ts';
 import { creditWidth, PASSBOOK } from './pdf-draw-parts.ts';
 import { COLORS } from './pdf-kit.ts';
 import { fill, KIT_PRINT_COPY } from './staff-kit-copy.ts';
@@ -32,7 +33,7 @@ export function guideHead(page: KitPage, g: Grid, m: KitMeta, chip: string): num
       [x + w, by + h],
       [x, by + h],
     ],
-    { fill: WHITE, hatch: { color: '#dcdde0', gap: pt(3.2), w: pt(0.7) } },
+    { fill: WHITE, hatch: { color: '#c9ced8', gap: pt(4), w: pt(1) } },
   );
   page.rect(box, { stroke: COLORS.ink, w: pt(0.75), r: pt(3) });
   page.text(chip, x, by + (h - page.pen.lineHeight(ct)) / 2, ct, 'center', w);
@@ -115,4 +116,38 @@ export function guideFoot(
   page.text(left, g.x, top, st);
   page.text(count, g.x, top, st, 'right', g.w);
   page.credit(m.mark, g.x + (g.w + mid) / 2, top + lh - pt(1.5), st.size, COLORS.ink);
+}
+
+/** The Buddy speaks eight words at most. */
+export const BUDDY_MAX_WORDS = 8;
+
+/**
+ * The Buddy in `box` with a speech tag to its right: an outlined bubble, Caption 600 ink, with a
+ * tail towards the Buddy. Throws on a line over eight words. Returns the bubble's box.
+ */
+export function buddySay(
+  page: KitPage,
+  m: Pick<KitMeta, 'size'>,
+  box: { x: number; y: number; w: number; h: number },
+  pose: BuddyPose,
+  line: string,
+  width: number,
+): { x: number; y: number; w: number; h: number } {
+  if (line.trim().split(/\s+/).length > BUDDY_MAX_WORDS)
+    throw new Error(`The Buddy says at most ${BUDDY_MAX_WORDS} words: "${line}"`);
+  page.buddy(box, pose);
+  const st = { ...typeStyle('caption', m.size), font: 'semibold' as const };
+  const pad = pt(6);
+  const lh = page.pen.lineHeight(st);
+  const lines = page.pen.wrap(line, width - 2 * pad, st);
+  const h = lines.length * lh + 2 * pad;
+  const bub = { x: box.x + box.w + pt(8), y: box.y + (box.h - h) / 2, w: width, h };
+  page.rect(bub, { fill: WHITE, stroke: COLORS.ink, w: pt(1), r: pt(6) });
+  const ty = bub.y + bub.h / 2;
+  const t = pt(5);
+  page.line(bub.x, ty - t + pt(0.5), bub.x, ty + t - pt(0.5), WHITE, pt(1.4));
+  page.line(bub.x, ty - t, bub.x - t, ty, COLORS.ink, pt(1));
+  page.line(bub.x - t, ty, bub.x, ty + t, COLORS.ink, pt(1));
+  for (const [i, l] of lines.entries()) page.text(l, bub.x + pad, bub.y + pad + i * lh, st);
+  return bub;
 }

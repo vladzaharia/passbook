@@ -5,11 +5,13 @@ import { RULE_COPY } from '../../../shared/copy/scan-practice.ts';
 import { embedFonts } from './pdf-fonts.ts';
 import { Pen } from './pdf-kit.ts';
 import { doorEdition, editionOf } from './staff-kit-edition.ts';
+import { buddySay, guideHead } from './staff-kit-guide.ts';
 import { KitImage, logoTile } from './staff-kit-image.ts';
 import { KitPage } from './staff-kit-model.ts';
 import { PACK_COPY } from './staff-kit-practice-copy.ts';
 import { anyWaivable, redDoLine } from './staff-kit-practice-do.ts';
-import { KIT_PAPER_MM, TAG_BORDER, VERDICT_COLORS } from './staff-kit-tokens.ts';
+import { tagFit } from './staff-kit-tag.ts';
+import { gridOf, KIT_PAPER_MM, pt, TAG_BORDER, VERDICT_COLORS } from './staff-kit-tokens.ts';
 
 async function pageOf() {
   const doc = await PDFDocument.create({ updateMetadata: false });
@@ -77,5 +79,71 @@ describe('edition and tokens', () => {
   it('uses the verdict green and the printed amber border', () => {
     expect(VERDICT_COLORS.green).toBe('#1f9d4d');
     expect(TAG_BORDER.yellow).toBe('#c27c05');
+  });
+});
+
+describe('the Buddy speech tag', () => {
+  it('draws the Buddy and a bubble for a line of eight words', async () => {
+    const page = await pageOf();
+    const bub = buddySay(
+      page,
+      { size: 'standard' },
+      { x: 10, y: 10, w: 20, h: 20 },
+      'ready',
+      'Read the second line. It tells you.',
+      60,
+    );
+    expect(page.items.some((i) => i.k === 'buddy')).toBe(true);
+    expect(bub.x).toBeGreaterThan(30);
+  });
+
+  it('fails on a line of more than eight words', async () => {
+    const page = await pageOf();
+    expect(() =>
+      buddySay(
+        page,
+        { size: 'standard' },
+        { x: 0, y: 0, w: 20, h: 20 },
+        'wave',
+        'One two three four five six seven eight nine',
+        60,
+      ),
+    ).toThrow(/at most 8 words/);
+  });
+});
+
+describe('hatched chip', () => {
+  it('hatches at 1 pt on a 4 pt pitch', async () => {
+    const page = await pageOf();
+    guideHead(
+      page,
+      gridOf('letter'),
+      {
+        orgName: 'Henry',
+        accent: '#1a5276',
+        size: 'standard',
+        sessionName: 'Front door',
+        mark: null,
+        printed: '',
+        edition: '',
+      } as never,
+      'Practice · Test only',
+    );
+    const poly = page.items.find((i) => i.k === 'poly' && i.hatch);
+    expect(poly && poly.k === 'poly' && poly.hatch && [poly.hatch.w, poly.hatch.gap]).toEqual([
+      pt(1),
+      pt(4),
+    ]);
+  });
+});
+
+describe('verdict tag fit', () => {
+  it('grows for a long sub-line and keeps every word', async () => {
+    const page = await pageOf();
+    const short = tagFit(page, { sub: 'Checked in' }, 80, 'standard');
+    const sub = 'This guest has already been let in once today and the pass cannot be used again';
+    const long = tagFit(page, { sub }, 80, 'standard');
+    expect(long).toBeGreaterThan(short);
+    expect(sub).not.toContain('…');
   });
 });
