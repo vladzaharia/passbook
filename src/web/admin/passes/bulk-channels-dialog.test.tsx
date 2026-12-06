@@ -71,7 +71,7 @@ it('Use template applies at once, without a confirm', async () => {
     { '/api/v1/passes/bulk/channels': () => json({ done: 1, skipped: [] }) },
   );
   await userEvent.click(await screen.findByRole('radio', { name: 'Use template' }));
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Paper and card' }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'PassPrint' }));
   await userEvent.click(screen.getByRole('button', { name: 'Next' }));
   await userEvent.click(screen.getByRole('button', { name: 'Use template' }));
   await userEvent.click(await screen.findByRole('button', { name: 'Done' }));
@@ -91,7 +91,7 @@ it('adds replaceCodes only when asked, for a digital channel turned off', async 
     { '/api/v1/passes/bulk/channels': () => json({ done: 1, skipped: [] }) },
   );
   expect(screen.queryByRole('checkbox', { name: 'Also issue new codes' })).toBeNull();
-  await userEvent.click(await screen.findByRole('checkbox', { name: 'Paper and card' }));
+  await userEvent.click(await screen.findByRole('checkbox', { name: 'PassPrint' }));
   expect(screen.queryByRole('checkbox', { name: 'Also issue new codes' })).toBeNull();
   await userEvent.click(screen.getByRole('checkbox', { name: 'Apple Wallet' }));
   await userEvent.click(screen.getByRole('checkbox', { name: 'Also issue new codes' }));
@@ -187,17 +187,17 @@ it('shows the rail summaries, the bands and what happens for an email to holders
     { '/api/v1/passes/bulk/channels': () => json({ done: 2, skipped: [{ id: 'x', code: 'x' }] }) },
   );
   await userEvent.click(await screen.findByRole('checkbox', { name: 'Apple Wallet' }));
-  await userEvent.click(screen.getByRole('checkbox', { name: 'Paper and card' }));
+  await userEvent.click(screen.getByRole('checkbox', { name: 'PassPrint' }));
   await userEvent.click(screen.getByRole('button', { name: 'Next' }));
   await userEvent.click(await screen.findByRole('radio', { name: /^Email/ }));
   await userEvent.click(screen.getByRole('button', { name: 'Next' }));
   // Done steps say what was chosen; the review heading says what the finish does.
   const rail = screen.getByRole('navigation', { name: 'Steps' });
-  expect(rail).toHaveTextContent('Apple Wallet, Paper and card · Off');
+  expect(rail).toHaveTextContent('Apple Wallet, PassPrint · Off');
   expect(rail).toHaveTextContent('Email');
   const holders = await screen.findByRole('region', { name: 'Holders' });
   expect(holders).toHaveTextContent('Email');
-  expect(screen.getByRole('region', { name: 'Channels' })).toHaveTextContent('Paper and card');
+  expect(screen.getByRole('region', { name: 'Channels' })).toHaveTextContent('PassPrint');
   expect(screen.queryByText(/when a copy stops working/)).toBeNull();
   await userEvent.click(screen.getByRole('button', { name: 'Turn off' }));
   expect(await screen.findByText('2 passes updated')).toBeInTheDocument();

@@ -31,7 +31,9 @@ async function deliver(
   secret: string,
   extra: Record<string, string> = {},
 ) {
-  const headers: Record<string, string> = { ...extra };
+  const headers: Record<string, string> = {};
+  if (r.topicHeader) headers[r.topicHeader] = r.topics[0] ?? 'topic';
+  Object.assign(headers, extra);
   if (r.verifier === 'shopify')
     headers['x-shopify-hmac-sha256'] = btoa(String.fromCharCode(...(await mac(secret, body))));
   if (r.verifier === 'calcom') headers['x-cal-signature-256'] = hex(await mac(secret, body));

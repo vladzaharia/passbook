@@ -1,8 +1,7 @@
-import { APIError } from '@anthropic-ai/sdk';
 import type { ServiceContext } from '../../../platform/service-context.ts';
 import { getPlatformSettings } from '../../settings/service.ts';
 import { loadRunImages } from '../images.ts';
-import { createModelClient, type Message } from '../model/client.ts';
+import { createModelClient, isApiError, type Message } from '../model/client.ts';
 import { classify, type Outcome } from '../model/outcome.ts';
 import { callCost } from '../model/pricing.ts';
 import { buildRequest } from '../model/request.ts';
@@ -214,7 +213,7 @@ export async function runTurn(
       }),
     );
   } catch (error) {
-    if (error instanceof APIError && error.status !== undefined) {
+    if (isApiError(error) && error.status !== undefined) {
       ctx.log.error('ai.call.error', {
         orgId: p.orgId,
         runId: p.runId,

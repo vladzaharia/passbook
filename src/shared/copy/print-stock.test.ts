@@ -19,8 +19,8 @@ describe('print stock words', () => {
     expect(STOCK_LABEL).toEqual({ paper: 'Paper', card: 'Card' });
   });
 
-  it('reads Paper and card where no size is in context', () => {
-    expect(PRINT_ANY).toBe('Paper and card');
+  it('reads PassPrint where no size is in context', () => {
+    expect(PRINT_ANY).toBe('PassPrint');
     expect(printLabel()).toBe(PRINT_ANY);
     expect(printLabelOf([])).toBe(PRINT_ANY);
   });

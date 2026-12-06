@@ -20,7 +20,12 @@ export const MappingEntrySchema = z.object({
   direction: MappingDirectionSchema.optional(),
   master: MappingMasterSchema.optional(),
 });
-export const MappingSchema = z.record(z.string(), MappingEntrySchema);
+export const MAPPING_MAX_ENTRIES = 200;
+export const MappingSchema = z
+  .record(z.string(), MappingEntrySchema)
+  .refine((m) => Object.keys(m).length <= MAPPING_MAX_ENTRIES, {
+    message: `A mapping holds at most ${MAPPING_MAX_ENTRIES} fields.`,
+  });
 
 /** The sender recipes of the webhook-push connector; fixed once a connection exists. */
 export const RecipeIdSchema = z.enum([

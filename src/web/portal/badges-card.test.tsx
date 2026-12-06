@@ -46,7 +46,7 @@ describe('Account badges card', () => {
         },
       },
     });
-    expect(await screen.findByRole('img', { name: 'Live code' })).toBeVisible();
+    expect(await screen.findByRole('img', { name: 'LiveCode' })).toBeVisible();
     await user.click(screen.getByRole('button', { name: 'Change PIN' }));
     await user.type(await screen.findByLabelText('Current PIN'), '135792');
     await user.type(screen.getByLabelText('New PIN'), '246813');
@@ -63,7 +63,7 @@ describe('Account badges card', () => {
       },
     });
     await screen.findByText('Rain City');
-    expect(screen.queryByRole('region', { name: 'Live code' })).toBeNull();
+    expect(screen.queryByRole('region', { name: 'LiveCode' })).toBeNull();
   });
 
   it.each([

@@ -16,6 +16,8 @@ describe('kiosk api', () => {
       'POST /scan/kiosk/lookup': view,
       'POST /scan/kiosk/code': view,
       'POST /scan/kiosk/confirm': view,
+      'POST /scan/kiosk/approve/pin': view,
+      'POST /scan/kiosk/approve': view,
       'GET /scan/kiosk/hosts': () => ({ items: [] }),
       'POST /scan/kiosk/walk-in': view,
       'POST /scan/kiosk/handoff/{id}/revoke': () => undefined,
@@ -47,6 +49,8 @@ describe('kiosk api', () => {
     await a.lookup({ kind: 'email', value: 'a@b.co' });
     await a.code({ code: 'ab-c2de' });
     await a.confirm({ handles: ['h'] });
+    await a.approvePin({ grant: scanId(), pin: '482193' });
+    await a.approve({ grant: scanId() });
     await a.revokeHandoff('ho1');
     await a.roster();
     await a.live('c1');

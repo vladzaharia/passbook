@@ -1,4 +1,4 @@
-import { all, first, run, stmt } from '../../platform/db.ts';
+import { all, stmt } from '../../platform/db.ts';
 import {
   commitImageMutation,
   type ImageMutationResult,
@@ -58,39 +58,6 @@ export async function listAssets(db: D1Database, passId: string): Promise<AssetR
     [passId],
   );
   return rows.map(mapAsset);
-}
-
-export async function upsertAsset(
-  db: D1Database,
-  passId: string,
-  asset: AssetRow,
-): Promise<AssetRow | null> {
-  const row = await first<RawAsset>(
-    db,
-    'SELECT * FROM pass_assets WHERE pass_id = ? AND name = ?',
-    [passId, asset.name],
-  );
-  const previous = row ? mapAsset(row) : null;
-  await run(
-    db,
-    `INSERT INTO pass_assets (pass_id, name, r2_key, sha1, size, width, height, crc32, created_at)
-     VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-     ON CONFLICT (pass_id, name) DO UPDATE SET r2_key = excluded.r2_key, sha1 = excluded.sha1,
-       size = excluded.size, width = excluded.width, height = excluded.height,
-       crc32 = excluded.crc32, created_at = excluded.created_at`,
-    [
-      passId,
-      asset.name,
-      asset.r2Key,
-      asset.sha1,
-      asset.size,
-      asset.width,
-      asset.height,
-      asset.crc32,
-      asset.createdAt,
-    ],
-  );
-  return previous;
 }
 
 /**

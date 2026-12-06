@@ -43,7 +43,7 @@ describe('OverridePicker', () => {
   it('finds the parent feature by an option label', async () => {
     const { input } = await open();
     for (const [text, feature] of [
-      ['Secure NFC', /NFC/],
+      ['TrueTag', /NFC/],
       ['Check-out', /rules/i],
       ['Shopify', /Connectors/],
       ['Boarding passes', /pass styles|Blocked/i],
@@ -114,7 +114,7 @@ describe('OverridePicker', () => {
     await open(list);
     const options = screen.getAllByRole('option');
     expect(options).toHaveLength(ENTITLEMENT_KEYS.length);
-    expect(screen.queryByRole('option', { name: /Paper and card/ })).toBeNull();
+    expect(screen.queryByRole('option', { name: /PassPrint/ })).toBeNull();
     const areas = [...document.querySelectorAll('[data-area]')].map((a) =>
       a.getAttribute('data-area'),
     );

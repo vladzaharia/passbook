@@ -353,7 +353,8 @@ describe('setup page: the pieces', () => {
   it('Skip for now goes once a signed delivery is caught', async () => {
     await open('shopify-orders', { rows: [ledgerRow({ topic: 'orders/create' })] });
     await screen.findByRole('heading', { name: 'Signed delivery seen', level: 4 });
-    expect(screen.queryByRole('button', { name: 'Skip for now' })).toBeNull();
+    // The footer re-renders from its own query after the heading: wait for it rather than read it once.
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Skip for now' })).toBeNull());
   });
 
   it('an accepted delivery whose work failed reads Accepted, not issued, with Open failures', async () => {

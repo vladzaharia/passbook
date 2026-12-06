@@ -72,7 +72,7 @@ describe('door add-ons', () => {
     const cell = c.rows.find((r) => r.label === 'Design what staff see for each pass')?.cells
       .starter;
     expect(cell && formatCell(c, 'starter', cell)).toBe('Presets · add-on $19');
-    const plain = c.rows.find((r) => r.label === 'Desk console')?.cells.starter;
+    const plain = c.rows.find((r) => r.label === 'Operator')?.cells.starter;
     expect(plain && formatCell(c, 'starter', plain)).toBe('add-on $29');
   });
 });

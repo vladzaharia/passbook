@@ -183,3 +183,41 @@ describe('verdict shape contrast', () => {
     }
   }
 });
+
+describe('colour independence', () => {
+  it('draws every pictogram in currentColor only, so no meaning rides on a hue', () => {
+    for (const [name, svg] of Object.entries(PICTOGRAMS)) {
+      const bare = svg.replaceAll(/var\(--pictogram-(?:mark|halo),#fff\)/g, 'currentColor');
+      expect(bare, name).not.toMatch(
+        /#[0-9a-f]{3,8}\b|rgb\(|hsl\(|oklch\(|stroke="(?!currentColor|none)/i,
+      );
+    }
+  });
+
+  it('tells the four verdicts apart by silhouette, so greyscale and deuteranopia lose nothing', () => {
+    const body = (n: PictogramName) => PICTOGRAMS[n].slice(PICTOGRAMS[n].indexOf('>') + 1);
+    const shapes = ['verdict-in', 'verdict-decide', 'verdict-no', 'verdict-hold'] as const;
+    expect(new Set(shapes.map(body)).size).toBe(shapes.length);
+    const outline = (n: PictogramName) =>
+      /<(circle|path|rect)[^>]*fill="currentColor"/.exec(body(n))?.[1];
+    expect(outline('verdict-in')).toBe('circle');
+    expect(outline('verdict-hold')).toBe('rect');
+    expect(outline('verdict-decide')).toBe('path');
+    expect(outline('verdict-no')).toBe('path');
+  });
+});
+
+describe('distinct drawings', () => {
+  it('shares no identical drawing body between two pictograms', () => {
+    const seen = new Map<string, string>();
+    for (const [name, svg] of Object.entries(PICTOGRAMS)) {
+      const body = svg.slice(svg.indexOf('>') + 1);
+      expect(seen.get(body), `${name} duplicates ${seen.get(body)}`).toBeUndefined();
+      seen.set(body, name);
+    }
+  });
+
+  it('keeps the kiosk portrait, unlike the landscape monitor it must not read as', () => {
+    expect(PICTOGRAMS.kiosk).toContain('<rect x="6" y="2" width="12" height="14"');
+  });
+});

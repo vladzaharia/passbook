@@ -20,8 +20,8 @@ import {
   type PrintFace,
   type PrintTurn,
 } from '../../../shared/contracts/prints.ts';
+import { drawPaperCode } from '../../../shared/paper-drawing.ts';
 import { toSvg } from '../../../shared/pass-view/barcode-svg.ts';
-import { drawPaperCode } from '../../../web/paper/drawing.ts';
 import type { Issued } from '../../../web/paper/ticket-text.ts';
 import { needsFallback } from './pdf-coverage.ts';
 import { drawCardBack, drawCardFront } from './pdf-draw-card.ts';

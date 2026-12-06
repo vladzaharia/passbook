@@ -51,15 +51,13 @@ import {
 import { heldReason } from './repo-identity-move-wallet.ts';
 import { getOrg } from './repo-read-issuance.ts';
 import { getPass } from './repo-read-pass.ts';
+import { replacementRolls } from './rolling-move.ts';
 import { setPassStatus } from './service-status.ts';
 import { stampMovePlan } from './stamps-keep.ts';
 
 /** A holder who never adds the replacement gets one reminder this long after it was issued. */
 export const REMIND_AFTER_MS = 30 * DAY_MS;
-/**
- * One sweep's hold on a void: it covers the edit carry and the void's publish, so it is long enough for a slow
- * one, and a crashed sweep's claim still lapses within minutes.
- */
+/** One sweep's hold on a void (the edit carry and its publish): long enough for a slow one, lapsing within minutes if it crashes. */
 export const CLAIM_MS = 5 * 60_000;
 
 /**
@@ -79,6 +77,8 @@ export async function issueReplacement(
   };
   let made = await getPass(db, row.new_pass_id);
   const live = old && !gone(old) && old.identityId === row.from_identity_id ? old : null;
+  // The seed is written with the old pass's void, after the build: the replacement is built as rolling already.
+  const rolling = live ? await replacementRolls(ctx, live) : false;
   // The images are copied before the replacement exists: one that is gone keeps the pass where it is.
   const state = live ? await readState(db, live.id) : null;
   const files = live && state ? await stageFiles(ctx, live, row.new_pass_id, state) : null;
@@ -110,6 +110,7 @@ export async function issueReplacement(
       mode: 'live',
       execution: { kind: 'system' },
       replacement: true,
+      rolling,
       actor: SYSTEM,
     });
   } else if (made.orgId !== row.org_id || made.identityId !== row.to_identity_id)
@@ -125,6 +126,7 @@ export async function issueReplacement(
       actor: SYSTEM,
       force: true,
       notify: false,
+      rolling,
       mutate: () => ({}),
     });
   // A rerun after the pass was made: the mail intent is durable, so asking again only queues what is missing.
