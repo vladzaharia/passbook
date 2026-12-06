@@ -1,15 +1,17 @@
-import { PASS_STYLES } from '../passkit/types.ts';
+import { PASS_STYLES, type PassJson } from '../passkit/types.ts';
 import { LIVE_CODE_COPY } from './copy/live-code.ts';
+import { isPosterEventOnEveryTarget } from './pass-view/layout.ts';
 
 /** The reserved field keys of the LiveCode explainer (back, and the info group); a template field of either is replaced. */
 export const LIVE_CODE_FIELD_KEY = 'live-code';
 export const LIVE_CODE_INFO_KEY = 'live-code-info';
 
-/** Styles whose details sheet shows `additionalInfoFields`: posterGeneric, and an eventTicket that opts into the poster scheme. */
+/** Styles whose details sheet shows `additionalInfoFields` on every target: posterGeneric, and an event ticket that is a poster everywhere. */
 function showsAdditionalInfo(json: Record<string, unknown>, style: string): boolean {
-  if (style === 'posterGeneric') return true;
-  const schemes = json.preferredStyleSchemes;
-  return style === 'eventTicket' && Array.isArray(schemes) && schemes.includes('posterEventTicket');
+  return (
+    style === 'posterGeneric' ||
+    (style === 'eventTicket' && isPosterEventOnEveryTarget(json as PassJson))
+  );
 }
 
 /**

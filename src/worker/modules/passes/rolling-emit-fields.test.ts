@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { PASS_STYLES, type PassJson } from '../../../passkit/types.ts';
 import { validatePass } from '../../../passkit/validate.ts';
 import { LIVE_CODE_FIELD_KEY, LIVE_CODE_INFO_KEY } from '../../../shared/live-code-fields.ts';
+import { isPosterEventOnEveryTarget } from '../../../shared/pass-view/layout.ts';
 import { withRollingCode } from './rolling-emit.ts';
 
 const GOLDENS = import.meta.glob('../../../passkit/template/__snapshots__/*.golden', {
@@ -41,8 +42,7 @@ describe('LiveCode fields and altText on a rolling pass', () => {
         .filter((k) => k === LIVE_CODE_FIELD_KEY || k === LIVE_CODE_INFO_KEY);
       const poster =
         s === 'posterGeneric' ||
-        (s === 'eventTicket' &&
-          (json.preferredStyleSchemes as string[] | undefined)?.includes('posterEventTicket'));
+        (s === 'eventTicket' && isPosterEventOnEveryTarget(json as unknown as PassJson));
       expect(keys).toEqual([poster ? LIVE_CODE_INFO_KEY : LIVE_CODE_FIELD_KEY]);
     }
     const issues = validatePass(json as unknown as PassJson, [], {
@@ -84,14 +84,26 @@ describe('LiveCode fields and altText on a rolling pass', () => {
     expect(keys).toEqual(['live-code']);
   });
 
-  it('puts the explainer in additionalInfoFields once on a poster layout', () => {
-    const json: Record<string, unknown> = {
-      barcodes: [{ message: SCAN, altText: 'E-1' }],
-      preferredStyleSchemes: ['posterEventTicket'],
-      eventTicket: { backFields: [{ key: 'live-code', value: 'x' }] },
-    };
+  const SEM = { eventName: 'E', venueName: 'V', venueRegionName: 'R', venueRoom: 'Room' };
+  const ticket = (extra: Record<string, unknown>): Record<string, unknown> => ({
+    barcodes: [{ message: SCAN, altText: 'E-1' }],
+    preferredStyleSchemes: ['posterEventTicket'],
+    eventTicket: { backFields: [{ key: 'live-code', value: 'x' }] },
+    ...extra,
+  });
+
+  it('puts the explainer in additionalInfoFields when the ticket is a poster on every target', () => {
+    const json = ticket({ nfc: { message: 'm' }, semantics: SEM });
     withRollingCode(json, emit);
     expect(live(json).map((f) => f?.key)).toEqual(['live-code-info']);
+  });
+
+  it('keeps it in backFields for a scheme-only ticket without NFC or without semantics', () => {
+    for (const extra of [{ semantics: SEM }, { nfc: { message: 'm' } }, {}]) {
+      const json = ticket(extra);
+      withRollingCode(json, emit);
+      expect(live(json).map((f) => f?.key)).toEqual(['live-code']);
+    }
   });
 
   it('adds neither field to a removed pass, and does not touch a pass that never rolled', () => {

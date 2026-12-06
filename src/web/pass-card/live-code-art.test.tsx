@@ -150,6 +150,19 @@ describe('back fields', () => {
     expect(view.layout.additionalInfo.some((f) => f.key === LIVE_CODE_INFO_KEY)).toBe(false);
   });
 
+  it('hides additional info for a legacy event ticket, as Wallet does', () => {
+    const ticket = {
+      ...generic,
+      generic: undefined,
+      preferredStyleSchemes: ['posterEventTicket'],
+      eventTicket: { additionalInfoFields: [{ key: 'a', label: 'A', value: 'b' }] },
+    } as unknown as typeof generic;
+    const view = normalize(ticket, { assets, liveCode: {} });
+    expect(view.layout.poster).toBe(false);
+    expect(view.layout.additionalInfo).toEqual([]);
+    expect(view.layout.back[0]?.key).toBe(LIVE_CODE_FIELD_KEY);
+  });
+
   it('is absent from a pass that does not roll', () => {
     const view = normalize(posterGeneric, { assets: posterAssets });
     expect(view.layout.back.some((f) => f.key === LIVE_CODE_FIELD_KEY)).toBe(false);
