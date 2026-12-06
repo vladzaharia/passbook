@@ -87,7 +87,7 @@ describe('paper ticket per class and size', () => {
     expect(html).toContain(`data-size="${size}"`);
     expect(html).toMatch(/aria-label="(Ticket|Pass|Booking|Badge|Card) for /);
     expect(html).toMatch(
-      /role="img" aria-label="(QR code|Code 128 barcode)\. \w+ code H 6 K 3, 4 V 5 J"/,
+      /role="img" aria-label="(QR code|Code 128 barcode)\. \w+ code H 6 K 3 4 V 5 J"/,
     );
     // PassBook is named once in the footer, and never a second code.
     expect(html.match(/PassBook/g)).toHaveLength(1);

@@ -18,7 +18,6 @@ export const PRINT_COPY = {
   calibration: 'Calibration card',
   addedToPhone: 'Added to a phone',
   void: 'Void print',
-  codeReading: 'Typed code, in groups of four:',
   code: 'Ticket code',
   codeNote: 'Type this code if the barcode will not scan.',
   /** Page for a holder whose ticket cannot be printed. */
@@ -141,9 +140,3 @@ export function quadCodeRows(quad: string, perRow: number): string[] {
   for (let i = 0; i < groups.length; i += perRow) rows.push(groups.slice(i, i + perRow).join(' '));
   return rows;
 }
-
-/** The QuadCode as a screen reader should say it: each character on its own, the two groups as phrases. */
-export const spellQuad = (quad: string): string =>
-  groupQuadCode(quad)
-    .groups.map((g) => [...g].join(' '))
-    .join(', ');

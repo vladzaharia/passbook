@@ -4,10 +4,11 @@ import type { PaperContent } from '../../passkit/template/paper-content.ts';
 import { codeSymbolMm } from '../../passkit/template/paper-geometry-sizes.ts';
 import type { BrandMark } from '../../shared/contracts/orgs.ts';
 import { passbookCredit } from '../../shared/copy/passbook-credit.ts';
-import { PAPER_COPY, PRINT_COPY, quadCodeRows, spellQuad } from '../../shared/copy/print.ts';
+import { PAPER_COPY, PRINT_COPY, quadCodeRows } from '../../shared/copy/print.ts';
 import { codeLabelOf } from '../../shared/copy/print-kinds.ts';
 import { PASSBOOK_MARK as M } from '../../shared/passbook-mark.ts';
 import { codePerRowIn } from '../../shared/print-code-layout.ts';
+import { spellQuadCode } from '../../shared/quad-code.ts';
 import type { PaperDrawing } from './drawing.ts';
 import { buddyPose, TicketBuddy } from './ticket-buddy.tsx';
 import { footMeta, type Issued } from './ticket-text.ts';
@@ -63,7 +64,7 @@ export function CodeSvg({
   label: string;
 }) {
   const [x, y, w, h] = drawing.viewBox.split(' ');
-  const spelled = quad ? ` ${spellQuad(quad)}` : '';
+  const spelled = quad ? ` ${spellQuadCode(quad).join(' ')}` : '';
   return (
     <svg
       className={drawing.kind === 'qr' ? 'pp-qr' : 'pp-bar'}

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { DEMO_PRINT_CODE } from '../print-code.ts';
 import { DEMO_QUAD_CODE } from '../quad-code.ts';
-import { groupPrintCode, PRINT_COPY, quadCodeRows, spellQuad } from './print.ts';
+import { groupPrintCode, PRINT_COPY, quadCodeRows } from './print.ts';
 
 describe('groupPrintCode', () => {
   it('groups the print code into eight groups of 4', () => {
@@ -11,10 +11,6 @@ describe('groupPrintCode', () => {
   it('sets the QuadCode as two groups on one row or one group per row', () => {
     expect(quadCodeRows(DEMO_QUAD_CODE, 2)).toEqual(['H6K3 4V5J']);
     expect(quadCodeRows(DEMO_QUAD_CODE, 1)).toEqual(['H6K3', '4V5J']);
-  });
-
-  it('spells characters singly and the groups as phrases', () => {
-    expect(spellQuad(DEMO_QUAD_CODE)).toBe('H 6 K 3, 4 V 5 J');
   });
 });
 

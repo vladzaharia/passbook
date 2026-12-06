@@ -84,8 +84,15 @@ describe('print page through the engine', () => {
     expect(out).toContain('<svg');
     expect(out).toContain('Night');
     expect(out).toContain('data-reading');
-    expect(out).toContain('H 6 K 3, 4 V 5 J');
+    expect(out).toContain('H 6 K 3 4 V 5 J');
     expect(out).not.toContain(REAL_PRINT_CODE);
+  });
+
+  it('never draws the QuadCode as one run of eight in the scene SVG or beside it', async () => {
+    const out = await html(ready('Night'));
+    for (const word of out.replace(/<[^>]*>/g, ' ').split(/\s+/)) {
+      expect(word).not.toMatch(/[2-9CFHJKMPRTVWX]{8}/);
+    }
   });
 
   it('keeps a guarded value off the page', async () => {

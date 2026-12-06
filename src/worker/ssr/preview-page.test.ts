@@ -82,7 +82,7 @@ describe('preview page paper pane', () => {
     const { html, scene } = await page('Night');
     expect(scene).toBeDefined();
     expect(html).toContain('data-scene');
-    expect(html).toContain('H 6 K 3, 4 V 5 J');
+    expect(html).toContain('H 6 K 3 4 V 5 J');
     expect(html.slice(html.indexOf('data-scene'))).toContain(PAPER_COPY.testMark);
   });
 
