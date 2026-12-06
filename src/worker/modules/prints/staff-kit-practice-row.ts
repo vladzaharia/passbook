@@ -4,4 +4,6 @@ import type { PaperDrawing } from '../../../web/paper/drawing.ts';
 export interface RowCode {
   drawing: PaperDrawing;
   label: string;
+  /** The pass code printed under a code that will not scan, to type instead. */
+  caption?: string;
 }

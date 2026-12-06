@@ -6,6 +6,8 @@ export interface PresetCopy {
   /** Your call scenario for the Scanner (Riley) and the Desk (Avery). */
   scanner: string;
   desk: string;
+  /** When Riley's pass opens, as the Scanner's Not open yet line reads it: agrees with `scanner`. */
+  opens: { day: string; time: string };
 }
 
 /** Use-type presets (spec §7.1). */
@@ -14,56 +16,67 @@ export const PRESET_COPY: Record<TrainingPresetId, PresetCopy> = {
     name: 'Gym and membership',
     scanner: 'Membership starts tomorrow.',
     desk: 'Stepped out to the car. Re-entry allowed.',
+    opens: { day: 'tomorrow', time: '6:00 AM' },
   },
   events: {
     name: 'Events and ticketing',
     scanner: 'Doors open at 7. It is 6:50.',
     desk: 'Tonight: no re-entry.',
+    opens: { day: 'today', time: '7:00 PM' },
   },
   festivals: {
     name: 'Ticket gates and festivals',
     scanner: 'Day 2 pass on day 1.',
     desk: 'Re-entry until 9 PM.',
+    opens: { day: 'tomorrow', time: '10:00 AM' },
   },
   clubs: {
     name: 'Clubs and nightlife',
     scanner: 'Doors at 10. It is 9:55.',
     desk: 'Re-entry before midnight only.',
+    opens: { day: 'today', time: '10:00 PM' },
   },
   conferences: {
     name: 'Conferences',
     scanner: 'Day 2 pass on day 1.',
     desk: 'Left the hall for a call.',
+    opens: { day: 'tomorrow', time: '8:00 AM' },
   },
   attractions: {
     name: 'Attractions and museums',
     scanner: '2 PM slot. It is 1:40.',
     desk: 'Back from the café. Re-entry allowed.',
+    opens: { day: 'today', time: '2:00 PM' },
   },
   building: {
     name: 'Building security and workplace',
     scanner: 'Contractor pass starts tomorrow.',
     desk: 'Badged out at lunch.',
+    opens: { day: 'tomorrow', time: '7:00 AM' },
   },
   campus: {
     name: 'Campus',
     scanner: 'Building opens at 7 AM.',
     desk: 'Stepped out for a moment.',
+    opens: { day: 'today', time: '7:00 AM' },
   },
   coworking: {
     name: 'Visitors and coworking',
     scanner: 'Visit booked for 3 PM.',
     desk: 'Member back from lunch.',
+    opens: { day: 'today', time: '3:00 PM' },
   },
   counter: {
     name: 'Counter, rewards and pickup',
     scanner: 'Pickup opens at noon. It is 11:45.',
     desk: 'Already collected, they say no.',
+    opens: { day: 'today', time: '12:00 PM' },
   },
   custom: {
     name: 'Custom',
     scanner: 'Tonight: no early entry.',
     desk: 'Re-entry allowed.',
+    opens: { day: 'today', time: '7:00 PM' },
   },
 };
 

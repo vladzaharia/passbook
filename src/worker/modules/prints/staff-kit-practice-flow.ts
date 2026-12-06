@@ -8,8 +8,13 @@ import type { KitPage } from './staff-kit-model.ts';
 import { PACK_COPY } from './staff-kit-practice-copy.ts';
 import { type Grid, pt, typeStyle } from './staff-kit-tokens.ts';
 
-/** Minimum clear space between two codes, edge to edge: 0.75 in. */
-export const CODE_CLEAR = 19.05;
+/**
+ * Minimum clear space between two code symbols: 1.5 in. The door camera decodes the whole frame, so a
+ * neighbour in frame can read first.
+ */
+export const CODE_CLEAR = 38.1;
+/** At most this many codes across one row. */
+export const CODES_PER_ROW = 3;
 /** Quiet zone: at least 0.15 in. */
 const QUIET_MIN = 3.81;
 /** Code area by size: 1.0 in standard, 1.2 in large, 1.5 in on Tabloid. */
@@ -128,7 +133,7 @@ export class Flow {
     if (this.y + h > contentBottom(this.g)) this.next();
   }
 
-  /** Where a code on `side` may start at or below `y`: 0.75 in clear of the last one on that side. */
+  /** Where a code on `side` may start at or below `y`: 1.5 in clear of the last one on that side. */
   codeY(side: 'L' | 'R', y: number): number {
     return Math.max(y, this.last[side] + CODE_CLEAR);
   }

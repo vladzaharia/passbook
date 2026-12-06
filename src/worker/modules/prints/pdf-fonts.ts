@@ -114,7 +114,8 @@ export function drawable(face: FontFace, text: string, state: { lossy: boolean }
   const has = (cp: number) => face.has.has(cp) || (face.alt?.has.has(cp) ?? false);
   const ok = (s: string) => [...s].every((c) => has(c.codePointAt(0) ?? 0));
   let out = '';
-  for (const ch of text.normalize('NFC').replace(/\s+/g, ' ')) {
+  // A no-break space stays: it keeps a count with its word when a line wraps.
+  for (const ch of text.normalize('NFC').replace(/[^\S\u00A0]+/g, ' ')) {
     const folded = ch.normalize('NFKC');
     const base = ch.normalize('NFKD').replace(/\p{M}/gu, '');
     if (ok(ch)) out += ch;

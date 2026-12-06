@@ -16,6 +16,9 @@ export const PACK_COPY = {
   /** Follows "No entry." where a manager can let some refusals through. */
   managerMay: 'A manager can let some in.',
   see: 'You will see',
+  happened: 'What happened',
+  keys: 'Keys / touch',
+  tap: 'tap',
   trainer: 'Trainer',
   say: 'Say',
   sound: 'Sound',
