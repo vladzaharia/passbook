@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { CustomerSub } from '../../../shared/copy/scan-customer.ts';
 import type { ScreenTone } from '../result/screen-look.ts';
 
@@ -13,6 +14,12 @@ export interface LayerContent {
   title?: string | undefined;
   draft?: { label: string; value: string } | undefined;
   leaving?: boolean | undefined;
+  /** The idle reader cue (MQ5), drawn in the preset's cue slot. */
+  cue?: ReactNode;
+  /** The idle info modules (MQ7), drawn in the preset's modules slot. */
+  modules?: ReactNode;
+  /** Draw the Already-in card instead of the tone's own. */
+  hold?: boolean | undefined;
   eyebrow?: string | undefined;
   note?: string | undefined;
   sub?: CustomerSub | undefined;

@@ -4,8 +4,7 @@ import type { LayerContent } from './content.ts';
 import { Draft } from './draft.tsx';
 import { ClockIcon, Glyph } from './glyphs.tsx';
 import { PRESETS } from './presets/index.ts';
-import { SLOT } from './slots.ts';
-import { slotWords } from './words.ts';
+import { slotOf, slotWords } from './words.ts';
 
 export type { LayerContent } from './content.ts';
 
@@ -92,7 +91,7 @@ export function Layer({
   /** A leaving layer that sits on top of the new one while it fades. */
   over?: boolean;
 }) {
-  const slot = SLOT[c.tone];
+  const slot = slotOf(c);
   const preset = c.preset ? PRESETS[c.preset] : undefined;
   return (
     <div

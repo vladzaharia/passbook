@@ -24,6 +24,12 @@ export interface MarqueeScreenProps {
   draft?: { label: string; value: string } | undefined;
   /** The draft is fading out: it was cancelled. */
   leaving?: boolean | undefined;
+  /** The idle reader cue (MQ5), drawn in the preset's cue slot. */
+  cue?: React.ReactNode;
+  /** The idle info modules (MQ7), drawn in the preset's modules slot. */
+  modules?: React.ReactNode;
+  /** Draw the Already-in card instead of the tone's own. */
+  hold?: boolean | undefined;
   /** The greeting line under the verdict, for example "Hi, Sam". */
   eyebrow?: string | undefined;
   /** The one line under the greeting. */

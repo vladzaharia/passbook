@@ -2,6 +2,7 @@ import type { LayerContent } from '../content.ts';
 import { Draft } from '../draft.tsx';
 import { slotWords } from '../words.ts';
 import { SlotMark } from './glyph-mark.tsx';
+import { CueSlot } from './slots.tsx';
 import './line.css';
 import type { PresetDef } from './types.ts';
 
@@ -22,6 +23,7 @@ function Body({ c }: { c: LayerContent }) {
           {w.slot.kind === 'reading' || w.slot.kind === 'review' ? word(' late') : word()}
         </>
       )}
+      {w.slot.kind === 'idle' ? <CueSlot c={c} /> : null}
     </div>
   );
 }

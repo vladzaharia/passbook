@@ -64,6 +64,16 @@
     align-items: center;
   }
   .cstage .p3 .gt-vrow {
+    flex-direction: column;
+    gap: var(--s3);
     justify-content: center;
+  }
+  .cstage .p3 .gt-vrow .gl {
+    width: var(--mq-verdict);
+    height: var(--mq-verdict);
+  }
+  .cstage .p3 .gt-vrow .hl {
+    flex: 0 1 auto;
+    min-width: 0;
   }
 }

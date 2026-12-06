@@ -47,6 +47,20 @@ describe.each(['greeting', 'line', 'strip'] as const)('preset %s', (preset) => {
     expect(container.textContent).toContain(CUSTOMER_COPY.refusedLine);
   });
 
+  it('says Waiting for connection offline, with no frame on offline, undone or hold', () => {
+    const off = draw(preset, 'offline');
+    expect(off.container.querySelector('h1')?.textContent).toBe(CUSTOMER_COPY.reconnecting);
+    expect(off.container.querySelector('.fr')).toBeNull();
+    off.unmount();
+    const undone = draw(preset, 'undone');
+    expect(undone.container.querySelector('.fr')).toBeNull();
+    undone.unmount();
+    const hold = draw(preset, 'accepted', { hold: true });
+    expect(hold.container.querySelector('h1')?.textContent).toBe(CUSTOMER_COPY.holdHeadline);
+    expect(hold.container.querySelector('.layer')?.getAttribute('data-slot')).toBe('hold');
+    expect(hold.container.querySelector('.fr')).toBeNull();
+  });
+
   it('has no control and no action', () => {
     const { container } = draw(preset, 'accepted');
     expect(container.querySelector('button, a, input')).toBeNull();
@@ -71,6 +85,22 @@ describe('preset parts', () => {
     ).not.toBeNull();
     expect(draw('line', 'accepted').container.querySelector('.cstage-buddy-art')).toBeNull();
     expect(draw('strip', 'accepted').container.querySelector('.cstage-buddy-art')).toBeNull();
+  });
+  it('draws the cue and modules slots on idle, empty until passed in', () => {
+    for (const preset of ['greeting', 'line', 'strip'] as const) {
+      const { container, unmount } = draw(preset, 'ready', { cue: <i data-testid="cue" /> });
+      expect(container.querySelector('.mq-cue-slot [data-testid="cue"]')).not.toBeNull();
+      unmount();
+      const bare = draw(preset, 'ready');
+      expect(bare.container.querySelector('.mq-cue-slot[data-empty]')).not.toBeNull();
+      bare.unmount();
+    }
+    expect(draw('greeting', 'ready').container.querySelector('.mq-modules-slot')).not.toBeNull();
+  });
+  it('greeting shows the Buddy drooping offline, with no glyph disc', () => {
+    const { container } = draw('greeting', 'offline');
+    expect(container.querySelector('.cstage-buddy-art')).not.toBeNull();
+    expect(container.querySelector('.gl')).toBeNull();
   });
   it('shows an amount under review in every preset', () => {
     for (const preset of ['greeting', 'line', 'strip'] as const) {
