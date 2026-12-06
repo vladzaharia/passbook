@@ -61,12 +61,6 @@ const STATIONS = {
   desk: { label: 'Desk', icon: 'desk' },
   manager: { label: 'Manager', icon: 'station_manager' },
 } as const;
-const PLATFORM_VIA: Record<MyAccess['platform'][number]['via'], string> = {
-  admin: 'Platform Admin',
-  grant: 'Granted',
-  group: 'Polaris ID group',
-  staff_link: 'Staff link',
-};
 const ORG_VIA: Record<Org['via']['kind'], string> = {
   invitation: 'Invited',
   personal: 'Created at first sign-in',
@@ -203,7 +197,9 @@ function OrgRow({ org, defaultOpen }: { org: Org; defaultOpen: boolean }) {
               <b className="font-medium text-fg-strong">
                 {org.staff && org.via.kind === 'staff' ? 'Staff link' : ORG_VIA[org.via.kind]}
               </b>
-              <time className="tabular-nums">{formatDateTime(org.via.at)}</time>
+              {org.via.at ? (
+                <time className="tabular-nums">{formatDateTime(org.via.at)}</time>
+              ) : null}
             </p>
           </div>
         </div>
@@ -242,9 +238,11 @@ export function AccessSummary({ access, className }: { access: MyAccess; classNa
                     {p.opens.map((o) => OPENS_LABELS[o]).join(', ')}
                   </span>
                 </span>
-                <span className="whitespace-nowrap text-xs tabular-nums text-fg-muted">
-                  {p.since ? `Since ${formatDay(p.since)}` : PLATFORM_VIA[p.via]}
-                </span>
+                {p.since ? (
+                  <span className="whitespace-nowrap text-xs tabular-nums text-fg-muted">
+                    Since {formatDay(p.since)}
+                  </span>
+                ) : null}
               </li>
             ))}
           </ul>

@@ -49,6 +49,17 @@ describe('AccessSummary', () => {
     expect(list && within(list).getByText('Integrations')).toBeInTheDocument();
   });
 
+  it('renders no time or Since line when the server has none', () => {
+    const access = {
+      ...staffOnlyAccess,
+      platform: staffOnlyAccess.platform.map((p) => ({ ...p, since: null })),
+      orgs: staffOnlyAccess.orgs.map((o) => ({ ...o, via: { ...o.via, at: null } })),
+    };
+    const { container } = render(<AccessSummary access={access} />);
+    expect(screen.queryByText(/Since/)).toBeNull();
+    expect(container.querySelector('time')).toBeNull();
+  });
+
   it('has no axe violations', async () => {
     const { container } = render(<AccessSummary access={platformAdminAccess} />);
     expect((await axe(container)).violations).toEqual([]);
