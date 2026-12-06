@@ -1,7 +1,7 @@
 import { PROVISION_COPY as COPY } from '@/shared/copy/platform-invite.ts';
 import type { WizardReviewSection } from '@/web/ui/index.ts';
-import { ROLE_LABELS } from '../../orgs/org-roles.ts';
-import { needsOrg, type ProvisionDraft } from './provision-draft.ts';
+import { ROLE_LABELS } from '@/web/ui/roles/index.ts';
+import { needsOrg, type ProvisionDraft, rowStaff } from './provision-draft.ts';
 import type { RoleDef } from './provision-roles.ts';
 
 type StepId = 'person' | 'access' | 'org' | 'review';
@@ -10,17 +10,14 @@ type StepId = 'person' | 'access' | 'org' | 'review';
 export function reviewSections({
   d,
   picked,
-  orgName,
-  plan,
+  orgs,
   dry,
 }: {
   d: ProvisionDraft;
   picked: readonly RoleDef[];
-  orgName: string | undefined;
-  plan: string | undefined;
+  orgs: readonly { name: string; plan: string | undefined }[];
   dry: boolean;
 }): WizardReviewSection<StepId>[] {
-  const row = d.orgs[0];
   const sections: WizardReviewSection<StepId>[] = [
     {
       id: 'person',
@@ -36,20 +33,24 @@ export function reviewSections({
       items: picked.map((r) => ({ label: r.name, value: r.meaning })),
     },
   ];
-  if (needsOrg(d) && row) {
-    const fresh = row.mode === 'new';
-    sections.push({
-      id: 'org',
-      title: COPY.orgLabel,
-      items: [
-        { label: 'Name', value: fresh ? row.newName.trim() : (orgName ?? '') },
-        ...(fresh ? [{ label: 'Slug', value: row.newSlug, mono: true }] : []),
-        ...(plan ? [{ label: 'Plan', value: fresh ? `${plan} (new)` : plan }] : []),
-        {
-          label: 'Role',
-          value: fresh ? COPY.newAdmin : row.roles.map((r) => ROLE_LABELS[r]).join(', '),
-        },
-      ],
+  if (needsOrg(d)) {
+    d.orgs.forEach((row, i) => {
+      const fresh = row.mode === 'new';
+      const plan = orgs[i]?.plan;
+      sections.push({
+        id: 'org',
+        title: d.orgs.length > 1 ? COPY.orgN(i + 1) : COPY.orgLabel,
+        items: [
+          { label: 'Name', value: fresh ? row.newName.trim() : (orgs[i]?.name ?? '') },
+          ...(fresh ? [{ label: 'Slug', value: row.newSlug, mono: true }] : []),
+          ...(plan ? [{ label: 'Plan', value: fresh ? `${plan} (new)` : plan }] : []),
+          {
+            label: 'Role',
+            value: fresh ? COPY.newAdmin : row.roles.map((x) => ROLE_LABELS[x]).join(', '),
+          },
+          ...(rowStaff(d, i) ? [{ label: 'Staff', value: 'Linked' }] : []),
+        ],
+      });
     });
   }
   sections.push({

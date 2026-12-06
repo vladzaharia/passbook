@@ -20,6 +20,10 @@ export interface PlatformRow {
   org_invitation_roles: string | null;
   /** New org: a JSON `{name, slug, preset}`, made at accept. */
   new_org: string | null;
+  /** 1 when the first org also links the person as scan staff. */
+  org_staff: number;
+  /** A JSON array of the other orgs, see `MoreOrg`; null for one org or none. */
+  more_orgs: string | null;
   /** The org the accept joined or made. */
   accepted_org_id: string | null;
   org_name: string | null;
@@ -43,7 +47,7 @@ export interface PlatformRow {
 export function columns(now: number) {
   const live = platformCreatorLive('platform_invitations', now);
   return {
-    sql: `id, email, token_hash, groups, developer, personal, platform_admin, name, support, org_invitation_id, new_org, accepted_org_id,
+    sql: `id, email, token_hash, groups, developer, personal, platform_admin, name, support, org_invitation_id, new_org, org_staff, more_orgs, accepted_org_id,
   created_by_user, created_by_key, created_at, expires_at, claim_until, revoked_at, accepted_at, accepted_subject,
   (SELECT org_id FROM org_invitations WHERE id = platform_invitations.org_invitation_id) AS org_invitation_org,
   (SELECT roles FROM org_invitations WHERE id = platform_invitations.org_invitation_id) AS org_invitation_roles,
@@ -65,16 +69,38 @@ export interface NewOrgSpec {
   preset: string;
 }
 
-/** The org a row brings, for the API: null without one; a new org's id is null until accepted. */
-export function platformOrg(
-  row: PlatformRow,
-): { mode: 'existing' | 'new'; id: string | null; name: string; roles: OrgRole[] } | null {
+/** An org past the first, as stored in `more_orgs`. */
+export type MoreOrg =
+  | {
+      mode: 'existing';
+      invitationId: string;
+      orgId: string;
+      name: string;
+      roles: OrgRole[];
+      staff: boolean;
+    }
+  | ({ mode: 'new'; staff: boolean } & NewOrgSpec);
+
+export interface OrgView {
+  mode: 'existing' | 'new';
+  id: string | null;
+  name: string;
+  roles: OrgRole[];
+  staff: boolean;
+}
+
+export const moreOrgsOf = (row: PlatformRow): MoreOrg[] =>
+  row.more_orgs ? (JSON.parse(row.more_orgs) as MoreOrg[]) : [];
+
+/** The first org a row brings, for the API: null without one; a new org's id is null until accepted. */
+export function platformOrg(row: PlatformRow): OrgView | null {
   if (row.org_invitation_id !== null)
     return {
       mode: 'existing',
       id: row.org_invitation_org,
       name: row.org_name ?? '',
       roles: JSON.parse(row.org_invitation_roles ?? '[]') as OrgRole[],
+      staff: row.org_staff === 1,
     };
   if (row.new_org === null) return null;
   const spec = JSON.parse(row.new_org) as NewOrgSpec;
@@ -83,5 +109,21 @@ export function platformOrg(
     id: row.accepted_org_id,
     name: row.org_name ?? spec.name,
     roles: ['org_admin'],
+    staff: row.org_staff === 1,
   };
+}
+
+/** Every org a row brings, the first one first. */
+export function platformOrgs(row: PlatformRow): OrgView[] {
+  const first = platformOrg(row);
+  if (!first) return [];
+  return [
+    first,
+    ...moreOrgsOf(row).map(
+      (o): OrgView =>
+        o.mode === 'existing'
+          ? { mode: 'existing', id: o.orgId, name: o.name, roles: o.roles, staff: o.staff }
+          : { mode: 'new', id: null, name: o.name, roles: ['org_admin'], staff: o.staff },
+    ),
+  ];
 }
