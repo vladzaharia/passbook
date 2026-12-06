@@ -15,6 +15,7 @@ import {
 } from '../../../passkit/template/scan-display/scope.ts';
 import type { Json, Personalization } from '../../../passkit/types.ts';
 import { displayOf } from '../passes/builder.ts';
+import { SCAN_CODE_SENTINEL } from '../passes/scan-code-at-rest.ts';
 import type { ScanActor } from './guard.ts';
 import type { Found } from './resolve.ts';
 
@@ -89,6 +90,7 @@ export function passSecretSpellings(found: Found): string[] {
     pass.downloadToken,
     pass.webServiceUrl,
     pass.scanCode,
+    SCAN_CODE_SENTINEL,
     pass.holderEmail,
     passJson.serialNumber,
     passJson.authenticationToken,

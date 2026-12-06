@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scanCodeViolations, unclassifiedPassJson } from './check-scan-code.ts';
+import { contractCodeFields, scanCodeViolations, unclassifiedPassJson } from './check-scan-code.ts';
 
 const OUTSIDE = 'src/worker/modules/me/service.ts';
 
@@ -80,5 +80,34 @@ describe('check-scan-code', () => {
     expect(unclassifiedPassJson('src/worker/modules/passes/repo-history.ts', sql)).toHaveLength(0);
     expect(unclassifiedPassJson('src/worker/modules/foo/repo-new.test.ts', sql)).toHaveLength(0);
     expect(unclassifiedPassJson('src/worker/modules/foo/new-fixtures.ts', sql)).toHaveLength(0);
+  });
+
+  it('fails a hash, digest or scan-code field in a scanner or tag contract, except the reviewed two', () => {
+    const rel = 'src/shared/contracts/scan-act.ts';
+    expect(
+      contractCodeFields(rel, 'z.object({ code: z.string(), codeHash: z.string() })'),
+    ).toHaveLength(1);
+    expect(contractCodeFields(rel, 'z.object({ rosterDigest: z.string() })')).toHaveLength(1);
+    expect(contractCodeFields(rel, 'z.object({ scanCode: z.string() })')).toHaveLength(1);
+    expect(
+      contractCodeFields(
+        'src/shared/contracts/tag-records.ts',
+        'z.object({ entryHash: z.string(), requestHash: z.string() })',
+      ),
+    ).toHaveLength(0);
+    for (const other of ['nfc-tags.ts', 'guest-codes.ts', 'scan-help.ts', 'scanners.ts'])
+      expect(
+        contractCodeFields(`src/shared/contracts/${other}`, 'a: { passHash: 1 }'),
+        other,
+      ).toHaveLength(1);
+  });
+
+  it('leaves tests, comments and other contracts alone', () => {
+    const field = 'z.object({ codeHash: z.string() })';
+    expect(contractCodeFields('src/shared/contracts/scan-act.test.ts', field)).toHaveLength(0);
+    expect(contractCodeFields('src/shared/contracts/billing.ts', field)).toHaveLength(0);
+    expect(
+      contractCodeFields('src/shared/contracts/scan-act.ts', '// codeHash: removed'),
+    ).toHaveLength(0);
   });
 });
