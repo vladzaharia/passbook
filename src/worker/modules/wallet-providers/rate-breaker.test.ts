@@ -1,5 +1,7 @@
 // D10c-02: one rate-limited credential holds back every org on it, and nobody else.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { fixtures, makeUser } from '../../../../test/helpers/index.ts';
+import { withoutTrigger } from '../../../../test/helpers/triggers.ts';
 import { first, run } from '../../platform/db.ts';
 import { sha256Hex } from '../../platform/ids.ts';
 import { jobCtxOf } from '../delivery/delivery-test-fixtures.ts';
@@ -300,6 +302,27 @@ describe('per-credential rate breaker', () => {
       state: 'degraded',
       detail: expect.stringContaining('its syncs resume when it clears'),
       data: { platform: 0, org: 1, credentials: 1 },
+    });
+  });
+
+  it('names a personal org to a person only: the key view keeps the counts', async () => {
+    const { f } = await fixture();
+    const p = await pending(f, 'personal-credential');
+    await rateLimit(f, p, 60_000);
+    const owner = await makeUser(fixtures(f.kit.env, f.kit.clock));
+    await withoutTrigger(f.kit.env.DB, 'orgs_personal_fixed', () =>
+      run(f.kit.env.DB, 'UPDATE orgs SET personal_user_id = ? WHERE id = ?', [
+        owner.id,
+        f.kit.org.id,
+      ]),
+    );
+    const row = (
+      await checkWalletCredentials({ ...jobCtxOf(f.kit), clock: { now: () => nowOf(f) } })
+    ).find((r) => r.id === 'wallet-rate-limit');
+    expect(row?.data?.orgs).not.toBe('');
+    expect(row?.keyView).toMatchObject({
+      detail: 'Google is rate limiting an issuer; its syncs resume when it clears.',
+      data: { platform: 0, org: 1, credentials: 1, orgs: '' },
     });
   });
 

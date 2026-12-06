@@ -4,7 +4,7 @@ import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
 import { readOrgAdminEmails } from '../retention/repo.ts';
-import { orgNameOf } from './repo-pin-only.ts';
+import { mailableOrgName } from './repo-pin-only.ts';
 import { digestEvents } from './repo-pin-tag.ts';
 
 const DAY = 24 * 3_600_000;
@@ -38,7 +38,7 @@ export async function dailyPinDigest(ctx: ServiceContext): Promise<void> {
   const byOrg = Map.groupBy(events, (e) => e.org_id);
   for (const [orgId, rows] of byOrg) {
     if (!(await claim(db, `scan:pindigest:${orgId}`, today))) continue;
-    const org = await orgNameOf(db, orgId);
+    const org = await mailableOrgName(db, orgId);
     if (!org) continue;
     // One line per person and kind: a repeat in the day adds nothing.
     const all = [...new Set(rows.map(lineOf))];

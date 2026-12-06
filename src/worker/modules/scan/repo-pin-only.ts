@@ -2,6 +2,7 @@ import { localDate, startOfDay } from '../../../shared/zoned.ts';
 import { bumpIfStmt } from '../../platform/counters.ts';
 import { first, stmt } from '../../platform/db.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
+import { notPreviewOnlySql } from '../developer/repo-fence.ts';
 import { writeSystemValueStmt } from '../settings/repo.ts';
 
 const HOUR = 3_600_000;
@@ -13,7 +14,9 @@ const LOCKOUT_KEY = (orgId: string) => `${PIN_ONLY_SETTING}.lockout:${orgId}`;
 
 /** The lockout the server wrote, and the admin's own setting (written later, it turns PIN-only back on). */
 const flagStatements = (db: D1Database, orgId: string) => [
-  stmt(db, "SELECT value FROM settings WHERE scope = 'system' AND key = ?", [LOCKOUT_KEY(orgId)]),
+  stmt(db, "SELECT value, updated_at FROM settings WHERE scope = 'system' AND key = ?", [
+    LOCKOUT_KEY(orgId),
+  ]),
   stmt(db, 'SELECT value, updated_at FROM settings WHERE scope = ? AND key = ?', [
     `org:${orgId}`,
     PIN_ONLY_SETTING,
@@ -24,9 +27,16 @@ const flagStatements = (db: D1Database, orgId: string) => [
 export function pinOnlyIsOff(lock: D1Result, setting: D1Result): boolean {
   const row = setting.results[0] as { value?: string; updated_at?: number } | undefined;
   if (row?.value === 'false') return true;
-  const locked = (lock.results[0] as { value?: string } | undefined)?.value;
+  const lockRow = lock.results[0] as { value?: string; updated_at?: number } | undefined;
+  const locked = lockRow?.value;
   if (locked === undefined) return false;
-  const at = (JSON.parse(locked) as { at: number }).at;
+  let at: number;
+  try {
+    at = (JSON.parse(locked) as { at: number }).at;
+  } catch {
+    // A lockout value that cannot be read counts from when it was written, or stands for good without that time.
+    at = lockRow?.updated_at ?? Number.POSITIVE_INFINITY;
+  }
   return !(row?.value === 'true' && (row.updated_at ?? 0) > at);
 }
 
@@ -53,6 +63,14 @@ export const kioskOrgDayKey = (orgId: string) => `scan:pinonly:d:kiosks:${orgId}
 
 export const orgNameOf = (db: D1Database, orgId: string) =>
   first<{ name: string }>(db, 'SELECT name FROM orgs WHERE id = ?', [orgId]);
+
+/** The org's name for a mail to its admins: none for a developer org. */
+export const mailableOrgName = (db: D1Database, orgId: string) =>
+  first<{ name: string }>(
+    db,
+    `SELECT name FROM orgs WHERE id = ? AND ${notPreviewOnlySql('orgs.id')}`,
+    [orgId],
+  );
 
 export const pinOnlyLockoutStatement = (db: D1Database, orgId: string, now: number) =>
   writeSystemValueStmt(db, LOCKOUT_KEY(orgId), { at: now }, now);

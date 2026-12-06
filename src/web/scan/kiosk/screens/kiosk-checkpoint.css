@@ -1,0 +1,247 @@
+/* Checkpoint strip, drawn on a 200 unit box; --cp-u is one unit. */
+.kcp {
+  --cp-u: clamp(0.7px, 0.1vmin, 1px);
+  --cp-slot: calc(var(--cp-u) * 161);
+  --cp-aw: calc(var(--cp-u) * 111);
+  --cp-lap: 36s;
+  --cp-tick: calc(var(--cp-lap) / 8);
+  position: relative;
+  grid-column: 1 / -1;
+  height: calc(var(--cp-u) * 200);
+  min-width: 0;
+  pointer-events: none;
+}
+.kcp-label {
+  position: absolute;
+  z-index: 5;
+  left: 0;
+  top: calc(var(--cp-u) * 13);
+  margin: 0;
+  color: var(--pk-text-muted);
+  font-size: max(12px, calc(var(--cp-u) * 18));
+  font-weight: 700;
+  letter-spacing: 0.22em;
+  line-height: 1.2;
+  text-transform: uppercase;
+}
+.kcp-art {
+  position: absolute;
+  inset: 0;
+  /* The arch sits on a slot centre so every form stops under it. */
+  --cp-x: calc(round(down, 50% - var(--cp-slot) / 2, var(--cp-slot)) + var(--cp-slot) / 2);
+}
+.kcp-mask {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  mask-image: linear-gradient(90deg, transparent, #000 56px, #000 calc(100% - 56px), transparent);
+}
+.kcp-lane {
+  display: flex;
+  width: calc(var(--cp-slot) * 24);
+  height: 100%;
+  animation: kcp-lane var(--cp-lap) linear infinite;
+}
+.kcp-cell {
+  display: flex;
+  flex: none;
+  align-items: flex-end;
+  justify-content: center;
+  width: var(--cp-slot);
+  padding-bottom: calc(var(--cp-u) * 26);
+}
+@keyframes kcp-lane {
+  to {
+    transform: translateX(calc(var(--cp-slot) * -8));
+  }
+}
+.kcp-belt {
+  position: absolute;
+  inset-inline: 0;
+  top: calc(var(--cp-u) * 174);
+  height: calc(var(--cp-u) * 14);
+  border-radius: calc(var(--cp-u) * 7);
+  background-color: var(--pk-surface-raised);
+  background-image: repeating-linear-gradient(
+    90deg,
+    color-mix(in oklab, var(--pk-text-muted) 40%, transparent) 0 3px,
+    transparent 3px 28px
+  );
+  box-shadow: inset 0 0 0 1px var(--pk-border-subtle);
+  animation: kcp-belt var(--cp-lap) linear infinite;
+}
+@keyframes kcp-belt {
+  to {
+    background-position-x: calc(var(--cp-slot) * -8);
+  }
+}
+.kcp-leg {
+  position: absolute;
+  top: calc(var(--cp-u) * 191);
+  width: calc(var(--cp-u) * 14);
+  height: calc(var(--cp-u) * 8);
+  border-radius: 0 0 calc(var(--cp-u) * 7) calc(var(--cp-u) * 7);
+  background: var(--pk-border-strong);
+}
+.kcp-leg[data-at="l"] {
+  left: 6%;
+}
+.kcp-leg[data-at="m"] {
+  left: 50%;
+}
+.kcp-leg[data-at="r"] {
+  right: 6%;
+}
+.kcp-arch {
+  position: absolute;
+  inset: 0;
+  left: calc(var(--cp-x) - var(--cp-aw) / 2);
+  width: var(--cp-aw);
+  z-index: 3;
+}
+.kcp-post {
+  position: absolute;
+  top: calc(var(--cp-u) * 50);
+  width: calc(var(--cp-u) * 12);
+  height: calc(var(--cp-u) * 124);
+  border-radius: calc(var(--cp-u) * 6) calc(var(--cp-u) * 6) 2px 2px;
+  background: linear-gradient(90deg, var(--pk-surface-raised), var(--pk-border-strong));
+}
+.kcp-post[data-side="l"] {
+  left: calc(var(--cp-u) * -12);
+}
+.kcp-post[data-side="r"] {
+  right: calc(var(--cp-u) * -12);
+}
+.kcp-top {
+  position: absolute;
+  top: calc(var(--cp-u) * 42);
+  left: calc(var(--cp-u) * -16);
+  right: calc(var(--cp-u) * -16);
+  height: calc(var(--cp-u) * 20);
+  border-radius: calc(var(--cp-u) * 10);
+  background: var(--pk-surface-raised);
+  box-shadow: inset 0 0 0 1px var(--pk-border-strong);
+}
+.kcp-led {
+  position: absolute;
+  top: calc(var(--cp-u) * 66);
+  left: calc(var(--cp-u) * 6);
+  right: calc(var(--cp-u) * 6);
+  height: calc(var(--cp-u) * 6);
+  border-radius: calc(var(--cp-u) * 3);
+  background: #56d57b;
+  box-shadow: 0 0 22px #56d57b;
+  animation: kcp-blink calc(var(--cp-tick)) ease-out calc(var(--cp-tick) * -0.06) infinite;
+}
+.kcp-beam {
+  position: absolute;
+  top: calc(var(--cp-u) * 72);
+  left: 0;
+  right: 0;
+  height: calc(var(--cp-u) * 102);
+  background: linear-gradient(180deg, rgb(86 213 123 / 0.38), rgb(86 213 123 / 0));
+  opacity: 0.85;
+  animation: kcp-beam var(--cp-tick) ease-out calc(var(--cp-tick) * -0.06) infinite;
+}
+.kcp-buddy {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(var(--cp-u) * 64);
+  translate: -50% 0;
+  animation: kcp-nod var(--cp-tick) ease-out calc(var(--cp-tick) * -0.06) infinite;
+}
+.kcp-buddy .wl-buddy {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  translate: 0;
+}
+.kcp-buddy .wl-art {
+  width: 100%;
+  height: auto;
+}
+@keyframes kcp-blink {
+  0%,
+  12% {
+    background: #56d57b;
+    box-shadow: 0 0 22px #56d57b;
+  }
+  24%,
+  100% {
+    background: rgb(86 213 123 / 0.16);
+    box-shadow: none;
+  }
+}
+@keyframes kcp-beam {
+  0%,
+  12% {
+    opacity: 0.85;
+  }
+  24%,
+  100% {
+    opacity: 0;
+  }
+}
+@keyframes kcp-nod {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  6% {
+    transform: translateY(calc(var(--cp-u) * -8));
+  }
+  14% {
+    transform: translateY(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kcp-lane,
+  .kcp-belt,
+  .kcp-led,
+  .kcp-beam,
+  .kcp-buddy {
+    animation: none;
+  }
+}
+
+/* Hero: the hold-up scene on the finder while no camera picture shows. */
+.kiosk-hero {
+  position: absolute;
+  inset: 0 0 16% 0;
+  display: grid;
+  place-items: center;
+  color: color-mix(in oklab, #fff 88%, var(--signal));
+  pointer-events: none;
+}
+.kiosk-hero .kpicto,
+.kiosk-hero svg {
+  display: block;
+  width: min(max(88px, 52%), 80%);
+  height: auto;
+  aspect-ratio: 1;
+}
+.kiosk-hero svg {
+  animation: kiosk-hold 3.2s ease-in-out infinite;
+}
+@keyframes kiosk-hold {
+  50% {
+    translate: 0 -4%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kiosk-hero svg {
+    animation: none;
+  }
+}
+.kpicto svg {
+  display: block;
+}
+
+@media (min-aspect-ratio: 1 / 1) {
+  .kstage[data-actions] .kcp {
+    grid-column: 1;
+    grid-row: 4;
+  }
+}

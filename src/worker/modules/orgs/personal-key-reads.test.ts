@@ -120,3 +120,31 @@ describe('write by a key', () => {
     );
   });
 });
+
+describe('roles read by a key', () => {
+  it('answers a personal org as an unknown org', async () => {
+    const k = await key(['platform:orgs']);
+    const id = await personalOrg();
+    await sameRefusal(k, `/api/v1/orgs/${id}/roles`, '/api/v1/orgs/no-such-org/roles');
+  });
+});
+
+describe('entitlements write ordering', () => {
+  it('answers a personal and an unknown org alike, whatever preset is named', async () => {
+    const k = await key(['platform:orgs']);
+    const id = await personalOrg();
+    const put = (org: string) =>
+      h.call(`${P}/orgs/${org}/entitlements`, {
+        method: 'PUT',
+        headers: k,
+        json: { expectedRevision: 1, preset: 'trial', overrides: {} },
+      });
+    const a = await put(id);
+    await expectProblem(a, 404, 'ORG_NOT_FOUND');
+    const b = await put('no-such-org');
+    expect(b.status).toBe(a.status);
+    expect(strip((await a.json()) as Record<string, unknown>)).toEqual(
+      strip((await b.json()) as Record<string, unknown>),
+    );
+  });
+});
