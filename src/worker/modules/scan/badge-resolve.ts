@@ -124,7 +124,7 @@ async function codeTarget(
   }
   // A QuadCode is typed: only a keyboard wedge, and never on a kiosk, reads one as a badge.
   const quadRefs =
-    method === 'wedge' && !isKioskRole(scope.burnAs?.role)
+    method === 'wedge' && !isKioskRole(scope.burnAs?.scanner?.deviceRole)
       ? await typedQuadRefs(ctx.env, scope.orgId, scope.mode, { method: 'manual', code: raw })
       : [];
   if (quadRefs.length > 0) {
