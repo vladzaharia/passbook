@@ -11,8 +11,6 @@ const NONCE = 'n0nce';
 const STATES: PageState[] = ['not-found', 'ended', 'no-access', 'failed', 'throttled'];
 const ACTION = '<a class="btn outline" href="/">Go to My passes</a>';
 const view = (html: string) => /<main class="sv-main">([\s\S]*)<\/main>/.exec(html)?.[1] ?? '';
-const h1 = (html: string) => /<h1[^>]*>([^<]*)<\/h1>/.exec(html)?.[1];
-const scene = (html: string) => /data-buddy=""[^>]*data-scene="([a-z]+)"/.exec(html)?.[1];
 
 describe('SSR state view', () => {
   // The SPA's own props for each state, written out here and not read from stateProps.

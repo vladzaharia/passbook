@@ -261,8 +261,6 @@ export function renderNotFoundPage(
     now,
   }: {
     what?: 'pass' | 'bundle';
-    /** Kept for callers; the card page carries no replay script. */
-    replay?: boolean;
     drop?: boolean;
     requestId?: string | undefined;
     now?: number | undefined;

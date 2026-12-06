@@ -67,7 +67,7 @@ holderPrintRoutes.get('/:token/print', async (c) => {
     return new Response(html, { headers: PRINT_HEADERS });
   } catch (error) {
     if (error instanceof AppError && error.status === 404)
-      return new Response(renderNotFoundPage(c.var.nonce, theme, { replay: false }), {
+      return new Response(renderNotFoundPage(c.var.nonce, theme, {}), {
         status: 404,
         headers: PRINT_HEADERS,
       });

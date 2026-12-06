@@ -7,11 +7,8 @@
  */
 import { renderToStaticMarkup } from 'react-dom/server';
 import type { OrgBrand } from '../../shared/contracts/brand.ts';
-import { type ErrorAction, errorCardCopy } from '../../shared/copy/error-card.ts';
-import { resolve } from '../../shared/errors/slugs.ts';
-import { supportCode } from '../../shared/support-code.ts';
-import { DEFAULT_TIME_ZONE } from '../../shared/time-zone.ts';
-import { formatDateTimeIn, formatZoneAbbr } from '../../web/lib/format.ts';
+import type { ErrorAction } from '../../shared/copy/error-card.ts';
+import { buildModel, supportHref } from '../../shared/error-card-model.ts';
 import cardCss from '../../web/ui/error-card/error-card.css?raw';
 import faceCss from '../../web/ui/error-card/error-card-face.css?raw';
 import stubCss from '../../web/ui/error-card/error-card-stub.css?raw';
@@ -99,49 +96,30 @@ function Still({ scene, theme }: { scene: string; theme: PageTheme }) {
   );
 }
 
-/**
- * The holder card's model, as ui/error-card/model.ts builds it: that file reads `document`, which
- * the Worker project cannot compile, so the few holder-only pieces are here.
- */
 function modelOf(input: ErrorCardPageInput) {
-  const row = resolve(input.slug ?? input.status);
-  const copy = errorCardCopy(row.slug, 'holder');
-  const name = input.brand?.name ?? '';
-  const vars: Record<string, string> = {
-    org: name || 'support',
-    time: 'the time on the status page',
-  };
-  const fill = (text: string) => text.replace(/\{(\w+)\}/g, (all, key: string) => vars[key] ?? all);
-  const when = input.now;
-  return {
-    row,
-    copy,
-    org: name,
-    title: fill(input.title ?? copy.title),
-    sentence: fill(input.sentence ?? copy.sentence),
-    supportCode: input.requestId ? supportCode(input.requestId) : '',
-    timeText:
-      when === undefined
-        ? ''
-        : `${formatDateTimeIn(when, DEFAULT_TIME_ZONE)} ${formatZoneAbbr(when, DEFAULT_TIME_ZONE)}`,
-    support: supportLink(input.brand),
-  };
+  const { brand } = input;
+  return buildModel(
+    {
+      slug: input.slug,
+      status: input.status,
+      audience: 'holder',
+      requestId: input.requestId,
+      title: input.title,
+      sentence: input.sentence,
+      org: {
+        name: brand?.name,
+        supportUrl: brand?.supportUrl ?? undefined,
+        supportEmail: brand?.supportEmail ?? undefined,
+      },
+    },
+    input.now ?? 0,
+  );
 }
 
 type CardModel = ReturnType<typeof modelOf>;
 
-/** An org's support link, only when it opens a web page or a mail: never javascript: or data:. */
-function supportLink(brand: OrgBrand | undefined): string | null {
-  const raw = brand?.supportUrl;
-  if (raw && URL.canParse(raw)) {
-    const u = new URL(raw);
-    if (u.protocol === 'https:' || u.protocol === 'mailto:') return u.href;
-  }
-  return brand?.supportEmail ? `mailto:${brand.supportEmail}` : null;
-}
-
 function CardPage({ input, m }: { input: ErrorCardPageInput; m: CardModel }) {
-  const link = m.support;
+  const link = supportHref(m);
   return (
     <>
       <div className="ec-stage" data-error-stage={m.row.slug} aria-hidden="true">
@@ -158,7 +136,11 @@ function CardPage({ input, m }: { input: ErrorCardPageInput; m: CardModel }) {
           <div className="ec-face">
             <div className="ec-top">
               <div className="ec-lockup">
-                {input.brand?.logo ? <OrgLogo brand={input.brand} /> : <b>{m.org || 'PassBook'}</b>}
+                {input.brand?.logo ? (
+                  <OrgLogo brand={input.brand} />
+                ) : (
+                  <b>{m.org.name || 'PassBook'}</b>
+                )}
               </div>
             </div>
             <h1 className="ec-title" id="ec-title">
@@ -195,7 +177,7 @@ function CardPage({ input, m }: { input: ErrorCardPageInput; m: CardModel }) {
                     <span>Support code</span> <b dir="ltr">{m.supportCode}</b>
                   </p>
                 ) : null}
-                {m.timeText ? (
+                {input.now !== undefined ? (
                   <dl className="ec-rows">
                     <div className="ec-row">
                       <dt>Time</dt>
@@ -207,7 +189,7 @@ function CardPage({ input, m }: { input: ErrorCardPageInput; m: CardModel }) {
             </div>
             <div className="ec-links">
               {link ? (
-                <a href={link}>{m.org ? `Contact ${m.org}` : 'Contact support'}</a>
+                <a href={link}>{m.org.name ? `Contact ${m.org.name}` : 'Contact support'}</a>
               ) : (
                 <span>Ask whoever issued your pass.</span>
               )}

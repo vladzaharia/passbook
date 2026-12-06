@@ -196,13 +196,10 @@ register(
       return new Response(html, { headers: presentationHeaders(model.expiresAt, rolling) });
     } catch (error) {
       if (error instanceof AppError && error.status === 404) {
-        return new Response(
-          renderNotFoundPage(c.var.nonce, theme, { what: 'bundle', replay: false }),
-          {
-            status: 404,
-            headers: PRESENTATION_HEADERS,
-          },
-        );
+        return new Response(renderNotFoundPage(c.var.nonce, theme, { what: 'bundle' }), {
+          status: 404,
+          headers: PRESENTATION_HEADERS,
+        });
       }
       throw error;
     }

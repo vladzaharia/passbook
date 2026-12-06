@@ -208,7 +208,7 @@ register(
     } catch (error) {
       if (error instanceof AppError && error.status === 404) {
         return new Response(
-          renderNotFoundPage(c.var.nonce, theme, { replay: false, drop: true, ...errorSeen(c) }),
+          renderNotFoundPage(c.var.nonce, theme, { drop: true, ...errorSeen(c) }),
           {
             status: 404,
             headers: PRESENTATION_HEADERS,
