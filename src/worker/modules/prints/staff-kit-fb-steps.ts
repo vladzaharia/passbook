@@ -1,12 +1,14 @@
 import type { PaperDrawing } from '../../../web/paper/drawing.ts';
 import { COLORS } from './pdf-kit.ts';
 import { type Box, codeChip } from './staff-kit-draw-fb.ts';
+import { drawHappened, happenedHeight, type StepKeys } from './staff-kit-fb-happened.ts';
 import type { Screen } from './staff-kit-fb-screens.ts';
 import { contentBottom, readableOn } from './staff-kit-furniture.ts';
 import { ruleColor, tickBox } from './staff-kit-guide.ts';
 import { PACK_COPY, type TagWords } from './staff-kit-practice-copy.ts';
 import {
   CODE_CLEAR,
+  CODES_PER_ROW,
   codeAreaMm,
   codeOuter,
   type Flow,
@@ -21,6 +23,8 @@ export interface KeyCode {
   drawing: PaperDrawing;
   key: string;
   name: string;
+  /** The pass code printed under a code that will not scan. */
+  caption?: string;
 }
 
 /** One step of a compact steps table. */
@@ -35,6 +39,10 @@ export interface SRow {
   tone?: keyof typeof VERDICT_COLORS;
   sound?: string;
   seeText?: string;
+  /** What happened, in its own column; a row with it and no verdict leaves You will see empty. */
+  happened?: string;
+  /** The Desk keys for this step, drawn above What happened. */
+  stepKeys?: StepKeys;
   /** A drawn screen beside the verdict, such as the Lobby tablet. */
   screen?: Screen;
   tick: boolean;
@@ -56,22 +64,45 @@ interface Cols {
   doW: number;
   seeX: number;
   seeW: number;
+  /** The What happened column; 0 wide when no row has one. */
+  hapX: number;
+  hapW: number;
   tick: number;
 }
 
-function cols(f: Flow): Cols {
+const wideOf = (rows: readonly SRow[]) => rows.some((r) => r.happened);
+
+function cols(f: Flow, wide: boolean): Cols {
   const { g } = f;
-  const rest = g.w - TICK_W - 2 * GAP;
-  const doW = rest * 0.54;
-  return { doX: g.x, doW, seeX: g.x + doW + GAP, seeW: rest - doW, tick: g.x + g.w - TICK_W };
+  const tick = g.x + g.w - TICK_W;
+  if (!wide) {
+    const rest = g.w - TICK_W - 2 * GAP;
+    const doW = rest * 0.54;
+    return { doX: g.x, doW, seeX: g.x + doW + GAP, seeW: rest - doW, hapX: tick, hapW: 0, tick };
+  }
+  const rest = g.w - TICK_W - 3 * GAP;
+  const doW = rest * 0.38;
+  const seeW = rest * 0.34;
+  const seeX = g.x + doW + GAP;
+  const hapX = seeX + seeW + GAP;
+  return { doX: g.x, doW, seeX, seeW, hapX, hapW: rest - doW - seeW, tick };
 }
 
-/** How many codes fit across one strip row with 0.75 in between their symbols (quiet zones are clear paper). */
+/** Codes across one strip row: at most 3, 1.5 in between their symbols (quiet zones are clear paper). */
 function perRow(f: Flow): number {
   let n = 1;
-  while (n < 6 && f.g.w / (n + 1) - area(f) >= CODE_CLEAR) n++;
+  while (n < CODES_PER_ROW && f.g.w / (n + 1) - area(f) >= CODE_CLEAR - 1e-6) n++;
   return n;
 }
+
+/** The label lines under a code: key chip and name, then the pass code of a damaged one. */
+const LABEL = 6.5;
+const captionH = (f: Flow, codes: readonly KeyCode[]) =>
+  codes.some((c) => c.caption) ? f.page.pen.lineHeight(typeStyle('code', f.meta.size)) + 1 : 0;
+
+/** Strip rows start this far apart: 1.5 in between symbols, and room for the labels. */
+const pitch = (f: Flow, outer: number, codes: readonly KeyCode[]) =>
+  Math.max(area(f) + CODE_CLEAR, outer + LABEL + captionH(f, codes) + 2);
 
 /** The height of the strip for `codes`, 0 when there are none. */
 export function stripHeight(f: Flow, codes: readonly KeyCode[]): number {
@@ -79,8 +110,7 @@ export function stripHeight(f: Flow, codes: readonly KeyCode[]): number {
   if (!c0) return 0;
   const outer = codeOuter(c0.drawing, area(f)).outer;
   const rows = Math.ceil(codes.length / perRow(f));
-  const one = outer + 6.5;
-  return rows * one + (rows - 1) * (CODE_CLEAR - 6.5) + 3;
+  return (rows - 1) * pitch(f, outer, codes) + outer + LABEL + captionH(f, codes) + 3;
 }
 
 /** The codes of a page in even cells across the top, each with its key chip and name centred under it. */
@@ -91,33 +121,48 @@ export function keyStrip(f: Flow, codes: readonly KeyCode[]): void {
   const n = Math.min(codes.length, perRow(f));
   const cell = f.g.w / n;
   const cap = typeStyle('caption', f.meta.size);
+  const mono = { ...typeStyle('code', f.meta.size), color: COLORS.ink };
   const acc = ruleColor(f.meta);
+  const y0 = f.codeY('L', f.y);
   codes.forEach((c, i) => {
-    if (i > 0 && i % n === 0) f.y += outer + 6.5 + CODE_CLEAR - 6.5;
+    const y = y0 + Math.floor(i / n) * pitch(f, outer, codes);
     const cx = f.g.x + (i % n) * cell + cell / 2;
-    const y = f.codeY('L', f.y);
     putCode(f.page, c.drawing, cx - outer / 2, y, area(f), f.meta.accent);
     const kw = f.page.pen.measure(c.key, { ...typeStyle('eyebrow'), upper: false }) + 3;
     const nw = f.page.pen.measure(c.name, cap);
     const lx = cx - (kw + 1.5 + nw) / 2;
     codeChip(f.page, c.key, lx, y + outer + 1.5, acc);
     f.page.text(c.name, lx + kw + 1.5, y + outer + 1.5 + (4 - f.page.pen.lineHeight(cap)) / 2, cap);
-    if (i % n === n - 1 || i === codes.length - 1) f.noteCode('L', y + outer);
+    if (c.caption) f.page.text(c.caption, cx - cell / 2, y + outer + LABEL, mono, 'center', cell);
+    f.noteCode('L', y + outer);
   });
-  f.y += outer + 6.5 + 3;
+  f.y = y0 + stripHeight(f, codes);
 }
 
-function head(f: Flow, c: Cols): void {
+function head(f: Flow, c: Cols, keyed: boolean): void {
   const eye = typeStyle('eyebrow');
   const lh = f.page.pen.lineHeight(eye);
   f.page.text(`${TABLE_COPY.step} · ${PACK_COPY.do}`, c.doX, f.y, eye, 'left', c.doW);
   f.page.text(PACK_COPY.see, c.seeX, f.y, eye, 'left', c.seeW);
+  const lines = c.hapW > 0 ? f.page.para(hapLabel(keyed), c.hapX, f.y, c.hapW, eye, 2) : lh;
   f.page.text(PACK_COPY.trainer, c.tick, f.y, eye, 'left', TICK_W);
-  f.page.line(f.g.x, f.y + lh + 1, f.g.x + f.g.w, f.y + lh + 1, ruleColor(f.meta), pt(1.5));
-  f.y += lh + 2.5;
+  const h = Math.max(lh, lines);
+  f.page.line(f.g.x, f.y + h + 1, f.g.x + f.g.w, f.y + h + 1, ruleColor(f.meta), pt(1.5));
+  f.y += h + 2.5;
 }
 
-export const headHeight = (f: Flow): number => f.page.pen.lineHeight(typeStyle('eyebrow')) + 2.5;
+const hapLabel = (keyed: boolean) =>
+  keyed ? `${PACK_COPY.keys} · ${PACK_COPY.happened}` : PACK_COPY.happened;
+
+/** The table head's height: two lines when the What happened label wraps. */
+export const headHeight = (f: Flow, rows: readonly SRow[] = []): number => {
+  const eye = typeStyle('eyebrow');
+  const c = cols(f, wideOf(rows));
+  const lines = c.hapW > 0 ? f.page.pen.wrap(hapLabel(keyedOf(rows)), c.hapW, eye, 2).length : 1;
+  return lines * f.page.pen.lineHeight(eye) + 2.5;
+};
+
+const keyedOf = (rows: readonly SRow[]) => rows.some((r) => r.stepKeys);
 
 const textX = (c: Cols) => c.doX + DISC + 2.2;
 
@@ -131,8 +176,8 @@ function keysWidth(f: Flow, r: SRow): number {
 }
 
 /** The height of one row. */
-export function rowHeight(f: Flow, r: SRow): number {
-  const c = cols(f);
+export function rowHeight(f: Flow, r: SRow, wide = false): number {
+  const c = cols(f, wide);
   const pen = f.page.pen;
   const s = f.meta.size;
   const body = typeStyle('body', s);
@@ -150,7 +195,8 @@ export function rowHeight(f: Flow, r: SRow): number {
   if (r.tag) right = tagFit(f.page, r.tag, sw, s) + (r.sound ? 1 + pen.lineHeight(cap) : 0);
   else if (r.seeText) right = pen.wrap(r.seeText, sw, cap, 10).length * pen.lineHeight(cap);
   if (r.screen) right = Math.max(right, SCREEN_W * 0.62);
-  return Math.max(DISC, left, right) + 2 * PAD;
+  const hap = r.happened && c.hapW > 0 ? happenedHeight(f, c.hapW, r.happened, r.stepKeys) : 0;
+  return Math.max(DISC, left, right, hap) + 2 * PAD;
 }
 
 function drawRow(f: Flow, c: Cols, r: SRow): void {
@@ -160,7 +206,7 @@ function drawRow(f: Flow, c: Cols, r: SRow): void {
   const body = typeStyle('body', s);
   const cap = typeStyle('caption', s);
   const act = typeStyle('action', s);
-  const h = rowHeight(f, r);
+  const h = rowHeight(f, r, c.hapW > 0);
   const top = f.y + PAD;
   pg.rect({ x: c.doX, y: top, w: DISC, h: DISC }, { fill: f.meta.accent, r: DISC / 2 });
   const ds = typeStyle('action', s, readableOn(f.meta.accent));
@@ -197,6 +243,7 @@ function drawRow(f: Flow, c: Cols, r: SRow): void {
       pg.text(r.sound, sx + 4.5, top + bh + 1, cap);
     }
   } else if (r.seeText) pg.para(r.seeText, sx, top, sw, cap, 10);
+  if (r.happened && c.hapW > 0) drawHappened(f, c.hapX, top, c.hapW, r.happened, r.stepKeys);
   if (r.tick) tickBox(pg, c.tick + (TICK_W - pt(10)) / 2, top + 0.5, ruleColor(f.meta));
   else pg.text(TABLE_COPY.read, c.tick, top + 0.5, cap, 'center', TICK_W);
   pg.line(f.g.x, f.y + h, f.g.x + f.g.w, f.y + h, COLORS.hair, pt(0.5));
@@ -218,6 +265,7 @@ export function stepPages(
     before?: (rows: readonly SRow[]) => void;
   } = {},
 ): void {
+  const wide = wideOf(rows);
   let i = 0;
   let first = true;
   while (i < rows.length) {
@@ -225,14 +273,14 @@ export function stepPages(
     first = false;
     let j = i;
     let codes: KeyCode[] = [];
-    const free = room(f) - headHeight(f) - 2;
+    const free = room(f) - headHeight(f, rows) - 2;
     for (let r = rows[j]; r; r = rows[j]) {
       const next = [...codes, ...r.codes];
       const span = rows.slice(i, j + 1);
       const used =
         stripHeight(f, next) +
         (opts.extra?.(span) ?? 0) +
-        span.reduce((a, r) => a + rowHeight(f, r), 0);
+        span.reduce((a, r) => a + rowHeight(f, r, wide), 0);
       if (used > free && j > i) break;
       codes = next;
       j++;
@@ -240,8 +288,8 @@ export function stepPages(
     const page = rows.slice(i, j);
     keyStrip(f, codes);
     opts.before?.(page);
-    const c = cols(f);
-    head(f, c);
+    const c = cols(f, wide);
+    head(f, c, keyedOf(rows));
     for (const r of page) drawRow(f, c, r);
     f.y += 3;
     i = j;

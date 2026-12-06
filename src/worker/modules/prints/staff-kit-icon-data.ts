@@ -258,4 +258,6 @@ export const ICON_PATHS: Readonly<Record<string, readonly string[]>> = {
     'M16 9a5 5 0 0 1 0 6',
     'M19.364 18.364a9 9 0 0 0 0-12.728',
   ],
+  command: ['M15 6v12a3 3 0 1 0 3-3H6a3 3 0 1 0 3 3V6a3 3 0 1 0-3 3h12a3 3 0 1 0-3-3'],
+  'corner-down-left': ['M20 4v7a4 4 0 0 1-4 4H4', 'm9 10-5 5 5 5'],
 };

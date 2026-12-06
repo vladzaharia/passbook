@@ -1,7 +1,7 @@
 import { CHAPTER_COPY } from '../../../shared/copy/scan-practice.ts';
 import { MODULE_COPY } from '../../../shared/copy/scan-practice-modules.ts';
 import { PRESET_COPY } from '../../../shared/copy/scan-practice-presets.ts';
-import { PERSONAS, type PersonaId } from '../../../shared/staff-training/personas.ts';
+import type { PersonaId } from '../../../shared/staff-training/personas.ts';
 import { MODULE_STEPS } from '../../../shared/staff-training/rounds.ts';
 import { COLORS } from './pdf-kit.ts';
 import { KIT_PRINT_COPY } from './staff-kit-copy.ts';
@@ -18,7 +18,14 @@ import {
   putCode,
 } from './staff-kit-practice-flow.ts';
 import type { PracticeInput } from './staff-kit-practice-input.ts';
-import { personaCode, stepsOf, stepWords, TEXT } from './staff-kit-practice-rounds.ts';
+import {
+  personaCode,
+  personaKey,
+  personaName,
+  stepsOf,
+  stepWords,
+  TEXT,
+} from './staff-kit-practice-rounds.ts';
 import { chip, TABLE_COPY } from './staff-kit-practice-table.ts';
 import { tagBox, tagFit } from './staff-kit-tag.ts';
 import { pt, typeStyle, type VERDICT_COLORS } from './staff-kit-tokens.ts';
@@ -54,8 +61,6 @@ interface ReadCard {
   body: string;
 }
 
-const shortName = (p: PersonaId): string => (PERSONAS[p].name ?? p).replace(/ Practice$/, '');
-
 /** The chapters the scanner round had no room for. */
 function chapters(input: PracticeInput): Chapter[] {
   const inRound = new Set(stepsOf('scanner', input).map((s) => s.id));
@@ -69,13 +74,15 @@ function chapters(input: PracticeInput): Chapter[] {
     const codes: KeyCode[] = [];
     for (const p of step?.passes.length ? step.passes : [persona]) {
       const c = personaCode(input, p);
-      if (c) codes.push({ drawing: c.drawing, key: PERSONAS[p].label ?? p, name: shortName(p) });
+      if (c) codes.push({ drawing: c.drawing, key: personaKey(p), name: personaName(p) });
     }
     const copy = step ? TEXT[step.id] : undefined;
     const doText = copy
       ? fillExample(copy.instruction, { scenario, n: '3', action: 'Check in' })
       : (MODULE_COPY[m].guide?.body ?? '');
-    const v = step?.verdict ? stepWords(step.id, step.verdict, template) : null;
+    const v = step?.verdict
+      ? stepWords(step.id, step.verdict, template, PRESET_COPY[input.preset].opens)
+      : null;
     out.push({
       title: CHAPTER_COPY[m],
       path: [MORE_COPY.path, CHAPTER_COPY[m]],
@@ -123,7 +130,13 @@ function cards(f: Flow, w: number) {
   const seeH = (c: Chapter) =>
     c.tag ? tagFit(p, c.tag, iw, s) : c.seeText ? p.pen.paraHeight(c.seeText, iw, cap) : 0;
   const tx = PAD + IC + 3;
+  const codeTop = (c: Chapter) =>
+    PAD + p.pen.paraHeight(c.title, iw, head) + p.pen.lineHeight(path) + 3;
   return {
+    area,
+    codeTop,
+    /** From the first code's top to the last code's symbol bottom. */
+    codesH: (c: Chapter) => codeH(c) - CHIP,
     chapterH: (c: Chapter) =>
       2 * PAD +
       p.pen.paraHeight(c.title, iw, head) +
@@ -185,18 +198,27 @@ export function morePage(f: Flow, input: PracticeInput): void {
   if (chs.length === 0 && reads.length === 0) return;
   f.start(TABLE_COPY.more);
   chip(f, TABLE_COPY.read);
-  const w = (f.g.w - 2 * GAP) / 3;
+  // Three columns when their codes sit 1.5 in apart, else two.
+  const three = (f.g.w - 2 * GAP) / 3;
+  const n = three + GAP - cards(f, three).area >= CODE_CLEAR ? 3 : 2;
+  const w = (f.g.w - (n - 1) * GAP) / n;
   const k = cards(f, w);
-  const tops = [f.y, f.y, f.y];
-  const place = (h: number): [number, number] => {
+  const tops = Array.from({ length: n }, () => f.y);
+  /** Where the last code in each column ends: the next one starts 1.5 in below it. */
+  const codeEnd = tops.map(() => Number.NEGATIVE_INFINITY);
+  const place = (h: number, code?: { top: number; h: number }): [number, number] => {
     const col = tops.indexOf(Math.min(...tops));
-    const y = tops[col] ?? f.y;
+    let y = tops[col] ?? f.y;
+    if (code) {
+      y = Math.max(y, (codeEnd[col] ?? 0) + CODE_CLEAR - code.top);
+      codeEnd[col] = y + code.h;
+    }
     tops[col] = y + h + GAP;
     return [f.g.x + col * (w + GAP), y];
   };
   for (const c of chs) {
     const h = k.chapterH(c);
-    const [x, y] = place(h);
+    const [x, y] = place(h, c.codes.length ? { top: k.codeTop(c), h: k.codesH(c) } : undefined);
     k.chapter(c, x, y, h);
   }
   for (const r of reads) {

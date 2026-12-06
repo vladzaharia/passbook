@@ -7,6 +7,7 @@ import { codeShapes, rasterize, readPdf } from '../../worker/modules/prints/pdf-
 import type { RenderOptions } from '../../worker/modules/prints/pdf-render.ts';
 import { renderPracticePack } from '../../worker/modules/prints/staff-kit-practice.ts';
 import { practiceInput } from '../../worker/modules/prints/staff-kit-practice-fixtures.ts';
+import { DAMAGED } from '../../worker/modules/prints/staff-kit-practice-rounds.ts';
 
 const require = createRequire(import.meta.url);
 const assets = {
@@ -34,7 +35,9 @@ describe('the codes in a Practice pack', () => {
       ...Object.values(input.codes.byTemplate),
       input.codes.notFound,
     ]);
+    const damaged = input.codes.byPersona[DAMAGED];
     let decoded = 0;
+    let unread = 0;
     const bytes = await renderPracticePack(assets, input, { greyscale: false });
     for (const page of await readPdf(bytes)) {
       for (let n = 0; ; n++) {
@@ -45,10 +48,16 @@ describe('the codes in a Practice pack', () => {
           { data, width, height, colorSpace: 'srgb' as const },
           { formats: ['QRCode'], tryHarder: true },
         );
-        expect(hit && known.has(hit.text)).toBe(true);
+        if (!hit) {
+          unread++;
+          continue;
+        }
+        expect(known.has(hit.text) && hit.text !== damaged).toBe(true);
         decoded++;
       }
     }
     expect(decoded).toBeGreaterThan(10);
+    // Only the "won't scan" code is printed unreadable, once.
+    expect(unread).toBe(1);
   });
 });

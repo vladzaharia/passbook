@@ -10,6 +10,7 @@ import type { KitPage } from './staff-kit-model.ts';
 import { PACK_COPY, SOUND, type TagWords } from './staff-kit-practice-copy.ts';
 import {
   CODE_CLEAR,
+  CODES_PER_ROW,
   codeAreaMm,
   codeOuter,
   type Flow,
@@ -125,7 +126,7 @@ export function tagUnit(
   };
 }
 
-/** Practice codes in a row across the page, 0.75 in apart, each with its label under it. */
+/** Practice codes in rows of at most 3 across the page, 1.5 in apart, each with its label under it. */
 export function codeStrip(
   f: Flow,
   codes: readonly { drawing: PaperDrawing; label: string }[],
@@ -138,15 +139,15 @@ export function codeStrip(
   const h = outer + f.page.pen.lineHeight(lab) + 3;
   f.need(h);
   // Rows as even as the width allows (4 codes go 4 across or 2 and 2, never 3 and 1).
-  // 0.75 in between symbols: the quiet zones count as clear paper.
+  // 1.5 in between symbols: the quiet zones count as clear paper.
   const clear = CODE_CLEAR - (outer - area);
-  const fit = Math.max(1, Math.floor((f.g.w + clear) / (outer + clear)));
+  const fit = Math.min(CODES_PER_ROW, Math.max(1, Math.floor((f.g.w + clear) / (outer + clear))));
   const per = Math.ceil(codes.length / Math.ceil(codes.length / fit));
   const gap = per > 1 ? Math.min(CODE_CLEAR + 6, (f.g.w - per * outer) / (per - 1)) : 0;
   let x = f.g.x;
   codes.forEach((c, i) => {
     if (i > 0 && i % per === 0) {
-      f.y += h + CODE_CLEAR - 3;
+      f.y += Math.max(h, area + CODE_CLEAR);
       f.need(h);
       x = f.g.x;
     }

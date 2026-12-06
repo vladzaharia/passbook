@@ -3,7 +3,6 @@ import { ROLE_NAME } from '../../../shared/copy/scan-practice-cards.ts';
 import { PRESET_COPY } from '../../../shared/copy/scan-practice-presets.ts';
 import { BUDDY_MM, BUDDY_RATIO, type BuddyPose } from '../../../shared/paper-buddy.ts';
 import {
-  PERSONAS,
   type PersonaId,
   PRACTICE_GUEST_EMAIL,
   PRACTICE_MANAGER_PIN,
@@ -13,6 +12,7 @@ import { fillLine } from './staff-kit-draw-fb.ts';
 import { approvalStep } from './staff-kit-fb-approval.ts';
 import { DESK_INPUTS, deskInputs } from './staff-kit-fb-desk-inputs.ts';
 import { greenlit } from './staff-kit-fb-greenlight.ts';
+import { DESK_KEYS } from './staff-kit-fb-happened.ts';
 import { lobbyScreen } from './staff-kit-fb-lobby.ts';
 import { type KeyCode, type SRow, stepPages } from './staff-kit-fb-steps.ts';
 import { contentBottom } from './staff-kit-furniture.ts';
@@ -23,6 +23,8 @@ import type { PracticeInput } from './staff-kit-practice-input.ts';
 import {
   happenedOf,
   personaCode,
+  personaKey,
+  personaName,
   type RoundId,
   roundName,
   stepsOf,
@@ -54,7 +56,17 @@ const ROLE_BY_ROUND = {
   kiosk: 'kiosk',
 } as const;
 
-const shortName = (p: PersonaId): string => (PERSONAS[p].name ?? p).replace(/ Practice$/, '');
+/** Personas with no code of their own that a step has the staffer type: Drew by name, Morgan by email. Sam is the manager and is never typed. */
+const TYPED: Partial<Record<PersonaId, string>> = {
+  drew: personaName('drew').toLowerCase(),
+  morgan: PRACTICE_GUEST_EMAIL,
+};
+
+/** Rounds whose table has its own What happened column. */
+const HAPPENED_COLUMN: ReadonlySet<RoundId> = new Set(['scanner', 'desk']);
+
+/** "family · 4." never leaves the number alone on a line: the spaces around a dot before a count do not break. */
+const keepCount = (t: string): string => t.replace(/ · (\d)/g, '\u00A0·\u00A0$1');
 
 /** The compact rows of one round: keys name the codes, the strip on top carries them. */
 export function roundRows(input: PracticeInput, id: RoundId): SRow[] {
@@ -75,38 +87,46 @@ export function roundRows(input: PracticeInput, id: RoundId): SRow[] {
     const notes: string[] = [];
     const same: string[] = [];
     for (const p of s.passes) {
-      const key = { key: PERSONAS[p].label ?? p, name: shortName(p) };
       const seen = shown.get(p);
       if (seen !== undefined) {
+        const key = { key: personaKey(p), name: personaName(p) };
         keys.push(key);
         same.push(`${key.key}, ${TABLE_COPY.step} ${seen}`);
         continue;
       }
       const c = rehearse ? personaCode(input, p) : null;
+      const typed = TYPED[p];
       if (c) {
+        const key = { key: personaKey(p), name: personaName(p) };
         keys.push(key);
-        codes.push({ drawing: c.drawing, ...key });
+        codes.push({ drawing: c.drawing, ...key, ...(c.caption ? { caption: c.caption } : {}) });
         shown.set(p, n);
-      } else if (rehearse && p === 'morgan')
-        notes.push(PACK_COPY.type.replace('{name}', PRACTICE_GUEST_EMAIL));
-      else if (rehearse && PERSONAS[p].name)
-        notes.push(PACK_COPY.type.replace('{name}', shortName(p).toLowerCase()));
+      } else if (rehearse && typed) notes.push(PACK_COPY.type.replace('{name}', typed));
     }
     if (same.length) notes.unshift(`${TABLE_COPY.sameCode}: ${same.join(' · ')}`);
     if (s.id === 'desk.scan') notes.push(DESK_INPUTS.scanNote);
-    const w = s.verdict ? stepWords(s.id, s.verdict, template) : null;
+    const w = s.verdict ? stepWords(s.id, s.verdict, template, preset.opens) : null;
     const v = w ? { ...w, head: greenlit(w.head), sub: greenlit(w.sub) } : null;
     const screen = id === 'kiosk' ? lobbyScreen(s.id) : undefined;
+    const happened = words(happenedOf(s.id, fillExample(copy.happened, { scenario, n: '3' })));
+    const own = HAPPENED_COLUMN.has(id);
+    const stepKeys = id === 'desk' ? DESK_KEYS[s.id] : undefined;
     rows.push({
       disc: id === 'approval' ? String.fromCharCode(64 + n) : String(n),
       title: words(copy.title),
       icon: s.icon,
       keys,
-      doText: words(fillExample(copy.instruction, { scenario, n: '3', action: 'Check in' })),
+      doText: keepCount(
+        words(fillExample(copy.instruction, { scenario, n: '3', action: 'Check in' })),
+      ),
       notes,
       ...(v && s.verdict
         ? { tag: v, tone: s.verdict.tone, sound: SOUND[s.verdict.tone] }
-        : { seeText: words(happenedOf(s.id, fillExample(copy.happened, { scenario, n: '3' }))) }),
+        : own
+          ? {}
+          : { seeText: happened }),
+      ...(own ? { happened } : {}),
+      ...(stepKeys ? { stepKeys } : {}),
       ...(screen ? { screen } : {}),
       tick: rehearse,
       codes,
