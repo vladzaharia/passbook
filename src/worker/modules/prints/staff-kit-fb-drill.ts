@@ -6,6 +6,7 @@ import { GUIDE_SITUATION_ICONS } from '../../../shared/staff-training/situations
 import { COLORS } from './pdf-kit.ts';
 import { KIT_PRINT_COPY } from './staff-kit-copy.ts';
 import { miniTag } from './staff-kit-draw-fb.ts';
+import { greenlit } from './staff-kit-fb-greenlight.ts';
 import { contentBottom } from './staff-kit-furniture.ts';
 import { ruleColor } from './staff-kit-guide.ts';
 import { PACK_COPY, verdictWords } from './staff-kit-practice-copy.ts';
@@ -138,11 +139,11 @@ function situations(input: PracticeInput): Sit[] {
       when: Boolean(input.lobby),
     },
     {
-      title: POCKET_ROW_COPY.needs_manager.title,
+      title: greenlit(POCKET_ROW_COPY.needs_manager.title),
       quote: 'Can you just let me in?',
       icon: 'shield-user',
       reason: 'needs_approval',
-      answer: POCKET_ROW_COPY.needs_manager.body,
+      answer: greenlit(POCKET_ROW_COPY.needs_manager.body),
       when: mods.has('approval'),
     },
     {
@@ -151,7 +152,7 @@ function situations(input: PracticeInput): Sit[] {
       scene: true,
       icon: 'siren',
       reason: 'needs_approval',
-      answer: POCKET_ROW_COPY.needs_manager.body,
+      answer: greenlit(POCKET_ROW_COPY.needs_manager.body),
       when: mods.has('approval'),
     },
     {
@@ -239,10 +240,10 @@ export function drillPage(f: Flow, input: PracticeInput): void {
     ),
   );
   const room = contentBottom(f.g) - f.y;
-  const total = inner.reduce((a, b) => a + b + 5, 0);
-  const pad = total < room ? Math.min(9, (room - total) / rows.length) : 0;
+  const sum = inner.reduce((a, b) => a + b, 0);
+  const pad = Math.max(2.4, Math.min(14, (room - sum) / rows.length));
   rows.forEach((s, i) => {
-    const h = (inner[i] ?? 0) + 5 + pad;
+    const h = (inner[i] ?? 0) + pad;
     if (f.y + h > contentBottom(f.g)) {
       f.next();
       head();

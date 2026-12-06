@@ -1,5 +1,6 @@
 import type { RuleTone } from '../../../shared/staff-training/rule.ts';
 import { COLORS } from './pdf-kit.ts';
+import { greenlit } from './staff-kit-fb-greenlight.ts';
 import { readableOn } from './staff-kit-furniture.ts';
 import type { KitPage } from './staff-kit-model.ts';
 import type { TagWords } from './staff-kit-practice-copy.ts';
@@ -166,11 +167,12 @@ export function codeChip(
 /** A verdict tag sized for a drawn screen or a dense list; grows with its words. Returns its height. */
 export function miniTag(
   page: KitPage,
-  t: TagWords,
+  words: TagWords,
   tone: RuleTone,
   b: Omit<Box, 'h'>,
   size: Size = 'standard',
 ): number {
+  const t = { ...words, head: greenlit(words.head), sub: greenlit(words.sub) };
   const s = 4.2;
   const head = capB(size);
   const sub = cap(size);
@@ -221,19 +223,4 @@ export function fillLine(page: KitPage, x: number, y: number, w: number, label: 
   const lw = page.text(label, x, y, st);
   const ly = y + page.pen.lineHeight(st) - 0.4;
   page.line(x + lw + 1.5, ly, x + w, ly, COLORS.ink, pt(0.75));
-}
-
-/** Cut marks at the four corners of `b`, outside it. */
-export function cropMarks(page: KitPage, b: Box): void {
-  const l = 4;
-  const o = 1.5;
-  for (const [cx, cy, dx, dy] of [
-    [b.x, b.y, -1, -1],
-    [b.x + b.w, b.y, 1, -1],
-    [b.x, b.y + b.h, -1, 1],
-    [b.x + b.w, b.y + b.h, 1, 1],
-  ] as const) {
-    page.line(cx + dx * o, cy, cx + dx * (o + l), cy, COLORS.ink, pt(0.5));
-    page.line(cx, cy + dy * o, cx, cy + dy * (o + l), COLORS.ink, pt(0.5));
-  }
 }

@@ -46,8 +46,8 @@ export const scanScreen =
       foot -= 1.5;
     }
     if (note) {
-      foot -= page.pen.lineHeight(capB) + 0.6;
-      page.text(note, s.x + 1, foot, capB);
+      foot -= page.pen.paraHeight(note, s.w - 2, capB) + 0.6;
+      page.para(note, s.x + 1, foot, s.w - 2, capB);
       foot -= 1;
     }
     const top = s.y + 3;

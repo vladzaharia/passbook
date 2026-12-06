@@ -7,6 +7,7 @@ import { PERSONAS } from '../../../shared/staff-training/personas.ts';
 import { verdict } from '../../../shared/staff-training/rule.ts';
 import { arrow, barNote, tablet } from './staff-kit-draw-fb.ts';
 import { buddyFit } from './staff-kit-fb-cols.ts';
+import { GREENLIGHT, greenlit } from './staff-kit-fb-greenlight.ts';
 import {
   listScreen,
   phoneRow,
@@ -33,7 +34,7 @@ export const ASK_COPY = {
   types: 'Types their own PIN.',
   notApproved: 'Not approved? The scan stays as it was.',
   wait: 'The guest waits',
-  keep: 'Keep scanning the line.',
+  keep: 'After {ask}, the tag reads {waiting}. Keep scanning the line.',
   lobby: 'The Lobby asks',
   goLobby: 'Go to the Lobby.',
   never: 'Never say or type a PIN on someone’s phone.',
@@ -45,28 +46,29 @@ export const ASK_COPY = {
 export const asksForHelp = (input: PracticeInput): boolean =>
   input.door.modules.includes('approval');
 
-/** Ask a manager: the Manager PIN in four drawn screens, the guest's wait, the Lobby's ask and the one rule. */
+/** Get a Greenlight: Enter PIN in four drawn screens, the guest's wait, the Lobby's ask and the one rule. */
 export function askPage(f: Flow, input: PracticeInput): void {
   f.start(SCAN_HELP_COPY.requester.ask, true, MEET_COPY.part.real);
   chip(f, TABLE_COPY.read);
   const acc = ruleColor(f.meta);
   const pin = SCAN_TRAY_COPY.pin;
   const template = input.templates[0]?.name ?? 'Pass';
-  const needs = verdictWords(verdict('needs_approval'), { template });
+  const raw = verdictWords(verdict('needs_approval'), { template });
+  const needs = { ...raw, head: greenlit(raw.head), sub: greenlit(raw.sub) };
   const inWords = verdictWords({ tone: 'green', word: 'checkedIn' }, { template });
   const approves = fillWith(pin.approves, { action: KIOSK_COPY.code.checkIn });
   const inHead = RULE_COPY.in.heading.split(' · ')[1] ?? inWords.head;
-  heading(f, pin.title, ASK_COPY.inPerson);
+  heading(f, GREENLIGHT.get, ASK_COPY.inPerson);
   f.y += 1;
   const items = [
     {
-      screen: scanScreen({ words: needs, tone: 'yellow' }, pin.title),
+      screen: scanScreen({ words: needs, tone: 'yellow' }, GREENLIGHT.pin),
       head: ASK_COPY.you,
-      body: fillWith(ASK_COPY.youLine, { pin: pin.title }),
+      body: fillWith(ASK_COPY.youLine, { pin: GREENLIGHT.pin }),
     },
     {
       screen: listScreen(
-        pin.title,
+        GREENLIGHT.pinTitle,
         approves,
         [PERSONAS.sam.name ?? '', PERSONAS.morgan.name ?? ''],
         pin.choose,
@@ -75,7 +77,7 @@ export function askPage(f: Flow, input: PracticeInput): void {
       body: fillWith(ASK_COPY.comes, { choose: pin.choose }),
     },
     {
-      screen: pinScreen(pin.title, PERSONAS.sam.name ?? '', 4),
+      screen: pinScreen(GREENLIGHT.pinTitle, PERSONAS.sam.name ?? '', 4),
       head: ASK_COPY.manager,
       body: ASK_COPY.types,
     },
@@ -84,7 +86,7 @@ export function askPage(f: Flow, input: PracticeInput): void {
         { words: inWords, tone: 'green' },
         undefined,
         false,
-        fillWith(pin.approvedBy, { staff: PERSONAS.sam.name ?? '' }),
+        greenlit(fillWith(pin.approvedBy, { staff: PERSONAS.sam.name ?? '' })),
       ),
       head: inHead,
       body: ASK_COPY.notApproved,
@@ -128,7 +130,8 @@ function waitAndLobby(f: Flow, input: PracticeInput): void {
   };
   let y = col(f.g.x, ASK_COPY.wait);
   y += f.page.para(`“${GUEST_SENTENCES.waiting}”`, f.g.x, y, w, quote) + 1;
-  y += f.page.para(ASK_COPY.keep, f.g.x, y, w, body);
+  const keep = fillWith(ASK_COPY.keep, { ask: GREENLIGHT.ask, waiting: GREENLIGHT.waiting });
+  y += f.page.para(keep, f.g.x, y, w, body);
   let bottom = y;
   if (lobby) {
     const x = f.g.x + w + gap;

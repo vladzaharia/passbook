@@ -11,6 +11,8 @@ import {
 import { COLORS } from './pdf-kit.ts';
 import { fillLine } from './staff-kit-draw-fb.ts';
 import { approvalStep } from './staff-kit-fb-approval.ts';
+import { DESK_INPUTS, deskInputs } from './staff-kit-fb-desk-inputs.ts';
+import { greenlit } from './staff-kit-fb-greenlight.ts';
 import { lobbyScreen } from './staff-kit-fb-lobby.ts';
 import { type KeyCode, type SRow, stepPages } from './staff-kit-fb-steps.ts';
 import { contentBottom } from './staff-kit-furniture.ts';
@@ -60,7 +62,7 @@ export function roundRows(input: PracticeInput, id: RoundId): SRow[] {
   const scenario = id === 'scanner' ? preset.scanner : preset.desk;
   const template = input.templates[0]?.name ?? 'Pass';
   const readFrom = READ_FROM[id] ?? Number.POSITIVE_INFINITY;
-  const words = id === 'kiosk' ? lobbyWords : (t: string) => t;
+  const words = (t: string) => greenlit(id === 'kiosk' ? lobbyWords(t) : t);
   const shown = new Map<PersonaId, number>();
   const rows: SRow[] = [];
   stepsOf(id, input).forEach((s, i) => {
@@ -71,12 +73,13 @@ export function roundRows(input: PracticeInput, id: RoundId): SRow[] {
     const keys: { key: string; name: string }[] = [];
     const codes: KeyCode[] = [];
     const notes: string[] = [];
+    const same: string[] = [];
     for (const p of s.passes) {
       const key = { key: PERSONAS[p].label ?? p, name: shortName(p) };
       const seen = shown.get(p);
       if (seen !== undefined) {
         keys.push(key);
-        notes.push(`${TABLE_COPY.sameCode}: ${key.key}, ${TABLE_COPY.step} ${seen}`);
+        same.push(`${key.key}, ${TABLE_COPY.step} ${seen}`);
         continue;
       }
       const c = rehearse ? personaCode(input, p) : null;
@@ -89,7 +92,10 @@ export function roundRows(input: PracticeInput, id: RoundId): SRow[] {
       else if (rehearse && PERSONAS[p].name)
         notes.push(PACK_COPY.type.replace('{name}', shortName(p).toLowerCase()));
     }
-    const v = s.verdict ? stepWords(s.id, s.verdict, template) : null;
+    if (same.length) notes.unshift(`${TABLE_COPY.sameCode}: ${same.join(' · ')}`);
+    if (s.id === 'desk.scan') notes.push(DESK_INPUTS.scanNote);
+    const w = s.verdict ? stepWords(s.id, s.verdict, template) : null;
+    const v = w ? { ...w, head: greenlit(w.head), sub: greenlit(w.sub) } : null;
     const screen = id === 'kiosk' ? lobbyScreen(s.id) : undefined;
     rows.push({
       disc: id === 'approval' ? String.fromCharCode(64 + n) : String(n),
@@ -169,6 +175,7 @@ export function roundPage(f: Flow, input: PracticeInput, id: RoundId): void {
   chip(f, `${PACK_COPY.eyebrow} · ${ROUND_COPY[id].minutes} ${TABLE_COPY.minutes}`);
   if (id !== 'approval')
     noteBox(f, `${PACK_COPY.codesHere} ${id === 'kiosk' ? LOBBY : ROLE_NAME[ROLE_BY_ROUND[id]]}.`);
+  if (id === 'desk') deskInputs(f);
   let rows = roundRows(input, id);
   const [first] = rows;
   if (id === 'approval' && first) {

@@ -125,19 +125,6 @@ export function tagUnit(
   };
 }
 
-/** A unit drawn by `draw` at a fixed height. */
-export const fixed = (
-  h: number,
-  draw: (p: KitPage, x: number, y: number, w: number) => void,
-  keep = false,
-): Unit => ({
-  keep,
-  draw: (p, x, y, w) => {
-    draw(p, x, y, w);
-    return h;
-  },
-});
-
 /** Practice codes in a row across the page, 0.75 in apart, each with its label under it. */
 export function codeStrip(
   f: Flow,

@@ -13,6 +13,7 @@ import {
   tagUnit,
   type Unit,
 } from './staff-kit-fb-cols.ts';
+import { GREENLIGHT, greenlit } from './staff-kit-fb-greenlight.ts';
 import { isWaivable, verdictsOf } from './staff-kit-fb-says.ts';
 import { phoneRow, pinScreen, scanScreen } from './staff-kit-fb-screens.ts';
 import { ruleColor } from './staff-kit-guide.ts';
@@ -27,7 +28,7 @@ import { typeStyle } from './staff-kit-tokens.ts';
 
 export const RED_COPY = {
   noOne: 'No one lets it in',
-  pinInPerson: 'Manager PIN, in person',
+  pinInPerson: 'Greenlight, in person',
   thenWord: 'Then',
   thenLine: 'A manager fixes the pass in the Console. The scan stays red.',
   you: 'You',
@@ -85,7 +86,7 @@ export function redPage(f: Flow, input: PracticeInput): void {
   });
   if (can.length) {
     units.push({
-      ...groupUnit(f, r, PACK_COPY.managerCan, '', undefined, RED_COPY.pinInPerson),
+      ...groupUnit(f, r, greenlit(PACK_COPY.managerCan), '', undefined, RED_COPY.pinInPerson),
       col: true,
     });
     const first = can[0];
@@ -101,14 +102,14 @@ export function redPage(f: Flow, input: PracticeInput): void {
             {
               screen: scanScreen(
                 first ? { words: first.words, tone: 'red' } : undefined,
-                SCAN_TRAY_COPY.pin.title,
+                GREENLIGHT.pin,
               ),
               head: RED_COPY.you,
-              body: `Tap ${SCAN_TRAY_COPY.pin.title}.`,
+              body: `Tap ${GREENLIGHT.pin}.`,
             },
             {
               screen: pinScreen(
-                SCAN_TRAY_COPY.pin.title,
+                GREENLIGHT.pinTitle,
                 fillWith(SCAN_TRAY_COPY.pin.approves, { action: 'Check in' }),
               ),
               head: RED_COPY.manager,

@@ -3,6 +3,7 @@ import { SCAN_TRAY_COPY } from '../../../shared/copy/scan-tray.ts';
 import { PERSONAS } from '../../../shared/staff-training/personas.ts';
 import { COLORS } from './pdf-kit.ts';
 import { codeChip } from './staff-kit-draw-fb.ts';
+import { GREENLIGHT, greenlit } from './staff-kit-fb-greenlight.ts';
 import { phoneRow } from './staff-kit-fb-screens.ts';
 import { approvedSheet, chooseSheet, dotsSheet, tagSheet } from './staff-kit-fb-sheet.ts';
 import type { SRow } from './staff-kit-fb-steps.ts';
@@ -16,7 +17,7 @@ const manager = PERSONAS.sam.name ?? '';
 
 /**
  * Step A of Approval practice as the mockup draws it: the step head, then the code beside the four
- * scanner screens of one approval (the ask, Manager, the PIN, approved).
+ * scanner screens of one Greenlight (the tag, Enter PIN, the PIN, the Greenlight).
  */
 export function approvalStep(f: Flow, a: SRow): void {
   const pg = f.page;
@@ -28,7 +29,7 @@ export function approvalStep(f: Flow, a: SRow): void {
   const area = codeAreaMm(s, f.g.page.w > 250);
   const c = a.codes[0];
   const outer = c ? codeOuter(c.drawing, area).outer : 0;
-  const pw = Math.min(34, (f.g.w - outer - 8 - 3 * 7) / 4);
+  const pw = Math.min(28, (f.g.w - outer - 8 - 3 * 7) / 4);
   const ph = pw * 1.6;
   const doH = a.doText ? pg.pen.wrap(a.doText, f.g.w - DISC - 2.2, body, 3).length * 5 : 0;
   f.need(DISC + 4 + doH + Math.max(ph + 12, outer + 8));
@@ -56,15 +57,12 @@ export function approvalStep(f: Flow, a: SRow): void {
     x += outer + 8;
   }
   const ok = a.tag ?? { head: '', sub: '', shape: 'triangle' as const };
-  const approved = {
-    head: SCAN_TRAY_COPY.pin.approvedBy.replace('{staff}', manager),
-    short: SCAN_TRAY_COPY.pin.approvedBy.replace(/ by \{staff\}$/, ''),
-  };
+  const approved = greenlit(SCAN_TRAY_COPY.pin.approvedBy.replace('{staff}', manager));
   const items = [
     { screen: tagSheet(ok, a.tone ?? 'yellow'), head: ok.head },
-    { screen: chooseSheet(SCAN_IDENTIFY_COPY.mode.checkIn), head: SCAN_TRAY_COPY.pin.manager },
-    { screen: dotsSheet(), head: SCAN_TRAY_COPY.pin.title },
-    { screen: approvedSheet(approved.head), head: approved.short },
+    { screen: chooseSheet(SCAN_IDENTIFY_COPY.mode.checkIn), head: GREENLIGHT.pin },
+    { screen: dotsSheet(), head: GREENLIGHT.pinTitle },
+    { screen: approvedSheet(approved), head: approved },
   ];
   const h = phoneRow(pg, x, y, f.g.x + f.g.w - x, f.meta.accent, items, {
     gap: 7,

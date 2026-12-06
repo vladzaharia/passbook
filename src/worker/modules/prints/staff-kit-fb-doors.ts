@@ -6,6 +6,7 @@ import { RULE } from '../../../shared/staff-training/rule.ts';
 import { COLORS } from './pdf-kit.ts';
 import { codeChip, fillLine } from './staff-kit-draw-fb.ts';
 import { buddyFit } from './staff-kit-fb-cols.ts';
+import { TICK_W } from './staff-kit-fb-steps.ts';
 import { contentBottom } from './staff-kit-furniture.ts';
 import { ruleColor, tickBox } from './staff-kit-guide.ts';
 import type { KitPage } from './staff-kit-model.ts';
@@ -128,7 +129,7 @@ export function doorsPage(f: Flow, input: PracticeInput): void {
   f.y += 2;
   f.page.line(f.g.x, f.y, f.g.x + f.g.w, f.y, acc, pt(1.5));
   const trainerH = 14;
-  const room = contentBottom(f.g) - f.y - trainerH - 20;
+  const room = contentBottom(f.g) - f.y - trainerH - 30;
   const total = inner.reduce((a, b) => a + b + 8, 0);
   const pad = total < room ? Math.min(10, (room - total) / inner.length) : 0;
   BRIEFING_TIMES.forEach((t, i) => {
@@ -156,15 +157,18 @@ export function doorsPage(f: Flow, input: PracticeInput): void {
   trainer(f, trainerH);
 }
 
-/** The trainer's own tick at the foot, beside the Buddy. */
+/** The trainer's own tick above the Buddy, its label in the same right-hand column as the rounds' Trainer ticks. */
 function trainer(f: Flow, h: number): void {
-  const y = contentBottom(f.g) - h - 4;
+  const foot = contentBottom(f.g) - 22;
+  const y = foot - h - 4;
   if (y < f.y + 4) return;
   const st = typeStyle('action', f.meta.size);
-  const w = f.page.pen.measure(DOORS_COPY.trainer, st) + 20;
-  f.page.rect({ x: f.g.x, y, w, h }, { stroke: COLORS.ink, w: pt(1.25), r: 2 });
-  f.page.text(DOORS_COPY.trainer, f.g.x + 5, y + (h - f.page.pen.lineHeight(st)) / 2, st);
-  tickBox(f.page, f.g.x + w - 9, y + (h - pt(10)) / 2, ruleColor(f.meta));
-  f.y = Math.max(f.y, y - 18);
+  const lx = f.g.x + f.g.w - TICK_W;
+  const x = lx - 10;
+  const w = Math.max(f.g.x + f.g.w, lx + f.page.pen.measure(DOORS_COPY.trainer, st) + 2) - x;
+  f.page.rect({ x, y, w, h }, { stroke: COLORS.ink, w: pt(1.25), r: 2 });
+  tickBox(f.page, x + 3.5, y + (h - pt(10)) / 2, ruleColor(f.meta));
+  f.page.text(DOORS_COPY.trainer, lx, y + (h - f.page.pen.lineHeight(st)) / 2, st);
+  f.y = foot;
   buddyFit(f, 'ready', DOORS_COPY.buddy);
 }

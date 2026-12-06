@@ -44,8 +44,9 @@ export interface SRow {
 
 const DISC = 6;
 const GAP = 4;
-const TICK_W = 16;
-const PAD = 2.6;
+/** Width of the Trainer column at the right edge; every Trainer label starts at its left edge. */
+export const TICK_W = 16;
+const PAD = 2;
 const SCREEN_W = 26;
 
 const area = (f: Flow) => codeAreaMm(f.meta.size, f.g.page.w > 250);

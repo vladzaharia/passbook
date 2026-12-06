@@ -3,6 +3,7 @@ import { SCAN_TRAY_COPY } from '../../../shared/copy/scan-tray.ts';
 import type { RuleTone } from '../../../shared/staff-training/rule.ts';
 import { COLORS } from './pdf-kit.ts';
 import { aim, type Box, button, keypad, pinDots } from './staff-kit-draw-fb.ts';
+import { GREENLIGHT } from './staff-kit-fb-greenlight.ts';
 import type { Screen } from './staff-kit-fb-screens.ts';
 import type { KitPage } from './staff-kit-model.ts';
 import type { TagWords } from './staff-kit-practice-copy.ts';
@@ -87,23 +88,20 @@ export const tagSheet = (t: TagWords, tone: RuleTone) =>
     page.para(t.head, b.x + s + 2.2, b.y + 0.8, b.w - s - 3.4, st, 3);
   });
 
-/** Manager PIN: who approves, Manager or Desk, then the dots. */
+/** Get a Greenlight: what it is for, then Ask remotely or Enter PIN. */
 export const chooseSheet = (action: string): Screen =>
   sheetScreen(24, (page, b, accent) => {
-    page.text(SCAN_TRAY_COPY.pin.title, b.x, b.y, capB());
+    page.text(GREENLIGHT.get, b.x, b.y, capB());
     let y = b.y + page.pen.lineHeight(capB());
     y += page.para(SCAN_TRAY_COPY.pin.approves.replace('{action}', action), b.x, y, b.w, cap(), 2);
     y += 1.5;
-    button(page, { x: b.x, y, w: b.w, h: 5 }, SCAN_TRAY_COPY.pin.manager, accent, {
-      primary: true,
-      tap: true,
-    });
-    button(page, { x: b.x, y: y + 6.2, w: b.w, h: 5 }, SCAN_TRAY_COPY.pin.desk, accent);
+    button(page, { x: b.x, y, w: b.w, h: 5 }, GREENLIGHT.pin, accent, { primary: true, tap: true });
+    button(page, { x: b.x, y: y + 6.2, w: b.w, h: 5 }, GREENLIGHT.ask, accent);
   });
 
 export const dotsSheet = (): Screen =>
   sheetScreen(34, (page, b) => {
-    page.text(SCAN_TRAY_COPY.pin.title, b.x, b.y, capB(), 'center', b.w);
+    page.text(GREENLIGHT.pinTitle, b.x, b.y, capB(), 'center', b.w);
     pinDots(page, b.x + b.w / 2, b.y + 4.2, 6, 4);
     keypad(page, b.x + 1, b.y + 8, b.w - 2);
   });

@@ -17,6 +17,7 @@ import {
   tagUnit,
   type Unit,
 } from './staff-kit-fb-cols.ts';
+import { greenlit } from './staff-kit-fb-greenlight.ts';
 import { contentBottom } from './staff-kit-furniture.ts';
 import { ruleColor } from './staff-kit-guide.ts';
 import { PACK_COPY, verdictWords } from './staff-kit-practice-copy.ts';
@@ -42,7 +43,7 @@ const SAYS_COPY = {
     { head: 'Headline', body: 'What happened.' },
     { head: 'Second line', body: 'Why, and what to do next.' },
   ],
-  managerHead: 'Manager PIN, in person. Nothing else.',
+  managerHead: 'Greenlight, in person. Nothing else.',
   twoLines: 'Two lines look alike? Read the second.',
 } as const;
 
@@ -103,7 +104,9 @@ export function sayPage(f: Flow, input: PracticeInput): void {
     tags(fin);
   }
   if (can.length) {
-    units.push(groupUnit(f, r, `${redWord} · ${PACK_COPY.managerCan}`, SAYS_COPY.managerHead));
+    units.push(
+      groupUnit(f, r, `${redWord} · ${greenlit(PACK_COPY.managerCan)}`, SAYS_COPY.managerHead),
+    );
     tags(can);
   }
   columns(f, units);
