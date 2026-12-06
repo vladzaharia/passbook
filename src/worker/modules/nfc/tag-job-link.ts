@@ -1,4 +1,5 @@
-import type { ScanTagJobLinked } from '../../../shared/contracts/nfc-tag-jobs-device.ts';
+import type { z } from 'zod';
+import type { ScanTagJobLinkedSchema } from '../../../shared/contracts/nfc-tag-jobs-device.ts';
 import type { TagRead } from '../../../shared/contracts/nfc-tags.ts';
 import { exists } from '../../platform/authority-cond.ts';
 import { classifyD1Error } from '../../platform/db.ts';
@@ -28,7 +29,7 @@ export async function linkJobTag(
   a: JobTagAuthority,
   job: JobRow & { passId: string; binding: 'pass' | 'user' },
   read: TagRead,
-): Promise<ScanTagJobLinked> {
+): Promise<z.infer<typeof ScanTagJobLinkedSchema>> {
   const off = await tagsRefusal(ctx, a.orgId);
   if (off) throw off;
   // The enrollment bind cap, so a job is no way around it for guessing SUN reads.
