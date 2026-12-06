@@ -27,6 +27,7 @@ import { deskOf, resultOf, useApprovedBy } from './result/desk.ts';
 import type { PassInspection } from './result/pass-inspector.tsx';
 import { useHoldBadge } from './result/use-hold-badge.ts';
 import { CameraLayer } from './ui/camera-layer.tsx';
+import { CheckingHandoff } from './ui/checking/checking-handoff.tsx';
 import { NextChip, SyncChip, syncChipOf, TestChip } from './ui/chips.tsx';
 import { DoorDock } from './ui/door-dock.tsx';
 import type { Announcement } from './ui/live-announcer.tsx';
@@ -160,6 +161,7 @@ export function ScanLoop({
   const testChip = <TestChip mode={scanner?.mode ?? getMode()} />;
   const chipsNode = (
     <>
+      <CheckingHandoff active={l.s === 'checking'} />
       {nextChecking(s) ? <NextChip /> : null}
       {sync ? <SyncChip state={sync} /> : null}
       {access.chips}
