@@ -12,11 +12,6 @@ type Listed = Awaited<ReturnType<NonNullable<ConnectorDefinition<Config, Secrets
 const PAGE = 200;
 /** A stamp written by a step whose clock runs a little behind the one that started the pass still counts. */
 const SKEW_MS = 5000;
-/**
- * A removals phase acts on the stamps of the pass that ended before it, so it resumes only while they are
- * fresh: after a hold or a failed run, an older cursor lists again first and the records that came back count.
- */
-export const GONE_FRESH_MS = 5 * 60_000;
 const since = (start: number): number => start - SKEW_MS;
 const EMPTY_NOTE = 'REST_EMPTY_LIST: Removals are paused while the list comes back empty.';
 const NO_MATCH_NOTE =
@@ -52,7 +47,7 @@ export function carry(
 export function endOfPass(
   marks: Pick<CursorState, 'f' | 'g' | 't' | 'z'>,
   base: Pick<CursorState, 'h' | 'w'>,
-  now: number,
+  runId: string | undefined,
 ): { cursor: string; hasMore: boolean } {
   const { f, g, z } = marks;
   if (z !== undefined) {
@@ -68,7 +63,16 @@ export function endOfPass(
       hasMore: false,
     };
   }
-  return { cursor: encodeCursor({ p: null, ...base, ...marks, x: '', e: now }), hasMore: true };
+  return {
+    cursor: encodeCursor({
+      p: null,
+      ...base,
+      ...marks,
+      x: '',
+      ...(runId === undefined ? {} : { r: runId }),
+    }),
+    hasMore: true,
+  };
 }
 
 /** The cursor of a held removals phase that was discarded: the pass does not become the reference. */
@@ -137,7 +141,7 @@ export async function gone(ctx: Ctx, state: CursorState): Promise<Listed> {
       g,
       t: state.t ?? 0,
       x: b64urlEncode(last),
-      e: ctx.now(),
+      ...(ctx.runId === undefined ? {} : { r: ctx.runId }),
     }),
     hasMore: true,
     missingTotal: total,

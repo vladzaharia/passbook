@@ -85,6 +85,8 @@ export interface ConnectorContext<C, S> {
   files?: ConnectionFilesPort;
   /** Set only for a connector that declares `read.missingFromSnapshot`. */
   linked?: ConnectionLinkedPort;
+  /** The sync run's id, the same across its continuation instances; absent outside a sync run. */
+  runId?: string;
   signal: AbortSignal;
   /** Redacted; goes to connection_runs and Analytics Engine. */
   log(event: string, data?: Record<string, string | number>): void;

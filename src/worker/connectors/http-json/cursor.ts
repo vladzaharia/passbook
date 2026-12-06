@@ -24,8 +24,8 @@ export const MAX_GONE_CHARS = 280;
  * `p` page state (null: start at page one), `h` high-water mark, `m` highest seen this run, `w` wait until (ms).
  * Snapshot passes: `f` start of this pass, `g` start of the previous complete pass, `t` records listed in this
  * pass, `x` the removals phase: the last ref emitted, base64url, empty at its start, `z` 1 while removals are
- * paused until the connection is edited, `e` when the cursor was last written at the end of the listing or by a
- * removals page.
+ * paused until the connection is edited, `r` the id of the sync run that finished the listing (removals
+ * continue only inside it).
  */
 export interface CursorState {
   p: PageState | null;
@@ -37,10 +37,10 @@ export interface CursorState {
   t?: number;
   x?: string;
   z?: number;
-  e?: number;
+  r?: string;
 }
 
-const NUMBERS = ['h', 'm', 'w', 'f', 'g', 't', 'z', 'e'] as const;
+const NUMBERS = ['h', 'm', 'w', 'f', 'g', 't', 'z'] as const;
 
 export function b64urlEncode(text: string): string {
   const bytes = new TextEncoder().encode(text);
@@ -92,6 +92,7 @@ export function decodeCursor(raw: string | null): { state: CursorState; damaged:
       if (v !== undefined) state[key] = v;
     }
     if (typeof o.x === 'string' && o.x.length <= MAX_GONE_CHARS) state.x = o.x;
+    if (typeof o.r === 'string' && o.r.length <= 64 && /^[A-Za-z0-9_-]+$/.test(o.r)) state.r = o.r;
     return { state, damaged: false };
   } catch {
     return { state: { p: null }, damaged: true };
@@ -112,6 +113,7 @@ export function encodeCursor(state: CursorState): string {
     if (state.x.length > MAX_GONE_CHARS) throw tooLong();
     body.x = state.x;
   }
+  if (state.r !== undefined) body.r = state.r;
   const out = `${PREFIX}${b64urlEncode(JSON.stringify(body))}`;
   if (out.length > MAX_CURSOR_CHARS) throw tooLong();
   return out;
