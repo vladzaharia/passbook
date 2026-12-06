@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { ACCEPTED_PASS_CAP, ScreenAcceptedPassSchema, ScreenInfoSchema } from './scan-screen.ts';
 
 const pass = {
-  key: '0123456789abcdef',
+  key: 'a1b2a1b2a1b2a1b2',
   name: 'Day pass',
   style: 'generic',
   colors: { bg: '#112233', fg: '#ffffff', label: '#cccccc' },

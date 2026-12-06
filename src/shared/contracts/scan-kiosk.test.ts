@@ -207,7 +207,7 @@ describe('KioskConfigSchema, the privacy boundary', () => {
       media: ['wallet'],
       passes: [
         {
-          key: 'fedcba9876543210',
+          key: 'a1b2a1b2a1b2a1b2',
           name: 'Day pass',
           style: 'generic',
           colors: { bg: '#112233', fg: '#ffffff', label: '#cccccc' },
