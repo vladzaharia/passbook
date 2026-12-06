@@ -12,6 +12,7 @@ import {
   tryPrepare,
 } from './sync-context.ts';
 import { type PageScope, putSyncPage, readSyncPage } from './sync-page-store.ts';
+import { applyVoidHold } from './sync-void-guard.ts';
 
 export type PageFetch =
   | {
@@ -60,10 +61,20 @@ export async function fetchListPage(
   if (!current.conn) return { ok: false, result: stopped(null, true, p.cursor, current.staleCode) };
   try {
     const page = await prep.def.listChanges(prep.cc, p.cursor, p.window);
+    // Slices apply one after another and the guard sees only a slice, so a page of removals is checked whole.
+    if (page.changes.some((c) => c.missing)) {
+      if (!prep.def.capabilities.read?.missingFromSnapshot) {
+        const failure: Failure = { code: 'CONFIG', httpStatus: null, retryAfterMs: null };
+        return { ok: false, result: stopped(failure, false, p.cursor) };
+      }
+      const held = await applyVoidHold(sctx, conn, page.changes, page.missingTotal);
+      if (held) return { ok: false, result: stopped(held, false, p.cursor) };
+    }
     const requests: number[] = [];
     for (let i = 0; i < page.changes.length; i += p.slice)
       requests.push(
-        page.changes.slice(i, i + p.slice).filter((c) => !c.deleted && !c.record).length,
+        page.changes.slice(i, i + p.slice).filter((c) => !c.deleted && !c.missing && !c.record)
+          .length,
       );
     if (page.changes.length > 0) await putSyncPage(sctx, p, page.changes);
     return {

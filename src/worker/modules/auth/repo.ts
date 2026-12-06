@@ -244,17 +244,38 @@ export async function updateIdentity(
   );
 }
 
+/** A person whose platform admin grant was revoked and who holds no live grant: sign-in must not bring admin back. A group member PassBook never granted (seeded, added in Polaris ID) has no grant row and keeps it. */
+const REMOVAL_OWED = `EXISTS (SELECT 1 FROM platform_role_grants o WHERE o.user_id = ? AND o.role = 'platform_admin'
+    AND o.revoked_at IS NOT NULL)
+  AND NOT EXISTS (SELECT 1 FROM platform_role_grants l WHERE l.user_id = ? AND l.role = 'platform_admin' AND l.revoked_at IS NULL)`;
+
+export async function adminRemovalOwed(db: Db, userId: string): Promise<boolean> {
+  return (await first(db, `SELECT 1 WHERE ${REMOVAL_OWED}`, [userId, userId])) !== null;
+}
+
+/** Records the roles of a sign-in; while an admin removal is owed the stored roles keep no admin, even if one commits mid-sign-in. */
 export async function recordLogin(
   db: Db,
   userId: string,
   roles: string[],
   name: string | null,
   now: number,
+  pinned = false,
 ): Promise<void> {
+  const stored = JSON.stringify(roles);
+  if (pinned) {
+    await run(
+      db,
+      'UPDATE users SET last_login_at = ?, name = COALESCE(name, ?), last_roles = ? WHERE id = ?',
+      [now, name, stored, userId],
+    );
+    return;
+  }
   await run(
     db,
-    'UPDATE users SET last_login_at = ?, last_roles = ?, name = COALESCE(name, ?) WHERE id = ?',
-    [now, JSON.stringify(roles), name, userId],
+    `UPDATE users SET last_login_at = ?, name = COALESCE(name, ?),
+       last_roles = CASE WHEN ${REMOVAL_OWED} THEN ? ELSE ? END WHERE id = ?`,
+    [now, name, userId, userId, JSON.stringify(roles.filter((r) => r !== 'admin')), stored, userId],
   );
 }
 

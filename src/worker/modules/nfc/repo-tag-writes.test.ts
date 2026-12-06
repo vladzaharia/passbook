@@ -84,6 +84,15 @@ describe('a write with no pass', () => {
 
 describe('job_id', () => {
   it('is stored on insert and never changes', async () => {
+    // The insert trigger (tag jobs migration) needs the job to exist in the same org and mode.
+    const scanner = await k.staffed('manager');
+    await run(
+      k.db(),
+      `INSERT INTO nfc_tag_jobs (id, org_id, mode, kind, state, scanner_id, created_by_type, created_by_id,
+         created_by_name, creator_epoch, lock, target_count, created_at)
+       VALUES ('job-1', ?, 'live', 'spares', 'pending', ?, 'user', 'u', '', '{}', 'none', 1, 1)`,
+      [k.f.kit.org.id, scanner.id],
+    );
     const id = await insert({ job_id: 'job-1' });
     const stored = await first<{ job_id: string | null }>(
       k.db(),

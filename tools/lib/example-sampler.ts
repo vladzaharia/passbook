@@ -516,6 +516,7 @@ const FIELD: Record<string, Maker> = {
   prevMac: h(64),
   refsDigest: h(64),
   certSha256: h(64),
+  part2Sha256: h(64),
   sig: h(64),
   presetLabel: t('Standard'),
   parentVersion: t('2'),
