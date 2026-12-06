@@ -3,7 +3,7 @@ import { PRACTICE_MANAGER_PIN } from '../../../shared/staff-training/personas.ts
 import { all, first, run } from '../../platform/db.ts';
 import { findPracticeManager, practicePinApprover } from './practice-manager.ts';
 import { PRACTICE_RESPONDER_DELAY_MS, respondIfDue } from './practice-responder.ts';
-import { headers, liveSession, sync } from './practice-test-fixtures.ts';
+import { headers, liveSession, staffMember, sync } from './practice-test-fixtures.ts';
 import { managersStmt } from './repo-counts.ts';
 import { helpById, insertHelp } from './repo-help.ts';
 import {
@@ -12,7 +12,8 @@ import {
   templateId,
 } from './repo-pairing-authority-split-test-fixtures.ts';
 import { staffListStmt } from './repo-session.ts';
-import { pinOnlyCandidatesStatement } from './repo-staff.ts';
+import { activeStaff } from './repo-setup-intent.ts';
+import { onlyApproverCheck, pinOnlyCandidatesStatement } from './repo-staff.ts';
 import { staffTarget } from './staff-admin.ts';
 
 setupPairingAuthorityFixture();
@@ -310,6 +311,35 @@ describe('Sam Practice stays out of Live', () => {
   it('refuses every admin write: the account is not found', async () => {
     const sam = await findPracticeManager(kit.ctx, kit.org.id);
     expect(await staffTarget(kit.ctx, kit.org.id, sam.id)).toBeNull();
+  });
+
+  it('leaves a sole real manager alone to approve, and out of the setup intent', async () => {
+    const sam = await findPracticeManager(kit.ctx, kit.org.id);
+    const real = await all<{ id: string }>(
+      kit.env.DB,
+      'SELECT id FROM scan_staff WHERE org_id = ? AND practice = 0 AND disabled_at IS NULL',
+      [kit.org.id],
+    );
+    for (const r of real)
+      await run(kit.env.DB, 'UPDATE scan_staff SET disabled_at = 1 WHERE id = ?', [r.id]);
+    const solo = await staffMember('Only Manager');
+    await run(kit.env.DB, "UPDATE scan_staff SET role = 'manager' WHERE id = ?", [solo]);
+    const values: unknown[] = [];
+    const sql = onlyApproverCheck(kit.org.id, solo, true).ok(
+      {
+        bind: (v: unknown) => {
+          values.push(v);
+          return '?';
+        },
+      } as never,
+      'org' as never,
+    );
+    const alone = await first<{ ok: number }>(kit.env.DB, `SELECT ${sql} AS ok`, values);
+    const intent = (await activeStaff(kit.env.DB, kit.org.id)).map((r) => r.id);
+    for (const r of real)
+      await run(kit.env.DB, 'UPDATE scan_staff SET disabled_at = NULL WHERE id = ?', [r.id]);
+    expect(alone?.ok).toBe(1);
+    expect(intent).not.toContain(sam.id);
   });
 
   it('cannot change its practice flag', async () => {

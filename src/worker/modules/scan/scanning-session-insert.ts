@@ -106,7 +106,7 @@ export async function planSession(
     mode,
     hold: null,
     remote_approvals: 0,
-    require_practice: 'off',
+    require_practice: 'offer',
     config_epoch: 0,
     archived_at: null,
     deleted_at: null,

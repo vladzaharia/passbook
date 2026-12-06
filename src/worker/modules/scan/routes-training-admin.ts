@@ -14,8 +14,8 @@ import { type createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { authOf, type C } from '../passes/http.ts';
-import { getStaff } from './repo-staff.ts';
 import { membershipFor, OrgQuery, staffAuthority } from './routes-staff-access.ts';
+import { staffTarget } from './staff-admin.ts';
 import {
   changeTraining,
   listTraining,
@@ -35,7 +35,7 @@ async function target(c: C, orgId: string, id: string, write: boolean) {
   const ctx = serviceContext(c);
   const auth = authOf(c);
   if (auth.kind !== 'session') throw new UnauthenticatedError();
-  const staff = await getStaff(ctx.env.DB, orgId, id);
+  const staff = await staffTarget(ctx, orgId, id);
   if (!staff || !(await membershipFor(ctx, auth, staff.orgId)))
     throw new NotFoundError('Staff member not found.', 'SCAN_STAFF_NOT_FOUND');
   const authority = await staffAuthority(

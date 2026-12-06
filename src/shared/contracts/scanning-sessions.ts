@@ -158,7 +158,7 @@ export const ScanningSessionSchema = z.object({
   window: SessionWindowSchema.optional(),
   /** Devices may ask another device's staff to approve (`scanning.approvals`). Default on. */
   remoteApprovals: z.boolean(),
-  /** Whether staff must practise before signing in. Default off. */
+  /** Whether staff must practise before signing in. Default offer. */
   requirePractice: RequirePracticeSchema,
   createdAt: TimestampSchema,
   updatedAt: TimestampSchema,

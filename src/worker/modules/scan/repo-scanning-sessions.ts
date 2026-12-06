@@ -155,7 +155,6 @@ export function addScanningSessionUpdate(
       | 'hold'
       | 'remote_approvals'
       | 'require_practice'
-      | 'require_practice'
       | 'hours_next_at'
       | 'setup_template_id'
       | 'archived_at'

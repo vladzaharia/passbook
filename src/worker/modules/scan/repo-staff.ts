@@ -280,5 +280,5 @@ export const onlyApproverCheck = (orgId: string, approverId: string, deskOk: boo
   reason: 'staff',
   ok: (b) => `NOT EXISTS (SELECT 1 FROM scan_staff o WHERE o.org_id = ${b.bind(orgId)}
     AND o.id != ${b.bind(approverId)} AND o.role IN ('manager'${deskOk ? ",'desk'" : ''})
-    AND o.disabled_at IS NULL AND o.pin_reset_required = 0)`,
+    AND o.practice = 0 AND o.disabled_at IS NULL AND o.pin_reset_required = 0)`,
 });
