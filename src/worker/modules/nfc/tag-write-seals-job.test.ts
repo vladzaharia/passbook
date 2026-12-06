@@ -12,7 +12,12 @@ beforeAll(async () => {
   desk = await k.staffed('desk');
 });
 
-type Started = { id: string; password: { pwd: string; pack: string } | null; payload: object } & {
+type Started = {
+  id: string;
+  code?: string;
+  password: { pwd: string; pack: string } | null;
+  payload: object;
+} & {
   previousPasswords?: { pwd: string; pack: string }[];
 };
 type Scanner = Awaited<ReturnType<typeof k.staffed>>;
