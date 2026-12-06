@@ -19,6 +19,7 @@ import {
 import { canReplace, sessionOps } from './device-replace.tsx';
 
 const NEW = 'new';
+type Detail = ScanningSession & { devices: ScanningDevice[] };
 type Direction = 'inherit' | 'in' | 'out' | 'both';
 interface Row {
   id: string;
@@ -32,7 +33,7 @@ const DIRECTIONS: { value: Direction; label: string }[] = [
 ];
 
 /** A copy of the old device with a code that names it; the server removes the old one on pairing. */
-async function replacement(session: ScanningSession, old: ScanningDevice) {
+async function replacement(session: Detail, old: ScanningDevice) {
   const row = await sessionOps(session, old).create(replacementName(old.name));
   const pairing = await withCleanup(row.id, () => mintPairing(row.id, { replaces: old.id }));
   return { id: row.id, name: row.name, pairing };
@@ -79,7 +80,7 @@ export function PairSheet({
 }: {
   sessionId: string;
   /** With it, a paired device of the session can be picked to be replaced by the next one. */
-  session?: ScanningSession;
+  session?: Detail;
   onClose: () => void;
   pollMs?: number;
 }) {
