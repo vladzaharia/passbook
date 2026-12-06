@@ -3,6 +3,7 @@ import { type ReactNode, useState } from 'react';
 import { cn } from '../lib/cn.ts';
 import { errorMessage } from '../lib/errors.ts';
 import { Button } from './button.tsx';
+import { LessonHost } from './lesson/host.ts';
 import {
   DIALOG_ACTIONS,
   DIALOG_PANEL,
@@ -102,6 +103,7 @@ export function ConfirmDialog({
               </Button>
             )}
           </div>
+          <LessonHost />
         </DialogPrimitive.Content>
       </DialogPrimitive.Portal>
     </DialogPrimitive.Root>

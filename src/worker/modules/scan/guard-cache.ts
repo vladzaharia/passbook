@@ -82,7 +82,8 @@ export const DISPLAY_LABELS: Record<string, readonly string[]> = {
     'contact_prev_at',
     'online_since',
   ],
-  scanning_sessions: ['name', 'hours_next_at', 'setup_template_id'],
+  // `require_practice` is read fresh at each sign-in (practice-require.ts), never decided from a hit.
+  scanning_sessions: ['name', 'hours_next_at', 'setup_template_id', 'require_practice'],
   scanning_devices: [
     'capabilities',
     'reported_at',

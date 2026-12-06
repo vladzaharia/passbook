@@ -16,8 +16,9 @@ import {
   WalletCredentialKeyRotationSchema,
 } from '../../../shared/contracts/wallet-providers.ts';
 import { platformActorOf } from '../../platform/actor.ts';
-import { UnauthenticatedError } from '../../platform/errors.ts';
+import { ConflictError, UnauthenticatedError } from '../../platform/errors.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { assertKeyMayReadOrg, keyOrgNotFound } from '../../platform/repo-own-personal.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
 import { byUserOf } from '../idp/actor.ts';
@@ -178,6 +179,12 @@ register(
   },
   async (c) => {
     const by = await issuerBy(c);
+    await assertKeyMayReadOrg(
+      serviceContext(c),
+      c.var.auth,
+      c.req.valid('param').orgId,
+      keyOrgNotFound,
+    );
     return c.json(
       (
         await startManagedIssuer(serviceContext(c), {
@@ -207,6 +214,16 @@ register(
   },
   async (c) => {
     const by = await issuerBy(c);
+    await assertKeyMayReadOrg(
+      serviceContext(c),
+      c.var.auth,
+      c.req.valid('param').orgId,
+      () =>
+        new ConflictError(
+          'No issuer is waiting for this organization.',
+          'WALLET_ISSUER_NOT_WAITING',
+        ),
+    );
     return c.json(
       await completeManualIssuer(serviceContext(c), {
         orgId: c.req.valid('param').orgId,

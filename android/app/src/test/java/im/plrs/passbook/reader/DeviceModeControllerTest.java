@@ -205,14 +205,143 @@ public class DeviceModeControllerTest {
         assertEquals(List.of("startLock"), fake.log);
     }
 
-    @Test public void theRebindSeamIsClosedByDefaultAndOpensForAnAttestedReplacement() {
-        Fake closed = locked();
-        new DeviceModeController(closed, closed).onRead(type("kiosk", "d2", "o1"), null);
-        assertEquals("d1", closed.identity.deviceId());
-        Fake open = locked();
-        new DeviceModeController(open, open, (read, id) -> true).onRead(type("kiosk", "d2", "o1"), null);
-        assertEquals("d2", open.identity.deviceId());
-        assertTrue(open.held);
+    private static DeviceModeRead replacing(String type, String device, String org, String replaces) {
+        return DeviceModeRead.type(device, org, type, 4, false, replaces).withOrigin(ORIGIN);
+    }
+
+    @Test public void aReplacementReadRebindsTheLockedIdentityAndKeepsTheLock() {
+        Fake fake = locked();
+        new DeviceModeController(fake, fake).onRead(replacing("kiosk", "d2", "o1", "d1"), null);
+        assertEquals(new Identity("d2", "o1", "kiosk", 4, ORIGIN), fake.identity);
+        assertTrue(fake.held);
+        assertEquals(1, count(fake, "save:kiosk"));
+        assertTrue(fake.log.contains("emit:kiosk@4"));
+        assertEquals(0, count(fake, "wipe"));
+        assertEquals(0, count(fake, "clear"));
+    }
+
+    @Test public void theReplacementMayChangeTheType() {
+        Fake fake = locked();
+        new DeviceModeController(fake, fake).onRead(replacing("customer", "d2", "o1", "d1"), null);
+        assertEquals("customer", fake.identity.type());
+        assertEquals("d2", fake.identity.deviceId());
+    }
+
+    @Test public void aWrongOrgOrWrongReplacesKeepsTheLockAndWipes() {
+        DeviceModeRead[] reads = { replacing("kiosk", "d2", "o9", "d1"), replacing("kiosk", "d2", "o1", "d7"),
+            replacing("kiosk", "d2", "o1", null) };
+        for (DeviceModeRead read : reads) {
+            Fake fake = locked();
+            new DeviceModeController(fake, fake).onRead(read, null);
+            assertEquals("d1", fake.identity.deviceId());
+            assertEquals(1, count(fake, "wipe"));
+            assertEquals("lost", fake.owedKind == null ? "lost" : fake.owedKind);
+            assertTrue(fake.log.contains("emit:NO_CREDENTIAL"));
+        }
+    }
+
+    @Test public void anUnauthorizedReadNeverRebinds() {
+        Fake fake = locked();
+        DeviceModeRead read = DeviceModeRead.parse(401, false, PROBLEM,
+            "{\"code\":\"SCANNER_REVOKED\",\"reason\":\"removed\",\"deviceId\":\"d2\",\"orgId\":\"o1\",\"replaces\":\"d1\"}")
+            .withOrigin(ORIGIN);
+        new DeviceModeController(fake, fake).onRead(read, null);
+        assertEquals("d1", fake.identity.deviceId());
+        assertEquals(1, count(fake, "wipe"));
+    }
+
+    @Test public void withNoLockedIdentityReplacesIsIgnored() {
+        Fake fake = new Fake();
+        new DeviceModeController(fake, fake).onRead(replacing("scanner", "d2", "o1", "d1"), null);
+        assertNull(fake.identity);
+        Fake kiosk = new Fake();
+        new DeviceModeController(kiosk, kiosk).onRead(replacing("kiosk", "d2", "o1", "d1"), null);
+        assertEquals(new Identity("d2", "o1", "kiosk", 4, ORIGIN), kiosk.identity);
+        assertEquals(1, count(kiosk, "save:kiosk"));
+    }
+
+    @Test public void laterReadsAfterTheRebindMatchNormallyAndRebindOnce() {
+        Fake fake = locked();
+        DeviceModeController controller = new DeviceModeController(fake, fake);
+        controller.onRead(replacing("kiosk", "d2", "o1", "d1"), null);
+        controller.onRead(replacing("kiosk", "d2", "o1", "d1"), null);
+        assertEquals(2, count(fake, "save:kiosk"));
+        assertEquals(0, count(fake, "wipe"));
+        assertEquals("d2", fake.identity.deviceId());
+        // The replaced device is gone: a read naming d1 is foreign now.
+        controller.onRead(type("kiosk", "d1", "o1"), null);
+        assertEquals("d2", fake.identity.deviceId());
+        assertEquals(1, count(fake, "wipe"));
+    }
+
+    @Test public void theReboundIdentitySurvivesARestartAndKeepsItsLock() {
+        Fake fake = locked();
+        new DeviceModeController(fake, fake).onRead(replacing("kiosk", "d2", "o1", "d1"), null);
+        fake.log.clear(); fake.held = false;
+        DeviceModeController restarted = new DeviceModeController(fake, fake);
+        assertEquals("kiosk", restarted.start().type());
+        assertEquals(List.of("apply:kiosk", "startLock"), fake.log);
+        assertTrue(restarted.settingsRefused());
+        restarted.onRead(replacing("kiosk", "d2", "o1", "d1"), null);
+        assertEquals(0, count(fake, "wipe"));
+    }
+
+    @Test public void theLockIsNeverEndedByARebind() {
+        Fake fake = locked();
+        new DeviceModeController(fake, fake).onRead(replacing("kiosk", "d2", "o1", "d1"), null);
+        assertEquals(0, count(fake, "endLock"));
+        assertEquals(0, count(fake, "startLock"));
+        assertTrue(fake.marker);
+    }
+
+    @Test public void aReplacementIntoAKioskKeepsTheLock() {
+        Fake fake = locked();
+        new DeviceModeController(fake, fake).onRead(replacing("kiosk", "d2", "o1", "d1"), null);
+        assertTrue(fake.held);
+        assertEquals(0, count(fake, "endLock"));
+        assertEquals(0, count(fake, "wipe"));
+    }
+
+    @Test public void aReplacementIntoScannerOrOperatorReleasesTheLockWithoutAWipe() {
+        for (String type : new String[] { "scanner", "operator" }) {
+            Fake fake = locked();
+            new DeviceModeController(fake, fake).onRead(replacing(type, "d2", "o1", "d1"), null);
+            assertNull(fake.identity);
+            assertFalse(fake.held);
+            assertEquals(0, count(fake, "wipe"));
+            assertEquals(1, count(fake, "endLock"));
+        }
+    }
+
+    @Test public void replacesNamingTheReadsOwnDeviceNeverRebinds() {
+        Fake fake = locked();
+        DeviceModeController controller = new DeviceModeController(fake, fake);
+        controller.onRead(replacing("kiosk", "d1", "o1", "d1"), null);
+        assertEquals(0, count(fake, "wipe"));
+        assertEquals("d1", fake.identity.deviceId());
+        assertEquals(0, controller.generation());
+    }
+
+    @Test public void aLateReadForTheOldDeviceAfterARebindNeverWipesTheNewCredential() {
+        Fake fake = locked();
+        DeviceModeController controller = new DeviceModeController(fake, fake);
+        int before = controller.generation();
+        controller.onRead(replacing("kiosk", "d2", "o1", "d1"), null);
+        assertEquals(before + 1, controller.generation());
+        controller.onRead(revoked("removed", "d1"), null, before);
+        controller.onRead(type("kiosk", "d1", "o1"), null, before);
+        controller.onRead(type("kiosk", "d9", "o9"), null, before);
+        assertEquals(0, count(fake, "wipe"));
+        assertEquals("d2", fake.identity.deviceId());
+        controller.onRead(type("kiosk", "d2", "o1"), null, controller.generation());
+        assertEquals(0, count(fake, "wipe"));
+    }
+
+    @Test public void aCrossOriginReadCarryingReplacesDoesNotRebind() {
+        Fake fake = locked();
+        new DeviceModeController(fake, fake).onRead(replacing("kiosk", "d2", "o1", "d1").withOrigin("https://evil.example"), null);
+        assertEquals("d1", fake.identity.deviceId());
+        assertEquals(0, count(fake, "save:kiosk"));
     }
 
     private static long count(Fake fake, String entry) { return fake.log.stream().filter(entry::equals).count(); }

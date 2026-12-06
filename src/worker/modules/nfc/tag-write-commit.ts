@@ -4,15 +4,17 @@ import {
   type TagWriteDone,
 } from '../../../shared/contracts/nfc-tag-writes.ts';
 import { exists } from '../../platform/authority-cond.ts';
+import { gte, lt } from '../../platform/authority-expr.ts';
 import { classifyD1Error } from '../../platform/db.ts';
 import { AppError, ConflictError } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { grantedAudit } from '../audit/repo-granted.ts';
+import { jobRow } from './repo-tag-jobs.ts';
 import { endWrite, type WriteRow } from './repo-tag-writes.ts';
 import { tagByRef, tagView } from './repo-tags.ts';
 import { addBind, tagSlot } from './repo-tags-write.ts';
 import { tagRef } from './tag-ref.ts';
-import { type WriteAuthority, writeGrant } from './tag-write-authority.ts';
+import { auditWho, type WriteAuthority, writeGrant } from './tag-write-authority.ts';
 import { asRefusal, planWriteBind, type WriteBind } from './tag-write-bind.ts';
 import { WRITE_PREFIX, writeRef } from './tag-write-ref.ts';
 import { clearOthers } from './tag-write-seals.ts';
@@ -71,7 +73,7 @@ async function bindOrSpare(
     }
   const tag = await tagByRef(ctx.env.DB, a.orgId, a.mode, row.tagRef);
   if (tag && tag.system !== 'uid')
-    throw new ConflictError('This is a Secure tag. Tap it on a scanner.', 'TAG_SECURE_NEEDS_TAP');
+    throw new ConflictError('This is a TrueTag. Tap it on a scanner.', 'TAG_SECURE_NEEDS_TAP');
   const newTag = tag
     ? null
     : { ref: row.tagRef, hint: row.hint, label: null, system: 'uid' as const, typeId: null };
@@ -91,11 +93,12 @@ async function commitWrite(
 ): Promise<void> {
   const now = ctx.clock.now();
   const chip = req.readback.chip ?? row.chip;
+  const job = a.jobId ? await jobRow(ctx.env.DB, a.orgId, a.mode, a.jobId) : null;
   const g = writeGrant(
     ctx,
     a,
     [...bind.checks, ...(bind.newTag && !bind.plan ? [tagSlot()] : [])],
-    ['nfc_tag_writes', 'nfc_tags', 'tag_bindings'],
+    ['nfc_tag_writes', 'nfc_tags', 'tag_bindings', ...(job ? ['nfc_tag_jobs'] : [])],
   );
   if (bind.plan) addBind(g, ctx, bind.plan);
   else if (bind.newTag)
@@ -117,13 +120,24 @@ async function commitWrite(
     lockApplied: req.lockApplied,
   });
   if (req.lockApplied === 'password') clearOthers(g, row, now);
+  // One item of the job is done; the last one ends it (partial counts stay on a job that is aborted).
+  if (job) {
+    g.update('nfc_tag_jobs', {
+      inc: ['done_count'],
+      where: { id: job.id, ended_at: null, done_count: lt(job.targetCount) },
+    });
+    g.update('nfc_tag_jobs', {
+      set: { state: 'done', ended_at: now, ended_by: 'device' },
+      where: { id: job.id, ended_at: null, done_count: gte(job.targetCount) },
+    });
+  }
   grantedAudit(
     g,
     ctx,
     {
       orgId: a.orgId,
-      actorType: a.actor.type,
-      actorId: a.actor.id,
+      actorType: auditWho(a).type as 'scanner' | 'api_key' | 'user',
+      actorId: auditWho(a).id,
       action: 'tag.written',
       targetType: 'tag',
       targetId: bind.tagId,
@@ -131,6 +145,7 @@ async function commitWrite(
         tier: row.tier,
         chip,
         lock: req.lockApplied,
+        ...auditWho(a).detail,
         ...(a.actor.staffId ? { staffId: a.actor.staffId } : {}),
       },
     },
@@ -173,10 +188,7 @@ export async function completeWrite(
     throw writeGone();
   }
   if (row.tier === 'secure')
-    throw new ConflictError(
-      'This is a Secure tag. Set it up by programming.',
-      'TAG_SECURE_NEEDS_TAP',
-    );
+    throw new ConflictError('This is a TrueTag. Set it up by programming.', 'TAG_SECURE_NEEDS_TAP');
   await verifyReadback(ctx, a, row, req);
   let { bind, refusal } = await bindOrSpare(ctx, a, row, null);
   try {

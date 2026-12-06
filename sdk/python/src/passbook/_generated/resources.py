@@ -1039,7 +1039,7 @@ class PlatformGroupsMembersResource:
         cursor: str | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.PlatformGroupsMembersListItem]:
-        """List a group's members `GET /api/v1/platform/idp/groups/{key}/members`"""
+        """List a group's members. Names and emails are omitted for API-key callers. `GET /api/v1/platform/idp/groups/{key}/members`"""
         return self._core.paginate("GET", f"/api/v1/platform/idp/groups/{_p(key)}/members", query={"cursor": cursor}, result=m.PlatformGroupsMembersListResult, cursor_param="cursor", **opts)
 
 
@@ -1118,7 +1118,7 @@ class PlatformAdminsResource:
         cursor: str | None = None,
         **opts: _Unpack[RequestOptions],
     ) -> Page[m.PlatformAdminsListItem]:
-        """Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`). `GET /api/v1/platform/idp/groups/platform_admin/members`"""
+        """Platform admins: PassBook grants, and accounts Polaris ID lists in the group that have none yet (`polaris_id`). Names and emails are omitted for API-key callers. `GET /api/v1/platform/idp/groups/platform_admin/members`"""
         return self._core.paginate("GET", "/api/v1/platform/idp/groups/platform_admin/members", query={"cursor": cursor}, result=m.PlatformAdminsListResult, cursor_param="cursor", **opts)
 
 
@@ -3061,7 +3061,7 @@ class NfcTagProgramsResource:
         body: m.NfcTagProgramsCancelBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.NfcTagProgramsCancelResult:
-        """Stop setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/abort`"""
+        """Stop setting up a TrueTag `POST /api/v1/nfc/tag-programs/{id}/abort`"""
         return self._core.request("POST", f"/api/v1/nfc/tag-programs/{_p(id)}/abort", body=body, result=m.NfcTagProgramsCancelResult, **opts)
 
     def complete(
@@ -3070,7 +3070,7 @@ class NfcTagProgramsResource:
         body: m.NfcTagProgramsCompleteBody | _Dict[str, _Any],
         **opts: _Unpack[RequestOptions],
     ) -> m.NfcTagProgramsCompleteResult:
-        """Finish setting up a Secure tag `POST /api/v1/nfc/tag-programs/{id}/result`"""
+        """Finish setting up a TrueTag `POST /api/v1/nfc/tag-programs/{id}/result`"""
         return self._core.request("POST", f"/api/v1/nfc/tag-programs/{_p(id)}/result", body=body, result=m.NfcTagProgramsCompleteResult, **opts)
 
     def confirm(
@@ -4451,7 +4451,7 @@ class PassesResource:
         id: str,
         **opts: _Unpack[RequestOptions],
     ) -> m.PassesStartRollingResult:
-        """Start rolling wallet codes on a pass whose template rolls `POST /api/v1/passes/{id}/rolling`"""
+        """Start LiveCode on a pass whose template rolls `POST /api/v1/passes/{id}/rolling`"""
         return self._core.request("POST", f"/api/v1/passes/{_p(id)}/rolling", result=m.PassesStartRollingResult, **opts)
 
     def unvoid(

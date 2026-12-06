@@ -26,6 +26,7 @@ export async function managedAdminActor(
     row.orgId !== orgId ||
     row.mode !== mode ||
     row.revokedAt !== null ||
+    (row.expiresAt !== null && row.expiresAt <= ctx.clock.now()) ||
     !meta?.admin_session ||
     meta.admin_user_id !== userId
   )

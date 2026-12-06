@@ -3,11 +3,16 @@ import { STAFF_SHEET_IDLE_MS } from './idle.ts';
 
 const TOUCHES = ['pointerdown', 'pointermove', 'keydown', 'touchstart', 'wheel'] as const;
 
-/** Calls `onClose` once the sheet has gone `ms` without a touch or key. Any touch anywhere restarts the wait. */
-export function useIdleClose(onClose: () => void, ms: number = STAFF_SHEET_IDLE_MS) {
+/** Calls `onClose` once the sheet has gone `ms` without a touch or key. Any touch anywhere restarts the wait; while `paused` there is no wait, and it starts again when it ends. */
+export function useIdleClose(
+  onClose: () => void,
+  ms: number = STAFF_SHEET_IDLE_MS,
+  paused = false,
+) {
   const close = useRef(onClose);
   close.current = onClose;
   useEffect(() => {
+    if (paused) return;
     let timer: ReturnType<typeof setTimeout>;
     const arm = () => {
       clearTimeout(timer);
@@ -19,5 +24,5 @@ export function useIdleClose(onClose: () => void, ms: number = STAFF_SHEET_IDLE_
       clearTimeout(timer);
       for (const t of TOUCHES) document.removeEventListener(t, arm);
     };
-  }, [ms]);
+  }, [ms, paused]);
 }

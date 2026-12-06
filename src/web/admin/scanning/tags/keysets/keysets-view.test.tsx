@@ -16,10 +16,10 @@ afterEach(() => vi.restoreAllMocks());
 
 const all = () => [keysetFixture(), supplierFixture()];
 
-describe('Secure keys', () => {
+describe('TrueTag keys', () => {
   it('lists keysets with their kind, version, tags and status; no key anywhere', async () => {
     await openKeys(all());
-    const table = await screen.findByRole('table', { name: 'Secure keysets' });
+    const table = await screen.findByRole('table', { name: 'TrueTag keysets' });
     const staff = within(table).getByRole('row', { name: /Staff badges/ });
     expect(staff).toHaveTextContent('Key per tag, derived');
     expect(staff).toHaveTextContent('v2 · v1 retiring');
@@ -32,7 +32,7 @@ describe('Secure keys', () => {
 
   it('shows an empty state with the one way forward', async () => {
     await openKeys([]);
-    expect(await screen.findByText('No Secure keys')).toBeInTheDocument();
+    expect(await screen.findByText('No TrueTag keys')).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'New keyset' })).toBeInTheDocument();
   });
 
@@ -142,7 +142,7 @@ describe('Secure keys', () => {
     async (width, theme) => {
       const user = userEvent.setup();
       await openKeys(all());
-      const table = await screen.findByRole('table', { name: 'Secure keysets' });
+      const table = await screen.findByRole('table', { name: 'TrueTag keysets' });
       expect(await axeAt(document.body, width, theme)).toEqual([]);
       await user.click(within(table).getByRole('button', { name: 'Staff badges' }));
       await screen.findByRole('dialog', { name: 'Staff badges' });

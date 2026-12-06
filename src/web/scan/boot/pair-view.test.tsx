@@ -33,18 +33,18 @@ describe('PairView', () => {
     expect((input as HTMLInputElement).value).toBe('ABCDE12345');
   });
 
-  it('offers Scan QR and Manager sign-in', () => {
+  it('offers Scan QR and Sign in with Polaris ID', () => {
     render(<PairView onPair={vi.fn()} />);
     expect(screen.getByRole('button', { name: 'Scan QR' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Manager sign-in' })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: 'Sign in with Polaris ID' })).toHaveAttribute(
       'href',
-      '/login?next=/scan',
+      '/auth/oidc/start?next=%2Fscan',
     );
   });
 
-  it('drops Manager sign-in when a Polaris ID session exists', () => {
+  it('drops Sign in with Polaris ID when a Polaris ID session exists', () => {
     render(<PairView onPair={vi.fn()} hasPolarisSession />);
-    expect(screen.queryByRole('link', { name: 'Manager sign-in' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Sign in with Polaris ID' })).toBeNull();
   });
 
   it('moves focus between the camera and the code field', () => {
@@ -56,8 +56,28 @@ describe('PairView', () => {
     expect(screen.getByTestId('pair-code').querySelector('input')).toHaveFocus();
   });
 
-  it('drops Manager sign-in when an admin session can scan as admin', () => {
+  it('drops Sign in with Polaris ID when an admin session can scan as admin', () => {
     render(<PairView onPair={vi.fn()} onAdmin={vi.fn()} />);
-    expect(screen.queryByRole('link', { name: 'Manager sign-in' })).toBeNull();
+    expect(screen.queryByRole('link', { name: 'Sign in with Polaris ID' })).toBeNull();
+  });
+
+  it('offers Scan as staff beside Scan as Admin and calls it', () => {
+    const onStaff = vi.fn();
+    render(<PairView onPair={vi.fn()} onAdmin={vi.fn()} onStaff={onStaff} hasPolarisSession />);
+    fireEvent.click(screen.getByRole('button', { name: 'Scan as staff' }));
+    expect(onStaff).toHaveBeenCalled();
+    expect(screen.getByRole('button', { name: 'Scan as Admin' })).toBeInTheDocument();
+  });
+
+  it('lists Terms and Privacy as whole unbroken items with no separator to strand', () => {
+    render(<PairView onPair={vi.fn()} />);
+    const legal = screen.getByTestId('pair-legal');
+    expect(legal.textContent).not.toContain('|');
+    const items = Array.from(legal.children);
+    expect(items.map((el) => el.textContent)).toEqual([
+      'Terms: passbook.mobile/terms',
+      'Privacy: passbook.mobile/privacy',
+    ]);
+    for (const el of items) expect(el).toHaveClass('whitespace-nowrap');
   });
 });

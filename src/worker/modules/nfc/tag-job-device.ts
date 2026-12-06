@@ -10,6 +10,7 @@ import type { ScanActor } from '../scan/guard.ts';
 import { scannerRefusal } from '../scan/scanner-credential-lost.ts';
 import { tagsEnabled } from './policy.ts';
 import {
+  isLiveJob,
   type JobRow,
   jobExpiresAt,
   jobFacts,
@@ -70,7 +71,7 @@ export async function jobGuarded<T>(
 }
 
 /** The job is this device's, in its org and mode, and the device is still a live scan device. Any other id answers the same 404. */
-async function ownJob(ctx: ServiceContext, actor: ScanActor, id: string): Promise<JobRow> {
+export async function ownJob(ctx: ServiceContext, actor: ScanActor, id: string): Promise<JobRow> {
   const scannerId = scannerOf(actor);
   if (!(await scanDeviceLive(ctx.env.DB, actor.orgId, actor.mode, scannerId))) throw jobNotFound();
   const job = await jobRow(ctx.env.DB, actor.orgId, actor.mode, id);
@@ -78,7 +79,7 @@ async function ownJob(ctx: ServiceContext, actor: ScanActor, id: string): Promis
   return job;
 }
 
-const settle = (ctx: ServiceContext, actor: ScanActor, job: JobRow) =>
+export const settle = (ctx: ServiceContext, actor: ScanActor, job: JobRow) =>
   settleJob(ctx, job, () => scanJobGrant(ctx, actor, 'org_mode.nfc.tag.job_settle'));
 
 const initials = (name: string | null): string | null => {
@@ -109,7 +110,7 @@ async function deviceView(ctx: ServiceContext, job: JobRow): Promise<ScanTagJob>
   };
 }
 
-const isLive = (job: JobRow) => job.state === 'pending' || job.state === 'active';
+export const isLive = isLiveJob;
 
 /** The device's live job, or none. A lapsed job, or one whose creator lost authority, is ended and reads as none. */
 export function currentTagJob(

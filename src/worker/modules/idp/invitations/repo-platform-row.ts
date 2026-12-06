@@ -11,6 +11,7 @@ export interface PlatformRow {
   groups: string;
   developer: number;
   personal: number;
+  platform_admin: number;
   name: string | null;
   support: number;
   /** Existing org: the paired org invitation, its org and roles (a JSON array), and the org's name. */
@@ -42,7 +43,7 @@ export interface PlatformRow {
 export function columns(now: number) {
   const live = platformCreatorLive('platform_invitations', now);
   return {
-    sql: `id, email, token_hash, groups, developer, personal, name, support, org_invitation_id, new_org, accepted_org_id,
+    sql: `id, email, token_hash, groups, developer, personal, platform_admin, name, support, org_invitation_id, new_org, accepted_org_id,
   created_by_user, created_by_key, created_at, expires_at, claim_until, revoked_at, accepted_at, accepted_subject,
   (SELECT org_id FROM org_invitations WHERE id = platform_invitations.org_invitation_id) AS org_invitation_org,
   (SELECT roles FROM org_invitations WHERE id = platform_invitations.org_invitation_id) AS org_invitation_roles,
