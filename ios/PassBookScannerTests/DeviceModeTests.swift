@@ -292,8 +292,97 @@ final class DeviceModeControllerTests: XCTestCase {
         return (handler, store, reader, lock, log, emitter)
     }
 
-    private func type(_ type: DeviceType, device: String = "dev-1", org: String = "org-1", epoch: Int = 4, suspended: Bool = false) -> ModeRead {
-        .type(deviceId: device, orgId: org, type: type, configEpoch: epoch, suspended: suspended)
+    private func type(_ type: DeviceType, device: String = "dev-1", org: String = "org-1", epoch: Int = 4, suspended: Bool = false,
+                      replaces: String? = nil) -> ModeRead {
+        .type(deviceId: device, orgId: org, type: type, configEpoch: epoch, suspended: suspended, replaces: replaces)
+    }
+
+    func testAReplacementReadRebindsTheLockWithoutAWipe() async {
+        let (handler, store, _, lock, log, _) = make(read: type(.kiosk, device: "dev-2", epoch: 9, replaces: "dev-1"))
+        await handler.controller.refresh(id: "r")
+        XCTAssertEqual(store.identity, LockedIdentity(deviceId: "dev-2", orgId: "org-1", type: "kiosk", configEpoch: 9))
+        XCTAssertEqual(log.wipes.count, 0)
+        XCTAssertEqual(log.unloads, 0)
+        XCTAssertEqual(lock.ends, 0)
+        XCTAssertTrue(handler.profile.locks)
+        XCTAssertEqual(handler.controller.lastEvent?.ok, true)
+    }
+
+    func testAReplacementReadThatDoesNotQualifyKeepsTheForeignWipe() async {
+        let reads: [ModeRead] = [
+            type(.kiosk, device: "dev-2", org: "org-2", replaces: "dev-1"),
+            type(.kiosk, device: "dev-2", replaces: "dev-9"),
+            type(.kiosk, device: "dev-2"),
+        ]
+        for read in reads {
+            let (handler, store, _, lock, log, _) = make(read: read)
+            await handler.controller.refresh(id: "x")
+            XCTAssertEqual(store.identity?.deviceId, "dev-1", "\(read)")
+            XCTAssertEqual(log.wipes.count, DeviceModeWipeStep.allCases.count, "\(read)")
+            XCTAssertEqual(lock.ends, 0)
+        }
+    }
+
+    func testReplacementIntoAReleasingTypeReleasesWithoutAWipe() async {
+        for t in [DeviceType.scanner, .operator] {
+            let (handler, store, _, lock, log, _) = make(read: type(t, device: "dev-2", replaces: "dev-1"))
+            await handler.controller.refresh(id: "r")
+            XCTAssertNil(store.identity, "\(t)")
+            XCTAssertEqual(log.wipes.count, 0, "\(t)")
+            XCTAssertEqual(lock.ends, 1, "\(t)")
+            XCTAssertFalse(handler.profile.locks)
+        }
+    }
+
+    func testReplacesEqualToDeviceIdNeverRebinds() async {
+        XCTAssertNil(DeviceModeRules.rebound(locked: locked, read: type(.kiosk, device: "dev-1", replaces: "dev-1")))
+        let (handler, store, _, _, log, _) = make(read: type(.kiosk, device: "dev-2", replaces: "dev-2"))
+        await handler.controller.refresh(id: "s")
+        XCTAssertEqual(store.identity?.deviceId, "dev-1")
+        XCTAssertEqual(log.wipes.count, DeviceModeWipeStep.allCases.count)
+    }
+
+    func testAnUnauthorizedReadCarryingReplacesDoesNotRebind() async {
+        let (handler, store, _, _, log, _) = make(read: .unauthorized(reason: .removed, deviceId: "dev-2", orgId: "org-1"))
+        await handler.controller.refresh(id: "u")
+        XCTAssertEqual(store.identity?.deviceId, "dev-1")
+        XCTAssertEqual(log.wipes.count, DeviceModeWipeStep.allCases.count)
+    }
+
+    func testAnUnauthorizedReadNeverRebinds() {
+        let read = ModeRead.unauthorized(reason: .removed, deviceId: "dev-2", orgId: "org-1")
+        XCTAssertNil(DeviceModeRules.rebound(locked: locked, read: read))
+    }
+
+    func testReplacesIsIgnoredWithNoLockedIdentity() async {
+        let (handler, store, _, _, log, _) = make(identity: nil, read: type(.scanner, device: "dev-2", replaces: "dev-1"))
+        await handler.controller.refresh(id: "n")
+        XCTAssertNil(store.identity)
+        XCTAssertEqual(log.wipes.count, 0)
+        XCTAssertNil(DeviceModeRules.rebound(locked: nil, read: type(.kiosk, device: "dev-2", replaces: "dev-1")))
+    }
+
+    func testTheRepeatReadAfterARebindMatchesNormally() async {
+        let (handler, store, _, _, log, _) = make(read: type(.kiosk, device: "dev-2", epoch: 9, replaces: "dev-1"))
+        await handler.controller.refresh(id: "a")
+        await handler.controller.refresh(id: "b")
+        XCTAssertEqual(store.identity?.deviceId, "dev-2")
+        XCTAssertEqual(log.wipes.count, 0)
+        XCTAssertNil(DeviceModeRules.rebound(locked: store.identity, read: type(.kiosk, device: "dev-2", replaces: "dev-1")))
+    }
+
+    func testARebindSurvivesARelaunch() async {
+        let suite = "mobile.passbook.tests.rebind"
+        let defaults = UserDefaults(suiteName: suite)!
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let store = DeviceModeStore(defaults: defaults)
+        store.identity = locked
+        let lock = FakeLock(), log = Log()
+        let handler = DeviceModeHandler(store: store, reader: FakeReader(type(.kiosk, device: "dev-2", epoch: 9, replaces: "dev-1")),
+                                        lock: lock, effects: log.effects, emitter: RecordingEmitter())
+        await handler.controller.refresh(id: "p")
+        XCTAssertEqual(DeviceModeStore(defaults: defaults).identity,
+                       LockedIdentity(deviceId: "dev-2", orgId: "org-1", type: "kiosk", configEpoch: 9))
     }
 
     func testThePersistedProfileIsAppliedBeforeAnyReadOrLoad() {
@@ -580,6 +669,19 @@ final class ModeResponseParserTests: XCTestCase {
 
     func testTheExactShapeParses() {
         XCTAssertEqual(parse(200, ok), .type(deviceId: "d", orgId: "o", type: .kiosk, configEpoch: 3, suspended: false))
+    }
+
+    func testReplacesParsesWhenPresentAndIsStrictlyAnId() {
+        let withReplaces = ok.replacingOccurrences(of: "}", with: #","replaces":"x"}"#)
+        XCTAssertEqual(parse(200, withReplaces), .type(deviceId: "d", orgId: "o", type: .kiosk, configEpoch: 3, suspended: false, replaces: "x"))
+        XCTAssertEqual(parse(200, ok.replacingOccurrences(of: "}", with: #","replaces":7}"#)), .failed(.readFailed))
+        XCTAssertEqual(parse(200, ok.replacingOccurrences(of: "}", with: #","replaces":""}"#)), .failed(.readFailed))
+    }
+
+    func testReplacesNullFailsClosedAndNeverRebinds() {
+        let read = parse(200, ok.replacingOccurrences(of: "}", with: #","replaces":null}"#))
+        XCTAssertEqual(read, .failed(.readFailed))
+        XCTAssertNil(DeviceModeRules.rebound(locked: LockedIdentity(deviceId: "d", orgId: "o", type: "kiosk", configEpoch: 1), read: read))
     }
 
     func testAnythingElseFailsClosed() {

@@ -17,9 +17,11 @@ import {
 } from '../../platform/errors.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { tagsRefusal } from './policy.ts';
+import { activeBinding } from './repo-tag-bindings.ts';
 import {
   endWrite,
   insertWrite,
+  jobWroteRef,
   type NewWrite,
   openWrite,
   sealedWrites,
@@ -27,6 +29,7 @@ import {
   writeById,
   writeByIdem,
 } from './repo-tag-writes.ts';
+import { tagByRef } from './repo-tags.ts';
 import { limitedKeyRefusal } from './route-access.ts';
 import { recogniseTag } from './systems/registry.ts';
 import { readableUid, tagRef } from './tag-ref.ts';
@@ -49,7 +52,8 @@ export const WRITE_HOLD_MS = 120_000;
 const NDEF_OVERHEAD = 5;
 const NTAG21X = /NTAG\s?21\d/i;
 
-export const actorKeyOf = (a: WriteAuthority): string => `${a.actor.type}:${a.actor.id}`;
+export const actorKeyOf = (a: WriteAuthority): string =>
+  a.jobId ? `job:${a.jobId}:scanner:${a.actor.id}` : `${a.actor.type}:${a.actor.id}`;
 
 /**
  * What the server does with a read: NTAG 424 is Secure and is set up by programming; MIFARE Classic is bound
@@ -147,7 +151,7 @@ async function startedOf(ctx: ServiceContext, row: WriteRow): Promise<TagWriteSt
 }
 
 /** `startedOf`, and for a Desk, a Manager or an admin the passwords an earlier attempt may have set. */
-async function startedWith(
+export async function startedWith(
   ctx: ServiceContext,
   a: WriteAuthority,
   row: WriteRow,
@@ -155,6 +159,16 @@ async function startedWith(
   const started = await startedOf(ctx, row);
   const previous = await previousPasswords(ctx, a, row);
   return previous ? { ...started, previousPasswords: previous } : started;
+}
+
+type PlannedBind = Parameters<typeof planWriteBind>[2];
+
+/** A spare is for a tag nobody holds: a bound tag is refused (§1.3). */
+async function assertUnbound(ctx: ServiceContext, a: WriteAuthority, ref: string): Promise<void> {
+  const tag = await tagByRef(ctx.env.DB, a.orgId, a.mode, ref);
+  const again = a.jobId && (await jobWroteRef(ctx.env.DB, a.orgId, a.mode, a.jobId, ref));
+  if (again || (tag && (await activeBinding(ctx.env.DB, tag.id))))
+    throw new ConflictError('This tag is already assigned.', 'TAG_ALREADY_ASSIGNED');
 }
 
 /**
@@ -166,12 +180,15 @@ export async function startWrite(
   ctx: ServiceContext,
   a: WriteAuthority,
   req: TagWriteStart,
+  spare = false,
 ): Promise<TagWriteStarted> {
   const off = await tagsRefusal(ctx, a.orgId);
   if (off) throw off;
   const uid = uidOf(req.tag);
   const now = ctx.clock.now();
-  const { bind } = req;
+  const bind = spare
+    ? { passId: null, scope: null }
+    : { passId: req.bind.passId as string | null, scope: req.bind.scope as 'pass' | 'user' | null };
   if (a.limited && bind.scope === 'user') throw limitedKeyRefusal();
   const { ref, hint } = await tagRef(ctx.env, a.orgId, a.mode, uid);
   const tier = tierOf(ctx, req.tag);
@@ -192,13 +209,15 @@ export async function startWrite(
       );
     if (seen.state !== 'started' || seen.expiresAt <= now) throw writeGone();
     lockOf(a, seen.tier, seen.lock, req.tag);
-    await planWriteBind(ctx, a, plan);
+    if (!spare) await planWriteBind(ctx, a, plan as PlannedBind);
     // The grant checks, before the hold's own password or any earlier one is read out.
     await writeGrant(ctx, a).commit();
-    return startedWith(ctx, a, seen);
+    // A replay hands back the hold and its own PWD, never candidates (§4.1).
+    return startedOf(ctx, seen);
   }
   const lock = lockOf(a, tier, req.lock, req.tag);
-  await planWriteBind(ctx, a, plan);
+  if (spare) await assertUnbound(ctx, a, ref);
+  else await planWriteBind(ctx, a, plan as PlannedBind);
   const open = await openWrite(ctx.env.DB, a.orgId, a.mode, ref);
   if (open) {
     if (open.expiresAt > now) throw writeBusy();
@@ -232,6 +251,7 @@ export async function startWrite(
     scope: bind.scope,
     typeId: req.typeId ?? null,
     idem: req.idem,
+    jobId: a.jobId ?? null,
     password,
     now,
     expiresAt: now + WRITE_HOLD_MS,

@@ -30,7 +30,11 @@ export interface Grid {
 }
 
 export function gridOf(paper: KitPaperId): Grid {
-  const page = KIT_PAPER_MM[paper];
+  return gridOfPage(KIT_PAPER_MM[paper]);
+}
+
+/** The same grid on any page size, for the Lobby card's half sheet. */
+export function gridOfPage(page: { w: number; h: number }): Grid {
   const w = page.w - 2 * MARGIN;
   const col = (w - (COLUMNS - 1) * GUTTER) / COLUMNS;
   return {

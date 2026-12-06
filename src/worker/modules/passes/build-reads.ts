@@ -2,11 +2,14 @@ import { artHashesOf } from './branding.ts';
 import { blueprintAssetsFromResult, sourceBlueprintAssetsStmt } from './repo-blueprint-art.ts';
 import { type AssetRow, assetsFromResult, listAssetsStmt } from './repo-history-assets.ts';
 import { memberPhotoFromResult, memberPhotoStmt, photoAssetOf } from './repo-member-photo.ts';
+import { rollingStmt } from './repo-rolling.ts';
 
 export interface BuildInputs {
   overrides: AssetRow[];
   photo: AssetRow | null;
   artHashes: ReadonlySet<string>;
+  /** The pass has an active `pass_rolling` row. */
+  rolling: boolean;
 }
 
 type BuildInputsReq = { passId: string; orgId: string; omitPassAssets?: boolean };
@@ -18,6 +21,7 @@ export function buildInputStmts(db: D1Database, req: BuildInputsReq, templateId:
       ? []
       : [listAssetsStmt(db, req.passId), memberPhotoStmt(db, req.orgId, req.passId)]),
     sourceBlueprintAssetsStmt(db, templateId),
+    rollingStmt(db, req.orgId, req.passId),
   ];
 }
 
@@ -31,6 +35,7 @@ export function buildInputsFromResults(
     overrides: withAssets ? assetsFromResult(results[0]) : [],
     photo: withAssets ? photoAssetOf(memberPhotoFromResult(results[1])) : null,
     artHashes: artHashesOf(blueprintAssetsFromResult(art)),
+    rolling: (results[withAssets ? 3 : 1]?.results?.length ?? 0) > 0,
   };
 }
 

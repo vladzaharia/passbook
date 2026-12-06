@@ -273,3 +273,22 @@ function newestItem(
     at: write.at,
   };
 }
+
+/** The job still takes work: pending or active. */
+export const isLiveJob = (job: Pick<JobRow, 'state'>): boolean =>
+  job.state === 'pending' || job.state === 'active';
+
+/** The `tag_ref` of one of the org's tags, or null. */
+export async function tagRefOfTag(
+  db: Db,
+  orgId: string,
+  mode: Mode,
+  tagId: string,
+): Promise<string | null> {
+  const r = await first<{ tag_ref: string }>(
+    db,
+    'SELECT tag_ref FROM nfc_tags WHERE id = ? AND org_id = ? AND mode = ?',
+    [tagId, orgId, mode],
+  );
+  return r?.tag_ref ?? null;
+}

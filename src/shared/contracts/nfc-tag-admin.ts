@@ -77,10 +77,10 @@ export const TagTypeListQuerySchema = z.object({
   cursor: IdSchema.optional(),
   limit: z.coerce.number().int().min(1).max(200).default(100),
 });
-/** A Secure type needs the `sun` system; typed IDs are Basic only. */
+/** A TrueTag type needs the `sun` system; typed IDs are Basic only. */
 export const CreateTagTypeSchema = z
   .strictObject({ ...typeFields, system: TagSystemSchema.default('uid') })
-  .refine((t) => t.system === 'uid' || !t.typed, 'Secure tags cannot be typed.');
+  .refine((t) => t.system === 'uid' || !t.typed, 'TrueTags cannot be typed.');
 /** `version` is the one the editor read; a stale one is refused. `system` never changes. */
 export const UpdateTagTypeSchema = z.strictObject({
   version: z.number().int().min(1),

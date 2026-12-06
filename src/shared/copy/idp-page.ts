@@ -12,7 +12,7 @@ export const GROUPS_TAB = {
   no: 'No',
   link: 'Link',
   none: 'No groups.',
-  notManaged: 'Not managed here',
+  managed: 'Managed',
   protectedNames: { platformAdmin: 'Platform admin', users: 'Users' },
   custom: (n: number) => `Custom groups: ${n}`,
   manage: 'Manage',
@@ -23,10 +23,11 @@ export const GROUPS_TAB = {
     developer: 'Developer group',
     user: 'User group',
     pinned: 'Pinned platform admins',
-    consoleRequired: 'Admin group required',
+    consoleRequired: 'Console group required',
   },
   off: 'Off',
   on: 'On',
+  noPins: 'None',
 } as const;
 
 export const SYNC_TAB = {

@@ -1,4 +1,5 @@
 import { type BrowserContext, expect, type Page, test } from '@playwright/test';
+import { CUSTOMER_COPY } from '../src/shared/copy/scan-customer.ts';
 import { type Api, recentAdminApi, uid } from './helpers/api.ts';
 import {
   action,
@@ -65,7 +66,7 @@ test.afterEach(async () => {
   await context?.close();
 });
 
-const welcome = (text: RegExp) => page.getByTestId('kiosk-result').filter({ hasText: text });
+const welcome = (text: string) => page.getByTestId('kiosk-result').filter({ hasText: text });
 
 test('a walk-in gives details, accepts the terms, signs the waiver and is checked in', async () => {
   await action(page, 'walkIn').click();
@@ -97,7 +98,7 @@ test('a walk-in gives details, accepts the terms, signs the waiver and is checke
   // Review, then check in.
   await expect(page.getByTestId('kiosk-walkin-review')).toBeVisible();
   await page.getByTestId('kiosk-walkin-go').click();
-  await expect(welcome(/You're checked in/)).toBeVisible();
+  await expect(welcome(CUSTOMER_COPY.checkedIn)).toBeVisible();
   await expect(page.getByTestId('kiosk-handoff')).toBeVisible();
   await page.getByTestId('kiosk-done').click();
   await expect(page.getByTestId('kiosk-attract')).toBeVisible();
@@ -113,7 +114,7 @@ test('a guest code checks the guest in', async () => {
   await page.getByTestId('kiosk-code').getByRole('textbox').fill(rotated.code);
   await page.getByTestId('kiosk-code-go').click();
   await page.getByTestId('kiosk-yes').click();
-  await expect(welcome(/You're checked in/)).toBeVisible();
+  await expect(welcome(CUSTOMER_COPY.checkedIn)).toBeVisible();
 });
 
 test('a wrong guest code is refused and says so', async () => {
@@ -127,5 +128,5 @@ test('a ticket (guest pass) read at the kiosk checks the guest in', async () => 
   const memberId = uid('TICKET').toUpperCase();
   await issue(api, orgId, template, { memberName: 'Ines Duarte', memberId });
   await hardwareCode(page, memberId);
-  await expect(welcome(/You're checked in/)).toBeVisible();
+  await expect(welcome(CUSTOMER_COPY.checkedIn)).toBeVisible();
 });

@@ -140,6 +140,14 @@ describe('login page', () => {
     expect(screen.queryByRole('button', { name: /theme/i })).toBeNull();
   });
 
+  it('at an operator sign-in the lockup drops the name under 26 rem so the wallet clears it', async () => {
+    const { container } = await renderApp('/login?next=/workbench', { session: 'anon' });
+    await screen.findByLabelText('Email');
+    const brand = container.querySelector('.wl-login-brand') as HTMLElement;
+    expect(brand.querySelector('.wl-lk-name')).toHaveClass('max-[26rem]:sr-only');
+    expect(brand.querySelector('.wl-lk-word')).toHaveTextContent('Workbench');
+  });
+
   it('puts the wordmark left and the wallet right in one band straight above the card', async () => {
     const { container } = await renderApp('/login', { session: 'anon' });
     await screen.findByLabelText('Email');

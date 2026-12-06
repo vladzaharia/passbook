@@ -29,7 +29,7 @@ export async function journal(ctx: ServiceContext, run: ApplyRun, closing = fals
           mode: run.mode,
           kind: 'pass.channels_changed' as const,
           actor: ACTOR,
-          data,
+          data: { ...data, requestedBy: run.requestedBy },
         })),
     ),
   );

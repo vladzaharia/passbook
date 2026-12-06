@@ -101,7 +101,7 @@ describe('the operator record for a scan', () => {
     expect(c.machine).toHaveBeenCalledWith({ type: 'group' });
   });
 
-  it('opens a Manager PIN in place and sends it to the machine', () => {
+  it('opens a Enter PIN in place and sends it to the machine', () => {
     const c = ctx();
     render(
       <RecordScan
@@ -111,7 +111,7 @@ describe('the operator record for a scan', () => {
         outcome={fixtureOutcome('refused', 'needs_approval', { action: checkIn, approvals: true })}
       />,
     );
-    fireEvent.click(screen.getByRole('button', { name: /Ask a manager/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Ask remotely/ }));
     expect(screen.getByTestId('op-pin')).toBeInTheDocument();
     expect(screen.getByText('Approves this entry only.')).toBeInTheDocument();
   });

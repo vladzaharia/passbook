@@ -60,3 +60,69 @@ describe('scan shell worker push', () => {
     expect(shown[0]).toEqual(['Help needed', expect.objectContaining({ tag: 'help-h1' })]);
   });
 });
+
+describe('scan shell worker and the accepted passes feed', () => {
+  it('never answers or caches the feed, its images or any other /api request', () => {
+    const handlers: Record<string, (e: unknown) => void> = {};
+    const self = {
+      addEventListener: (n: string, h: (e: unknown) => void) => {
+        handlers[n] = h;
+      },
+    };
+    new Function('self', 'caches', 'fetch', 'location', scanSwSource('b'))(
+      self,
+      { match: async () => undefined, open: async () => ({ put: async () => undefined }) },
+      vi.fn(async () => new Response('x')),
+      {
+        origin: 'https://x.test',
+      },
+    );
+    for (const path of [
+      '/api/v1/scan/accepted-passes',
+      '/api/v1/scan/accepted-passes/t1/assets/icon.png?v=abc',
+    ]) {
+      const respondWith = vi.fn();
+      handlers.fetch?.({
+        request: { method: 'GET', url: `https://x.test${path}`, mode: 'cors' },
+        respondWith,
+      });
+      expect(respondWith).not.toHaveBeenCalled();
+    }
+    const respondWith = vi.fn();
+    handlers.fetch?.({
+      request: { method: 'GET', url: 'https://x.test/assets/app-1.js', mode: 'cors' },
+      respondWith,
+    });
+    expect(respondWith).toHaveBeenCalledOnce();
+  });
+});
+
+describe('scan shell worker and practice codes', () => {
+  it('lets the practice codes request through: it never answers or caches it', () => {
+    const handlers: Record<string, (e: unknown) => void> = {};
+    const self = {
+      addEventListener: (n: string, h: (e: unknown) => void) => {
+        handlers[n] = h;
+      },
+    };
+    const cache = { match: vi.fn(), open: vi.fn(), keys: vi.fn() };
+    new Function('self', 'caches', 'fetch', 'location', scanSwSource('build-7'))(
+      self,
+      cache,
+      vi.fn(),
+      { origin: 'https://x.test' },
+    );
+    const respondWith = vi.fn();
+    handlers.fetch?.({
+      request: {
+        method: 'GET',
+        mode: 'cors',
+        url: 'https://x.test/api/v1/scan/practice-kit/codes',
+      },
+      respondWith,
+    });
+    expect(respondWith).not.toHaveBeenCalled();
+    expect(cache.open).not.toHaveBeenCalled();
+    expect(cache.match).not.toHaveBeenCalled();
+  });
+});

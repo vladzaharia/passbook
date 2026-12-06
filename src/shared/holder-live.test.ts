@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createHolderLive, HOLDER_LIVE_SOURCE, type LiveReply } from './holder-live.ts';
 
 /** A manual clock: nothing here reads the wall clock or waits on a real timer. */
@@ -293,7 +293,11 @@ describe('the /p/live.js script', () => {
     const label = { textContent: '' };
     const root = {
       setAttribute: (k: string, v: string) => attrs.set(k, v),
-      getAttribute: (k: string) => ({ 'data-text-live': 'Live', 'data-note-live': '' })[k] ?? null,
+      removeAttribute: (k: string) => attrs.delete(k),
+      getAttribute: (k: string) =>
+        attrs.get(k) ??
+        ({ 'data-text-live': 'LiveCode', 'data-note-live': '' } as Record<string, string>)[k] ??
+        null,
       querySelector: (s: string) =>
         ({
           '[data-live-img]': img,
@@ -339,23 +343,58 @@ describe('the /p/live.js script', () => {
     expect(img.hidden).toBe(false);
     expect(img.src).toBe(`data:image/svg+xml;base64,${btoa('<svg/>')}`);
     expect(attrs.get('data-state')).toBe('live');
-    expect(label.textContent).toBe('Live');
+    expect(label.textContent).toBe('LiveCode');
+    expect(attrs.has('data-net')).toBe(false);
   });
 });
 
 describe('the /p/live.js script in a page', () => {
-  function runScript(pathname: string, status: number, storage?: unknown) {
+  afterEach(() => vi.unstubAllGlobals());
+
+  function runScript(
+    pathname: string,
+    status: number,
+    storage?: unknown,
+    body: unknown = {},
+    onLine = true,
+  ) {
+    const nav = { onLine };
+    vi.stubGlobal('navigator', nav);
+    const attrs = new Map<string, string>([
+      ['data-state', 'waiting'],
+      ['data-text-live', 'LiveCode'],
+      ['data-text-stale', 'Code expired'],
+      ['data-text-reconnecting', 'Reconnecting'],
+      ['data-text-offline', 'Offline'],
+    ]);
+    const img = { hidden: true, src: '', getAttribute: () => null, removeAttribute: () => {} };
+    const label = { textContent: '' };
+    const statusEl = { textContent: '' };
+    const note = { textContent: '' };
+    const nodes: Record<string, unknown> = {
+      '[data-live-img]': img,
+      '[data-live-note]': note,
+      '[data-live-label]': label,
+      '[data-live-status]': statusEl,
+    };
     const root = {
-      setAttribute: () => {},
-      getAttribute: () => null,
-      querySelector: () => ({ hidden: true, removeAttribute: () => {} }),
+      setAttribute: (k: string, v: string) => attrs.set(k, v),
+      removeAttribute: (k: string) => attrs.delete(k),
+      getAttribute: (k: string) => attrs.get(k) ?? null,
+      querySelector: (q: string) => nodes[q] ?? null,
     };
     const calls: Array<{ url: string; credentials: string }> = [];
     const listeners: Record<string, () => void> = {};
+    const handlers: Record<string, Array<() => void>> = {};
+    const win = new Proxy({} as Record<string, () => void>, {
+      get: (_t, n: string) => () => {
+        for (const fn of handlers[n] ?? []) fn();
+      },
+    });
     const reload = vi.fn();
     const fetchStub = async (url: string, init: { credentials: string }) => {
       calls.push({ url, credentials: init.credentials });
-      return { status, headers: { get: () => null }, json: async () => ({}) };
+      return { status, headers: { get: () => null }, json: async () => body };
     };
     new Function(
       'document',
@@ -382,10 +421,25 @@ describe('the /p/live.js script in a page', () => {
       () => 0,
       () => {},
       btoa,
-      () => {},
+      (n: string, fn: () => void) => {
+        const list = handlers[n] ?? [];
+        list.push(fn);
+        handlers[n] = list;
+      },
       storage,
     );
-    return { calls, reload, listeners };
+    return {
+      calls,
+      reload,
+      listeners,
+      win,
+      attrs,
+      label,
+      statusEl,
+      setOnLine: (v: boolean) => {
+        nav.onLine = v;
+      },
+    };
   }
   const settle = async () => {
     for (let i = 0; i < 10; i++) await Promise.resolve();
@@ -397,6 +451,56 @@ describe('the /p/live.js script in a page', () => {
     await settle();
     expect(api.calls).toEqual([{ url: '/api/v1/me/passes/p1/code', credentials: 'same-origin' }]);
     expect(pub.calls).toEqual([{ url: '/p/tok/code', credentials: 'omit' }]);
+  });
+
+  it('marks a failed fetch as reconnecting on the page', async () => {
+    const page = runScript('/p/tok/barcode', 500);
+    await settle();
+    expect(page.calls).toHaveLength(1);
+    expect(page.reload).not.toHaveBeenCalled();
+    expect(page.attrs.get('data-net')).toBe('reconnecting');
+    expect(page.label.textContent).toBe('Reconnecting');
+    expect(page.statusEl.textContent).toBe('Reconnecting');
+  });
+
+  it('marks a failed fetch as offline when the browser is', async () => {
+    const page = runScript('/p/tok/barcode', 500, undefined, {}, false);
+    await settle();
+    expect(page.attrs.get('data-net')).toBe('offline');
+    expect(page.statusEl.textContent).toBe('Offline');
+  });
+
+  const code = { svg: '<svg/>', refreshInMs: 60_000, validForMs: 165_000 };
+
+  it('the offline and online events set and clear data-net on a live code', async () => {
+    const page = runScript('/p/tok/barcode', 200, undefined, code);
+    await settle();
+    expect(page.attrs.get('data-state')).toBe('live');
+    expect(page.attrs.has('data-net')).toBe(false);
+    page.setOnLine(false);
+    page.win.offline?.();
+    expect(page.attrs.get('data-net')).toBe('offline');
+    expect(page.label.textContent).toBe('Offline');
+    expect(page.statusEl.textContent).toBe('Offline');
+    page.setOnLine(true);
+    page.win.online?.();
+    expect(page.attrs.has('data-net')).toBe(false);
+    expect(page.label.textContent).toBe('LiveCode');
+    expect(page.statusEl.textContent).toBe('LiveCode');
+  });
+
+  it('an expired code says Offline while the browser is offline, Code expired once back', async () => {
+    const page = runScript('/p/tok/barcode', 200, undefined, code);
+    await settle();
+    page.setOnLine(false);
+    page.attrs.set('data-state', 'stale');
+    page.win.offline?.();
+    expect(page.attrs.get('data-net')).toBe('offline');
+    expect(page.label.textContent).toBe('Offline');
+    page.setOnLine(true);
+    page.win.online?.();
+    expect(page.attrs.has('data-net')).toBe(false);
+    expect(page.label.textContent).toBe('Code expired');
   });
 
   it('reloads once on a 404 even when sessionStorage is unavailable', async () => {
