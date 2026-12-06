@@ -53,13 +53,13 @@ describe('Badge setup wizard', () => {
     expect(mocks.take).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the BadgeIn lockup on the PIN step only', async () => {
+  it('shows the BadgeIn pill on the PIN step only', async () => {
     mocks.take.mockReturnValueOnce('CFHJ-KMPR');
     const { container } = await renderApp(ROUTE, {
       handlers: { '/api/v1/me/badges': () => json(badge('pin')) },
     });
     await screen.findByLabelText(BADGE_SETUP_COPY.pinTitle);
-    const lockup = container.querySelector('[data-brand="badgein"][data-brand-shape="lockup"]');
+    const lockup = container.querySelector('[data-brand="badgein"][data-brand-shape="pill"]');
     expect(lockup).not.toBeNull();
     expect(lockup?.textContent).toBe('BadgeIn');
   });
