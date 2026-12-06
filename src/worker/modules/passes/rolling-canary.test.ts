@@ -14,6 +14,7 @@ import { buildOpenApiDocument } from '../../platform/openapi-document.ts';
 import { EXPORT_ENTITIES, exportPage } from '../org-lifecycle/repo-export.ts';
 import { type ScanKit, setupScanKit } from '../scan/test-kit.ts';
 import type { Pass } from './repo.ts';
+import { CANARY_NAMES, withoutPracticeExemption } from './rolling-canary-names.ts';
 import { googleRollingKey, mintRolling } from './rolling-emit.ts';
 import { startRolling } from './rolling-test-fixtures.ts';
 import { setupTenantTestAuth } from './tenant-test-fixtures.ts';
@@ -173,14 +174,12 @@ describe('rolling canary (F7): the static code and key material never leave', ()
 
   it('has no key material or rolling code in the OpenAPI, snapshot or reference examples', () => {
     const texts = {
-      openapi: JSON.stringify(buildOpenApiDocument(app)),
+      openapi: withoutPracticeExemption(buildOpenApiDocument(app)),
       ...docs,
     };
     expect(Object.keys(texts).length).toBeGreaterThan(5);
-    const names =
-      /"(scanCode|scan_code|keyHex|handleRef|rollingSeed|rollingKey|totpDetails|seed)"\s*:/;
     for (const [name, text] of Object.entries(texts)) {
-      expect(names.exec(text)?.[1], name).toBeUndefined();
+      expect(CANARY_NAMES.exec(text)?.[1], name).toBeUndefined();
       const strings = [...text.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((s) => s[1]);
       expect(
         strings.filter((s) => parseRollingCode(s)),

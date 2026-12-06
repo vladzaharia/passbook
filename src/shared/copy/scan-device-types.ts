@@ -10,7 +10,7 @@ export const DEVICE_TYPE_COPY = {
   names: {
     scanner: 'Scanner',
     operator: 'Operator',
-    customer: 'Customer screen',
+    customer: 'Marquee',
     kiosk: 'Kiosk',
     monitor: 'Monitor',
   } satisfies Record<DeviceType, string>,

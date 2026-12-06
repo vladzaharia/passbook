@@ -6,7 +6,7 @@ import { baseUrl } from '../../platform/env.ts';
 import type { ServiceContext } from '../../platform/service-context.ts';
 import { createEmailBindingMailer } from '../delivery/mailer.ts';
 import { readOrgAdminEmails } from '../retention/repo.ts';
-import { orgNameOf } from './repo-pin-only.ts';
+import { mailableOrgName } from './repo-pin-only.ts';
 
 const DAY = 24 * 3_600_000;
 
@@ -18,7 +18,7 @@ export async function mailPinOnlyOff(ctx: ServiceContext, orgId: string): Promis
   const db = ctx.env.DB;
   const now = ctx.clock.now();
   if (!(await claim(db, `scan:pinonly-mail:${orgId}`, now - (now % DAY)))) return;
-  const org = await orgNameOf(db, orgId);
+  const org = await mailableOrgName(db, orgId);
   if (!org) return;
   const mail = pinOnlyOffEmail(baseUrl(ctx.env), org.name);
   const mailer = createEmailBindingMailer(ctx.env);
@@ -48,7 +48,7 @@ export async function mailPinOrgCap(ctx: ServiceContext, orgId: string): Promise
   const db = ctx.env.DB;
   const now = ctx.clock.now();
   if (!(await claim(db, `scan:pincap-mail:${orgId}`, now - (now % DAY)))) return;
-  const org = await orgNameOf(db, orgId);
+  const org = await mailableOrgName(db, orgId);
   if (!org) return;
   const mail = pinOrgCapEmail(baseUrl(ctx.env), org.name);
   const mailer = createEmailBindingMailer(ctx.env);
@@ -76,7 +76,7 @@ export async function mailApproverCap(ctx: ServiceContext, orgId: string): Promi
   const db = ctx.env.DB;
   const now = ctx.clock.now();
   if (!(await claim(db, `scan:approvercap-mail:${orgId}`, now - (now % DAY)))) return;
-  const org = await orgNameOf(db, orgId);
+  const org = await mailableOrgName(db, orgId);
   if (!org) return;
   const mail = approverCapEmail(baseUrl(ctx.env), org.name);
   const mailer = createEmailBindingMailer(ctx.env);

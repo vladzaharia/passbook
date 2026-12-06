@@ -18,6 +18,7 @@ import { platformActorOf } from '../../platform/actor.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { STEP_UP_SECONDS } from '../../platform/sign-in-guard.ts';
+import { forCaller } from './dto-groups.ts';
 import { idpIdempotent } from './idempotent.ts';
 import { addMember, listMembers, removeMember } from './service-group-members.ts';
 import { addRule, endRule, listRules } from './service-group-rules.ts';
@@ -210,17 +211,19 @@ register(
     method: 'get',
     path: '/idp/groups/{key}/members',
     query: CursorQuerySchema,
-    summary: "List a group's members",
+    summary: "List a group's members. Names and emails are omitted for API-key callers.",
     params: GroupKeyParamSchema,
     response: GroupMemberListSchema,
     auth: READ,
   },
   async (c) => {
-    platformActorOf(c);
-    return c.json({
-      items: await listMembers(serviceContext(c), c.req.valid('param').key),
-      nextCursor: null,
-    });
+    const actor = platformActorOf(c);
+    return c.json(
+      forCaller(
+        actor,
+        await listMembers(serviceContext(c), c.req.valid('param').key, c.req.valid('query').cursor),
+      ),
+    );
   },
 );
 

@@ -67,7 +67,11 @@ describe('portal model', () => {
       ?.ops.find((o) => o.anchor === 'create');
     expect(create?.errors).toEqual([
       { code: 'PASS_CONFLICT', status: 409, fix: 'Use another serial.' },
-      { code: 'VALIDATION', status: 422, fix: '' },
+      {
+        code: 'VALIDATION',
+        status: 422,
+        fix: 'Correct the fields named in issues and send the request again.',
+      },
     ]);
     expect(withCodes.errors.map((e) => e.code)).toEqual(['PASS_CONFLICT', 'VALIDATION']);
     expect(withCodes.errors[0]?.usedBy[0]).toMatchObject({ slug: 'passes', anchor: 'create' });

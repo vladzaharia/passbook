@@ -22,6 +22,7 @@ export function initialState(config: KioskConfig | null, now: number): KioskStat
     rosterQualifies: false,
     hostSearches: 0,
     lastRefusal: null,
+    lastRefusalId: null,
   };
 }
 
@@ -106,6 +107,8 @@ export function tick(state: KioskState, now: number): Step {
   if (sc.s === 'opened' && now - sc.since >= T.OPENED_HOLD) return toHome(s, now);
   if (sc.s === 'staff' && sc.phase === 'menu' && now - sc.touchedAt >= T.MENU_LOCK)
     return toHome(s, now);
+  // The review sheet never outlives the sheet's own idle limit, whatever the sheet itself does.
+  if (sc.s === 'approve' && now - sc.touchedAt >= T.MENU_LOCK) return toHome(s, now);
   if (s.config && idleApplies(sc)) {
     const idle = now - s.idle.lastInputAt;
     if (idle >= s.config.idle.resetS * 1000) return toHome({ ...s, hostSearches: 0 }, now);
@@ -131,6 +134,7 @@ export function nextDeadline(state: KioskState): number | null {
     }
     if (sc.s === 'opened') at.push(sc.since + T.OPENED_HOLD);
     if (sc.s === 'staff' && sc.phase === 'menu') at.push(sc.touchedAt + T.MENU_LOCK);
+    if (sc.s === 'approve') at.push(sc.touchedAt + T.MENU_LOCK);
     if (config && idleApplies(sc)) {
       if (!state.idle.warning) at.push(state.idle.lastInputAt + config.idle.warnS * 1000);
       // The warning counts down on `state.now`, so it needs a tick each second.
@@ -180,6 +184,7 @@ export const offlineDesk = (state: KioskState): boolean =>
 /** The screen the heartbeat reports: the server's view, a halt, or `home` for every other state. */
 export function heartbeatScreen(state: KioskState): KioskView['screen'] | 'home' {
   if (state.halt) return state.halt === 'suspended' ? 'closed' : state.halt;
+  if (state.screen.s === 'approve') return 'staff_approve';
   return state.screen.s === 'view' ? state.screen.view.screen : 'home';
 }
 

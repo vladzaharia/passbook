@@ -12,6 +12,7 @@ import { platformActorOf } from '../../platform/actor.ts';
 import { BadRequestError, NotFoundError } from '../../platform/errors.ts';
 import { idempotencyKeyHeader, idempotentJson, principalOf } from '../../platform/idempotency.ts';
 import { createRouter, register } from '../../platform/openapi.ts';
+import { assertKeyMayReadOrg } from '../../platform/repo-own-personal.ts';
 import { serviceContext } from '../../platform/service-context.ts';
 import { authOf } from '../passes/http.ts';
 import { statementOrg } from './repo-statement-reads.ts';
@@ -21,6 +22,8 @@ import { approveStatement, rerateStatementNow } from './service-statement-review
 
 /** Mount at /api/v1/platform. */
 export const platformStatementRoutes = createRouter();
+
+const statementNotFound = () => new NotFoundError('Statement not found.', 'STATEMENT_NOT_FOUND');
 
 const AUTH = { platform: 'platform:billing', key: true } as const;
 const MONEY = { ...AUTH, money: true } as const;
@@ -43,7 +46,11 @@ register(
     response: PlatformStatementListSchema,
     auth: AUTH,
   },
-  async (c) => c.json(await listStatements(serviceContext(c), c.req.valid('query'))),
+  async (c) => {
+    const auth = authOf(c);
+    const forKey = auth.kind === 'api_key' && auth.orgId === null;
+    return c.json(await listStatements(serviceContext(c), { ...c.req.valid('query'), forKey }));
+  },
 );
 
 register(
@@ -61,7 +68,8 @@ register(
   async (c) => {
     const ctx = serviceContext(c);
     const orgId = await statementOrg(c.env.DB, c.req.valid('param').sid);
-    if (!orgId) throw new NotFoundError('Statement not found.', 'STATEMENT_NOT_FOUND');
+    if (!orgId) throw statementNotFound();
+    await assertKeyMayReadOrg(ctx, authOf(c), orgId, statementNotFound);
     return c.json(await statementDetail(ctx, orgId, c.req.valid('param').sid));
   },
 );
@@ -71,7 +79,8 @@ export async function moneyScope(c: Parameters<typeof serviceContext>[0], sid: s
   const key = idempotencyKeyHeader(c.req.header('idempotency-key'));
   if (!key) throw new BadRequestError('Send an Idempotency-Key.', 'IDEMPOTENCY_KEY_REQUIRED');
   const orgId = await statementOrg(c.env.DB, sid);
-  if (!orgId) throw new NotFoundError('Statement not found.', 'STATEMENT_NOT_FOUND');
+  if (!orgId) throw statementNotFound();
+  await assertKeyMayReadOrg(serviceContext(c), authOf(c), orgId, statementNotFound);
   return orgId;
 }
 

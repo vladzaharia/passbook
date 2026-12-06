@@ -2,6 +2,7 @@ import { DEV_COPY } from '../../../shared/copy/developers.ts';
 import { STATUS_COPY } from '../../../shared/copy/developers-ops.ts';
 import { opUrl, PATHS, twin } from '../../../shared/developers.ts';
 import { operations } from './dates.ts';
+import { errorExample } from './error-example.ts';
 import { pagePath } from './markdown.ts';
 import type { ErrorEntry, Site } from './types.ts';
 
@@ -40,7 +41,7 @@ export function errorsIndexMarkdown(site: Site): string {
   if (site.errors.length > 0) out.push('| Code | Status | Fix |', '| --- | --- | --- |');
   for (const e of site.errors)
     out.push(
-      `| [\`${e.code}\`](${twin(`${PATHS.errors}/${e.code}`)}) | ${e.status ?? ''} | ${cell(e.fix || e.title)} |`,
+      `| [\`${e.code}\`](${twin(`${PATHS.errors}/${e.code}`)}) | ${e.status ?? ''} | ${cell(e.fix)} |`,
     );
   return end(out);
 }
@@ -53,8 +54,8 @@ export function errorMarkdown(e: ErrorEntry): string {
   ];
   if (facts.length > 0) out.push(`${facts.join('. ')}.`, '');
   if (e.title !== e.code) out.push(e.title, '');
-  if (e.fix) out.push('## Fix', '', e.fix, '');
-  if (e.when) out.push('## When', '', e.when, '');
+  out.push('## What happened', '', e.when, '', '## What to do', '', e.fix, '');
+  out.push('## Example', '', '```json', JSON.stringify(errorExample(e), null, 2), '```', '');
   if (e.usedBy.length > 0) {
     out.push('## Returned by', '');
     for (const u of e.usedBy) out.push(`- [${u.title}](${twin(opUrl(u.slug, u.anchor))})`);

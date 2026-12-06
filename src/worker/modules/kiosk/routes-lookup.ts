@@ -18,6 +18,7 @@ import { requireScanActor, type ScanActor, type scanActorOf } from '../scan/guar
 import { kioskCode } from './code-entry.ts';
 import { kioskConfirm } from './confirm.ts';
 import { kioskLookup } from './lookup.ts';
+import { registerKioskApproveRoutes } from './routes-approve.ts';
 import { kioskActor, registerKioskDeviceRoutes } from './routes-device.ts';
 import { registerKioskHandoffRoutes } from './routes-handoff.ts';
 import { registerKioskOfflineRoutes } from './routes-offline.ts';
@@ -35,6 +36,7 @@ export function registerKioskLookupRoutes(scanRoutes: OpenAPIHono<AppBindings>):
   registerKioskDeviceRoutes(scanRoutes);
   registerKioskHandoffRoutes(scanRoutes);
   registerKioskScanRoute(scanRoutes);
+  registerKioskApproveRoutes(scanRoutes);
   registerKioskOfflineRoutes(scanRoutes);
   registerKioskStaffMenuRoutes(scanRoutes);
   const device = requireScanActor({

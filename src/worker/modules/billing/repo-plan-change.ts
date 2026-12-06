@@ -76,7 +76,7 @@ const OBJECTS: Record<string, { sql: string }> = {
     sql: 'SELECT id, name FROM scanners WHERE org_id = ? AND revoked_at IS NULL ORDER BY name, id LIMIT ?',
   },
   'scanning.staff': {
-    sql: 'SELECT id, name FROM scan_staff WHERE org_id = ? AND disabled_at IS NULL ORDER BY name, id LIMIT ?',
+    sql: 'SELECT id, name FROM scan_staff WHERE org_id = ? AND disabled_at IS NULL AND practice = 0 ORDER BY name, id LIMIT ?',
   },
   'scanning.zones': {
     sql: 'SELECT id, name FROM scan_zones WHERE org_id = ? AND archived_at IS NULL ORDER BY name, id LIMIT ?',

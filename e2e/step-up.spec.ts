@@ -122,7 +122,9 @@ test('a sign-in that ignored max_age shows Not confirmed', async ({ browser }) =
   await dialogOf(page).getByRole('button', { name: 'Continue with Polaris ID' }).click();
   await popup;
   await expect(dialogOf(page)).toHaveAttribute('data-step-up', 'not_confirmed');
-  await expect(dialogOf(page).getByText('Not confirmed', { exact: true })).toBeVisible();
+  // #1238: the security band and the title both say it.
+  await expect(dialogOf(page).getByText('Not confirmed', { exact: true })).toHaveCount(2);
+  await expect(dialogOf(page).getByText('Not confirmed', { exact: true }).first()).toBeVisible();
   await context.close();
 });
 

@@ -8,9 +8,9 @@ import { authProgram } from './program-auth.ts';
 import { type RelayHarness, relayHarness } from './program-relay-test-fixtures.ts';
 
 vi.mock('./ntag424/originality.ts', () => import('./program-originality-test-fixtures.ts'));
-vi.mock('./program-relay.ts', async (orig) => {
-  const m = await orig<typeof import('./program-relay.ts')>();
-  return { ...m, scannerProgramAuthority: vi.fn(m.scannerProgramAuthority) };
+vi.mock('./tag-jobs-authority.ts', async (orig) => {
+  const m = await orig<typeof import('./tag-jobs-authority.ts')>();
+  return { ...m, jobTagAuthority: vi.fn(m.jobTagAuthority) };
 });
 
 let h: RelayHarness;
@@ -19,15 +19,10 @@ beforeAll(async () => {
 });
 
 describe('a Manager on the phone app', () => {
-  it('is granted the relay with the staff member; first keying still refuses it', async () => {
+  it('is refused first keying whatever it is granted; no row is made', async () => {
     const d = await h.device({ report: 'ios' });
     const before = await h.programCount();
     const r = await h.start(d.scanner.headers, await h.hello(h.sim(), 'builtin'));
-    expect(await h.granted()).toMatchObject({
-      actor: { type: 'scanner', id: d.scanner.id, staffId: d.staff?.id },
-      relay: { platform: 'device', transport: 'builtin' },
-      manager: true,
-    });
     await h.refuses(r, 'blank');
     expect(await h.programCount()).toBe(before);
   });
@@ -36,16 +31,13 @@ describe('a Manager on the phone app', () => {
     const id = await h.started();
     const d = await h.device();
     const step = { responses: ['00'.repeat(16)] };
-    await h.refuses(
-      await h.f.kit.post(d.scanner.headers, `/tag-programs/${id}/auth`, step),
-      'blank',
-    );
+    await h.refuses(await h.f.kit.post(d.scanner.headers, `/tag-programs/${id}/auth`, step), 'job');
     await h.refuses(
       await h.f.kit.post(d.scanner.headers, `/tag-programs/${id}/abort`, {
         responses: [],
         why: 'cancelled',
       }),
-      'blank',
+      'job',
     );
   });
 
@@ -60,7 +52,7 @@ describe('a Manager on the phone app', () => {
         const step = { responses: ['00'.repeat(16)] };
         await h.refuses(
           await h.f.kit.post(d.scanner.headers, `/tag-programs/${id}/auth`, step),
-          'blank',
+          'job',
         );
       }
     } finally {
@@ -94,7 +86,6 @@ describe('the relay is refused', () => {
     for (const report of ['ios', 'android', 'browser', null] as const) {
       const d = await h.device({ report });
       await h.refuses(await h.start(d.scanner.headers, await h.hello(h.sim(), 'builtin')), 'blank');
-      expect(await h.granted()).toMatchObject({ relay: { platform: 'device' } });
     }
   });
 
@@ -104,10 +95,10 @@ describe('the relay is refused', () => {
       await h.refuses(await h.start(d.scanner.headers, await h.hello(h.sim(), transport)), 'blank');
   });
 
-  it('for a staff member who is not a Manager, and for a device with nobody signed in', async () => {
-    for (const staff of ['desk', null] as const) {
+  it('for first keying whoever is signed in, or nobody', async () => {
+    for (const staff of ['manager', 'desk', null] as const) {
       const d = await h.device({ staff });
-      await h.refuses(await h.start(d.scanner.headers, await h.hello(h.sim(), 'builtin')), 'staff');
+      await h.refuses(await h.start(d.scanner.headers, await h.hello(h.sim(), 'builtin')), 'blank');
     }
   });
 
@@ -123,10 +114,7 @@ describe('the relay is refused', () => {
   it('on a monitor and a customer screen', async () => {
     for (const role of ['monitor', 'customer'] as const) {
       const d = await h.device({ role, staff: null });
-      await h.refuses(
-        await h.start(d.scanner.headers, await h.hello(h.sim(), 'builtin')),
-        'device',
-      );
+      await h.refuses(await h.start(d.scanner.headers, await h.hello(h.sim(), 'builtin')), 'blank');
     }
   });
 
@@ -216,8 +204,8 @@ describe('an nfc:keys key of the org', () => {
       responses: [],
       why: 'cancelled',
     });
-    expect(r.status, await r.clone().text()).toBe(404);
-    expect((await h.problem(r)).code).toBe('TAG_NOT_FOUND');
+    // The program is not this org's, so the device has no job under it: the one relay refusal, naming nothing.
+    await h.refuses(r, 'job');
   });
 });
 

@@ -9,7 +9,14 @@ import { WalkinPanel } from './walkin-panel.tsx';
 /** True while a guest panel stands over the attract screen: Find me, Leaving, the code, or what they found. */
 export function panelOpen(state: KioskState): boolean {
   const sc = state.screen;
-  if (sc.s === 'lookup' || sc.s === 'code' || sc.s === 'staff' || sc.s === 'walkin') return true;
+  if (
+    sc.s === 'lookup' ||
+    sc.s === 'code' ||
+    sc.s === 'staff' ||
+    sc.s === 'approve' ||
+    sc.s === 'walkin'
+  )
+    return true;
   return sc.s === 'view' && isChoice(sc.view);
 }
 
