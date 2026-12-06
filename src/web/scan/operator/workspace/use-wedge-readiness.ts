@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import type { ScanState } from '../../machine/types.ts';
 import type { ScanRuntime } from '../../platform/runtime.ts';
 import type { Readiness } from './command-field.tsx';
@@ -12,7 +12,17 @@ const selfPause = (s: ScanState) =>
  * The operator's readiness line, and the loop's own pause made invisible: it resumes when the window
  * is back, and a click on the console puts the cursor back in the field.
  */
-export function useWedgeReadiness(state: ScanState, runtime: ScanRuntime) {
+export function useWedgeReadiness(
+  state: ScanState,
+  runtime: ScanRuntime,
+  items: readonly { method?: string | null }[] = [],
+) {
+  // A reader is shown only once one has read: with none, the console has the Search card alone.
+  const [reader, setReader] = useState(false);
+  const seen = items.some((i) => i.method === 'wedge');
+  useEffect(() => {
+    if (seen) setReader(true);
+  }, [seen]);
   const paused = selfPause(state);
   useEffect(() => {
     if (!paused) return;
@@ -33,5 +43,5 @@ export function useWedgeReadiness(state: ScanState, runtime: ScanRuntime) {
     const el = target instanceof Element ? target : null;
     if (!state.focused && !isInteractive(el) && zoneOf(el) !== 'text') focusSearch(false);
   };
-  return { readiness, hideCard: paused, refocus };
+  return { readiness, reader, hideCard: paused, refocus };
 }

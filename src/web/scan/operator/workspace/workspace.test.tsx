@@ -12,6 +12,26 @@ beforeEach(() => {
 });
 afterEach(() => vi.restoreAllMocks());
 
+describe('the workspace with no inputs', () => {
+  it('shows the Search field alone: no camera, reticle, reader line or waiting chrome', async () => {
+    setup({ items: [] });
+    expect(document.querySelector('search.op-command')).not.toBeNull();
+    expect(field().getAttribute('placeholder')).toBe('Name, email or code');
+    expect(screen.queryByTestId('op-camera')).toBeNull();
+    expect(screen.queryByRole('button', { name: /camera/i })).toBeNull();
+    expect(document.querySelector('.scan-reticle, [data-reticle], .scan-cam')).toBeNull();
+    expect(document.querySelector('.op-ready')).toBeNull();
+    expect(screen.queryByText(/ready to scan|click to scan|waiting for scanner/i)).toBeNull();
+  });
+
+  it('a typed code runs the check', async () => {
+    const { resolve } = setup({ items: [] });
+    fireEvent.change(field(), { target: { value: 'ABCD2345' } });
+    key(field(), { key: 'Enter', code: 'Enter' });
+    await waitFor(() => expect(resolve).toHaveBeenCalled());
+  });
+});
+
 describe('the workspace', () => {
   it('search keeps working after an early Enter (H2)', async () => {
     const { lookup, resolve } = setup();
@@ -111,8 +131,9 @@ describe('the workspace', () => {
     await waitFor(() => expect(field().getAttribute('aria-controls')).toBe('op-results'));
   });
 
-  it('losing focus shows no paused card and one line; the loop resumes by itself (blur)', () => {
+  it('losing focus shows no paused card and one line; the loop resumes by itself (blur)', async () => {
     const { store, resume } = setup({ state: states.paused('hidden') });
+    await screen.findByText('Ready to scan');
     expect(screen.queryByText('Paused')).toBeNull();
     expect(screen.queryByRole('button', { name: /^Close/ })).toBeNull();
     expect(resume).toHaveBeenCalled();
