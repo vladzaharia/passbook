@@ -23,6 +23,5 @@
 }
 /* The bar is the input shell: one 48 px control row, its padding and the real bottom inset. The sheet sits on it. */
 .scan-shell {
-  --scan-dock-total: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
-  --bar-h: var(--scan-dock-total);
+  --bar-h: calc(var(--dock-h) + env(safe-area-inset-bottom, 0px));
 }

@@ -5,7 +5,8 @@
   flex-direction: column;
   max-height: calc(100dvh - var(--scan-card-top) - var(--bar-h));
   border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
-  background: var(--w-neu-sheet);
+  --sheet-bg: var(--w-neu-sheet);
+  background: var(--sheet-bg);
   box-shadow: 0 -8px 32px rgb(0 0 0 / 0.28);
   pointer-events: auto;
   width: min(100%, var(--scan-card-w));
@@ -41,13 +42,13 @@
   outline-offset: -4px;
 }
 .scan-sheet:has(.scan-result[data-kind="ok"]) {
-  background: var(--w-ok-sheet);
+  --sheet-bg: var(--w-ok-sheet);
 }
 .scan-sheet:has(.scan-result[data-kind="heads_up"]) {
-  background: var(--w-warn-sheet);
+  --sheet-bg: var(--w-warn-sheet);
 }
 .scan-sheet:has(.scan-result[data-kind="refused"]) {
-  background: var(--w-bad-sheet);
+  --sheet-bg: var(--w-bad-sheet);
 }
 .scan-sheet-body {
   flex: 0 1 auto;
@@ -55,6 +56,16 @@
   overflow-y: auto;
   overscroll-behavior: contain;
   border-radius: var(--sheet-radius) var(--sheet-radius) 0 0;
+}
+.scan-sheet-body[data-more]::after {
+  content: "";
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 28px;
+  margin-top: -28px;
+  background: linear-gradient(transparent, color-mix(in oklab, var(--sheet-bg) 92%, transparent));
+  pointer-events: none;
 }
 .scan-sheet .scan-result {
   width: 100%;

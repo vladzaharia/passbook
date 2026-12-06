@@ -1,4 +1,4 @@
-import type { CSSProperties, ReactNode } from 'react';
+import { type CSSProperties, type ReactNode, useRef } from 'react';
 import type { ScanBranding } from '../../../shared/contracts/scan-session.ts';
 import type { NativeScannerCapabilities } from '../../../shared/contracts/scanning-sessions.ts';
 import { scanBrandStyle } from '../platform/scan-branding.tsx';
@@ -22,6 +22,7 @@ import { ResultFrame, type Tint, useResultFrameSetting } from '../result/result-
 import { ResultPane } from '../result/result-pane.tsx';
 import { ResultSheet } from '../result/result-sheet.tsx';
 import { ThermalCard, type ThermalLevel } from '../result/thermal-card.tsx';
+import { useScrollCue } from '../result/use-scroll-cue.ts';
 import { SCAN_TIMING } from '../timing.ts';
 import { type Announcement, LiveAnnouncer } from './live-announcer.tsx';
 
@@ -119,6 +120,8 @@ export function ScanShell({
   thermal,
 }: ScanShellProps) {
   const frameOn = useResultFrameSetting();
+  const layer = useRef<HTMLDivElement>(null);
+  useScrollCue(layer);
   // The thick frame is for scanner devices (handheld and tablet) only; desk and operator get a light wash.
   const phone = surface === 'phone';
   // From the console floor a scanner device shows the result in a side pane; desk, operator and duo keep their own layouts.
@@ -148,7 +151,7 @@ export function ScanShell({
         {camera}
       </div>
       <ResultFrame tint={tint} windowed={phone} frame={phone && frameOn} restartKey={tintKey} />
-      <div className="scan-layer scan-card-layer" data-mode={cardMode}>
+      <div ref={layer} className="scan-layer scan-card-layer" data-mode={cardMode}>
         {wide ? (
           <ResultPane
             recent={recent}

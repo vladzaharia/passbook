@@ -29,7 +29,7 @@
 
   /* The buddy stands on the dock's top edge: the seat is the standing line, the art rises from it. */
   .scan-shell:not([data-surface="duo"]) .scan-buddy-seat {
-    inset-block-end: calc(var(--scan-dock-total) - 4px);
+    inset-block-end: calc(var(--bar-h) - 4px);
     height: 0;
   }
 
