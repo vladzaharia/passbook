@@ -23739,6 +23739,10 @@
                 "g": {
                   "type": "string",
                   "pattern": "^[0-9]{1,6}$"
+                },
+                "q": {
+                  "type": "string",
+                  "pattern": "^[0-9a-f]{32}$"
                 }
               },
               "required": [
@@ -23763,6 +23767,10 @@
             "minimum": 0
           },
           "sig": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "quadKey": {
             "type": "string",
             "maxLength": 64
           },
@@ -240619,6 +240627,7 @@
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
           "SCREEN_ONLY",
           "STAFF_SIGN_IN_DISABLED",
           "STAFF_SIGN_IN_UNAVAILABLE",
@@ -241813,6 +241822,7 @@
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
           "SCREEN_ONLY",
           "STAFF_NOT_BOUND",
           "STAFF_SIGN_IN_UNAVAILABLE",
@@ -253714,13 +253724,15 @@
                       "state": "in",
                       "day": false,
                       "gone": false,
-                      "g": "1"
+                      "g": "1",
+                      "q": "0dd3a25af2ddfbef0ee0876a85e60327"
                     }
                   ],
                   "cursor": "c1.4812",
                   "asOf": 1795570500000,
                   "validUntil": 1798790399999,
                   "sig": "9db483c0e33113df3e1659edd78fb536e9be76096a47a85918fc853c98c31aa0",
+                  "quadKey": "BwgJCgsMDQ4PEBESExQVFhcYGRobHB0eHyAhIiMkJSY",
                   "keys": [
                     {
                       "kid": 33,
@@ -259222,6 +259234,7 @@
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
           "SCAN_STAFF_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
           "SCREEN_ONLY",
           "STAFF_NOT_BOUND",
           "STAFF_SIGN_IN_UNAVAILABLE",
@@ -260546,6 +260559,7 @@
           "SCAN_CONFIG_CHANGED",
           "SCAN_IN_PROGRESS",
           "SCAN_PASS_CHANGED",
+          "SCAN_TOO_MANY_MISSES",
           "TAG_CHECK_FAILED",
           "TAG_SUN_RATE_LIMITED",
           "TAG_UID_RANDOM",

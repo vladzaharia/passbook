@@ -1,5 +1,6 @@
 import { Delete } from 'lucide-react';
 import type { ReactNode } from 'react';
+import { QUAD_ALPHABET } from '../../../shared/quad-code.ts';
 import { SCAN_TRAY_COPY } from '../../../shared/copy/scan-tray.ts';
 import './tray.css';
 
@@ -44,6 +45,45 @@ export function Keypad({
       >
         0
       </button>
+      <button
+        type="button"
+        className="scan-key"
+        data-kind="delete"
+        aria-label={SCAN_TRAY_COPY.delete}
+        aria-disabled={disabled || undefined}
+        onClick={() => !disabled && onDelete()}
+      >
+        <Delete aria-hidden size={28} />
+      </button>
+    </div>
+  );
+}
+
+const QUAD_LETTERS = [...QUAD_ALPHABET].filter((c) => /[A-Z]/.test(c));
+
+/** The ABC layer of a QuadCode entry: only the 12 letters of the alphabet (no digits, no look-alikes), and delete. */
+export function QuadLetters({
+  onLetter,
+  onDelete,
+  disabled,
+}: {
+  onLetter: (letter: string) => void;
+  onDelete: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <div className="scan-keypad" data-testid="scan-quad-letters" data-cols="4">
+      {QUAD_LETTERS.map((letter) => (
+        <button
+          key={letter}
+          type="button"
+          className="scan-key"
+          aria-disabled={disabled || undefined}
+          onClick={() => !disabled && onLetter(letter)}
+        >
+          {letter}
+        </button>
+      ))}
       <button
         type="button"
         className="scan-key"

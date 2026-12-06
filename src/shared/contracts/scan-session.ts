@@ -282,6 +282,11 @@ export const ScanRosterSchema = z.object({
         .string()
         .regex(/^[0-9]{1,6}$/)
         .optional(),
+      /** Static passes only: HMAC(quadKey, QuadCode), 32 hex. Typed quads match it offline as "listed", never as a verified pass. */
+      q: z
+        .string()
+        .regex(/^[0-9a-f]{32}$/)
+        .optional(),
     }),
   ),
   cursor: z.string().nullable(),
@@ -289,6 +294,8 @@ export const ScanRosterSchema = z.object({
   validUntil: TimestampSchema,
   /** Keyed MAC of the window, session and scope. The device echoes it on `batch`. */
   sig: z.string().max(64).optional(),
+  /** This device's key for `q` (base64url, 32 bytes). One per roster epoch; never sent to a kiosk. */
+  quadKey: z.string().max(64).optional(),
   ...ScanRosterTagShape,
 });
 /** The roster window a device decided under. The server checks `sig` and holds `clientTs` to it. */

@@ -269,7 +269,11 @@ export function actionsOf(o: ScanOutcome, f: ActionFacts): Actions {
       primary = { id: 'ask', label: R.askManager, icon: 'shield', run: { t: 'ask' } };
     } else {
       const verb = holdVerbs(o)[0];
-      const check = (o.reason === 'check_required' || o.reason === 'offline_decide') && o.action;
+      const check =
+        (o.reason === 'check_required' ||
+          o.reason === 'offline_decide' ||
+          o.reason === 'quad_listed') &&
+        o.action;
       if (verb?.kind === 'turn')
         primary = {
           id: 'turn',

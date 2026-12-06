@@ -113,6 +113,12 @@ export const ISSUED: readonly Allowed[] = [
       at: ['bundle'],
     },
   ),
+  once(
+    'quadKey',
+    ['scan.getScanRoster'],
+    'the per-device key that matches typed QuadCodes offline; derived per roster epoch, held non-extractable, never a pass code',
+    { at: [''] },
+  ),
   once('deviceCode', ['cli.postSessions'], `CLI sign-in poll secret, ${SHOWN_ONCE}`),
   once(
     'password',

@@ -97,14 +97,14 @@ describe('guest panels', () => {
     );
   });
 
-  it('the code panel takes six characters of the guest alphabet and sends the code', () => {
+  it('the code panel takes eight characters of the QuadCode alphabet and sends the code', () => {
     mount(fresh());
     open('code');
     const input = document.querySelector('#kiosk-code-input') as HTMLInputElement;
-    fireEvent.change(input, { target: { value: 'k7q-h2m9' } });
-    expect(input.value).toBe('K7QH2M');
+    fireEvent.change(input, { target: { value: 'k7h-2m9x-ce' } });
+    expect(input.value).toBe('K7H2M9XC');
     fireEvent.click(screen.getByTestId('kiosk-code-go'));
-    expect(effects).toContainEqual(expect.objectContaining({ t: 'code', code: 'K7QH2M' }));
+    expect(effects).toContainEqual(expect.objectContaining({ t: 'code', code: 'K7H2M9XC' }));
   });
 
   it('inputs refuse autofill, correction and suggestions', () => {
@@ -132,7 +132,7 @@ describe('guest panels', () => {
     fireEvent.click(screen.getByTestId('kiosk-panel-back'));
     open('code');
     fireEvent.change(document.querySelector('#kiosk-code-input') as Element, {
-      target: { value: 'K7QH2M' },
+      target: { value: 'K7H2M9XC' },
     });
     expect(local).not.toHaveBeenCalled();
     expect(document.cookie).toBe('');
